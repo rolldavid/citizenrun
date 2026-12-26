@@ -62,6 +62,16 @@ const WHEEL_DELTA_Y = -400;
 /** The most presses a step makes to reach the map by Tab, or to clear the selection by Escape. */
 const MAX_TABS = 40;
 const MAX_ESCAPES = 5;
+/**
+ * How long the map's move by one of its own keys takes, and how many presses bring the view of the
+ * seeded ZIP code to the zoom of the pins and over the border of its state.
+ */
+const MAP_KEY_MS = 400;
+const PINS_KEYS = 4;
+const BORDER_KEYS = 10;
+/** One beat of the pins' rings (`motion.duration.mapPulse`), and how many moves are made between beats. */
+const PULSE_MS = 1400;
+const MOVES_WHILE_FADING = 4;
 
 /**
  * The seeded stack's facts this journey reads. `claimedPerson` is null only when the sample holds no
@@ -457,12 +467,14 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   });
 
   await test.step('selecting a district opens its offices', async () => {
+    // The map opens on All.
+    await expect(page.getByTestId(explore.level.id('all'))).toHaveAttribute('aria-checked', 'true');
     await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
     await waitForMapReady(page);
     // The sheet reads a page of the place's offices for each level that has any.
     const pages: Promise<void>[] = [];
     const isPage = answersGet(operationPath('listOffices'), { place: null });
-    page.on('response', (response) => {
+    const readPage = (response: Response): void => {
       if (isPage(response) && response.ok()) {
         pages.push(
           response.json().then((body: unknown) => {
@@ -470,7 +482,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
           }),
         );
       }
-    });
+    };
+    page.on('response', readPage);
     const offices = page.waitForResponse(isPage);
     const centre = await mapCentre(page);
     await page.mouse.click(centre.x, centre.y);
@@ -480,6 +493,21 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
+    // The county level is chosen: the county lists its own offices and no other level's.
+    await Promise.all(pages);
+    expect(
+      sheetRows.filter((row) => row.level !== 'county').map((row) => row.slug),
+      'the sheet holds the chosen level alone',
+    ).toEqual([]);
+    // All keeps the county open and lists every office of it by level.
+    await page.getByTestId(explore.level.id('all')).click();
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(async () => {
+        await Promise.all(pages);
+        return new Set(sheetRows.map((row) => row.level)).size;
+      })
+      .toBeGreaterThan(1);
     await expect
       .poll(
         async () => {
@@ -493,6 +521,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
         { message: 'every office of the sheet came from the place reads' },
       )
       .toBe(true);
+    // Later steps leave places while their pages are on the way, and a page left has no body to read.
+    page.off('response', readPage);
     if (!desktop) {
       await mapSheetAtRest(page);
     }
@@ -504,11 +534,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await test.step('hovering a row highlights its district', async () => {
       const sheet = page.getByTestId(explore.mapSheet);
       // MAP-hover draws the hover casing under the selection's, so the highlight of a row of the
-      // selected district draws nothing new. A row of another district at the shown level shows
-      // it; with none in the list, a row of the selection itself draws nothing new, and nor does a
-      // row of a special district the selection's list holds through its fallback (a special
-      // district has no outline to highlight). Either may come first, so the row is found by its
-      // district, never taken as the first.
+      // selected district draws nothing new. A row of another county shows it; with none in the
+      // list, a row of the selection itself draws nothing new. Either may come first, so the row is
+      // found by its district, never taken as the first.
       // Each level shows its first rows alone, so only the rows on the screen are looked at.
       const shown = await hrefsIn(page, explore.mapSheet);
       const drawn = sheetRows.filter((row) => shown.includes(`/office/${row.slug}`));
@@ -517,10 +545,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       );
       const before = await mapPixels(page);
       if (other === undefined) {
-        const own = drawn.find(
-          (row) => row.district.id === selectedDistrict || row.district.level === 'special',
-        );
-        expect(own, 'a row is of the selected district or a special district').toBeDefined();
+        const own = drawn.find((row) => row.district.id === selectedDistrict);
+        expect(own, 'a row is of the selected district').toBeDefined();
         await sheet
           .locator(`a[href="/office/${own?.slug ?? ''}"]`)
           .first()
@@ -532,6 +558,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       }
       await page.getByTestId(explore.searchField).hover();
       await expectMapSame(page, before);
+      // Back to the county level, with the same county still open.
+      await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
+      await expect(sheet).toBeVisible();
       await expectNoA11yViolations(page);
     });
 
@@ -659,8 +688,17 @@ test.describe('with no account', () => {
       const filtered = page.waitForResponse(
         answersGet(operationPath('listOffices'), { level: 'state' }),
       );
-      await page.getByTestId(explore.filterOpen).click();
-      await page.getByTestId(explore.filterLevel.id('state')).click();
+      if (desktop) {
+        // The buttons are in view beside the list: Filters has no second control of the level.
+        await waitForMapReady(page);
+        await page.getByTestId(explore.level.id('state')).click();
+        await page.getByTestId(explore.filterOpen).click();
+        await expect(page.getByTestId(explore.filterLevel.id('state'))).toHaveCount(0);
+        await expect(page.getByTestId(explore.filterLevelNote)).toContainText('State');
+      } else {
+        await page.getByTestId(explore.filterOpen).click();
+        await page.getByTestId(explore.filterLevel.id('state')).click();
+      }
       await expectNoA11yViolations(page);
       await page.getByTestId(explore.filter.id('apply')).click();
       expect((await filtered).ok(), 'GET /v1/offices of one level answers').toBe(true);
@@ -707,6 +745,60 @@ test.describe('with no account', () => {
       await page.getByTestId(explore.mapSheetClose.id('close')).click();
       await expect(sheet).toHaveCount(0);
       await expect(mapLocator(page)).toBeVisible();
+    });
+  });
+
+  // Every other journey asks for reduced motion, under which the map comes to rest. Here the rings
+  // of the pins go on fading, so the library hardly ever says that the map is idle.
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('the map says that a view has no office of the level, and takes it back', async ({
+      page,
+    }) => {
+      test.setTimeout(JOURNEY_TIMEOUT_MS);
+      await freezeClock(page);
+      await page.goto('/explore?view=map');
+      await waitForMapReady(page);
+      /** Presses one of the map's own keys, each once the move of the one before has ended. */
+      const press = async (
+        key: '=' | '-' | 'ArrowUp' | 'ArrowDown',
+        times: number,
+      ): Promise<void> => {
+        await mapLocator(page).locator('canvas').focus();
+        for (let time = 0; time < times; time += 1) {
+          await page.keyboard.press(key);
+          await page.waitForTimeout(MAP_KEY_MS);
+        }
+      };
+      const empty = page.getByTestId(explore.mapEmpty);
+      // The seed holds one state's shapes, so a ZIP code brings the map to them.
+      await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
+      await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
+      await page.getByTestId(explore.level.id('special')).click();
+      await press('=', PINS_KEYS);
+      await expect(empty, 'no special district is near').toBeVisible();
+      // The first fade starts one beat after the pins are drawn. From then on each move ends while one
+      // is under way: the line goes with the move, and each time it is said again.
+      await page.waitForTimeout(2 * PULSE_MS);
+      for (let move = 1; move <= MOVES_WHILE_FADING; move += 1) {
+        await press('ArrowUp', 1);
+        await expect(empty, `said again after move ${String(move)}`).toBeVisible();
+      }
+
+      // The county the view lies in has offices of its own: nothing is said, and nothing comes later.
+      await page.getByTestId(explore.level.id('county')).click();
+      await expect(empty).toHaveCount(0);
+      await press('-', PINS_KEYS);
+      await expect(empty).toHaveCount(0);
+
+      // Over the border of the seeded state there is no county, until the way back shows one.
+      await press('ArrowUp', BORDER_KEYS);
+      await press('=', PINS_KEYS);
+      await expect(empty, 'no county of the seed is in view').toBeVisible();
+      await press('-', PINS_KEYS);
+      await press('ArrowDown', BORDER_KEYS);
+      await expect(empty, 'the counties are in view again').toHaveCount(0);
     });
   });
 });

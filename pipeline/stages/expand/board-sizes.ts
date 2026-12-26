@@ -336,6 +336,11 @@ export function applyVerifiedBoardSizes(
   const removedSlugs = new Set<string>();
   const updatedBySlug = new Map<string, BOffice>();
   const nextOffices: BOffice[] = [];
+  const officesByUnitType = new Map<string, number>();
+  for (const office of input.offices) {
+    const key = `${office.jurisdiction_key}|${office.office_type_id}`;
+    officesByUnitType.set(key, (officesByUnitType.get(key) ?? 0) + 1);
+  }
   let sized = 0;
   let skippedMayorOverlap = 0;
   let skippedBoardChosenMayor = 0;
@@ -356,6 +361,7 @@ export function applyVerifiedBoardSizes(
       continue;
     }
     const entry = input.data.sizes.get(key);
+    const singleUnsized = unsized && (officesByUnitType.get(key) ?? 0) === 1;
     const shouldAdjustForElectedMayor =
       !unsized &&
       entry !== undefined &&
@@ -363,9 +369,9 @@ export function applyVerifiedBoardSizes(
       office.office_type_id === 'city-council' &&
       unitsWithElectedMayor.has(office.jurisdiction_key) &&
       office.seats === entry.seats + 1;
-    if (unsized || shouldAdjustForElectedMayor) {
+    if (singleUnsized || shouldAdjustForElectedMayor) {
       if (
-        unsized &&
+        singleUnsized &&
         entry !== undefined &&
         entry.includesMayor === true &&
         office.office_type_id === 'city-council' &&

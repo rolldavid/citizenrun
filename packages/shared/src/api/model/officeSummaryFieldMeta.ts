@@ -9,6 +9,7 @@ export type OfficeSummaryFieldMeta = {
   payMaxCents?: FieldMeta;
   payMinCents?: FieldMeta;
   hoursPerWeek?: FieldMeta;
+  termYears?: FieldMeta;
   filingFeeCents?: FieldMeta;
   filingDeadline?: FieldMeta;
   featuredHolderSince?: FieldMeta;

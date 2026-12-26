@@ -223,7 +223,30 @@ describe('thumbnail checks', () => {
       ['unpaid', ['Unpaid']],
       ['nothingKnown', []],
       ['largeFigure', ['1.2M']],
+      ['openDrawing', ['$18,400']],
+      ['openDistrict', ['548']],
     ]);
+  });
+
+  it('the pill of an open seat stands on the picture and covers none of it', () => {
+    const PILL_TOP = 600;
+    for (const [name, words] of [
+      ['openDrawing', 'Likely open: not on the list'],
+      ['openDistrict', 'Open: seat is vacant'],
+    ] as const) {
+      const root = canvasOf(modelOf(THUMBNAIL_FIXTURES[name]));
+      expect(lineWith([root], words).props.x, name).toBe(54 + 39);
+      const pill = elementsOf([root], Rect).find((rect) => rect.props.y === PILL_TOP);
+      expect(pill?.props, name).toMatchObject({ x: 54, height: 130, fill: 'c-surface', rx: 65 });
+      expect(54 + Number(pill?.props.width), name).toBeLessThanOrEqual(1080 - 54);
+    }
+    // The drawing's square is 400 units high and ends above the pill, under the date's.
+    const drawing = placedGroups(canvasOf(modelOf(THUMBNAIL_FIXTURES.openDrawing)))[0];
+    const [, y, scale] =
+      /^translate\([\d.]+ ([\d.]+)\) scale\(([\d.]+)\)$/.exec(String(drawing?.props.transform)) ??
+      [];
+    expect(Number(y)).toBeGreaterThanOrEqual(54 + 130);
+    expect(Number(y) + 96 * Number(scale)).toBeLessThanOrEqual(PILL_TOP);
   });
 
   it('a day count has its date', () => {

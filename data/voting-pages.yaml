@@ -1,0 +1,329 @@
+# The official page of each State and of the District of Columbia that says where to vote, or leads to
+# it: a page of the State or of its election office, never of anyone else. Each was opened on
+# the day in `checked_on`, by a plain request or, where the site answers only a browser, in one, and
+# read for the words. A State whose page could not be confirmed has a null `url` and gets no link.
+# packages/shared/src/office/voting-pages.ts carries the same addresses; scripts/voting-pages.test.ts
+# holds the two together, and every address to the State's own domains, which `hosts` lists.
+# `not_for` names the offices whose own body runs their vote, or whose vote falls on a day of its own that
+# the page does not tell of: they get no link. `says` is the sentence of the official page in `page`.
+# `not_confirmed` names the offices of which no such sentence was found, nor one by which the page tells
+# of their vote: no link is better than a wrong one.
+- state: AK
+  url: 'https://www.elections.alaska.gov/election-polls/'
+  hosts: [alaska.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer, school-board]
+    page: 'https://www.elections.alaska.gov/election-polls/'
+    says: >-
+      These are Election Day sites for Tuesday, Nov. 3
+- state: AL
+  url: 'https://myinfo.alabamavotes.gov/voterview'
+  hosts: [alabamavotes.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: AR
+  url: 'https://www.sos.arkansas.gov/elections/voter-information'
+  hosts: [arkansas.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: AZ
+  url: 'https://azsos.gov/elections/voters'
+  hosts: [azsos.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: CA
+  url: 'https://www.sos.ca.gov/elections/polling-place'
+  hosts: [ca.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: CO
+  url: 'https://www.coloradosos.gov/pubs/elections/FAQs/ElectionDay.html'
+  hosts: [coloradosos.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer]
+    page: 'https://www.coloradosos.gov/pubs/elections/Results/municipalResults.html'
+    says: >-
+      The Colorado Department of State and Colorado Secretary of State do not administer or
+      oversee municipal elections which are not coordinated with the county clerk and
+      recorder.
+- state: CT
+  url: 'https://portal.ct.gov/sots/election-services/voter-information/where-and-how-do-i-vote'
+  hosts: [ct.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: DC
+  url: 'https://www.dcboe.org/voters/find-out-where-to-vote/vote-center-locator-tool'
+  hosts: [dcboe.org]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: DE
+  url: 'https://elections.delaware.gov/voter/waystovote.html'
+  hosts: [delaware.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [school-board]
+    page: 'https://elections.delaware.gov/school/index.html'
+    says: >-
+      School Board Elections Polling Locations
+- state: FL
+  url: 'https://dos.fl.gov/elections/for-voters/check-your-voter-status-and-polling-place/voter-precinct-lookup/'
+  hosts: [fl.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: GA
+  url: 'https://georgia.gov/vote-in-person-election-day'
+  hosts: [georgia.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: HI
+  url: 'https://elections.hawaii.gov/voter-service-centers-and-places-of-deposit/'
+  hosts: [hawaii.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_confirmed: [city-officer]
+- state: IA
+  url: 'https://apps.sos.iowa.gov/elections/voterreg/pollingplace/search.aspx'
+  hosts: [iowa.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: ID
+  url: 'https://voteidaho.gov/casting-your-ballot/'
+  hosts: [voteidaho.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: IL
+  url: 'https://ova.elections.il.gov/PollingPlaceLookup.aspx'
+  hosts: [il.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: IN
+  url: 'https://indianavoters.in.gov/'
+  hosts: [in.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: KS
+  url: 'https://sos.ks.gov/elections/voter-information.html'
+  hosts: [ks.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: KY
+  url: 'https://elect.ky.gov/Voters/Pages/Polling-Locations.aspx'
+  hosts: [ky.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: LA
+  url: 'https://www.sos.la.gov/elections-voting/polling-locations'
+  hosts: [la.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: MA
+  url: 'https://www.sec.state.ma.us/WhereDoIVoteMA/WhereDoIVote'
+  hosts: [state.ma.us]
+  checked_on: '2026-12-26'
+  checked_with: browser
+  not_confirmed: [township-board, township-officer, city-council, city-officer, school-board]
+- state: MD
+  url: 'https://elections.maryland.gov/voting/where.html'
+  hosts: [maryland.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_confirmed: [mayor, city-council, city-officer]
+- state: ME
+  url: 'https://www.maine.gov/portal/government/edemocracy/voter_lookup.php'
+  hosts: [maine.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+  not_confirmed: [township-board, township-officer, city-council, city-officer, school-board]
+- state: MI
+  url: 'https://www.michigan.gov/sos/elections/voting/vote-on-election-day'
+  hosts: [michigan.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: MN
+  url: 'https://pollfinder.sos.mn.gov/'
+  hosts: [mn.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+  not_for:
+    offices: [township-board, township-officer]
+    page: 'https://www.revisor.mn.gov/statutes/cite/365.51'
+    says: >-
+      A town's annual town meeting must be held on the second Tuesday of March at the place
+      named by the last annual town meeting.
+- state: MO
+  url: 'https://www.sos.mo.gov/elections/goVoteMissouri/howtovote'
+  hosts: [mo.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: MS
+  url: 'https://myelectionday.sos.state.ms.us/VoterOutreach/Pages/VOSearch.aspx'
+  hosts: [state.ms.us]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: MT
+  url: 'https://votemt.gov/'
+  hosts: [votemt.gov, legmt.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [school-board]
+    page: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0200/part_0040/section_0010/0200-0200-0040-0010.html'
+    says: >-
+      The trustees are the general supervisors of school elections unless the trustees request
+      and the county election administrator agrees to conduct a school election under
+      20-20-417.
+- state: NC
+  url: 'https://www.ncsbe.gov/voting/vote-person-election-day'
+  hosts: [ncsbe.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: ND
+  url: 'https://www.sos.nd.gov/elections/voter/voting-north-dakota/where-do-i-vote'
+  hosts: [nd.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: NE
+  url: 'https://www.votercheck.necvr.ne.gov/voterview'
+  hosts: [ne.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: NH
+  url: 'https://www.sos.nh.gov/elections/voters'
+  hosts: [nh.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: NJ
+  url: 'https://www.nj.gov/state/elections/vote-polling-location.shtml'
+  hosts: [nj.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: NM
+  url: 'https://www.sos.nm.gov/voting-and-elections/'
+  hosts: [nm.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer]
+    page: 'https://www.sos.nm.gov/voting-and-elections/local-election-act-information/'
+    says: >-
+      Municipal Officer’s Election: the local governing body and any elective executive and judicial
+      officers of a municipality held every March of even-numbered years.
+- state: NV
+  url: null
+  checked_on: '2026-12-26'
+  checked_with: browser
+  notes: 'The elections page names no page of its own that stays from one election to the next.'
+- state: NY
+  url: 'https://elections.ny.gov/ways-vote'
+  hosts: [ny.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+  not_for:
+    offices: [mayor, city-council, city-officer, school-board]
+    page: 'https://ag.ny.gov/voting-resources'
+    says: >-
+      Please contact your local village clerk, town clerk, or local school board if you have
+      questions about a local election.
+- state: OH
+  url: 'https://www.ohiosos.gov/elections'
+  hosts: [ohiosos.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: OK
+  url: 'https://oklahoma.gov/elections/voters/how-to-vote.html'
+  hosts: [oklahoma.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: OR
+  url: 'https://sos.oregon.gov/elections/pages/drop-box-locator.aspx'
+  hosts: [oregon.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: PA
+  url: 'https://www.pa.gov/services/vote/find-your-local-polling-place'
+  hosts: [pa.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: RI
+  url: 'https://vote.sos.ri.gov/'
+  hosts: [ri.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: SC
+  url: 'https://scvotes.gov/voters/how-to-vote/'
+  hosts: [scvotes.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: SD
+  url: 'https://sdsos.gov/elections-voting/voting/default.aspx'
+  hosts: [sdsos.gov, sdlegislature.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [school-board]
+    page: 'https://sdlegislature.gov/Statutes/13-7-10'
+    says: >-
+      The school board shall select the date of the election by resolution no later than the
+      first regular meeting after January first of each year.
+  not_confirmed: [mayor, city-council, city-officer, township-board, township-officer]
+- state: TN
+  url: 'https://web.go-vote-tn.elections.tn.gov/'
+  hosts: [tn.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: TX
+  url: 'https://www.votetexas.gov/voting/where.html'
+  hosts: [votetexas.gov, sos.texas.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer, school-board, community-college-board]
+    page: 'https://www.sos.texas.gov/elections/important-election-dates'
+    says: >-
+      Local political subdivisions include: cities, school districts, water districts, hospital
+      districts, and any other local government entity that conducts elections.
+- state: UT
+  url: 'https://votesearch.utah.gov/voter-search/search/search-by-address/how-and-where-can-i-vote'
+  hosts: [utah.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: VA
+  url: 'https://www.elections.virginia.gov/casting-a-ballot/in-person-voting/'
+  hosts: [virginia.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: VT
+  url: 'https://sos.vermont.gov/elections/voters/polling-places/'
+  hosts: [vermont.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: WA
+  url: 'https://www.sos.wa.gov/elections/voters/voter-registration/drop-box-and-voting-center-locations'
+  hosts: [wa.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+- state: WI
+  url: 'https://myvote.wi.gov/en-us/Find-My-Polling-Place'
+  hosts: [wi.gov]
+  checked_on: '2026-12-26'
+  checked_with: browser
+- state: WV
+  url: 'https://apps.sos.wv.gov/Elections/Voter/FindMyPollingPlace'
+  hosts: [wv.gov]
+  checked_on: '2026-12-26'
+  checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer]
+    page: 'https://apps.sos.wv.gov/Elections/Voter/FindMyPollingPlace'
+    says: >-
+      For a Town/City Election, please contact your City Clerk to find your precinct.
+- state: WY
+  url: null
+  checked_on: '2026-12-26'
+  checked_with: browser
+  notes: 'The site answered 503 to every request.'

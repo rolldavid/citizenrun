@@ -12,7 +12,6 @@
 // The report items, which name contributors and payees, are never opened.
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
-import { addDays } from '@citizenrun/rules';
 import { IsoDateSchema, nameKey, normaliseOfficeText } from '@citizenrun/shared';
 import { joinNameColumns, nameParts } from '../filings/name-parts.ts';
 import { FilingFormatError } from '../filings/types.ts';
@@ -53,8 +52,8 @@ export function maOcpfZipUrl(year: number): string {
 /** The largest zip the download accepts (the 2026 zip was 19,778,228 bytes on 2026-12-09). */
 export const MA_OCPF_MAX_BYTES = 500_000_000;
 
-/** An edition at most this many days old is read without a request. */
-export const MA_OCPF_FRESH_DAYS = 6;
+/** Editions are conditionally revalidated on every run so due-date filings are never held stale. */
+export const MA_OCPF_FRESH_DAYS = 0;
 
 /** The zip member of the reports. */
 export const MA_OCPF_REPORTS_MEMBER = 'reports.txt';
@@ -531,28 +530,39 @@ const HTML = /^text\/html\b/i;
 type EditionFile = EditionRecord['files'][number];
 
 /**
- * Newest edition under datasets/ma-ocpf/ holding this year's and last year's zips when it is at
- * most 6 days old; otherwise a conditional download of each (dataset class, maxBytes 500_000_000,
- * streamed to the bucket with fetcher.download) to datasets/ma-ocpf/<ctx.today>/. A zip the host
- * answers not modified is copied from the newest edition. When every zip is not modified, or any
- * request is refused, challenged, fails or answers a page: the newest existing edition, else null.
+ * Ensures an edition under datasets/ma-ocpf/ holding this year's and last year's zips by issuing
+ * conditional downloads (dataset class, maxBytes 500_000_000, streamed to the bucket with
+ * fetcher.download) against the newest stored edition's ETag / Last-Modified on every run so
+ * due-date filings are never held stale. A zip the host answers not modified is kept or copied from
+ * the newest edition. When every zip is not modified, or any request is refused, challenged, fails
+ * or answers a page: the newest existing edition, else null.
  */
 export async function ensureMaOcpfEdition(ctx: RunContext): Promise<MaOcpfEdition | null> {
   const years = maOcpfYears(ctx.today);
   const newest = await newestEdition(ctx, years);
-  const fresh =
-    newest !== null &&
-    IsoDateSchema.safeParse(newest.edition).success &&
-    addDays(newest.edition, MA_OCPF_FRESH_DAYS) >= ctx.today;
-  if (fresh) {
-    ctx.log.info('ma_ocpf.edition', { edition: newest.edition, outcome: 'fresh' });
-    return asEdition(newest);
-  }
-  const written: string[] = [];
-  const files: EditionFile[] = [];
-  let downloaded = 0;
+  const sameDay = newest !== null && newest.edition === ctx.today;
+  const staged: {
+    readonly name: string;
+    readonly partKey: string;
+    readonly objectKey: string;
+    readonly url: string;
+    readonly contentType: string;
+    readonly etag: string | null;
+    readonly lastModified: string | null;
+  }[] = [];
+  const copied: {
+    readonly name: string;
+    readonly objectKey: string;
+    readonly listed: EditionFile;
+  }[] = [];
+  const keptSameDay: EditionFile[] = [];
+  const cleanupParts = async (): Promise<void> => {
+    if (staged.length > 0) {
+      await ctx.bucket.delete(staged.map((item) => item.partKey));
+    }
+  };
   const keep = async (answer: string): Promise<MaOcpfEdition | null> => {
-    await ctx.bucket.delete(written);
+    await cleanupParts();
     ctx.log.info('ma_ocpf.edition', {
       edition: newest?.edition ?? null,
       outcome: 'kept',
@@ -580,50 +590,83 @@ export async function ensureMaOcpfEdition(ctx: RunContext): Promise<MaOcpfEditio
         partKey,
       );
     } catch (error) {
-      await ctx.bucket.delete([partKey, ...written]);
+      await ctx.bucket.delete([partKey, ...staged.map((item) => item.partKey)]);
       throw error;
     }
     if (result.kind === 'not_modified' && newest !== null && listed !== null) {
       await ctx.bucket.delete([partKey]);
-      const old = await ctx.bucket.getStream(
-        bucketKeys.dataset(MA_OCPF_DATASET, newest.edition, name),
-      );
-      if (old === null) {
-        return keep('missing');
+      if (sameDay) {
+        keptSameDay.push(listed);
+      } else {
+        copied.push({ name, objectKey, listed });
       }
-      written.push(objectKey);
-      await ctx.bucket.putStream(objectKey, old.body, old.contentType ?? 'application/zip');
-      files.push(listed);
       continue;
     }
     if (result.kind !== 'ok' || HTML.test(result.contentType ?? '')) {
       await ctx.bucket.delete([partKey]);
       return keep(result.kind === 'ok' ? 'page' : result.kind);
     }
-    const part = await ctx.bucket.getStream(partKey);
-    if (part === null) {
-      return keep('missing');
-    }
-    written.push(objectKey);
-    const stored = await ctx.bucket.putStream(
-      objectKey,
-      part.body,
-      result.contentType ?? 'application/zip',
-    );
-    await ctx.bucket.delete([partKey]);
-    downloaded++;
-    files.push({
+    staged.push({
       name,
+      partKey,
+      objectKey,
       url,
-      sha256: stored.sha256,
-      bytes: stored.bytes,
+      contentType: result.contentType ?? 'application/zip',
       etag: result.etag,
-      last_modified: result.lastModified,
+      lastModified: result.lastModified,
     });
   }
-  if (downloaded === 0) {
+  if (staged.length === 0) {
     return keep('not_modified');
   }
+  const written: string[] = [];
+  const rollback = async (answer: string): Promise<MaOcpfEdition | null> => {
+    await ctx.bucket.delete([...written, ...staged.map((item) => item.partKey)]);
+    ctx.log.info('ma_ocpf.edition', {
+      edition: newest?.edition ?? null,
+      outcome: 'kept',
+      answer,
+    });
+    return asEdition(newest);
+  };
+  const byName = new Map<string, EditionFile>();
+  for (const entry of keptSameDay) {
+    byName.set(entry.name, entry);
+  }
+  for (const item of copied) {
+    if (newest === null) {
+      return rollback('missing');
+    }
+    const old = await ctx.bucket.getStream(
+      bucketKeys.dataset(MA_OCPF_DATASET, newest.edition, item.name),
+    );
+    if (old === null) {
+      return rollback('missing');
+    }
+    written.push(item.objectKey);
+    await ctx.bucket.putStream(item.objectKey, old.body, old.contentType ?? 'application/zip');
+    byName.set(item.name, item.listed);
+  }
+  for (const item of staged) {
+    const part = await ctx.bucket.getStream(item.partKey);
+    if (part === null) {
+      return rollback('missing');
+    }
+    if (!sameDay) written.push(item.objectKey);
+    const stored = await ctx.bucket.putStream(item.objectKey, part.body, item.contentType);
+    await ctx.bucket.delete([item.partKey]);
+    byName.set(item.name, {
+      name: item.name,
+      url: item.url,
+      sha256: stored.sha256,
+      bytes: stored.bytes,
+      etag: item.etag,
+      last_modified: item.lastModified,
+    });
+  }
+  const files = years
+    .map((year) => byName.get(maOcpfZipFile(year)))
+    .filter((entry): entry is EditionFile => entry !== undefined);
   const current = years[years.length - 1] ?? 0;
   const record: EditionRecord = {
     dataset: MA_OCPF_DATASET,
@@ -638,7 +681,11 @@ export async function ensureMaOcpfEdition(ctx: RunContext): Promise<MaOcpfEditio
     record,
     EditionRecordSchema,
   );
-  ctx.log.info('ma_ocpf.edition', { edition: ctx.today, outcome: 'downloaded', downloaded });
+  ctx.log.info('ma_ocpf.edition', {
+    edition: ctx.today,
+    outcome: 'downloaded',
+    downloaded: staged.length,
+  });
   return {
     edition: ctx.today,
     objectKey: bucketKeys.dataset(MA_OCPF_DATASET, ctx.today, maOcpfZipFile(current)),

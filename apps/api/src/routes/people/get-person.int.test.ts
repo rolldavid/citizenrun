@@ -11,6 +11,7 @@ import {
   insertOfficeholder,
   insertPerson,
   insertRateCounter,
+  insertResult,
   insertUser,
   setUserIssues,
 } from '@citizenrun/db/testing';
@@ -126,6 +127,7 @@ describe('GET /v1/people/:idOrSlug', () => {
           jurisdictionName: expect.any(String),
           retiredAt: null,
         },
+        jurisdictionKind: 'county',
         seatLabel: null,
         since: '2021-01-04',
         until: null,
@@ -133,6 +135,7 @@ describe('GET /v1/people/:idOrSlug', () => {
         termEndedOn: null,
         governmentEndedOn: null,
         fieldMeta: {},
+        nameProof: null,
         timezone: null,
         current: true,
         // The office's partisan is not known, so the seat keeps the person's own party (D-944).
@@ -352,14 +355,105 @@ describe('GET /v1/people/:idOrSlug', () => {
     const detail = await detailOf(person.slug);
     expect(detail.candidacies.map((candidacy) => candidacy.id)).toEqual([next.id, past.id]);
     expect(detail.candidacies[0]?.statusHistory).toEqual([
-      { status: 'committee_registered', on: '2027-01-05', sourceUrl: null },
-      { status: 'qualified', on: '2027-03-01', sourceUrl: 'https://example.test/fixture-list' },
+      { status: 'committee_registered', on: '2027-01-05', dayKnown: false, sourceUrl: null },
+      {
+        status: 'qualified',
+        on: '2027-03-01',
+        dayKnown: false,
+        sourceUrl: 'https://example.test/fixture-list',
+      },
     ]);
     expect(detail.candidacies[0]).toMatchObject({
       electionDate: '2027-11-02',
       office: { id: office.id },
       person: { id: person.id },
     });
+  });
+
+  it('a race says whether its office lists its result, by the contest and never by a name', async () => {
+    const { db } = testApp.deps;
+    const person = await insertPerson(db);
+    const office = await insertOffice(db);
+    const other = await insertOffice(db);
+    const raceOn = async (
+      officeId: string,
+      electionDate: string,
+      kind: 'general' | 'primary',
+      party: string | null = null,
+    ): Promise<string> => {
+      const election = await insertElection(db, { officeId, electionDate, kind, party });
+      const race = await insertCandidacy(db, { personId: person.id, electionId: election.id });
+      return race.id;
+    };
+    const counted = await raceOn(office.id, '2025-11-04', 'general');
+    const primary = await raceOn(office.id, '2025-05-06', 'primary', 'democratic');
+    const otherParty = await raceOn(office.id, '2023-05-02', 'primary', 'democratic');
+    const elsewhere = await raceOn(other.id, '2025-11-04', 'general');
+    const upcoming = await raceOn(office.id, '2027-11-02', 'general');
+    const old = await raceOn(office.id, '2003-11-04', 'general');
+    // Each names someone else, or no one: the name says nothing about whose race it was.
+    await insertResult(db, { officeId: office.id, electionDate: '2025-11-04', kind: 'general' });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2025-05-06',
+      kind: 'primary',
+      party: 'democratic',
+    });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2023-05-02',
+      kind: 'primary',
+      party: 'republican',
+    });
+    await insertResult(db, { officeId: office.id, electionDate: '2003-11-04', kind: 'general' });
+    const onFile = async (): Promise<Record<string, boolean>> =>
+      Object.fromEntries(
+        (await detailOf(person.slug)).candidacies.map((race) => [race.id, race.resultOnFile]),
+      );
+    expect(await onFile()).toEqual({
+      [counted]: true,
+      [primary]: true,
+      [otherParty]: false,
+      [elsewhere]: false,
+      [upcoming]: false,
+      [old]: true,
+    });
+    // The office's page lists the ten newest: a result it does not list is no place to lead to.
+    for (let year = 2005; year <= 2019; year += 2) {
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: `${String(year)}-11-05`,
+        kind: 'general',
+      });
+    }
+    expect(await onFile()).toMatchObject({ [counted]: true, [old]: false });
+  });
+
+  it('of two races on one day the one the person is on the ballot for comes first', async () => {
+    const { db } = testApp.deps;
+    // Both ways round, so that no order of the ids can stand in for the rule.
+    for (const statuses of [
+      ['withdrawn', 'on_ballot'],
+      ['on_ballot', 'withdrawn'],
+    ] as const) {
+      const person = await insertPerson(db);
+      const ids: Record<string, string> = {};
+      for (const status of statuses) {
+        const office = await insertOffice(db);
+        const election = await insertElection(db, {
+          officeId: office.id,
+          electionDate: '2027-11-02',
+        });
+        const race = await insertCandidacy(db, {
+          personId: person.id,
+          electionId: election.id,
+          status,
+        });
+        ids[status] = race.id;
+      }
+      const detail = await detailOf(person.slug);
+      expect(detail.candidacies.map((race) => race.id)).toEqual([ids.on_ballot, ids.withdrawn]);
+    }
   });
 
   it('one follower of the person and of its claimed user counts once', async () => {

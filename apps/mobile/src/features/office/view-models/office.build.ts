@@ -282,7 +282,13 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     depth,
     contact: officeContactOf(office, input.now),
     ...winPath,
-    sections: officeSectionsOf({ office, depth, win: winPath.win, run: winPath.run }),
+    sections: officeSectionsOf({
+      office,
+      depth,
+      win: winPath.win,
+      run: winPath.run,
+      now: input.now,
+    }),
     actions: {
       ...runStateFor(office, true),
       following: office.viewer.following,

@@ -26,7 +26,7 @@ import type { LayoutChangeEvent, NativeSyntheticEvent, ViewProps } from 'react-n
 import { PlatformError } from '@/platform/shared';
 
 import { cameraForBounds, isJump } from './camera-ops';
-import { forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
+import { changesView, forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
 import type { PinnedTransitions } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import type {
@@ -226,8 +226,8 @@ function quietly(call: () => unknown): void {
 
 /**
  * Rendered features of the given layers, one query per id in the order given, so the joined list is topmost
- * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. Any failure
- * gives no features.
+ * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. null after
+ * any failure.
  */
 async function queryLayers(
   view: MapRef,
@@ -236,7 +236,7 @@ async function queryLayers(
   at: ScreenPoint | 'center' | 'viewport',
   layerIds: readonly string[],
   radius: number,
-): Promise<MapFeature[]> {
+): Promise<MapFeature[] | null> {
   const specs = new Map(forPhones(layers).map((spec) => [spec.id, spec]));
   const found: MapFeature[] = [];
   try {
@@ -263,15 +263,31 @@ async function queryLayers(
       for (const feature of features) found.push(toFeature(feature, spec));
     }
   } catch {
-    return [];
+    return null;
   }
   return found;
 }
 
+/** How long the view stays whole before it counts as settled: a change just handed over is drawn by then. */
+const SETTLE_MS = 250;
+/** How often a caller that shows the view as empty is told to look again, while frames are drawn. */
+const LOOK_AGAIN_MS = 1000;
+
 type Live = {
   onStatus: (status: MapStatus) => void;
   onPress: ((hit: MapHit) => void) | undefined;
+  onMoveStart: (() => void) | undefined;
   onCameraIdle: ((camera: MapCamera) => void) | undefined;
+  /** Whether a gesture or an animated move is under way: no view is settled until it ends. */
+  moving: boolean;
+  onSettled: (() => void) | undefined;
+  /** Whether something changed since the view was last reported as settled. */
+  unsettled: boolean;
+  settling: ReturnType<typeof setTimeout> | null;
+  /** The caller shows the view as empty and wants it looked at again (`settleAgain`). */
+  settleAgain: boolean;
+  /** Whether the wait under way is only for that: a change ends it, or the view before it would be read. */
+  lookingAgain: boolean;
   layers: readonly MapLayerSpec[];
   interactiveLayerIds: readonly string[];
   size: { width: number; height: number };
@@ -308,7 +324,14 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   const live = useRef<Live>({
     onStatus,
     onPress: props.onPress,
+    onMoveStart: props.onMoveStart,
     onCameraIdle: props.onCameraIdle,
+    moving: false,
+    onSettled: props.onSettled,
+    unsettled: true,
+    settling: null,
+    settleAgain: props.settleAgain ?? false,
+    lookingAgain: false,
     layers,
     interactiveLayerIds,
     size,
@@ -319,7 +342,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   useEffect(() => {
     live.current.onStatus = onStatus;
     live.current.onPress = props.onPress;
+    live.current.onMoveStart = props.onMoveStart;
     live.current.onCameraIdle = props.onCameraIdle;
+    live.current.onSettled = props.onSettled;
+    live.current.settleAgain = props.settleAgain ?? false;
     live.current.layers = layers;
     live.current.interactiveLayerIds = interactiveLayerIds;
     live.current.size = size;
@@ -376,7 +402,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       },
       async queryRenderedFeatures(at, layerIds, radius = 0) {
         const view = mapRef.current;
-        if (view === null) return [];
+        if (view === null) return null;
         return queryLayers(view, live.current.size, live.current.layers, at, layerIds, radius);
       },
       flyTo(target, opts) {
@@ -449,7 +475,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
   const onStyleLoaded = (): void => {
     live.current.styleLoaded = true;
-    live.current.onStatus({ kind: 'ready', styleErrors: 0 });
+    live.current.onStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
   };
 
   const onLoadFailed = (): void => {
@@ -461,24 +487,77 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
   // A press reports the interactive features under it, also none: an empty press clears the selection.
   const onMapPress = (event: NativeSyntheticEvent<PressEvent>): void => {
+    // iOS reports no end of a flight that a touch stopped. A press comes only from a map at rest.
+    live.current.moving = false;
     if (live.current.onPress === undefined) return;
     const point: ScreenPoint = { x: event.nativeEvent.point[0], y: event.nativeEvent.point[1] };
     const lngLat = lngLatOf(event.nativeEvent.lngLat);
     const view = mapRef.current;
     const layerIds = live.current.interactiveLayerIds;
-    const features: Promise<readonly MapFeature[]> =
+    const features: Promise<readonly MapFeature[] | null> =
       view === null || layerIds.length === 0
         ? Promise.resolve([])
         : queryLayers(view, live.current.size, live.current.layers, point, layerIds, 0);
     void features.then((found) => {
-      live.current.onPress?.({ point, lngLat, features: found });
+      live.current.onPress?.({ point, lngLat, features: found ?? [] });
     });
+  };
+
+  const onRegionWillChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
+    const { animated, userInteraction } = event.nativeEvent;
+    // Neither: a jump or another size of the map, over at once. Android reports a drag twice.
+    if (live.current.moving || !(animated || userInteraction)) return;
+    live.current.moving = true;
+    stopSettling();
+    live.current.onMoveStart?.();
   };
 
   const onRegionDidChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
     const { center, zoom, bounds } = event.nativeEvent;
+    live.current.moving = false;
+    live.current.unsettled = true;
+    if (live.current.lookingAgain) stopSettling();
     live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
   };
+
+  // A frame is whole when every tile it wants is drawn. Whole frames go on while a layer animates, as
+  // the pulse does, so the first one after a change starts the wait and later ones do not put it off.
+  const stopSettling = (): void => {
+    const { current } = live;
+    if (current.settling !== null) clearTimeout(current.settling);
+    current.settling = null;
+    current.lookingAgain = false;
+  };
+  const onPartFrame = (): void => {
+    live.current.unsettled = true;
+    stopSettling();
+  };
+  const onWholeFrame = (): void => {
+    const { current } = live;
+    if (current.moving || current.settling !== null) return;
+    if (!current.unsettled && !current.settleAgain) return;
+    current.lookingAgain = !current.unsettled;
+    current.settling = setTimeout(
+      () => {
+        const wanted = !current.lookingAgain || current.settleAgain;
+        current.settling = null;
+        current.lookingAgain = false;
+        if (!wanted) return;
+        current.unsettled = false;
+        current.onSettled?.();
+      },
+      current.lookingAgain ? LOOK_AGAIN_MS : SETTLE_MS,
+    );
+  };
+  const drawnLayers = useRef(layers);
+  useEffect(() => {
+    if (changesView(drawnLayers.current, layers)) {
+      live.current.unsettled = true;
+      stopSettling();
+    }
+    drawnLayers.current = layers;
+  }, [layers]);
+  useEffect(() => stopSettling, []);
 
   // The library's own words are English whatever the app's language. They are hidden with everything
   // in its view, so not where that view holds the credit's button.
@@ -518,7 +597,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         {...(quiet ? HIDDEN_FROM_READER : {})}
         {...(renderMode === 'composited' ? { androidView: 'texture' as const } : {})}
         onPress={onMapPress}
+        onRegionWillChange={onRegionWillChange}
         onRegionDidChange={onRegionDidChange}
+        onDidFinishRenderingFrame={onPartFrame}
+        onDidFinishRenderingFrameFully={onWholeFrame}
         onDidFinishLoadingStyle={onStyleLoaded}
         onDidFailLoadingMap={onLoadFailed}
         ref={mapRef}
@@ -581,6 +663,7 @@ export const map: MapModule = {
   Surface,
   Marker,
   hoverSupported: false,
+  knowsEmptyViews: false,
   keyboardSupported: false,
   ownAttribution: true,
   preload: () => Promise.resolve(),

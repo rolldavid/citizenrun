@@ -376,6 +376,7 @@ function candidacyOf(number: number, summary: OfficeSummary, who: PersonSummary)
       {
         status: 'filed',
         on: '2026-11-12',
+        dayKnown: true,
         sourceUrl: 'https://example.test/fixture-county/filings',
       },
     ],

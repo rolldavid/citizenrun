@@ -9,7 +9,7 @@ import { Button } from '@/ui/components/button';
 import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
-import type { SourceEntry } from '@/ui/present';
+import type { SheetSource } from '@/ui/present';
 
 import { FieldReportSheet } from './field-report-sheet';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -30,7 +30,7 @@ export type OfficeSheetsProps = {
   children: ReactNode;
 };
 
-type Shown = { title: string; sources: readonly SourceEntry[] };
+type Shown = { title: string; sources: readonly SheetSource[] };
 
 const NOTHING_SHOWN: Shown = { title: '', sources: [] };
 

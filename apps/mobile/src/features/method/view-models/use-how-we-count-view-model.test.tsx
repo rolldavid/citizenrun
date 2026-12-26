@@ -54,6 +54,7 @@ const METHOD: MoneyMethod = {
     shortListSpendingMinCents: 1_000_000,
     typeBreakdownMinBp: 500,
   },
+  places: [],
   platforms: [{ key: 'fec:C00000101', name: 'Fixture Platform A', basis: 'A fixture basis.' }],
   filersByStatus: [{ cycle: 2026, line: 'line23', status: 'reconciled', count: 412 }],
   notShown: [],

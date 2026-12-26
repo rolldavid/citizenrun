@@ -56,7 +56,7 @@ export const FilingsReportSchema = z.strictObject({
     z.strictObject({
       source: SlugSchema,
       state: StateCodeSchema,
-      outcome: z.enum(['full', 'not_modified', 'none']),
+      outcome: z.enum(['full', 'partial', 'not_modified', 'none']),
       reason: z.string().max(40).nullable(),
       rows: count,
       new_keys: count,

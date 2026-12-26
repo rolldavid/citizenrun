@@ -420,9 +420,90 @@ export async function moneyScopeRows(
   return new Map(rows.map((row) => [row.scope, row]));
 }
 
+/**
+ * The newest period of each given scope that a holder of, or a candidate for, an office filed for that
+ * office, by office id. One statement, by the people of the offices: the periods have no index by office.
+ */
+export async function officeLocalPeriods(
+  db: Db | Tx,
+  input: { officeIds: readonly string[]; scopes: readonly string[] },
+): Promise<Map<string, { scope: string; cycle: number }[]>> {
+  const out = new Map<string, { scope: string; cycle: number }[]>();
+  if (input.officeIds.length === 0 || input.scopes.length === 0) {
+    return out;
+  }
+  // index: officeholders_office, elections_contest_key, candidacies_election, money_person_cycles_person_key
+  const rows = await db.execute<{ office_id: string; scope: string; cycle: number }>(
+    sql`with o as (select unnest(${sql.param([...new Set(input.officeIds)])}::uuid[]) as id),
+             p as (select o.id, oh.person_id from o join officeholders oh on oh.office_id = o.id
+                   union
+                   select o.id, c.person_id from o join elections e on e.office_id = o.id
+                     join candidacies c on c.election_id = e.id)
+        select p.id as office_id, m.scope, max(m.cycle)::int as cycle
+        from p join money_person_cycles m on m.person_id = p.person_id and m.office_id = p.id
+        where m.scope = any(${sql.param([...input.scopes])}::text[])
+        group by p.id, m.scope`,
+    'objects',
+  );
+  for (const { office_id: id, scope, cycle } of rows) {
+    out.set(id, [...(out.get(id) ?? []), { scope, cycle }]);
+  }
+  return out;
+}
+
 /** The federal money scope, or null before a money bundle is loaded. */
 export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
   return moneyScopeRow(db, 'federal');
+}
+
+/** A loaded money scope as the method page lists it. */
+export type MoneyPlaceRead = {
+  scope: string;
+  /** The periods with a report or a spending file loaded, newest first. */
+  cycles: number[];
+  /** The last day a summary of the scope covers: its own date, else the greatest of its periods. */
+  through: string | null;
+  checkedAt: string;
+  officialHosts: string[] | null;
+  siteUrl: string | null;
+};
+
+/**
+ * Every loaded money scope with its periods, dates and site, by scope. A scope also names the
+ * two-year period that has just begun: until a report or a spending file of it is loaded, it is no
+ * period of the place.
+ */
+export async function moneyPlaces(db: Db | Tx): Promise<MoneyPlaceRead[]> {
+  // A few dozen rows, one per money scope: a full read is the plan.
+  const rows = await db.execute<MoneyPlaceRead>(
+    sql`select s.scope,
+               array(
+                 select (p ->> 'cycle')::int from jsonb_array_elements(s.periods) p
+                 where p ->> 'summary_through' is not null or p ->> 'spending_through' is not null
+                 order by 1 desc
+               ) as cycles,
+               coalesce(s.through::text, (
+                 select max(p ->> 'summary_through') from jsonb_array_elements(s.periods) p
+               )) as through,
+               to_char(s.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
+               s.official_hosts as "officialHosts", s.state_site_url as "siteUrl"
+        from money_scopes s
+        order by s.scope collate "C"`,
+    'objects',
+  );
+  return [...rows];
+}
+
+/** The money scopes that at least one person has a person-cycle in. */
+export async function moneyScopesWithPeople(db: Db | Tx): Promise<ReadonlySet<string>> {
+  // No index leads with the scope, so a scope with nobody costs a full read. A caller keeps the
+  // answer for a load.
+  const rows = await db.execute<{ scope: string }>(
+    sql`select s.scope from money_scopes s
+        where exists (select 1 from money_person_cycles c where c.scope = s.scope)`,
+    'objects',
+  );
+  return new Set(rows.map((row) => row.scope));
 }
 
 /** The money scopes in which a person has a person-cycle, each once, in text order. */
@@ -514,17 +595,24 @@ export async function stateReceiptsThroughLinks(
   }));
 }
 
-/** A period in which a link to one of the person's own campaign filers is held or withdrawn. */
+/** A period whose figures are not all shown: a filer link in dispute, or itemised gifts of too few people. */
 export type DisputedPeriodRow = {
   personId: string;
   scope: string;
   cycle: number;
+  /** True when a link to one of the person's own campaign filers is held or withdrawn. */
+  disputed: boolean;
   /** True when it is a link outside spending is found through: a candidate's or a state filer's. */
   outside: boolean;
+  /** True when one of the links is under a hold; false when each is only withdrawn or replaced. */
+  held: boolean;
+  /** The itemised gifts: made by fewer than five people, or by people the source gives no count of. */
+  givers: 'few' | 'not_counted' | null;
 };
 
 /**
- * The periods of the people in the scopes whose own campaign links are in dispute: a candidate, a
+ * The periods of the people in the scopes whose itemised gifts came from fewer than five people or
+ * from people nobody counted, and those whose own campaign links are in dispute: a candidate, a
  * campaign committee or a state filer link under a hold or an override in force. One statement
  * whatever the number of people, scopes and periods.
  */
@@ -535,10 +623,15 @@ export async function disputedMoneyPeriods(
   if (q.personIds.length === 0 || q.scopes.length === 0) {
     return [];
   }
-  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target
+  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target,
+  // money_category_breakdowns_person
   return db.execute<DisputedPeriodRow>(
-    sql`select l.person_id as "personId", l.scope, l.cycle,
-               bool_or(l.filer_kind <> 'fec_committee') as outside
+    sql`select l.person_id as "personId", l.scope, l.cycle, true as disputed,
+               bool_or(l.filer_kind <> 'fec_committee') as outside,
+               bool_or(exists (select 1 from record_holds h
+                               where h.status = 'active' and h.target_type = 'finance_link'
+                                 and h.target_key = l.source_key)) as held,
+               null::text as givers
         from finance_filer_links l
         where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
           and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
@@ -549,7 +642,15 @@ export async function disputedMoneyPeriods(
             or exists (select 1 from record_overrides o
                        where o.status = 'active' and o.target_type = 'finance_link'
                          and o.target_key = l.source_key))
-        group by l.person_id, l.scope, l.cycle`,
+        group by l.person_id, l.scope, l.cycle
+        union all
+        select b.person_id, b.scope, b.cycle, false, false, false,
+               case b.withheld when 'few_contributors' then 'few' else 'not_counted' end
+        from money_category_breakdowns b
+        where b.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
+          and b.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
+          and b.subject_kind = 'person' and b.givers = 'individuals'
+          and b.withheld is not null`,
     'objects',
   );
 }
@@ -878,9 +979,8 @@ export async function newestMoneyBundle(
 }
 
 /**
- * A state lobbying row as the funding reads send it (T-state_lobbying_rows), with its scope's
- * `money_scopes.official_hosts` (null when the scope has no row) for the link check. The filed
- * spellings (`employer_names_as_filed`) are never read here.
+ * A state lobbying row as the funding reads send it (T-state_lobbying_rows). The filed spellings
+ * (`employer_names_as_filed`) are never read here.
  */
 export type StateLobbyingRead = {
   key: string;
@@ -898,7 +998,6 @@ export type StateLobbyingRead = {
   crossCheckCents: number | null;
   sourceUrl: string;
   checkedAt: string;
-  officialHosts: string[] | null;
 };
 
 type StateLobbyingDbRow = Omit<
@@ -917,8 +1016,7 @@ const STATE_LOBBYING_COLUMNS = sql`r.source_key as key, r.scope::text as scope, 
   r.expenses_cents::float8 as "expensesCents", r.amount_cents::float8 as "amountCents",
   r.amount_text as "amountText", r.cross_check as "crossCheck",
   r.cross_check_cents::float8 as "crossCheckCents", r.source_url as "sourceUrl",
-  to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
-  s.official_hosts as "officialHosts"`;
+  to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt"`;
 
 function stateLobbyingOf(row: StateLobbyingDbRow): StateLobbyingRead {
   return {
@@ -930,18 +1028,16 @@ function stateLobbyingOf(row: StateLobbyingDbRow): StateLobbyingRead {
   };
 }
 
-/** A person's official rows (`official_employment`, `official_benefit`) in one state scope, newest year first, then key. */
+/** A person's official rows (`official_employment`, `official_benefit`) of every state, newest year first, then key. */
 export async function stateLobbyingForPerson(
   db: Db | Tx,
   personId: string,
-  scope: string,
 ): Promise<StateLobbyingRead[]> {
-  // index: state_lobbying_rows_person, money_scopes_scope_key
+  // index: state_lobbying_rows_person
   const rows = await db.execute<StateLobbyingDbRow>(
     sql`select ${STATE_LOBBYING_COLUMNS}
         from state_lobbying_rows r
-        left join money_scopes s on s.scope = r.scope::text
-        where r.person_id = ${personId}::uuid and r.scope = ${scope}
+        where r.person_id = ${personId}::uuid
           and r.kind in ('official_employment', 'official_benefit')
         order by r.year desc, r.source_key`,
     'objects',
@@ -954,11 +1050,10 @@ export async function stateLobbyingForEntity(
   db: Db | Tx,
   entityId: string,
 ): Promise<StateLobbyingRead[]> {
-  // index: state_lobbying_rows_entity, money_scopes_scope_key
+  // index: state_lobbying_rows_entity
   const rows = await db.execute<StateLobbyingDbRow>(
     sql`select ${STATE_LOBBYING_COLUMNS}
         from state_lobbying_rows r
-        left join money_scopes s on s.scope = r.scope::text
         where r.entity_id = ${entityId}::uuid and r.kind = 'employer_year'
         order by r.year desc, r.scope, r.source_key`,
     'objects',
@@ -985,6 +1080,8 @@ export type SpendingLineRead = {
   sourceUrl: string;
   /** The line's payments to individuals as one total; null when not stored or under the floor. */
   individualPayeesCents: number | null;
+  /** True when the line paid at least one individual and fewer than five. */
+  individualPayeesFew: boolean;
 };
 
 /**
@@ -1027,7 +1124,8 @@ export async function spendingLinesOf(
                l.second_source_cents::float8 as "secondSourceCents",
                l.totals_agreement as "totalsAgreement", l.through::text as through,
                l.source_url as "sourceUrl",
-               l.individual_payees_cents::float8 as "individualPayeesCents"
+               l.individual_payees_cents::float8 as "individualPayeesCents",
+               l.individual_payees_few as "individualPayeesFew"
         from f
         join money_spending_lines l on l.cycle = f.cycle and ${reach}
         order by l.cycle, 3, l.source_key`,

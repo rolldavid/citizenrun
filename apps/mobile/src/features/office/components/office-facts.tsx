@@ -12,6 +12,7 @@ import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import type { DisplayValue } from '@/ui/display-value';
 import type { IconName } from '@/ui/icons';
+import { isShortValue } from '@/ui/short-value';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
@@ -22,6 +23,7 @@ const WIDE: ReadonlySet<string> = new Set([
   'payMaxCents',
   'payChangeNote',
   'whereToFile',
+  'eligibility',
   'cashOnHandCents',
 ]);
 
@@ -38,6 +40,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   filingFeeCents: 'coins',
   signaturesRequired: 'edit',
   whereToFile: 'pin',
+  eligibility: 'check',
   electionDate: 'calendar',
   seatsUpNext: 'people',
   costToRunCents: 'coins',
@@ -68,20 +71,21 @@ const CAPTION: ViewStyle = { marginTop: space.x1 };
 
 /**
  * The facts of a section as tiles, two to a row, in the order given (D-907). A fact keeps its
- * label, its value, its name and its id; one whose value is a sentence takes a whole row. A fact
+ * label, its value, its name and its id; one whose value is a sentence takes a whole row, and more
+ * than a short value stands in the type of running text. A fact
  * with a proof opens its footing, and carries the one caption that says it is worked out, disputed
  * or past its target (D-945).
  */
 export function FactGrid({ rows }: { rows: readonly Fact[] }): JSX.Element {
   return (
     <FactTiles>
-      {rows.map(({ key, mark, proof, ...row }) => (
+      {rows.map(({ key, line, mark, proof, ...row }) => (
         <FactTile
           key={key}
           {...row}
           icon={ICONS[key] ?? null}
-          valueRole="heading"
-          line={null}
+          valueRole={isShortValue(row.value.text, 'tile') ? 'heading' : 'body'}
+          line={line ?? null}
           mark={mark ?? null}
           proof={proof ?? null}
           form={WIDE.has(key) ? 'wide' : 'plain'}

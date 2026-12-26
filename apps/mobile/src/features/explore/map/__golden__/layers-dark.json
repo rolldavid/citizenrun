@@ -51,7 +51,7 @@
     "layout": {},
     "paint": {
       "fill-color": "#055A5E",
-      "fill-opacity": 1
+      "fill-opacity": 0
     },
     "webOnly": false
   },
@@ -124,7 +124,7 @@
     "layout": {},
     "paint": {
       "fill-color": "#783D5A",
-      "fill-opacity": 1
+      "fill-opacity": 0
     },
     "webOnly": false
   },
@@ -196,7 +196,7 @@
     "layout": {},
     "paint": {
       "fill-color": "#2A5B2D",
-      "fill-opacity": 1
+      "fill-opacity": 0
     },
     "webOnly": false
   },
@@ -268,7 +268,7 @@
     "layout": {},
     "paint": {
       "fill-color": "#0F547B",
-      "fill-opacity": 1
+      "fill-opacity": 0
     },
     "webOnly": false
   },
@@ -338,6 +338,7 @@
     "maxzoom": null,
     "filter": null,
     "layout": {
+      "visibility": "visible",
       "line-join": "miter",
       "line-cap": "butt"
     },
@@ -570,6 +571,48 @@
     "paint": {
       "line-color": "#F2F4FF",
       "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-places-local-line",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "city",
+        "township"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
+    },
+    "paint": {
+      "line-color": "#A9AFD0",
+      "line-width": 0.75,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
     },
     "webOnly": false
   },
@@ -820,6 +863,47 @@
     "webOnly": false
   },
   {
+    "id": "cr-places-county-line",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "county"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
+    },
+    "paint": {
+      "line-color": "#A9AFD0",
+      "line-width": 1.25,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
     "id": "cr-county-casing",
     "type": "line",
     "source": "cr-districts-county",
@@ -1018,6 +1102,47 @@
     "paint": {
       "line-color": "#F2F4FF",
       "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-places-state-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "coalesce",
+        [
+          "get",
+          "kind"
+        ],
+        ""
+      ],
+      [
+        "",
+        "state"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
+    },
+    "paint": {
+      "line-color": "#A9AFD0",
+      "line-width": 2,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
     },
     "webOnly": false
   },

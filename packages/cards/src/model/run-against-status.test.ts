@@ -63,6 +63,10 @@ describe('run-against status', () => {
   it('open seat comes first', () => {
     const data = dataWith({ openSeat: 'vacant' }, { contested: false });
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe('Open seat');
+    const likely = dataWith({ openSeat: 'not_running' }, { contested: false });
+    expect(buildRunAgainstModel(likely, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
+      'Likely open seat',
+    );
     // The holder sentence already says "Open seat."; the status adds no sentence.
     expect(altTextSentences(data, t, FIXTURE_CTX)).not.toContain('Nobody ran in 2024.');
   });

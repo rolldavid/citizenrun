@@ -157,19 +157,31 @@ describe('the claimed state', () => {
   }
 
   it('claimedFor returns null for an unclaimed user', () => {
-    expect(claimedFor(fixtureUserProfile({ claimedPerson: null }), DANA)).toBeNull();
-    expect(claimedFor(null, DANA)).toBeNull();
+    expect(claimedFor(fixtureUserProfile({ claimedPerson: null }), DANA, NOW)).toBeNull();
+    expect(claimedFor(null, DANA, NOW)).toBeNull();
   });
 
-  it("claimedFor reads the newest candidacy's status", () => {
-    expect(claimedFor(CLAIMED, withStatuses(['qualified', 'lost']))).toEqual({
+  const NOW = new Date('2026-08-01T12:00:00.000Z');
+
+  it("claimedFor reads the status of the race stood in now, else the newest one's", () => {
+    expect(claimedFor(CLAIMED, withStatuses(['qualified', 'lost']), NOW)).toEqual({
       href: '/c/dana-okafor',
       currentStatus: 'qualified',
     });
+    const [first] = DANA.candidacies;
+    if (first === undefined) throw new Error('the fixture has a candidacy');
+    const races = [
+      { ...first, status: 'committee_registered' as const, electionDate: '2030-11-05' },
+      { ...first, status: 'on_ballot' as const, electionDate: '2026-11-03' },
+    ];
+    const both = { ...DANA, candidacies: races };
+    expect(claimedFor(CLAIMED, both, NOW)?.currentStatus).toBe('on_ballot');
+    const after = new Date('2027-02-01T12:00:00.000Z');
+    expect(claimedFor(CLAIMED, both, after)?.currentStatus).toBe('committee_registered');
   });
 
   it('claimedFor has no status before the person loads or without a candidacy', () => {
-    expect(claimedFor(CLAIMED, null)?.currentStatus).toBeNull();
-    expect(claimedFor(CLAIMED, withStatuses([]))?.currentStatus).toBeNull();
+    expect(claimedFor(CLAIMED, null, NOW)?.currentStatus).toBeNull();
+    expect(claimedFor(CLAIMED, withStatuses([]), NOW)?.currentStatus).toBeNull();
   });
 });

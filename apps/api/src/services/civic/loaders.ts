@@ -1,9 +1,16 @@
-import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
+import {
+  electionStandsAloneSql,
+  officeSummaryRows,
+  personTakenDown,
+  personToolsStateSql,
+} from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
+  addressOf,
   BallotTrackSchema,
   civicId,
   displayPersonName,
+  effectiveHourlyCents,
   electoralVotesToWin,
   FALLBACK_TIME_ZONE,
   fieldFamily,
@@ -12,8 +19,13 @@ import {
   isElectoralOfficeType,
   isNearDeadline,
   localDateTimeIn,
+  nextVoteOf,
   roundDiv,
   roundHalfAwayFromZero,
+  sendableAddress,
+  statedFiledOn,
+  statusDayKnown,
+  termPayCents,
   toFieldMeta,
   toPartyLabel,
 } from '@citizenrun/shared';
@@ -49,7 +61,7 @@ import { officePayForReader } from '../../lib/day-pay.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { filingStatusFor, officeFilingStatus } from '../offices/filing-status.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
-import { headlineTrackOf, newerRetentionOf, turnoutRateBp } from '../offices/win-path.ts';
+import { headlineTrackOf, newerRetentionOf, statedTurnoutBp } from '../offices/win-path.ts';
 import { buildWinLineMoney } from '../offices/win-path-money.ts';
 import type { HolderUpNextRef } from '../offices/win-path-money.ts';
 import { buildWinLineRecord } from '../offices/win-path-record.ts';
@@ -147,19 +159,6 @@ function outlineOf(row: OfficeSummaryRow): OfficeSummary['outline'] {
   return { svg: row.districtOutlineSvg, bbox: [minX, minY, maxX, maxY] };
 }
 
-function openSeatOf(row: OfficeSummaryRow): OfficeSummary['openSeat'] {
-  if (row.vacantSeatsUpNext !== null && row.vacantSeatsUpNext >= 1) {
-    return 'vacant';
-  }
-  if (row.upNextTermLimited === true) {
-    return 'term_limited';
-  }
-  if (row.upNextNotRunning === true) {
-    return 'not_running';
-  }
-  return null;
-}
-
 /** The newest general result (L-office-summary step 8b); null when the office has none. */
 function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
   if (row.lastResultId === null || row.lastResultElectionDate === null) {
@@ -180,7 +179,7 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
         : null,
     contested: row.lastResultContested,
     certified: row.lastResultCertified ?? false,
-    sourceUrl: row.lastResultSourceUrl,
+    sourceUrl: sendableAddress(row.lastResultSourceUrl),
     checkedAt: row.lastResultCheckedAt,
     ...turnoutOf(total, row),
   };
@@ -203,15 +202,16 @@ function turnoutOf(
   const denominator = row.lastResultTurnoutDenominator;
   const conflict = row.lastResultTurnoutConflict;
   return {
+    // A share of either of two counts that differ would look exact.
     turnoutRate:
-      totalVotes !== null && denominator !== null && denominator > 0
+      conflict === null && totalVotes !== null && denominator !== null && denominator > 0
         ? roundHalfAwayFromZero((100 * totalVotes) / denominator, 1)
         : null,
     turnoutBasis: row.lastResultTurnoutBasis,
     turnoutDenominator: denominator,
     turnoutAsOf: row.lastResultTurnoutAsOf,
     turnoutPopulationYear: row.lastResultTurnoutPopulationYear,
-    turnoutSourceUrl: row.lastResultTurnoutSourceUrl,
+    turnoutSourceUrl: sendableAddress(row.lastResultTurnoutSourceUrl),
     turnoutConflict:
       conflict === null
         ? null
@@ -219,7 +219,7 @@ function turnoutOf(
             registered: conflict.registered,
             basis: conflict.basis,
             asOf: conflict.asOf,
-            sourceUrl: conflict.sourceUrl,
+            sourceUrl: sendableAddress(conflict.sourceUrl),
           },
   };
 }
@@ -269,7 +269,7 @@ function electoralLastOf(
   let sourceUrl: string | null = null;
   let checkedAt: string | null = null;
   for (const contest of parsed.data) {
-    sourceUrl ??= contest.source_url;
+    sourceUrl ??= sendableAddress(contest.source_url);
     if (contest.checked_at !== null && (checkedAt === null || contest.checked_at > checkedAt)) {
       checkedAt = contest.checked_at;
     }
@@ -369,7 +369,10 @@ export function winLineOf(
       yesPoints: retention.yesPoints,
       certified: retention.certified,
     };
-    const rateBp = turnoutRateBp(retention.totalVotes, row.retentionTurnoutDenominator);
+    const rateBp = statedTurnoutBp(retention.totalVotes, {
+      denominator: row.retentionTurnoutDenominator,
+      conflict: row.retentionTurnoutConflict,
+    });
     turnout =
       rateBp === null || row.retentionTurnoutBasis === null
         ? null
@@ -391,7 +394,10 @@ export function winLineOf(
         certified: general.certified,
       };
     }
-    const rateBp = turnoutRateBp(general.totalVotes, general.turnoutDenominator);
+    const rateBp = statedTurnoutBp(general.totalVotes, {
+      denominator: general.turnoutDenominator,
+      conflict: general.turnoutConflict,
+    });
     turnout =
       result === null || rateBp === null || general.turnoutBasis === null
         ? null
@@ -493,6 +499,18 @@ function toOfficeSummary(
     },
     input.now,
   );
+  const nextVote = nextVoteOf(
+    row.comingElections.map(({ electionDate, kind, proof }) => ({
+      electionDate,
+      kind,
+      electionDateMeta: storedProof(input.ctx, proof, 'election_date', {
+        family: fieldFamily('elections', 'election_date'),
+        now: input.now,
+      }),
+    })),
+    localDateTimeIn(zone, input.now).date,
+    row.endedOn,
+  );
   // The office of a government that ended has no election to file for (D-1111).
   const filingStatus = row.endedOn === null ? status : 'no_election';
   // An open filing window shortens the target of the registrations family (PIPE-freshness).
@@ -508,6 +526,7 @@ function toOfficeSummary(
       ['payMaxCents', 'pay_max_cents', row.payMaxCents],
       ['payMinCents', 'pay_min_cents', payMinCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
+      ['termYears', 'term_years', row.termYears],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
     { table: 'offices', now: input.now, windowOpen },
@@ -579,7 +598,7 @@ function toOfficeSummary(
       name: row.jurisdictionName,
       kind: row.jurisdictionKind,
       state: row.jurisdictionState,
-      website: row.jurisdictionWebsite,
+      website: sendableAddress(row.jurisdictionWebsite),
       timezone: zone,
     },
     district: {
@@ -610,6 +629,9 @@ function toOfficeSummary(
     payMinAnnualCents: payMinCents === null ? null : row.payMinAnnualCents,
     // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
     paySort: { cents: row.paySortCents, basis: row.paySortBasis },
+    // From the pay shown, as J-score.offices stores them for the orders by them.
+    termPayCents: termPayCents(row.payAnnualCents, row.termYears),
+    effectiveHourlyCents: effectiveHourlyCents(row.payAnnualCents, row.hoursPerWeek),
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,
@@ -633,6 +655,14 @@ function toOfficeSummary(
       next === null
         ? null
         : { id: next.id, electionDate: next.electionDate, kind: next.kind, party: next.party },
+    nextVote:
+      nextVote === null
+        ? null
+        : {
+            electionDate: nextVote.electionDate,
+            kind: nextVote.kind,
+            expected: nextVote.electionDateMeta?.derived !== undefined,
+          },
     filingDeadline,
     filingStatus,
     headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,
@@ -642,7 +672,7 @@ function toOfficeSummary(
     featuredHolderTermEnd,
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
-    openSeat: row.endedOn === null ? openSeatOf(row) : null,
+    openSeat: row.openSeat,
     lastResult: lastResultOf(row),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
@@ -765,7 +795,11 @@ export async function loadOfficeSummaryEntries(
 
 /** The money and record items of a page of win lines: one call of each builder (D-948); none without the dependencies. */
 async function winLineItems(
-  built: ReadonlyArray<{ row: OfficeSummaryRow; holder: HolderUpNextRef | null }>,
+  built: ReadonlyArray<{
+    row: OfficeSummaryRow;
+    summary: Pick<OfficeSummary, 'level'>;
+    holder: HolderUpNextRef | null;
+  }>,
   input: OfficeSummaryReadInput,
 ): Promise<{
   money: ReadonlyMap<string, OfficeWinLine['money']>;
@@ -778,16 +812,21 @@ async function winLineItems(
   const publicPage = input.publicPage ?? false;
   // The viewer's issues come with the summary statement (step 8c); a public page has no viewer.
   const viewerIssueIds = publicPage ? [] : (built[0]?.row.viewerIssueIds ?? []);
-  const offices = built.map(({ row, holder }) => ({
+  const offices = built.map(({ row, summary, holder }) => ({
     officeId: row.id,
     state: row.state,
     officeTypeId: row.officeTypeId,
+    level: summary.level,
     holder,
   }));
   const [money, record] = await Promise.all([
     buildWinLineMoney(deps, { offices, publicPage, now: input.now }),
     buildWinLineRecord(deps, {
-      offices: offices.map(({ officeId, holder }) => ({ officeId, holder })),
+      offices: offices.map(({ officeId, officeTypeId, holder }) => ({
+        officeId,
+        officeTypeId,
+        holder,
+      })),
       viewerIssueIds,
       publicPage,
       now: input.now,
@@ -925,7 +964,7 @@ function toFilingTrack(
     } else {
       // A column with no entry of its own shares the track's proof (T-filing_tracks).
       fieldMeta[wireKey] = {
-        sourceUrl: track.source_url,
+        ...addressOf(track.source_url),
         quote: track.quote,
         confidence: track.confidence,
         checkedAt: track.checked_at,
@@ -949,7 +988,7 @@ function toFilingTrack(
     signatures: track.signatures,
     whereToFile: track.where_to_file,
     basis: track.basis,
-    sourceUrl: track.source_url,
+    sourceUrl: sendableAddress(track.source_url),
     quote: track.quote,
     ruleCitation: track.rule_citation,
     confidence: track.confidence,
@@ -968,7 +1007,7 @@ function toConflict(item: StoredConflict): NonNullable<ElectionView['deadlineCon
     },
     scraped: {
       value: item.scraped?.value ?? null,
-      sourceUrl: item.scraped?.source_url ?? null,
+      sourceUrl: sendableAddress(item.scraped?.source_url ?? null),
       quote: item.scraped?.quote ?? null,
       checkedAt: item.scraped?.checked_at ?? null,
     },
@@ -1187,7 +1226,7 @@ export async function loadResultViews(
               winner: candidate.winner,
             })),
       certified: row.certified,
-      sourceUrl: row.sourceUrl,
+      sourceUrl: sendableAddress(row.sourceUrl),
       checkedAt: row.checkedAt,
       retention: retentionOf(row),
     });
@@ -1322,7 +1361,7 @@ function toElectorContestView(
     candidates: electorCandidatesOf(row.candidates, ctx),
     certified: row.certified,
     ballotAccess: ballotAccessOf(row, ctx, now),
-    sourceUrl: row.sourceUrl,
+    sourceUrl: sendableAddress(row.sourceUrl),
     checkedAt: row.checkedAt,
     fieldMeta,
   };
@@ -1414,6 +1453,8 @@ type CandidacyDbRow = {
   status: CandidacyStatus;
   statusHistory: { status: CandidacyStatus; on: string; source_url?: string | null }[];
   filedOn: string | null;
+  /** The list the candidacy was first read from; its stored day is that list's. */
+  source: string;
   sourceUrl: string | null;
   /** parties.name of party; null when no row names it. */
   partyName: string | null;
@@ -1498,6 +1539,7 @@ export async function loadCandidacyViews(
                c.status,
                c.status_history as "statusHistory",
                c.filed_on::text as "filedOn",
+               c.source,
                c.source_url as "sourceUrl",
                pa.name as "partyName",
                (select ${isoInstant(sql`max(cf.last_seen_at)`)}
@@ -1536,7 +1578,7 @@ export async function loadCandidacyViews(
       now: input.now,
       ctx: input.ctx,
     }),
-    loadCampaignLinks(db, { ids: personIds }),
+    loadCampaignLinks(db, { ids: personIds, now: input.now }),
   ]);
   for (const row of rows) {
     const person = persons.get(row.personId);
@@ -1561,13 +1603,14 @@ export async function loadCandidacyViews(
       party: row.party,
       partyLabel: candidacyPartyLabel(row, input.now, input.ctx),
       status: row.status,
-      statusHistory: row.statusHistory.map((entry) => ({
+      statusHistory: row.statusHistory.map((entry, index) => ({
         status: entry.status,
         on: entry.on,
-        sourceUrl: entry.source_url ?? null,
+        dayKnown: statusDayKnown(entry, index, row.filedOn),
+        sourceUrl: sendableAddress(entry.source_url ?? null),
       })),
-      filedOn: row.filedOn,
-      sourceUrl: row.sourceUrl,
+      filedOn: statedFiledOn(row),
+      sourceUrl: sendableAddress(row.sourceUrl),
       campaignLinks: candidacyLinks(links.get(row.personId), row.id),
     });
   }
@@ -1645,9 +1688,9 @@ export function toFinanceReportView(
     filedWith: row.filedWith,
     agencyName: row.agencyName,
     citation: row.citation,
-    sourceUrl: row.sourceUrl,
+    sourceUrl: sendableAddress(row.sourceUrl),
     quote: row.quote,
-    calendarSourceUrl: row.calendarSourceUrl,
+    calendarSourceUrl: sendableAddress(row.calendarSourceUrl),
     calendarAgrees: row.calendarAgrees,
     checkedAt: row.checkedAt,
     confidence: reportConfidence(row, ctx),
@@ -1749,12 +1792,13 @@ export function candidacyLinks(
  * CandidacyView.campaignLinks), ordered website, donate, volunteer, then by source kind. A donate or
  * volunteer link is left out unless `state_rules.candidate_tools` is on for the person's tools state
  * (L-person-resolve rule 4; D-095, R3); a person with no tools state has every tool off. A website is
- * always sent. The stored URL is served as it is and never fetched (rule 11). A person with no link
- * is left out of the map.
+ * always sent. The stored URL is served as it is and never fetched (rule 11); a link that has personal
+ * data in its own address, or in its source's, is left out (D-084). A person with no link is left out
+ * of the map.
  */
 export async function loadCampaignLinks(
   db: Db | Tx,
-  input: { ids: readonly string[] },
+  input: { ids: readonly string[]; now: Date },
 ): Promise<Map<string, CampaignLinkEntry[]>> {
   const result = new Map<string, CampaignLinkEntry[]>();
   const ids = [...new Set(input.ids)];
@@ -1769,21 +1813,7 @@ export async function loadCampaignLinks(
           from campaign_links cl
           where cl.person_id = any(${sql.param(ids)}::uuid[]) and cl.retired_at is null
         ), t as (
-          select p.person_id,
-                 coalesce(
-                   (select o.state::text
-                    from candidacies c
-                    join elections e on e.id = c.election_id
-                    join offices o on o.id = e.office_id
-                    where c.person_id = p.person_id
-                    order by e.election_date desc, c.id
-                    limit 1),
-                   (select o.state::text
-                    from officeholders oh
-                    join offices o on o.id = oh.office_id
-                    where oh.person_id = p.person_id and oh.until is null
-                    order by oh.since nulls last, oh.id
-                    limit 1)) as state
+          select p.person_id, ${personToolsStateSql(sql`p.person_id`, input.now)} as state
           from p
         )
         select cl.person_id as "personId",
@@ -1807,6 +1837,9 @@ export async function loadCampaignLinks(
     'objects',
   );
   for (const row of rows) {
+    if (sendableAddress(row.url) === null || sendableAddress(row.sourceUrl) === null) {
+      continue;
+    }
     const list = result.get(row.personId) ?? [];
     result.set(row.personId, list);
     list.push({

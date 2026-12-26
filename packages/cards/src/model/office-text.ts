@@ -1,4 +1,12 @@
-import { assertNever, formatDate, isIssueId, partyLabel, sentOrNull } from '@citizenrun/shared';
+import {
+  assertNever,
+  formatDate,
+  isIssueId,
+  partyLabel,
+  sentOrNull,
+  termRunOut,
+  openSeatCertainty,
+} from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
@@ -128,12 +136,31 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
   }
 }
 
-function openSeatLine(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
+/** That a seat is open, or likely so, and why; the hero of a page has room for the whole reason. */
+export function openSeatLines(
+  openSeat: NonNullable<OfficeSummary['openSeat']>,
+  t: TFunction,
+  room: 'card' | 'hero',
+): { line1: string; line2: string } {
+  return {
+    line1:
+      openSeatCertainty(openSeat) === 'likely'
+        ? t('cards:holder.likelyOpenSeat')
+        : t('cards:holder.openSeat'),
+    line2: openSeatReason(openSeat, t, room === 'hero'),
+  };
+}
+
+function openSeatReason(
+  openSeat: NonNullable<OfficeSummary['openSeat']>,
+  t: TFunction,
+  full: boolean,
+): string {
   switch (openSeat) {
     case 'not_running':
-      return t('cards:holder.notRunning');
+      return full ? t('cards:holder.notRunningFull') : t('cards:holder.notRunning');
     case 'term_limited':
-      return t('cards:holder.termLimited');
+      return full ? t('cards:holder.termLimitedFull') : t('cards:holder.termLimited');
     case 'vacant':
       return t('cards:holder.vacant');
     default:
@@ -196,15 +223,60 @@ function partyWords(label: PartyLabel, t: TFunction): string | null {
 export type HolderLine = { text: string; party: string | null };
 
 /**
+ * Whether the last day of the featured holder's term has passed: that person is then said to have
+ * taken office, or to be the last known holder, and never to hold it now.
+ */
+export function featuredTermIsOver(office: OfficeSummary, ctx: Pick<CardContext, 'now'>): boolean {
+  const seat = {
+    since: office.featuredHolderSince,
+    termEnd: office.featuredHolderTermEnd,
+    termEndedOn: sentOrNull(office.featuredHolderTermEndedOn),
+    fieldMeta: { termEnd: office.fieldMeta.featuredHolderTermEnd },
+  };
+  return termRunOut(seat, office.jurisdiction.timezone, ctx.now) !== null;
+}
+
+function plainHolderText(year: string | null, over: boolean, t: TFunction): string {
+  if (over) {
+    return year === null ? t('cards:holder.lastKnown') : t('cards:holder.took', { year });
+  }
+  return year === null ? t('cards:holder.current') : t('cards:holder.since', { year });
+}
+
+function nonpartisanHolderText(year: string | null, over: boolean, t: TFunction): string {
+  if (over) {
+    return year === null
+      ? t('cards:holder.nonpartisanLastKnown')
+      : t('cards:holder.nonpartisanTook', { year });
+  }
+  return year === null
+    ? t('cards:holder.nonpartisanCurrent')
+    : t('cards:holder.nonpartisanSince', { year });
+}
+
+function partyHolderText(party: string, year: string | null, over: boolean, t: TFunction): string {
+  if (over) {
+    return year === null
+      ? t('cards:holder.partyLastKnown', { party })
+      : t('cards:holder.partyTook', { party, year });
+  }
+  return year === null
+    ? t('cards:holder.partyCurrent', { party })
+    : t('cards:holder.partySince', { party, year });
+}
+
+/**
  * The line under the holder's name (CARD-run-against): how long the holder has held the office,
  * after the party where it has room. A seat on a nonpartisan ballot says so, whatever the holder's
  * party. A line with a party that cannot be drawn whole gives way to the line without it: the year
- * is never dropped. A holder whose term ended by law with no successor on file has the words for that
+ * is never dropped. Of a term whose last day has passed it says the year the holder took office. A
+ * holder whose term ended by law with no successor on file has the words for that
  * and nothing else (D-1111). Null with no person featured.
  */
 export function holderLine(
   data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
   t: TFunction,
+  ctx: Pick<CardContext, 'now'>,
 ): HolderLine | null {
   const label = featuredPartyLabel(data);
   if (label === null) {
@@ -215,33 +287,18 @@ export function holderLine(
     return { text: t('cards:holder.notConfirmed'), party: null };
   }
   const year = office.featuredHolderSince === null ? null : office.featuredHolderSince.slice(0, 4);
-  const plain: HolderLine = {
-    text: year === null ? t('cards:holder.current') : t('cards:holder.since', { year }),
-    party: null,
-  };
-  let named: HolderLine;
+  const over = featuredTermIsOver(office, ctx);
+  const plain: HolderLine = { text: plainHolderText(year, over, t), party: null };
   if (office.partisan === false || label.kind === 'nonpartisan') {
-    named = {
-      text:
-        year === null
-          ? t('cards:holder.nonpartisanCurrent')
-          : t('cards:holder.nonpartisanSince', { year }),
-      party: t('common:party.nonpartisan'),
-    };
-  } else {
-    const party = partyWords(label, t);
-    if (party === null) {
-      return plain;
-    }
-    named = {
-      text:
-        year === null
-          ? t('cards:holder.partyCurrent', { party })
-          : t('cards:holder.partySince', { party, year }),
-      party,
-    };
+    const text = nonpartisanHolderText(year, over, t);
+    return holderLineFits(text) ? { text, party: t('common:party.nonpartisan') } : plain;
   }
-  return holderLineFits(named.text) ? named : plain;
+  const party = partyWords(label, t);
+  if (party === null) {
+    return plain;
+  }
+  const text = partyHolderText(party, year, over, t);
+  return holderLineFits(text) ? { text, party } : plain;
 }
 
 /**
@@ -254,10 +311,11 @@ export function holderLine(
 export function holderModel(
   data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
   t: TFunction,
+  ctx: Pick<CardContext, 'now'>,
 ): OfficeTopModel['holder'] {
   const { office, featuredPerson } = data;
   if (office.openSeat !== null) {
-    return { line1: t('cards:holder.openSeat'), line2: openSeatLine(office.openSeat, t) };
+    return openSeatLines(office.openSeat, t, 'card');
   }
   if (featuredPerson === null) {
     return null;
@@ -275,6 +333,6 @@ export function holderModel(
   }
   return {
     line1: name,
-    line2: holderLine(data, t)?.text ?? null,
+    line2: holderLine(data, t, ctx)?.text ?? null,
   };
 }

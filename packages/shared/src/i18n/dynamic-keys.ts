@@ -27,7 +27,6 @@ const SPOTLIGHT_NEAR_SENTENCE =
 const EASE_NOTE = 'office:ease.note.<note in camelCase>, from ease_inputs[].note (L-ease-inputs)';
 const EFFORT_ROW =
   "office:effort.<key> for each effort.assumptions[] row; filingFeeUnknown when the fee's value is null (L-ease-labels)";
-const OFFICE_SORT = 'explore:sort.<OfficeSort in camelCase>, the sorts the office list query takes';
 const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
 const REVEAL_SUMMARY =
   'onboarding:reveal.summaryOneOffice or summaryManyOffices, picked by the plural category of the office count (SCR-onboarding-reveal)';
@@ -158,9 +157,6 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'office:ease.note.openSeatDerived', reason: EASE_NOTE },
   { key: 'office:ease.note.retentionOnly', reason: EASE_NOTE },
   { key: 'office:ease.note.benchmarkNational', reason: EASE_NOTE },
-  { key: 'explore:sort.overall', reason: OFFICE_SORT },
-  { key: 'explore:sort.payTerm', reason: OFFICE_SORT },
-  { key: 'explore:sort.payHourly', reason: OFFICE_SORT },
   { key: 'office:effort.conversationsPerVote', reason: EFFORT_ROW },
   { key: 'office:effort.conversationsPerHour', reason: EFFORT_ROW },
   { key: 'office:effort.paperworkHours', reason: EFFORT_ROW },

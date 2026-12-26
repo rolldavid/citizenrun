@@ -65,7 +65,12 @@ describe('proofOf', () => {
     expect(kindOf('result_cycle')).toBe('result');
     expect(kindOf('result_winner')).toBe('result');
     expect(kindOf('no_filing_after_close')).toBe('candidate_list');
-    expect(kindOf('term_count')).toBe('term_length');
+    expect(kindOf('term_count')).toBe('term_count');
+  });
+
+  it('how often a source is checked is carried where it is sent', () => {
+    expect(proofOf({ ...PLAIN, cadence: 'weekly' })?.cadence).toBe('weekly');
+    expect(proofOf(PLAIN)?.cadence).toBeNull();
   });
 
   it('an empty conflict list is no conflict', () => {

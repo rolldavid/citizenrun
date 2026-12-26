@@ -47,7 +47,7 @@ describe('groupedPlaceOf', () => {
         officeCount: 2,
         matchCount: null,
         officeSlug: null,
-        topType: 'city-council',
+        glyphType: 'city-council',
         level: 'local',
         sizeBucket: 'medium',
       }),

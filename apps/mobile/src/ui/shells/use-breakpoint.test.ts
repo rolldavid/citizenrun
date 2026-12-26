@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { size } from '@/ui/tokens';
+
 import { breakpointFor, canvasWidthWithin, gridColumnsFor, layoutFor } from './use-breakpoint';
 
 function at(width: number, height = 800, fontScale = 1, topBarHeight = 0) {
@@ -174,10 +176,16 @@ describe('breakpoints and layout', () => {
     ).toEqual(at(390, 844));
   });
 
-  it('a wide grid takes a third tile a row from 1440 and a fourth from 1800', () => {
-    expect([1024, 1439, 1440, 1799, 1800, 2560].map(gridColumnsFor)).toEqual([2, 2, 3, 3, 4, 4]);
+  it('a wide grid takes a third tile a row from 1584 and a fourth from 1800', () => {
+    expect([1024, 1583, 1584, 1799, 1800, 2560].map(gridColumnsFor)).toEqual([2, 2, 3, 3, 4, 4]);
     expect(at(1280, 720).resultsWidth).toBe(488);
-    expect(at(1440, 900).resultsWidth).toBe(664);
+    expect(at(1440, 900).resultsWidth).toBe(488);
+    expect(at(1600, 900).resultsWidth).toBe(664);
+    // From 1440 the map beside the results holds the whole country at its first zoom.
+    for (const width of [1440, 1583, 1584, 1799, 1800, 2560]) {
+      const { resultsWidth } = at(width, 900);
+      expect(width - size.rail - resultsWidth, String(width)).toBeGreaterThanOrEqual(700);
+    }
     expect(at(1920, 1080).resultsWidth).toBe(880);
   });
 

@@ -45,3 +45,44 @@ export function trackRecordOf(row: MaybeTrackRecord): TrackRecordHalves | null {
   const funding = trackFundingOf(row);
   return votes === null && funding === null ? null : { votes, funding };
 }
+
+/**
+ * The halves of a track record that say a figure, each null where there is none to draw. A body with
+ * its votes counted comes before one without, so the first leads with a number.
+ */
+export function knownTrackRecordOf(row: MaybeTrackRecord): TrackRecordHalves | null {
+  const halves = trackRecordOf(row);
+  const bodies = halves?.votes?.bodies ?? [];
+  const counted = bodies.filter(({ votesCast }) => votesCast !== null);
+  const votes =
+    counted.length === 0 || halves === null || halves.votes === null
+      ? null
+      : {
+          ...halves.votes,
+          bodies: [...counted, ...bodies.filter(({ votesCast }) => votesCast === null)],
+        };
+  const money = halves?.funding ?? null;
+  const funding = (money?.period ?? null) === null ? null : money;
+  return votes === null && funding === null ? null : { votes, funding };
+}
+
+/**
+ * Which halves of a person's track record are missing: not known, or for the votes `incomplete`,
+ * where some of them are on file and there is no count to give.
+ */
+export function trackRecordGaps(row: MaybeTrackRecord): {
+  votes: boolean;
+  incomplete: boolean;
+  money: boolean;
+} {
+  const halves = trackRecordOf(row);
+  const known = knownTrackRecordOf(row);
+  const votes = halves?.votes ?? null;
+  const uncounted = votes !== null && (known?.votes ?? null) === null;
+  const incomplete = uncounted && votes.bodies.some((body) => body.incomplete);
+  return {
+    votes: uncounted && !incomplete,
+    incomplete,
+    money: halves !== null && halves.funding !== null && (known?.funding ?? null) === null,
+  };
+}

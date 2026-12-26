@@ -2,6 +2,7 @@
 export const PERSON_TEST_IDS = {
   screen: 'person.screen',
   loading: 'person.loading',
+  loadingOverPosts: 'person.loading-over-posts',
   header: 'person.header',
   /** The whole photo under the header, for a licence that keeps it there. */
   photo: 'person.photo',
@@ -17,6 +18,7 @@ export const PERSON_TEST_IDS = {
   aside: 'person.aside',
   nameAsFiled: 'person.name-as-filed',
   postsRetry: 'person.posts-retry',
+  sectionRetry: 'person.section-retry',
   more: 'person.more',
   moreBar: 'person.more-bar',
   menu: 'person.menu',
@@ -69,6 +71,7 @@ export const PERSON_TEST_IDS = {
   // The filing timeline.
   timeline: 'person.timeline',
   candidacyOffice: 'person.candidacy-office',
+  candidacyResults: 'person.candidacy-results',
   candidacyMenu: 'person.candidacy-menu',
   matchMenu: 'person.match-menu',
   timelineSource: 'person.timeline-source',

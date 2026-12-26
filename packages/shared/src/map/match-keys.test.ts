@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMatchDay, parseMatchProfile } from './match-keys.ts';
+import { parseMatchDay, parseMatchProfile, parseMatchVote } from './match-keys.ts';
 
 describe('the filter keys', () => {
   it('reads the level, the bands and the issue bits', () => {
@@ -20,6 +20,25 @@ describe('the filter keys', () => {
       day: 20882,
       profile: { level: 'county' },
     });
+  });
+
+  it('reads the vote day and the seat before a deadline day and a profile', () => {
+    expect(parseMatchVote('20900.1.20882.c1010.3')).toMatchObject({
+      voteDay: 20900,
+      open: true,
+      day: 20882,
+      profile: { level: 'county' },
+    });
+    expect(parseMatchVote('20900.0.0.c1010.3')).toMatchObject({ open: false, day: 0 });
+    for (const text of [
+      '',
+      '20882.c1010.3',
+      '20900.2.0.c1010.3',
+      '20900.1.c1010.3',
+      '.1.0.c1010.3',
+    ]) {
+      expect(parseMatchVote(text), text).toBeNull();
+    }
   });
 
   it('gives null for any other text', () => {

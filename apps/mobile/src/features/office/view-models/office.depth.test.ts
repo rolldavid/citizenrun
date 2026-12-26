@@ -9,6 +9,7 @@ import {
   officePrecinctSeat,
   officePresident,
   officeRetention,
+  officeTurnoutConflict,
 } from './office.fixtures';
 import type { OfficeViewModel } from './office.types';
 
@@ -52,9 +53,35 @@ describe('officeDepthOf', () => {
       basis: 'registered',
       base: 111300,
       baseYear: 2024,
+      disputed: null,
     });
     expect(depth.results[1]?.turnout).toBeNull();
     expect(depth.results[0]?.winnerParty).toBe('democratic');
+  });
+
+  it('two counts of the voters dispute a share of the voters, never a share of the adults', () => {
+    const office = officeOf(officeTurnoutConflict);
+    const turnoutOf = (each: OfficeDetail) => officeDepthOf(each).results[0]?.turnout ?? null;
+    const turnout = turnoutOf(office);
+    expect(turnout?.rateBp).toBeNull();
+    expect(turnout?.disputed?.ballots).toBe(34505);
+    expect(turnout?.disputed?.counts.map((count) => count.registered)).toEqual([111300, 118240]);
+    if (office.lastResult === null) throw new Error('expected a last result');
+    const adults = {
+      ...office.lastResult,
+      turnoutRate: 22.4,
+      turnoutBasis: 'adults' as const,
+      turnoutPopulationYear: 2023,
+    };
+    expect(turnoutOf({ ...office, lastResult: adults })).toMatchObject({
+      rateBp: 2240,
+      disputed: null,
+    });
+    // An answer that still sends the exact share of a disputed count is not taken at its word, and
+    // without the ballots there is nothing to say.
+    const sent = { ...office.lastResult, turnoutRate: 31 };
+    expect(turnoutOf({ ...office, lastResult: sent })?.rateBp).toBeNull();
+    expect(turnoutOf({ ...office, lastResult: { ...sent, totalVotes: null } })).toBeNull();
   });
 
   it('electoral only for the two federal executives', () => {

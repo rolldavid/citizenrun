@@ -126,12 +126,13 @@ describe('a term that ended with no successor on file', () => {
       featuredOfficeholder: { name: NAME },
       featuredHolderTermEndedOn: null,
       holdersNotKnown: 0,
-      openSeat: 'not_running',
+      // The vote that fills the next term is over by then, on file or not.
+      openSeat: null,
     });
     expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
     expect(read.seat?.fieldMeta.termEndedOn).toBeUndefined();
     expect(read.featured).toBe(held.personId);
-    expect(personPreviewStatus(read.person).status).toBe('holds');
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('holds');
     expect(read.officePage).toContain(NAME);
     expect(read.officePage).not.toContain(MARK);
     expect(read.personPage).toContain('holds the office of');
@@ -166,11 +167,37 @@ describe('a term that ended with no successor on file', () => {
       fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url, quote: PROOF.quote } },
     });
     expect(read.featured).toBe(held.personId);
-    expect(personPreviewStatus(read.person).status).toBe('term_ended');
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('term_ended');
     expect(read.officePage).toContain(`${NAME} (${MARK})`);
     expect(read.personPage).not.toContain('holds the office of');
     expect(read.personPage).toContain('Term ended, successor not confirmed');
     expect(subtitleOf(read.personPage)).toContain(` (${MARK})`);
+  });
+
+  it('past the last day with no mark on file: the pages say the day and not that the office is held', async () => {
+    const held = await seat({ termEndedOn: null });
+    await testApp.deps.db.execute(
+      sql`update officeholders set field_meta = ${JSON.stringify({ term_end: PROOF })}::jsonb
+          where person_id = ${held.personId}::uuid`,
+    );
+    const said = 'term ran to Jan 4, 2027';
+    const before = await readAt(`2027-01-04${NOON}`, held);
+    expect(before.personPage).toContain('holds the office of');
+    expect(before.officePage).not.toContain(said);
+    const read = await readAt(`2027-01-05${NOON}`, held);
+    // The mark is the source's to make: the answer sends none.
+    expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now())).toMatchObject({
+      status: 'term_ran',
+      office: { id: held.officeId },
+    });
+    expect(read.officePage).toContain(`${NAME} (${said})`);
+    expect(subtitleOf(read.personPage)).toContain(` (${said})`);
+    expect(read.personPage).toContain('Term ran to Jan 4, 2027.');
+    for (const page of [read.officePage, read.personPage]) {
+      expect(page).not.toContain('holds the office of');
+      expect(page).not.toContain(MARK);
+    }
   });
 
   it('day 91: who holds the seat is not known, and nothing names the last holder', async () => {
@@ -191,9 +218,9 @@ describe('a term that ended with no successor on file', () => {
       fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url } },
     });
     expect(read.featured).toBeNull();
-    expect(personPreviewStatus(read.person).status).toBe('none');
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
-    expect(read.officePage).toContain('Not known yet');
+    expect(read.officePage).toContain('Holder not known yet');
     expect(read.personPage).not.toContain('holds the office of');
     expect(subtitleOf(read.personPage)).toBe('');
   });
@@ -421,7 +448,10 @@ describe('several holders, and several seats', () => {
       [ids[0], true, ENDED_ON],
       [ids[2], false, '2026-01-05'],
     ]);
-    expect(personPreviewStatus(detail)).toMatchObject({ status: 'holds', office: { id: ids[1] } });
+    expect(personPreviewStatus(detail, testApp.deps.clock.now())).toMatchObject({
+      status: 'holds',
+      office: { id: ids[1] },
+    });
     const found = JSON.parse(await text('/v1/search?q=Fixture%20Twoseats')) as {
       items: Array<{ kind: string; office?: { id: string } }>;
     };

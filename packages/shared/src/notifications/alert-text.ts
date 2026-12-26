@@ -103,19 +103,24 @@ export function newVoteNote(
   return `${alertOfficeNote(note.office, t)} ${rest}`;
 }
 
-/** The person's total of a cycle in whole dollars, and the day it is of. */
+/** The person's total of a cycle in whole dollars, and the day it is of where a report states one. */
 export function newMoneySentence(
-  total: { person: string; totalReceiptsCents: number; cycle: number; asOf: string },
+  total: { person: string; totalReceiptsCents: number; cycle: number; asOf: string | null },
   t: TFunction,
   locale: string,
 ): string {
   const dollars = Math.round(total.totalReceiptsCents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR;
-  return t('notifications:newMoney.row', {
+  const said = {
     person: total.person,
     amount: formatMoney(dollars, locale),
     cycle: total.cycle,
-    date: formatDate(total.asOf, locale, 'medium'),
-  });
+  };
+  return total.asOf === null
+    ? t('notifications:newMoney.rowNoDay', said)
+    : t('notifications:newMoney.row', {
+        ...said,
+        date: formatDate(total.asOf, locale, 'medium'),
+      });
 }
 
 /**

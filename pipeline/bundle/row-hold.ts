@@ -153,6 +153,48 @@ export type DroppedRowRef = {
   readonly source_key: string;
 };
 
+/** Drops the rows that name one of `offices` from `rows`; gives the keys of the elections dropped. */
+function dropOfficeRows(rows: AssembledRows, offices: ReadonlySet<string>): Set<string> {
+  const elections = new Set<string>();
+  if (offices.size === 0) return elections;
+  rows.office_powers = rows.office_powers.filter((p) => !offices.has(p.office_key));
+  rows.office_pay_years = rows.office_pay_years.filter((p) => !offices.has(p.office_key));
+  rows.elections = rows.elections.filter((e) => {
+    if (offices.has(e.office_key)) {
+      elections.add(e.source_key);
+      return false;
+    }
+    return true;
+  });
+  rows.officeholders = rows.officeholders.filter((h) => !offices.has(h.office_key));
+  rows.results = rows.results.filter((r) => !offices.has(r.office_key));
+  if (rows.contact_points !== undefined) {
+    rows.contact_points = rows.contact_points.filter(
+      (c) => c.owner_kind !== 'office' || !offices.has(c.owner_key),
+    );
+  }
+  return elections;
+}
+
+/** Drops the filing tracks of `elections` from `rows`; a result keeps its row without the election. */
+function dropElectionRows(rows: AssembledRows, elections: ReadonlySet<string>): void {
+  if (elections.size === 0) return;
+  rows.filing_tracks = rows.filing_tracks.filter((t) => !elections.has(t.election_key));
+  rows.results = rows.results.map((r) =>
+    r.election_key !== null && elections.has(r.election_key) ? { ...r, election_key: null } : r,
+  );
+}
+
+/** The rows without the given offices and every row that depends on them; their people stay. */
+export function withoutOffices(rows: AssembledRows, offices: ReadonlySet<string>): AssembledRows {
+  const next: AssembledRows = {
+    ...rows,
+    offices: rows.offices.filter((o) => !offices.has(o.source_key)),
+  };
+  dropElectionRows(next, dropOfficeRows(next, offices));
+  return next;
+}
+
 /**
  * Validates every row of one state's assembled tables against its bundle schema.
  * For any invalid row, restores its valid pre-merge row when present, else its valid non-expired
@@ -282,25 +324,8 @@ export function holdInvalidStateRows(
     });
   }
 
-  const droppedElections = new Set<string>(dropped.get('elections') ?? []);
-  if (droppedOffices.size > 0) {
-    next.office_powers = next.office_powers.filter((p) => !droppedOffices.has(p.office_key));
-    next.office_pay_years = next.office_pay_years.filter((p) => !droppedOffices.has(p.office_key));
-    next.elections = next.elections.filter((e) => {
-      if (droppedOffices.has(e.office_key)) {
-        droppedElections.add(e.source_key);
-        return false;
-      }
-      return true;
-    });
-    next.officeholders = next.officeholders.filter((h) => !droppedOffices.has(h.office_key));
-    next.results = next.results.filter((r) => !droppedOffices.has(r.office_key));
-    if (next.contact_points !== undefined) {
-      next.contact_points = next.contact_points.filter(
-        (c) => c.owner_kind !== 'office' || !droppedOffices.has(c.owner_key),
-      );
-    }
-  }
+  const droppedElections = dropOfficeRows(next, droppedOffices);
+  for (const key of dropped.get('elections') ?? []) droppedElections.add(key);
   if (droppedJurisdictions.size > 0 && next.contact_points !== undefined) {
     next.contact_points = next.contact_points.filter((c) => {
       if (c.owner_kind === 'unit') return !droppedJurisdictions.has(c.owner_key);
@@ -313,14 +338,7 @@ export function holdInvalidStateRows(
     });
   }
 
-  if (droppedElections.size > 0) {
-    next.filing_tracks = next.filing_tracks.filter((t) => !droppedElections.has(t.election_key));
-    next.results = next.results.map((r) =>
-      r.election_key !== null && droppedElections.has(r.election_key)
-        ? { ...r, election_key: null }
-        : r,
-    );
-  }
+  dropElectionRows(next, droppedElections);
 
   const droppedPeople = dropped.get('people') ?? new Set<string>();
   const droppedCommittees = dropped.get('legislative_committees') ?? new Set<string>();

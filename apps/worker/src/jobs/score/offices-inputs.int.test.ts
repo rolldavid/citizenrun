@@ -71,7 +71,7 @@ describe('loadScoringBatch', () => {
       seats: 3,
       bodySize: 7,
       seatsUpNext: 3,
-      vacantSeatsUpNext: 1,
+      vacantSeatsUpNext: 0,
       termYears: '2.5',
       electorate: 1_200,
       signaturesRequired: 500,
@@ -138,7 +138,7 @@ describe('loadScoringBatch', () => {
       bodySize: 7,
       seatsUpNext: 3,
       termYears: 2.5,
-      vacantSeatsUpNext: 1,
+      vacantSeatsUpNext: 0,
       districtPopulation: 100_000,
       jurisdictionPopulation: 250_000,
       population18: 76_000,
@@ -399,6 +399,7 @@ describe('loadScoringBatch', () => {
       officeId: office.id,
       termLimited: true,
       notRunning: false,
+      termEnd: '2030-12-31',
       fieldMeta: {
         term_limited: {
           source_url: 'https://example.test/fixture-result',
@@ -456,13 +457,22 @@ describe('loadScoringBatch', () => {
 
 describe('benchmarkGroupOf', () => {
   it('the federal scope for the two federal legislative types, else the state', () => {
-    expect(benchmarkGroupOf({ office_type_id: 'us-house', state: 'ZZ' })).toEqual({
-      scope: 'federal',
-      officeTypeId: 'us-house',
-      state: 'ZZ',
-    });
-    expect(benchmarkGroupOf({ office_type_id: 'us-senate', state: 'ZZ' }).scope).toBe('federal');
-    expect(benchmarkGroupOf({ office_type_id: 'city-council', state: 'ZZ' }).scope).toBe('ZZ');
+    expect(benchmarkGroupOf({ office_type_id: 'us-house', level: 'federal', state: 'ZZ' })).toEqual(
+      {
+        scope: 'federal',
+        officeTypeId: 'us-house',
+        state: 'ZZ',
+      },
+    );
+    expect(
+      benchmarkGroupOf({ office_type_id: 'us-senate', level: 'federal', state: 'ZZ' }).scope,
+    ).toBe('federal');
+    expect(
+      benchmarkGroupOf({ office_type_id: 'us-president', level: 'federal', state: 'ZZ' }).scope,
+    ).toBe('federal');
+    expect(
+      benchmarkGroupOf({ office_type_id: 'city-council', level: 'local', state: 'ZZ' }).scope,
+    ).toBe('ZZ');
   });
 });
 

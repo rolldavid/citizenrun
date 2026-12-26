@@ -321,10 +321,11 @@ export type LeafRoot = { readonly name: string; readonly schema: z.ZodType };
 
 /**
  * Every leaf of every root, in root order and then path byte order. A root that is itself a named
- * component keeps its name as the component of its own keys.
+ * component keeps its name as the component of its own keys. `named` are the components that no root
+ * reaches but by what extends them: they own the keys they hand on, and add no leaf.
  */
-export function leafPaths(roots: readonly LeafRoot[]): Leaf[] {
-  const components = collectComponents(roots.map((root) => root.schema));
+export function leafPaths(roots: readonly LeafRoot[], named: readonly z.ZodType[] = []): Leaf[] {
+  const components = collectComponents([...roots.map((root) => root.schema), ...named]);
   const bases = basesOf(components);
   const leaves: Leaf[] = [];
   for (const root of roots) {

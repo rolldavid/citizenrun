@@ -47,8 +47,14 @@ const gl = vi.hoisted(() => {
     readonly sources = new Set<string>();
     readonly touchZoomRotate = { disableRotation: vi.fn() };
     readonly keyboard = { disableRotation: vi.fn() };
-    /** What every rendered-feature query answers. */
-    answer: Feature[] = [];
+    /** What every rendered-feature query answers; null: the query throws. */
+    answer: Feature[] | null = [];
+    /** What `coveringTiles` answers. */
+    wanted: { z: number; x: number; y: number }[] = [];
+    moving = false;
+    tilesLoaded = true;
+    /** Whether the style's own parts have arrived: its sources, their tiles and its images. */
+    styleLoaded = true;
 
     constructor(options: Record<string, unknown>) {
       if (state.constructorError !== null) throw state.constructorError;
@@ -117,7 +123,37 @@ const gl = vi.hoisted(() => {
 
     queryRenderedFeatures(...args: unknown[]): Feature[] {
       this.calls.push(['queryRenderedFeatures', ...args]);
+      if (this.answer === null) throw new Error('The style is not done loading');
       return this.answer;
+    }
+
+    /** The tiles of the view, whatever the source. */
+    coveringTiles(): { canonical: unknown }[] {
+      return this.wanted.map((canonical) => ({ canonical }));
+    }
+
+    isMoving(): boolean {
+      return this.moving;
+    }
+
+    areTilesLoaded(): boolean {
+      return this.tilesLoaded;
+    }
+
+    isStyleLoaded(): boolean {
+      return this.styleLoaded;
+    }
+
+    triggerRepaint(): void {
+      this.calls.push(['triggerRepaint']);
+    }
+
+    setPaintProperty(id: string, key: string, value: unknown): void {
+      this.calls.push(['setPaintProperty', id, key, value]);
+    }
+
+    setFilter(id: string, filter: unknown): void {
+      this.calls.push(['setFilter', id, filter]);
     }
 
     setMaxBounds(): void {}
@@ -156,6 +192,10 @@ const gl = vi.hoisted(() => {
 
     getZoom(): number {
       return 9;
+    }
+
+    getMaxZoom(): number {
+      return 16;
     }
 
     getBounds(): Record<string, () => number> {
@@ -542,9 +582,10 @@ describe('the web map surface', () => {
     const onStatus = vi.fn();
     const { glMap } = await mount(map, surfaceProps({ onStatus }));
     fire(glMap, 'style.load');
-    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 0 });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 0, missing: 0 });
     fire(glMap, 'error', { error: { url: 'https://tiles.example.test/7/1/2.pbf' } });
-    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1 });
+    // Where the failure names no source, what it took away is not known: something is missing.
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1, missing: 1 });
     expect(root().getAttribute('data-map-state')).toBe('ready');
     expect(root().getAttribute('data-map-style-errors')).toBe('1');
   });
@@ -573,6 +614,153 @@ describe('the web map surface', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('a failed tile is missing until it comes, or until the view no longer wants it', async () => {
+    const map = await load();
+    const said: string[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onStatus: (status) => {
+          said.push(status.kind === 'ready' ? `missing ${String(status.missing)}` : status.kind);
+        },
+        onSettled: () => {
+          said.push('settled');
+        },
+      }),
+    );
+    const tile = { z: 9, x: 143, y: 200 };
+    const beside = { z: 9, x: 144, y: 200 };
+    const far = { z: 9, x: 20, y: 200 };
+    const about = (id: typeof tile): object => ({
+      sourceId: 'cr-districts-local',
+      tile: { tileID: { canonical: id } },
+    });
+    const refuse = (id: typeof tile): void => {
+      fire(glMap, 'error', { ...about(id), error: { status: 503 } });
+    };
+    const heard = (run: () => void): string[] => {
+      said.length = 0;
+      run();
+      return [...said];
+    };
+    glMap.wanted = [tile, beside];
+    fire(glMap, 'style.load');
+    expect(
+      heard(() => {
+        refuse(tile);
+      }),
+    ).toEqual(['missing 1']);
+    // Settled with a hole in it: the count stands.
+    expect(
+      heard(() => {
+        fire(glMap, 'render');
+      }),
+    ).toEqual(['settled']);
+    // Refused again, it is still the one tile.
+    expect(
+      heard(() => {
+        refuse(tile);
+      }),
+    ).toEqual(['missing 1']);
+    expect(
+      heard(() => {
+        refuse(beside);
+      }),
+    ).toEqual(['missing 2']);
+    // Another tile's arrival says nothing of these.
+    expect(
+      heard(() => {
+        fire(glMap, 'sourcedata', { ...about(far), dataType: 'source' });
+        fire(glMap, 'sourcedata', { sourceId: 'cr-districts-local', dataType: 'source' });
+        fire(glMap, 'render');
+      }),
+    ).toEqual([]);
+    // Its own does: a frame is asked for, and that one says what is missing before it says settled.
+    glMap.calls.length = 0;
+    fire(glMap, 'sourcedata', { ...about(tile), dataType: 'source' });
+    expect(glMap.calls).toContainEqual(['triggerRepaint']);
+    expect(
+      heard(() => {
+        fire(glMap, 'render');
+      }),
+    ).toEqual(['missing 1', 'settled']);
+    // The camera leaves the other one behind, and comes back to it.
+    glMap.wanted = [far];
+    expect(
+      heard(() => {
+        fire(glMap, 'moveend');
+        fire(glMap, 'render');
+      }),
+    ).toEqual(['missing 0', 'settled']);
+    glMap.wanted = [beside];
+    expect(
+      heard(() => {
+        fire(glMap, 'moveend');
+        fire(glMap, 'render');
+      }),
+    ).toEqual(['missing 1', 'settled']);
+    // A new style starts anew.
+    expect(
+      heard(() => {
+        fire(glMap, 'style.load');
+        fire(glMap, 'render');
+      }),
+    ).toEqual(['missing 0', 'settled']);
+  });
+
+  it("a failure of a source none of the caller's layers draws is counted, and nothing of ours is missing", async () => {
+    const map = await load();
+    const onStatus = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onStatus }));
+    const tile = { z: 9, x: 143, y: 200 };
+    glMap.wanted = [tile];
+    fire(glMap, 'style.load');
+    fire(glMap, 'error', {
+      sourceId: 'openmaptiles',
+      tile: { tileID: { canonical: tile } },
+      error: { status: 503 },
+    });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1, missing: 0 });
+    fire(glMap, 'error', { sourceId: 'openmaptiles', error: { status: 500 } });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 2, missing: 0 });
+    // A whole source of ours that failed stays missing: no tile of it can come.
+    fire(glMap, 'error', { sourceId: 'cr-places', error: { status: 500 } });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
+    fire(glMap, 'moveend');
+    fire(glMap, 'render');
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
+  });
+
+  it('something is missing where a layer or a source could not be put on the map, or nobody can say', async () => {
+    const map = await load();
+    const onStatus = vi.fn();
+    const props = surfaceProps({ onStatus });
+    const { glMap, rerender } = await mount(map, props);
+    fire(glMap, 'style.load');
+    const refuse = (): never => {
+      throw new Error('fixture');
+    };
+    Object.assign(glMap, { addLayer: refuse });
+    const layers = [...LAYERS, layer('cr-local-line', { type: 'line', before: 'anchor-line' })];
+    rerender({ ...props, layers });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1, missing: 1 });
+    Object.assign(glMap, { addSource: refuse });
+    const overlay = {
+      id: 'cr-overlay',
+      data: { type: 'FeatureCollection' as const, features: [] },
+    };
+    rerender({ ...props, layers, geojsonSources: [overlay] });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 2, missing: 2 });
+    // The library cannot be asked which tiles the view wants: not known is not whole.
+    Object.assign(glMap, { coveringTiles: refuse });
+    fire(glMap, 'error', {
+      sourceId: 'cr-places',
+      tile: { tileID: { canonical: { z: 9, x: 143, y: 200 } } },
+      error: { status: 503 },
+    });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
   });
 
   it("after the load step the container carries the state and the caller's layers", async () => {
@@ -624,6 +812,79 @@ describe('the web map surface', () => {
       'queryRenderedFeatures',
       { layers: ['cr-pins-hit', 'cr-local-fill-a'] },
     ]);
+  });
+
+  it('says the view is settled once per change, in the first frame with every tile and no move', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onSettled }));
+    fire(glMap, 'render');
+    expect(onSettled).not.toHaveBeenCalled();
+    fire(glMap, 'style.load');
+    glMap.tilesLoaded = false;
+    fire(glMap, 'render');
+    glMap.tilesLoaded = true;
+    glMap.styleLoaded = false;
+    fire(glMap, 'render');
+    glMap.styleLoaded = true;
+    glMap.moving = true;
+    fire(glMap, 'render');
+    expect(onSettled).not.toHaveBeenCalled();
+    glMap.moving = false;
+    // No idle is waited for: a layer that fades without an end keeps the library from it.
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    fire(glMap, 'render');
+    fire(glMap, 'idle');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+
+    // A move ends: a frame is asked for, and that one says it again.
+    glMap.calls.length = 0;
+    fire(glMap, 'moveend');
+    expect(glMap.calls).toContainEqual(['triggerRepaint']);
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(2);
+  });
+
+  it('a layer that fades in place is no change of the view, and another filter is', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const layersAt = (opacity: number, day: number): MapLayerSpec[] => [
+      layer('cr-ring-medium-line', {
+        type: 'circle',
+        filter: ['>', ['get', 'd'], day],
+        paint: { 'circle-stroke-opacity': opacity },
+      }),
+    ];
+    const props = surfaceProps({ onSettled, layers: layersAt(1, 0) });
+    const { glMap, rerender } = await mount(map, props);
+    fire(glMap, 'style.load');
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    for (const opacity of [0.35, 1, 0.35]) {
+      rerender({ ...props, layers: layersAt(opacity, 0) });
+      fire(glMap, 'render');
+    }
+    expect(glMap.calls.filter(([call]) => call === 'setPaintProperty')).toHaveLength(3);
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    rerender({ ...props, layers: layersAt(0.35, 7) });
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(2);
+  });
+
+  it('a read that fails gives null, and a read that finds nothing an empty list', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    const { glMap } = await mount(map, surfaceProps({ handleRef }));
+    const read = (): Promise<unknown> | undefined =>
+      handleRef.current?.queryRenderedFeatures('viewport', ['cr-pins-hit']);
+    expect(await read(), 'before the style').toBeNull();
+    fire(glMap, 'style.load');
+    expect(await read()).toEqual([]);
+    glMap.answer = null;
+    expect(await read()).toBeNull();
+    expect(map.knowsEmptyViews).toBe(true);
   });
 
   it('a click queries only the interactive layers on the map', async () => {
@@ -803,6 +1064,26 @@ describe('the web map surface', () => {
       zoom: 9,
       bounds: [-79.5, 35.2, -77.8, 36.3],
     });
+  });
+
+  it('the start of a move is said for a gesture and a flight, and not for a change that is over at once', async () => {
+    const map = await load();
+    const onMoveStart = vi.fn();
+    const onCameraIdle = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onMoveStart, onCameraIdle }));
+    fire(glMap, 'style.load');
+    // A resize: the library fires the whole move at once and is not moving.
+    fire(glMap, 'movestart');
+    fire(glMap, 'moveend');
+    expect(onMoveStart).not.toHaveBeenCalled();
+    expect(onCameraIdle).toHaveBeenCalledTimes(1);
+    // The pulse draws frames and moves nothing.
+    fire(glMap, 'render');
+    expect(onMoveStart).not.toHaveBeenCalled();
+    glMap.moving = true;
+    fire(glMap, 'movestart');
+    expect(onMoveStart).toHaveBeenCalledTimes(1);
+    expect(onCameraIdle).toHaveBeenCalledTimes(1);
   });
 
   it('flyTo with no duration jumps, with one it flies, always with its padding', async () => {

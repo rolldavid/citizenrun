@@ -295,6 +295,7 @@ describe('the command line', () => {
         'adapter-health',
         'results-rekey',
         'home-copy',
+        'law-watch',
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,

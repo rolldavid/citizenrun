@@ -3102,7 +3102,7 @@ export async function runOpenstatesDaily(
         source: 'api',
         tables: read.tables,
         heldBackIds: new Set(),
-        commit: () => writeApiCursor(ctx, state, read.nextCursor),
+        commit: () => writeApiCursor(ctx, state, read.nextCursor, read.sessionCursors),
       });
     }
   }

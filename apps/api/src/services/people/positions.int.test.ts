@@ -469,6 +469,7 @@ describe('personPositions', () => {
     const both = async () => {
       const part = await buildWinPathRecord(testApp.deps, {
         officeId: f.officeId,
+        officeTypeId: 'us-house',
         holdersUpNext: [
           {
             personId: f.member.id,

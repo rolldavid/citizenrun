@@ -29,7 +29,7 @@ export type OwnProfileHeaderProps = {
   me: Me;
   /** The viewer's public profile, for its counts; null draws none. */
   profile: UserProfile | null;
-  /** The status of the newest candidacy of the person the viewer owns; null draws no tag. */
+  /** The status of the race, else of the newest candidacy, of the person the viewer owns; null draws no tag. */
   tag: CandidacyTag | null;
   editHref: Href;
   settingsHref: Href;

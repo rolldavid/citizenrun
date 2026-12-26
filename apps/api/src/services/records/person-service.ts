@@ -204,7 +204,7 @@ export async function getPersonService(
   if (person === null) {
     return 'not_found';
   }
-  const scope = await recordScopeOf(tx, person.id);
+  const scope = await recordScopeOf(tx, person.id, ctx.now);
   if (scope === null) {
     // No seat and no candidacy: only an earlier office's Record, which has neither list.
     return (await recordSectionsOf(tx, ctx, [person.id])).has(person.id)

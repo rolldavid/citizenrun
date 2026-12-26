@@ -310,7 +310,7 @@ describe('winPathSentences votes', () => {
       'About 4,523 votes should win it next time, based on the last result.',
       'Ease 46 of 100 (high confidence).',
       'The primary decides this one.',
-      'The incumbent cannot run again.',
+      'By our count, the incumbent has served as many terms in a row as the law allows.',
     ]);
   });
 
@@ -329,7 +329,7 @@ describe('winPathSentences votes', () => {
     const notRunning = withVotes({ ease: null, openSeat: 'not_running' });
     expect(winPathSentences(notRunning, ONE_SEAT, t, LOCALE).votes).toEqual([
       'About 2,200 votes should win it next time (1,100 to 3,300).',
-      'The incumbent is not running.',
+      'The incumbent is not on the list of candidates for the next vote.',
     ]);
   });
 
@@ -387,8 +387,8 @@ describe('winPathSentences money', () => {
             ...KINDS,
             industries: {
               top: [
-                { code: 'naics-52', kind: 'industry', shareBp: 2_400 },
-                { code: 'ig-fixture', kind: 'interest_group', shareBp: 1_100 },
+                { code: 'naics-52', kind: 'industry', name: null, shareBp: 2_400 },
+                { code: 'ig-fixture', kind: 'interest_group', name: null, shareBp: 1_100 },
               ],
               classifiedShareBp: 7_200,
               proof: PROOF,
@@ -409,6 +409,13 @@ describe('winPathSentences money', () => {
         line.startsWith('Largest sources'),
       ),
     ).toBe(false);
+    // The answer's own names need no list beside them.
+    const named = JSON.parse(
+      JSON.stringify(path).replace('"industry","name":null', '"industry","name":"Fixture trade"'),
+    ) as typeof path;
+    expect(winPathSentences(named, ONE_SEAT, t, LOCALE).money).toContain(
+      'Largest sources by industry or group: Fixture trade 24.0% (72.0% of itemised money classified).',
+    );
   });
 
   it('own money with loans, every outside channel on its own and cash on hand', () => {
@@ -862,7 +869,7 @@ describe('the win path keys', () => {
                 { channel: 'ec', cents: 100 },
               ],
               industries: {
-                top: [{ code: 'naics-52', kind: 'industry', shareBp: 100 }],
+                top: [{ code: 'naics-52', kind: 'industry', name: null, shareBp: 100 }],
                 classifiedShareBp: 100,
                 proof: PROOF,
               },

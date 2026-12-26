@@ -1,6 +1,7 @@
 import type { PersonDetail } from '@citizenrun/shared';
 import { useCallback } from 'react';
 
+import { useNow } from '@/lib/now';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
 
@@ -32,6 +33,7 @@ export function usePersonRecordViewModel(input: { slug: string }): PersonRecordV
   // The section's own read, the same cache entry, so a refresh reads it again too.
   const recordQuery = usePersonRecordQuery(personId, shown);
   const share = useRecordLinkShare();
+  const now = useNow();
   const online = useIsOnline();
 
   const { onShare } = share;
@@ -63,6 +65,7 @@ export function usePersonRecordViewModel(input: { slug: string }): PersonRecordV
   return buildPersonRecord({
     person,
     section,
+    now,
     bind: {
       share: name === null ? null : onSharePage,
       shareMenu: share.menu,

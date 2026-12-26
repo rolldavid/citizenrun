@@ -11,10 +11,15 @@ const mdPath = '/mgawebsite/Legislation/Details/';
 
 const examples = [
   ['MS', ms, '2025', 'HB 624', '/2025/pdf/history/HB/HB0624.xml'],
+  ['MS', ms, '2026', 'HB 624', '/2026/pdf/history/HB/HB0624.xml'],
+  ['MS', ms, '2027', 'HB 624', '/2027/pdf/history/HB/HB0624.xml'],
   ['MS', ms, '20251E', 'SB 2051', '/20251E/pdf/history/SB/SB2051.xml'],
   ['NM', nm, '2025', 'HB 10', nmPath + 'H&legType=B&legNo=10&year=25'],
+  ['NM', nm, '2026', 'HB 10', nmPath + 'H&legType=B&legNo=10&year=26'],
+  ['NM', nm, '2027', 'HB 10', nmPath + 'H&legType=B&legNo=10&year=27'],
   ['NM', nm, '2025', 'SJM 1', nmPath + 'S&legType=JM&legNo=1&year=25'],
   ['CA', ca, '20252026', 'ACR 18', caPath + 'ACR18'],
+  ['CA', ca, '20272028', 'ACR 18', '/faces/billNavClient.xhtml?bill_id=202720280ACR18'],
   ['MD', md, '2025', 'SB 423', mdPath + 'sb0423?ys=2025RS&search=True'],
 ] as const;
 
@@ -33,7 +38,7 @@ describe('state measure history links', () => {
       for (const override of [
         { state: 'VT' },
         { identifier: identifier + '0' },
-        { session: '2026' },
+        { session: '2024' },
         { session: undefined },
       ]) {
         expect(measureSourceUrl([raw], [host], { ...bill, ...override }, counts)).toBeNull();
@@ -93,10 +98,11 @@ describe('state measure history links', () => {
 
   it.each([
     ['MS', ms, '20251E', 'SN 1', '/20251E/pdf/history/SN/SN0001.xml'],
-    ['MS', ms, '2026', 'HB 1', '/2026/pdf/history/HB/HB0001.xml'],
+    ['MS', ms, '2024', 'HB 1', '/2024/pdf/history/HB/HB0001.xml'],
     ['MS', ms, '2025', 'HB 1', '/2025/pdf/history/SB/HB0001.xml'],
     ['NM', nm, '2025', 'HB 10', nmPath + 'H&legType=M&legNo=10&year=25'],
     ['NM', nm, '2025', 'HB 10', nmPath + 'H&legType=B&legNo=10&year=26'],
+    ['NM', nm, '2024', 'HB 10', nmPath + 'H&legType=B&legNo=10&year=24'],
     ['MD', md, '2026', 'SB 423', mdPath + 'sb0423?ys=2026RS&search=True'],
     ['MD', md, '2025', 'SB 423', mdPath + 'sb0423?ys=2025RS&search=false'],
     [
