@@ -1066,6 +1066,26 @@ describe('the web map surface', () => {
     });
   });
 
+  it('the start of a move is said for a gesture and a flight, and not for a change that is over at once', async () => {
+    const map = await load();
+    const onMoveStart = vi.fn();
+    const onCameraIdle = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onMoveStart, onCameraIdle }));
+    fire(glMap, 'style.load');
+    // A resize: the library fires the whole move at once and is not moving.
+    fire(glMap, 'movestart');
+    fire(glMap, 'moveend');
+    expect(onMoveStart).not.toHaveBeenCalled();
+    expect(onCameraIdle).toHaveBeenCalledTimes(1);
+    // The pulse draws frames and moves nothing.
+    fire(glMap, 'render');
+    expect(onMoveStart).not.toHaveBeenCalled();
+    glMap.moving = true;
+    fire(glMap, 'movestart');
+    expect(onMoveStart).toHaveBeenCalledTimes(1);
+    expect(onCameraIdle).toHaveBeenCalledTimes(1);
+  });
+
   it('flyTo with no duration jumps, with one it flies, always with its padding', async () => {
     const map = await load();
     const handleRef = createRef<MapHandle>();

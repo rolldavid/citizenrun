@@ -48,6 +48,7 @@ import {
   cameraPadding,
   decideCameraRequest,
   durationOf,
+  isSameView,
   legendLift,
   noticeRoom,
   regionAtOpen,
@@ -694,7 +695,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
-    forgetView();
+    // The view is read again after every move. Until then what was said of it stands where it is the same.
+    if (camera === null || !isSameView(camera, next)) forgetView();
     // MAP-first-open-sequence: an idle before the flight, or the stale one of the opening camera,
     // is not a viewport.
     if (!firstOpen.idle(next)) return;
@@ -1017,6 +1019,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               press(hit, 'press');
             }}
             onHover={onHover}
+            onMoveStart={forgetView}
             onCameraIdle={onCameraIdle}
             onSettled={() => {
               void onSettled();

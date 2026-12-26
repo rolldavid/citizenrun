@@ -78,6 +78,7 @@ export type MapFakeSurfaceProps = Omit<
   | 'onFocusChange'
   | 'onPress'
   | 'onHover'
+  | 'onMoveStart'
   | 'onCameraIdle'
   | 'onSettled'
   | 'onKeyCommand'
@@ -180,6 +181,7 @@ const CALLBACK_PROPS: ReadonlySet<string> = new Set([
   'onFocusChange',
   'onPress',
   'onHover',
+  'onMoveStart',
   'onCameraIdle',
   'onSettled',
   'onKeyCommand',
@@ -282,6 +284,10 @@ export const mapFake = {
   /** Calls the mounted surface's onHover; nothing when no surface is mounted. */
   emitHover: (hit: MapHit | null): void => {
     state.mounted?.onHover?.(hit);
+  },
+  /** Calls the mounted surface's onMoveStart; nothing when no surface is mounted. */
+  emitMoveStart: (): void => {
+    state.mounted?.onMoveStart?.();
   },
   /** Calls the mounted surface's onCameraIdle; nothing when no surface is mounted. */
   emitCameraIdle: (camera: MapCamera): void => {

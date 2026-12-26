@@ -769,6 +769,72 @@ describe('OfficeMap', () => {
     expect(empty()).toBeNull();
   });
 
+  it.each([
+    ['the web', true],
+    ['a phone', false],
+  ])('on %s, takes the empty view back as soon as a move starts', async (_where, emptyViews) => {
+    mapFake.setSupport({ hover: emptyViews, keyboard: emptyViews, emptyViews });
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    act(() => {
+      mapFake.emitMoveStart();
+    });
+    expect(empty()).toBeNull();
+    // An answer that was on its way when the move started is of the view before it.
+    await settle(() => {
+      mapFake.emitSettled();
+      mapFake.emitMoveStart();
+    });
+    expect(empty()).toBeNull();
+    // The map came to rest where it was: read again, it says so again.
+    await settle(() => {
+      mapFake.emitCameraIdle(CAMERA);
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+  });
+
+  it('keeps the empty view through a move that leaves the view as it was', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    const [west, south, east, north] = CAMERA.bounds;
+    const pixel = (east - west) / 360;
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitCameraIdle(CAMERA);
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // The box grew by a pixel: the surface reports the end of a move, and nothing else is in view.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, bounds: [west, south, east + pixel, north] });
+    });
+    expect(empty()).toBeTruthy();
+    // The view is read again all the same, and what it then holds counts.
+    mapFake.scriptFeatures([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:x': 2 } }]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // A box a third wider shows another view.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, bounds: [west, south, east + 120 * pixel, north] });
+    });
+    expect(empty()).toBeNull();
+  });
+
   it('says it again once the failed tile has come, and keeps it when only the base map fails', async () => {
     draw({ filter: levelFilter('special') });
     await settle(ready);
@@ -874,7 +940,8 @@ describe('OfficeMap', () => {
     expect(empty()).toBeNull();
     await seen([]);
     expect(empty()).toBeTruthy();
-    await seen([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:s': 2 } }]);
+    await seen([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:x': 2 } }]);
+    expect(empty()).toBeNull();
     // With another filter set it is the same sentence.
     drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     await seen([]);

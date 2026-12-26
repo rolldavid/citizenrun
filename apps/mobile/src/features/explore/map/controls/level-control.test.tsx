@@ -256,6 +256,23 @@ describe('LevelControl', () => {
       expect(onLevelChange).not.toHaveBeenCalled();
     });
 
+    it('lets a swipe that starts beside the arrow reach the row under it', () => {
+      draw({ beside: false, level: null });
+      layOut(CELL);
+      for (const side of ['after', 'before'] as const) {
+        const arrow = screen.getByTestId(`explore.level-${side}`);
+        const end = arrow.parentElement;
+        if (end === null) throw new Error('the arrow stands in no box');
+        // The end's own box takes nothing; the arrow in it does, no wider than it is drawn.
+        expect(getComputedStyle(end).pointerEvents, side).toBe('none');
+        expect(getComputedStyle(arrow).pointerEvents, side).not.toBe('none');
+        expect(getComputedStyle(end).alignItems, side).toBe(
+          side === 'after' ? 'flex-end' : 'flex-start',
+        );
+        if (side === 'after') scrollTo(CELL * CHOICES.length + 2 * space.x1 - ROOM);
+      }
+    });
+
     it('has none where every level fits', () => {
       draw({ beside: false, level: null });
       layOut(50);
