@@ -3,6 +3,7 @@ import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   kyCourtFact,
   kyCourtPeriod,
+  kyDistrictHoldStatus,
   kyPages,
   kyPosition,
   KY_COURTS,
@@ -198,7 +199,10 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
   const refs = input.refs.filter(
     (r) => r.office_type_id === 'trial-judge' || r.template_key === 'circuit-court-clerk',
   );
-  const batches = new Map<string, Map<string, DirectoryHolder>>();
+  const batches = new Map<
+    string,
+    { readonly judges: Map<string, DirectoryHolder>; readonly heldTermEndedOn: string | null }
+  >();
   const keys = new Set<string>(),
     conflicts = new Set<string>();
   for (const r of refs) {
@@ -211,19 +215,31 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
     const kind: KyCourtKind =
       s.area === null ? 'clerk' : s.area.startsWith('court-circuit-') ? 'circuit' : 'district';
     if (!kyCourtPeriod(day, kind) || !kyCourtPeriod(nowDay, kind)) continue;
+    let heldTermEndedOn: string | null = null;
+    if (kind === 'district') {
+      const hold = kyDistrictHoldStatus(day, nowDay);
+      if (hold.status === 'expired') continue;
+      if (hold.status === 'held') heldTermEndedOn = hold.termEndedOn;
+    }
     const judges = grouped(s, rows, day, r.seats);
     if (!judges) continue;
     for (const id of judges.keys()) {
       if (keys.has(id)) conflicts.add(id);
       keys.add(id);
     }
-    batches.set(r.slug, judges);
+    batches.set(r.slug, { judges, heldTermEndedOn });
   }
   const out: RosterHolding[] = [];
-  for (const [officeKey, judges] of batches) {
+  for (const [officeKey, { judges, heldTermEndedOn }] of batches) {
     if (input.blocked.has(officeKey) || [...judges.keys()].some((k) => conflicts.has(k))) continue;
     for (const row of judges.values()) {
       if (!row.name) continue;
+      const proof = {
+        source_url: row.source_url,
+        quote: row.quote,
+        confidence: 'medium' as const,
+        checked_at: at,
+      };
       out.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),
@@ -236,15 +252,13 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
         seatLabel: null,
         since: null,
         termEnd: null,
+        ...(heldTermEndedOn !== null
+          ? { termEndedOn: heldTermEndedOn, termEndedProof: proof }
+          : {}),
         sinceProof: null,
         termEndProof: null,
         website: null,
-        proof: {
-          source_url: row.source_url,
-          quote: row.quote,
-          confidence: 'medium',
-          checked_at: at,
-        },
+        proof,
       });
     }
   }

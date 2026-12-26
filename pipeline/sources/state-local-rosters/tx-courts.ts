@@ -25,7 +25,6 @@ export const txPersonnelUrl =
 const clerks = 'https://www.txcourts.gov/media/1462769/district-county-clerks.pdf';
 const officials = 'https://www.sos.texas.gov/elections/election-officials-and-officeholders';
 const digests = new Map([
-  [txPersonnelUrl, '8f80776f739106ead36130fde28d05038519ad7ec09be08a5f2b9ef3f2df4858'],
   [clerks, '2d2e19573aa1c55065315743053f4c54ba53e7fe8efca8f71bbb33dfe4fef449'],
 ]);
 /** Constitutional county judge, county clerk, and district clerk 2023-2026 term end. */
@@ -62,6 +61,26 @@ export function txCourtName(value: string) {
   if (value.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(value)) return null;
   const h = holderName(value);
   return h?.first && h.last && h.full === value ? h : null;
+}
+
+/**
+ * Normalized surname key for matching Texas judges across the live register and certified
+ * canvass (where returning judges may appear with nicknames or middle-name variations).
+ */
+export function txSurnameKey(value: string): string | null {
+  const cleaned = words(value)
+    .replaceAll('’', "'")
+    .replace(/["“”][^"“”]+["“”]/gu, ' ')
+    .replace(/\([^)]+\)/gu, ' ');
+  const parsed = holderName(words(cleaned));
+  const last = parsed?.last ?? null;
+  if (!last) return null;
+  const normalized = last
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^a-z]/giu, '')
+    .toLowerCase();
+  return normalized || null;
 }
 function normal(s: string) {
   return words(s)
@@ -307,7 +326,13 @@ export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryR
   if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url: txPersonnelUrl };
   const a = await txCourtFile(ctx, txPersonnelUrl);
   if (a.kind !== 'body') return a;
-  const data = txPersonnel(await pdfItems(a.bytes));
+  let personnelPages: Page[];
+  try {
+    personnelPages = await pdfItems(a.bytes);
+  } catch {
+    return { kind: 'format', directory, url: txPersonnelUrl };
+  }
+  const data = txPersonnel(personnelPages);
   if (data?.counties.size !== 254) return { kind: 'format', directory, url: txPersonnelUrl };
   const b = await txCourtFile(ctx, clerks);
   if (b.kind !== 'body') return b;

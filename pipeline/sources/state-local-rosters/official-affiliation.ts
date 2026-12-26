@@ -68,6 +68,7 @@ const NY_COUNTY_MAP: Readonly<Record<string, string | null>> = {
  * readers whose source defines them.
  */
 const PUBLIC_PARTY_READERS: Readonly<Record<string, PartyLabelMap>> = {
+  'la-sos-judges': 'standard',
   'la-sos-local-officials': 'standard',
   'la-sos-municipal-mayors': 'standard',
   'la-sos-sheriff': 'standard',

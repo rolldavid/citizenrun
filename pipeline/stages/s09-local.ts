@@ -140,7 +140,11 @@ import {
 import { akCouncilSeats } from './local/ak-councils.ts';
 import { IN_AIM, aimPeriod, readInAim } from '../sources/state-local-rosters/in-aim.ts';
 import { aimSeats } from './local/in-aim.ts';
-import { KY_COURTS, readKyCourts } from '../sources/state-local-rosters/ky-courts.ts';
+import {
+  KY_COURTS,
+  kyCourtPeriod,
+  readKyCourts,
+} from '../sources/state-local-rosters/ky-courts.ts';
 import { kyCourtSeats } from './local/ky-courts.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
@@ -292,6 +296,7 @@ import {
   LA_LOCAL_OFFICIALS,
   readLaLocalOfficials,
 } from '../sources/state-local-rosters/la-officials.ts';
+import { LA_JUDGES, readLaJudges } from '../sources/state-local-rosters/la-judges.ts';
 import {
   OR_BLUEBOOK_CITIES,
   readOrBlueBookCities,
@@ -337,6 +342,8 @@ import {
   TX_COURTS,
   TX_COURT_TERM_END,
   txCourtPeriod,
+  txDistrictCourtPeriod,
+  txStatutoryCourtPeriod,
   readTexasCountyCourts,
 } from '../sources/state-local-rosters/tx-courts.ts';
 import { mississippiSeats } from './local/mississippi.ts';
@@ -8317,9 +8324,11 @@ async function runRosters(
           okCurrent('County Clerk', ctx.today) &&
           okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'KY' &&
+          kyCourtPeriod(ctx.today) &&
+          stored?.payload.outcomes[KY_COURTS.key] === undefined) ||
+        (state === 'KY' &&
           kyPeriod(ctx.today) &&
-          (stored?.payload.outcomes[KY_COURTS.key] === undefined ||
-            kySources.some((s) => stored.payload.outcomes[s.key] === undefined))) ||
+          kySources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'NJ' &&
           sussexPeriod(ctx.today) &&
           stored?.payload.outcomes[SUSSEX_COMMITTEE.key] === undefined) ||
@@ -8608,9 +8617,13 @@ async function runRosters(
         rotation(stored).missing ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
-          (stored?.payload.outcomes[TX_COURTS] === undefined ||
-            stored.payload.outcomes[TX_DISTRICT] === undefined ||
-            stored.payload.outcomes[TX_STATUTORY] === undefined)) ||
+          stored?.payload.outcomes[TX_COURTS] === undefined) ||
+        (state === 'TX' &&
+          txDistrictCourtPeriod(ctx.today) &&
+          stored?.payload.outcomes[TX_DISTRICT] === undefined) ||
+        (state === 'TX' &&
+          txStatutoryCourtPeriod(ctx.today) &&
+          stored?.payload.outcomes[TX_STATUTORY] === undefined) ||
         (state === 'WA' &&
           waElectedPeriod(ctx.today) &&
           waElectedSources.some(
@@ -10331,6 +10344,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
     [LA_MUNICIPAL_MAYORS.key, (ctx) => readLouisianaMunicipalMayors(ctx)],
     [LA_LOCAL_OFFICIALS.key, (ctx) => readLaLocalOfficials(ctx)],
+    [LA_JUDGES.key, (ctx) => readLaJudges(ctx)],
     [LA_EBR_SCHOOL_BOARDS.key, readLaEbrSchoolBoards],
     [LA_EBR_COUNCILS.key, readLaEbrCouncils],
     [LA_NEW_ORLEANS_COUNCIL.key, readLaNewOrleansCouncil],

@@ -18,14 +18,47 @@ import {
 const root = 'https://www.kycourts.gov/Courts/County-Information/Pages/';
 export const KY_COURTS = { key: 'ky-courts', url: root + 'default.aspx' };
 
-// Kentucky Constitution §§ 97, 119: district judges (4-year terms) turned over on
-// January 4, 2027, while circuit judges (8-year terms, elected 2022) and circuit
-// court clerks (6-year terms, elected 2024) serve until January 2031.
+// Kentucky Constitution §§ 97, 119: district judges serve 4-year terms (2023-2026 ended
+// January 3, 2027; 2027-2030 runs through January 2031), while circuit judges (8-year terms,
+// elected 2022) and circuit court clerks (6-year terms, elected 2024) also serve until January 2031.
+export const KY_DISTRICT_TERM_END = '2027-01-03';
+export const KY_DISTRICT_NEW_TERM_START = '2027-01-04';
+export const KY_DISTRICT_HOLD_DAYS = 60;
+export const KY_COURT_END = '2031-01-06';
+
 export type KyCourtKind = 'circuit' | 'district' | 'clerk';
 export function kyCourtPeriod(day: string, kind?: KyCourtKind): boolean {
   if (day < '2026-12-20') return false;
-  if (kind === 'district') return day < '2027-01-04';
-  return day < '2031-01-06';
+  const end = kind === 'district' ? KY_COURT_END : KY_COURT_END;
+  return day < end;
+}
+
+export type KyDistrictHoldStatus =
+  | { readonly status: 'current' }
+  | { readonly status: 'held'; readonly termEndedOn: string }
+  | { readonly status: 'expired' };
+
+/**
+ * Evaluates a Kentucky district judge observation across the January 4, 2027 term handover.
+ * Fresh reads taken on or after January 4, 2027 reflect the new 4-year term (through Jan 2031).
+ * Pre-handover reads stay seated in a 60-day handover hold (`termEndedOn: '2027-01-03'`) until
+ * refreshed from the live directory or until the 60-day hold expires.
+ */
+export function kyDistrictHoldStatus(
+  readDay: string,
+  nowDay: string,
+  holdDays = KY_DISTRICT_HOLD_DAYS,
+): KyDistrictHoldStatus {
+  if (nowDay < KY_DISTRICT_NEW_TERM_START || readDay >= KY_DISTRICT_NEW_TERM_START) {
+    return { status: 'current' };
+  }
+  const elapsed =
+    (Date.parse(`${nowDay}T00:00:00.000Z`) - Date.parse(`${KY_DISTRICT_TERM_END}T00:00:00.000Z`)) /
+    86_400_000;
+  if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays) {
+    return { status: 'held', termEndedOn: KY_DISTRICT_TERM_END };
+  }
+  return { status: 'expired' };
 }
 export const kyPages = kyCounties
   .map((n, i) => {
