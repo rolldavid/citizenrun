@@ -303,9 +303,36 @@ describe('Iowa counties family rules', () => {
     expect(districtYearsCitation('story-supervisor-district-3')?.sourceUrl).toContain(
       'storycountyiowa.gov',
     );
-    // Polk County's districts: no source read gives each district's year (D-923).
+    // Polk County's districts: no source read gives each district's year (D-923), unless derived.
     expect(electedYears(district('polk-board-of-supervisors'))).toEqual([]);
     expect(districtYearsCitation('polk-board-of-supervisors')).toBeNull();
+    const derivedDistrict: OfficeRef = {
+      ...office(district('plan-3-supervisors-3'), 'derived'),
+      derivedCycle: {
+        first: 2024,
+        every: 4,
+        citation: {
+          citation: 'Fixture result',
+          sourceUrl: 'https://electionresults.iowa.gov/',
+          quote: 'Board of Supervisors District 1',
+          validFrom: '2024-11-05',
+          validTo: null,
+        },
+      },
+    };
+    expect(
+      [2024, 2026, 2028, 2030, 2032].filter(
+        (year) => rules.contests({ office: derivedDistrict, year }).length > 0,
+      ),
+    ).toEqual([2024, 2028, 2032]);
+  });
+
+  it('plan-two countywide supervisor boards carry § 45.1(6) countywide signature counts', () => {
+    for (const templateKey of ['plan-2-supervisors-3', 'plan-2-supervisors-5']) {
+      const plan2 = { ...office(SUPERVISORS, templateKey), templateKey, population: 25_000 };
+      const track = rules.filingTracks({ office: plan2, contest: PRIMARY_2026 })[0];
+      expect(track?.signatures?.value, templateKey).toEqual({ kind: 'fixed', count: 75 });
+    }
   });
 
   it('the canvass is the Tuesday after the election from 1 July 2025', () => {
