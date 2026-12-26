@@ -393,10 +393,13 @@ describe('the bundle writer', () => {
       expect(text, key).not.toContain('Main Street');
     }
     expect(lines.some((line) => line.raw.includes('Main Street'))).toBe(false);
-    expect((await manifestOf(bucket, version)).checks).toContainEqual({
+    const { checks } = await manifestOf(bucket, version);
+    expect(checks.find((check) => check.name === 'rows_cut')).toEqual({
       name: 'rows_cut',
       passed: true,
-      detail: 'people row with personal data: 1',
+      detail:
+        'officeholders row gone with another: 1; people row with personal data: 1; ' +
+        'person_aliases row gone with another: 1',
     });
   });
 
