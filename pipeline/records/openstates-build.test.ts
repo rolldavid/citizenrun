@@ -21,7 +21,7 @@ const person = (n: number): string =>
 const EMPTY_LOOKUP: PartyLookup = {
   partyOrgs: new Map(),
   memberships: new Map(),
-  parties: { aliases: new Map(), nonpartisan: new Set() },
+  parties: { aliases: {}, nonpartisan: [] },
 };
 
 const SAMPLE_BILL: RawBill = {
