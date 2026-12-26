@@ -476,4 +476,118 @@ describe('tallyExtract', () => {
     expect(ri?.events[0]?.orgId).toBe('org-ri-house');
     expect(ri?.events[0]?.dedupeKey).toContain('votereport.asp?id=20676');
   });
+
+  it('converts UTC +00:00 roll-call timestamps to capital local dates for affected states and counts shifts, while leaving IA untouched', async () => {
+    const rows = new Map<string, readonly Record<string, string | null>[]>([
+      [
+        'opencivicdata_jurisdiction',
+        [
+          { id: 'ocd-jurisdiction/country:us/state:oh/government', classification: 'state' },
+          { id: 'ocd-jurisdiction/country:us/state:ia/government', classification: 'state' },
+        ],
+      ],
+      [
+        'opencivicdata_legislativesession',
+        [
+          {
+            id: 'oh-2026',
+            identifier: '2026',
+            start_date: '2026-01-05',
+            end_date: '2026-12-31',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:oh/government',
+          },
+          {
+            id: 'ia-2026',
+            identifier: '2026',
+            start_date: '2026-01-12',
+            end_date: '2026-05-01',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ia/government',
+          },
+        ],
+      ],
+      [
+        'opencivicdata_organization',
+        [
+          {
+            id: 'org-oh-house',
+            name: 'House',
+            classification: 'lower',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:oh/government',
+          },
+          {
+            id: 'org-ia-house',
+            name: 'House',
+            classification: 'lower',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ia/government',
+          },
+        ],
+      ],
+      [
+        'opencivicdata_voteevent',
+        [
+          {
+            id: 'ocd-vote/00000000-0000-4000-8000-000000000101',
+            motion_text: 'Passage',
+            motion_classification: '{passage}',
+            start_date: '2026-03-19T01:30:00+00:00',
+            result: 'pass',
+            organization_id: 'org-oh-house',
+            legislative_session_id: 'oh-2026',
+            bill_id: null,
+          },
+          {
+            id: 'ocd-vote/00000000-0000-4000-8000-000000000102',
+            motion_text: 'Passage',
+            motion_classification: '{passage}',
+            start_date: '2026-03-18T18:00:00+00:00',
+            result: 'pass',
+            organization_id: 'org-oh-house',
+            legislative_session_id: 'oh-2026',
+            bill_id: null,
+          },
+          {
+            id: 'ocd-vote/00000000-0000-4000-8000-000000000201',
+            motion_text: 'Passage',
+            motion_classification: '{passage}',
+            start_date: '2026-02-10T05:00:00+00:00',
+            result: 'pass',
+            organization_id: 'org-ia-house',
+            legislative_session_id: 'ia-2026',
+            bill_id: null,
+          },
+        ],
+      ],
+    ]);
+    const fakeTables: DumpTables = {
+      transport: 'restore',
+      read(table, keep, onRow) {
+        const list = rows.get(table) ?? [];
+        for (const r of list) {
+          if (keep(r)) onRow(r);
+        }
+        return Promise.resolve({ rows: list.length, bytes: 0, sha256: null });
+      },
+    };
+    const extracted = await extractStates(
+      fakeTables,
+      [
+        {
+          state: 'OH',
+          bodies: [{ ...body('oh-house', '2025-01-01', 1), scope: 'OH', state: 'OH' }],
+        },
+        {
+          state: 'IA',
+          bodies: [{ ...body('ia-house', '2025-01-01', 2), scope: 'IA', state: 'IA' }],
+        },
+      ],
+      quietLog(),
+    );
+    const oh = extracted.states.get('OH');
+    expect(oh?.events.map((e) => e.voteDate)).toEqual(['2026-03-18', '2026-03-18']);
+    expect(oh?.counts['vote_events_utc_date_shifted']).toBe(1);
+
+    const ia = extracted.states.get('IA');
+    expect(ia?.events.map((e) => e.voteDate)).toEqual(['2026-02-10']);
+    expect(ia?.counts['vote_events_utc_date_shifted']).toBeUndefined();
+  });
 });

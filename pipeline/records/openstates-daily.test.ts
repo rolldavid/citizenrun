@@ -423,6 +423,33 @@ describe('the API rows read as the dump rows', () => {
     expect(rows.get('opencivicdata_membership')).toEqual([]);
     expect(rows.get('opencivicdata_searchablebill')).toEqual([]);
   });
+
+  it('converts evening UTC API vote timestamps to local capital dates for affected states', async () => {
+    const [base] = await apiBills();
+    if (base === undefined) throw new Error('no fixture bill');
+    const ohJurisdiction = 'ocd-jurisdiction/country:us/state:oh/government';
+    const ohBill: ApiBill = {
+      ...base,
+      jurisdiction: { ...base.jurisdiction, id: ohJurisdiction },
+      votes: (base.votes ?? []).map((v) => ({
+        ...v,
+        start_date: '2026-03-19T01:30:00+00:00',
+      })),
+    };
+    const ohBody: RecordsBodyEntry = {
+      ...fixtureBody('oh-house'),
+      scope: 'OH',
+      state: 'OH',
+    };
+    const extract = await extractStates(
+      apiTables([ohBill]),
+      [{ state: 'OH', bodies: [ohBody] }],
+      quietLog(),
+    );
+    const oh = extract.states.get('OH');
+    expect(oh?.events[0]?.voteDate).toBe('2026-03-18');
+    expect(oh?.counts['vote_events_utc_date_shifted']).toBe(1);
+  });
 });
 
 describe('pgTextArray', () => {

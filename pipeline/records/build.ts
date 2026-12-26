@@ -805,7 +805,9 @@ async function buildScope(
     const bodyLabels = (work.labelWork?.labels ?? []).map(
       (label) => promoted.get(label.source_key) ?? label,
     );
-    const publishable = work.rollCalls.filter((row) => !excludedFromFloor.has(row.source_key));
+    const publishable = work.rollCalls.filter(
+      (row) => !excludedFromFloor.has(row.source_key) && row.held_back !== true,
+    );
     const rollCallsB = publishable.flatMap((row) => {
       const converted = bundleRollCall(row);
       return converted === null ? [] : [converted];

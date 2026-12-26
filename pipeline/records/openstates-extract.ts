@@ -16,7 +16,7 @@ import type { RecordsBodyEntry } from '../lib/data-files.ts';
 import type { DumpTables, TableRead } from '../sources/openstates-dump/source.ts';
 import type { DumpRow, DumpTableName } from '../sources/openstates-dump/tables.ts';
 import { DUMP_TABLES } from '../sources/openstates-dump/tables.ts';
-import { bump, fullDate, isArtefactRow } from './openstates-build.ts';
+import { bump, fullDate, isArtefactRow, resolveRollCallVoteDate } from './openstates-build.ts';
 import type { Counts, RawBill, RawEvent, RawMembership } from './openstates-build.ts';
 import { chamberBodyKey, stateJurisdictionId } from './openstates-jurisdictions.ts';
 
@@ -237,7 +237,8 @@ function keptEvent(
     return null;
   }
   const startDateRaw = row['start_date'] ?? null;
-  const voteDate = fullDate((startDateRaw ?? '').slice(0, 10));
+  const resolvedDate = resolveRollCallVoteDate(state.state, startDateRaw);
+  const voteDate = resolvedDate.date;
   if (voteDate === null) {
     bump(state.counts, 'vote_events_no_date');
     return null;
@@ -245,6 +246,9 @@ function keptEvent(
   if (voteDate < (scope.windowFrom.get(bodyKey) ?? DEFAULT_WINDOW_FROM)) {
     bump(state.counts, 'vote_events_before_window');
     return null;
+  }
+  if (resolvedDate.shifted) {
+    bump(state.counts, 'vote_events_utc_date_shifted');
   }
   return {
     state,
