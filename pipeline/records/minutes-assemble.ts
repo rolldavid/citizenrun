@@ -5,6 +5,7 @@
 // once within the body's seats (V7), the meeting date is known (V8); long titles are cut (V9).
 // Anything else is counted by why and dropped, never guessed. Pure: no clock, network or bucket.
 import type { MinutesItem, MinutesOption, MinutesOutput } from '@citizenrun/ai';
+import type { VoteBasis } from '@citizenrun/shared/kinds';
 import { isQuoteGrounded, skeletonKey, textKeys, valueInQuote } from '../extract/grounding.ts';
 import type { TextKeys } from '../extract/grounding.ts';
 import { isAttendanceOnly } from '../sources/legistar-model.ts';
@@ -44,7 +45,12 @@ export type MinutesDropReason =
   | 'quote_long';
 
 /** One member's recorded vote, the name as pass A printed it. */
-export type AssembledVote = { readonly name: string; readonly option: MinutesOption };
+export type AssembledVote = {
+  readonly name: string;
+  readonly option: MinutesOption;
+  /** Whether this individual vote was printed by name or worked out from attendance/tally. */
+  readonly voteBasis?: VoteBasis;
+};
 
 /** One kept item of a minutes text. */
 export type AssembledItem = {
@@ -59,6 +65,8 @@ export type AssembledItem = {
   readonly outcome: 'passed' | 'failed' | 'unclear';
   readonly outcomeQuote: string;
   readonly unanimous: boolean;
+  /** Whether votes were printed by name (`named`) or worked out from a tally/attendance (`tally_derived`). */
+  readonly voteBasis?: VoteBasis;
   readonly votes: readonly AssembledVote[];
   /** The roll call's `source_quote`: the votes sentence, or V4's outcome and attendance sentences. */
   readonly sourceQuote: string;
@@ -250,15 +258,22 @@ function unanimousVotes(item: MinutesItem, attendance: Attendance): AssembledVot
   for (const name of attendance.present) {
     const key = minutesNameKey(name);
     const vote = named.get(key);
-    out.push({ name, option: vote === undefined || vote.option === 'yes' ? 'yes' : vote.option });
+    const explicitException = vote !== undefined && vote.option !== 'yes';
+    out.push({
+      name,
+      option: explicitException ? vote.option : 'yes',
+      voteBasis: explicitException ? 'named' : 'tally_derived',
+    });
     seen.add(key);
   }
   for (const name of attendance.absent) {
-    out.push({ name, option: 'absent' });
+    out.push({ name, option: 'absent', voteBasis: 'tally_derived' });
     seen.add(minutesNameKey(name));
   }
   for (const vote of item.votes) {
-    if (!seen.has(minutesNameKey(vote.name))) out.push({ name: vote.name, option: vote.option });
+    if (!seen.has(minutesNameKey(vote.name))) {
+      out.push({ name: vote.name, option: vote.option, voteBasis: 'named' });
+    }
   }
   return out;
 }
@@ -283,15 +298,18 @@ function judgePair(
   const recorded = a.votes.some((vote) => vote.option === 'yes' || vote.option === 'no');
   let votes: AssembledVote[];
   let sourceQuote: string;
+  let voteBasis: VoteBasis;
   if (a.unanimous && !recorded) {
     if (attendance === null) return { dropped: 'unanimous_without_attendance' };
     votes = unanimousVotes(a, attendance);
     sourceQuote = cutAtWord(`${a.outcome_quote}${QUOTE_JOIN}${attendance.quote}`, SOURCE_QUOTE_MAX);
+    voteBasis = 'tally_derived';
   } else {
     if (a.votes.length === 0) return { dropped: 'no_votes' };
     if (a.votes_quote === null) return { dropped: 'no_votes_quote' };
-    votes = a.votes.map((vote) => ({ name: vote.name, option: vote.option }));
+    votes = a.votes.map((vote) => ({ name: vote.name, option: vote.option, voteBasis: 'named' }));
     sourceQuote = a.votes_quote;
+    voteBasis = 'named';
   }
   // A list with no yes and no no is attendance, never a vote.
   if (isAttendanceOnly(votes.map((vote) => vote.option))) return { dropped: 'attendance_only' };
@@ -327,6 +345,7 @@ function judgePair(
       outcome: a.outcome,
       outcomeQuote: a.outcome_quote,
       unanimous: a.unanimous,
+      voteBasis,
       votes,
       sourceQuote,
       meetingDate,

@@ -1795,6 +1795,73 @@ describe('derived holders', () => {
     expect(boardOut.counts['seat_empty']).toBeUndefined();
   });
 
+  it('seats certified winners before fallback holdovers and holds ambiguous holdover sets', () => {
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const board = office('in-sample-township-board', {
+      office_type_id: 'township-board',
+      seats: 3,
+      term_years: 4,
+    });
+    const fallback = (name: string) => ({
+      officeKey: board.slug,
+      sourceKey: 'in-gateway-100r:2025:sample',
+      name,
+      dataset: 'in-gateway-100r',
+      sourceUrl: 'https://gateway.ifionline.org/report_builder/Default3a.aspx',
+      quote: `Form 100R Board Member: ${name}`,
+      checkedAt: '2027-01-15T00:00:00.000Z',
+    });
+
+    // 1 winner elected on a 3-seat board + 3 non-winning prior members -> 3 > 2 open seats:
+    // certified winner IS seated, ambiguous holdovers are HELD (county commissioners decide).
+    const ambiguous = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Alex Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Prior One'), fallback('Prior Two'), fallback('Prior Three')],
+      }),
+    );
+    expect(ambiguous.officeholders).toHaveLength(1);
+    expect(ambiguous.people.map((p) => p.name)).toEqual(['Alex Winner']);
+    expect(ambiguous.counts['fallback_holdover_ambiguous']).toBe(3);
+    expect(ambiguous.counts['fallback_holdover_seated']).toBeUndefined();
+
+    // 2 winners elected (1 re-elected + 1 newcomer) + 3 prior members where 2 match or only 1 differs:
+    // wait: if 1 prior matches a winner and 2 remain for 1 open seat -> ambiguous; if 2 match winners and 1 remains -> seats the 1!
+    const exact = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [
+              { name: 'Prior One', party: null, votes: 250, winner: true },
+              { name: 'Prior Two', party: null, votes: 220, winner: true },
+            ],
+          }),
+        ],
+        fallbackHolders: [fallback('Prior One'), fallback('Prior Two'), fallback('Prior Three')],
+      }),
+    );
+    expect(exact.officeholders).toHaveLength(3);
+    expect(exact.people.map((p) => p.name).sort()).toEqual([
+      'Prior One',
+      'Prior Three',
+      'Prior Two',
+    ]);
+    expect(exact.counts['derived_holders']).toBe(2);
+    expect(exact.counts['fallback_holdover_seated']).toBe(1);
+  });
+
   it('fills party on already-seated partisan holders from uncertified, unmarked-winner, primary, unexpired, 6-year judicial, nickname, fusion, and losing ballot lines without seating from them', () => {
     const PA_AUDITOR = 'pa-lancaster-county-auditor';
     const VT_CLERK = 'vt-chittenden-county-clerk';

@@ -102,6 +102,24 @@ export type SeatClaim =
   | { readonly state: 'term_unknown' }
   | { readonly state: 'expired' };
 
+/**
+ * Supplemental holdover or no-contest officeholder candidate (for example, Indiana Gateway Form
+ * 100R township board members). Certified election winners always seat first; fallback candidates
+ * NEVER override or clash with certified winners or existing sourced holders and only fill
+ * uncontested boards or unambiguous remaining open seats.
+ */
+export type FallbackHolderCandidate = {
+  readonly officeKey: string;
+  readonly sourceKey: string;
+  readonly name: string;
+  readonly dataset: string;
+  readonly sourceUrl: string;
+  readonly quote: string;
+  readonly checkedAt: string;
+  readonly confidence?: 'low' | 'medium';
+  readonly ruleCitation?: string;
+};
+
 export type HoldersInput = {
   readonly today: string;
   /** Two-letter state code; inferred from office slug prefix when omitted. */
@@ -137,6 +155,12 @@ export type HoldersInput = {
   readonly vacantOffices?: ReadonlySet<string>;
   /** Offices covered by a complete current roster read without a holder for the seat. */
   readonly fullRosterOffices?: ReadonlySet<string>;
+  /**
+   * Supplemental holdover/fallback candidates evaluated strictly AFTER certified winners. Never
+   * replaces or blocks certified winners or sourced holders; fills only uncontested boards or
+   * unambiguous remaining open seats.
+   */
+  readonly fallbackHolders?: readonly FallbackHolderCandidate[];
   /** Optional shared official party affiliation rows to fill remaining empty holder parties. */
   readonly officialPartyRows?: readonly OfficialPartyRow[];
   /** Optional jurisdiction metadata (county, place) by jurisdiction_key for official party table joins. */
@@ -959,6 +983,110 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     }
   };
 
+  const fallbackByOffice = new Map<string, FallbackHolderCandidate[]>();
+  for (const candidate of input.fallbackHolders ?? []) {
+    const list = fallbackByOffice.get(candidate.officeKey) ?? [];
+    list.push(candidate);
+    fallbackByOffice.set(candidate.officeKey, list);
+  }
+  const seatFallbackHolders = (
+    office: BOffice,
+    seatedNameReadings: ReadonlySet<string>,
+    seatedCount: number,
+    isPartialFill: boolean,
+  ): void => {
+    const candidates = fallbackByOffice.get(office.slug);
+    if (candidates === undefined || candidates.length === 0) return;
+    const openSeats = office.seats - seatedCount;
+    if (openSeats <= 0) return;
+    if (office.seats === 1 && input.vacantOffices?.has(office.slug) === true) return;
+    if (input.fullRosterOffices?.has(office.slug) === true) return;
+    const unique: {
+      readonly candidate: FallbackHolderCandidate;
+      readonly key: string;
+      readonly name: string;
+    }[] = [];
+    const seenKeys = new Set<string>();
+    for (const candidate of candidates) {
+      const name = collapse(candidate.name);
+      const parts = parseName(name, 'auto');
+      const key = sourceKeyName(parts.first, parts.last);
+      if (key === null || looksPersonal(candidate.name) || looksPersonal(name)) {
+        bump(counts, 'fallback_holdover_unnamed');
+        continue;
+      }
+      const readings = nameKeyReadings(parts);
+      if (readings.some((reading) => seatedNameReadings.has(reading))) continue;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      unique.push({ candidate, key, name });
+    }
+    if (unique.length === 0) return;
+    // When more prior members remain than open seats (e.g., 3 prior names for 2 empty seats under
+    // IC 3-13-10-6.5), hold all fallback candidates rather than guessing which ones hold over.
+    if (unique.length > openSeats) {
+      bump(
+        counts,
+        isPartialFill ? 'fallback_holdover_ambiguous' : 'fallback_holdover_over_seats',
+        unique.length,
+      );
+      return;
+    }
+    for (const { candidate, key, name } of unique) {
+      const sourceKey = `fallback:${office.slug}:${key}`;
+      const parts = parseName(name, 'auto');
+      const person = BPersonSchema.parse({
+        source_key: sourceKey,
+        slug: personSlug(name, sourceKey),
+        name,
+        first_name: parts.first,
+        middle_name: parts.middle,
+        last_name: parts.last,
+        suffix: parts.suffix,
+        party: null,
+        photo: null,
+        website: null,
+        roster_only: false,
+        origin: { created_by: 'bundle', key: sourceKey, datasets: [candidate.dataset] },
+      });
+      const personAliases = aliasesOf(person);
+      if (personAliases.some((alias) => looksPersonal(alias.alias))) {
+        bump(counts, 'fallback_holdover_unnamed');
+        continue;
+      }
+      const holderKey = `${office.slug}|${person.source_key}|`;
+      if (officeholders.has(holderKey)) continue;
+      const proof: FieldMetaRow = {
+        source_url: candidate.sourceUrl,
+        quote: candidate.quote,
+        confidence: candidate.confidence ?? 'low',
+        checked_at: candidate.checkedAt,
+        ...(candidate.ruleCitation !== undefined ? { rule_citation: candidate.ruleCitation } : {}),
+      };
+      people.set(person.source_key, person);
+      for (const alias of personAliases) aliases.set(alias.source_key, alias);
+      officeholders.set(
+        holderKey,
+        BOfficeholderSchema.parse({
+          source_key: holderKey,
+          office_key: office.slug,
+          person_key: person.source_key,
+          seat_label: null,
+          since: null,
+          until: null,
+          term_end: null,
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: { person: proof },
+        }),
+      );
+      bump(counts, 'fallback_holdover_seated');
+    }
+  };
   const regularElectionDatesByOffice = new Map<string, string[]>();
   for (const election of input.elections ?? []) {
     if (election.kind !== 'general' && election.elects_outright !== true) continue;
@@ -1027,7 +1155,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     } else {
       const electing = certifiedElectingDesc(results, office, officeState, electionsByKey);
       electingResults = electing;
-      if (electing.length === 0) continue;
+      if (electing.length === 0) {
+        if (sourced.length === 0) {
+          seatFallbackHolders(office, new Set(), 0, false);
+        }
+        continue;
+      }
       let pending: {
         readonly result: BResult;
         readonly takesOfficeOn: string | null;
@@ -1215,6 +1348,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           if (unknownWinners.length > 0) {
             bump(counts, 'term_unknown', unknownWinners.length);
           }
+        }
+        if (sourced.length === 0 && !hasSpecialOrUnexpiredAfter(input.today)) {
+          seatFallbackHolders(office, new Set(), 0, false);
         }
         continue;
       }
@@ -1405,6 +1541,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       }
       if (replacingSourced && emitted > 0) {
         bump(counts, 'derived_replaced_sourced', sourced.length);
+      }
+      if (emitted < office.seats) {
+        seatFallbackHolders(office, winnerNameReadings, emitted, emitted > 0);
       }
       continue;
     }

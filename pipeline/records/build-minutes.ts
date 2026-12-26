@@ -39,7 +39,16 @@ import {
 } from './build-local.ts';
 import type { HeldReason, LocalBodyCounts, LocalBuild } from './build-local.ts';
 import { currentOfficesOf } from './build-prior-office.ts';
-import { bodyOutput, bundleMeasure, bundleRollCall, bundleVersion } from './build-rows.ts';
+import {
+  bodyOutput,
+  bundleMeasure,
+  bundleRollCall,
+  bundleVersion,
+  separateByVoteBasis,
+  voteBasisOf,
+  withRecentRollCalls,
+} from './build-rows.ts';
+import { unreadableLocalTitleReason } from './local-title.ts';
 import type { CheckLine, PersonMatchQueue } from './bundle-rows.ts';
 import { completeShare } from './claims-members.ts';
 import { assembleTags, readTagFindings } from './label-collect.ts';
@@ -57,6 +66,8 @@ export type MinutesBuildInputs = {
   readonly people: PeopleFacts;
   /** The minutes audit files of `data/records/audits/minutes-<ST>.yaml`, by state. */
   readonly minutesAudits: ReadonlyMap<string, MinutesAuditsFile>;
+  /** Emit tally-derived roll calls and member votes only when the target loader supports vote_basis. */
+  readonly includeTallyDerived?: boolean;
 };
 
 /** The first hold of a minutes body's stage, as the per-body checks name it. */
@@ -102,6 +113,10 @@ function emptyCounts(
     person_matches: personMatches,
     prior_office_moved: 0,
     roll_calls_out: 0,
+    unreadable_title_held: 0,
+    named_roll_calls_out: 0,
+    tally_derived_roll_calls_out: 0,
+    tally_derived_roll_calls_held: 0,
   };
 }
 
@@ -258,17 +273,22 @@ export async function buildMinutesBodies(
     // 2.4 Members, over every roll call of the body in the output.
     const current = currentOfficesOf(inputs.people, entry);
     const earliest = bodyAsOfMin(bodyRollCalls.map((row) => row.vote_date));
+    const memberRollCallBasis = new Map(
+      bodyRollCalls.map((row) => [row.source_key, voteBasisOf(row)] as const),
+    );
     const members = localBodyMembers(entry.key, {
       body: { key: entry.key, windowFrom: earliest ?? today },
       chamberRollCalls: bodyRollCalls.map((row) => ({
         key: row.source_key,
         date: row.vote_date,
         hasMemberVotes: voted.has(row.source_key),
+        voteBasis: voteBasisOf(row),
       })),
       votes: keptVotes.map((vote) => ({
         rollCallKey: vote.roll_call_key,
         personKey: vote.person_key,
         option: vote.option,
+        voteBasis: vote.vote_basis ?? memberRollCallBasis.get(vote.roll_call_key),
       })),
       service: [],
       current,
@@ -288,7 +308,9 @@ export async function buildMinutesBodies(
       asOf: bodyAsOf(bodyRollCalls.map((rollCall) => rollCall.vote_date)),
       previous: null,
     });
-    // 2.6 What goes out: roll calls only on measures with a tag, each with its minutes sentence.
+    // 2.6 What goes out: every minutes roll call in the body's window whose measure has a readable
+    // title, including votes without a topic label; selection stays strict so no extra label jobs
+    // are queued, and tally-derived votes stay distinct from named roll-call votes.
     const rollCallsB = bodyRollCalls.flatMap((rollCall) => {
       const converted = bundleRollCall(rollCall);
       return converted === null ? [] : [converted];
@@ -300,21 +322,74 @@ export async function buildMinutesBodies(
       if (converted !== null) measuresB.set(converted.source_key, converted);
     }
     const versionsByKey = new Map(versions.map((version) => [version.source_key, version]));
-    const sent = bodyOutput({
-      rollCalls: rollCallsB.filter((rollCall) => measuresB.has(rollCall.measure_key)),
-      memberVotes: keptVotes,
-      labels: labels.filter((label) => measuresB.has(label.measure_key)),
+    let unreadableTitleHeld = 0;
+    const readableMeasureKeys = new Set<string>();
+    for (const [key, measure] of measuresB) {
+      if (unreadableLocalTitleReason(measure.title) === null) {
+        readableMeasureKeys.add(key);
+      }
+    }
+    const readableRollCalls: BRollCall[] = [];
+    for (const rollCall of rollCallsB) {
+      if (!measuresB.has(rollCall.measure_key)) continue;
+      if (!readableMeasureKeys.has(rollCall.measure_key)) {
+        unreadableTitleHeld += 1;
+        continue;
+      }
+      readableRollCalls.push(rollCall);
+    }
+    const rollCallBasis = new Map(
+      readableRollCalls.map((rollCall) => [rollCall.source_key, voteBasisOf(rollCall)]),
+    );
+    const taggedVotes: BMemberVote[] = keptVotes.map((vote) => {
+      if (vote.vote_basis !== undefined) return vote;
+      return rollCallBasis.get(vote.roll_call_key) === 'tally_derived'
+        ? { ...vote, vote_basis: 'tally_derived' as const }
+        : vote;
+    });
+    const base = bodyOutput({
+      rollCalls: readableRollCalls,
+      memberVotes: taggedVotes,
+      labels: labels.filter((label) => readableMeasureKeys.has(label.measure_key)),
       sponsors: [],
     });
+    const sent = withRecentRollCalls(base, {
+      from: earliest ?? '0000-01-01',
+      rollCalls: readableRollCalls,
+      memberVotes: taggedVotes,
+      sponsors: [],
+      measureSent: (key) => readableMeasureKeys.has(key),
+      versionKnown: (key) => versionsByKey.has(key),
+    });
+    const byBasis = separateByVoteBasis(sent.rollCalls);
+    const emitTallyDerived = inputs.includeTallyDerived === true;
+    const emittedRollCalls = emitTallyDerived ? sent.rollCalls : byBasis.named;
+    const emittedRollCallKeys = new Set(emittedRollCalls.map((rc) => rc.source_key));
+    const emittedVotes = emitTallyDerived
+      ? sent.memberVotes
+      : sent.memberVotes.filter((vote) => emittedRollCallKeys.has(vote.roll_call_key));
+    const emittedMeasureKeys = new Set<string>([
+      ...sent.labels.map((label) => label.measure_key),
+      ...emittedRollCalls.map((rc) => rc.measure_key),
+    ]);
+    const emittedVersionKeys = new Set<string>();
+    for (const rc of emittedRollCalls) {
+      if (rc.version_key !== null && versionsByKey.has(rc.version_key)) {
+        emittedVersionKeys.add(rc.version_key);
+      }
+    }
+    for (const label of sent.labels) {
+      if (versionsByKey.has(label.version_key)) emittedVersionKeys.add(label.version_key);
+    }
     out.record_bodies.push(row);
-    appendAll(out.roll_calls, sent.rollCalls);
-    appendAll(out.member_votes, sent.memberVotes);
+    appendAll(out.roll_calls, emittedRollCalls);
+    appendAll(out.member_votes, emittedVotes);
     appendAll(out.measure_labels, sent.labels);
-    for (const key of sent.measureKeys) {
+    for (const key of emittedMeasureKeys) {
       const measure = measuresB.get(key);
       if (measure !== undefined) out.measures.push(measure);
     }
-    for (const key of sent.versionKeys) {
+    for (const key of emittedVersionKeys) {
       const version = versionsByKey.get(key);
       if (version !== undefined) out.measure_versions.push(bundleVersion(version));
     }
@@ -338,7 +413,11 @@ export async function buildMinutesBodies(
       people_missing: peopleMissing,
       person_matches: queue.proposals.length,
       prior_office_moved: 0,
-      roll_calls_out: sent.rollCalls.length,
+      roll_calls_out: emittedRollCalls.length,
+      unreadable_title_held: unreadableTitleHeld,
+      named_roll_calls_out: byBasis.named.length,
+      tally_derived_roll_calls_out: emitTallyDerived ? byBasis.tallyDerived.length : 0,
+      tally_derived_roll_calls_held: emitTallyDerived ? 0 : byBasis.tallyDerived.length,
     });
   }
   return result(state);

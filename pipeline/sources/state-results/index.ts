@@ -792,6 +792,9 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      state,
+      ...(office?.officeTypeId === undefined ? {} : { officeTypeId: office.officeTypeId }),
+      kind: contest.kind,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);

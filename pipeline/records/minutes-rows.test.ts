@@ -197,4 +197,72 @@ describe('minutes links to local officeholders', () => {
       { kind: 'member_vote', personKey: 'unknown:bad-key', prefix: 'unknown:' },
     ]);
   });
+
+  it('keeps tally-derived roll calls and member votes strictly distinct from named roll-call votes', () => {
+    const original = agreed();
+    const namedItem: AssembledItem = {
+      ...original,
+      ordinal: 1,
+      voteBasis: 'named',
+      votes: [{ name: 'Fixture Alpha', option: 'yes', voteBasis: 'named' }],
+    };
+    const derivedItem: AssembledItem = {
+      ...original,
+      ordinal: 2,
+      unanimous: true,
+      voteBasis: 'tally_derived',
+      votes: [
+        { name: 'Fixture Alpha', option: 'yes', voteBasis: 'tally_derived' },
+        { name: 'Fixture Beta', option: 'abstain', voteBasis: 'named' },
+      ],
+    };
+    const out = buildMinutesBodyRows({
+      bodyKey: 'legistar:minutes-fixture-town-zz-city-council',
+      scope: 'ZZ',
+      units: [
+        { textSha256: '1'.repeat(64), documentUrl: DOCUMENT_URL, items: [namedItem, derivedItem] },
+      ],
+      holders: [
+        holder,
+        {
+          person: 'legistar:fixture-town:43',
+          office: 'fixture-city-council-2',
+          name: 'Fixture Beta',
+          lastName: 'Beta',
+          since: '2024-01-01',
+        },
+      ],
+      aliases: null,
+      salience: [],
+      checkedAt: '2026-03-01T12:00:00.000Z',
+      today: OPTIONS.today,
+    });
+    expect(out.counts['roll_calls_named']).toBe(1);
+    expect(out.counts['roll_calls_tally_derived']).toBe(1);
+    const derivedRoll = out.rollCalls.find((rc) => rc.vote_basis === 'tally_derived');
+    const namedRoll = out.rollCalls.find((rc) => rc.vote_basis === undefined);
+    expect(derivedRoll).toBeDefined();
+    expect(namedRoll).toBeDefined();
+    const derivedVotes = out.memberVotes.filter((v) => v.roll_call_key === derivedRoll?.source_key);
+    expect(derivedVotes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          person_key: 'legistar:fixture-town:42',
+          option: 'yes',
+          vote_basis: 'tally_derived',
+        }),
+        expect.objectContaining({
+          person_key: 'legistar:fixture-town:43',
+          option: 'abstain',
+          vote_basis: 'named',
+        }),
+      ]),
+    );
+    const namedVotes = out.memberVotes.filter((v) => v.roll_call_key === namedRoll?.source_key);
+    expect(namedVotes).toHaveLength(1);
+    expect(namedVotes[0]?.vote_basis).toBeUndefined();
+    // Unanimous non-salient derived vote stays unselected so no paid topic request is created.
+    const derivedSelection = out.selection.find((s) => s.measure_key === derivedRoll?.measure_key);
+    expect(derivedSelection?.selected).toBe(false);
+  });
 });

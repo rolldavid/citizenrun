@@ -253,6 +253,9 @@ function historyRows(input: {
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      state,
+      ...(office?.officeTypeId === undefined ? {} : { officeTypeId: office.officeTypeId }),
+      kind: contest.kind,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);

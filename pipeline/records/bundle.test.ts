@@ -201,7 +201,10 @@ async function readJson(bucket: DataBucket, key: string): Promise<unknown> {
 describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, () => {
   it("legistar measures go to their client's part with _ in the path", async () => {
     const { rows, bodies } = await cityRows();
-    expect(rows.measures.map((m) => m.source_key)).toEqual(['legistar:fixture-city:500']);
+    expect(rows.measures.map((m) => m.source_key)).toEqual([
+      'legistar:fixture-city:500',
+      'legistar:fixture-city:501',
+    ]);
     expect(localMeasurePart('legistar:fixture-city:500')).toBe(CITY);
     expect(localMeasurePart('congress:119:hr:4001')).toBeNull();
     const localParts = localMeasureParts(bodies);
@@ -220,7 +223,7 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
       files.find((entry) => entry.name === name && entry.part === part);
     expect(file('measures', CITY)).toMatchObject({
       path: 'measures/legistar_fixture-city.ndjson.gz',
-      rows: 1,
+      rows: 2,
     });
     expect(file('measures', 'ZZ')?.rows).toBe(0);
     expect(file('measure_labels', CITY)?.rows).toBe(1);

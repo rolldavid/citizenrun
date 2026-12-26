@@ -279,6 +279,34 @@ function officeCountiesOf(doc: InEnrCategoryDoc): ReadonlyMap<string, ReadonlySe
   return map;
 }
 
+const BARE_TOWNSHIP_TITLE = /^(?<name>[a-z .'-]+?\s+(?:township|twp\.?))(?<tail>,\s*.+)?$/iu;
+const HAS_OFFICE_ROLE =
+  /\b(?:trustee|board|advisory|assessor|constable|council|judge|court|clerk|mayor|school|commissioner|sheriff|auditor|treasurer|coroner|recorder|surveyor|prosecut)\b/iu;
+
+/**
+ * Qualifies a bare Indiana township title (such as Porter County's "Union Township") using the
+ * enclosing ENR `OFFICE_CATEGORY_NAME` when the title itself omits the office role. Leaves all
+ * already-qualified titles and unrecognized categories unchanged.
+ */
+export function qualifyInTownshipTitle(title: string, categoryName: string | undefined): string {
+  if (HAS_OFFICE_ROLE.test(title)) return title;
+  const match = BARE_TOWNSHIP_TITLE.exec(title);
+  if (match?.groups?.['name'] === undefined) return title;
+  const cat = cleanCell(categoryName).toLowerCase();
+  if (cat === '') return title;
+  let role: string | null = null;
+  if (/\btownship\s+(?:advisory\s+)?board\b/u.test(cat)) {
+    role = 'Board';
+  } else if (/\btownship\s+trustee\b/u.test(cat)) {
+    role = 'Trustee';
+  } else if (/\btownship\s+assessor\b/u.test(cat)) {
+    role = 'Assessor';
+  }
+  if (role === null) return title;
+  const tail = match.groups['tail'] ?? '';
+  return `${match.groups['name']} ${role}${tail}`;
+}
+
 /**
  * Parses one Indiana ENR `OffCatC_*_A.json` category document using previously validated
  * `settings.json` metadata (which already enforced `Certified === 'T'`).
@@ -298,14 +326,16 @@ export function parseInCategoryJson(
   const races = asArray(doc.Root?.StatewideSummary?.Race);
   if (races.length === 0) return [];
 
+  const categoryName = cleanCell(doc.Root?.OfficeCategory?.OFFICE_CATEGORY_NAME);
   const countiesByOffice = officeCountiesOf(doc);
   const tallies: ContestTally[] = [];
 
   for (const race of races) {
-    const contestName = cleanCell(race.OFFICE_TITLE).replace(/\s+/gu, ' ');
-    if (contestName === '') {
+    const rawContestName = cleanCell(race.OFFICE_TITLE).replace(/\s+/gu, ' ');
+    if (rawContestName === '') {
       throw new ResultsFormatError(SOURCE_ID, 'an Indiana ENR race has no OFFICE_TITLE');
     }
+    const contestName = qualifyInTownshipTitle(rawContestName, categoryName);
     const officeId = cleanCell(race.OFFICEID);
     const counties = officeId !== '' ? countiesByOffice.get(officeId) : undefined;
     const singleCounty =

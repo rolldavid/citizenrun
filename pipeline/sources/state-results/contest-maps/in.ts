@@ -191,7 +191,7 @@ function inTownship(
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const norm = normaliseOfficeText(raw)
-    .replace(/ township$/u, '')
+    .replace(/ (?:township|twp\.?)$/u, '')
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} township`]);
@@ -680,16 +680,26 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'township-office',
     test: rx(
-      String.raw`(?:(?<twp>[a-z .'-]+?) township (?<role>trustee|board|assessor|constable)(?: members?)?|township (?<role2>trustee|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) township)?)(?: (?<county>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<twp>[a-z .'-]+?) (?:township|twp\.?) (?<role>trustee|advisory board|board|assessor|constable)(?: members?)?|(?:township|twp\.?) (?<role2>trustee|advisory board|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) (?:township|twp\.?))?|(?<twpBare>[a-z .'-]+?) (?<roleBare>advisory board|trustee))(?: (?<county>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
+      const bareTwp = m.groups?.['twpBare'] ?? '';
+      if (
+        bareTwp !== '' &&
+        /\b(?:township|twp|school|library|town|city|county|fire|park|hospital|cemetery|board|council|district|sanitary|conservancy|utility)\b/iu.test(
+          bareTwp,
+        )
+      ) {
+        return null;
+      }
       const twp = inTownship(
-        m.groups?.['twp'] || m.groups?.['twp2'] || '',
+        m.groups?.['twp'] || bareTwp || m.groups?.['twp2'] || '',
         m.groups?.['county'] ?? '',
         row,
         parse,
       );
-      const role = m.groups?.['role'] || m.groups?.['role2'] || '';
+      const rawRole = m.groups?.['role'] || m.groups?.['roleBare'] || m.groups?.['role2'] || '';
+      const role = rawRole === 'advisory board' ? 'board' : rawRole;
       if (twp === null || role === '') return null;
       const type = role === 'board' ? 'township-board' : 'township-officer';
       const wanted = `${normaliseOfficeText(twp.name)} ${role}`;

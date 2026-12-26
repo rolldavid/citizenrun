@@ -605,4 +605,50 @@ describe('parseContestTermFromTitle', () => {
     expect(parseContestTermFromTitle('City Tax Levy for a 5 year term')).toBeNull();
     expect(parseContestTermFromTitle('MAYOR')).toBeNull();
   });
+
+  it('recovers all 3 seats for mis-coded Indiana non-staggered at-large township board general contests while respecting staggered and districted boards', () => {
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ohio Township Board, Crawford County', magnitude: 1 },
+        seatsUpNext: 3,
+        officeSeats: 3,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(3);
+    // Staggered township board (e.g. Hendricks County with 1 seat up) keeps magnitude 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Guilford Township Board, Hendricks County', magnitude: 1 },
+        seatsUpNext: 1,
+        officeSeats: 3,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(1);
+    // Single-member districted seat (Marion County) keeps magnitude 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Center Township Board, District 2', magnitude: 1 },
+        seatsUpNext: 1,
+        officeSeats: 1,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(1);
+    // Unexpired term keeps magnitude 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ohio Township Board Unexpired Term', magnitude: 1 },
+        seatsUpNext: 3,
+        officeSeats: 3,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(1);
+  });
 });
