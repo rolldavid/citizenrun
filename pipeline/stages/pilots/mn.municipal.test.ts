@@ -224,8 +224,8 @@ describe('Minnesota municipal family', () => {
     // A four-year mayor of a city electing every two years: which years are the mayor's is not
     // given (D-923), so no election is guessed.
     expect(dates(NEW_HOPE, 'New Hope city Mayor')).toEqual([]);
-    // Minneapolis (mayor and all 13 ward council seats) votes on the 2025/2029 cycle; St. Paul's
-    // mayor votes 2025/2029 and council votes 2027.
+    // Minneapolis (mayor and all 13 ward council seats) votes on the 2025/2029 cycle; St. Paul
+    // moved to presidential even years with next vote 2028-11-07 for both mayor and council.
     expect(dates(MINNEAPOLIS, 'Minneapolis city Mayor')).toEqual([
       ['2025-11-04', 'general', null],
       ['2029-11-06', 'general', null],
@@ -236,18 +236,19 @@ describe('Minnesota municipal family', () => {
     ]);
     expect(dates(ST_PAUL, 'St. Paul city Mayor')).toEqual([
       ['2025-11-04', 'general', null],
-      ['2029-11-06', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
-    expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([['2027-11-02', 'general', null]]);
-    // 205.075, subd. 2: White Bear township elects in November of even years.
+    expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([['2028-11-07', 'general', null]]);
+    // 205.075, subd. 2 & 367.03, subd. 4: White Bear township elects supervisors in November of
+    // even years (4-year staggered terms); clerk and treasurer are not on the ballot.
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
     ]);
-    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
-      ['2026-11-03', 'general', null],
-      ['2028-11-07', 'general', null],
-    ]);
+    expect(office(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors').term_years).toBe(
+      4,
+    );
+    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([]);
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer')).toEqual([]);
   });
 
@@ -265,7 +266,7 @@ describe('Minnesota municipal family', () => {
       ['nonpartisan', '2027-07-13', '2027-07-27', '17:00'],
     ]);
     // The November 2026 town election's period runs 14 to 28 July 2026.
-    expect(firstTracks(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
+    expect(firstTracks(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
       ['nonpartisan', '2026-07-14', '2026-07-28', '17:00'],
     ]);
   });
@@ -598,6 +599,21 @@ describe('Minnesota statute pass, municipal', () => {
     };
     for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
       expect(entry(key).term_start?.value, key).toEqual(townWindow);
+    }
+    // November-election towns (such as White Bear township) override ref.term_start to the first
+    // Monday in January following the election (Minn. Stat. 367.03, subd. 4) for supervisors,
+    // clerk, and treasurer, and carry the verbatim statute quote on term_years.
+    for (const title of [
+      'White Bear township Board of Supervisors',
+      'White Bear township Clerk',
+      'White Bear township Treasurer',
+    ]) {
+      const expanded = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
+      const ref = merged.expand.officeRefs.find((r) => r.slug === expanded.slug);
+      expect(ref?.term_start, title).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
+      expect(expanded.field_meta['term_years']?.quote, title).toBe(
+        'Except as provided in subdivision 4a, supervisors and other town officers in towns that hold the town general election in November shall be elected for terms of four years commencing on the first Monday in January and until their successors are elected and qualified.',
+      );
     }
     for (const key of [
       'minneapolis-mayor',

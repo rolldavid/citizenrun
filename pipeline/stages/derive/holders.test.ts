@@ -1,5 +1,6 @@
 import { BOfficeholderSchema, BPersonSchema, FieldMetaRowSchema } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
+import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
 import { describe, expect, it } from 'vitest';
 import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
@@ -2023,5 +2024,101 @@ describe('derived holders', () => {
       key: 'roster:mi:nina-brooks',
       value: 'republican',
     });
+  });
+
+  it('keeps a Minnesota November town officer seated on 2026-12-26 until the first Monday in January 2027', () => {
+    const MN_TOWN_CLERK = 'mn-adrian-township-clerk';
+    const townSchedule = mnNovemberTownOfficeSchedule('census:168518', 'town-clerk');
+    expect(townSchedule?.termStart).toEqual(FIRST_MONDAY_OF_JANUARY);
+    if (townSchedule === null) throw new Error('expected MN November town schedule');
+    const termStarts = new Map<string, TermStartRule>([[MN_TOWN_CLERK, townSchedule.termStart]]);
+    const townOffice = office(MN_TOWN_CLERK, {
+      jurisdiction_key: 'census:168518',
+      office_type_id: 'township-officer',
+      title: 'Adrian township Clerk',
+      seats: 1,
+      term_years: 4,
+    });
+    const win2022 = result(MN_TOWN_CLERK, '2022-11-08', {
+      source_key: `${MN_TOWN_CLERK}|2022-11-08|general|`,
+      candidates: [{ name: 'Nora Halvorson', party: null, votes: 210, winner: true }],
+      checked_at: '2022-12-01T00:00:00.000Z',
+    });
+    const win2026 = result(MN_TOWN_CLERK, '2026-11-03', {
+      source_key: `${MN_TOWN_CLERK}|2026-11-03|general|`,
+      candidates: [{ name: 'Owen Bergstrom', party: null, votes: 245, winner: true }],
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+
+    const dec26 = deriveHolders(
+      input({
+        today: '2026-12-26',
+        state: 'MN',
+        offices: [townOffice],
+        results: [win2022, win2026],
+        termStarts,
+      }),
+    );
+    expect(dec26.officeholders.map((h) => h.person_key)).toEqual([
+      `result:${MN_TOWN_CLERK}:nora halvorson`,
+    ]);
+    expect(dec26.elects).toEqual([
+      expect.objectContaining({
+        office_key: MN_TOWN_CLERK,
+        name: 'Owen Bergstrom',
+        takes_office_on: '2027-01-04',
+        basis: 'cited_term_start',
+      }),
+    ]);
+
+    const jan4 = deriveHolders(
+      input({
+        today: '2027-01-04',
+        state: 'MN',
+        offices: [townOffice],
+        results: [win2022, win2026],
+        termStarts,
+      }),
+    );
+    expect(jan4.officeholders.map((h) => h.person_key)).toEqual([
+      `result:${MN_TOWN_CLERK}:owen bergstrom`,
+    ]);
+    expect(jan4.elects).toEqual([]);
+  });
+
+  it('does not let a Minnesota August Special Primary hide the sitting member on 2026-12-26', () => {
+    const WARD_4 = 'mn-st-cloud-city-council-member-ward-4';
+    const wardOffice = office(WARD_4, {
+      jurisdiction_key: 'census:194666',
+      district_key: 'ward:2756896:ward-4',
+      office_type_id: 'city-council',
+      title: 'St. Cloud city Council Member, Ward 4',
+      seats: 1,
+      term_years: 4,
+    });
+    const sitting2022 = result(WARD_4, '2022-11-08', {
+      source_key: `${WARD_4}|2022-11-08|general|`,
+      candidates: [{ name: 'Mike Conway', party: null, votes: 2100, winner: true }],
+      checked_at: '2022-12-01T00:00:00.000Z',
+    });
+    const augSpecialPrimary = result(WARD_4, '2026-08-11', {
+      source_key: `${WARD_4}|2026-08-11|primary|`,
+      kind: 'primary',
+      candidates: [
+        { name: 'Primary Leader', party: null, votes: 1284, winner: true },
+        { name: 'November Winner', party: null, votes: 1120, winner: true },
+      ],
+      checked_at: '2026-09-01T00:00:00.000Z',
+    });
+    const out = deriveHolders(
+      input({
+        today: '2026-12-26',
+        state: 'MN',
+        offices: [wardOffice],
+        results: [sitting2022, augSpecialPrimary],
+        termStarts: new Map([[WARD_4, FIRST_MONDAY_OF_JANUARY]]),
+      }),
+    );
+    expect(out.officeholders.map((h) => h.person_key)).toEqual([`result:${WARD_4}:mike conway`]);
   });
 });

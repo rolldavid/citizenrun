@@ -4,6 +4,7 @@
 import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
 import { OHIO_EXECUTIVE_STATUTE, ohioExecutiveSalary } from '../../pay/ohio-statutory.ts';
@@ -340,7 +341,7 @@ function countyPayEvidence(
   ctx: OfficeContext,
   template: StateTemplate,
   ref: DraftRef,
-): Evidence | null {
+): { readonly pay: Evidence; readonly max: Evidence | null } | null {
   if (
     ctx.rules === null ||
     (template.county_pay !== 'statute' && template.county_pay !== 'mixed')
@@ -358,7 +359,24 @@ function countyPayEvidence(
     amount_cents: computed.value.amountCents,
     period: computed.value.period,
   };
-  return computedEvidence(stated, computed.citation, ctx.newestRetrievedOn, ctx.now);
+  const pay = computedEvidence(stated, computed.citation, ctx.newestRetrievedOn, ctx.now);
+  const max =
+    computed.value.maxAmountCents === undefined
+      ? null
+      : computedEvidence(
+          {
+            amount_cents: computed.value.maxAmountCents,
+            period: computed.value.period,
+            annual_cap_cents:
+              computed.value.period === 'month'
+                ? computed.value.maxAmountCents * 12
+                : computed.value.maxAmountCents,
+          },
+          computed.citation,
+          ctx.newestRetrievedOn,
+          ctx.now,
+        );
+  return { pay, max };
 }
 
 // The Census functions include forms that can have a different governing body.
@@ -502,6 +520,11 @@ export function entryOffices(
   const fallbacks: FallbackPlan[] = [];
   let staggerUnmapped = 0;
 
+  const mnTown =
+    ctx.state === 'MN' && target.jurisdictionKind === 'township'
+      ? mnNovemberTownOfficeSchedule(target.jurisdictionKey, entry.key, ctx.today)
+      : null;
+
   const make = (variant: {
     readonly districtKey: string;
     readonly title: string;
@@ -511,6 +534,11 @@ export function entryOffices(
     readonly templateSeats: number | null;
     readonly seatsUpNext: DraftOffice['seatsUpNext'];
   }) => {
+    const seats = mnTown?.seats ?? variant.seats;
+    const bodySize = mnTown?.seats ?? entry.body_size?.value ?? null;
+    const termYears = mnTown !== null ? mnTown.termYears : (entry.term_years?.value ?? null);
+    const stagger: OfficeRefRow['stagger'] =
+      mnTown !== null ? mnTown.stagger.map((g) => ({ ...g })) : variant.stagger;
     const identity = officeIdentity(
       target.jurisdictionKey,
       opts.keepUnitIdentity
@@ -534,11 +562,11 @@ export function entryOffices(
       partisan: entry.partisan?.value ?? null,
       schedule: entry.schedule,
       track_set: entry.track_set,
-      stagger: variant.stagger,
+      stagger,
       stagger_group: null,
-      seats: variant.seats,
-      body_size: entry.body_size?.value ?? null,
-      term_years: entry.term_years?.value ?? null,
+      seats,
+      body_size: bodySize,
+      term_years: termYears,
       pay_annual_cents: null,
       pay_range:
         entry.pay_range === null
@@ -549,10 +577,22 @@ export function entryOffices(
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
-      ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
+      ...(mnTown !== null
+        ? {
+            term_start: {
+              month: mnTown.termStart.month,
+              day: mnTown.termStart.day,
+              nth_weekday: { ...mnTown.termStart.nth_weekday },
+              year_offset: mnTown.termStart.year_offset,
+            },
+          }
+        : entry.term_start === null
+          ? {}
+          : { term_start: entry.term_start.value }),
       ...(unsizedOffice ? { seat_count_known: false } : {}),
       ...(entry.legal_sizes === undefined ? {} : { legal_sizes: entry.legal_sizes.value }),
     };
+    const countyComputed = pay === 'county_pay' ? countyPayEvidence(ctx, template, ref) : null;
     const joined = officePay({
       office: {
         state: ctx.state,
@@ -571,12 +611,30 @@ export function entryOffices(
       },
       template: pay === null || pay === 'county_pay' ? [] : [pay],
       templateBenefits,
-      county: pay === 'county_pay' ? countyPayEvidence(ctx, template, ref) : null,
+      county: countyComputed?.pay ?? null,
+      countyMax: countyComputed?.max ?? null,
       inputs: ctx.pay ?? NO_PAY_INPUTS,
       now: ctx.now,
     });
     // Overwriting a key keeps its place, so the template's benefits proof keeps its position.
     const fieldMeta: Record<string, FieldMetaRow> = { ...facts, ...joined.meta };
+    if (mnTown !== null) {
+      if (mnTown.termYears === null) {
+        delete fieldMeta['term_years'];
+      } else {
+        fieldMeta['term_years'] = {
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/367.03',
+          quote:
+            mnTown.termYears === 6
+              ? 'A town that has adopted the alternative November date for general town elections using the four-year terms provided under subdivision 4 may adopt a resolution establishing six-year terms for supervisors as provided under this subdivision.'
+              : 'Except as provided in subdivision 4a, supervisors and other town officers in towns that hold the town general election in November shall be elected for terms of four years commencing on the first Monday in January and until their successors are elected and qualified.',
+          rule_citation:
+            mnTown.termYears === 6 ? 'Minn. Stat. 367.03, subd. 4a' : 'Minn. Stat. 367.03, subd. 4',
+          confidence: 'high',
+          checked_at: ctx.now.toISOString(),
+        };
+      }
+    }
     if (joined.columns.benefits === null) {
       delete fieldMeta['benefits'];
     }
@@ -593,7 +651,7 @@ export function entryOffices(
         title: variant.title,
         placeholder,
         ...(unsizedOffice ? { seats_known: false, seat_count_known: false } : {}),
-        seats: variant.seats,
+        seats: ref.seats,
         body_size: ref.body_size,
         term_years: ref.term_years,
         term_limit_terms: entry.term_limit_terms?.value ?? null,

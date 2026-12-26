@@ -1,9 +1,10 @@
 // History mode of the state results exports (PIPE-results-state with amendment A1): every archived
 // election since the year given is asked for and read, an archived row is certified only as A1
 // says, and each year's counts are reported. The detail XMLs are made-up fixtures.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ParseContext } from '../../filings/types.ts';
 import type { PipelineEnv } from '../../env.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
@@ -31,8 +32,10 @@ import {
 } from './index.ts';
 import type { ArchivedContest } from './index.ts';
 import { fetchPage } from './read.ts';
+import { SOURCE as mnSosResults } from './mn.ts';
 import { ExportSidecarSchema, downloadExport, exportKey } from './store.ts';
 import type { ResultsSourceId, StateResultsSource } from './types.ts';
+import * as verifiedSaves from './verified-saves.ts';
 
 const ENV: PipelineEnv = Object.freeze({
   DATA_BUCKET: 'fixture',
@@ -1479,5 +1482,381 @@ describe('results stage winner guard and shared-district guard', () => {
       retained: true,
       candidates: [{ name: 'Norbert C. Marek', party: null, votes: 1_250, winner: false }],
     });
+  });
+
+  it('fetches missing local.txt and SDRace.txt for mn-sos-results even when a hand-saved allracesbycounty.txt exists for 2026-11-03', async () => {
+    const bucket = createMemoryBucket();
+    const allRacesText = [
+      'MN;27;;0410;County Sheriff;;1001;Nadia Al-Mansoor;;;NP;410;410;320000;61.54;520000',
+      'MN;27;;0410;County Sheriff;;2001;Trevor Bakke;;;NP;410;410;200000;38.46;520000',
+    ].join('\n');
+    const localText = [
+      'MN;69;;5011;Mayor (City of Duluth);17000;1001;Elena Navarro;;;NP;35;35;14200;59.17;24000',
+      'MN;69;;5011;Mayor (City of Duluth);17000;2001;Owen Halvorsen;;;NP;35;35;9800;40.83;24000',
+    ].join('\n');
+    const sdText = [
+      'MN;19;;6003;School Board Member (ISD #196);0196;1001;Miriam Kovacs;;;NP;40;40;28000;56.00;50000',
+      'MN;19;;6003;School Board Member (ISD #196);0196;2001;Devon Alvarez;;;NP;40;40;22000;44.00;50000',
+    ].join('\n');
+
+    const ownerKey = bucketKeys.ownerSave('mn', 'u-00000000-0000-4000-8000-000000000001', 'txt');
+    const writtenOwner = await bucket.putBytes(
+      ownerKey,
+      Buffer.from(allRacesText, 'utf8'),
+      'text/plain',
+    );
+    const ownerExport = {
+      date: NOV_2026,
+      objectKey: ownerKey,
+      url: 'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
+      sha256: writtenOwner.sha256,
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-10T12:00:00.000Z',
+    };
+
+    const requestedUrls: string[] = [];
+    const responses = new Map<string, Buffer>([
+      [
+        'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+        Buffer.from(localText, 'utf8'),
+      ],
+      ['https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt', Buffer.from(sdText, 'utf8')],
+    ]);
+    const mnFetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected fetch')),
+      async download(req, key) {
+        requestedUrls.push(req.url);
+        const body = responses.get(req.url);
+        if (body === undefined) {
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        }
+        const written = await bucket.putBytes(key, body, 'text/plain');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/plain',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('unexpected stream')),
+    };
+
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: '2026-12-14',
+      checkedAt: NOW,
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: 'mn-hennepin-county-sheriff',
+          title: 'County Sheriff',
+          jurisdictionKey: 'census:27053',
+          districtKey: 'tiger:county:27053',
+          officeTypeId: 'county-sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-duluth-city-mayor',
+          title: 'Mayor',
+          jurisdictionKey: 'census:2717000',
+          districtKey: 'tiger:place:2717000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-isd-196-school-board',
+          title: 'School Board Member',
+          jurisdictionKey: 'census:2700196',
+          districtKey: 'tiger:unsd:2700196',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const mnInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern: '^County Sheriff$',
+          office_type_id: 'county-sheriff',
+          unit_kind: 'county',
+          unit_from: 'jurisdiction_name',
+          strip_words: [],
+          district_from: 'none',
+          title: 'County Sheriff',
+        },
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern: '^Mayor \\(City of (?<unit>.+)\\)$',
+          office_type_id: 'mayor',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['city'],
+          district_from: 'none',
+          title: 'Mayor',
+        },
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern: '^School Board Member \\(ISD #196\\)$',
+          office_type_id: 'school-board',
+          unit_kind: 'school_district',
+          unit_from: 'fixed',
+          unit_key: 'census:2700196',
+          strip_words: [],
+          district_from: 'none',
+          title: 'School Board Member',
+        },
+      ],
+      units: [
+        {
+          key: 'census:27053',
+          kind: 'county',
+          name: 'Hennepin County',
+          folded: foldUnitName('Hennepin County', []),
+          countyGeoids: ['27053'],
+          active: true,
+        },
+        {
+          key: 'census:2717000',
+          kind: 'city',
+          name: 'Duluth city',
+          folded: foldUnitName('Duluth city', []),
+          countyGeoids: ['27137'],
+          active: true,
+        },
+        {
+          key: 'census:2700196',
+          kind: 'school_district',
+          name: 'Rosemount-Apple Valley-Eagan ISD 196',
+          folded: foldUnitName('Rosemount-Apple Valley-Eagan ISD 196', []),
+          countyGeoids: ['27037'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'mn-hennepin-county-sheriff',
+          identity: 'census:27053|county-sheriff|tiger:county:27053',
+          jurisdiction_key: 'census:27053',
+          office_type_id: 'county-sheriff',
+          district_key: 'tiger:county:27053',
+          title: 'County Sheriff',
+        },
+        {
+          slug: 'mn-duluth-city-mayor',
+          identity: 'census:2717000|mayor|tiger:place:2717000',
+          jurisdiction_key: 'census:2717000',
+          office_type_id: 'mayor',
+          district_key: 'tiger:place:2717000',
+          title: 'Mayor',
+        },
+        {
+          slug: 'mn-isd-196-school-board',
+          identity: 'census:2700196|school-board|tiger:unsd:2700196',
+          jurisdiction_key: 'census:2700196',
+          office_type_id: 'school-board',
+          district_key: 'tiger:unsd:2700196',
+          title: 'School Board Member',
+        },
+      ],
+    };
+
+    try {
+      vi.spyOn(verifiedSaves, 'withVerifiedSaves').mockImplementation((_ctx, _source, native) => {
+        const covered = native.some(
+          (entry) => entry.date === ownerExport.date && entry.url === ownerExport.url,
+        );
+        return Promise.resolve(covered ? native : [...native, ownerExport]);
+      });
+      vi.spyOn(verifiedSaves, 'reviewedFor').mockImplementation(
+        (_source, date, stored) => date === NOV_2026 && stored.objectKey === ownerKey,
+      );
+
+      const { ctx } = runOf(bucket, mnFetcher);
+      const outcome = await runStateResults(ctx, 'MN', {
+        parseContext: mnParse,
+        certificationByElectionKey: new Map(),
+        inventory: mnInventory,
+        sources: [{ ...mnSosResults, listDates: () => Promise.resolve([NOV_2026]) }],
+      });
+
+      expect(requestedUrls).toContain('https://electionresultsfiles.sos.mn.gov/20261103/local.txt');
+      expect(requestedUrls).toContain(
+        'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
+      );
+      expect(outcome.rows.map((r) => r.office_key)).toEqual([
+        'mn-duluth-city-mayor',
+        'mn-hennepin-county-sheriff',
+        'mn-isd-196-school-board',
+      ]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('skips cntyRaces.txt in rowsOfDate when allracesbycounty.txt is stored for the same MN date', async () => {
+    const bucket = createMemoryBucket();
+    const countyRow = [
+      'MN;27;;0410;County Sheriff;;1001;Nadia Al-Mansoor;;;NP;410;410;320000;61.54;520000',
+      'MN;27;;0410;County Sheriff;;2001;Trevor Bakke;;;NP;410;410;200000;38.46;520000',
+    ].join('\n');
+    const localRow = [
+      'MN;69;;5011;Mayor (City of Duluth);17000;1001;Elena Navarro;;;NP;35;35;14200;59.17;24000',
+      'MN;69;;5011;Mayor (City of Duluth);17000;2001;Owen Halvorsen;;;NP;35;35;9800;40.83;24000',
+    ].join('\n');
+
+    const putMnExport = async (date: string, fileName: string, body: string) => {
+      const folder = date.replaceAll('-', '');
+      const k = exportKey(mnSosResults, date, '2026-12-10', fileName);
+      const written = await bucket.putBytes(k, Buffer.from(body, 'utf8'), 'text/plain');
+      await bucket.putJson(
+        `${k}.json`,
+        {
+          url: `https://electionresultsfiles.sos.mn.gov/${folder}/${fileName}`,
+          fetched_at: '2026-12-10T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    // Both allracesbycounty.txt and cntyRaces.txt stored for 2026-11-03 with the same county contest.
+    await putMnExport(NOV_2026, 'allracesbycounty.txt', countyRow);
+    await putMnExport(NOV_2026, 'cntyRaces.txt', countyRow);
+    await putMnExport(NOV_2026, 'local.txt', localRow);
+    // Odd-year date with only cntyRaces.txt stored must still read cntyRaces.txt.
+    await putMnExport('2025-11-04', 'cntyRaces.txt', countyRow);
+
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: '2026-12-14',
+      checkedAt: NOW,
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: 'mn-hennepin-county-sheriff',
+          title: 'County Sheriff',
+          jurisdictionKey: 'census:27053',
+          districtKey: 'tiger:county:27053',
+          officeTypeId: 'county-sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-duluth-city-mayor',
+          title: 'Mayor',
+          jurisdictionKey: 'census:2717000',
+          districtKey: 'tiger:place:2717000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const mnInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern: '^County Sheriff$',
+          office_type_id: 'county-sheriff',
+          unit_kind: 'county',
+          unit_from: 'jurisdiction_name',
+          strip_words: [],
+          district_from: 'none',
+          title: 'County Sheriff',
+        },
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern: '^Mayor \\(City of (?<unit>.+)\\)$',
+          office_type_id: 'mayor',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['city'],
+          district_from: 'none',
+          title: 'Mayor',
+        },
+      ],
+      units: [
+        {
+          key: 'census:27053',
+          kind: 'county',
+          name: 'Hennepin County',
+          folded: foldUnitName('Hennepin County', []),
+          countyGeoids: ['27053'],
+          active: true,
+        },
+        {
+          key: 'census:2717000',
+          kind: 'city',
+          name: 'Duluth city',
+          folded: foldUnitName('Duluth city', []),
+          countyGeoids: ['27137'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'mn-hennepin-county-sheriff',
+          identity: 'census:27053|county-sheriff|tiger:county:27053',
+          jurisdiction_key: 'census:27053',
+          office_type_id: 'county-sheriff',
+          district_key: 'tiger:county:27053',
+          title: 'County Sheriff',
+        },
+        {
+          slug: 'mn-duluth-city-mayor',
+          identity: 'census:2717000|mayor|tiger:place:2717000',
+          jurisdiction_key: 'census:2717000',
+          office_type_id: 'mayor',
+          district_key: 'tiger:place:2717000',
+          title: 'Mayor',
+        },
+      ],
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'MN', {
+      parseContext: mnParse,
+      certificationByElectionKey: new Map(),
+      inventory: mnInventory,
+      sources: [
+        {
+          ...mnSosResults,
+          listDates: () => Promise.resolve([]),
+          fetchDate: () => Promise.resolve(null),
+        },
+      ],
+    });
+
+    expect(outcome.rows.map((r) => [r.source_key, r.winner_votes, r.margin_votes])).toEqual([
+      ['mn-duluth-city-mayor|2026-11-03|general|', 14200, 4400],
+      ['mn-hennepin-county-sheriff|2025-11-04|general|', 320000, 120000],
+      ['mn-hennepin-county-sheriff|2026-11-03|general|', 320000, 120000],
+    ]);
   });
 });

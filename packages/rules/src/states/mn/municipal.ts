@@ -6,7 +6,11 @@
 // Write-in requests for city and town offices exist only where the governing body adopts a
 // resolution (204B.09, subd. 3), so no write-in track is given.
 import { LOCAL_FEE_PETITION } from './fee-petition.ts';
-import { MN_NOVEMBER_TOWNS } from './november-towns.ts';
+import {
+  MN_NOVEMBER_TOWNS,
+  MN_NOVEMBER_TOWN_SCHEDULES,
+  MN_UNCONFIRMED_DATE_TOWNS,
+} from './november-towns.ts';
 import { inOddYearCycle, mnOddYearOfficeCycle } from './odd-year-cities.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -101,6 +105,232 @@ const TOWN_NOVEMBER_GENERAL = cite(
   'A town may, by resolution or ordinance, designate the first Tuesday after the first Monday in November of either the even-numbered or the odd-numbered year as the date of the town general election.',
   IN_FORCE_2019,
 );
+const ST_PAUL_CHARTER_GENERAL = cite(
+  'Saint Paul City Charter § 7.01 (2024 Amendment)',
+  'https://www.stpaul.gov/department/city-council',
+  "Councilmembers were elected to a 4-year term in 2023. The City Charter was changed in 2024 to move City elections to presidential election years, adding an additional year to the councilmembers' term. The current term now runs through the end of 2028.",
+  '2025-01-01',
+);
+const ST_CLOUD_CHARTER_URL = 'https://www.ci.stcloud.mn.us/DocumentCenter/View/518';
+const ST_CLOUD_CHARTER_COUNCIL = cite(
+  'St. Cloud Home Rule Charter § 2.10',
+  ST_CLOUD_CHARTER_URL,
+  'Terms of the Council members elected in the regular city election in 2026 shall be for three years to align city elections with odd numbered years. Terms of the Council members elected in the regular city election in 2028 shall be for three years to align city elections with odd numbered years.',
+  '2025-01-01',
+);
+const ST_CLOUD_CHARTER_MAYOR = cite(
+  'St. Cloud Home Rule Charter § 3.10',
+  ST_CLOUD_CHARTER_URL,
+  'The term of office for the Mayor elected at the general election shall be four years, with the exception of the election in 2028. The term of office for the Mayor elected in the regular city election in 2028 shall be for three years, to align city elections with odd numbered years.',
+  '2025-01-01',
+);
+const ST_CLOUD_CHARTER_PRIMARY = cite(
+  'St. Cloud Home Rule Charter § 4.10',
+  ST_CLOUD_CHARTER_URL,
+  'A regular municipal primary election shall be held on the same date as that set for the State primary held in each even numbered year until 2028. Beginning in 2029, a regular municipal primary election shall be held on the same date as that set for the State primary held in each odd numbered year.',
+  '2025-01-01',
+);
+
+const ST_PAUL_JURISDICTION_KEY = 'census:167605';
+const ST_CLOUD_JURISDICTION_KEY = 'census:194666';
+const HOPKINS_JURISDICTION_KEY = 'census:194571';
+const ST_CLOUD_DISTRICT_RE =
+  /^(?:tiger:place:2756896|ward:2756896:|parent_fallback:census:194666:)/u;
+const HOPKINS_DISTRICT_RE =
+  /^(?:tiger:place:2730140|ward:2730140:|parent_fallback:census:194571:)/u;
+const WARD_KEY_RE = /(?:^|:)ward-\d+(?:$|:)|\bward\b/iu;
+
+function officeDistrictKey(office: Pick<OfficeRef, 'districtKey'>): string | undefined {
+  const desc = Object.getOwnPropertyDescriptor(office, 'districtKey');
+  const districtKey: unknown = desc !== undefined && 'value' in desc ? desc.value : undefined;
+  return typeof districtKey === 'string' ? districtKey : undefined;
+}
+
+function isStPaulOffice(
+  office: Pick<OfficeRef, 'templateKey' | 'jurisdictionKey' | 'districtKey'>,
+): boolean {
+  if (office.templateKey === 'st-paul-mayor' || office.templateKey === 'st-paul-council') {
+    return true;
+  }
+  if (office.jurisdictionKey === ST_PAUL_JURISDICTION_KEY) {
+    return true;
+  }
+  const districtKey = officeDistrictKey(office);
+  return districtKey !== undefined && /^tiger:place:2758000$/u.test(districtKey);
+}
+
+function isStCloudOffice(
+  office: Pick<OfficeRef, 'jurisdictionKey' | 'districtKey'> & {
+    readonly slug?: string | null;
+  },
+): boolean {
+  if (office.jurisdictionKey === ST_CLOUD_JURISDICTION_KEY) {
+    return true;
+  }
+  const districtKey = officeDistrictKey(office);
+  if (districtKey !== undefined && ST_CLOUD_DISTRICT_RE.test(districtKey)) {
+    return true;
+  }
+  return office.slug?.startsWith('mn-st-cloud-') ?? false;
+}
+
+function isHopkinsOffice(
+  office: Pick<OfficeRef, 'jurisdictionKey' | 'districtKey'> & {
+    readonly slug?: string | null;
+  },
+): boolean {
+  if (office.jurisdictionKey === HOPKINS_JURISDICTION_KEY) {
+    return true;
+  }
+  const districtKey = officeDistrictKey(office);
+  if (districtKey !== undefined && HOPKINS_DISTRICT_RE.test(districtKey)) {
+    return true;
+  }
+  return office.slug?.startsWith('mn-hopkins-') ?? false;
+}
+
+function isStCloudWardOffice(office: {
+  readonly officeTypeId: string;
+  readonly districtKey?: string | null;
+  readonly title?: string | null;
+  readonly slug?: string | null;
+}): boolean {
+  if (office.officeTypeId !== 'city-council') {
+    return false;
+  }
+  const districtKey = officeDistrictKey(office) ?? '';
+  if (WARD_KEY_RE.test(districtKey)) {
+    return true;
+  }
+  const label = `${office.title ?? ''} ${office.slug ?? ''}`;
+  return /\bward\b/iu.test(label);
+}
+
+/**
+ * Charter transition term override for Minnesota charter cities whose voters moved election years:
+ * - St. Paul (Charter § 7.01): council elected in 2023 (and 2025 special) and mayor elected in 2025
+ *   serve through the end of 2028, with the next regular vote on 2028-11-07.
+ * - St. Cloud (Charter §§ 2.10, 3.10): ward council seats elected in 2026 serve a 3-year term (to
+ *   Jan 2030, next vote Nov 2029); mayor and at-large council seats elected in 2028 serve a 3-year
+ *   term (to Jan 2032, next vote Nov 2031); regular 4-year terms resume on odd-year cycles.
+ */
+export function mnCharterTermYears(
+  office: {
+    readonly state?: string;
+    readonly templateKey?: string | null;
+    readonly jurisdictionKey?: string | null;
+    readonly districtKey?: string | null;
+    readonly officeTypeId: string;
+    readonly title?: string | null;
+    readonly slug?: string | null;
+  },
+  electionYear: number,
+  fallbackTermYears: number | null,
+): number | null {
+  if (office.state !== undefined && office.state !== 'MN') {
+    return fallbackTermYears;
+  }
+  const isStPaul =
+    office.templateKey === 'st-paul-mayor' ||
+    office.templateKey === 'st-paul-council' ||
+    office.jurisdictionKey === ST_PAUL_JURISDICTION_KEY ||
+    office.districtKey === 'tiger:place:2758000' ||
+    (office.slug?.startsWith('mn-st-paul-') ?? false);
+  if (isStPaul) {
+    if (office.officeTypeId === 'mayor') {
+      if (electionYear === 2025) return 3;
+      if (electionYear >= 2028) return 4;
+    }
+    if (office.officeTypeId === 'city-council') {
+      if (electionYear === 2023) return 5;
+      if (electionYear === 2025) return 3;
+      if (electionYear >= 2028) return 4;
+    }
+  }
+  if (isStCloudOffice(office)) {
+    if (office.officeTypeId === 'mayor') {
+      if (electionYear === 2028) return 3;
+      if (electionYear >= 2031) return 4;
+    }
+    if (office.officeTypeId === 'city-council') {
+      if (isStCloudWardOffice(office)) {
+        if (electionYear === 2026) return 3;
+        if (electionYear >= 2029) return 4;
+      } else {
+        if (electionYear === 2028) return 3;
+        if (electionYear >= 2031) return 4;
+      }
+    }
+  }
+  return fallbackTermYears;
+}
+
+function stPaulGeneral(year: number): ContestOut {
+  return {
+    date: novemberElectionDay(year),
+    kind: 'general',
+    party: null,
+    dateCitation: ST_PAUL_CHARTER_GENERAL,
+    electsOutright: false,
+  };
+}
+
+function stPaulContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (year >= 2028 && (year - 2028) % 4 === 0) {
+    return [stPaulGeneral(year)];
+  }
+  if (office.officeTypeId === 'mayor' && year === 2025) {
+    return [cityOddGeneral(year)];
+  }
+  if (office.officeTypeId === 'city-council' && year === 2023) {
+    return [cityOddGeneral(year)];
+  }
+  return [];
+}
+
+function stCloudContests(
+  office: OfficeRef,
+  year: number,
+  withPrimary: boolean,
+): readonly ContestOut[] {
+  if (!Number.isInteger(year)) {
+    return [];
+  }
+  const isWard = isStCloudWardOffice(office);
+  const isMayor = office.officeTypeId === 'mayor';
+  const isCouncil = office.officeTypeId === 'city-council';
+  if (!isMayor && !isCouncil) {
+    return [];
+  }
+  // Charter §§ 2.10, 3.10, 4.10: wards transition 2026 (3-yr term) -> 2029, 2033, ...;
+  // mayor and at-large council transition 2028 (3-yr term) -> 2031, 2035, ...
+  const onCycle = isWard
+    ? (year <= 2026 && (2026 - year) % 4 === 0) || (year >= 2029 && (year - 2029) % 4 === 0)
+    : (year <= 2028 && (2028 - year) % 4 === 0) || (year >= 2031 && (year - 2031) % 4 === 0);
+  if (!onCycle) {
+    return [];
+  }
+  const general: ContestOut = {
+    date: novemberElectionDay(year),
+    kind: 'general',
+    party: null,
+    dateCitation: isMayor ? ST_CLOUD_CHARTER_MAYOR : ST_CLOUD_CHARTER_COUNCIL,
+    electsOutright: false,
+  };
+  if (!withPrimary) {
+    return [general];
+  }
+  return [
+    {
+      date: cityPrimaryDate(year),
+      kind: 'primary',
+      party: null,
+      dateCitation: ST_CLOUD_CHARTER_PRIMARY,
+      electsOutright: false,
+    },
+    general,
+  ];
+}
 
 function isEvenYear(year: number): boolean {
   return Number.isInteger(year) && year % 2 === 0;
@@ -143,6 +373,18 @@ function contests(input: {
   const { year } = input;
   switch (input.office.schedule) {
     case MN_MUNI_CITY: {
+      if (isStPaulOffice(input.office)) {
+        return stPaulContests(input.office, year);
+      }
+      if (isStCloudOffice(input.office)) {
+        return stCloudContests(input.office, year, false);
+      }
+      if (isHopkinsOffice(input.office)) {
+        // Hopkins voters moved city elections from odd years to even years and adopted four-year
+        // mayoral terms on 2025-11-04; hold election dates as unknown until Ordinance 2025-1231 is
+        // read so no unconfirmed November 2027 or transition-year vote is emitted.
+        return [];
+      }
       const oddCycle = mnOddYearOfficeCycle(input.office);
       if (oddCycle !== null) {
         return inOddYearCycle(oddCycle, year) ? [cityOddGeneral(year)] : [];
@@ -150,6 +392,12 @@ function contests(input: {
       return isEvenYear(year) ? [cityGeneral(year)] : [];
     }
     case MN_MUNI_CITY_WITH_PRIMARY:
+      if (isStCloudOffice(input.office)) {
+        return stCloudContests(input.office, year, true);
+      }
+      if (isHopkinsOffice(input.office)) {
+        return [];
+      }
       return isEvenYear(year)
         ? [
             {
@@ -163,6 +411,15 @@ function contests(input: {
           ]
         : [];
     case MN_MUNI_CITY_CHARTER: {
+      if (isStPaulOffice(input.office)) {
+        return stPaulContests(input.office, year);
+      }
+      if (isStCloudOffice(input.office)) {
+        return stCloudContests(input.office, year, false);
+      }
+      if (isHopkinsOffice(input.office)) {
+        return [];
+      }
       const oddCycle = mnOddYearOfficeCycle(input.office);
       if (oddCycle !== null) {
         return inOddYearCycle(oddCycle, year) ? [cityOddGeneral(year)] : [];
@@ -172,19 +429,39 @@ function contests(input: {
     case MN_MUNI_TOWN_MARCH:
       if (
         input.office.jurisdictionKey != null &&
+        MN_UNCONFIRMED_DATE_TOWNS.has(input.office.jurisdictionKey)
+      ) {
+        return [];
+      }
+      if (
+        input.office.jurisdictionKey != null &&
         MN_NOVEMBER_TOWNS.has(input.office.jurisdictionKey)
       ) {
-        return isEvenYear(year)
-          ? [
-              {
-                date: novemberElectionDay(year),
-                kind: 'general',
-                party: null,
-                dateCitation: TOWN_NOVEMBER_GENERAL,
-                electsOutright: false,
-              },
-            ]
-          : [];
+        if (!isEvenYear(year)) {
+          return [];
+        }
+        const schedule = MN_NOVEMBER_TOWN_SCHEDULES.get(input.office.jurisdictionKey);
+        if (input.office.templateKey === 'town-clerk') {
+          if (schedule?.clerkFirstYear == null || (year - schedule.clerkFirstYear) % 4 !== 0) {
+            return [];
+          }
+        } else if (input.office.templateKey === 'town-treasurer') {
+          if (
+            schedule?.treasurerFirstYear == null ||
+            (year - schedule.treasurerFirstYear) % 4 !== 0
+          ) {
+            return [];
+          }
+        }
+        return [
+          {
+            date: novemberElectionDay(year),
+            kind: 'general',
+            party: null,
+            dateCitation: TOWN_NOVEMBER_GENERAL,
+            electsOutright: false,
+          },
+        ];
       }
       return [
         {

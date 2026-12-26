@@ -299,8 +299,11 @@ describe('Wisconsin municipal family', () => {
       track.petitionOpens?.value,
       track.closesOn.value,
       track.closesTime?.value,
-      track.whereToFile?.value,
-    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00', 'the municipal clerk']);
+    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00']);
+    expect(track.whereToFile?.value).toContain('the municipal clerk');
+    expect(track.whereToFile?.value).toContain(
+      'caucus between January 2 and January 21, date set by the board',
+    );
     expect(track.closesOn.citation.citation).toBe('Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)');
     expect(track.closesOn.citation.sourceUrl).toBe(
       'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
@@ -352,6 +355,10 @@ describe('Wisconsin municipal family', () => {
       '2026-01-06',
       '17:00',
     ]);
+    expect(trusteeTrack.whereToFile?.value).toContain('the municipal clerk');
+    expect(trusteeTrack.whereToFile?.value).toContain(
+      'caucus between January 2 and January 21, date set by the board',
+    );
     expect(trusteeTrack.closesOn.citation.citation).toBe(
       'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
     );
