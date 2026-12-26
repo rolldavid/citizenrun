@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections', () => {
-  it('loads all 53 verified 2027 special elections from data/special-elections.yaml', async () => {
+  it('loads all 60 verified 2027 special elections from data/special-elections.yaml', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(53);
+    expect(entries).toHaveLength(60);
 
     const byState = new Map<string, number>();
     for (const entry of entries) {
@@ -26,13 +26,17 @@ describe('verified 2027 special elections', () => {
     expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
       CA: 1,
       DC: 2,
-      FL: 4,
+      FL: 5,
       LA: 7,
       ME: 1,
+      MN: 1,
+      MO: 1,
       MS: 1,
+      ND: 1,
       SC: 19,
       TX: 1,
       VA: 17,
+      WI: 3,
     });
   });
 
@@ -267,5 +271,157 @@ describe('verified 2027 special elections', () => {
       existingTrackKeys: new Set(trackResult.tracks.map((t) => t.source_key)),
     });
     expect(deduped.tracks).toHaveLength(0);
+  });
+
+  it('builds verified WI, FL, MN, MO, and ND municipal special elections and January filing deadlines', async () => {
+    const entries = await loadSpecialElections();
+
+    const wauwatosaD6 = officeRef('wi-wauwatosa-common-council-district-6', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:225872',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:5584675:district-6',
+      template_key: 'wi-muni-city-alderpersons',
+    });
+    const waukeshaJudge = officeRef('wi-waukesha-municipal-judge', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'census:184097',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:5584250',
+    });
+    const wausauD9 = officeRef('wi-wausau-common-council-district-9', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:177181',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:5584475:district-9',
+      template_key: 'wi-muni-city-alderpersons',
+    });
+
+    const wiBuilt = buildSpecialElections({
+      state: 'WI',
+      entries,
+      refs: [wauwatosaD6, waukeshaJudge, wausauD9],
+      offices: [
+        { slug: wauwatosaD6.slug, title: 'Wauwatosa Common Council, District 6' },
+        { slug: waukeshaJudge.slug, title: 'Waukesha Municipal Judge' },
+        { slug: wausauD9.slug, title: 'Wausau Common Council, District 9' },
+      ],
+      units: [
+        { key: 'census:225872', name: 'Wauwatosa city', kind: 'city' },
+        { key: 'census:184097', name: 'Waukesha city', kind: 'city' },
+        { key: 'census:177181', name: 'Wausau city', kind: 'city' },
+      ],
+      existingElections: [],
+    });
+    expect(wiBuilt.matched).toBe(3);
+    expect(wiBuilt.unmatched).toBe(0);
+    expect(wiBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      ['wi-wauwatosa-common-council-district-6', '2027-04-06'],
+      ['wi-waukesha-municipal-judge', '2027-04-06'],
+      ['wi-wausau-common-council-district-9', '2027-04-06'],
+    ]);
+
+    const wiTracks = buildSpecialFilingTracks({
+      state: 'WI',
+      entries,
+      elections: wiBuilt.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(wiTracks.implausible).toEqual([]);
+    expect(wiTracks.tracks.map((t) => [t.election_key, t.closes_on, t.closes_time])).toEqual([
+      ['wi-wauwatosa-common-council-district-6|2027-04-06|special|', '2027-01-05', '17:00'],
+      ['wi-waukesha-municipal-judge|2027-04-06|special|', '2027-01-05', '17:00'],
+      ['wi-wausau-common-council-district-9|2027-04-06|special|', '2027-01-05', null],
+    ]);
+
+    const howeySeat4 = officeRef('fl-howey-in-the-hills-town-council-seat-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:161644',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:1232700:seat-4',
+    });
+    const flBuilt = buildSpecialElections({
+      state: 'FL',
+      entries,
+      refs: [howeySeat4],
+      offices: [{ slug: howeySeat4.slug, title: 'Howey-in-the-Hills Town Council, Seat 4' }],
+      units: [{ key: 'census:161644', name: 'Howey-in-the-Hills town', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(flBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      ['fl-howey-in-the-hills-town-council-seat-4', '2027-02-16'],
+    ]);
+    const flTracks = buildSpecialFilingTracks({
+      state: 'FL',
+      entries,
+      elections: flBuilt.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(flTracks.tracks.map((t) => [t.opens_on, t.closes_on, t.closes_time])).toEqual([
+      ['2027-01-04', '2027-01-08', '12:00'],
+    ]);
+
+    const stPaulW2 = officeRef('mn-st-paul-council-ward-2', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:167605',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:2758000:ward-2',
+    });
+    const mnBuilt = buildSpecialElections({
+      state: 'MN',
+      entries,
+      refs: [stPaulW2],
+      offices: [{ slug: stPaulW2.slug, title: 'St. Paul Council, Ward 2' }],
+      units: [{ key: 'census:167605', name: 'St. Paul city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(mnBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      ['mn-st-paul-council-ward-2', '2027-11-02'],
+    ]);
+
+    const independenceD1 = officeRef('mo-independence-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:129515',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:2935000:district-1',
+    });
+    const moBuilt = buildSpecialElections({
+      state: 'MO',
+      entries,
+      refs: [independenceD1],
+      offices: [{ slug: independenceD1.slug, title: 'Independence City Council, District 1' }],
+      units: [{ key: 'census:129515', name: 'Independence city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(moBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      ['mo-independence-city-council-district-1', '2027-04-06'],
+    ]);
+
+    const mandanComm = officeRef('nd-mandan-governing-body', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:171426',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:3849900',
+    });
+    const ndBuilt = buildSpecialElections({
+      state: 'ND',
+      entries,
+      refs: [mandanComm],
+      offices: [{ slug: mandanComm.slug, title: 'Mandan Governing Body' }],
+      units: [{ key: 'census:171426', name: 'Mandan city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(ndBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      ['nd-mandan-governing-body', '2027-02-16'],
+    ]);
+    const ndTracks = buildSpecialFilingTracks({
+      state: 'ND',
+      entries,
+      elections: ndBuilt.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(ndTracks.tracks.map((t) => [t.closes_on, t.closes_time])).toEqual([
+      ['2026-12-14', '16:00'],
+    ]);
   });
 });

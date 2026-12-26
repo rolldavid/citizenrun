@@ -109,7 +109,7 @@ describe('Virginia office facts', () => {
           kind: 'dataset',
           value: true,
           source_url: PAGE,
-          quote: `${DELEGATE}; no candidate flagged incumbent`,
+          quote: null,
           rule_citation: null,
           checked_at: CHECKED,
         },

@@ -1,4 +1,11 @@
-import { BRAND, createI18n, formatInstant, linkify } from '@citizenrun/shared';
+import {
+  BRAND,
+  capitalized,
+  createI18n,
+  firstSentence,
+  formatInstant,
+  linkify,
+} from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import type { PostProcessorModule } from 'i18next';
 import { isValidElement } from 'react';
@@ -262,6 +269,9 @@ function suggestionRowLines(label: string): string[] {
   return at === -1 ? [label] : [label.slice(0, at), label.slice(at + 2)];
 }
 
+/** The fields that hold a source's own words, which a tile begins with a capital. */
+const SOURCE_WORDS = ['whereToFile', 'payChangeNote'] as const;
+
 /** What every root layout fixture is drawn around: Home, with its feed. */
 const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeFeed' } as const;
 
@@ -290,7 +300,7 @@ function isZoneName(value: string): boolean {
  * the initials an avatar draws from a person's name and handle (or name alone), a handle written
  * with its at sign, the domain of every https URL, every instant of the fixture as L-format-instant
  * writes it in each zone the fixture names, the two lines an address suggestion's label is drawn as,
- * and the brand's name. A root layout fixture carries the data of the Home it is drawn around as well.
+ * a source's words as a tile begins them, and the brand's name. A root layout fixture carries the data of the Home it is drawn around as well.
  */
 function fixtureData(screen: string, fixture: string): Set<string> {
   const data = new Set<string>([BRAND.displayName]);
@@ -350,6 +360,14 @@ function fixtureData(screen: string, fixture: string): Set<string> {
     const label = value['label'];
     if (typeof label === 'string' && (typeof handle === 'string' || handle === null)) {
       data.add(avatarInitials(label, handle));
+    }
+    // A tile draws a source's words with a capital at their start: whole, or their first sentence.
+    for (const field of SOURCE_WORDS) {
+      const said = value[field];
+      if (typeof said === 'string') {
+        data.add(capitalized(said));
+        data.add(firstSentence(capitalized(said)));
+      }
     }
     // An address suggestion's row shows its label as two lines: up to the first comma, and the rest.
     const suggestions = value['suggestions'];

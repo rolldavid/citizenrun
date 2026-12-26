@@ -45,6 +45,8 @@ export const ApiCursorSchema = z.strictObject({
     z.strictObject({
       updated_since: IsoInstantSchema,
       finished_at: IsoInstantSchema,
+      /** Per-session bookmarks so a multi-session state never rewinds an active session. */
+      sessions: z.record(z.string().min(1).max(100), IsoInstantSchema).optional(),
     }),
   ),
 });
@@ -255,17 +257,29 @@ export async function readApiCursor(ctx: RunContext): Promise<ApiCursor> {
   }
 }
 
-/** Sets `state`'s cursor; called from the stage's `afterCommit`, after the state's `_meta.json`. */
+/** Sets `state`'s cursor (and optional per-session bookmarks); called from the stage's `afterCommit`, after the state's `_meta.json`. */
 export async function writeApiCursor(
   ctx: RunContext,
   state: string,
   updatedSince: string,
+  sessionCursors?: Readonly<Record<string, string>>,
 ): Promise<void> {
   const current = await readApiCursor(ctx);
+  const existingSessions = current.states[state]?.sessions;
+  const mergedSessions =
+    sessionCursors === undefined
+      ? existingSessions
+      : { ...(existingSessions ?? {}), ...sessionCursors };
   const next: ApiCursor = {
     states: {
       ...current.states,
-      [state]: { updated_since: updatedSince, finished_at: ctx.now.toISOString() },
+      [state]: {
+        updated_since: updatedSince,
+        finished_at: ctx.now.toISOString(),
+        ...(mergedSessions !== undefined && Object.keys(mergedSessions).length > 0
+          ? { sessions: mergedSessions }
+          : {}),
+      },
     },
   };
   await writeRecordsState(ctx, API_CURSOR_KEY, [next], ApiCursorSchema);
@@ -344,10 +358,12 @@ export type DailyRead =
       readonly complete: boolean;
       /** What ended the read early; a 429 ends the state's run. */
       readonly stop: UpdatedBillsStop | null;
-      /** The `updated_since` this run read from. */
+      /** The `updated_since` this run read from (state default / earliest queried session). */
       readonly since: string;
       /** The cursor `writeApiCursor` writes after the state's `_meta.json`. */
       readonly nextCursor: string;
+      /** Per-session bookmarks for this run's ordered sessions, passed to `writeApiCursor`. */
+      readonly sessionCursors: Readonly<Record<string, string>>;
       readonly counts: Counts;
     };
 
@@ -356,21 +372,22 @@ function isoAt(ms: number): string {
 }
 
 /**
- * Reads every session of a state from its cursor (the last DAILY_FIRST_SINCE_DAYS days when it
- * has none), sharing one budget. A session whose last page was read moves the cursor to the run's
- * start less CURSOR_OVERLAP_MS; a session the read stopped in, to the `updated_at` of its last
- * bill read (the pages come oldest change first); a session not reached, nowhere. The next cursor
- * is the earliest of these and never before this run's. A 429, the budget or any failure ends the
- * state's reading; what was read before it stands. Without the key nothing is read or requested.
+ * Reads every session of a state from its own per-session bookmark (falling back to the state's
+ * legacy `updated_since`, or the last DAILY_FIRST_SINCE_DAYS days when it has none), sharing one
+ * budget. A session whose last page was read moves its own bookmark to the run's start less
+ * CURSOR_OVERLAP_MS; a session the read stopped in moves its own bookmark to the `updated_at` of
+ * its last bill read (the pages come oldest change first); an unreached session keeps its prior
+ * bookmark without rewinding earlier sessions. A 429, the budget or any failure ends the state's
+ * reading; what was read before it stands. Without the key nothing is read or requested.
  */
 export async function readDailyBills(ctx: RunContext, input: DailyStateInput): Promise<DailyRead> {
   if (openstatesApiKey(ctx.env) === null) {
     return { skipped: 'no_key' };
   }
   const cursor = await readApiCursor(ctx);
+  const stateEntry = cursor.states[input.state];
   const since =
-    cursor.states[input.state]?.updated_since ??
-    isoAt(ctx.now.getTime() - DAILY_FIRST_SINCE_DAYS * DAY_MS);
+    stateEntry?.updated_since ?? isoAt(ctx.now.getTime() - DAILY_FIRST_SINCE_DAYS * DAY_MS);
   const sinceMs = Date.parse(since);
   const finishedMs = ctx.now.getTime() - CURSOR_OVERLAP_MS;
   let left = Math.max(0, Math.floor(input.budget ?? OPENSTATES_DAILY_BUDGET));
@@ -379,18 +396,22 @@ export async function readDailyBills(ctx: RunContext, input: DailyStateInput): P
   let requests = 0;
   let stop: UpdatedBillsStop | null = null;
   let nextMs = Number.POSITIVE_INFINITY;
+  const sessionCursors: Record<string, string> = {};
 
   const orderedSessions = orderDailySessions(input.sessions, ctx.today);
 
   for (const session of orderedSessions) {
+    const sessionSince = stateEntry?.sessions?.[session] ?? since;
+    const sessionSinceMs = Date.parse(sessionSince);
     if (stop !== null) {
-      nextMs = Math.min(nextMs, sinceMs);
+      sessionCursors[session] = sessionSince;
+      nextMs = Math.min(nextMs, sessionSinceMs);
       continue;
     }
     const read = await readUpdatedBills(ctx, {
       jurisdiction: input.jurisdiction,
       session,
-      since,
+      since: sessionSince,
       budget: left,
     });
     if (read.skipped !== null) {
@@ -401,13 +422,17 @@ export async function readDailyBills(ctx: RunContext, input: DailyStateInput): P
     appendAll(bills, read.bills);
     bump(counts, 'api_sessions_read');
     if (read.complete) {
-      nextMs = Math.min(nextMs, finishedMs);
+      const advancedMs = Math.max(sessionSinceMs, finishedMs);
+      sessionCursors[session] = isoAt(advancedMs);
+      nextMs = Math.min(nextMs, advancedMs);
       continue;
     }
     stop = read.stop;
     bump(counts, `api_stop_${read.stop ?? 'failed'}`);
     const last = read.lastUpdatedAt === null ? Number.NaN : Date.parse(read.lastUpdatedAt);
-    nextMs = Math.min(nextMs, Number.isFinite(last) ? last : sinceMs);
+    const advancedMs = Number.isFinite(last) ? Math.max(sessionSinceMs, last) : sessionSinceMs;
+    sessionCursors[session] = isoAt(advancedMs);
+    nextMs = Math.min(nextMs, advancedMs);
   }
   if (!Number.isFinite(nextMs)) {
     nextMs = orderedSessions.length === 0 ? sinceMs : finishedMs;
@@ -431,6 +456,7 @@ export async function readDailyBills(ctx: RunContext, input: DailyStateInput): P
     stop,
     since,
     nextCursor: isoAt(Math.max(sinceMs, nextMs)),
+    sessionCursors,
     counts,
   };
 }

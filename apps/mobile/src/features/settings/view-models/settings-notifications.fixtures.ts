@@ -48,6 +48,16 @@ export const notificationsPushBlocked = readyWith({
   push: { supported: true, permission: 'blocked', registered: false },
 }) satisfies SettingsNotificationsViewModel;
 
+// The owner of the account wants no news of money and votes.
+export const notificationsMoneyVotesOff = readyWith({
+  me: fixtureMe({
+    notificationSettings: resolveNotificationSettings({
+      new_money: { push: false },
+      new_vote: { push: false },
+    }),
+  }),
+}) satisfies SettingsNotificationsViewModel;
+
 // A build without the owner's push inputs: granted, but no token reached E-ME-15.
 export const notificationsNotRegistered = readyWith({
   push: { supported: true, permission: 'granted', registered: false },

@@ -10,7 +10,7 @@ import type { MatchCandidate, NicknamePairs, Suffix } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { personTakenDown } from '../sql/civic.ts';
+import { personTakenDown } from '../sql/taken-down.ts';
 import type { StagedFiling } from './match-staged.ts';
 
 // L-filing-match-pool and the candidates of L-filing-match-decision: who in the filing office's

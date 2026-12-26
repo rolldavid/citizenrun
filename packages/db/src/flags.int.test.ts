@@ -165,6 +165,7 @@ describe('createFlagReader', () => {
       'records_on',
       'topic_lines_on',
       'disclosures_on',
+      'lobbying_on',
     ];
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));

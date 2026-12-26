@@ -14,11 +14,12 @@ import {
   fixtureRunForms,
 } from '@/features/run/view-models/run-plan.fixture-data';
 import type { RunCalendarEvent } from '@/features/run/view-models/run-plan.types';
+import { eligibilityRequirement } from '@/ui/present/eligibility';
+import type { EligibilityCheck } from '@/ui/present/eligibility';
 
 import {
   assumptionSentence,
   ballotLineOptionValue,
-  eligibilityRequirement,
   eligibilityRow,
   formFields,
   formInitialValues,
@@ -36,7 +37,6 @@ import {
   toFillValues,
   winSourceText,
 } from './present-run-plan';
-import type { EligibilityCheck } from './present-run-plan';
 
 // The presenters are pure. The parts the shared presenters' index loads draw only on a page or a
 // phone, and this project has neither.
@@ -321,7 +321,9 @@ describe('the run plan presenters', () => {
     ).toBe('Also required: Lives in the county');
 
     const rows = [
-      eligibilityRow(check({ quote: null, sourceUrl: null }), undefined, t),
+      eligibilityRow(check({ quote: null, sourceUrl: null, confidence: 'low' }), undefined, t),
+      // A sure rule without a link has one that is kept back.
+      eligibilityRow(check({ quote: null, sourceUrl: null, confidence: 'high' }), undefined, t),
       eligibilityRow(check({}), undefined, t),
       eligibilityRow(check({}), 'meets', t),
       eligibilityRow(check({}), 'check', t),
@@ -329,6 +331,7 @@ describe('the run plan presenters', () => {
     ];
     expect(rows).toEqual([
       { status: 'unknown', statusLabel: t('run:eligibility.noSource') },
+      { status: 'check', statusLabel: t('run:eligibility.unanswered') },
       { status: 'check', statusLabel: 'Not answered yet' },
       { status: 'meets', statusLabel: t('run:eligibility.meets') },
       { status: 'check', statusLabel: t('run:eligibility.check') },
@@ -426,19 +429,19 @@ describe('the run plan presenters', () => {
     expect(texts.ownCalendarName).not.toContain('{{');
     expect(texts.ownCalendarName.endsWith(' deadlines')).toBe(true);
     const words = { office: input.officeTitle, place: input.placeName };
-    expect(texts.byKind.opens).toEqual({
+    expect(texts.byKey.opens).toEqual({
       title: t('calendar:events.opens', words),
       notes: caution,
     });
-    expect(texts.byKind.petition).toEqual({
+    expect(texts.byKey.petition).toEqual({
       title: t('calendar:events.petition', words),
       notes: caution,
     });
-    expect(texts.byKind.election).toEqual({
+    expect(texts.byKey.election).toEqual({
       title: t('calendar:events.election', words),
       notes: caution,
     });
-    expect(texts.byKind.deadline).toEqual({
+    expect(texts.byKey.deadline).toEqual({
       title: 'Filing deadline: Fixture County Treasurer, Wren County',
       notes: `Closes at 12:00 noon Eastern.\n${caution}`,
     });
@@ -458,8 +461,60 @@ describe('the run plan presenters', () => {
       },
       t,
     );
-    expect(untimed.byKind.deadline?.notes).toBe(`Closing time not known yet.\n${caution}`);
-    expect(Object.keys(untimed.byKind)).toEqual(['deadline']);
+    expect(untimed.byKey.deadline?.notes).toBe(`Closing time not known yet.\n${caution}`);
+    expect(Object.keys(untimed.byKey)).toEqual(['deadline']);
+  });
+
+  it('a report is named by its own name, and an unsure day says so', () => {
+    const due = (key: string, date: string, disputed: boolean): RunCalendarEvent => ({
+      kind: 'report',
+      date,
+      closesTime: null,
+      timezone: null,
+      sourceUrl: 'https://example.test/law',
+      report: { key, name: 'Pre-general report', disputed },
+    });
+    const events: RunCalendarEvent[] = [
+      {
+        kind: 'election',
+        date: '2027-03-30',
+        closesTime: null,
+        timezone: null,
+        sourceUrl: null,
+        expected: true,
+      },
+      due('zz_pre-general-2027', '2027-03-18', false),
+      due('zz_q1-2027', '2027-03-05', true),
+    ];
+    const days = presentCalendarMonths(events, t, ctx()).flatMap((month) => month.days);
+    expect(days.map((day) => [day.id, day.event, day.note])).toEqual([
+      [
+        'report-zz_q1-2027',
+        'Pre-general report due',
+        "The agency's own calendar gives another day.",
+      ],
+      ['report-zz_pre-general-2027', 'Pre-general report due', null],
+      ['election', 'Election day', 'Expected, not confirmed yet.'],
+    ]);
+    const caution = 'Confirm with your election office.';
+    const { byKey } = presentCalendarTexts(
+      { events, officeTitle: 'Fixture County Treasurer', placeName: 'Wren County' },
+      t,
+    );
+    expect(byKey).toEqual({
+      'report-zz_q1-2027': {
+        title: 'Pre-general report due: Fixture County Treasurer, Wren County',
+        notes: `The agency's own calendar gives another day. Check with the agency.\n${caution}`,
+      },
+      'report-zz_pre-general-2027': {
+        title: 'Pre-general report due: Fixture County Treasurer, Wren County',
+        notes: caution,
+      },
+      election: {
+        title: 'Election day: Fixture County Treasurer, Wren County',
+        notes: `This day is expected. It is not confirmed yet.\n${caution}`,
+      },
+    });
   });
 
   it('petition', () => {

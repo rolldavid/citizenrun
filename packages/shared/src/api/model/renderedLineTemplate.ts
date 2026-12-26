@@ -144,6 +144,8 @@ export const RenderedLineTemplate = {
   moneystate_ie_oppose_year: 'money.state_ie_oppose_year',
   moneyrace_outside_state_support_year: 'money.race_outside_state_support_year',
   moneyrace_outside_state_oppose_year: 'money.race_outside_state_oppose_year',
+  moneyown_spending_joined: 'money.own_spending_joined',
+  moneyfunded_amount: 'money.funded_amount',
   recorddirection_line: 'record.direction_line',
   recordall_for: 'record.all_for',
   recordall_against: 'record.all_against',

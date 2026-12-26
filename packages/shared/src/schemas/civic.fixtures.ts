@@ -20,7 +20,7 @@ import type {
   RunPlanStep,
   WinPath,
 } from './civic.ts';
-import type { FieldMeta } from './common.ts';
+import type { FieldMeta, NameProof } from './common.ts';
 import type { UserSummary } from './users.ts';
 
 // Made-up civic rows and users for the shape tests: the jurisdiction is a fixture in the state ZZ and
@@ -479,6 +479,8 @@ export const officeSummaryFixture: OfficeSummary = {
   payMinPeriod: null,
   payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
+  termPayCents: null,
+  effectiveHourlyCents: null,
   hoursPerWeek: null,
   fitsDayJob: null,
   fullTime: null,
@@ -497,6 +499,7 @@ export const officeSummaryFixture: OfficeSummary = {
   votesHigh: null,
   votesEstimated: null,
   nextElection: null,
+  nextVote: null,
   filingDeadline: null,
   filingStatus: 'no_election',
   headlineIssueId: null,
@@ -862,6 +865,18 @@ const HOLDER_PROOF: FieldMeta = {
   conflict: null,
 };
 
+// Where the holder's name was read: no quote is ever part of it (D-1140).
+const NAME_PROOF: NameProof = {
+  sourceUrl: 'https://example.test/fixture-roster',
+  confidence: 'high',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  stale: true,
+  derivedRule: null,
+  cadence: null,
+  sourceWithheld: false,
+  disputed: false,
+};
+
 // The term end disagrees with a second source, which is kept beside it (D-944).
 const TERM_END_PROOF: FieldMeta = {
   ...HOLDER_PROOF,
@@ -937,7 +952,12 @@ export const candidacyViewFusionFixture: CandidacyView = {
   },
   status: 'filed',
   statusHistory: [
-    { status: 'filed', on: '2027-01-12', sourceUrl: 'https://example.test/fixture-list' },
+    {
+      status: 'filed',
+      on: '2027-01-12',
+      dayKnown: true,
+      sourceUrl: 'https://example.test/fixture-list',
+    },
   ],
   filedOn: '2027-01-12',
   sourceUrl: 'https://example.test/fixture-list',
@@ -968,6 +988,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
         jurisdictionName: 'Fixture County',
         retiredAt: null,
       },
+      jurisdictionKind: 'school_district',
       seatLabel: 'Seat 2',
       since: '2023-01-02',
       until: null,
@@ -976,11 +997,12 @@ export const personDetailWithPartyFixture: PersonDetail = {
       termEndedOn: null,
       governmentEndedOn: null,
       fieldMeta: {},
+      nameProof: null,
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
     },
   ],
-  candidacies: [candidacyViewFusionFixture],
+  candidacies: [{ ...candidacyViewFusionFixture, resultOnFile: false }],
   campaignLinks: [],
   record: null,
   funding: null,
@@ -1024,6 +1046,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   effectiveHourlyCents: null,
   bodyPageUrl: null,
   contactUrl: null,
+  voterInfoUrl: null,
   contactPoints: null,
   whereToFile: null,
   partySelection: null,
@@ -1069,9 +1092,11 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       termEnd: '2027-01-04',
       termEndedOn: null,
       fieldMeta: { since: HOLDER_PROOF, termEnd: TERM_END_PROOF },
+      nameProof: NAME_PROOF,
       seatUpNext: null,
       termLimited: null,
       notRunning: null,
+      leaving: null,
       cashOnHandCents: null,
       cashAsOf: null,
       cashSourceUrl: null,
@@ -1086,6 +1111,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   ],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],

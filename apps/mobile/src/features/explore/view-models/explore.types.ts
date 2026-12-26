@@ -5,6 +5,7 @@ import type {
   GeoSuggestion,
   Issue,
   Level,
+  OfficeSort,
   OfficeSummary,
   PostView,
   ZipPlace,
@@ -27,13 +28,17 @@ export type ExploreFilters = {
   fitsDayJob: boolean;
   maxHours: 10 | 20 | 40 | null;
   deadlineWithin: 30 | 90 | null;
+  /** Only offices whose seat is known to be open. False asks nothing: a seat nobody knows of may be open. */
+  openSeat: boolean;
+  /** Only offices whose next vote is known and within this many days. */
+  voteWithin: 30 | 90 | 180 | null;
   minImpact: 25 | 51 | null;
   minEase: 34 | 67 | null;
   /** Only offices of this level; null for all. */
   level: Level | null;
   /** The kinds of tile the mixed grid draws; one at least is on. */
   show: Readonly<Record<ExploreKind, boolean>>;
-  sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline';
+  sort: OfficeSort;
 };
 
 /** What a tile of the grid is about. */
@@ -47,6 +52,8 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   fitsDayJob: false,
   maxHours: null,
   deadlineWithin: null,
+  openSeat: false,
+  voteWithin: null,
   minImpact: null,
   minEase: null,
   level: null,
@@ -117,8 +124,16 @@ export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
   /** The place's offices by level; null where the sheet lists one district's offices. */
   byLevel: ExplorePlace | null;
-  /** Whether a filter narrows what the sheet lists. */
+  /** Whether a filter besides the level narrows what the sheet lists. */
   filtered: boolean;
+  /** The order the sheet lists them in. */
+  sort: ExploreSort;
+  /** The sheet lists votes to come: each row says the day of its vote. */
+  byVote: boolean;
+  /** The one level the sheet lists; null for every level. */
+  level: Level | null;
+  /** Every level again, with the place still selected. */
+  onShowAllLevels: () => void;
   offices: Paged<OfficeEntry>;
   errorCode: ErrorCode | null; // the first page's failure; null otherwise
   onRetry: () => void; // reads the first page again
@@ -182,6 +197,8 @@ export type ExploreReadyData = {
   setLocationHref: Href;
   onModeChange: (mode: 'grid' | 'map') => void;
   onSelectIssue: (issueId: string | null) => void;
+  /** The one level of Explore (D-1142): the map's buttons and Filters both choose it; null for All. */
+  onSelectLevel: (level: Level | null) => void;
   onApplyFilters: (filters: ExploreFilters) => void;
   onClearFilters: () => void;
   onRefresh: () => void;

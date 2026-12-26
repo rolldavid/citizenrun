@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import {
+  CADENCE_WINDOW_HOURS,
   FRESHNESS_FAMILIES,
   IsoInstantSchema,
   fieldFamily,
@@ -178,15 +179,13 @@ function cadenceWindowMs(cadence: Cadence, everyDays: number | null, windowOpen:
       return INTRADAY_WINDOW_HOURS * HOUR_MS;
     case 'nightly':
     case 'daily':
-      return 30 * HOUR_MS;
+      return CADENCE_WINDOW_HOURS.daily * HOUR_MS;
     case 'hourly_in_filing_window':
-      return windowOpen ? 2 * HOUR_MS : 30 * HOUR_MS;
+      return (windowOpen ? 2 : CADENCE_WINDOW_HOURS.daily) * HOUR_MS;
     case 'weekly':
-      return 8 * DAY_MS;
     case 'monthly':
-      return 32 * DAY_MS;
     case 'yearly':
-      return 380 * DAY_MS;
+      return CADENCE_WINDOW_HOURS[cadence] * HOUR_MS;
     case 'on_publication':
       return ((everyDays ?? 0) + 30) * DAY_MS;
   }

@@ -2,13 +2,18 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   assertNever,
   dealLine,
+  disputedTurnoutWords,
   formatDate,
   formatMoney,
   formatNumber,
   leanLabel,
   partyLabel,
+  resultPeople,
   seatsNotKnown,
   sentOrNull,
+  wholePercentBp,
+  voteKindText,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -25,14 +30,17 @@ import type { OfficeReadyData } from '@/features/office/view-models/office.types
 import { DEPTH_TEST_IDS, officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth, ResultDepth } from '@/lib/view-models/depth.types';
 import type { DealLineProps } from '@/ui/components/deal-line';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { LeanBarProps } from '@/ui/components/lean-bar';
 import type { MeterInputsProps } from '@/ui/components/meter-inputs';
 import type { TableProps } from '@/ui/components/table';
 import { toDisplayValue } from '@/ui/display-value';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList, sourceDomain, sourceLine } from '@/ui/present';
+import { formatList, noAddressWords, sourceDomain, sourceLine } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
+import { OfficeResultPeople } from './office-result-people';
+import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
 import { OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import {
@@ -315,6 +323,10 @@ function retentionWords(
 
 /** Turnout as a rate with what it is a rate of, in words: never a bare percentage (D-942 O-G). */
 function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction): string {
+  if (turnout.disputed !== null) {
+    const [first, second] = turnout.disputed.counts;
+    return disputedTurnoutWords(turnout.disputed.ballots, [first.registered, second.registered], t);
+  }
   switch (turnout.basis) {
     case 'registered':
       return t('office:results.turnoutRegistered', { rateBp: turnout.rateBp });
@@ -323,6 +335,106 @@ function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction
     default:
       return assertNever(turnout.basis);
   }
+}
+
+/** Each count of the registered voters with its own source, where two of them differ. */
+function turnoutSources(
+  turnout: ResultDepth['turnout'],
+  t: TFunction,
+  ctx: CardContext,
+): FieldProofProps['sources'] {
+  return (turnout?.disputed?.counts ?? []).map(({ registered, asOf, sourceUrl }) => {
+    const host = sourceDomain(sourceUrl);
+    return {
+      publisher: host ?? noAddressWords(true, t),
+      url: host === null ? null : sourceUrl,
+      quote: null,
+      checked:
+        asOf === null
+          ? t('office:sources.checkedNotKnown')
+          : t('office:results.asOf', { date: formatDate(asOf, ctx.locale, 'medium') }),
+      value: t('office:results.registeredVoters', {
+        number: formatNumber(registered, ctx.locale),
+      }),
+    };
+  });
+}
+
+/** "General election, November 5, 2024"; a primary of one party names it: "Primary, Republican, ...". */
+function resultName(result: ResultView, t: TFunction, ctx: CardContext): string {
+  const kind = voteKindText(result.kind, t);
+  const date = formatDate(result.electionDate, ctx.locale, 'long');
+  return result.party === null
+    ? t('office:results.election', { kind, date })
+    : t('office:results.electionParty', { kind, party: partyLabel(result.party, t), date });
+}
+
+/**
+ * Everyone who ran in a past election, by votes: the name as the count wrote it, the party on a
+ * ballot that named parties, the votes, and the share where the votes of all are known. Whoever won
+ * is marked; of the others nothing is said. The lines of a count that name nobody are one last row.
+ */
+export function presentResultPeople(
+  office: OfficeDetail,
+  result: ResultView,
+  t: TFunction,
+  ctx: CardContext,
+): OfficeResultPeopleProps {
+  const { people, otherVotes, gap, missingVotes } = resultPeople(result);
+  const figures = (
+    votes: number,
+    shareBp: number | null,
+  ): Pick<ResultPersonRow, 'votes' | 'share'> => ({
+    votes: t('office:results.personVotes', {
+      count: votes,
+      number: formatNumber(votes, ctx.locale),
+    }),
+    share: shareBp === null ? null : t('office:results.share', { shareBp }),
+  });
+  const won = seatsNotKnown(office) ? t('office:results.elected') : t('office:results.won');
+  let note: string | null = null;
+  if (people.length === 0) {
+    note = t('office:results.allNotKnown');
+  } else if (people.length === 1 && result.contested === true) {
+    note = t('office:results.othersNotKnown');
+  } else if (missingVotes !== null) {
+    note = t('office:results.listShort', {
+      count: missingVotes,
+      number: formatNumber(missingVotes, ctx.locale),
+    });
+  } else if (gap === 'over') {
+    note = t('office:results.listOver');
+  }
+  return {
+    unofficial: result.certified ? null : t('office:results.unofficial'),
+    rows: [
+      ...people.map(({ name, party, votes, winner, shareBp }, index) => ({
+        key: `${String(index)}:${name}`,
+        name,
+        party: party === null || office.partisan === false ? null : partyLabel(party, t),
+        outcome: winner ? won : null,
+        ...figures(votes, shareBp),
+      })),
+      ...(otherVotes === null
+        ? []
+        : [
+            {
+              key: 'other',
+              name: t('office:results.otherVotes'),
+              party: null,
+              outcome: null,
+              ...figures(otherVotes.votes, otherVotes.shareBp),
+            },
+          ]),
+    ],
+    note,
+    testID: OFFICE_TEST_IDS.resultPeople,
+  };
+}
+
+/** The depth facts of one result. */
+function resultDepthOf(depth: OfficeDepth, result: ResultView): ResultDepth | undefined {
+  return depth.results.find((each) => each.resultId === result.id);
 }
 
 /** Words of a result that stand whole in their cell: they wrap, and are never cut. */
@@ -335,7 +447,8 @@ function whole(text: string, testID?: string): ReturnType<typeof createElement> 
  * many were cast. A result that is not certified says so beside its year (D-322). In a partisan
  * contest the winner's party stands after the name, as a word. A vote to keep the holder states
  * its yes and no votes in the margin's place. Where a result's turnout is known the table gains a
- * last column that states it with its basis. A row with a source opens the result's footing.
+ * last column that states it with its basis; a row whose turnout is not known leaves it out, and
+ * `presentTurnoutNotKnown` says so once. A row opens everyone who ran, with the source.
  * Null for an office with no result loaded.
  */
 export function presentResults(
@@ -350,14 +463,8 @@ export function presentResults(
   }
   const count = (value: number | null): DisplayValue =>
     value === null ? UNKNOWN : words(formatNumber(value, ctx.locale));
-  const depthOf = (result: ResultView, index: number): ResultDepth | undefined => {
-    const placed = depth.results[index];
-    return placed !== undefined && placed.resultId === result.id
-      ? placed
-      : depth.results.find((each) => each.resultId === result.id);
-  };
   const withTurnout = office.results.some(
-    (result, index) => (depthOf(result, index)?.turnout ?? null) !== null,
+    (result) => (resultDepthOf(depth, result)?.turnout ?? null) !== null,
   );
   // A vote to keep the holder states its margin in words, so the column reads as words do.
   const marginInWords = office.results.some((result) => result.kind === 'retention');
@@ -383,10 +490,9 @@ export function presentResults(
         ? [{ id: 'turnout', header: t('office:results.turnout'), width: WORDS_WIDTH }]
         : []),
     ],
-    rows: office.results.map((result, index) => {
+    rows: office.results.map((result) => {
       const year = resultYear(result, t);
-      const { sourceUrl } = result;
-      const each = depthOf(result, index);
+      const each = resultDepthOf(depth, result);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
       const names = winnerNames(result, t);
@@ -433,30 +539,42 @@ export function presentResults(
             ? {
                 turnout:
                   turnout === null
-                    ? UNKNOWN
+                    ? null
                     : whole(turnoutWords(turnout, t), DEPTH_TEST_IDS.officeResultTurnout),
               }
             : {}),
         },
-        ...(sourceUrl === null
+        // With neither a source nor a name on file there is nothing to open.
+        ...(result.sourceUrl === null &&
+        (result.candidates ?? []).length === 0 &&
+        (turnout?.disputed ?? null) === null
           ? {}
           : {
               onPress: () => {
-                page.openProof(
-                  plainProof(
-                    {
-                      label: year,
-                      value: outcome,
-                      sourceUrl,
-                      quote: null,
-                      checkedAt: result.checkedAt,
-                      confidence: null,
-                    },
-                    t,
-                    ctx,
-                    page.proofBind(null),
-                  ),
+                const proof = plainProof(
+                  {
+                    label: resultName(result, t, ctx),
+                    value: outcome,
+                    sourceUrl: result.sourceUrl,
+                    quote: null,
+                    checkedAt: result.checkedAt,
+                    confidence: null,
+                  },
+                  t,
+                  ctx,
+                  page.proofBind(null),
                 );
+                page.openProof({
+                  ...proof,
+                  sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
+                  body:
+                    result.kind === 'retention'
+                      ? null
+                      : createElement(
+                          OfficeResultPeople,
+                          presentResultPeople(office, result, t, ctx),
+                        ),
+                });
               },
             }),
       };
@@ -464,6 +582,45 @@ export function presentResults(
     caption: t('office:results.caption'),
     testID: OFFICE_TEST_IDS.results,
   };
+}
+
+/** The most results the line under them names by their years. */
+const NAMED_YEARS = 3;
+
+/**
+ * The one line under the past results that says of which of them the turnout is not known. Null where
+ * it is known of all, and of none: the results then have no turnout to miss.
+ */
+export function presentTurnoutNotKnown(
+  office: OfficeDetail,
+  t: TFunction,
+  { locale }: Pick<CardContext, 'locale'>,
+  depth: OfficeDepth = officeDepthOf(office),
+): string | null {
+  const total = office.results.length;
+  // The turnout of the newest vote to keep the holder stands with what it takes to win.
+  const { turnout, retention } = office.winPath.result;
+  const elsewhere = turnout === null ? null : (retention?.resultId ?? null);
+  const without = office.results.filter(
+    (result) => result.id !== elsewhere && (resultDepthOf(depth, result)?.turnout ?? null) === null,
+  );
+  if (without.length === 0 || without.length === total) {
+    return null;
+  }
+  if (without.length > NAMED_YEARS) {
+    return t('office:results.turnoutNotKnownMany', {
+      number: formatNumber(without.length, locale),
+      total: formatNumber(total, locale),
+    });
+  }
+  const years = without.map((result) => result.electionDate.slice(0, 4));
+  // A year with two results names each by its kind, as its row does.
+  const alone = years.every(
+    (year) => office.results.filter((each) => each.electionDate.startsWith(year)).length === 1,
+  );
+  return t('office:results.turnoutNotKnown', {
+    years: formatList(alone ? years : without.map((result) => resultYear(result, t)), t),
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -573,7 +730,11 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
     case 'open_seat': {
       let sentence: string | null = null;
       if (known === 1) {
-        sentence = t('office:ease.input.openSeatYes');
+        // A seat that no source states to be open is never said to be.
+        sentence =
+          office.openSeat !== null && openSeatCertainty(office.openSeat) === 'certain'
+            ? t('office:ease.input.openSeatYes')
+            : t('office:ease.input.openSeatLikely');
       } else if (known === 0) {
         sentence = t('office:ease.input.openSeatNo');
       }
@@ -644,12 +805,13 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
     }
     case 'turnout':
       return {
+        // The base of an estimate: never said as if it were exact.
         sentence:
           known === null
             ? null
-            : t('office:ease.input.turnout', {
-                percent: formatNumber(known / 100, ctx.locale, 1),
-              }),
+            : wholePercentBp(known) === 0
+              ? t('office:ease.input.turnoutUnder', { rateBp: 100 })
+              : t('office:ease.input.turnout', { rateBp: wholePercentBp(known) }),
         unknownLabel: t('office:ease.input.turnoutUnknown'),
       };
     default:

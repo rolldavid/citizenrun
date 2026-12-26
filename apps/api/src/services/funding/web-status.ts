@@ -8,7 +8,7 @@ import type { Deps } from '../../deps.ts';
 import { resolveRecordContext, topicListsPublished } from '../records/context.ts';
 import { headText } from '../records/web-status.ts';
 import { committeeWithPage } from './committee.ts';
-import { loadDisputedPeriods, withoutDisputedFigures } from './disputed.ts';
+import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
 import { coverageOf } from './figures.ts';
 import { windowOfCycles } from './person-money.ts';
 import { applyRaceRule } from './race.ts';
@@ -54,7 +54,7 @@ async function personFundingFigure(
     personCycles(tx, personId, scope),
     loadDisputedPeriods(tx, { personIds: [personId], scopes: [scope] }),
   ]);
-  const cycles = withoutDisputedFigures(await applyRaceRule(tx, stored), disputed);
+  const cycles = withShownFigures(await applyRaceRule(tx, stored), disputed);
   const { defaultCycle } = windowOfCycles(cycles);
   const lead = cycles.find((c) => c.cycle === defaultCycle);
   if (lead === undefined || coverageOf(lead.coverage) !== 'covered') {

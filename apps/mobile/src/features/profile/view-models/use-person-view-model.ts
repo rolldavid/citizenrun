@@ -66,6 +66,12 @@ type ClaimCheck = NonNullable<ReturnType<typeof claimInputCheck>>;
 
 const NO_ISSUES: readonly ViewerIssue[] = [];
 
+/**
+ * How long the first drawing of a claimed person waits for the owner's profile, whose bio stands
+ * over the rest of the page. A slower answer comes in after it.
+ */
+const OWNER_WAIT_MS = 800;
+
 /** SCR-c-slug. */
 export function usePersonViewModel(slug: string): PersonViewModel {
   // The page's own data and the public footer, asked for on every render and every platform; only
@@ -97,19 +103,37 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const mapStyle = useMapStyle(online && mapOffice.data?.outline != null);
   const me = useMe().me;
   const signedIn = me !== null;
-  const posts = usePersonPostPages(detail?.id ?? null);
+  // The page's data names the person before the API has: the posts are on their way with it.
+  const posts = usePersonPostPages(detail?.id ?? answer?.data.id ?? null);
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
   const shareMenu = useShareMenu();
   const report = useReportFlow();
   // A person is not a user until a claim, so nothing here opens it; the overlays still take it.
   const block = useBlockFlow();
 
-  // The owner's bio, link and message setting: E-USR-01 for the owner's handle. It never changes
-  // the page's status, and reads as nothing while it loads or has failed.
+  // The owner's bio, link and message setting: E-USR-01 for the owner's handle. The first drawing
+  // waits a moment for it; after that it never changes the page's status, and it reads as nothing
+  // while it loads or has failed.
   const ownerHandle = detail?.claimedBy?.handle ?? null;
   const ownerQuery = useUserProfileQuery(ownerHandle);
   const ownerProfile =
     ownerHandle === null || ownerQuery.status !== 'success' ? null : (ownerQuery.data ?? null);
+
+  const personHere = detail !== undefined;
+  const ownerPending = ownerHandle !== null && online && ownerQuery.status === 'pending';
+  const [ownerAwaited, setOwnerAwaited] = useState(false);
+  useEffect(() => {
+    if (!personHere || ownerAwaited) return undefined;
+    const timer = setTimeout(
+      () => {
+        setOwnerAwaited(true);
+      },
+      ownerPending ? OWNER_WAIT_MS : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [personHere, ownerPending, ownerAwaited]);
 
   const isOwner = detail?.viewer.isOwner ?? false;
   const toggleFollow = useTogglePersonFollow(
@@ -379,7 +403,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   let vm: PersonViewModel;
   if (view.status !== 'ready') {
     vm = view;
-  } else if (view.data === null) {
+  } else if (view.data === null || (ownerPending && !ownerAwaited)) {
     vm = { status: 'loading' };
   } else {
     // The page's placeholder is shown while its request runs.

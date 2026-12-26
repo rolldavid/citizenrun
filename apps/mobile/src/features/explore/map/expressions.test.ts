@@ -30,9 +30,10 @@ import {
   pinLevelOf,
   pinRadiusExpression,
   pinSizeFor,
+  pinTypeOf,
   ringFilter,
 } from './expressions';
-import type { PinOfficeTypes, PinSize } from './expressions';
+import type { PinLevel, PinOfficeTypes, PinSize } from './expressions';
 import { LEVEL_ORDER } from './layer-ids';
 import type { MapLevel } from './layer-ids';
 import { mapLevelTokens } from './level-tokens';
@@ -110,7 +111,7 @@ function fixtureFeature(fixture: TilePropertyFixture, extra: Properties = {}): F
 }
 
 /** Evaluates an expression with the style specification's evaluator, as both map libraries would. */
-function evaluate(value: string | StyleExpression, spec: unknown, at: Feature): unknown {
+function evaluate(value: string | number | StyleExpression, spec: unknown, at: Feature): unknown {
   const parsed = expression.createExpression(value, 'test', spec as StylePropertySpecification);
   if (parsed.result !== 'success') {
     throw new Error(parsed.value.map((error) => `${error.key}: ${error.message}`).join('; '));
@@ -149,6 +150,17 @@ const NONE = fixtureMatch(NO_FILTER);
 const FILTERED = fixtureMatch(RENT_PAID);
 const TYPES: PinOfficeTypes = FIXTURE_OFFICE_TYPES;
 
+/** All: each pin is of its own level. */
+const EVERY: PinLevel = { chosen: null, narrowed: false };
+/** A chosen level over tiles that carry no keys: pins of other levels stay. */
+function on(chosen: MapLevel): PinLevel {
+  return { chosen, narrowed: false };
+}
+/** A chosen level over tiles that count by level: every pin drawn stands for that level. */
+function only(chosen: MapLevel): PinLevel {
+  return { chosen, narrowed: true };
+}
+
 function typeOf(level: MapLevel): string {
   const type = TYPES.find((each) => each.level === level);
   if (type === undefined) throw new Error(`no fixture office type of level ${level}`);
@@ -166,20 +178,30 @@ function pinEntry(properties: Properties, chosen: MapLevel): Record<string, unkn
   const at = feature(properties, 1, 7);
   const tokens = mapThemeTokens('light');
   const ring = RING_SIZES.filter((size) =>
-    passes(ringFilter(size, TYPES, chosen, NONE, null, FIXTURE_TODAY, null), at),
+    passes(ringFilter(size, TYPES, on(chosen), NONE, null, FIXTURE_TODAY, null), at),
   );
   return {
     chosen,
-    level: pinLevelOf(properties, TYPES),
+    level: pinLevelOf(properties, TYPES, EVERY),
     light: hex(
-      evaluate(pinColorExpression(TYPES, mapLevelTokens('light').color), SPECS.circleColor, at),
+      evaluate(
+        pinColorExpression(TYPES, EVERY, mapLevelTokens('light').color),
+        SPECS.circleColor,
+        at,
+      ),
     ),
     dark: hex(
-      evaluate(pinColorExpression(TYPES, mapLevelTokens('dark').color), SPECS.circleColor, at),
+      evaluate(
+        pinColorExpression(TYPES, EVERY, mapLevelTokens('dark').color),
+        SPECS.circleColor,
+        at,
+      ),
     ),
-    radius: evaluate(pinRadiusExpression(TYPES, chosen, tokens.pin), SPECS.circleRadius, at),
-    icon: imageName(evaluate(pinIconExpression(TYPES, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at)),
-    iconSize: evaluate(pinIconSizeExpression(TYPES, chosen, tokens.pin), SPECS.iconSize, at),
+    radius: evaluate(pinRadiusExpression(TYPES, on(chosen), tokens.pin), SPECS.circleRadius, at),
+    icon: imageName(
+      evaluate(pinIconExpression(TYPES, EVERY, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at),
+    ),
+    iconSize: evaluate(pinIconSizeExpression(TYPES, on(chosen), tokens.pin), SPECS.iconSize, at),
     ring: ring.length === 1 ? ring[0] : ring.length === 0 ? null : ring,
   };
 }
@@ -190,7 +212,7 @@ describe('expressions', () => {
       const colors = mapLevelTokens(theme).color;
       for (const level of LEVEL_ORDER) {
         const at = feature({ cluster: false, top_type: typeOf(level) }, 1);
-        expect(hex(evaluate(pinColorExpression(TYPES, colors), SPECS.circleColor, at))).toBe(
+        expect(hex(evaluate(pinColorExpression(TYPES, EVERY, colors), SPECS.circleColor, at))).toBe(
           theme === 'light' ? levelColor[level].light : levelColor[level].dark,
         );
       }
@@ -209,15 +231,27 @@ describe('expressions', () => {
       [{}, 'special'],
     ];
     for (const [properties, level] of cases) {
-      expect(pinLevelOf(properties, TYPES), JSON.stringify(properties)).toBe(level);
+      expect(pinLevelOf(properties, TYPES, EVERY), JSON.stringify(properties)).toBe(level);
       expect(
-        hex(evaluate(pinColorExpression(TYPES, colors), SPECS.circleColor, feature(properties, 1))),
+        hex(
+          evaluate(
+            pinColorExpression(TYPES, EVERY, colors),
+            SPECS.circleColor,
+            feature(properties, 1),
+          ),
+        ),
         JSON.stringify(properties),
       ).toBe(levelColor[level].light);
     }
     // With no office type at all, only the counts by level tell.
     expect(
-      hex(evaluate(pinColorExpression([], colors), SPECS.circleColor, feature({ 'l:c': 1 }, 1))),
+      hex(
+        evaluate(
+          pinColorExpression([], EVERY, colors),
+          SPECS.circleColor,
+          feature({ 'l:c': 1 }, 1),
+        ),
+      ),
     ).toBe(levelColor.county.light);
   });
 
@@ -229,17 +263,77 @@ describe('expressions', () => {
         const at = feature(properties, 1);
         const px = level === chosen ? tokens.pin.large : tokens.pin.medium;
         expect(
-          evaluate(pinRadiusExpression(TYPES, chosen, tokens.pin), SPECS.circleRadius, at),
+          evaluate(pinRadiusExpression(TYPES, on(chosen), tokens.pin), SPECS.circleRadius, at),
           `${chosen} ${level}`,
         ).toBe(px / 2);
         expect(
-          evaluate(pinIconSizeExpression(TYPES, chosen, tokens.pin), SPECS.iconSize, at),
+          evaluate(pinIconSizeExpression(TYPES, on(chosen), tokens.pin), SPECS.iconSize, at),
         ).toBeCloseTo((px * tokens.pin.glyphShare) / 24, 10);
-        expect(pinSizeFor(properties, TYPES, chosen)).toBe(level === chosen ? 'large' : 'medium');
+        expect(pinSizeFor(properties, TYPES, on(chosen))).toBe(
+          level === chosen ? 'large' : 'medium',
+        );
       }
     }
     expect(tokens.pin.large / 2).toBe(18);
     expect(tokens.pin.medium / 2).toBe(14);
+  });
+
+  it('with All a pin is of its own level, and no level has larger pins', () => {
+    const { pin } = mapThemeTokens('light');
+    for (const level of LEVEL_ORDER) {
+      const properties = { top_type: typeOf(level) };
+      expect(pinLevelOf(properties, TYPES, EVERY)).toBe(level);
+      expect(pinSizeFor(properties, TYPES, EVERY)).toBe('medium');
+      expect(pinTypeOf(typeOf(level), TYPES, EVERY)).toBe(typeOf(level));
+    }
+    expect(pinRadiusExpression(TYPES, EVERY, pin)).toBe(pin.medium / 2);
+    expect(pinIconSizeExpression(TYPES, EVERY, pin)).toBe((pin.medium * pin.glyphShare) / 24);
+  });
+
+  it('narrowed to a level, every pin has its color, its size and a glyph of it', () => {
+    const { pin } = mapThemeTokens('light');
+    const colors = mapLevelTokens('light').color;
+    for (const chosen of LEVEL_ORDER) {
+      expect(pinColorExpression(TYPES, only(chosen), colors)).toBe(levelColor[chosen].light);
+      expect(pinRadiusExpression(TYPES, only(chosen), pin)).toBe(pin.large / 2);
+      for (const level of LEVEL_ORDER) {
+        // The tile names the place's largest office, which can be of another level.
+        const properties = { cluster: false, top_type: typeOf(level) };
+        const name = `${chosen} ${level}`;
+        expect(pinLevelOf(properties, TYPES, only(chosen)), name).toBe(chosen);
+        expect(pinSizeFor(properties, TYPES, only(chosen)), name).toBe('large');
+        expect(pinTypeOf(typeOf(level), TYPES, only(chosen)), name).toBe(
+          level === chosen ? typeOf(level) : null,
+        );
+        const icon = imageName(
+          evaluate(
+            pinIconExpression(TYPES, only(chosen), FIXTURE_SPRITE_NAMES),
+            SPECS.iconImage,
+            feature(properties, 1),
+          ),
+        );
+        const own = TYPES.find((type) => type.id === typeOf(level))?.illustration;
+        expect(icon, name).toBe(level === chosen ? own : `level-${chosen}`);
+      }
+      expect(pinIconExpression([], only(chosen), FIXTURE_SPRITE_NAMES)).toBe(`level-${chosen}`);
+    }
+  });
+
+  it('narrowed to a level, the ring is of an office of that level', () => {
+    const match = fixtureMatch({ ...NO_FILTER, level: 'local' });
+    const at = (key: string): Feature =>
+      feature(
+        { cluster: false, top_type: typeOf('county'), d: FIXTURE_TODAY + 3, 'l:l': 1, [key]: 1 },
+        1,
+        7,
+      );
+    const ringed = (size: PinSize, key: string): boolean =>
+      passes(ringFilter(size, TYPES, only('local'), match, null, FIXTURE_TODAY, null), at(key));
+    expect(ringed('large', `t:${String(FIXTURE_TODAY + 10)}.l2112.1`)).toBe(true);
+    expect(ringed('medium', `t:${String(FIXTURE_TODAY + 10)}.l2112.1`)).toBe(false);
+    // The place's own soonest day is the county office's: it rings no local pin.
+    expect(ringed('large', 'l:c')).toBe(false);
+    expect(ringed('large', `t:${String(FIXTURE_TODAY + 10)}.c1101.2`)).toBe(false);
   });
 
   it("the deadline ring: 0 to 14 days away, on the ring of the pin's size", () => {
@@ -247,7 +341,7 @@ describe('expressions', () => {
     const ringsOf = (properties: Properties, chosen: MapLevel, id = 7): PinSize[] =>
       RING_SIZES.filter((size) =>
         passes(
-          ringFilter(size, TYPES, chosen, NONE, null, FIXTURE_TODAY, null),
+          ringFilter(size, TYPES, on(chosen), NONE, null, FIXTURE_TODAY, null),
           feature(properties, 1, id),
         ),
       );
@@ -268,27 +362,37 @@ describe('expressions', () => {
     const issue = { ...pin(40), 'd:rent-housing': FIXTURE_TODAY + 5 };
     const at = feature(issue, 1, 7);
     expect(
-      passes(ringFilter('large', TYPES, 'local', NONE, 'rent-housing', FIXTURE_TODAY, null), at),
+      passes(
+        ringFilter('large', TYPES, on('local'), NONE, 'rent-housing', FIXTURE_TODAY, null),
+        at,
+      ),
     ).toBe(true);
-    expect(passes(ringFilter('large', TYPES, 'local', NONE, null, FIXTURE_TODAY, null), at)).toBe(
-      false,
-    );
+    expect(
+      passes(ringFilter('large', TYPES, on('local'), NONE, null, FIXTURE_TODAY, null), at),
+    ).toBe(false);
     expect(evaluate(dayExpression('climate'), NUMBER_SPEC, at)).toBe(NO_DAY);
 
     // The selected place has a marker of its own, and a place the filters leave out has no ring.
-    expect(passes(ringFilter('large', TYPES, 'local', NONE, null, FIXTURE_TODAY, 7), at)).toBe(
+    expect(passes(ringFilter('large', TYPES, on('local'), NONE, null, FIXTURE_TODAY, 7), at)).toBe(
       false,
     );
-    const matching = { ...pin(3), 'c:l2112.1': 2 };
+    // Under a filter the ring is of a matching office's own day, which the tile counts by profile.
+    const matching = { ...pin(3), 'c:l2112.1': 2, [`t:${String(FIXTURE_TODAY + 10)}.l2112.1`]: 1 };
     expect(
       passes(
-        ringFilter('large', TYPES, 'local', FILTERED, null, FIXTURE_TODAY, null),
+        ringFilter('large', TYPES, on('local'), FILTERED, null, FIXTURE_TODAY, null),
         feature(matching, 1, 7),
       ),
     ).toBe(true);
     expect(
       passes(
-        ringFilter('large', TYPES, 'local', FILTERED, null, FIXTURE_TODAY, null),
+        ringFilter('large', TYPES, on('local'), FILTERED, null, FIXTURE_TODAY, null),
+        feature({ ...pin(3), 'c:l2112.1': 2 }, 1, 7),
+      ),
+    ).toBe(false);
+    expect(
+      passes(
+        ringFilter('large', TYPES, on('local'), FILTERED, null, FIXTURE_TODAY, null),
         feature(pin(3), 1, 7),
       ),
     ).toBe(false);
@@ -327,13 +431,15 @@ describe('expressions', () => {
   it('glyph names', () => {
     const at = fixtureFeature(fixtureSet(30));
     const iconOf = (types: PinOfficeTypes): string =>
-      imageName(evaluate(pinIconExpression(types, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at));
+      imageName(
+        evaluate(pinIconExpression(types, EVERY, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at),
+      );
 
     expect(iconOf(TYPES)).toBe('city-council');
     expect(
       iconOf([{ id: 'city-council', illustration: 'not-in-the-sprite', level: 'local' }]),
     ).toBe('map-dot');
-    expect(pinIconExpression([], FIXTURE_SPRITE_NAMES)).toBe('map-dot');
+    expect(pinIconExpression([], EVERY, FIXTURE_SPRITE_NAMES)).toBe('map-dot');
 
     // Grouped by illustration, groups and ids sorted, only illustrations the sprite holds.
     expect(
@@ -344,6 +450,7 @@ describe('expressions', () => {
           { id: 'a-office', illustration: 'mayor', level: 'local' },
           { id: 'x-office', illustration: 'not-in-the-sprite', level: 'county' },
         ],
+        EVERY,
         FIXTURE_SPRITE_NAMES,
       ),
     ).toEqual([

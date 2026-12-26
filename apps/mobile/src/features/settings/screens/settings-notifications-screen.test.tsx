@@ -102,7 +102,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsNotificationsScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(13);
+    expect(Object.keys(FIXTURES)).toHaveLength(14);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -113,7 +113,7 @@ describe('SettingsNotificationsScreenView', () => {
       ).toEqual(['Notifications']);
       if (vm.status === 'ready') {
         expect(groupsOf(root), name).toEqual(['This device', 'Push and email']);
-        expect(within(root).getAllByRole('switch'), name).toHaveLength(11);
+        expect(within(root).getAllByRole('switch'), name).toHaveLength(14);
       }
     }
   });
@@ -203,7 +203,7 @@ describe('SettingsNotificationsScreenView', () => {
     expect(root.textContent).not.toContain(ON);
     expect(root.textContent).not.toContain(OFF);
     // The switches are the account's, so they are there on the web too.
-    expect(within(root).getAllByRole('switch')).toHaveLength(11);
+    expect(within(root).getAllByRole('switch')).toHaveLength(14);
   });
 
   it('a failed save shows a toast', () => {
@@ -249,7 +249,7 @@ describe('SettingsNotificationsScreenView', () => {
     });
     expect(stale.textContent).toContain('No connection. This may be out of date.');
     const switches = within(stale).getAllByRole('switch');
-    expect(switches).toHaveLength(11);
+    expect(switches).toHaveLength(14);
     for (const item of switches) {
       expect(isDisabled(item), item.getAttribute('data-testid') ?? '').toBe(true);
       fireEvent.click(item);

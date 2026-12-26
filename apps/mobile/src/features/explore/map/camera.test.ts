@@ -18,6 +18,7 @@ import {
   legendLift,
   noticeRoom,
   decideCameraRequest,
+  isSameView,
   durationOf,
   regionAtOpen,
   regionMaxBounds,
@@ -123,6 +124,26 @@ describe('regionAtOpen', () => {
 
   it('falls back to the first covered region when the home is outside every covered one', () => {
     expect(regionAtOpen(ANCHORAGE_BOX, ['hawaii', 'guam'], null)).toBe('hawaii');
+  });
+});
+
+describe('isSameView', () => {
+  const view = { zoom: 9, bounds: [-82, 34, -78, 38] as LngLatBounds };
+  const at = (west: number, south: number, east: number, north: number, zoom = 9): boolean =>
+    isSameView(view, { zoom, bounds: [west, south, east, north] });
+
+  it('lets each edge shift by a sliver', () => {
+    expect(at(-82, 34, -78, 38)).toBe(true);
+    expect(at(-82.03, 34, -78, 38)).toBe(true);
+    expect(at(-82, 34, -77.97, 38.03, 9.005)).toBe(true);
+  });
+
+  it('is another view once any edge or the zoom shifts by more', () => {
+    expect(at(-82.05, 34, -78, 38)).toBe(false);
+    expect(at(-82, 33.95, -78, 38)).toBe(false);
+    expect(at(-82, 34, -77.95, 38)).toBe(false);
+    expect(at(-82, 34, -78, 38.05)).toBe(false);
+    expect(at(-82, 34, -78, 38, 9.1)).toBe(false);
   });
 });
 

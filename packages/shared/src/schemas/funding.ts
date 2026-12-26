@@ -178,6 +178,16 @@ export const OwnSpendingLineSchema = z
   })
   .meta({ id: 'OwnSpendingLine' });
 
+/** The purposes of `OwnSpending` given as one sum, because one of them paid fewer than five people. */
+export const OwnSpendingJoinedSchema = z
+  .object({
+    purposes: z.array(SpendingPurposeSchema).min(2),
+    cents: CentsSchema,
+    count: CountSchema,
+    line: RenderedLineSchema,
+  })
+  .meta({ id: 'OwnSpendingJoined' });
+
 /**
  * What the person's own campaign filers spent in a period, as itemised, by purpose (D-942 O-O),
  * with the filers' own summary figures beside it. Never added to receipts or to another channel
@@ -192,6 +202,8 @@ export const OwnSpendingSchema = z
     notItemised: RenderedLineSchema.nullable(),
     conflict: RenderedLineSchema.nullable(),
     lines: z.array(OwnSpendingLineSchema),
+    /** Always sent, null when nothing is joined; only the answer of an older API has no such key. */
+    joined: OwnSpendingJoinedSchema.nullable().optional(),
     through: DateSchema.nullable(),
     links: z.array(ReceiptLinkSchema),
   })
@@ -349,6 +361,11 @@ const LobbyingYearSchema = z.number().int().min(2000).max(2100);
 export const StateLobbyingLineSchema = z
   .strictObject({
     key: z.string(),
+    /** The state the report was filed with. Only the answer of an older API has no such key. */
+    state: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .optional(),
     kind: z.enum(['official_employment', 'official_benefit']),
     year: LobbyingYearSchema,
     employerName: z.string(),
@@ -570,7 +587,29 @@ export const CommitteeDetailSchema = z
   .meta({ id: 'CommitteeDetail' });
 export type CommitteeDetail = z.infer<typeof CommitteeDetailSchema>;
 
-/** The method page's money part (E-FND-04): rule M, thresholds, platforms and filer statuses. */
+/**
+ * A place on the method page (E-FND-04): the federal level, each of the 50 states and DC, and each
+ * local scope that is loaded. `loaded` has its periods and dates; a place that is
+ * `not_known` or, by a decision, `not_shown` has none of them, and the site to look at instead.
+ */
+export const MoneyPlaceSchema = z
+  .object({
+    ...MoneyScopeViewSchema.shape,
+    status: z.enum(['loaded', 'not_known', 'not_shown']),
+    /** The periods with a report or a spending file loaded, newest first. */
+    cycles: z.array(PeriodSchema),
+    /** The last day the loaded reports cover; null when none says. */
+    through: DateSchema.nullable(),
+    checkedAt: InstantSchema.nullable(),
+    /** Whether anyone is linked to the place's money; null where it is not known. */
+    linked: z.boolean().nullable(),
+    /** The official page the place's campaign money is published on. */
+    siteUrl: HttpsUrlSchema.nullable(),
+  })
+  .meta({ id: 'MoneyPlace' });
+export type MoneyPlace = z.infer<typeof MoneyPlaceSchema>;
+
+/** The method page's money part (E-FND-04): rule M, thresholds, places, platforms and filer statuses. */
 export const MoneyMethodSchema = z
   .object({
     ruleM: z.object({
@@ -588,6 +627,11 @@ export const MoneyMethodSchema = z
       shortListSpendingMinCents: CentsSchema,
       typeBreakdownMinBp: CountSchema,
     }),
+    /**
+     * Federal first, then the states by name, then the local scopes. Always sent; only the answer of
+     * an older API has no such key.
+     */
+    places: z.array(MoneyPlaceSchema).optional(),
     platforms: z.array(z.object({ key: z.string(), name: z.string(), basis: z.string() })),
     filersByStatus: z.array(
       z.object({

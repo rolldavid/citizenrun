@@ -238,9 +238,14 @@ describe('buildDeadlineModel', () => {
     expect(buildDeadlineModel(withTrack({ confidence: 'low' }), t, FIXTURE_CTX)?.sources[0]).toBe(
       'sos.example, Nov 9. Low confidence.',
     );
-    expect(buildDeadlineModel(withTrack({ sourceUrl: null }), t, FIXTURE_CTX)?.sources[0]).toBe(
-      'State law, Nov 9. High confidence.',
-    );
+    expect(
+      buildDeadlineModel(withTrack({ sourceUrl: null, basis: 'computed' }), t, FIXTURE_CTX)
+        ?.sources[0],
+    ).toBe('State law, Nov 9. High confidence.');
+    // A date read from a page whose address is kept back does not come from the law.
+    expect(buildDeadlineModel(withTrack({ sourceUrl: null }), t, FIXTURE_CTX)?.sources).toEqual([
+      'Confirm with your election office.',
+    ]);
   });
 
   it('keeps the publisher recognizable beside a checked date from an earlier year', () => {

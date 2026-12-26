@@ -128,7 +128,6 @@ export {
   officeListSetPage,
   officeSummaryRows,
   officesWithLiveRecords,
-  personTakenDown,
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
@@ -142,6 +141,7 @@ export type {
   OfficeListSet,
   OfficeListSort,
   OfficeListViewer,
+  OpeningOf,
   PlaceOfficeCount,
   OfficeSummaryRow,
 } from './sql/civic.ts';
@@ -151,6 +151,14 @@ export {
   governmentEndedOnSql,
   governmentEndSourceSql,
 } from './sql/ended-government.ts';
+export { personToolsStateSql, raceOrderSql, raceStoodInSql } from './sql/person-race.ts';
+export type { OpenSeatReason } from './sql/open-seat.ts';
+export {
+  holderAwaitsChoiceSql,
+  termLimitStandsSql,
+  vacancyAwaitsChoiceSql,
+} from './sql/open-seat.ts';
+export { personTakenDown } from './sql/taken-down.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
 export { listedNotificationSql } from './sql/listed-notifications.ts';
@@ -209,6 +217,8 @@ export {
   type SearchRerankFact,
 } from './sql/search.ts';
 export { LICENCE_WORDS, refreshOfficeOpeningOrder } from './sql/office-opening.ts';
+export { dropRetiredNextVotes, writeNextVotes } from './sql/next-votes.ts';
+export type { NextVoteDay } from './sql/next-votes.ts';
 export { namedPlaces, type OfficeOfBody } from './sql/search-places.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { buildSuggestionsFor } from './sql/suggestions.ts';
@@ -257,7 +267,12 @@ export { matchFilings } from './bundle/match.ts';
 export type { MatchOptions, MatchResult } from './bundle/match.ts';
 export { readActiveMatcher } from './bundle/match-model.ts';
 export type { ActiveMatcher } from './bundle/match-model.ts';
-export { filingNameFromRaw, loadNicknamePairs, poolCandidates } from './bundle/match-person.ts';
+export {
+  asSuffix,
+  filingNameFromRaw,
+  loadNicknamePairs,
+  poolCandidates,
+} from './bundle/match-person.ts';
 export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
 export { contactTakedownKeysOf } from './bundle/contact-takedown.ts';
 export { closeFromResults } from './bundle/results-close.ts';

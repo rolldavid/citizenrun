@@ -23,6 +23,7 @@ describe('the notification and calendar settings fixtures', () => {
         'notificationsDefault',
         'notificationsPushOff',
         'notificationsPushBlocked',
+        'notificationsMoneyVotesOff',
         'notificationsNotRegistered',
         'notificationsWeb',
         'notificationsNoEmail',
@@ -59,6 +60,9 @@ describe('the notification and calendar settings fixtures', () => {
     ).toExtend<SettingsNotificationsViewModel>();
     expectTypeOf(
       notificationsFixtures.notificationsPushBlocked,
+    ).toExtend<SettingsNotificationsViewModel>();
+    expectTypeOf(
+      notificationsFixtures.notificationsMoneyVotesOff,
     ).toExtend<SettingsNotificationsViewModel>();
     expectTypeOf(
       notificationsFixtures.notificationsNotRegistered,
@@ -108,13 +112,18 @@ describe('the notification and calendar settings fixtures', () => {
       errorCode: null,
       accountHref: '/settings/account',
     });
-    expect(dataOf(notificationsFixtures.notificationsDefault).settings.items).toHaveLength(19);
+    expect(dataOf(notificationsFixtures.notificationsDefault).settings.items).toHaveLength(21);
     expect(dataOf(notificationsFixtures.notificationsPushOff).push).toEqual({
       supported: true,
       permission: 'denied',
       registered: false,
     });
     expect(dataOf(notificationsFixtures.notificationsPushBlocked).push.permission).toBe('blocked');
+    expect(
+      dataOf(notificationsFixtures.notificationsMoneyVotesOff)
+        .settings.items.filter((item) => !item.push)
+        .map((item) => item.type),
+    ).toEqual(['new_vote', 'new_money']);
     expect(dataOf(notificationsFixtures.notificationsNotRegistered).push).toEqual({
       supported: true,
       permission: 'granted',

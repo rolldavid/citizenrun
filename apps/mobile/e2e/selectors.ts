@@ -148,6 +148,8 @@ export const SELECTORS = {
     keep: 'post.keep',
     // The post page, and its dialog form at expanded.
     card: 'post.card',
+    // The author's line of the card, which opens their profile.
+    cardHeader: derived<'header'>('post.card', () => 'post.card-header'),
     // The whole content of the post page.
     content: 'post.content',
     // The author row of the post page's side pane at expanded; its line under the name holds the age.
@@ -337,9 +339,11 @@ export const SELECTORS = {
     ),
     filterLevel: derived(
       'explore.filter-level',
-      (level: 'federal' | 'state' | 'county' | 'local' | 'special') =>
+      (level: 'all' | 'federal' | 'state' | 'county' | 'local' | 'special') =>
         `explore.filter-level-${level}`,
     ),
+    // Where the map's own buttons are in view: which level they stand at.
+    filterLevelNote: 'explore.filter-level-note',
     filterShow: derived(
       'explore.filter-show',
       (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
@@ -364,11 +368,13 @@ export const SELECTORS = {
     mapStatus: 'explore.map-status',
     level: derived(
       'explore.level',
-      (level: 'local' | 'county' | 'state' | 'federal') => `explore.level-${level}`,
+      (level: 'all' | 'federal' | 'state' | 'county' | 'local' | 'special') =>
+        `explore.level-${level}`,
     ),
     mapSheet: 'explore.map-sheet',
     mapSheetClose: derived<'close'>('explore.map-sheet', () => 'explore.map-sheet-close'),
     mapCleared: 'explore.map-cleared',
+    mapEmpty: 'explore.map-empty',
     mapNearMe: 'explore.map-near-me',
     mapJump: 'explore.map-jump',
     mapZoomIn: 'explore.map-zoom-in',
@@ -614,6 +620,9 @@ export const SELECTORS = {
     pushOpenSettings: 'settings.push-open-settings',
     pushWeb: 'settings.push-web',
     notifyOffices: 'settings.notify-offices',
+    notifyMoneyVotes: 'settings.notify-money-votes',
+    notifyResults: 'settings.notify-results',
+    notifyHolders: 'settings.notify-holders',
     notifyDeadlineReminder: 'settings.notify-deadline-reminder',
     notifyDeadlineChanged: 'settings.notify-deadline-changed',
     notifySocial: 'settings.notify-social',

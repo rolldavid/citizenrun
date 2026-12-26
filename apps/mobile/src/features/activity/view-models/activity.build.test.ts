@@ -192,6 +192,24 @@ const VIEWS: {
     timezone: 'America/Chicago',
     sourceUrl: 'https://laws.example.test/order',
   },
+  result_certified: {
+    ...COMMON,
+    type: 'result_certified',
+    office: OFFICE,
+    electionDate: '2027-01-12',
+    officeCount: 1,
+    sourceUrl: 'https://results.example.test/7',
+  },
+  holder_changed: {
+    ...COMMON,
+    type: 'holder_changed',
+    office: OFFICE,
+    person: PERSON,
+    since: '2027-01-18',
+    moreCount: 0,
+    officeCount: 1,
+    sourceUrl: 'https://council.example.test/7',
+  },
   report_outcome: { ...COMMON, type: 'report_outcome', reportId: OTHER_ID, outcome: 'actioned' },
   account_notice: {
     ...COMMON,
@@ -244,6 +262,8 @@ describe('isShownInActivity', () => {
       'new_vote',
       'new_money',
       'government_ends',
+      'result_certified',
+      'holder_changed',
       'report_outcome',
       'account_notice',
     ]);
@@ -277,7 +297,8 @@ describe('isShownInActivity', () => {
     // A vote or a total an earlier answer left out has nothing to say.
     expect(isShownInActivity({ ...VIEWS.new_vote, vote: null })).toBe(false);
     expect(isShownInActivity({ ...VIEWS.new_money, totalReceiptsCents: null })).toBe(false);
-    expect(isShownInActivity({ ...VIEWS.new_money, asOf: null })).toBe(false);
+    // A total whose report states no last day is still a total.
+    expect(isShownInActivity({ ...VIEWS.new_money, asOf: null })).toBe(true);
     // E-NOTIF-01 never lists it (D-801); were it sent, it is dropped like an unknown type.
     const adminAlert = { ...COMMON, type: 'admin_alert' } as unknown as NotificationView;
     expect(isShownInActivity(adminAlert)).toBe(false);
@@ -395,6 +416,12 @@ describe('activityHref', () => {
     expect(activityHref(VIEWS.new_registration)).toBe('/c/fixture-person');
     expect(activityHref(VIEWS.new_vote)).toBe('/c/fixture-person/record');
     expect(activityHref(VIEWS.new_money)).toBe('/c/fixture-person/funding');
+    expect(activityHref(VIEWS.result_certified)).toBe(`/office/${OFFICE.slug}?section=results`);
+    expect(activityHref(VIEWS.holder_changed)).toBe(`/office/${OFFICE.slug}`);
+    // A row for many offices opens the list of what the person follows.
+    const many = { officeCount: 12 };
+    expect(activityHref({ ...VIEWS.result_certified, ...many })).toBe('/profile?list=following');
+    expect(activityHref({ ...VIEWS.holder_changed, ...many })).toBe('/profile?list=following');
     expect(activityHref(VIEWS.report_outcome)).toBe('/activity');
     expect(activityHref({ ...VIEWS.report_outcome, outcome: 'dismissed' })).toBe('/activity');
     const notices = {

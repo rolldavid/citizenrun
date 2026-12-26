@@ -88,12 +88,19 @@ const ExportBallotItemSchema = z.object({
     .optional(),
 });
 
+const ExportResultsContainerSchema = z.union([
+  z.array(ExportBallotItemSchema),
+  z.object({
+    ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
+  }),
+]);
+
 const ExportLocalResultSchema = z.object({
   name: FlexibleTextSchema,
   countyName: z.string().nullable().optional(),
   localityName: z.string().nullable().optional(),
   ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
-  results: z.array(ExportBallotItemSchema).nullable().optional(),
+  results: ExportResultsContainerSchema.nullable().optional(),
 });
 
 const FullExportSchema = z.object({
@@ -107,10 +114,22 @@ const FullExportSchema = z.object({
     })
     .nullable()
     .optional(),
-  results: z.array(ExportBallotItemSchema).nullable().optional(),
+  results: ExportResultsContainerSchema.nullable().optional(),
   ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
   localResults: z.array(ExportLocalResultSchema).nullable().optional(),
 });
+
+type ExportBallotItem = z.infer<typeof ExportBallotItemSchema>;
+
+function extractExportItems(
+  ballotItems: readonly ExportBallotItem[] | null | undefined,
+  results: z.infer<typeof ExportResultsContainerSchema> | null | undefined,
+): readonly ExportBallotItem[] {
+  if (ballotItems !== null && ballotItems !== undefined) return ballotItems;
+  if (results === null || results === undefined) return [];
+  if (Array.isArray(results)) return results;
+  return results.ballotItems ?? [];
+}
 
 export type UtElection = {
   readonly id: string;
@@ -458,7 +477,7 @@ export function parseUtData(raw: Uint8Array): readonly ContestTally[] {
 
   const statewideTallies: ContestTally[] = [];
   const statewideNames = new Set<string>();
-  const statewideItems = data.ballotItems ?? data.results ?? [];
+  const statewideItems = extractExportItems(data.ballotItems, data.results);
 
   for (const item of statewideItems) {
     const tally = parseExportItem(item, null, electionLabel, isPrimary);
@@ -475,7 +494,7 @@ export function parseUtData(raw: Uint8Array): readonly ContestTally[] {
       flexibleText(local.name) || local.countyName || local.localityName || '',
     );
     if (countyName === null) continue;
-    const items = local.ballotItems ?? local.results ?? [];
+    const items = extractExportItems(local.ballotItems, local.results);
     for (const item of items) {
       if (isStateScopedLocalItem(item)) continue;
       const tally = parseExportItem(item, countyName, electionLabel, isPrimary);

@@ -80,6 +80,8 @@ export function placeFilterParams(
     ...(filters.fitsDayJob ? { fitsDayJob: 'true' as const } : {}),
     ...(filters.maxHours === null ? {} : { maxHours: filters.maxHours }),
     ...(filters.deadlineWithin === null ? {} : { deadlineWithin: filters.deadlineWithin }),
+    ...(filters.openSeat ? { openSeat: 'true' as const } : {}),
+    ...(filters.voteWithin === null ? {} : { voteWithin: filters.voteWithin }),
     ...(filters.minImpact === null ? {} : { minImpact: filters.minImpact }),
     ...(filters.minEase === null ? {} : { minEase: filters.minEase }),
     ...(filters.level === null ? {} : { level: filters.level }),

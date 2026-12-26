@@ -1,6 +1,7 @@
 import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import type {
   FieldMeta,
+  NameProof,
   OfficeDetail,
   OfficeLastResult,
   PartyLabel,
@@ -12,6 +13,7 @@ import type {
 import type {
   DerivedFrom,
   DerivedRule,
+  HeldName,
   OfficeDepth,
   PartyFacts,
   PersonDepth,
@@ -44,8 +46,13 @@ const KIND_BY_RULE: Readonly<Record<DerivedRule, DerivedFrom['kind']>> = {
   result_cycle: 'result',
   result_winner: 'result',
   no_filing_after_close: 'candidate_list',
-  term_count: 'term_length',
+  term_count: 'term_count',
 };
+
+/** The API names the rule and how many rows it read, not the year or the row's link. */
+function derivedFromOf(rule: DerivedRule): DerivedFrom {
+  return { kind: KIND_BY_RULE[rule], rule, year: null, sourceUrl: null };
+}
 
 /** The proof of one value from its FieldMeta; null when the value has none. */
 export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
@@ -55,13 +62,9 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
   const { derived } = meta;
   return {
     meta,
-    derivedFrom:
-      derived === undefined
-        ? null
-        : // The API names the rule and how many rows it read, not the year or the row's link.
-          { kind: KIND_BY_RULE[derived.rule], rule: derived.rule, year: null, sourceUrl: null },
-    // How often a source is checked is not sent yet.
-    cadence: null,
+    derivedFrom: derived === undefined ? null : derivedFromOf(derived.rule),
+    // Absent where the source is on no rhythm we keep, and in an answer from before it was sent.
+    cadence: meta.cadence ?? null,
     conflict:
       meta.conflict === null || meta.conflict.length === 0
         ? null
@@ -69,9 +72,41 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
             value: claim.value,
             sourceUrl: claim.sourceUrl,
             checkedAt: claim.checkedAt,
+            ...(claim.sourceWithheld === true ? { sourceWithheld: true as const } : {}),
           })),
     asOf: meta.asOf,
     stale: meta.stale,
+  };
+}
+
+/** The proof of a holder's name (D-1140). It has no quote; an answer without the key has no proof. */
+function nameProofOf(sent: NameProof | null | undefined, held: boolean): HeldName | null {
+  if (sent === null || sent === undefined) {
+    return null;
+  }
+  const { sourceUrl, confidence, checkedAt, derivedRule, disputed, sourceWithheld } = sent;
+  const asOf = checkedAt.slice(0, 10);
+  // Nobody looks again for who holds a seat that closed, so its day is no longer late.
+  const stale = held && sent.stale;
+  return {
+    meta: {
+      sourceUrl,
+      quote: null,
+      confidence,
+      checkedAt,
+      ruleCitation: null,
+      asOf,
+      stale,
+      secondSourceUrl: null,
+      conflict: null,
+      ...(sourceWithheld ? { sourceWithheld } : {}),
+    },
+    derivedFrom: derivedRule === null ? null : derivedFromOf(derivedRule),
+    cadence: stale ? null : sentOrNull(sent.cadence),
+    conflict: null,
+    asOf,
+    stale,
+    disputed,
   };
 }
 
@@ -123,20 +158,51 @@ function turnoutOf(result: ResultView, last: OfficeLastResult | null): ResultDep
   if (
     last === null ||
     last.resultId !== result.id ||
-    last.turnoutRate === null ||
     last.turnoutBasis === null ||
     last.turnoutDenominator === null
   ) {
     return null;
   }
-  return {
-    // turnoutRate is a percentage to one decimal; a basis point is a hundredth of one.
-    rateBp: Math.round(last.turnoutRate * 100),
+  const base = {
     basis: last.turnoutBasis,
     base: last.turnoutDenominator,
     baseYear:
       last.turnoutBasis === 'adults' ? last.turnoutPopulationYear : yearOf(last.turnoutAsOf),
   };
+  // The second count is of registered voters: it disputes a share of them, and no share of adults.
+  if (last.turnoutConflict !== null && last.turnoutBasis === 'registered') {
+    return last.totalVotes === null ||
+      last.turnoutDenominator <= 0 ||
+      last.turnoutConflict.registered <= 0
+      ? null
+      : {
+          ...base,
+          rateBp: null,
+          disputed: {
+            ballots: last.totalVotes,
+            counts: [
+              {
+                registered: last.turnoutDenominator,
+                asOf: last.turnoutAsOf,
+                sourceUrl: last.turnoutSourceUrl,
+              },
+              {
+                registered: last.turnoutConflict.registered,
+                asOf: last.turnoutConflict.asOf,
+                sourceUrl: last.turnoutConflict.sourceUrl,
+              },
+            ],
+          },
+        };
+  }
+  return last.turnoutRate === null
+    ? null
+    : {
+        ...base,
+        // turnoutRate is a percentage to one decimal; a basis point is a hundredth of one.
+        rateBp: Math.round(last.turnoutRate * 100),
+        disputed: null,
+      };
 }
 
 function resultDepthOf(result: ResultView, last: OfficeLastResult | null): ResultDepth {
@@ -205,6 +271,7 @@ export function officeDepthOf(office: OfficeDetail): OfficeDepth {
   return {
     holders: office.officeholders.map((holder) => ({
       personId: holder.person.id,
+      name: nameProofOf(sentOrNull(holder.nameProof), sentOrNull(holder.until) === null),
       party: partyFactsOf(holder.person, office.partisan, holder.partyLabel),
       since: { value: holder.since, proof: proofOf(holder.fieldMeta.since) },
       termEndsOn: { value: holder.termEnd, proof: proofOf(holder.fieldMeta.termEnd) },
@@ -275,6 +342,7 @@ export function personDepthOf(
       const fieldMeta = sentOrNull(seat.fieldMeta);
       return {
         officeId: seat.office.id,
+        name: nameProofOf(sentOrNull(seat.nameProof), seat.current),
         since: { value: seat.since, proof: proofOf(fieldMeta?.since) },
         termEndsOn: { value: seat.termEnd, proof: proofOf(fieldMeta?.termEnd) },
         termEndedOn: {

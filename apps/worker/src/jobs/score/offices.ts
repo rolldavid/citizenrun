@@ -1,4 +1,10 @@
-import { addOfficeWords, refreshOfficeOpeningOrder, refreshOfficePowerTops } from '@citizenrun/db';
+import {
+  addOfficeWords,
+  dropRetiredNextVotes,
+  refreshOfficeOpeningOrder,
+  refreshOfficePowerTops,
+  writeNextVotes,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { retireEndedOffices } from '@citizenrun/db/bundle';
 import {
@@ -23,7 +29,8 @@ import { loadActiveVotesModels } from './votes-models.ts';
 // one transaction per batch, under the civic lock. First it retires the offices of the governments
 // that have ended, so nothing scored or listed after it offers one (D-1111). It writes only the
 // values that changed, never `search` or `changed_at` (D-459), and snapshots Ease as it stood when
-// filing closed. Last it rewrites the first offices of each power, which the search reads.
+// filing closed. With each batch it stores the day of each office's next vote, which the list and the map filter
+// by. Last it rewrites the first offices of each power, which the search reads, and those of the list.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
@@ -208,6 +215,13 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             }
             counts.snapshots += await writeSnapshots(tx, snapshotsDue(batch, now));
             counts.updated += await writeScores(tx, records);
+            await writeNextVotes(
+              tx,
+              [...batch.inputs].map(([officeId, { nextVoteOn }]) => ({
+                officeId,
+                voteOn: nextVoteOn,
+              })),
+            );
             // Those of an office that a writer without search_words added or brought back.
             await addOfficeWords(
               tx,
@@ -226,6 +240,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             break;
           }
         }
+        await dropRetiredNextVotes(ctx.db);
         await refreshOfficePowerTops(ctx.db);
         await refreshOfficeOpeningOrder(ctx.db, localDateTimeIn(TODAY_ZONE, now).date);
         return counts;

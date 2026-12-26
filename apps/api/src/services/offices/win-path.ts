@@ -11,7 +11,7 @@ import type {
   WinResultPart,
   WinVotesPart,
 } from '@citizenrun/shared';
-import { roundHalfAwayFromZero } from '@citizenrun/shared';
+import { roundHalfAwayFromZero, sendableAddress } from '@citizenrun/shared';
 
 // "What it takes to win" (D-943): the last result, votes to win and Ease, and getting on the ballot
 // are built here from the rows the office read already holds; the money and record parts come as
@@ -41,6 +41,7 @@ export type WinPathRow = Pick<
   | 'retentionTurnoutBasis'
   | 'retentionTurnoutDenominator'
   | 'retentionTurnoutSourceUrl'
+  | 'retentionTurnoutConflict'
   | 'retentionTurnoutCheckedAt'
 >;
 
@@ -88,6 +89,17 @@ export function turnoutRateBp(ballots: number | null, base: number | null): numb
     return null;
   }
   return roundHalfAwayFromZero((10000 * ballots) / base);
+}
+
+/**
+ * The turnout of a result that may be stated as a figure: null where a second official count of the
+ * voters differs, as a share of either would look exact.
+ */
+export function statedTurnoutBp(
+  ballots: number | null,
+  voters: { readonly denominator: number | null; readonly conflict: unknown },
+): number | null {
+  return voters.conflict === null ? turnoutRateBp(ballots, voters.denominator) : null;
 }
 
 /** 100 x yes / (yes + no) to one decimal (L-rounding); null when either is null or both are 0. */
@@ -185,13 +197,19 @@ export function resultPart(input: {
           yesPoints: newer.yesPoints,
           certified: newer.certified,
           retained: newer.retained,
-          proof: { sourceUrl: row.retentionSourceUrl, checkedAt: row.retentionCheckedAt },
+          proof: {
+            sourceUrl: sendableAddress(row.retentionSourceUrl),
+            checkedAt: row.retentionCheckedAt,
+          },
         };
   let turnout: WinResultPart['turnout'] = null;
   if (newer !== null) {
     const ballots = newer.totalVotes;
     const base = row.retentionTurnoutDenominator;
-    const rateBp = turnoutRateBp(ballots, base);
+    const rateBp = statedTurnoutBp(ballots, {
+      denominator: base,
+      conflict: row.retentionTurnoutConflict,
+    });
     if (
       ballots !== null &&
       base !== null &&
@@ -204,7 +222,7 @@ export function resultPart(input: {
         baseKind: row.retentionTurnoutBasis,
         rateBp,
         baseProof: {
-          sourceUrl: row.retentionTurnoutSourceUrl,
+          sourceUrl: sendableAddress(row.retentionTurnoutSourceUrl),
           checkedAt: row.retentionTurnoutCheckedAt,
         },
       };
@@ -212,7 +230,10 @@ export function resultPart(input: {
   } else if (general !== null) {
     const ballots = general.totalVotes;
     const base = general.turnoutDenominator;
-    const rateBp = turnoutRateBp(ballots, base);
+    const rateBp = statedTurnoutBp(ballots, {
+      denominator: base,
+      conflict: general.turnoutConflict,
+    });
     if (ballots !== null && base !== null && rateBp !== null && general.turnoutBasis !== null) {
       turnout = {
         ballots,

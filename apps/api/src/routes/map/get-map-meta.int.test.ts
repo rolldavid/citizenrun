@@ -41,6 +41,8 @@ const FILTER_KEYS = {
   issues: ['rent-housing', 'climate'],
   profiles: ['c1000.1'],
   days: ['20882.c1000.1'],
+  open: ['0.c1000.1'],
+  votes: ['20910.1.0.c1000.1'],
 };
 
 async function makeCurrent(filterKeys: typeof FILTER_KEYS | null = null): Promise<void> {

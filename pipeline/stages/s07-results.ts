@@ -162,6 +162,7 @@ import {
   geometryDigest,
   type DistrictHistory,
 } from './shared/district-history.ts';
+import { SEAT_VOTES, SeatVotes, loadSeatVotes, type SeatVoteRow } from './shared/seat-votes.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_RESULTS_FILES = Object.freeze({
@@ -295,6 +296,8 @@ type YearRead = {
   dates: Map<string, DateOffices>;
   /** The precincts whose modes sum to more than their TOTAL, each skipping its contest. */
   modeConflicts: readonly ModeConflict[];
+  /** Who won the seats of the legislature, by the district numbers of the year. */
+  seats: SeatVotes;
   rows: number;
 };
 
@@ -694,6 +697,7 @@ async function readYear(
     counts: new Map(),
     dates: new Map(),
     modeConflicts: scan.modes.conflicts,
+    seats: new SeatVotes(),
     rows: 0,
   };
   // A1: the year is read whatever its modes; a conflicting contest alone is skipped.
@@ -729,6 +733,10 @@ async function readYear(
     if (medsl === null) {
       bump(read.counts, `rows_skipped:stage:${item.stage}`);
       continue;
+    }
+    // Where a state's districts are written as names, the string gives no number to keep.
+    if (item.dataverse === 'STATE' && !HISTORY_DATASETS.has(source.datasetId) && !x.map.labelRule) {
+      read.seats.add(item, x.map.officeMap.get(item.office), medsl, source.sourceUrl);
     }
     const resolved = resolveOffice(item, x.map);
     if ('unmapped' in resolved) {
@@ -1611,6 +1619,7 @@ async function runPart(
   }
   const hosts = await (deps.resultsHosts ?? defaultResultsHosts)();
   let crosswalk: readonly DistrictHistory[] = [];
+  let seatVotes: readonly SeatVoteRow[] = await loadSeatVotes(ctx, state);
   const write = async (
     results: readonly Readonly<Record<string, unknown>>[],
     unmapped: readonly Readonly<Record<string, unknown>>[],
@@ -1623,6 +1632,7 @@ async function runPart(
       await opts.out.writeRows(S07_RESULTS_FILES.unmapped, unmapped),
       await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
       ...(crosswalk.length === 0 ? [] : [await opts.out.writeRows(DISTRICT_HISTORY, crosswalk)]),
+      ...(seatVotes.length === 0 ? [] : [await opts.out.writeRows(SEAT_VOTES, seatVotes)]),
     ],
     checks,
     datasets,
@@ -1762,6 +1772,10 @@ async function runPart(
     return fresh.result;
   }
   crosswalk = fresh.crosswalk;
+  // The rows of a year that was not read in this run are kept.
+  const yearOf = (row: SeatVoteRow): string => row.election_date.slice(0, 4);
+  const seatYears = new Set(fresh.seatVotes.map(yearOf));
+  seatVotes = [...seatVotes.filter((row) => !seatYears.has(yearOf(row))), ...fresh.seatVotes];
   const previous = await previousOutput(ctx, state);
   const previousExport = previous.results.filter((item) => isStateExportRow(item.row, hosts));
   const medsl: (StoredRow | BResult)[] = [...fresh.results];
@@ -1881,6 +1895,7 @@ type MedslPart =
       results: readonly BResult[];
       historyKeys: ReadonlySet<string>;
       crosswalk: readonly DistrictHistory[];
+      seatVotes: readonly SeatVoteRow[];
       unmapped: readonly UnmappedRow[];
       coverage: z.infer<typeof CoverageRowSchema>[];
       /** The conflicts report's rows of the precincts whose modes sum to more than their TOTAL. */
@@ -2078,6 +2093,7 @@ async function medslPart(
   const unmapped = new Map<string, UnmappedRow>();
   const dates = new Map<string, DateOffices>();
   const contests: Accumulator[] = [];
+  const seatVotes: SeatVoteRow[] = [];
   const modeConflicts: ConflictRow[] = [];
   // The dates of regular Senate contests the mode rule skipped: a special on such a date cannot be
   // told from the regular seat's term (dropSpecialsWonByRegularWinner needs the regular winner).
@@ -2134,6 +2150,7 @@ async function medslPart(
           });
         }
         appendAll(contests, read.contests.values());
+        appendAll(seatVotes, read.seats.rows(checkedAt));
         for (const [name, value] of read.counts) {
           bump(counts, name, value);
         }
@@ -2314,6 +2331,7 @@ async function medslPart(
     results,
     historyKeys,
     crosswalk,
+    seatVotes,
     unmapped: unmappedRows,
     coverage,
     modeConflicts,

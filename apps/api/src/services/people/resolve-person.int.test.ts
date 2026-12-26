@@ -15,6 +15,8 @@ import { resolvePerson, toolsStateOf } from './resolve-person.ts';
 
 // L-person-resolve on factory rows of the fixture states.
 
+const NOW = new Date('2027-03-05T18:00:00Z');
+
 beforeEach(async () => {
   await getTestDb().execute(
     sql`insert into state_rules (state) values ('ZX'), ('ZY') on conflict do nothing`,
@@ -88,10 +90,10 @@ describe('resolvePerson', () => {
     const person = await insertPerson(db);
     const office = await officeIn('ZX');
     await insertOfficeholder(db, { personId: person.id, officeId: office.id });
-    expect(await toolsStateOf(db, person.id)).toBe('ZX');
+    expect(await toolsStateOf(db, person.id, NOW)).toBe('ZX');
   });
 
-  it('the tools state prefers the latest candidacy, then a current seat', async () => {
+  it('the tools state prefers the race stood in now, then a current seat', async () => {
     const db = getTestDb();
     const person = await insertPerson(db);
     const seat = await officeIn('ZZ');
@@ -106,13 +108,15 @@ describe('resolvePerson', () => {
       since: '2010-01-01',
       until: '2014-01-01',
     });
-    expect(await toolsStateOf(db, person.id)).toBe('ZZ');
+    expect(await toolsStateOf(db, person.id, NOW)).toBe('ZZ');
     const first = await insertElection(db, { officeId: earlier.id, electionDate: '2027-11-02' });
     const second = await insertElection(db, { officeId: later.id, electionDate: '2028-11-07' });
     await insertCandidacy(db, { personId: person.id, electionId: first.id });
-    expect(await toolsStateOf(db, person.id)).toBe('ZX');
+    expect(await toolsStateOf(db, person.id, NOW)).toBe('ZX');
     await insertCandidacy(db, { personId: person.id, electionId: second.id });
-    expect(await toolsStateOf(db, person.id)).toBe('ZY');
+    // Of two races stood in now, the next; once it is over, the other.
+    expect(await toolsStateOf(db, person.id, NOW)).toBe('ZX');
+    expect(await toolsStateOf(db, person.id, new Date('2027-12-01T18:00:00Z'))).toBe('ZY');
 
     // Of two current seats, the earlier `since` wins.
     const holder = await insertPerson(db);
@@ -120,13 +124,13 @@ describe('resolvePerson', () => {
     const newer = await officeIn('ZX');
     await insertOfficeholder(db, { personId: holder.id, officeId: newer.id, since: '2022-01-01' });
     await insertOfficeholder(db, { personId: holder.id, officeId: older.id, since: '2018-01-01' });
-    expect(await toolsStateOf(db, holder.id)).toBe('ZY');
+    expect(await toolsStateOf(db, holder.id, NOW)).toBe('ZY');
   });
 
   it('no candidacy and no seat gives no tools state', async () => {
     const db = getTestDb();
     const person = await insertPerson(db);
-    expect(await toolsStateOf(db, person.id)).toBeNull();
+    expect(await toolsStateOf(db, person.id, NOW)).toBeNull();
     const past = await officeIn('ZX');
     await insertOfficeholder(db, {
       personId: person.id,
@@ -134,6 +138,6 @@ describe('resolvePerson', () => {
       since: '2010-01-01',
       until: '2012-01-01',
     });
-    expect(await toolsStateOf(db, person.id)).toBeNull();
+    expect(await toolsStateOf(db, person.id, NOW)).toBeNull();
   });
 });

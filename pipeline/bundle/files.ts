@@ -21,7 +21,18 @@ export class BundleRowInvalid extends Error {
   }
 }
 
+function hasHighCodeUnit(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) >= 0xd800) return true;
+  }
+  return false;
+}
+
 function byteOrder(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!hasHighCodeUnit(a) && !hasHighCodeUnit(b)) {
+    return a < b ? -1 : 1;
+  }
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
@@ -131,15 +142,31 @@ export function encodeFile<T>(
 }
 
 /**
- * Streaming variant of `encodeFile`: compresses row batches directly through `createGzip({ level: 9 })`
- * without assembling an uncompressed Buffer of the whole file, producing byte-identical output.
+ * Streaming variant of `encodeFile`: sorts row references by `source_key`, validates each row
+ * lazily as it streams batches into `createGzip({ level: 9 })` so large tables never duplicate
+ * their full parsed object graph in memory, and produces byte-identical output.
  */
 export async function encodeFileAsync<T>(
   rows: readonly T[],
   schema: z.ZodType<T>,
   file = 'bundle',
 ): Promise<{ bytes: Uint8Array; sha256: string; rows: number }> {
-  const parsed = parseAndSortRows(rows, schema, file);
+  for (const row of rows) {
+    const key = (row as { source_key?: unknown } | null | undefined)?.source_key;
+    if (typeof key !== 'string') {
+      const result = schema.safeParse(row);
+      if (!result.success) {
+        throw new BundleRowInvalid(file, '(no key)');
+      }
+    }
+  }
+  const sorted = [...rows];
+  sorted.sort((a, b) => {
+    const ka = (a as { source_key?: unknown } | null | undefined)?.source_key;
+    const kb = (b as { source_key?: unknown } | null | undefined)?.source_key;
+    return byteOrder(typeof ka === 'string' ? ka : '', typeof kb === 'string' ? kb : '');
+  });
+
   const gzip = createGzip({ level: 9 });
   const compressed: Buffer[] = [];
   const collected = new Promise<Buffer>((resolve, reject) => {
@@ -153,8 +180,18 @@ export async function encodeFileAsync<T>(
   });
 
   let batch = '';
-  for (const row of parsed) {
-    batch += `${JSON.stringify(ordered(schema, row))}\n`;
+  const total = sorted.length;
+  for (let i = 0; i < total; i += 1) {
+    const raw = sorted[i];
+    sorted[i] = undefined as never;
+    const result = schema.safeParse(raw);
+    if (!result.success) {
+      const key = (raw as { source_key?: unknown } | null | undefined)?.source_key;
+      gzip.removeAllListeners();
+      gzip.destroy();
+      throw new BundleRowInvalid(file, typeof key === 'string' ? key : '(no key)');
+    }
+    batch += `${JSON.stringify(ordered(schema, result.data))}\n`;
     if (batch.length >= BATCH_CHARS) {
       const ok = gzip.write(Buffer.from(batch, 'utf8'));
       batch = '';
@@ -169,5 +206,5 @@ export async function encodeFileAsync<T>(
   gzip.end();
 
   const bytes = normaliseGzipHeader(await collected);
-  return { bytes, sha256: sha256Hex(bytes), rows: parsed.length };
+  return { bytes, sha256: sha256Hex(bytes), rows: total };
 }

@@ -8,6 +8,8 @@ import {
   extractAmendingActMetadata,
   extractQuotesFromRuleCitations,
   extractQuotesFromYamlDocument,
+  formatLawWatchGroups,
+  groupQuoteDateAlerts,
   hashStatuteSection,
   normalizeStatuteText,
   scanQuoteDates,
@@ -431,5 +433,49 @@ describe('diffStatuteSectionHashes', () => {
     expect(meta.latestYear).toBe(2025);
     expect(meta.bills).toEqual(['SB 5402']);
     expect(meta.effectiveDates).toEqual(['2025-07-27']);
+  });
+});
+
+describe('groupQuoteDateAlerts', () => {
+  it('collapses repeated alerts sharing a law line and date into concise grouped summaries', () => {
+    const alerts = scanQuoteDates(
+      [
+        {
+          state: 'MS',
+          path: 'courts.0.pay',
+          citation: 'Miss. Code § 25-3-35',
+          sourceUrl: 'https://law.justia.com/codes/mississippi/25-3-35',
+          quote: 'Effective through December 31, 2026, circuit judge salary is $158,000.',
+        },
+        {
+          state: 'MS',
+          path: 'courts.1.pay',
+          citation: 'Miss. Code § 25-3-35',
+          sourceUrl: 'https://law.justia.com/codes/mississippi/25-3-35',
+          quote: 'Effective through December 31, 2026, circuit judge salary is $158,000.',
+        },
+        {
+          state: 'NV',
+          path: 'courts.0.pay',
+          citation: 'NRS 3.030',
+          sourceUrl: 'https://www.leg.state.nv.us/NRS/NRS-003.html',
+          quote: 'Base salary expires January 4, 2027.',
+        },
+      ],
+      { today: '2026-12-25', horizonDays: 90 },
+    );
+    const groups = groupQuoteDateAlerts(alerts);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toMatchObject({
+      state: 'MS',
+      citation: 'Miss. Code § 25-3-35',
+      matchedDate: '2026-12-31',
+      count: 2,
+      paths: ['courts.0.pay', 'courts.1.pay'],
+    });
+    expect(formatLawWatchGroups(groups)).toEqual([
+      'MS 2026-12-31 (in 6d, through, x2) Miss. Code § 25-3-35',
+      'NV 2027-01-04 (in 10d, expires, x1) NRS 3.030',
+    ]);
   });
 });

@@ -22,6 +22,8 @@ export type ExploreControlButtonProps = {
   open: boolean;
   /** A chevron at the end: it opens a menu. */
   chevron?: boolean;
+  /** One word beside the icon form's icon: the choice in force, where it is not the usual one. */
+  word?: string | null;
   /** The number of choices in force, on the corner of the icon form; the words carry it otherwise. */
   badge?: number;
   onPress: () => void;
@@ -40,6 +42,7 @@ const BODY: ViewStyle = {
   borderRadius: radius.control,
 };
 const LABELED: ViewStyle = { paddingHorizontal: space.x4 };
+const WORDED: ViewStyle = { paddingHorizontal: space.x3 };
 const SQUARE: ViewStyle = { width: size.button };
 // The words give way before the icons do.
 const WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
@@ -55,6 +58,7 @@ export function ExploreControlButton({
   form,
   open,
   chevron = false,
+  word = null,
   badge = 0,
   onPress,
   anchor,
@@ -85,7 +89,7 @@ export function ExploreControlButton({
         <View
           style={[
             BODY,
-            labeled ? LABELED : SQUARE,
+            labeled ? LABELED : word === null ? SQUARE : WORDED,
             {
               borderColor: theme.color.ruleSoft,
               backgroundColor: pressed
@@ -102,6 +106,13 @@ export function ExploreControlButton({
             <View style={WORDS}>
               <Text role="bodyStrong" numberOfLines={1}>
                 {label}
+              </Text>
+            </View>
+          ) : null}
+          {!labeled && word !== null ? (
+            <View style={WORDS}>
+              <Text role="label" numberOfLines={1}>
+                {word}
               </Text>
             </View>
           ) : null}

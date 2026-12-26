@@ -447,7 +447,7 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     }
     case 'new_money': {
       const { totalReceiptsCents, asOf, cycle } = n;
-      if (totalReceiptsCents === null || asOf === null) {
+      if (totalReceiptsCents === null) {
         return null;
       }
       return {
@@ -466,6 +466,54 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
             sourceNote(n.sourceUrl, t),
           ],
         ),
+      };
+    }
+    case 'result_certified':
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...(n.officeCount > 1
+          ? noted(
+              sentence(() => t('notifications:resultCertified.grouped', { count: n.officeCount })),
+              [t('notifications:rowAmong', { office: n.office.title })],
+            )
+          : noted(
+              sentence((name) =>
+                t('notifications:resultCertified.row', { office: name(n.office.title) }),
+              ),
+              [
+                t('notifications:resultCertified.rowDay', {
+                  date: formatDate(n.electionDate, ctx.locale, 'medium'),
+                }),
+                sourceNote(n.sourceUrl, t),
+              ],
+            )),
+      };
+    case 'holder_changed': {
+      const { moreCount: count, since } = n;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...(n.officeCount > 1
+          ? noted(
+              sentence(() => t('notifications:holderChanged.grouped', { count: n.officeCount })),
+              [t('notifications:rowAmong', { office: n.office.title })],
+            )
+          : noted(
+              sentence((name) => {
+                const person = name(n.person.name);
+                return count === 0
+                  ? t('notifications:holderChanged.row', { person })
+                  : t('notifications:holderChanged.rowMore', { person, count });
+              }),
+              [
+                alertOfficeNote(n.office.title, t),
+                since === null
+                  ? null
+                  : t('notifications:holderChanged.rowSince', {
+                      date: formatDate(since, ctx.locale, 'medium'),
+                    }),
+                sourceNote(n.sourceUrl, t),
+              ],
+            )),
       };
     }
     default:

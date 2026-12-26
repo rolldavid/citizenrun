@@ -150,6 +150,26 @@ export function presentSourceLine(
   };
 }
 
+const COVERED_HREF = '/how-we-count#places';
+const NOT_COVERED = 'money.not_covered';
+
+/** The way from a money line that is not known yet to the places whose campaign money is covered. */
+function presentCoveredLink(t: FundingT, testID: string): SourceLineProps {
+  return { text: t('funding:ui.whereCovered'), url: COVERED_HREF, inApp: true, testID };
+}
+
+/** The page behind a coverage line: its official one, or, where the money is not covered, our list. */
+export function presentCoverageLink(
+  line: RenderedLine | null,
+  url: string | null | undefined,
+  t: FundingT,
+  testID: string,
+): SourceLineProps | null {
+  return line?.template === NOT_COVERED
+    ? presentCoveredLink(t, testID)
+    : presentSourceLine(url, t, testID);
+}
+
 /** Small-donor money and the gift figures of a period; null when neither is known. */
 export function presentGiftFigures(
   period: GiftsShape,
@@ -751,6 +771,7 @@ export function presentRaceOutside(
     title: t('funding:ui.outside.title'),
     note: t('funding:ui.race.note'),
     notKnown: nothingKnown ? t('funding:ui.race.notKnown') : null,
+    coverageLink: nothingKnown ? presentCoveredLink(t, `${testID}-covered`) : null,
     totals: {
       label: period === null ? label : t('funding:ui.outside.period', { kind: label, period }),
       figures: [...side('support', race.support), ...side('oppose', race.oppose)],

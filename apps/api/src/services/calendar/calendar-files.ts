@@ -22,11 +22,13 @@ const FALLBACK_LOCALE = 'en';
 async function fileOf(
   deps: Deps,
   rows: readonly DeclarationRow[],
+  followerId: string | null,
   locale: string,
   now: Date,
 ): Promise<{ body: string; etag: string; officeSlugs: ReadonlyMap<string, string> }> {
   const { body, officeSlugs } = await buildCalendarBody(deps.db, {
     declarations: rows,
+    followerId,
     locale,
     publicUrl: deps.env.PUBLIC_URL,
     appName: brandVariant(variantForAppEnv(deps.env.APP_ENV)).displayName,
@@ -52,6 +54,7 @@ export async function getDeclarationCalendar(
   const { body, etag, officeSlugs } = await fileOf(
     deps,
     [row],
+    null,
     user?.locale ?? FALLBACK_LOCALE,
     now,
   );
@@ -62,7 +65,7 @@ export async function getDeclarationCalendar(
   return { body, etag, filename: `${slug}${FILE_SUFFIX}` };
 }
 
-/** E-CAL-02: every open declaration of the token's user, the per-token limit before any lookup. */
+/** E-CAL-02: every open declaration of the token's user and the offices they follow, the per-token limit before any lookup. */
 export async function getCalendarFeed(deps: Deps, file: string, now: Date): Promise<CalendarFile> {
   const token = CALENDAR_FEED_FILE.exec(file)?.[1];
   if (token === undefined) {
@@ -85,6 +88,6 @@ export async function getCalendarFeed(deps: Deps, file: string, now: Date): Prom
     .from(declarations)
     .where(and(eq(declarations.userId, user.id), isNull(declarations.endedAt)))
     .orderBy(asc(declarations.id));
-  const { body, etag } = await fileOf(deps, rows, user.locale, now);
+  const { body, etag } = await fileOf(deps, rows, user.id, user.locale, now);
   return { body, etag, filename: null };
 }

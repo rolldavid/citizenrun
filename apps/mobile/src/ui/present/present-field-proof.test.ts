@@ -106,9 +106,9 @@ describe('presentFieldProof', () => {
         sourceUrl: null,
       }),
     ).toBe('Worked out from the 2026 candidate list.');
-    expect(
-      derivedOf({ kind: 'term_length', rule: 'term_count', year: null, sourceUrl: null }),
-    ).toBe('Worked out from the term length set by law.');
+    expect(derivedOf({ kind: 'term_count', rule: 'term_count', year: null, sourceUrl: null })).toBe(
+      'Worked out by counting the terms served against the limit set by law.',
+    );
     // A year nobody sent is not named.
     expect(derivedOf({ kind: 'result', rule: 'result_cycle', year: null, sourceUrl: null })).toBe(
       'Worked out from an election result.',
@@ -209,6 +209,34 @@ describe('presentFieldProof', () => {
     expect(plain.sources[0]?.publisher).toBe('A default value with no source yet');
   });
 
+  it('a source whose address is kept back is a source, as sure as it was', () => {
+    const shown = presentFieldProof(
+      'Pays',
+      '$52,900 a year',
+      proof({
+        meta: meta({ sourceUrl: null, sourceWithheld: true }),
+        conflict: [
+          {
+            value: '$50,000',
+            sourceUrl: null,
+            sourceWithheld: true,
+            checkedAt: '2026-11-09T15:00:00.000Z',
+          },
+        ],
+      }),
+      t,
+      ctx,
+      { onReport: null, onClose: vi.fn() },
+    );
+    const words = 'Address not shown because it holds personal details';
+    expect(shown.sources.map(({ publisher, url }) => ({ publisher, url }))).toEqual([
+      { publisher: words, url: null },
+      { publisher: words, url: null },
+    ]);
+    expect(shown.sources[0]?.quote).toBe('The treasurer is paid $52,900 a year.');
+    expect(shown.confidence).toBe('High confidence');
+  });
+
   it('computed date', () => {
     const shown = presentFieldProof(
       'Filing closes',
@@ -230,19 +258,19 @@ describe('presentFieldProof', () => {
 
   it('stale', () => {
     const aged = proof({ stale: true, asOf: '2026-03-02' });
-    expect(presentFieldProof('Pays', '$52,900 a year', aged, t, ctx, BIND).stale).toBe(
-      'Checked Mar 2, 2026, longer ago than we aim for. Checked daily.',
-    );
-    // With no cadence sent the sentence stops at the age.
-    expect(
-      presentFieldProof('Pays', '$52,900 a year', { ...aged, cadence: null }, t, ctx, BIND).stale,
-    ).toBe('Checked Mar 2, 2026, longer ago than we aim for.');
+    const shown = presentFieldProof('Pays', '$52,900 a year', aged, t, ctx, BIND);
+    // The day stands once, with the source it was read from, and how often it is checked under all.
+    expect(shown.sources[0]?.checked).toBe('Last confirmed Mar 2, 2026, not confirmed since');
+    expect(shown).toMatchObject({ stale: null, cadence: 'Checked daily' });
     // A fresh value says nothing of its age.
-    expect(presentFieldProof('Pays', '$52,900 a year', proof(), t, ctx, BIND).stale).toBeNull();
+    const fresh = presentFieldProof('Pays', '$52,900 a year', proof(), t, ctx, BIND);
+    expect(fresh.stale).toBeNull();
+    expect(fresh.sources[0]?.checked).toBe('Checked Nov 9, 2026');
     // With no date of its own the day it was checked is its age.
     expect(
-      presentFieldProof('Pays', '$1', proof({ stale: true, asOf: null }), t, ctx, BIND).stale,
-    ).toBe('Checked Nov 9, 2026, longer ago than we aim for. Checked daily.');
+      presentFieldProof('Pays', '$1', proof({ stale: true, asOf: null }), t, ctx, BIND).sources[0]
+        ?.checked,
+    ).toBe('Last confirmed Nov 9, 2026, not confirmed since');
   });
 
   it('a proof with no source of its own lists what other sources say, and no confidence', () => {
@@ -290,7 +318,7 @@ describe('presentFactMark', () => {
     ).toEqual({ kind: 'disputed', text: 'Sources differ.' });
     expect(
       presentFactMark(proof({ stale: true, asOf: '2026-03-02', derivedFrom }), t, ctx),
-    ).toEqual({ kind: 'stale', text: 'Checked Mar 2.' });
+    ).toEqual({ kind: 'stale', text: 'Last confirmed Mar 2.' });
     expect(presentFactMark(proof({ derivedFrom }), t, ctx)).toEqual({
       kind: 'derived',
       text: 'From the 2024 result.',
@@ -306,15 +334,15 @@ describe('presentFactMark', () => {
   it('a stale date in another year carries the year', () => {
     expect(presentFactMark(proof({ stale: true, asOf: '2025-12-30' }), t, ctx)).toEqual({
       kind: 'stale',
-      text: 'Checked Dec 30, 2025.',
+      text: 'Last confirmed Dec 30, 2025.',
     });
   });
 
   it('each derivation has its caption', () => {
     const markOf = (from: NonNullable<Proof['derivedFrom']>) =>
       presentFactMark(proof({ derivedFrom: from }), t, ctx)?.text;
-    expect(markOf({ kind: 'term_length', rule: 'term_count', year: null, sourceUrl: null })).toBe(
-      'From the term length.',
+    expect(markOf({ kind: 'term_count', rule: 'term_count', year: null, sourceUrl: null })).toBe(
+      'From the terms served.',
     );
     expect(
       markOf({

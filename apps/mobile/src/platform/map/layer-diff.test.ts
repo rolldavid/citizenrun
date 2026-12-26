@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  changesView,
   diffLayers,
   forPhones,
   isTransitionKey,
@@ -256,5 +257,25 @@ describe('toStyleLayer', () => {
       minzoom: 4,
       maxzoom: 12,
     });
+  });
+});
+
+describe('changesView', () => {
+  const ring = layer('ring', { paint: { 'circle-stroke-opacity': 1, 'circle-radius': 12 } });
+
+  it('is false for the same layers and for an opacity alone', () => {
+    expect(changesView([a, ring], [a, layer('ring', ring)])).toBe(false);
+    const faded = layer('ring', { paint: { 'circle-stroke-opacity': 0.35, 'circle-radius': 12 } });
+    expect(changesView([a, ring], [a, faded])).toBe(false);
+  });
+
+  it('is true for every other change, also beside an opacity', () => {
+    const wider = layer('ring', { paint: { 'circle-stroke-opacity': 0.35, 'circle-radius': 14 } });
+    expect(changesView([a, ring], [a, wider])).toBe(true);
+    expect(changesView([a, ring], [a, { ...ring, filter: ['has', 'n'] }])).toBe(true);
+    expect(changesView([a, ring], [a, { ...ring, layout: { visibility: 'none' } }])).toBe(true);
+    expect(changesView([a, ring], [a, { ...ring, minzoom: 13 }])).toBe(true);
+    expect(changesView([a, ring], [a])).toBe(true);
+    expect(changesView([a], [a, ring])).toBe(true);
   });
 });

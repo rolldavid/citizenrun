@@ -129,6 +129,7 @@ export const profile = {
     day: '{{date}}',
   },
   seat: {
+    holder: 'Holds this office',
     term: '{{office}} · since {{since}}, term ends {{end}}',
     termSince: '{{office}} · since {{since}}',
     termEnds: '{{office}} · term ends {{end}}',
@@ -138,6 +139,9 @@ export const profile = {
     termRan: '{{office}} · term ran to {{end}}',
     sinceRan: 'Since {{since}} · term ran to {{end}}',
     ran: 'Term ran to {{end}}',
+    // A term whose last day has passed and cannot be stated.
+    termTook: '{{office}} · took office {{since}}',
+    termLastKnown: '{{office}} · last known holder',
     ended: '{{office}} · term ended, successor not confirmed',
     endedNotKnown: 'Term ended {{end}} · holder not known yet',
     derived: 'From the {{year}} result.',
@@ -171,6 +175,10 @@ export const profile = {
   },
   timeline: {
     election: 'Election on {{date}}',
+    // Only where no step of the timeline shows the day.
+    filedOn: 'Filed {{date}}',
+    results: 'See the results',
+    resultsOf: 'See the results for {{office}}, {{date}}',
     source: 'Source: {{domain}}',
     menu: 'More about this filing',
     reportMatch: 'Report a wrong match',
@@ -224,23 +232,12 @@ export const profile = {
     personHolder: '{{name}} holds the office of {{office}}, {{place}}.',
     personTermEnded:
       '{{name}} held the office of {{office}}, {{place}}. Term ended, successor not confirmed.',
-    subtitleGovernmentEnded: 'Held {{office}} until {{date}}, when this government ended',
-    subtitleTermEnded: '{{subtitle}} (term ended, successor not confirmed)',
+    // The last day has passed and nothing says who holds the office since.
+    personTermRan: '{{name}}, {{office}}, {{place}}. Term ran to {{date}}.',
+    personLastKnown: '{{name}} is the last known holder of the office of {{office}}, {{place}}.',
     personOther: '{{name}}, from public records.',
     userTitle: '{{displayName}} (@{{handle}}) | {{appName}}',
     userDescription: 'See posts by @{{handle}} on {{appName}}.',
     photoAlt: 'Photo of {{name}}',
-    photoCredit: 'Photo: {{credit}}, {{license}}',
-    photoCreditNoLicense: 'Photo: {{credit}}',
-    avatarAlt: 'Profile photo of @{{handle}}',
-    timelineCommitteeRegistered: 'Registered a campaign committee, {{date}}',
-    timelineFiled: 'Filed, {{date}}',
-    timelineQualified: 'Qualified, {{date}}',
-    timelineOnBallot: 'On the ballot, {{date}}',
-    timelineAdvanced: 'Advanced, {{date}}',
-    timelineWithdrawn: 'Withdrew, {{date}}',
-    timelineDisqualified: 'Disqualified, {{date}}',
-    timelineWon: 'Won, {{date}}',
-    timelineLost: 'Lost, {{date}}',
   },
 } as const;

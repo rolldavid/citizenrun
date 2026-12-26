@@ -1,7 +1,8 @@
 // PIPE-derived step 2: "not running" from a candidate list read in full after the filing window of
 // the office's next election closed. Absence proves nothing unless every list that covers the
-// office's level ended `full` (PIPE-filings) and the window has closed; a list's incumbency flag
-// (D-325) wins when both speak. Pure.
+// office's level ended `full` (PIPE-filings) and the window has closed; where a list with an
+// incumbency flag marks nobody for the seat (D-325), that list alone is enough. Either way no row of
+// those lists may have been left unread: it could be the holder's. The value is worked out here, never the holder's word, so it carries a derived proof. Pure.
 import {
   SafeUrlSchema,
   nameKey,
@@ -38,6 +39,8 @@ export type FilingSourceView = {
   readonly covers: ReadonlySet<CoverageLevel>;
   /** The newest attempt ended `full`: a snapshot exists and no failure is newer. */
   readonly full: boolean;
+  /** Rows of the snapshot that could not be read; a `full` one may have a few. */
+  readonly rowErrors: number;
   readonly url: string | null;
   readonly fetchedAt: string | null;
   readonly rows: readonly BFiling[];
@@ -53,8 +56,8 @@ export type NotRunningInput = {
   readonly holders: readonly BOfficeholder[];
   readonly people: ReadonlyMap<string, BPerson>;
   readonly sources: readonly FilingSourceView[];
-  /** The keys of the holders stage 8's incumbency rule gave a `not_running` fact. */
-  readonly stage8: ReadonlySet<string>;
+  /** The list on which nobody is flagged incumbent for the holder's seat, by holder key (stage 8). */
+  readonly unflagged: ReadonlyMap<string, { url: string | null; checkedAt: string }>;
 };
 
 const MAX_INPUTS = 10;
@@ -136,7 +139,7 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
 
   for (const holder of holders) {
-    if (input.stage8.has(holder.source_key)) continue;
+    const unflagged = input.unflagged.get(holder.source_key);
     const office = offices.get(holder.office_key);
     if (office === undefined) continue;
     if (holder.seat_up_next !== true && !isSingleSeat(office)) continue;
@@ -153,14 +156,20 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
     }
     const level = input.levelOf(office);
     const covering = sources.filter((source) => source.covers.has(level));
-    if (covering.length === 0 || !covering.every((source) => source.full)) continue;
+    if (unflagged === undefined && !covering.every((source) => source.full)) continue;
     const onDay = sources.flatMap((source) =>
-      source.full ? source.rows.filter((row) => row.raw.election_date === day) : [],
+      source.full || unflagged !== undefined
+        ? source.rows.filter((row) => row.raw.election_date === day)
+        : [],
     );
-    const listing = covering.find((source) =>
+    const listings = covering.filter((source) =>
       source.rows.some((row) => row.raw.election_date === day && row.office_hint === office.slug),
     );
+    const listing = listings[0];
     if (listing === undefined) continue;
+    const allRead = (unflagged === undefined ? covering : listings).every(
+      (source) => source.rowErrors === 0,
+    );
     const named = holderKey(input.people.get(holder.person_key));
     if (named === null) continue;
     const officeRows = onDay.filter((row) => row.office_hint === office.slug);
@@ -168,6 +177,7 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
     if (officeRows.some((row) => rowKeys(row).full.has(named.key))) {
       value = false;
     } else if (
+      allRead &&
       !onDay.some((row) => {
         const rowWords = rowKeys(row).words;
         return named.last.some((word) => rowWords.has(word));
@@ -179,13 +189,12 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
       bump(counts, 'not_running_unknown');
       continue;
     }
-    const url =
-      listing.url !== null && SafeUrlSchema.safeParse(listing.url).success ? listing.url : null;
+    const { url, checkedAt } = unflagged ?? { url: listing.url, checkedAt: listing.fetchedAt };
     const meta: FieldMetaRow = {
-      source_url: url,
+      source_url: SafeUrlSchema.safeParse(url).success ? url : null,
       quote: null,
       confidence: 'low',
-      checked_at: listing.fetchedAt ?? `${input.today}T00:00:00.000Z`,
+      checked_at: checkedAt ?? `${input.today}T00:00:00.000Z`,
       derived: {
         rule: 'no_filing_after_close',
         inputs: next.slice(0, MAX_INPUTS).map((election) => election.source_key),

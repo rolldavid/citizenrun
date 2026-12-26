@@ -310,6 +310,8 @@ describe('preview frame model', () => {
     expect(lineOf('holds')).toBe('Holds County Treasurer');
     expect(lineOf('term_ended')).toBe('Term ended');
     expect(lineOf('none')).toBe('From public records');
+    // Past the last day of a term nothing is said of who holds the office.
+    expect(lineOf('term_ran')).toBe('From public records');
     const model = build(personInput());
     expect(model.kind).toBe('candidate');
     expect(model.second).toMatchObject({ face: 'regular', size: 34 });

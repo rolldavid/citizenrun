@@ -483,6 +483,13 @@ describe('presentFundingPeriod', () => {
     );
     expect(gap.props.totals).toEqual([]);
     expect(typeof gap.props.coverageLine).toBe('string');
+    // The way from it to the places whose money is covered, inside the app.
+    expect(gap.props.coverageLink).toEqual({
+      text: 'Where campaign money is covered',
+      url: '/how-we-count#places',
+      inApp: true,
+      testID: 'funding.coverage-link',
+    });
   });
 
   it('an amount that is not known says so, and none is worked out', () => {
@@ -1582,6 +1589,7 @@ describe('the money in depth', () => {
     const parties = { organization, person: 'Dana Fixture', period: 2025 };
     return {
       key,
+      state: 'WA',
       employerName: organization,
       sourceUrl: `https://${HOST}/lobbying/${key}`,
       checkedAt: '2026-10-30T12:00:00.000Z',
@@ -1761,9 +1769,11 @@ describe('the money in depth', () => {
     });
     expect(dropped).toBe(1);
     expect(drawn?.heading).toEqual({
-      text: 'Reported by lobbyists to the state',
+      text: 'Reported by lobbyists to Washington State',
       sentence: false,
     });
+    // The heading names the one state, so no row says it again.
+    expect(drawn?.rows.map((row) => row.sideLine)).toEqual([null, null, null]);
     expect(drawn?.testID).toBe('funding.group-lobbying');
     // The sentences as sent, in the order sent: the organisation and the official, and no one else.
     expect(drawn?.rows.map((row) => row.line)).toEqual([
@@ -1792,6 +1802,7 @@ describe('the money in depth', () => {
     expect(detail).toMatchObject({
       title: 'Fixture Growers Council',
       line: 'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+      filerAsOf: 'Reported to Washington State.',
       through: 'disclosure.example.org. Checked Oct 30.',
       nameAsFiled: null,
       committee: null,
@@ -1803,7 +1814,27 @@ describe('the money in depth', () => {
     ]);
     // Every word of the group and of the detail is the organisation's, the official's or the app's.
     const said = JSON.stringify([drawn, detail]);
-    expect(said).not.toMatch(/lobbyist(?!s to the state)/u);
+    expect(said).not.toMatch(/lobbyist(?!s to Washington State)/u);
+  });
+
+  it('lobbying reports name their state', () => {
+    const group = (...lines: LobbyingLineShape[]) =>
+      presentLobbyingGroup(lines, t, ctx, { onOpenRow: () => undefined }).group;
+    const ohio = report('lobby-1', 'Fixture Growers Council', 48_000, { state: 'OH' });
+    const capital = report('lobby-2', 'Fixture Utility Company', null, { state: 'DC' });
+    // Several states: no one of them in the heading, and each row says its own.
+    const several = group(ohio, capital);
+    expect(several?.heading.text).toBe('Reported by lobbyists');
+    expect(several?.rows.map((row) => row.sideLine)).toEqual([
+      'Reported to Ohio.',
+      'Reported to the District of Columbia.',
+    ]);
+    expect(group(capital)?.heading.text).toBe('Reported by lobbyists to the District of Columbia');
+    // An older answer does not say the state: nothing is made up.
+    const { state: _state, ...older } = ohio;
+    expect(group(older)?.heading.text).toBe('Reported by lobbyists');
+    expect(group(older)?.rows[0]?.sideLine).toBeNull();
+    expect(presentLobbyingRowDetail(older, t, ctx, filedBind)?.filerAsOf).toBeNull();
   });
 
   it('a payment keeps its filing one tap away', () => {

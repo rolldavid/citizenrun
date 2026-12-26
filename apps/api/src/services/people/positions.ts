@@ -14,6 +14,7 @@ import { bodyStageShown, itemUrl, recordShownForScope } from '@citizenrun/shared
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { httpsOrNull } from '../funding/figures.ts';
 import { servablePositionSummary } from '../offices/position-summary.ts';
 import type { ShownCite } from '../offices/position-summary.ts';
 import { resolveRecordContext } from '../records/context.ts';
@@ -62,11 +63,6 @@ type PositionView =
     };
 
 type ShownView = PositionView & { shown: true };
-
-/** A stored page link a reader may follow: https only (rule 11). */
-function httpsOrNull(url: string | null | undefined): string | null {
-  return url !== null && url !== undefined && url.startsWith('https://') ? url : null;
-}
 
 /** The host of an official link, lower case. */
 function hostOf(url: string): string {

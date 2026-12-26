@@ -597,20 +597,78 @@ function filterUnitsByCounty(
   return units.filter((unit) => unitBelongsToCounty(unit, countyKey, matchingCountyKeys));
 }
 
+type DirectoryUnitRow = Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
+  readonly unit_county?: string | null | undefined;
+  readonly county?: string | null | undefined;
+  readonly office_title?: string | null | undefined;
+  readonly body_name?: string | null | undefined;
+};
+
+/**
+ * The one conservation district of the state with the row's name. A state gives each of them a name
+ * of its own, and one that covers several counties is listed under one while its rows print another.
+ * Fire, water and other districts share names across counties, and the listing can lack the one a
+ * row means, so they stay in their county. Refused when a second district shares the name apart from
+ * a number, a county in brackets or the word county, or when only that part differs.
+ */
+function matchStatewideConservationDistrict(
+  name: string,
+  units: readonly DirectoryUnitRef[],
+): string | null {
+  const stem = specialDistrictNumberlessStem(name);
+  if (!stem.split(' ').includes('conservation')) return null;
+  const namesakes = units.filter(
+    (unit) => unit.kind === 'special_district' && specialDistrictNumberlessStem(unit.name) === stem,
+  );
+  const only = namesakes[0];
+  if (only === undefined || namesakes.length !== 1) return null;
+  const written = (text: string) =>
+    sortedTokensKey(districtFallbackKey(expandSpecialDistrictName(text.replace(/[()]/gu, ' '))));
+  return written(only.name) === written(name) ? only.source_key : null;
+}
+
+/**
+ * Second look in the whole state for a row whose county holds no unit of its name: a conservation
+ * district, or a place or school district without a county when the listing has neither the row's
+ * county nor a unit in it (a parish merged with its city is no unit of its own). A unit with another
+ * known county stays refused.
+ */
+function matchUnitOutsideCounty(
+  row: DirectoryUnitRow,
+  rawCounty: string,
+  units: readonly DirectoryUnitRef[],
+): string | null {
+  if (row.unit_kind === null || row.unit_kind === 'county') return null;
+  if (row.unit_kind === 'special_district') {
+    return matchStatewideConservationDistrict(row.unit_name, units);
+  }
+  if (directoryPlaceKey(rawCounty) === '' || filterUnitsByCounty(units, rawCounty).length > 0) {
+    return null;
+  }
+  const key = matchUnitByName({ ...row, unit_county: null, county: null }, units);
+  const unit = units.find((candidate) => candidate.source_key === key);
+  if (unit === undefined || unit.kind === 'county') return null;
+  const hasCounty = (unit.county ?? '').trim() !== '' || (unit.parent_key ?? null) !== null;
+  return hasCounty ? null : unit.source_key;
+}
+
 /**
  * Resolves a directory row's unit name and kind to the unique matching jurisdiction key,
  * returning null whenever zero or multiple candidates match. When the row supplies a county
- * and candidate units carry county metadata, matching is strictly restricted to that county.
+ * and candidate units carry county metadata, matching is restricted to that county, with one
+ * guarded second look in the whole state when the county holds no such unit.
  */
 export function matchDirectoryUnit(
-  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
-    readonly unit_county?: string | null | undefined;
-    readonly county?: string | null | undefined;
-    readonly office_title?: string | null | undefined;
-    readonly body_name?: string | null | undefined;
-  },
+  row: DirectoryUnitRow,
   units: readonly DirectoryUnitRef[],
 ): string | null {
+  const found = matchUnitByName(row, units);
+  const rawCounty = (row.unit_county ?? row.county)?.trim() ?? '';
+  return found !== null || rawCounty === '' ? found : matchUnitOutsideCounty(row, rawCounty, units);
+}
+
+/** The unique unit of the row's name and kind, inside the row's county when it prints one. */
+function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef[]): string | null {
   if (row.unit_kind === null && PARTY_UNIT_CUE.test(row.unit_name.trim())) {
     return matchPartyUnit(row.unit_name, units);
   }
