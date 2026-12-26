@@ -1801,6 +1801,10 @@ import {
 } from '../sources/state-local-rosters/nj-doe-school-ethics.ts';
 import { NJ_DCA_FDS, readNjDcaFds } from '../sources/state-local-rosters/nj-dca-fds.ts';
 import {
+  NJ_FIRE_DISTRICTS,
+  readNjFireDistricts,
+} from '../sources/state-local-rosters/nj-fire-districts.ts';
+import {
   AL_ALM_MUNICIPAL,
   readAlAlmMunicipal,
 } from '../sources/state-local-rosters/al-alm-municipal.ts';
@@ -1812,6 +1816,12 @@ import {
   MT_OPI_TRUSTEES,
   readMtOpiTrustees,
 } from '../sources/state-local-rosters/mt-opi-trustees.ts';
+import {
+  MT_CARTER_SCHOOLS,
+  MT_MISSOULA_SCHOOLS,
+  readMtCarterSchools,
+  readMtMissoulaSchools,
+} from '../sources/state-local-rosters/mt-missoula-schools.ts';
 import {
   CT_SOTS_REGISTER,
   readCtSotsRegister,
@@ -10630,6 +10640,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MT_MACO_COUNTY_WEBSITES.key, readMtMacoCountyWebsites],
     [MT_DEMOCRATIC_COUNTY_OFFICERS.key, readMtDemocraticCountyOfficers],
     [MT_OPI_TRUSTEES.key, (ctx) => readMtOpiTrustees(ctx)],
+    [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
+    [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
   ],
   KS: [
     ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -10793,6 +10805,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
     [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
     [NJ_DCA_FDS.key, (ctx) => readNjDcaFds(ctx)],
+    [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
