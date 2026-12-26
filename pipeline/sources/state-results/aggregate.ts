@@ -268,6 +268,122 @@ export function tallyToResult(input: {
     return 0;
   });
 
+  // Connecticut Registrars of Voters (Conn. Gen. Stat. § 9-190): each municipality elects two
+  // registrars from distinct political parties, and each major party (Democratic and Republican)
+  // retains a registrar even when a minor-party candidate finishes ahead of it.
+  const isCtRegistrarGeneral =
+    input.officeSlug.startsWith('ct-registrar-of-voters-') &&
+    input.kind === 'general' &&
+    magnitude === 2;
+
+  if (isCtRegistrarGeneral) {
+    const positive = ranked.filter((entry) => entry.votes > 0);
+    const partyOf = (entry: RankedEntry): string | null =>
+      entry.kind === 'candidate' ? (order[entry.index]?.party ?? null) : null;
+    const winningIndices = new Set<number>();
+    let writeInWonSeat = false;
+
+    const first = positive[0];
+    if (first !== undefined) {
+      const tiedFirst = positive.filter((e) => e.votes === first.votes);
+      if (tiedFirst.length > 2) {
+        return { skipped: 'tie' };
+      }
+      if (tiedFirst.length === 2) {
+        const [firstTied, secondTied] = tiedFirst;
+        if (firstTied === undefined || secondTied === undefined) {
+          return { skipped: 'tie' };
+        }
+        const p0 = partyOf(firstTied);
+        const p1 = partyOf(secondTied);
+        if (p0 !== null && p0 === p1) {
+          return { skipped: 'tie' };
+        }
+        for (const entry of tiedFirst) {
+          if (entry.kind === 'aggregate_writein') writeInWonSeat = true;
+          else winningIndices.add(entry.index);
+        }
+      } else {
+        if (first.kind === 'aggregate_writein') writeInWonSeat = true;
+        else winningIndices.add(first.index);
+        const firstParty = partyOf(first);
+        const distinctPool = positive
+          .slice(1)
+          .filter((entry) => firstParty === null || partyOf(entry) !== firstParty);
+        const second = distinctPool[0];
+        if (second !== undefined) {
+          const tiedSecond = distinctPool.filter((e) => e.votes === second.votes);
+          if (tiedSecond.length > 1) {
+            return { skipped: 'tie' };
+          }
+          if (second.kind === 'aggregate_writein') writeInWonSeat = true;
+          else winningIndices.add(second.index);
+        }
+      }
+
+      // Conn. Gen. Stat. § 9-190 proviso: if a major party (Democratic or Republican) fielded a
+      // candidate with votes and was displaced by a third-party candidate, that major party's
+      // highest vote-getter is also elected.
+      const electedParties = new Set<string>();
+      for (const idx of winningIndices) {
+        const p = order[idx]?.party;
+        if (p !== null && p !== undefined) electedParties.add(p);
+      }
+      for (const majorParty of ['democratic', 'republican'] as const) {
+        if (electedParties.has(majorParty)) continue;
+        const partyCandidates = positive.filter(
+          (entry): entry is Extract<RankedEntry, { kind: 'candidate' }> =>
+            entry.kind === 'candidate' && order[entry.index]?.party === majorParty,
+        );
+        const best = partyCandidates[0];
+        if (best === undefined) continue;
+        if (partyCandidates.filter((c) => c.votes === best.votes).length > 1) {
+          return { skipped: 'tie' };
+        }
+        winningIndices.add(best.index);
+      }
+    }
+
+    const listed = order
+      .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
+      .filter((candidate) => !candidate.writeIn || candidate.winner);
+    if (listed.length > MAX_CANDIDATES) {
+      return { skipped: 'too_many_candidates' };
+    }
+    const winners = order.filter((_, i) => winningIndices.has(i));
+    const losers = order.filter((_, i) => !winningIndices.has(i));
+    const lowestWinner = winners[winners.length - 1];
+    const highestLoser = losers[0];
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: total,
+      winner_votes: lowestWinner?.votes ?? null,
+      margin_votes:
+        lowestWinner === undefined ||
+        highestLoser === undefined ||
+        writeInWonSeat ||
+        lowestWinner.votes < highestLoser.votes
+          ? null
+          : lowestWinner.votes - highestLoser.votes,
+      contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
+      candidates: listed.map((candidate) => ({
+        name: candidate.name,
+        party: candidate.party,
+        votes: candidate.votes,
+        winner: candidate.winner,
+      })),
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
+
   // In Minnesota nonpartisan primaries (Minn. Stat. 205.065, subd. 5; 205A.03, subd. 4; 204D.10,
   // subd. 3), twice the number of seats advance to the November general election.
   const isMnNonpartisanPrimary =

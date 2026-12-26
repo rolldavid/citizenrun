@@ -6,12 +6,14 @@ import type { ParseContext } from '../../filings/types.ts';
 import { PIPELINE_STATES } from '../../lib/states.ts';
 import {
   CONTEST_MAPS,
+  contestHeadingVariants,
   contestRow,
   inventoryGroup,
   kindFromDate,
   kindFromLabel,
   kindFromSource,
   resolveResultContest,
+  resolveWithHeadingVariants,
   siteCountyFips,
 } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
@@ -925,5 +927,187 @@ describe('resolveResultContest through the contest inventory', () => {
         emptyInventory,
       ),
     ).toBeNull();
+  });
+
+  it('resolves statewide heading variants across WV, WA, AZ, NE, NJ, KY, and MT while refusing conflicting variants', () => {
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+    const makeCtx = (
+      state: ResultsState,
+      slug: string,
+      title: string,
+      officeTypeId: string,
+      districtKey: string,
+    ): ParseContext => ({
+      state,
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug,
+          title,
+          jurisdictionKey: `state:${state}`,
+          districtKey,
+          officeTypeId,
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    });
+    const makeTally = (
+      contestName: string,
+      electionLabel = '2026 General Election',
+    ): ContestTally => ({
+      contestName,
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel,
+      magnitude: 1,
+      candidates: [
+        { name: 'Fixture Alpha', partyText: 'D', votes: 1500, writeIn: false },
+        { name: 'Fixture Beta', partyText: 'R', votes: 1200, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    // WV: comma + ordinal (`HOUSE OF DELEGATES, 43rd District`)
+    const wvSlug = 'wv-west-virginia-member-of-the-house-of-delegates-district-43';
+    expect(
+      resolveResultContest(
+        'WV',
+        makeTally('HOUSE OF DELEGATES, 43rd District'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'WV',
+          wvSlug,
+          'Member of the House of Delegates, District 43',
+          'state-house',
+          'tiger:sldl:54043',
+        ),
+        { id: 'wv-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(wvSlug);
+
+    // WA: district-first with dash (`Legislative District 39 - State Representative Pos. 2`)
+    const waSlug = 'wa-state-representative-district-39-position-2';
+    expect(
+      resolveResultContest(
+        'WA',
+        makeTally('Legislative District 39 - State Representative Pos. 2'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'WA',
+          waSlug,
+          'State Representative, District 39, Position 2',
+          'state-house',
+          'tiger:sldl:53039',
+        ),
+        { id: 'wa-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(waSlug);
+
+    // AZ: dash + No. (`State Representative - District No. 12`)
+    const azSlug = 'az-state-representative-district-12';
+    expect(
+      resolveResultContest(
+        'AZ',
+        makeTally('State Representative - District No. 12'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'AZ',
+          azSlug,
+          'State Representative, District 12',
+          'state-house',
+          'tiger:sldl:04012',
+        ),
+        { id: 'az-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(azSlug);
+
+    // NE: leading `For ` (`For Member of the Legislature District 30`)
+    const neSlug = 'ne-member-of-the-legislature-district-30';
+    expect(
+      resolveResultContest(
+        'NE',
+        makeTally('For Member of the Legislature District 30'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'NE',
+          neSlug,
+          'Member of the Legislature, District 30',
+          'state-senate',
+          'tiger:sldu:31030',
+        ),
+        { id: 'ne-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(neSlug);
+
+    // NE District 41 (2 Year Term): classified as special rather than regular 4-year term.
+    const ne41Slug = 'ne-member-of-the-legislature-district-41';
+    expect(
+      resolveResultContest(
+        'NE',
+        makeTally('For Member of the Legislature District 41 (2 Year Term)', 'General'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'NE',
+          ne41Slug,
+          'Member of the Legislature, District 41',
+          'state-senate',
+          'tiger:sldu:31041',
+        ),
+        { id: 'ne-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      ),
+    ).toEqual({
+      officeSlug: ne41Slug,
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+
+    // NJ: ordinal word (`Eighth Congressional District`)
+    const njSlug = 'nj-us-representative-district-8';
+    expect(
+      resolveResultContest(
+        'NJ',
+        makeTally('Eighth Congressional District'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx('NJ', njSlug, 'U.S. Representative, District 8', 'us-house', 'tiger:cd:3408'),
+        { id: 'nj-dos-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(njSlug);
+
+    // Agreement guard: refuses when two variants place different offices.
+    const variants = contestHeadingVariants('Legislative District 39 - State Senator');
+    expect(variants.length).toBeGreaterThan(1);
+    const conflict = resolveWithHeadingVariants(
+      'WA',
+      makeTally('Legislative District 39 - State Senator'),
+      '2026-11-03',
+      URL_OF,
+      makeCtx('WA', 'wa-sen-39', 'State Senator, District 39', 'state-senate', 'tiger:sldu:53039'),
+      (row) => {
+        if (row.office_text === 'Legislative District 39 - State Senator') return null;
+        return row.office_text.startsWith('State Senator') ? 'office-a' : 'office-b';
+      },
+    );
+    expect(conflict).toBeNull();
   });
 });

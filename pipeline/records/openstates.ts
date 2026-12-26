@@ -5,7 +5,7 @@
 // parameter, so the stage builds and tests without its rules.
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
-import type { Logger } from '@citizenrun/shared';
+import type { Logger, StateCode } from '@citizenrun/shared';
 import { Hex64Schema, IsoDateSchema, IsoInstantSchema, StateCodeSchema } from '@citizenrun/shared';
 import { measureVersionKey, parseMeasureKey, textVersionCode } from '@citizenrun/shared/record';
 import { z } from 'zod';
@@ -37,6 +37,11 @@ import { readIngestOutput } from './build-inputs.ts';
 import type { IngestOutput } from './build-inputs.ts';
 import { DAILY_PARSER_IDS, loadDailyFiles } from './daily-file.ts';
 import type { DailyParserId, DailyRecordsFile } from './daily-file.ts';
+import {
+  buildIncomingRoster,
+  loadIncomingSessionMembers,
+} from './daily/parsers/incoming-members.ts';
+import type { KnownSeatPerson } from './daily/parsers/incoming-members.ts';
 import {
   NameIndex,
   OwnSiteFormatError,
@@ -2805,7 +2810,52 @@ export type OpenstatesDailyDeps = {
   readonly aliases?: ReadonlyMap<string, RecordsAliasesFile>;
   /** Presiding-officer table; `data/records/presiding.yaml` when absent. */
   readonly presiding?: readonly PresidingOfficerEntry[];
+  /**
+   * Optional incoming session member roster loader for the state's own-site roll-call reader.
+   * When absent, fetches official incoming session member lists for configured states and fails
+   * closed to an empty list on error so existing members are never dropped.
+   */
+  readonly incomingRoster?: (
+    ctx: RunContext,
+    state: string,
+    context: OwnSiteContextFile,
+  ) => Promise<readonly RosterMember[]>;
 };
+
+async function defaultIncomingRoster(
+  ctx: RunContext,
+  state: string,
+  context: OwnSiteContextFile,
+): Promise<readonly RosterMember[]> {
+  if (!/^[A-Z]{2}$/u.test(state)) return [];
+  const incoming = await loadIncomingSessionMembers(ctx, state as StateCode);
+  if (incoming === null || incoming.length === 0) return [];
+  const chamberOrgIds: Partial<Record<'lower' | 'upper', string>> = {};
+  if (context.chambers.lower !== undefined) chamberOrgIds.lower = context.chambers.lower;
+  if (context.chambers.upper !== undefined) chamberOrgIds.upper = context.chambers.upper;
+  const orgByPerson = new Map<string, string>();
+  for (const row of context.tables['opencivicdata_membership'] ?? []) {
+    const personId = row['person_id'];
+    const orgId = row['organization_id'];
+    if (nonEmpty(personId) && nonEmpty(orgId)) {
+      orgByPerson.set(personId, orgId);
+    }
+  }
+  const knownPeople: KnownSeatPerson[] = [];
+  for (const row of context.tables['opencivicdata_person'] ?? []) {
+    const personId = row['id'];
+    const name = row['name'];
+    if (!nonEmpty(personId) || !nonEmpty(name)) continue;
+    const orgId = orgByPerson.get(personId);
+    if (orgId === undefined) continue;
+    knownPeople.push({ personId, orgId, name });
+  }
+  return buildIncomingRoster({
+    knownPeople,
+    incoming,
+    chamberOrgIds,
+  }).roster;
+}
 
 /** The rows a day's tables give, built by steps 3 to 10 exactly as the monthly run builds them. */
 async function buildDailyRows(
@@ -2892,12 +2942,21 @@ export async function runOpenstatesDaily(
     } else {
       const stateAliases = (deps.aliases ?? loadRecordsFiles(repoRoot()).aliases).get(state) ?? [];
       const presiding = deps.presiding ?? loadPresidingOfficers(repoRoot());
+      const incomingRoster = await (deps.incomingRoster ?? defaultIncomingRoster)(
+        ctx,
+        state,
+        context,
+      );
       const cursor = await readOwnSiteCursor(ctx);
       const from = cursor.states[state]?.through ?? dayBefore(ctx.today, OWN_SITE_FIRST_DAYS);
       const read = new OwnSiteRead(ctx, parser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
       await OWN_SITE_READERS[parserId]({
         read,
-        base: ownSiteBase(context, from, { aliases: stateAliases, presiding }),
+        base: ownSiteBase(context, from, {
+          aliases: stateAliases,
+          presiding,
+          roster: incomingRoster,
+        }),
         daily,
         from,
         today: ctx.today,

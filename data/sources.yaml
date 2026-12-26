@@ -6201,6 +6201,35 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ct-ctems-results
+  kind: adapter
+  name: Connecticut Election Management System public results
+  publisher: Connecticut Secretary of the State
+  url: https://ctemspublic.tgstg.net/ng-app/data/Elections.json
+  terms_url: https://ctemspublic.tgstg.net/
+  terms_read_on: 2026-12-26
+  basis: Official Connecticut Secretary of the State election results published through the CTEMS public JSON reporting application; candidate home addresses are dropped on read and never stored.
+  licence_spdx: null
+  attribution: Connecticut Secretary of the State
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [ctemspublic.tgstg.net]
+  results_host: true
+  state: CT
+  robots_decisions:
+    - {
+        url: 'https://ctemspublic.tgstg.net/ng-app/data/Elections.json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: "Robots: /robots.txt on ctemspublic.tgstg.net answers 404 (absent). Lists elections at /ng-app/data/Elections.json, resolves each election's version at /ng-app/data/election/<id>/Version.json, and reads Lookupdata.json and Electiondata.json for 2026+ elections. Candidate home addresses (AD) are discarded before storage. Fusion party lines are summed by candidate name; official certification is read from reports.IO and all towns' Official Results status. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
 - id: vt-sos-results
   kind: dataset
   name: Vermont elections database
@@ -64041,3 +64070,98 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: sd-leg-members
+  kind: crawl_host
+  name: South Dakota Legislature session members API
+  publisher: South Dakota Legislative Research Council
+  url: https://sdlegislature.gov/api/SessionMembers/Session/174
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official South Dakota Legislature session member roster JSON API; only member name, chamber, district, and party are kept while all home address, phone, email, and photo fields are discarded on read.'
+  licence_spdx: null
+  attribution: South Dakota Legislature
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: SD
+  hosts: [sdlegislature.gov]
+  fetch_class: api
+  notes: 'Read by incoming session member loader for roll-call matching and session turnover.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+
+- id: mt-leg-members
+  kind: crawl_host
+  name: Montana Legislature members API
+  publisher: Montana Legislative Services Division
+  url: https://api.legmt.gov/legislators/v1/legislators
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Montana Legislature members JSON API; filters to active legislature ordinal terms and keeps only name, chamber, district, party, and term dates while discarding all contact fields.'
+  licence_spdx: null
+  attribution: Montana Legislature
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  hosts: [api.legmt.gov]
+  fetch_class: api
+  notes: 'Robots: api.legmt.gov/robots.txt sets Crawl-delay: 10 with no Disallow paths. Read by incoming session member loader for roll-call matching and session turnover.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+
+- id: mo-house-members
+  kind: crawl_host
+  name: Missouri House of Representatives member roster
+  publisher: Missouri House of Representatives
+  url: https://house.mo.gov/MemberGridCluster.aspx?year=2027&code=R
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Missouri House of Representatives session roster table; keeps only member name, district, and party while discarding home town, phone, and room columns on read.'
+  licence_spdx: null
+  attribution: Missouri House of Representatives
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [house.mo.gov]
+  fetch_class: api
+  notes: 'Robots: house.mo.gov/robots.txt does not disallow MemberGridCluster.aspx for User-agent *. Read by incoming session member loader for roll-call matching and session turnover.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+
+- id: vt-leg-members
+  kind: crawl_host
+  name: Vermont General Assembly member roster JSON
+  publisher: Vermont General Assembly
+  url: https://legislature.vermont.gov/people/loadAll/2028
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Vermont General Assembly session roster JSON endpoint; keeps only name, chamber, district, and party while discarding home, work, and mailing addresses, phones, and emails on read.'
+  licence_spdx: null
+  attribution: Vermont General Assembly
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VT
+  hosts: [legislature.vermont.gov]
+  fetch_class: api
+  notes: 'Read by incoming session member loader for roll-call matching and session turnover.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+
+- id: wy-leg-members
+  kind: crawl_host
+  name: Wyoming Legislature members API
+  publisher: Wyoming Legislative Service Office
+  url: https://web.wyoleg.gov/LsoService/api/legislator/2027/H
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wyoming Legislative Service Office member JSON API; keeps only name, chamber, district, and party while discarding addresses, phones, emails, photos, and personal fields on read.'
+  licence_spdx: null
+  attribution: Wyoming Legislature
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WY
+  hosts: [web.wyoleg.gov]
+  fetch_class: api
+  notes: 'Robots: web.wyoleg.gov/robots.txt answers 404 (absent). Read by incoming session member loader for roll-call matching and session turnover.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
