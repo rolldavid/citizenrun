@@ -969,6 +969,9 @@ export function recoverChangedPersonLinks(input: {
     const expectedRosterName = rosterNameSuffix(link.personKey);
     const filerHasOffice = view.chamber !== null || view.officeType !== null || view.local !== null;
     const matches = input.persons.filter((person) => {
+      if (link.personKey.startsWith('filing:') !== person.personKey.startsWith('filing:')) {
+        return false;
+      }
       if (input.noLinkPairs?.has(JSON.stringify([person.personKey, link.filerId])) === true) {
         return false;
       }
