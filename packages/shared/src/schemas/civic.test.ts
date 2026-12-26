@@ -1170,6 +1170,7 @@ describe('PersonPosition', () => {
       relation: 'prior_office',
       years: { from: 2019, to: 2024 },
       votesCast: null,
+      incomplete: true,
     };
     const parse = (status: string, bodies: unknown[]) =>
       TrackRecordSchema.safeParse({ ...NOT_KNOWN_TRACK_RECORD, votes: { status, bodies } }).success;

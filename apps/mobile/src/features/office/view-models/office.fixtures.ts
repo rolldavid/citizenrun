@@ -181,6 +181,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
+    nameProof: null,
     seatUpNext: true,
     termLimited: null,
     notRunning: null,
@@ -494,6 +495,7 @@ const OFFICE: OfficeDetail = {
       relevance: 3,
       quote: 'The treasurer shall collect all taxes levied on real property.',
       sourceUrl: CODE_SOURCE,
+      sourceWithheld: false,
       confidence: 'high',
       checkedAt: CHECKED_AT,
       issueIds: ['property-taxes'],
@@ -505,6 +507,7 @@ const OFFICE: OfficeDetail = {
       relevance: 2,
       quote: 'The treasurer, with the board, shall invest funds not needed for current use.',
       sourceUrl: CODE_SOURCE,
+      sourceWithheld: false,
       confidence: 'high',
       checkedAt: CHECKED_AT,
       issueIds: ['public-money'],
@@ -516,6 +519,7 @@ const OFFICE: OfficeDetail = {
       relevance: 1,
       quote: 'The treasurer shall report each abatement in the annual statement.',
       sourceUrl: CODE_SOURCE,
+      sourceWithheld: false,
       confidence: 'medium',
       checkedAt: CHECKED_AT,
       issueIds: ['corporate-subsidies'],
@@ -1580,6 +1584,164 @@ export const officeHoldersNotKnown: OfficeViewModel = (() => {
     })),
   });
 })();
+
+// Where the names below were read. The first is the page of the whole board.
+const COUNCIL_PAGE = 'https://www.wrencounty.example/council/members';
+type HolderName = NonNullable<Officeholder['nameProof']>;
+const READ_ON_THE_DAY: HolderName = {
+  sourceUrl: COUNCIL_PAGE,
+  confidence: 'high',
+  checkedAt: '2026-11-15T09:00:00.000Z',
+  stale: false,
+  derivedRule: null,
+  sourceWithheld: false,
+  disputed: false,
+};
+const READ_LONG_AGO: HolderName = {
+  ...READ_ON_THE_DAY,
+  checkedAt: '2026-10-12T09:00:00.000Z',
+  stale: true,
+};
+
+function heldBy(holders: Officeholder[], office: Partial<OfficeDetail> = {}): OfficeViewModel {
+  return ready({
+    ...withOffice({ ...office, officeholders: holders }),
+    officeholders: holders.map((each) => ({
+      holder: each,
+      entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+    })),
+  });
+}
+
+/** The holder's name was read on the office's current day. */
+export const officeNameChecked: OfficeViewModel = heldBy([
+  { ...CAROL_HOLDER, nameProof: READ_ON_THE_DAY },
+]);
+
+/** The holder's name was read longer ago than its target. */
+export const officeNameAged: OfficeViewModel = heldBy([
+  { ...CAROL_HOLDER, nameProof: READ_LONG_AGO },
+]);
+
+/** The holder's name was worked out from who won: no page names them as the holder. */
+export const officeNameResult: OfficeViewModel = heldBy([
+  {
+    ...CAROL_HOLDER,
+    nameProof: {
+      sourceUrl: 'https://results.example.test/fixture-wren-2022',
+      confidence: 'low',
+      checkedAt: '2026-11-13T09:00:00.000Z',
+      stale: false,
+      derivedRule: 'result_winner',
+      sourceWithheld: false,
+      disputed: false,
+    },
+  },
+]);
+
+const COUNCIL_FIRST = ['Ines', 'Marek', 'Odile', 'Tomas', 'Yara', 'Piers'];
+const COUNCIL_LAST = ['Abara', 'Lindqvist', 'Moreau', 'Osei', 'Tanaka'];
+const COUNCIL = COUNCIL_LAST.flatMap((last, row) =>
+  COUNCIL_FIRST.map((first, column): Officeholder => {
+    const place = row * COUNCIL_FIRST.length + column + 1;
+    const name = `${first} ${last}`;
+    return {
+      ...holder(
+        person(
+          `01890000-0000-7000-8000-0000000003${String(place).padStart(2, '0')}`,
+          name.toLowerCase().replace(' ', '-'),
+          name,
+          place % 2 === 0 ? 'democratic' : 'republican',
+        ),
+        place % 3 === 0 ? '2021-01-01' : '2023-01-01',
+      ),
+      seatLabel: `District ${String(place)}`,
+      nameProof: READ_ON_THE_DAY,
+    };
+  }),
+);
+
+/** A council of 33 with 30 names read from one page on one day, and three seats with no name. */
+export const officeCouncil: OfficeViewModel = heldBy(COUNCIL, {
+  title: 'County Council',
+  seats: 33,
+  bodySize: 33,
+  seatsUpNext: 11,
+  holdersNotKnown: 3,
+  entrenched: null,
+});
+
+/** The day a name of a council was read: its rows are refreshed on three different days. */
+const readOn = (place: number): HolderName => ({
+  ...READ_ON_THE_DAY,
+  checkedAt: `2026-11-${['15', '14', '13'][place % 3] ?? '15'}T09:00:00.000Z`,
+});
+
+/** The council of thirty with votes and money on file for two of them. */
+export const officeCouncilFigures: OfficeViewModel = heldBy(
+  COUNCIL.map((each, place) => ({
+    ...each,
+    trackRecord: place < 2 ? TRACK_KNOWN : TRACK_NOT_KNOWN,
+  })),
+  { title: 'County Council', seats: 30, bodySize: 30, seatsUpNext: 10, entrenched: null },
+);
+
+/** The same council of 33, its names read from one page on three days. */
+export const officeCouncilDays: OfficeViewModel = heldBy(
+  COUNCIL.map((each, place) => ({ ...each, nameProof: readOn(place) })),
+  {
+    title: 'County Council',
+    seats: 33,
+    bodySize: 33,
+    seatsUpNext: 11,
+    holdersNotKnown: 3,
+    entrenched: null,
+  },
+);
+
+/** A board of six from one page: five names read on three days, and one past its target. */
+export const officeBoardDays: OfficeViewModel = heldBy(
+  COUNCIL.slice(0, 6).map((each, place) => ({
+    ...each,
+    nameProof: place === 3 ? READ_LONG_AGO : readOn(place),
+  })),
+  { title: 'County Board', seats: 6, bodySize: 6, seatsUpNext: 3, entrenched: null },
+);
+
+/**
+ * A council of seven: four names from one page, one from another, one with no source, one seat with
+ * no name, and a winner who does not sit yet.
+ */
+export const officeCouncilMixed: OfficeViewModel = heldBy(
+  COUNCIL.slice(0, 6).map((each, place) => ({
+    ...each,
+    nameProof:
+      place === 2
+        ? {
+            ...READ_LONG_AGO,
+            sourceUrl: 'https://moreau.example.test/about',
+            confidence: 'medium' as const,
+          }
+        : place === 4
+          ? null
+          : READ_ON_THE_DAY,
+  })),
+  {
+    title: 'County Council',
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    holdersNotKnown: 1,
+    entrenched: null,
+    incomingWinners: {
+      names: ['Fern Okafor'],
+      takesOfficeOn: '2027-01-05',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://results.example.test/fixture-wren-2026',
+      checkedAt: CHECKED_AT,
+    },
+  },
+);
 
 const RESULT_PAGE = 'https://results.example.test/fixture-wren-2026';
 const ELECTED = {

@@ -4860,6 +4860,12 @@
                 "checkedAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "sourceWithheld": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
                 }
               },
               "required": [
@@ -4891,6 +4897,12 @@
             "required": [
               "rule",
               "inputCount"
+            ]
+          },
+          "sourceWithheld": {
+            "type": "boolean",
+            "enum": [
+              true
             ]
           }
         },
@@ -5195,7 +5207,10 @@
             "type": "string"
           },
           "sourceUrl": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "quote": {
             "type": [
@@ -11650,6 +11665,9 @@
                     "null"
                   ]
                 },
+                "sourceWithheld": {
+                  "type": "boolean"
+                },
                 "confidence": {
                   "type": "string",
                   "enum": [
@@ -11679,6 +11697,7 @@
                 "relevance",
                 "quote",
                 "sourceUrl",
+                "sourceWithheld",
                 "confidence",
                 "checkedAt",
                 "issueIds"
@@ -12142,6 +12161,60 @@
                     }
                   }
                 },
+                "nameProof": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2048,
+                      "pattern": "^https:\\/\\/"
+                    },
+                    "confidence": {
+                      "$ref": "#/components/schemas/Confidence"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "stale": {
+                      "type": "boolean"
+                    },
+                    "derivedRule": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "result_cycle",
+                        "result_winner",
+                        "no_filing_after_close",
+                        "term_count",
+                        null
+                      ]
+                    },
+                    "sourceWithheld": {
+                      "type": "boolean"
+                    },
+                    "disputed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sourceUrl",
+                    "confidence",
+                    "checkedAt",
+                    "stale",
+                    "derivedRule",
+                    "sourceWithheld",
+                    "disputed"
+                  ]
+                },
                 "termEndedOn": {
                   "type": [
                     "string",
@@ -12253,6 +12326,7 @@
                 "since",
                 "termEnd",
                 "fieldMeta",
+                "nameProof",
                 "termEndedOn",
                 "until",
                 "seatUpNext",
@@ -12684,7 +12758,10 @@
                 "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               },
               "sourceUrl": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -14358,6 +14435,60 @@
                     }
                   }
                 },
+                "nameProof": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2048,
+                      "pattern": "^https:\\/\\/"
+                    },
+                    "confidence": {
+                      "$ref": "#/components/schemas/Confidence"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "stale": {
+                      "type": "boolean"
+                    },
+                    "derivedRule": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "result_cycle",
+                        "result_winner",
+                        "no_filing_after_close",
+                        "term_count",
+                        null
+                      ]
+                    },
+                    "sourceWithheld": {
+                      "type": "boolean"
+                    },
+                    "disputed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sourceUrl",
+                    "confidence",
+                    "checkedAt",
+                    "stale",
+                    "derivedRule",
+                    "sourceWithheld",
+                    "disputed"
+                  ]
+                },
                 "current": {
                   "type": "boolean"
                 },
@@ -14375,6 +14506,7 @@
                 "termEndedOn",
                 "governmentEndedOn",
                 "fieldMeta",
+                "nameProof",
                 "current",
                 "partyLabel"
               ]
@@ -20748,6 +20880,9 @@
               "integer",
               "null"
             ]
+          },
+          "incomplete": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -20755,7 +20890,8 @@
           "name",
           "relation",
           "years",
-          "votesCast"
+          "votesCast",
+          "incomplete"
         ]
       },
       "TrackRecordFunding": {

@@ -89,20 +89,31 @@ export type FieldMeta = {
   conflict: FieldMetaConflict[] | null;
   /** The value was worked out by a stated rule from `inputCount` sourced rows (D-942 O-A); absent when it was not. */
   derived?: FieldMetaDerived | undefined;
+  /** The value has a source, whose address is not sent because it holds personal data (D-084); absent otherwise. */
+  sourceWithheld?: true | undefined;
 };
 
 /** How a derived value was worked out: its rule and how many sourced rows it read (D-942 O-A). */
 export type FieldMetaDerived = { rule: DerivedRule; inputCount: number };
 
 /** One disagreeing source of a value (D-944). */
-export type FieldMetaConflict = { value: string; sourceUrl: string | null; checkedAt: string };
+export type FieldMetaConflict = {
+  value: string;
+  sourceUrl: string | null;
+  checkedAt: string;
+  /** As FieldMeta's. */
+  sourceWithheld?: true | undefined;
+};
 
 const HttpsSourceUrlSchema = z
   .string()
   .max(SOURCE_URL_MAX)
   .regex(/^https:\/\//);
 
-/** `FieldMeta` on the wire: `sourceUrl` and `quote` may be null only at `low` confidence (D-439). */
+/**
+ * `FieldMeta` on the wire: `sourceUrl` and `quote` may be null only at `low` confidence (D-439), and
+ * `sourceUrl` also where the source's address is withheld.
+ */
 export const FieldMetaSchema: z.ZodType<FieldMeta> = z
   .object({
     sourceUrl: HttpsSourceUrlSchema.nullable(),
@@ -119,6 +130,7 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
           value: z.string().max(500),
           sourceUrl: HttpsSourceUrlSchema.nullable(),
           checkedAt: InstantSchema,
+          sourceWithheld: z.literal(true).optional(),
         }),
       )
       .max(5)
@@ -129,13 +141,14 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
         inputCount: z.int().min(1).max(10),
       })
       .optional(),
+    sourceWithheld: z.literal(true).optional(),
   })
   .superRefine((meta, ctx) => {
     if (meta.confidence === 'low') {
       return;
     }
     for (const key of ['sourceUrl', 'quote'] as const) {
-      if (meta[key] === null) {
+      if (meta[key] === null && !(key === 'sourceUrl' && meta.sourceWithheld === true)) {
         ctx.addIssue({
           code: 'custom',
           path: [key],
@@ -146,6 +159,27 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
     }
   })
   .meta({ id: 'FieldMeta' });
+
+/**
+ * Where a holder's name was read (D-1140): the page, the day, how sure it is, and whether it was
+ * worked out or is disputed. It has no quote, and no key says that one is stored: a quote can hold
+ * the text of the page round the name. Of another source nothing is sent but that it differs.
+ */
+export const NameProofSchema = z.object({
+  sourceUrl: HttpsSourceUrlSchema.nullable(),
+  confidence: ConfidenceComponent,
+  checkedAt: InstantSchema,
+  /** Past the target of the holders at read time (PIPE-freshness, D-945); never stored. */
+  stale: z.boolean(),
+  /** The rule that worked the name out, such as from an election result; null where a page names the holder. */
+  derivedRule: z.enum(DERIVED_RULES).nullable(),
+  /** As FieldMeta's: there is a page, and its address is not sent. */
+  sourceWithheld: z.boolean(),
+  /** Another source names somebody else. */
+  disputed: z.boolean(),
+});
+
+export type NameProof = z.infer<typeof NameProofSchema>;
 
 /** The wire `fieldMeta` map, keyed by the camelCase field name; a null value has no entry (D-439). */
 export const FieldMetaWireMapSchema = z

@@ -218,7 +218,7 @@ export function eligibilityRow(
     case 'notSure':
       return { status: 'check', statusLabel: t('run:eligibility.notSure') };
     case undefined:
-      return check.quote === null && check.sourceUrl === null
+      return check.quote === null && check.sourceUrl === null && check.confidence === 'low'
         ? { status: 'unknown', statusLabel: t('run:eligibility.noSource') }
         : { status: 'check', statusLabel: t('run:eligibility.unanswered') };
   }

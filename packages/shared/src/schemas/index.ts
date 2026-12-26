@@ -8,6 +8,7 @@ export * from './web.ts';
 export * from './record-page-data.ts';
 export * from './admin-actions.ts';
 export * from './field-meta.ts';
+export * from './source-address.ts';
 export * from './civic.ts';
 export * from './offices.ts';
 export * from './explore.ts';

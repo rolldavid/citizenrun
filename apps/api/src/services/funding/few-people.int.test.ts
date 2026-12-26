@@ -1,6 +1,13 @@
 import type { Db } from '@citizenrun/db';
 import { moneySpendingLines, moneySpendingPayees } from '@citizenrun/db/records';
-import { insertMoneyCategoryBreakdown } from '@citizenrun/db/testing';
+import {
+  insertMoneyCategoryBreakdown,
+  insertMoneyPersonCycle,
+  insertMoneyScope,
+  insertOffice,
+  insertPerson,
+  insertRecordHold,
+} from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -449,6 +456,110 @@ describe('what fewer than five people gave', () => {
     expect(text).toContain('5000107');
     expect(text).not.toContain('averageCents');
     expect(text).not.toContain('"averageGiftCents":4');
+  });
+});
+
+describe("what a list says of a person's money", () => {
+  const FEW = { itemised: FEW_GAVE, small: 2_222_333, committees: 5_000_011, few: true };
+
+  beforeEach(async () => {
+    await insertWorkedExamples(db);
+    await turnFundingOn(testApp);
+  });
+
+  /** The money half of the person's track record, and the status of the office's own block. */
+  async function saidOf(personId: string, officeId = newId(), slug = 'fixture') {
+    resetRecordContextCache();
+    const now = testApp.deps.clock.now();
+    const ctx = await resolveRecordContext(testApp.deps, now);
+    const block = await buildWinPathMoney(testApp.deps, {
+      officeId,
+      state: 'ZZ',
+      officeTypeId: 'us-house',
+      level: 'federal',
+      publicPage: false,
+      now,
+      holdersUpNext: [{ personId, slug, name: 'Fixture', cashOnHandCents: null, cashAsOf: null }],
+    });
+    const track = (await trackRecordFunding(db, ctx, [personId])).get(personId);
+    return { status: track?.status, period: track?.period, block: block.status };
+  }
+
+  it('gifts of too few people: the total stands, and only what they gave is left out', async () => {
+    const p = await funded(FEW);
+    const said = await saidOf(p.person.id, p.officeId);
+    expect([said.status, said.block]).toEqual(['known', 'known']);
+    expect(said.period).toMatchObject({
+      raisedCents: FEW.itemised + FEW.small + FEW.committees,
+      smallDonorShareBp: null,
+      giftCount: null,
+      averageGiftCents: null,
+    });
+  });
+
+  it('figures held while a report is looked into: nothing is said, too few givers or not', async () => {
+    for (const few of [false, true]) {
+      const p = await funded({ ...FEW, few }, `fixture-held-${String(few)}`);
+      await insertRecordHold(db, {
+        targetType: 'finance_link',
+        targetKey: p.link.sourceKey,
+        personId: p.person.id,
+      });
+      expect(await saidOf(p.person.id, p.officeId), String(few)).toEqual({
+        status: 'off',
+        period: null,
+        block: 'not_shown',
+      });
+    }
+  });
+
+  it('a source that is switched off: nothing is said, too few givers or not', async () => {
+    const row = await insertPerson(db, { name: 'Fixture Filer' });
+    const person = { id: row.id, sourceKey: row.sourceKey };
+    const seat = await insertOffice(db, { state: 'WA', officeTypeId: 'state-senate' });
+    // Funding shows for nobody until the federal source is loaded: only a state's is on file here.
+    await insertMoneyScope(db, {
+      scope: 'WA',
+      officialHosts: ['money.example.test'],
+      stateSiteUrl: 'https://money.example.test/',
+      windowRule: 'latest_campaign',
+      ruleM: null,
+      cycles: [WORKED_CYCLE],
+      currentCycle: WORKED_CYCLE,
+    });
+    await insertMoneyPersonCycle(db, {
+      person,
+      scope: 'WA',
+      cycle: WORKED_CYCLE,
+      officeId: seat.id,
+      coverage: 'covered',
+      campaignReportFiled: true,
+      windowFrom: '2023-01-01',
+      windowTo: '2026-12-31',
+      totalReceiptsCents: FEW_GAVE,
+      individualItemisedCents: FEW_GAVE,
+    });
+    await insertMoneyCategoryBreakdown(db, {
+      person,
+      scope: 'WA',
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    expect((await saidOf(person.id)).status).toBe('known');
+    await db.execute(sql`delete from money_scopes where scope = 'federal'`);
+    expect(await saidOf(person.id)).toMatchObject({ status: 'off', period: null });
+  });
+
+  it('nothing on file: not known', async () => {
+    const nobody = await insertPerson(db, { name: 'Fixture Newcomer' });
+    expect(await saidOf(nobody.id)).toEqual({
+      status: 'not_known',
+      period: null,
+      block: 'not_known',
+    });
   });
 });
 

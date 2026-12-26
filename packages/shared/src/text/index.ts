@@ -6,7 +6,7 @@ export { officeHoursLines } from './office-hours.ts';
 export { partyLabel } from './party-label.ts';
 export { payMinimum, payMinimumSentence } from './pay-minimum.ts';
 export { reasonLabelKey } from './reason-label.ts';
-export { seatsNotKnown } from './seats-known.ts';
+export { holdersNotKnownText, seatsNotKnown } from './seats-known.ts';
 export { sentOrNull } from './sent-or-null.ts';
 export { formatUsPhone, normaliseUsPhone, usPhoneHref } from './us-phone.ts';
 export { winLineText, winPathSentences } from './win-path.ts';

@@ -31,7 +31,7 @@ export type PersonRecordScope = {
 };
 
 /** The office types whose fixed state is not null. */
-const FIXED_TYPES: readonly string[] = Object.entries(FIXED_STATE_BY_OFFICE_TYPE)
+export const FIXED_TYPES: readonly string[] = Object.entries(FIXED_STATE_BY_OFFICE_TYPE)
   .filter(([, state]) => state !== null)
   .map(([officeTypeId]) => officeTypeId);
 

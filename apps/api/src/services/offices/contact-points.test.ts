@@ -45,6 +45,14 @@ describe('the contact points of an office', () => {
     ).toEqual(plain([page]));
   });
 
+  it('leave out one whose address holds personal data, and never name the elections office by it', () => {
+    const held = { ...PHONE, sourceUrl: 'https://unit.example.test/?by=dale%40alder.example' };
+    expect(contactPointViews([PHONE, { ...held, desk: 'elections' }])).toEqual(plain([PHONE]));
+    // Held back at the nearest desk, it stands under the next one that has it.
+    const elections = { ...PHONE, desk: 'elections' };
+    expect(contactPointViews([held, elections])).toEqual(plain([elections]));
+  });
+
   /** Phones of the desks, one each, with a number of their own. */
   const phones = (desks: readonly string[], from = 3000): ContactPointRow[] =>
     desks.map((desk, at) => ({ ...PHONE, desk, value: `(336) 555-${String(from + at)}` }));

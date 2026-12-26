@@ -21,6 +21,7 @@ import { getI18n } from '@/lib/i18n';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
 import { color, size } from '@/ui/tokens';
@@ -128,6 +129,8 @@ vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
 
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
 const COMPACT = [390, 844] as const;
+/** Five days after the names of the fixtures were read. */
+const NOVEMBER = '2026-11-15T17:00:00.000Z';
 /** The roles of everything a person can press, tick, choose or type in. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 
@@ -275,7 +278,7 @@ describe('PersonScreenView', () => {
         openTab('filings');
         expect(root.isConnected ? root.textContent : '', name).not.toContain('{{');
         expect(
-          screen.getAllByTestId(/^person\.seat-/u).map((row) => row.getAttribute('data-testid')),
+          screen.queryAllByTestId(/^person\.seat-/u).map((row) => row.getAttribute('data-testid')),
           name,
         ).toEqual(vm.data.seats.map((each) => `person.seat-${each.seat.office.slug}`));
       }
@@ -284,7 +287,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(56);
+    expect(Object.keys(FIXTURES)).toHaveLength(62);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -319,7 +322,8 @@ describe('PersonScreenView', () => {
     expect(website.textContent).toBe('carolwynn.example');
     expect(nameOf(website)).toBe('carolwynn.example, opens in your browser');
     expect(website.getAttribute('href')).toBe('https://carolwynn.example');
-    // The back button, the menu, the office twice and the website: nothing else can be pressed.
+    // The back button, the menu, the office twice and the website: nothing else can be pressed. The
+    // office's row stands above the posts.
     expect(controls().map((each) => each.getAttribute('data-testid'))).toEqual([
       'shell.app-bar-back',
       'person.more-bar',
@@ -337,9 +341,10 @@ describe('PersonScreenView', () => {
     openTab('filings');
     expect(sectionHeadings()).toEqual(['Facts', 'Offices held']);
     expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer · since 2019',
+      'County Treasurer. Fixture Wren County',
       'Deputy Treasurer. Until 2018',
     ]);
+    expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
     expect(screen.queryByTestId('person.timeline')).toBeNull();
   });
 
@@ -713,19 +718,55 @@ describe('PersonScreenView', () => {
     vi.useRealTimers();
   });
 
-  it('what no source gives is the dashed tag in its tile, and a seat row says its term', () => {
+  it('what no source gives is the dashed tag in its tile', () => {
     setViewport(...COMPACT);
     draw(fixtures.personOfficeholder);
     openTab('filings');
     expect(screen.getByTestId('person.facts-termEnds').textContent).toMatch(/not known yet/iu);
     expect(screen.getByTestId('person.facts-nextElection').textContent).toMatch(/not known yet/iu);
+  });
+
+  it('the filings say the dates of a term once, in the facts, and the row of the office its place', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personTermEnds);
+      openTab('filings');
+      const page = screen.getByRole('tabpanel').textContent;
+      expect(page.match(/2019/gu)).toHaveLength(1);
+      expect(page.match(/Jan 4, 2027/gu)).toHaveLength(1);
+      expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
+      expect(screen.getByTestId('person.facts-termEnds').textContent).toContain('Jan 4, 2027');
+      expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
+        'County Treasurer. Fixture Wren County',
+        'Deputy Treasurer. Until 2018',
+      ]);
+      // The office is not said twice in a row either.
+      expect(screen.queryByTestId('person.office-row')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('beside the filings the row of the office held says its place, and no date again', () => {
+    setViewport(...EXPANDED);
+    for (const [vm, day] of [
+      [fixtures.personTermEnded, 'Oct 31, 2026'],
+      [fixtures.personTermEnds, 'Jan 4, 2027'],
+    ] as const) {
+      draw(vm);
+      expect(screen.getByTestId('person.office-row').textContent).toContain(day);
+      openTab('filings');
+      expect(document.body.textContent.split(day), day).toHaveLength(2);
+      expect(nameOf(screen.getByTestId('person.office-row'))).toBe(
+        'County Treasurer. Fixture Wren County',
+      );
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('the row of the office held says its term, and is never cut', () => {
+    setViewport(...COMPACT);
     draw(fixtures.personTermEnds);
-    openTab('filings');
-    expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer · since 2019, term ends Jan 4, 2027',
-      'Deputy Treasurer. Until 2018',
-    ]);
-    const row = screen.getByTestId('person.seat-county-treasurer-wren');
+    const row = screen.getByTestId('person.office-row');
     expect(within(row).getByText('County Treasurer')).toBeTruthy();
     const term = within(row).getByText('Since 2019 · term ends Jan 4, 2027');
     // The term wraps on a phone: nothing cuts it at one line.
@@ -763,9 +804,8 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     draw(vm);
     openTab('filings');
-    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
-      'Oct 31, 2026',
-    );
+    // The day stands once: in the facts while the holder is named, else in the row of the seat.
+    expect(screen.getByRole('tabpanel').textContent.match(/Oct 31, 2026/gu)).toHaveLength(1);
     const source = screen.getByTestId('person.term-source-county-treasurer-wren');
     expect(nameOf(source)).toContain('wrencounty.example');
     fireEvent.click(source);
@@ -845,6 +885,88 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
+  it.each([
+    ['read in time', fixtures.personNameChecked, 'wrencounty.example. Checked Nov 10.', null],
+    [
+      'read too long ago',
+      fixtures.personNameAged,
+      'wrencounty.example. Last confirmed Oct 12.',
+      'Last confirmed Oct 12, 2026, not confirmed since',
+    ],
+    [
+      'read on the current day of the office',
+      fixtures.personNameChecked,
+      'wrencounty.example. Checked today.',
+      null,
+      '2026-11-10T17:00:00.000Z',
+    ],
+  ])('the seat held says where the name was read, %s', (_name, vm, line, aged, now = NOVEMBER) => {
+    setViewport(...COMPACT);
+    cleanup();
+    renderWithProviders(
+      <NowOverrideContext.Provider value={new Date(now)}>
+        <PersonScreenView vm={vm} />
+      </NowOverrideContext.Provider>,
+    );
+    // Under the office on the page as it opens, and under the seat once the filings are open: once each.
+    for (const open of [false, true]) {
+      if (open) openTab('filings');
+      const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+      expect(nameOf(source)).toBe(line);
+      expect(screen.getAllByTestId(/^person\.term-source-/u)).toHaveLength(1);
+      fireEvent.click(source);
+      const sheet = screen.getByTestId('common.field-proof-sheet');
+      expect(sheet.textContent).toContain('Holds this office');
+      expect(sheet.textContent).toContain('High confidence');
+      if (aged !== null) expect(sheet.textContent).toContain(aged);
+    }
+  });
+
+  it('a name another source disputes says so under the office, before the sheet is opened', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personNameDisputed);
+    for (const open of [false, true]) {
+      if (open) openTab('filings');
+      const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+      expect(nameOf(source)).toBe(
+        'Sources differ on who holds this office. wrencounty.example. Checked Nov 10.',
+      );
+    }
+    draw(fixtures.personNameChecked);
+    expect(document.body.textContent).not.toContain('Sources differ');
+  });
+
+  it('a name worked out from a result is not said to be read from a page that names the holder', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personNameResult);
+    const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+    expect(nameOf(source)).toBe('From the election result. Checked Nov 10.');
+    fireEvent.click(source);
+    const sheet = screen.getByTestId('common.field-proof-sheet').textContent;
+    expect(sheet).toContain('Worked out from an election result.');
+    expect(sheet).toContain('Named as the winner');
+    expect(sheet).not.toContain('Named as the holder');
+  });
+
+  it('a seat whose office has no zone on file never says that its name was read today', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personNameChecked;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const seats = vm.data.seats.map((each) => ({
+      ...each,
+      seat: { ...each.seat, timezone: null },
+    }));
+    cleanup();
+    renderWithProviders(
+      <NowOverrideContext.Provider value={new Date('2026-11-10T17:00:00.000Z')}>
+        <PersonScreenView vm={{ ...vm, data: { ...vm.data, seats } }} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(nameOf(screen.getByTestId('person.term-source-county-treasurer-wren'))).toBe(
+      'wrencounty.example. Checked Nov 10.',
+    );
+  });
+
   it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {
     setViewport(...COMPACT);
     const vm = fixtures.personOfficeholder;
@@ -876,6 +998,7 @@ describe('PersonScreenView', () => {
     for (const seat of person.seats) {
       Reflect.deleteProperty(seat, 'termEndedOn');
       Reflect.deleteProperty(seat, 'timezone');
+      Reflect.deleteProperty(seat, 'nameProof');
       Reflect.deleteProperty(seat, 'fieldMeta');
     }
     expect(read()).toBe(before);
@@ -992,6 +1115,40 @@ describe('PersonScreenView', () => {
     }
   });
 
+  it('the office stands above the posts and its proof with it, and beside them at expanded', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const { posts } = dataOf(fixtures.personPosts);
+      draw({
+        status: 'ready',
+        refreshing: false,
+        stale: false,
+        data: { ...dataOf(fixtures.personNameChecked), posts },
+      });
+      const rows = screen.getAllByTestId('person.office-row');
+      const sources = screen.getAllByTestId('person.term-source-county-treasurer-wren');
+      expect(rows).toHaveLength(1);
+      expect(sources).toHaveLength(1);
+      const [row] = rows;
+      const [source] = sources;
+      const tabs = screen.getByTestId('person.tab-posts');
+      if (row === undefined || source === undefined) throw new Error('the office is drawn');
+      const follows = (first: Element, next: Element): boolean =>
+        (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      expect(row.closest('[data-testid="person.aside"]') !== null).toBe(viewport === EXPANDED);
+      expect(follows(row, source)).toBe(true);
+      if (viewport !== EXPANDED) {
+        expect(follows(tabs, row)).toBe(true);
+      }
+      if (viewport === COMPACT) {
+        const [cell] = gridAt(PHONE_GRID).querySelectorAll('[data-cell]');
+        if (cell === undefined) throw new Error('the grid has posts');
+        expect(follows(source, cell)).toBe(true);
+      }
+    }
+    setViewport(...COMPACT);
+  });
+
   it('the district, the office and where the page came from stand beside the tabs or under them', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -1007,7 +1164,10 @@ describe('PersonScreenView', () => {
       const row = screen.getByTestId('person.office-row');
       const map = screen.getByTestId('person.mini-map');
       expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
-      expect(map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      // Beside the page the office is under its map; elsewhere it stands above what the tab shows.
+      expect((map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
+        viewport === EXPANDED,
+      );
       openTab('filings');
       // Under the tabs below expanded; the header says there where the page came from.
       const header = screen.getByTestId('person.header');
@@ -1160,6 +1320,24 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.header')).toBeNull();
     // One busy indicator is announced; the other blocks are out of a screen reader's way.
     expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
+  });
+
+  it('loading keeps the place of the office over the posts where no column stands beside them', () => {
+    for (const [viewport, held] of [
+      [COMPACT, true],
+      [MEDIUM, true],
+      [EXPANDED, false],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      cleanup();
+      draw(fixtures.personLoading);
+      const place = screen.queryByTestId('person.loading-over-posts');
+      expect(place !== null, String(viewport[0])).toBe(held);
+      if (place === null) continue;
+      expect(place.getAttribute('aria-hidden')).toBe('true');
+      const grid = screen.getByTestId('person.post-grid');
+      expect(place.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    }
   });
 });
 

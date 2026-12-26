@@ -977,6 +977,31 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.incoming-1')).toBeNull();
   });
 
+  it('a council of thirty names its source once, and three seats with no name in one line', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeCouncil);
+    expect(screen.queryAllByTestId('office.holder-term')).toHaveLength(0);
+    const lines = screen.getAllByTestId(/^office\.holder-sources-/u);
+    expect(lines).toHaveLength(1);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      '3 holders not known yet',
+    );
+    fireEvent.click(lines[0] as HTMLElement);
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(within(sheet).getByRole('heading', { name: '30 people' })).toBeTruthy();
+    expect(within(sheet).getAllByTestId(/^office\.proof-sheet-source-\d+$/u)).toHaveLength(1);
+
+    // A winner who does not sit yet stands apart from the seat nobody is known to hold.
+    draw(fixtures.officeCouncilMixed);
+    expect(screen.getAllByTestId('office.holder-term')).toHaveLength(1);
+    expect(screen.getByTestId('office.incoming-1').textContent).toContain(
+      'Elected, term begins on Jan 5, 2027',
+    );
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      '1 holder not known yet',
+    );
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);
@@ -992,15 +1017,13 @@ describe('OfficeScreenView', () => {
 
     draw(fixtures.officeHoldersNotKnown);
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 2 seats is not known yet.',
+      '2 holders not known yet',
     );
     expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
 
     // With nobody listed the block still stands, and says so; nobody is there to be entrenched.
     draw(fixtures.officeNobodyKnown);
-    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 1 seat is not known yet.',
-    );
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe('Holder not known yet');
     expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
 
     // An office with neither link has no block for them.
@@ -2887,11 +2910,11 @@ describe('the office in depth', () => {
 
       draw(fixtures.officeStaleFacts);
       expect(screen.queryByTestId('office.notice-party-seat')).toBeNull();
-      // A stale value keeps its value; one caption says when it was checked.
+      // A stale value keeps its value; one caption says when it was last confirmed.
       const pay = screen.getByTestId('office.proof-open-pay');
-      expect(nameOf(pay)).toBe('Pay a year: $52,900. Checked Mar 2.');
+      expect(nameOf(pay)).toBe('Pay a year: $52,900. Last confirmed Mar 2.');
       expect(pay.textContent).toContain('$52,900');
-      expect(pay.textContent).toContain('Checked Mar 2.');
+      expect(pay.textContent).toContain('Last confirmed Mar 2.');
       expect(nameOf(screen.getByTestId('office.source-link-pay-1'))).toContain(
         'Some facts are out of date ·',
       );
@@ -4410,6 +4433,35 @@ describe('track records and outside spending on the office page', () => {
     setViewport(...COMPACT);
   });
 
+  it('a board shows the figures it has, and says once of how many it has none', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeCouncilFigures);
+      const strips = screen.getAllByTestId(TRACK);
+      expect(strips).toHaveLength(2);
+      for (const strip of strips) {
+        expect(strip.textContent).toMatch(/Recorded votes.*Raised/u);
+        expect(strip.textContent).not.toMatch(/not known yet/iu);
+      }
+      const gaps = screen.getAllByTestId('office.holder-gaps');
+      expect(gaps.map((line) => line.textContent)).toEqual([
+        'Recorded votes and campaign money of 28 holders not known yet',
+      ]);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('a single holder nothing is known of has one line and no empty figures', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeNameResult);
+    expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    // Her campaign cash is on record, so nothing under it says that her money is not known.
+    expect(screen.getByTestId('office.field-cashOnHandCents')).toBeTruthy();
+    expect(screen.getByTestId('office.holder-gaps').textContent).toBe(
+      'Recorded votes not known yet',
+    );
+  });
+
   it('an answer from before the fields, or with them off, draws none', () => {
     setViewport(...COMPACT);
     const data = dataOf(fixtures.officeRaceOutside);
@@ -4436,6 +4488,7 @@ describe('track records and outside spending on the office page', () => {
       },
     });
     expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    expect(screen.queryByTestId('office.holder-gaps')).toBeNull();
     expect(screen.queryByTestId(RACE)).toBeNull();
     // With no figures over it the line says what is on record.
     const pointers = screen.getAllByTestId('office.funding-pointer');

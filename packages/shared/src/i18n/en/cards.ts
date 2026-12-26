@@ -192,10 +192,13 @@ export const cards = {
   source: {
     pay: 'Pay: {{publisher}}, {{date}}.',
     payLow: 'Pay: low confidence, {{date}}.',
+    payChecked: 'Pay: checked {{date}}.',
     payLaw: 'Pay law: {{publisher}}, {{date}}.',
     payLawLow: 'Pay law: low confidence, {{date}}.',
+    payLawChecked: 'Pay law: checked {{date}}.',
     filing: 'Filing: {{publisher}}, {{date}}.',
     filingLow: 'Filing: low confidence, {{date}}.',
+    filingChecked: 'Filing: checked {{date}}.',
     votesResults: 'Votes: past election results.',
     votesEstimate: 'Votes: estimate from population.',
     lastElection: 'Last election: {{publisher}}, {{year}}.',

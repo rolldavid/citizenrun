@@ -307,15 +307,10 @@ describe('buildWinPathMoney', () => {
       ).get(o.id);
     expect((await line())?.totalReceiptsCents).toBe(152_000_000);
     await insertRecordHold(db, { targetType: 'finance_link', targetKey: key, personId: p.id });
-    expect(await line()).toBeNull();
+    // The figures are on file and kept back: nothing is said, and never that they are not known.
+    expect(await line()).toBeUndefined();
     const part = await buildWinPathMoney(testApp.deps, input(o, 'us-house', [holder]));
-    expect(part.holders[0]?.kinds).toMatchObject({
-      totalReceiptsCents: null,
-      smallDonorsCents: null,
-      itemisedIndividualsCents: null,
-      committees: [],
-      partyCents: null,
-    });
+    expect(part).toMatchObject({ status: 'not_shown', holders: [] });
   });
 
   it('industries from the category breakdowns, top three by share', async () => {

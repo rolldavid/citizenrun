@@ -13,7 +13,9 @@ import {
   partyLabel,
   payMinimum,
   payMinimumSentence,
+  holdersNotKnownText,
   seatsNotKnown,
+  termRunOut,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -301,14 +303,12 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
  */
 function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
   const ended = detail.ended !== null;
-  const notKnown = ended ? 0 : detail.holdersNotKnown;
+  const notKnown = holdersNotKnownText(detail, ended ? 0 : detail.holdersNotKnown, t);
   const parts = [...names];
-  if (names.length === 0) {
-    parts.push(
-      notKnown > 0 ? t('office:publicPage.holderNotKnown') : t('office:publicPage.noneListed'),
-    );
-  } else if (notKnown > 0) {
-    parts.push(t('office:publicPage.holdersNotKnown', { count: notKnown }));
+  if (notKnown !== null) {
+    parts.push(notKnown);
+  } else if (names.length === 0) {
+    parts.push(t('office:publicPage.noneListed'));
   }
   const holders = parts.join(', ');
   if (!seatsNotKnown(detail)) {
@@ -319,12 +319,32 @@ function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunctio
   return `${holders}${holders.endsWith('.') ? '' : '.'} ${seats}`;
 }
 
+/** A holder's name, with what is known of a term that is over: its mark, or the day it ran to. */
+function holderText(
+  holder: OfficeDetail['officeholders'][number],
+  detail: OfficeDetail,
+  t: TFunction,
+  now: Date,
+): string {
+  const { name } = holder.person;
+  if (holder.termEndedOn !== null) {
+    return t('office:publicPage.holderTermEnded', { name });
+  }
+  const ran = termRunOut(holder, detail.jurisdiction.timezone, now);
+  if (ran === null) {
+    return name;
+  }
+  return ran.on === null
+    ? t('office:publicPage.holderLastKnown', { name })
+    : t('office:publicPage.holderTermRan', { name, date: formatDate(ran.on, LOCALE, 'medium') });
+}
+
 /**
  * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
  * candidates are people from public records; no user is ever named here (INV-56). An office whose
  * government has ended has one: who held it last (D-1111).
  */
-export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   if (detail.ended !== null) {
     // Nothing of a run is offered for a government that has ended: who held the office is what stays.
     return [
@@ -340,11 +360,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
       },
     ];
   }
-  const holders = detail.officeholders.map(({ person, termEndedOn }) =>
-    termEndedOn === null
-      ? person.name
-      : t('office:publicPage.holderTermEnded', { name: person.name }),
-  );
+  const holders = detail.officeholders.map((holder) => holderText(holder, detail, t, now));
   const candidates = detail.candidates.map((candidacy) =>
     candidateLine(candidacy.person.name, candidacy.status, t),
   );

@@ -20,7 +20,7 @@ import type {
   RunPlanStep,
   WinPath,
 } from './civic.ts';
-import type { FieldMeta } from './common.ts';
+import type { FieldMeta, NameProof } from './common.ts';
 import type { UserSummary } from './users.ts';
 
 // Made-up civic rows and users for the shape tests: the jurisdiction is a fixture in the state ZZ and
@@ -864,6 +864,17 @@ const HOLDER_PROOF: FieldMeta = {
   conflict: null,
 };
 
+// Where the holder's name was read: no quote is ever part of it (D-1140).
+const NAME_PROOF: NameProof = {
+  sourceUrl: 'https://example.test/fixture-roster',
+  confidence: 'high',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  stale: true,
+  derivedRule: null,
+  sourceWithheld: false,
+  disputed: false,
+};
+
 // The term end disagrees with a second source, which is kept beside it (D-944).
 const TERM_END_PROOF: FieldMeta = {
   ...HOLDER_PROOF,
@@ -978,6 +989,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
       termEndedOn: null,
       governmentEndedOn: null,
       fieldMeta: {},
+      nameProof: null,
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
     },
@@ -1071,6 +1083,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       termEnd: '2027-01-04',
       termEndedOn: null,
       fieldMeta: { since: HOLDER_PROOF, termEnd: TERM_END_PROOF },
+      nameProof: NAME_PROOF,
       seatUpNext: null,
       termLimited: null,
       notRunning: null,

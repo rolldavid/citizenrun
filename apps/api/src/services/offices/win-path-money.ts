@@ -446,6 +446,10 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
     };
   });
   const known = moneyHolders.some(({ kinds }) => kinds !== null && hasFigure(kinds));
+  if (!known && periods.some((period) => disputed.held(period.row))) {
+    // Figures kept back while a report is looked into are on file, so "not known" is untrue of them.
+    return NOT_SHOWN;
+  }
   return {
     status: known ? 'known' : 'not_known',
     holders: moneyHolders,
@@ -495,9 +499,12 @@ export const buildWinLineMoney: BuildWinLineMoney = async (deps, input) => {
     ),
     winMoneyScopeSites(db, stateScopes),
   ]);
-  const { byPerson } = await cyclesByPerson(db, rows.cycles);
+  const { byPerson, disputed } = await cyclesByPerson(db, rows.cycles);
   for (const office of shown) {
     const row = defaultRowOf(byPerson.get(`${office.holder.personId}|${office.scope}`) ?? []);
+    if (row !== null && disputed.held(row)) {
+      continue;
+    }
     items.set(
       office.officeId,
       row === null

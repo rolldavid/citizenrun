@@ -1,5 +1,5 @@
 import type { S3Client } from '@aws-sdk/client-s3';
-import { isProfileOnlyLicense, shareAlikeLicense } from '@citizenrun/shared';
+import { isProfileOnlyLicense, sendableAddress, shareAlikeLicense } from '@citizenrun/shared';
 import type { Media, MessageMediaJson, MessagePhoto, ProfilePhoto } from '@citizenrun/shared';
 import { mediaUrl } from '@citizenrun/shared/storage';
 
@@ -54,7 +54,8 @@ export async function toPersonPhoto(
 
 /**
  * The photo of a person's own page where its licence keeps it there; null for every other licence.
- * A share-alike photo is shown with its credit, its licence and its source or not at all (D-333).
+ * A share-alike photo is shown with its credit, its licence and its source or not at all (D-333), so
+ * not where its source's address holds personal data (D-084).
  */
 export async function toProfilePhoto(
   row: PersonPhotoRow & { photoCredit: string | null; photoSourceUrl: string | null },
@@ -62,7 +63,8 @@ export async function toProfilePhoto(
   now: Date,
 ): Promise<ProfilePhoto | null> {
   const license = shareAlikeLicense(row.photoLicense);
-  if (license === null || row.photoCredit === null || row.photoSourceUrl === null) {
+  const sourceUrl = sendableAddress(row.photoSourceUrl);
+  if (license === null || row.photoCredit === null || sourceUrl === null) {
     return null;
   }
   const photo = await personPhotoMedia(row, media, now);
@@ -74,7 +76,7 @@ export async function toProfilePhoto(
         licenseId: license.id,
         licenseName: license.name,
         licenseUrl: license.url,
-        sourceUrl: row.photoSourceUrl,
+        sourceUrl,
       };
 }
 

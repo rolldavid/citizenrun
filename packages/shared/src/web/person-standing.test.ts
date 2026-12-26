@@ -111,6 +111,21 @@ describe('personStanding', () => {
     }
   });
 
+  it('a seat past its last day without the mark has run out, and is not said to be held', () => {
+    const standing = (over: object, now = AFTER) =>
+      personStanding(
+        { candidacies: [], seats: [{ ...seat(), termEnd: '2026-10-31', ...over }] },
+        now,
+      );
+    const ran = { status: 'term_ran', office: 'held', race: null, ranTo: '2026-10-31' };
+    expect(standing({})).toEqual(ran);
+    expect(standing({}, BEFORE).status).toBe('holds');
+    expect(standing({ termEndedOn: '2026-10-31' }).status).toBe('term_ended');
+    // The day is the office's own: 02:00 UTC on November 1 is October 31 in New York.
+    const night = new Date('2026-11-01T02:00:00.000Z');
+    expect(standing({ timezone: 'America/New_York' }, night).status).toBe('holds');
+  });
+
   it('a seat whose term ended is not said to be held, and a former seat is not read', () => {
     const ended = { candidacies: [], seats: [seat('held', '2026-01-04')] };
     expect(personStanding(ended, AFTER).status).toBe('term_ended');

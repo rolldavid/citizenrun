@@ -1,5 +1,11 @@
 import type { Db } from '@citizenrun/db';
-import { daysUntil, displayPersonName, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import {
+  daysUntil,
+  displayPersonName,
+  parseSafeUrl,
+  sendableAddress,
+  SOURCE_URL_MAX,
+} from '@citizenrun/shared';
 import type {
   NicknamePairs,
   OfficeDetail,
@@ -124,7 +130,7 @@ export function incomingWinnersOf(input: {
     names,
     takesOfficeOn: result.takesOfficeOn,
     electionDate: result.electionDate,
-    sourceUrl: parseSafeUrl(result.sourceUrl ?? '', SOURCE_URL_MAX)?.url ?? null,
+    sourceUrl: sendableAddress(parseSafeUrl(result.sourceUrl ?? '', SOURCE_URL_MAX)?.url ?? null),
     checkedAt: result.checkedAt,
   };
 }

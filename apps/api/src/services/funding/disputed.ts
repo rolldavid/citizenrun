@@ -15,6 +15,8 @@ export type DisputedPeriods = {
   figures: (p: PeriodKey) => boolean;
   /** True when its outside spending is not shown either. */
   outside: (p: PeriodKey) => boolean;
+  /** True when the figures are kept back while a report is looked into, not withdrawn. */
+  held: (p: PeriodKey) => boolean;
   /** What of the period's figures is left out because too few people gave. */
   fewGivers: (p: PeriodKey & PeriodFigures) => FewGivers;
 };
@@ -37,7 +39,9 @@ export async function loadDisputedPeriods(
     }
   }
   const outside = new Set(rows.filter((row) => row.outside).map(periodKeyOf));
+  const held = new Set(rows.filter((row) => row.held).map(periodKeyOf));
   return {
+    held: (p) => held.has(periodKeyOf(p)),
     figures: (p) => figures.has(periodKeyOf(p)),
     outside: (p) => outside.has(periodKeyOf(p)),
     fewGivers: (p) => fewGiversOf(p, counted.get(periodKeyOf(p)) ?? null),

@@ -23,11 +23,11 @@ export type FieldProofProps = {
   sources: readonly {
     /** The source's host, or the words that say a default has no source yet. */
     publisher: string;
-    /** An https address; null only for a low-confidence default, which names no source. */
+    /** An https address; null for a default, which names no source, and where the address is kept back. */
     url: string | null;
     /** The exact text the value was read from. */
     quote: string | null;
-    /** "Checked Nov 9, 2026". */
+    /** "Checked Nov 9, 2026"; past its target "Last confirmed Nov 9, 2026, not confirmed since". */
     checked: string;
     /** For a disputed field, what this source says; null otherwise. */
     value: string | null;
@@ -44,7 +44,7 @@ export type FieldProofProps = {
   ruleCitation: string | null;
   /** "These sources disagree. We show both until one is corrected."; null when they agree. */
   disputed: string | null;
-  /** How old the value is against its target (D-945); null when it is fresh. */
+  /** How old a value past its target is, where no source of it stands below to say so (D-945); else null. */
   stale: string | null;
   /** Kept for the pages that bind it. The publisher is an outside link and opens itself. */
   onOpenSource?: (url: string) => void;

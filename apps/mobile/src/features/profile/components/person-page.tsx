@@ -1,5 +1,6 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
@@ -17,7 +18,7 @@ import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-m
 import type { PostCell } from '@/features/profile/view-models/user-profile.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
-import { useNow } from '@/lib/now';
+import { nextDayIn, useNow } from '@/lib/now';
 import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { CandidateHeader } from '@/ui/components/candidate-header';
@@ -43,6 +44,7 @@ import { PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
+import { PersonOffice } from './person-office';
 import { PersonPhoto } from './person-photo';
 import { PersonTabs, personTabsOf } from './person-tabs';
 import type { PersonTab } from './person-tabs';
@@ -62,6 +64,7 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // The tag's holder stands where the tag itself would.
 const TAG: ViewStyle = { alignSelf: 'center' };
 const TRACK: ViewStyle = { marginTop: space.x4 };
+const OFFICE: ViewStyle = { paddingBottom: space.x4 };
 const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
 /** A handle as it is written. */
@@ -134,16 +137,25 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
  * say under it and the person's votes and money in two figures, then its sections as tabs. Posts are the ones that tag the person, as every
  * profile's grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings and the offices held. Beside the tabs at expanded, and under them
- * elsewhere, stand the district, the office and where the page came from. One sheet shows the
+ * facts with their footings and the offices held. Beside the tabs at expanded stand the district,
+ * the office and where the page came from; elsewhere the office stands under the tabs, above what
+ * they show, and the district at the page's end. One sheet shows the
  * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
  * (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
   const locale = usePersonLocale();
-  const now = useNow();
-  const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
+  // Whoever holds an office has their days of proof by its clock, so "today" ends when its day does
+  // (D-1140). Without one, or with no zone on file for it, the page never says today.
+  const seat = vm.data.seats.find((each) => each.seat.current)?.seat;
+  const zone = seat === undefined ? null : sentOrNull(seat.timezone);
+  const nextDay = useCallback(
+    (from: Date): Date | null => (zone === null ? null : nextDayIn(zone, from)),
+    [zone],
+  );
+  const now = useNow(nextDay);
+  const ctx = useMemo<PresentCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
   const expanded = layout.breakpoint === 'expanded';
@@ -204,6 +216,8 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       // Under the posts it moves from the loading page to the grid's end.
       settling={!expanded && tab === 'posts' && posts.status === 'loading'}
       stale={stale}
+      bind={bind}
+      onOpenProof={setProof}
       t={t}
       ctx={ctx}
     />
@@ -263,6 +277,19 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         }}
         t={t}
       />
+      {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
+      {expanded || tab === 'filings' ? null : (
+        <View style={OFFICE}>
+          <PersonOffice
+            data={data}
+            besideFilings={false}
+            bind={bind}
+            onOpenProof={setProof}
+            t={t}
+            ctx={ctx}
+          />
+        </View>
+      )}
     </View>
   );
 

@@ -173,6 +173,32 @@ describe('a term that ended with no successor on file', () => {
     expect(subtitleOf(read.personPage)).toContain(` (${MARK})`);
   });
 
+  it('past the last day with no mark on file: the pages say the day and not that the office is held', async () => {
+    const held = await seat({ termEndedOn: null });
+    await testApp.deps.db.execute(
+      sql`update officeholders set field_meta = ${JSON.stringify({ term_end: PROOF })}::jsonb
+          where person_id = ${held.personId}::uuid`,
+    );
+    const said = 'term ran to Jan 4, 2027';
+    const before = await readAt(`2027-01-04${NOON}`, held);
+    expect(before.personPage).toContain('holds the office of');
+    expect(before.officePage).not.toContain(said);
+    const read = await readAt(`2027-01-05${NOON}`, held);
+    // The mark is the source's to make: the answer sends none.
+    expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now())).toMatchObject({
+      status: 'term_ran',
+      office: { id: held.officeId },
+    });
+    expect(read.officePage).toContain(`${NAME} (${said})`);
+    expect(subtitleOf(read.personPage)).toContain(` (${said})`);
+    expect(read.personPage).toContain('Term ran to Jan 4, 2027.');
+    for (const page of [read.officePage, read.personPage]) {
+      expect(page).not.toContain('holds the office of');
+      expect(page).not.toContain(MARK);
+    }
+  });
+
   it('day 91: who holds the seat is not known, and nothing names the last holder', async () => {
     const held = await seat();
     const read = await readAt(`2027-04-05T16:00:00.000Z`, held);
@@ -193,7 +219,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.featured).toBeNull();
     expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
-    expect(read.officePage).toContain('Not known yet');
+    expect(read.officePage).toContain('Holder not known yet');
     expect(read.personPage).not.toContain('holds the office of');
     expect(subtitleOf(read.personPage)).toBe('');
   });

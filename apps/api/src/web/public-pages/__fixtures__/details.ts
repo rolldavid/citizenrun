@@ -308,6 +308,7 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
+    nameProof: null,
     seatUpNext: null,
     termLimited: null,
     notRunning: null,

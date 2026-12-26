@@ -7,9 +7,11 @@ import {
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
+  addressOf,
   FieldMetaRowSchema,
   holdersUpNext,
   localDateTimeIn,
+  sendableAddress,
   WIN_MONEY_HOLDERS,
 } from '@citizenrun/shared';
 import type {
@@ -24,7 +26,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
-import { recordSectionsOf } from '../records/section-gate.ts';
+import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
 import {
   civicReadContextOf,
@@ -36,6 +38,7 @@ import {
   loadResultViews,
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
+import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { personPositions } from '../people/positions.ts';
 import {
@@ -47,7 +50,12 @@ import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
-import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
+import {
+  buildOfficeDetail,
+  holderNameProof,
+  officeholderFieldMeta,
+  seatsWithHolderNotKnown,
+} from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
@@ -79,6 +87,11 @@ type DetailRead = OfficeDetailRow & {
   districtPopulationMeta: unknown;
   jurisdictionPopulation: number | null;
   jurisdictionPopulationMeta: unknown;
+  /**
+   * Another office in force of the same type and government that is not an office of one person: the
+   * two may fill the seats of one body (D-1140).
+   */
+  sharesBody: boolean;
 };
 
 /**
@@ -122,7 +135,12 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                d.population as "districtPopulation",
                d.field_meta -> 'population' as "districtPopulationMeta",
                j.population as "jurisdictionPopulation",
-               j.field_meta -> 'population' as "jurisdictionPopulationMeta"
+               j.field_meta -> 'population' as "jurisdictionPopulationMeta",
+               exists (select 1 from offices sib
+                       where sib.jurisdiction_id = o.jurisdiction_id
+                         and sib.office_type_id = o.office_type_id
+                         and sib.id <> o.id and sib.retired_at is null
+                         and (sib.seats <> 1 or sib.body_size is distinct from 1)) as "sharesBody"
         from offices o
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -176,7 +194,7 @@ function populationSourceOf(stored: unknown, ctx: CivicReadContext): string | nu
 
 async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['powers']> {
   // index: office_powers_pkey (office prefix), powers_pkey, issue_powers_power
-  return db.execute<OfficeDetail['powers'][number]>(
+  const rows = await db.execute<Omit<OfficeDetail['powers'][number], 'sourceWithheld'>>(
     sql`select op.power_id as "powerId",
                p.name,
                p.description,
@@ -195,6 +213,10 @@ async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['power
         order by op.relevance desc, p.name`,
     'objects',
   );
+  return rows.map((row) => {
+    const { sourceUrl, sourceWithheld = false } = addressOf(row.sourceUrl);
+    return { ...row, sourceUrl, sourceWithheld };
+  });
 }
 
 async function readIssueRelevance(
@@ -289,13 +311,15 @@ type HolderRow = {
   cashAsOf: string | null;
   cashSourceUrl: string | null;
   party: string | null;
+  ownSites: string[];
+  governmentSites: string[];
 };
 
 /**
  * Current officeholders, roster directors included (D-316) and those still in their term first
- * (D-1114), the party of each holder, and how many seats have a last holder whose term ended too
- * long ago to name them (D-1111). For an office whose government ended these are its last holders,
- * each until that day: a holding said to have begun after it is not one of them.
+ * (D-1114), the party of each holder, and how many last holders are left out because their term
+ * ended too long ago to name them (D-1111). For an office whose government ended these are its last
+ * holders, each until that day: a holding said to have begun after it is not one of them.
  */
 async function readOfficeholders(
   db: Db,
@@ -303,7 +327,7 @@ async function readOfficeholders(
 ): Promise<{
   officeholders: OfficeholderInput[];
   parties: Array<string | null>;
-  notKnown: number;
+  termLongOver: number;
 }> {
   const today = officeTodaySql(sql`j.timezone`, input.now);
   const ended = endedTermSql('oh', today);
@@ -324,7 +348,9 @@ async function readOfficeholders(
                oh.cash_on_hand_cents::float8 as "cashOnHandCents",
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
-               p.party
+               p.party,
+               ${ownSitesSql(sql`oh.person_id`)} as "ownSites",
+               ${GOVERNMENT_SITES_SQL} as "governmentSites"
         from officeholders oh
         join people p on p.id = oh.person_id
         join offices o on o.id = oh.office_id
@@ -353,7 +379,12 @@ async function readOfficeholders(
       return [];
     }
     const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
-    for (const column of proof.invalid) {
+    const name = holderNameProof(row.fieldMeta, {
+      now: input.now,
+      ownSites: row.ownSites,
+      governmentSites: row.governmentSites,
+    });
+    for (const column of [...proof.invalid, ...name.invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
     return [
@@ -365,19 +396,20 @@ async function readOfficeholders(
         termEnd: row.termEnd,
         termEndedOn: row.termEndedOn,
         fieldMeta: proof.entries,
+        nameProof: name.proof,
         seatUpNext: row.seatUpNext,
         termLimited: row.termLimited,
         notRunning: row.notRunning,
         cashOnHandCents: row.cashOnHandCents,
         cashAsOf: row.cashAsOf,
-        cashSourceUrl: row.cashSourceUrl,
+        cashSourceUrl: sendableAddress(row.cashSourceUrl),
       },
     ];
   });
   return {
     officeholders,
     parties: rows.map((row) => row.party),
-    notKnown: read.length - rows.length,
+    termLongOver: read.length - rows.length,
   };
 }
 
@@ -556,8 +588,8 @@ export async function loadOfficeDetail(
         rosterOnly: person.rosterOnly,
       }));
       const personIds = [...new Set(listed.map((person) => person.personId))];
-      const sections = await recordSectionsOf(db, context, personIds);
-      return { context, listed, personIds, sections };
+      const standings = await recordStandingsOf(db, context, personIds);
+      return { context, listed, personIds, standings, sections: standings.sections };
     },
   );
   // Every person listed gets positions on the viewer's issues, in one batch (D-949 item 4).
@@ -604,8 +636,8 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, personIds, sections }) =>
       officeRecordPointers(db, context, { personIds, viewerId, sections }),
     ),
-    listedRead.then(({ context, listed, sections }) =>
-      loadTrackRecords(db, context, { people: listed, sections }),
+    listedRead.then(({ context, listed, standings }) =>
+      loadTrackRecords(db, context, { people: listed, standings }),
     ),
     // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
     recordCtx.then((context) =>
@@ -667,7 +699,13 @@ export async function loadOfficeDetail(
       electorContests: electorContests.get(officeId) ?? [],
       officeholders: holders.officeholders,
       holderParties: holders.parties,
-      holdersNotKnown: holders.notKnown,
+      holdersNotKnown: seatsWithHolderNotKnown({
+        office: summary,
+        sharesBody: row.sharesBody,
+        vacancies: entry.row.vacantSeatsUpNext,
+        holders: new Set(holders.officeholders.map(({ person }) => person.id)).size,
+        termLongOver: holders.termLongOver,
+      }),
       incomingWinners,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,

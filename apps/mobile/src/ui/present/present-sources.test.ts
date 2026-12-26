@@ -158,14 +158,14 @@ describe('presentSources', () => {
     expect(entry?.line).toBe(
       'Some facts are out of date · wrencounty.example. Checked Mar 2 to Nov 9.',
     );
-    // One stale fact checked on one day: the same words open the plain line.
+    // Every fact of the row past its target since one day: the line says when it was last confirmed.
     const [alone] = presentSources(
       { payAnnualCents: proof({ checkedAt: '2026-03-02T15:00:00.000Z', stale: true }) },
       LABELS,
       t,
       ctx,
     );
-    expect(alone?.line).toBe('Some facts are out of date · wrencounty.example. Checked Mar 2.');
+    expect(alone?.line).toBe('wrencounty.example. Last confirmed Mar 2.');
     // Fresh facts say nothing of age, and a source of its own is not touched by another's.
     const fresh = presentSources(
       {
@@ -178,7 +178,7 @@ describe('presentSources', () => {
     );
     expect(fresh.map((item) => item.line)).toEqual([
       'wrencounty.example. Checked Nov 9.',
-      'Some facts are out of date · elections.wrencounty.example. Checked Nov 9.',
+      'elections.wrencounty.example. Last confirmed Nov 9.',
     ]);
     // A card's sheet prints the canvas's own lines, whatever their age.
     const [card] = presentSources({ payAnnualCents: proof({ stale: true }) }, LABELS, t, ctx, [

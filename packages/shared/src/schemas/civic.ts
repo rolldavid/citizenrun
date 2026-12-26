@@ -16,6 +16,7 @@ import {
   FieldMetaSchema,
   InstantSchema,
   MediaSchema,
+  NameProofSchema,
   pageSchema,
   sourcedSchema,
 } from './common.ts';
@@ -330,7 +331,8 @@ export const FinanceReportViewSchema = z
     filedWith: z.enum(['fec', 'state_agency', 'local_filing_officer']),
     agencyName: nullableText,
     citation: z.string(),
-    sourceUrl: z.string(),
+    /** null: the address holds personal data (D-084). */
+    sourceUrl: nullableText,
     quote: nullableText,
     calendarSourceUrl: nullableText,
     calendarAgrees: z.boolean().nullable(),
@@ -487,13 +489,16 @@ export const TrackRecordBodySchema = z
     years: z.object({ from: z.number().int(), to: z.number().int() }),
     /** Every recorded vote cast, not only those counted under the rules; null when the member's vote data is not complete. */
     votesCast: nullableInt,
+    /** True where some of the votes are on file and not all, so `votesCast` is null. */
+    incomplete: z.boolean(),
   })
   .meta({ id: 'TrackRecordBody' });
 
 /**
- * A person's track record, the same shape for every person listed and never null (INV-76). `off` is
- * the app-wide switch, so every person of a list has it or none does; whatever else is missing is
- * `not_known`. The bodies: the current one first, then earlier offices, newest first.
+ * A person's track record, the same shape for every person listed and never null (INV-76). `off`
+ * says nothing of the person: the app-wide switch is off, votes or money are on file and not shown,
+ * or the person's every office casts no recorded votes. What nothing is on file for is `not_known`.
+ * The bodies: the current one first, then earlier offices, newest first.
  */
 export const TrackRecordSchema = z
   .object({
@@ -506,7 +511,7 @@ export const TrackRecordSchema = z
         path: ['bodies'],
         message: 'Known votes name a body, and no other status does.',
       }),
-    /** The campaign money of the newest period reported on; `off` is the app-wide switch here too. */
+    /** The campaign money of the newest period reported on; `off` by the same rule. */
     funding: TrackRecordFundingSchema,
   })
   .meta({ id: 'TrackRecord' });
@@ -579,7 +584,8 @@ export const OfficeLastResultSchema = z
         registered: z.number().int(),
         basis: z.enum(['state_statistics', 'eavs']),
         asOf: IsoDateSchema,
-        sourceUrl: z.string(),
+        /** null: the address holds personal data (D-084). */
+        sourceUrl: nullableText,
       })
       .nullable(),
   })
@@ -1378,6 +1384,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       relevance: Relevance,
       quote: nullableText,
       sourceUrl: nullableText,
+      /** The page is known and its address kept back. */
+      sourceWithheld: z.boolean(),
       confidence: ConfidenceSchema,
       checkedAt: InstantSchema.nullable(),
       issueIds: z.array(z.string()),
@@ -1487,6 +1495,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         termEnd: FieldMetaSchema.optional(),
         termEndedOn: FieldMetaSchema.optional(),
       }),
+      /** Where the name was read and when; null when no proof of it is stored (D-1140). */
+      nameProof: NameProofSchema.nullable(),
       /** As OfficeSummary.featuredHolderTermEndedOn, for this holder. */
       termEndedOn: nullableDate,
       /** The day this holder's government ended, for one who held the office on that day; else null (D-1111). */
@@ -1503,7 +1513,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       trackRecord: TrackRecordSchema,
     }),
   ),
-  /** The seats whose last holder's term ended more than 90 days ago with no successor on file: who holds them is not known (D-1111). */
+  /**
+   * How many seats have a holder nobody can name. Where the office is the whole body and its size is
+   * known: its seats less the holders listed and the vacancies a source states (D-1140). Else the
+   * seats whose last holder's term ended more than 90 days ago with no successor on file (D-1111).
+   */
   holdersNotKnown: z.number().int().min(0),
   /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,
@@ -1916,6 +1930,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
         termEndedOn: FieldMetaSchema.optional(),
         governmentEndedOn: FieldMetaSchema.optional(),
       }),
+      /** As an office's holder has it; null for a seat that is not `current` (D-1140). */
+      nameProof: NameProofSchema.nullable(),
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */
       partyLabel: PartyLabelSchema,

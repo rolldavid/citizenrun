@@ -1,6 +1,11 @@
 import { personToolsStateSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
-import { bodyMembers, priorMembershipsOf, recordBodies } from '@citizenrun/db/records';
+import {
+  bodyMembers,
+  peopleSeatedOutsideTypes,
+  priorMembershipsOf,
+  recordBodies,
+} from '@citizenrun/db/records';
 import type { BodyMemberRow, PriorMembershipRow, RecordBodyRow } from '@citizenrun/db/records';
 import { displayPersonName } from '@citizenrun/shared';
 import type { PersonRecordCoverage } from '@citizenrun/shared';
@@ -13,7 +18,7 @@ import {
 import type { ClaimKind, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
-import { recordScopesWithBodiesOf } from './record-scope.ts';
+import { FIXED_TYPES, recordScopesWithBodiesOf } from './record-scope.ts';
 import type { PersonRecordScope } from './record-scope.ts';
 
 // Whether a person's Record section shows, and what it rests on (E-REC-01 steps 1 and 2,
@@ -156,6 +161,64 @@ export function claimInSection(
   );
 }
 
+/** The Record sections of the people a page lists, and whose votes it says nothing of. */
+export type RecordStandings = {
+  sections: ReadonlyMap<string, RecordSection>;
+  /**
+   * The people without votes to show for a reason of ours or of the office, so that "not known" is
+   * untrue of them (INV-76): votes held and not shown, or no office that casts any. Empty while
+   * `records_on` is off, when it is so of everyone.
+   */
+  votesOff: ReadonlySet<string>;
+};
+
+/**
+ * `recordSectionsOf` with the people of whose votes nothing is said: those in a seat, a race or an
+ * earlier office whose scope or body is not shown, a roster-only person whose votes are on file, and
+ * those whose every current office is of a kind that casts no recorded votes. At most one statement
+ * more than the sections.
+ */
+export async function recordStandingsOf(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  personIds: readonly string[],
+): Promise<RecordStandings> {
+  const { sections, scopes, bodyById, priorRows, held } = await readSections(tx, ctx, personIds);
+  const votesOff = new Set(held);
+  const noVotes: string[] = [];
+  const earlier = new Map<string, RecordBodyRow[]>();
+  for (const row of priorRows) {
+    const body = bodyById.get(row.bodyId);
+    if (body?.coverage === 'votes') {
+      earlier.set(row.personId, [...(earlier.get(row.personId) ?? []), body]);
+    }
+  }
+  for (const personId of new Set(personIds)) {
+    const scope = scopes.get(personId);
+    const own = (scope?.bodyIds ?? []).flatMap((id) => bodyById.get(id) ?? []);
+    const prior = earlier.get(personId) ?? [];
+    if (
+      (scope !== undefined && !recordShownForScope(ctx, scope.scope)) ||
+      [...own, ...prior].some((body) => body.coverage === 'votes' && !shownVotesBody(ctx, body))
+    ) {
+      votesOff.add(personId);
+    } else if (
+      scope?.via === 'seat' &&
+      prior.length === 0 &&
+      [...own, ...scope.fixedOffices].every((each) => each.coverage === 'no_recorded_votes')
+    ) {
+      noVotes.push(personId);
+    }
+  }
+  const seatedElsewhere = await peopleSeatedOutsideTypes(tx, noVotes, FIXED_TYPES);
+  for (const personId of noVotes) {
+    if (!seatedElsewhere.has(personId)) {
+      votesOff.add(personId);
+    }
+  }
+  return { sections, votesOff };
+}
+
 /**
  * The Record sections of the people who have one. A person has a section by a current seat or a
  * candidacy whose scope's record shows and that leaves a coverage (a sitting member whose `votes`
@@ -168,9 +231,27 @@ export async function recordSectionsOf(
   ctx: RecordContext,
   personIds: readonly string[],
 ): Promise<Map<string, RecordSection>> {
+  return (await readSections(tx, ctx, personIds)).sections;
+}
+
+type SectionsRead = {
+  sections: Map<string, RecordSection>;
+  scopes: ReadonlyMap<string, PersonRecordScope>;
+  bodyById: ReadonlyMap<string, RecordBodyRow>;
+  /** Ended memberships, less those in a body of one of the person's current seats. */
+  priorRows: readonly PriorMembershipRow[];
+  /** The people without a section, being on a board roster only, whose votes are on file. */
+  held: string[];
+};
+
+async function readSections(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  personIds: readonly string[],
+): Promise<SectionsRead> {
   const sections = new Map<string, RecordSection>();
   if (!ctx.switches.recordsOn || personIds.length === 0) {
-    return sections;
+    return { sections, scopes: new Map(), bodyById: new Map(), priorRows: [], held: [] };
   }
   const uniqueIds = [...new Set(personIds)];
   const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, uniqueIds, ctx.now);
@@ -197,8 +278,9 @@ export async function recordSectionsOf(
     }
   }
   const ids = uniqueIds.filter((id) => current.has(id) || priorOf.has(id));
+  const held: string[] = [];
   if (ids.length === 0) {
-    return sections;
+    return { sections, scopes, bodyById, priorRows, held };
   }
   const seatPairs = ids.flatMap((personId) => {
     const shown = current.get(personId);
@@ -212,6 +294,12 @@ export async function recordSectionsOf(
     const person = people.get(personId);
     const priorBodies = priorOf.get(personId) ?? [];
     if (person === undefined) {
+      if (
+        priorBodies.length > 0 ||
+        memberRows.some((row) => row.personId === personId && row.rollCallsLinked > 0)
+      ) {
+        held.push(personId);
+      }
       continue;
     }
     // Nothing of a seat or candidacy whose scope does not show is read, a fixed state included.
@@ -287,7 +375,7 @@ export async function recordSectionsOf(
       coverage,
     });
   }
-  return sections;
+  return { sections, scopes, bodyById, priorRows, held };
 }
 
 /**

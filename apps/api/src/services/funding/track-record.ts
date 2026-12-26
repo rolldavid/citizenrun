@@ -67,8 +67,10 @@ export function trackFundingOf(
 
 /**
  * Each listed person's money, by person id (every id given has an entry): `off` for everyone while
- * `funding_on` is off, with no statement. Three statements whatever the number of people and
- * levels, and one more where anyone's newest campaign was a local one.
+ * `funding_on` is off, with no statement, and for a person whose newest reported period is kept
+ * back: its campaign link is under a hold, or its source is not switched on. Three statements
+ * whatever the number of people and levels, and one more where anyone's newest campaign was a local
+ * one.
  */
 export async function trackRecordFunding(
   tx: Db | Tx,
@@ -79,15 +81,21 @@ export async function trackRecordFunding(
     return new Map(personIds.map((id) => [id, OFF]));
   }
   // The Funding section shows for nobody until the federal scope is loaded.
-  const scopes = fundingShown(ctx, FEDERAL)
-    ? [...ctx.moneyScopes.keys()].filter((scope) => fundingShown(ctx, scope))
-    : [];
+  const federal = fundingShown(ctx, FEDERAL);
+  const scopes = [...ctx.moneyScopes.keys()];
   const byPerson = new Map<string, MoneyPersonCycleRow[]>();
   const [stored, disputed] = await Promise.all([
     peopleCyclesInScopes(tx, personIds, scopes),
     loadDisputedPeriods(tx, { personIds, scopes }),
   ]);
-  for (const row of withShownFigures(await applyRaceRule(tx, stored), disputed)) {
+  const keptBack = new Map<string, MoneyPersonCycleRow[]>();
+  for (const row of stored) {
+    if (!federal || !fundingShown(ctx, row.scope)) {
+      keptBack.set(row.personId, [...(keptBack.get(row.personId) ?? []), row]);
+    }
+  }
+  const shown = stored.filter((row) => federal && fundingShown(ctx, row.scope));
+  for (const row of withShownFigures(await applyRaceRule(tx, shown), disputed)) {
     byPerson.set(row.personId, [...(byPerson.get(row.personId) ?? []), row]);
   }
   const localOffices = [...byPerson.values()].flatMap((cycles) => {
@@ -97,5 +105,17 @@ export async function trackRecordFunding(
       : [];
   });
   const places = await officeJurisdictionNames(tx, localOffices);
-  return new Map(personIds.map((id) => [id, trackFundingOf(byPerson.get(id) ?? [], places)]));
+  return new Map(
+    personIds.map((id): [string, TrackRecordFunding] => {
+      const funding = trackFundingOf(byPerson.get(id) ?? [], places);
+      if (funding.status === 'known') {
+        return [id, funding];
+      }
+      const newest = newestReported(byPerson.get(id) ?? []);
+      const unsaid =
+        newestReported(keptBack.get(id) ?? []) !== undefined ||
+        (newest !== undefined && disputed.held(newest));
+      return [id, unsaid ? OFF : funding];
+    }),
+  );
 }

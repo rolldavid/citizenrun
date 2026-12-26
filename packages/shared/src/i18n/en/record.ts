@@ -210,6 +210,8 @@ export const record = {
       otherVotes_one: '{{place}} · 1 vote',
       otherVotes_other: '{{place}} · {{count, number}} votes',
       otherNotKnown: '{{place}} · not known yet',
+      notComplete: 'not complete',
+      otherNotComplete: '{{place}} · not complete',
       raised: 'Raised',
       contributions: 'Contributions',
       money: 'Campaign money',

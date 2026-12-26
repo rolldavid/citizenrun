@@ -48,7 +48,7 @@ export type PersonMetaInput = {
 /** What the candidate head says beside the name. */
 export type PersonMetaSaid = {
   /** `personStanding` of the person; without it the description names no race and no seat. */
-  standing?: { status: PersonStatus; office: MetaOfficeRef | null };
+  standing?: { status: PersonStatus; office: MetaOfficeRef | null; ranTo?: string | null };
   /** The person's funding and record lines, null when not known. */
   lines?: readonly (string | null)[];
 };
@@ -227,6 +227,15 @@ function personDescription(
       return t('profile:publicPage.personWon', officeVars(name, office));
     case 'holds':
       return t('profile:publicPage.personHolder', officeVars(name, office));
+    case 'term_ran': {
+      const on = standing.ranTo ?? null;
+      return on === null
+        ? t('profile:publicPage.personLastKnown', officeVars(name, office))
+        : t('profile:publicPage.personTermRan', {
+            ...officeVars(name, office),
+            date: formatDate(on, 'en', 'medium'),
+          });
+    }
     case 'term_ended':
       return t('profile:publicPage.personTermEnded', officeVars(name, office));
     case 'none':

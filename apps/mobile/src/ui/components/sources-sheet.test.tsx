@@ -330,8 +330,17 @@ describe('SourcesSheet', () => {
       }, confidence).toThrow('A high or medium confidence source always has its link.');
     }
     errors.mockRestore();
-    // A low confidence source may have none.
+    // A low confidence source may have none, and one whose address is kept back.
     expect(draw(STATES.lowNoLink)).toBeTruthy();
+    cleanup();
+    expect(() => {
+      renderWithProviders(
+        <SourcesSheet
+          {...STATES.page}
+          sources={[{ ...STATES.page.sources[0], url: null, domain: null, withheld: true }]}
+        />,
+      );
+    }).not.toThrow();
   });
 
   it('closes like any sheet', () => {

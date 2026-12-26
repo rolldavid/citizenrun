@@ -3,6 +3,7 @@ import {
   CONTACT_POINTS_MAX,
   mayLinkContact,
   parseSafeUrl,
+  sendableAddress,
   SOURCE_URL_MAX,
 } from '@citizenrun/shared';
 import type { ContactPointView, OfficeSummary } from '@citizenrun/shared';
@@ -16,11 +17,19 @@ import { desksByUse } from './office-desks.ts';
 /** The most of one kind from one owner, so a unit's list of desks leaves room for its hours. */
 export const CONTACT_POINTS_PER_KIND = 5;
 
+/** The most rows read of one kind from one owner: more than are shown, as some may be held back. */
+const ROWS_READ_PER_KIND = 4 * CONTACT_POINTS_PER_KIND;
+
 const LINK_KINDS: ReadonlySet<ContactPointView['kind']> = new Set([
   'social_account',
   'meeting_link',
   'contact_page',
 ]);
+
+/** A stored address an entry may carry; null where it is no safe link or holds personal data (D-084). */
+function linkOf(address: string): string | null {
+  return sendableAddress(parseSafeUrl(address, SOURCE_URL_MAX)?.url ?? null);
+}
 
 const ELECTIONS = 'elections';
 
@@ -67,11 +76,9 @@ export function contactPointViews(rows: readonly ContactPointRow[]): ContactPoin
   const views = new Map<string, ContactPointView>();
   for (const row of rows) {
     const key = `${row.kind} ${row.value.toLowerCase()}`;
-    const sourceUrl = parseSafeUrl(row.sourceUrl, SOURCE_URL_MAX)?.url;
-    const value = LINK_KINDS.has(row.kind)
-      ? parseSafeUrl(row.value, SOURCE_URL_MAX)?.url
-      : row.value;
-    if (sourceUrl === undefined || value === undefined) {
+    const sourceUrl = linkOf(row.sourceUrl);
+    const value = LINK_KINDS.has(row.kind) ? linkOf(row.value) : row.value;
+    if (sourceUrl === null || value === null) {
       continue;
     }
     const seen = views.get(key);
@@ -82,6 +89,27 @@ export function contactPointViews(rows: readonly ContactPointRow[]): ContactPoin
     }
   }
   return cutAt(cutKinds([...views.values()]), CONTACT_POINTS_MAX);
+}
+
+/**
+ * The rows of each owner and kind that are in reach of the page: the first CONTACT_POINTS_PER_KIND, and
+ * the first of the elections desk. A row whose address is held back takes no place.
+ */
+function rowsInReach(rows: readonly ContactPointRow[]): ContactPointRow[] {
+  const places = new Map<string, { taken: number; elections: boolean }>();
+  return rows.filter((row) => {
+    if (
+      linkOf(row.sourceUrl) === null ||
+      (LINK_KINDS.has(row.kind) && linkOf(row.value) === null)
+    ) {
+      return false;
+    }
+    const key = `${row.ownerKind} ${row.kind}`;
+    const { taken, elections } = places.get(key) ?? { taken: 0, elections: false };
+    const isElections = row.desk === ELECTIONS;
+    places.set(key, { taken: taken + 1, elections: elections || isElections });
+    return taken < CONTACT_POINTS_PER_KIND || (isElections && !elections);
+  });
 }
 
 /**
@@ -126,9 +154,10 @@ export async function loadContactPoints(
             select * from contact_points
             where jurisdiction_id = ${office.jurisdiction.id}::uuid and retired_at is null
               and (office_type_id is null or office_type_id = ${office.officeTypeId})) c) r
-        where r.n <= ${CONTACT_POINTS_PER_KIND} or (r.desk = ${ELECTIONS} and r.nth = 1)
+        where r.n <= ${ROWS_READ_PER_KIND}
+           or (r.desk = ${ELECTIONS} and r.nth <= ${ROWS_READ_PER_KIND})
         order by r.nearest, r.sort, r.n`,
     'objects',
   );
-  return contactPointViews(rows);
+  return contactPointViews(rowsInReach(rows));
 }

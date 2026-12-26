@@ -3,12 +3,27 @@
 import { assertNever } from '../errors.ts';
 import type { CandidacyStatus } from '../schemas/civic.ts';
 import { sentOrNull } from '../text/sent-or-null.ts';
+import { termRunOut } from '../time/term.ts';
+import type { SeatTerm } from '../time/term.ts';
 
 type Race<O> = { status: CandidacyStatus; electionDate: string; office: O };
-type Seat<O> = { current: boolean; termEndedOn: string | null; office: O };
+type Seat<O> = SeatTerm & {
+  current: boolean;
+  termEndedOn: string | null;
+  timezone?: string | null;
+  office: O;
+};
 
 /** What the sentence about a person says of the office they are named by (D-356). */
-export type PersonStatus = 'committee' | 'filed' | 'won' | 'holds' | 'term_ended' | 'none';
+export type PersonStatus =
+  | 'committee'
+  | 'filed'
+  | 'won'
+  | 'holds'
+  /** The seat's last day has passed and nothing says that the term ended. */
+  | 'term_ran'
+  | 'term_ended'
+  | 'none';
 
 export type PersonStanding<O, C = Race<O>> = {
   status: PersonStatus;
@@ -16,6 +31,8 @@ export type PersonStanding<O, C = Race<O>> = {
   office: O | null;
   /** The race the office is named by; null when it is the seat held. */
   race: C | null;
+  /** The day a `term_ran` ran to; null where it cannot be stated, absent for every other status. */
+  ranTo?: string | null;
 };
 
 /** The statuses of someone who stands in a race that has not been decided. */
@@ -78,8 +95,14 @@ export function personStanding<O, C extends Race<O>>(
   const race = currentRace(person, now);
   const seat = person.seats.find((entry) => entry.current);
   if (race === null && seat !== undefined) {
-    const status = sentOrNull(seat.termEndedOn) === null ? 'holds' : 'term_ended';
-    return { status, office: seat.office, race: null };
+    const held = { office: seat.office, race: null };
+    if (sentOrNull(seat.termEndedOn) !== null) {
+      return { status: 'term_ended', ...held };
+    }
+    const ran = termRunOut(seat, sentOrNull(seat.timezone), now);
+    return ran === null
+      ? { status: 'holds', ...held }
+      : { status: 'term_ran', ...held, ranTo: ran.on };
   }
   const named = race ?? person.candidacies[0];
   return named === undefined

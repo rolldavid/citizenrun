@@ -1,5 +1,5 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
-import { personPageMeta, personStanding } from '@citizenrun/shared';
+import { formatDate, personPageMeta, personStanding } from '@citizenrun/shared';
 import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -35,6 +35,13 @@ function termEndedIn(detail: PersonDetail, office: OfficeRef): boolean {
   return detail.seats.some(
     (seat) => seat.current && seat.termEndedOn !== null && seat.office.id === office.id,
   );
+}
+
+/** The office line of a person whose term has run out: the day it ran to, else that they are the last known. */
+function ranOutSubtitle(subtitle: string, on: string | null, t: TFunction): string {
+  return on === null
+    ? t('profile:publicPage.subtitleLastKnown', { subtitle })
+    : t('profile:publicPage.subtitleTermRan', { subtitle, date: formatDate(on, 'en', 'medium') });
 }
 
 // The photo with its credit under it (D-333); none without a photo of known size.
@@ -161,7 +168,9 @@ export async function personPage(
     // The mark stands beside the office here as it does in the app (D-1111).
     const words = termEndedIn(detail, office)
       ? t('profile:publicPage.subtitleTermEnded', { subtitle: named })
-      : named;
+      : standing.status === 'term_ran'
+        ? ranOutSubtitle(named, standing.ranTo ?? null, t)
+        : named;
     subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
   // The days of a race stand only under the office of that race.
@@ -182,8 +191,8 @@ export async function personPage(
     `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
     subtitle +
     wholePhotoFigure(detail, t) +
-    timeline +
     link +
+    timeline +
     '</div>';
   return publicPageResult({
     meta,

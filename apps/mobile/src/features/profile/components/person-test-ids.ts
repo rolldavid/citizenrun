@@ -2,6 +2,7 @@
 export const PERSON_TEST_IDS = {
   screen: 'person.screen',
   loading: 'person.loading',
+  loadingOverPosts: 'person.loading-over-posts',
   header: 'person.header',
   /** The whole photo under the header, for a licence that keeps it there. */
   photo: 'person.photo',
