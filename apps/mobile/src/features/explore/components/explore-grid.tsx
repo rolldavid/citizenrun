@@ -45,6 +45,8 @@ const RESTORE_KEY = '/explore#grid';
 
 const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
 const LIST_END: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
+/** A phone's grid runs to the screen's edges; a sentence in its place does not. */
+const NOTHING: ViewStyle = { paddingHorizontal: space.x4 };
 const LIST_END_BUTTON: ViewStyle = { paddingTop: space.x2 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
@@ -183,13 +185,17 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       />
     );
   }
-  const { level } = data.filters;
+  const { level, openSeat } = data.filters;
   if (level !== null) {
     return (
       <EmptyState
         kind="empty"
         art="chair"
-        title={t('explore:levelEmpty.title', { offices: levelOffices(level, t) })}
+        title={
+          openSeat
+            ? t('explore:empty.openSeat')
+            : t('explore:levelEmpty.title', { offices: levelOffices(level, t) })
+        }
         body={t('explore:levelEmpty.body')}
         action={{
           label: t('explore:map.showAllLevels'),
@@ -203,11 +209,12 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
     );
   }
   const offices = data.grid.source === 'offices' || data.filters.show.office;
+  const title = offices ? t('explore:empty.title') : t('explore:search.empty');
   return (
     <EmptyState
       kind="empty"
       art="chair"
-      title={offices ? t('explore:empty.title') : t('explore:search.empty')}
+      title={openSeat ? t('explore:empty.openSeat') : title}
       body={t('explore:empty.body')}
       action={{
         label: t('explore:empty.clear'),
@@ -243,8 +250,9 @@ export function ExploreGrid({
     () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
     [theme],
   );
-  // One presenter for a language, a day and a theme: it keeps each office's cell (D-178).
-  const present = useMemo(() => exploreCellPresenter(t, ctx, colors), [t, ctx, colors]);
+  // One presenter for a language, a day, a theme and an order: it keeps each office's cell (D-178).
+  const { sort } = data.filters;
+  const present = useMemo(() => exploreCellPresenter(t, ctx, colors, sort), [t, ctx, colors, sort]);
   // And one that keeps each candidate's cell.
   const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
   const cells = useMemo(() => {
@@ -288,7 +296,9 @@ export function ExploreGrid({
       empty={
         <View>
           {header}
-          <NothingHere data={data} />
+          <View style={NOTHING}>
+            <NothingHere data={data} />
+          </View>
         </View>
       }
       {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}

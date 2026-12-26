@@ -23,7 +23,7 @@ export type SharedItemCardProps = {
   /** A `lg` C-OfficeTile, a `md` C-Avatar, or a 48-point square crop of a post's first photo. */
   leading: ReactElement;
   title: string;
-  /** Up to two caption lines; a deadline in them is its date, never a bare day count. */
+  /** Up to three caption lines; a deadline in them is its date, never a bare day count. */
   lines: readonly string[];
   /** Null: the item is not a link (it is gone, or its author is blocked). */
   href: string | null;
@@ -102,7 +102,7 @@ export function SharedItemThumb({
 
 /**
  * C-SharedItemCard: the row card of a shared office, post, person or account. A raised surface card
- * holding the item's tile, avatar or picture, its title over up to two caption lines, and a chevron
+ * holding the item's tile, avatar or picture, its title over up to three caption lines, and a chevron
  * when it opens something. It is native text, so it grows with the text size; only a post's
  * caption, which is a person's own words of any length, is cut at two lines. It stands where a
  * canvas would be too narrow, and never holds one. An item that is gone is one sentence on the
@@ -123,7 +123,7 @@ export function SharedItemCard({
   // A card that draws an avatar over its link moves as one with it when pressed.
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
-  const shown = lines.slice(0, 2);
+  const shown = lines.slice(0, 3);
   // A post's line is its caption.
   const clamp = kind === 'post' ? CAPTION_LINES : undefined;
 
@@ -158,9 +158,10 @@ export function SharedItemCard({
         <Text role="label" numberOfLines={2}>
           {title}
         </Text>
-        {/* Two slots, so a recycled cell keeps its parts (D-178). */}
+        {/* Three slots, so a recycled cell keeps its parts (D-178). */}
         {line(shown[0])}
         {line(shown[1])}
+        {line(shown[2])}
       </View>
       {link ? (
         <View style={CHEVRON}>

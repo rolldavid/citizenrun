@@ -1,10 +1,16 @@
-import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
+import {
+  electionStandsAloneSql,
+  officeSummaryRows,
+  personTakenDown,
+  personToolsStateSql,
+} from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   addressOf,
   BallotTrackSchema,
   civicId,
   displayPersonName,
+  effectiveHourlyCents,
   electoralVotesToWin,
   FALLBACK_TIME_ZONE,
   fieldFamily,
@@ -16,6 +22,7 @@ import {
   roundDiv,
   roundHalfAwayFromZero,
   sendableAddress,
+  termPayCents,
   toFieldMeta,
   toPartyLabel,
 } from '@citizenrun/shared';
@@ -147,19 +154,6 @@ function outlineOf(row: OfficeSummaryRow): OfficeSummary['outline'] {
     return null;
   }
   return { svg: row.districtOutlineSvg, bbox: [minX, minY, maxX, maxY] };
-}
-
-function openSeatOf(row: OfficeSummaryRow): OfficeSummary['openSeat'] {
-  if (row.vacantSeatsUpNext !== null && row.vacantSeatsUpNext >= 1) {
-    return 'vacant';
-  }
-  if (row.upNextTermLimited === true) {
-    return 'term_limited';
-  }
-  if (row.upNextNotRunning === true) {
-    return 'not_running';
-  }
-  return null;
 }
 
 /** The newest general result (L-office-summary step 8b); null when the office has none. */
@@ -510,6 +504,7 @@ function toOfficeSummary(
       ['payMaxCents', 'pay_max_cents', row.payMaxCents],
       ['payMinCents', 'pay_min_cents', payMinCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
+      ['termYears', 'term_years', row.termYears],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
     { table: 'offices', now: input.now, windowOpen },
@@ -612,6 +607,9 @@ function toOfficeSummary(
     payMinAnnualCents: payMinCents === null ? null : row.payMinAnnualCents,
     // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
     paySort: { cents: row.paySortCents, basis: row.paySortBasis },
+    // From the pay shown, as J-score.offices stores them for the orders by them.
+    termPayCents: termPayCents(row.payAnnualCents, row.termYears),
+    effectiveHourlyCents: effectiveHourlyCents(row.payAnnualCents, row.hoursPerWeek),
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,
@@ -644,7 +642,7 @@ function toOfficeSummary(
     featuredHolderTermEnd,
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
-    openSeat: row.endedOn === null ? openSeatOf(row) : null,
+    openSeat: row.openSeat,
     lastResult: lastResultOf(row),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
@@ -1547,7 +1545,7 @@ export async function loadCandidacyViews(
       now: input.now,
       ctx: input.ctx,
     }),
-    loadCampaignLinks(db, { ids: personIds }),
+    loadCampaignLinks(db, { ids: personIds, now: input.now }),
   ]);
   for (const row of rows) {
     const person = persons.get(row.personId);
@@ -1766,7 +1764,7 @@ export function candidacyLinks(
  */
 export async function loadCampaignLinks(
   db: Db | Tx,
-  input: { ids: readonly string[] },
+  input: { ids: readonly string[]; now: Date },
 ): Promise<Map<string, CampaignLinkEntry[]>> {
   const result = new Map<string, CampaignLinkEntry[]>();
   const ids = [...new Set(input.ids)];
@@ -1781,21 +1779,7 @@ export async function loadCampaignLinks(
           from campaign_links cl
           where cl.person_id = any(${sql.param(ids)}::uuid[]) and cl.retired_at is null
         ), t as (
-          select p.person_id,
-                 coalesce(
-                   (select o.state::text
-                    from candidacies c
-                    join elections e on e.id = c.election_id
-                    join offices o on o.id = e.office_id
-                    where c.person_id = p.person_id
-                    order by e.election_date desc, c.id
-                    limit 1),
-                   (select o.state::text
-                    from officeholders oh
-                    join offices o on o.id = oh.office_id
-                    where oh.person_id = p.person_id and oh.until is null
-                    order by oh.since nulls last, oh.id
-                    limit 1)) as state
+          select p.person_id, ${personToolsStateSql(sql`p.person_id`, input.now)} as state
           from p
         )
         select cl.person_id as "personId",

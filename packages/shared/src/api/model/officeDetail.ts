@@ -97,6 +97,10 @@ export interface OfficeDetail {
   payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
+  termPayCents: number | null;
+  /** @nullable */
+  effectiveHourlyCents: number | null;
+  /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
   /** @nullable */
@@ -179,10 +183,6 @@ export interface OfficeDetail {
   meetingTimes: MeetingTime[] | null;
   /** @nullable */
   payChangeNote: string | null;
-  /** @nullable */
-  termPayCents: number | null;
-  /** @nullable */
-  effectiveHourlyCents: number | null;
   /** @nullable */
   whereToFile: string | null;
   /** @nullable */

@@ -96,7 +96,7 @@ export async function claimPerson(
       sql`select pg_advisory_xact_lock(hashtextextended('claims:' || ${viewer.userId}::text, 0))`,
     );
     const person = await personRowOf(tx, input.personId);
-    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id)))) {
+    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id, now)))) {
       throw new ApiError('candidate_tools_off');
     }
     const site = parseSafeUrl(body.website);

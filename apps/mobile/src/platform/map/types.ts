@@ -128,6 +128,11 @@ export type MapSurfaceProps = {
   onPress?: (hit: MapHit) => void;
   /** Web only (hoverSupported); never called on phones. null when the pointer leaves every interactive feature. */
   onHover?: (hit: MapHit | null) => void;
+  /**
+   * A gesture or an animated move begins, once for each. Not said of a change that is over at once, as a
+   * jump or another size of the map: `onCameraIdle` alone reports it.
+   */
+  onMoveStart?: () => void;
   /** After any camera move ends: a gesture, a handle call, or a flight the person interrupted by touching the map. */
   onCameraIdle?: (camera: MapCamera) => void;
   /**

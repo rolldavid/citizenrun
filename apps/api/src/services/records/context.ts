@@ -81,6 +81,7 @@ export async function resolveRecordContext(deps: Deps, now: Date): Promise<Recor
     scopesOf(deps.db, now),
   ]);
   return {
+    now,
     switches: { fundingOn, recordsOn, topicLinesOn, disclosuresOn },
     scopeRules: scopes.scopeRules,
     moneyScopes: scopes.moneyScopes,

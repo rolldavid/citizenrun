@@ -223,6 +223,20 @@ function titleSentence(data: RunAgainstData, t: TFunction): string {
   return titleAltSentence(data.office, t);
 }
 
+/** The open seat and why it is one: known to be vacant, or left by its holder. */
+function openSeatSentence(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
+  switch (reason) {
+    case 'vacant':
+      return t('cards:alt.openSeatVacant');
+    case 'term_limited':
+      return t('cards:alt.openSeatTermLimited');
+    case 'not_running':
+      return t('cards:alt.openSeatNotRunning');
+    default:
+      return assertNever(reason);
+  }
+}
+
 /**
  * Sentence 2: the open seat or the holder, with the name as written; null when there is neither.
  * It names the holder's party exactly where the canvas's holder line does.
@@ -234,7 +248,7 @@ export function holderSentence(
 ): string | null {
   const { office, featuredPerson } = data;
   if (office.openSeat !== null) {
-    return t('cards:alt.openSeat');
+    return openSeatSentence(office.openSeat, t);
   }
   if (featuredPerson === null) {
     return null;

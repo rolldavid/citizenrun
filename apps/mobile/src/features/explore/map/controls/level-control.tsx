@@ -65,6 +65,9 @@ const END: ViewStyle = {
 const END_FADE: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 /** Where the fade has become the bar's ground: the arrow stands on the rest. */
 const FADE_SHARE = space.x4 / END_WIDTH;
+// Not stretched over the end: a swipe that starts beside the arrow scrolls the row under it.
+const END_AFTER: ViewStyle = { ...END, right: 0, alignItems: 'flex-end' };
+const END_BEFORE: ViewStyle = { ...END, left: 0, alignItems: 'flex-start' };
 const ARROW: ViewStyle = {
   height: size.target,
   justifyContent: 'center',
@@ -125,7 +128,8 @@ function RowEnd({ side, onPress }: { side: 'before' | 'after'; onPress: () => vo
   const after = side === 'after';
   return (
     <View
-      style={[END, after ? { right: 0 } : { left: 0 }]}
+      style={after ? END_AFTER : END_BEFORE}
+      pointerEvents="box-none"
       aria-hidden={true}
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
@@ -139,7 +143,7 @@ function RowEnd({ side, onPress }: { side: 'before' | 'after'; onPress: () => vo
         testID={`${TEST_ID}-${side}`}
         onPress={onPress}
       >
-        <View style={[ARROW, { alignItems: after ? 'flex-end' : 'flex-start' }]}>
+        <View style={ARROW}>
           <Icon name={after ? 'chevronRight' : 'back'} size="small" tone="secondary" />
         </View>
       </Pressable>

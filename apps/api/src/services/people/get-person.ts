@@ -410,7 +410,7 @@ async function readCandidateKeys(
   const ownerId = detail.claimedBy;
   const isOwner = viewerId !== null && ownerId === viewerId;
   const [toolsOn, claimedBy, viewerClaim] = await Promise.all([
-    personToolsState(db, personId).then((state) => candidateToolsOn(flags, state)),
+    personToolsState(db, personId, now).then((state) => candidateToolsOn(flags, state)),
     ownerId === null ? Promise.resolve(null) : readClaimedBy(deps, { ownerId, viewerId, now }),
     viewerId === null ? Promise.resolve(null) : readViewerClaim(db, personId, viewerId),
   ]);
@@ -488,7 +488,7 @@ export async function loadPersonDetail(
       readDetail(db, summary.id),
       readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
       readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
-      loadCampaignLinks(db, { ids: [summary.id] }),
+      loadCampaignLinks(db, { ids: [summary.id], now }),
       recordRead.then(({ context, sections }) =>
         personRecordKey(db, context, summary.id, sections),
       ),

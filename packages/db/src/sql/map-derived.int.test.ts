@@ -10,6 +10,7 @@ import {
   insertDistrictFallback,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   setOfficeIssues,
 } from '../testing/index.ts';
 import {
@@ -36,6 +37,7 @@ import {
 const BOX: LngLatBounds = [-99.8, 40.2, -99.7, 40.3];
 const INSIDE: LngLat = [-99.75, 40.25];
 const TODAY = '2027-03-05'; // day 20882
+const NOW = new Date('2027-03-05T18:00:00.000Z');
 const DAY = 20_882;
 
 function db() {
@@ -383,7 +385,9 @@ describe('the state outlines', () => {
     await insertOffice(db(), { districtId: state.id, state: 'ZZ' });
     const issues = await selectTileIssueIds(db());
     const tile = { z: 3, ...tileAt(INSIDE, 3) };
-    const [outline, ...others] = await propsOf(stateOutlineTileFeatures({ ...tile, issues }));
+    const [outline, ...others] = await propsOf(
+      stateOutlineTileFeatures({ ...tile, issues, now: NOW }),
+    );
     expect(others).toEqual([]);
     expect(outline).toMatchObject({
       district_id: state.id,
@@ -394,7 +398,7 @@ describe('the state outlines', () => {
     });
     expect(outline).not.toHaveProperty('e');
     const legend = MAP_LEGEND;
-    const served = { ...tile, level: 'state', band: 1, issues, legend } as const;
+    const served = { ...tile, level: 'state', band: 1, issues, now: NOW, legend } as const;
     expect(await bytesOf(districtTileSql(served))).toBeGreaterThan(0);
     const at7 = { ...served, z: 7, ...tileAt(INSIDE, 7) };
     expect(await propsOf(districtTileFeatures(at7))).toHaveLength(2);
@@ -435,8 +439,9 @@ describe('the special shapes and the filter counts', () => {
       if (issueId !== undefined) {
         await setOfficeIssues(db(), row.id, [{ issueId, relevance: 2 }]);
       }
+      return row.id;
     };
-    await office(county.id, 'sheriff', 0, {
+    const sheriff = await office(county.id, 'sheriff', 0, {
       payAnnualCents: 9_000_000,
       fitsDayJob: 'no',
       hoursPerWeek: '45',
@@ -451,8 +456,12 @@ describe('the special shapes and the filter counts', () => {
       placeholder: true,
     });
     await office(water.id, 'water-district-board', 1);
+    await insertOfficeholder(db(), { officeId: sheriff, termLimited: true });
     await office(precinct.id, 'party-precinct-committee', null);
-    await office(approximate.id, 'fire-district-board', 1, { nextFilingDeadline: '2028-01-01' });
+    await office(approximate.id, 'fire-district-board', 1, {
+      nextFilingDeadline: '2028-01-01',
+      vacantSeatsUpNext: 1,
+    });
     await refreshDistrictOfficeCounts(db(), { state: 'ZZ', issues, today: TODAY });
     while ((await refreshSpecialShapes(db(), 1)) > 0);
     return { issues, water, precinct };
@@ -476,12 +485,44 @@ describe('the special shapes and the filter counts', () => {
     expect(await again()).toBe(0);
     await db().execute(sql`update offices set retired_at = now() where office_type_id = 'sheriff'`);
     expect(await again()).toBe(1);
-    const keys = await selectTileFilterKeys(db(), issues);
+    const keys = await selectTileFilterKeys(db(), { issues, now: NOW });
     expect(keys).toEqual({
       issues,
       profiles: ['c1132.2', 'x0000.0', 'x0000.2'],
       days: [],
+      // The sheriff has gone; the fire board's day is past the ones kept apart.
+      open: ['0.x0000.2'],
     });
+  });
+
+  it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
+    const { issues } = await world();
+    const openOf = (props: Record<string, unknown> | undefined): Record<string, unknown> =>
+      Object.fromEntries(
+        Object.entries((props?.['match'] ?? {}) as Record<string, unknown>).filter(([key]) =>
+          key.startsWith('u:'),
+        ),
+      );
+    const z = 12;
+    const base = { z, ...tileAt(INSIDE, z), issues, now: NOW };
+    const sheriff = `u:${String(DAY + 15)}.c3001.1`;
+    const [county] = await propsOf(
+      districtTileFeatures({ ...base, level: 'county', band: 3, legend: MAP_LEGEND }),
+    );
+    expect(openOf(county)).toEqual({ [sheriff]: 1 });
+    // No open seat: the feature carries no such key.
+    const [water] = await propsOf(specialTileFeatures({ ...base, precinct: false }));
+    expect(openOf(water)).toEqual({});
+    // The cell holds both, and the fire board through the county that stands for its area.
+    const [cell] = await propsOf(officeTileFeatures({ ...base, legend: MAP_LEGEND }));
+    expect(openOf(cell)).toEqual({ [sheriff]: 1, 'u:0.x0000.2': 1 });
+    const keys = await selectTileFilterKeys(db(), { issues, now: NOW });
+    expect(keys.open?.map((key) => `u:${key}`).sort()).toEqual(Object.keys(openOf(cell)).sort());
+    // A term that is over opens nothing.
+    const later = new Date('2027-09-01T18:00:00.000Z');
+    await db().execute(sql`update officeholders set term_ended_on = '2027-06-30'`);
+    const [after] = await propsOf(officeTileFeatures({ ...base, now: later, legend: MAP_LEGEND }));
+    expect(openOf(after)).toEqual({ 'u:0.x0000.2': 1 });
   });
 
   it('puts the counts, the kind and the state on each feature', async () => {
@@ -491,7 +532,7 @@ describe('the special shapes and the filter counts', () => {
     const legend = MAP_LEGEND;
     const [first, second] = issues;
     const [county] = await propsOf(
-      districtTileFeatures({ z, ...tile, level: 'county', band: 3, issues, legend }),
+      districtTileFeatures({ z, ...tile, level: 'county', band: 3, issues, now: NOW, legend }),
     );
     expect(county).toMatchObject({
       kind: 'county',
@@ -506,7 +547,7 @@ describe('the special shapes and the filter counts', () => {
         [`t:${String(DAY + 15)}.c3001.1`]: 1,
       },
     });
-    const special = { z, ...tile, issues };
+    const special = { z, ...tile, issues, now: NOW };
     const [water] = await propsOf(specialTileFeatures({ ...special, precinct: false }));
     expect(water).toMatchObject({
       name: 'Fixture Water',
@@ -521,14 +562,14 @@ describe('the special shapes and the filter counts', () => {
     expect(await bytesOf(specialTileSql({ ...special, precinct: true }))).toBeGreaterThan(0);
 
     // A cell counts every place in it, and the approximate district through its county.
-    const [cell] = await propsOf(officeTileFeatures({ z, ...tile, issues, legend }));
+    const [cell] = await propsOf(officeTileFeatures({ z, ...tile, issues, now: NOW, legend }));
     expect(cell).toMatchObject({
       count: 5,
       st: 'ZZ',
       match: { 'l:c': 2, 'l:x': 3, 'c:x0000.2': 2, 'c:x0000.0': 1 },
     });
     const at14 = await propsOf(
-      officeTileFeatures({ z: 14, ...tileAt(INSIDE, 14), issues, legend }),
+      officeTileFeatures({ z: 14, ...tileAt(INSIDE, 14), issues, now: NOW, legend }),
     );
     expect(
       at14.map((each) => [each['count'], (each['match'] as { 'l:x'?: number })['l:x']]),
@@ -543,7 +584,7 @@ describe('the special shapes and the filter counts', () => {
     const { issues } = await world();
     const tile = tileAt(INSIDE, 12);
     const [row] = await db().execute<{ mvt: Uint8Array }>(
-      specialTileSql({ z: 12, ...tile, issues, precinct: false }),
+      specialTileSql({ z: 12, ...tile, issues, now: NOW, precinct: false }),
       'objects',
     );
     const text = Buffer.from(row?.mvt ?? []).toString('latin1');

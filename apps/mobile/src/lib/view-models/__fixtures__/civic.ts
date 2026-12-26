@@ -183,6 +183,8 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     payMinPeriod: null,
     payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
+    termPayCents: null,
+    effectiveHourlyCents: null,
     hoursPerWeek: 20,
     fitsDayJob: null,
     fullTime: false,

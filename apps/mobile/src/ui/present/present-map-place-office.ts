@@ -133,12 +133,15 @@ export function presentMapPlaceOffice(
   chosen: string | null,
   t: TFunction,
   ctx: CardContext,
+  /** What the list it stands in says of it besides, after its pay. */
+  facts: readonly string[] = [],
 ): MapSheetOffice {
   const row = presentMapSheetOffice(office, t, ctx);
   const line = [
     // Not the place chosen, and not a name the title already is.
     [chosen, row.title].includes(office.jurisdiction.name) ? null : officeRowPlace(office, t),
     payOf(office, t, ctx),
+    ...facts,
     office.district.geometryQuality === 'exact' ? null : t('explore:map.placeApproximate'),
   ].filter((part) => part !== null);
   const flagLabel = row.deadline?.flagLabel ?? null;

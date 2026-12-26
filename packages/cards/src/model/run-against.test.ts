@@ -340,9 +340,12 @@ describe('altText', () => {
     expect(altTextSentences(RUN_AGAINST_FIXTURES.titleNotDrawable, t, FIXTURE_CTX)[0]).toBe(
       'Fixture Treasurer of Kaʻū, Fixture Wren County, ZZ.',
     );
-    expect(altTextSentences(dataOf(officeWith({ openSeat: 'vacant' })), t, FIXTURE_CTX)[1]).toBe(
-      'Open seat.',
-    );
+    // An open seat always says which of the three it is.
+    const openSentence = (openSeat: OfficeSummary['openSeat']): string | undefined =>
+      altTextSentences(dataOf(officeWith({ openSeat })), t, FIXTURE_CTX)[1];
+    expect(openSentence('vacant')).toBe('Open seat: it is vacant.');
+    expect(openSentence('term_limited')).toBe('Open seat: the holder has reached the term limit.');
+    expect(openSentence('not_running')).toBe('Open seat: the holder is not running.');
     expect(
       altTextSentences(
         dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-15') })),
