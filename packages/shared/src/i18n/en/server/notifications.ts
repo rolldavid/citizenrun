@@ -249,7 +249,7 @@ export const notifications = {
     },
     partsBehind: {
       subject: '[{{appName}} {{env}}] Part of the data is not renewed: {{parts}}',
-      body: 'Bundle {{bundleId}} has loaded, and these states or precinct maps in it are from an older one, with the days since: {{parts}}. The reason is in the checks of its manifest. The older data stays in the app until a new edition has the part again.',
+      body: 'Bundle {{bundleId}} has loaded, and part of its data is not renewed: {{parts}}. The days say how long a state or a precinct map has come from an older bundle; the reason is in the checks of the manifest. A state with no results has none at all in this bundle. The older data stays in the app until a new bundle has the part again.',
     },
     filingsWithdrawalGate: {
       subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',

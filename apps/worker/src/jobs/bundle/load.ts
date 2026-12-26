@@ -7,6 +7,7 @@ import {
   markBundleRejected,
 } from '@citizenrun/db/bundle';
 import type { LoadResult } from '@citizenrun/db/bundle';
+import { statesWithoutResults } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -116,6 +117,19 @@ async function waitForOrder(ctx: JobContext, row: BundleRow, payload: Payload): 
   return true;
 }
 
+/** The most characters a text value of an alert may have (`ops.alert`). */
+const ALERT_TEXT_CHARS = 120;
+
+/** The parts, comma-joined, as many as fit an alert, and how many more there are. */
+function partsText(parts: readonly string[]): string {
+  for (let shown = parts.length; shown > 0; shown -= 1) {
+    const more = parts.length - shown;
+    const text = parts.slice(0, shown).join(', ') + (more > 0 ? ` and ${String(more)} more` : '');
+    if (text.length <= ALERT_TEXT_CHARS) return text;
+  }
+  return `${String(parts.length)} parts`;
+}
+
 /** What a loaded edition is short of or carries from an older one: nothing is held for it (PIPE-loader-gates). */
 async function tellOfWarnings(
   ctx: JobContext,
@@ -126,13 +140,17 @@ async function tellOfWarnings(
   if (short !== null) {
     ctx.log.warn('bundle.results_short', { bundleId: row.id, detail: short });
   }
-  const parts = Object.entries(behind)
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([part, days]) => `${part} (${String(days)} days)`);
+  const parts = [
+    // A state whose results are all missing: the live ones stay, and none is renewed.
+    ...statesWithoutResults(short ?? '').map((state) => `${state} (no results)`),
+    ...Object.entries(behind)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([part, days]) => `${part} (${String(days)} days)`),
+  ];
   if (parts.length > 0) {
     await ctx.enqueue(
       'ops.alert',
-      { kind: 'parts_behind', values: { bundleId: row.id, parts: parts.join(', ') } },
+      { kind: 'parts_behind', values: { bundleId: row.id, parts: partsText(parts) } },
       { throttle: { seconds: ALERT_WINDOW_SECONDS, key: 'parts_behind' } },
     );
   }

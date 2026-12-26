@@ -5,6 +5,7 @@ import {
   SHRINK_RETIRING,
   SHRINK_ALL_ROWS,
   SHRINK_WARNS_ONLY,
+  resultsShortEntry,
   RESULTS_SHORT_MIN_ROWS,
   FILE_FIRST_REVISION,
   LOADER_SCHEMA_REVISION,
@@ -207,9 +208,7 @@ async function resultsShortGate(db: Db, bundleId: string): Promise<GateResult> {
     'objects',
   );
   // Every state is named: there are fewer of them than fill the detail.
-  const short = states.map(
-    ({ state, staged, live }) => `${state} rows ${String(staged)} of live ${String(live)}`,
-  );
+  const short = states.map(({ state, staged, live }) => resultsShortEntry(state, staged, live));
   return {
     name: 'shrink:results',
     passed: true,

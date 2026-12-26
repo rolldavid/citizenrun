@@ -681,6 +681,45 @@ describe('J-bundle.load', () => {
     ]);
   });
 
+  it('tells of as many of ten older states as fit, and how many more there are', async () => {
+    const states = ['AK', 'AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA'];
+    const base = input(1);
+    const bundleId = await loadThroughJob({
+      ...base,
+      manifest: {
+        ...base.manifest,
+        checks: states.map((name) =>
+          partBehindCheck({
+            since: '2027-01-13',
+            version: version(0),
+            kind: 'state',
+            name,
+            days: 3,
+          }),
+        ),
+      },
+    });
+    expect(Object.keys((await row(bundleId)).stats?.parts_behind ?? {})).toHaveLength(10);
+    const [alert] = await alerts('parts_behind');
+    const shown = states.slice(0, 8).map((name) => `${name} (3 days)`);
+    expect(alert?.values['parts']).toBe(`${shown.join(', ')} and 2 more`);
+  });
+
+  it('names a state the file has no result of', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 50 });
+    await loadFixture(db, input(0, files), { now: NOW });
+    await db.execute(
+      sql`update pgboss.job set state = 'completed'::pgboss.job_state where name = 'filings.match'`,
+    );
+    const bundleId = await publishLoading(input(1, { ...structuredClone(files), results: [] }));
+    await load(bundleId, 'new', LATER);
+    expect(await statusOf(bundleId)).toBe('loaded');
+    expect(await alerts('parts_behind')).toEqual([
+      { kind: 'parts_behind', values: { bundleId, parts: 'ZZ (no results)' } },
+    ]);
+  });
+
   it('a loaded bundle logs its counts and ids only', async () => {
     const bundleId = await loadThroughJob(input(0));
     const [loaded] = events('bundle.loaded');

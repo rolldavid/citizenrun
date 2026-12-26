@@ -39,6 +39,18 @@ export const SHRINK_WARNS_ONLY: ReadonlySet<string> = new Set(['results']);
 /** A state's results are short when the file lacks more rows than this, and more than 5% of them. */
 export const RESULTS_SHORT_MIN_ROWS = 25;
 
+/** One state in the detail of `shrink:results`: the rows the file has of it, and the live ones. */
+export function resultsShortEntry(state: string, staged: number, live: number): string {
+  return `${state} rows ${String(staged)} of live ${String(live)}`;
+}
+
+/** The states a detail of `shrink:results` says the file has no result of at all. */
+export function statesWithoutResults(detail: string): string[] {
+  return [...detail.matchAll(/\b([A-Z]{2}) rows 0 of live \d+/gu)].flatMap(
+    ([, state]) => state ?? [],
+  );
+}
+
 // The poll worker owns this environment-local file. Never extend the strict loader.json
 // handshake with operational metadata. An unknown gate must never copy free text into a report.
 export const BUNDLE_LOAD_STATUS_KEY = 'bundles/index/load-status.json';
