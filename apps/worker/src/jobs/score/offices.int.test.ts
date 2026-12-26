@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { refreshOfficeOpeningOrder } from '@citizenrun/db';
@@ -54,6 +55,7 @@ import type {
 } from '@citizenrun/shared';
 import { FakeClock, LAUNCH_EASE_WEIGHTS } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
+import { Pool } from 'pg';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
@@ -1239,6 +1241,92 @@ describe('J-score.offices', () => {
     await db.execute(sql`update elections set retired_at = now() where office_id = ${race}::uuid`);
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(await stored()).toEqual(new Map([[today, days(40)]]));
+  });
+
+  it('stores the same days as the migration that made the table', async () => {
+    const db = getTestDb();
+    // The migration reads the day of the database, so the run stands on the present day too.
+    const clock = new FakeClock(new Date());
+    const day = (zone: string, more: number) =>
+      new Date(Date.parse(localDateTimeIn(zone, clock.now()).date) + more * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+    const proof = {
+      election_date: {
+        source_url: 'https://example.test/calendar',
+        quote: null,
+        confidence: 'low',
+        checked_at: CHECKED_AT,
+      },
+    };
+    const zones = ['Pacific/Guam', 'America/Chicago', 'Pacific/Pago_Pago', null] as const;
+    const expected = new Map<string, string>();
+    for (const zone of zones) {
+      const on = (more: number) => day(zone ?? 'America/New_York', more);
+      const office = async (
+        votes: Partial<Parameters<typeof insertElection>[1]>[],
+        next: string | null,
+        place: { endedOn?: string } = {},
+      ): Promise<string> => {
+        const { officeId } = await insertScoredOffice(db, {});
+        await db.execute(
+          sql`update jurisdictions set timezone = ${zone}, ended_on = ${place.endedOn ?? null}::date
+              where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+        );
+        for (const vote of votes) {
+          await insertElection(db, { officeId, fieldMeta: proof, ...vote });
+        }
+        if (next !== null) {
+          expected.set(officeId, next);
+        }
+        return officeId;
+      };
+      for (const kind of [
+        'primary',
+        'general',
+        'primary_runoff',
+        'general_runoff',
+        'special',
+      ] as const) {
+        await office([{ kind, electionDate: on(0) }], on(0));
+      }
+      await office([{ electionDate: on(-1) }, { electionDate: on(9) }, { electionDate: on(40) }], on(9)); // prettier-ignore
+      await office([{ electionDate: on(-1) }], null);
+      await office([{ kind: 'retention', electionDate: on(5) }], null);
+      await office([{ electionDate: on(5), fieldMeta: {} }], null);
+      await office([{ electionDate: on(5), retiredAt: clock.now() }, { electionDate: on(6) }], on(6)); // prettier-ignore
+      await office([{ electionDate: on(5) }, { electionDate: on(8) }], on(5), { endedOn: on(5) });
+      await office([{ electionDate: on(6) }], null, { endedOn: on(5) });
+      const gone = await office([{ electionDate: on(5) }], null);
+      await db.execute(sql`update offices set retired_at = now() where id = ${gone}::uuid`);
+    }
+    const stored = async () =>
+      new Map(
+        (
+          await db.execute<{ id: string; day: string }>(
+            sql`select office_id as id, vote_on::text as day from office_next_votes`,
+            'objects',
+          )
+        ).map((row) => [row.id, row.day]),
+      );
+    const folder = fileURLToPath(new URL('../../../../../packages/db/migrations', import.meta.url));
+    const [name] = (await readdir(folder)).filter((each) =>
+      each.endsWith('_add_office_next_votes_and_level_order'),
+    );
+    const text = await readFile(join(folder, name ?? '', 'migration.sql'), 'utf8');
+    const fill = text
+      .split('--> statement-breakpoint')
+      .filter((each) => each.includes('INSERT INTO "office_next_votes"'));
+    expect(fill).toHaveLength(1);
+    const client: unknown = '$client' in db ? db.$client : null;
+    if (!(client instanceof Pool)) {
+      throw new Error('The test database has no pool.');
+    }
+    await client.query(fill[0] ?? '');
+    expect(await stored()).toEqual(expected);
+    await db.execute(sql`delete from office_next_votes`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await stored()).toEqual(expected);
   });
 
   it('the first offices of each power follow the scores, the powers and the retired offices', async () => {

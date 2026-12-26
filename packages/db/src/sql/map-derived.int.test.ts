@@ -10,6 +10,7 @@ import {
   insertDistrictFallback,
   insertJurisdiction,
   insertElection,
+  insertNextVote,
   insertOffice,
   insertOfficeholder,
   setOfficeIssues,
@@ -500,8 +501,15 @@ describe('the special shapes and the filter counts', () => {
       days: [],
       // The sheriff has gone; the fire board's day is past the ones kept apart.
       open: ['0.x0000.2'],
-      votes: [],
+      // No vote day is stored at all: the keys say nothing of votes, which is not that none is near.
     });
+    expect(keys).not.toHaveProperty('votes');
+    const [office] = await db().execute<{ id: string }>(
+      sql`select id from offices where retired_at is null limit 1`,
+      'objects',
+    );
+    await insertNextVote(db(), { officeId: office?.id ?? '', voteOn: '2029-11-06' });
+    expect((await selectTileFilterKeys(db(), { issues, now: NOW })).votes).toEqual([]);
   });
 
   it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
@@ -542,13 +550,16 @@ describe('the special shapes and the filter counts', () => {
           key.startsWith('v:'),
         ),
       );
-    const vote = (officeTypeId: string, days: number) =>
-      db().execute(
-        sql`insert into office_next_votes (office_id, vote_on)
-            select id, ${TODAY}::date + ${days}::int from offices where office_type_id = ${officeTypeId}`,
+    const vote = async (officeTypeId: string, days: number) => {
+      const [row] = await db().execute<{ officeId: string; voteOn: string }>(
+        sql`select id as "officeId", (${TODAY}::date + ${days}::int)::text as "voteOn"
+            from offices where office_type_id = ${officeTypeId}`,
+        'objects',
       );
+      return insertNextVote(db(), row ?? { officeId: '', voteOn: '' });
+    };
     await vote('sheriff', 30);
-    await vote('county-clerk', 210);
+    const clerks = await vote('county-clerk', 210);
     await vote('fire-district-board', -1);
     await vote('water-district-board', 211);
     await vote('party-precinct-committee', -2);
@@ -566,11 +577,20 @@ describe('the special shapes and the filter counts', () => {
     // A day the keys do not keep apart is on no feature.
     const [water] = await propsOf(specialTileFeatures({ ...base, precinct: false }));
     expect(votesOf(water)).toEqual({});
-    const inCell = { ...inCounty, [`v:${String(DAY - 1)}.1.0.x0000.2`]: 1 };
+    // The vote of yesterday has filled the fire board's seat, so it is no longer open.
+    const inCell = { ...inCounty, [`v:${String(DAY - 1)}.0.0.x0000.2`]: 1 };
     const [cell] = await propsOf(officeTileFeatures({ ...base, legend: MAP_LEGEND }));
     expect(votesOf(cell)).toEqual(inCell);
     const keys = await selectTileFilterKeys(db(), { issues, now: NOW });
     expect(keys.votes?.map((key) => `v:${key}`).sort()).toEqual(Object.keys(inCell).sort());
+    // A vote that a load has withdrawn is on no feature and in no key, before the next scoring run too.
+    await db().execute(sql`update elections set retired_at = now() where id = ${clerks.id}::uuid`);
+    const [left] = await propsOf(officeTileFeatures({ ...base, legend: MAP_LEGEND }));
+    const gone = `v:${String(DAY + 210)}.0.0.c1132.2`;
+    expect(votesOf(left)).toEqual(
+      Object.fromEntries(Object.entries(inCell).filter(([key]) => key !== gone)),
+    );
+    expect((await selectTileFilterKeys(db(), { issues, now: NOW })).votes).toHaveLength(2);
   });
 
   it('puts the counts, the kind and the state on each feature', async () => {

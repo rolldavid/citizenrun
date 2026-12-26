@@ -719,6 +719,7 @@ const EXPECTED_OBJECTS = {
     'elections_deadline',
     'elections_date',
     'elections_opens',
+    'elections_votes',
     'filing_tracks_closes',
     'results_date',
     'results_election',

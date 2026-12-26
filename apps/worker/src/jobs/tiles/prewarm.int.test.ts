@@ -1,6 +1,5 @@
 import { gunzipSync } from 'node:zlib';
 import { GetObjectCommand } from '@aws-sdk/client-s3';
-import { writeNextVotes } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   TILE_WORLD_BOXES,
@@ -11,6 +10,7 @@ import {
   insertDataBundle,
   insertDistrict,
   insertElection,
+  insertNextVote,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -261,9 +261,8 @@ describe('J-tiles.prewarm', () => {
       await insertOfficeholder(db, { officeId, notRunning: true, since: '2024-12-01' });
       // They came in the term the vote of 2023 filled.
       await insertElection(db, { officeId, kind: 'general', electionDate: '2023-11-07' });
-      await insertElection(db, { officeId, kind: 'general', electionDate: '2027-11-02' });
+      await insertNextVote(db, { officeId, voteOn: '2027-11-02' });
       const job = createTilesPrewarmJob({ zooms: [8] });
-      await writeNextVotes(db, [{ officeId, voteOn: '2027-11-02' }]);
       const openAt = async (at: string): Promise<{ open: number; votes: number }> => {
         const clock = new FakeClock(new Date(at));
         expect((await runJob(job, SCORE, { clock })).outcome).toBe('completed');

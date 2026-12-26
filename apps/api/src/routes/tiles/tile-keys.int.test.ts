@@ -1,6 +1,7 @@
-import { refreshDistrictLabels, refreshDistrictOfficeCounts, writeNextVotes } from '@citizenrun/db';
+import { refreshDistrictLabels, refreshDistrictOfficeCounts } from '@citizenrun/db';
 import {
   TILE_WORLD_TODAY,
+  insertNextVote,
   insertOfficeholder,
   insertTileVersion,
   insertTileWorld,
@@ -41,9 +42,10 @@ describe('tile keys', () => {
       termEnd: '2030-12-31',
     });
     // And its next vote.
-    await writeNextVotes(app.deps.db, [
-      { officeId: world.offices.city.id, voteOn: TILE_WORLD_TODAY },
-    ]);
+    await insertNextVote(app.deps.db, {
+      officeId: world.offices.city.id,
+      voteOn: TILE_WORLD_TODAY,
+    });
     await refreshDistrictLabels(app.deps.db);
     await refreshDistrictOfficeCounts(app.deps.db, {
       state: 'ZZ',

@@ -9,6 +9,7 @@ import {
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { hasNextVotes, storedVoteStandsSql } from './next-votes.ts';
 import { openOfficeIdsSql } from './open-seat.ts';
 import { UNDRAWN_DISTRICT_KEY_PREFIX, UNDRAWN_OFFICE_STATE } from './tiles-layers.ts';
 
@@ -363,7 +364,7 @@ export function voteMatchesSql(
   districts: SQL | null,
 ): SQL {
   const today = sql`${matchToday(p.now)}::date`;
-  // index: office_next_votes_day, office_next_votes_pkey, offices_pkey, offices_district, office_types_pkey, office_issues_pkey
+  // index: office_next_votes_day, office_next_votes_pkey, elections_contest_key, offices_pkey, offices_district, office_types_pkey, office_issues_pkey
   return sql`select o.district_id, v.vote_on - date '1970-01-01' as vote_day,
          (case when o.id in (select op.id from ${open} op) then 1 else 0 end) as open,
          ${profileSql(sql`x.bits`)} as profile, ${deadlineDaySql(matchToday(p.now))} as deadline_day
@@ -374,6 +375,7 @@ export function voteMatchesSql(
     with bit as (${issueBitsSql(p.issues)}) select ${OFFICE_ISSUE_BITS} as bits
   ) x
   where v.vote_on between ${today} - 1 and ${today} + ${MATCH_VOTE_DAYS_AHEAD}::int
+    and ${storedVoteStandsSql(sql`v`)}
     ${districts === null ? sql`` : sql`and o.district_id in (${districts})`}`;
 }
 
@@ -447,6 +449,7 @@ export async function selectTileFilterKeys(
     profiles: [...new Set(rows.map((row) => row.profile))],
     days: rows.filter((row) => row.day > 0).map((row) => `${String(row.day)}.${row.profile}`),
     open: open.map((row) => `${String(row.day)}.${row.profile}`),
-    votes: votes.map((row) => row.key),
+    // With no vote day stored at all the tiles tell nothing, which is not "no vote".
+    ...((await hasNextVotes(db)) ? { votes: votes.map((row) => row.key) } : {}),
   };
 }

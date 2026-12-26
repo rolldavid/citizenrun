@@ -52,6 +52,33 @@ export async function dropRetiredNextVotes(db: Db | Tx): Promise<number> {
 }
 
 /**
+ * Whether the vote of a row of office_next_votes, the alias `v`, is still on file with its day: a load
+ * may have withdrawn or moved it since the scoring run, and no reader offers an office for a vote that
+ * its page then does not have. The conditions are those of the index, word for word. It is a value
+ * that is not null, not an EXISTS and not a boolean: the planner makes a join of the first and takes
+ * half the rows away for the second, and guesses either too low for a good plan.
+ */
+export function storedVoteStandsSql(v: SQL): SQL {
+  // index: elections_votes
+  return sql`(select ve.office_id from elections ve
+                       where ve.office_id = ${v}.office_id and ve.election_date = ${v}.vote_on
+                         and ve.retired_at is null
+                         and ve.kind in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special')
+                         and jsonb_typeof(ve.field_meta -> 'election_date') = 'object'
+                       limit 1) is not null`;
+}
+
+/** Whether a scoring run or the migration has stored any vote day: with none, nothing is known of any vote. */
+export async function hasNextVotes(db: Db | Tx): Promise<boolean> {
+  // index: office_next_votes_pkey
+  const [row] = await db.execute<{ some: boolean }>(
+    sql`select exists (select 1 from office_next_votes) as some`,
+    'objects',
+  );
+  return row?.some === true;
+}
+
+/**
  * The ids of the offices whose next vote is on their own day of `now` or at most `days` days after it.
  * The day is the same everywhere in the country or one later than its earliest, so an office's zone is
  * read only for a vote on the first or on the last day.
@@ -66,5 +93,6 @@ export function votesWithinSql(within: { now: Date; days: number }): SQL {
                and (v.vote_on between ${first} + 1 and ${last}
                     or exists (select 1 from offices vo join jurisdictions vj on vj.id = vo.jurisdiction_id
                                where vo.id = v.office_id
-                                 and v.vote_on - ${officeTodaySql(sql`vj.timezone`, now)} between 0 and ${days}::int))`;
+                                 and v.vote_on - ${officeTodaySql(sql`vj.timezone`, now)} between 0 and ${days}::int))
+               and ${storedVoteStandsSql(sql`v`)}`;
 }

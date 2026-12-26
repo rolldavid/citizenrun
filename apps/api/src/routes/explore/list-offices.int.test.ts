@@ -3,7 +3,6 @@ import {
   refreshOfficeOpeningOrder,
   refreshOfficeSearch,
   usageCounters,
-  writeNextVotes,
 } from '@citizenrun/db';
 import type { OfficeRow } from '@citizenrun/db';
 import {
@@ -13,6 +12,7 @@ import {
   insertFollow,
   insertJurisdiction,
   insertElection,
+  insertNextVote,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -1239,6 +1239,32 @@ describe('GET /v1/offices while the database is busy', () => {
 });
 
 describe('GET /v1/offices voteWithin', () => {
+  it('leaves out an office whose stored vote a load has withdrawn, moved or left without a source', async () => {
+    const { db } = testApp.deps;
+    const seat = async () => {
+      const { id } = await insertOffice(db);
+      const vote = await insertNextVote(db, { officeId: id, voteOn: plus(TODAY, 10) });
+      return { id, electionId: vote.id };
+    };
+    const kept = await seat();
+    const withdrawn = await seat();
+    const moved = await seat();
+    const noProof = await seat();
+    await db.execute(
+      sql`update elections set retired_at = now() where id = ${withdrawn.electionId}::uuid`,
+    );
+    await db.execute(
+      sql`update elections set election_date = ${plus(TODAY, 300)}::date where id = ${moved.electionId}::uuid`,
+    );
+    await db.execute(
+      sql`update elections set field_meta = '{}'::jsonb where id = ${noProof.electionId}::uuid`,
+    );
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { voteWithin: '30', scope: 'nation' });
+    expect(idsOf(page)).toEqual([kept.id]);
+    expect(page.items[0]?.nextVote?.electionDate).toBe(plus(TODAY, 10));
+  });
+
   it('keeps the offices that vote today or within the days, on their own day, in a list and a search', async () => {
     const { db } = testApp.deps;
     const guam = await insertJurisdiction(db, { state: 'ZZ', timezone: 'Pacific/Guam' });
@@ -1257,7 +1283,9 @@ describe('GET /v1/offices voteWithin', () => {
         title: `Fixture Harbor Seat ${String(n)}`,
         ...more,
       });
-      await writeNextVotes(db, [{ officeId: id, voteOn }]);
+      if (voteOn !== null) {
+        await insertNextVote(db, { officeId: id, voteOn });
+      }
       return id;
     };
     const today = await office(TODAY);
@@ -1522,10 +1550,9 @@ describe('the opening order (L-office-list)', () => {
     for (const { id } of nation.slice(0, 30)) {
       await setOfficeIssues(db, id, [{ issueId, relevance: 3 }]);
     }
-    await writeNextVotes(
-      db,
-      nation.slice(0, 40).map(({ id }) => ({ officeId: id, voteOn: plus(TODAY, 60) })),
-    );
+    for (const { id } of nation.slice(0, 40)) {
+      await insertNextVote(db, { officeId: id, voteOn: plus(TODAY, 60) });
+    }
     const state = nation[0]?.state ?? '';
     const lists = async () => [
       await allPages(withIssue.auth, { limit: '24' }),

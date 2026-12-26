@@ -652,6 +652,12 @@ export const elections = pgTable(
     unique('elections_contest_key')
       .on(table.officeId, table.electionDate, table.kind, table.party)
       .nullsNotDistinct(),
+    // The votes that choose who holds the office and have a stated day, for storedVoteStandsSql.
+    index('elections_votes')
+      .on(table.officeId, table.electionDate)
+      .where(
+        sql`${table.retiredAt} is null and ${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special') and jsonb_typeof(${table.fieldMeta} -> 'election_date') = 'object'`,
+      ),
     check(
       'elections_kind_check',
       sql`${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special', 'retention')`,

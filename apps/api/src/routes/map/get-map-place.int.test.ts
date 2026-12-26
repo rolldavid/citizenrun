@@ -3,13 +3,13 @@ import {
   rateLimits,
   recomputeOverlaps,
   selectDueOverlaps,
-  writeNextVotes,
 } from '@citizenrun/db';
 import {
   insertDistrict,
   insertDistrictFallback,
   insertJurisdiction,
   insertElection,
+  insertNextVote,
   insertOffice,
   insertOfficeholder,
   insertUser,
@@ -182,7 +182,9 @@ describe('GET /v1/map/places/{districtId}', () => {
           from offices where office_type_id in ('sheriff', 'city-council', 'mayor')`,
       'objects',
     );
-    await writeNextVotes(db, votes);
+    for (const vote of votes) {
+      await insertNextVote(db, vote);
+    }
     const place = await placeOf(ids.county, { voteWithin: '30' });
     expect(countsOf(place)).toEqual([0, 0, 1, 0, 0]);
     const listed = await listOf({ place: ids.county, voteWithin: '30' });
