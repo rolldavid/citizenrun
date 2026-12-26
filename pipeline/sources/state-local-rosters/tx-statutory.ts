@@ -10,7 +10,7 @@ import {
   type DirectoryHolder,
 } from '../../stages/local/state.ts';
 import { txCourtFile, txCourtName, txStatutoryCourtPeriod } from './tx-courts.ts';
-import { txDistrictUrl, txJudgeTable } from './tx-district.ts';
+import { isTxVacantName, txDistrictUrl, txJudgeTable } from './tx-district.ts';
 import {
   cleanRows,
   countsOf,
@@ -56,6 +56,7 @@ export type TxStatutoryPendingObservation = {
   readonly seat: string;
   readonly name: string;
   readonly readOn: string;
+  readonly vacant?: boolean;
 };
 
 const StatutoryPendingSchema = z.strictObject({
@@ -66,6 +67,7 @@ const StatutoryPendingSchema = z.strictObject({
       seat: z.string().min(1).max(100),
       name: z.string().min(1).max(200),
       readOn: z.iso.date(),
+      vacant: z.boolean().optional(),
     }),
   ),
 });
@@ -77,6 +79,12 @@ type LiveStatutorySeat =
       readonly seat: string;
       readonly rawName: string;
       readonly holder: HolderName;
+    }
+  | {
+      readonly status: 'vacant';
+      readonly county: string;
+      readonly seat: string;
+      readonly rawName: string;
     }
   | { readonly status: 'error' };
 
@@ -92,6 +100,7 @@ export type ReconcileTexasStatutoryResult = {
   readonly nextPending: Map<string, TxStatutoryPendingObservation>;
   readonly count: number;
   readonly seatErrors: number;
+  readonly vacantSeats: number;
   readonly preservedPrevious: number;
 };
 
@@ -116,6 +125,16 @@ export function reconcileTexasStatutoryJudges(
     if (type !== 'County' || title !== 'Judge' || !seat || !txStatutorySeat(seat)) continue;
     if (!county) continue;
     const key = seatKeyOf(county, seat);
+    if (name && isTxVacantName(name)) {
+      const existing = liveBySeat.get(key);
+      if (existing !== undefined) {
+        if (existing.status === 'vacant') continue;
+        liveBySeat.set(key, { status: 'error' });
+        continue;
+      }
+      liveBySeat.set(key, { status: 'vacant', county, seat, rawName: name });
+      continue;
+    }
     const holder = name ? txCourtName(name) : null;
     if (!holder || !name) {
       liveBySeat.set(key, { status: 'error' });
@@ -143,11 +162,33 @@ export function reconcileTexasStatutoryJudges(
   const rows: DirectoryRow[] = [];
   const nextPending = new Map<string, TxStatutoryPendingObservation>();
   let seatErrors = 0;
+  let vacantSeats = 0;
   let preservedPrevious = 0;
 
   for (const key of [...allKeys].sort()) {
     const live = liveBySeat.get(key);
     const prev = prevBySeat.get(key);
+
+    if (live?.status === 'vacant') {
+      vacantSeats += 1;
+      const priorPending = input.pending?.get(key);
+      if (priorPending?.vacant === true && priorPending.readOn < input.today) {
+        // Confirmed vacant on a second equal daily read: drop any stored judge cleanly.
+        continue;
+      }
+      nextPending.set(key, {
+        county: live.county,
+        seat: live.seat,
+        name: live.rawName,
+        readOn: priorPending?.vacant === true ? priorPending.readOn : input.today,
+        vacant: true,
+      });
+      if (prev !== undefined) {
+        rows.push(prev);
+        preservedPrevious += 1;
+      }
+      continue;
+    }
 
     if (live?.status === 'error') {
       seatErrors += 1;
@@ -175,6 +216,7 @@ export function reconcileTexasStatutoryJudges(
     const priorPending = input.pending?.get(key);
     const matchesTwoDailyReads =
       priorPending !== undefined &&
+      priorPending.vacant !== true &&
       priorPending.readOn < input.today &&
       normName(priorPending.name) === normName(live.rawName);
 
@@ -212,6 +254,7 @@ export function reconcileTexasStatutoryJudges(
     nextPending,
     count: liveBySeat.size,
     seatErrors,
+    vacantSeats,
     preservedPrevious,
   };
 }

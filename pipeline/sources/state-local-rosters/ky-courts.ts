@@ -2,6 +2,7 @@
 // the circuit court clerk. Read only those cards, never contact blocks.
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import { kyCounties, kyStream } from './ky.ts';
 import {
@@ -25,6 +26,11 @@ export const KY_DISTRICT_TERM_END = '2027-01-03';
 export const KY_DISTRICT_NEW_TERM_START = '2027-01-04';
 export const KY_DISTRICT_HOLD_DAYS = 60;
 export const KY_COURT_END = '2031-01-06';
+const KY_DISTRICT_BASELINE_KEY = 'pipeline-state/local-rosters/KY/ky-district-baseline.json';
+
+const KyDistrictBaselineSchema = z.strictObject({
+  seats: z.record(z.string(), z.string().min(1).max(200)),
+});
 
 export type KyCourtKind = 'circuit' | 'district' | 'clerk';
 export function kyCourtPeriod(day: string, kind?: KyCourtKind): boolean {
@@ -38,18 +44,33 @@ export type KyDistrictHoldStatus =
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
 
+export type KyDistrictHandoverEvidence = {
+  /** True when the printed district judge name changed relative to the pre-handover sitting judge. */
+  readonly nameChanged?: boolean;
+  /** True when the printed district judge matches the certified November winner from KY results. */
+  readonly matchesCertifiedWinner?: boolean;
+};
+
 /**
  * Evaluates a Kentucky district judge observation across the January 4, 2027 term handover.
- * Fresh reads taken on or after January 4, 2027 reflect the new 4-year term (through Jan 2031).
- * Pre-handover reads stay seated in a 60-day handover hold (`termEndedOn: '2027-01-03'`) until
- * refreshed from the live directory or until the 60-day hold expires.
+ * Reading a page on or after January 4, 2027 does NOT prove the new term on its own because
+ * county court pages often remain unedited after the election. Keep the `2027-01-03` term-ended
+ * hold until the printed name changes on a post-handover read OR matches the certified November
+ * winner from Kentucky election results, or until the 60-day hold expires.
  */
 export function kyDistrictHoldStatus(
   readDay: string,
   nowDay: string,
+  evidence?: KyDistrictHandoverEvidence,
   holdDays = KY_DISTRICT_HOLD_DAYS,
 ): KyDistrictHoldStatus {
-  if (nowDay < KY_DISTRICT_NEW_TERM_START || readDay >= KY_DISTRICT_NEW_TERM_START) {
+  if (nowDay < KY_DISTRICT_NEW_TERM_START) {
+    return { status: 'current' };
+  }
+  if (
+    evidence?.matchesCertifiedWinner === true ||
+    (readDay >= KY_DISTRICT_NEW_TERM_START && evidence?.nameChanged === true)
+  ) {
     return { status: 'current' };
   }
   const elapsed =
@@ -59,6 +80,40 @@ export function kyDistrictHoldStatus(
     return { status: 'held', termEndedOn: KY_DISTRICT_TERM_END };
   }
   return { status: 'expired' };
+}
+
+function bucketOf(ctx: RunContext): RunContext['bucket'] | undefined {
+  return (ctx as Partial<RunContext>).bucket;
+}
+
+/** Loads the persisted pre-handover Kentucky district judge name keys by seat label. */
+export async function loadKyDistrictBaseline(ctx: RunContext): Promise<Map<string, string>> {
+  const bucket = bucketOf(ctx);
+  if (bucket === undefined) return new Map();
+  const data = await bucket
+    .getJson(KY_DISTRICT_BASELINE_KEY, KyDistrictBaselineSchema)
+    .catch(() => null);
+  return new Map(Object.entries(data?.seats ?? {}));
+}
+
+async function saveKyDistrictBaseline(
+  ctx: RunContext,
+  rows: readonly DirectoryRow[],
+): Promise<void> {
+  const bucket = bucketOf(ctx);
+  if (bucket === undefined || ctx.today >= KY_DISTRICT_NEW_TERM_START) return;
+  const seats: Record<string, string> = {};
+  for (const row of rows) {
+    if (!row.seat || !row.holder?.first || !row.holder.last) continue;
+    const pos = kyPosition(row.seat);
+    if (!pos?.area.startsWith('court-district-')) continue;
+    const key = nameKey(row.holder.first, row.holder.last);
+    if (key) seats[row.seat] = key;
+  }
+  if (Object.keys(seats).length === 0) return;
+  await bucket
+    .putJson(KY_DISTRICT_BASELINE_KEY, { seats }, KyDistrictBaselineSchema)
+    .catch(() => undefined);
 }
 export const kyPages = kyCounties
   .map((n, i) => {
@@ -220,6 +275,7 @@ export async function readKyCourts(ctx: RunContext): Promise<DirectoryRead> {
     else rows.push(...found);
   }
   if (rows.length < 150) return { kind: 'format', directory, url };
+  await saveKyDistrictBaseline(ctx, rows);
   return {
     kind: 'ok',
     directory,

@@ -9,6 +9,12 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { txCourtName, txSurnameKey } from './tx-courts.ts';
 import {
   TX_DISTRICT,
+  TX_SOS_CANVASS_2026_URL,
+  isTxDistrictCanvassUrl,
+  isTxVacantName,
+  isWithinTxCanvassHandoverWindow,
+  loadTxSosDistrictCanvass,
+  parseTxDistrictCanvassText,
   reconcileTexasDistrictJudges,
   readTexasDistrictJudges,
   txDistrictCanvassQuote,
@@ -431,6 +437,348 @@ describe('Texas district judges live register and canvass reconciliation', () =>
     } as unknown as RunContext;
     expect((await readTexasDistrictJudges(ctx)).kind).toBe('format');
   });
+
+  it('limits certified canvass overrides to 60 days after termStart and falls through cleanly on unaccepted URLs', () => {
+    expect(isWithinTxCanvassHandoverWindow('2027-01-01', '2027-01-01')).toBe(true);
+    expect(isWithinTxCanvassHandoverWindow('2027-03-02', '2027-01-01')).toBe(true);
+    expect(isWithinTxCanvassHandoverWindow('2027-03-03', '2027-01-01')).toBe(false);
+    expect(isWithinTxCanvassHandoverWindow('2028-01-01', '2023-01-01')).toBe(false);
+
+    // On 2028-01-01, a certified 2022 winner MUST NOT override the live register judge.
+    const canvass2022 = new Map<string, TxDistrictCanvassWinner>([
+      [
+        '11',
+        {
+          districtId: '11',
+          electionDate: '2022-11-08',
+          termStart: '2023-01-01',
+          winnerName: 'Old Winner',
+          losers: ['Ancient Judge'],
+          sourceUrl: 'https://results.texas-election.com/static/data/election/2022/1/County.json',
+          county: 'Harris',
+        },
+      ],
+    ]);
+    const live2028Html = table(
+      'District|11th District Court|Harris|Jordan Morales|Judge|private|private|1',
+    );
+    const prev2028 = [
+      makePreviousDistrict('11th District Court', 'Harris', 'Jordan Morales', '2027-12-31'),
+    ];
+    const rec2028 = reconcileTexasDistrictJudges({
+      html: live2028Html,
+      today: '2028-01-01',
+      previous: prev2028,
+      canvass: canvass2022,
+    });
+    expect(rec2028?.replacedFromCanvass).toBe(0);
+    expect(rec2028?.rows).toHaveLength(1);
+    expect(rec2028?.rows[0]?.holder?.full).toBe('Jordan Morales');
+    expect(rec2028?.rows[0]?.sourceUrl).toBe(txDistrictUrl);
+
+    // Within 60 days (2027-01-20), once the live register has already transitioned to the winner
+    // and subsequently lists a new appointee, the winner must NOT override the appointee.
+    const canvass2026 = new Map<string, TxDistrictCanvassWinner>([
+      [
+        '11',
+        {
+          districtId: '11',
+          electionDate: '2026-11-03',
+          termStart: '2027-01-01',
+          winnerName: 'Morgan Chen',
+          losers: ['Avery A. Example'],
+          sourceUrl: TX_SOS_CANVASS_2026_URL,
+          county: 'Harris',
+        },
+      ],
+    ]);
+    const prevWinnerLive = [
+      makePreviousDistrict('11th District Court', 'Harris', 'Morgan Chen', '2027-01-10'),
+    ];
+    const appointeeHtml = table(
+      'District|11th District Court|Harris|Taylor Appointee|Judge|private|private|1',
+    );
+    const appointeeDay1 = reconcileTexasDistrictJudges({
+      html: appointeeHtml,
+      today: '2027-01-20',
+      previous: prevWinnerLive,
+      canvass: canvass2026,
+    });
+    expect(appointeeDay1?.replacedFromCanvass).toBe(0);
+    expect(appointeeDay1?.nextPending.get('11')?.surname).toBe('appointee');
+    const appointeeDay2 = reconcileTexasDistrictJudges({
+      html: appointeeHtml,
+      today: '2027-01-21',
+      previous: appointeeDay1?.rows,
+      pending: appointeeDay1?.nextPending,
+      canvass: canvass2026,
+    });
+    expect(appointeeDay2?.replacedFromCanvass).toBe(0);
+    expect(appointeeDay2?.rows[0]?.holder?.full).toBe('Taylor Appointee');
+
+    // When the canvass winner URL is not accepted, fall through to the normal path instead of
+    // dropping the court.
+    const unacceptedCanvass = new Map<string, TxDistrictCanvassWinner>([
+      [
+        '11',
+        {
+          districtId: '11',
+          electionDate: '2026-11-03',
+          termStart: '2027-01-01',
+          winnerName: 'Morgan Chen',
+          losers: ['Avery A. Example'],
+          sourceUrl: 'https://untrusted.example.org/canvass.pdf',
+          county: 'Harris',
+        },
+      ],
+    ]);
+    const fallthrough = reconcileTexasDistrictJudges({
+      html: table(single),
+      today: '2027-01-01',
+      previous: [makePreviousDistrict('11th District Court', 'Harris', 'Avery A. Example')],
+      canvass: unacceptedCanvass,
+    });
+    expect(fallthrough?.replacedFromCanvass).toBe(0);
+    expect(fallthrough?.rows).toHaveLength(1);
+    expect(fallthrough?.rows[0]?.holder?.full).toBe('Avery A. Example');
+    expect(fallthrough?.rows[0]?.sourceUrl).toBe(txDistrictUrl);
+  });
+
+  it('gives Position Vacant its own vacant status and drops the stored judge on the second equal daily read', () => {
+    expect(isTxVacantName('Position Vacant')).toBe(true);
+    expect(isTxVacantName('Vacant')).toBe(true);
+    expect(isTxVacantName('Avery A. Example')).toBe(false);
+
+    const vacantHtml = table(
+      'District|11th District Court|Harris|Position Vacant|Judge|private|private|1',
+      multi,
+    );
+    const live = txLiveDistrictJudges(vacantHtml);
+    expect(live?.courts.get('11')).toEqual({
+      status: 'vacant',
+      id: '11',
+      seat: '11th District Court',
+      county: 'Harris',
+      rawName: 'Position Vacant',
+    });
+
+    const previous = [
+      makePreviousDistrict('11th District Court', 'Harris', 'Avery A. Example', '2028-09-30'),
+      makePreviousDistrict('21st District Court', 'Bastrop', 'Sam Sample', '2028-09-30'),
+    ];
+
+    // Day 1 (2028-10-01): vacant status (not error), preserves previous row pending second read.
+    const day1 = reconcileTexasDistrictJudges({
+      html: vacantHtml,
+      today: '2028-10-01',
+      previous,
+    });
+    expect(day1?.courtErrors).toBe(0);
+    expect(day1?.vacantCourts).toBe(1);
+    expect(day1?.rows).toHaveLength(2);
+    expect(day1?.nextPending.get('11')?.vacant).toBe(true);
+
+    // Same-day repeat does not drop the stored row yet.
+    const sameDay = reconcileTexasDistrictJudges({
+      html: vacantHtml,
+      today: '2028-10-01',
+      previous: day1?.rows,
+      pending: day1?.nextPending,
+    });
+    expect(sameDay?.rows).toHaveLength(2);
+
+    // Day 2 (2028-10-02): second agreeing daily read drops the old judge cleanly.
+    const day2 = reconcileTexasDistrictJudges({
+      html: vacantHtml,
+      today: '2028-10-02',
+      previous: day1?.rows,
+      pending: day1?.nextPending,
+    });
+    expect(day2?.courtErrors).toBe(0);
+    expect(day2?.vacantCourts).toBe(1);
+    expect(day2?.rows.map((r) => r.seat)).toEqual(['21st District Court']);
+
+    // A vacant court with a certified Nov 2026 canvass winner on Jan 1 still gets its county from
+    // the live vacant row and seats the winner cleanly.
+    const vacantCanvass = new Map<string, TxDistrictCanvassWinner>([
+      [
+        '11',
+        {
+          districtId: '11',
+          electionDate: '2026-11-03',
+          termStart: '2027-01-01',
+          winnerName: 'Morgan Chen',
+          sourceUrl: TX_SOS_CANVASS_2026_URL,
+        },
+      ],
+    ]);
+    const seatedFromVacant = reconcileTexasDistrictJudges({
+      html: vacantHtml,
+      today: '2027-01-01',
+      canvass: vacantCanvass,
+    });
+    expect(seatedFromVacant?.replacedFromCanvass).toBe(1);
+    expect(seatedFromVacant?.rows.find((r) => r.seat === '11th District Court')).toMatchObject({
+      holder: { full: 'Morgan Chen' },
+      unit: { name: 'Harris' },
+      sourceUrl: TX_SOS_CANVASS_2026_URL,
+    });
+
+    // Unreadable name still errors and keeps the stored row.
+    const unreadableHtml = table(
+      'District|11th District Court|Harris|??? Unreadable|Judge|private|private|1',
+      multi,
+    );
+    const errored = reconcileTexasDistrictJudges({
+      html: unreadableHtml,
+      today: '2028-10-02',
+      previous,
+    });
+    expect(errored?.courtErrors).toBe(1);
+    expect(errored?.vacantCourts).toBe(0);
+    expect(errored?.rows).toHaveLength(2);
+  });
+
+  it('accepts and parses certified Texas Secretary of State canvass PDFs without depending on stage 7 results', async () => {
+    expect(isTxDistrictCanvassUrl(TX_SOS_CANVASS_2026_URL)).toBe(true);
+    expect(
+      isTxDistrictCanvassUrl(
+        'https://results.texas-election.com/static/data/election/2026/1/County.json',
+      ),
+    ).toBe(true);
+    expect(
+      isTxDistrictCanvassUrl('https://www.sos.texas.gov/elections/forms/pol-sub/2-3f.pdf'),
+    ).toBe(false);
+    expect(isTxDistrictCanvassUrl('https://example.org/canvass.pdf')).toBe(false);
+    expect(
+      isTxDistrictCanvassUrl(
+        'http://www.sos.texas.gov/sites/default/files/form-library/documents/governor-statement-of-canvass-nov-3-2026-general-elec.pdf',
+      ),
+    ).toBe(false);
+
+    const realisticCanvassText = [
+      "GOVERNOR'S STATEMENT OF CANVASS",
+      'OFFICIAL CANVASS REPORT — NOVEMBER 3, 2026 GENERAL ELECTION',
+      'STATE OF TEXAS - SECRETARY OF STATE',
+      '',
+      'DISTRICT JUDGE, 11TH JUDICIAL DISTRICT',
+      'Candidate Party Early Voting Election Day Total Votes Percent',
+      'Morgan Chen DEM 82,110 63,120 145,230 54.12%',
+      'Avery A. Example (I) REP 70,005 53,105 123,110 45.88%',
+      'Total Votes Cast 268,340 100.00%',
+      '',
+      'DISTRICT JUDGE, 21ST JUDICIAL DISTRICT',
+      'REP William "Bill" Alvarez 84,210 100.00%',
+      'Race Total 84,210',
+      '',
+      'DISTRICT JUDGE, 48TH JUDICIAL DISTRICT',
+      'Held Review Candidate REP 99,000 100.00%',
+      '',
+      'CRIMINAL DISTRICT JUDGE, CRIMINAL DISTRICT COURT NO. 1',
+      'Skip Criminal Judge DEM 110,000 100.00%',
+      '',
+      'DISTRICT JUDGE, 231ST JUDICIAL DISTRICT - UNEXPIRED TERM',
+      'Jordan Rivera (D) 91,420 51.40%',
+      'Casey Brooks (R) 86,440 48.60%',
+      'Total Votes 177,860',
+    ].join('\n');
+
+    const winners = parseTxDistrictCanvassText(realisticCanvassText, {
+      sourceUrl: TX_SOS_CANVASS_2026_URL,
+    });
+    expect([...winners.keys()].sort((a, b) => Number(a) - Number(b))).toEqual(['11', '21', '231']);
+    expect(winners.get('11')).toEqual({
+      districtId: '11',
+      electionDate: '2026-11-03',
+      termStart: '2027-01-01',
+      winnerName: 'Morgan Chen',
+      losers: ['Avery A. Example'],
+      sourceUrl: TX_SOS_CANVASS_2026_URL,
+    });
+    expect(winners.get('21')?.winnerName).toBe('William "Bill" Alvarez');
+    expect(winners.get('231')?.winnerName).toBe('Jordan Rivera');
+
+    // Unofficial reports are rejected.
+    expect(
+      parseTxDistrictCanvassText(
+        realisticCanvassText.replace('OFFICIAL CANVASS REPORT', 'UNOFFICIAL ELECTION NIGHT REPORT'),
+        { sourceUrl: TX_SOS_CANVASS_2026_URL },
+      ).size,
+    ).toBe(0);
+
+    // End-to-end readTexasDistrictJudges loads winners directly from the SOS canvass PDF even
+    // when stage 7 has no certified results, replaces the beaten judge on 2027-01-01, and places
+    // cleanly onto the district court office.
+    const lateHtml = table(
+      single,
+      'District|21st District Court|Bastrop|William R. Alvarez|Judge|private|private|2',
+    );
+    const pdfBytes = Buffer.from('%PDF-1.4\nmock', 'ascii');
+    const htmlBytes = Buffer.from(lateHtml, 'utf8');
+    const fetcher: Pick<Fetcher, 'stream'> = {
+      async stream(req, consume) {
+        const body = req.url === TX_SOS_CANVASS_2026_URL ? pdfBytes : htmlBytes;
+        await consume(Readable.from([body]), {
+          status: 200,
+          contentType: req.url === TX_SOS_CANVASS_2026_URL ? 'application/pdf' : 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: body.length,
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          aborted: false,
+          finalUrl: req.url,
+          bytes: body.length,
+        };
+      },
+    };
+    const fakePages = [
+      realisticCanvassText.split('\n').map((str, i) => ({
+        str,
+        x: 36,
+        y: 750 - i * 14,
+        width: 400,
+      })),
+    ];
+    const ctx = {
+      today: '2027-01-01',
+      bucket: createMemoryBucket(),
+      fetcher,
+    } as unknown as RunContext;
+
+    const loadedCanvass = await loadTxSosDistrictCanvass(ctx, {
+      readPdf: () => Promise.resolve(fakePages),
+    });
+    expect(loadedCanvass.get('11')?.winnerName).toBe('Morgan Chen');
+
+    const read = await readTexasDistrictJudges(ctx, {
+      previous: [makePreviousDistrict('11th District Court', 'Harris', 'Avery A. Example')],
+      canvassPdf: { readPdf: () => Promise.resolve(fakePages) },
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      const court11 = read.rows.find((r) => r.seat === '11th District Court');
+      const court21 = read.rows.find((r) => r.seat === '21st District Court');
+      expect(court11?.holder?.full).toBe('Morgan Chen');
+      expect(court11?.sourceUrl).toBe(TX_SOS_CANVASS_2026_URL);
+      expect(court21?.holder?.full).toBe('William R. Alvarez');
+      expect(court21?.sourceUrl).toBe(txDistrictUrl);
+
+      const placed = placeDirectoryRows({
+        ...model(read.rows),
+        today: '2027-01-01',
+        checkedAt: '2027-01-01T12:00:00.000Z',
+      });
+      expect(placed.holdings).toHaveLength(2);
+      expect(placed.holdings.find((h) => h.officeKey === 'test-trial-0')).toMatchObject({
+        name: 'Morgan Chen',
+        proof: { source_url: TX_SOS_CANVASS_2026_URL },
+      });
+    }
+  });
 });
 
 describe('Texas statutory county courts two-daily-read and name-by-name placement', () => {
@@ -480,7 +828,7 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
   });
 
   it('places statutory county judges name by name rather than all-or-nothing across the whole bench', () => {
-    // Only seat 1 is confirmed via two daily reads; seat 2 is vacant / errored in today's table.
+    // Only seat 1 is confirmed via two daily reads; seat 2 has an unreadable entry in today's table.
     const pending = new Map<string, TxStatutoryPendingObservation>([
       [
         'Harris|County Court at Law No. 1',
@@ -494,7 +842,7 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
     ]);
     const partialHtml = table(
       lawOne,
-      'County|County Court at Law No. 2|Harris|Vacant|Judge|private|private|1',
+      'County|County Court at Law No. 2|Harris|??? Unreadable|Judge|private|private|1',
     );
     const data = reconcileTexasStatutoryJudges({
       html: partialHtml,
@@ -503,6 +851,7 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
     });
     expect(data?.rows).toHaveLength(1);
     expect(data?.seatErrors).toBe(1);
+    expect(data?.vacantSeats).toBe(0);
 
     const rows = (data?.rows ?? []).map(directoryHolderOf).filter((r) => r !== null);
     const o = office('test-law', {
@@ -564,5 +913,40 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
     ]) {
       expect(placeDirectoryRows({ ...m, ...input }).holdings).toEqual([]);
     }
+  });
+
+  it('gives Position Vacant its own vacant status on statutory courts and drops the stored judge on the second equal daily read', () => {
+    const vacantHtml = table(
+      lawOne,
+      'County|County Court at Law No. 2|Harris|Position Vacant|Judge|private|private|1',
+    );
+    const previous = [
+      makePreviousStatutory('County Court at Law No. 1', 'Harris', 'Jordan Sample', '2028-09-30'),
+      makePreviousStatutory('County Court at Law No. 2', 'Harris', 'Morgan Example', '2028-09-30'),
+    ];
+
+    // Day 1 (2028-10-01): explicit vacant status (not error), preserves prior row pending Day 2.
+    const day1 = reconcileTexasStatutoryJudges({
+      html: vacantHtml,
+      today: '2028-10-01',
+      previous,
+    });
+    expect(day1?.seatErrors).toBe(0);
+    expect(day1?.vacantSeats).toBe(1);
+    expect(day1?.rows).toHaveLength(2);
+    expect(day1?.nextPending.get('Harris|County Court at Law No. 2')?.vacant).toBe(true);
+
+    // Day 2 (2028-10-02): second equal daily read drops the old statutory judge cleanly.
+    const day2 = reconcileTexasStatutoryJudges({
+      html: vacantHtml,
+      today: '2028-10-02',
+      previous: day1?.rows,
+      pending: day1?.nextPending,
+    });
+    expect(day2?.seatErrors).toBe(0);
+    expect(day2?.vacantSeats).toBe(1);
+    expect(day2?.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['County Court at Law No. 1', 'Jordan Sample'],
+    ]);
   });
 });

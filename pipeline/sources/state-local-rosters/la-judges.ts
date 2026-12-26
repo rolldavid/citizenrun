@@ -10,10 +10,15 @@
 // certified or unopposed winner. For the 19th Judicial District (Act 243 of 2025, La. R.S.
 // 13:621.19: Divisions L and M in Election Section 1, Division B at-large), stale section labels
 // from the register are never trusted when the ballot or candidate export supplies the section.
-import { BOfficeSchema, BResultSchema } from '@citizenrun/shared';
+import { gunzipSync } from 'node:zlib';
+import { BOfficeSchema, BResultSchema, type BOffice, type BResult } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
+import { indexRawFilings, readRawBody, snapshotsOfDay } from '../../filings/raw-snapshot.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
+import { laResults, laWorkbookUrl } from '../state-results/la.ts';
+import { listReadableExports, readDateTallies, TalliesFileSchema } from '../state-results/store.ts';
+import type { ContestTally } from '../state-results/types.ts';
 import {
   cleanRows,
   countsOf,
@@ -320,13 +325,26 @@ function parseLaJudgeHolder(
   return { ...parsed, full };
 }
 
+function parseLaCandidateName(raw: string): HolderName | null {
+  const full = words(raw);
+  if (full === '' || NON_INCUMBENT_NAME.test(full)) return null;
+  const normalized = words(
+    full.replace(/ ['‘]([\p{L}.-]+)['’](?= |$)/gu, ' "$1"').replace(/ ['‘][^'’]+['’](?= |$)/gu, ''),
+  );
+  const parsed = holderName(normalized);
+  if (!parsed?.first || !parsed.last) return null;
+  return { ...parsed, full };
+}
+
 function normalizeParty(raw: string): string | null {
   const value = words(raw);
   if (value === '') return null;
   const lower = value.toLowerCase();
-  if (lower === 'democrat' || lower === 'democratic' || lower === 'dem') return 'Democrat';
-  if (lower === 'republican' || lower === 'rep') return 'Republican';
-  if (lower === 'independent' || lower === 'ind') return 'Independent';
+  if (lower === 'democrat' || lower === 'democratic' || lower === 'dem' || lower === 'd') {
+    return 'Democrat';
+  }
+  if (lower === 'republican' || lower === 'rep' || lower === 'r') return 'Republican';
+  if (lower === 'independent' || lower === 'ind' || lower === 'i') return 'Independent';
   if (lower === 'no party' || lower === 'other' || lower === 'libertarian' || lower === 'green') {
     return value;
   }
@@ -359,14 +377,14 @@ export type LaJudgeWinner = {
 };
 
 /**
- * Parses a Louisiana Secretary of State Candidate Inquiry CSV export for judicial winners
- * carrying `Outcome = Unopposed` (La. R.S. 18:511(B)).
+ * Parses a Louisiana Secretary of State Candidate Inquiry CSV export (raw or combined archive)
+ * for judicial winners carrying `Outcome = Unopposed` (La. R.S. 18:511(B)).
  * Never reads or retains `Address`, `City`, `State`, `Zip`, `Address Mismatch`, `Phone`,
  * `Email Address`, `Race`, or `Gender`.
  */
 export function parseLaJudgeUnopposedCsv(input: {
   readonly csv: string;
-  readonly electionDate: string;
+  readonly electionDate?: string;
   readonly termStart?: string;
   readonly termEnd?: string | null;
   readonly sourceUrl: string;
@@ -397,6 +415,9 @@ export function parseLaJudgeUnopposedCsv(input: {
   const idxSuffix = colIndex.get('ballotsuffix');
   const idxParty = colIndex.get('party');
   const idxOutcome = colIndex.get('outcome');
+  const idxElection = colIndex.get('election');
+  const idxPartLabel = colIndex.get('partlabel');
+  const idxPartUrl = colIndex.get('parturl');
   if (
     idxOffice === undefined ||
     idxDesc === undefined ||
@@ -407,9 +428,9 @@ export function parseLaJudgeUnopposedCsv(input: {
     return [];
   }
 
-  const termStart = input.termStart ?? LA_JUDGES_HANDOVER_DATE;
-  const termEnd = input.termEnd ?? null;
-  const byDivision = new Map<string, LaJudgeWinner | null>();
+  // Group by `(divisionKey, electionDate)` so ambiguous duplicates in the same election fail
+  // closed, then pick the newest election date per `divisionKey`.
+  const byDivisionAndDate = new Map<string, LaJudgeWinner | null>();
 
   for (const cells of records) {
     // Allow-listed columns only; never read Address, City, State, Zip, Phone, Email, Race, Gender.
@@ -417,10 +438,36 @@ export function parseLaJudgeUnopposedCsv(input: {
     if (!/\bunopposed\b/iu.test(outcome)) continue;
     if (/\b(?:withdrawn|withdrew|disqualified|deceased|removed)\b/iu.test(outcome)) continue;
 
+    const rowDateFromCol =
+      (idxElection !== undefined ? parseLaJudgeExpDate(cells[idxElection] ?? '') : null) ??
+      (idxPartLabel !== undefined ? parseLaJudgeExpDate(cells[idxPartLabel] ?? '') : null);
+    if (
+      input.electionDate !== undefined &&
+      rowDateFromCol !== null &&
+      rowDateFromCol !== input.electionDate
+    ) {
+      continue;
+    }
+    const electionDate = input.electionDate ?? rowDateFromCol;
+    if (!electionDate) continue;
+
+    const yearMatch = /^(\d{4})-(?:11|12)-\d{2}$/u.exec(electionDate);
+    if (!yearMatch?.[1] && input.termStart === undefined) continue;
+    const electYear = yearMatch?.[1] ? Number(yearMatch[1]) : null;
+    const termStart =
+      input.termStart ??
+      (electYear !== null ? `${String(electYear + 1)}-01-01` : LA_JUDGES_HANDOVER_DATE);
+    const termEnd =
+      input.termEnd !== undefined
+        ? input.termEnd
+        : electYear !== null
+          ? `${String(electYear + 6)}-12-31`
+          : null;
+
     const officeRaw = words(cells[idxOffice] ?? '');
     const descRaw = words(cells[idxDesc] ?? '');
     const seatInfo = parseLaJudicialSeat(officeRaw, descRaw, { trustDescriptionSection: true });
-    if (!seatInfo) continue;
+    if (!seatInfo || (seatInfo.division === null && !seatInfo.isMagistrate)) continue;
 
     const firstRaw = words(cells[idxFirst] ?? '');
     const lastRaw = words(cells[idxLast] ?? '');
@@ -431,13 +478,18 @@ export function parseLaJudgeUnopposedCsv(input: {
     const partyRaw = idxParty !== undefined ? words(cells[idxParty] ?? '') : '';
     const party = normalizeParty(partyRaw);
 
+    const rawPartUrl = idxPartUrl !== undefined ? words(cells[idxPartUrl] ?? '') : '';
+    const sourceUrl = rawPartUrl.startsWith('https://voterportal.sos.la.gov/')
+      ? rawPartUrl
+      : input.sourceUrl;
+
     const quoteParts = [
       officeRaw,
       descRaw,
       holder.full,
       partyRaw,
       `Outcome: ${outcome}`,
-      input.electionDate,
+      electionDate,
     ].filter(Boolean);
 
     const winner: LaJudgeWinner = {
@@ -450,24 +502,33 @@ export function parseLaJudgeUnopposedCsv(input: {
       holder,
       party,
       sourceKind: 'unopposed_inquiry',
-      electionDate: input.electionDate,
+      electionDate,
       termStart,
       termEnd,
-      sourceUrl: input.sourceUrl,
+      sourceUrl,
       quote: quoteParts.join(' … '),
     };
 
-    if (byDivision.has(seatInfo.divisionKey)) {
-      const prior = byDivision.get(seatInfo.divisionKey);
+    const dedupKey = `${seatInfo.divisionKey}|${electionDate}`;
+    if (byDivisionAndDate.has(dedupKey)) {
+      const prior = byDivisionAndDate.get(dedupKey);
       if (prior && prior.holder.full.toLowerCase() === holder.full.toLowerCase()) continue;
-      // Ambiguous multiple unopposed winners for the same division fail closed.
-      byDivision.set(seatInfo.divisionKey, null);
+      // Ambiguous multiple unopposed winners for the same division and election fail closed.
+      byDivisionAndDate.set(dedupKey, null);
     } else {
-      byDivision.set(seatInfo.divisionKey, winner);
+      byDivisionAndDate.set(dedupKey, winner);
     }
   }
 
-  return [...byDivision.values()].filter((w): w is LaJudgeWinner => w !== null);
+  const latestByDivision = new Map<string, LaJudgeWinner>();
+  for (const winner of byDivisionAndDate.values()) {
+    if (winner === null) continue;
+    const existing = latestByDivision.get(winner.divisionKey);
+    if (existing === undefined || winner.electionDate > existing.electionDate) {
+      latestByDivision.set(winner.divisionKey, winner);
+    }
+  }
+  return [...latestByDivision.values()];
 }
 
 export type ParseLaJudgesOptions = {
@@ -629,7 +690,12 @@ export function parseLaJudgesCsv(options: ParseLaJudgesOptions): ParsedLaJudgesR
     // (`today >= winner.termStart`), replace the held incumbent cleanly unless the live
     // register already lists a current row (`termEnd >= today`) for the new term.
     const currentRegister = list.filter((item) => item.termEnd >= options.today);
-    if (winner !== undefined && options.today >= winner.termStart && currentRegister.length === 0) {
+    if (
+      winner !== undefined &&
+      options.today >= winner.termStart &&
+      (winner.termEnd === null || winner.termEnd >= options.today) &&
+      currentRegister.length === 0
+    ) {
       resolved.push(
         directoryRow({
           directory: LA_JUDGES.key,
@@ -685,14 +751,119 @@ function bucketOf(ctx: RunContext): RunContext['bucket'] | undefined {
   return (ctx as Partial<RunContext>).bucket;
 }
 
-async function loadCertifiedLaJudgeWinners(ctx: RunContext): Promise<readonly LaJudgeWinner[]> {
-  if (bucketOf(ctx) === undefined) return [];
-  const [offices, results] = await Promise.all([
-    loadStageRows(ctx, 's04-expand', 'LA', 'offices', BOfficeSchema).catch(() => null),
-    loadStageRows(ctx, 's07-results', 'LA', 'results', BResultSchema).catch(() => null),
-  ]);
-  if (!offices || !results) return [];
+const LA_CANDIDATE_INQUIRY_URL = 'https://voterportal.sos.la.gov/candidateinquiry';
+const LA_INQUIRY_FILING_SOURCES = ['la-sos', 'la-parish'] as const;
 
+/**
+ * Returns the winning candidate of a certified Louisiana judicial result when it elects outright:
+ * either a `general` / `general_runoff` winner, or a non-party (`party === null`) `primary` winner
+ * with strictly more than half of the votes (`winner.votes * 2 > totalVotes`).
+ */
+export function isCertifiedLaJudgeWinningResult(
+  result: Pick<BResult, 'certified' | 'kind' | 'party' | 'candidates' | 'total_votes'>,
+): { readonly name: string; readonly party: string | null } | null {
+  if (!result.certified || result.party !== null || !result.candidates) return null;
+  const winners = result.candidates.filter((c) => c.winner && c.name);
+  if (winners.length !== 1 || !winners[0]?.name) return null;
+  const [winner] = winners;
+
+  if (result.kind === 'general' || result.kind === 'general_runoff') {
+    return { name: winner.name, party: normalizeParty(winner.party ?? '') };
+  }
+  if (result.kind === 'primary') {
+    const totalVotes = result.total_votes ?? result.candidates.reduce((sum, c) => sum + c.votes, 0);
+    if (totalVotes <= 0 || winner.votes * 2 <= totalVotes) return null;
+    return { name: winner.name, party: normalizeParty(winner.party ?? '') };
+  }
+  return null;
+}
+
+/**
+ * Extracts Louisiana district-court winners from parsed results workbook tallies by parsing
+ * district AND division directly from each contest's text (`contestName` + `districtText`).
+ * For November open primaries (`kind: 'primary'`), requires strictly `> 50%` of total votes.
+ */
+export function extractLaJudgeWinnersFromTallies(input: {
+  readonly tallies: readonly ContestTally[];
+  readonly electionDate: string;
+  readonly sourceUrl: string;
+  readonly kind: 'primary' | 'general' | 'general_runoff';
+}): readonly LaJudgeWinner[] {
+  const yearMatch = /^(\d{4})-(?:11|12)-\d{2}$/u.exec(input.electionDate);
+  if (!yearMatch?.[1]) return [];
+  const electYear = Number(yearMatch[1]);
+  const termStart = `${String(electYear + 1)}-01-01`;
+  const termEnd = `${String(electYear + 6)}-12-31`;
+
+  const byDivision = new Map<string, LaJudgeWinner | null>();
+  for (const tally of input.tallies) {
+    // Closed party primaries nominate party candidates rather than electing judges outright.
+    if (tally.partyText !== null) continue;
+    const seatInfo = parseLaJudicialSeat(tally.contestName, tally.districtText ?? '', {
+      trustDescriptionSection: true,
+    });
+    if (seatInfo === null || (seatInfo.division === null && !seatInfo.isMagistrate)) continue;
+
+    const totalVotes = tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+    if (totalVotes <= 0) continue;
+
+    const ranked = tally.candidates
+      .filter((c) => !c.writeIn && words(c.name) !== '')
+      .sort((a, b) => b.votes - a.votes);
+    const top = ranked[0];
+    const second = ranked[1];
+    if (!top || top.votes <= 0) continue;
+    if (second !== undefined && top.votes <= second.votes) continue;
+    if (input.kind === 'primary' && top.votes * 2 <= totalVotes) continue;
+
+    const holder = parseLaCandidateName(top.name);
+    if (!holder) continue;
+
+    const quoteParts = [
+      seatInfo.officeTitle,
+      seatInfo.seat && !seatInfo.officeTitle.includes(seatInfo.seat) ? seatInfo.seat : null,
+      holder.full,
+      `certified ${input.electionDate}`,
+    ].filter((part): part is string => part !== null);
+
+    const winner: LaJudgeWinner = {
+      divisionKey: seatInfo.divisionKey,
+      districtNumber: seatInfo.districtNumber,
+      division: seatInfo.division,
+      officeTitle: seatInfo.officeTitle,
+      seat: seatInfo.seat,
+      section: seatInfo.section,
+      holder,
+      party: normalizeParty(top.partyText ?? ''),
+      sourceKind: 'certified_result',
+      electionDate: input.electionDate,
+      termStart,
+      termEnd,
+      sourceUrl: input.sourceUrl,
+      quote: quoteParts.join(' … '),
+    };
+
+    if (byDivision.has(seatInfo.divisionKey)) {
+      const prior = byDivision.get(seatInfo.divisionKey);
+      if (prior && prior.holder.full.toLowerCase() === holder.full.toLowerCase()) continue;
+      byDivision.set(seatInfo.divisionKey, null);
+    } else {
+      byDivision.set(seatInfo.divisionKey, winner);
+    }
+  }
+
+  return [...byDivision.values()].filter((w): w is LaJudgeWinner => w !== null);
+}
+
+/**
+ * Extracts Louisiana district-court winners from stage-7 `BResult` rows whose `BOffice.title`
+ * names a specific division or magistrate, accepting both `general` / `general_runoff` results
+ * and certified Louisiana `primary` results won with strictly `> 50%` of votes.
+ */
+export function extractLaJudgeWinnersFromResults(
+  offices: readonly BOffice[],
+  results: readonly BResult[],
+): readonly LaJudgeWinner[] {
   const seatBySlug = new Map<string, LaJudicialSeatInfo>();
   for (const office of offices) {
     if (office.placeholder || office.office_type_id !== 'trial-judge') continue;
@@ -704,16 +875,16 @@ async function loadCertifiedLaJudgeWinners(ctx: RunContext): Promise<readonly La
 
   const byDivision = new Map<string, LaJudgeWinner>();
   for (const r of results) {
-    if (!r.certified || r.kind !== 'general' || !r.candidates || !r.source_url) continue;
+    if (!r.source_url) continue;
+    const winning = isCertifiedLaJudgeWinningResult(r);
+    if (!winning) continue;
     const seatInfo = seatBySlug.get(r.office_key);
     if (!seatInfo) continue;
     const yearMatch = /^(\d{4})-(?:11|12)-\d{2}$/u.exec(r.election_date);
     if (!yearMatch?.[1]) continue;
     const electYear = Number(yearMatch[1]);
-    const winners = r.candidates.filter((c) => c.winner && c.name);
-    if (winners.length !== 1 || !winners[0]?.name) continue;
-    const holder = holderName(words(winners[0].name));
-    if (!holder?.first || !holder.last) continue;
+    const holder = parseLaCandidateName(winning.name);
+    if (!holder) continue;
 
     const existing = byDivision.get(seatInfo.divisionKey);
     if (existing !== undefined && existing.electionDate >= r.election_date) continue;
@@ -728,7 +899,7 @@ async function loadCertifiedLaJudgeWinners(ctx: RunContext): Promise<readonly La
       seat: seatInfo.seat,
       section: seatInfo.section,
       holder,
-      party: normalizeParty(winners[0].party ?? ''),
+      party: winning.party,
       sourceKind: 'certified_result',
       electionDate: r.election_date,
       termStart,
@@ -738,6 +909,172 @@ async function loadCertifiedLaJudgeWinners(ctx: RunContext): Promise<readonly La
     });
   }
   return [...byDivision.values()];
+}
+
+function laAutumnElectionKind(electionDate: string): 'primary' | 'general' | null {
+  const month = electionDate.slice(5, 7);
+  if (month === '11') return 'primary';
+  if (month === '12') return 'general';
+  return null;
+}
+
+function mergeLaJudgeWinners(
+  ...groups: readonly (readonly LaJudgeWinner[])[]
+): readonly LaJudgeWinner[] {
+  const byDivision = new Map<string, LaJudgeWinner>();
+  for (const group of groups) {
+    for (const winner of group) {
+      const existing = byDivision.get(winner.divisionKey);
+      if (existing === undefined) {
+        byDivision.set(winner.divisionKey, winner);
+        continue;
+      }
+      if (winner.electionDate > existing.electionDate) {
+        byDivision.set(winner.divisionKey, winner);
+        continue;
+      }
+      if (
+        winner.electionDate === existing.electionDate &&
+        winner.sourceKind === 'certified_result' &&
+        existing.sourceKind !== 'certified_result'
+      ) {
+        byDivision.set(winner.divisionKey, winner);
+      }
+    }
+  }
+  return [...byDivision.values()];
+}
+
+/**
+ * Loads unopposed Louisiana judicial winners (`Outcome = Unopposed`) from archived candidate
+ * inquiry exports (`la-sos` and `la-parish`) across all saved days so autumn elections are
+ * retained even after they age off the portal's rolling 7-day window.
+ */
+export async function loadUnopposedLaJudgeWinners(
+  ctx: RunContext,
+): Promise<readonly LaJudgeWinner[]> {
+  const bucket = bucketOf(ctx);
+  if (bucket === undefined) return [];
+
+  const byDivision = new Map<string, LaJudgeWinner>();
+  const seenSha = new Set<string>();
+
+  for (const source of LA_INQUIRY_FILING_SOURCES) {
+    const index = await indexRawFilings(bucket, 'LA', source).catch(() => null);
+    if (!index || index.size === 0) continue;
+    const daysDesc = [...index.keys()].sort().reverse();
+    for (const day of daysDesc) {
+      const snapshots = await snapshotsOfDay(bucket, index, day).catch(() => []);
+      const newest = snapshots[0];
+      if (!newest || seenSha.has(newest.sha256)) continue;
+      seenSha.add(newest.sha256);
+
+      const bytes = await readRawBody(bucket, newest.bodyKey).catch(() => null);
+      if (!bytes) continue;
+      const csv = Buffer.from(bytes).toString('utf8');
+      const parsed = parseLaJudgeUnopposedCsv({
+        csv,
+        sourceUrl: newest.url || LA_CANDIDATE_INQUIRY_URL,
+      });
+      for (const winner of parsed) {
+        const existing = byDivision.get(winner.divisionKey);
+        if (existing === undefined || winner.electionDate > existing.electionDate) {
+          byDivision.set(winner.divisionKey, winner);
+        }
+      }
+    }
+  }
+
+  return [...byDivision.values()];
+}
+
+async function loadCertifiedLaJudgeWinners(ctx: RunContext): Promise<readonly LaJudgeWinner[]> {
+  const bucket = bucketOf(ctx);
+  if (bucket === undefined) return [];
+  const [offices, results] = await Promise.all([
+    loadStageRows(ctx, 's04-expand', 'LA', 'offices', BOfficeSchema).catch(() => null),
+    loadStageRows(ctx, 's07-results', 'LA', 'results', BResultSchema).catch(() => null),
+  ]);
+
+  const certifiedDates = new Set<string>();
+  for (const r of results ?? []) {
+    if (r.certified) certifiedDates.add(r.election_date);
+  }
+
+  const fromResults = offices && results ? extractLaJudgeWinnersFromResults(offices, results) : [];
+
+  // Read stored LA workbook tallies so every multi-seat district court matches certified winners
+  // by both district number AND division from the full contest text.
+  const fromTallies: LaJudgeWinner[] = [];
+  const coveredDates = new Set<string>();
+
+  const storedExports = await listReadableExports(ctx, laResults).catch(() => []);
+  for (const stored of storedExports) {
+    const kind = laAutumnElectionKind(stored.date);
+    if (kind === null) continue;
+    const batch = await readDateTallies(ctx, laResults, stored.date, [stored], false).catch(
+      () => null,
+    );
+    const tallyRead = batch?.read[0];
+    if (!tallyRead) continue;
+    if (!tallyRead.certifiedStated && !certifiedDates.has(stored.date)) continue;
+    coveredDates.add(stored.date);
+    fromTallies.push(
+      ...extractLaJudgeWinnersFromTallies({
+        tallies: tallyRead.tallies,
+        electionDate: stored.date,
+        sourceUrl: stored.url,
+        kind,
+      }),
+    );
+  }
+
+  // Fallback for cached tallies stored under `pipeline-state/results/LA/<YYYY-MM-DD>.json.gz`
+  // when the raw workbook object is not present beside them.
+  const cachedPrefix = 'pipeline-state/results/LA/';
+  try {
+    for await (const obj of bucket.list(cachedPrefix)) {
+      const m = /^pipeline-state\/results\/LA\/(\d{4}-\d{2}-\d{2})\.json\.gz$/u.exec(obj.key);
+      const date = m?.[1];
+      if (!date || coveredDates.has(date)) continue;
+      const kind = laAutumnElectionKind(date);
+      if (kind === null) continue;
+      const bytes = await bucket.getBytes(obj.key);
+      if (!bytes) continue;
+      let parsedFile: ReturnType<typeof TalliesFileSchema.parse>;
+      try {
+        parsedFile = TalliesFileSchema.parse(JSON.parse(gunzipSync(bytes).toString('utf8')));
+      } catch {
+        continue;
+      }
+      for (const entry of parsedFile.exports) {
+        if (entry.source_id !== laResults.id) continue;
+        if (!entry.certified_stated && !certifiedDates.has(date)) continue;
+        fromTallies.push(
+          ...extractLaJudgeWinnersFromTallies({
+            tallies: entry.tallies,
+            electionDate: date,
+            sourceUrl: laWorkbookUrl(date),
+            kind,
+          }),
+        );
+      }
+    }
+  } catch {
+    // Ignore optional cache listing errors.
+  }
+
+  // Prefer tally-derived division winners over office-title-only result rows on equal election dates.
+  return mergeLaJudgeWinners(fromResults, fromTallies);
+}
+
+/** Loads and merges certified election winners and unopposed candidate inquiry winners for LA judges. */
+export async function loadLaJudgeWinners(ctx: RunContext): Promise<readonly LaJudgeWinner[]> {
+  const [certified, unopposed] = await Promise.all([
+    loadCertifiedLaJudgeWinners(ctx),
+    loadUnopposedLaJudgeWinners(ctx),
+  ]);
+  return mergeLaJudgeWinners(unopposed, certified);
 }
 
 /** Fetches and parses the Louisiana Secretary of State District Judges CSV export in memory. */
@@ -772,7 +1109,7 @@ export async function readLaJudges(
     return { kind: 'fetch_error', directory, url };
   }
 
-  const winners = options?.winners ?? (await loadCertifiedLaJudgeWinners(ctx));
+  const winners = options?.winners ?? (await loadLaJudgeWinners(ctx));
   const parsed = parseLaJudgesCsv({
     csv: Buffer.concat(chunks).toString('utf8'),
     today: ctx.today,

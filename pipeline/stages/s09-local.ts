@@ -143,6 +143,7 @@ import { aimSeats } from './local/in-aim.ts';
 import {
   KY_COURTS,
   kyCourtPeriod,
+  loadKyDistrictBaseline,
   readKyCourts,
 } from '../sources/state-local-rosters/ky-courts.ts';
 import { kyCourtSeats } from './local/ky-courts.ts';
@@ -9399,7 +9400,16 @@ async function runRosters(
     const found =
       state === 'CO'
         ? [...coSeats(courtInput), ...coDenverSeats(courtInput)]
-        : { AR: arCircuitSeats, WV: wvSeats, OH: ohSeats, KY: kyCourtSeats }[state](courtInput);
+        : state === 'KY'
+          ? kyCourtSeats({
+              ...courtInput,
+              results:
+                (await loadStageRows(ctx, 's07-results', 'KY', 'results', BResultSchema).catch(
+                  () => null,
+                )) ?? [],
+              priorDistrictNames: await loadKyDistrictBaseline(ctx),
+            })
+          : { AR: arCircuitSeats, WV: wvSeats, OH: ohSeats }[state](courtInput);
     counts[state.toLowerCase() + '_courts_supplemental'] = found.length;
     appendAll(holdings, found);
   }
