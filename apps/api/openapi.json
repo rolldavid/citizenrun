@@ -1445,6 +1445,45 @@
               "additionalProperties": false
             }
           },
+          "sourceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "individuals": {
+                  "$ref": "#/components/schemas/MoneySourceLines"
+                },
+                "committees": {
+                  "$ref": "#/components/schemas/MoneySourceLines"
+                },
+                "withheld": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RenderedLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "cycle",
+                "individuals",
+                "committees",
+                "withheld"
+              ],
+              "additionalProperties": false
+            }
+          },
           "stateLobbying": {
             "type": "array",
             "items": {

@@ -160,7 +160,7 @@ function presentCommitteeLobbying(
           ? [
               t('funding:ui.committee.lobbyingConflict', {
                 year: row.year,
-                amountCents: row.crossCheckCents,
+                amount: formatMoney(row.crossCheckCents, ctx.locale),
               }),
             ]
           : [],

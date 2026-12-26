@@ -638,7 +638,7 @@ describe('presentCommittee', () => {
       t,
       ctx,
       {
-        onOpenLink: () => undefined,
+        ...calls,
         factReport: (fact) => (fact.reportTarget === null ? null : REPORT),
       },
     );

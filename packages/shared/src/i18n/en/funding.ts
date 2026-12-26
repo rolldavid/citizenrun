@@ -532,7 +532,7 @@ export const funding = {
       lobbyingPay: 'Pay to lobbyists',
       lobbyingExpenses: 'Expenses',
       lobbyingConflict:
-        '{{year}}: another list of the state gives {{amountCents, money}} for both together. Both figures are shown as filed.',
+        '{{year}}: another list of the state gives {{amount}} for both together. Both figures are shown as filed.',
     },
     basis: { reviewed: 'Reviewed {{date, date}}' },
     field: {

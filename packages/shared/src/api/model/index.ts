@@ -63,6 +63,8 @@ export * from './committeeDetailReachItem.ts';
 export * from './committeeDetailRegistrant.ts';
 export * from './committeeDetailReportedItem.ts';
 export * from './committeeDetailShownTotalsItem.ts';
+export * from './committeeDetailSourceLinesItem.ts';
+export * from './committeeDetailSourceLinesItemWithheld.ts';
 export * from './committeeDetailSourcesItem.ts';
 export * from './committeeDetailSourcesItemIndividualsWithheld.ts';
 export * from './committeeDetailStateLobbyingItem.ts';
