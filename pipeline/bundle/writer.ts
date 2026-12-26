@@ -39,6 +39,7 @@ import {
   BundlePointerSchema,
   COUNTY_SITE_REVISION,
   FILE_FIRST_REVISION,
+  partBehindCheck,
   personalHits,
 } from '@citizenrun/shared';
 import type {
@@ -120,6 +121,7 @@ import {
   acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
+  hasFallbacks,
   readAcceptedEdition,
   readFallbackHistory,
   soundAcceptedRows,
@@ -1134,9 +1136,13 @@ export async function runBundle(
   let bundleAssets = [...assembled.assets];
   let bundleOfficeRefs = new Map(assembled.officeRefs);
   const fallenBackStates = new Set<string>();
-  let nextFallbackHistory: StateFallbackHistory = { states: {} };
+  // A state this edition does not carry keeps the first day of its fallback.
+  const carriedStates = new Set(states.map(({ state }) => state));
+  const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today, (state) =>
+    carriedStates.has(state),
+  );
+  const nextFallbackHistory: StateFallbackHistory = policy.nextHistory;
   if (opts.kind === 'full' && stateFailures.size > 0) {
-    const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
     if (!policy.allowed) {
       ctx.log.error('bundle.state_fallback_refused', {
         failedStates: [...stateFailures.keys()].sort(byteOrder),
@@ -1169,7 +1175,7 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
-    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows);
+    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows, ctx.today);
     logHeld(accepted.heldRows);
     logCleared(accepted.clearedRows);
     addCuts(cuts, accepted.cuts);
@@ -1223,7 +1229,6 @@ export async function runBundle(
     bundleOfficeRefs = new Map(
       [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
     );
-    nextFallbackHistory = policy.nextHistory;
     const exceededSet = new Set(policy.exceededStates);
     for (const state of [...failedSet].sort(byteOrder)) {
       fallenBackStates.add(state);
@@ -1247,11 +1252,15 @@ export async function runBundle(
           consecutiveDays: streak,
           reasons,
         });
-        checks.push({
-          name: `state_fallback_alarm:${state}`,
-          passed: true,
-          detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
-        });
+        checks.push(
+          partBehindCheck({
+            kind: 'state',
+            name: state,
+            since: nextFallbackHistory.states[state]?.first_day ?? ctx.today,
+            days: streak,
+            version: loaded.edition.version,
+          }),
+        );
       }
     }
   }
@@ -1959,7 +1968,7 @@ export async function runBundle(
         await writePublished(ctx.bucket, published);
       }
       await incomplete.save();
-      if (fallenBackStates.size > 0 || Object.keys(fallbackHistory.states).length > 0) {
+      if (hasFallbacks(nextFallbackHistory) || hasFallbacks(fallbackHistory)) {
         await writeFallbackHistory(ctx.bucket, nextFallbackHistory);
       }
     }

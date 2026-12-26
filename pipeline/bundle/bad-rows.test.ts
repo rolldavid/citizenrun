@@ -13,6 +13,7 @@ import {
   BundleLoadStatusSchema,
   BundleManifestSchema,
   filingsReadOf,
+  partsBehindOf,
 } from '@citizenrun/shared';
 import type { BFiling, BundleManifest } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -26,6 +27,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { readFallbackHistory } from './fallback.ts';
 import {
   rewriteStageOutput,
   writeZzNationOutputs,
@@ -380,6 +382,72 @@ describe('a state that falls back to its last accepted edition', () => {
     expect(both).toHaveLength(2);
     expect(both[1]).toContain('website with personal data');
   }, 60_000);
+
+  it('has no holder whose term has ended since, unless the row says how it ended', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    const own = (await rowsOf(bucket, FIRST_EDITION, 'officeholders', BOfficeholderSchema)).filter(
+      (row) => !row.office_key.endsWith('of-the-united-states'),
+    );
+    const base = own.find((row) => row.person_key === SENATOR);
+    if (base === undefined) expect.fail('no such holder');
+    const seats: Record<string, Partial<Record<'term_end' | 'until', string>>> = {
+      ended: { term_end: '2026-11-26' },
+      sitting: { term_end: '2026-11-27' },
+      left: { term_end: '2026-11-26', until: '2026-11-20' },
+    };
+    const label = (name: string) => `Fixture ${name}`;
+    await changeEdition(bucket, FIRST_EDITION, {
+      officeholders: (rows) => [
+        ...rows,
+        ...Object.entries(seats).map(([name, days]) => ({
+          ...base,
+          ...days,
+          term_ended_on: null,
+          field_meta: {},
+          source_key: `${base.office_key}|${SENATOR}|${label(name)}`,
+          seat_label: label(name),
+        })),
+      ],
+    });
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    expect(await runBundle(await context(bucket, NEXT), RUN, failing)).toMatchObject({
+      status: 'published',
+    });
+    const after = await rowsOf(bucket, NEXT_EDITION, 'officeholders', BOfficeholderSchema);
+    const labels = after.map((row) => row.seat_label).filter((name) => name?.startsWith('Fixture'));
+    expect(labels.sort()).toEqual([label('left'), label('sitting')]);
+    const { checks } = await manifestOf(bucket, NEXT_EDITION);
+    expect(checks.find((check) => check.name === 'rows_cut')?.detail).toContain(
+      'officeholders holder whose term has ended: 1',
+    );
+    const people = await rowsOf(bucket, NEXT_EDITION, 'people', BPersonSchema);
+    expect(people.some((row) => row.source_key === SENATOR)).toBe(true);
+  }, 60_000);
+
+  it('raises the alarm on the third day, although a night had no edition, and forgets it once fresh', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    const on = async (day: string, by: BundleDeps) => {
+      const { lines, log } = captureLogger();
+      const ctx = { ...(await context(bucket, `${day}T17:00:00.000Z`)), log };
+      expect(await runBundle(ctx, RUN, by)).toMatchObject({ status: 'published' });
+      const { checks } = await manifestOf(bucket, `${day.replaceAll('-', '')}T170000Z-full`);
+      const alarmed = lines.some(
+        (line) => line.parsed.event === 'bundle.state_fallback_streak_alarm',
+      );
+      return { behind: partsBehindOf(checks), alarmed };
+    };
+    expect(await on('2026-11-26', failing)).toEqual({ behind: {}, alarmed: false });
+    expect(await on('2026-11-28', failing)).toEqual({ behind: { ZZ: 3 }, alarmed: true });
+    const { runStage } = deps;
+    expect(await on('2026-11-29', { ...failing, runStage })).toEqual({
+      behind: {},
+      alarmed: false,
+    });
+    expect((await readFallbackHistory(bucket)).states).toEqual({});
+  }, 90_000);
 
   it('writes its older filings as no complete list, and lets the next filings run publish the newer', async () => {
     const { bucket, deps } = await setup(['Fixture Alpha One']);

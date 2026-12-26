@@ -1,7 +1,7 @@
 // Per-state bundle fallback: when a state still fails checks after in-job calendar recovery,
 // replace only that state's rows with its rows from the last accepted full edition so the other
 // states publish fresh data. Refuses the edition only if more than MAX_FALLBACK_STATES states fall
-// back; a single state falling back for MAX_CONSECUTIVE_FALLBACK_DAYS consecutive days raises an
+// back; a single state still falling back MAX_CONSECUTIVE_FALLBACK_DAYS days after its first raises an
 // alarm without halting the rest of the country.
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
@@ -61,24 +61,24 @@ import type { RunContext } from '../lib/runner.ts';
 import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
+import { daysSince } from './incomplete-sources.ts';
 import type { AssetRow } from './inputs.ts';
 import type { LoadStatusResult } from './load-status.ts';
 import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
-import { addCuts } from './row-repair.ts';
+import { addCut, addCuts } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
 
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
 export const MAX_FALLBACK_STATES = 10;
 
-/** Raise a consecutive-fallback alarm when any single state falls back for this many days in a row. */
+/** Raise the alarm from this day on after the first day of a state that falls back. */
 export const MAX_CONSECUTIVE_FALLBACK_DAYS = 3;
 
-/** Bucket key storing active per-state consecutive fallback streaks. */
+/** Bucket key storing since when each state that falls back does so. */
 export const STATE_FALLBACK_HISTORY_KEY = 'pipeline-state/bundle/state-fallbacks.json';
 
 const MANIFEST_FILE = 'manifest.json';
-const MS_PER_DAY = 86_400_000;
 
 export const StateFallbackEntrySchema = z.strictObject({
   first_day: IsoDateSchema,
@@ -96,12 +96,6 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
-function dayDiff(earlier: string, later: string): number {
-  return Math.round(
-    (Date.parse(`${later}T00:00:00.000Z`) - Date.parse(`${earlier}T00:00:00.000Z`)) / MS_PER_DAY,
-  );
-}
-
 /** Reads the persisted fallback streak history; returns an empty map when absent or invalid. */
 export async function readFallbackHistory(bucket: DataBucket): Promise<StateFallbackHistory> {
   try {
@@ -116,7 +110,12 @@ export async function readFallbackHistory(bucket: DataBucket): Promise<StateFall
   }
 }
 
-/** Persists active fallback streaks; states not currently falling back are cleared. */
+/** True when a state is on record as fallen back. */
+export function hasFallbacks({ states }: StateFallbackHistory): boolean {
+  return Object.keys(states).length > 0;
+}
+
+/** Stores since when each state that falls back does so. */
 export async function writeFallbackHistory(
   bucket: DataBucket,
   history: StateFallbackHistory,
@@ -128,59 +127,65 @@ export type FallbackPolicyDecision = {
   readonly allowed: boolean;
   readonly tooManyStates: boolean;
   readonly exceededStates: readonly string[];
+  /** The days since the first day of each state that fails, that one included. */
   readonly streaks: ReadonlyMap<string, number>;
   readonly nextHistory: StateFallbackHistory;
 };
 
+type FallbackEntries = StateFallbackHistory['states'];
+
+/**
+ * How long each of `behind` has been so. The first day stays until an edition carries the part fresh
+ * again: a night without an edition does not start the count again, and a part this edition does not
+ * carry (`carried`) stays as it was.
+ */
+export function partAges(
+  before: FallbackEntries,
+  behind: ReadonlyMap<string, readonly string[]>,
+  today: string,
+  carried: (name: string) => boolean = () => true,
+): { readonly entries: FallbackEntries; readonly days: ReadonlyMap<string, number> } {
+  const days = new Map<string, number>();
+  const entries: FallbackEntries = Object.fromEntries(
+    Object.entries(before).filter(([name]) => !behind.has(name) && !carried(name)),
+  );
+  for (const name of [...behind.keys()].sort(byteOrder)) {
+    const reasons = [...new Set(behind.get(name) ?? [])].sort(byteOrder).slice(0, 20);
+    const firstDay = before[name]?.first_day ?? today;
+    const count = daysSince(firstDay, today);
+    days.set(name, count);
+    entries[name] = {
+      first_day: firstDay,
+      last_day: today,
+      consecutive_days: count,
+      reasons: reasons.length > 0 ? reasons : ['check_failed'],
+    };
+  }
+  return { entries, days };
+}
+
 /**
  * Evaluates whether the set of failing states is eligible for fallback on `today`.
- * Refuses the full edition only if `failedStates.size > MAX_FALLBACK_STATES`; any state reaching
- * `MAX_CONSECUTIVE_FALLBACK_DAYS` consecutive days is reported in `exceededStates` as a warning
- * alarm while still allowing per-state fallback for the rest of the country.
+ * Refuses the full edition only if `failedStates.size > MAX_FALLBACK_STATES`; any state whose first
+ * day is `MAX_CONSECUTIVE_FALLBACK_DAYS` days ago (`partAges`) is reported in `exceededStates` as a
+ * warning alarm while still allowing per-state fallback for the rest of the country.
  */
 export function evaluateFallbackPolicy(
   history: StateFallbackHistory,
   failedStates: ReadonlyMap<string, readonly string[]>,
   today: string,
+  carried?: (state: string) => boolean,
 ): FallbackPolicyDecision {
-  const streaks = new Map<string, number>();
-  const nextStates: StateFallbackHistory['states'] = {};
-  const exceededStates: string[] = [];
-
-  for (const state of [...failedStates.keys()].sort(byteOrder)) {
-    const reasons = [...new Set(failedStates.get(state) ?? [])].sort(byteOrder).slice(0, 20);
-    const prev = history.states[state];
-    let firstDay = today;
-    let consecutiveDays = 1;
-    if (prev !== undefined) {
-      const diff = dayDiff(prev.last_day, today);
-      if (diff === 0) {
-        firstDay = prev.first_day;
-        consecutiveDays = prev.consecutive_days;
-      } else if (diff === 1) {
-        firstDay = prev.first_day;
-        consecutiveDays = prev.consecutive_days + 1;
-      }
-    }
-    streaks.set(state, consecutiveDays);
-    nextStates[state] = {
-      first_day: firstDay,
-      last_day: today,
-      consecutive_days: consecutiveDays,
-      reasons: reasons.length > 0 ? reasons : ['check_failed'],
-    };
-    if (consecutiveDays >= MAX_CONSECUTIVE_FALLBACK_DAYS) {
-      exceededStates.push(state);
-    }
-  }
-
+  const { entries, days } = partAges(history.states, failedStates, today, carried);
   const tooManyStates = failedStates.size > MAX_FALLBACK_STATES;
   return {
     allowed: !tooManyStates,
     tooManyStates,
-    exceededStates,
-    streaks,
-    nextHistory: { states: nextStates },
+    exceededStates: [...days]
+      .filter(([, count]) => count >= MAX_CONSECUTIVE_FALLBACK_DAYS)
+      .map(([state]) => state),
+    streaks: days,
+    nextHistory: { ...history, states: entries },
   };
 }
 
@@ -360,16 +365,37 @@ export function splitEditionByState(
   return byTable;
 }
 
+/** What is counted of a holder an older edition can no longer speak for. */
+export const ENDED_TERM_CUT = 'holder whose term has ended';
+
+/**
+ * The rows of an older edition without the holders whose term has ended by `today` while the row
+ * states no end: who followed them is not known there. A stated end stays, for it is a fact.
+ */
+export function withoutEndedTerms(
+  rows: AssembledRows,
+  today: string,
+  cuts: RowCuts,
+): AssembledRows {
+  const officeholders = rows.officeholders.filter(
+    ({ term_end: end, term_ended_on: endedOn, until }) =>
+      (end ?? null) === null || (end ?? '') > today || until !== null || (endedOn ?? null) !== null,
+  );
+  addCut(cuts, 'officeholders', ENDED_TERM_CUT, rows.officeholders.length - officeholders.length);
+  return { ...rows, officeholders };
+}
+
 /**
  * The rows of `failedStates` in the accepted edition, repaired and scanned as fresh rows are, with what
- * refers to a row left out gone: an older writer may have let through what the loader now refuses. A
- * person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state
+ * refers to a row left out gone: an older writer may have let through what the loader now refuses. The
+ * holders whose term has ended by `today` are not among them (`withoutEndedTerms`). A person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state
  * that loses too much of its accepted rows by it (`settleScopes`): there is nothing older to take.
  */
 export function soundAcceptedRows(
   accepted: AssembledRows,
   failedStates: ReadonlySet<string>,
   fresh: AssembledRows,
+  today: string,
 ): {
   readonly rows: AssembledRows;
   readonly heldRows: readonly HeldRow[];
@@ -378,19 +404,20 @@ export function soundAcceptedRows(
   readonly cuts: RowCuts;
   readonly failures: ReturnType<typeof settleScopes>['failures'];
 } {
+  const cuts: RowCuts = new Map();
   const split = splitEditionByState(accepted);
   const otherPeople = new Map(fresh.people.map((person) => [person.source_key, person]));
   const scopes = [...failedStates].sort(byteOrder).map((state) => {
-    const before = emptyRows();
+    const all = emptyRows();
     for (const table of STATE_TABLES) {
-      (before as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
+      (all as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
     }
+    const before = withoutEndedTerms(all, today, cuts);
     const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
     // There are no older rows to take, so a value taken out of these is logged and fails nothing.
     return { state, before, ...held, cleared: new Map() };
   });
   const settled = settleScopes(scopes);
-  const cuts: RowCuts = new Map();
   for (const scope of scopes) addCuts(cuts, scope.cuts);
   addCuts(cuts, settled.cuts);
   const rows = emptyRows();

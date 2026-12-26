@@ -156,6 +156,48 @@ export function filingsReadCheck(source: string, state: string): string {
   return `filings_read:${source}:${state}`;
 }
 
+/** The part an edition carries from an older one: a state's rows, or one precinct map of a state. */
+export type PartBehind = {
+  readonly kind: 'state' | 'map';
+  /** The state's code, or the map's name (`NY-city`). */
+  readonly name: string;
+  /** The first day of it, and the days since, that one included. */
+  readonly since: string;
+  readonly days: number;
+  /** The edition its rows are from. */
+  readonly version: string;
+};
+
+const BEHIND_CHECKS = { state: 'state_fallback_alarm', map: 'precinct_map_alarm' } as const;
+const BEHIND_NAME = /^(?:state_fallback_alarm|precinct_map_alarm):([A-Za-z0-9-]{1,40})$/;
+const BEHIND_DAYS = /(?:^| )days=(\d{1,5})(?: |$)/;
+
+/** The entry of `checks` for a part that has been behind for days; it has passed. */
+export function partBehindCheck({
+  kind,
+  name,
+  since,
+  days,
+  version,
+}: PartBehind): BundleManifest['checks'][number] {
+  return {
+    name: `${BEHIND_CHECKS[kind]}:${name}`,
+    passed: true,
+    detail: `since=${since} days=${String(days)} version=${version}`,
+  };
+}
+
+/** The parts `checks` says have been behind for days, each with the days; one it cannot read is left out. */
+export function partsBehindOf(checks: BundleManifest['checks']): Record<string, number> {
+  const parts: Record<string, number> = {};
+  for (const { name, passed, detail } of checks) {
+    const part = BEHIND_NAME.exec(name)?.[1];
+    const days = BEHIND_DAYS.exec(detail)?.[1];
+    if (passed && part !== undefined && days !== undefined) parts[part] = Number(days);
+  }
+  return parts;
+}
+
 /** Since when no read of a list was complete, and the rows of the last one that could not be read. */
 export const IncompleteReadsSchema = z.strictObject({
   since: IsoInstantSchema,

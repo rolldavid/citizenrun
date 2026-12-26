@@ -278,6 +278,32 @@ describe('per-state bundle fallback', () => {
     expect(restarted.streaks.get('LA')).toBe(1);
   });
 
+  it('counts the days from the first one also over a night without an edition', () => {
+    const failLa = new Map([['LA', ['calendar_stale:LA']]]);
+    const first = evaluateFallbackPolicy({ states: {} }, failLa, '2026-12-28');
+    const later = evaluateFallbackPolicy(first.nextHistory, failLa, '2026-12-30');
+    expect(later.streaks.get('LA')).toBe(3);
+    expect(later.exceededStates).toEqual(['LA']);
+    expect(later.nextHistory.states['LA']).toMatchObject({
+      first_day: '2026-12-28',
+      last_day: '2026-12-30',
+      consecutive_days: 3,
+    });
+  });
+
+  it('leaves a state an edition does not carry as it was', () => {
+    const { nextHistory } = evaluateFallbackPolicy(
+      { states: {} },
+      new Map([['LA', ['calendar_stale:LA']]]),
+      '2026-12-28',
+    );
+    const without = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-29', () => false);
+    expect(without.nextHistory).toEqual(nextHistory);
+    expect(without.exceededStates).toEqual([]);
+    const fresh = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-29', () => true);
+    expect(fresh.nextHistory.states).toEqual({});
+  });
+
   it('uses the last known accepted full version even when the load receipt is stale', () => {
     const report = {
       checked_at: '2026-12-21T17:00:00.000Z',

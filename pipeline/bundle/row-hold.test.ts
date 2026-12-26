@@ -590,7 +590,7 @@ describe('the values taken out of rows that stay', () => {
     const accepted = rowsWith({
       jurisdictions: units(21, () => ({ website: 'http://example.test' })),
     });
-    const read = soundAcceptedRows(accepted, new Set(['ZZ']), rowsWith({}));
+    const read = soundAcceptedRows(accepted, new Set(['ZZ']), rowsWith({}), '2026-11-26');
     expect(read.failures).toEqual([]);
     expect(read.clearedRows).toHaveLength(21);
     expect(read.rows.jurisdictions.map((row) => row.website)).toEqual(Array(21).fill(null));
