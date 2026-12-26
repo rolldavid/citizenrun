@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import {
+  holdersNotKnownByKind,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -7,31 +7,11 @@ import {
   insertSuppression,
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 
-// The count of holders-not-known.sql says what the office pages say. Every name is invented.
-
-const FILE = readFileSync(new URL('./holders-not-known.sql', import.meta.url), 'utf8');
-/** The one query of the file, without the transaction psql runs it in. */
-const COUNT = FILE.slice(FILE.indexOf('with office as'), FILE.indexOf(';\ncommit;'));
-
-type Row = {
-  kind: string;
-  state: string;
-  offices: string;
-  with_line: string;
-  seats_not_known: string;
-  nobody_on_file: string;
-  some_on_file: string;
-  more_holders_than_seats: string;
-  size_without_source: string;
-  term_long_over_only: string;
-  size_not_known: string;
-  board_of_several_offices: string;
-};
+// The count of packages/db/src/sql/holders-not-known.sql says what the office pages say. Every name is invented.
 
 let testApp: TestApp;
 
@@ -98,7 +78,7 @@ describe('the count of holders not known by kind of office', () => {
     );
     expect(said).toEqual([3, 4, 0, 1, 0, 0, 0]);
 
-    const rows = await db.execute<Row>(sql.raw(COUNT), 'objects');
+    const rows = await holdersNotKnownByKind(db);
     const all = rows.find((row) => row.kind === 'school-board' && row.state === 'all');
     expect(
       Object.fromEntries(

@@ -189,8 +189,6 @@ describe('the money scope of an office', () => {
     const answer = await testApp.request.get(`/v1/offices/${id}`);
     const detail = OfficeDetailSchema.parse(await answer.json());
     expect(detail.officeholders[0]?.fundingPointer).toEqual({ cycle: CAMPAIGN.federal.cycle });
-    expect(detail.officeholders[0]?.trackRecord?.funding?.period?.cycle).toBe(
-      CAMPAIGN.federal.cycle,
-    );
+    expect(detail.officeholders[0]?.trackRecord?.funding.period.cycle).toBe(CAMPAIGN.federal.cycle);
   });
 });

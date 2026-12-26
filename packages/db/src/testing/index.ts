@@ -143,3 +143,5 @@ export type {
   ZzElection,
   ZzElectionOptions,
 } from '../bundle/match.fixtures.ts';
+export { holdersNotKnownByKind } from '../sql/holders-not-known.ts';
+export type { HoldersNotKnownRow } from '../sql/holders-not-known.ts';

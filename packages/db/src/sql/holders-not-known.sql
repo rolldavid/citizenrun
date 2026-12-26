@@ -1,8 +1,9 @@
 -- How often an office page says that holders are not known, by kind of office and by state. Read
--- only. It repeats the rule of seatsWithHolderNotKnown (office-detail.ts) over every office in
--- force, before any hold of HELD_BOARD_SIZES; holders-not-known.int.test.ts compares the two.
+-- only. It repeats the rule of seatsWithHolderNotKnown over every office in force, before any hold
+-- of HELD_BOARD_SIZES (both in apps/api/src/services/offices/office-detail.ts, beside the test that
+-- compares the two).
 --
---   psql "$DATABASE_URL" --csv -f apps/api/src/services/offices/holders-not-known.sql
+--   psql "$DATABASE_URL" --csv -f packages/db/src/sql/holders-not-known.sql
 --
 -- The rows of state "all" come first. Signs of a wrong size, for each kind:
 --   more_holders_than_seats  offices with more people on file than seats: the size is too small
