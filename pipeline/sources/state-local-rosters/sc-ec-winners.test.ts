@@ -289,4 +289,85 @@ describe('sc-ec-winners', () => {
       expect(outcome.rows[0]?.holder?.full).toBe('Jamie Harper');
     }
   });
+
+  it('returns a failed read on 2027-01-06 when the newer 2026 table fails instead of publishing 2024 winners as current', async () => {
+    const html2024 = gridHtml([
+      [
+        'County Council, District 1',
+        'AIKEN',
+        'Prior Member',
+        '',
+        'Republican',
+        'County',
+        'Elected',
+      ],
+    ]);
+    const html2026 = gridHtml([
+      [
+        'County Council, District 1',
+        'AIKEN',
+        'Morgan Ellis',
+        '',
+        'Republican',
+        'County',
+        'Elected',
+      ],
+    ]);
+
+    const makeFetcher = (fail2026Kind: 'http' | 'refused' | null): Pick<Fetcher, 'stream'> => ({
+      async stream(request, consumer) {
+        const bodyStr = Buffer.from(request.body as Uint8Array).toString('utf8');
+        if (bodyStr.includes('ElectionId=22596')) {
+          if (fail2026Kind === 'http') {
+            return { kind: 'http_error', status: 503, finalUrl: request.url };
+          }
+          if (fail2026Kind === 'refused') {
+            return { kind: 'challenge', status: 403 };
+          }
+        }
+        const html = bodyStr.includes('ElectionId=22596') ? html2026 : html2024;
+        const bytes = Buffer.from(html, 'utf8');
+        await consumer(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: request.url,
+          status: 200,
+          bytes: bytes.length,
+          aborted: false,
+        };
+      },
+    });
+
+    const failedHttp = await readScEcWinners({
+      today: '2027-01-06',
+      fetcher: makeFetcher('http'),
+    } as unknown as RunContext);
+    expect(failedHttp.kind).not.toBe('ok');
+    expect(failedHttp.kind).toBe('fetch_error');
+
+    const failedRefused = await readScEcWinners({
+      today: '2027-01-06',
+      fetcher: makeFetcher('refused'),
+    } as unknown as RunContext);
+    expect(failedRefused.kind).not.toBe('ok');
+    expect(failedRefused.kind).toBe('refused');
+
+    // When both tables load, 2026 succeeds and supersedes 2024.
+    const bothOk = await readScEcWinners({
+      today: '2027-01-06',
+      fetcher: makeFetcher(null),
+    } as unknown as RunContext);
+    expect(bothOk.kind).toBe('ok');
+    if (bothOk.kind === 'ok') {
+      expect(bothOk.rows).toHaveLength(1);
+      expect(bothOk.rows[0]?.holder?.full).toBe('Morgan Ellis');
+    }
+  });
 });

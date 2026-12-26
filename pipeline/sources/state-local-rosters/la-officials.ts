@@ -13,12 +13,11 @@ import { deriveLaElectionFromTermEnd } from '@citizenrun/rules/states/la';
 import type { LaMunicipalElection } from '@citizenrun/rules/states/la';
 import { nameKey } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
-import { newestArchivedSnapshot } from '../../filings/raw-snapshot.ts';
+import { indexRawFilings, snapshotsOfDay } from '../../filings/raw-snapshot.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { laResults } from '../state-results/la.ts';
 import { exportsByDate, listReadableExports, readDateTallies } from '../state-results/store.ts';
 import type { ContestTally } from '../state-results/types.ts';
-import { LA_MUNICIPAL_MAYORS } from './la-mayors.ts';
 import {
   cleanRows,
   countsOf,
@@ -38,6 +37,9 @@ import type {
 } from './types.ts';
 
 const EXPORT_BASE = 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=';
+
+/** Directory key shared with `la-mayors.ts` so autumn mayor winners route to the mayors directory. */
+export const LA_MUNICIPAL_MAYORS_KEY = 'la-sos-municipal-mayors' as const;
 
 export type LaOfficeCategory =
   | 'parish_executive'
@@ -340,12 +342,20 @@ type MunicipalityParsed = {
   readonly seat: string | null;
 };
 
+function stripSeatCountNote(raw: string): string {
+  return words(
+    raw
+      .replace(/\(\s*\d{1,2}\s+to\s+be\s+elected\s*\)/giu, '')
+      .replace(/\(\s*(?:vote\s+for|elect)\s+\d{1,2}\s*\)/giu, ''),
+  );
+}
+
 /**
  * Extracts municipality kind, name, and optional seat/ward/district label from an LA SOS
  * `OfficeTitleDescription` such as `"Ward 1, Division A, City of Crowley"` or `"Town of Iota"`.
  */
 export function parseLaMunicipalityDesc(rawDesc: string): MunicipalityParsed | null {
-  const desc = words(rawDesc);
+  const desc = stripSeatCountNote(rawDesc);
   if (desc === '') return null;
   const match = /\b(City|Town|Village)\s+of\s+([^,]+)$/iu.exec(desc);
   if (!match) return null;
@@ -470,7 +480,7 @@ function mapRecord(
           seatDedupKey: `parish_body|Orleans|${(seat ?? '').toLowerCase()}`,
         };
       }
-      const isPoliceJury = /^Police Juror$/iu.test(title);
+      const isPoliceJury = /^Police Juror(?:\(s\)|s)?$/iu.test(title);
       return {
         unit: { state: 'LA', name: `${parish} Parish`, kind: 'county', county: null },
         officeTitle: isPoliceJury ? 'Police Juror' : 'Parish Council Member',
@@ -557,6 +567,7 @@ function mapRecord(
 
     case 'municipal_police': {
       if (!/^(?:Chief of Police|Marshal)$/iu.test(title)) return null;
+      if (/\bcity\s+court\b/iu.test(desc)) return null;
       const muni = parseLaMunicipalityDesc(desc);
       if (muni === null) return null;
       const county = firstParishCounty(parishRaw);
@@ -591,10 +602,12 @@ function mapRecord(
     }
 
     case 'justice_of_peace': {
-      if (!/^Justice of the Peace$/iu.test(title)) return null;
+      if (!/^Justice(?:\(s\)|s)?\s+of\s+the\s+Peace$/iu.test(title)) return null;
       const parish = canonicalLaParish(parishRaw);
       if (parish === null) return null;
-      const seat = normalizeSeatLabel(desc.replace(/^Justice of the Peace\s+/iu, ''));
+      const seat = normalizeSeatLabel(
+        desc.replace(/^Justice(?:\(s\)|s)?\s+of\s+the\s+Peace\s+/iu, ''),
+      );
       return {
         unit: { state: 'LA', name: `${parish} Parish`, kind: 'county', county: null },
         officeTitle: 'Justice of the Peace',
@@ -605,10 +618,12 @@ function mapRecord(
     }
 
     case 'constable': {
-      if (!/^Constable$/iu.test(title)) return null;
+      if (!/^Constable(?:\(s\)|s)?$/iu.test(title)) return null;
       const parish = canonicalLaParish(parishRaw);
       if (parish === null) return null;
-      const seat = normalizeSeatLabel(desc.replace(/^Justice of the Peace\s+/iu, ''));
+      const seat = normalizeSeatLabel(
+        desc.replace(/^Justice(?:\(s\)|s)?\s+of\s+the\s+Peace\s+/iu, ''),
+      );
       return {
         unit: { state: 'LA', name: `${parish} Parish`, kind: 'county', county: null },
         officeTitle: 'Constable',
@@ -938,14 +953,21 @@ function laAutumnTermDates(
   };
 }
 
+const AUTUMN_JUSTICE_OF_PEACE_RE = /^Justice(?:\(s\)|s)?\s+of\s+the\s+Peace$/iu;
+const AUTUMN_CONSTABLE_RE = /^Constable(?:\(s\)|s)?$/iu;
+const AUTUMN_MUNICIPAL_LEGISLATIVE_RE =
+  /^(?:(?:City|Town|Village|Municipal)\s+)?(?:Council\s*Member(?:\(s\)|s)?|Council(?:man|men|woman|women)|Alder(?:man|men|woman|women)(?:\(s\))?|Select(?:man|men)(?:\(s\))?|Trustee(?:\(s\)|s)?)(?:\s+at[- ]Large)?$/iu;
+const AUTUMN_PARISH_LEGISLATIVE_RE =
+  /^(?:Police\s+Juror(?:\(s\)|s)?|(?:(?:Parish|Metro(?:politan)?)\s+)?(?:Council\s*Member(?:\(s\)|s)?|Council(?:man|men|woman|women))(?:\s+at[- ]Large)?)$/iu;
+
 function mapAutumnOffice(
   officeTitleRaw: string,
   descRaw: string,
   parishRaw: string,
   electionYear: number,
 ): AutumnOfficeMapped | null {
-  const title = words(officeTitleRaw);
-  const desc = words(descRaw);
+  const title = stripSeatCountNote(officeTitleRaw);
+  const desc = stripSeatCountNote(descRaw);
   if (title === '') return null;
 
   // Municipal Mayor -> uses `la-sos-municipal-mayors` directory key so unsized/single-directory rules align.
@@ -953,13 +975,14 @@ function mapAutumnOffice(
     const muni = parseLaMunicipalityDesc(desc);
     if (muni === null) return null;
     const dates = laAutumnTermDates('Mayor', electionYear);
+    const countyParish = firstParishCounty(parishRaw);
     return {
-      directory: LA_MUNICIPAL_MAYORS.key,
+      directory: LA_MUNICIPAL_MAYORS_KEY,
       unit: {
         state: 'LA',
         name: muni.name,
         kind: muni.kind,
-        county: firstParishCounty(parishRaw),
+        county: countyParish !== null ? `${countyParish} Parish` : null,
       },
       officeTitle: 'Mayor',
       bodyName: null,
@@ -986,26 +1009,30 @@ function mapAutumnOffice(
     };
   }
 
-  // Match against existing local office endpoints so unit/title/seat formatting matches the register.
-  const categoryOrder: readonly LaOfficeCategory[] = /school\s+b(?:oar)?d/iu.test(title)
-    ? ['school_board']
-    : /^(?:Justice of the Peace)$/iu.test(title)
-      ? ['justice_of_peace']
-      : /^(?:Constable)$/iu.test(title)
-        ? ['constable']
-        : /^(?:Chief of Police|Marshal)$/iu.test(title)
-          ? ['municipal_police']
-          : /^(?:District Attorney)$/iu.test(title)
-            ? ['district_attorney']
-            : /^(?:Parish President|Mayor-President)$/iu.test(title)
-              ? ['parish_executive']
-              : /at[- ]large/iu.test(title) && /\b(?:City|Town|Village)\s+of\b/iu.test(desc)
-                ? ['municipal_council_at_large']
-                : /\b(?:City|Town|Village)\s+of\b/iu.test(desc)
-                  ? ['municipal_council']
-                  : /at[- ]large/iu.test(title)
-                    ? ['parish_council_at_large']
-                    : ['parish_body'];
+  // Match only explicitly allowlisted local office titles; never default unknown titles
+  // (such as judges, court marshals, or state legislators) to municipal or parish councils.
+  const isMunicipalDesc = /\b(?:City|Town|Village)\s+of\b/iu.test(desc);
+  const isAtLarge = /at[- ]large/iu.test(title);
+  let categoryOrder: readonly LaOfficeCategory[];
+  if (/school\s+b(?:oar)?d/iu.test(title)) {
+    categoryOrder = ['school_board'];
+  } else if (AUTUMN_JUSTICE_OF_PEACE_RE.test(title)) {
+    categoryOrder = ['justice_of_peace'];
+  } else if (AUTUMN_CONSTABLE_RE.test(title)) {
+    categoryOrder = ['constable'];
+  } else if (/^(?:Chief of Police|Marshal)$/iu.test(title)) {
+    categoryOrder = ['municipal_police'];
+  } else if (/^(?:District Attorney)$/iu.test(title)) {
+    categoryOrder = ['district_attorney'];
+  } else if (/^(?:Parish President|Mayor-President)$/iu.test(title)) {
+    categoryOrder = ['parish_executive'];
+  } else if (isMunicipalDesc && AUTUMN_MUNICIPAL_LEGISLATIVE_RE.test(title)) {
+    categoryOrder = [isAtLarge ? 'municipal_council_at_large' : 'municipal_council'];
+  } else if (!isMunicipalDesc && AUTUMN_PARISH_LEGISLATIVE_RE.test(title)) {
+    categoryOrder = [isAtLarge ? 'parish_council_at_large' : 'parish_body'];
+  } else {
+    return null;
+  }
 
   for (const cat of categoryOrder) {
     const endpoint = LA_OFFICE_ENDPOINTS.find((e) => e.category === cat);
@@ -1191,7 +1218,7 @@ export function laCertifiedResultsToOfficialRows(
       }
     }
 
-    const desc = tally.districtText ?? tally.jurisdictionText ?? '';
+    const desc = stripSeatCountNote(tally.districtText ?? tally.jurisdictionText ?? '');
     const parish = tally.jurisdictionText ?? '';
     const mapped = mapAutumnOffice(tally.contestName, desc, parish, electionYear);
     if (mapped === null) continue;
@@ -1233,11 +1260,13 @@ export function laCertifiedResultsToOfficialRows(
 }
 
 function laSeatKey(row: DirectoryRow): string {
+  const countyKey =
+    row.directory === LA_MUNICIPAL_MAYORS_KEY ? '' : (row.unit.county ?? '').toLowerCase();
   return [
     row.directory,
     row.unit.kind ?? '',
     row.unit.name.toLowerCase(),
-    (row.unit.county ?? '').toLowerCase(),
+    countyKey,
     (row.officeTitle ?? '').toLowerCase(),
     (row.seat ?? '').toLowerCase(),
   ].join('|');
@@ -1275,12 +1304,14 @@ function extractElectionDateFromCell(raw: string): string | null {
   return slash !== undefined ? parseLaExpDate(slash) : null;
 }
 
-function parseLaCandidateSnapshotCsv(
+function parseLaCandidateSnapshotByDate(
   csv: string,
   sourceUrl: string,
   today: string,
   cycleStart: string,
-): DirectoryRow[] {
+  skipDates: ReadonlySet<string>,
+): ReadonlyMap<string, readonly DirectoryRow[]> {
+  const result = new Map<string, readonly DirectoryRow[]>();
   let records: string[][];
   try {
     records = parse(csv, {
@@ -1291,63 +1322,89 @@ function parseLaCandidateSnapshotCsv(
       max_record_size: 4096,
     });
   } catch {
-    return [];
+    return result;
   }
   const headerRow = records.shift();
-  if (!headerRow || headerRow.length === 0) return [];
+  if (!headerRow || headerRow.length === 0) return result;
   const colIndex = new Map<string, number>();
   headerRow.forEach((cell, i) => {
     colIndex.set(words(cell).toLowerCase(), i);
   });
-  const electionIdx = colIndex.get('election') ?? colIndex.get('partlabel') ?? -1;
-  if (electionIdx === -1) return [];
+  const electionIdx = colIndex.get('election') ?? -1;
+  const partLabelIdx = colIndex.get('partlabel') ?? -1;
+  if (electionIdx === -1 && partLabelIdx === -1) return result;
 
   const byDate = new Map<string, string[][]>();
   for (const cells of records) {
-    const date = extractElectionDateFromCell(cells[electionIdx] ?? '');
+    const rawElection =
+      (electionIdx >= 0 ? cells[electionIdx] : '') ||
+      (partLabelIdx >= 0 ? cells[partLabelIdx] : '') ||
+      '';
+    const date = extractElectionDateFromCell(rawElection);
     if (date === null || !isLaAutumnDate(date) || date < cycleStart || date > today) continue;
+    if (skipDates.has(date)) continue;
     const bucket = byDate.get(date) ?? [];
     bucket.push(cells);
     byDate.set(date, bucket);
   }
-  if (byDate.size === 0) return [];
+  if (byDate.size === 0) return result;
 
   const csvCell = (value: string): string =>
     /[",\r\n]/u.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
   const headerLine = headerRow.map(csvCell).join(',');
 
-  const out: DirectoryRow[] = [];
   for (const [date, group] of [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const subCsv = [headerLine, ...group.map((row) => row.map(csvCell).join(','))].join('\n');
     const parsed = parseLaCandidateWinnersCsv(subCsv, date, sourceUrl, today);
-    if (parsed !== null) out.push(...parsed.rows);
+    result.set(date, parsed?.rows ?? []);
   }
-  return out;
+  return result;
 }
 
 /**
- * Reads certified autumn Louisiana results workbooks (`la-results`) and stored Candidate Inquiry
- * snapshots (`la-parish`, `la-sos`) from the run bucket when present, matching winners by seat
- * and person name so winners already present in the certified results workbook are never
- * duplicated. Safely returns an empty list when no bucket or autumn exports are present.
+ * Reads certified autumn Louisiana results workbooks (`la-results`) and the last archived Candidate
+ * Inquiry snapshot holding each autumn election date (`la-parish`, `la-sos`) from the run bucket.
+ * Filters to `targetDirectory` (e.g. `la-sos-local-officials` or `la-sos-municipal-mayors`),
+ * deduplicates by seat and person name so workbook winners are never duplicated, and logs winner
+ * counts per date with a warning when zero.
  */
-async function loadLaAutumnWinners(
-  ctx: Omit<RunContext, 'bucket'> & { readonly bucket?: RunContext['bucket'] },
+export async function loadLaAutumnWinners(
+  ctx: Omit<RunContext, 'bucket' | 'log'> & {
+    readonly bucket?: RunContext['bucket'];
+    readonly log?: RunContext['log'];
+  },
+  targetDirectory: string = LA_LOCAL_OFFICIALS.key,
 ): Promise<DirectoryRow[]> {
   const bucket = ctx.bucket;
   if (bucket === undefined) return [];
-  const fullCtx: RunContext = { ...ctx, bucket };
+  const fullCtx = { ...ctx, bucket } as RunContext;
   const cycleStart = laAutumnCycleStart(ctx.today);
+  const minSnapshotDay = `${cycleStart.slice(0, 4)}-01-01`;
   const winners: DirectoryRow[] = [];
   const seenWinnerKeys = new Set<string>();
-  const addUnique = (candidates: readonly DirectoryRow[]): void => {
+  const dateCounts = new Map<string, { workbook: number; unopposed: number }>();
+  const ensureDateCount = (date: string): { workbook: number; unopposed: number } => {
+    let entry = dateCounts.get(date);
+    if (entry === undefined) {
+      entry = { workbook: 0, unopposed: 0 };
+      dateCounts.set(date, entry);
+    }
+    return entry;
+  };
+  const addUnique = (
+    date: string,
+    sourceKind: 'workbook' | 'unopposed',
+    candidates: readonly DirectoryRow[],
+  ): void => {
+    const counts = ensureDateCount(date);
     for (const row of candidates) {
-      if (row.directory !== LA_LOCAL_OFFICIALS.key) continue;
+      if (row.directory !== targetDirectory) continue;
       const personKey = laWinnerNameKey(row);
       const dedupKey = `${laSeatKey(row)}|${personKey}`;
       if (personKey !== '' && seenWinnerKeys.has(dedupKey)) continue;
       if (personKey !== '') seenWinnerKeys.add(dedupKey);
       winners.push(row);
+      counts[sourceKind] += 1;
     }
   };
 
@@ -1359,27 +1416,86 @@ async function loadLaAutumnWinners(
       (item) => isLaAutumnDate(item.date) && item.date >= cycleStart && item.date <= ctx.today,
     );
     for (const [date, list] of exportsByDate(autumnExports)) {
+      ensureDateCount(date);
       const outcome = await readDateTallies(fullCtx, laResults, date, list.slice(-1), false);
       for (const read of outcome.read) {
-        addUnique(laCertifiedResultsToOfficialRows(read.tallies, date, read.stored.url, ctx.today));
+        addUnique(
+          date,
+          'workbook',
+          laCertifiedResultsToOfficialRows(read.tallies, date, read.stored.url, ctx.today),
+        );
       }
     }
   } catch {
     // Non-fatal: the sitting register exports still serve the roster when results cache is absent.
   }
 
-  // 2. Stored unopposed candidate inquiry snapshots (`la-parish` and `la-sos`); matched by name
-  //    against workbook winners above so winners already in results are never duplicated.
+  // 2. Stored unopposed candidate inquiry snapshots (`la-parish` and `la-sos`): walk archived
+  //    snapshots newest-first so each autumn date is read from the last saved list that held it,
+  //    even after the 7-day rolling filing window drops older autumn dates from the newest list.
   for (const filingSource of ['la-parish', 'la-sos'] as const) {
     try {
-      const snapshot = await newestArchivedSnapshot(bucket, 'LA', filingSource);
-      if (snapshot === null) continue;
-      const raw = await bucket.getBytes(snapshot.bodyKey);
-      if (raw === null) continue;
-      const csv = Buffer.from(raw).toString('utf8');
-      addUnique(parseLaCandidateSnapshotCsv(csv, snapshot.url, ctx.today, cycleStart));
+      const index = await indexRawFilings(bucket, 'LA', filingSource);
+      const days = [...index.keys()]
+        .filter((day) => day >= minSnapshotDay && day <= ctx.today)
+        .sort()
+        .reverse();
+      const seenDates = new Set<string>();
+      const seenBodyKeys = new Set<string>();
+      for (const day of days) {
+        const snapshots = await snapshotsOfDay(bucket, index, day);
+        for (const snapshot of snapshots) {
+          if (seenBodyKeys.has(snapshot.bodyKey)) continue;
+          seenBodyKeys.add(snapshot.bodyKey);
+          const raw = await bucket.getBytes(snapshot.bodyKey);
+          if (raw === null) continue;
+          const csv = Buffer.from(raw).toString('utf8');
+          const byDate = parseLaCandidateSnapshotByDate(
+            csv,
+            snapshot.url,
+            ctx.today,
+            cycleStart,
+            seenDates,
+          );
+          for (const [date, rows] of byDate.entries()) {
+            seenDates.add(date);
+            addUnique(date, 'unopposed', rows);
+          }
+        }
+      }
     } catch {
       // Non-fatal: skip unreadable filing snapshots cleanly.
+    }
+  }
+
+  if (dateCounts.size === 0) {
+    ctx.log?.warn('local.la_autumn_winners_empty', {
+      directory: targetDirectory,
+      cycleStart,
+      today: ctx.today,
+      dates: 0,
+      total: 0,
+    });
+  } else {
+    for (const [date, counts] of [...dateCounts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      const total = counts.workbook + counts.unopposed;
+      if (total === 0) {
+        ctx.log?.warn('local.la_autumn_winners_date', {
+          directory: targetDirectory,
+          date,
+          workbook: counts.workbook,
+          unopposed: counts.unopposed,
+          total,
+        });
+      } else {
+        ctx.log?.info('local.la_autumn_winners_date', {
+          directory: targetDirectory,
+          date,
+          workbook: counts.workbook,
+          unopposed: counts.unopposed,
+          total,
+        });
+      }
     }
   }
 
@@ -1447,13 +1563,26 @@ export function mergeLaAutumnWinners(
 
     // Spring-cycle municipal seats end June 30; do not seat winners on January 1.
     const isSpringTown = regList.some((r) => r.termEnd !== null && r.termEnd.endsWith('-06-30'));
+    const regCounty = regList[0]?.unit.county ?? null;
     const activeWinners = winners
       .map((w) => {
-        if (isSpringTown && w.termStart !== null && w.termStart.endsWith('-01-01')) {
-          const yr = w.termStart.slice(0, 4);
-          return { ...w, termStart: `${yr}-07-01`, termEnd: `${String(Number(yr) + 4)}-06-30` };
+        const withCounty =
+          w.directory === LA_MUNICIPAL_MAYORS_KEY && w.unit.county === null && regCounty !== null
+            ? { ...w, unit: { ...w.unit, county: regCounty } }
+            : w;
+        if (
+          isSpringTown &&
+          withCounty.termStart !== null &&
+          withCounty.termStart.endsWith('-01-01')
+        ) {
+          const yr = withCounty.termStart.slice(0, 4);
+          return {
+            ...withCounty,
+            termStart: `${yr}-07-01`,
+            termEnd: `${String(Number(yr) + 4)}-06-30`,
+          };
         }
-        return w;
+        return withCounty;
       })
       .filter((w) => w.termStart === null || w.termStart <= today);
 

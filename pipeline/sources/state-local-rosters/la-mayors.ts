@@ -7,6 +7,11 @@
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  LA_MUNICIPAL_MAYORS_KEY,
+  loadLaAutumnWinners,
+  mergeLaAutumnWinners,
+} from './la-officials.ts';
+import {
   cleanRows,
   countsOf,
   directoryRow,
@@ -22,7 +27,7 @@ export const LA_MAYORS_URL =
   'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0';
 
 export const LA_MUNICIPAL_MAYORS: DirectorySource = {
-  key: 'la-sos-municipal-mayors',
+  key: LA_MUNICIPAL_MAYORS_KEY,
   state: 'LA',
   name: 'Louisiana Secretary of State Elected Officials Export (Municipal Mayors)',
   publisher: 'Louisiana Secretary of State',
@@ -285,5 +290,18 @@ export async function readLouisianaMunicipalMayors(ctx: RunContext): Promise<Dir
   });
   if (res.kind !== 'ok') return readFailure(LA_MUNICIPAL_MAYORS.key, res);
   const csv = Buffer.from(res.bytes).toString('utf8');
-  return parseLouisianaMunicipalMayors(csv, ctx.today);
+  const parsed = parseLouisianaMunicipalMayors(csv, ctx.today);
+  if (parsed.kind !== 'ok') return parsed;
+  const autumnWinners = await loadLaAutumnWinners(ctx, LA_MUNICIPAL_MAYORS.key);
+  const mergedRows = mergeLaAutumnWinners(parsed.rows, autumnWinners, ctx.today);
+  return {
+    ...parsed,
+    rows: mergedRows,
+    counts: countsOf(
+      mergedRows,
+      parsed.counts.documents,
+      parsed.counts.droppedContact,
+      parsed.counts.unread,
+    ),
+  };
 }

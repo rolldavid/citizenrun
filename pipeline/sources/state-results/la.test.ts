@@ -164,4 +164,40 @@ describe('la-results', () => {
       magnitude: 2,
     });
   });
+
+  it('strips "(N to be elected)" from municipal qualifiers (e.g. Abita Springs) and bumps parserVersion to 5', async () => {
+    expect(laResults.parserVersion).toBe(5);
+    const electionDate = '2026-11-03';
+    const workbook = await writeXlsx([
+      {
+        name: 'St. Tammany',
+        rows: [
+          [null, LA_RESULTS_HEADER[0] ?? ''],
+          [null, LA_RESULTS_HEADER[1] ?? ''],
+          [null, `${LA_RESULTS_HEADER[2] ?? ''}${electionDate}`],
+          [],
+          ['Aldermen -- Town of Abita Springs (5 to be elected)'],
+          [
+            null,
+            'Alice One (REP)',
+            'Blair Two (REP)',
+            'Casey Three (DEM)',
+            'Devon Four (NOPTY)',
+            'Ellis Five (REP)',
+            'Frank Six (DEM)',
+          ],
+          ['Total Votes', 600, 580, 560, 540, 520, 200],
+          ['Precinct 1', 600, 580, 560, 540, 520, 200],
+        ],
+      },
+    ]);
+    const parsed = await laResults.parse(workbook, electionDate);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({
+      contestName: 'Aldermen',
+      districtText: 'Town of Abita Springs',
+      jurisdictionText: 'Town of Abita Springs',
+      magnitude: 5,
+    });
+  });
 });

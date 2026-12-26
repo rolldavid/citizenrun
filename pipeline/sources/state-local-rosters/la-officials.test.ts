@@ -5,13 +5,16 @@ import type { RunContext } from '../../lib/runner.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { writeXlsx } from '../../lib/xlsx.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
 import { LA_RESULTS_HEADER, laResults, laWorkbookUrl } from '../state-results/la.ts';
 import { ExportSidecarSchema, exportKey, storedFileName } from '../state-results/store.ts';
+import { LA_MAYORS_URL, LA_MUNICIPAL_MAYORS, readLouisianaMunicipalMayors } from './la-mayors.ts';
 import {
   LA_LOCAL_OFFICIALS,
   LA_OFFICE_ENDPOINTS,
   canonicalLaParish,
   laCertifiedResultsToOfficialRows,
+  loadLaAutumnWinners,
   mergeLaAutumnWinners,
   parseLaCandidateWinnersCsv,
   parseLaExpDate,
@@ -545,5 +548,395 @@ describe('la-officials', () => {
       ]);
       expect(jan1.rows.filter((r) => r.holder?.full === 'Nov Majority Winner')).toHaveLength(1);
     }
+  });
+
+  it('uses an explicit allowlist for council titles, rejects judges/court marshals/state reps, and accepts Constable(s) and Justice(s) of the Peace', () => {
+    const tallies: ContestTally[] = [
+      {
+        contestName: 'Judge, Family Court',
+        jurisdictionText: 'East Baton Rouge',
+        districtText: 'Division A',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Judge One', partyText: 'REP', votes: 5000, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Family Court Judge',
+        jurisdictionText: 'East Baton Rouge',
+        districtText: 'Division B',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Judge Two', partyText: 'DEM', votes: 4900, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Marshal, City Court',
+        jurisdictionText: 'City of Baton Rouge',
+        districtText: 'City of Baton Rouge',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Court Marshal One', partyText: 'REP', votes: 3200, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'City Marshal',
+        jurisdictionText: 'City of Hammond',
+        districtText: 'City of Hammond',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Court Marshal Two', partyText: 'REP', votes: 2100, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Marshal',
+        jurisdictionText: 'City of Crowley',
+        districtText: 'City Court, City of Crowley',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [
+          { name: 'Court Marshal Three', partyText: 'REP', votes: 1800, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'State Representative',
+        jurisdictionText: 'Acadia',
+        districtText: 'District 42',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'State Rep One', partyText: 'REP', votes: 7000, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Constable(s)',
+        jurisdictionText: 'Acadia',
+        districtText: 'Justice of the Peace Ward 3',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Plural Constable', partyText: 'REP', votes: 800, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Justice(s) of the Peace',
+        jurisdictionText: 'Acadia',
+        districtText: 'Justice of the Peace Ward 3',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Plural Justice', partyText: 'DEM', votes: 850, writeIn: false }],
+        writeInTotal: 0,
+      },
+    ];
+
+    const rows = laCertifiedResultsToOfficialRows(
+      tallies,
+      '2026-11-03',
+      'https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20261103/Election+Results+(11-03-2026).xlsx',
+      '2027-01-01',
+    );
+    expect(rows.map((r) => [r.officeTitle, r.unit.name, r.seat, r.holder?.full])).toEqual([
+      ['Constable', 'Acadia Parish', 'Ward 3', 'Plural Constable'],
+      ['Justice of the Peace', 'Acadia Parish', 'Ward 3', 'Plural Justice'],
+    ]);
+  });
+
+  it('strips "(N to be elected)" from Abita Springs town names without adding the parish to city winners', () => {
+    expect(parseLaMunicipalityDesc('Town of Abita Springs (5 to be elected)')).toEqual({
+      kind: 'town',
+      name: 'Abita Springs',
+      seat: null,
+    });
+
+    const abitaTally: ContestTally = {
+      contestName: 'Aldermen',
+      jurisdictionText: 'Town of Abita Springs (5 to be elected)',
+      districtText: 'Town of Abita Springs (5 to be elected)',
+      partyText: null,
+      electionLabel: null,
+      magnitude: 5,
+      candidates: [
+        { name: 'Alice One', partyText: 'REP', votes: 600, writeIn: false },
+        { name: 'Blair Two', partyText: 'REP', votes: 580, writeIn: false },
+        { name: 'Casey Three', partyText: 'DEM', votes: 560, writeIn: false },
+        { name: 'Devon Four', partyText: null, votes: 540, writeIn: false },
+        { name: 'Ellis Five', partyText: 'REP', votes: 520, writeIn: false },
+        { name: 'Frank Six', partyText: 'DEM', votes: 150, writeIn: false },
+      ],
+      writeInTotal: 0,
+    };
+    const rows = laCertifiedResultsToOfficialRows(
+      [abitaTally],
+      '2026-11-03',
+      'https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20261103/Election+Results+(11-03-2026).xlsx',
+      '2027-01-01',
+    );
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      expect(row.unit).toEqual({
+        state: 'LA',
+        name: 'Abita Springs',
+        kind: 'town',
+        county: null,
+      });
+      expect(row.officeTitle).toBe('Alderman');
+      expect(row.bodyName).toBe('Board of Aldermen');
+    }
+  });
+
+  it('reads the last saved candidate list holding each autumn date on 2027-01-01, logs counts per date, and routes mayors to la-sos-municipal-mayors', async () => {
+    const bucket = createMemoryBucket();
+
+    // Certified Nov 3, 2026 workbook holding a municipal Mayor winner and a School Board winner.
+    const novDate = '2026-11-03';
+    const workbookBytes = await writeXlsx([
+      {
+        name: 'Acadia',
+        rows: [
+          [null, LA_RESULTS_HEADER[0] ?? ''],
+          [null, LA_RESULTS_HEADER[1] ?? ''],
+          [null, `${LA_RESULTS_HEADER[2] ?? ''}${novDate}`],
+          [],
+          ['Mayor -- City of Crowley'],
+          [null, 'Workbook Mayor (REP)', 'Mayor Runnerup (DEM)'],
+          ['Total Votes', 1400, 900],
+          ['Precinct 1', 1400, 900],
+          [],
+          ['Member of School Board -- District 2'],
+          [null, 'Workbook Board (REP)', 'Board Runnerup (DEM)'],
+          ['Total Votes', 800, 400],
+          ['Precinct 1', 800, 400],
+        ],
+      },
+    ]);
+    const workbookKey = exportKey(
+      laResults,
+      novDate,
+      '2026-11-20',
+      storedFileName('Election+Results+(11-03-2026).xlsx'),
+    );
+    const writtenWb = await bucket.putBytes(
+      workbookKey,
+      workbookBytes,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    await bucket.putJson(
+      `${workbookKey}.json`,
+      {
+        url: laWorkbookUrl(novDate),
+        fetched_at: '2026-11-20T12:00:00.000Z',
+        sha256: writtenWb.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: writtenWb.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const parishHeader =
+      'PartUrl,PartLabel,ParishName,Election,OfficeTitle,OfficeTitleDescription,NumberToBeElected,BallotFirstName,BallotLastName,BallotSuffix,Party,Filed Date,Outcome';
+    // Saved 2026-11-09: last snapshot holding 2026-11-03 unopposed winners (one school board, one mayor).
+    await putRawSnapshot(bucket, {
+      state: 'LA',
+      source: 'la-parish',
+      now: new Date('2026-11-09T12:00:00.000Z'),
+      ext: 'csv',
+      body: Buffer.from(
+        [
+          parishHeader,
+          'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export,11/03/2026,ACADIA,11/03/2026,Member of School Board,District 1,1,Nov,UnopposedBoard,,Republican,08/10/2026,Unopposed',
+          'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export,11/03/2026,ACADIA,11/03/2026,Mayor,Town of Iota,1,Unopposed,MayorWinner,,Republican,08/10/2026,Unopposed',
+        ].join('\n'),
+        'utf8',
+      ),
+      url: 'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export',
+      status: 200,
+    });
+    // Saved 2026-12-18: last snapshot holding 2026-12-12 unopposed winners (2026-11-03 already aged out of 7-day window).
+    await putRawSnapshot(bucket, {
+      state: 'LA',
+      source: 'la-parish',
+      now: new Date('2026-12-18T12:00:00.000Z'),
+      ext: 'csv',
+      body: Buffer.from(
+        [
+          parishHeader,
+          'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export,12/12/2026,ACADIA,12/12/2026,Member of School Board,District 4,1,Dec,UnopposedBoard,,Democrat,08/10/2026,Unopposed',
+        ].join('\n'),
+        'utf8',
+      ),
+      url: 'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export',
+      status: 200,
+    });
+    // Saved 2027-01-01: newest snapshot holds ONLY 2027-01-16 (neither 2026-11-03 nor 2026-12-12).
+    await putRawSnapshot(bucket, {
+      state: 'LA',
+      source: 'la-parish',
+      now: new Date('2027-01-01T12:00:00.000Z'),
+      ext: 'csv',
+      body: Buffer.from(
+        [
+          parishHeader,
+          'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export,01/16/2027,ACADIA,01/16/2027,Mayor,Village of Morse,1,Future,Candidate,,Republican,12/09/2026,Qualified',
+        ].join('\n'),
+        'utf8',
+      ),
+      url: 'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export',
+      status: 200,
+    });
+
+    const officialsLogger = captureLogger();
+    const localWinners = await loadLaAutumnWinners(
+      { today: '2027-01-01', bucket, log: officialsLogger.log } as unknown as RunContext,
+      LA_LOCAL_OFFICIALS.key,
+    );
+    expect(localWinners.map((r) => r.holder?.full).sort()).toEqual([
+      'Dec UnopposedBoard',
+      'Nov UnopposedBoard',
+      'Workbook Board',
+    ]);
+    expect(localWinners.every((r) => r.directory === LA_LOCAL_OFFICIALS.key)).toBe(true);
+    expect(
+      officialsLogger.lines
+        .map((l) => l.parsed)
+        .filter((e) => e['event'] === 'local.la_autumn_winners_date'),
+    ).toEqual([
+      expect.objectContaining({
+        level: 'info',
+        directory: LA_LOCAL_OFFICIALS.key,
+        date: '2026-11-03',
+        workbook: 1,
+        unopposed: 1,
+        total: 2,
+      }),
+      expect.objectContaining({
+        level: 'info',
+        directory: LA_LOCAL_OFFICIALS.key,
+        date: '2026-12-12',
+        workbook: 0,
+        unopposed: 1,
+        total: 1,
+      }),
+    ]);
+
+    // Route Mayor winners (both workbook and unopposed) to the mayors directory and log warnings when a date has zero mayors.
+    const mayorsCsv = [
+      CSV_HEADER,
+      'Mayor,City of Crowley,Outgoing,CrowleyMayor,,10 Main St,Crowley,LA,70526,337-555-0100,Democrat,White,Male,12/31/2026,ACADIA',
+      'Mayor,Town of Iota,Outgoing,IotaMayor,,11 Main St,Iota,LA,70543,337-555-0101,Democrat,White,Male,12/31/2026,ACADIA',
+    ].join('\n');
+    const mayorFetcher: Pick<Fetcher, 'fetch'> = {
+      async fetch(req) {
+        expect(req.url).toBe(LA_MAYORS_URL);
+        const bytes = Buffer.from(mayorsCsv, 'utf8');
+        const cacheKey = 'cache/raw/la-mayors.csv';
+        const written = await bucket.putBytes(cacheKey, bytes, 'text/csv');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/csv',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey,
+        };
+      },
+    };
+
+    const dec31Logger = captureLogger();
+    const dec31Mayors = await readLouisianaMunicipalMayors({
+      today: '2026-12-31',
+      fetcher: mayorFetcher,
+      bucket,
+      log: dec31Logger.log,
+    } as unknown as RunContext);
+    expect(dec31Mayors.kind).toBe('ok');
+    if (dec31Mayors.kind === 'ok') {
+      expect(dec31Mayors.rows.map((r) => r.holder?.full).sort()).toEqual([
+        'Outgoing CrowleyMayor',
+        'Outgoing IotaMayor',
+      ]);
+    }
+
+    const jan1Logger = captureLogger();
+    const jan1Mayors = await readLouisianaMunicipalMayors({
+      today: '2027-01-01',
+      fetcher: mayorFetcher,
+      bucket,
+      log: jan1Logger.log,
+    } as unknown as RunContext);
+    expect(jan1Mayors.kind).toBe('ok');
+    if (jan1Mayors.kind === 'ok') {
+      expect(jan1Mayors.directory).toBe(LA_MUNICIPAL_MAYORS.key);
+      const crowley = jan1Mayors.rows.find((r) => r.unit.name === 'Crowley');
+      const iota = jan1Mayors.rows.find((r) => r.unit.name === 'Iota');
+      expect(crowley).toMatchObject({
+        directory: LA_MUNICIPAL_MAYORS.key,
+        unit: { state: 'LA', name: 'Crowley', kind: 'city', county: 'Acadia Parish' },
+        officeTitle: 'Mayor',
+        holder: { full: 'Workbook Mayor' },
+        termStart: '2027-01-01',
+      });
+      expect(iota).toMatchObject({
+        directory: LA_MUNICIPAL_MAYORS.key,
+        unit: { state: 'LA', name: 'Iota', kind: 'town', county: 'Acadia Parish' },
+        officeTitle: 'Mayor',
+        holder: { full: 'Unopposed MayorWinner' },
+        termStart: '2027-01-01',
+      });
+      expect(jan1Mayors.rows).toHaveLength(2);
+    }
+    // 2026-12-12 had 0 mayors -> logged at warn level; 2026-11-03 had 2 mayors -> logged at info.
+    expect(
+      jan1Logger.lines
+        .map((l) => l.parsed)
+        .filter((e) => e['event'] === 'local.la_autumn_winners_date'),
+    ).toEqual([
+      expect.objectContaining({
+        level: 'info',
+        directory: LA_MUNICIPAL_MAYORS.key,
+        date: '2026-11-03',
+        workbook: 1,
+        unopposed: 1,
+        total: 2,
+      }),
+      expect.objectContaining({
+        level: 'warn',
+        directory: LA_MUNICIPAL_MAYORS.key,
+        date: '2026-12-12',
+        workbook: 0,
+        unopposed: 0,
+        total: 0,
+      }),
+    ]);
+
+    // Empty bucket logs a warning when zero autumn dates/winners are found.
+    const emptyLogger = captureLogger();
+    const none = await loadLaAutumnWinners(
+      {
+        today: '2027-01-01',
+        bucket: createMemoryBucket(),
+        log: emptyLogger.log,
+      } as unknown as RunContext,
+      LA_LOCAL_OFFICIALS.key,
+    );
+    expect(none).toEqual([]);
+    expect(emptyLogger.lines.map((l) => l.parsed)).toContainEqual(
+      expect.objectContaining({
+        level: 'warn',
+        event: 'local.la_autumn_winners_empty',
+        directory: LA_LOCAL_OFFICIALS.key,
+        total: 0,
+      }),
+    );
   });
 });

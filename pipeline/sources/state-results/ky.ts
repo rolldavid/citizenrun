@@ -71,10 +71,14 @@ export function parseKyRecapIndexLinks(
     if (resolved.protocol !== 'https:' || resolved.hostname.toLowerCase() !== KY_HOST) return;
     if (!/\.aspx$/iu.test(resolved.pathname)) return;
     const text = $(anchor).text().replace(/\s+/gu, ' ').trim();
-    const combined = `${text} ${decodeURIComponent(resolved.pathname)}`;
+    const decodedPath = decodeURIComponent(resolved.pathname);
+    const pathWithoutDecade = decodedPath.replace(/\b\d{4}-\d{4}\b/gu, ' ');
+    const combined = `${text} ${decodedPath}`;
     if (!/\brecap\b/iu.test(combined)) return;
     if (/\b(rla|audit|special|primary)\b/iu.test(combined)) return;
-    if (!/\bgeneral\b/iu.test(combined)) return;
+    if (!/(?:^|[^a-z])general(?=$|[^a-z])/iu.test(combined)) return;
+    const yearRe = new RegExp(`(?<!\\d)${String(year)}(?!\\d)`, 'u');
+    if (!yearRe.test(`${text} ${pathWithoutDecade}`)) return;
     const date = novemberElectionDay(year);
     if (!byDate.has(date)) {
       byDate.set(date, resolved.toString());
@@ -388,6 +392,76 @@ export type KyParsedPdf = {
 
 const RECAP_GENERAL_MARKER = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b/iu;
 const RECAP_PRIMARY_MARKER = /\bPRIMARY\s+ELECTION\s+HELD\s+ON\b/iu;
+
+const KY_RECAP_MONTHS: Readonly<Record<string, number>> = Object.freeze({
+  january: 1,
+  jan: 1,
+  february: 2,
+  feb: 2,
+  march: 3,
+  mar: 3,
+  april: 4,
+  apr: 4,
+  may: 5,
+  june: 6,
+  jun: 6,
+  july: 7,
+  jul: 7,
+  august: 8,
+  aug: 8,
+  september: 9,
+  sep: 9,
+  sept: 9,
+  october: 10,
+  oct: 10,
+  november: 11,
+  nov: 11,
+  december: 12,
+  dec: 12,
+});
+
+function formatIsoCalendarDate(year: number, month: number, day: number): string | null {
+  if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day
+    ? d.toISOString().slice(0, 10)
+    : null;
+}
+
+/**
+ * Extracts the ISO election date printed after `GENERAL ELECTION HELD ON` in a Kentucky county
+ * recap sheet header, or null if no valid date is printed.
+ */
+export function extractKyRecapDate(sampleText: string): string | null {
+  const afterMarker =
+    /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[:,\s]*(?:(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)[,\s]+)?([^\n]{4,60})/iu.exec(
+      sampleText,
+    )?.[1];
+  if (afterMarker === undefined) return null;
+
+  const named =
+    /\b(january|jan\.?|february|feb\.?|march|mar\.?|april|apr\.?|may|june|jun\.?|july|jul\.?|august|aug\.?|september|sept?\.?|october|oct\.?|november|nov\.?|december|dec\.?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,\s*|\s+)(20\d{2})\b/iu.exec(
+      afterMarker,
+    );
+  if (named !== null) {
+    const monthKey = (named[1] ?? '').toLowerCase().replace(/\.$/u, '');
+    const month = KY_RECAP_MONTHS[monthKey];
+    if (month !== undefined) {
+      const iso = formatIsoCalendarDate(Number(named[3]), month, Number(named[2]));
+      if (iso !== null) return iso;
+    }
+  }
+  const slash = /\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/u.exec(afterMarker);
+  if (slash !== null) {
+    const iso = formatIsoCalendarDate(Number(slash[3]), Number(slash[1]), Number(slash[2]));
+    if (iso !== null) return iso;
+  }
+  const isoMatch = /\b(20\d{2})-(\d{2})-(\d{2})\b/u.exec(afterMarker);
+  if (isoMatch !== null) {
+    return formatIsoCalendarDate(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]));
+  }
+  return null;
+}
 const RECAP_VOTE_FOR_LINE = /^(?:\(?\s*)?(?:vote\s+for|elect)\b/iu;
 const RECAP_CITY_CONTEST =
   /\b(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|councilmember|commissioner\s+[a-z]|board\s+of\s+commissioners?\s+(?:of\s+)?(?:the\s+)?city|council\s+member\s+(?:of\s+)?(?:the\s+)?city)\b/iu;
@@ -529,7 +603,8 @@ function parseRecapCandidateLine(lineText: string): RecapCandidateRow | null {
 function cleanRecapContestTitle(title: string): string {
   return title
     .replace(/\(\s*(?:vote\s+for|elect)\b[^)]*\)/giu, '')
-    .replace(/\s*[-–]\s*(?:vote\s+for|elect)\b.*$/iu, '')
+    .replace(/\s*[-–—]\s*(?:vote\s+for|elect)\b.*$/iu, '')
+    .replace(/\s*[-–—]+\s*$/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
 }
@@ -552,11 +627,21 @@ export function parseKyRecapLines(
   if (!RECAP_GENERAL_MARKER.test(sampleText) || RECAP_PRIMARY_MARKER.test(sampleText)) {
     return { official: false, tallies: [] };
   }
+  const printedDate = extractKyRecapDate(sampleText);
+  if (
+    options.date !== undefined &&
+    options.date !== null &&
+    options.date !== '' &&
+    (printedDate === null || printedDate !== options.date)
+  ) {
+    return { official: false, tallies: [] };
+  }
 
   const skipCities = isNov2024Date(options.date, sampleText);
   const yearMatch = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[^\n]*\b(20\d{2})\b/iu.exec(sampleText);
+  const electionYear = printedDate?.slice(0, 4) ?? yearMatch?.[1];
   const electionLabel =
-    yearMatch?.[1] !== undefined ? `${yearMatch[1]} General Election` : 'General Election';
+    electionYear !== undefined ? `${electionYear} General Election` : 'General Election';
   const countyFromText = RECAP_COUNTY_HEADER.exec(sampleText)?.[1]?.trim() ?? null;
   const county =
     options.county !== undefined && options.county !== null && options.county.trim() !== ''
@@ -695,11 +780,21 @@ async function parseKyRecapDoc(
   if (!RECAP_GENERAL_MARKER.test(sampleText) || RECAP_PRIMARY_MARKER.test(sampleText)) {
     return { official: false, tallies: [] };
   }
+  const printedDate = extractKyRecapDate(sampleText);
+  if (
+    options.date !== undefined &&
+    options.date !== null &&
+    options.date !== '' &&
+    (printedDate === null || printedDate !== options.date)
+  ) {
+    return { official: false, tallies: [] };
+  }
 
   const skipCities = isNov2024Date(options.date, sampleText);
   const yearMatch = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[^\n]*\b(20\d{2})\b/iu.exec(sampleText);
+  const electionYear = printedDate?.slice(0, 4) ?? yearMatch?.[1];
   const electionLabel =
-    yearMatch?.[1] !== undefined ? `${yearMatch[1]} General Election` : 'General Election';
+    electionYear !== undefined ? `${electionYear} General Election` : 'General Election';
   const countyFromText = RECAP_COUNTY_HEADER.exec(sampleText)?.[1]?.trim() ?? null;
   const county =
     options.county !== undefined && options.county !== null && options.county.trim() !== ''
@@ -1513,7 +1608,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: 'Official',
   severalPerDate: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates = new Set<string>();

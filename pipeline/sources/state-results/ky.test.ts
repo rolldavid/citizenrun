@@ -12,6 +12,7 @@ import {
   SOURCE,
   SOURCE_IDS,
   aggregateKyDateExports,
+  extractKyRecapDate,
   kyPrimaryDay,
   kyYearPageUrl,
   mergeMultiCountyKyCityTallies,
@@ -834,5 +835,116 @@ describe('ky-sbe-results', () => {
     await expect(SOURCE.parse(new TextEncoder().encode('not a pdf'), '2024-11-05')).rejects.toThrow(
       ResultsFormatError,
     );
+  });
+
+  it('matches only the requested year in recap menus, refuses wrong-date recap sheets, and strips trailing dashes from titles', async () => {
+    expect(SOURCE.parserVersion).toBe(3);
+
+    const fullMenuWithout2026 = `<!doctype html>
+<html><body>
+  <nav>
+    <a href="/results/2020-2029/Pages/2022-General-Recap-Sheets.aspx">2022 General Recap Sheets</a>
+    <a href="/results/2020-2029/Pages/2023-General-Recap-Sheets.aspx">2023 General Recap Sheets</a>
+    <a href="/results/2020-2029/Pages/2024General-Recap-Sheets.aspx">2024 General Recap Sheets</a>
+  </nav>
+</body></html>`;
+    expect([...parseKyRecapIndexLinks(fullMenuWithout2026, kyYearPageUrl(2026), 2026)]).toEqual([]);
+    // Decade folder `/2020-2029/` must not falsely satisfy a request for 2020.
+    expect([...parseKyRecapIndexLinks(fullMenuWithout2026, kyYearPageUrl(2020), 2020)]).toEqual([]);
+
+    const fullMenuWith2026 = `<!doctype html>
+<html><body>
+  <nav>
+    <a href="/results/2020-2029/Pages/2022-General-Recap-Sheets.aspx">2022 General Recap Sheets</a>
+    <a href="/results/2020-2029/Pages/2023-General-Recap-Sheets.aspx">2023 General Recap Sheets</a>
+    <a href="/results/2020-2029/Pages/2024General-Recap-Sheets.aspx">2024 General Recap Sheets</a>
+    <a href="/results/2020-2029/Pages/2026General-Recap-Sheets.aspx">General Recap Sheets</a>
+  </nav>
+</body></html>`;
+    expect([...parseKyRecapIndexLinks(fullMenuWith2026, kyYearPageUrl(2026), 2026)]).toEqual([
+      ['2026-11-03', 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'],
+    ]);
+    expect([...parseKyRecapIndexLinks(fullMenuWith2026, kyYearPageUrl(2022), 2022)]).toEqual([
+      ['2022-11-08', 'https://elect.ky.gov/results/2020-2029/Pages/2022-General-Recap-Sheets.aspx'],
+    ]);
+
+    expect(extractKyRecapDate('GENERAL ELECTION HELD ON NOVEMBER 8, 2022')).toBe('2022-11-08');
+    expect(extractKyRecapDate('GENERAL ELECTION HELD ON TUESDAY, NOVEMBER 3, 2026')).toBe(
+      '2026-11-03',
+    );
+    expect(extractKyRecapDate('GENERAL ELECTION HELD ON')).toBeNull();
+
+    // A 2022 Whitley sheet must be refused when parsed under 2026-11-03.
+    const whitley2022Lines = [
+      [
+        'OFFICIAL RECAPITULATION - WHITLEY COUNTY, KENTUCKY',
+        'GENERAL ELECTION HELD ON NOVEMBER 8, 2022',
+        'COUNTY JUDGE/EXECUTIVE - (Vote for 1)',
+        'Past Judge REP 8,100',
+        'MAYOR City of Williamsburg - (Vote for 1)',
+        'Past Mayor 1,200',
+      ],
+    ];
+    expect(parseKyRecapLines(whitley2022Lines, { date: '2026-11-03', county: 'Whitley' })).toEqual({
+      official: false,
+      tallies: [],
+    });
+
+    const whitley2022Pdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'OFFICIAL RECAPITULATION - WHITLEY COUNTY, KENTUCKY' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 8, 2022' },
+        { x: 36, y: 510, text: 'COUNTY JUDGE/EXECUTIVE - (Vote for 1)' },
+        { x: 36, y: 492, text: 'Past Judge REP 8,100' },
+        { x: 36, y: 460, text: 'MAYOR City of Williamsburg - (Vote for 1)' },
+        { x: 36, y: 442, text: 'Past Mayor 1,200' },
+      ],
+    ]);
+    expect(await parseKyPdf(whitley2022Pdf, { date: '2026-11-03', county: 'Whitley' })).toEqual({
+      official: false,
+      tallies: [],
+    });
+
+    // A recap sheet with no printed election date is also refused when a date is requested.
+    expect(
+      parseKyRecapLines(
+        [
+          [
+            'OFFICIAL RECAPITULATION - WHITLEY COUNTY, KENTUCKY',
+            'GENERAL ELECTION HELD ON',
+            'SHERIFF - (Vote for 1)',
+            'Pat Sheriff REP 5,000',
+          ],
+        ],
+        { date: '2026-11-03', county: 'Whitley' },
+      ),
+    ).toEqual({ official: false, tallies: [] });
+
+    // A 2026 Whitley sheet with trailing ASCII `-` and en-dash `–` strips the trailing dashes cleanly.
+    const whitley2026 = parseKyRecapLines(
+      [
+        [
+          'OFFICIAL RECAPITULATION - WHITLEY COUNTY, KENTUCKY',
+          'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+          'COUNTY JUDGE/EXECUTIVE - (Vote for 1)',
+          'Pat White REP 9,400',
+          'SHERIFF – (Vote for 1)',
+          'Bill Elliotte REP 9,200',
+          'MAYOR City of Williamsburg - (Vote for 1)',
+          'Roddy Harrison 1,450',
+          'CITY COUNCIL City of Williamsburg – (Vote for 6)',
+          'Alice Member 900',
+          'Bob Member 850',
+        ],
+      ],
+      { date: '2026-11-03', county: 'Whitley' },
+    );
+    expect(whitley2026.official).toBe(true);
+    expect(whitley2026.tallies.map((t) => [t.contestName, t.magnitude])).toEqual([
+      ['CITY COUNCIL City of Williamsburg', 6],
+      ['COUNTY JUDGE/EXECUTIVE', 1],
+      ['MAYOR City of Williamsburg', 1],
+      ['SHERIFF', 1],
+    ]);
   });
 });

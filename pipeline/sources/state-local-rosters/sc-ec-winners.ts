@@ -406,6 +406,10 @@ export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
   const answers: ScEcElectionHtml[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
+  const failedOutcomes: {
+    readonly election: ScEcWinnerElection;
+    readonly outcome: DirectoryRead;
+  }[] = [];
 
   for (const election of SC_EC_WINNER_ELECTIONS) {
     const answer = await readInMemory(
@@ -427,6 +431,7 @@ export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
       if (outcome.kind === 'deferred' && answers.length === 0) return outcome;
       if (outcome.kind === 'refused') refused.push(`${SC_EC_SEARCH_URL}#${election.id}`);
       else failed.push(`${SC_EC_SEARCH_URL}#${election.id}`);
+      failedOutcomes.push({ election, outcome });
       continue;
     }
     answers.push({
@@ -449,6 +454,18 @@ export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
       directory,
       url: SC_EC_SEARCH_URL,
     };
+  }
+
+  // Refuse to publish older election winners as current when a newer election table has already
+  // taken place (`date <= today`) and failed to load, so the last good rows stay in place.
+  const newestYear = SC_EC_WINNER_ELECTIONS[0]?.year ?? 0;
+  const missingNewer = failedOutcomes.find(
+    ({ election }) =>
+      election.date <= ctx.today &&
+      (election.year === newestYear || answers.some((a) => election.year > a.election.year)),
+  );
+  if (missingNewer !== undefined) {
+    return missingNewer.outcome;
   }
 
   const parsed = parseScEcWinners(answers, ctx.today);

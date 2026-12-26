@@ -216,6 +216,9 @@ function closedPrimaryParty(qualifier: string | null): string | null {
 /** The municipality a qualifier ends with: `Town of Arcadia`, `District 1, Town of Arcadia`. */
 const MUNICIPALITY = /(?:^|, )(?<place>(?:city|town|village) of .+)$/iu;
 
+/** Seat-count note printed on Louisiana workbook qualifiers (`(5 to be elected)`). */
+const SEAT_COUNT_NOTE = /\s*\(\s*\d{1,2}\s+to\s+be\s+elected\s*\)/giu;
+
 function checkHeader(sheet: Sheet, date: string): void {
   const opening = sheet.rows.filter((row) => filled(row).length > 0).slice(0, 3);
   const texts = opening.map((row) => filled(row)[0] ?? '');
@@ -251,7 +254,11 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
       if (place === null || place === undefined) break;
       places.push(place);
     }
-    const { office, qualifier } = titleParts(titleText);
+    const { office, qualifier: rawQualifier } = titleParts(titleText);
+    const qualifier =
+      rawQualifier === null
+        ? null
+        : rawQualifier.replace(SEAT_COUNT_NOTE, '').replace(/\s+/gu, ' ').trim() || null;
     const parish =
       sheet.name === MULTI_PARISH_SHEET ? (places.length === 1 ? places[0] : null) : sheet.name;
     const contestParty = closedPrimaryParty(qualifier);
@@ -317,8 +324,8 @@ export const laResults: StateResultsSource = {
   state: 'LA',
   status: 'export',
   resolver: 'inventory',
-  // 4: extract closed-primary party from workbook qualifiers so DEM/REP contests do not collide.
-  parserVersion: 4,
+  // 5: strip "(N to be elected)" seat-count notes from workbook qualifiers and municipality names.
+  parserVersion: 5,
 
   listDates(): Promise<readonly string[] | null> {
     // The workbook host lists nothing; the dates come from the state's elections.
