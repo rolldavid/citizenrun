@@ -277,7 +277,8 @@ describe('isShownInActivity', () => {
     // A vote or a total an earlier answer left out has nothing to say.
     expect(isShownInActivity({ ...VIEWS.new_vote, vote: null })).toBe(false);
     expect(isShownInActivity({ ...VIEWS.new_money, totalReceiptsCents: null })).toBe(false);
-    expect(isShownInActivity({ ...VIEWS.new_money, asOf: null })).toBe(false);
+    // A total whose report states no last day is still a total.
+    expect(isShownInActivity({ ...VIEWS.new_money, asOf: null })).toBe(true);
     // E-NOTIF-01 never lists it (D-801); were it sent, it is dropped like an unknown type.
     const adminAlert = { ...COMMON, type: 'admin_alert' } as unknown as NotificationView;
     expect(isShownInActivity(adminAlert)).toBe(false);

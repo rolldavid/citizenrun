@@ -1,4 +1,4 @@
-import { assertNever, formatDate } from '@citizenrun/shared';
+import { assertNever, filingDay, formatDate, statusDay } from '@citizenrun/shared';
 import type { CandidacyView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
@@ -52,14 +52,18 @@ function filedSoFarFact(filedCount: number | null, t: TFunction, ctx: CardContex
 }
 
 /**
- * Line 1 names the filing's source with the date of the candidacy's newest status, else the day it
- * was filed; with neither date the line is left off. Line 2 is the caution line (D-515).
+ * Line 1 names the filing's source with the day the candidacy came to its status, else the day it
+ * was filed; where no source states either, the source alone. Line 2 is the caution line (D-515).
  */
 function sourcesOf(candidacy: CandidacyView, t: TFunction, ctx: CardContext): SourceLines {
   const caution = t('common:confirmBeforeFiling');
-  const on = candidacy.statusHistory.at(-1)?.on ?? candidacy.filedOn;
+  const on = statusDay(candidacy) ?? filingDay(candidacy);
   if (on === null) {
-    return [caution];
+    const bare =
+      publisherSourceLine(candidacy.sourceUrl, (publisher) =>
+        t('cards:source.filingsNoDay', { publisher }),
+      ) ?? t('cards:source.filingsBareNoDay');
+    return [bare, caution];
   }
   const date = checkedDate(on, ctx);
   const first =
@@ -84,6 +88,8 @@ export function buildNewFilingModel(
     return null;
   }
   const name = foldForCanvas(candidacy.person.name, 'medium');
+  // It stands beside the tag, so it is the day of what the tag says.
+  const day = statusDay(candidacy);
   return {
     kicker: kindKicker(office, t('cards:kicker.newFiling')),
     top: {
@@ -95,7 +101,7 @@ export function buildNewFilingModel(
       kind: 'person',
       name: name === '' ? null : name,
       tag,
-      date: candidacy.filedOn === null ? null : formatDate(candidacy.filedOn, ctx.locale, 'short'),
+      date: day === null ? null : formatDate(day, ctx.locale, 'short'),
       illustrationId: illustrationFor(office.officeTypeId),
     },
     bottom: {
@@ -117,10 +123,11 @@ export function altTextSentences(data: NewFilingData, t: TFunction, ctx: CardCon
     office: office.title,
     place: placeAltText(office, t),
   };
+  const filed = filingDay(candidacy);
   return [
-    candidacy.filedOn === null
+    filed === null
       ? t('cards:alt.filedNoDate', said)
-      : t('cards:alt.filed', { ...said, date: formatDate(candidacy.filedOn, ctx.locale, 'long') }),
+      : t('cards:alt.filed', { ...said, date: formatDate(filed, ctx.locale, 'long') }),
     deadlineAltSentence(office, t, ctx),
   ];
 }

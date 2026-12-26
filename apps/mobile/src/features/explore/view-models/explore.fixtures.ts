@@ -241,11 +241,11 @@ function candidateCell(candidacy: CandidacyView, office: OfficeSummary): Candida
 }
 
 const LEE_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001911', LEE, LEE_OFFICE, [
-  { status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_URL },
+  { status: 'filed', on: '2027-03-02', dayKnown: true, sourceUrl: FILINGS_URL },
 ]);
 const ORTIZ_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001912', ORTIZ, ORTIZ_OFFICE, [
-  { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_URL },
-  { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_URL },
+  { status: 'filed', on: '2027-02-20', dayKnown: true, sourceUrl: FILINGS_URL },
+  { status: 'qualified', on: '2027-03-01', dayKnown: false, sourceUrl: FILINGS_URL },
 ]);
 
 /** Lee's and Ortiz's cells, in the grid's order. */
@@ -257,7 +257,11 @@ const CANDIDATES: readonly CandidateCell[] = [
 /** Lee's cell with nothing known of the office's issues and dates, nor of the filing date. */
 const CANDIDATES_UNKNOWN: readonly CandidateCell[] = [
   candidateCell(
-    { ...LEE_CANDIDACY, filedOn: null },
+    {
+      ...LEE_CANDIDACY,
+      statusHistory: LEE_CANDIDACY.statusHistory.map((entry) => ({ ...entry, dayKnown: false })),
+      filedOn: null,
+    },
     {
       ...LEE_OFFICE,
       headlineIssueId: null,

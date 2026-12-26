@@ -1416,7 +1416,9 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'CandidacyView#electionParty',
       'CandidacyView#party',
       'CandidacyView#status',
-      'CandidacyView#statusHistory[].**',
+      'CandidacyView#statusHistory[].status',
+      'CandidacyView#statusHistory[].on',
+      'CandidacyView#statusHistory[].sourceUrl',
       'CandidacyView#filedOn',
       'CandidacyView#sourceUrl',
     ],
@@ -1428,6 +1430,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'A declaration, a committee registration and ballot status are three different events.',
     },
   ),
+  entry('candidacy.day-known', 'derived', ['CandidacyView#statusHistory[].dayKnown'], {
+    ...CANDIDACY,
+    upstream: ['filings:candidacies'],
+    freshness: 'registrations',
+    note: 'False where no list states the day of the status: the stored day is then the day the list was read.',
+  }),
   entry('candidacy.result-on-file', 'derived', ['PersonCandidacyView#resultOnFile'], {
     ...RESULT,
     grain: 'candidacy',
