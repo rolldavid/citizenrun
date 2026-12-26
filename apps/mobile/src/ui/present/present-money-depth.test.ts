@@ -39,6 +39,10 @@ const known = giftFigures({
   giftMedianCents: 10_000,
   giftThrough: '2026-06-30',
   itemisationThresholdCents: 20_000,
+  individualItemisedCents: 184_220_000,
+  through: '2026-06-30',
+  cycle: 2026,
+  electionsInCycle: 2,
 });
 if (known === null) throw new Error('the figures are known');
 const GIFTS = { ...known, thresholdUrl: 'https://www.fec.gov/rule/', lines: giftLines(known) };
