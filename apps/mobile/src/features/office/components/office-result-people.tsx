@@ -60,7 +60,9 @@ export function OfficeResultPeople({
           key={row.key}
           style={[
             ROW,
-            index === 0 ? null : { borderTopWidth: rule.hairline, borderTopColor: theme.color.rule },
+            index === 0
+              ? null
+              : { borderTopWidth: rule.hairline, borderTopColor: theme.color.rule },
           ]}
           testID={`${testID}-row`}
         >
