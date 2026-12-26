@@ -91,7 +91,18 @@ describe('the states of a presidential election', () => {
       candidates: null,
       marginPoints: null,
     }));
-    expect(tableOf([...next, ...PRESIDENT]).table.rows).toHaveLength(56);
+    const older = PRESIDENT.slice(0, 1).map((contest) => ({
+      ...contest,
+      id: 'older',
+      electionDate: '2020-11-03',
+    }));
+    expect(tableOf([...next, ...older, ...PRESIDENT]).table.rows).toHaveLength(56);
+    // The names of a ballot are no result.
+    const named = next.map((contest) => ({
+      ...contest,
+      candidates: (PRESIDENT[0]?.candidates ?? []).map((each) => ({ ...each, winner: false })),
+    }));
+    expect(tableOf([...named, ...PRESIDENT]).table.rows).toHaveLength(56);
     expect(presentStateResults(next, t, ctx, { openProof: vi.fn(), proofBind: vi.fn() })).toEqual({
       kind: 'not_known',
       text: 'State results are not known yet.',

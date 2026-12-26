@@ -9,6 +9,7 @@ import {
   officePrecinctSeat,
   officePresident,
   officeRetention,
+  officeTurnoutConflict,
 } from './office.fixtures';
 import type { OfficeViewModel } from './office.types';
 
@@ -56,6 +57,20 @@ describe('officeDepthOf', () => {
     });
     expect(depth.results[1]?.turnout).toBeNull();
     expect(depth.results[0]?.winnerParty).toBe('democratic');
+  });
+
+  it('two counts of the voters dispute a share of the voters, never a share of the adults', () => {
+    const office = officeOf(officeTurnoutConflict);
+    const countsOf = (each: OfficeDetail) =>
+      officeDepthOf(each).results[0]?.turnout?.counts?.map((count) => count.registered) ?? null;
+    expect(countsOf(office)).toEqual([111300, 118240]);
+    if (office.lastResult === null) throw new Error('expected a last result');
+    const adults = {
+      ...office.lastResult,
+      turnoutBasis: 'adults' as const,
+      turnoutPopulationYear: 2023,
+    };
+    expect(countsOf({ ...office, lastResult: adults })).toBeNull();
   });
 
   it('electoral only for the two federal executives', () => {

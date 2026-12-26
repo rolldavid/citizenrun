@@ -30,6 +30,7 @@ import {
   presentPersonPositions,
   presentPersonSupport,
   presentSeat,
+  presentSeatSource,
 } from './present-person';
 import type { PersonHeaderParts, PositionsBind, PresentCtx } from './present-person';
 import { errorSentence } from './use-person-t';
@@ -610,6 +611,32 @@ describe('presentSeat', () => {
       'County Treasurer · term ended, successor not confirmed',
       null,
     ]);
+  });
+
+  it('how often a source is checked is said beside a second source only if both are', () => {
+    const cadenceOf = (name: 'daily' | null, end: 'daily' | 'weekly' | undefined) => {
+      const named = dataOf(fixtures.personNameChecked).person.seats[0]?.nameProof ?? null;
+      const [ended, ...others] = dataOf(fixtures.personTermEnded).seats;
+      const meta = ended?.seat.fieldMeta.termEndedOn;
+      if (named === null || ended === undefined || meta === undefined) {
+        throw new Error('the seats have their proofs');
+      }
+      const changed = {
+        ...ended.seat,
+        nameProof: { ...named, cadence: name },
+        fieldMeta: { ...ended.seat.fieldMeta, termEndedOn: { ...meta, cadence: end } },
+      };
+      const seats = [changed, ...others.map((each) => each.seat)];
+      const data = reread(dataOf(fixtures.personTermEnded), { seats });
+      const [first] = data.seats;
+      return first === undefined
+        ? undefined
+        : presentSeatSource(first, data.depth.seats[0] ?? null, t, CTX, BIND)?.proof.cadence;
+    };
+    expect(cadenceOf('daily', 'daily')).toBe('Checked daily');
+    expect(cadenceOf('daily', 'weekly')).toBeNull();
+    expect(cadenceOf('daily', undefined)).toBeNull();
+    expect(cadenceOf(null, 'daily')).toBeNull();
   });
 
   it('seats with term ends', () => {
