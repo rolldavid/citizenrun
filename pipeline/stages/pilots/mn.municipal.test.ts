@@ -600,6 +600,21 @@ describe('Minnesota statute pass, municipal', () => {
     for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
       expect(entry(key).term_start?.value, key).toEqual(townWindow);
     }
+    // November-election towns (such as White Bear township) override ref.term_start to the first
+    // Monday in January following the election (Minn. Stat. 367.03, subd. 4) for supervisors,
+    // clerk, and treasurer, and carry the verbatim statute quote on term_years.
+    for (const title of [
+      'White Bear township Board of Supervisors',
+      'White Bear township Clerk',
+      'White Bear township Treasurer',
+    ]) {
+      const expanded = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
+      const ref = merged.expand.officeRefs.find((r) => r.slug === expanded.slug);
+      expect(ref?.term_start, title).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
+      expect(expanded.field_meta['term_years']?.quote, title).toBe(
+        'Except as provided in subdivision 4a, supervisors and other town officers in towns that hold the town general election in November shall be elected for terms of four years commencing on the first Monday in January and until their successors are elected and qualified.',
+      );
+    }
     for (const key of [
       'minneapolis-mayor',
       'minneapolis-council',

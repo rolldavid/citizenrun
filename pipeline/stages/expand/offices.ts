@@ -577,7 +577,18 @@ export function entryOffices(
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
-      ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
+      ...(mnTown !== null
+        ? {
+            term_start: {
+              month: mnTown.termStart.month,
+              day: mnTown.termStart.day,
+              nth_weekday: { ...mnTown.termStart.nth_weekday },
+              year_offset: mnTown.termStart.year_offset,
+            },
+          }
+        : entry.term_start === null
+          ? {}
+          : { term_start: entry.term_start.value }),
       ...(unsizedOffice ? { seat_count_known: false } : {}),
       ...(entry.legal_sizes === undefined ? {} : { legal_sizes: entry.legal_sizes.value }),
     };
@@ -615,8 +626,8 @@ export function entryOffices(
           source_url: 'https://www.revisor.mn.gov/statutes/cite/367.03',
           quote:
             mnTown.termYears === 6
-              ? 'supervisors shall be elected for a term of six years'
-              : 'Town officers elected at the November general election serve four-year terms.',
+              ? 'A town that has adopted the alternative November date for general town elections using the four-year terms provided under subdivision 4 may adopt a resolution establishing six-year terms for supervisors as provided under this subdivision.'
+              : 'Except as provided in subdivision 4a, supervisors and other town officers in towns that hold the town general election in November shall be elected for terms of four years commencing on the first Monday in January and until their successors are elected and qualified.',
           rule_citation:
             mnTown.termYears === 6 ? 'Minn. Stat. 367.03, subd. 4a' : 'Minn. Stat. 367.03, subd. 4',
           confidence: 'high',

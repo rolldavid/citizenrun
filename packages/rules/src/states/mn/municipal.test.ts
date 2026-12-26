@@ -326,7 +326,54 @@ describe('Minnesota municipal family', () => {
     expect(mnCharterTermYears(stPaulCouncil, 2023, 4)).toBe(5);
     expect(mnCharterTermYears(stPaulCouncil, 2025, 4)).toBe(3);
     expect(mnCharterTermYears(stPaulCouncil, 2028, 4)).toBe(4);
-    // St. Cloud wards elected in 2026 have 3-year terms under Charter § 2.10.
+    expect(rules.contests({ office: stPaulCouncil, year: 2028 })[0]?.dateCitation).toMatchObject({
+      sourceUrl: 'https://www.stpaul.gov/department/city-council',
+      quote: expect.stringContaining('The City Charter was changed in 2024 to move City elections'),
+    });
+    // St. Cloud odd-year transition (Charter §§ 2.10, 3.10, 4.10): wards move from 2026 (3-year
+    // term) to Nov 2029/2033; mayor and at-large council move from 2028 (3-year term) to Nov
+    // 2031/2035; no city vote in Nov 2030.
+    const stCloudWard = office({
+      templateKey: 'city-council',
+      officeTypeId: 'city-council',
+      jurisdictionKey: 'census:194666',
+      districtKey: 'ward:2756896:ward-1',
+    });
+    const stCloudAtLarge = office({
+      templateKey: 'city-council',
+      officeTypeId: 'city-council',
+      jurisdictionKey: 'census:194666',
+      districtKey: 'tiger:place:2756896',
+    });
+    const stCloudMayor = office({
+      templateKey: 'city-mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKey: 'census:194666',
+      districtKey: 'tiger:place:2756896',
+    });
+    expect(contestsOf(stCloudWard, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(stCloudWard, 2027)).toEqual([]);
+    expect(contestsOf(stCloudWard, 2028)).toEqual([]);
+    expect(contestsOf(stCloudWard, 2029)).toEqual([['2029-11-06', 'general', null]]);
+    expect(contestsOf(stCloudWard, 2030)).toEqual([]);
+    expect(contestsOf(stCloudWard, 2033)).toEqual([['2033-11-08', 'general', null]]);
+    expect(contestsOf(stCloudAtLarge, 2026)).toEqual([]);
+    expect(contestsOf(stCloudAtLarge, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(stCloudAtLarge, 2029)).toEqual([]);
+    expect(contestsOf(stCloudAtLarge, 2030)).toEqual([]);
+    expect(contestsOf(stCloudAtLarge, 2031)).toEqual([['2031-11-04', 'general', null]]);
+    expect(contestsOf(stCloudMayor, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(stCloudMayor, 2030)).toEqual([]);
+    expect(contestsOf(stCloudMayor, 2031)).toEqual([['2031-11-04', 'general', null]]);
+    const stCloudWardPrimary = {
+      ...stCloudWard,
+      schedule: MN_MUNI_CITY_WITH_PRIMARY,
+      trackSet: MN_MUNI_WITH_PRIMARY,
+    };
+    expect(contestsOf(stCloudWardPrimary, 2029)).toEqual([
+      ['2029-08-14', 'primary', null],
+      ['2029-11-06', 'general', null],
+    ]);
     expect(
       mnCharterTermYears(
         {
@@ -345,9 +392,69 @@ describe('Minnesota municipal family', () => {
           state: 'MN',
           jurisdictionKey: 'census:194666',
           officeTypeId: 'city-council',
+          title: 'St. Cloud city Council Member, Ward 1',
+        },
+        2029,
+        4,
+      ),
+    ).toBe(4);
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'city-council',
           title: 'St. Cloud city Council Member At Large',
         },
         2024,
+        4,
+      ),
+    ).toBe(4);
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'city-council',
+          title: 'St. Cloud city Council Member At Large',
+        },
+        2028,
+        4,
+      ),
+    ).toBe(3);
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'city-council',
+          title: 'St. Cloud city Council Member At Large',
+        },
+        2031,
+        4,
+      ),
+    ).toBe(4);
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'mayor',
+          title: 'St. Cloud city Mayor',
+        },
+        2028,
+        4,
+      ),
+    ).toBe(3);
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'mayor',
+          title: 'St. Cloud city Mayor',
+        },
+        2031,
         4,
       ),
     ).toBe(4);

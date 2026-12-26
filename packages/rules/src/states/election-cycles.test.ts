@@ -5,6 +5,7 @@ import {
   MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS,
   MN_NOVEMBER_TOWNS,
   MN_SIX_YEAR_SUPERVISOR_TOWNS,
+  MN_UNCONFIRMED_DATE_TOWNS,
   mnNovemberTownOfficeSchedule,
 } from './mn/november-towns.ts';
 
@@ -56,11 +57,19 @@ describe('verified local election-year schedules', () => {
     expect(MN_NOVEMBER_TOWNS.size).toBe(721);
     expect(MN_SIX_YEAR_SUPERVISOR_TOWNS.size).toBe(50);
     expect(MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS.size).toBe(23);
-    // Proven six-year board (Arveson township) gets 6-year staggered terms; likely six-year boards
-    // get null term length so sitting 2022 supervisors are not ended early.
+    // Proven six-year board (Arveson township) gets 6-year staggered terms and first-Monday-in-January
+    // term start (Minn. Stat. 367.03, subd. 4); likely six-year boards keep null term length so sitting
+    // 2022 supervisors are not ended early.
+    const firstMondayInJanuary = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
     expect(mnNovemberTownOfficeSchedule('census:128927', 'town-supervisors')).toMatchObject({
       termYears: 6,
       seats: 3,
+      termStart: firstMondayInJanuary,
     });
     for (const likelyKey of MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS) {
       expect(mnNovemberTownOfficeSchedule(likelyKey, 'town-supervisors')?.termYears).toBeNull();
@@ -69,11 +78,22 @@ describe('verified local election-year schedules', () => {
     expect(mnNovemberTownOfficeSchedule('census:168518', 'town-clerk')).toMatchObject({
       termYears: 4,
       stagger: [{ group: 'A', seats: 1, every: 4, first: 2024 }],
+      termStart: firstMondayInJanuary,
     });
     expect(mnNovemberTownOfficeSchedule('census:168518', 'town-treasurer')).toMatchObject({
       termYears: 4,
       stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+      termStart: firstMondayInJanuary,
     });
+    // Livonia and Blue Hill (Sherburne County) have unconfirmed election months and return no
+    // contest so an unconfirmed March 2027 election and December 2026 filing window are not shown.
+    expect(MN_UNCONFIRMED_DATE_TOWNS.has('census:168417')).toBe(true);
+    expect(MN_UNCONFIRMED_DATE_TOWNS.has('census:168419')).toBe(true);
+    for (const key of ['census:168417', 'census:168419']) {
+      const unconfirmed = { ...novTown, jurisdictionKey: key };
+      expect(mn?.contests({ office: unconfirmed, year: 2027 }), key).toEqual([]);
+      expect(mn?.contests({ office: unconfirmed, year: 2028 }), key).toEqual([]);
+    }
     const adrianClerk = baseOffice({
       state: 'MN',
       templateKey: 'town-clerk',

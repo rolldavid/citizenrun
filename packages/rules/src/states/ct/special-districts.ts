@@ -11,21 +11,20 @@ import type { Citation, ContestOut } from '../../types.ts';
 const FEBRUARY = 2;
 
 const SOUTH_FIRE_DISTRICT_CITE: Citation = {
-  citation: 'South Fire District (Middletown) Special Act Charter — Board of Fire Commissioners',
+  citation: 'South Fire District (Middletown) — Board of Fire Commissioners',
   sourceUrl: 'https://www.southfiredistrict.com/about/fire-commission/board-members/',
   quote:
-    'The five-member Board of Fire Commissioners serves staggered five-year terms, with one commissioner elected each year on the first Monday in February.',
+    'The South District Fire Commission consists of five members, each of whom are elected to a one-, two-, three-, four-, or five-year term by those residing in the Fire District. Elections are held the day of the Annual Meeting in February, and voting results are announced at the meeting that evening.',
   validFrom: '2025-01-01',
   validTo: null,
 };
 
 const ODD_YEAR_NOVEMBER_DISTRICT_CITE: Citation = {
-  citation:
-    'Conn. Gen. Stat. § 9-164; CT Secretary of the State Municipal Election Returns (Nov 4, 2025)',
-  sourceUrl: 'https://portal.ct.gov/sots/election-services/election-results/election-results',
+  citation: 'Conn. Gen. Stat. § 9-164(a)(1)(A)',
+  sourceUrl: 'https://www.cga.ct.gov/current/pub/chap_146.htm',
   quote:
-    'Regular municipal elections are held on the Tuesday after the first Monday of November in odd-numbered years; Norwalk First, Second, Third, and Sixth Taxing Districts and Windham First Taxing District appear on the odd-year municipal ballot.',
-  validFrom: '2025-01-01',
+    'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.',
+  validFrom: '2022-01-01',
   validTo: null,
 };
 

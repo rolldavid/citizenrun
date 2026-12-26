@@ -879,6 +879,16 @@ export const MN_NOVEMBER_TOWNS: ReadonlySet<string> = new Set([
   'census:211366',
 ]);
 
+/**
+ * Minnesota towns whose published term end years point to a possible shift to November even-year
+ * elections but whose election month has not yet been confirmed by the town clerk. Returning no
+ * contest prevents showing an unconfirmed March election and December filing window.
+ */
+export const MN_UNCONFIRMED_DATE_TOWNS: ReadonlySet<string> = new Set([
+  'census:168417', // Blue Hill township, Sherburne County
+  'census:168419', // Livonia township, Sherburne County
+]);
+
 /** Proven six-year supervisor towns (Minn. Stat. 367.03, subd. 4a; 50 towns). */
 export const MN_SIX_YEAR_SUPERVISOR_TOWNS: ReadonlySet<string> = new Set(
   [...MN_NOVEMBER_TOWN_SCHEDULES.entries()]
@@ -893,15 +903,32 @@ export const MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS: ReadonlySet<string> = new Set(
     .map(([key]) => key),
 );
 
+/** First Monday in January following the November town general election (Minn. Stat. 367.03, subd. 4). */
+export type MnTownTermStart = {
+  readonly month: 1;
+  readonly day: null;
+  readonly nth_weekday: { readonly n: 1; readonly weekday: 'mon' };
+  readonly year_offset: 1;
+};
+
+const MN_NOVEMBER_TOWN_TERM_START: MnTownTermStart = Object.freeze({
+  month: 1,
+  day: null,
+  nth_weekday: Object.freeze({ n: 1, weekday: 'mon' }),
+  year_offset: 1,
+});
+
 export type MnNovemberTownOfficeSchedule = {
   readonly termYears: 4 | 6 | null;
   readonly seats: 3 | 5 | null;
   readonly stagger: readonly MnTownStaggerGroup[];
+  readonly termStart: MnTownTermStart;
 };
 
 /**
- * Returns the checked November town term length, proven board size, and stagger groups for a
- * Minnesota November-election township office, or null when the town votes in March.
+ * Returns the checked November town term length, proven board size, stagger groups, and statutory
+ * term start (first Monday in January of the year after the election) for a Minnesota
+ * November-election township office, or null when the town votes in March.
  */
 export function mnNovemberTownOfficeSchedule(
   jurisdictionKey: string | null | undefined,
@@ -916,6 +943,7 @@ export function mnNovemberTownOfficeSchedule(
       termYears: entry?.supervisorTermYears ?? null,
       seats: entry?.supervisorSeats ?? null,
       stagger: entry?.supervisorStagger ?? NO_STAGGER,
+      termStart: MN_NOVEMBER_TOWN_TERM_START,
     };
   }
   if (templateKey === 'town-clerk') {
@@ -924,6 +952,7 @@ export function mnNovemberTownOfficeSchedule(
       termYears: 4,
       seats: null,
       stagger: first === null ? NO_STAGGER : [{ group: 'A', seats: 1, every: 4, first }],
+      termStart: MN_NOVEMBER_TOWN_TERM_START,
     };
   }
   if (templateKey === 'town-treasurer') {
@@ -932,6 +961,7 @@ export function mnNovemberTownOfficeSchedule(
       termYears: 4,
       seats: null,
       stagger: first === null ? NO_STAGGER : [{ group: 'A', seats: 1, every: 4, first }],
+      termStart: MN_NOVEMBER_TOWN_TERM_START,
     };
   }
   return null;

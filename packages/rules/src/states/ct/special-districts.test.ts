@@ -211,9 +211,12 @@ describe('Connecticut special-districts part', () => {
     expect(rules.contests({ office: southFire, year: 2028 }).map((c) => c.date)).toEqual([
       '2028-02-07',
     ]);
-    expect(rules.contests({ office: southFire, year: 2027 })[0]?.dateCitation.sourceUrl).toBe(
-      'https://www.southfiredistrict.com/about/fire-commission/board-members/',
-    );
+    expect(rules.contests({ office: southFire, year: 2027 })[0]?.dateCitation).toMatchObject({
+      sourceUrl: 'https://www.southfiredistrict.com/about/fire-commission/board-members/',
+      quote: expect.stringContaining(
+        'Elections are held the day of the Annual Meeting in February',
+      ),
+    });
 
     // Norwalk First, Second, Third, Sixth and Windham First vote in November of odd years.
     for (const key of [
@@ -229,6 +232,12 @@ describe('Connecticut special-districts part', () => {
         rules.contests({ office: dist, year: 2027 }).map((c) => c.date),
         key,
       ).toEqual(['2027-11-02']);
+      expect(rules.contests({ office: dist, year: 2027 })[0]?.dateCitation, key).toMatchObject({
+        sourceUrl: 'https://www.cga.ct.gov/current/pub/chap_146.htm',
+        quote: expect.stringContaining(
+          'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years',
+        ),
+      });
       expect(
         rules.contests({ office: dist, year: 2029 }).map((c) => c.date),
         key,
