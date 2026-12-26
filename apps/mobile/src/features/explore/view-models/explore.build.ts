@@ -93,19 +93,16 @@ const SORT_GROUPS: readonly { id: SortGroup; sorts: readonly ExploreSort[] }[] =
 ];
 
 /**
- * The orders a person is offered, in their groups. "Most impact" weighs an office by the person's own
- * issues, so a visitor, who has none, is not offered it. "Best overall" is offered to a person with
- * issues: for anyone else its number is of no one issue, and a tile would have none to show. The
- * order in force is always listed.
+ * The orders a person is offered, in their groups. "Most impact" and "Best overall" weigh an office by
+ * the person's own issues, so they are offered to a person who has some, which a visitor never does:
+ * for anyone else a tile would have no number of theirs to show. The order in force is always listed.
  */
 export function sortsFor(viewer: {
-  isVisitor: boolean;
   hasIssues: boolean;
   chosen: ExploreSort;
 }): readonly { id: SortGroup; sorts: readonly ExploreSort[] }[] {
   const isOffered = (sort: ExploreSort): boolean =>
-    sort === viewer.chosen ||
-    (sort === 'impact' ? !viewer.isVisitor : sort !== 'overall' || viewer.hasIssues);
+    sort === viewer.chosen || viewer.hasIssues || (sort !== 'impact' && sort !== 'overall');
   return SORT_GROUPS.map(({ id, sorts }) => ({ id, sorts: sorts.filter(isOffered) }));
 }
 

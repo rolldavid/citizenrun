@@ -708,20 +708,20 @@ describe('the fixture offices', () => {
 });
 
 describe('the orders', () => {
-  it('a visitor, who has no issues, is not offered the impact on them', () => {
+  it('a person with no issues, as a visitor is, is offered no order by them', () => {
     const offered = (viewer: Partial<Parameters<typeof sortsFor>[0]>) =>
-      sortsFor({ isVisitor: false, hasIssues: true, chosen: 'opportunity', ...viewer });
+      sortsFor({ hasIssues: true, chosen: 'opportunity', ...viewer });
     expect(offered({})).toEqual([
       { id: 'match', sorts: ['opportunity', 'overall', 'ease', 'impact'] },
       { id: 'pay', sorts: ['pay', 'pay_term', 'pay_hourly'] },
       { id: 'dates', sorts: ['deadline'] },
     ]);
     const matchOf = (viewer: Partial<Parameters<typeof sortsFor>[0]>) => offered(viewer)[0]?.sorts;
-    expect(matchOf({ isVisitor: true, hasIssues: false })).toEqual(['opportunity', 'ease']);
-    // Without issues of their own there is no overall number a tile could show.
-    expect(matchOf({ hasIssues: false })).toEqual(['opportunity', 'ease', 'impact']);
+    // Without issues of their own there is neither number for a tile to show.
+    expect(matchOf({ hasIssues: false })).toEqual(['opportunity', 'ease']);
     // The order in force is listed, so the menu never opens with nothing chosen.
     expect(matchOf({ hasIssues: false, chosen: 'overall' })).toContain('overall');
+    expect(matchOf({ hasIssues: false, chosen: 'impact' })).toContain('impact');
   });
 
   it('an order leaves the mixed grid for the office list, in that order', () => {

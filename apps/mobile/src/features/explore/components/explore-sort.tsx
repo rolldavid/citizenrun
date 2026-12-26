@@ -174,7 +174,7 @@ export function ExploreSort({
   const title = t('explore:filters.sort');
   const rows = (
     <SortRows
-      groups={sortsFor({ isVisitor: data.visitor !== null, hasIssues, chosen: sort })}
+      groups={sortsFor({ hasIssues, chosen: sort })}
       chosen={sort}
       hasIssues={hasIssues}
       roomy={compact}
