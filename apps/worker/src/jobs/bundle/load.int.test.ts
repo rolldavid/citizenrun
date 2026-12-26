@@ -995,6 +995,7 @@ describe('J-bundle.load: the news of a load', () => {
     await loadAndMatch(input(1, without), LATER);
     const held = await db.execute(
       sql`select 1 from officeholders h join offices o on o.id = h.office_id where o.slug = ${SLUG}`,
+      'objects',
     );
     expect(held).toHaveLength(0);
     await loadAndMatch(input(2, afterElection()), new Date(LATER.getTime() + HOUR_MS));
