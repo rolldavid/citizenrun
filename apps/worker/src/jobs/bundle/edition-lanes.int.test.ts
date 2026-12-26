@@ -1,5 +1,6 @@
 import { emptyStats } from '@citizenrun/db/bundle';
 import {
+  captureLogs,
   fixtureVersion,
   getTestDb,
   insertDataBundle,
@@ -12,6 +13,7 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
+import type { RunJobResult } from '../../testing/job.ts';
 import { bundleLoad } from './load.ts';
 import { bundlePoll } from './poll.ts';
 
@@ -48,8 +50,12 @@ async function laneAlerts(): Promise<{ data: unknown; singletonKey: string | nul
     .map(({ data, singletonKey }) => ({ data, singletonKey }));
 }
 
-async function poll(clock: FakeClock): Promise<void> {
-  expect((await runJob(bundlePoll, {}, { clock })).outcome).toBe('completed');
+/** Polls, and returns the warnings of a late lane that the poll logged. */
+async function poll(clock: FakeClock): Promise<RunJobResult['logs']> {
+  const before = captureLogs().lines.length;
+  const ran = await runJob(bundlePoll, {}, { clock });
+  expect(ran.outcome).toBe('completed');
+  return ran.logs.slice(before).filter((line) => line.parsed.event === 'bundle.lane_late');
 }
 
 const lane = (files: string) => ({ files, oldest_source: '2027-01-14' });
@@ -126,10 +132,11 @@ describe('the alarm of a lane', () => {
       stats: MATCHED,
       lanes: { filings: lane('f2') },
     });
-    await poll(at(3));
+    expect(await poll(at(3))).toEqual([]);
     expect(await laneAlerts()).toEqual([]);
-    await poll(at(3.1));
-    await poll(at(3.2));
+    expect(await poll(at(3.1))).toHaveLength(1);
+    // The alert of a day is sent once, and so is its log line.
+    expect(await poll(at(3.2))).toEqual([]);
     expect(await laneAlerts()).toEqual([
       {
         data: {
@@ -139,6 +146,19 @@ describe('the alarm of a lane', () => {
         singletonKey: 'lane_late:people',
       },
     ]);
+  });
+
+  it('is not raised for an edition an admin reverted, or rejected with no gate against it', async () => {
+    const version = await refusedPeople();
+    const settle = (change: ReturnType<typeof sql>) =>
+      getTestDb().execute(sql`update data_bundles set ${change} where version = ${version}`);
+    await settle(sql`status = 'reverted'`);
+    expect(await poll(at(9))).toEqual([]);
+    // A state's failed withdrawal gate stops that state alone: the rejection is still the admin's.
+    const gates = JSON.stringify([{ name: 'withdrawal:ZZ', passed: false, detail: null }]);
+    await settle(sql`status = 'rejected', stats = jsonb_set(stats, '{gates}', ${gates}::jsonb)`);
+    expect(await poll(at(9))).toEqual([]);
+    expect(await laneAlerts()).toEqual([]);
   });
 
   it('is not raised once a newer edition with the lane is live', async () => {

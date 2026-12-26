@@ -83,6 +83,35 @@ describe('lateLanes', () => {
     expect(lanes([edition(30, ALL), late, edition(1, ALL, refused)])).toEqual([]);
   });
 
+  it.each([
+    ['reverted', { status: 'reverted', placed: false }],
+    ['rejected by an admin', { ...refused, failed_gate: null }],
+  ])('says nothing more of an edition that was %s, nor of the ones before it', (_what, decided) => {
+    const live = edition(30, ALL);
+    const before = edition(20, { ...ALL, people: 'p2' }, refused);
+    const settled = edition(9, { ...ALL, people: 'p3' }, decided);
+    expect(lanes([live, before, settled])).toEqual([]);
+    // A later one that is refused is new, and counts from its own publication.
+    const next = (age: number): EditionRow => edition(age, { ...ALL, people: 'p3' }, refused);
+    expect(lanes([live, before, settled, next(2)])).toEqual([]);
+    expect(lateLanes([live, before, settled, next(5)], NOW)).toEqual([
+      expect.objectContaining({ lane: 'people', hours: 5 }),
+    ]);
+  });
+
+  it('waits for the newest edition while it loads, until that is three hours old', () => {
+    const loading = { status: 'loading', placed: false, matched: false };
+    const rows = (age: number): EditionRow[] => [
+      edition(30, ALL),
+      edition(9, { ...ALL, people: 'p2' }, refused),
+      edition(age, { ...ALL, people: 'p3' }, loading),
+    ];
+    expect(lanes(rows(1))).toEqual([]);
+    expect(lateLanes(rows(3.1), NOW)).toEqual([
+      expect.objectContaining({ lane: 'people', hours: 9, reason: 'its load has not finished' }),
+    ]);
+  });
+
   it('a filing is live with its match, the rest of the edition with its rows', () => {
     const held = { status: 'held', matched: false, hold: 'new_candidacies:ZZ' };
     const next = { calendar: 'c2', people: 'p2', results: 'r2', filings: 'f2' };

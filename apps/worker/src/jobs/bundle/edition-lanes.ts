@@ -72,6 +72,7 @@ export type EditionRow = {
   matched: boolean;
   published_ms: number;
   started: boolean;
+  /** The first failed gate but the match's `withdrawal:<ST>`, which stops a state, not an edition. */
   failed_gate: string | null;
   hold: string | null;
   lanes: RecordedLanes | null;
@@ -98,14 +99,16 @@ const LANE_KINDS: Readonly<Record<EditionLane, readonly string[]>> = {
 const isLive = (row: EditionRow, lane: EditionLane): boolean =>
   row.placed && (lane !== 'filings' || row.matched);
 
+/** Whether a person decided that the edition stays out: a revert, or a rejection that no gate made. */
+const isDecided = (row: EditionRow): boolean =>
+  row.status === 'reverted' || (row.status === 'rejected' && row.failed_gate === null);
+
 function reasonOf(row: EditionRow): string {
   switch (row.status) {
     case 'rejected':
-      return `rejected by ${row.failed_gate ?? 'an admin'}`;
+      return `rejected by ${row.failed_gate ?? 'a gate'}`;
     case 'held':
       return `held by ${row.hold ?? 'a threshold'}`;
-    case 'reverted':
-      return 'reverted';
     case 'loaded':
       return 'its filings are not matched';
     default:
@@ -117,6 +120,8 @@ function reasonOf(row: EditionRow): string {
  * The lanes with a change that is not live LANE_LATE_HOURS after it was published. A lane is behind
  * when the newest edition that brings it is newer than the live one and has other files; its age is
  * that of the first such edition, so that one refused edition after another does not start it anew.
+ * What a person decided about an edition settles it and the ones before it. While the newest edition
+ * is loading there is nothing to say yet, until it is itself LANE_LATE_HOURS old.
  */
 export function lateLanes(rows: readonly EditionRow[], now: Date): LateLane[] {
   const sorted = [...rows].sort((a, b) => (a.version < b.version ? -1 : 1));
@@ -127,18 +132,23 @@ export function lateLanes(rows: readonly EditionRow[], now: Date): LateLane[] {
         LANE_KINDS[lane].includes(row.kind) &&
         (row.lanes === null || row.lanes[lane] !== undefined),
     );
-    const at = editions.findLastIndex((row) => isLive(row, lane));
-    const live = editions[at]?.lanes?.[lane]?.files;
+    const live = editions.findLast((row) => isLive(row, lane))?.lanes?.[lane]?.files;
+    const settled = editions.findLastIndex((row) => isLive(row, lane) || isDecided(row));
     const changed = editions
-      .slice(at + 1)
+      .slice(settled + 1)
       .filter((row) => live === undefined || row.lanes?.[lane]?.files !== live);
     const newest = editions.at(-1);
     const first = changed[0];
     if (first === undefined || newest === undefined || changed.at(-1) !== newest) {
       return [];
     }
+    const isLate = (row: EditionRow): boolean =>
+      now.getTime() - row.published_ms > LANE_LATE_HOURS * HOUR_MS;
+    if (newest.status === 'loading' && !isLate(newest)) {
+      return [];
+    }
     const behindMs = now.getTime() - first.published_ms;
-    return behindMs > LANE_LATE_HOURS * HOUR_MS
+    return isLate(first)
       ? [
           {
             lane,
@@ -165,19 +175,21 @@ export async function checkLanes(ctx: JobContext): Promise<void> {
                coalesce(jsonb_typeof(b.stats -> 'matched_at') = 'string', false) as matched,
                (extract(epoch from coalesce(b.published_at, b.created_at)) * 1000)::float8 as published_ms,
                b.load_started_at is not null as started,
-               jsonb_path_query_first(b.stats, '$.gates[*] ? (@.passed == false).name') #>> '{}' as failed_gate,
+               jsonb_path_query_first(b.stats, '$.gates[*] ? (@.passed == false && !(@.name starts with "withdrawal:")).name') #>> '{}' as failed_gate,
                b.stats #>> '{holds,0}' as hold, b.lanes
         from data_bundles b left join live l on l.kind = b.kind
         where b.version not like 'sample-%' and (l.version is null or b.version >= l.version)`,
     'objects',
   );
   for (const { lane, hours, version, reason } of lateLanes(rows, ctx.now())) {
-    ctx.log.warn('bundle.lane_late', { lane, hours, version, reason });
-    // A throttled send returns null; that is success.
-    await ctx.enqueue(
+    const sent = await ctx.enqueue(
       'ops.alert',
       { kind: 'lane_late', values: { lane, hoursSince: hours, version, reason } },
       { throttle: { seconds: LANE_ALERT_SECONDS, key: `lane_late:${lane}` } },
     );
+    // A throttled send returns null: the lane was told of already, so nothing is logged either.
+    if (sent !== null) {
+      ctx.log.warn('bundle.lane_late', { lane, hours, version, reason });
+    }
   }
 }
