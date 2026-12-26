@@ -29955,6 +29955,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102160
     office_type_id: city-council
@@ -29964,6 +29965,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102161
     office_type_id: city-council
@@ -29973,6 +29975,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102162
     office_type_id: city-council
@@ -29982,6 +29985,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102166
     office_type_id: city-council
@@ -29991,6 +29995,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102167
     office_type_id: city-council
@@ -30000,6 +30005,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102172
     office_type_id: city-council
@@ -30009,6 +30015,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102176
     office_type_id: city-council
@@ -30018,6 +30025,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102182
     office_type_id: city-council
@@ -30027,6 +30035,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102183
     office_type_id: city-council
@@ -30036,6 +30045,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102184
     office_type_id: city-council
@@ -30045,6 +30055,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102185
     office_type_id: city-council
@@ -30054,6 +30065,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102186
     office_type_id: city-council
@@ -30063,6 +30075,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102187
     office_type_id: city-council
@@ -30072,6 +30085,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102188
     office_type_id: city-council
@@ -30081,6 +30095,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102192
     office_type_id: city-council
@@ -30090,6 +30105,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102198
     office_type_id: city-council
@@ -30099,6 +30115,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 4 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102202
     office_type_id: city-council
@@ -30108,6 +30125,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102203
     office_type_id: city-council
@@ -30117,6 +30135,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102206
     office_type_id: city-council
@@ -30126,6 +30145,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102207
     office_type_id: city-council
@@ -30135,6 +30155,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102208
     office_type_id: city-council
@@ -30144,6 +30165,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102209
     office_type_id: city-council
@@ -30153,6 +30175,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102210
     office_type_id: city-council
@@ -30162,6 +30185,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102211
     office_type_id: city-council
@@ -30171,6 +30195,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102212
     office_type_id: city-council
@@ -30180,6 +30205,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102216
     office_type_id: city-council
@@ -30189,6 +30215,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102217
     office_type_id: city-council
@@ -30198,6 +30225,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102218
     office_type_id: city-council
@@ -30207,6 +30235,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102219
     office_type_id: city-council
@@ -30216,6 +30245,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102220
     office_type_id: city-council
@@ -30225,6 +30255,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102221
     office_type_id: city-council
@@ -30234,6 +30265,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102222
     office_type_id: city-council
@@ -30243,6 +30275,7 @@ sizes:
     derived_from: Popular vote; By district; 7 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102223
     office_type_id: city-council
@@ -30252,6 +30285,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102224
     office_type_id: city-council
@@ -30261,6 +30295,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102230
     office_type_id: city-council
@@ -30270,6 +30305,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102231
     office_type_id: city-council
@@ -30279,6 +30315,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102233
     office_type_id: city-council
@@ -30288,6 +30325,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102234
     office_type_id: city-council
@@ -30297,6 +30335,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102237
     office_type_id: city-council
@@ -30306,6 +30345,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102240
     office_type_id: city-council
@@ -30315,6 +30355,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102241
     office_type_id: city-council
@@ -30324,6 +30365,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102242
     office_type_id: city-council
@@ -30333,6 +30375,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102243
     office_type_id: city-council
@@ -30342,6 +30385,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102244
     office_type_id: city-council
@@ -30351,6 +30395,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102245
     office_type_id: city-council
@@ -30360,6 +30405,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102247
     office_type_id: city-council
@@ -30369,6 +30415,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102248
     office_type_id: city-council
@@ -30378,6 +30425,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102249
     office_type_id: city-council
@@ -30387,6 +30435,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102250
     office_type_id: city-council
@@ -30396,6 +30445,7 @@ sizes:
     derived_from: Popular vote; By district; 7 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102251
     office_type_id: city-council
@@ -30405,6 +30455,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102252
     office_type_id: city-council
@@ -30414,6 +30465,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102256
     office_type_id: city-council
@@ -30423,6 +30475,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102257
     office_type_id: city-council
@@ -30432,6 +30485,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102258
     office_type_id: city-council
@@ -30441,6 +30495,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102260
     office_type_id: city-council
@@ -30450,6 +30505,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102261
     office_type_id: city-council
@@ -30459,6 +30515,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102262
     office_type_id: city-council
@@ -30468,6 +30525,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:102332
     office_type_id: school-board
@@ -31053,6 +31111,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124432
     office_type_id: city-council
@@ -31062,6 +31121,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124433
     office_type_id: city-council
@@ -31071,6 +31131,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124434
     office_type_id: city-council
@@ -31080,6 +31141,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124436
     office_type_id: city-council
@@ -31089,6 +31151,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124437
     office_type_id: city-council
@@ -31098,6 +31161,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124439
     office_type_id: city-council
@@ -31107,6 +31171,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124441
     office_type_id: city-council
@@ -31116,6 +31181,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124442
     office_type_id: city-council
@@ -31125,6 +31191,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124443
     office_type_id: city-council
@@ -31134,6 +31201,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124444
     office_type_id: city-council
@@ -31143,6 +31211,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124445
     office_type_id: city-council
@@ -31152,6 +31221,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124449
     office_type_id: city-council
@@ -31161,6 +31231,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124450
     office_type_id: city-council
@@ -31170,6 +31241,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124451
     office_type_id: city-council
@@ -31179,6 +31251,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124452
     office_type_id: city-council
@@ -31188,6 +31261,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124453
     office_type_id: city-council
@@ -31197,6 +31271,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124454
     office_type_id: city-council
@@ -31206,6 +31281,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124455
     office_type_id: city-council
@@ -31215,6 +31291,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124457
     office_type_id: city-council
@@ -31224,6 +31301,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124459
     office_type_id: city-council
@@ -31233,6 +31311,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124462
     office_type_id: city-council
@@ -31242,6 +31321,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124463
     office_type_id: city-council
@@ -31251,6 +31331,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124464
     office_type_id: city-council
@@ -31260,6 +31341,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124465
     office_type_id: city-council
@@ -31269,6 +31351,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124466
     office_type_id: city-council
@@ -31278,6 +31361,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124469
     office_type_id: city-council
@@ -31287,6 +31371,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124470
     office_type_id: city-council
@@ -31296,6 +31381,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124473
     office_type_id: city-council
@@ -31305,6 +31391,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124474
     office_type_id: city-council
@@ -31314,6 +31401,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124476
     office_type_id: city-council
@@ -31323,6 +31411,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124477
     office_type_id: city-council
@@ -31332,6 +31421,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124478
     office_type_id: city-council
@@ -31341,6 +31431,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124480
     office_type_id: city-council
@@ -31350,6 +31441,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124482
     office_type_id: city-council
@@ -31359,6 +31451,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124484
     office_type_id: city-council
@@ -31368,6 +31461,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124485
     office_type_id: city-council
@@ -31377,6 +31471,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124486
     office_type_id: city-council
@@ -31386,6 +31481,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124487
     office_type_id: city-council
@@ -31395,6 +31491,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124488
     office_type_id: city-council
@@ -31404,6 +31501,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124489
     office_type_id: city-council
@@ -31413,6 +31511,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124490
     office_type_id: city-council
@@ -31422,6 +31521,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124491
     office_type_id: city-council
@@ -31431,6 +31531,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124493
     office_type_id: city-council
@@ -31440,6 +31541,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124494
     office_type_id: city-council
@@ -31449,6 +31551,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124495
     office_type_id: city-council
@@ -31458,6 +31561,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124496
     office_type_id: city-council
@@ -31467,6 +31571,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124497
     office_type_id: city-council
@@ -31476,6 +31581,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124498
     office_type_id: city-council
@@ -31485,6 +31591,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124499
     office_type_id: city-council
@@ -31494,6 +31601,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124500
     office_type_id: city-council
@@ -31503,6 +31611,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124501
     office_type_id: city-council
@@ -31512,6 +31621,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124503
     office_type_id: city-council
@@ -31521,6 +31631,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124504
     office_type_id: city-council
@@ -31530,6 +31641,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124505
     office_type_id: city-council
@@ -31539,6 +31651,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124506
     office_type_id: city-council
@@ -31548,6 +31661,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124507
     office_type_id: city-council
@@ -31557,6 +31671,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124508
     office_type_id: city-council
@@ -31566,6 +31681,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124509
     office_type_id: city-council
@@ -31575,6 +31691,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124510
     office_type_id: city-council
@@ -31584,6 +31701,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124511
     office_type_id: city-council
@@ -31593,6 +31711,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124513
     office_type_id: city-council
@@ -31602,6 +31721,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124514
     office_type_id: city-council
@@ -31611,6 +31731,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124515
     office_type_id: city-council
@@ -31620,6 +31741,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124516
     office_type_id: city-council
@@ -31629,6 +31751,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124518
     office_type_id: city-council
@@ -31638,6 +31761,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124519
     office_type_id: city-council
@@ -31647,6 +31771,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124521
     office_type_id: city-council
@@ -31656,6 +31781,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124522
     office_type_id: city-council
@@ -31665,6 +31791,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124524
     office_type_id: city-council
@@ -31674,6 +31801,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124525
     office_type_id: city-council
@@ -31683,6 +31811,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124527
     office_type_id: city-council
@@ -31692,6 +31821,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:124626
     office_type_id: school-board
@@ -31719,6 +31849,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161727
     office_type_id: county-commission
@@ -32322,6 +32453,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161800
     office_type_id: city-council
@@ -32331,6 +32463,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161803
     office_type_id: city-council
@@ -32340,6 +32473,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161804
     office_type_id: city-council
@@ -32349,6 +32483,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161806
     office_type_id: city-council
@@ -32358,6 +32493,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161808
     office_type_id: city-council
@@ -32367,6 +32503,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161809
     office_type_id: city-council
@@ -32376,6 +32513,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161810
     office_type_id: city-council
@@ -32385,6 +32523,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161812
     office_type_id: city-council
@@ -32394,6 +32533,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161813
     office_type_id: city-council
@@ -32403,6 +32543,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161814
     office_type_id: city-council
@@ -32412,6 +32553,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161815
     office_type_id: city-council
@@ -32421,6 +32563,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161816
     office_type_id: city-council
@@ -32430,6 +32573,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161817
     office_type_id: city-council
@@ -32439,6 +32583,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161818
     office_type_id: city-council
@@ -32448,6 +32593,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161819
     office_type_id: city-council
@@ -32457,6 +32603,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161820
     office_type_id: city-council
@@ -32466,6 +32613,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161821
     office_type_id: city-council
@@ -32475,6 +32623,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161822
     office_type_id: city-council
@@ -32484,6 +32633,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161823
     office_type_id: city-council
@@ -32493,6 +32643,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161825
     office_type_id: city-council
@@ -32502,6 +32653,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161826
     office_type_id: city-council
@@ -32511,6 +32663,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161829
     office_type_id: city-council
@@ -32520,6 +32673,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161830
     office_type_id: city-council
@@ -32529,6 +32683,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161831
     office_type_id: city-council
@@ -32538,6 +32693,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161833
     office_type_id: city-council
@@ -32547,6 +32703,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161835
     office_type_id: city-council
@@ -32556,6 +32713,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161838
     office_type_id: city-council
@@ -32565,6 +32723,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161840
     office_type_id: city-council
@@ -32574,6 +32733,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161842
     office_type_id: city-council
@@ -32583,6 +32743,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161843
     office_type_id: city-council
@@ -32592,6 +32753,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161845
     office_type_id: city-council
@@ -32601,6 +32763,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161846
     office_type_id: city-council
@@ -32610,6 +32773,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161847
     office_type_id: city-council
@@ -32619,6 +32783,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161848
     office_type_id: city-council
@@ -32628,6 +32793,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161849
     office_type_id: city-council
@@ -32637,6 +32803,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161850
     office_type_id: city-council
@@ -32646,6 +32813,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161852
     office_type_id: city-council
@@ -32655,6 +32823,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161853
     office_type_id: city-council
@@ -32664,6 +32833,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161857
     office_type_id: city-council
@@ -32673,6 +32843,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161858
     office_type_id: city-council
@@ -32682,6 +32853,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161860
     office_type_id: city-council
@@ -32691,6 +32863,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161861
     office_type_id: city-council
@@ -32700,6 +32873,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161862
     office_type_id: city-council
@@ -32709,6 +32883,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161864
     office_type_id: city-council
@@ -32718,6 +32893,7 @@ sizes:
     derived_from: Popular vote; By district; 7 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161866
     office_type_id: city-council
@@ -32727,6 +32903,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161867
     office_type_id: city-council
@@ -32736,6 +32913,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161869
     office_type_id: city-council
@@ -32745,6 +32923,7 @@ sizes:
     derived_from: Popular vote; At-large; 3 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161871
     office_type_id: city-council
@@ -32754,6 +32933,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161873
     office_type_id: city-council
@@ -32763,6 +32943,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161877
     office_type_id: city-council
@@ -32772,6 +32953,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161878
     office_type_id: city-council
@@ -32781,6 +32963,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161879
     office_type_id: city-council
@@ -32790,6 +32973,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161880
     office_type_id: city-council
@@ -32799,6 +32983,7 @@ sizes:
     derived_from: Popular vote; At-large; 2 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161881
     office_type_id: city-council
@@ -32808,6 +32993,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161882
     office_type_id: city-council
@@ -32817,6 +33003,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161884
     office_type_id: city-council
@@ -32826,6 +33013,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161885
     office_type_id: city-council
@@ -32835,6 +33023,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161886
     office_type_id: city-council
@@ -32844,6 +33033,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161890
     office_type_id: city-council
@@ -32853,6 +33043,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161891
     office_type_id: city-council
@@ -32862,6 +33053,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161892
     office_type_id: city-council
@@ -32871,6 +33063,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161893
     office_type_id: city-council
@@ -32880,6 +33073,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161894
     office_type_id: city-council
@@ -32889,6 +33083,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161895
     office_type_id: city-council
@@ -32898,6 +33093,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161896
     office_type_id: city-council
@@ -32907,6 +33103,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161897
     office_type_id: city-council
@@ -32916,6 +33113,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161898
     office_type_id: city-council
@@ -32925,6 +33123,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161899
     office_type_id: city-council
@@ -32934,6 +33133,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161900
     office_type_id: city-council
@@ -32943,6 +33143,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161901
     office_type_id: city-council
@@ -32952,6 +33153,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161906
     office_type_id: city-council
@@ -32961,6 +33163,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161907
     office_type_id: city-council
@@ -32970,6 +33173,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161908
     office_type_id: city-council
@@ -32979,6 +33183,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161909
     office_type_id: city-council
@@ -32988,6 +33193,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161910
     office_type_id: city-council
@@ -32997,6 +33203,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161911
     office_type_id: city-council
@@ -33006,6 +33213,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161912
     office_type_id: city-council
@@ -33015,6 +33223,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161913
     office_type_id: city-council
@@ -33024,6 +33233,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161914
     office_type_id: city-council
@@ -33033,6 +33243,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161915
     office_type_id: city-council
@@ -33042,6 +33253,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161916
     office_type_id: city-council
@@ -33051,6 +33263,7 @@ sizes:
     derived_from: Popular vote; At-large; 3 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161917
     office_type_id: city-council
@@ -33060,6 +33273,7 @@ sizes:
     derived_from: Popular vote; By district; 3 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161918
     office_type_id: city-council
@@ -33069,6 +33283,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161919
     office_type_id: city-council
@@ -33078,6 +33293,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161920
     office_type_id: city-council
@@ -33087,6 +33303,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161922
     office_type_id: city-council
@@ -33096,6 +33313,7 @@ sizes:
     derived_from: Popular vote; At-large; 3 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161923
     office_type_id: city-council
@@ -33105,6 +33323,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161925
     office_type_id: city-council
@@ -33114,6 +33333,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161926
     office_type_id: city-council
@@ -33123,6 +33343,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161927
     office_type_id: city-council
@@ -33132,6 +33353,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161928
     office_type_id: city-council
@@ -33141,6 +33363,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161929
     office_type_id: city-council
@@ -33150,6 +33373,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161930
     office_type_id: city-council
@@ -33159,6 +33383,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161931
     office_type_id: city-council
@@ -33168,6 +33393,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161932
     office_type_id: city-council
@@ -33177,6 +33403,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161933
     office_type_id: city-council
@@ -33186,6 +33413,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161935
     office_type_id: city-council
@@ -33195,6 +33423,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161936
     office_type_id: city-council
@@ -33204,6 +33433,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161938
     office_type_id: city-council
@@ -33213,6 +33443,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161939
     office_type_id: city-council
@@ -33222,6 +33453,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161941
     office_type_id: city-council
@@ -33231,6 +33463,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161942
     office_type_id: city-council
@@ -33240,6 +33473,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161943
     office_type_id: city-council
@@ -33249,6 +33483,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161946
     office_type_id: city-council
@@ -33258,6 +33493,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161947
     office_type_id: city-council
@@ -33267,6 +33503,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161948
     office_type_id: city-council
@@ -33276,6 +33513,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161949
     office_type_id: city-council
@@ -33285,6 +33523,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161950
     office_type_id: city-council
@@ -33294,6 +33533,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161952
     office_type_id: city-council
@@ -33303,6 +33543,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161953
     office_type_id: city-council
@@ -33312,6 +33553,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161954
     office_type_id: city-council
@@ -33321,6 +33563,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161955
     office_type_id: city-council
@@ -33330,6 +33573,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161957
     office_type_id: city-council
@@ -33339,6 +33583,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 7 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161961
     office_type_id: city-council
@@ -33348,6 +33593,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161962
     office_type_id: city-council
@@ -33357,6 +33603,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161963
     office_type_id: city-council
@@ -33366,6 +33613,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161964
     office_type_id: city-council
@@ -33375,6 +33623,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161965
     office_type_id: city-council
@@ -33384,6 +33633,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161969
     office_type_id: city-council
@@ -33393,6 +33643,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161970
     office_type_id: city-council
@@ -33402,6 +33653,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161972
     office_type_id: city-council
@@ -33411,6 +33663,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161973
     office_type_id: city-council
@@ -33420,6 +33673,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161975
     office_type_id: city-council
@@ -33429,6 +33683,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161976
     office_type_id: city-council
@@ -33438,6 +33693,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161977
     office_type_id: city-council
@@ -33447,6 +33703,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161979
     office_type_id: city-council
@@ -33456,6 +33713,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161980
     office_type_id: city-council
@@ -33465,6 +33723,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161981
     office_type_id: city-council
@@ -33474,6 +33733,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161982
     office_type_id: city-council
@@ -33483,6 +33743,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161984
     office_type_id: city-council
@@ -33492,6 +33753,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161985
     office_type_id: city-council
@@ -33501,6 +33763,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161987
     office_type_id: city-council
@@ -33510,6 +33773,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161990
     office_type_id: city-council
@@ -33519,6 +33783,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161991
     office_type_id: city-council
@@ -33528,6 +33793,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161992
     office_type_id: city-council
@@ -33537,6 +33803,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161993
     office_type_id: city-council
@@ -33546,6 +33813,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161994
     office_type_id: city-council
@@ -33555,6 +33823,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161995
     office_type_id: city-council
@@ -33564,6 +33833,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161997
     office_type_id: city-council
@@ -33573,6 +33843,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161998
     office_type_id: city-council
@@ -33582,6 +33853,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:161999
     office_type_id: city-council
@@ -33591,6 +33863,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162001
     office_type_id: city-council
@@ -33600,6 +33873,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162003
     office_type_id: city-council
@@ -33609,6 +33883,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162004
     office_type_id: city-council
@@ -33618,6 +33893,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162007
     office_type_id: city-council
@@ -33627,6 +33903,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162008
     office_type_id: city-council
@@ -33636,6 +33913,7 @@ sizes:
     derived_from: Popular vote; At-large; 3 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162009
     office_type_id: city-council
@@ -33645,6 +33923,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162010
     office_type_id: city-council
@@ -33654,6 +33933,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162011
     office_type_id: city-council
@@ -33663,6 +33943,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:162012
     office_type_id: city-council
@@ -33672,6 +33953,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:178634
     office_type_id: school-board
@@ -34057,6 +34339,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184807
     office_type_id: city-council
@@ -34066,6 +34349,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184809
     office_type_id: city-council
@@ -34075,6 +34359,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184810
     office_type_id: city-council
@@ -34084,6 +34369,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 6 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184814
     office_type_id: city-council
@@ -34093,6 +34379,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184818
     office_type_id: city-council
@@ -34102,6 +34389,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184819
     office_type_id: city-council
@@ -34111,6 +34399,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184820
     office_type_id: city-council
@@ -34120,6 +34409,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184821
     office_type_id: city-council
@@ -34129,6 +34419,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184822
     office_type_id: city-council
@@ -34138,6 +34429,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184826
     office_type_id: city-council
@@ -34147,6 +34439,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184830
     office_type_id: city-council
@@ -34156,6 +34449,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184833
     office_type_id: city-council
@@ -34165,6 +34459,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184834
     office_type_id: city-council
@@ -34174,6 +34469,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184836
     office_type_id: city-council
@@ -34183,6 +34479,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:184850
     office_type_id: school-board
@@ -34335,6 +34632,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189841
     office_type_id: city-council
@@ -34344,6 +34642,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189842
     office_type_id: city-council
@@ -34353,6 +34652,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189843
     office_type_id: city-council
@@ -34362,6 +34662,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189845
     office_type_id: city-council
@@ -34371,6 +34672,7 @@ sizes:
     derived_from: Popular vote; At-large; 3 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189846
     office_type_id: city-council
@@ -34380,6 +34682,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189847
     office_type_id: city-council
@@ -34389,6 +34692,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189849
     office_type_id: city-council
@@ -34398,6 +34702,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189851
     office_type_id: city-council
@@ -34407,6 +34712,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189853
     office_type_id: city-council
@@ -34416,6 +34722,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189854
     office_type_id: city-council
@@ -34425,6 +34732,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189856
     office_type_id: city-council
@@ -34434,6 +34742,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189857
     office_type_id: city-council
@@ -34443,6 +34752,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189858
     office_type_id: city-council
@@ -34452,6 +34762,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189859
     office_type_id: city-council
@@ -34461,6 +34772,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:189876
     office_type_id: school-board
@@ -34479,6 +34791,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193151
     office_type_id: county-commission
@@ -34524,6 +34837,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 5 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193157
     office_type_id: city-council
@@ -34533,6 +34847,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193158
     office_type_id: city-council
@@ -34542,6 +34857,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193160
     office_type_id: city-council
@@ -34551,6 +34867,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193163
     office_type_id: city-council
@@ -34560,6 +34877,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193164
     office_type_id: city-council
@@ -34569,6 +34887,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193165
     office_type_id: city-council
@@ -34578,6 +34897,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193166
     office_type_id: city-council
@@ -34587,6 +34907,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193167
     office_type_id: city-council
@@ -34596,6 +34917,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193168
     office_type_id: city-council
@@ -34605,6 +34927,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193169
     office_type_id: city-council
@@ -34614,6 +34937,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:193170
     office_type_id: city-council
@@ -34623,6 +34947,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:194298
     office_type_id: school-board
@@ -34677,6 +35002,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 6 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:194684
     office_type_id: city-council
@@ -34686,6 +35012,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:194686
     office_type_id: city-council
@@ -34695,6 +35022,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:194687
     office_type_id: city-council
@@ -34704,6 +35032,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:194688
     office_type_id: city-council
@@ -34713,6 +35042,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:194946
     office_type_id: county-commission
@@ -34731,6 +35061,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:201571
     office_type_id: city-council
@@ -34740,6 +35071,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:201572
     office_type_id: city-council
@@ -34749,6 +35081,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:201581
     office_type_id: school-board
@@ -34961,6 +35294,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204208
     office_type_id: city-council
@@ -34970,6 +35304,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204209
     office_type_id: city-council
@@ -34979,6 +35314,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 9 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204210
     office_type_id: city-council
@@ -34988,6 +35324,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204211
     office_type_id: city-council
@@ -34997,6 +35334,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204212
     office_type_id: city-council
@@ -35006,6 +35344,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204213
     office_type_id: city-council
@@ -35015,6 +35354,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204215
     office_type_id: city-council
@@ -35024,6 +35364,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204216
     office_type_id: city-council
@@ -35033,6 +35374,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204219
     office_type_id: city-council
@@ -35042,6 +35384,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204220
     office_type_id: city-council
@@ -35051,6 +35394,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204221
     office_type_id: city-council
@@ -35060,6 +35404,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204222
     office_type_id: city-council
@@ -35069,6 +35414,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204223
     office_type_id: city-council
@@ -35078,6 +35424,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204224
     office_type_id: city-council
@@ -35087,6 +35434,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204225
     office_type_id: city-council
@@ -35096,6 +35444,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204226
     office_type_id: city-council
@@ -35105,6 +35454,7 @@ sizes:
     derived_from: Popular vote; District/at-large; 6 members (+ 1 separately elected mayor)
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204227
     office_type_id: city-council
@@ -35114,6 +35464,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:204228
     office_type_id: city-council
@@ -35123,6 +35474,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207693
     office_type_id: county-commission
@@ -35222,6 +35574,7 @@ sizes:
     derived_from: Popular vote; At-large; 3 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207704
     office_type_id: city-council
@@ -35231,6 +35584,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207706
     office_type_id: city-council
@@ -35240,6 +35594,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207710
     office_type_id: city-council
@@ -35249,6 +35604,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207711
     office_type_id: city-council
@@ -35258,6 +35614,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207713
     office_type_id: city-council
@@ -35267,6 +35624,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207714
     office_type_id: city-council
@@ -35276,6 +35634,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207716
     office_type_id: city-council
@@ -35285,6 +35644,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207717
     office_type_id: city-council
@@ -35294,6 +35654,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207721
     office_type_id: city-council
@@ -35303,6 +35664,7 @@ sizes:
     derived_from: Popular vote; By district; 4 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207722
     office_type_id: city-council
@@ -35312,6 +35674,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207724
     office_type_id: city-council
@@ -35321,6 +35684,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207727
     office_type_id: city-council
@@ -35330,6 +35694,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207728
     office_type_id: city-council
@@ -35339,6 +35704,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207730
     office_type_id: city-council
@@ -35348,6 +35714,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207731
     office_type_id: city-council
@@ -35357,6 +35724,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207732
     office_type_id: city-council
@@ -35366,6 +35734,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207734
     office_type_id: city-council
@@ -35375,6 +35744,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207735
     office_type_id: city-council
@@ -35384,6 +35754,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207736
     office_type_id: city-council
@@ -35393,6 +35764,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207737
     office_type_id: city-council
@@ -35402,6 +35774,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207738
     office_type_id: city-council
@@ -35411,6 +35784,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207740
     office_type_id: city-council
@@ -35420,6 +35794,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207741
     office_type_id: city-council
@@ -35429,6 +35804,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:207742
     office_type_id: city-council
@@ -35438,6 +35814,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:210154
     office_type_id: school-board
@@ -35564,6 +35941,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211302
     office_type_id: city-council
@@ -35573,6 +35951,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211668
     office_type_id: city-council
@@ -35582,6 +35961,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211669
     office_type_id: city-council
@@ -35591,6 +35971,7 @@ sizes:
     derived_from: Popular vote; At-large; 4 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211670
     office_type_id: city-council
@@ -35600,6 +35981,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211671
     office_type_id: city-council
@@ -35609,6 +35991,7 @@ sizes:
     derived_from: Popular vote; At-large; 6 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211992
     office_type_id: city-council
@@ -35618,6 +36001,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:211993
     office_type_id: city-council
@@ -35627,6 +36011,7 @@ sizes:
     derived_from: Popular vote; At-large; 5 members (+ 1 separately elected mayor)
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:212161
     office_type_id: school-board
@@ -35654,6 +36039,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:212796
     office_type_id: school-board
@@ -35690,6 +36076,7 @@ sizes:
     derived_from: Popular vote; By district; 6 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: GA
     unit_key: census:213157
     office_type_id: school-board
@@ -35717,6 +36104,7 @@ sizes:
     derived_from: Popular vote; By district; 5 members (+ 1 separately elected mayor)
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: ID
     unit_key: census:102375
     office_type_id: city-council
@@ -61324,6 +61712,7 @@ sizes:
     derived_from: 'vote_for x term in force now 8, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:110080
     office_type_id: city-council
@@ -61363,6 +61752,7 @@ sizes:
     derived_from: 'vote_for x term in force now 8, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 1y; 2024 AL 5 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:110086
     office_type_id: city-council
@@ -65068,6 +65458,7 @@ sizes:
     derived_from: 'vote_for x term in force now 7, two years earlier 7: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2023 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:191057
     office_type_id: city-council
@@ -65424,6 +65815,7 @@ sizes:
     derived_from: 'vote_for x term in force now 7, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:194741
     office_type_id: city-council
@@ -66185,6 +66577,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 1y; 2024 AL 4 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:208972
     office_type_id: city-council
@@ -66542,6 +66935,7 @@ sizes:
     derived_from: 'vote_for x term in force now 9, two years earlier 6: 2021 AL 6 seats 2y; 2023 AL 6 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:212835
     office_type_id: school-board
@@ -70401,6 +70795,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111309
     office_type_id: city-council
@@ -70410,6 +70805,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2024), 2 (2023/2024), 3 (2023/2024), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111324
     office_type_id: city-council
@@ -70428,6 +70824,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111351
     office_type_id: city-council
@@ -70464,6 +70861,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR () (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111380
     office_type_id: city-council
@@ -70473,6 +70871,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2025), 2 (2022/2025), 3 (2024), 4 (2024), MAYOR (2023/2026) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111387
     office_type_id: city-council
@@ -70509,6 +70908,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2023), 3 (2025), 4 (2025), MAYOR (2023/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111410
     office_type_id: city-council
@@ -70518,6 +70918,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2023), 3 (2026), 4 (2023/2026), MAYOR (2023/2026) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:111411
     office_type_id: city-council
@@ -70527,6 +70928,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132945
     office_type_id: city-council
@@ -70536,6 +70938,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2025), 2 (2024), 3 (), 4 (2024), 5 (2023), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132947
     office_type_id: city-council
@@ -70545,6 +70948,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132949
     office_type_id: city-council
@@ -70563,6 +70967,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132960
     office_type_id: city-council
@@ -70572,6 +70977,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132961
     office_type_id: city-council
@@ -70590,6 +70996,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), MAYOR (2025) (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132970
     office_type_id: city-council
@@ -70599,6 +71006,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2026), 2 (2022), 3 (2024), 4 (2024), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132974
     office_type_id: city-council
@@ -70608,6 +71016,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:132975
     office_type_id: city-council
@@ -70644,6 +71053,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:133008
     office_type_id: city-council
@@ -70680,6 +71090,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), 5 (2023), 6 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:133020
     office_type_id: city-council
@@ -70734,6 +71145,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2025), 2 (2023/2026), 3 (2023/2026), 4 (2024), 5 (2024), MAYOR (2022/202 (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:133043
     office_type_id: city-council
@@ -70752,6 +71164,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2026), 2 (2023/2026), 3 (2022/2025), 4 (2022/2025), MAYOR (2024) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:133045
     office_type_id: city-council
@@ -70761,6 +71174,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2024), 2 (2022/2025), 3 (2023/2026), 4 (2024), MAYOR (2023/2026) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:133047
     office_type_id: city-council
@@ -70815,6 +71229,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173373
     office_type_id: city-council
@@ -70842,6 +71257,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2023), 3 (2025), 4 (2025), 5 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173382
     office_type_id: city-council
@@ -70878,6 +71294,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173396
     office_type_id: city-council
@@ -70887,6 +71304,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: OK
     unit_key: census:173399
     office_type_id: city-council
@@ -70923,6 +71341,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173436
     office_type_id: city-council
@@ -70977,6 +71396,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), 5 (2023), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173476
     office_type_id: city-council
@@ -70986,6 +71406,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173477
     office_type_id: city-council
@@ -71022,6 +71443,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173500
     office_type_id: city-council
@@ -71067,6 +71489,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2026), 2 (2024), 3 (2022/2026), 4 (2024), MAYOR (2022/2026) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173525
     office_type_id: city-council
@@ -71076,6 +71499,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2026), 2 (2022/2026), 3 (2024), 4 (2024), MAYOR (2022/2024/2026) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173532
     office_type_id: city-council
@@ -71094,6 +71518,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (), 4 (2023), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173542
     office_type_id: city-council
@@ -71148,6 +71573,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2025), 3 (2023), 4 (2023), 5 (2025), 6 (2023), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173579
     office_type_id: city-council
@@ -71157,6 +71583,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2024), 2 (2023/2026), 3 (2024), 4 (2023/2026), MAYOR (2022/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:173592
     office_type_id: city-council
@@ -71211,6 +71638,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:184222
     office_type_id: city-council
@@ -71229,6 +71657,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:184226
     office_type_id: city-council
@@ -71238,6 +71667,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2025), 4 (2023), MAYOR (2023/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:184230
     office_type_id: city-council
@@ -71247,6 +71677,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2026), 2 (2022/2025), 3 (2023/2026), 4 (2022/2025), MAYOR (2024) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:187086
     office_type_id: city-council
@@ -71256,6 +71687,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:187094
     office_type_id: city-council
@@ -71292,6 +71724,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), MAYOR (2023/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:191248
     office_type_id: city-council
@@ -71319,6 +71752,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:191261
     office_type_id: city-council
@@ -71328,6 +71762,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:191262
     office_type_id: city-council
@@ -71337,6 +71772,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:191264
     office_type_id: city-council
@@ -71364,6 +71800,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2025), 3 (2023), 4 (2023), AL (2022), MAYOR (2026) (+ 1 mayor)'
     arrangement: mixed
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:193937
     office_type_id: city-council
@@ -71373,6 +71810,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023/2025), 2 (2023/2025), 3 (2023/2025), 4 (2023/2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:193944
     office_type_id: city-council
@@ -71409,6 +71847,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2023) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:194958
     office_type_id: city-council
@@ -71418,6 +71857,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), 5 (2025), 6 (2023), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:200742
     office_type_id: city-council
@@ -71463,6 +71903,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (), 2 (), 3 (), 4 (), MAYOR (2022/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:205185
     office_type_id: city-council
@@ -71472,6 +71913,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2025), 2 (2023/2026), 3 (2022/2025), 4 (2023/2026), MAYOR (2024) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:205187
     office_type_id: city-council
@@ -71481,6 +71923,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), MAYOR (2023/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:205188
     office_type_id: city-council
@@ -71508,6 +71951,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2024), 2 (2025), 3 (2022/2026), 4 (2023), MAYOR (2022/2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:209155
     office_type_id: city-council
@@ -71517,6 +71961,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2023), 2 (2025), 3 (2023), 4 (2025), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:209157
     office_type_id: city-council
@@ -71526,6 +71971,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2022/2026), 2 (2022/2026), 3 (2024), 4 (2024), 5 (2022/2026), 6 (2024), MAYOR (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:209160
     office_type_id: city-council
@@ -71535,6 +71981,7 @@ sizes:
     derived_from: 'seats filed for 2020 to 2026: 1 (2024), 2 (2024), 3 (2023/2026), 4 (2023/2026), MAYOR (2025) (+ 1 mayor)'
     arrangement: district
     grade: B
+    mayor_in_number: true
   - state: OK
     unit_key: census:209161
     office_type_id: city-council
@@ -88777,6 +89224,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:114560
     office_type_id: school-board
@@ -89236,6 +89684,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 6 seats run past 2026, 6 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:136025
     office_type_id: city-council
@@ -89299,6 +89748,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:136034
     office_type_id: city-council
@@ -89479,6 +89929,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:136054
     office_type_id: city-council
@@ -89488,6 +89939,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:136059
     office_type_id: city-council
@@ -89506,6 +89958,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:160493
     office_type_id: school-board
@@ -90352,6 +90805,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:176748
     office_type_id: city-council
@@ -90577,6 +91031,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:176776
     office_type_id: city-council
@@ -90595,6 +91050,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:176781
     office_type_id: city-council
@@ -90622,6 +91078,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:187848
     office_type_id: school-board
@@ -90721,6 +91178,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:188603
     office_type_id: school-board
@@ -91081,6 +91539,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:202735
     office_type_id: school-board
@@ -91171,6 +91630,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 8 seats run past 2026, 8 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:202747
     office_type_id: city-council
@@ -91189,6 +91649,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:202750
     office_type_id: school-board
@@ -91333,6 +91794,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:207487
     office_type_id: school-board
@@ -91549,6 +92011,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:209699
     office_type_id: city-council
@@ -91585,6 +92048,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:209704
     office_type_id: city-council
@@ -91621,6 +92085,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 5 seats run past 2026, 5 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:209708
     office_type_id: city-council
@@ -91702,6 +92167,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: VA
     unit_key: census:212784
     office_type_id: city-council
@@ -91783,6 +92249,7 @@ sizes:
     derived_from: 'state schedule of local seats by expiry year: 7 seats run past 2026, 7 a year earlier (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: WI
     unit_key: census:115021
     office_type_id: county-commission

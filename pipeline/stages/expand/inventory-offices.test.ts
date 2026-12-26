@@ -442,8 +442,24 @@ describe('inventoryOffices', () => {
     ]);
   });
 
-  it('sizes an at-large row beside numbered ward seats from the remaining verified board size without wiping ward offices', () => {
-    const atLargeCouncil = row(CITY.key, 'city-council', null, 'Fixture City City Council');
+  it('sizes labelled and at-large seats from per-label ballot sums when they equal the verified board size', () => {
+    const timedRow = (
+      label: string | null,
+      title: string,
+      elections: readonly { date: string; magnitude: number }[],
+    ) =>
+      row(CITY.key, 'city-council', label, title, {
+        magnitudes: [...new Set(elections.map((e) => e.magnitude))].sort((a, b) => a - b),
+        contests: elections.map((e) => ({
+          source: 'nc-enrs',
+          election_date: e.date,
+          kind: 'general' as const,
+          office_text: title.toUpperCase(),
+          district_text: label,
+          source_url: NEW_URL,
+          magnitude: e.magnitude,
+        })),
+      });
     const verifiedBoardSizes = verifiedBoardSizesForState(
       {
         schema_version: 1,
@@ -466,12 +482,27 @@ describe('inventoryOffices', () => {
     );
     const out = plan({
       rows: [
-        COUNCIL('District 1'),
-        COUNCIL('District 2'),
-        COUNCIL('District 3'),
-        COUNCIL('District 4'),
-        COUNCIL('District 5'),
-        atLargeCouncil,
+        timedRow('District 1', 'Fixture City City Council, District 1', [
+          { date: '2025-11-04', magnitude: 1 },
+        ]),
+        timedRow('District 2', 'Fixture City City Council, District 2', [
+          { date: '2025-11-04', magnitude: 1 },
+        ]),
+        timedRow('District 3', 'Fixture City City Council, District 3', [
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        timedRow('District 4', 'Fixture City City Council, District 4', [
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        timedRow('District 5', 'Fixture City City Council, District 5', [
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        timedRow(null, 'Fixture City City Council', [
+          { date: '2025-11-04', magnitude: 2 },
+          { date: '2023-11-07', magnitude: 1 },
+          // Prior 4-year cycle (2021) must not be double-counted alongside 2025.
+          { date: '2021-11-02', magnitude: 2 },
+        ]),
       ],
       unitOffices: new Map([
         [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
@@ -500,12 +531,28 @@ describe('inventoryOffices', () => {
     });
   });
 
-  it('respects mayor_in_number when computing remaining at-large seats beside numbered wards', () => {
-    const atLargeCouncil = row(CITY.key, 'city-council', null, 'Fixture City City Council');
+  it('sizes Reidsville-style multi-seat districts and at-large seats from ballots (2 at-large, not 4)', () => {
+    const ballotRow = (
+      label: string | null,
+      title: string,
+      elections: readonly { date: string; magnitude: number }[],
+    ) =>
+      row(CITY.key, 'city-council', label, title, {
+        magnitudes: [...new Set(elections.map((e) => e.magnitude))],
+        contests: elections.map((e) => ({
+          source: 'nc-enrs',
+          election_date: e.date,
+          kind: 'general' as const,
+          office_text: title.toUpperCase(),
+          district_text: label,
+          source_url: NEW_URL,
+          magnitude: e.magnitude,
+        })),
+      });
     const verifiedBoardSizes = verifiedBoardSizesForState(
       {
         schema_version: 1,
-        sources: [{ url: 'https://example.gov/charter' }],
+        sources: [{ url: 'https://www.ncsbe.gov/results-data' }],
         sizes: [
           {
             state: 'ZZ',
@@ -525,11 +572,18 @@ describe('inventoryOffices', () => {
     );
     const out = plan({
       rows: [
-        COUNCIL('Ward 1'),
-        COUNCIL('Ward 2'),
-        COUNCIL('Ward 3'),
-        COUNCIL('Ward 4'),
-        atLargeCouncil,
+        ballotRow('District A', 'Fixture City City Council, District A', [
+          { date: '2025-11-04', magnitude: 1 },
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        ballotRow('District B', 'Fixture City City Council, District B', [
+          { date: '2025-11-04', magnitude: 1 },
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        ballotRow(null, 'Fixture City City Council', [
+          { date: '2025-11-04', magnitude: 1 },
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
         MAYOR,
       ],
       unitOffices: new Map([
@@ -537,15 +591,263 @@ describe('inventoryOffices', () => {
       ]),
       verifiedBoardSizes,
     });
-    // Effective council size is 7 - 1 = 6; 4 ward seats + 2 at-large seats = 6.
-    const atLarge = out.offices.find((o) => o.slug === 'zz-fixture-city-city-council');
-    expect(atLarge?.seats).toBe(2);
-    expect(atLarge?.body_size).toBe(6);
-    const wards = out.offices.filter((o) => o.slug.includes('ward-'));
-    expect(wards).toHaveLength(4);
-    for (const ward of wards) {
-      expect(ward.seats).toBe(1);
-      expect(ward.body_size).toBe(6);
+    // Effective council size is 7 - 1 = 6: 2 in District A, 2 in District B, 2 at-large (never 6 - 2 = 4).
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(council.map((o) => [o.slug, o.seats, o.body_size, o.seats_known])).toEqual([
+      ['zz-fixture-city-city-council', 2, 6, undefined],
+      ['zz-fixture-city-city-council-district-a', 2, 6, undefined],
+      ['zz-fixture-city-city-council-district-b', 2, 6, undefined],
+    ]);
+  });
+
+  it('sizes Southport-style multi-seat wards (3 seats in each of 2 wards) from staggered 4-year ballots', () => {
+    const ballotRow = (label: string, elections: readonly { date: string; magnitude: number }[]) =>
+      row(CITY.key, 'city-council', label, `Fixture City City Council, ${label}`, {
+        magnitudes: [...new Set(elections.map((e) => e.magnitude))],
+        contests: elections.map((e) => ({
+          source: 'nc-enrs',
+          election_date: e.date,
+          kind: 'general' as const,
+          office_text: `CITY OF FIXTURE CITY COUNCIL ${label.toUpperCase()}`,
+          district_text: label.toUpperCase(),
+          source_url: NEW_URL,
+          magnitude: e.magnitude,
+        })),
+      });
+    const verifiedBoardSizes = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.ncsbe.gov/results-data' }],
+        sizes: [
+          {
+            state: 'ZZ',
+            unit_key: CITY.key,
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'district',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+        ],
+        removals: [],
+      },
+      'ZZ',
+    );
+    const out = plan({
+      rows: [
+        ballotRow('Ward 1', [
+          { date: '2025-11-04', magnitude: 2 },
+          { date: '2023-11-07', magnitude: 1 },
+          { date: '2021-11-02', magnitude: 2 },
+        ]),
+        ballotRow('Ward 2', [
+          { date: '2025-11-04', magnitude: 1 },
+          { date: '2023-11-07', magnitude: 2 },
+          { date: '2021-11-02', magnitude: 1 },
+        ]),
+        MAYOR,
+      ],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+      verifiedBoardSizes,
+    });
+    const wards = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(wards.map((o) => [o.slug, o.seats, o.body_size, o.seats_known])).toEqual([
+      ['zz-fixture-city-city-council-ward-1', 3, 6, undefined],
+      ['zz-fixture-city-city-council-ward-2', 3, 6, undefined],
+    ]);
+  });
+
+  it('treats October and November contests in the same year as one election (Laurinburg-style) and supports 2-year cycles', () => {
+    const ballotRow = (
+      label: string | null,
+      title: string,
+      elections: readonly { date: string; magnitude: number }[],
+    ) =>
+      row(CITY.key, 'city-council', label, title, {
+        magnitudes: [...new Set(elections.map((e) => e.magnitude))],
+        contests: elections.map((e) => ({
+          source: 'nc-enrs',
+          election_date: e.date,
+          kind: 'general' as const,
+          office_text: title.toUpperCase(),
+          district_text: label,
+          source_url: NEW_URL,
+          magnitude: e.magnitude,
+        })),
+      });
+    const laurinburgSizes = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.ncsbe.gov/results-data' }],
+        sizes: [
+          {
+            state: 'ZZ',
+            unit_key: CITY.key,
+            office_type_id: 'city-council',
+            seats: 6,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'mixed',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+        ],
+        removals: [],
+      },
+      'ZZ',
+    );
+    const laurinburg = plan({
+      rows: [
+        ballotRow('District 1', 'Fixture City City Council, District 1', [
+          { date: '2025-11-04', magnitude: 1 },
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        ballotRow('District 2', 'Fixture City City Council, District 2', [
+          { date: '2025-11-04', magnitude: 1 },
+          { date: '2023-11-07', magnitude: 1 },
+        ]),
+        // Same-year October and November elections collapse to one 2023 figure (1 seat, not 2).
+        ballotRow(null, 'Fixture City City Council', [
+          { date: '2023-11-07', magnitude: 1 },
+          { date: '2023-10-10', magnitude: 1 },
+        ]),
+        MAYOR,
+      ],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+      verifiedBoardSizes: laurinburgSizes,
+    });
+    const laurinburgCouncil = laurinburg.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(laurinburgCouncil.map((o) => [o.slug, o.seats, o.body_size, o.seats_known])).toEqual([
+      ['zz-fixture-city-city-council', 1, 5, undefined],
+      ['zz-fixture-city-city-council-district-1', 2, 5, undefined],
+      ['zz-fixture-city-city-council-district-2', 2, 5, undefined],
+    ]);
+
+    // 2-year term council: 4-year window sums to 12 != 6, falls back to 2-year window summing to 6.
+    const twoYearSizes = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.ncsbe.gov/results-data' }],
+        sizes: [
+          {
+            state: 'ZZ',
+            unit_key: CITY.key,
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'district',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+        ],
+        removals: [],
+      },
+      'ZZ',
+    );
+    const twoYear = plan({
+      rows: [
+        ballotRow('Ward 1', 'Fixture City City Council, Ward 1', [
+          { date: '2025-11-04', magnitude: 2 },
+          { date: '2023-11-07', magnitude: 2 },
+        ]),
+        ballotRow('Ward 2', 'Fixture City City Council, Ward 2', [
+          { date: '2025-11-04', magnitude: 2 },
+          { date: '2023-11-07', magnitude: 2 },
+        ]),
+        ballotRow('Ward 3', 'Fixture City City Council, Ward 3', [
+          { date: '2025-11-04', magnitude: 2 },
+          { date: '2023-11-07', magnitude: 2 },
+        ]),
+        MAYOR,
+      ],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+      verifiedBoardSizes: twoYearSizes,
+    });
+    expect(
+      twoYear.offices
+        .filter((o) => o.office_type_id === 'city-council')
+        .map((o) => [o.slug, o.seats, o.body_size, o.seats_known]),
+    ).toEqual([
+      ['zz-fixture-city-city-council-ward-1', 2, 6, undefined],
+      ['zz-fixture-city-city-council-ward-2', 2, 6, undefined],
+      ['zz-fixture-city-city-council-ward-3', 2, 6, undefined],
+    ]);
+  });
+
+  it('keeps body_size and leaves seats unknown when wards are missing (Georgia mixed city)', () => {
+    const ballotRow = (label: string | null, title: string, magnitude: number) =>
+      row(CITY.key, 'city-council', label, title, {
+        magnitudes: [magnitude],
+        contests: [
+          {
+            source: 'ga-sos',
+            election_date: '2025-11-04',
+            kind: 'general',
+            office_text: title.toUpperCase(),
+            district_text: label,
+            source_url: NEW_URL,
+            magnitude,
+          },
+        ],
+      });
+    // 5 council members + 1 separately elected mayor (verified seats: 6, mayor_in_number: true -> 5),
+    // but only Ward 2 and At-Large appeared on the November 2025 ballot (sum = 2 != 5).
+    const gaSizes = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/ga-charter' }],
+        sizes: [
+          {
+            state: 'ZZ',
+            unit_key: CITY.key,
+            office_type_id: 'city-council',
+            seats: 6,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'mixed',
+            grade: 'B',
+            mayor_in_number: true,
+          },
+        ],
+        removals: [],
+      },
+      'ZZ',
+    );
+    const out = plan({
+      rows: [
+        ballotRow('Ward 2', 'Fixture City City Council, Ward 2', 1),
+        ballotRow(null, 'Fixture City City Council', 1),
+        MAYOR,
+      ],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+      verifiedBoardSizes: gaSizes,
+    });
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(
+      council.map((o) => [o.slug, o.seats, o.body_size, o.seats_known, o.seat_count_known]),
+    ).toEqual([
+      ['zz-fixture-city-city-council', 1, 5, false, false],
+      ['zz-fixture-city-city-council-ward-2', 1, 5, false, false],
+    ]);
+    for (const o of council) {
+      expect(o.field_meta['body_size']).toBeDefined();
+      expect(o.field_meta['seats']).toBeUndefined();
     }
+    const councilRefs = out.refs.filter((r) => r.office_type_id === 'city-council');
+    expect(councilRefs.map((r) => [r.slug, r.seats, r.body_size, r.seat_count_known])).toEqual([
+      ['zz-fixture-city-city-council', 1, 5, false],
+      ['zz-fixture-city-city-council-ward-2', 1, 5, false],
+    ]);
   });
 });

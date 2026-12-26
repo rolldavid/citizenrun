@@ -11,7 +11,7 @@ import {
 } from '@citizenrun/shared';
 import type { ElectionKind } from '@citizenrun/shared';
 import { z } from 'zod';
-import { placeGroup } from './resolve.ts';
+import { isBareSeatLabelKey, labelKey, placeGroup, seatKindPrefix, seatToken } from './resolve.ts';
 import type { UnitIndexEntry } from './resolve.ts';
 import type { LocalContestRule } from './rules.ts';
 
@@ -93,12 +93,15 @@ type Placed = {
 /**
  * The inventory of one state (PIPE-contest-inventory steps 2 to 6): one row per unit, office type
  * and seat label, sorted by key, and every group the rules do not place with its reason.
+ * Joins labels of the same `(unit, office_type_id)` that refer to the same district number or bare
+ * letter (for example `003` and `DISTRICT 3`), keeping the key that already has a page when present.
  */
 export function buildInventory(
   groups: readonly ContestGroup[],
   rules: readonly LocalContestRule[],
   units: readonly UnitIndexEntry[],
   state: string,
+  opts?: { readonly existingKeys?: ReadonlySet<string> },
 ): { readonly rows: readonly InventoryRow[]; readonly unplaced: readonly Unplaced[] } {
   const byKey = new Map(units.map((unit) => [unit.key, unit]));
   const placed = new Map<string, Placed>();
@@ -142,6 +145,45 @@ export function buildInventory(
       }
       if (!keep.length) placed.delete(key);
       else placed.set(key, { ...entry, groups: keep });
+    }
+  }
+  // Join labels of the same (unit, office_type_id) that refer to the same seat number or bare code
+  // (e.g., MEDSL bare `003` and state-export `DISTRICT 3`) when there is at most one explicit seat
+  // kind, keeping the key that already has a registered page (else the explicitly labelled key).
+  const seatClusters = new Map<string, { key: string; entry: Placed; labelSlug: string }[]>();
+  for (const [key, entry] of placed) {
+    if (entry.label === null) continue;
+    const labelSlug = labelKey(entry.label);
+    const token = seatToken(labelSlug);
+    if (!/^\d+$/.test(token) && !/^[a-z]$/.test(token)) continue;
+    const clusterKey = `${entry.unit.key}|${entry.rule.office_type_id}|${token}`;
+    const list = seatClusters.get(clusterKey) ?? [];
+    list.push({ key, entry, labelSlug });
+    seatClusters.set(clusterKey, list);
+  }
+  const existingKeys = opts?.existingKeys;
+  for (const cluster of seatClusters.values()) {
+    if (cluster.length < 2) continue;
+    const explicitKinds = new Set<string>();
+    for (const item of cluster) {
+      const kind = seatKindPrefix(item.labelSlug);
+      if (kind !== null) explicitKinds.add(kind);
+    }
+    if (explicitKinds.size > 1) continue;
+    cluster.sort((a, b) => {
+      const aExisting = existingKeys?.has(a.key) === true ? 0 : 1;
+      const bExisting = existingKeys?.has(b.key) === true ? 0 : 1;
+      if (aExisting !== bExisting) return aExisting - bExisting;
+      const aBare = isBareSeatLabelKey(a.labelSlug) ? 1 : 0;
+      const bBare = isBareSeatLabelKey(b.labelSlug) ? 1 : 0;
+      if (aBare !== bBare) return aBare - bBare;
+      return byteOrder(a.key, b.key);
+    });
+    const [winner, ...rest] = cluster;
+    if (winner === undefined) continue;
+    for (const loser of rest) {
+      winner.entry.groups.push(...loser.entry.groups);
+      placed.delete(loser.key);
     }
   }
   const rows: InventoryRow[] = [];
@@ -199,6 +241,16 @@ export function buildInventory(
 const UNEXPIRED_OR_SHORT_TERM =
   /\b(?:unexpired|short\s+term|ute|fill\s+vacancy|vacancy|2[- ]?year\s+term|two[- ]?year\s+term|partial\s+term)\b/i;
 
+/** True for a regular general-election inventory contest (not special, primary, runoff, or unexpired/short-term). */
+export function isRegularInventoryContest(contest: InventoryContest): boolean {
+  return (
+    contest.special !== true &&
+    contest.kind === 'general' &&
+    !UNEXPIRED_OR_SHORT_TERM.test(contest.office_text) &&
+    (contest.district_text === null || !UNEXPIRED_OR_SHORT_TERM.test(contest.district_text))
+  );
+}
+
 export type BoardSizePick = {
   readonly size: number;
   readonly basis: 'single_ballot' | 'cycle_sum' | 'district_labels';
@@ -234,11 +286,7 @@ export function pickBoardSizeFromInventory(
   }
   const cycleElections = opts.cycleElections ?? 2;
 
-  const isRegularContest = (contest: InventoryContest): boolean =>
-    contest.special !== true &&
-    contest.kind === 'general' &&
-    !UNEXPIRED_OR_SHORT_TERM.test(contest.office_text) &&
-    (contest.district_text === null || !UNEXPIRED_OR_SHORT_TERM.test(contest.district_text));
+  const isRegularContest = isRegularInventoryContest;
 
   const districtRows = regularRows.filter((row) => row.label !== null);
   const atLargeRows = regularRows.filter((row) => row.label === null);

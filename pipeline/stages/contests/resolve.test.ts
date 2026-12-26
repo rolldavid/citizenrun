@@ -1,5 +1,6 @@
 import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
   foldUnitName,
@@ -11,6 +12,7 @@ import {
   unitIndex,
 } from './resolve.ts';
 import type { InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
+import { loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
 
 /** A made-up unit of the fixture state ZZ. */
@@ -818,6 +820,114 @@ describe('resolveInventoryContest', () => {
     expect(inventoryOfficeSlug('ZZ|census:900010|city-council|east-ward', [namedWardOffice])).toBe(
       'zz-fixtureville-east-ward',
     );
+  });
+
+  it('places full NC contest titles for directional, cardinal, ordinal, end, and at-large-ward seats without colliding Henderson seats', async () => {
+    const ncRules = await loadLocalContestRules();
+    const ncUnits = unitIndex([
+      { ...jurisdiction('370101', 'city', 'Winston-Salem city'), state: 'NC' },
+      { ...jurisdiction('370102', 'city', 'Lincolnton city'), state: 'NC' },
+      { ...jurisdiction('370103', 'city', 'Edenton town'), state: 'NC' },
+      { ...jurisdiction('370104', 'city', 'Henderson city'), state: 'NC' },
+      { ...jurisdiction('370105', 'city', 'Belhaven town'), state: 'NC' },
+      { ...jurisdiction('370106', 'city', 'Mount Airy city'), state: 'NC' },
+      { ...jurisdiction('370107', 'city', 'Badin town'), state: 'NC' },
+      { ...jurisdiction('370108', 'city', 'Lake Waccamaw town'), state: 'NC' },
+    ]);
+    const placeNc = (contestTitle: string) =>
+      placeGroup(
+        group({
+          source: 'nc-enrs',
+          officeText: contestTitle,
+          districtText: ncDistrictText(contestTitle),
+          countyFips: null,
+        }),
+        ncRules,
+        ncUnits,
+        'NC',
+      );
+    // All eight Winston-Salem directional wards place as distinct ward keys.
+    for (const [ward, expectedSlug] of [
+      ['NORTH WARD', 'north-ward'],
+      ['NORTHEAST WARD', 'northeast-ward'],
+      ['EAST WARD', 'east-ward'],
+      ['SOUTHEAST WARD', 'southeast-ward'],
+      ['SOUTH WARD', 'south-ward'],
+      ['SOUTHWEST WARD', 'southwest-ward'],
+      ['WEST WARD', 'west-ward'],
+      ['NORTHWEST WARD', 'northwest-ward'],
+    ] as const) {
+      expect(placeNc(`CITY OF WINSTON-SALEM CITY COUNCIL ${ward}`), ward).toMatchObject({
+        key: `NC|census:370101|city-council|${expectedSlug}`,
+        label: ward,
+      });
+    }
+    // Lincolnton cardinal-word wards (including 5-letter THREE).
+    for (const [word, num] of [
+      ['ONE', '1'],
+      ['TWO', '2'],
+      ['THREE', '3'],
+      ['FOUR', '4'],
+    ] as const) {
+      expect(placeNc(`CITY OF LINCOLNTON COUNCILMAN WARD ${word}`), word).toMatchObject({
+        key: `NC|census:370102|city-council|ward-${num}`,
+        label: `WARD ${num}`,
+      });
+    }
+    expect(placeNc('TOWN OF EDENTON COUNCILMAN FIRST WARD')).toMatchObject({
+      key: 'NC|census:370103|city-council|ward-1',
+      label: 'WARD 1',
+    });
+    expect(placeNc('TOWN OF BELHAVEN ALDERMAN EAST END')).toMatchObject({
+      key: 'NC|census:370105|city-council|east-end',
+      label: 'EAST END',
+    });
+    expect(placeNc('CITY OF MOUNT AIRY BOARD OF COMMISSIONERS NORTH WARD')).toMatchObject({
+      key: 'NC|census:370106|city-council|north-ward',
+      label: 'NORTH WARD',
+    });
+    expect(placeNc('TOWN OF BADIN COUNCIL EAST WARD')).toMatchObject({
+      key: 'NC|census:370107|city-council|east-ward',
+      label: 'EAST WARD',
+    });
+    expect(placeNc('TOWN OF LAKE WACCAMAW BOARD OF COMMISSIONERS EAST WARD')).toMatchObject({
+      key: 'NC|census:370108|city-council|east-ward',
+      label: 'EAST WARD',
+    });
+    // Henderson: 1ST WARD and AT-LARGE 1ST WARD remain two distinct seats.
+    const hendersonWard = placeNc('CITY OF HENDERSON ALDERMAN 1ST WARD');
+    const hendersonAtLargeWard = placeNc('CITY OF HENDERSON ALDERMAN AT-LARGE 1ST WARD');
+    expect(hendersonWard).toMatchObject({
+      key: 'NC|census:370104|city-council|ward-1',
+      label: 'WARD 1',
+    });
+    expect(hendersonAtLargeWard).toMatchObject({
+      key: 'NC|census:370104|city-council|at-large-ward-1',
+      label: 'AT-LARGE WARD 1',
+    });
+  });
+
+  it('resolves both bare number and DISTRICT n keys to a single joined contest office', () => {
+    const bareOffice = office({
+      slug: 'zz-fixtureville-council-003',
+      identity: 'contest:ZZ|census:900010|city-council|003',
+      district_key: 'parent_fallback:census:900010:003',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|district-3', [bareOffice])).toBe(
+      'zz-fixtureville-council-003',
+    );
+    const labelledOffice = office({
+      slug: 'zz-fixtureville-council-district-3',
+      identity: 'contest:ZZ|census:900010|city-council|district-3',
+      district_key: 'parent_fallback:census:900010:district-3',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|003', [labelledOffice])).toBe(
+      'zz-fixtureville-council-district-3',
+    );
+    // Distinct explicit kinds (ward vs seat) never falsely alias each other.
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [labelledOffice]),
+    ).toBeNull();
   });
 
   it('falls through to a later rule only on unit_not_found, never on unit_ambiguous or label_unreadable', () => {

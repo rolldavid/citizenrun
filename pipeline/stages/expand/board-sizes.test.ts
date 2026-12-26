@@ -133,10 +133,30 @@ describe('verified board sizes', () => {
           (r.basis === 'statute_fixed' || r.basis === 'statute_strong_default'),
       ),
     ).toEqual([]);
-    // Verified NC councils whose listed size includes the mayor are flagged with mayor_in_number.
+    // Verified councils whose listed size includes the mayor are flagged with mayor_in_number.
     expect(file.sizes.filter((r) => r.state === 'NC' && r.mayor_in_number === true)).toHaveLength(
-      433,
+      439,
     );
+    expect(file.sizes.filter((r) => r.state === 'GA' && r.mayor_in_number === true)).toHaveLength(
+      388,
+    );
+    expect(file.sizes.filter((r) => r.state === 'OK' && r.mayor_in_number === true)).toHaveLength(
+      53,
+    );
+    expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
+      20,
+    );
+  });
+
+  it('flags every row whose derived_from or quote states + 1 mayor with mayor_in_number: true', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const plusOneMayor = /\+\s*1\b[^)]*mayor/i;
+    const missing = file.sizes.filter((row) => {
+      const sourceQuote = file.sources[row.source]?.quote ?? '';
+      const text = `${row.derived_from ?? ''} ${sourceQuote}`;
+      return plusOneMayor.test(text) && row.mayor_in_number !== true;
+    });
+    expect(missing.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`)).toEqual([]);
   });
 
   it('graduates matching unsized offices, removes obsolete blanks, and never alters sized offices', () => {

@@ -7,7 +7,7 @@ import { BOfficeSchema, kebab, officeSlugBase } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
-import { pickBoardSizeFromInventory } from '../contests/inventory.ts';
+import { isRegularInventoryContest, pickBoardSizeFromInventory } from '../contests/inventory.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -88,6 +88,61 @@ function titleCaseLabel(label: string): string {
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * Sums regular ballot `vote_for` magnitudes per inventory row over the last 4 election years (else
+ * the last 2 election years), taking one figure per election year so October and November contests
+ * in the same year count as one election. Returns a per-row seat map only when every row has at
+ * least one seat in the window and the total across all rows equals `targetSize`; else null.
+ */
+function seatCountsFromBallots(
+  unitTypeRows: readonly InventoryRow[],
+  targetSize: number,
+): ReadonlyMap<string, number> | null {
+  if (unitTypeRows.length === 0 || targetSize < 1) return null;
+  const byRowYear = new Map<string, Map<number, number>>();
+  let latestYear = -1;
+  for (const row of unitTypeRows) {
+    const perYear = new Map<number, number>();
+    for (const contest of row.contests) {
+      if (!isRegularInventoryContest(contest) || contest.magnitude == null) continue;
+      const year = Number(contest.election_date.slice(0, 4));
+      if (!Number.isInteger(year)) continue;
+      const prev = perYear.get(year) ?? 0;
+      perYear.set(year, Math.max(prev, contest.magnitude));
+      if (year > latestYear) latestYear = year;
+    }
+    byRowYear.set(row.key, perYear);
+  }
+  if (latestYear < 0) return null;
+  for (const windowYears of [4, 2] as const) {
+    const minYear = latestYear - windowYears + 1;
+    const perRow = new Map<string, number>();
+    let total = 0;
+    let complete = true;
+    for (const row of unitTypeRows) {
+      const perYear = byRowYear.get(row.key);
+      let rowSeats = 0;
+      if (perYear !== undefined) {
+        for (const [year, mag] of perYear) {
+          if (year >= minYear && year <= latestYear) {
+            rowSeats += mag;
+          }
+        }
+      }
+      if (rowSeats < 1) {
+        complete = false;
+        break;
+      }
+      perRow.set(row.key, rowSeats);
+      total += rowSeats;
+    }
+    if (complete && total === targetSize) {
+      return perRow;
+    }
+  }
+  return null;
 }
 
 /** Multi-member board office types whose whole-body ballot rows do not establish a 1-seat size. */
@@ -311,7 +366,6 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     const unitTypeRows = rowsByUnitType.get(unitTypeKey) ?? [row];
     const numberedCount = unitTypeRows.filter((sibling) => sibling.label !== null).length;
     const hasLabelledSibling = numberedCount > 0;
-    const hasAtLargeSibling = unitTypeRows.some((sibling) => sibling.label === null);
     const legalPick =
       replacedEntry?.legalSizes !== undefined
         ? pickBoardSizeFromInventory(unitTypeRows, replacedEntry.legalSizes, {
@@ -325,6 +379,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         : null;
     let resolvedSeats = 1;
     let resolvedBodySize: number | null = null;
+    let seatsUnknown = false;
     let sizeProof: {
       readonly source_url: string;
       readonly quote: string | null;
@@ -332,25 +387,34 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
       readonly checked_at: string;
     } | null = null;
     if (hasLabelledSibling) {
-      const minTotalSeats = hasAtLargeSibling ? numberedCount + 1 : numberedCount;
-      if (verifiedEntry !== undefined && verifiedSize !== null && verifiedSize >= minTotalSeats) {
-        resolvedBodySize = verifiedSize;
-        resolvedSeats = row.label === null ? verifiedSize - numberedCount : 1;
+      let targetSize: number | null = null;
+      if (verifiedEntry !== undefined && verifiedSize !== null) {
+        targetSize = verifiedSize;
         sizeProof = {
           source_url: verifiedEntry.sourceUrl,
           quote: verifiedEntry.quote,
           confidence: verifiedEntry.quote === null ? 'low' : 'medium',
           checked_at: input.checkedAt,
         };
-      } else if (legalPick !== null && legalPick.size >= minTotalSeats) {
-        resolvedBodySize = legalPick.size;
-        resolvedSeats = row.label === null ? legalPick.size - numberedCount : 1;
+      } else if (legalPick !== null) {
+        targetSize = legalPick.size;
         sizeProof = {
           source_url: legalPick.sourceUrl,
           quote: null,
           confidence: 'low',
           checked_at: input.checkedAt,
         };
+      }
+      if (targetSize !== null) {
+        resolvedBodySize = targetSize;
+        const ballotSeats = seatCountsFromBallots(unitTypeRows, targetSize);
+        const rowSeats = ballotSeats?.get(row.key);
+        if (rowSeats !== undefined) {
+          resolvedSeats = rowSeats;
+        } else {
+          resolvedSeats = 1;
+          seatsUnknown = true;
+        }
       }
     } else if (legalPick !== null) {
       resolvedSeats = row.label === null ? legalPick.size : 1;
@@ -363,10 +427,11 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
       };
     }
     const unsizedWholeBoard =
-      row.label === null &&
-      !hasLabelledSibling &&
-      legalPick === null &&
-      WHOLE_BOARD_OFFICE_TYPES.has(row.office_type_id);
+      seatsUnknown ||
+      (row.label === null &&
+        !hasLabelledSibling &&
+        legalPick === null &&
+        WHOLE_BOARD_OFFICE_TYPES.has(row.office_type_id));
     const inheritedMeta: BOffice['field_meta'] = {};
     if (replacedEntry?.fieldMeta !== undefined) {
       for (const field of ['term_years', 'term_limit_terms', 'partisan', 'eligibility'] as const) {
@@ -376,7 +441,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     }
     if (sizeProof !== null) {
       inheritedMeta['body_size'] = sizeProof;
-      if (row.label === null) {
+      if (!seatsUnknown && (hasLabelledSibling || row.label === null)) {
         inheritedMeta['seats'] = sizeProof;
       }
     }

@@ -363,6 +363,16 @@ describe('the North Carolina contest map', () => {
     expect(
       resolveOffice(row('CITY OF HENDERSON ALDERMAN 4TH WARD', 'VANCE', '2025-11-04'), aldermen),
     ).toBe('seat-004');
+    // Henderson's AT-LARGE 1ST WARD is a separate seat and must never collide with 1ST WARD (seat-001).
+    expect(
+      resolveOffice(row('CITY OF HENDERSON ALDERMAN 1ST WARD', 'VANCE', '2025-11-04'), aldermen),
+    ).toBe('seat-001');
+    expect(
+      resolveOffice(
+        row('CITY OF HENDERSON ALDERMAN AT-LARGE 1ST WARD', 'VANCE', '2025-11-04'),
+        aldermen,
+      ),
+    ).toBeNull();
     const bessemer = inventoryContext(
       'city',
       'Bessemer City city',
@@ -443,6 +453,31 @@ describe('the North Carolina contest map', () => {
     expect(ncDistrictText('US SENATE')).toBeNull();
     expect(ncDistrictText('DURHAM COUNTY SHERIFF')).toBeNull();
     expect(ncDistrictText('CITY OF RALEIGH CITY COUNCIL AT-LARGE')).toBeNull();
+    // Named, directional, ordinal, and cardinal municipal wards, plus Henderson's AT-LARGE 1ST WARD distinction.
+    for (const ward of [
+      'NORTH WARD',
+      'NORTHEAST WARD',
+      'EAST WARD',
+      'SOUTHEAST WARD',
+      'SOUTH WARD',
+      'SOUTHWEST WARD',
+      'WEST WARD',
+      'NORTHWEST WARD',
+    ]) {
+      expect(ncDistrictText(`CITY OF WINSTON-SALEM CITY COUNCIL ${ward}`)).toBe(ward);
+    }
+    expect(ncDistrictText('CITY OF LINCOLNTON COUNCILMAN WARD ONE')).toBe('WARD ONE');
+    expect(ncDistrictText('CITY OF LINCOLNTON COUNCILMAN WARD THREE')).toBe('WARD THREE');
+    expect(ncDistrictText('TOWN OF EDENTON COUNCILMAN FIRST WARD')).toBe('FIRST WARD');
+    expect(ncDistrictText('TOWN OF BELHAVEN ALDERMAN EAST END')).toBe('EAST END');
+    expect(ncDistrictText('CITY OF MOUNT AIRY BOARD OF COMMISSIONERS NORTH WARD')).toBe(
+      'NORTH WARD',
+    );
+    expect(ncDistrictText('TOWN OF BADIN COUNCIL EAST WARD')).toBe('EAST WARD');
+    expect(ncDistrictText('CITY OF HENDERSON ALDERMAN 1ST WARD')).toBe('1ST WARD');
+    expect(ncDistrictText('CITY OF HENDERSON ALDERMAN AT-LARGE 1ST WARD')).toBe(
+      'AT-LARGE 1ST WARD',
+    );
   });
 });
 
