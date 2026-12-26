@@ -860,6 +860,7 @@ describe('buildOfficeDetail', () => {
       checkedAt: PROOF.checked_at,
       stale: expect.any(Boolean) as boolean,
       derivedRule: null,
+      cadence: null,
       sourceWithheld: false,
       disputed: true,
     });
@@ -877,6 +878,7 @@ describe('buildOfficeDetail', () => {
       'derivedRule',
       'sourceWithheld',
       'disputed',
+      'cadence',
     ]);
   });
 

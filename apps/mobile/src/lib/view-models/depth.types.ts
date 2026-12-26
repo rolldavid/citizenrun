@@ -14,7 +14,7 @@ export type DerivedRule = NonNullable<FieldMeta['derived']>['rule'];
 export type Proof = {
   meta: FieldMeta | null;
   derivedFrom: DerivedFrom | null;
-  /** How often the source is checked; null while the API does not send it. */
+  /** How often the source is checked; null where the API says nothing of it. */
   cadence: Cadence | null;
   conflict: readonly ConflictClaim[] | null;
   asOf: string | null;

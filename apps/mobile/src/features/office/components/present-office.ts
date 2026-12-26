@@ -2073,7 +2073,8 @@ function holderProof(
     sources: parts.flatMap((part) => part.sources),
     confidence: least?.confidence ?? null,
     ...(least?.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
-    cadence: firstOf((part) => part.cadence),
+    // Said of every source in the sheet, or of none.
+    cadence: parts.every((part) => part.cadence === first.cadence) ? first.cadence : null,
     derived: derived.length === 0 ? null : derived.join(' '),
     // The sheet prints the citation with its first source, so only that source's is kept.
     ruleCitation: first.ruleCitation,

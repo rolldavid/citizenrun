@@ -447,6 +447,7 @@ const NAME_READ = {
   checkedAt: '2026-11-10T09:00:00.000Z',
   stale: false,
   derivedRule: null,
+  cadence: null,
   sourceWithheld: false,
   disputed: false,
 };

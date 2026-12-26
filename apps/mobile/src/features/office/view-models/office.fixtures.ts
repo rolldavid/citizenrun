@@ -631,7 +631,10 @@ const OFFICE: OfficeDetail = {
   winPath: fixtureWinPathNotKnown,
   changedAt: CHECKED_AT,
   fieldMeta: {
-    payAnnualCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
+    payAnnualCents: {
+      ...proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
+      cadence: 'daily',
+    },
     payKind: proof(PAY_SOURCE, 'The treasurer is paid a salary.'),
     payAmountCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
     payPeriod: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
@@ -1623,6 +1626,7 @@ const READ_ON_THE_DAY: HolderName = {
   checkedAt: '2026-11-15T09:00:00.000Z',
   stale: false,
   derivedRule: null,
+  cadence: null,
   sourceWithheld: false,
   disputed: false,
 };
@@ -1664,6 +1668,7 @@ export const officeNameResult: OfficeViewModel = heldBy([
       derivedRule: 'result_winner',
       sourceWithheld: false,
       disputed: false,
+      cadence: null,
     },
   },
 ]);
@@ -3223,6 +3228,8 @@ function staleProof(base: FieldMeta): FieldMeta {
     checkedAt: STALE_CHECKED_AT,
     asOf: STALE_CHECKED_AT.slice(0, 10),
     stale: true,
+    // How often is said only of a source that is on time.
+    cadence: undefined,
   });
 }
 

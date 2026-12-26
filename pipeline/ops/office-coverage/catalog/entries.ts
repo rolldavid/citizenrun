@@ -2669,6 +2669,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'reference',
     missing: 'always_present',
   }),
+  entry('proof.cadence', 'derived', ['FieldMeta#cadence'], {
+    owner: 'api/offices',
+    grain: 'response',
+    upstream: ['data:sources', 'formula:check-cadence'],
+    freshness: 'reference',
+    missing: 'absent_with_value',
+    note: 'Only for a source on the rhythm whose last check is inside it; a goal is never said as a fact.',
+  }),
   entry('proof.derived', 'derived', ['FieldMeta#derived.**'], {
     owner: 'pipeline/s10-derive',
     grain: 'response',

@@ -32,6 +32,7 @@ const PROOF: NameProof = {
   checkedAt: '2027-01-15T10:00:00.000Z',
   stale: false,
   derivedRule: null,
+  cadence: null,
   sourceWithheld: false,
   disputed: false,
 };

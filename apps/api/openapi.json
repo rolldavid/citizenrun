@@ -4904,6 +4904,15 @@
             "enum": [
               true
             ]
+          },
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
           }
         },
         "required": [
@@ -12209,6 +12218,19 @@
                     },
                     "disputed": {
                       "type": "boolean"
+                    },
+                    "cadence": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "daily",
+                        "weekly",
+                        "monthly",
+                        "yearly",
+                        null
+                      ]
                     }
                   },
                   "required": [
@@ -12218,7 +12240,8 @@
                     "stale",
                     "derivedRule",
                     "sourceWithheld",
-                    "disputed"
+                    "disputed",
+                    "cadence"
                   ]
                 },
                 "termEndedOn": {
@@ -14701,6 +14724,19 @@
                     },
                     "disputed": {
                       "type": "boolean"
+                    },
+                    "cadence": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "daily",
+                        "weekly",
+                        "monthly",
+                        "yearly",
+                        null
+                      ]
                     }
                   },
                   "required": [
@@ -14710,7 +14746,8 @@
                     "stale",
                     "derivedRule",
                     "sourceWithheld",
-                    "disputed"
+                    "disputed",
+                    "cadence"
                   ]
                 },
                 "current": {

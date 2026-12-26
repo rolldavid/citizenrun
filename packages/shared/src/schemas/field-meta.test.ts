@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { SOURCE_CADENCES } from '../freshness/source-cadences.ts';
 import { STORED_CHECK_LAG_HOURS } from '../freshness/targets.ts';
 import { FieldMetaSchema } from './common.ts';
-import { fieldMetaEntries, freshnessOf, toFieldMeta } from './field-meta.ts';
+import { fieldMetaEntries, freshnessOf, nameProofOf, toFieldMeta } from './field-meta.ts';
 import type { FieldMetaOptions } from './field-meta.ts';
 
 const ROW = {
@@ -50,6 +51,33 @@ describe('toFieldMeta', () => {
 
   it('an absent rule citation is null', () => {
     expect(toFieldMeta(ROW, PAGES)).toEqual(META);
+  });
+
+  it('says how often its source is checked, only of one source that is on time', () => {
+    const daily = { ...ROW, source_url: SOURCE_CADENCES.daily[0] };
+    const weekly = { ...ROW, source_url: SOURCE_CADENCES.weekly[0] };
+    const read = (row: unknown, hours = 1) => {
+      const meta = toFieldMeta(row, { ...PAGES, now: hoursAfter(ROW.checked_at, hours) });
+      return meta === null ? undefined : FieldMetaSchema.parse(meta);
+    };
+    expect(read(daily)?.cadence).toBe('daily');
+    expect(read(weekly)?.cadence).toBe('weekly');
+    // Late for its rhythm, though not yet past the target of a stored check.
+    expect(read(daily, 31)).toMatchObject({ stale: false });
+    expect(read(daily, 31)).not.toHaveProperty('cadence');
+    // Inside the rhythm, but past the target of its family: only the day is said.
+    expect(read(weekly, 150)).toMatchObject({ stale: true });
+    expect(read(weekly, 150)).not.toHaveProperty('cadence');
+    const second = { ...daily, second_source_url: 'https://example.test/second' };
+    expect(read(second)).not.toHaveProperty('cadence');
+    const conflict = [{ value: '4', source_url: null, quote: null, checked_at: ROW.checked_at }];
+    expect(read({ ...daily, conflict })).not.toHaveProperty('cadence');
+    const name = (row: unknown) => {
+      const meta = read(row);
+      return meta === undefined ? undefined : nameProofOf(meta).cadence;
+    };
+    expect(name(daily)).toBe('daily');
+    expect(name(ROW)).toBeNull();
   });
 
   it('a mapped entry parses as the wire FieldMeta', () => {

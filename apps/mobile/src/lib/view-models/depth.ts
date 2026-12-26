@@ -63,8 +63,8 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
   return {
     meta,
     derivedFrom: derived === undefined ? null : derivedFromOf(derived.rule),
-    // How often a source is checked is not sent yet.
-    cadence: null,
+    // Absent where the source is on no rhythm we keep, and in an answer from before it was sent.
+    cadence: meta.cadence ?? null,
     conflict:
       meta.conflict === null || meta.conflict.length === 0
         ? null
@@ -102,7 +102,7 @@ function nameProofOf(sent: NameProof | null | undefined, held: boolean): HeldNam
       ...(sourceWithheld ? { sourceWithheld } : {}),
     },
     derivedFrom: derivedRule === null ? null : derivedFromOf(derivedRule),
-    cadence: null,
+    cadence: stale ? null : sentOrNull(sent.cadence),
     conflict: null,
     asOf,
     stale,

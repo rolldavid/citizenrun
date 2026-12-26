@@ -1926,6 +1926,7 @@ describe('the office in depth', () => {
     checkedAt: '2026-11-13T15:00:00.000Z',
     stale: false,
     derivedRule: null,
+    cadence: null,
     sourceWithheld: false,
     disputed: false,
   } as const;
@@ -2071,6 +2072,28 @@ describe('the office in depth', () => {
     expect(JSON.stringify(proof)).not.toMatch(/Last confirmed|Party or dates|law\.example/u);
   });
 
+  it('how often a source is checked is said only where it is true of every source in the sheet', () => {
+    const DAILY = { ...NAME, cadence: 'daily' } as const;
+    const since = (cadence: 'daily' | 'weekly') => ({
+      fieldMeta: { since: { ...STALE_META, stale: false, cadence } },
+    });
+    const said = (...changes: Partial<OfficeDetail['officeholders'][number]>[]) => {
+      const { own, shared, opened } = councilOf(changes);
+      return opened((shared[0] ?? own[0])?.onPress).cadence;
+    };
+    expect(said({ nameProof: DAILY })).toBe('Checked daily');
+    expect(said({ nameProof: DAILY, ...since('daily') })).toBe('Checked daily');
+    expect(said({ nameProof: DAILY, ...since('weekly') })).toBeNull();
+    expect(said({ nameProof: { ...DAILY, stale: true } })).toBeNull();
+    // The line of several people.
+    const all = { nameProof: DAILY };
+    expect(said(all, all, all)).toBe('Checked daily');
+    expect(said(all, all, { nameProof: NAME })).toBeNull();
+    // An answer from before it was sent.
+    const { cadence: _unsent, ...older } = NAME;
+    expect(said({ nameProof: older as typeof NAME })).toBeNull();
+  });
+
   it('a late date stands with its own source, not under a name that is fresh', () => {
     const { own, rows, opened } = councilOf([
       { fieldMeta: { since: { ...STALE_META, derived: { rule: 'term_count', inputCount: 1 } } } },
@@ -2158,6 +2181,7 @@ describe('the office in depth', () => {
           checkedAt: '2026-11-09T15:00:00.000Z',
           stale: false,
           derivedRule: null,
+          cadence: null,
           sourceWithheld: false,
           disputed: false,
         },
