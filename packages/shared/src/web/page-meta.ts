@@ -5,10 +5,9 @@ import { assertNever } from '../errors.ts';
 import { formatDate } from '../i18n/format/date.ts';
 import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
-import type { CandidacyStatus } from '../schemas/civic.ts';
 import { PAGE_DESCRIPTION_MAX } from '../schemas/web.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
-import { sentOrNull } from '../text/sent-or-null.ts';
+import type { PersonStatus } from './person-standing.ts';
 
 /** A preview image of a page: the hash of its drawn data and its alt text. */
 export type PageImage = { hash: string; alt: string };
@@ -44,13 +43,14 @@ export type PersonMetaInput = {
   slug: string;
   name: string;
   retiredAt: string | null;
-  /** Newest election first, as the person read sends them. */
-  candidacies: ReadonlyArray<{ status: CandidacyStatus; office: MetaOfficeRef }>;
-  seats: ReadonlyArray<{
-    current: boolean;
-    termEndedOn: string | null;
-    office: MetaOfficeRef;
-  }>;
+};
+
+/** What the candidate head says beside the name. */
+export type PersonMetaSaid = {
+  /** `personStanding` of the person; without it the description names no race and no seat. */
+  standing?: { status: PersonStatus; office: MetaOfficeRef | null };
+  /** The person's funding and record lines, null when not known. */
+  lines?: readonly (string | null)[];
 };
 
 /** The user fields the user head reads; `UserProfile` satisfies it. */
@@ -208,47 +208,47 @@ function officeVars(name: string, office: MetaOfficeRef): Record<string, string>
   };
 }
 
-// The one sentence about a person, by the newest candidacy, else a current seat (D-356).
-function personDescription(person: PersonMetaInput, t: TFunction): string {
-  const newest = person.candidacies[0];
-  if (newest !== undefined) {
-    switch (newest.status) {
-      case 'committee_registered':
-        return t('profile:publicPage.personCommittee', officeVars(person.name, newest.office));
-      case 'filed':
-      case 'qualified':
-      case 'on_ballot':
-      case 'advanced':
-        return t('profile:publicPage.personFiled', officeVars(person.name, newest.office));
-      case 'won':
-        return t('profile:publicPage.personWon', officeVars(person.name, newest.office));
-      case 'withdrawn':
-      case 'disqualified':
-      case 'lost':
-        break;
-      default:
-        return assertNever(newest.status);
-    }
+// The one sentence about a person, by the race or the seat they are named by (D-356, D-1144).
+function personDescription(
+  name: string,
+  standing: PersonMetaSaid['standing'],
+  t: TFunction,
+): string {
+  const office = standing?.office ?? null;
+  if (standing === undefined || office === null) {
+    return t('profile:publicPage.personOther', { name });
   }
-  const seat = person.seats.find((entry) => entry.current);
-  if (seat !== undefined) {
-    return sentOrNull(seat.termEndedOn) === null
-      ? t('profile:publicPage.personHolder', officeVars(person.name, seat.office))
-      : t('profile:publicPage.personTermEnded', officeVars(person.name, seat.office));
+  switch (standing.status) {
+    case 'committee':
+      return t('profile:publicPage.personCommittee', officeVars(name, office));
+    case 'filed':
+      return t('profile:publicPage.personFiled', officeVars(name, office));
+    case 'won':
+      return t('profile:publicPage.personWon', officeVars(name, office));
+    case 'holds':
+      return t('profile:publicPage.personHolder', officeVars(name, office));
+    case 'term_ended':
+      return t('profile:publicPage.personTermEnded', officeVars(name, office));
+    case 'none':
+      return t('profile:publicPage.personOther', { name });
+    default:
+      return assertNever(standing.status);
   }
-  return t('profile:publicPage.personOther', { name: person.name });
 }
 
 /**
- * The head of `/c/:slug` (E-WEB-16): one sentence from public records, then each of `lines` (the
- * person's funding and record lines, null when not known) that fits whole; noindex once retired.
+ * The head of `/c/:slug` (E-WEB-16): one sentence from public records about the race or the seat
+ * the person is named by, then each of the lines that fits whole; noindex once retired.
  */
 export function personPageMeta(
   person: PersonMetaInput,
   ctx: PageMetaContext,
-  lines: readonly (string | null)[] = [],
+  { standing, lines = [] }: PersonMetaSaid = {},
 ): PublicPageMeta {
-  let description = cutAtSentenceEnd(personDescription(person, ctx.t), PAGE_DESCRIPTION_MAX);
+  let description = cutAtSentenceEnd(
+    personDescription(person.name, standing, ctx.t),
+    PAGE_DESCRIPTION_MAX,
+  );
   for (const line of lines) {
     if (line !== null && description.length + 1 + line.length <= PAGE_DESCRIPTION_MAX) {
       description = `${description} ${line}`;

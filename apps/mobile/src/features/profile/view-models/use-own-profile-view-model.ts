@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
 import { useScreenFocused } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
 import { rememberRecipient } from '@/lib/share-handoff';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
@@ -88,7 +89,8 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
     for (const user of supporterRecipients(supporters)) rememberRecipient(user);
   }, [supporters]);
 
-  // The claimed state: the person the viewer owns, for its newest candidacy's status.
+  // The claimed state: the person the viewer owns, for the status of its race.
+  const now = useNow();
   const claimedSlug = suspended ? null : (profile.data?.claimedPerson?.slug ?? null);
   const claimedPerson = usePerson(claimedSlug);
 
@@ -180,7 +182,7 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
                 : null,
             running: { items: runningItems, ...runningControls },
             supporters,
-            claimed: claimedFor(own, claimedPerson.data ?? null),
+            claimed: claimedFor(own, claimedPerson.data ?? null, now),
             bookmarks: { items: bookmarkItems, ...bookmarkControls },
             followList: suspended ? null : lists.followList,
             editHref: '/settings/profile',

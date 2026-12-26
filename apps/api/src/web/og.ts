@@ -14,6 +14,7 @@ import { people, postMedia, posts, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   assertNever,
+  personStanding,
   BRAND,
   color,
   createI18n,
@@ -262,36 +263,16 @@ async function loadRunAgainstData(
   };
 }
 
-/** The status and office a candidate preview names: the newest candidacy, else a current seat (the candidate page's description rule). */
-export function personPreviewStatus(detail: PersonDetail): {
-  status: PersonPreviewStatus;
-  office: OfficeRef | null;
-} {
-  const newest = detail.candidacies[0];
-  if (newest !== undefined) {
-    switch (newest.status) {
-      case 'committee_registered':
-        return { status: 'committee', office: newest.office };
-      case 'filed':
-      case 'qualified':
-      case 'on_ballot':
-      case 'advanced':
-        return { status: 'filed', office: newest.office };
-      case 'won':
-        return { status: 'won', office: newest.office };
-      case 'withdrawn':
-      case 'disqualified':
-      case 'lost':
-        // Not running: the preview names a current seat, if any.
-        break;
-      default:
-        assertNever(newest.status);
-    }
-  }
-  const seat = detail.seats.find((entry) => entry.current);
-  return seat === undefined
-    ? { status: 'none', office: null }
-    : { status: seat.termEndedOn === null ? 'holds' : 'term_ended', office: seat.office };
+/**
+ * The status and office a candidate preview names, as the candidate page does (D-1144); no office
+ * beside a race that was lost or left, of which nothing is said.
+ */
+export function personPreviewStatus(
+  detail: PersonDetail,
+  now: Date,
+): { status: PersonPreviewStatus; office: OfficeRef | null } {
+  const { status, office } = personStanding(detail, now);
+  return { status, office: status === 'none' ? null : office };
 }
 
 const ELLIPSIS = '…';
@@ -363,7 +344,7 @@ async function personSource(
   if (detail === null) {
     return NOT_FOUND;
   }
-  const { status, office } = personPreviewStatus(detail);
+  const { status, office } = personPreviewStatus(detail, params.now);
   const officeCard =
     office === null ? null : await loadRunAgainstData(deps.db, office.id, params.now, options, ctx);
   const link = previewLink(deps.env.PUBLIC_URL, `/c/${detail.slug}`);

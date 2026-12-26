@@ -618,6 +618,7 @@ export const SELECTORS = {
     pushOpenSettings: 'settings.push-open-settings',
     pushWeb: 'settings.push-web',
     notifyOffices: 'settings.notify-offices',
+    notifyMoneyVotes: 'settings.notify-money-votes',
     notifyDeadlineReminder: 'settings.notify-deadline-reminder',
     notifyDeadlineChanged: 'settings.notify-deadline-changed',
     notifySocial: 'settings.notify-social',

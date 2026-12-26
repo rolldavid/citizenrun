@@ -128,7 +128,10 @@ describe('useSettingsNotificationsViewModel', () => {
   });
 
   it("a row's push switch writes its types and updates Me", async () => {
-    const answered = withPush(['new_filing', 'public_declaration', 'claim_prompt'], false);
+    const answered = withPush(
+      ['new_filing', 'public_declaration', 'claim_prompt', 'new_registration'],
+      false,
+    );
     answerSave(json(200, answered));
     const hook = await mount();
 
@@ -145,6 +148,7 @@ describe('useSettingsNotificationsViewModel', () => {
           { type: 'new_filing', push: false },
           { type: 'public_declaration', push: false },
           { type: 'claim_prompt', push: false },
+          { type: 'new_registration', push: false },
         ],
       },
     ]);
