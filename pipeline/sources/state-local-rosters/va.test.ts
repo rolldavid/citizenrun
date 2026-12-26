@@ -149,6 +149,101 @@ describe('the board of supervisors schedule', () => {
     expect(all.every((row) => row.seat === null || row.seat.length < 40)).toBe(true);
     expect(JSON.stringify(all)).not.toMatch(/Elects each year|Bank Street|\(804\)/u);
   });
+
+  it('keeps a county at the top of a page with a footnote superscript under its own name, not the previous county', () => {
+    const pages: PdfItem[][] = [
+      [
+        { str: 'County', x: 42, y: 733, width: 33 },
+        { str: 'District Name', x: 180, y: 733, width: 63 },
+        { str: '2027', x: 377, y: 733, width: 22 },
+        { str: '# of Seats', x: 366, y: 719, width: 44 },
+        { str: '2029', x: 451, y: 733, width: 22 },
+        { str: '# of Seats', x: 441, y: 719, width: 44 },
+        { str: '2031', x: 526, y: 733, width: 22 },
+        { str: '# of Seats', x: 515, y: 719, width: 44 },
+        { str: 'Roanoke', x: 42, y: 704, width: 40 },
+        { str: 'Catawba', x: 180, y: 704, width: 40 },
+        { str: '1', x: 385, y: 704, width: 6 },
+        { str: '1', x: 535, y: 704, width: 6 },
+      ],
+      [
+        { str: 'County', x: 42, y: 733, width: 33 },
+        { str: 'District Name', x: 180, y: 733, width: 63 },
+        { str: '2027', x: 377, y: 733, width: 22 },
+        { str: '# of Seats', x: 366, y: 719, width: 44 },
+        { str: '2029', x: 451, y: 733, width: 22 },
+        { str: '# of Seats', x: 441, y: 719, width: 44 },
+        { str: '2031', x: 526, y: 733, width: 22 },
+        { str: '# of Seats', x: 515, y: 719, width: 44 },
+        // Footnote superscript shifts Rockbridge from x=42 to x=46, while the wrapped footnote sits at x=36.
+        { str: '2', x: 42, y: 708, width: 4 },
+        { str: 'Rockbridge', x: 46, y: 704, width: 51 },
+        { str: 'Buffalo', x: 180, y: 704, width: 32 },
+        { str: '1', x: 385, y: 704, width: 6 },
+        { str: '1', x: 535, y: 704, width: 6 },
+        { str: 'Kerr’s Creek', x: 180, y: 690, width: 55 },
+        { str: '1', x: 460, y: 690, width: 6 },
+        { str: 'year term and on a staggered-term basis.', x: 36, y: 66, width: 180 },
+      ],
+    ];
+    const all = rowsOf(pages, 'Board of Supervisors');
+    expect(find(all, 'Roanoke', 'Board of Supervisors', 'Catawba')).toBeDefined();
+    expect(find(all, 'Roanoke', 'Board of Supervisors', 'Rockbridge Buffalo')).toBeUndefined();
+    expect(find(all, 'Rockbridge', 'Board of Supervisors', 'Buffalo')).toMatchObject({
+      unit: { name: 'Rockbridge', kind: 'county' },
+      electionYears: [2027, 2031],
+      seatsByYear: { '2027': 1, '2031': 1 },
+    });
+    expect(find(all, 'Rockbridge', 'Board of Supervisors', 'Kerr’s Creek')).toMatchObject({
+      unit: { name: 'Rockbridge', kind: 'county' },
+      electionYears: [2029],
+      seatsByYear: { '2029': 1 },
+    });
+  });
+
+  it('keeps footnote-shifted county school boards (Alleghany, King William, Southampton, Westmoreland) under their own counties', () => {
+    const pages: PdfItem[][] = [
+      [
+        { str: 'County', x: 42, y: 732, width: 33 },
+        { str: 'District Name', x: 180, y: 732, width: 63 },
+        { str: '2027', x: 377, y: 732, width: 22 },
+        { str: '# of Seats', x: 366, y: 718, width: 44 },
+        { str: '2029', x: 451, y: 732, width: 22 },
+        { str: '# of Seats', x: 441, y: 718, width: 44 },
+        { str: '2031', x: 526, y: 732, width: 22 },
+        { str: '# of Seats', x: 515, y: 718, width: 44 },
+        { str: 'Washington', x: 42, y: 703, width: 55 },
+        { str: 'District A', x: 180, y: 703, width: 41 },
+        { str: '1', x: 385, y: 703, width: 6 },
+      ],
+      [
+        { str: 'County', x: 42, y: 732, width: 33 },
+        { str: 'District Name', x: 180, y: 732, width: 63 },
+        { str: '2027', x: 377, y: 732, width: 22 },
+        { str: '# of Seats', x: 366, y: 718, width: 44 },
+        { str: '2029', x: 451, y: 732, width: 22 },
+        { str: '# of Seats', x: 441, y: 718, width: 44 },
+        { str: '2031', x: 526, y: 732, width: 22 },
+        { str: '# of Seats', x: 515, y: 718, width: 44 },
+        { str: '5', x: 42, y: 707, width: 4 },
+        { str: 'Westmoreland', x: 46, y: 703, width: 68 },
+        { str: 'At Large', x: 180, y: 703, width: 37 },
+        { str: '1', x: 385, y: 703, width: 6 },
+        { str: '1', x: 535, y: 703, width: 6 },
+        { str: 'District 1', x: 180, y: 689, width: 40 },
+        { str: '1', x: 385, y: 689, width: 6 },
+        { str: 'District 5 voters cannot vote for countywide seat.', x: 36, y: 66, width: 220 },
+      ],
+    ];
+    const all = rowsOf(pages, 'County School Board');
+    expect(find(all, 'Washington', 'School Board', 'Westmoreland At Large')).toBeUndefined();
+    expect(find(all, 'Westmoreland', 'School Board', 'At Large')).toMatchObject({
+      electionYears: [2027, 2031],
+    });
+    expect(find(all, 'Westmoreland', 'School Board', 'District 1')).toMatchObject({
+      electionYears: [2027],
+    });
+  });
 });
 
 describe('the town council schedule', () => {
