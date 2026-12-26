@@ -2246,6 +2246,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'StateLobbyingLine#kind',
       'StateLobbyingLine#roleText',
       'StateLobbyingLine#sourceUrl',
+      'StateLobbyingLine#state',
       'StateLobbyingLine#year',
     ],
     {

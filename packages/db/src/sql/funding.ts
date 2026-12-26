@@ -459,6 +459,7 @@ export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
 /** A loaded money scope as the method page lists it. */
 export type MoneyPlaceRead = {
   scope: string;
+  /** The periods with a report or a spending file loaded, newest first. */
   cycles: number[];
   /** The last day a summary of the scope covers: its own date, else the greatest of its periods. */
   through: string | null;
@@ -467,11 +468,20 @@ export type MoneyPlaceRead = {
   siteUrl: string | null;
 };
 
-/** Every loaded money scope with its periods, dates and site, by scope. */
+/**
+ * Every loaded money scope with its periods, dates and site, by scope. A scope also names the
+ * two-year period that has just begun: until a report or a spending file of it is loaded, it is no
+ * period of the place.
+ */
 export async function moneyPlaces(db: Db | Tx): Promise<MoneyPlaceRead[]> {
   // A few dozen rows, one per money scope: a full read is the plan.
   const rows = await db.execute<MoneyPlaceRead>(
-    sql`select s.scope, s.cycles,
+    sql`select s.scope,
+               array(
+                 select (p ->> 'cycle')::int from jsonb_array_elements(s.periods) p
+                 where p ->> 'summary_through' is not null or p ->> 'spending_through' is not null
+                 order by 1 desc
+               ) as cycles,
                coalesce(s.through::text, (
                  select max(p ->> 'summary_through') from jsonb_array_elements(s.periods) p
                )) as through,
@@ -484,14 +494,16 @@ export async function moneyPlaces(db: Db | Tx): Promise<MoneyPlaceRead[]> {
   return [...rows];
 }
 
-/** How many different people have a person-cycle in each money scope; a scope with none is absent. */
-export async function moneyScopePeople(db: Db | Tx): Promise<ReadonlyMap<string, number>> {
-  // Every row of the table: no index leads with the scope. A caller keeps the answer for a load.
-  const rows = await db.execute<{ scope: string; people: number }>(
-    sql`select scope, count(distinct person_id)::int as people from money_person_cycles group by scope`,
+/** The money scopes that at least one person has a person-cycle in. */
+export async function moneyScopesWithPeople(db: Db | Tx): Promise<ReadonlySet<string>> {
+  // No index leads with the scope, so a scope with nobody costs a full read. A caller keeps the
+  // answer for a load.
+  const rows = await db.execute<{ scope: string }>(
+    sql`select s.scope from money_scopes s
+        where exists (select 1 from money_person_cycles c where c.scope = s.scope)`,
     'objects',
   );
-  return new Map(rows.map((row) => [row.scope, row.people]));
+  return new Set(rows.map((row) => row.scope));
 }
 
 /** The money scopes in which a person has a person-cycle, each once, in text order. */

@@ -14,7 +14,7 @@ import type { MoneyPlace } from './moneyPlace.ts';
 export interface MoneyMethod {
   ruleM: MoneyMethodRuleM;
   thresholds: MoneyMethodThresholds;
-  places: MoneyPlace[];
+  places?: MoneyPlace[];
   platforms: MoneyMethodPlatformsItem[];
   filersByStatus: MoneyMethodFilersByStatusItem[];
   notShown: MoneyMethodNotShownItem[];

@@ -22,11 +22,8 @@ export interface MoneyPlace {
   through: string | null;
   /** @nullable */
   checkedAt: string | null;
-  /**
-   * @minimum 0
-   * @nullable
-   */
-  people: number | null;
+  /** @nullable */
+  linked: boolean | null;
   /** @nullable */
   siteUrl: string | null;
 }

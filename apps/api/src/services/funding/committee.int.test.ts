@@ -20,6 +20,8 @@ import type { FixtureCommittee } from './testing/worked-examples.ts';
 // `Fixture Employer <n>`; no real record. No state here has a campaign money scope.
 
 const WA_URL = 'https://data.wa.gov/resource/zz-fixture.json';
+const WA_PAGE =
+  'https://www.pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/lobbyists/employers';
 const OH_URL = 'https://www2.jlec-olig.state.oh.us/olac/zz-fixture';
 const SPELLING_MARKER = 'ZQXLOBBYISTMARKER';
 const COMMITTEE: FixtureCommittee = { fecId: 'C99030001', name: 'Fixture Lobbying PAC', type: 'Q' };
@@ -126,6 +128,8 @@ describe("a committee's state lobbying", () => {
         year: 2025,
         crossCheck: 'conflict',
         crossCheckCents: 1_250_000,
+        // Read from an API's answer: the state's page stands in its place.
+        sourceUrl: WA_PAGE,
       }),
       expect.objectContaining({
         scope: 'WA',

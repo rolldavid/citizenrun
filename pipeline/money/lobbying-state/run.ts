@@ -5,7 +5,7 @@
 // are money-side only (INV-77): nothing here reads a vote, and no record reads these rows. No name
 // is logged; an official's filed name never leaves memory.
 import { IsoDateSchema } from '@citizenrun/shared';
-import { lobbyingLinkAllowed } from '@citizenrun/shared/kinds';
+import { lobbyingLinkOf } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { StageOutputMismatchError, StageOutputMissingError } from '../../lib/runner.ts';
 import type {
@@ -660,8 +660,9 @@ export async function runStateLobbying(
           official_employment: count('official_employment'),
           official_benefit: count('official_benefit'),
         },
-        rows_not_sendable: built.rows.filter((row) => !lobbyingLinkAllowed(state, row.source_url))
-          .length,
+        rows_not_sendable: built.rows.filter(
+          (row) => lobbyingLinkOf(state, row.source_url) === null,
+        ).length,
         dropped: droppedList(
           report.rowsDropped.map((d) => [d.reason, d.count] as const),
           built.dropped,

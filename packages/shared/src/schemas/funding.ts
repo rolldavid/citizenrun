@@ -361,6 +361,11 @@ const LobbyingYearSchema = z.number().int().min(2000).max(2100);
 export const StateLobbyingLineSchema = z
   .strictObject({
     key: z.string(),
+    /** The state the report was filed with. Only the answer of an older API has no such key. */
+    state: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .optional(),
     kind: z.enum(['official_employment', 'official_benefit']),
     year: LobbyingYearSchema,
     employerName: z.string(),
@@ -584,20 +589,20 @@ export type CommitteeDetail = z.infer<typeof CommitteeDetailSchema>;
 
 /**
  * A place on the method page (E-FND-04): the federal level, each of the 50 states and DC, and each
- * local scope that is loaded. `loaded` has its periods, dates and count of people; a place that is
+ * local scope that is loaded. `loaded` has its periods and dates; a place that is
  * `not_known` or, by a decision, `not_shown` has none of them, and the site to look at instead.
  */
 export const MoneyPlaceSchema = z
   .object({
     ...MoneyScopeViewSchema.shape,
     status: z.enum(['loaded', 'not_known', 'not_shown']),
-    /** The periods loaded, newest first. */
+    /** The periods with a report or a spending file loaded, newest first. */
     cycles: z.array(PeriodSchema),
     /** The last day the loaded reports cover; null when none says. */
     through: DateSchema.nullable(),
     checkedAt: InstantSchema.nullable(),
-    /** How many people have a period here; null where nothing is loaded. */
-    people: CountSchema.nullable(),
+    /** Whether anyone is linked to the place's money; null where it is not known. */
+    linked: z.boolean().nullable(),
     /** The official page the place's campaign money is published on. */
     siteUrl: HttpsUrlSchema.nullable(),
   })
@@ -622,8 +627,11 @@ export const MoneyMethodSchema = z
       shortListSpendingMinCents: CentsSchema,
       typeBreakdownMinBp: CountSchema,
     }),
-    /** Federal first, then the states by name, then the local scopes. */
-    places: z.array(MoneyPlaceSchema),
+    /**
+     * Federal first, then the states by name, then the local scopes. Always sent; only the answer of
+     * an older API has no such key.
+     */
+    places: z.array(MoneyPlaceSchema).optional(),
     platforms: z.array(z.object({ key: z.string(), name: z.string(), basis: z.string() })),
     filersByStatus: z.array(
       z.object({

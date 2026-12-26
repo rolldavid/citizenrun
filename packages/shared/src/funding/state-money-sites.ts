@@ -60,7 +60,7 @@ export const STATE_MONEY_SITES: Readonly<Record<string, string>> = {
 };
 
 /**
- * The states whose campaign money is held back by a decision (L-42), not merely missing: said as
+ * The states whose campaign money is held back by a decision (D-1110), not merely missing: said as
  * not shown while nothing of theirs is loaded.
  */
 export const STATE_MONEY_NOT_SHOWN: readonly string[] = ['NC'];

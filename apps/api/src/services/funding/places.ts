@@ -1,5 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { moneyPlaces, moneyScopePeople, stateNamesOf } from '@citizenrun/db/records';
+import { moneyPlaces, moneyScopesWithPeople, stateNamesOf } from '@citizenrun/db/records';
 import type { MoneyPlaceRead } from '@citizenrun/db/records';
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 import type { MoneyMethod, MoneyPlace } from '@citizenrun/shared';
@@ -7,12 +7,13 @@ import { stateAgencyName } from '@citizenrun/shared/funding';
 import type { SourceCredit } from '@citizenrun/shared/funding';
 import { STATE_MONEY_NOT_SHOWN, STATE_MONEY_SITES } from '@citizenrun/shared/kinds';
 import { fundingShown } from '@citizenrun/shared/record';
-import type { RecordContext } from '@citizenrun/shared/record';
+import { errorClassOf } from '../../lib/process-errors.ts';
+import type { FundingReadContext } from './rows.ts';
 import { FEC_HOSTS, levelOf } from './scopes.ts';
 
 // E-FND-04's `places`: where campaign money is loaded, and, for every state where it is not, the
 // official page to look at instead. Nothing is said of a place that is not stored: its dates,
-// periods and count of people stay empty.
+// periods and whether anyone is linked to it stay empty.
 
 const FEDERAL = 'federal';
 const FEC_DATA_URL = 'https://www.fec.gov/data/';
@@ -20,50 +21,65 @@ const LEVEL_ORDER: readonly MoneyPlace['level'][] = ['federal', 'state', 'local'
 
 /** The money load in force, as the method page names it; null before the first. */
 type LoadInForce = MoneyMethod['loaded'];
-type PeopleCounts = ReadonlyMap<string, number>;
+/** The scopes at least one person is linked to. */
+type Linked = ReadonlySet<string>;
 
-type KeptCounts = { load: string; countedAt: number; counts: Promise<PeopleCounts> };
+type KeptLinked = { load: string; askedAt: number; linked: Promise<Linked> };
 
 /** A merge of two people between two loads is seen after this long. */
-const COUNTS_KEPT_MS = 3_600_000;
-let keptCounts = new WeakMap<Db | Tx, KeptCounts>();
+const LINKED_KEPT_MS = 3_600_000;
+let keptLinked = new WeakMap<Db | Tx, KeptLinked>();
 
 /**
- * How many people each scope has, counted once for each money load: the count reads every
- * person-cycle, and only a load or a merge of two people changes it. Readers at the same time share
- * one count, and a failed one is not kept.
+ * The scopes with people, asked for once for each money load: the question can read every
+ * person-cycle, and only a load or a merge of two people changes the answer. Readers at the same
+ * time share one question, and a failed one is not kept.
  */
-function peopleCounts(
-  db: Db | Tx,
-  load: LoadInForce,
-  now: Date | undefined,
-): Promise<PeopleCounts> {
+function linkedScopes(db: Db | Tx, load: LoadInForce, now: Date | undefined): Promise<Linked> {
   if (load === null || now === undefined) {
-    return moneyScopePeople(db);
+    return moneyScopesWithPeople(db);
   }
   const key = `${load.version}|${load.loadedAt}`;
-  const kept = keptCounts.get(db);
-  if (kept?.load === key && now.getTime() - kept.countedAt < COUNTS_KEPT_MS) {
-    return kept.counts;
+  const kept = keptLinked.get(db);
+  if (kept?.load === key && now.getTime() - kept.askedAt < LINKED_KEPT_MS) {
+    return kept.linked;
   }
-  const entry: KeptCounts = { load: key, countedAt: now.getTime(), counts: moneyScopePeople(db) };
-  keptCounts.set(db, entry);
-  entry.counts.catch(() => {
-    if (keptCounts.get(db) === entry) {
-      keptCounts.delete(db);
+  const entry: KeptLinked = {
+    load: key,
+    askedAt: now.getTime(),
+    linked: moneyScopesWithPeople(db),
+  };
+  keptLinked.set(db, entry);
+  entry.linked.catch(() => {
+    if (keptLinked.get(db) === entry) {
+      keptLinked.delete(db);
     }
   });
-  return entry.counts;
+  return entry.linked;
 }
 
-/** Empties the kept counts of people (tests). */
-export function resetPeopleCounts(): void {
-  keptCounts = new WeakMap<Db | Tx, KeptCounts>();
+/** The same, or null after a failure: one small sentence never costs the reader the money part. */
+async function linkedOrUnknown(
+  db: Db | Tx,
+  ctx: FundingReadContext,
+  load: LoadInForce,
+): Promise<Linked | null> {
+  try {
+    return await linkedScopes(db, load, ctx.now);
+  } catch (error) {
+    ctx.log.warn('funding.places_linked_failed', { errorClass: errorClassOf(error) });
+    return null;
+  }
+}
+
+/** Forgets the kept answers (tests). */
+export function resetLinkedPlaces(): void {
+  keptLinked = new WeakMap<Db | Tx, KeptLinked>();
 }
 
 function loadedPlace(
   row: MoneyPlaceRead,
-  people: PeopleCounts,
+  linked: Linked | null,
   names: ReadonlyMap<string, string>,
   credits: readonly SourceCredit[],
 ): MoneyPlace {
@@ -75,10 +91,10 @@ function loadedPlace(
     name: level === 'state' ? (names.get(row.scope) ?? null) : null,
     system: stateAgencyName(hosts, credits),
     status: 'loaded',
-    cycles: row.cycles.map(Number).sort((a, b) => b - a),
+    cycles: row.cycles.map(Number),
     through: row.through,
     checkedAt: row.checkedAt,
-    people: people.get(row.scope) ?? 0,
+    linked: linked?.has(row.scope) ?? null,
     siteUrl: row.scope === FEDERAL ? FEC_DATA_URL : row.siteUrl,
   };
 }
@@ -93,14 +109,14 @@ const sortWord = (place: MoneyPlace): string => place.name ?? place.scope;
  */
 export async function methodPlaces(
   tx: Db | Tx,
-  ctx: RecordContext,
+  ctx: FundingReadContext,
   load: LoadInForce,
   credits: readonly SourceCredit[] = SOURCE_CREDITS,
 ): Promise<MoneyPlace[]> {
   const states = Object.entries(STATE_MONEY_SITES);
-  const [rows, people, names] = await Promise.all([
+  const [rows, linked, names] = await Promise.all([
     moneyPlaces(tx),
-    peopleCounts(tx, load, ctx.now),
+    linkedOrUnknown(tx, ctx, load),
     stateNamesOf(
       tx,
       states.map(([state]) => state),
@@ -108,7 +124,7 @@ export async function methodPlaces(
   ]);
   const loaded = rows
     .filter((row) => fundingShown(ctx, row.scope))
-    .map((row) => loadedPlace(row, people, names, credits));
+    .map((row) => loadedPlace(row, linked, names, credits));
   const held = new Set(loaded.map((place) => place.scope));
   const missing = states
     .filter(([state]) => !held.has(state))
@@ -121,7 +137,7 @@ export async function methodPlaces(
       cycles: [],
       through: null,
       checkedAt: null,
-      people: null,
+      linked: null,
       siteUrl,
     }));
   return [...loaded, ...missing].sort((a, b) => {

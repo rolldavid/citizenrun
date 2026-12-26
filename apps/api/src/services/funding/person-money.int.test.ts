@@ -34,7 +34,7 @@ import {
 const STATE = 'WA';
 const HOSTS = ['data.example.test'];
 const URLS: Readonly<Record<string, string>> = {
-  WA: 'https://data.wa.gov/resource/zz-fixture.json',
+  WA: 'https://my.pdc.wa.gov/lobbyist/public/-/#/public/l7-report/zz-fixture',
   // Ohio and Maine have no campaign money scope, so no answer of theirs can be asked for by scope.
   OH: 'https://www2.jlec-olig.state.oh.us/olac/zz-fixture',
   ME: 'https://mainelobbying.com/zz-fixture',
@@ -42,6 +42,7 @@ const URLS: Readonly<Record<string, string>> = {
 const SPELLING_MARKER = 'ZQXLOBBYISTMARKER';
 const LINE_KEYS = [
   'key',
+  'state',
   'kind',
   'year',
   'employerName',
@@ -147,6 +148,7 @@ describe("a person's state lobbying lines", () => {
     ]);
     expect(lines[1]).toEqual({
       key: 'lobby:WA:zz-fixture:c-2025',
+      state: 'WA',
       kind: 'official_benefit',
       year: 2025,
       employerName: expect.stringMatching(/^Fixture Employer \d+$/) as unknown,
@@ -182,6 +184,8 @@ describe("a person's state lobbying lines", () => {
     // No campaign money is loaded for the person, and none is made up.
     expect(money).toMatchObject({ scope: 'federal', coverage: 'not_covered', periods: [] });
     expect(keysIn(money.lobbying)).toEqual(['lobby:ME:zz-fixture:b', 'lobby:OH:zz-fixture:a']);
+    // Rows of two states stand together, so each says which state it was reported to.
+    expect(money.lobbying.map((l) => l.state)).toEqual(['ME', 'OH']);
   });
 
   it("a state's rows stand once, in that state's answer when the person has one", async () => {
@@ -211,6 +215,20 @@ describe("a person's state lobbying lines", () => {
     expect(built === 'not_found' ? null : keysIn(built.lobbying)).toEqual([
       'lobby:WA:zz-fixture:wa',
     ]);
+  });
+
+  it("a row read from a data file links to the state's page, and never to the file", async () => {
+    await turnFundingOn(testApp);
+    const person = await official();
+    const file = 'https://prd.tecprd.ethicsefile.com/public/lobby/public/TEC_LA_CSV.zip';
+    await lobbyingRow(person.id, 'TX', 'file', { sourceUrl: file });
+    await lobbyingRow(person.id, 'TX', 'elsewhere', { sourceUrl: 'https://example.org/a.html' });
+    const lines = await linesOf(person.id, { scope: 'TX' });
+    expect(lines.map((l) => [l.key, l.sourceUrl])).toEqual([
+      ['lobby:TX:zz-fixture:file', 'https://www.ethics.texas.gov/data-reports/lobby/'],
+    ]);
+    const logged = testApp.logs.filter((l) => l.parsed['event'] === 'funding.link_invalid');
+    expect(logged.map((l) => l.parsed['key'])).toEqual(['lobby:TX:zz-fixture:elsewhere']);
   });
 
   it('nothing is sent while the lobbying switch is off, loaded campaign money or not', async () => {

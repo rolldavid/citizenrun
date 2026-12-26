@@ -12,7 +12,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { resetPeopleCounts } from './places.ts';
+import { resetLinkedPlaces } from './places.ts';
 import { earlyInMinute, okBody } from './testing/routes.ts';
 import { insertFederalScope, turnFundingOn } from './testing/worked-examples.ts';
 
@@ -23,7 +23,7 @@ import { insertFederalScope, turnFundingOn } from './testing/worked-examples.ts'
 let testApp: TestApp;
 
 beforeEach(async () => {
-  resetPeopleCounts();
+  resetLinkedPlaces();
   testApp = await createTestApp();
   earlyInMinute(testApp);
   await insertFederalScope(testApp.deps.db);
@@ -110,7 +110,7 @@ describe("the method page's donor categories", () => {
 
 describe("the method page's places", () => {
   const placeIn = (method: MoneyMethod, scope: string) =>
-    method.places.find((place) => place.scope === scope);
+    method.places?.find((place) => place.scope === scope);
 
   it('names every state once: loaded with its periods and dates, or not known with its site', async () => {
     const db = testApp.deps.db;
@@ -124,6 +124,10 @@ describe("the method page's places", () => {
       stateSiteUrl: 'https://data.example.test/wa',
       cycles: [2022, 2024],
       currentCycle: 2024,
+      periods: [
+        { cycle: 2022, summary_through: '2022-12-31', spending_through: null },
+        { cycle: 2024, summary_through: null, spending_through: '2024-12-31' },
+      ],
       through: '2024-12-31',
       checkedAt: new Date('2026-11-20T09:00:00.000Z'),
     });
@@ -153,7 +157,7 @@ describe("the method page's places", () => {
     await turnFundingOn(testApp);
 
     const method = await methodOf();
-    const scopes = method.places.map((place) => place.scope);
+    const scopes = (method.places ?? []).map((place) => place.scope);
     expect(new Set(scopes).size).toBe(scopes.length);
     expect(scopes).toHaveLength(1 + 51 + 1); // federal, the states with DC, San Francisco
     expect(scopes[0]).toBe('federal');
@@ -165,7 +169,7 @@ describe("the method page's places", () => {
       system: 'Federal Election Commission',
       status: 'loaded',
       cycles: [2026, 2024],
-      people: 0,
+      linked: false,
       siteUrl: 'https://www.fec.gov/data/',
     });
     expect(placeIn(method, 'WA')).toEqual({
@@ -177,7 +181,7 @@ describe("the method page's places", () => {
       cycles: [2024, 2022],
       through: '2024-12-31',
       checkedAt: '2026-11-20T09:00:00.000Z',
-      people: 2,
+      linked: true,
       siteUrl: 'https://data.example.test/wa',
     });
     expect(placeIn(method, 'CA-SF')).toMatchObject({
@@ -185,10 +189,10 @@ describe("the method page's places", () => {
       name: null,
       status: 'loaded',
       through: null,
-      people: 0,
+      linked: false,
       siteUrl: 'https://data.example.test/sf',
     });
-    // Nothing is loaded for Ohio: no date, no count and no period, and where the state publishes it.
+    // Nothing is loaded for Ohio: no date, no period and nobody, and where the state publishes it.
     expect(placeIn(method, 'OH')).toEqual({
       scope: 'OH',
       level: 'state',
@@ -198,7 +202,7 @@ describe("the method page's places", () => {
       cycles: [],
       through: null,
       checkedAt: null,
-      people: null,
+      linked: null,
       siteUrl: 'https://www.ohiosos.gov/',
     });
   });
@@ -217,12 +221,35 @@ describe("the method page's places", () => {
       stateSiteUrl: 'https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch',
       cycles: [2024],
       currentCycle: 2024,
+      periods: [{ cycle: 2024, summary_through: '2024-12-31', spending_through: null }],
     });
     await turnFundingOn(testApp);
     expect(placeIn(await methodOf(), 'NC')).toMatchObject({ status: 'loaded', cycles: [2024] });
   });
 
-  it('the people of a place are counted once for each load, and again after an hour', async () => {
+  it('a period with nothing loaded for it is not listed: the first load of January 2027', async () => {
+    const { db, clock } = testApp.deps;
+    clock.set(new Date('2027-01-04T12:00:00.000Z'));
+    // The new two-year period stands in the scope from its first day, before any report of it.
+    await db.execute(sql`delete from money_scopes`);
+    await insertMoneyScope(db, {
+      cycles: [2024, 2026, 2028],
+      currentCycle: 2028,
+      periods: [
+        { cycle: 2024, summary_through: '2024-12-31', spending_through: '2024-12-31' },
+        { cycle: 2026, summary_through: '2026-11-23', spending_through: '2027-01-03' },
+        { cycle: 2028, summary_through: null, spending_through: null },
+      ],
+    });
+    await turnFundingOn(testApp);
+    expect(placeIn(await methodOf(), 'federal')).toMatchObject({
+      status: 'loaded',
+      cycles: [2026, 2024],
+      through: '2026-11-23',
+    });
+  });
+
+  it('whether anyone is linked to a place is asked once for each load, and again after an hour', async () => {
     const { db, clock } = testApp.deps;
     await turnFundingOn(testApp);
     const load = (version: string, minutes: number) =>
@@ -232,26 +259,48 @@ describe("the method page's places", () => {
         status: 'loaded',
         loadedAt: new Date(clock.now().getTime() + minutes * 60_000),
       });
-    const people = async (): Promise<number | null | undefined> =>
-      placeIn(await methodOf(), 'federal')?.people;
+    const linked = async (): Promise<boolean | null | undefined> =>
+      placeIn(await methodOf(), 'federal')?.linked;
     await load('zz-first', 0);
-    await insertMoneyPersonCycle(db);
-    expect(await people()).toBe(1);
+    expect(await linked()).toBe(false);
 
-    // Without a load the count stands: the rows are not read for each reader.
+    // Without a load the answer stands: the rows are not read for each reader.
     await insertMoneyPersonCycle(db);
     clock.advance(60_000);
-    expect(await people()).toBe(1);
+    expect(await linked()).toBe(false);
 
     // A load is seen by the first reader after it.
     await load('zz-second', 1);
-    expect(await people()).toBe(2);
+    expect(await linked()).toBe(true);
 
-    // Two people merged between two loads are seen within the hour.
-    await insertMoneyPersonCycle(db);
+    // What changed between two loads is seen within the hour.
+    await db.execute(sql`delete from money_person_cycles`);
     clock.advance(59 * 60_000);
-    expect(await people()).toBe(2);
+    expect(await linked()).toBe(true);
     clock.advance(60_000);
-    expect(await people()).toBe(3);
+    expect(await linked()).toBe(false);
+  });
+
+  it('a failure there says nothing of the people, and the rest of the money part stands', async () => {
+    const { db } = testApp.deps;
+    await turnFundingOn(testApp);
+    await insertDataBundle(db, { kind: 'money', version: 'zz-load', status: 'loaded' });
+    await insertMoneyPersonCycle(db);
+    await db.execute(sql`alter table money_person_cycles rename to money_person_cycles_away`);
+    try {
+      expect(placeIn(await methodOf(), 'federal')).toMatchObject({
+        status: 'loaded',
+        cycles: [2026, 2024],
+        linked: null,
+      });
+      const logged = testApp.logs.filter(
+        (l) => l.parsed['event'] === 'funding.places_linked_failed',
+      );
+      expect(logged).toHaveLength(1);
+    } finally {
+      await db.execute(sql`alter table money_person_cycles_away rename to money_person_cycles`);
+    }
+    // A failure is not kept: the next reader asks again.
+    expect(placeIn(await methodOf(), 'federal')?.linked).toBe(true);
   });
 });

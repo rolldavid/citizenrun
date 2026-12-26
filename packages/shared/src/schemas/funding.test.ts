@@ -17,6 +17,7 @@ import {
   TotalsCheckSchema,
 } from './funding.ts';
 import { TrackRecordFundingSchema } from './race-money.ts';
+import { RecordPageDataSchema } from './record-page-data.ts';
 import type {
   CommitteeDetail,
   CommitteeStateLobbying,
@@ -356,7 +357,34 @@ describe('funding shapes', () => {
       loaded: null,
       donorCategories: null,
     };
+    // An older API sends no places: its answer is read all the same, with none made up.
     expect(funding.MoneyMethodSchema.parse(method)).toEqual(method);
+    const page = {
+      v: 1,
+      route: 'how_we_count',
+      params: {},
+      mode: 'placeholder',
+      data: { money: method, rubric: null },
+    };
+    expect(RecordPageDataSchema.parse(page)).toEqual(page);
+    const place = {
+      scope: 'WA',
+      level: 'state',
+      name: 'Fixture WA',
+      system: null,
+      status: 'loaded',
+      cycles: [2026, 2024],
+      through: '2026-10-31',
+      checkedAt: '2026-11-20T09:00:00.000Z',
+      linked: null,
+      siteUrl: 'https://money.example.org/',
+    };
+    const withPlaces = { ...method, places: [place] };
+    expect(funding.MoneyMethodSchema.parse(withPlaces)).toEqual(withPlaces);
+    expect(
+      funding.MoneyMethodSchema.safeParse({ ...method, places: [{ ...place, status: 'x' }] })
+        .success,
+    ).toBe(false);
     const withScheme = {
       ...method,
       donorCategories: {
@@ -793,6 +821,7 @@ describe('topic lists', () => {
 
 const LOBBYING_LINE: StateLobbyingLine = {
   key: 'lobby:ZZ:zz-fixture:1',
+  state: 'ZZ',
   kind: 'official_employment',
   year: 2025,
   employerName: 'Fixture Employer 1',
@@ -823,6 +852,10 @@ const EMPLOYER_YEAR: CommitteeStateLobbying = {
 describe('state lobbying shapes', () => {
   it("an official's lobbying line parses and refuses an unknown key", () => {
     expect(StateLobbyingLineSchema.parse(LOBBYING_LINE)).toEqual(LOBBYING_LINE);
+    // An older API does not say which state: its line is read all the same.
+    const older: Partial<StateLobbyingLine> = { ...LOBBYING_LINE };
+    delete older.state;
+    expect(StateLobbyingLineSchema.parse(older)).toEqual(older);
     const withSpellings = { ...LOBBYING_LINE, employerNamesAsFiled: ['FIXTURE EMPLOYER 1'] };
     expect(StateLobbyingLineSchema.safeParse(withSpellings).success).toBe(false);
     expect(

@@ -8473,7 +8473,6 @@
         "required": [
           "ruleM",
           "thresholds",
-          "places",
           "platforms",
           "filersByStatus",
           "notShown",
@@ -8860,12 +8859,11 @@
             ],
             "format": "date-time"
           },
-          "people": {
+          "linked": {
             "type": [
-              "integer",
+              "boolean",
               "null"
-            ],
-            "minimum": 0
+            ]
           },
           "siteUrl": {
             "type": [
@@ -8883,7 +8881,7 @@
           "cycles",
           "through",
           "checkedAt",
-          "people",
+          "linked",
           "siteUrl"
         ]
       },
@@ -20559,6 +20557,10 @@
         "properties": {
           "key": {
             "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
           },
           "kind": {
             "type": "string",

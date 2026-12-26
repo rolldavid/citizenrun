@@ -2,15 +2,15 @@ import type { Db, Tx } from '@citizenrun/db';
 import { stateLobbyingForEntity, stateLobbyingForPerson } from '@citizenrun/db/records';
 import type { StateLobbyingRead } from '@citizenrun/db/records';
 import type { CommitteeStateLobbying, RenderedLine, StateLobbyingLine } from '@citizenrun/shared';
-import { lobbyingLinkAllowed } from '@citizenrun/shared/kinds';
+import { lobbyingLinkOf } from '@citizenrun/shared/kinds';
 import { line, lobbyingShown } from '@citizenrun/shared/record';
 import type { FundingReadContext } from './rows.ts';
 
 // The state lobbying lines of the money API (D-942): `PersonMoney.lobbying` (E-FND-01) and
 // `CommitteeDetail.stateLobbying` (E-FND-03). Facts about the filing only: the reviewed employer's
 // display name, never a filed spelling, a lobbyist or a firm (INV-75), and no vote (INV-77).
-// One rule for all states: the rows show with their own switch (`lobbyingShown`) and a link on the
-// state's own list of hosts, whether or not the state's campaign money is loaded.
+// One rule for all states: the rows show with their own switch (`lobbyingShown`) and a link a reader
+// can read (`lobbyingLinkOf`), whether or not the state's campaign money is loaded.
 
 const OFFICIAL_KINDS = ['official_employment', 'official_benefit'] as const;
 const BENEFIT_KINDS = ['employment', 'entertainment', 'gift', 'travel', 'other'] as const;
@@ -21,16 +21,20 @@ function oneOf<T extends string>(value: string | null, options: readonly T[]): v
 }
 
 /**
- * The rows whose link is on their state's own list of official hosts (L-money-links); every other
- * row is left out and logged with its key only.
+ * The rows, each with the address its link leads to: its own, or its state's page in place of a data
+ * file (L-money-links). A row with neither is left out and logged with its key only.
  */
-function withShownLink(ctx: FundingReadContext, rows: readonly StateLobbyingRead[]) {
-  return rows.filter((row) => {
-    if (lobbyingLinkAllowed(row.scope, row.sourceUrl)) {
-      return true;
+function withShownLink(
+  ctx: FundingReadContext,
+  rows: readonly StateLobbyingRead[],
+): StateLobbyingRead[] {
+  return rows.flatMap((row) => {
+    const sourceUrl = lobbyingLinkOf(row.scope, row.sourceUrl);
+    if (sourceUrl !== null) {
+      return [{ ...row, sourceUrl }];
     }
     ctx.log.warn('funding.link_invalid', { key: row.key, parts: 'lobbying:source_url' });
-    return false;
+    return [];
   });
 }
 
@@ -62,6 +66,7 @@ export function lobbyingLineOf(
   }
   return {
     key: row.key,
+    state: row.scope,
     kind: row.kind,
     year: row.year,
     employerName: row.employerName,
