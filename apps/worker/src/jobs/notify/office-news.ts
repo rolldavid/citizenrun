@@ -1,9 +1,17 @@
 import { loadNicknamePairs, officeTodaySql, personTakenDown } from '@citizenrun/db';
-import type { Db, NotificationRowInput, Tx } from '@citizenrun/db';
-import { FALLBACK_TIME_ZONE, localDateTimeIn, nameKey, nicknameHit } from '@citizenrun/shared';
+import type { Db, Tx } from '@citizenrun/db';
+import { FALLBACK_TIME_ZONE, localDateTimeIn } from '@citizenrun/shared';
 import type { NicknamePairs } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import {
+  MAX_MERGE_HOPS,
+  NEWS_MAX_AGE_DAYS,
+  hasTellableStart,
+  newHoldersOf,
+  rowsBefore,
+} from './new-holders.ts';
+import type { Baseline, Contest, HolderRow, PersonRow } from './new-holders.ts';
 
 // The news of a full load (J-notify.event, `office_news`): the election days whose results it
 // certified and the offices whose holder it changed, read from what the load recorded
@@ -14,19 +22,8 @@ import type { SQL } from 'drizzle-orm';
 // Every rule here errs on the side of no notice: a value that may be a correction, a renamed
 // person, or the day of our own read is not news.
 
-/** Older news is not told: the day of the election, or the holder's first day (days). */
-export const NEWS_MAX_AGE_DAYS = 60;
-
-/** The offices one load tells of, for each type; the newest first, and the rest are left out. */
-export const NEWS_OFFICES_MAX = 500;
-
-/** The notices of one type a person gets from one load, however many offices they follow. */
-export const NEWS_PER_PERSON_MAX = 5;
-
-/** The survivor of a merged person is at most this many steps away (PersonSummary). */
-const MAX_MERGE_HOPS = 5;
-
-const DAY_MS = 86_400_000;
+/** The offices whose holders are read at once. */
+const HOLDER_OFFICES_PER_READ = 2000;
 
 /** One office's certified results of one election day. */
 export type CertifiedResult = { officeId: string; electionDate: string };
@@ -34,25 +31,16 @@ export type CertifiedResult = { officeId: string; electionDate: string };
 /** The newest holder of one office, their first day, and how many more took a seat with them. */
 export type NewHolder = { officeId: string; personId: string; since: string; moreCount: number };
 
-export type OfficeNews<T> = { news: T[]; leftOut: number };
-
-function capped<T>(rows: T[]): OfficeNews<T> {
-  return {
-    news: rows.slice(0, NEWS_OFFICES_MAX),
-    leftOut: Math.max(0, rows.length - NEWS_OFFICES_MAX),
-  };
-}
-
 /** The office has a follower whose account is active. */
 function followed(officeId: SQL): SQL {
   return sql`exists (select 1 from follows f join users u on u.id = f.follower_id and u.status = 'active'
                      where f.target_type = 'office' and f.target_id = ${officeId})`;
 }
 
-/** The first change the bundle recorded in `table`: what stood before the load is before this one. */
-function firstChange(bundleId: string, table: 'offices' | 'officeholders' | 'results'): SQL {
+/** The first change of a result the bundle recorded: what stood before the load is before this one. */
+function firstResultChange(bundleId: string): SQL {
   return sql`(select min(id) from bundle_changes
-              where bundle_id = ${bundleId}::uuid and table_name = ${table})`;
+              where bundle_id = ${bundleId}::uuid and table_name = 'results')`;
 }
 
 /** The office was not there, or was retired, before the load: nothing about it has changed since. */
@@ -92,7 +80,7 @@ export async function editionBefore(db: Db | Tx, bundleId: string): Promise<Date
 export async function readCertifiedResults(
   db: Db | Tx,
   input: { bundleId: string; now: Date },
-): Promise<OfficeNews<CertifiedResult>> {
+): Promise<CertifiedResult[]> {
   const today = officeTodaySql(sql`j.timezone`, input.now);
   // index: bundle_changes_bundle, bundle_changes_pkey, results_pkey, results_contest_key,
   // offices_pkey, office_types_pkey, jurisdictions_pkey, follows_target, users_pkey
@@ -101,7 +89,7 @@ export async function readCertifiedResults(
           select distinct (c.row_key ->> 'id')::uuid as id,
                  bool_or(c.bundle_id = ${input.bundleId}::uuid) as mine
           from bundle_changes c
-          where c.table_name = 'results' and c.id >= ${firstChange(input.bundleId, 'results')}
+          where c.table_name = 'results' and c.id >= ${firstResultChange(input.bundleId)}
             and (c.op = 'insert' or (c.op = 'update' and c.before -> 'certified' = 'false'::jsonb))
           group by 1
         ),
@@ -118,239 +106,206 @@ export async function readCertifiedResults(
             and ${followed(sql`o.id`)}
             and not ${officeIsNew(input.bundleId, sql`o.id`)}
         ),
+        standing as materialized (   -- certified before this load; joined once, never per office
+          select e.office_id, e.election_date, e.kind, e.party
+          from results e left join recent on recent.id = e.id
+          where e.certified and recent.id is null
+        ),
         covered as materialized (
-          select g.state, g.level
-          from (select distinct state, level from fresh) g
-          where exists (
-            select 1 from offices eo
-            join office_types et on et.id = eo.office_type_id and et.level = g.level
-            join results e on e.office_id = eo.id and e.certified
-            where eo.state = g.state and not exists (select 1 from recent x where x.id = e.id))
+          select distinct eo.state, et.level
+          from standing s
+          join offices eo on eo.id = s.office_id
+          join office_types et on et.id = eo.office_type_id
+        ),
+        settled as materialized (   -- the day was told of, or is a corrected one
+          select distinct f.office_id, f.election_date
+          from fresh f
+          join standing s on s.office_id = f.office_id
+          where s.election_date = f.election_date
+             or (s.kind = f.kind and s.party is not distinct from f.party
+                 and abs(f.election_date - s.election_date) <= ${NEWS_MAX_AGE_DAYS}::int)
         )
-        select f.office_id, f.election_date::text as election_date
+        select distinct f.office_id, f.election_date::text as election_date
         from fresh f
         join covered on covered.state = f.state and covered.level = f.level
-        group by f.office_id, f.election_date
-        having not exists (
-          select 1 from results e
-          where e.office_id = f.office_id and e.certified
-            and not exists (select 1 from recent x where x.id = e.id)
-            and (e.election_date = f.election_date
-                 or exists (select 1 from fresh g
-                            where g.office_id = f.office_id and g.election_date = f.election_date
-                              and g.kind = e.kind and g.party is not distinct from e.party
-                              and abs(g.election_date - e.election_date) <= ${NEWS_MAX_AGE_DAYS}::int)))
-        order by f.election_date desc, f.office_id`,
+        left join settled on settled.office_id = f.office_id
+                         and settled.election_date = f.election_date
+        where settled.office_id is null
+        order by election_date desc, f.office_id`,
     'objects',
   );
-  return capped(rows.map((row) => ({ officeId: row.office_id, electionDate: row.election_date })));
+  return rows.map((row) => ({ officeId: row.office_id, electionDate: row.election_date }));
 }
 
-/** A holder's row, live or as it stood before the load. */
-type HolderRow = {
+/** The news of one load: what its holders are read with. */
+type HolderNews = { bundleId: string; now: Date };
+
+type HolderOffice = {
   id: string;
-  office_id: string;
-  person_id: string;
-  since: string | null;
-  until: string | null;
-  term_ended_on: string | null;
-  field_meta: unknown;
+  timezone: string;
+  /** Null when no source states them. */
+  seats: number | null;
+  /** The seats a source calls vacant now. */
+  vacant: number | null;
 };
 
-type HolderChange = {
+/** One change of a holder's row; `before` is whole when the row was deleted. */
+type HolderHistory = {
+  id: number;
+  bundleId: string;
   row_id: string;
   op: string;
   before: Partial<HolderRow> | null;
 };
 
-type HolderOffice = { id: string; timezone: string | null };
-
-type PersonRow = {
-  id: string;
-  merged_into: string | null;
-  first_name: string | null;
-  last_name: string | null;
-  /** The person has a page: not retired, not on a roster only, not taken down. */
-  shown: boolean;
+/** A load whose changes are still on file. */
+type LoadOnFile = {
+  /** Its first change of an office or a holder; null when it changed none. */
+  first: number | null;
+  /** When the edition before it was loaded; null when it was the first one. */
+  previousLoad: Date | null;
 };
 
-/** The proof of a holder's first day, read from `field_meta.since`. */
-type SinceProof = { checkedAt: Date };
-
-function entryOf(meta: unknown, key: string): Record<string, unknown> | null {
-  if (typeof meta !== 'object' || meta === null) {
-    return null;
-  }
-  const entry = (meta as Record<string, unknown>)[key];
-  return typeof entry === 'object' && entry !== null ? (entry as Record<string, unknown>) : null;
-}
-
-function disputed(entry: Record<string, unknown> | null): boolean {
-  return Array.isArray(entry?.['conflict']) && entry['conflict'].length > 0;
-}
-
-// A first day counts only when a page states it: worked out, unsure or disputed, it is not news. A
-// name the sources differ on is not told either.
-function sinceProof(meta: unknown): SinceProof | null {
-  const since = entryOf(meta, 'since');
-  const checkedAt =
-    typeof since?.['checked_at'] === 'string' ? new Date(since['checked_at']) : null;
-  if (
-    since === null ||
-    checkedAt === null ||
-    Number.isNaN(checkedAt.getTime()) ||
-    typeof since['source_url'] !== 'string' ||
-    since['confidence'] === 'low' ||
-    since['derived'] !== undefined ||
-    disputed(since) ||
-    disputed(entryOf(meta, 'person'))
-  ) {
-    return null;
-  }
-  return { checkedAt };
-}
-
-function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
-}
-
-/** The rows as they stood before the first of `changes`: each change undone, the newest first. */
-export function rowsBefore(
-  live: readonly HolderRow[],
-  changes: readonly HolderChange[],
-): HolderRow[] {
-  const rows = new Map<string, HolderRow | null>(live.map((row) => [row.id, row]));
-  for (const change of changes) {
-    const row = rows.get(change.row_id) ?? null;
-    if (change.op === 'insert') {
-      rows.set(change.row_id, null);
-    } else if (change.op === 'delete') {
-      rows.set(change.row_id, { ...(change.before as HolderRow), id: change.row_id });
-    } else if (row !== null) {
-      rows.set(change.row_id, { ...row, ...change.before });
-    }
-  }
-  return [...rows.values()].filter((row) => row !== null);
-}
-
-type Named = Pick<PersonRow, 'first_name' | 'last_name'>;
-
-/**
- * Whether two people of one office may be one person under two spellings: the same last name with
- * the same first name, a nickname or an initial of it. `renamed` also takes the same first name with
- * another last name, as after a marriage.
- */
-export function mayBeSamePerson(
-  a: Named,
-  b: Named,
-  pairs: NicknamePairs,
-  renamed: boolean,
-): boolean {
-  const firstA = nameKey(a.first_name, null);
-  const firstB = nameKey(b.first_name, null);
-  const lastA = nameKey(null, a.last_name);
-  const lastB = nameKey(null, b.last_name);
-  if (firstA === null || firstB === null || lastA === null || lastB === null) {
-    return true; // Names that cannot be compared are never told apart.
-  }
-  const sameFirst = firstA === firstB;
-  if (lastA !== lastB) {
-    return sameFirst && renamed;
-  }
-  const initial =
-    (firstA.length === 1 || firstB.length === 1) && firstA.charAt(0) === firstB.charAt(0);
-  return sameFirst || initial || nicknameHit(a.first_name, b.first_name, null, null, pairs);
-}
-
-/** The new holders of one office, newest first day first; empty when nothing here is surely news. */
-export function newHoldersOf(input: {
-  today: string;
-  /** The office's day when the edition before was loaded: a first day after it had not come. */
-  knownThrough: string;
-  timezone: string;
-  live: readonly HolderRow[];
-  before: readonly HolderRow[];
-  people: ReadonlyMap<string, PersonRow>;
+/** What every office is read with. */
+type HolderContext = {
+  input: HolderNews;
+  loads: ReadonlyMap<string, LoadOnFile>;
+  /** The changes of the vacant seats of an office, the oldest first. */
+  vacancies: ReadonlyMap<string, { id: number; vacant: number | null }[]>;
   pairs: NicknamePairs;
-}): { personId: string; since: string }[] {
-  const { today, knownThrough, timezone, people, pairs } = input;
-  const personOf = (id: string): PersonRow | null => {
-    let person = people.get(id) ?? null;
-    for (let hop = 0; person !== null && person.merged_into !== null; hop += 1) {
-      person = hop < MAX_MERGE_HOPS ? (people.get(person.merged_into) ?? null) : null;
-    }
-    return person;
-  };
-  const isCurrent = (row: HolderRow, day: string): boolean =>
-    row.until === null &&
-    (row.since === null || row.since <= day) &&
-    (row.term_ended_on === null || row.term_ended_on >= day);
+};
 
-  // An office with no holder on file before: its first load, not a change.
-  const known = input.before.filter((row) => row.since === null || row.since <= knownThrough);
-  if (known.length === 0) {
-    return [];
-  }
-  const now = input.live.filter((row) => isCurrent(row, today));
-  const nowIds = new Set(now.map((row) => personOf(row.person_id)?.id));
-  const found = new Map<string, string>();
-  for (const row of now) {
-    const { since } = row;
-    const person = personOf(row.person_id);
-    const proof = sinceProof(row.field_meta);
-    if (since === null || person === null || !person.shown || proof === null) {
-      continue;
-    }
-    if (daysBetween(since, today) > NEWS_MAX_AGE_DAYS) {
-      continue;
-    }
-    // A first day that is the day of our own read may be that read, not the day they took office.
-    if (
-      since === localDateTimeIn(timezone, proof.checkedAt).date ||
-      since === proof.checkedAt.toISOString().slice(0, 10)
-    ) {
-      continue;
-    }
-    const wasKnown = known.some((old) => {
-      const other = personOf(old.person_id);
-      if (other === null) {
-        return true;
-      }
-      const left = old.until ?? old.term_ended_on;
-      const recent = left === null || daysBetween(left, since) <= NEWS_MAX_AGE_DAYS;
-      if (!recent) {
-        return false; // Someone who left long ago, and may be back.
-      }
-      const gone = !nowIds.has(other.id);
-      return (
-        other.id === person.id ||
-        mayBeSamePerson(other, person, pairs, gone) ||
-        // A holder who began as late or later and is gone was a mistake, now corrected.
-        (gone && old.since !== null && old.since >= since)
-      );
-    });
-    if (!wasKnown && (found.get(person.id) ?? '') < since) {
-      found.set(person.id, since);
-    }
-  }
-  return [...found]
-    .map(([personId, since]) => ({ personId, since }))
-    .sort((a, b) =>
-      a.since === b.since ? (a.personId < b.personId ? -1 : 1) : a.since < b.since ? 1 : -1,
-    );
-}
-
-function rowsByOffice(rows: readonly HolderRow[]): ReadonlyMap<string, HolderRow[]> {
-  const out = new Map<string, HolderRow[]>();
+/** The rows by `key`, each list in the order of `rows`. */
+export function groupBy<T>(rows: readonly T[], key: (row: T) => string): ReadonlyMap<string, T[]> {
+  const out = new Map<string, T[]>();
   for (const row of rows) {
-    const known = out.get(row.office_id);
+    const known = out.get(key(row));
     if (known === undefined) {
-      out.set(row.office_id, [row]);
+      out.set(key(row), [row]);
     } else {
       known.push(row);
     }
   }
   return out;
+}
+
+/** The followed offices with a holder whose first day is news by its age, neither retired nor new. */
+async function readHolderOffices(db: Db | Tx, input: HolderNews): Promise<HolderOffice[]> {
+  const today = officeTodaySql(sql`j.timezone`, input.now);
+  // index: officeholders_office, offices_pkey, jurisdictions_pkey, bundle_changes_bundle,
+  // follows_target, users_pkey
+  const rows = await db.execute<Omit<HolderOffice, 'timezone'> & { timezone: string | null }>(
+    sql`select o.id, j.timezone, case when o.seats_known then o.seats end as seats,
+               o.vacant_seats_up_next as vacant
+        from offices o
+        join jurisdictions j on j.id = o.jurisdiction_id and j.retired_at is null
+        where o.retired_at is null
+          and o.id in (select h.office_id from officeholders h
+                       where h.until is null and h.since <= ${today}
+                         and h.since >= ${today} - ${NEWS_MAX_AGE_DAYS}::int)
+          and ${followed(sql`o.id`)}
+          and not ${officeIsNew(input.bundleId, sql`o.id`)}
+        order by o.id`,
+    'objects',
+  );
+  return rows.map((row) => ({ ...row, timezone: row.timezone ?? FALLBACK_TIME_ZONE }));
+}
+
+/** The full loads whose changes are on file, by bundle. */
+async function readLoads(db: Db | Tx): Promise<ReadonlyMap<string, LoadOnFile>> {
+  // index: data_bundles_loaded, bundle_changes_bundle
+  const rows = await db.execute<{
+    id: string;
+    first: string | null;
+    previous: string | Date | null;
+  }>(
+    sql`select b.id, c.first::text as first,
+               (select max(e.loaded_at) from data_bundles e
+                where e.kind = 'full' and e.loaded_at < b.loaded_at and e.id <> b.id
+                  and e.version not like 'sample-%') as previous
+        from data_bundles b
+        left join lateral (select min(x.id) as first from bundle_changes x
+                           where x.bundle_id = b.id
+                             and x.table_name in ('offices', 'officeholders')) c on true
+        where b.kind = 'full' and b.changes_purged_at is null`,
+    'objects',
+  );
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      {
+        first: row.first === null ? null : Number(row.first),
+        previousLoad: row.previous === null ? null : new Date(row.previous),
+      },
+    ]),
+  );
+}
+
+/** What the loads on file changed in the vacant seats a source states, by office. */
+async function readVacancyChanges(
+  db: Db | Tx,
+  bundleIds: readonly string[],
+): Promise<HolderContext['vacancies']> {
+  // index: bundle_changes_bundle
+  const rows = await db.execute<{ id: string; office_id: string; vacant: number | null }>(
+    sql`select c.id::text as id, c.row_key ->> 'id' as office_id,
+               (c.before ->> 'vacant_seats_up_next')::int as vacant
+        from bundle_changes c
+        where c.bundle_id = any(${sql.param([...bundleIds])}::uuid[]) and c.table_name = 'offices'
+          and c.op = 'update' and c.before ? 'vacant_seats_up_next'
+        order by c.id`,
+    'objects',
+  );
+  return groupBy(
+    rows.map((row) => ({ id: Number(row.id), office: row.office_id, vacant: row.vacant })),
+    (row) => row.office,
+  );
+}
+
+/** The holders' rows of these offices as they stand now. */
+async function readHolders(db: Db | Tx, officeIds: readonly string[]): Promise<HolderRow[]> {
+  // index: officeholders_office
+  return db.execute<HolderRow>(
+    sql`select h.id, h.office_id, h.person_id, h.seat_label, h.since::text as since,
+               h.until::text as until, h.term_end::text as term_end,
+               h.term_ended_on::text as term_ended_on, h.field_meta
+        from officeholders h where h.office_id = any(${sql.param([...officeIds])}::uuid[])`,
+    'objects',
+  );
+}
+
+/** What the loads on file changed in the holders of these offices, by office, the newest change first. */
+async function readHolderChanges(
+  db: Db | Tx,
+  input: {
+    bundleIds: readonly string[];
+    officeIds: readonly string[];
+    live: readonly HolderRow[];
+  },
+): Promise<ReadonlyMap<string, HolderHistory[]>> {
+  // index: bundle_changes_bundle. A deleted row was recorded whole, so it names its office.
+  const rows = await db.execute<{
+    id: string;
+    bundle_id: string;
+    row_id: string;
+    op: string;
+    before: Partial<HolderRow> | null;
+  }>(
+    sql`select c.id::text as id, c.bundle_id, c.row_key ->> 'id' as row_id, c.op, c.before
+        from bundle_changes c
+        where c.bundle_id = any(${sql.param([...input.bundleIds])}::uuid[])
+          and c.table_name = 'officeholders'
+          and case when c.op = 'delete'
+                   then c.before ->> 'office_id' = any(${sql.param([...input.officeIds])}::text[])
+                   else c.row_key ->> 'id' = any(${sql.param(input.live.map((row) => row.id))}::text[]) end
+        order by c.id desc`,
+    'objects',
+  );
+  const officeOf = new Map(input.live.map((row) => [row.id, row.office_id]));
+  return groupBy(
+    rows.map(({ bundle_id: bundleId, ...row }) => ({ ...row, id: Number(row.id), bundleId })),
+    (row) => row.before?.office_id ?? officeOf.get(row.row_id) ?? '',
+  );
 }
 
 /** Every person of `ids`, and those they were merged into. */
@@ -365,7 +320,7 @@ async function readPeople(
           union
           select p.merged_into, c.hops + 1 from chain c join people p on p.id = c.id
           where p.merged_into is not null and c.hops < ${MAX_MERGE_HOPS}::int)
-        select p.id, p.merged_into, p.first_name, p.last_name,
+        select p.id, p.merged_into, p.first_name, p.middle_name, p.last_name, p.suffix,
                p.retired_at is null and not p.roster_only and not ${personTakenDown(sql`p.id`)} as shown
         from people p where p.id in (select id from chain)`,
     'objects',
@@ -373,102 +328,145 @@ async function readPeople(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-/**
- * The offices whose holder the bundle changed, newest first day first, with the person to name. Only
- * offices that somebody follows, that are neither retired nor new, and that had a holder on file
- * before; what makes a holder new is `newHoldersOf`.
- */
-export async function readNewHolders(
+/** The election days of these offices with the certified winners of each; a primary seats nobody. */
+async function readContests(
   db: Db | Tx,
-  input: { bundleId: string; now: Date; previousLoad: Date },
-): Promise<OfficeNews<NewHolder>> {
-  const today = officeTodaySql(sql`j.timezone`, input.now);
-  // index: officeholders_office, offices_pkey, jurisdictions_pkey, bundle_changes_bundle,
-  // follows_target, users_pkey
-  const offices = await db.execute<HolderOffice>(
-    sql`select o.id, j.timezone
-        from offices o
-        join jurisdictions j on j.id = o.jurisdiction_id and j.retired_at is null
-        where o.retired_at is null
-          and o.id in (select h.office_id from officeholders h
-                       where h.until is null and h.since <= ${today}
-                         and h.since >= ${today} - ${NEWS_MAX_AGE_DAYS}::int)
-          and ${followed(sql`o.id`)}
-          and not ${officeIsNew(input.bundleId, sql`o.id`)}
-        order by o.id`,
+  officeIds: readonly string[],
+): Promise<ReadonlyMap<string, Contest[]>> {
+  // index: results_contest_key
+  const rows = await db.execute<{ office_id: string; held_on: string; winners: string[] | null }>(
+    sql`select r.office_id, r.election_date::text as held_on,
+               array_agg(e ->> 'name') filter (where r.certified and e -> 'winner' = 'true'::jsonb) as winners
+        from results r
+        left join lateral jsonb_array_elements(
+          case when jsonb_typeof(r.candidates) = 'array' then r.candidates else '[]'::jsonb end) e on true
+        where r.office_id = any(${sql.param([...officeIds])}::uuid[])
+          and r.kind in ('general', 'general_runoff', 'special')
+        group by r.office_id, r.election_date`,
     'objects',
   );
-  if (offices.length === 0) {
-    return { news: [], leftOut: 0 };
+  return groupBy(
+    rows.map((row) => ({ office: row.office_id, heldOn: row.held_on, winners: row.winners })),
+    (row) => row.office,
+  );
+}
+
+/** The rows and the vacant seats of an office before one load; null when that load was the first. */
+function baselineOf(
+  office: HolderOffice,
+  load: LoadOnFile,
+  rows: { live: readonly HolderRow[]; history: readonly HolderHistory[] },
+  vacancies: readonly { id: number; vacant: number | null }[],
+): Baseline | null {
+  const { first, previousLoad } = load;
+  if (previousLoad === null) {
+    return null;
   }
-  const officeIds = sql.param(offices.map((office) => office.id));
-  // index: officeholders_office
-  const live = await db.execute<HolderRow>(
-    sql`select h.id, h.office_id, h.person_id, h.since::text as since, h.until::text as until,
-               h.term_ended_on::text as term_ended_on, h.field_meta
-        from officeholders h where h.office_id = any(${officeIds}::uuid[])`,
-    'objects',
+  // A load that changed no office and no holder leaves nothing to undo.
+  const undone = first === null ? [] : rows.history.filter((change) => change.id >= first);
+  const vacancy = first === null ? undefined : vacancies.find((change) => change.id >= first);
+  return {
+    rows: rowsBefore(rows.live, undone),
+    knownThrough: localDateTimeIn(office.timezone, previousLoad).date,
+    vacant: vacancy === undefined ? office.vacant : vacancy.vacant,
+  };
+}
+
+/** The new holders of some offices; what makes a holder new is `newHoldersOf`. */
+async function newHoldersIn(
+  db: Db | Tx,
+  offices: readonly HolderOffice[],
+  { input, loads, vacancies, pairs }: HolderContext,
+): Promise<NewHolder[]> {
+  const load = loads.get(input.bundleId);
+  if (load === undefined) {
+    return [];
+  }
+  const all = groupBy(
+    await readHolders(
+      db,
+      offices.map((office) => office.id),
+    ),
+    (row) => row.office_id,
   );
-  // A load that wrote no holder has no first change, and then nothing is undone.
-  // index: bundle_changes_pkey, bundle_changes_bundle
-  const changes = await db.execute<HolderChange & { office_id: string | null }>(
-    sql`select c.row_key ->> 'id' as row_id, c.op, c.before, c.before ->> 'office_id' as office_id
-        from bundle_changes c
-        where c.table_name = 'officeholders'
-          and c.id >= ${firstChange(input.bundleId, 'officeholders')}
-          and (c.row_key ->> 'id' = any(${sql.param(live.map((row) => row.id))}::text[])
-               or c.before ->> 'office_id' = any(${officeIds}::text[]))
-        order by c.id desc`,
-    'objects',
-  );
-  const before = rowsBefore(live, changes);
+  const asked = offices
+    .map((office) => ({ office, today: localDateTimeIn(office.timezone, input.now).date }))
+    .filter(({ office, today }) =>
+      all.get(office.id)?.some((row) => hasTellableStart(row, { ...office, today })),
+    );
+  if (asked.length === 0) {
+    return [];
+  }
+  const officeIds = asked.map(({ office }) => office.id);
+  const live = officeIds.flatMap((id) => all.get(id) ?? []);
+  const changes = await readHolderChanges(db, { bundleIds: [...loads.keys()], officeIds, live });
+  const contests = await readContests(db, officeIds);
   const people = await readPeople(db, [
-    ...new Set([...live, ...before].map((row) => row.person_id)),
+    ...new Set(
+      [...live, ...[...changes.values()].flat().map((change) => change.before)].flatMap((row) =>
+        row?.person_id === undefined ? [] : [row.person_id],
+      ),
+    ),
   ]);
-  const pairs = await loadNicknamePairs(db);
-  const liveOf = rowsByOffice(live);
-  const beforeOf = rowsByOffice(before);
-  const out: NewHolder[] = [];
-  for (const office of offices) {
-    const timezone = office.timezone ?? FALLBACK_TIME_ZONE;
+  return asked.flatMap(({ office, today }) => {
+    const rows = { live: all.get(office.id) ?? [], history: changes.get(office.id) ?? [] };
+    const seatsVacant = vacancies.get(office.id) ?? [];
+    const previous = baselineOf(office, load, rows, seatsVacant);
+    if (previous === null) {
+      return [];
+    }
+    const isBefore = (change: HolderHistory): boolean =>
+      load.first === null || change.id < load.first;
     const [first, ...others] = newHoldersOf({
-      today: localDateTimeIn(timezone, input.now).date,
-      knownThrough: localDateTimeIn(timezone, input.previousLoad).date,
-      timezone,
-      live: liveOf.get(office.id) ?? [],
-      before: beforeOf.get(office.id) ?? [],
+      today,
+      timezone: office.timezone,
+      seats: office.seats,
+      live: rows.live,
+      previous,
+      arrival: (rowId) => {
+        const brought = rows.history.find(
+          (change) =>
+            isBefore(change) &&
+            change.row_id === rowId &&
+            (change.op === 'insert' || change.before?.since !== undefined),
+        );
+        const by = brought === undefined ? undefined : loads.get(brought.bundleId);
+        return by === undefined ? null : baselineOf(office, by, rows, seatsVacant);
+      },
+      dropped: rows.history.flatMap((change) =>
+        change.op === 'delete' && isBefore(change)
+          ? [{ ...(change.before as HolderRow), id: change.row_id }]
+          : [],
+      ),
+      contests: contests.get(office.id) ?? [],
       people,
       pairs,
     });
-    if (first !== undefined) {
-      out.push({ officeId: office.id, ...first, moreCount: others.length });
-    }
-  }
-  out.sort((a, b) => (a.since === b.since ? 0 : a.since < b.since ? 1 : -1));
-  return capped(out);
+    return first === undefined ? [] : [{ officeId: office.id, ...first, moreCount: others.length }];
+  });
 }
 
 /**
- * Those of `userIds` who are told no more by this row: they have NEWS_PER_PERSON_MAX rows of its type
- * from the same load, or were told of the same office and first day under another person (a holder
- * whose record was replaced since). Read before each batch, so both hold over a retry.
+ * The offices whose holder the bundle changed, newest first day first, with the person to name. A
+ * holder an earlier load brought is among them when their first day has come since, or a page has
+ * stated it again since it was read on that very day.
  */
-export async function alreadyTold(
-  db: Db | Tx,
-  input: { row: NotificationRowInput; bundleId: string; userIds: readonly string[] },
-): Promise<ReadonlySet<string>> {
-  const { target, type } = input.row;
-  const since = typeof target['since'] === 'string' ? target['since'] : '';
-  // index: notifications_user
-  const rows = await db.execute<{ user_id: string }>(
-    sql`select n.user_id
-        from notifications n
-        where n.user_id = any(${sql.param([...input.userIds])}::uuid[]) and n.type = ${type}
-        group by n.user_id
-        having count(*) filter (where n.target ->> 'bundle_id' = ${input.bundleId}) >= ${NEWS_PER_PERSON_MAX}::int
-            or bool_or(n.target ->> 'id' = ${String(target['id'])}
-                       and n.target ->> 'since' = ${since})`,
-    'objects',
-  );
-  return new Set(rows.map((row) => row.user_id));
+export async function readNewHolders(db: Db | Tx, input: HolderNews): Promise<NewHolder[]> {
+  const offices = await readHolderOffices(db, input);
+  if (offices.length === 0) {
+    return [];
+  }
+  const loads = await readLoads(db);
+  const context: HolderContext = {
+    input,
+    loads,
+    vacancies: await readVacancyChanges(db, [...loads.keys()]),
+    pairs: await loadNicknamePairs(db),
+  };
+  const out: NewHolder[] = [];
+  for (let start = 0; start < offices.length; start += HOLDER_OFFICES_PER_READ) {
+    const some = offices.slice(start, start + HOLDER_OFFICES_PER_READ);
+    out.push(...(await newHoldersIn(db, some, context)));
+  }
+  return out.sort((a, b) => (a.since === b.since ? 0 : a.since < b.since ? 1 : -1));
 }

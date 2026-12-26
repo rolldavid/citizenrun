@@ -35,7 +35,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { notifyEvent } from './event.ts';
-import { NEWS_OFFICES_MAX, NEWS_PER_PERSON_MAX } from './office-news.ts';
+import { NEWS_PER_PERSON_MAX } from './office-news-rows.ts';
 import { notifyPush } from './push.ts';
 
 // J-notify.event `office_news`: the certified results and the new holders of a full load, told once
@@ -82,10 +82,13 @@ async function told(): Promise<string[]> {
   return (await rows()).map((row) => row.type);
 }
 
-async function office(state = 'ZZ'): Promise<{ id: string; slug: string; title: string }> {
+async function office(
+  state = 'ZZ',
+  seats = 1,
+): Promise<{ id: string; slug: string; title: string }> {
   const db = getTestDb();
   const jurisdiction = await insertJurisdiction(db, { state, timezone: 'America/New_York' });
-  return insertOffice(db, { jurisdictionId: jurisdiction.id, state });
+  return insertOffice(db, { jurisdictionId: jurisdiction.id, state, seats });
 }
 
 async function follower(officeId: string, settings: Record<string, unknown> = {}): Promise<string> {
@@ -181,12 +184,76 @@ async function gone(rowId: string, load: string = bundleId): Promise<void> {
       id: rowId,
       office_id: row?.officeId,
       person_id: row?.personId,
+      seat_label: row?.seatLabel,
       since: row?.since,
       until: row?.until,
+      term_end: row?.termEnd,
       term_ended_on: row?.termEndedOn,
       field_meta: row?.fieldMeta,
     },
   });
+}
+
+/** A holder whose term a source says ends on FIRST_DAY. */
+const endingTerm = (): Partial<NewOfficeholderRow> => ({
+  since: '2022-12-05',
+  termEnd: FIRST_DAY,
+  fieldMeta: { term_end: proof() },
+});
+
+/** A holder who took office on FIRST_DAY, as a source states it. */
+const newTerm = (extra: Partial<NewOfficeholderRow> = {}): Partial<NewOfficeholderRow> => ({
+  since: FIRST_DAY,
+  fieldMeta: { since: proof() },
+  ...extra,
+});
+
+/** Closes a holder's row on `until`, as the loader does. */
+async function closed(rowId: string, until: string, load: string | null = bundleId): Promise<void> {
+  const db = getTestDb();
+  await db.update(officeholders).set({ until }).where(eq(officeholders.id, rowId));
+  if (load !== null) {
+    await insertBundleChange(db, {
+      bundleId: load,
+      tableName: 'officeholders',
+      rowKey: { id: rowId },
+      before: { until: null },
+    });
+  }
+}
+
+/** The next edition, loaded `days` after LOADED. */
+async function nextLoad(days = 1): Promise<{ id: string; at: string }> {
+  const loadedAt = new Date(LOADED.getTime() + days * 86_400_000);
+  const { id } = await insertDataBundle(getTestDb(), { loadedAt });
+  return { id, at: new Date(loadedAt.getTime() + 3_600_000).toISOString() };
+}
+
+/** A followed body of `seats` seats with `onFile` members of long standing, whose terms end on FIRST_DAY. */
+async function body(seats: number, onFile: number) {
+  const { id: officeId } = await office('ZZ', seats);
+  const fan = await follower(officeId);
+  const members: { person: string; row: string }[] = [];
+  for (let n = 0; n < onFile; n += 1) {
+    const member = await person(`Member${String.fromCharCode(65 + n)}`, `Sitting${String(n)}`);
+    members.push({ person: member, row: await holder(officeId, member, endingTerm()) });
+  }
+  return { officeId, fan, members };
+}
+
+/** A certified general of the office that these people won, there before every bundle of the test. */
+async function wonBy(officeId: string, names: string[], electionDate = ELECTION_DAY) {
+  await certified(
+    officeId,
+    {
+      electionDate,
+      candidates: [
+        ...names.map((name) => ({ name, party: null, votes: 10, winner: true })),
+        { name: 'Lost Runner', party: null, votes: 1, winner: false },
+      ],
+    },
+    null,
+  );
 }
 
 /** An office whose holder the load replaced: Ada Old by Ben New, who took office on FIRST_DAY. */
@@ -199,7 +266,7 @@ async function turnover(
 ) {
   const { id: officeId, slug, title } = await office();
   const before = await person(...names.before);
-  const oldRow = await holder(officeId, before, { since: '2022-12-05' });
+  const oldRow = await holder(officeId, before, endingTerm());
   const fan = await follower(officeId);
   await gone(oldRow);
   const after = await person(...names.after);
@@ -308,6 +375,21 @@ describe('office_news: certified results', () => {
     await follower(first.id);
     await certified(first.id);
     await certified((await office('YY')).id, { electionDate: '2024-11-05' });
+    // Another state, whose earlier results are not certified, or are of another level.
+    const other = await office('XX');
+    await follower(other.id);
+    await certified(other.id);
+    await certified(
+      (await office('XX')).id,
+      { electionDate: '2024-11-05', certified: false },
+      null,
+    );
+    const county = await insertOffice(db, {
+      officeTypeId: 'county-commission',
+      jurisdictionId: (await insertJurisdiction(db, { state: 'XX' })).id,
+      state: 'XX',
+    });
+    await certified(county.id, { electionDate: '2024-11-05' }, null);
     // An office this load brought, and one it brought back.
     const { officeId: known } = await resultScene();
     await insertBundleChange(db, { bundleId, officeId: known, op: 'insert', before: null });
@@ -363,6 +445,26 @@ describe('office_news: certified results', () => {
     expect(await told()).toEqual(['result_certified']);
   });
 
+  it('a recorded change that names no row neither silences the news nor lets old news through', async () => {
+    const { officeId } = await resultScene();
+    await certified(officeId);
+    const corrected = (await office()).id;
+    await follower(corrected);
+    await certified(corrected, { kind: 'primary', party: 'democratic' }, null);
+    await certified(corrected, { kind: 'primary', party: 'republican' });
+    await insertBundleChange(getTestDb(), {
+      bundleId,
+      tableName: 'results',
+      rowKey: {},
+      op: 'insert',
+      before: null,
+    });
+    await run();
+    expect((await rows()).map((row) => row.target)).toEqual([
+      expect.objectContaining({ id: officeId }),
+    ]);
+  });
+
   it('a corrected day is not a second election', async () => {
     const { officeId } = await resultScene();
     await certified(officeId, { electionDate: '2026-11-02' }, null);
@@ -398,10 +500,16 @@ describe('office_news: certified results', () => {
     await certified(officeId, { kind: 'primary', party: 'democratic' });
     const next = (await insertDataBundle(getTestDb(), { loadedAt: new Date(NOW) })).id;
     await certified(officeId, { kind: 'primary', party: 'republican' }, next);
+    const later = (await office()).id;
+    await follower(later);
+    await certified(later, {}, next);
     await run();
-    expect(await told()).toEqual(['result_certified']);
+    // The news of the later load waits for its own run.
+    expect((await rows()).map((row) => row.target)).toEqual([
+      expect.objectContaining({ id: officeId, bundle_id: bundleId }),
+    ]);
     await run(NOW, next);
-    expect(await told()).toEqual(['result_certified']);
+    expect(await told()).toEqual(['result_certified', 'result_certified']);
   });
 
   it('tells nothing of a retired office, and nobody who has unfollowed or turned it off', async () => {
@@ -419,23 +527,112 @@ describe('office_news: certified results', () => {
     expect(await told()).toEqual([]);
   });
 
-  it('a person gets at most five of a type from one load, the newest first, over a retry too', async () => {
-    const db = getTestDb();
+  /** `count` more offices that this person follows, each with certified results of this load. */
+  async function moreNews(fan: string, count: number): Promise<string[]> {
+    const ids: string[] = [];
+    for (let n = 0; n < count; n += 1) {
+      const more = (await office()).id;
+      await insertFollow(getTestDb(), { followerId: fan, targetType: 'office', targetId: more });
+      await certified(more);
+      ids.push(more);
+    }
+    return ids;
+  }
+
+  const cappedLines = () =>
+    captureLogs()
+      .lines.filter((line) => line.parsed.event === 'notify.event.capped')
+      .map((line) => ({ counted: line.parsed['counted'], leftOut: line.parsed['leftOut'] }));
+
+  it('someone with news of five offices is told of each', async () => {
     const { officeId, fan } = await resultScene();
     await certified(officeId, { electionDate: '2026-11-10' });
-    for (let n = 0; n < NEWS_PER_PERSON_MAX + 2; n += 1) {
-      const more = (await office()).id;
-      await insertFollow(db, { followerId: fan, targetType: 'office', targetId: more });
-      await certified(more);
-    }
+    await moreNews(fan, NEWS_PER_PERSON_MAX - 1);
     await run();
     await run();
     const targets = (await rows()).map((row) => row.target);
     expect(targets).toHaveLength(NEWS_PER_PERSON_MAX);
     expect(targets[0]).toMatchObject({ id: officeId, election_date: '2026-11-10' });
+    expect(cappedLines()).toEqual([]);
   });
 
-  it('one load tells of at most 500 offices and logs how many it left out', async () => {
+  it('someone with news of more offices gets one row with the true number, once', async () => {
+    const { officeId, fan } = await resultScene();
+    await certified(officeId, { electionDate: '2026-11-10' });
+    const others = await moreNews(fan, NEWS_PER_PERSON_MAX + 6);
+    // Another follower of one of them is told of that one.
+    const [one = ''] = others;
+    const single = await follower(one);
+    // Someone who turned these off is not counted among those cut.
+    const off = await follower(officeId, { result_certified: { push: false } });
+    for (const id of others) {
+      await insertFollow(getTestDb(), { followerId: off, targetType: 'office', targetId: id });
+    }
+    await run();
+    await run();
+    const told = await rows();
+    expect(told).toHaveLength(2);
+    expect(told.find((row) => row.userId === single)?.target).toEqual(
+      resultCertifiedRow({ officeId: one, electionDate: ELECTION_DAY, bundleId }).target,
+    );
+    expect(told.find((row) => row.userId === fan)?.target).toEqual({
+      type: 'office',
+      id: officeId,
+      election_date: '2026-11-10',
+      bundle_id: bundleId,
+      summary: {
+        office_count: 12,
+        keys: [
+          `${officeId}:2026-11-10`,
+          ...[...others].sort().map((id) => `${id}:${ELECTION_DAY}`),
+        ],
+      },
+    });
+    expect(cappedLines()).toEqual([{ counted: 12, leftOut: 0 }]);
+  });
+
+  it('what one row counted is not told again by a later load, and new news is', async () => {
+    const db = getTestDb();
+    const { officeId, fan } = await resultScene();
+    await certified(officeId);
+    const others = await moreNews(fan, NEWS_PER_PERSON_MAX);
+    await run();
+    expect(await rows()).toHaveLength(1);
+    // The load is undone, and the next edition brings the same results and one more.
+    await db.delete(results).where(eq(results.certified, true));
+    await db
+      .update(dataBundles)
+      .set({ status: 'reverted', loadedAt: null })
+      .where(eq(dataBundles.id, bundleId));
+    await certified((await office()).id, { electionDate: '2024-11-05' }, null);
+    const next = await nextLoad();
+    for (const id of [officeId, ...others]) {
+      await certified(id, {}, next.id);
+    }
+    const [late = ''] = others;
+    await certified(late, { kind: 'general_runoff', electionDate: RUNOFF_DAY }, next.id);
+    await run(next.at, next.id);
+    expect((await rows()).map((row) => row.target)).toEqual([
+      expect.objectContaining({ summary: expect.objectContaining({ office_count: 6 }) }),
+      expect.objectContaining({ id: late, election_date: RUNOFF_DAY }),
+    ]);
+  });
+
+  it('offices followed between two runs never make a second notice of many, and are logged', async () => {
+    const { officeId, fan } = await resultScene();
+    await certified(officeId);
+    await moreNews(fan, NEWS_PER_PERSON_MAX - 2);
+    await run();
+    expect(await rows()).toHaveLength(NEWS_PER_PERSON_MAX - 1);
+    await moreNews(fan, 3);
+    await run();
+    const targets = (await rows()).map((row) => row.target as { summary?: unknown });
+    expect(targets).toHaveLength(NEWS_PER_PERSON_MAX);
+    expect(targets.every((target) => target.summary === undefined)).toBe(true);
+    expect(cappedLines()).toEqual([{ counted: 0, leftOut: 2 }]);
+  });
+
+  it('a load with news of hundreds of offices leaves none of them out', async () => {
     const db = getTestDb();
     const { officeId } = await resultScene();
     const [{ jurisdictionId } = { jurisdictionId: '' }] = await db
@@ -443,18 +640,14 @@ describe('office_news: certified results', () => {
       .from(offices)
       .where(eq(offices.id, officeId));
     await certified(officeId);
-    for (let n = 0; n < NEWS_OFFICES_MAX + 1; n += 1) {
+    for (let n = 0; n < 501; n += 1) {
       const more = await insertOffice(db, { jurisdictionId, state: 'ZZ' });
       await follower(more.id);
       await certified(more.id);
     }
     await run();
-    expect(await rows()).toHaveLength(NEWS_OFFICES_MAX);
-    expect(
-      captureLogs()
-        .lines.filter((line) => line.parsed.event === 'notify.event.capped')
-        .map((line) => line.parsed['leftOut']),
-    ).toEqual([2]);
+    expect(await rows()).toHaveLength(502);
+    expect(cappedLines()).toEqual([]);
   }, 120_000);
 });
 
@@ -475,32 +668,15 @@ describe('office_news: new holders', () => {
   });
 
   it('a holder who left by an end date, and an empty seat now filled, are changes too', async () => {
-    const db = getTestDb();
     const { id: officeId } = await office();
     const oldRow = await holder(officeId, await person('Ada', 'Old'), { since: '2022-12-05' });
-    await db.update(officeholders).set({ until: '2026-12-06' }).where(eq(officeholders.id, oldRow));
-    await insertBundleChange(db, {
-      bundleId,
-      tableName: 'officeholders',
-      rowKey: { id: oldRow },
-      before: { until: null },
-    });
+    await closed(oldRow, '2026-12-06');
     await follower(officeId);
-    await holder(
-      officeId,
-      await person('Ben', 'New'),
-      { since: FIRST_DAY, fieldMeta: { since: proof() } },
-      bundleId,
-    );
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
     const { id: empty } = await office();
-    await holder(empty, await person('Cy', 'Past'), { since: '2019-01-01', until: '2025-01-01' });
+    await holder(empty, await person('Cy', 'Past'), { since: '2019-01-01', until: '2026-11-20' });
     await follower(empty);
-    await holder(
-      empty,
-      await person('Dee', 'Next'),
-      { since: FIRST_DAY, fieldMeta: { since: proof() } },
-      bundleId,
-    );
+    await holder(empty, await person('Dee', 'Next'), newTerm(), bundleId);
     await run();
     expect(await told()).toEqual(['holder_changed', 'holder_changed']);
   });
@@ -508,7 +684,7 @@ describe('office_news: new holders', () => {
   it('a holder on file before their first day is told when that day has come', async () => {
     const db = getTestDb();
     const { id: officeId } = await office();
-    const oldRow = await holder(officeId, await person('Ada', 'Old'), { since: '2022-12-05' });
+    const oldRow = await holder(officeId, await person('Ada', 'Old'), endingTerm());
     // The edition before knew the day to come.
     await holder(officeId, await person('Ben', 'New'), {
       since: FIRST_DAY,
@@ -625,20 +801,6 @@ describe('office_news: new holders', () => {
     expect(await told()).toEqual([]);
   });
 
-  it('a member of long standing who was only now written down is not counted as new', async () => {
-    const { officeId } = await turnover();
-    await holder(
-      officeId,
-      await person('Cy', 'Long'),
-      { since: '2024-01-08', fieldMeta: { since: proof() } },
-      bundleId,
-    );
-    await run();
-    expect((await rows()).map((row) => row.target)).toEqual([
-      expect.objectContaining({ since: FIRST_DAY, more_count: 0 }),
-    ]);
-  });
-
   it('is silent for an office with no holder on file before, and for a new or retired office', async () => {
     const db = getTestDb();
     const { id: first } = await office();
@@ -681,7 +843,7 @@ describe('office_news: new holders', () => {
     await run();
     await run(NOW, next);
     expect(await told()).toEqual([]);
-    // Brought again, told once; under a new record of the same person, not again.
+    // Brought again: he held the seat before, and no source says that he left it.
     const third = (await insertDataBundle(db, { loadedAt: new Date('2026-12-09T16:00:00Z') })).id;
     await gone(
       (await db.select().from(officeholders).where(eq(officeholders.officeId, officeId)))[0]?.id ??
@@ -690,19 +852,26 @@ describe('office_news: new holders', () => {
     );
     await holder(officeId, after, { since: FIRST_DAY, fieldMeta: { since: proof() } }, third);
     await run('2026-12-09T17:00:00.000Z', third);
-    await run('2026-12-09T17:00:00.000Z', third);
-    expect(await told()).toEqual(['holder_changed']);
+    expect(await told()).toEqual([]);
+  });
+
+  it('a holder whose record was replaced since is not told again', async () => {
+    const { officeId } = await turnover();
+    await run();
     const other = await person('Cy', 'Else');
-    await db
+    await getTestDb()
       .update(officeholders)
       .set({ personId: other })
       .where(eq(officeholders.officeId, officeId));
-    await run('2026-12-09T17:30:00.000Z', third);
+    await run();
     expect(await told()).toEqual(['holder_changed']);
   });
 
   it('several new members of one body are one notice that names one and counts the rest', async () => {
-    const { officeId } = await turnover();
+    const { officeId, members } = await body(3, 3);
+    await gone(members[0]?.row ?? '');
+    await gone(members[1]?.row ?? '');
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
     await holder(
       officeId,
       await person('Cy', 'Next'),
@@ -715,6 +884,41 @@ describe('office_news: new holders', () => {
     ]);
   });
 
+  it('new holders of many offices are one row with the true number, and none is told again', async () => {
+    const db = getTestDb();
+    const first = await turnover();
+    const scenes = [first];
+    for (let n = 0; n < NEWS_PER_PERSON_MAX; n += 1) {
+      const scene = await turnover();
+      await insertFollow(db, {
+        followerId: first.fan,
+        targetType: 'office',
+        targetId: scene.officeId,
+      });
+      scenes.push(scene);
+    }
+    await run();
+    const mine = async () =>
+      (await rows()).filter((row) => row.userId === first.fan).map((row) => row.target);
+    expect(await mine()).toEqual([
+      expect.objectContaining({
+        summary: {
+          office_count: 6,
+          keys: expect.arrayContaining(
+            scenes.map((scene) => `${scene.officeId}:${scene.after}:${FIRST_DAY}`),
+          ),
+        },
+      }),
+    ]);
+    // Another record of the same holder in the next edition is no news.
+    await db
+      .update(officeholders)
+      .set({ personId: await person('Cy', 'Else') })
+      .where(eq(officeholders.officeId, first.officeId));
+    await run();
+    expect(await mine()).toHaveLength(1);
+  });
+
   it('a load with no change of a holder tells nothing', async () => {
     const { id: officeId } = await office();
     await holder(officeId, await person('Ada', 'Old'), {
@@ -724,6 +928,402 @@ describe('office_news: new holders', () => {
     await follower(officeId);
     await run();
     expect(await told()).toEqual([]);
+  });
+});
+
+// The first day on file is often the first day of the present term. So a person is new only when the
+// seat is known to have changed hands.
+describe('office_news: evidence that a seat changed hands', () => {
+  it('is silent for a member who was missed until now and arrives with the day of the present term', async () => {
+    const { officeId } = await body(7, 6);
+    await holder(officeId, await person('Gail', 'Missed'), newTerm(), bundleId);
+    // A certified win says who was elected, and not that she was not there before.
+    await wonBy(officeId, ['Gail Missed']);
+    await run();
+    expect(await told()).toEqual([]);
+  });
+
+  it('is silent when the missed member arrives as another member leaves', async () => {
+    const { officeId, members } = await body(7, 6);
+    await closed(members[0]?.row ?? '', '2026-12-06');
+    await holder(officeId, await person('Gail', 'Missed'), newTerm(), bundleId);
+    await run();
+    expect(await told()).toEqual([]);
+  });
+
+  it('is silent for a member one load drops and the next brings back', async () => {
+    const { officeId, members } = await body(7, 7);
+    const [first, second] = members;
+    await getTestDb()
+      .update(officeholders)
+      .set(newTerm())
+      .where(eq(officeholders.officeId, officeId));
+    await gone(first?.row ?? '');
+    const next = await nextLoad();
+    await holder(officeId, first?.person ?? '', newTerm(), next.id);
+    await run();
+    await run(next.at, next.id);
+    expect(await told()).toEqual([]);
+    // Another leaves as she comes back: she held the seat before all the same.
+    const third = await nextLoad(2);
+    const [row] = await getTestDb()
+      .select()
+      .from(officeholders)
+      .where(eq(officeholders.personId, first?.person ?? ''));
+    await gone(row?.id ?? '', third.id);
+    await run(third.at, third.id);
+    const fourth = await nextLoad(3);
+    await closed(second?.row ?? '', '2026-12-06', fourth.id);
+    await holder(officeId, first?.person ?? '', newTerm(), fourth.id);
+    await run(fourth.at, fourth.id);
+    expect(await told()).toEqual([]);
+  });
+
+  it.each([
+    ['no end day', { termEnd: null, fieldMeta: {} }],
+    ['an end day years away', { termEnd: '2028-12-04' }],
+    [
+      'an end day that was worked out',
+      { fieldMeta: { term_end: proof({ derived: { rule: 'term_length', inputs: [] } }) } },
+    ],
+    [
+      'an end day the sources differ on',
+      {
+        fieldMeta: {
+          term_end: proof({
+            conflict: [{ value: '2028-12-04', source_url: SOURCE, checked_at: READ_AT }],
+          }),
+        },
+      },
+    ],
+    ['an end day with no page', { fieldMeta: {} }],
+  ] satisfies [string, Partial<NewOfficeholderRow>][])(
+    'is silent when the holder before is gone with %s',
+    async (_label, before) => {
+      const { id: officeId } = await office();
+      const oldRow = await holder(officeId, await person('Ada', 'Old'), {
+        ...endingTerm(),
+        ...before,
+      });
+      await follower(officeId);
+      await gone(oldRow);
+      await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+      await run();
+      expect(await told()).toEqual([]);
+    },
+  );
+
+  it('a term that is over by law, with nobody to follow until now, is an end day', async () => {
+    const { id: officeId } = await office();
+    const oldRow = await holder(officeId, await person('Ada', 'Old'), {
+      since: '2022-12-05',
+      termEndedOn: '2026-12-06',
+      fieldMeta: { term_ended_on: proof() },
+    });
+    await follower(officeId);
+    await gone(oldRow);
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+    await run();
+    expect(await told()).toEqual(['holder_changed']);
+  });
+
+  it('is silent when more people are new than people are gone', async () => {
+    const { officeId, members } = await body(7, 7);
+    await gone(members[0]?.row ?? '');
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+    await holder(
+      officeId,
+      await person('Cy', 'Long'),
+      { since: '2024-01-08', fieldMeta: { since: proof() } },
+      bundleId,
+    );
+    await run();
+    expect(await told()).toEqual([]);
+  });
+
+  it('a body whose size nobody states needs a day on which a member left', async () => {
+    const db = getTestDb();
+    const { officeId, members } = await body(6, 6);
+    await db.update(offices).set({ seatsKnown: false }).where(eq(offices.id, officeId));
+    await gone(members[0]?.row ?? '');
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+    await run();
+    expect(await told()).toEqual([]);
+    const next = await nextLoad();
+    await closed(members[1]?.row ?? '', '2026-12-06', next.id);
+    await holder(officeId, await person('Cy', 'Next'), newTerm(), next.id);
+    await run(next.at, next.id);
+    expect(await told()).toEqual(['holder_changed']);
+  });
+
+  it('a seat with a name is taken over from the person who held that seat', async () => {
+    const { id: officeId } = await office('ZZ', 3);
+    await follower(officeId);
+    const seat = async (n: number) =>
+      holder(officeId, await person(`Member${String(n)}`, `Sitting${String(n)}`), {
+        ...endingTerm(),
+        seatLabel: `Seat ${String(n)}`,
+      });
+    const [first] = [await seat(1), await seat(2), await seat(3)];
+    await gone(first);
+    // The person who left held seat 1, and the new row says seat 2.
+    const wrong = await holder(
+      officeId,
+      await person('Ben', 'New'),
+      newTerm({ seatLabel: 'Seat 2' }),
+      bundleId,
+    );
+    await run();
+    expect(await told()).toEqual([]);
+    await getTestDb()
+      .update(officeholders)
+      .set({ seatLabel: 'Seat 1' })
+      .where(eq(officeholders.id, wrong));
+    await run();
+    expect(await told()).toEqual(['holder_changed']);
+  });
+
+  it('a seat that a source called vacant is filled, and only as many as were vacant', async () => {
+    const db = getTestDb();
+    const { officeId } = await body(7, 6);
+    await db
+      .update(offices)
+      .set({ seatsUpNext: 3, vacantSeatsUpNext: null })
+      .where(eq(offices.id, officeId));
+    await insertBundleChange(db, { bundleId, officeId, before: { vacant_seats_up_next: 1 } });
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+    const late = await holder(officeId, await person('Cy', 'Next'), newTerm(), bundleId);
+    await run();
+    expect(await told()).toEqual([]);
+    await db.delete(officeholders).where(eq(officeholders.id, late));
+    await run();
+    expect(await told()).toEqual(['holder_changed']);
+  });
+
+  it('is silent when more seats have no holder on file than a source calls vacant', async () => {
+    const db = getTestDb();
+    const { officeId } = await body(7, 5);
+    await db
+      .update(offices)
+      .set({ seatsUpNext: 3, vacantSeatsUpNext: 1 })
+      .where(eq(offices.id, officeId));
+    await holder(officeId, await person('Gail', 'Missed'), newTerm(), bundleId);
+    await run();
+    expect(await told()).toEqual([]);
+  });
+
+  /** Ada Old leaves the file with no end day, and Ben New arrives. */
+  async function replacedWithNoDay() {
+    const { id: officeId } = await office();
+    const oldRow = await holder(officeId, await person('Ada', 'Old'), { since: '2022-12-05' });
+    await follower(officeId);
+    await gone(oldRow);
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+    return officeId;
+  }
+
+  it('a certified win of someone who did not hold the seat is evidence', async () => {
+    await wonBy(await replacedWithNoDay(), ['BEN NEW']);
+    await run();
+    expect(await told()).toEqual(['holder_changed']);
+  });
+
+  it.each([
+    ['another person won', async (id: string) => wonBy(id, ['Cy Else'])],
+    [
+      'they lost',
+      async (id: string) =>
+        certified(
+          id,
+          {
+            candidates: [
+              { name: 'Ben New', party: null, votes: 1, winner: false },
+              { name: 'Cy Else', party: null, votes: 2, winner: true },
+            ],
+          },
+          null,
+        ),
+    ],
+    ['only the last name is given', async (id: string) => wonBy(id, ['New'])],
+    ['the win is over a year old', async (id: string) => wonBy(id, ['Ben New'], '2025-11-04')],
+    [
+      'the election came after the first day',
+      async (id: string) => wonBy(id, ['Ben New'], '2026-12-08'),
+    ],
+    [
+      'a later election before the first day names another',
+      async (id: string) => {
+        await wonBy(id, ['Ben New'], '2026-05-05');
+        await wonBy(id, ['Cy Else']);
+      },
+    ],
+    [
+      'the win is not certified',
+      async (id: string) =>
+        certified(
+          id,
+          {
+            certified: false,
+            candidates: [{ name: 'Ben New', party: null, votes: 1, winner: true }],
+          },
+          null,
+        ),
+    ],
+    [
+      'the win is of a primary',
+      async (id: string) =>
+        certified(
+          id,
+          {
+            kind: 'primary',
+            candidates: [{ name: 'Ben New', party: null, votes: 1, winner: true }],
+          },
+          null,
+        ),
+    ],
+  ] satisfies [string, (id: string) => Promise<unknown>][])(
+    'is silent when %s',
+    async (_label, results) => {
+      await results(await replacedWithNoDay());
+      await run();
+      expect(await told()).toEqual([]);
+    },
+  );
+
+  it('is silent for a person who won the office before, whoever was on file', async () => {
+    const officeId = await replacedWithNoDay();
+    await wonBy(officeId, ['Ben New']);
+    await wonBy(officeId, ['Ben New'], '2022-11-08');
+    const named = await turnover();
+    await wonBy(named.officeId, ['Ben New'], '2022-11-08');
+    await run();
+    expect(await told()).toEqual([]);
+  });
+
+  it('a former holder who left long ago, as a source states it, may be new again', async () => {
+    const { officeId, after } = await turnover();
+    await holder(officeId, after, { since: '2010-12-06', until: '2014-12-01' });
+    await wonBy(officeId, ['Ben New'], '2010-11-02');
+    await run();
+    expect(await told()).toEqual(['holder_changed']);
+  });
+
+  it('is silent for a holder an earlier load dropped, as the next one leaves', async () => {
+    const { id: officeId } = await office();
+    const ada = await holder(officeId, await person('Ada', 'Old'), endingTerm());
+    const ben = await person('Ben', 'New');
+    await follower(officeId);
+    await gone(await holder(officeId, ben, { since: '2022-12-05' }));
+    const next = await nextLoad();
+    await gone(ada, next.id);
+    await holder(officeId, ben, newTerm(), next.id);
+    await run(next.at, next.id);
+    expect(await told()).toEqual([]);
+  });
+
+  it('is silent for a former holder of this fall', async () => {
+    const { officeId, after } = await turnover();
+    await holder(officeId, after, { since: '2010-12-06', until: '2026-11-30' });
+    await run();
+    expect(await told()).toEqual([]);
+  });
+});
+
+describe('office_news: a holder read on their first day', () => {
+  const FIRST_READ = `${FIRST_DAY}T18:00:00.000Z`;
+
+  /** The page is read on the very day Ben New takes office. */
+  async function readOnFirstDay() {
+    return turnover({ fieldMeta: { since: proof({ checked_at: FIRST_READ }) } });
+  }
+
+  /** A later read writes `next` over the holder's row. */
+  async function readAgain(rowId: string, load: string, next: Partial<NewOfficeholderRow>) {
+    const db = getTestDb();
+    const [row] = await db.select().from(officeholders).where(eq(officeholders.id, rowId));
+    await db.update(officeholders).set(next).where(eq(officeholders.id, rowId));
+    await insertBundleChange(db, {
+      bundleId: load,
+      tableName: 'officeholders',
+      rowKey: { id: rowId },
+      before: {
+        field_meta: row?.fieldMeta,
+        ...(next.since === undefined ? {} : { since: row?.since }),
+      },
+    });
+  }
+
+  it('is told once, when a later read states the same day', async () => {
+    const { newRow, after } = await readOnFirstDay();
+    await run();
+    expect(await told()).toEqual([]);
+    // An edition that reads nothing new of it changes nothing.
+    const quiet = await nextLoad();
+    await run(quiet.at, quiet.id);
+    expect(await told()).toEqual([]);
+    const next = await nextLoad(3);
+    await readAgain(newRow, next.id, { fieldMeta: { since: proof() } });
+    await run(next.at, next.id);
+    await run(next.at, next.id);
+    expect((await rows()).map((row) => row.target)).toEqual([
+      expect.objectContaining({ person_id: after, since: FIRST_DAY }),
+    ]);
+    // A follower who comes later is not told of it by the editions after.
+    const later = await nextLoad(5);
+    await getTestDb().delete(notifications);
+    await run(later.at, later.id);
+    expect(await told()).toEqual([]);
+  });
+
+  it('is silent when the later read states another day', async () => {
+    const { newRow } = await readOnFirstDay();
+    const next = await nextLoad(3);
+    await readAgain(newRow, next.id, { since: '2026-12-04', fieldMeta: { since: proof() } });
+    await run(next.at, next.id);
+    const later = await nextLoad(5);
+    await run(later.at, later.id);
+    expect(await told()).toEqual([]);
+  });
+
+  it('needs the same evidence: a member missed until then is not new when read again', async () => {
+    const { officeId } = await body(7, 6);
+    const row = await holder(
+      officeId,
+      await person('Gail', 'Missed'),
+      { since: FIRST_DAY, fieldMeta: { since: proof({ checked_at: FIRST_READ }) } },
+      bundleId,
+    );
+    const next = await nextLoad(3);
+    await readAgain(row, next.id, { fieldMeta: { since: proof() } });
+    await run(next.at, next.id);
+    expect(await told()).toEqual([]);
+  });
+
+  it('is silent when the load that brought the holder was the first one', async () => {
+    const { newRow } = await readOnFirstDay();
+    await getTestDb().delete(dataBundles).where(eq(dataBundles.loadedAt, LOADED_BEFORE));
+    const next = await nextLoad(3);
+    await readAgain(newRow, next.id, { fieldMeta: { since: proof() } });
+    await run(next.at, next.id);
+    expect(await told()).toEqual([]);
+  });
+
+  it('a holder put on file before the first day is told when it has come, though nothing else changes', async () => {
+    const db = getTestDb();
+    const { newRow } = await turnover({
+      since: '2026-12-11',
+      fieldMeta: { since: proof() },
+    });
+    await run();
+    expect(await told()).toEqual([]);
+    const next = await nextLoad(3);
+    await run(next.at, next.id);
+    expect(await told()).toEqual(['holder_changed']);
+    await db.delete(notifications);
+    const later = await nextLoad(4);
+    await run(later.at, later.id);
+    expect(await told()).toEqual([]);
+    expect(newRow).not.toBe('');
   });
 });
 
@@ -823,5 +1423,27 @@ describe('office_news: the push', () => {
     await run();
     expect(await rows()).toHaveLength(1);
     expect(await push(fan, 'holder_changed')).toEqual([]);
+  });
+
+  it('a row for many offices names none, so a private run on one of them does not hold it back', async () => {
+    const db = getTestDb();
+    const { officeId, fan } = await resultScene();
+    await insertPushToken(db, { userId: fan, timezone: 'America/New_York' });
+    // The newest result, which the row would name.
+    await certified(officeId, { electionDate: '2026-11-10' });
+    await insertDeclaration(db, { userId: fan, officeId });
+    for (let n = 0; n < NEWS_PER_PERSON_MAX; n += 1) {
+      const more = (await office()).id;
+      await insertFollow(db, { followerId: fan, targetType: 'office', targetId: more });
+      await certified(more);
+    }
+    await run();
+    const [message] = await push(fan, 'result_certified');
+    expect(message).toMatchObject({
+      body: 'Certified results for 6 offices you follow.',
+      data: { url: '/activity', t: 'result_certified' },
+    });
+    const [row] = await db.select().from(offices).where(eq(offices.id, officeId));
+    expect(JSON.stringify(message)).not.toContain(row?.title ?? officeId);
   });
 });

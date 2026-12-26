@@ -907,6 +907,7 @@ export async function hydrateGroups(
           type: 'result_certified',
           office: officeRefOf(office),
           electionDate,
+          officeCount: parsed.data.summary?.office_count ?? 1,
           sourceUrl: sendableAddress(resultSources.get(`${office.id}:${electionDate}`) ?? null),
         });
         break;
@@ -930,6 +931,7 @@ export async function hydrateGroups(
           person,
           since: day?.since ?? null,
           moreCount: parsed.data.more_count,
+          officeCount: parsed.data.summary?.office_count ?? 1,
           sourceUrl: sendableAddress(day?.url ?? null),
         });
         break;

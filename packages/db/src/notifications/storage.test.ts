@@ -707,6 +707,42 @@ describe('the news of a full load', () => {
     expect(() => resultCertifiedRow({ ...input, electionDate: 'soon' })).toThrow();
   });
 
+  it('one row for many offices is one per load, and keeps what it told of', () => {
+    const summary = {
+      office_count: 12,
+      keys: [`${OFFICE}:2026-11-03`, `${SUBJECT}:2026-11-03`],
+    };
+    const input = { officeId: OFFICE, electionDate: '2026-11-03', bundleId: BUNDLE, summary };
+    expect(resultCertifiedRow(input)).toMatchObject({
+      target: { id: OFFICE, summary },
+      dedupeKey: `result_certified:load:${BUNDLE}`,
+    });
+    const holders = {
+      office_count: 12,
+      keys: [`${OFFICE}:${SUBJECT}:2026-12-07`, `${SUBJECT}:${SUBJECT}:2026-12-07`],
+    };
+    expect(
+      holderChangedRow({
+        officeId: OFFICE,
+        personId: SUBJECT,
+        since: '2026-12-07',
+        moreCount: 0,
+        bundleId: BUNDLE,
+        summary: holders,
+      }),
+    ).toMatchObject({
+      target: { id: OFFICE, summary: holders },
+      dedupeKey: `holder_changed:load:${BUNDLE}`,
+    });
+    for (const wrong of [
+      { ...summary, office_count: 1 },
+      { ...summary, keys: [OFFICE, SUBJECT] },
+      { ...summary, keys: Array.from({ length: 1001 }, () => `${OFFICE}:2026-11-03`) },
+    ]) {
+      expect(() => resultCertifiedRow({ ...input, summary: wrong })).toThrow();
+    }
+  });
+
   it('a new holder is one row per office and person', () => {
     const input = {
       officeId: OFFICE,

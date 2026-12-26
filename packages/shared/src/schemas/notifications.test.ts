@@ -162,6 +162,7 @@ const VIEWS: {
     type: 'result_certified',
     office: OFFICE,
     electionDate: '2027-01-12',
+    officeCount: 1,
     sourceUrl: 'https://results.example.test/fixture/2027',
   },
   holder_changed: {
@@ -171,6 +172,7 @@ const VIEWS: {
     person: personSummaryFixture,
     since: '2027-01-18',
     moreCount: 0,
+    officeCount: 1,
     sourceUrl: 'https://council.example.test/members',
   },
 };

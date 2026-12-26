@@ -15,7 +15,8 @@ export type DeepLinkInput =
       generic: boolean;
     }
   | { type: 'new_vote' | 'new_money'; personSlug: string }
-  | { type: 'result_certified' | 'holder_changed'; officeSlug: string }
+  // Null for a row that stands for many offices.
+  | { type: 'result_certified' | 'holder_changed'; officeSlug: string | null }
   | { type: 'public_declaration'; officeSlug: string; generic: boolean }
   | { type: 'deadline_reminder'; officeSlug: string; declared: boolean; generic: boolean }
   | { type: 'deadline_changed' | 'government_ends'; officeSlug: string; generic: boolean }
@@ -27,6 +28,9 @@ export type DeepLinkInput =
 
 // A generic alert names no office or person, so it opens the viewer's own profile.
 const GENERIC_PATH = '/profile';
+
+/** The viewer's own list of whom and what they follow, open on their profile. */
+export const FOLLOWING_PATH = '/profile?list=following';
 
 function segment(value: string): string {
   return encodeURIComponent(value);
@@ -81,8 +85,11 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'new_money':
       return `/c/${segment(input.personSlug)}/funding`;
     case 'result_certified':
-      return `/office/${segment(input.officeSlug)}?section=results`;
+      return input.officeSlug === null
+        ? FOLLOWING_PATH
+        : `/office/${segment(input.officeSlug)}?section=results`;
     case 'holder_changed':
+      return input.officeSlug === null ? FOLLOWING_PATH : `/office/${segment(input.officeSlug)}`;
     case 'public_declaration':
       return `/office/${segment(input.officeSlug)}`;
     case 'deadline_reminder':

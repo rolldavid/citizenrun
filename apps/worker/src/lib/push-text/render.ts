@@ -52,6 +52,9 @@ export type PushVote = {
 /** The subject an account notice names (03c section 4.4). */
 export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
 
+/** Of a row that stands for the news of many offices: how many, and those it kept by id. */
+export type PushNewsSummary = { officeCount: number; officeIds: readonly string[] };
+
 /**
  * One notification row as J-notify.push hands it to the renderer. `generic` is true when the
  * recipient's open declaration on the office is private with `name_in_alerts` off;
@@ -156,7 +159,13 @@ export type PushRow =
       /** The calendar date the total is as of. */
       asOf: string;
     }
-  | { type: 'result_certified'; id: string; office: PushOfficeFacts; electionDate: string }
+  | {
+      type: 'result_certified';
+      id: string;
+      office: PushOfficeFacts;
+      electionDate: string;
+      summary: PushNewsSummary | null;
+    }
   | {
       type: 'holder_changed';
       id: string;
@@ -164,6 +173,7 @@ export type PushRow =
       personName: string;
       /** The others who took a seat of the office in the same load. */
       moreCount: number;
+      summary: PushNewsSummary | null;
     }
   | {
       type: 'account_notice';
@@ -547,6 +557,12 @@ function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushTex
   };
 }
 
+// The offices the rows tell of, each once: those a row for many stands for are among them.
+function newsOfficeCount(rows: readonly (ResultCertifiedRow | HolderChangedRow)[]): number {
+  const ids = new Set(rows.flatMap((row) => row.summary?.officeIds ?? [row.office.id]));
+  return Math.max(ids.size, ...rows.map((row) => row.summary?.officeCount ?? 1));
+}
+
 // That results are certified, and never who won or by how many votes: the office page says that.
 function resultCertifiedText(rows: readonly ResultCertifiedRow[], ctx: RenderContext): PushText {
   const newest = rows[0];
@@ -554,7 +570,7 @@ function resultCertifiedText(rows: readonly ResultCertifiedRow[], ctx: RenderCon
     throw new RangeError('A push needs at least one row.');
   }
   const title = ctx.t('notifications:resultCertified.title', PLAIN_TEXT);
-  const count = new Set(rows.map((row) => row.office.id)).size;
+  const count = newsOfficeCount(rows);
   if (count > 1) {
     return {
       title,
@@ -580,7 +596,7 @@ function holderChangedText(rows: readonly HolderChangedRow[], ctx: RenderContext
     throw new RangeError('A push needs at least one row.');
   }
   const title = ctx.t('notifications:holderChanged.title', PLAIN_TEXT);
-  const offices = new Set(rows.map((row) => row.office.id)).size;
+  const offices = newsOfficeCount(rows);
   if (offices > 1) {
     return {
       title,

@@ -7,7 +7,7 @@ import {
   readAlertVotes,
   targetSchemaFor,
 } from '@citizenrun/db';
-import type { AlertSwitches, AlertVote, Db } from '@citizenrun/db';
+import type { AlertSwitches, AlertVote, Db, NewsSummary } from '@citizenrun/db';
 import {
   BRAND,
   displayPersonName,
@@ -18,6 +18,7 @@ import {
 import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type {
+  PushNewsSummary,
   NoticeSubjectType,
   PushOfficeFacts,
   PushRow,
@@ -86,8 +87,21 @@ type Parsed =
       scope: string;
       cycle: number;
     }
-  | { type: 'result_certified'; id: string; officeId: string; electionDate: string }
-  | { type: 'holder_changed'; id: string; officeId: string; personId: string; moreCount: number }
+  | {
+      type: 'result_certified';
+      id: string;
+      officeId: string;
+      electionDate: string;
+      summary: PushNewsSummary | null;
+    }
+  | {
+      type: 'holder_changed';
+      id: string;
+      officeId: string;
+      personId: string;
+      moreCount: number;
+      summary: PushNewsSummary | null;
+    }
   | {
       type: 'account_notice';
       id: string;
@@ -122,6 +136,16 @@ function isPushedNotice(notice: string): notice is PushedNotice {
 
 // The row's target read with its type's one schema (D-432); null when it fails, or when the row
 // cannot be pushed (an actor or a group missing, a links notice whose subject is not a person).
+/** The offices a row for many stands for, by the news it keeps (`NewsSummarySchema`). */
+function summaryOf(summary: NewsSummary | undefined): PushNewsSummary | null {
+  return summary === undefined
+    ? null
+    : {
+        officeCount: summary.office_count,
+        officeIds: [...new Set(summary.keys.map((key) => key.slice(0, key.indexOf(':'))))],
+      };
+}
+
 function parseRow(row: StoredNotification): Parsed | null {
   switch (row.type) {
     case 'like':
@@ -289,6 +313,7 @@ function parseRow(row: StoredNotification): Parsed | null {
             id: row.id,
             officeId: target.data.id,
             electionDate: target.data.election_date,
+            summary: summaryOf(target.data.summary),
           }
         : null;
     }
@@ -301,6 +326,7 @@ function parseRow(row: StoredNotification): Parsed | null {
             officeId: target.data.id,
             personId: target.data.person_id,
             moreCount: target.data.more_count,
+            summary: summaryOf(target.data.summary),
           }
         : null;
     }
@@ -729,21 +755,29 @@ export async function loadPushRows(
         }
         break;
       }
-      // As the two above: news of an office with a private declaration stays off the lock screen.
+      // As the two above: news of an office with a private declaration stays off the lock screen. A
+      // row for many offices names none.
       case 'result_certified':
-        if (!generic) {
-          out.push({ type: row.type, id: row.id, office, electionDate: row.electionDate });
+        if (!generic || row.summary !== null) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            electionDate: row.electionDate,
+            summary: row.summary,
+          });
         }
         break;
       case 'holder_changed': {
         const person = people.get(row.personId);
-        if (person !== undefined && !generic) {
+        if (person !== undefined && (!generic || row.summary !== null)) {
           out.push({
             type: row.type,
             id: row.id,
             office,
             personName: person.name,
             moreCount: row.moreCount,
+            summary: row.summary,
           });
         }
         break;

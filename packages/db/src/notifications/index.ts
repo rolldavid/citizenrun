@@ -66,6 +66,7 @@ export type {
   NewMoneyTarget,
   NewRegistrationTarget,
   NewVoteTarget,
+  NewsSummary,
   NotificationRowInput,
   PostTarget,
   PublicDeclarationTarget,

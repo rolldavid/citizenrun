@@ -604,6 +604,7 @@ describe('GET /v1/notifications', () => {
       type: 'result_certified',
       office: { id: seat.id, title: 'Fixture Clerk' },
       electionDate: '2027-01-12',
+      officeCount: 1,
       sourceUrl: 'https://results.example.test/2027',
     });
     expect(JSON.stringify(results)).not.toContain('1234');
@@ -615,9 +616,29 @@ describe('GET /v1/notifications', () => {
       person: { id: after.id },
       since,
       moreCount: 2,
+      officeCount: 1,
       sourceUrl: proof.source_url,
     });
     expect(await unread()).toBe(2);
+    // One row for many offices says how many.
+    const bundleId = newId();
+    await write(
+      viewer.id,
+      resultCertifiedRow({
+        officeId: seat.id,
+        electionDate: '2027-01-12',
+        bundleId,
+        summary: {
+          office_count: 12,
+          keys: [`${seat.id}:2027-01-12`, `${newId()}:2027-01-12`],
+        },
+      }),
+      dayAt(1),
+    );
+    expect((await shown()).map((view) => 'officeCount' in view && view.officeCount)).toContain(12);
+    await db()
+      .delete(notifications)
+      .where(sql`${notifications.target} ? 'summary'`);
     // A first day corrected to years ago: there was no new holder.
     await db()
       .update(officeholders)

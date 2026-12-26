@@ -834,7 +834,17 @@ describe('J-bundle.load: the news of a load', () => {
   const FIRST_DAY = '2027-01-11';
   const SLUG = 'zz-fixture-seat-001';
 
-  /** The fixture bundle with names that can be told apart, so its holders can be compared. */
+  /** A page that stated `quote` when it was read on `day`. */
+  function proofOf(quote: string, day = TODAY) {
+    return {
+      source_url: 'https://example.test/fixture-members',
+      quote,
+      confidence: 'medium' as const,
+      checked_at: `${day}T18:00:00.000Z`,
+    };
+  }
+
+  /** The fixture bundle with names that can be told apart, and one term about to end. */
   function named(): FixtureRows {
     const files = zzBundle({ today: TODAY, results: 1 });
     files.people = (files.people ?? []).map((person, i) => ({
@@ -842,11 +852,20 @@ describe('J-bundle.load: the news of a load', () => {
       first_name: `Fixture${String.fromCharCode(65 + i)}`,
       last_name: `Holder${String.fromCharCode(65 + i)}`,
     }));
+    files.officeholders = (files.officeholders ?? []).map((holder) =>
+      holder.office_key === SLUG
+        ? {
+            ...holder,
+            term_end: FIRST_DAY,
+            field_meta: { term_end: proofOf('The term ends on January 11, 2027.') },
+          }
+        : holder,
+    );
     return files;
   }
 
   /** The same bundle after an election: seat 001 has a certified result and a new holder. */
-  function afterElection(): FixtureRows {
+  function afterElection(readOn = TODAY): FixtureRows {
     const files = named();
     const [first] = files.results ?? [];
     const [person] = files.people ?? [];
@@ -875,14 +894,8 @@ describe('J-bundle.load: the news of a load', () => {
             source_key: officeholderKey(SLUG, key, null),
             person_key: key,
             since: FIRST_DAY,
-            field_meta: {
-              since: {
-                source_url: 'https://example.test/fixture-members',
-                quote: 'Took office on January 11, 2027.',
-                confidence: 'medium',
-                checked_at: `${TODAY}T00:00:00.000Z`,
-              },
-            },
+            term_end: null,
+            field_meta: { since: proofOf('Took office on January 11, 2027.', readOn) },
           }
         : holder,
     );
@@ -941,6 +954,54 @@ describe('J-bundle.load: the news of a load', () => {
       await runNews(job.data, at);
     }
     expect(await toldTypes()).toEqual(['holder_changed', 'result_certified']);
+  }, 60_000);
+
+  it('a holder read on their first day is told by the edition that reads the day again', async () => {
+    const db = getTestDb();
+    await loadAndMatch(input(0, named()), NOW);
+    const [officeRow] = await db.execute<{ id: string }>(
+      sql`select id from offices where slug = ${SLUG}`,
+      'objects',
+    );
+    await insertFollow(db, { targetType: 'office', targetId: officeRow?.id ?? '' });
+    const tellAll = async (at: Date) => {
+      for (const job of await newsJobs()) {
+        await runNews(job.data, at);
+      }
+      return (await toldTypes()).filter((type) => type === 'holder_changed');
+    };
+    await loadAndMatch(input(1, afterElection(FIRST_DAY)), LATER);
+    expect(await tellAll(new Date(LATER.getTime() + HOUR_MS))).toEqual([]);
+    // Another edition says the same again, and a third is from a read four days later.
+    const third = new Date(LATER.getTime() + 24 * HOUR_MS);
+    await loadAndMatch(input(2, afterElection(FIRST_DAY)), third);
+    expect(await tellAll(new Date(third.getTime() + HOUR_MS))).toEqual([]);
+    const fourth = new Date(LATER.getTime() + 5 * 24 * HOUR_MS);
+    await loadAndMatch(input(3, afterElection('2027-01-15')), fourth);
+    expect(await tellAll(new Date(fourth.getTime() + HOUR_MS))).toEqual(['holder_changed']);
+  }, 60_000);
+
+  it('a holder one edition drops and the next brings back is not told of', async () => {
+    const db = getTestDb();
+    await loadAndMatch(input(0, afterElection()), NOW);
+    const all = await db.execute<{ id: string }>(sql`select id from offices`, 'objects');
+    for (const { id } of all) {
+      await insertFollow(db, { targetType: 'office', targetId: id });
+    }
+    const without = afterElection();
+    without.officeholders = (without.officeholders ?? []).filter(
+      (holder) => holder.office_key !== SLUG,
+    );
+    await loadAndMatch(input(1, without), LATER);
+    const held = await db.execute(
+      sql`select 1 from officeholders h join offices o on o.id = h.office_id where o.slug = ${SLUG}`,
+    );
+    expect(held).toHaveLength(0);
+    await loadAndMatch(input(2, afterElection()), new Date(LATER.getTime() + HOUR_MS));
+    for (const job of await newsJobs()) {
+      await runNews(job.data, new Date(LATER.getTime() + 2 * HOUR_MS));
+    }
+    expect(await toldTypes()).toEqual([]);
   }, 60_000);
 
   it('an edition that brings a whole history of results and holders at once tells nothing', async () => {

@@ -10772,6 +10772,10 @@
                 "type": "string",
                 "format": "date"
               },
+              "officeCount": {
+                "type": "integer",
+                "minimum": 1
+              },
               "sourceUrl": {
                 "type": [
                   "string",
@@ -10790,6 +10794,7 @@
               "type",
               "office",
               "electionDate",
+              "officeCount",
               "sourceUrl"
             ]
           },
@@ -10848,6 +10853,10 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "officeCount": {
+                "type": "integer",
+                "minimum": 1
+              },
               "sourceUrl": {
                 "type": [
                   "string",
@@ -10868,6 +10877,7 @@
               "person",
               "since",
               "moreCount",
+              "officeCount",
               "sourceUrl"
             ]
           }

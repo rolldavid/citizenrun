@@ -98,6 +98,7 @@ export const notifications = {
   // What follows the sentence of an alert, in a push and under an Activity row: the office the news
   // is about, and in Activity its official source.
   rowOffice: '{{office}}.',
+  rowAmong: 'Among them: {{office}}.',
   rowSource: 'Source: {{host}}',
   newVote: {
     row: {
@@ -138,9 +139,9 @@ export const notifications = {
   },
   holderChanged: {
     title: 'New in office',
-    row: '{{person}} is new in office: {{office}}.',
-    rowMore_one: '{{person}} and {{count}} more person are new in office: {{office}}.',
-    rowMore_other: '{{person}} and {{count}} more people are new in office: {{office}}.',
+    row: '{{person}} is new in office.',
+    rowMore_one: '{{person}} and {{count}} more person are new in office.',
+    rowMore_other: '{{person}} and {{count}} more people are new in office.',
     rowSince: 'In office since {{date}}.',
     single: '{{person}}, {{office}}.',
     more_one: '{{person}} and {{count}} more person, {{office}}.',

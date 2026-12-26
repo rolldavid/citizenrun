@@ -944,6 +944,7 @@ describe('renderPush, registrations, votes and money', () => {
       id: rowId(),
       office: TREASURER,
       electionDate: '2026-11-03',
+      summary: null,
     } as const;
     const push = renderPush([row], ctx);
     expect(push.title).toBe('Results are in');
@@ -975,6 +976,7 @@ describe('renderPush, registrations, votes and money', () => {
       office: TREASURER,
       personName: 'Fixture Holder',
       moreCount: 0,
+      summary: null,
     } as const;
     const push = renderPush([row], ctx);
     expect(push.title).toBe('New in office');
@@ -995,6 +997,40 @@ describe('renderPush, registrations, votes and money', () => {
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
     expect(both.body).toContain('2 offices you follow');
     expect(strings(both)).not.toContain('Fixture Holder');
+  });
+
+  it('a row for many offices says their true number, with the others of the push counted once', () => {
+    const summary = { officeCount: 12, officeIds: [TREASURER.id, 'x1', 'x2'] };
+    const many = {
+      type: 'result_certified',
+      id: rowId(),
+      office: TREASURER,
+      electionDate: '2026-11-03',
+      summary,
+    } as const;
+    const push = renderPush([many], ctx);
+    expect(push.body).toBe('Certified results for 12 offices you follow.');
+    expect(push.data.url).toBe('/activity');
+    // The office of another row is one of them, or one more.
+    const whole = { ...many, summary: { officeCount: 3, officeIds: summary.officeIds } };
+    const one = { ...many, id: rowId(), summary: null };
+    expect(renderPush([whole, one], ctx).body).toContain(' 3 offices');
+    expect(renderPush([whole, { ...one, office: CLERK }], ctx).body).toContain(' 4 offices');
+    const holders = renderPush(
+      [
+        {
+          type: 'holder_changed',
+          id: rowId(),
+          office: TREASURER,
+          personName: 'Fixture Holder',
+          moreCount: 0,
+          summary,
+        },
+      ],
+      ctx,
+    );
+    expect(holders.body).toBe('New people in 12 offices you follow.');
+    expect(strings(holders)).not.toContain('Fixture');
   });
 
   it('the money push carries the total in whole dollars and its date', () => {

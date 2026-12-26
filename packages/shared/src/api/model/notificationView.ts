@@ -373,6 +373,8 @@ export type NotificationView =
       type: 'result_certified';
       office: ActivityOfficeRef;
       electionDate: string;
+      /** @minimum 1 */
+      officeCount: number;
       /** @nullable */
       sourceUrl: string | null;
     }
@@ -394,6 +396,8 @@ export type NotificationView =
       since: string | null;
       /** @minimum 0 */
       moreCount: number;
+      /** @minimum 1 */
+      officeCount: number;
       /** @nullable */
       sourceUrl: string | null;
     };

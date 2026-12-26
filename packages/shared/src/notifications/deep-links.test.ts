@@ -55,6 +55,8 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
     path: `/office/${OFFICE}?section=results`,
   },
   { input: { type: 'holder_changed', officeSlug: OFFICE }, path: `/office/${OFFICE}` },
+  { input: { type: 'result_certified', officeSlug: null }, path: '/profile?list=following' },
+  { input: { type: 'holder_changed', officeSlug: null }, path: '/profile?list=following' },
   { input: { type: 'report_outcome' }, path: '/activity' },
   { input: { type: 'admin_alert' }, path: '/admin/queue' },
   {
