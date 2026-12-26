@@ -13,6 +13,7 @@ import {
   loadSlugRegistry,
   officeIdentity,
   planOfficeSlugTransfers,
+  reconcileClaimedOfficeSlugTransfers,
   saveSlugRegistry,
 } from './slug.ts';
 
@@ -879,5 +880,125 @@ describe('1-to-1 office slug preservation', () => {
         'census:220003|board-of-supervisors|parent_fallback:census:220003:district-1',
       ),
     ).toBe('zz-county-supervisor-district-1');
+  });
+
+  it('reconciles claimed 1-to-1 same-land transfers when another office was added or base changed, while rejecting invalid claims', () => {
+    const registry = new Map([
+      ['census:300001|old-council|tiger:place:3000001', 'zz-oak-city-council'],
+      ['census:300002|placeholder|tiger:place:3000002', 'zz-pine-council'],
+      ['census:300003|mayor|tiger:place:3000003', 'zz-birch-mayor'],
+      ['census:300004|active-council|tiger:place:3000004', 'zz-cedar-council'],
+    ]);
+    const priorOffices = new Map([
+      [
+        'zz-oak-city-council',
+        {
+          jurisdiction_key: 'census:300001',
+          district_key: 'tiger:place:3000001',
+          office_type_id: 'city-council',
+        },
+      ],
+      [
+        'zz-pine-council',
+        {
+          jurisdiction_key: 'census:300002',
+          district_key: 'tiger:place:3000002',
+          office_type_id: 'city-council',
+          placeholder: true,
+        },
+      ],
+      [
+        'zz-birch-mayor',
+        {
+          jurisdiction_key: 'census:300003',
+          district_key: 'tiger:place:3000003',
+          office_type_id: 'mayor',
+        },
+      ],
+      [
+        'zz-cedar-council',
+        {
+          jurisdiction_key: 'census:300004',
+          district_key: 'tiger:place:3000004',
+          office_type_id: 'city-council',
+        },
+      ],
+    ]);
+    const transfers = reconcileClaimedOfficeSlugTransfers(
+      registry,
+      [
+        // Step 2 transfer whose title/base shifted later + sibling inventory office on same land
+        {
+          identity: 'census:300001|new-council|tiger:place:3000001',
+          slug: 'zz-oak-city-council',
+          base: 'zz-oak-city-city-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:300001',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:3000001',
+        },
+        {
+          identity: 'contest:census:300001|city-council|all',
+          slug: 'zz-oak-city-council-2',
+          base: 'zz-oak-city-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:300001',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:3000001',
+        },
+        // Placeholder replaced even when office row was dropped from base lookup (base='')
+        {
+          identity: 'contest:census:300002|city-council|all',
+          slug: 'zz-pine-council',
+          base: '',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:300002',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:3000002',
+        },
+        // Incompatible type (mayor -> sheriff) must be rejected
+        {
+          identity: 'census:300003|sheriff|tiger:place:3000003',
+          slug: 'zz-birch-mayor',
+          base: 'zz-birch-sheriff',
+          officeTypeId: 'sheriff',
+          jurisdictionKey: 'census:300003',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:3000003',
+        },
+        // Active holder must never lose its slug
+        {
+          identity: 'census:300004|active-council|tiger:place:3000004',
+          slug: 'zz-cedar-council',
+          base: 'zz-cedar-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:300004',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:3000004',
+        },
+        {
+          identity: 'census:300004|second-council|tiger:place:3000004',
+          slug: 'zz-cedar-council',
+          base: 'zz-cedar-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:300004',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:3000004',
+        },
+      ],
+      { priorOffices },
+    );
+    expect(transfers).toEqual([
+      {
+        fromIdentity: 'census:300001|old-council|tiger:place:3000001',
+        toIdentity: 'census:300001|new-council|tiger:place:3000001',
+        slug: 'zz-oak-city-council',
+      },
+      {
+        fromIdentity: 'census:300002|placeholder|tiger:place:3000002',
+        toIdentity: 'contest:census:300002|city-council|all',
+        slug: 'zz-pine-council',
+      },
+    ]);
   });
 });

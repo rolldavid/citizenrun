@@ -23,6 +23,11 @@ export type OfficeSlugRequest = {
   readonly districtKey?: string;
 };
 
+/** Office slug request that already carries the slug assigned by its upstream stage. */
+export type ClaimedOfficeSlugRequest = OfficeSlugRequest & {
+  readonly slug: string;
+};
+
 /** Published office metadata from the previous full bundle, keyed by slug. */
 export type PriorOfficeMeta = {
   readonly jurisdiction_key: string;
@@ -365,6 +370,112 @@ function compatibleTransfer(lost: LostCandidate, gained: GainedCandidate): boole
     return true;
   }
   return slugMatchesBase(lost.slug, gained.base);
+}
+
+function compatibleClaimedTransfer(lost: LostCandidate, gained: GainedCandidate): boolean {
+  if (compatibleTransfer(lost, gained)) {
+    return true;
+  }
+  if (lost.isPlaceholder) {
+    const oldType =
+      lost.officeTypeId ??
+      (gained.jurisdictionKind !== null
+        ? (PLACEHOLDER_TYPE_BY_KIND[gained.jurisdictionKind] ?? null)
+        : null);
+    if (gained.officeTypeId !== null && oldType !== null) {
+      if (oldType === gained.officeTypeId) return true;
+      if (
+        oldType === 'special-district-other' &&
+        SPECIAL_DISTRICT_BOARD_TYPES.has(gained.officeTypeId)
+      ) {
+        return true;
+      }
+      if (
+        oldType === 'school-board' &&
+        gained.jurisdictionKind === 'school_district' &&
+        gained.officeTypeId === 'community-college-board'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+  if (lost.officeTypeId === null || gained.officeTypeId === null) {
+    return false;
+  }
+  return (
+    lost.officeTypeId === gained.officeTypeId ||
+    (lost.officeTypeId === 'special-district-other' &&
+      SPECIAL_DISTRICT_BOARD_TYPES.has(gained.officeTypeId))
+  );
+}
+
+/**
+ * Reconciles stage-assigned 1-to-1 office slug transfers that the global planner could not pair
+ * unambiguously — for example when a later stage step adds or removes another office on the same
+ * land slot, or when jurisdiction display normalization or charter enrichment changes the slug
+ * base after assignment. Enforces the exact same guardrails: the old identity is retired and is
+ * the sole registry holder of the slug, only one fresh office claims the slug, prior-office gating
+ * holds, and both identities occupy the same unit and canonical district slot with compatible types.
+ */
+export function reconcileClaimedOfficeSlugTransfers(
+  registry: SlugRegistry,
+  requests: readonly ClaimedOfficeSlugRequest[],
+  options: OfficeSlugTransferOptions = {},
+): readonly OfficeSlugTransfer[] {
+  if (registry.size === 0 || requests.length === 0) {
+    return [];
+  }
+  const slugHolders = new Map<string, number>();
+  const holderBySlug = new Map<string, string>();
+  for (const [identity, slug] of registry) {
+    slugHolders.set(slug, (slugHolders.get(slug) ?? 0) + 1);
+    holderBySlug.set(slug, identity);
+  }
+  const retired = options.retiredIdentities ?? new Set<string>();
+  const activeIds = new Set<string>();
+  for (const req of requests) {
+    if (!retired.has(req.identity)) activeIds.add(req.identity);
+  }
+  for (const id of options.activeIdentities ?? []) {
+    if (!retired.has(id)) activeIds.add(id);
+  }
+  const claimCount = new Map<string, number>();
+  const freshRequests: ClaimedOfficeSlugRequest[] = [];
+  const seenFresh = new Set<string>();
+  for (const req of requests) {
+    if (registry.has(req.identity) || seenFresh.has(req.identity)) continue;
+    seenFresh.add(req.identity);
+    claimCount.set(req.slug, (claimCount.get(req.slug) ?? 0) + 1);
+    freshRequests.push(req);
+  }
+  if (freshRequests.length === 0) {
+    return [];
+  }
+  const priorOffices = options.priorOffices ?? null;
+  const hasPrior = priorOffices !== null && priorOffices.size > 0;
+  const transfers: OfficeSlugTransfer[] = [];
+  for (const req of freshRequests) {
+    if ((claimCount.get(req.slug) ?? 0) !== 1) continue;
+    if ((slugHolders.get(req.slug) ?? 0) !== 1) continue;
+    const fromIdentity = holderBySlug.get(req.slug);
+    if (fromIdentity === undefined || activeIds.has(fromIdentity)) continue;
+    const prior = priorOffices?.get(req.slug);
+    if (hasPrior && prior === undefined) continue;
+    const lost = parseLostEntry(fromIdentity, req.slug, prior);
+    const gained = parseOfficeRequest(req);
+    if (lost === null || gained === null) continue;
+    if (lost.unitKey !== gained.unitKey) continue;
+    if (
+      canonicalDistrictSlot(lost.unitKey, lost.districtKey) !==
+      canonicalDistrictSlot(gained.unitKey, gained.districtKey)
+    ) {
+      continue;
+    }
+    if (!compatibleClaimedTransfer(lost, gained)) continue;
+    transfers.push({ fromIdentity, toIdentity: gained.identity, slug: req.slug });
+  }
+  return transfers.sort((a, b) => byteOrder(a.toIdentity, b.toIdentity));
 }
 
 /**

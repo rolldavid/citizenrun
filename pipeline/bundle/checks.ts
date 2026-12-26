@@ -7,9 +7,10 @@ import {
   loadPublishedOffices,
   loadSlugRegistry,
   planOfficeSlugTransfers,
+  reconcileClaimedOfficeSlugTransfers,
   saveSlugRegistry,
 } from '../lib/slug.ts';
-import type { OfficeSlugRequest, PriorOfficeMeta, SlugKind } from '../lib/slug.ts';
+import type { ClaimedOfficeSlugRequest, PriorOfficeMeta, SlugKind } from '../lib/slug.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { FULL_FILES } from './assemble.ts';
@@ -393,7 +394,7 @@ export async function updateSlugRegistries(
   );
   const refList = [...refs.values()];
   const refByIdentity = new Map(refList.map((ref) => [ref.identity, ref]));
-  const officeRequests: OfficeSlugRequest[] = refList.map((ref) => {
+  const officeRequests: ClaimedOfficeSlugRequest[] = refList.map((ref) => {
     const office = officeBySlug.get(ref.slug);
     const unit = jurisdictionByKey.get(ref.jurisdiction_key);
     const base =
@@ -402,6 +403,7 @@ export async function updateSlugRegistries(
         : '';
     return {
       identity: ref.identity,
+      slug: ref.slug,
       base,
       officeTypeId: ref.office_type_id,
       jurisdictionKey: ref.jurisdiction_key,
@@ -409,10 +411,24 @@ export async function updateSlugRegistries(
       districtKey: ref.district_key,
     };
   });
-  const acceptedTransfers = planOfficeSlugTransfers(officeRegistry, officeRequests, {
+  const plannedTransfers = planOfficeSlugTransfers(officeRegistry, officeRequests, {
     priorOffices,
-  }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
-  const effectiveOfficeRegistry = applyOfficeSlugTransfers(officeRegistry, acceptedTransfers);
+  });
+  const acceptedTransfers = plannedTransfers.filter(
+    (transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug,
+  );
+  const afterPlanned = applyOfficeSlugTransfers(officeRegistry, acceptedTransfers);
+  const reconciledTransfers = reconcileClaimedOfficeSlugTransfers(afterPlanned, officeRequests, {
+    priorOffices,
+  });
+  const effectiveOfficeRegistry = applyOfficeSlugTransfers(afterPlanned, reconciledTransfers);
+  if (acceptedTransfers.length > 0 || reconciledTransfers.length > 0) {
+    ctx.log.info('bundle.office_slug_transfers', {
+      planned: plannedTransfers.length,
+      accepted: acceptedTransfers.length,
+      reconciled: reconciledTransfers.length,
+    });
+  }
   const offices = check(
     'offices',
     effectiveOfficeRegistry,
@@ -424,6 +440,23 @@ export async function updateSlugRegistries(
     people.map((person) => ({ identity: person.source_key, slug: person.slug })),
   );
   if (collisions.size > 0) {
+    const heldAfter = new Map<string, string>();
+    for (const [id, slug] of effectiveOfficeRegistry) heldAfter.set(slug, id);
+    const takenReasons: Record<string, number> = {};
+    for (const ref of refList) {
+      if (effectiveOfficeRegistry.has(ref.identity)) continue;
+      const holder = heldAfter.get(ref.slug);
+      if (holder === undefined || holder === ref.identity) continue;
+      const why = refByIdentity.has(holder)
+        ? 'holder_active'
+        : priorOffices !== null && priorOffices.size > 0 && !priorOffices.has(ref.slug)
+          ? 'not_in_prior'
+          : 'land_or_type_mismatch';
+      takenReasons[why] = (takenReasons[why] ?? 0) + 1;
+    }
+    if (Object.keys(takenReasons).length > 0) {
+      ctx.log.warn('bundle.slug_taken_reasons', { reasons: takenReasons });
+    }
     return {
       name: 'slug_unique',
       passed: false,

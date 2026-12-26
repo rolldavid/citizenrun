@@ -574,4 +574,77 @@ describe('updateSlugRegistries', () => {
     expect(saved.get('census:1|mayor|tiger:place:1')).toBe('zz-alpha-mayor');
     expect(saved.has('census:1|sheriff|tiger:place:1')).toBe(false);
   });
+
+  it('reconciles a valid same-land transfer when a sibling office shares the land or title formatting differs', async () => {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(
+      bucket,
+      'offices',
+      new Map([['census:160771|old-council|tiger:place:0201090', 'ak-akhiok-city-council']]),
+    );
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-26T00:00:00.000Z'),
+      runId: 'test-slug-reconcile',
+    });
+    const refs = new Map([
+      [
+        'ak-akhiok-city-council',
+        officeRef('ak-akhiok-city-council', {
+          identity: 'census:160771|new-council|tiger:place:0201090',
+          jurisdiction_key: 'census:160771',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:0201090',
+          office_type_id: 'city-council',
+        }),
+      ],
+      [
+        'ak-akhiok-city-council-2',
+        officeRef('ak-akhiok-city-council-2', {
+          identity: 'contest:census:160771|city-council|all',
+          jurisdiction_key: 'census:160771',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:0201090',
+          office_type_id: 'city-council',
+        }),
+      ],
+    ]);
+    const check = await updateSlugRegistries(ctx, refs, [], false, {
+      offices: [
+        office('ak-akhiok-city-council', {
+          jurisdiction_key: 'census:160771',
+          district_key: 'tiger:place:0201090',
+          office_type_id: 'city-council',
+          title: 'Akhiok City Council',
+        }),
+        office('ak-akhiok-city-council-2', {
+          jurisdiction_key: 'census:160771',
+          district_key: 'tiger:place:0201090',
+          office_type_id: 'city-council',
+          title: 'City Council Member',
+        }),
+      ],
+      jurisdictions: [
+        jurisdiction('census:160771', { kind: 'city', name: 'Akhiok City', state: 'AK' }),
+      ],
+      priorOffices: new Map([
+        [
+          'ak-akhiok-city-council',
+          {
+            jurisdiction_key: 'census:160771',
+            district_key: 'tiger:place:0201090',
+            office_type_id: 'city-council',
+          },
+        ],
+      ]),
+    });
+    expect(check).toEqual({ name: 'slug_unique', passed: true, detail: 'collisions=0' });
+    const saved = await loadSlugRegistry(bucket, 'offices');
+    expect(saved.has('census:160771|old-council|tiger:place:0201090')).toBe(false);
+    expect(saved.get('census:160771|new-council|tiger:place:0201090')).toBe(
+      'ak-akhiok-city-council',
+    );
+    expect(saved.get('contest:census:160771|city-council|all')).toBe('ak-akhiok-city-council-2');
+  });
 });
