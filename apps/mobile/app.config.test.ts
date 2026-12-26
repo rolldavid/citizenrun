@@ -1038,6 +1038,27 @@ describe('the store build', () => {
     expect(expo.autolinking.ios.buildFromSource).toEqual(bringing);
   });
 
+  it('mounts nothing on Android while a screen is being attached with a field that focuses itself', () => {
+    // A view that is put in during that pass leaves the last one, a form's button, drawn but never updated.
+    const source = readFileSync(
+      resolve(
+        MOBILE_DIR,
+        'node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.kt',
+      ),
+      'utf8',
+    );
+    const onUiThread =
+      /override fun onEventDispatch[\s\S]*?handleEvent\(event\)([\s\S]*?)\} else \{\s+val eventName/.exec(
+        source,
+      )?.[1];
+    expect(onUiThread?.replace(/\s+/g, ' ').trim()).toBe(
+      'if (isInAttachPass(event.viewTag)) { startUpdatingOnAnimationFrame() } else { performOperationsRespectingDrawPass() }',
+    );
+    expect(source).toContain(
+      'parent.isAttachedToWindow && last != null && !last.isAttachedToWindow',
+    );
+  });
+
   it('the version is 1.0.0 in every variant', () => {
     for (const variant of VARIANTS) {
       expect(build(variant).version, variant).toBe('1.0.0');

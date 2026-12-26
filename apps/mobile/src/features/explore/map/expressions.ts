@@ -18,7 +18,7 @@ import {
 } from './map-constants';
 import type { MatchCount } from './match-count';
 
-/** A pin of the chosen level is large; every other pin is medium. */
+/** A pin of the chosen level is large; every other pin, and every pin with All, is medium. */
 export type PinSize = 'medium' | 'large';
 
 /** The office types the pins read: the glyph and the level of each. */
@@ -28,6 +28,10 @@ export type PinOfficeTypes = readonly { id: string; illustration: string; level:
 const NO_ID = -1;
 /** The sprite image of an office type with no glyph (MAP-sprite). */
 const DOT_IMAGE = 'map-dot';
+/** The sprite image of a level's own glyph (MAP-sprite). */
+export function levelImage(level: MapLevel): string {
+  return `level-${level}`;
+}
 /** The tile key of the soonest filing day. */
 const DAY_KEY = 'd';
 
@@ -124,76 +128,115 @@ function byPinLevel(
   ];
 }
 
+/**
+ * How the pins say the chosen level (D-1142). `chosen` is null with All: each pin is then of the
+ * level of its largest office. `narrowed`: the tiles can leave out what is of another level, so
+ * every pin drawn stands for offices of the chosen one, whatever else its place holds.
+ */
+export type PinLevel = { chosen: MapLevel | null; narrowed: boolean };
+
+/** The one level every pin drawn is of; null where each pin has its own. */
+function sharedLevel(level: PinLevel): MapLevel | null {
+  return level.narrowed ? level.chosen : null;
+}
+
 /** MAP-pins: the disc's color, the color of the pin's level. */
 export function pinColorExpression(
   officeTypes: PinOfficeTypes,
+  level: PinLevel,
   colors: Readonly<Record<MapLevel, string>>,
-): StyleExpression {
-  return byPinLevel(officeTypes, (level) => colors[level]);
+): string | StyleExpression {
+  const shared = sharedLevel(level);
+  return shared === null ? byPinLevel(officeTypes, (each) => colors[each]) : colors[shared];
 }
 
-/** MAP-pins: the disc's radius: large for a pin of the chosen level, medium for any other. */
+/** MAP-pins: one number per size for a pin: large for the chosen level, medium for any other and with All. */
+function byPinSize(
+  officeTypes: PinOfficeTypes,
+  level: PinLevel,
+  value: (size: PinSize) => number,
+): number | StyleExpression {
+  if (level.chosen === null) return value('medium');
+  if (level.narrowed) return value('large');
+  return byPinLevel(officeTypes, (each) => value(each === level.chosen ? 'large' : 'medium'));
+}
+
+/** MAP-pins: the disc's radius. */
 export function pinRadiusExpression(
   officeTypes: PinOfficeTypes,
-  chosen: MapLevel,
+  level: PinLevel,
   pin: MapThemeTokens['pin'],
-): StyleExpression {
-  return byPinLevel(officeTypes, (level) => (level === chosen ? pin.large : pin.medium) / 2);
+): number | StyleExpression {
+  return byPinSize(officeTypes, level, (size) => pin[size] / 2);
 }
 
 /** MAP-pins: the glyph's box at the glyph share of the disc (MAP-sprite). */
 export function pinIconSizeExpression(
   officeTypes: PinOfficeTypes,
-  chosen: MapLevel,
+  level: PinLevel,
   pin: MapThemeTokens['pin'],
-): StyleExpression {
-  return byPinLevel(
-    officeTypes,
-    (level) => ((level === chosen ? pin.large : pin.medium) * pin.glyphShare) / MAP_SPRITE_UNIT,
-  );
+): number | StyleExpression {
+  return byPinSize(officeTypes, level, (size) => (pin[size] * pin.glyphShare) / MAP_SPRITE_UNIT);
 }
 
-/** MAP-pins: the sprite image of a pin's `top_type`: office types grouped by illustration, only those the sprite holds, else the dot. */
+/**
+ * MAP-pins: the sprite image of a pin's `top_type`: office types grouped by illustration, only those
+ * the sprite holds, else the dot. A tile names only the place's largest office: where that one is not
+ * of the level every pin is of, the glyph is the level's own.
+ */
 export function pinIconExpression(
   officeTypes: PinOfficeTypes,
+  level: PinLevel,
   spriteNames: readonly string[],
 ): string | StyleExpression {
   const sprites = new Set(spriteNames);
+  const shared = sharedLevel(level);
+  const other = shared === null ? DOT_IMAGE : levelImage(shared);
   const seen = new Set<string>();
   const groups = new Map<string, string[]>();
   for (const type of officeTypes) {
     if (seen.has(type.id)) continue;
     seen.add(type.id);
+    if (shared !== null && type.level !== shared) continue;
     if (!sprites.has(type.illustration)) continue;
     const ids = groups.get(type.illustration) ?? [];
     ids.push(type.id);
     groups.set(type.illustration, ids);
   }
-  if (groups.size === 0) return DOT_IMAGE;
+  if (groups.size === 0) return other;
   const branches = [...groups.keys()]
     .sort()
     .flatMap((illustration) => [[...(groups.get(illustration) ?? [])].sort(), illustration]);
-  return ['match', ['get', 'top_type'], ...branches, DOT_IMAGE];
+  return ['match', ['get', 'top_type'], ...branches, other];
 }
 
-/** MAP-pulse: the pins of one size whose soonest filing deadline is 0 to PULSE_WITHIN_DAYS days away. */
+/**
+ * MAP-pulse: the pins of one size with a filing deadline 0 to PULSE_WITHIN_DAYS days away: of an
+ * office that passes the filters, or of any office with none set.
+ */
 export function ringFilter(
   size: PinSize,
   officeTypes: PinOfficeTypes,
-  chosen: MapLevel,
+  level: PinLevel,
   match: MatchCount,
   issueId: string | null,
   today: number,
   selectedPlaceTileId: number | null,
 ): StyleExpression {
   const daysLeft: StyleExpression = ['-', dayExpression(issueId), today];
-  const ofChosen = byPinLevel(officeTypes, (level) => (level === chosen ? 1 : 0));
+  const large = byPinSize(officeTypes, level, (each) => (each === 'large' ? 1 : 0));
+  // Every pin has one size with All, and where the tiles hold the chosen level alone.
+  if (typeof large === 'number' && (large === 1) !== (size === 'large')) return idSetFilter([]);
   return [
     'all',
     ['==', ['get', 'cluster'], false],
-    ['==', ofChosen, size === 'large' ? 1 : 0],
-    ['>=', daysLeft, 0],
-    ['<=', daysLeft, PULSE_WITHIN_DAYS],
+    ...(typeof large === 'number' ? [] : [['==', large, size === 'large' ? 1 : 0]]),
+    ...(match.soon === null
+      ? [
+          ['>=', daysLeft, 0],
+          ['<=', daysLeft, PULSE_WITHIN_DAYS],
+        ]
+      : [['>', match.soon, 0]]),
     ['!=', ['id'], selectedPlaceTileId ?? NO_ID],
     ...matchClause(match),
   ];
@@ -229,7 +272,10 @@ export function bubbleTextExpression(n: StyleExpression, thousandSuffix: string)
 export function pinLevelOf(
   properties: Readonly<Record<string, unknown>>,
   officeTypes: PinOfficeTypes,
+  shown: PinLevel,
 ): MapLevel {
+  const shared = sharedLevel(shown);
+  if (shared !== null) return shared;
   const top = properties['top_type'];
   const type = officeTypes.find((each) => each.id === top);
   if (type !== undefined) return type.level;
@@ -243,7 +289,18 @@ export function pinLevelOf(
 export function pinSizeFor(
   properties: Readonly<Record<string, unknown>>,
   officeTypes: PinOfficeTypes,
-  chosen: MapLevel,
+  shown: PinLevel,
 ): PinSize {
-  return pinLevelOf(properties, officeTypes) === chosen ? 'large' : 'medium';
+  return pinLevelOf(properties, officeTypes, shown) === shown.chosen ? 'large' : 'medium';
+}
+
+/** TypeScript mirror of the pin's glyph: the office type whose illustration it is; null for the level's own. */
+export function pinTypeOf(
+  topType: string,
+  officeTypes: PinOfficeTypes,
+  shown: PinLevel,
+): string | null {
+  const shared = sharedLevel(shown);
+  if (shared === null) return topType;
+  return officeTypes.some((type) => type.id === topType && type.level === shared) ? topType : null;
 }

@@ -37,6 +37,7 @@ export { officeSourceLines } from './text/source-line.ts';
 export { illustrationFor } from './art/illustration.ts';
 export { OfficeArtSvg } from './art/office-art.tsx';
 export type { OfficeArtSvgProps } from './art/office-art.tsx';
+export { LEVEL_GLYPHS } from './art/level-glyph.tsx';
 export { OfficeGlyphSvg } from './art/office-glyph.tsx';
 export type { OfficeGlyphSvgProps } from './art/office-glyph.tsx';
 export { OFFICE_ART_IDS, OFFICE_ART_META } from './generated/office-ids.ts';

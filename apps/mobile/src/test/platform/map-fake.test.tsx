@@ -338,13 +338,16 @@ describe('the map fake', () => {
     ]);
   });
 
-  it('setSupport changes the two flags and reset restores them', () => {
+  it('setSupport changes the flags and reset restores them', () => {
+    expect(map.knowsEmptyViews).toBe(true);
     expect(map.hoverSupported).toBe(true);
     expect(map.keyboardSupported).toBe(true);
-    mapFake.setSupport({ hover: false, keyboard: false });
+    mapFake.setSupport({ hover: false, keyboard: false, emptyViews: false });
+    expect(map.knowsEmptyViews).toBe(false);
     expect(map.hoverSupported).toBe(false);
     expect(map.keyboardSupported).toBe(false);
     resetPlatformFakes();
+    expect(map.knowsEmptyViews).toBe(true);
     expect(map.hoverSupported).toBe(true);
     expect(map.keyboardSupported).toBe(true);
   });

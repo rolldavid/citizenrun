@@ -233,6 +233,7 @@ function expectedTransitions(id: string, reducedMotion: boolean): Record<string,
   if (/^cr-(federal|state|county|local|special)-(casing|line|line-far)$/.test(id)) {
     return { 'line-opacity-transition': X };
   }
+  if (/^cr-places-(state|county|local)-line$/.test(id)) return { 'line-opacity-transition': X };
   if (/^cr-ring-(medium|large)-(casing|line)$/.test(id)) {
     return { 'circle-stroke-opacity-transition': P };
   }
@@ -276,8 +277,15 @@ function randomState(random: () => number): MapLayerState {
   };
   const today = 20000 + Math.floor(random() * 2000);
   return {
-    levels: { federal: level(), state: level(), county: level(), local: level(), special: level() },
-    chosen: pick(LEVEL_ORDER),
+    levels: {
+      all: level(),
+      federal: level(),
+      state: level(),
+      county: level(),
+      local: level(),
+      special: level(),
+    },
+    chosen: pick([null, ...LEVEL_ORDER]),
     match: flag() ? fixtureMatch(filter) : fixtureMatch(NO_FILTER),
     issueId,
     selectedDistrict: flag()
@@ -401,10 +409,10 @@ describe('layers', () => {
   it('layer ids are stable', () => {
     const withHover = dataLayerIds(true);
     const without = dataLayerIds(false);
-    expect(withHover).toHaveLength(93);
-    expect(without).toHaveLength(83);
-    expect(new Set(withHover).size).toBe(93);
-    expect(new Set(without).size).toBe(83);
+    expect(withHover).toHaveLength(96);
+    expect(without).toHaveLength(86);
+    expect(new Set(withHover).size).toBe(96);
+    expect(new Set(without).size).toBe(86);
     for (const { state } of LAYER_TEST_STATES) {
       expect(buildLayers(state, fixtureDeps('light', true)).map((spec) => spec.id)).toEqual(
         withHover,
@@ -470,7 +478,7 @@ describe('layers', () => {
       }
     }
     // Both reduced-motion values and every layer id were drawn.
-    expect(seen.size).toBe(93 * 2);
+    expect(seen.size).toBe(96 * 2);
   });
 
   it('only the chosen level is filled, in its own color', () => {
@@ -488,6 +496,91 @@ describe('layers', () => {
     }
     const dark = buildLayers(stateNamed('county'), fixtureDeps('dark', false));
     expect(byId(dark, 'cr-county-fill').paint['fill-color']).toBe(levelColor.county.fillDark);
+  });
+
+  it('All draws the borders of places in one neutral color, the larger place with the wider line', () => {
+    for (const theme of THEMES) {
+      const layers = buildLayers(stateNamed('all'), fixtureDeps(theme, true));
+      const lines = (['state', 'county', 'local'] as const).map((level) =>
+        byId(layers, `cr-places-${level}-line`),
+      );
+      for (const line of lines) {
+        expect(line.layout.visibility, line.id).toBe('visible');
+        expect(line.paint['line-opacity'], line.id).toBe(1);
+        expect(line.paint['line-color'], line.id).toBe(color[theme].textSecondary);
+        expect(line.paint['line-dasharray'], line.id).toBeUndefined();
+        // Each starts where its own tiles do.
+        expect(line.minzoom, line.id).toBeNull();
+      }
+      const widths = lines.map((line) => Number(line.paint['line-width']));
+      expect([...widths].sort((a, b) => b - a)).toEqual(widths);
+      expect(new Set(widths).size).toBe(3);
+      // Cities and townships, never a ward, a court or a school district.
+      expect(lines[2]?.filter).toEqual([
+        'match',
+        ['coalesce', ['get', 'kind'], ''],
+        ['', 'city', 'township'],
+        true,
+        false,
+      ]);
+      // No level's line and no fill is seen; the places' fills are there for the press.
+      for (const level of LEVEL_ORDER) {
+        expect(byId(layers, `cr-${level}-line`).layout.visibility, level).toBe('none');
+        const fill = byId(layers, `cr-${level}-fill`);
+        expect(fill.paint['fill-opacity'], level).toBe(0);
+        expect(fill.layout.visibility, level).toBe(
+          level === 'federal' || level === 'special' ? 'none' : 'visible',
+        );
+      }
+      expect(byId(layers, 'cr-precinct-line').layout.visibility).toBe('none');
+    }
+    for (const chosen of LEVEL_ORDER) {
+      const layers = buildLayers(stateNamed(chosen), fixtureDeps('light', true));
+      for (const level of ['state', 'county', 'local']) {
+        expect(byId(layers, `cr-places-${level}-line`).layout.visibility, chosen).toBe('none');
+      }
+    }
+  });
+
+  it('All outlines the selected district and fills nothing', () => {
+    const layers = buildLayers(stateNamed('all-selected'), fixtureDeps('light', true));
+    expect(byId(layers, 'cr-county-sel-line').filter).toEqual(['==', ['id'], 101]);
+    expect(byId(layers, 'cr-county-sel-line').paint['line-color']).toBe(color.light.text);
+    expect(byId(layers, 'cr-county-sel-fill').paint['fill-opacity']).toBe(0);
+    // A district that All does not draw is outlined as well while it is selected.
+    const special = buildLayers(
+      { ...stateNamed('all'), selectedDistrict: { source: 'special', tileId: 7 } },
+      fixtureDeps('light', true),
+    );
+    expect(byId(special, 'cr-special-sel-line').filter).toEqual(['==', ['id'], 7]);
+    expect(byId(special, 'cr-special-line').layout.visibility).toBe('none');
+  });
+
+  it('All names places alone, in neutral colors', () => {
+    const layers = buildLayers(stateNamed('all'), fixtureDeps('light', false));
+    const drawn = LABEL_LAYERS.filter((name) => labelDrawn(LABEL_STYLES[name], null));
+    const kinds = drawn.flatMap((name) => LABEL_STYLES[name].kinds);
+    expect([...new Set(kinds)].sort()).toEqual(['city', 'county', 'place', 'state', 'township']);
+    expect(new Set(kinds).size).toBe(kinds.length);
+    for (const name of LABEL_LAYERS) {
+      const spec = byId(layers, `cr-label-${name}`);
+      expect(spec.layout.visibility, name).toBe(drawn.includes(name) ? 'visible' : 'none');
+      expect([color.light.text, color.light.textSecondary], name).toContain(
+        spec.paint['text-color'],
+      );
+    }
+  });
+
+  it('a chosen level counts, rings and colors its own offices alone', () => {
+    const layers = buildLayers(stateNamed('county-narrowed'), fixtureDeps('light', false));
+    for (const id of ['cr-pins-hit', 'cr-pins-0-disc', 'cr-bubbles-hit', 'cr-bubbles-0-disc']) {
+      expect(JSON.stringify(byId(layers, id).filter), id).toContain('l:c');
+    }
+    expect(JSON.stringify(byId(layers, 'cr-bubbles-0-count').layout['text-field'])).toContain(
+      'l:c',
+    );
+    expect(byId(layers, 'cr-pins-0-disc').paint['circle-color']).toBe(levelColor.county.light);
+    expect(strings(byId(layers, 'cr-pins-0-glyph').layout['icon-image'])).toContain('level-county');
   });
 
   it('a level is told by its line as well as its color', () => {
@@ -628,10 +721,8 @@ describe('layers', () => {
       }
     }
     expect(byId(selected, 'cr-precinct-sel-line').filter).toEqual(['==', ['id'], -1]);
-    expect(byId(selected, 'cr-county-sel-fill').paint).toEqual({
-      'fill-color': levelColor.county.fillStrongLight,
-      'fill-opacity': 1,
-    });
+    // Under another level it is outlined alone: its fill would hide the chosen level's districts.
+    expect(byId(selected, 'cr-county-sel-fill').paint['fill-opacity']).toBe(0);
     expect(byId(selected, 'cr-county-sel-line').paint['line-color']).toBe(color.light.text);
     // A district of another level is selected: the chosen level's districts keep their fill.
     expect(byId(selected, 'cr-local-fill').paint['fill-opacity']).toBe(1);
@@ -641,7 +732,10 @@ describe('layers', () => {
       fixtureDeps('light', true),
     );
     expect(byId(own, 'cr-county-fill').paint['fill-opacity']).toBe(opacity.mapDim);
-    expect(byId(own, 'cr-county-sel-fill').paint['fill-opacity']).toBe(1);
+    expect(byId(own, 'cr-county-sel-fill').paint).toEqual({
+      'fill-color': levelColor.county.fillStrongLight,
+      'fill-opacity': 1,
+    });
     // The selected district's name is drawn by the overlay, one size up, and left out of its layer.
     expect(byId(selected, 'cr-label-county').filter).toEqual([
       'all',
@@ -948,7 +1042,8 @@ describe('layers', () => {
     for (const spec of reduced) {
       for (const [key, value] of Object.entries(transitionsOf(spec))) {
         const crossfade =
-          /^cr-(federal|state|county|local|special)-(fill|casing|line|line-far)$/.test(spec.id);
+          /^cr-(federal|state|county|local|special)-(fill|casing|line|line-far)$/.test(spec.id) ||
+          spec.id.startsWith('cr-places-');
         expect(value, `${spec.id} ${key}`).toEqual(
           crossfade ? { duration: motion.duration.fade, delay: 0 } : { duration: 0, delay: 0 },
         );
@@ -1036,6 +1131,13 @@ describe('layers', () => {
   });
 
   it('interactive layers', () => {
+    // With All the places, smallest first (D-1142).
+    expect(interactiveLayerIds(null).slice(-3)).toEqual([
+      'cr-local-fill',
+      'cr-county-fill',
+      'cr-state-fill',
+    ]);
+    for (const id of interactiveLayerIds(null)) expect(dataLayerIds(false)).toContain(id);
     expect(interactiveLayerIds('county')).toEqual([
       'cr-pins-hit',
       'cr-bubbles-hit',

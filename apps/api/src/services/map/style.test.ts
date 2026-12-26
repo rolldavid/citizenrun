@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { stableJson } from './stable-json.ts';
 import {
@@ -32,6 +32,11 @@ const ASSET_FILES = [
   'sprite.png',
   'sprite@2x.json',
   'sprite@2x.png',
+  'previous/sprite.inputs.sha256',
+  'previous/sprite.json',
+  'previous/sprite.png',
+  'previous/sprite@2x.json',
+  'previous/sprite@2x.png',
 ];
 const SOURCE_IDS = [
   'cr-offices',
@@ -63,6 +68,7 @@ function copyOfAssets(omit: readonly string[] = []): string {
   temporaryDirs.push(dir);
   for (const file of ASSET_FILES) {
     if (!omit.includes(file)) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
       copyFileSync(join(mapAssetsDir(), file), join(dir, file));
     }
   }
@@ -205,6 +211,15 @@ describe('L-map-style', () => {
     );
     expect(assets.spriteFiles.get('sprite@2x.png')?.contentType).toBe('image/png');
     expect(assets.spriteFiles.get('sprite.json')?.contentType).toBe('application/json');
+
+    // The sprite of the release before, for a page that still draws with its style.
+    const before = readFileSync(join(mapAssetsDir(), 'previous/sprite.inputs.sha256'), 'utf8');
+    expect(assets.previousSprite.hash).toBe(before.slice(0, 12));
+    expect(assets.previousSprite.hash).not.toBe(assets.spriteHash);
+    expect([...assets.previousSprite.files.keys()]).toEqual([...assets.spriteFiles.keys()]);
+    expect(thrown(() => loadMapAssets(copyOfAssets(['previous/sprite@2x.json']))).file).toBe(
+      'previous/sprite@2x.json',
+    );
 
     const missing = thrown(() => loadMapAssets(copyOfAssets(['sprite@2x.png'])));
     expect(missing.file).toBe('sprite@2x.png');

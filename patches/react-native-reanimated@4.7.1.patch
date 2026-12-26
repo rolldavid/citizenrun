@@ -1,0 +1,52 @@
+diff --git a/android/src/main/java/com/swmansion/reanimated/NodesManager.kt b/android/src/main/java/com/swmansion/reanimated/NodesManager.kt
+index 4d40d4a6a0f57abf8b7f082b5f2df618d571d8d3..9b9f9c6ffdb0d664d8942b99d31b323878e99e54 100644
+--- a/android/src/main/java/com/swmansion/reanimated/NodesManager.kt
++++ b/android/src/main/java/com/swmansion/reanimated/NodesManager.kt
+@@ -1,6 +1,8 @@
+ package com.swmansion.reanimated
+ 
+ import android.os.SystemClock
++import android.view.View
++import android.view.ViewGroup
+ import androidx.tracing.Trace
+ import com.facebook.react.bridge.ReactApplicationContext
+ import com.facebook.react.bridge.UiThreadUtil
+@@ -139,6 +141,25 @@ class NodesManager(
+ 
+     internal fun isInDrawPass(): Boolean = mDrawPassDetector.isInDrawPass()
+ 
++    /**
++     * True while Android is attaching the view to its window: a field that focuses itself as it is
++     * attached sends its event from inside that pass. `ViewGroup.dispatchAttachedToWindow` has counted
++     * the children it will attach. A commit here also mounts what React has waiting, and a view that
++     * this puts in before the last child leaves the last child unattached: it is drawn, but never
++     * redrawn, and accessibility does not find it.
++     */
++    private fun isInAttachPass(viewTag: Int): Boolean {
++        var view: View = mFabricUIManager.resolveView(viewTag) ?: return false
++        while (true) {
++            val parent = view.parent as? ViewGroup ?: return false
++            val last = parent.getChildAt(parent.childCount - 1)
++            if (parent.isAttachedToWindow && last != null && !last.isAttachedToWindow) {
++                return true
++            }
++            view = parent
++        }
++    }
++
+     private fun onAnimationFrame(frameTimeNanos: Long) {
+         UiThreadUtil.assertOnUiThread()
+ 
+@@ -207,7 +228,11 @@ class NodesManager(
+                 // isInDrawPass during receiveEvent.
+                 mDrawPassDetector.initialize()
+                 handleEvent(event)
+-                performOperationsRespectingDrawPass()
++                if (isInAttachPass(event.viewTag)) {
++                    startUpdatingOnAnimationFrame()
++                } else {
++                    performOperationsRespectingDrawPass()
++                }
+             } else {
+                 val eventName = mCustomEventNamesResolver.resolveCustomEventName(event.eventName) ?: return
+                 val viewTag = event.viewTag
