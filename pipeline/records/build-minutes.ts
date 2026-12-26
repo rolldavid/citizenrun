@@ -273,17 +273,22 @@ export async function buildMinutesBodies(
     // 2.4 Members, over every roll call of the body in the output.
     const current = currentOfficesOf(inputs.people, entry);
     const earliest = bodyAsOfMin(bodyRollCalls.map((row) => row.vote_date));
+    const memberRollCallBasis = new Map(
+      bodyRollCalls.map((row) => [row.source_key, voteBasisOf(row)] as const),
+    );
     const members = localBodyMembers(entry.key, {
       body: { key: entry.key, windowFrom: earliest ?? today },
       chamberRollCalls: bodyRollCalls.map((row) => ({
         key: row.source_key,
         date: row.vote_date,
         hasMemberVotes: voted.has(row.source_key),
+        voteBasis: voteBasisOf(row),
       })),
       votes: keptVotes.map((vote) => ({
         rollCallKey: vote.roll_call_key,
         personKey: vote.person_key,
         option: vote.option,
+        voteBasis: vote.vote_basis ?? memberRollCallBasis.get(vote.roll_call_key),
       })),
       service: [],
       current,

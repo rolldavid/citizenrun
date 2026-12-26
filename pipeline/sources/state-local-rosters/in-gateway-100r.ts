@@ -293,7 +293,6 @@ export function parseIn100RCsv(
 ): In100RParseResult {
   const sourceUrl = opts.sourceUrl ?? IN_GATEWAY_100R_URL;
   const parsed = parseCsvSync<string[]>(csvText, {
-    columns: false,
     bom: true,
     relax_column_count: true,
     skip_empty_lines: true,

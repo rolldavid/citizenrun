@@ -762,4 +762,120 @@ describe('buildMinutesBodies', () => {
     expect(abstainer?.vote_basis).toBe('named');
     expect(derivedYes?.vote_basis).toBe('tally_derived');
   });
+
+  it('excludes tally-derived votes from member votes_cast counts while counting named votes', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = buildContext(bucket, { now: MINUTES_NOW });
+    await publishLocalPeople(bucket);
+    await writeMinutesBodies(bucket);
+    const named1 = {
+      ...meetingItem(1),
+      ordinal: 1,
+      title: 'Adopt municipal park lighting schedule',
+      titleWhole: 'Adopt municipal park lighting schedule',
+      unanimous: false,
+      voteBasis: 'named' as const,
+      meetingDate: '2025-11-10',
+      votes: [{ name: 'Fixture Member 1', option: 'yes' as const, voteBasis: 'named' as const }],
+      sourceQuote: VOTES_QUOTE,
+    };
+    const named2 = {
+      ...meetingItem(1),
+      ordinal: 2,
+      title: 'Approve sidewalk repair contract',
+      titleWhole: 'Approve sidewalk repair contract',
+      unanimous: false,
+      voteBasis: 'named' as const,
+      meetingDate: '2025-11-11',
+      votes: [{ name: 'Fixture Member 1', option: 'no' as const, voteBasis: 'named' as const }],
+      sourceQuote: VOTES_QUOTE,
+    };
+    const derivedItems = [3, 4, 5].map((ordinal) => ({
+      ...meetingItem(1),
+      ordinal,
+      title: `Authorize street resurfacing parcel ${String(ordinal)}`,
+      titleWhole: `Authorize street resurfacing parcel ${String(ordinal)}`,
+      unanimous: true,
+      voteBasis: 'tally_derived' as const,
+      meetingDate: `2025-11-1${String(ordinal)}`,
+      votes: [
+        { name: 'Fixture Member 1', option: 'yes' as const, voteBasis: 'tally_derived' as const },
+      ],
+      sourceQuote: VOTES_QUOTE,
+    }));
+    const rows = buildMinutesBodyRows({
+      bodyKey: MINUTES_BODY,
+      scope: 'ZZ',
+      units: [
+        {
+          textSha256: meetingSha(11),
+          documentUrl: `https://${MINUTES_HOST}/minutes/2025-11-15.html`,
+          items: [named1, named2, ...derivedItems],
+        },
+      ],
+      holders: [
+        {
+          person: person(1),
+          office: 'fixture-city-council-1',
+          name: 'Fixture Member 1',
+          lastName: 'Member',
+          since: '2024-01-02',
+        },
+      ],
+      aliases: [{ source_name: 'Fixture Member 1', person: person(1) }],
+      salience: [],
+      checkedAt: MINUTES_NOW,
+      today: MINUTES_NOW.slice(0, 10),
+    });
+    const f = MINUTES_FILES;
+    await runStage(
+      {
+        id: MINUTES_STAGE,
+        milestone: 16,
+        blockingChecks: [],
+        states: () => Promise.resolve(['ZZ']),
+        async run(_ctx, _state, out) {
+          const filesToWrite: [string, readonly unknown[]][] = [
+            [f.rollCalls, rows.rollCalls],
+            [f.memberVotes, rows.memberVotes],
+            [f.measures, rows.measures],
+            [f.versions, rows.versions],
+            [f.selection, rows.selection],
+            [f.bodyStatus, [statusRow({ meetingsAgreed: 2 })]],
+            [f.personLinks, rows.personLinks],
+            [f.personMatches, rows.personMatches],
+          ];
+          const written = [];
+          for (const [name, list] of filesToWrite) {
+            written.push(
+              await out.out.writeRows(name, list as readonly Readonly<Record<string, unknown>>[]),
+            );
+          }
+          return { files: written, checks: [], datasets: {} };
+        },
+      },
+      ctx,
+      ['ZZ'],
+      { dryRun: false },
+    );
+    const people = await readPeopleFacts(ctx);
+    const heldDefault = await buildMinutesBodies(ctx, 'ZZ', {
+      people,
+      minutesAudits: new Map([['ZZ', minutesAudits('2025-12-10')]]),
+    });
+    const defaultMember = heldDefault.rows.record_body_members?.find(
+      (m) => m.person_key === person(1),
+    );
+    expect(defaultMember?.votes_cast).toBe(2);
+
+    const included = await buildMinutesBodies(ctx, 'ZZ', {
+      people,
+      minutesAudits: new Map([['ZZ', minutesAudits('2025-12-10')]]),
+      includeTallyDerived: true,
+    });
+    const includedMember = included.rows.record_body_members?.find(
+      (m) => m.person_key === person(1),
+    );
+    expect(includedMember?.votes_cast).toBe(2);
+  });
 });
