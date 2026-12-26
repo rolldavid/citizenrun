@@ -518,4 +518,161 @@ describe('la-parish adapter', () => {
     expect(conflicted.errors).toBe(1);
     expect(conflicted.rows).toHaveLength(1);
   });
+
+  it('maps parish governing boards and parish clerks to office hints while keeping Unopposed as qualified and leaving statewide races to la-sos', () => {
+    const part = parishPart(2, '10/09/2027', [
+      [
+        '10/09/2027',
+        'Police Juror',
+        'District 3',
+        '1',
+        'Alex',
+        'Fontenot',
+        '',
+        '10 Oak St',
+        'Crowley',
+        'LA',
+        '70526',
+        'N',
+        '337-555-0101',
+        'alex@example.test',
+        'Republican',
+        'White',
+        'Male',
+        '08/04/2027',
+        'Unopposed',
+      ],
+      [
+        '10/09/2027',
+        'Councilman at Large',
+        'Division A',
+        '1',
+        'Blair',
+        'Landry',
+        '',
+        '11 Oak St',
+        'Crowley',
+        'LA',
+        '70526',
+        'N',
+        '337-555-0102',
+        'blair@example.test',
+        'Republican',
+        'White',
+        'Female',
+        '08/04/2027',
+        '',
+      ],
+      [
+        '10/09/2027',
+        'Clerk of Court',
+        '',
+        '1',
+        'Casey',
+        'Guidry',
+        '',
+        '12 Oak St',
+        'Crowley',
+        'LA',
+        '70526',
+        'N',
+        '337-555-0103',
+        'casey@example.test',
+        'Democrat',
+        'Black',
+        'Male',
+        '08/04/2027',
+        'Unopposed',
+      ],
+      [
+        '10/09/2027',
+        'Governor',
+        '',
+        '1',
+        'Devon',
+        'Statewide',
+        '',
+        '13 Oak St',
+        'Crowley',
+        'LA',
+        '70526',
+        'N',
+        '337-555-0104',
+        'devon@example.test',
+        'Republican',
+        'White',
+        'Male',
+        '08/04/2027',
+        '',
+      ],
+    ]);
+    const ctx: ParseContext = {
+      ...parseCtx([
+        {
+          key: 'la-acadia-board|2027-10-09|primary|open',
+          officeSlug: 'la-acadia-parish-governing-authority',
+          date: '2027-10-09',
+          kind: 'primary',
+          party: null,
+        },
+        {
+          key: 'la-bese|2027-10-09|general|open',
+          officeSlug: 'la-bese-1',
+          date: '2027-10-09',
+          kind: 'general',
+          party: null,
+        },
+      ]),
+      jurisdictions: [
+        { key: 'census:105701', kind: 'county', name: 'Acadia Parish', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'la-acadia-parish-governing-authority',
+          title: 'Acadia Parish Governing Authority',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: 'census:105701',
+          districtKey: 'tiger:county:22001',
+          seats: 8,
+          placeholder: false,
+        },
+        {
+          slug: 'la-acadia-parish-clerk-of-court',
+          title: 'Acadia Parish Clerk of Court',
+          officeTypeId: 'county-clerk',
+          jurisdictionKey: 'census:105701',
+          districtKey: 'tiger:county:22001',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'la-acadia-parish-coroner',
+          title: 'Acadia Parish Coroner',
+          officeTypeId: 'county-row-other',
+          jurisdictionKey: 'census:105701',
+          districtKey: 'tiger:county:22001',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    const parsed = parseLaParishLists(combineLaParishParts([part]), ctx);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(4);
+    expect(parsed.rows[0]).toMatchObject({
+      officeHint: 'la-acadia-parish-governing-authority',
+      electionKind: 'primary',
+      row: { status: 'qualified' },
+    });
+    expect(parsed.rows[1]).toMatchObject({
+      officeHint: 'la-acadia-parish-governing-authority',
+    });
+    expect(parsed.rows[2]).toMatchObject({
+      officeHint: 'la-acadia-parish-clerk-of-court',
+      row: { status: 'qualified' },
+    });
+    // Statewide rows stay unhinted so la-sos handles them.
+    expect(parsed.rows[3]?.officeHint).toBeNull();
+  });
 });

@@ -5,6 +5,7 @@
 // published rules do not place is returned with its reason.
 import { kebab } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
+import { normalizeLaJusticeSeatLabel } from '../../lib/la-seat-label.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { ContestGroup, Unplaced } from './inventory.ts';
@@ -414,6 +415,17 @@ function findUnit(
         }
       }
     }
+    // Louisiana consolidated city-parishes (East Baton Rouge, Lafayette, Terrebonne, Orleans)
+    // are Census `city` units; resolve parish-level contests onto their consolidated city unit.
+    if (rule.state === 'LA' && rule.unit_kind === 'county') {
+      const consolidatedCity = LA_CONSOLIDATED_PARISH_CITY[folded];
+      if (consolidatedCity !== undefined) {
+        const hit = units.find(
+          (u) => u.active && u.kind === 'city' && u.folded === consolidatedCity,
+        );
+        if (hit !== undefined) return hit;
+      }
+    }
     return 'unit_not_found';
   }
   if (named.length === 1) return first;
@@ -425,6 +437,13 @@ function findUnit(
 }
 
 const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
+
+const LA_CONSOLIDATED_PARISH_CITY: Readonly<Record<string, string>> = {
+  'east baton rouge': 'baton rouge city',
+  lafayette: 'lafayette city',
+  terrebonne: 'houma city',
+  orleans: 'new orleans city',
+};
 
 function normalizeSpecialDistrict(text: string): string {
   return text
@@ -529,6 +548,23 @@ function readLabel(
   const raw =
     rule.district_from === 'district' ? group.districtText : match.groups?.[rule.district_from];
   const collapsed = collapse(raw);
+  if (
+    rule.state === 'LA' &&
+    rule.source === 'la-results' &&
+    (rule.office_type_id === 'justice-of-the-peace' ||
+      (rule.office_type_id === 'county-row-other' && /\bconstable\b/iu.test(rule.title)))
+  ) {
+    if (collapsed === null) return { label: null };
+    if (
+      /^(?:justice(?:\(s\)|s)?\s+of\s+the\s+peace\s+)?(?:parish[- ]?wide|at[- ]?large)$/iu.test(
+        collapsed,
+      )
+    ) {
+      return { label: null };
+    }
+    const cleaned = normalizeLaJusticeSeatLabel(collapsed);
+    if (cleaned !== null) return { label: cleaned.toUpperCase() };
+  }
   const label = collapsed === null ? null : collapsed.toUpperCase();
   if (label === null || LABEL_WHOLE.test(label)) return { label: null };
   if (LABEL_NUMBER.test(label) || LABEL_LETTER.test(label)) {

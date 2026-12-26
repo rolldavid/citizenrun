@@ -439,6 +439,7 @@ async function applyInventory(
       placeholder: office.placeholder,
       fromPlaceholderEntry: office.placeholder && (ref?.template_key ?? null) !== null,
       slug: office.slug,
+      title: office.title,
       ...(ref?.identity === undefined ? {} : { identity: ref.identity }),
       templateKey: ref?.template_key ?? null,
       termYears: office.term_years,
