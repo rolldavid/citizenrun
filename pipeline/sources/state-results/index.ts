@@ -126,6 +126,7 @@ import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { wiCountyCanvassResults } from './wi-county-canvass.ts';
 import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
@@ -214,7 +215,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
-  WI: [wiWecResults, wiDaneCountyResults],
+  WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
   WY: [wySosResults],
 };

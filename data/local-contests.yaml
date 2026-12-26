@@ -4908,6 +4908,58 @@
   district_from: district
   title: 'School Board'
 
+# --- WI (wi-county-canvass: county Board of Canvassers constitutional officer returns) ---
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?sheriff(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?clerk of (?:the )?(?:circuit )?courts?(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of Circuit Court'
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?coroner(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+
+# --- WI (wi-dane-results: Dane County API county constitutional officers) ---
+- state: WI
+  source: wi-dane-results
+  office_pattern: '^(?i:(?:(?:dane )?county )?sheriff(?:(?:,| -)? dane county)?)$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: WI
+  source: wi-dane-results
+  office_pattern: '^(?i:(?:(?:dane )?county )?clerk of (?:the )?(?:circuit )?courts?(?:(?:,| -)? dane county)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of Circuit Court'
+  match_title: true
+
 # --- NC (nc-enrs: state board local municipal, school, county, and special district contests) ---
 - state: NC
   source: nc-enrs

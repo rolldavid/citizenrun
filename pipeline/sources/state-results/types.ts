@@ -109,6 +109,7 @@ export type ResultsSourceId =
   | 'tx-tlc-results'
   | 'ut-ltgov-results'
   | 'vt-sos-results'
+  | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'
   | 'wy-sos-results'
