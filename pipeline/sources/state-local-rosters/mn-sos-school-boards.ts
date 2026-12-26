@@ -17,6 +17,7 @@
 // - Enforces strict PII stripping via `cleanRows` and `withoutContact`.
 import { IsoDateSchema } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
+import { mnSchoolDistrictByCode, mnSchoolDistrictByName } from './mn-school-districts.ts';
 import {
   cleanRows,
   countsOf,
@@ -150,14 +151,21 @@ export function mnDistrictNamesFromUnits(
   for (const unit of units) {
     if (unit.state !== 'MN' || unit.kind !== 'school_district') continue;
     const parsed = parseMnUnitDistrictId(unit.name);
-    if (parsed === null) continue;
-    if (parsed.kind !== null) {
-      record(explicit, `${parsed.kind} #${String(parsed.num)}`, unit.name);
-      record(explicit, mnFederalDistrictId(parsed.kind, parsed.num), unit.name);
-    } else {
-      const list = genericByNum.get(parsed.num) ?? [];
-      if (!list.includes(unit.name)) list.push(unit.name);
-      genericByNum.set(parsed.num, list);
+    if (parsed !== null) {
+      if (parsed.kind !== null) {
+        record(explicit, `${parsed.kind} #${String(parsed.num)}`, unit.name);
+        record(explicit, mnFederalDistrictId(parsed.kind, parsed.num), unit.name);
+      } else {
+        const list = genericByNum.get(parsed.num) ?? [];
+        if (!list.includes(unit.name)) list.push(unit.name);
+        genericByNum.set(parsed.num, list);
+      }
+      continue;
+    }
+    const entry = mnSchoolDistrictByName(unit.name);
+    if (entry !== null && (entry.kind === 'ISD' || entry.kind === 'SSD')) {
+      record(explicit, `${entry.kind} #${String(entry.number)}`, unit.name);
+      record(explicit, mnFederalDistrictId(entry.kind, entry.number), unit.name);
     }
   }
 
@@ -484,10 +492,11 @@ export function parseMnSdraceFiles(
     const regularSeatsSum = eligibleContests
       .filter((c) => !c.isSpecial && activeRegularSet.has(c.electionDate))
       .reduce((acc, c) => acc + c.electCount, 0);
+    const verifiedEntry = mnSchoolDistrictByCode(sample.districtKind, sample.districtNumber);
     const bodySize =
       regularDates.length >= 2 && regularSeatsSum >= 3 && regularSeatsSum <= 15
         ? regularSeatsSum
-        : null;
+        : (verifiedEntry?.verifiedSeats ?? null);
 
     const districtWinners = (winnersByDistrict.get(districtCode) ?? []).filter((w) => {
       if (!includeFutureTerms && w.termStart > opts.readOn) {
@@ -510,6 +519,7 @@ export function parseMnSdraceFiles(
     const unitName =
       opts.districtNames?.get(sample.stLeaid) ??
       opts.districtNames?.get(districtCode) ??
+      verifiedEntry?.unitName ??
       `${sample.districtKind === 'SSD' ? 'Special School District' : 'Independent School District'} No. ${String(sample.districtNumber)}`;
 
     const electionYears = [...new Set(regularDates.map((d) => Number(d.slice(0, 4))))].sort(
