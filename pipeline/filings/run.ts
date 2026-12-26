@@ -53,6 +53,7 @@ import {
   FILINGS_STAGE,
   SourceFailureSchema,
   SourceSnapshotSchema,
+  lastReadOf,
   metaFileName,
   readAttempts,
   readFilingsMeta,
@@ -64,6 +65,7 @@ import {
   sortFilings,
   sourceFileName,
   writeAttempts,
+  writeLastRead,
 } from './state-files.ts';
 import type { AttemptsFile, SourceFailure, SourceFileKind, SourceSnapshot } from './state-files.ts';
 import { FilingFetchError, FilingFormatError, NONE_REASONS, isMultiPartSource } from './types.ts';
@@ -823,7 +825,15 @@ async function runSource(
       response.errorMessage !== undefined ? { errorMessage: response.errorMessage } : {};
     return fail(response.reason, response.detail, { rows: 0, errors: 0 }, [], extra);
   }
+  /** The list was read and is as its last snapshot has it. A body built from the bucket is no read. */
+  const recordUnchanged = async (): Promise<void> => {
+    if (previous !== null && !opts.dryRun && !isNoticeAdapter(source)) {
+      const readAt = ctx.now.toISOString();
+      await writeLastRead(ctx.bucket, source, { readAt, rawSha256: previous.sha256 });
+    }
+  };
   const notModified = async (): Promise<SourceRun> => {
+    await recordUnchanged();
     await recordAttempt('not_modified');
     const outcome = outcomeOf('not_modified');
     log(outcome, { body: 'unchanged' });
@@ -966,6 +976,9 @@ async function runSource(
       checks,
       startedAt,
     });
+  }
+  if (original !== null) {
+    await recordUnchanged();
   }
   // Each key of the snapshot not seen before is recorded with the snapshot's fetch time (D-945).
   const newKeys = opts.dryRun
@@ -1147,7 +1160,13 @@ export type ReadSource = {
   readonly source: string;
   readonly state: string;
   readonly national: boolean;
-  readonly parts: readonly { state: string; rows: BFiling[]; snapshot: SourceSnapshot }[];
+  readonly parts: readonly {
+    state: string;
+    rows: BFiling[];
+    snapshot: SourceSnapshot;
+    /** When the list was last read in full (lastReadOf). */
+    readAt: string;
+  }[];
 };
 
 /** The rows of a source as its stage outputs hold them; null when a file is missing or differs. */
@@ -1157,14 +1176,15 @@ async function readSource(
   state: string,
 ): Promise<ReadSource | null> {
   const national = state === NATIONAL_STATE;
-  const parts: { state: string; rows: BFiling[]; snapshot: SourceSnapshot }[] = [];
+  const parts: ReadSource['parts'][number][] = [];
   // A national source is one full source in every state (one `filing_sources` entry each).
   for (const each of national ? NATIONAL_ROW_STATES : [state]) {
     const read = await readSourceRows(ctx.bucket, each, source);
     if (read === null) {
       return null;
     }
-    parts.push({ state: each, rows: read.rows, snapshot: read.snapshot });
+    const readAt = await lastReadOf(ctx.bucket, read.snapshot);
+    parts.push({ state: each, rows: read.rows, snapshot: read.snapshot, readAt });
   }
   return { source, state, national, parts };
 }
@@ -1229,7 +1249,7 @@ export async function publishSources(
     read.parts.map((part) => ({
       source: read.source,
       state: part.state,
-      fetchedAt: part.snapshot.fetched_at,
+      fetchedAt: part.readAt,
       rows: part.rows,
       ...(read.national ? { national: true } : {}),
     })),

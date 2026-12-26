@@ -1566,7 +1566,7 @@ export async function runBundle(
         source: source.snapshot.source,
         state: source.snapshot.state,
         snapshot: 'full' as const,
-        fetched_at: source.snapshot.fetched_at,
+        fetched_at: source.readAt,
         rows: source.rows.length,
       })),
       two_source_fields: twoSourceFields(rows),

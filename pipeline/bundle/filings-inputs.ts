@@ -11,6 +11,7 @@ import type { RunContext } from '../lib/runner.ts';
 import {
   FILINGS_STAGE,
   SourceFailureSchema,
+  lastReadOf,
   metaFileName,
   readFilingsMeta,
   readSourceRows,
@@ -23,6 +24,8 @@ import { appendAll } from '../lib/arrays.ts';
 export type CarriedSource = {
   readonly snapshot: SourceSnapshot;
   readonly rows: readonly BFiling[];
+  /** When its list was last read in full (lastReadOf): for the manifest's `filing_sources` alone. */
+  readonly readAt: string;
 };
 
 export type StateFilings = {
@@ -109,7 +112,11 @@ export async function readStateFilings(ctx: RunContext, state: string): Promise<
       ctx.log.warn('bundle.filings_source_unreadable', { source, state });
       continue;
     }
-    sources.push({ snapshot: read.snapshot, rows: read.rows });
+    sources.push({
+      snapshot: read.snapshot,
+      rows: read.rows,
+      readAt: await lastReadOf(ctx.bucket, read.snapshot),
+    });
     appendAll(facts, sourceFacts);
   }
   return { sources, facts, failures };

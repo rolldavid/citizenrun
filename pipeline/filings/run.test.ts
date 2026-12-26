@@ -1,6 +1,12 @@
 import { gunzipSync } from 'node:zlib';
-import { BFilingSchema, BundleManifestSchema, LoaderInfoSchema } from '@citizenrun/shared';
+import {
+  BFilingSchema,
+  BundleManifestSchema,
+  LOADER_SCHEMA_REVISION,
+  LoaderInfoSchema,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { readStateFilings } from '../bundle/filings-inputs.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
@@ -42,6 +48,7 @@ import { openWindows } from './windows.ts';
 import type { OpenWindows } from './windows.ts';
 import { FilingSidecarSchema, putRawSnapshot } from './raw-snapshot.ts';
 import {
+  LastReadSchema,
   SourceFailureSchema,
   SourceSnapshotSchema,
   metaFileName,
@@ -102,6 +109,13 @@ function adapter(
     rows: opts.rows ?? ((raw) => parseNames(raw)),
   });
 }
+
+/** A parser that finds another page than the list. */
+function refuse(): ParseResult {
+  throw new FilingFormatError('fixture');
+}
+
+const blocked: FilingAdapter['fetch'] = () => Promise.reject(new FilingFetchError('challenge'));
 
 const RUN = { sources: null, states: null, fromArchive: false, dryRun: false } as const;
 
@@ -652,6 +666,143 @@ describe('runFilings', () => {
       await bucket.getJson(sourceFileKey('ZZ', 'zz-alpha', 'snapshot'), SourceSnapshotSchema),
     ).toEqual(record);
     expect((await readAttempts(bucket))['zz-alpha']).toMatchObject({ outcome: 'not_modified' });
+  });
+
+  describe('the time a list was last read', () => {
+    const SOURCE = 'zz-alpha';
+    const at = (hour: number) => `${IN_WINDOW}T${String(hour).padStart(2, '0')}:29:00.000Z`;
+    const LIST = body(names('Fixture', 2));
+
+    /** One run of the source at the hour, and the entry the next edition has for it. */
+    async function runAt(
+      bucket: DataBucket,
+      hour: number,
+      adapters: readonly FilingAdapter[],
+      opts: { dryRun?: boolean } = {},
+    ) {
+      const ctx = filingsRunContext({
+        bucket,
+        now: at(hour),
+        runId: `run-${String(hour)}`,
+      });
+      const result = await runFilings(ctx, { ...RUN, sources: [SOURCE], ...opts, adapters });
+      const [carried] = (await readStateFilings(ctx, 'ZZ')).sources;
+      return { outcome: result.outcomes[0]?.outcome, carried };
+    }
+    async function readOnce(): Promise<ReturnType<typeof memoryBucket>> {
+      const bucket = await windowBucket();
+      const first = await runAt(bucket, 9, [adapter(SOURCE, [LIST])]);
+      expect(first.carried?.readAt).toBe(at(9));
+      return bucket;
+    }
+
+    it.each([
+      ['a 304', () => adapter(SOURCE, [])],
+      ['the same bytes', () => adapter(SOURCE, [LIST], { conditional: false })],
+      ['a verified placement', () => ({ ...adapter(SOURCE, []), recheckPlacement: true })],
+    ])('moves with %s, and the snapshot keeps its own time', async (_, unchanged) => {
+      const bucket = await readOnce();
+      const { outcome, carried } = await runAt(bucket, 10, [unchanged()]);
+      expect(outcome).toBe('not_modified');
+      expect(carried?.readAt).toBe(at(10));
+      expect(carried?.snapshot.fetched_at).toBe(at(9));
+    });
+
+    it('moves when only the placement of its rows changes', async () => {
+      const bucket = await readOnce();
+      const mapped = {
+        ...adapter(SOURCE, [], {
+          rows: (bytes) => {
+            const parsed = parseNames(bytes);
+            return { ...parsed, rows: parsed.rows.map((r) => ({ ...r, officeHint: OFFICE })) };
+          },
+        }),
+        recheckPlacement: true,
+      };
+      const { outcome, carried } = await runAt(bucket, 10, [mapped]);
+      expect(outcome).toBe('full');
+      expect(carried?.readAt).toBe(at(10));
+      expect(carried?.snapshot.fetched_at).toBe(at(9));
+    });
+
+    it.each([
+      ['a failed read', () => adapter(SOURCE, [body(['<html>'])], { rows: refuse })],
+      ['a read with too many bad rows', () => adapter(SOURCE, [body(['Fixture 000', 'ERROR'])])],
+      ['an empty list', () => adapter(SOURCE, [body([])])],
+      ['a refused fetch', () => ({ ...adapter(SOURCE, []), fetch: blocked })],
+    ])('stays with %s, before and after an unchanged read', async (_, bad) => {
+      const bucket = await readOnce();
+      expect(await runAt(bucket, 10, [bad()])).toMatchObject({
+        outcome: 'none',
+        carried: { readAt: at(9) },
+      });
+      // After a failure the list is asked for anew, so the same bytes are a new snapshot.
+      const again = await runAt(bucket, 11, [adapter(SOURCE, [LIST])]);
+      expect(again.carried?.readAt).toBe(at(11));
+      await runAt(bucket, 12, [adapter(SOURCE, [])]);
+      // The failure after it does not take the good read away.
+      expect(await runAt(bucket, 13, [bad()])).toMatchObject({
+        outcome: 'none',
+        carried: { readAt: at(12), snapshot: { fetched_at: at(11) } },
+      });
+    });
+
+    it('stays with a dry run', async () => {
+      const bucket = await readOnce();
+      const { carried } = await runAt(bucket, 10, [adapter(SOURCE, [])], { dryRun: true });
+      expect(carried?.readAt).toBe(at(9));
+    });
+
+    it('is of one body: a later list has its own time', async () => {
+      const bucket = await readOnce();
+      await runAt(bucket, 10, [adapter(SOURCE, [])]);
+      const changed = await runAt(bucket, 11, [adapter(SOURCE, [body(names('Fixture', 3))])]);
+      expect(changed).toMatchObject({ outcome: 'full', carried: { readAt: at(11) } });
+      // A record of another body, or a damaged one, says nothing of this list.
+      await bucket.putJson(
+        bucketKeys.filingsLastRead(SOURCE),
+        { read_at: at(12), raw_sha256: 'c'.repeat(64) },
+        LastReadSchema,
+      );
+      const ctx = filingsRunContext({ bucket, now: at(13) });
+      expect((await readStateFilings(ctx, 'ZZ')).sources[0]?.readAt).toBe(at(11));
+      await bucket.putBytes(
+        bucketKeys.filingsLastRead(SOURCE),
+        Buffer.from('{"read_at":1}'),
+        'application/json',
+      );
+      expect((await readStateFilings(ctx, 'ZZ')).sources[0]?.readAt).toBe(at(11));
+    });
+
+    it('stays for a notice adapter, whose unchanged body is no new read of a page', async () => {
+      const bucket = await windowBucket();
+      const id = 'zz-notices';
+      const run = async (hour: number, bodies: readonly Uint8Array[]) => {
+        const ctx = filingsRunContext({ bucket, now: at(hour), runId: `run-${String(hour)}` });
+        await runFilings(ctx, { ...RUN, sources: [id], adapters: [adapter(id, bodies)] });
+        return (await readStateFilings(ctx, 'ZZ')).sources[0]?.readAt;
+      };
+      expect(await run(9, [LIST])).toBe(at(9));
+      expect(await run(10, [])).toBe(at(9));
+    });
+
+    it('is the time of the source in the hourly filings edition', async () => {
+      const bucket = await readOnce();
+      await runAt(bucket, 10, [adapter(SOURCE, [])]);
+      await bucket.putJson(
+        bucketKeys.loaderInfo(),
+        { schema_version: 1, schema_revision: LOADER_SCHEMA_REVISION, updated_at: at(9) },
+        LoaderInfoSchema,
+      );
+      await writePublished(bucket, {});
+      const { outcome } = await runAt(bucket, 11, [adapter(SOURCE, [])]);
+      expect(outcome).toBe('not_modified');
+      const key = bucket.keys().find((each) => /^bundles\/.*-filings\/manifest\.json$/.test(each));
+      const manifest = await bucket.getJson(key ?? '', BundleManifestSchema);
+      expect(manifest?.filing_sources).toEqual([
+        { source: SOURCE, state: 'ZZ', snapshot: 'full', fetched_at: at(11), rows: 2 },
+      ]);
+    });
   });
 
   it('not modified writes nothing under stage-out and records the attempt', async () => {

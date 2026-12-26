@@ -88,6 +88,17 @@ export const PartsFileSchema = z.record(
 );
 export type PartsFile = z.infer<typeof PartsFileSchema>;
 
+/**
+ * `pipeline-state/filings/<source>.last-read.json`: the last read that found the list as its last
+ * `full` snapshot has it, which writes no snapshot. A file of its own, so that no failed read and no
+ * run of another source touches it (D-1140).
+ */
+export const LastReadSchema = z.strictObject({
+  read_at: IsoInstantSchema,
+  /** The body the read confirmed: the record says nothing of another one. */
+  raw_sha256: Hex64Schema,
+});
+
 /** The three files a source keeps under the state's stage output. */
 export type SourceFileKind = 'rows' | 'facts' | 'snapshot';
 
@@ -211,6 +222,34 @@ export async function mergeParts(
     merged[part.url] = { label: part.label, seen_at: part.seenAt };
   }
   await bucket.putJson(bucketKeys.filingsParts(source), merged, PartsFileSchema);
+}
+
+/** Records that the source was read at `readAt` and its body was that of this SHA-256. */
+export async function writeLastRead(
+  bucket: DataBucket,
+  source: string,
+  input: { readonly readAt: string; readonly rawSha256: string },
+): Promise<void> {
+  await bucket.putJson(
+    bucketKeys.filingsLastRead(source),
+    { read_at: input.readAt, raw_sha256: input.rawSha256 },
+    LastReadSchema,
+  );
+}
+
+/** When the list of a snapshot was last read in full: its fetch, or a later read that found it unchanged. */
+export async function lastReadOf(
+  bucket: DataBucket,
+  snapshot: Pick<SourceSnapshot, 'source' | 'fetched_at' | 'raw_sha256'>,
+): Promise<string> {
+  const read = await bucket.readIndexFile(
+    bucketKeys.filingsLastRead(snapshot.source),
+    LastReadSchema,
+  );
+  return read?.raw_sha256 === snapshot.raw_sha256 &&
+    Date.parse(read.read_at) > Date.parse(snapshot.fetched_at)
+    ? read.read_at
+    : snapshot.fetched_at;
 }
 
 /** A source's snapshot record, or null when absent or invalid. */
