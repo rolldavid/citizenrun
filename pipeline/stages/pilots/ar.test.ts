@@ -290,10 +290,7 @@ describe('Arkansas, the merged template', () => {
     // council on the class's placeholder entry (its wards and positions are each city's).
     const place = (geoid: string) => `tiger:place:${geoid}`;
     expect(rows(capture('municipal'), LITTLE_ROCK)).toEqual([
-      ['Little Rock city City Attorney', 'city-officer', 1, false, place('0541000')],
-      ['Little Rock city City Clerk', 'city-officer', 1, false, place('0541000')],
       ['Little Rock city City Council', 'city-council', 1, false, place('0541000')],
-      ['Little Rock city City Treasurer', 'city-officer', 1, false, place('0541000')],
       ['Little Rock city Mayor', 'mayor', 1, false, place('0541000')],
     ]);
     expect(rows(capture('municipal'), ALEXANDER)).toEqual([

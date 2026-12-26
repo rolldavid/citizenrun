@@ -134,11 +134,9 @@ describe('Arkansas municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     // Every council is sized by its own wards and positions, so it takes the body's placeholder.
+    // Little Rock does not elect a city attorney, city clerk, or city treasurer.
     expect(rows(LITTLE_ROCK)).toEqual([
-      ['Little Rock city City Attorney', 'city-officer', 1, false],
-      ['Little Rock city City Clerk', 'city-officer', 1, false],
       ['Little Rock city City Council', 'city-council', 1, false],
-      ['Little Rock city City Treasurer', 'city-officer', 1, false],
       ['Little Rock city Mayor', 'mayor', 1, false],
     ]);
     for (const [key, name] of [
@@ -346,8 +344,8 @@ describe('Arkansas statute pass, municipal', () => {
       expect(rows.find((r) => r[0] === 'police-jail-budget')?.[3], title).toBe(BUDGET_QUOTE);
     }
     for (const [unit, title] of [
-      [LITTLE_ROCK, 'Little Rock city City Clerk'],
-      [LITTLE_ROCK, 'Little Rock city City Treasurer'],
+      [JACKSONVILLE, 'Jacksonville city City Clerk'],
+      [JACKSONVILLE, 'Jacksonville city City Treasurer'],
       [ALEXANDER, 'Alexander city City Treasurer'],
       [CAMMACK_VILLAGE, 'Cammack Village city Treasurer or Clerk-Treasurer'],
       [POYEN, 'Poyen town Recorder-Treasurer'],
@@ -374,7 +372,7 @@ describe('Arkansas statute pass, municipal', () => {
     // No section read grants the city or town attorney a power of the list, so the attorney keeps
     // the type's default (relevance-defaults: city-officer), with no quote.
     for (const [unit, title] of [
-      [LITTLE_ROCK, 'Little Rock city City Attorney'],
+      [JACKSONVILLE, 'Jacksonville city City Attorney'],
       [WRIGHTSVILLE, 'Wrightsville city City Attorney'],
       [POYEN, 'Poyen town Town Attorney'],
     ] as const) {
