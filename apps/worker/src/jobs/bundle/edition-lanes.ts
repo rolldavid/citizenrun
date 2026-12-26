@@ -215,7 +215,7 @@ export async function checkLanes(ctx: JobContext): Promise<void> {
           group by kind)
         select b.version, b.kind, b.status, b.loaded_at is not null as placed,
                coalesce(jsonb_typeof(b.stats -> 'matched_at') = 'string', false) as matched,
-               (extract(epoch from coalesce(b.published_at, b.created_at)) * 1000)::float8 as published_ms,
+               (extract(epoch from coalesce(b.published_at, b.loaded_at, b.created_at)) * 1000)::float8 as published_ms,
                b.load_started_at is not null as started,
                jsonb_path_query_first(b.stats, '$.gates[*] ? (@.passed == false && !(@.name starts with "withdrawal:")).name') #>> '{}' as failed_gate,
                b.stats #>> '{holds,0}' as hold, b.lanes
