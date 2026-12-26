@@ -283,7 +283,11 @@ export function tallyToResult(input: {
 
   if (input.requireMajority === true && magnitude === 1) {
     const leader = ranked[0];
-    const hasMajority = leader !== undefined && leader.votes > 0 && leader.votes * 2 > total;
+    const hasMajority =
+      leader !== undefined &&
+      leader.kind === 'candidate' &&
+      leader.votes > 0 &&
+      leader.votes * 2 > total;
     if (!hasMajority) {
       const listed = order
         .filter((candidate) => !candidate.writeIn)

@@ -37,6 +37,7 @@ import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
 import { CA_NONPARTISAN_COUNTY_OFFICE_TYPES } from './ca-county.ts';
+import { caCountyFilesSource } from './ca-county-files.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { civeraArchivesSource } from './civera-archives.ts';
@@ -265,6 +266,7 @@ function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
   if (listed(CIVERA_ARCHIVE_STATES, state)) list.push(civeraArchivesSource(state));
+  if (state === 'CA') list.push(caCountyFilesSource());
   return Object.freeze(list.map(registered));
 }
 

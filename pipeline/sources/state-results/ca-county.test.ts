@@ -249,7 +249,12 @@ describe('California county title rules and bare Treasurer guard', () => {
         resolveResultContest('CA', tally, date, URL_SAC, PARSE, enhancedSource, invWithRules),
       ).toBeNull();
       // Local contest rules in data/local-contests.yaml must also refuse bare state titles.
-      for (const sourceId of ['enhanced-voting', 'ca-county-results', 'civera-archives']) {
+      for (const sourceId of [
+        'enhanced-voting',
+        'ca-county-results',
+        'civera-archives',
+        'ca-county-files',
+      ]) {
         expect(
           placeGroup(
             {

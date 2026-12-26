@@ -37,6 +37,7 @@ export const CA_NONPARTISAN_COUNTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
 /** County-site source IDs whose California contests are resolved by this module. */
 export const CA_COUNTY_SOURCE_IDS: ReadonlySet<string> = new Set([
   'ca-county-results',
+  'ca-county-files',
   'enhanced-voting',
   'civera-archives',
 ]);
