@@ -142,8 +142,10 @@ export async function officePage(
     meta,
     appName: ctx.appName,
     hero,
-    // The light WebP: the source a browser takes from the picture unless its scheme is dark.
+    // The two WebPs, each under the scheme in which a browser takes it from the picture.
     preloadSrc: image === null ? null : shareSrc(detail.id, 'light', image.shareLightHash, 'webp'),
+    preloadDarkSrc:
+      image === null ? null : shareSrc(detail.id, 'dark', image.shareDarkHash, 'webp'),
     data: buildPublicPageData({ route: 'office', slug: detail.slug, data: detail }),
     structuredData: officeStructuredData(detail, {
       url: meta.canonicalUrl,

@@ -59,6 +59,7 @@ import {
   personPreviewStatus,
   previewImageMeta,
   renderOg,
+  ogCacheKey,
 } from './og.ts';
 import type { OgParams, OgSource } from './og.ts';
 
@@ -232,7 +233,7 @@ async function officeWithMoney(): Promise<{ officeId: string; personId: string }
 
 describe('an image that states money', () => {
   it(
-    'is drawn for each request and kept by nobody, until the money is held',
+    'is drawn once, kept in the process alone, and drawn anew when the money is held',
     async () => {
       const { officeId, personId } = await officeWithMoney();
       const source = await loadOgSource(testApp.deps, paramsOf(officeId));
@@ -251,27 +252,46 @@ describe('an image that states money', () => {
       );
       expect(model.canvas.winLine).toBe('Fixture Holder raised $910,000');
 
+      // An image under this very key in the bucket, as an earlier version may have left, is not read.
+      const input = await buildOgInput(testApp.deps, paramsOf(officeId));
+      if (!input.found) {
+        throw new Error('the fixture office was found above');
+      }
+      const params = paramsOf(officeId);
+      const old = Buffer.from('an old image');
+      const oldKey = ogCacheKey({ ...params, ...input, encoding: 'png' });
+      await putTestObject('media', oldKey, old, 'image/png');
+      expect(same(await bodyOf(await send(shareUrl(officeId))), old)).toBe(false);
+
       for (const path of [
         shareUrl(officeId),
         shareUrl(officeId, { v: etagOf(await send(shareUrl(officeId))) }, 'webp'),
         `/og/office/${officeId}.png`,
         `/og/person/${personId}.png`,
       ]) {
+        const first = await send(path);
         const before = renderLines();
-        for (const time of [1, 2]) {
-          const response = await send(path);
+        for (const response of [first, await send(path)]) {
           expect(response.status, path).toBe(200);
           expect(response.headers.get('cache-control'), path).toBe('no-store');
-          expect(renderLines(), path).toBe(before + time);
         }
+        // The second look at the same picture costs nothing.
+        expect(renderLines(), path).toBe(before);
       }
-      expect(await listTestKeys('media', 'og/')).toEqual([]);
+      expect(await listTestKeys('media', 'og/')).toEqual([oldKey]);
+
+      const shown = await send(shareUrl(officeId));
+      const drawn = await bodyOf(shown);
+      const before = renderLines();
 
       await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, { funding: false });
       resetRecordContextCache();
       const held = await send(shareUrl(officeId));
+      expect(etagOf(held)).not.toBe(etagOf(shown));
+      expect(renderLines()).toBe(before + 1);
+      expect(same(await bodyOf(held.clone()), drawn)).toBe(false);
       expect(held.headers.get('cache-control')).toBe(HOURLY);
-      expect(await listTestKeys('media', 'og/')).toHaveLength(1);
+      expect(await listTestKeys('media', 'og/')).toHaveLength(2);
     },
     RENDER_TIMEOUT_MS,
   );

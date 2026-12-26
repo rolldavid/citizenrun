@@ -542,8 +542,9 @@ function translatorFor(locale: string): TFunction {
 }
 
 /**
- * Whether a drawn image may be kept, here or by anyone. One whose win line states a figure of money
- * or of a record is drawn again for each request (12c section 10.4).
+ * Whether a drawn image may be kept outside this process: in the bucket, by a browser or by a proxy.
+ * One whose win line states a figure of money or of a record is kept in the process alone, under a
+ * key made from what it draws, so a held figure is under another key (12c section 10.4).
  */
 function mayKeep(source: OgSource, params: Pick<OgParams, 'locale' | 'now'>): boolean {
   const { input } = source;
@@ -870,7 +871,7 @@ function matchesEtag(header: string | undefined, etag: string): boolean {
  * How long a copy may be kept without asking again (E-WEB-14; D-146). A picture that can show a
  * person is asked for again soon, at the address with its current hash too, so that a copy kept by a
  * browser or a proxy does not outlive a takedown; only the site's own picture may be kept. Nobody
- * keeps a picture that states money or a record (12c section 10.4).
+ * outside this process keeps a picture that states money or a record (12c section 10.4).
  */
 function cacheOf(type: OgType, current: boolean, keep: boolean): string {
   if (!keep) {
@@ -933,7 +934,8 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
       dataHash: input.dataHash,
       encoding,
     });
-    let bytes = input.keep ? (lru.get(key) ?? null) : null;
+    // What it draws was read above for this request, holds included, and is in the key.
+    let bytes = lru.get(key) ?? null;
     if (bytes === null && input.keep) {
       bytes = await readStored(deps, key);
       if (bytes !== null) {
@@ -975,8 +977,8 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
           }
           if (input.keep) {
             await writeStored(deps, key, rendered, encoding);
-            lru.set(key, rendered);
           }
+          lru.set(key, rendered);
           return rendered;
         });
       } catch (error) {

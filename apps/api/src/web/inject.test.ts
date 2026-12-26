@@ -104,6 +104,22 @@ describe('the head and the data block', () => {
     expect(jpeg).not.toContain('type="image/webp"');
   });
 
+  it('a picture with a dark form is preloaded in the form of the scheme alone', () => {
+    const src = (theme: string) =>
+      `/og/office/x.webp?format=share&theme=${theme}&v=0123456789abcdef`;
+    const lines = renderHeadTags(META, 'Fixture App', {
+      preloadSrc: src('light'),
+      preloadDarkSrc: src('dark'),
+      heroCss: false,
+    })
+      .split('\n')
+      .filter((each) => each.includes('rel="preload"'));
+    expect(lines).toEqual([
+      '<link rel="preload" as="image" href="/og/office/x.webp?format=share&amp;theme=light&amp;v=0123456789abcdef" type="image/webp" media="not all and (prefers-color-scheme: dark)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/og/office/x.webp?format=share&amp;theme=dark&amp;v=0123456789abcdef" type="image/webp" media="(prefers-color-scheme: dark)" fetchpriority="high">',
+    ]);
+  });
+
   it('the hero stylesheet is written raw', () => {
     expect(PUBLIC_HERO_CSS).toContain('>');
     const head = renderHeadTags(META, 'Fixture App', { preloadSrc: null, heroCss: true });

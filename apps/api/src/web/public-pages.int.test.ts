@@ -326,7 +326,10 @@ describe('the office page', () => {
     expect(metaContent(result.html, 'property', 'og:image:alt')).toBe(escapeHtml(image?.alt ?? ''));
     expect(head).not.toContain('apple-itunes-app');
     expect(head).toContain(
-      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" type="image/webp" fetchpriority="high">`,
+      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" type="image/webp" media="not all and (prefers-color-scheme: dark)" fetchpriority="high">`,
+    );
+    expect(head).toContain(
+      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=dark&amp;v=${image?.shareDarkHash ?? ''}" type="image/webp" media="(prefers-color-scheme: dark)" fetchpriority="high">`,
     );
     expect(head).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
   });
