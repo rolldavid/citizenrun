@@ -322,7 +322,8 @@ describe('PersonScreenView', () => {
     expect(website.textContent).toBe('carolwynn.example');
     expect(nameOf(website)).toBe('carolwynn.example, opens in your browser');
     expect(website.getAttribute('href')).toBe('https://carolwynn.example');
-    // The back button, the menu, the office twice and the website: nothing else can be pressed.
+    // The back button, the menu, the office twice and the website: nothing else can be pressed. The
+    // office's row stands above the posts.
     expect(controls().map((each) => each.getAttribute('data-testid'))).toEqual([
       'shell.app-bar-back',
       'person.more-bar',
@@ -1079,10 +1080,47 @@ describe('PersonScreenView', () => {
       const row = screen.getByTestId('person.office-row');
       const map = screen.getByTestId('person.mini-map');
       expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
-      expect(map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      // Beside the page the office is under its map; elsewhere it stands above what the tab shows.
+      expect((map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
+        viewport === EXPANDED,
+      );
       openTab('filings');
       // Under the tabs below expanded; the header says there where the page came from.
       const header = screen.getByTestId('person.header');
+  it('the office stands above the posts and its proof with it, and beside them at expanded', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const { posts } = dataOf(fixtures.personPosts);
+      draw({
+        status: 'ready',
+        refreshing: false,
+        stale: false,
+        data: { ...dataOf(fixtures.personNameChecked), posts },
+      });
+      const rows = screen.getAllByTestId('person.office-row');
+      const sources = screen.getAllByTestId('person.term-source-county-treasurer-wren');
+      expect(rows).toHaveLength(1);
+      expect(sources).toHaveLength(1);
+      const [row] = rows;
+      const [source] = sources;
+      const tabs = screen.getByTestId('person.tab-posts');
+      if (row === undefined || source === undefined) throw new Error('the office is drawn');
+      const follows = (first: Element, next: Element): boolean =>
+        (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      expect(row.closest('[data-testid="person.aside"]') !== null).toBe(viewport === EXPANDED);
+      expect(follows(row, source)).toBe(true);
+      if (viewport !== EXPANDED) {
+        expect(follows(tabs, row)).toBe(true);
+      }
+      if (viewport === COMPACT) {
+        const [cell] = gridAt(PHONE_GRID).querySelectorAll('[data-cell]');
+        if (cell === undefined) throw new Error('the grid has posts');
+        expect(follows(source, cell)).toBe(true);
+      }
+    }
+    setViewport(...COMPACT);
+  });
+
       const origin = screen.getByTestId('person.unclaimed-note');
       expect(aside.contains(origin)).toBe(viewport === EXPANDED);
       expect(header.contains(origin)).toBe(viewport !== EXPANDED);

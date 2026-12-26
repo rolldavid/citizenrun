@@ -44,6 +44,7 @@ import { PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
+import { PersonOffice } from './person-office';
 import { PersonPhoto } from './person-photo';
 import { PersonTabs, personTabsOf } from './person-tabs';
 import type { PersonTab } from './person-tabs';
@@ -63,6 +64,7 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // The tag's holder stands where the tag itself would.
 const TAG: ViewStyle = { alignSelf: 'center' };
 const TRACK: ViewStyle = { marginTop: space.x4 };
+const OFFICE: ViewStyle = { paddingBottom: space.x4 };
 const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
 /** A handle as it is written. */
@@ -135,8 +137,9 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
  * say under it and the person's votes and money in two figures, then its sections as tabs. Posts are the ones that tag the person, as every
  * profile's grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings and the offices held. Beside the tabs at expanded, and under them
- * elsewhere, stand the district, the office and where the page came from. One sheet shows the
+ * facts with their footings and the offices held. Beside the tabs at expanded stand the district,
+ * the office and where the page came from; elsewhere the office stands under the tabs, above what
+ * they show, and the district at the page's end. One sheet shows the
  * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
  * (D-1058).
  */
@@ -274,6 +277,19 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         }}
         t={t}
       />
+      {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
+      {expanded || tab === 'filings' ? null : (
+        <View style={OFFICE}>
+          <PersonOffice
+            data={data}
+            source={true}
+            bind={bind}
+            onOpenProof={setProof}
+            t={t}
+            ctx={ctx}
+          />
+        </View>
+      )}
     </View>
   );
 
