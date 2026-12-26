@@ -13,7 +13,7 @@ import {
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import type { CompletedPart, GetObjectCommandOutput, S3Client } from '@aws-sdk/client-s3';
-import { OWNER_SAVE_FOLDER } from '@citizenrun/shared';
+import { OPS_JOB_ALARMS_KEY, OWNER_SAVE_FOLDER } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import { parseBodyKey } from '@citizenrun/shared/record';
@@ -459,6 +459,8 @@ export const bucketKeys = Object.freeze({
   opsSnapshot: (stamp: string) => `reports/ops/${opsStamp(stamp)}.json`,
   /** The newest ops snapshot, written after the dated one. */
   opsLatest: () => 'reports/ops/latest.json',
+  /** The newest workflow job-alarm and full-edition age report for operator alerting. */
+  opsJobAlarms: () => OPS_JOB_ALARMS_KEY,
   /** A file the owner saved by hand, byte for byte (PIPE-owner-saves); private. */
   ownerSave: (folder: string, id: string, extension: string) =>
     `owner-saves/${ownerFolder(folder)}/${saveId(id)}.${saveExt(extension)}`,

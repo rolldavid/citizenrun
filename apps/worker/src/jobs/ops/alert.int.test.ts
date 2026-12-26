@@ -44,6 +44,13 @@ const SAMPLES = {
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
   visitor_reading_high: { reading: 'list', value: 250_000, usual: 40_000, threshold: 200_000 },
   reads_degraded: { read: 'last_good', minutes: 15, threshold: 15 },
+  pipeline_job_alarm: {
+    workflow: 'pipeline-results.yml',
+    job: 'results (TX, weekly)',
+    reason: 'failed',
+    conclusion: 'failure',
+    hoursSince: 31,
+  },
   legal_hold_expiring: { holdId: '0190a3c4-0000-7000-8000-000000000001' },
   moderation_digest: {
     reports: 0,

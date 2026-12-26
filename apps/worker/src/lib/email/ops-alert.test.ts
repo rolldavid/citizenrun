@@ -451,6 +451,33 @@ describe('renderOpsAlert', () => {
     ).toBe(`[${BRAND.displayName} ci] Bundle ${version} waits for approval`);
   });
 
+  it('renders the pipeline job alarm alert', () => {
+    const rendered = renderOpsAlert(
+      {
+        kind: 'pipeline_job_alarm',
+        values: {
+          workflow: 'pipeline-results.yml',
+          job: 'results (TX, weekly)',
+          reason: 'failed',
+          conclusion: 'failure',
+          hoursSince: 31,
+        },
+        env: 'staging',
+      },
+      t,
+    );
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} staging] Pipeline job alarm: pipeline-results.yml (results (TX, weekly))`,
+    );
+    expect(rendered.text).toContain(
+      'Scheduled job results (TX, weekly) in pipeline-results.yml raised failed (last conclusion: failure; hours since last success: 31).',
+    );
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+  });
+
   it('renders the model rejected alert', () => {
     const rendered = renderOpsAlert(
       {

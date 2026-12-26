@@ -2689,6 +2689,7 @@ const KnownHolderRowSchema = z.looseObject({
   person_key: z.string(),
   since: z.string().nullable().optional(),
   term_end: z.string().nullable().optional(),
+  term_ended_on: z.string().nullable().optional(),
 });
 
 function chamberOrgForOfficeType(
@@ -2769,9 +2770,19 @@ export async function loadStateLegislativeHandover(
       .filter((s) => s.start <= ctx.today)
       .sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : 0))[0];
 
-    const roster: RosterMember[] = [];
-    const activeCountByOrg = new Map<string, number>();
-    const turnoverStartByOrg = new Map<string, string>();
+    const candidates: {
+      readonly officeKey: string;
+      readonly orgId: string;
+      readonly district: string | null;
+      readonly personId: string;
+      readonly name: string;
+      readonly givenName: string | null;
+      readonly familyName: string | null;
+      readonly party: string | null;
+      readonly start: string | null;
+      readonly passedEnd: string | null;
+    }[] = [];
+    const activePersonsByOffice = new Map<string, Set<string>>();
 
     for await (const holder of readNdjsonGz(
       Readable.from([Buffer.from(holdersBytes)]),
@@ -2782,23 +2793,66 @@ export async function loadStateLegislativeHandover(
       if (office === undefined || person === undefined) continue;
       const personId = holder.person_key.slice('openstates:'.length);
       const start = holder.since ?? latestStartedSession?.start ?? null;
-      const end = holder.term_end ?? null;
-      roster.push({
-        personId,
+      const termEndedOn =
+        holder.term_ended_on !== undefined &&
+        holder.term_ended_on !== null &&
+        holder.term_ended_on !== ''
+          ? holder.term_ended_on
+          : null;
+      const termEnd =
+        holder.term_end !== undefined && holder.term_end !== null && holder.term_end !== ''
+          ? holder.term_end
+          : null;
+      const passedEnd = termEndedOn ?? (termEnd !== null && termEnd < ctx.today ? termEnd : null);
+      if (passedEnd === null) {
+        const set = activePersonsByOffice.get(holder.office_key) ?? new Set<string>();
+        set.add(personId);
+        activePersonsByOffice.set(holder.office_key, set);
+      }
+      candidates.push({
+        officeKey: holder.office_key,
         orgId: office.orgId,
+        district: office.district,
+        personId,
         name: person.name,
         givenName: person.first_name ?? null,
         familyName: person.last_name ?? null,
-        district: office.district,
         party: person.party ?? null,
         start,
-        end: end !== null && end < ctx.today ? end : null,
+        passedEnd,
       });
-      if (end === null || end >= ctx.today) {
-        activeCountByOrg.set(office.orgId, (activeCountByOrg.get(office.orgId) ?? 0) + 1);
+    }
+
+    const roster: RosterMember[] = [];
+    const activeCountByOrg = new Map<string, number>();
+    const turnoverStartByOrg = new Map<string, string>();
+
+    for (const row of candidates) {
+      // A turnover hold keeps the prior term end date on a sitting member for 60 days.
+      // Cut a member off only when another person actively holds the seat; never treat a passed
+      // term end date or hold mark alone as departure.
+      const activeOnSeat = activePersonsByOffice.get(row.officeKey);
+      const replacedByOther =
+        row.passedEnd !== null &&
+        activeOnSeat !== undefined &&
+        [...activeOnSeat].some((otherId) => otherId !== row.personId);
+      const end = replacedByOther ? row.passedEnd : null;
+      roster.push({
+        personId: row.personId,
+        orgId: row.orgId,
+        name: row.name,
+        givenName: row.givenName,
+        familyName: row.familyName,
+        district: row.district,
+        party: row.party,
+        start: row.start,
+        end,
+      });
+      if (end === null) {
+        activeCountByOrg.set(row.orgId, (activeCountByOrg.get(row.orgId) ?? 0) + 1);
       }
       if (latestStartedSession !== undefined) {
-        turnoverStartByOrg.set(office.orgId, latestStartedSession.start);
+        turnoverStartByOrg.set(row.orgId, latestStartedSession.start);
       }
     }
 

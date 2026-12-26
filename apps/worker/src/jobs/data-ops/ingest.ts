@@ -1,6 +1,13 @@
 import { ingestSnapshot, insertRunRecords, knownRunRecordIds } from '@citizenrun/db';
 import type { IngestSnapshotResult } from '@citizenrun/db';
-import { OPS_SNAPSHOT_MAX_BYTES, OpsSnapshotSchema, RunRecordSchema } from '@citizenrun/shared';
+import {
+  OPS_JOB_ALARMS_KEY,
+  OPS_JOB_ALARMS_MAX_BYTES,
+  OPS_SNAPSHOT_MAX_BYTES,
+  OpsSnapshotSchema,
+  RunRecordSchema,
+  WorkflowJobAlarmsReportSchema,
+} from '@citizenrun/shared';
 import type { RunRecord } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
 import { ObjectTooLargeError, getObjectBytes } from '../../lib/bucket-ops.ts';
@@ -8,6 +15,7 @@ import { listAllObjects } from '../../lib/storage.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { isMissingObject } from '../bundle/io.ts';
 import type { JobDefinition } from '../types.ts';
+import { planJobAlarmAlerts } from './job-alarm-alerts.ts';
 
 // J-data-ops.ingest: copies the newest ops snapshot and the new run records from the `data`
 // bucket into the admin tables (D-986). Logs counts and the keys of invalid files only.
@@ -74,6 +82,28 @@ async function ingestLatest(ctx: JobContext): Promise<SnapshotOutcome> {
   const generatedAt = new Date(snapshot.data.generated_at);
   const result = await ctx.db.transaction((tx) => ingestSnapshot(tx, snapshot.data, generatedAt));
   return result === null ? { outcome: 'current' } : { outcome: 'new', result };
+}
+
+type JobAlarmsOutcome = { outcome: 'none' | 'invalid' | 'ok'; queued: number };
+
+async function ingestJobAlarms(ctx: JobContext): Promise<JobAlarmsOutcome> {
+  const read = await readJson(ctx, OPS_JOB_ALARMS_KEY, OPS_JOB_ALARMS_MAX_BYTES);
+  if (read.kind !== 'ok') {
+    return { outcome: read.kind === 'missing' ? 'none' : 'invalid', queued: 0 };
+  }
+  const parsed = WorkflowJobAlarmsReportSchema.safeParse(read.value);
+  if (!parsed.success) {
+    invalid(ctx, OPS_JOB_ALARMS_KEY);
+    return { outcome: 'invalid', queued: 0 };
+  }
+  let queued = 0;
+  for (const planned of planJobAlarmAlerts(parsed.data, ctx.now())) {
+    const jobId = await ctx.enqueue('ops.alert', planned.payload, {
+      throttle: { seconds: planned.throttleSeconds, key: planned.throttleKey },
+    });
+    if (jobId !== null) queued += 1;
+  }
+  return { outcome: 'ok', queued };
 }
 
 function utcDay(at: Date): string {
@@ -152,6 +182,7 @@ export const dataOpsIngest: JobDefinition<'data-ops.ingest'> = {
   work: QUEUE_OPTIONS['data-ops.ingest'].work,
   async handle(_payload, ctx) {
     const snapshot = await ingestLatest(ctx);
+    const jobAlarms = await ingestJobAlarms(ctx);
     const runs = await ingestRuns(ctx);
     ctx.log.info('data_ops.ingest.done', {
       snapshot: snapshot.outcome,
@@ -164,6 +195,9 @@ export const dataOpsIngest: JobDefinition<'data-ops.ingest'> = {
             blockersLoaded: snapshot.result.loaded,
           }
         : {}),
+      ...(jobAlarms.outcome === 'none'
+        ? {}
+        : { jobAlarms: jobAlarms.outcome, jobAlertsQueued: jobAlarms.queued }),
       runsListed: runs.listed,
       runsStored: runs.stored,
       runsInvalid: runs.invalid,

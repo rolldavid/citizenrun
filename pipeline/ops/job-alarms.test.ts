@@ -5,12 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../lib/paths.ts';
 import {
   DEFAULT_MONITORED_JOBS,
+  MONEY_JOB_ALARM_MAX_AGE_HOURS,
   WorkflowJobsNotCheckedError,
   evaluateKnownFailureAlarms,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
   formatJobAlarm,
   loadKnownFailures,
+  toWorkflowJobAlarmsReport,
 } from './job-alarms.ts';
 import type { KnownFailureEntry, WorkflowJobObservation } from './job-alarms.ts';
 
@@ -257,19 +259,28 @@ describe('workflow job-level alarms', () => {
     expect(observations[0]?.jobName).toBe('ai-submit');
   });
 
-  it('monitors pipeline-results, pipeline-base, and pipeline-records-daily and alarms when their jobs fail', () => {
+  it('monitors pipeline-results, pipeline-base, pipeline-records-daily, pipeline-snapshots, and uses a 36h age limit for daily money jobs', () => {
     const workflows = new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow));
     expect(workflows.has('pipeline-results.yml')).toBe(true);
     expect(workflows.has('pipeline-base.yml')).toBe(true);
     expect(workflows.has('pipeline-records-daily.yml')).toBe(true);
+    expect(workflows.has('pipeline-snapshots.yml')).toBe(true);
+
+    expect(MONEY_JOB_ALARM_MAX_AGE_HOURS).toBe(36);
+    const dailyMoneySpecs = DEFAULT_MONITORED_JOBS.filter(
+      (spec) => spec.workflow === 'pipeline-money.yml' && spec.maxAgeHours !== null,
+    );
+    expect(dailyMoneySpecs.length).toBeGreaterThanOrEqual(5);
+    expect(dailyMoneySpecs.every((spec) => spec.maxAgeHours === 36)).toBe(true);
 
     const subset = DEFAULT_MONITORED_JOBS.filter(
       (spec) =>
         (spec.workflow === 'pipeline-results.yml' && spec.job === 'results') ||
         (spec.workflow === 'pipeline-base.yml' && spec.job === 'known') ||
-        (spec.workflow === 'pipeline-records-daily.yml' && spec.job === 'congress'),
+        (spec.workflow === 'pipeline-records-daily.yml' && spec.job === 'congress') ||
+        (spec.workflow === 'pipeline-snapshots.yml' && spec.job === 'snapshots'),
     );
-    expect(subset).toHaveLength(3);
+    expect(subset).toHaveLength(4);
 
     const evaluated = evaluateWorkflowJobAlarms({
       specs: subset,
@@ -305,13 +316,37 @@ describe('workflow job-level alarms', () => {
           startedAt: '2026-12-26T07:23:00.000Z',
           completedAt: '2026-12-26T09:18:00.000Z',
         },
+        {
+          workflow: 'pipeline-snapshots.yml',
+          runId: 704,
+          event: 'schedule',
+          jobName: 'snapshots',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T05:53:00.000Z',
+          completedAt: '2026-12-26T06:10:00.000Z',
+        },
       ],
     });
     expect(evaluated.alarms.map((a) => `${a.workflow}:${a.jobName}:${a.reason}`)).toEqual([
       'pipeline-results.yml:results (TX, weekly):failed',
       'pipeline-base.yml:known:failed',
       'pipeline-records-daily.yml:congress:timed_out',
+      'pipeline-snapshots.yml:snapshots:failed',
     ]);
+
+    const report = toWorkflowJobAlarmsReport({
+      generatedAt: NOW,
+      status: 'checked',
+      notCheckedReason: null,
+      alarms: evaluated.alarms,
+    });
+    expect(report.alarms).toHaveLength(4);
+    expect(report.alarms[0]).toMatchObject({
+      workflow: 'pipeline-results.yml',
+      job_name: 'results (TX, weekly)',
+      reason: 'failed',
+    });
   });
 
   it('throws WorkflowJobsNotCheckedError on GitHub HTTP 403 or unreadable run list instead of returning empty', async () => {

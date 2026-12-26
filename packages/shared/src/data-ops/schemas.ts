@@ -64,6 +64,10 @@ export const OWNER_UPLOAD_CONTENT_TYPES = [
 export type OwnerUploadContentType = (typeof OWNER_UPLOAD_CONTENT_TYPES)[number];
 /** The largest ops snapshot, as JSON, that is written or read. */
 export const OPS_SNAPSHOT_MAX_BYTES = 24 * 1024 * 1024;
+/** The newest workflow job-alarm report written by ops-snapshot and read by data-ops.ingest. */
+export const OPS_JOB_ALARMS_KEY = 'reports/ops/job-alarms.json';
+/** The largest job-alarm report, as JSON, that is written or read. */
+export const OPS_JOB_ALARMS_MAX_BYTES = 262_144;
 /** A blocker's stable key: its kind, a colon and the host, source id or item id it is about. */
 export const BLOCKER_KEY =
   /^(policy|technical|unreachable|missing_reader|owner_file):[a-z0-9][a-z0-9._:-]{0,199}$/;
@@ -263,3 +267,45 @@ export const OpsSnapshotSchema = z.strictObject({
   owner_saves: OwnerSavesIndexSchema.nullable(),
 });
 export type OpsSnapshot = z.infer<typeof OpsSnapshotSchema>;
+
+export const WorkflowJobAlarmReasonSchema = z.enum([
+  'never_succeeded',
+  'stale',
+  'cancelled',
+  'timed_out',
+  'failed',
+]);
+export type WorkflowJobAlarmReason = z.infer<typeof WorkflowJobAlarmReasonSchema>;
+
+/** One firing workflow job alarm reported by ops-snapshot for operator alerting. */
+export const WorkflowJobAlarmItemSchema = z.strictObject({
+  workflow: WorkflowSchema,
+  job_name: z.string().min(1).max(120),
+  reason: WorkflowJobAlarmReasonSchema,
+  last_success_at: IsoInstantSchema.nullable(),
+  last_attempt_at: IsoInstantSchema.nullable(),
+  last_conclusion: z.string().min(1).max(40).nullable(),
+  age_hours: z.number().min(0).nullable(),
+  threshold_hours: z.number().min(0).nullable(),
+});
+export type WorkflowJobAlarmItem = z.infer<typeof WorkflowJobAlarmItemSchema>;
+
+/** Stale full-edition report measured from when the newest full edition was written (`published_at`). */
+export const FullEditionAgeAlarmSchema = z.strictObject({
+  version: z.string().min(1).max(64),
+  published_at: IsoInstantSchema,
+  age_hours: z.number().min(0),
+  threshold_hours: z.number().min(1),
+});
+export type FullEditionAgeAlarm = z.infer<typeof FullEditionAgeAlarmSchema>;
+
+/** `reports/ops/job-alarms.json`: workflow job alarms and full-edition age watch for `ops.alert`. */
+export const WorkflowJobAlarmsReportSchema = z.strictObject({
+  version: z.literal(1),
+  generated_at: IsoInstantSchema,
+  status: z.enum(['checked', 'not_checked', 'skipped']),
+  not_checked_reason: z.string().min(1).max(80).nullable(),
+  alarms: z.array(WorkflowJobAlarmItemSchema).max(500),
+  full_edition_alarm: FullEditionAgeAlarmSchema.nullable().optional(),
+});
+export type WorkflowJobAlarmsReport = z.infer<typeof WorkflowJobAlarmsReportSchema>;

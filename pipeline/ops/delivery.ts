@@ -18,6 +18,8 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { activeBundleWithholds, loadBundleWithholds } from '../lib/data-files.ts';
 import type { BundleWithhold } from '../lib/data-files.ts';
+import { formatFullEditionAgeAlarm } from './edition-watch.ts';
+import type { FullEditionAgeStatus } from './edition-watch.ts';
 import { formatJobAlarm } from './job-alarms.ts';
 import type { WorkflowJobHealth } from './job-alarms.ts';
 import type { DailySubmitAlarm } from './schedules.ts';
@@ -187,6 +189,7 @@ export async function deliverySummary(
     readonly jobAlarms?: readonly WorkflowJobHealth[];
     readonly jobAlarmsNotChecked?: boolean;
     readonly aiSubmitAlarm?: DailySubmitAlarm | null;
+    readonly fullEditionAlarm?: FullEditionAgeStatus | null;
   } = {},
 ): Promise<{ markdown: string; warnings: string[] }> {
   const warnings: string[] = [];
@@ -400,6 +403,12 @@ export async function deliverySummary(
     warnings.push(
       `Daily ai-submit is stale (${age} since last non-urgent success; threshold ${String(submitAlarm.thresholdHours)}h)`,
     );
+  }
+  const fullAlarm = opts.fullEditionAlarm;
+  if (fullAlarm != null && !fullAlarm.ok) {
+    const text = formatFullEditionAgeAlarm(fullAlarm);
+    warnings.push(`Full edition age alarm · ${text}`);
+    lines.push('', '### Full edition watch', '', `- ${text}`);
   }
   if (warnings.length)
     lines.splice(2, 0, '### Needs attention', '', ...warnings.map((w) => '- ' + w), '');

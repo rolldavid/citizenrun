@@ -9,6 +9,7 @@ import {
   OPS_SNAPSHOT_MAX_BYTES,
   OpsSnapshotSchema,
   OwnerSavesIndexSchema,
+  WorkflowJobAlarmsReportSchema,
 } from '@citizenrun/shared';
 import type { BlockerKind, OpsSnapshot, SourceFreshnessRow } from '@citizenrun/shared';
 import { CoverageStatsSchema } from '../bundle/coverage.ts';
@@ -34,11 +35,14 @@ import type { RunContext } from '../lib/runner.ts';
 import { UNREACHABLE_FAILURES, buildBlockers } from './blockers.ts';
 import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
+import { checkFullEditionAge, formatFullEditionAgeAlarm } from './edition-watch.ts';
+import type { FullEditionAgeStatus } from './edition-watch.ts';
 import {
   DEFAULT_MONITORED_JOBS,
   WorkflowJobsNotCheckedError,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
+  toWorkflowJobAlarmsReport,
 } from './job-alarms.ts';
 import type { GitHubActionsFetch, WorkflowJobHealth } from './job-alarms.ts';
 import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
@@ -83,6 +87,8 @@ export type OpsSnapshotResult = {
   readonly jobAlarmsNotCheckedReason?: string | null;
   /** Daily non-urgent ai-submit freshness check from recent run records. */
   readonly aiSubmitAlarm?: DailySubmitAlarm;
+  /** 30-hour full-edition write-age watch evaluated against bundles/index/full.json. */
+  readonly fullEditionAlarm?: FullEditionAgeStatus;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -402,9 +408,28 @@ export async function runOpsSnapshot(
       });
     }
   }
+  const fullEditionAlarm = await checkFullEditionAge(ctx.bucket, ctx.now);
+  if (!fullEditionAlarm.ok) {
+    ctx.log.warn('ops_snapshot.full_edition_stale', {
+      version: fullEditionAlarm.version,
+      publishedAt: fullEditionAlarm.publishedAt,
+      ageHours: fullEditionAlarm.ageHours,
+      thresholdHours: fullEditionAlarm.thresholdHours,
+    });
+  }
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
   await ctx.bucket.putJson(keys.dated, snapshot, OpsSnapshotSchema);
   await ctx.bucket.putJson(keys.latest, snapshot, OpsSnapshotSchema);
+  if (jobAlarmsStatus !== 'skipped' || !fullEditionAlarm.ok) {
+    const alarmReport = toWorkflowJobAlarmsReport({
+      generatedAt: ctx.now,
+      status: jobAlarmsStatus,
+      notCheckedReason: jobAlarmsNotCheckedReason,
+      alarms: jobAlarms,
+      fullEditionAlarm,
+    });
+    await ctx.bucket.putJson(bucketKeys.opsJobAlarms(), alarmReport, WorkflowJobAlarmsReportSchema);
+  }
   const byKind = blockerCounts(snapshot);
   ctx.log.info('ops_snapshot.done', {
     schedules: snapshot.schedules.length,
@@ -418,6 +443,7 @@ export async function runOpsSnapshot(
     coverageStates: snapshot.coverage?.states.length ?? null,
     jobAlarms: jobAlarmsStatus === 'not_checked' ? null : jobAlarms.length,
     jobAlarmsStatus,
+    fullEditionStale: !fullEditionAlarm.ok,
     bytes,
     dryRun: ctx.bucket.dryRun,
   });
@@ -430,6 +456,7 @@ export async function runOpsSnapshot(
     jobAlarmsStatus,
     jobAlarmsNotCheckedReason,
     aiSubmitAlarm: submitAlarm,
+    fullEditionAlarm,
   };
 }
 
@@ -459,5 +486,8 @@ export function snapshotLines(result: OpsSnapshotResult): string[] {
       : result.jobAlarms === undefined || result.jobAlarms.length === 0
         ? []
         : [`job alarms: ${String(result.jobAlarms.length)}`]),
+    ...(result.fullEditionAlarm !== undefined && !result.fullEditionAlarm.ok
+      ? [`full edition alarm: ${formatFullEditionAgeAlarm(result.fullEditionAlarm)}`]
+      : []),
   ];
 }

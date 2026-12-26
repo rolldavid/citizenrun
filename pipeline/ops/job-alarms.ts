@@ -4,13 +4,18 @@
 // stay silent behind green sibling runs. Never logs URLs with credentials, tokens, or PII.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, WorkflowJobAlarmsReportSchema } from '@citizenrun/shared';
+import type { WorkflowJobAlarmsReport } from '@citizenrun/shared';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { dataDir } from '../lib/paths.ts';
+import type { FullEditionAgeStatus } from './edition-watch.ts';
 
 /** Default maximum age (hours) without a successful job completion before alerting. */
 export const JOB_ALARM_MAX_AGE_HOURS = 26;
+
+/** Maximum age (hours) for daily money jobs (two money runs can lie up to 29 hours apart). */
+export const MONEY_JOB_ALARM_MAX_AGE_HOURS = 36;
 
 /** Minimum consecutive good reads before a healed known-failure row is eligible for removal. */
 export const HEALED_REMOVAL_GOOD_READS = 3;
@@ -273,12 +278,20 @@ export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
   },
   { workflow: 'pipeline-filings.yml', job: 'national', maxAgeHours: null },
   { workflow: 'pipeline-filings.yml', job: 'publish', maxAgeHours: null },
-  { workflow: 'pipeline-money.yml', job: 'daily', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
-  { workflow: 'pipeline-money.yml', job: 'lobbying', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
-  { workflow: 'pipeline-money.yml', job: 'categories', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
-  { workflow: 'pipeline-money.yml', job: 'state-daily', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
-  { workflow: 'pipeline-money.yml', job: 'own-spending', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
-  { workflow: 'pipeline-money.yml', job: 'state-due', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'daily', maxAgeHours: MONEY_JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'lobbying', maxAgeHours: MONEY_JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'categories', maxAgeHours: MONEY_JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-money.yml',
+    job: 'state-daily',
+    maxAgeHours: MONEY_JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-money.yml',
+    job: 'own-spending',
+    maxAgeHours: MONEY_JOB_ALARM_MAX_AGE_HOURS,
+  },
+  { workflow: 'pipeline-money.yml', job: 'state-due', maxAgeHours: MONEY_JOB_ALARM_MAX_AGE_HOURS },
   { workflow: 'pipeline-money.yml', job: 'weekly', maxAgeHours: null },
   { workflow: 'pipeline-records.yml', job: 'congress', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
   {
@@ -392,6 +405,7 @@ export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
   { workflow: 'pipeline-records-daily.yml', job: 'states-build', maxAgeHours: null },
   { workflow: 'pipeline-records-daily.yml', job: 'local', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
   { workflow: 'pipeline-records-daily.yml', job: 'promote', maxAgeHours: null },
+  { workflow: 'pipeline-snapshots.yml', job: 'snapshots', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
 ];
 
 export type JobAlarmReason = 'never_succeeded' | 'stale' | 'cancelled' | 'timed_out' | 'failed';
@@ -714,4 +728,58 @@ export async function fetchGitHubWorkflowJobs(input: {
     }
   }
   return out;
+}
+
+function normalizeIsoInstant(value: string | null): string | null {
+  if (value === null) return null;
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? null : new Date(ms).toISOString();
+}
+
+/**
+ * Builds the validated `reports/ops/job-alarms.json` payload that `ops-snapshot` writes for
+ * the worker's `data-ops.ingest` job to route through `ops.alert` to the operator.
+ */
+export function toWorkflowJobAlarmsReport(input: {
+  readonly generatedAt: Date;
+  readonly status: 'checked' | 'not_checked' | 'skipped';
+  readonly notCheckedReason: string | null;
+  readonly alarms: readonly WorkflowJobHealth[];
+  readonly fullEditionAlarm?: FullEditionAgeStatus | null;
+}): WorkflowJobAlarmsReport {
+  const full = input.fullEditionAlarm ?? null;
+  const fullEditionAlarm =
+    full !== null &&
+    !full.ok &&
+    full.version !== null &&
+    full.publishedAt !== null &&
+    full.ageHours !== null
+      ? {
+          version: full.version,
+          published_at: normalizeIsoInstant(full.publishedAt) ?? full.publishedAt,
+          age_hours: Math.round(full.ageHours * 100) / 100,
+          threshold_hours: full.thresholdHours,
+        }
+      : null;
+
+  return WorkflowJobAlarmsReportSchema.parse({
+    version: 1,
+    generated_at: input.generatedAt.toISOString(),
+    status: input.status,
+    not_checked_reason: input.notCheckedReason,
+    alarms: input.alarms
+      .filter((alarm): alarm is WorkflowJobHealth & { reason: JobAlarmReason } => !alarm.ok)
+      .slice(0, 500)
+      .map((alarm) => ({
+        workflow: alarm.workflow,
+        job_name: alarm.jobName.slice(0, 120),
+        reason: alarm.reason,
+        last_success_at: normalizeIsoInstant(alarm.lastSuccessAt),
+        last_attempt_at: normalizeIsoInstant(alarm.lastAttemptAt),
+        last_conclusion: alarm.lastConclusion === null ? null : alarm.lastConclusion.slice(0, 40),
+        age_hours: alarm.ageHours === null ? null : Math.round(alarm.ageHours * 100) / 100,
+        threshold_hours: alarm.thresholdHours,
+      })),
+    full_edition_alarm: fullEditionAlarm,
+  });
 }

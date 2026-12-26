@@ -351,4 +351,27 @@ describe('daily data delivery', () => {
     expect(report.markdown).toContain('### Job alarms');
     expect(report.markdown).toContain('pipeline-local.yml · local-bodies (TX) · timed_out');
   });
+
+  it('surfaces a 30-hour full-edition age alarm in warnings and summary markdown', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    const report = await deliverySummary(bucket, snapshot, {
+      ...defaultOpts,
+      fullEditionAlarm: {
+        ok: false,
+        status: 'stale',
+        version: '20261208T200000Z-full',
+        publishedAt: '2026-12-08T20:00:00.000Z',
+        ageHours: 37.5,
+        thresholdHours: 30,
+      },
+    });
+    expect(
+      report.warnings.some((w) =>
+        w.includes('Full edition age alarm · newest written full edition 20261208T200000Z-full'),
+      ),
+    ).toBe(true);
+    expect(report.markdown).toContain('### Full edition watch');
+    expect(report.markdown).toContain('20261208T200000Z-full is 37.5h old (threshold 30h)');
+  });
 });
