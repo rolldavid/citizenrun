@@ -421,6 +421,16 @@ describe('an office with a certified winner and another change', { timeout: TIME
     expect(await holdsOf(withStayer(rows), next)).toEqual(HELD);
   });
 
+  it('passes when a result gets the day its winner takes office', async () => {
+    const rows = before();
+    const next = seated(rows, FIVE);
+    const dated = edit(next, 'results', inFive, () => ({
+      takes_office_on: TODAY,
+      takes_office_basis: 'cited_term_start',
+    }));
+    expect(await holdsOf(rows, dated)).toEqual([]);
+  });
+
   it('counts when a past holder changes', async () => {
     const rows = before();
     const past = withStayer(rows, { until: '2026-06-30' });

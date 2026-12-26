@@ -61,7 +61,7 @@ const MATERIAL_TRACK_COLUMNS = [
 
 /**
  * The columns of a result that say what happened in the contest: never the election it is linked to,
- * its source or its check time. A new result alone is material (T-offices); a restated one tells
+ * its source, its check time or the day its winner takes office. A new result alone is material (T-offices); a restated one tells
  * only that an office did not change by its holders alone (D-1135).
  */
 const MATERIAL_RESULT_COLUMNS = [
@@ -78,7 +78,6 @@ const MATERIAL_RESULT_COLUMNS = [
   'retained',
   'candidates',
   'certified',
-  'takes_office_on',
 ] as const;
 
 /** The office columns whose change is material (T-offices). */
