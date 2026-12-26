@@ -168,8 +168,27 @@ describe.each(PILOTS)('$state finance rules', (pilot) => {
         expect(citation.sourceUrl.startsWith('https://')).toBe(true);
         expect(hostOf(citation.sourceUrl)).toBe(pilot.statuteHost);
         expect(isIsoDate(citation.validFrom)).toBe(true);
-        expect(citation.validTo).toBeNull();
       }
+    }
+  });
+
+  it('a rule that ends is followed the next day by the same report under the new law', () => {
+    for (const rule of rules) {
+      const { validTo } = rule.citation;
+      if (validTo === null) {
+        continue;
+      }
+      const next = rules.filter(
+        (r) =>
+          r.name === rule.name &&
+          toDayNumber(r.citation.validFrom) === toDayNumber(validTo) + 1 &&
+          r.citation.citation === rule.citation.citation,
+      );
+      expect(next).toHaveLength(1);
+      expect(next[0]?.appliesTo).toEqual(rule.appliesTo);
+    }
+    for (const rule of rules) {
+      expect(rule.waivedBy?.citation.validTo ?? null).toBeNull();
     }
   });
 
@@ -373,6 +392,13 @@ describe('Louisiana', () => {
       expect(rule?.appliesTo.officeTypeIds).toContain('governor');
       expect(rule?.appliesTo.officeTypeIds).not.toContain('utility-commission');
     }
+  });
+
+  it('the annual report is due by February 15 through 2026 and by March 15 from 2027', () => {
+    const annual = (year: number) =>
+      financeReportsFor(rules, [], [year], options(pilot)).map((r) => [r.dueOn, r.periodEnd]);
+    expect(annual(2026)).toEqual([['2026-02-18', '2025-12-31']]);
+    expect(annual(2027)).toEqual([['2027-03-15', '2026-12-31']]);
   });
 
   it('a parish office in the fall open primary files 30-P, 10-P, 10-G and 40-G', () => {

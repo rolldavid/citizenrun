@@ -1,6 +1,6 @@
 import { isIssueId } from '@citizenrun/shared';
 import type { ErrorCode, IssueId, TopicMoneyList } from '@citizenrun/shared';
-import type { FilerStatus, MoneyMethod } from '@citizenrun/shared/api';
+import type { FilerStatus, MoneyMethod, MoneyPlace } from '@citizenrun/shared/api';
 
 import type { SectionState } from '@/features/record';
 import { failureCode, readApiFailure } from '@/lib/view-models/query';
@@ -155,18 +155,25 @@ export function toTopicListState(q: {
   return { list, status };
 }
 
-/** The period the status table counts: the greatest cycle with status rows, else of rule M's periods, else null. */
-export function newestStatusCycle(money: MoneyMethod): number | null {
+/** The periods the status table can count, newest first: those with status rows, else rule M's. */
+export function statusCycles(money: Pick<MoneyMethod, 'filersByStatus' | 'ruleM'>): number[] {
   const cycles =
     money.filersByStatus.length > 0
       ? money.filersByStatus.map((row) => row.cycle)
       : money.ruleM.cycles;
-  return cycles.length === 0 ? null : Math.max(...cycles);
+  return [...new Set(cycles)].sort((a, b) => b - a);
+}
+
+/** The places sent, federal first; null from an older answer, which has no list of them. */
+export function placesOf(money: {
+  places?: readonly MoneyPlace[] | undefined;
+}): readonly MoneyPlace[] | null {
+  return money.places ?? null;
 }
 
 /** A status's count for one period and line; null when no row was sent, never zero. */
 export function statusCount(
-  money: MoneyMethod,
+  money: Pick<MoneyMethod, 'filersByStatus'>,
   cycle: number,
   line: 'line23' | 'spending',
   status: FilerStatus,

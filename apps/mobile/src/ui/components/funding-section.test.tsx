@@ -431,7 +431,7 @@ describe('FundingSection', () => {
     const root = draw(STATES.scopeLobbying);
     const block = within(root).getByTestId(lobbying.testID);
     expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
-      'Reported by lobbyists to the state',
+      'Reported by lobbyists to Washington State',
     );
     expect(within(block).getAllByRole('listitem')).toHaveLength(lobbying.rows.length);
     // Inside the period, after its last group, and before the footer.

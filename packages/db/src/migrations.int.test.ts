@@ -2088,7 +2088,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(14);
+    expect(flags).toHaveLength(15);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       posting_open: true,
@@ -2104,6 +2104,7 @@ describe('the migrations', () => {
       records_on: false,
       topic_lines_on: false,
       disclosures_on: false,
+      lobbying_on: false,
     });
   });
 
@@ -2550,10 +2551,11 @@ describe('the social and moderation tables', () => {
     expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
       LAUNCH_FLAGS,
     );
-    // The other rows are the feature's switches, which the funding, record and document migrations insert off.
+    // The other rows are the feature's switches, which the funding, record, document and lobbying migrations insert off.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
+      { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },
     ]);
@@ -6024,5 +6026,22 @@ describe('the people the previous code retired in a revert (T-people reverted_at
     } finally {
       await client.end();
     }
+  });
+});
+
+describe('the lobbying switch migration', () => {
+  it('lobbying_on exists and is off, and a second run of its insert changes nothing', async () => {
+    const db = getTestDb();
+    const stored = (): Promise<{ enabled: boolean; message: string | null }[]> =>
+      rows<{ enabled: boolean; message: string | null }>(
+        sql`select enabled, message from app_flags where key = 'lobbying_on'`,
+      );
+    expect(await stored()).toEqual([{ enabled: false, message: null }]);
+    await db.execute(sql`update app_flags set enabled = true where key = 'lobbying_on'`);
+    await db.execute(
+      sql`insert into app_flags (key, enabled) values ('lobbying_on', false)
+          on conflict (key) do nothing`,
+    );
+    expect(await stored()).toEqual([{ enabled: true, message: null }]);
   });
 });

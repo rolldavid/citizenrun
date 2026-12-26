@@ -5529,6 +5529,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'how-we-count-how-we-count-long-lists',
+    path: '/dev/screens/how-we-count/howWeCountLongLists',
+    auth: 'none',
+  },
+  {
     id: 'how-we-count-how-we-count-money-only',
     path: '/dev/screens/how-we-count/howWeCountMoneyOnly',
     auth: 'none',

@@ -353,7 +353,8 @@ export const funding = {
       bundled: 'Reported on FEC Form 3L',
       state: 'Organizations, as filed with the state',
       spending: 'How the campaign spent',
-      lobbying: 'Reported by lobbyists to the state',
+      lobbying: 'Reported by lobbyists',
+      lobbyingIn: 'Reported by lobbyists to {{state}}',
     },
     sources: {
       title: 'Where the money comes from',
@@ -362,6 +363,10 @@ export const funding = {
       share: 'Share',
     },
     source: 'Source: {{host}}',
+    whereCovered: 'Where campaign money is covered',
+    lobbyingTo: 'Reported to {{state}}.',
+    district: 'the District of Columbia',
+    washington: 'Washington State',
     gifts: {
       smallDonors: 'From small donors',
       ofIndividuals: '{{share}} of the money from individuals',
@@ -449,6 +454,7 @@ export const funding = {
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',
     showMore: 'Show more',
+    showMoreOf: 'Show more: {{list}}',
     showFewer: 'Show fewer',
     receipt: {
       through: 'Filings · reports through {{date}}',

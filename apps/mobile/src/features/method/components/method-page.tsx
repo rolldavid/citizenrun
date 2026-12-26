@@ -16,18 +16,14 @@ import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
+import { placesOf } from '../view-models/how-we-count.build';
 import { METHOD_TEST_IDS } from '../view-models/test-ids';
 
 import { errorSentence, useMethodWords } from './method-words';
-import {
-  MONEY_ANCHORS,
-  MoneySections,
-  Paragraphs,
-  sectionTestID,
-  sectionTitles,
-} from './money-sections';
+import { MONEY_ANCHORS, MoneySections, sectionTestID, sectionTitles } from './money-sections';
 import type { MoneyPart, PageAnchor } from './money-sections';
 import { LINK_ROW, QUIET } from './page-states';
+import { Paragraphs } from './prose-parts';
 import { usePublicPageReady } from './public-page';
 import { CoverageSection, RUBRIC_ANCHORS, RubricSections } from './record-sections';
 import { ReportSheetHost } from './report-sheet-host';
@@ -46,6 +42,7 @@ const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 const LOADING_PART_GROUPS = 3;
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+const SUMMARY: ViewStyle = { marginBottom: space.x6 };
 const PART: ViewStyle = { marginTop: space.x8 };
 const PART_GROUP: ViewStyle = { paddingVertical: space.x3 };
 
@@ -163,11 +160,11 @@ type MethodPageProps = {
 };
 
 /**
- * The page itself: the list of its sections, then the sections, one column of headings, sentences
- * and small tables. Each part of the page is drawn as its own answer arrives, and a part that is
- * switched off is absent with its entries of the list. When the address names a section or a
- * topic, the page moves to it and its heading takes focus, on the first view and each time the
- * address names another.
+ * The page itself: what is counted, in a few sentences, the list of its sections, then the
+ * sections, one column of headings, sentences and small tables. Each part of the page is drawn as
+ * its own answer arrives, and a part that is switched off is absent with its entries of the list.
+ * When the address names a section or a topic, the page moves to it and its heading takes focus, on
+ * the first view and each time the address names another.
  */
 export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
   const words = useMethodWords();
@@ -182,10 +179,12 @@ export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
 
   // The topic lists come with the money part, and only while they are published.
   const topics = money?.status === 'ready' ? money.data.topics : null;
+  // An older answer sends no places: the page then has no section for them.
+  const hasPlaces = money?.status !== 'ready' || placesOf(money.data) !== null;
   // The sections the contents list names, in the page's order: a part that is switched off has
   // none, and the money sections are named from the first view, while they load.
   const listed: readonly PageAnchor[] = [
-    ...(money === null ? [] : MONEY_ANCHORS),
+    ...(money === null ? [] : MONEY_ANCHORS.filter((each) => each !== 'places' || hasPlaces)),
     ...(topics === null ? [] : (['topics'] as const)),
     // Where executive actions are read stands with the record part, after its rules.
     ...(rubric === null ? [] : ([...RUBRIC_ANCHORS, 'executive'] as const)),
@@ -217,6 +216,16 @@ export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
 
   return (
     <View ref={content} collapsable={false} style={PAGE}>
+      <View style={SUMMARY} testID={METHOD_TEST_IDS.summary}>
+        <Paragraphs
+          texts={[
+            ...(money === null ? [] : [t('method:summary.money')]),
+            ...(rubric === null ? [] : [t('method:summary.votes')]),
+            t('method:summary.missing'),
+          ]}
+        />
+      </View>
+
       <View role="list" testID={CONTENTS_TEST_ID}>
         {listed.map((each) => (
           <View key={each} role="listitem">

@@ -189,6 +189,7 @@ describe('seed step 090-money-records', () => {
       expect(rows, table).toBe(0);
     }
     expect(await fundingOn()).toBe(false);
+    expect(await flagOn('lobbying_on')).toBe(false);
   });
 
   it('the step logs its skip while no sample folder is committed', async () => {
@@ -209,6 +210,7 @@ describe('seed step 090-money-records', () => {
     );
     expect(skipped.map((line) => line.parsed.level)).toEqual(['info']);
     expect(await fundingOn()).toBe(false);
+    expect(await flagOn('lobbying_on')).toBe(false);
     expect(await count('data_bundles')).toBe(0);
   });
 
@@ -306,6 +308,7 @@ describe('seed step 090-money-records', () => {
       },
     ]);
     expect(await fundingOn()).toBe(true);
+    expect(await flagOn('lobbying_on')).toBe(true);
   });
 
   it('runs twice and keeps one copy', async () => {
@@ -323,6 +326,7 @@ describe('seed step 090-money-records', () => {
     );
     expect(report?.id).toBe(seedId('record_report', 1, LATER));
     expect(await fundingOn()).toBe(true);
+    expect(await flagOn('lobbying_on')).toBe(true);
   });
   it('the record switches are on for the seeded stack', async () => {
     const media = await getTestBucket('media');
@@ -471,6 +475,7 @@ describe('seed step 090-money-records', () => {
     expect(await flagOn('topic_lines_on')).toBe(true);
     expect(await flagOn('records_on')).toBe(true);
     expect(await fundingOn()).toBe(true);
+    expect(await flagOn('lobbying_on')).toBe(true);
   });
 
   it('without the records folder the step loads money alone', async () => {

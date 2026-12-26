@@ -994,8 +994,8 @@ export async function buildPersonMoney(
     scopeFacts(tx, scope, opts.credits),
     peopleCyclesInScopes(tx, read.personIds, read.scopes),
     loadDisputedPeriods(tx, read),
-    // The answered scope's lobbying lines: `[]` for `federal` (D-942).
-    personLobbyingLines(tx, ctx, person.id, scope, person.name),
+    // The state lobbying lines that stand in this answer (D-942).
+    personLobbyingLines(tx, ctx, person, { scope, scopes }),
     scopeViewsOf(tx, scopes, opts.credits),
   ]);
   if (facts === null) {

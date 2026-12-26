@@ -7,6 +7,8 @@ import type { StateLobbyingLineKind } from './stateLobbyingLineKind.ts';
 
 export interface StateLobbyingLine {
   key: string;
+  /** @pattern ^[A-Z]{2}$ */
+  state?: string;
   kind: StateLobbyingLineKind;
   /**
    * @minimum 2000
