@@ -6245,7 +6245,13 @@
   attribution: null
   robots_checked_on: 2026-12-14
   ci_status: unknown
-  hosts: [electionstats.sos.nm.gov, nm.elstats.civera.com, nm.elstats3.civera.com]
+  hosts:
+    [
+      electionstats.sos.nm.gov,
+      nm.elstats.civera.com,
+      nm.elstats3.civera.com,
+      electionresults.sos.nm.gov,
+    ]
   results_host: true
   state: NM
   robots_decisions:
@@ -6261,8 +6267,14 @@
         rule: null,
         checked_on: 2026-12-14,
       }
+    - {
+        url: 'https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
   fetch_class: adapter
-  notes: "Robots: /robots.txt of electionstats.sos.nm.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of nm.elstats.civera.com redirects to a page of nm.elstats3.civera.com, no robots file. The search page holds the list of elections; each election's results come as one CSV from the archive's API (/api/download_search.csv), local elections included. A contest is summed at its county rows when it has them, else at its precinct rows. Counts the database suppresses for voter privacy are written `*`, even at county level; a contest whose summed rows hold one has no known total and is left out. Election-night reading: none is allowed."
+  notes: "Robots: /robots.txt of electionstats.sos.nm.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of nm.elstats.civera.com redirects to a page of nm.elstats3.civera.com, no robots file; electionresults.sos.nm.gov publishes no robots file. The search page holds the list of elections; each election's results come as one CSV from the archive's API (/api/download_search.csv), local elections included, and the Secretary of State's official canvass CSV export (electionresults.sos.nm.gov/resultsCSV.aspx) is preferred for verified election ids (such as 2897 for November 2025). A contest is summed at its county rows when it has them, else at its precinct rows. Counts the database suppresses for voter privacy are written `*`, even at county level; a contest whose summed rows hold one has no known total and is left out. Election-night reading: none is allowed."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
