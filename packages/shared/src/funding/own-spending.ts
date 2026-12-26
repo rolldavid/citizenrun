@@ -4,6 +4,7 @@
 // channel, and a purpose's subtotal sums that purpose's lines of the one channel only. Money moved
 // to the person's own other committees is not spent. Beside the organisations paid, no sum here
 // covers fewer than five people (INV-75).
+import { spendingAgreement } from './own-spending-agreement.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
 import type { MoneyChannel, OwnSpending } from '../schemas/funding.ts';
@@ -165,8 +166,9 @@ function comparePurposes(
  *
  * Money moved to the person's own other committees is in no purpose and not in `totalCents`. A
  * purpose that paid fewer than five people is in `joined`, with others until the sum covers five
- * people; where no purpose paid five, the whole is null. The conflict line is left out where it
- * would part the filers into sums that do not cover five people each.
+ * people; where no purpose paid five, the whole is null. Where the conflicting filers or the others
+ * would not cover five people, the agreement and its line are of the period's sums: there is never
+ * one without the other.
  */
 export function ownSpendingLines(
   lines: readonly OwnSpendingLineInput[],
@@ -210,9 +212,15 @@ export function ownSpendingLines(
   const totalCents = itemisedCents - lines.reduce((sum, l) => sum + l.movedCents, 0);
   const conflicting = (l: OwnSpendingLineInput): boolean =>
     filers.get(l.filerId)?.agreement === 'conflict';
-  const conflictStands =
-    coversFivePeople(lines.filter(conflicting)) &&
-    coversFivePeople(lines.filter((l) => !conflicting(l)));
+  if (
+    !coversFivePeople(lines.filter(conflicting)) ||
+    !coversFivePeople(lines.filter((l) => !conflicting(l)))
+  ) {
+    // The conflicting filers have no line of their own: the period is judged by its two sums.
+    conflictTotal = itemisedCents;
+    conflictSecond = secondSourceCents ?? 0;
+    agreement = spendingAgreement(itemisedCents, secondSourceCents);
+  }
 
   const purposes = new Map<SpendingPurpose, PurposeSum>();
   for (const l of lines) {
@@ -273,7 +281,7 @@ export function ownSpendingLines(
         ? line('money.own_spending_not_itemised', { cents: secondSourceCents - itemisedCents })
         : null,
     conflict:
-      agreement === 'conflict' && conflictStands
+      agreement === 'conflict'
         ? line('money.own_spending_conflict', {
             totalCents: conflictTotal,
             secondSourceCents: conflictSecond,

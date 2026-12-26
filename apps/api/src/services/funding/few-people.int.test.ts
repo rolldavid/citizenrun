@@ -257,12 +257,21 @@ describe('what fewer than five people were paid', () => {
         EVENTS,
         STAFF,
         MAIL,
-        { purpose: 'transfers', cents: 1_900_037 },
         {
-          purpose: 'donations',
-          cents: 330_071,
+          // Filed under the category of transfers: only one payee is a committee of the person.
+          purpose: 'transfers',
+          cents: 459_093,
           payees: [
             { name: 'FIXTURE VICTORY INC', cents: 300_029 },
+            { name: 'Fixture State Party', cents: 159_064 },
+          ],
+        },
+        {
+          // The paying committee names itself as the payee: the money left all the same.
+          purpose: 'donations',
+          cents: 37_143,
+          payees: [
+            { name: 'Fixture for House', cents: 7_101 },
             { name: 'Fixture Food Bank', cents: 30_042 },
           ],
         },
@@ -279,25 +288,66 @@ describe('what fewer than five people were paid', () => {
         joined: { purposes: string[]; cents: number };
         notItemised: { values: { cents: number } };
       };
-      spending: { purposes: Array<{ purpose: string }>; people: unknown };
+      spending: {
+        purposes: Array<{ purpose: string }>;
+        people: { values: { amountCents: number } } | null;
+      };
     }>;
-    const spent = TRAVEL.cents + EVENTS.cents + STAFF.cents + MAIL.cents + 30_042;
+    const spent = TRAVEL.cents + EVENTS.cents + STAFF.cents + MAIL.cents + 159_064 + 37_143;
     expect(period?.ownSpending.totalCents).toBe(spent);
     expect(period?.ownSpending.lines.map((l) => [l.purpose, l.cents])).toEqual([
       ['administrative', 700_109],
+      ['transfers', 159_064],
       ['materials', 149_333],
-      ['donations', 30_042],
+      ['donations', 37_143],
     ]);
     expect(period?.ownSpending.joined).toMatchObject({
       purposes: ['events', 'travel'],
       cents: TRAVEL.cents + EVENTS.cents,
     });
     // What the filer reports without an entry is as filed, moved money included.
-    expect(period?.ownSpending.notItemised.values.cents).toBe(
-      3_300_000 - spent - 1_900_037 - 300_029,
-    );
+    expect(period?.ownSpending.notItemised.values.cents).toBe(3_300_000 - spent - 300_029);
+    // Everyone paid together: what the total leaves beside the organisations (D-1146).
+    expect(period?.spending.people?.values.amountCents).toBe(69_998 + 599_902 + FEW_PAID);
+    const paid = JSON.stringify(period?.spending);
+    expect(paid).not.toContain('VICTORY');
+    expect(paid).toContain('Fixture State Party');
+    expect(paid).toContain('Fixture for House');
+  });
+
+  it.each([
+    // 5,003 cents of the staff's line went to a payee the stored rows do not name.
+    ['a payee was left out', [TRAVEL, EVENTS, { ...STAFF, cents: STAFF.cents + 5_003 }]],
+    // The line with few people names no organisation: it may be one whose names were left out.
+    ['a line names nobody', [{ ...TRAVEL, payees: [] }, EVENTS, STAFF]],
+    [
+      'a payee is stored without its sum',
+      [
+        {
+          ...TRAVEL,
+          payees: [
+            { name: 'Fixture Air Lines', cents: 50_003 },
+            { name: 'Fixture Rail', cents: 0 },
+          ],
+        },
+        EVENTS,
+        STAFF,
+      ],
+    ],
+  ])('no sum of the people is given where %s', async (_case, lines) => {
+    const p = await funded({
+      itemised: 90_000_001,
+      small: 9_000_007,
+      committees: 7_000_003,
+      few: false,
+    });
+    await insertSpent({ committee: PRINCIPAL }, lines);
+    const { person } = await answersOf(p);
+    const [period] = (
+      person as { periods: Array<{ ownSpending: unknown; spending: { people: unknown } }> }
+    ).periods;
+    expect(period?.ownSpending).not.toBeNull();
     expect(period?.spending.people).toBeNull();
-    expect(JSON.stringify(period?.spending)).not.toContain('VICTORY');
   });
 
   it('is in no answer where no purpose paid five people', async () => {
@@ -336,17 +386,38 @@ describe('what fewer than five people gave', () => {
     });
   });
 
-  it("is in no answer when the small-donor money is a few people's too", async () => {
+  it("is not told apart when the small-donor money is a few people's too", async () => {
     const p = await funded({
       itemised: FEW_GAVE,
       small: FEW_SMALL,
       committees: 5_000_011,
       few: true,
     });
-    expectNothingToWorkOut(await answersOf(p), {
+    const answers = await answersOf(p);
+    expectNothingToWorkOut(answers, {
       'itemised gifts': FEW_GAVE,
       'small gifts': FEW_SMALL,
-      'both together': FEW_GAVE + FEW_SMALL,
+    });
+    // The committees' money stays: the listed committees give the same (D-1146).
+    expect(JSON.stringify(answers.office)).toContain('5000011');
+  });
+
+  it('is in no answer beside a little interest', async () => {
+    const p = await funded({
+      itemised: FEW_GAVE,
+      small: 2_222_333,
+      committees: 5_000_011,
+      few: true,
+    });
+    await db.execute(
+      sql`update money_person_cycles set total_receipts_cents = total_receipts_cents + 1200
+          where person_id = ${p.person.id}::uuid`,
+    );
+    const answers = await answersOf(p);
+    // Not to the cent, and not to the $12 of interest either.
+    expectNothingToWorkOut(answers, {
+      'itemised gifts': FEW_GAVE,
+      'itemised gifts and the interest': FEW_GAVE + 1200,
     });
   });
 
@@ -370,7 +441,7 @@ describe('what fewer than five people gave', () => {
     await db.execute(
       sql`update money_person_cycles
           set gift_donor_count = 10, gift_count = 10, gift_cents = ${5_000_100 - FEW_PAID * 10 + 7},
-              gift_median_cents = 300000, gift_through = '2026-06-30', through = '2026-09-30'
+              gift_median_cents = 300000, gift_through = '2026-06-30', through = '2026-10-01'
           where person_id = ${p.person.id}::uuid`,
     );
     const answers = await answersOf(p);
@@ -382,6 +453,44 @@ describe('what fewer than five people gave', () => {
 });
 
 describe('a state campaign and a committee', () => {
+  it('a state period whose givers nobody counted keeps a small sum to itself', async () => {
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: m.waLegislator.id, sourceKey: m.waLegislator.key },
+      scope: 'WA',
+      cycle: WORKED_CYCLE,
+      withheld: 'no_count',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    const itemisedAt = async (cents: number, donors: number | null) => {
+      await db.execute(
+        sql`update money_person_cycles
+            set total_receipts_cents = 9000011 + ${cents}::bigint, committee_money_cents = 5000011,
+                individual_itemised_cents = ${cents}::bigint, individual_unitemised_cents = null,
+                small_donor_cents = null,
+                gift_donor_count = ${donors}::int, gift_count = ${donors}::int,
+                gift_cents = ${donors === null ? null : cents}::bigint,
+                gift_median_cents = ${donors === null ? null : 1000}::bigint,
+                gift_through = ${donors === null ? null : '2026-06-30'}::date
+            where person_id = ${m.waLegislator.id}::uuid and cycle = ${WORKED_CYCLE}`,
+      );
+      return JSON.stringify(
+        await okBody(await testApp.request.get(`/v1/people/${m.waLegislator.id}/money?scope=WA`)),
+      );
+    };
+    // A state answer gives the individuals' part of the total as a share.
+    const few = await itemisedAt(FEW_GAVE, null);
+    expect(few).toContain(String(9_000_011 + FEW_GAVE));
+    expect(few).not.toContain('individualsBp');
+    expect(few).not.toContain(String(FEW_GAVE));
+    expect(await itemisedAt(FEW_GAVE, 5)).toContain('individualsBp');
+    expect(await itemisedAt(2_800_001, null)).toContain('individualsBp');
+  });
+
   it("a state answer gives nothing of a few people's away", async () => {
     const m = await insertM16FundingFixture(db);
     await turnFundingOn(testApp);

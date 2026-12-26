@@ -1742,6 +1742,9 @@
           "desk": {
             "type": "string"
           },
+          "alsoElections": {
+            "type": "boolean"
+          },
           "sourceUrl": {
             "type": "string"
           },
@@ -1755,6 +1758,7 @@
           "kind",
           "value",
           "desk",
+          "alsoElections",
           "sourceUrl",
           "checkedOn"
         ]
@@ -13834,7 +13838,6 @@
           "notItemised",
           "conflict",
           "lines",
-          "joined",
           "through",
           "links"
         ]

@@ -1,7 +1,6 @@
 import type { SpendingLineRead, SpendingPayeeRead } from '@citizenrun/db/records';
 import type { MoneySpending, OwnSpending, SpendingPayeeRow } from '@citizenrun/shared';
 import {
-  OWN_TRANSFER_SCOPES,
   SPENDING_BASES,
   SPENDING_PURPOSES,
   SPEND_CHANNEL,
@@ -54,6 +53,8 @@ type SpentLine = {
   read: SpendingLineRead;
   input: OwnSpendingLineInput;
   payees: SpendingPayeeRead[];
+  /** True when the line names organisations and each with a sum above zero. */
+  allNamed: boolean;
 };
 
 /** The people a line paid; a total of zero cents covers nobody else's. */
@@ -64,12 +65,29 @@ function peopleOf(line: SpendingLineRead): OwnSpendingLineInput['people'] {
   return (line.individualPayeesCents ?? 0) > 0 ? 'five_or_more' : 'none';
 }
 
-/** A stored line with the organisations it lists, less what moved to the person's own committees. */
+/** A committee of the person in the period, with the filer id its own lines are filed under. */
+export type OwnCommittee = { filerId: string | null; name: string };
+
+/**
+ * The names a payment of the filer is moved money under: the person's committees less the filer's
+ * own name, which many reports give as the payee of what was not itemised further (D-1146).
+ */
+function otherNamesOf(filerId: string, committees: readonly OwnCommittee[]): Set<string> {
+  const names = new Set(committees.map((c) => nameKey(c.name)));
+  names.delete('');
+  for (const c of committees) {
+    if (c.filerId === filerId) {
+      names.delete(nameKey(c.name));
+    }
+  }
+  return names;
+}
+
+/** A stored line with the organisations it lists, less what moved to the person's other committees. */
 function spentLineOf(
   read: SpendingLineRead,
   payees: readonly SpendingPayeeRead[],
-  scope: string,
-  ownNames: ReadonlySet<string>,
+  committees: readonly OwnCommittee[],
 ): SpentLine | null {
   const purpose = purposeOf(read.purpose);
   const basis = oneOf(read.basis, SPENDING_BASES);
@@ -77,18 +95,16 @@ function spentLineOf(
   if (purpose === null || basis === null || totalsAgreement === null) {
     return null;
   }
+  const otherNames = otherNamesOf(read.filerId, committees);
   const ofLine = payees.filter((p) => p.lineKey === read.key && p.cycle === read.cycle);
-  const ownTransfers =
-    purpose === 'transfers' && basis === 'filed_code' && OWN_TRANSFER_SCOPES.includes(scope);
-  const people = peopleOf(read);
-  const wholeMoved = ownTransfers && people === 'none';
-  const moved = ofLine.filter((p) => ownTransfers || ownNames.has(nameKey(p.payeeName)));
+  const moved = ofLine.filter((p) => otherNames.has(nameKey(p.payeeName)));
   const kept = ofLine.filter((p) => !moved.includes(p));
   const sum = (rows: readonly SpendingPayeeRead[]) =>
     rows.reduce((total, row) => total + row.amountCents, 0);
   return {
     read,
     payees: kept,
+    allNamed: ofLine.length > 0 && ofLine.every((p) => p.amountCents > 0),
     input: {
       filerId: read.filerId,
       purpose,
@@ -101,9 +117,9 @@ function spentLineOf(
       through: read.through,
       sourceUrl: read.sourceUrl,
       organisationCents: sum(kept),
-      people,
-      movedCents: wholeMoved ? read.amountCents : sum(moved),
-      movedCount: wholeMoved ? read.count : moved.reduce((total, row) => total + row.count, 0),
+      people: peopleOf(read),
+      movedCents: sum(moved),
+      movedCount: moved.reduce((total, row) => total + row.count, 0),
     },
   };
 }
@@ -160,13 +176,38 @@ function rowOut(payee: Payee): SpendingPayeeRow {
   };
 }
 
+/** What a line paid beside the organisations it lists. */
+const restOf = ({ input }: SpentLine): number =>
+  input.amountCents - input.movedCents - input.organisationCents;
+
 /**
- * The people paid in the period as one total; null when no line stores one, and when a line paid
- * fewer than five (INV-75).
+ * True when what the lines paid beside their organisations is known to be the people's: every line
+ * with a sum of its people adds up. A line that paid fewer than five stores no such sum. A federal one
+ * then names its organisations or, where their sums do not fit the line, none of them; a state's file
+ * may leave a payee it cannot class, so there it is not known.
  */
-function peopleTotal(lines: readonly SpentLine[]): number | null {
+function restIsPeoples(lines: readonly SpentLine[], scope: string): boolean {
+  return lines.every((l) =>
+    l.input.people === 'few'
+      ? scope === 'federal' && l.allNamed
+      : restOf(l) === (l.read.individualPayeesCents ?? 0),
+  );
+}
+
+/**
+ * The people paid in the period as one total; null when no line stores one. Where a line paid fewer
+ * than five people, it is what the total of the campaign's own spending leaves beside the
+ * organisations (D-1146), and null when that total is not shown or a payee was left out.
+ */
+function peopleTotal(
+  lines: readonly SpentLine[],
+  ownSpending: OwnSpending | null,
+  scope: string,
+): number | null {
   if (lines.some((l) => hidesFewPeople(l.input))) {
-    return null;
+    return ownSpending !== null && restIsPeoples(lines, scope)
+      ? lines.reduce((sum, l) => sum + restOf(l), 0)
+      : null;
   }
   let total: number | null = null;
   for (const { read } of lines) {
@@ -178,26 +219,26 @@ function peopleTotal(lines: readonly SpentLine[]): number | null {
 }
 
 /**
- * `MoneyPeriod.ownSpending` and `MoneyPeriod.spending` for one period. `ownNames` are the names of
- * the person's own committees: a payment to one of them, or under a code filed only for such
- * transfers, is moved money and in neither.
+ * `MoneyPeriod.ownSpending` and `MoneyPeriod.spending` for one period. A payment to another of the
+ * person's own `committees`, by name, is moved money and in neither; the filed category alone never
+ * makes it so (D-1146).
  */
 export function periodSpendingOf(
-  ctx: { name: string; cycle: number; scope: string; ownNames: readonly string[] },
+  ctx: { name: string; cycle: number; scope: string; committees: readonly OwnCommittee[] },
   lines: readonly SpendingLineRead[],
   payees: readonly SpendingPayeeRead[],
 ): { ownSpending: OwnSpending | null; spending: MoneySpending | null } {
-  const names = new Set(ctx.ownNames.map(nameKey).filter((name) => name !== ''));
   const spent = lines.flatMap((read) => {
-    const line = read.cycle === ctx.cycle ? spentLineOf(read, payees, ctx.scope, names) : null;
+    const line = read.cycle === ctx.cycle ? spentLineOf(read, payees, ctx.committees) : null;
     return line === null ? [] : [line];
   });
+  const ownSpending = ownSpendingLines(
+    spent.map((l) => l.input),
+    { name: ctx.name, cycle: ctx.cycle },
+  );
   return {
-    ownSpending: ownSpendingLines(
-      spent.map((l) => l.input),
-      { name: ctx.name, cycle: ctx.cycle },
-    ),
-    spending: payeeGroupsOf(ctx, spent),
+    ownSpending,
+    spending: payeeGroupsOf(ctx, spent, peopleTotal(spent, ownSpending, ctx.scope)),
   };
 }
 
@@ -209,9 +250,9 @@ export function periodSpendingOf(
 function payeeGroupsOf(
   ctx: { name: string; cycle: number },
   lines: readonly SpentLine[],
+  people: number | null,
 ): MoneySpending | null {
   const joined = payeesOf(lines.flatMap((l) => l.payees));
-  const people = peopleTotal(lines);
   if (joined.length === 0 && people === null) {
     return null;
   }

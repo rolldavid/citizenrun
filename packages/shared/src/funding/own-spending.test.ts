@@ -327,22 +327,53 @@ describe('no sum beside the organisations is what fewer than five people were pa
     expect(own?.lines).toHaveLength(2);
   });
 
-  it('leaves the conflict line out where it would part one filer from the other', () => {
-    const conflict = { totalsAgreement: 'conflict' as const, secondSourceCents: 10_000 };
-    const alone = ownSpendingLines(
+  it('says the conflict of one filer of the whole period where its own sum may not stand', () => {
+    const own = (over: Partial<OwnSpendingLineInput>, second: number | null) =>
+      ownSpendingLines(
+        [
+          {
+            ...few,
+            totalsAgreement: 'conflict',
+            filerItemisedCents: 60_701,
+            secondSourceCents: 10_000,
+          },
+          {
+            ...staff,
+            filerId: 'C99999812',
+            filerItemisedCents: 700_002,
+            secondSourceCents: second,
+            ...over,
+          },
+        ],
+        CTX,
+      );
+    const whole = own({}, 700_002);
+    expect(whole?.agreement).toBe('conflict');
+    expect(whole?.conflict?.values).toEqual({ totalCents: 760_703, secondSourceCents: 710_002 });
+    // The other filer's summary holds more than its entries, so the period's two sums agree.
+    const covered = own({}, 900_000);
+    expect(covered).toMatchObject({ agreement: 'agrees', conflict: null });
+    expect(covered?.notItemised?.values.cents).toBe(149_297);
+    const unknown = own({ totalsAgreement: 'no_second_source' }, null);
+    expect(unknown).toMatchObject({
+      agreement: 'no_second_source',
+      secondSourceCents: null,
+      conflict: null,
+    });
+    // Each side covers five people: the line is of the conflicting filer alone.
+    const apart = ownSpendingLines(
       [
-        { ...few, ...conflict, filerItemisedCents: 60_701 },
-        { ...staff, filerId: 'C99999812', filerItemisedCents: 700_002 },
+        {
+          ...staff,
+          totalsAgreement: 'conflict',
+          filerItemisedCents: 700_002,
+          secondSourceCents: 10,
+        },
+        { ...events, filerId: 'C99999812', filerItemisedCents: 90_000, secondSourceCents: 90_000 },
       ],
       CTX,
     );
-    expect(alone?.agreement).toBe('conflict');
-    expect(alone?.conflict).toBeNull();
-    const both = ownSpendingLines(
-      [few, staff].map((l) => ({ ...l, ...conflict })),
-      CTX,
-    );
-    expect(both?.conflict).not.toBeNull();
+    expect(apart?.conflict?.values).toEqual({ totalCents: 700_002, secondSourceCents: 10 });
   });
 });
 

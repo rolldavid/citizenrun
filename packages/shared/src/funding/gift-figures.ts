@@ -4,10 +4,11 @@
 import { roundDiv } from '../num/rounding.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
-import { isSmallGroup, mayCountPeople } from './small-group.ts';
+import { mayBeFewGivers, mayCountPeople } from './small-group.ts';
 
 /** The stored figures of a period, as money_person_cycles holds them. */
 export type GiftFiguresInput = {
+  scope: string;
   giftDonorCount: number | null;
   giftCount: number | null;
   giftCents: number | null;
@@ -32,23 +33,27 @@ export type GiftFigures = {
 };
 
 /**
- * True when the gifts were summed to another day than the period's total of them, and what lies
- * between the two may be a few people's: the average times the count gives the sum to that day.
+ * The days of the longest reporting period: a quarter for a federal campaign, half a year for a
+ * state's. The last gift of a report lies up to that long before the report's last day, so only a
+ * longer gap says that the gifts were read from an older file than the total.
  */
-function partsFewGivers(i: GiftFiguresInput, giftCents: number): boolean {
-  if (i.individualItemisedCents === null || i.through === i.giftThrough) {
+const PERIOD_DAYS = { federal: 92, state: 184 } as const;
+const DAY_MS = 86_400_000;
+
+/**
+ * True when the gifts were read from an older file than the period's total of them, and what lies
+ * between the two may be a few people's (INV-75).
+ */
+function partsFewGivers(i: GiftFiguresInput, giftCents: number, giftThrough: string): boolean {
+  if (i.individualItemisedCents === null || i.through === null) {
     return false;
   }
-  const between = Math.abs(i.individualItemisedCents - giftCents);
+  const gapDays = (Date.parse(i.through) - Date.parse(giftThrough)) / DAY_MS;
+  const cents = Math.abs(i.individualItemisedCents - giftCents);
   return (
-    between > 0 &&
-    isSmallGroup({
-      countKind: 'none',
-      count: null,
-      amountNetCents: between,
-      cycle: i.cycle,
-      electionsInCycle: i.electionsInCycle,
-    })
+    gapDays > (i.scope === 'federal' ? PERIOD_DAYS.federal : PERIOD_DAYS.state) &&
+    cents > 0 &&
+    mayBeFewGivers({ ...i, cents })
   );
 }
 
@@ -68,7 +73,7 @@ export function giftFigures(i: GiftFiguresInput): GiftFigures | null {
     // Every donor gave at least once: anything else is not a set of figures of the same gifts.
     giftCount < giftDonorCount ||
     giftCents < 0 ||
-    partsFewGivers(i, giftCents)
+    partsFewGivers(i, giftCents, giftThrough)
   ) {
     return null;
   }

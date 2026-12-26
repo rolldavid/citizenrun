@@ -202,7 +202,8 @@ export const OwnSpendingSchema = z
     notItemised: RenderedLineSchema.nullable(),
     conflict: RenderedLineSchema.nullable(),
     lines: z.array(OwnSpendingLineSchema),
-    joined: OwnSpendingJoinedSchema.nullable(),
+    /** Always sent, null when nothing is joined; only the answer of an older API has no such key. */
+    joined: OwnSpendingJoinedSchema.nullable().optional(),
     through: DateSchema.nullable(),
     links: z.array(ReceiptLinkSchema),
   })

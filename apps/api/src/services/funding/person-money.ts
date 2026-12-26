@@ -95,6 +95,7 @@ import {
 import type { ScopeFacts } from './scopes.ts';
 import { schemeOf, sourceLinesOf, toMoneySources } from './sources.ts';
 import { periodSpendingOf } from './spending.ts';
+import type { OwnCommittee } from './spending.ts';
 import type { SchemeEntry } from './sources.ts';
 
 // E-FND-01: the Funding section of one person, from the stored rows minus holds and overrides,
@@ -497,7 +498,7 @@ async function coveredPeriod(
     sourceLines: sourceLinesOf(sources),
     groups: groupsOf(person.name, sorted(built.rows)),
     ...periodSpendingOf(
-      { name: person.name, cycle, scope: FEDERAL, ownNames: ownNamesOf(links) },
+      { name: person.name, cycle, scope: FEDERAL, committees: ownCommitteesOf(links) },
       input.spending,
       input.payees,
     ),
@@ -537,9 +538,13 @@ export function ownFilersOf(links: readonly FinanceFilerLinkRow[]): SpendingReac
   });
 }
 
-/** The names of the person's own committees among the links of a period, every kind of them. */
-function ownNamesOf(links: readonly FinanceFilerLinkRow[]): string[] {
-  return links.flatMap((l) => (l.committeeName === null ? [] : [l.committeeName]));
+/** The person's own committees among the links of a period, every kind of them. */
+function ownCommitteesOf(links: readonly FinanceFilerLinkRow[]): OwnCommittee[] {
+  return links.flatMap((l) =>
+    l.committeeName === null
+      ? []
+      : [{ filerId: l.fecCommitteeId ?? l.stateFilerId, name: l.committeeName }],
+  );
 }
 
 function seatOf(cycles: readonly MoneyPersonCycleRow[]): PersonMoney['seat'] {
@@ -670,7 +675,12 @@ async function coveredStatePeriod(
     sourceLines: sourceLinesOf(sources),
     groups: groupsOf(person.name, sorted(built.rows), STATE_GROUP_ORDER),
     ...periodSpendingOf(
-      { name: person.name, cycle, scope: input.scope.scope, ownNames: ownNamesOf(input.links) },
+      {
+        name: person.name,
+        cycle,
+        scope: input.scope.scope,
+        committees: ownCommitteesOf(input.links),
+      },
       input.spending,
       input.payees,
     ),
@@ -749,9 +759,8 @@ type Kept = {
 };
 
 /**
- * A period's breakdowns by the givers' category, less those that would stand beside its total as the
- * part it leaves out: the individuals' own amounts, and the committees' where only they are left. A
- * withheld row carries no amount and stays, because it says why.
+ * A period's breakdowns by the givers' category, less the individuals' amounts where the period
+ * leaves theirs out. A withheld row carries no amount and stays, because it says why.
  */
 function shownBreakdowns(
   rows: readonly CategoryBreakdownRead[],
@@ -759,9 +768,7 @@ function shownBreakdowns(
 ): CategoryBreakdownRead[] {
   return few === 'none'
     ? [...rows]
-    : rows.filter((row) =>
-        row.givers === 'individuals' ? row.withheld !== null : few !== 'parts',
-      );
+    : rows.filter((row) => row.givers !== 'individuals' || row.withheld !== null);
 }
 
 /** The links of the kept periods that have a known reason for no report. */

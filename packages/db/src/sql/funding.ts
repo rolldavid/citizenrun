@@ -523,15 +523,15 @@ export type DisputedPeriodRow = {
   disputed: boolean;
   /** True when it is a link outside spending is found through: a candidate's or a state filer's. */
   outside: boolean;
-  /** True when fewer than five people made the period's itemised gifts. */
-  fewGivers: boolean;
+  /** The itemised gifts: made by fewer than five people, or by people the source gives no count of. */
+  givers: 'few' | 'not_counted' | null;
 };
 
 /**
- * The periods of the people in the scopes whose itemised gifts came from fewer than five people, and
- * those whose own campaign links are in dispute: a candidate, a campaign committee or a state filer
- * link under a hold or an override in force. One statement whatever the number of people, scopes and
- * periods.
+ * The periods of the people in the scopes whose itemised gifts came from fewer than five people or
+ * from people nobody counted, and those whose own campaign links are in dispute: a candidate, a
+ * campaign committee or a state filer link under a hold or an override in force. One statement
+ * whatever the number of people, scopes and periods.
  */
 export async function disputedMoneyPeriods(
   db: Db | Tx,
@@ -544,7 +544,7 @@ export async function disputedMoneyPeriods(
   // money_category_breakdowns_person
   return db.execute<DisputedPeriodRow>(
     sql`select l.person_id as "personId", l.scope, l.cycle, true as disputed,
-               bool_or(l.filer_kind <> 'fec_committee') as outside, false as "fewGivers"
+               bool_or(l.filer_kind <> 'fec_committee') as outside, null::text as givers
         from finance_filer_links l
         where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
           and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
@@ -557,12 +557,13 @@ export async function disputedMoneyPeriods(
                          and o.target_key = l.source_key))
         group by l.person_id, l.scope, l.cycle
         union all
-        select b.person_id, b.scope, b.cycle, false, false, true
+        select b.person_id, b.scope, b.cycle, false, false,
+               case b.withheld when 'few_contributors' then 'few' else 'not_counted' end
         from money_category_breakdowns b
         where b.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
           and b.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
           and b.subject_kind = 'person' and b.givers = 'individuals'
-          and b.withheld = 'few_contributors'`,
+          and b.withheld is not null`,
     'objects',
   );
 }

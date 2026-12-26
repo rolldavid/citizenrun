@@ -299,6 +299,7 @@ describe('renderLine', () => {
       giftThrough: '2026-06-30',
       itemisationThresholdCents: 20_000,
       individualItemisedCents: 20_680_517,
+      scope: 'federal',
       through: '2026-06-30',
       cycle: 2026,
       electionsInCycle: 2,

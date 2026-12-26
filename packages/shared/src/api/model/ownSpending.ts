@@ -21,7 +21,7 @@ export type OwnSpending = {
   notItemised: OwnSpendingNotItemised;
   conflict: OwnSpendingConflict;
   lines: OwnSpendingLine[];
-  joined: OwnSpendingJoined | null;
+  joined?: OwnSpendingJoined | null;
   /** @nullable */
   through: string | null;
   links: ReceiptLink[];

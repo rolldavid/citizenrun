@@ -1,7 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { disputedMoneyPeriods } from '@citizenrun/db/records';
 import { fewGiversOf, withoutFewGivers } from '@citizenrun/shared/funding';
-import type { FewGivers, PeriodFigures } from '@citizenrun/shared/funding';
+import type { CountedGivers, FewGivers, PeriodFigures } from '@citizenrun/shared/funding';
 
 // A period whose own campaign link is held or withdrawn may hold another person's money, so none of
 // its stored figures is shown (L-money-recompute). Read on every request and never cached. The same
@@ -30,12 +30,17 @@ export async function loadDisputedPeriods(
 ): Promise<DisputedPeriods> {
   const rows = await disputedMoneyPeriods(tx, q);
   const figures = new Set(rows.filter((row) => row.disputed).map(periodKeyOf));
-  const few = new Set(rows.filter((row) => row.fewGivers).map(periodKeyOf));
+  const counted = new Map<string, CountedGivers>();
+  for (const row of rows) {
+    if (row.givers !== null) {
+      counted.set(periodKeyOf(row), row.givers);
+    }
+  }
   const outside = new Set(rows.filter((row) => row.outside).map(periodKeyOf));
   return {
     figures: (p) => figures.has(periodKeyOf(p)),
     outside: (p) => outside.has(periodKeyOf(p)),
-    fewGivers: (p) => fewGiversOf(p, few.has(periodKeyOf(p))),
+    fewGivers: (p) => fewGiversOf(p, counted.get(periodKeyOf(p)) ?? null),
   };
 }
 
