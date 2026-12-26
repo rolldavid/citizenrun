@@ -45,8 +45,9 @@ export function OfficeStateLines({
       {lines.map((line, at) => (
         <View
           key={line.id}
+          // The first is on the card's own ground, so that the card has an edge at its top.
           role="listitem"
-          style={[LINE, at % 2 === 0 ? { backgroundColor: theme.color.bg } : null]}
+          style={[LINE, at % 2 === 1 ? { backgroundColor: theme.color.bg } : null]}
           testID={`${testID}-${line.id}`}
         >
           <View style={HEAD}>
