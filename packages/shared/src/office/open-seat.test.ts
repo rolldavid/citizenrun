@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ElectionView } from '../schemas/civic.ts';
+import { OPEN_SEAT_CASES } from '../testing/open-seat-cases.ts';
 import { choicesOf, holdsSeatUpNext, openSeatOf } from './open-seat.ts';
 import type { OpenSeatHolder, OpenSeatOffice } from './open-seat.ts';
 
@@ -11,6 +12,7 @@ const SINGLE: OpenSeatOffice = {
   vacantSeatsUpNext: null,
   endedOn: null,
   lastChoice: null,
+  termsBegan: null,
   nextChoice: null,
   leftOn: null,
 };
@@ -25,34 +27,44 @@ const HOLDER: OpenSeatHolder = {
   termLimited: null,
   notRunning: null,
 };
-const LIMITED: OpenSeatHolder = { ...HOLDER, termLimited: true };
-const LEAVING: OpenSeatHolder = { ...HOLDER, notRunning: true };
+const TERM_END = '2028-12-31';
+const LIMITED: OpenSeatHolder = { ...HOLDER, termEnd: TERM_END, termLimited: true };
+const LEAVING: OpenSeatHolder = { ...HOLDER, termEnd: TERM_END, notRunning: true };
+/** A seat that fell empty in the term the last vote filled. */
+const VACANT: OpenSeatOffice = {
+  ...BODY,
+  vacantSeatsUpNext: 1,
+  lastChoice: '2026-11-03',
+  termsBegan: '2027-01-04',
+  leftOn: '2027-02-01',
+};
 
 describe('openSeatOf', () => {
   it('names a vacancy first, then the term limit, then a holder who is not running', () => {
-    expect(openSeatOf({ ...BODY, vacantSeatsUpNext: 1 }, [LIMITED], TODAY)).toBe('vacant');
+    expect(openSeatOf(VACANT, [{ ...LIMITED, seatUpNext: true, wonLastChoice: true }], TODAY)).toBe(
+      'vacant',
+    );
     expect(openSeatOf(SINGLE, [{ ...LIMITED, notRunning: true }], TODAY)).toBe('term_limited');
     expect(openSeatOf(SINGLE, [LEAVING], TODAY)).toBe('not_running');
   });
 
   it('is null where nothing is known to open the seat', () => {
     expect(openSeatOf(SINGLE, [], TODAY)).toBeNull();
-    expect(openSeatOf({ ...SINGLE, vacantSeatsUpNext: 0 }, [HOLDER], TODAY)).toBeNull();
-    expect(openSeatOf(SINGLE, [{ ...HOLDER, termLimited: false }], TODAY)).toBeNull();
+    expect(openSeatOf({ ...VACANT, vacantSeatsUpNext: 0 }, [HOLDER], TODAY)).toBeNull();
+    expect(openSeatOf(SINGLE, [{ ...LIMITED, termLimited: false }], TODAY)).toBeNull();
   });
 
   it('a government that ended has no open seat, from its last day on', () => {
-    const vacant = { ...BODY, vacantSeatsUpNext: 1 };
-    expect(openSeatOf({ ...vacant, endedOn: TODAY }, [], TODAY)).toBeNull();
-    expect(openSeatOf({ ...vacant, endedOn: '2027-03-06' }, [], TODAY)).toBe('vacant');
+    expect(openSeatOf({ ...VACANT, endedOn: TODAY }, [], TODAY)).toBeNull();
+    expect(openSeatOf({ ...VACANT, endedOn: '2027-03-06' }, [], TODAY)).toBe('vacant');
   });
 });
 
 describe('a vote that chose who follows', () => {
   const LAST = '2026-11-03';
-  const VOTED: OpenSeatOffice = { ...SINGLE, lastChoice: LAST };
+  const VOTED: OpenSeatOffice = { ...SINGLE, lastChoice: LAST, termsBegan: '2027-01-04' };
   const reason = (office: Partial<OpenSeatOffice>, holder: Partial<OpenSeatHolder>) =>
-    openSeatOf({ ...VOTED, ...office }, [{ ...LIMITED, ...holder }], TODAY);
+    openSeatOf({ ...VOTED, ...office }, [{ ...LIMITED, termEnd: null, ...holder }], TODAY);
 
   it('ends what a holder who sat through it says of the seat, however long ago it was', () => {
     for (const lastChoice of [LAST, '2024-11-05', '2020-11-03']) {
@@ -66,8 +78,12 @@ describe('a vote that chose who follows', () => {
 
   it('leaves the word of a holder it returned, and of one who came after it', () => {
     expect(reason({}, { since: '2019-01-08', wonLastChoice: true })).toBe('term_limited');
-    expect(reason({}, { since: '2026-11-04' })).toBe('term_limited');
-    expect(reason({ lastChoice: null }, { since: '2019-01-08' })).toBe('term_limited');
+    expect(reason({}, { since: '2027-02-01' })).toBe('term_limited');
+    // Someone who came at the turnover, or before it, may hold the seat the vote filled or the rest
+    // of the term before.
+    expect(reason({}, { since: '2026-11-04' })).toBeNull();
+    // A vote that is not on file may have been held.
+    expect(reason({ lastChoice: null }, { since: '2019-01-08' })).toBeNull();
   });
 
   it("goes by the end of the holder's term where it is known", () => {
@@ -94,10 +110,39 @@ describe('a vote that chose who follows', () => {
       openSeatOf({ ...VOTED, bodySize: 5, vacantSeatsUpNext: 1, ...office }, [], TODAY);
     expect(vacancy({})).toBeNull();
     expect(vacancy({ leftOn: LAST })).toBeNull();
-    expect(vacancy({ leftOn: '2026-11-04' })).toBe('vacant');
-    expect(vacancy({ lastChoice: null })).toBe('vacant');
+    expect(vacancy({ leftOn: '2026-11-04' })).toBeNull();
+    expect(vacancy({ leftOn: '2027-02-01' })).toBe('vacant');
+    expect(vacancy({ lastChoice: null })).toBeNull();
+    expect(vacancy({ lastChoice: null, leftOn: '2027-02-01' })).toBeNull();
     expect(vacancy({ nextChoice: { day: '2027-05-04', special: true } })).toBe('vacant');
     expect(vacancy({ nextChoice: { day: '2028-11-07', special: false } })).toBeNull();
+  });
+});
+
+describe('case by case', () => {
+  it.each(OPEN_SEAT_CASES)('$name', ({ today, votes, vacant, leftOn, holder, reason }) => {
+    const choices = choicesOf(
+      votes.map((vote) => ({ ...vote, electsOutright: null })),
+      today,
+    );
+    const office: OpenSeatOffice = {
+      ...(vacant ? BODY : SINGLE),
+      ...choices,
+      vacantSeatsUpNext: vacant ? 1 : null,
+      leftOn: leftOn ?? null,
+    };
+    const holders = holder
+      ? [
+          {
+            ...HOLDER,
+            since: holder.since,
+            termEnd: holder.termEnd,
+            wonLastChoice: holder.won === true,
+            [holder.says]: true,
+          },
+        ]
+      : [];
+    expect(openSeatOf(office, holders, today)).toBe(reason);
   });
 });
 
@@ -108,7 +153,7 @@ describe('choicesOf', () => {
       kind,
       electsOutright,
     });
-    expect(choicesOf([], TODAY)).toEqual({ lastChoice: null, nextChoice: null });
+    expect(choicesOf([], TODAY)).toEqual({ lastChoice: null, termsBegan: null, nextChoice: null });
     expect(
       choicesOf(
         [
@@ -123,11 +168,16 @@ describe('choicesOf', () => {
         ],
         TODAY,
       ),
-    ).toEqual({ lastChoice: '2026-11-03', nextChoice: { day: TODAY, special: true } });
+    ).toEqual({
+      lastChoice: '2026-11-03',
+      termsBegan: null,
+      nextChoice: { day: TODAY, special: true },
+    });
     expect(
       choicesOf([vote('2026-12-01', 'primary', true), vote('2027-04-01', 'primary', true)], TODAY),
     ).toEqual({
       lastChoice: '2026-12-01',
+      termsBegan: null,
       nextChoice: { day: '2027-04-01', special: false },
     });
     expect(choicesOf([vote('2026-12-05', 'general_runoff')], TODAY).lastChoice).toBe('2026-12-05');

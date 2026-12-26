@@ -11,6 +11,7 @@ import {
   insertDistrictFallback,
   insertFollow,
   insertJurisdiction,
+  insertElection,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -1085,13 +1086,25 @@ describe('GET /v1/offices openSeat', () => {
     const district = await insertDistrict(db);
     const office = (title: string, more: Parameters<typeof insertOffice>[1] = {}) =>
       insertOffice(db, { districtId: district.id, title, ...more });
+    /** Someone left the office in the term the last vote filled. */
+    const fellEmpty = async (officeId: string) => {
+      await insertElection(db, { officeId, electionDate: '2024-11-05' });
+      await insertOfficeholder(db, { officeId, until: '2025-12-01' });
+    };
     const vacant = await office('Fixture Harbor Seat 1', { bodySize: 5, vacantSeatsUpNext: 1 });
+    await fellEmpty(vacant.id);
     const limited = await office('Fixture Harbor Seat 2');
-    await insertOfficeholder(db, { officeId: limited.id, termLimited: true });
+    const termEnd = '2030-12-31';
+    await insertOfficeholder(db, { officeId: limited.id, termLimited: true, termEnd });
     const leaving = await office('Fixture Harbor Seat 3');
-    await insertOfficeholder(db, { officeId: leaving.id, notRunning: true });
+    await insertOfficeholder(db, { officeId: leaving.id, notRunning: true, termEnd });
     const stays = await office('Fixture Harbor Seat 4');
-    await insertOfficeholder(db, { officeId: stays.id, termLimited: false, notRunning: false });
+    await insertOfficeholder(db, {
+      officeId: stays.id,
+      termLimited: false,
+      notRunning: false,
+      termEnd,
+    });
     const unknown = await office('Fixture Harbor Seat 5');
     const open = [vacant.id, limited.id, leaving.id].sort();
     const { auth } = await viewer([district.id]);
@@ -1136,6 +1149,7 @@ describe('GET /v1/offices openSeat', () => {
     expect(idsOf(OfficeListPageSchema.parse(await posted.json())).sort()).toEqual(open);
 
     const lighthouse = await office('Fixture Lighthouse', { bodySize: 5, vacantSeatsUpNext: 1 });
+    await fellEmpty(lighthouse.id);
     // The nation's list by deadline holds only offices with one to come.
     await db.update(offices).set({ nextFilingDeadline: '2099-01-15' });
     for (const reader of [auth, personal.auth]) {

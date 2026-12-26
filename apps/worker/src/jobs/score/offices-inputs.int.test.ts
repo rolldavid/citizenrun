@@ -399,6 +399,7 @@ describe('loadScoringBatch', () => {
       officeId: office.id,
       termLimited: true,
       notRunning: false,
+      termEnd: '2030-12-31',
       fieldMeta: {
         term_limited: {
           source_url: 'https://example.test/fixture-result',

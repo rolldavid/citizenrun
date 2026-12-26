@@ -9,6 +9,7 @@ import {
   insertDistrict,
   insertDistrictFallback,
   insertJurisdiction,
+  insertElection,
   insertOffice,
   insertOfficeholder,
   setOfficeIssues,
@@ -456,12 +457,19 @@ describe('the special shapes and the filter counts', () => {
       placeholder: true,
     });
     await office(water.id, 'water-district-board', 1);
-    await insertOfficeholder(db(), { officeId: sheriff, termLimited: true });
+    await insertOfficeholder(db(), {
+      officeId: sheriff,
+      termLimited: true,
+      termEnd: '2028-12-31',
+    });
     await office(precinct.id, 'party-precinct-committee', null);
-    await office(approximate.id, 'fire-district-board', 1, {
+    const fireBoard = await office(approximate.id, 'fire-district-board', 1, {
       nextFilingDeadline: '2028-01-01',
       vacantSeatsUpNext: 1,
     });
+    // Its seat fell empty in the term the last vote filled.
+    await insertElection(db(), { officeId: fireBoard, electionDate: '2025-11-04' });
+    await insertOfficeholder(db(), { officeId: fireBoard, until: '2027-02-01' });
     await refreshDistrictOfficeCounts(db(), { state: 'ZZ', issues, today: TODAY });
     while ((await refreshSpecialShapes(db(), 1)) > 0);
     return { issues, water, precinct };

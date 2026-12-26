@@ -1,3 +1,4 @@
+import { dayNumber } from '../map/day-number.ts';
 import type { ElectionView, OfficeSummary } from '../schemas/civic.ts';
 
 // The meaning of an open seat, in one place for every reader (L-office-summary step 8). The database
@@ -5,6 +6,18 @@ import type { ElectionView, OfficeSummary } from '../schemas/civic.ts';
 
 /** Why the seat up next is known to be open. */
 export type OpenSeatReason = NonNullable<OfficeSummary['openSeat']>;
+
+/** How long after its election most terms begin at the latest, the middle of January after one in November. */
+export const TERM_BEGINS_WITHIN_DAYS = 75;
+
+/**
+ * How long after its election any term begins at the latest. Some county offices turn over in March,
+ * July or September after a vote in November, and none on file in more than eleven months.
+ */
+export const ANY_TERM_BEGINS_WITHIN_DAYS = 366;
+
+/** How long after the cited first day of a term a hand-over may be dated. */
+export const TURNOVER_SLACK_DAYS = 14;
 
 /** What is known of an office's seats. */
 export type OpenSeatOffice = {
@@ -22,6 +35,8 @@ export type OpenSeatOffice = {
 export type Choices = {
   /** The day of the last one held; null where none is on file. */
   lastChoice: string | null;
+  /** The cited first day of the terms it filled; null where that is not known. */
+  termsBegan: string | null;
   /** The first one still to come; null where none is on file. */
   nextChoice: { day: string; special: boolean } | null;
 };
@@ -49,12 +64,15 @@ export type OpenSeatHolder = {
 export function choicesOf(
   votes: readonly (Pick<ElectionView, 'electionDate' | 'kind'> & {
     electsOutright: boolean | null;
+    /** What a result of the vote says of the first day of its terms; null where it is not known. */
+    takesOfficeOn?: string | null;
   })[],
   /** The office's own calendar day, YYYY-MM-DD. */
   today: string,
 ): Choices {
-  const found: Choices = { lastChoice: null, nextChoice: null };
-  for (const { electionDate: day, kind, electsOutright } of votes) {
+  const found: Choices = { lastChoice: null, termsBegan: null, nextChoice: null };
+  const began: (string | null)[] = [];
+  for (const { electionDate: day, kind, electsOutright, takesOfficeOn } of votes) {
     const special = kind === 'special';
     const chooses =
       special ||
@@ -63,36 +81,65 @@ export function choicesOf(
       (kind === 'primary' && electsOutright === true);
     if (!chooses) continue;
     if (day < today) {
-      if (found.lastChoice === null || day > found.lastChoice) found.lastChoice = day;
+      if (found.lastChoice === null || day > found.lastChoice) {
+        found.lastChoice = day;
+        began.length = 0;
+      }
+      if (day === found.lastChoice && takesOfficeOn !== undefined) began.push(takesOfficeOn);
     } else if (found.nextChoice === null || day < found.nextChoice.day) {
       found.nextChoice = { day, special };
     } else if (day === found.nextChoice.day && special) {
       found.nextChoice.special = true;
     }
   }
+  // Several contests of one day: all have begun on the last of their days, once each is known.
+  const known = began.filter((day) => day !== null).sort();
+  if (known.length === began.length) found.termsBegan = known.at(-1) ?? null;
   return found;
+}
+
+/**
+ * Whether `day` is known to be later than the terms the last vote filled began. Until they do a seat
+ * changes hands because the vote was held, and no change says anything of the next one. Where the
+ * law's first day is not on file, only a day that no term begins as late as is known to be.
+ */
+function isAfterTurnover(day: string | null, { lastChoice, termsBegan }: Choices): boolean {
+  if (day === null || lastChoice === null) return false;
+  const sinceVote = dayNumber(day) - dayNumber(lastChoice);
+  if (termsBegan === null) return sinceVote > ANY_TERM_BEGINS_WITHIN_DAYS;
+  return (
+    sinceVote > TERM_BEGINS_WITHIN_DAYS &&
+    dayNumber(day) - dayNumber(termsBegan) > TURNOVER_SLACK_DAYS
+  );
 }
 
 /**
  * Whether voters are known not to have chosen yet who follows the holder. Once they have, that the
  * holder may not or will not run again says nothing of the seat: the next one is elected. False also
- * where it is not known whom the last vote chose. No time that passes makes it true.
+ * where it is not known whom the last vote chose, and where neither a vote held nor the end of the
+ * term is on file. No time that passes makes it true.
  */
 function awaitsChoice(office: OpenSeatOffice, holder: OpenSeatHolder, today: string): boolean {
   const { lastChoice, nextChoice } = office;
   const { since, termEnd, wonLastChoice } = holder;
   if (termEnd !== null) {
     if (termEnd <= today) return false;
-    return nextChoice === null ? lastChoice === null : nextChoice.day <= termEnd;
+    if (nextChoice !== null) return nextChoice.day <= termEnd;
+    // No vote is on file: the one for the next term is still to come if none held by today can fill it.
+    return (
+      lastChoice === null && dayNumber(termEnd) - dayNumber(today) > ANY_TERM_BEGINS_WITHIN_DAYS
+    );
   }
-  return lastChoice === null || (since !== null && since > lastChoice) || wonLastChoice;
+  return lastChoice !== null && (wonLastChoice || isAfterTurnover(since, office));
 }
 
-/** The same of a vacant seat: the last vote filled it, unless it fell empty later or a special election is to come. */
-function vacancyAwaitsChoice({ lastChoice, nextChoice, leftOn }: OpenSeatOffice): boolean {
-  return (
-    lastChoice === null || nextChoice?.special === true || (leftOn !== null && leftOn > lastChoice)
-  );
+/**
+ * The same of a vacant seat: a special election is to come, or someone left after the terms of the
+ * last vote began. Of a vacancy with no day, or with no vote on file before it, nobody knows whether
+ * a vote has filled the seat since.
+ */
+function vacancyAwaitsChoice(office: OpenSeatOffice): boolean {
+  return office.nextChoice?.special === true || isAfterTurnover(office.leftOn, office);
 }
 
 /** Whether what is known of the holder speaks for the seat up next: they hold it, in their term. */
