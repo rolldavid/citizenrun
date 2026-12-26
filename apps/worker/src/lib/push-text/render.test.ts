@@ -952,6 +952,12 @@ describe('renderPush, registrations, votes and money', () => {
     expect(push).toMatchObject({ channelId: 'civic', collapseId: `n:new_money:${TREASURER.id}` });
   });
 
+  it('the money push names no day where the report states none', () => {
+    expect(renderPush([moneyRow({ asOf: null })], ctx).body).toBe(
+      'Fixture Holder has raised $1,234,568 in 2025-26. Fixture County Treasurer.',
+    );
+  });
+
   it('money for several people is summed up; the plural forms read from the catalog', () => {
     expect(renderPush([moneyRow(), moneyRow({ personId: PERSON_B })], ctx).body).toBe(
       'New campaign money reports for 2 people in races you follow.',
