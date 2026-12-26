@@ -554,6 +554,23 @@ describe('presentSeat', () => {
     ).toBe('Start year not known yet');
   });
 
+  it('a row under the tiles that say the dates says the place, and keeps every other word', () => {
+    const rowOf = (item: Parameters<typeof seat>[0]) => {
+      const { row, line, note } = presentSeat(seat(item), null, t, CTX, true);
+      return [row.subtitle, line, note];
+    };
+    const place = seat({}).seat.office.jurisdictionName;
+    expect(rowOf({ current: true, since: '2019-01-01' })).toEqual([place, null, null]);
+    // A start nobody knows has no tile, so the row still says so.
+    expect(rowOf({ current: true, since: null, until: null })[0]).toBe('Start year not known yet');
+    // The tile has the last day; that no successor is on file is the row's to say.
+    expect(rowOf({ current: true, since: '2019-01-01', termEndedOn: '2026-10-31' })).toEqual([
+      'Term ended, successor not confirmed',
+      'County Treasurer · term ended, successor not confirmed',
+      null,
+    ]);
+  });
+
   it('seats with term ends', () => {
     const data = dataOf(fixtures.personTermEnds);
     const [treasurer, deputy] = data.seats.map((item, index) =>

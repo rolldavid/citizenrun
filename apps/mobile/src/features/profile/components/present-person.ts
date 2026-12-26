@@ -372,13 +372,15 @@ function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | 
  * office's own calendar says the day the term ran to (D-1111). A seat that ended says the year it
  * ended, or the day where its government ended (D-1111); one whose term ended with no successor on
  * file says so, and after the days its holder is still shown, that the holder is not known. The row
- * opens the office. `facts` are the seat's depth facts, null where none came.
+ * opens the office. `facts` are the seat's depth facts, null where none came. With `datesAbove` the
+ * tiles over the row say when the term began and when it ends, so the row says the place instead.
  */
 export function presentSeat(
   item: PersonReadyData['seats'][number],
   facts: PersonDepth['seats'][number] | null,
   t: TFunction,
   ctx: PresentCtx,
+  datesAbove = false,
 ): PresentedSeat {
   const { seat } = item;
   const office = seat.office.title;
@@ -428,6 +430,10 @@ export function presentSeat(
         ? t('profile:seat.ran', { end: formatDate(endedOn, ctx.locale, 'medium') })
         : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
           dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
+  const dated = line !== null && datesAbove;
+  if (dated) {
+    subtitle = endedOn === null ? seat.office.jurisdictionName : subtitle;
+  }
   return {
     row: {
       // A seat names its office without the office's type, so the tile carries no glyph.
@@ -438,8 +444,8 @@ export function presentSeat(
       href: item.officeHref,
       testID: `${PERSON_TEST_IDS.seat}-${seat.office.slug}`,
     },
-    line,
-    note,
+    line: dated && endedOn === null ? null : line,
+    note: dated ? null : note,
   };
 }
 

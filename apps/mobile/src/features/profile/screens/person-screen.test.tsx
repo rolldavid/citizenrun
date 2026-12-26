@@ -341,9 +341,10 @@ describe('PersonScreenView', () => {
     openTab('filings');
     expect(sectionHeadings()).toEqual(['Facts', 'Offices held']);
     expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer · since 2019',
+      'County Treasurer. Fixture Wren County',
       'Deputy Treasurer. Until 2018',
     ]);
+    expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
     expect(screen.queryByTestId('person.timeline')).toBeNull();
   });
 
@@ -717,19 +718,38 @@ describe('PersonScreenView', () => {
     vi.useRealTimers();
   });
 
-  it('what no source gives is the dashed tag in its tile, and a seat row says its term', () => {
+  it('what no source gives is the dashed tag in its tile', () => {
     setViewport(...COMPACT);
     draw(fixtures.personOfficeholder);
     openTab('filings');
     expect(screen.getByTestId('person.facts-termEnds').textContent).toMatch(/not known yet/iu);
     expect(screen.getByTestId('person.facts-nextElection').textContent).toMatch(/not known yet/iu);
+  });
+
+  it('the filings say the dates of a term once, in the facts, and the row of the office its place', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personTermEnds);
+      openTab('filings');
+      const page = screen.getByRole('tabpanel').textContent;
+      expect(page.match(/2019/gu)).toHaveLength(1);
+      expect(page.match(/Jan 4, 2027/gu)).toHaveLength(1);
+      expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
+      expect(screen.getByTestId('person.facts-termEnds').textContent).toContain('Jan 4, 2027');
+      expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
+        'County Treasurer. Fixture Wren County',
+        'Deputy Treasurer. Until 2018',
+      ]);
+      // The office is not said twice in a row either.
+      expect(screen.queryByTestId('person.office-row')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('the row of the office held says its term, and is never cut', () => {
+    setViewport(...COMPACT);
     draw(fixtures.personTermEnds);
-    openTab('filings');
-    expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer · since 2019, term ends Jan 4, 2027',
-      'Deputy Treasurer. Until 2018',
-    ]);
-    const row = screen.getByTestId('person.seat-county-treasurer-wren');
+    const row = screen.getByTestId('person.office-row');
     expect(within(row).getByText('County Treasurer')).toBeTruthy();
     const term = within(row).getByText('Since 2019 · term ends Jan 4, 2027');
     // The term wraps on a phone: nothing cuts it at one line.
@@ -767,9 +787,8 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     draw(vm);
     openTab('filings');
-    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
-      'Oct 31, 2026',
-    );
+    // The day stands once: in the facts while the holder is named, else in the row of the seat.
+    expect(screen.getByRole('tabpanel').textContent.match(/Oct 31, 2026/gu)).toHaveLength(1);
     const source = screen.getByTestId('person.term-source-county-treasurer-wren');
     expect(nameOf(source)).toContain('wrencounty.example');
     fireEvent.click(source);
@@ -1065,28 +1084,6 @@ describe('PersonScreenView', () => {
     }
   });
 
-  it('the district, the office and where the page came from stand beside the tabs or under them', () => {
-    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      draw(fixtures.personSeatMap);
-      openTab('filings');
-      const aside = screen.getByTestId('person.aside');
-      const card = within(aside).getByTestId('person.mini-map');
-      if (viewport !== EXPANDED) {
-        // The filings right above it hold the same row, so it is not drawn twice in a row.
-        expect(within(aside).queryByTestId('person.office-row')).toBeNull();
-        openTab('posts');
-      }
-      const row = screen.getByTestId('person.office-row');
-      const map = screen.getByTestId('person.mini-map');
-      expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
-      // Beside the page the office is under its map; elsewhere it stands above what the tab shows.
-      expect((map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
-        viewport === EXPANDED,
-      );
-      openTab('filings');
-      // Under the tabs below expanded; the header says there where the page came from.
-      const header = screen.getByTestId('person.header');
   it('the office stands above the posts and its proof with it, and beside them at expanded', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -1121,6 +1118,28 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
+  it('the district, the office and where the page came from stand beside the tabs or under them', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personSeatMap);
+      openTab('filings');
+      const aside = screen.getByTestId('person.aside');
+      const card = within(aside).getByTestId('person.mini-map');
+      if (viewport !== EXPANDED) {
+        // The filings right above it hold the same row, so it is not drawn twice in a row.
+        expect(within(aside).queryByTestId('person.office-row')).toBeNull();
+        openTab('posts');
+      }
+      const row = screen.getByTestId('person.office-row');
+      const map = screen.getByTestId('person.mini-map');
+      expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
+      // Beside the page the office is under its map; elsewhere it stands above what the tab shows.
+      expect((map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
+        viewport === EXPANDED,
+      );
+      openTab('filings');
+      // Under the tabs below expanded; the header says there where the page came from.
+      const header = screen.getByTestId('person.header');
       const origin = screen.getByTestId('person.unclaimed-note');
       expect(aside.contains(origin)).toBe(viewport === EXPANDED);
       expect(header.contains(origin)).toBe(viewport !== EXPANDED);
