@@ -28,15 +28,16 @@ describe('giftFigures', () => {
     });
   });
 
-  it('stands beside a total to the end of the same period, however little lies between', () => {
-    // The last gift came in July and the report ends in September.
-    const report = { ...STORED, giftThrough: '2026-07-01', through: '2026-09-30' };
-    for (const individualItemisedCents of [100_004, 150_003, 90_000_000]) {
-      expect(giftFigures({ ...report, individualItemisedCents })?.donorCount).toBe(5);
+  it('stands beside a total that ends at most 14 days after the last gift, however little lies between', () => {
+    for (const giftThrough of ['2026-09-16', '2026-09-30']) {
+      const report = { ...STORED, giftThrough, through: '2026-09-30' };
+      for (const individualItemisedCents of [100_004, 150_003, 90_000_000]) {
+        expect(giftFigures({ ...report, individualItemisedCents })?.donorCount).toBe(5);
+      }
     }
   });
 
-  it('gives nothing where the last gift is of another period and few people may lie between', () => {
+  it('gives nothing where the last gift is after the end or longer before it and few people may lie between', () => {
     const at = (giftThrough: string, through: string, between: number) =>
       giftFigures({
         ...STORED,
@@ -45,9 +46,11 @@ describe('giftFigures', () => {
         through,
         individualItemisedCents: 5_100_003 + between,
       });
-    // Totals of a later quarter, one day later or 91, and gifts of a later quarter or year.
+    // Fifteen days or more before the end, over a primary's report, and after the end by a day or more.
     for (const [giftThrough, through] of [
-      ['2026-06-30', '2026-07-01'],
+      ['2026-06-15', '2026-06-30'],
+      ['2026-05-13', '2026-06-30'],
+      ['2026-07-01', '2026-06-30'],
       ['2026-03-31', '2026-06-30'],
       ['2026-06-30', '2026-09-30'],
       ['2026-06-30', '2026-03-31'],
@@ -70,40 +73,22 @@ describe('giftFigures', () => {
     expect(giftFigures({ ...unknown, individualItemisedCents: 5_700_004 })).not.toBeNull();
   });
 
-  it('the fourth quarter of an election year is three reports', () => {
+  it('the reports of the fourth quarter of an election year lie further apart than that', () => {
     const at = (giftThrough: string, through: string) =>
       giftFigures({ ...STORED, giftThrough, through, individualItemisedCents: 100_004 });
-    // The election is on 3 November 2026: reports end on 14 October, 23 November and 31 December.
-    for (const [giftThrough, through] of [
-      ['2026-10-14', '2026-11-23'],
-      ['2026-10-14', '2026-10-15'],
-      ['2026-11-23', '2026-11-24'],
-      ['2026-10-02', '2026-12-31'],
-      ['2026-11-23', '2026-10-14'],
-      // 8 November 2022: reports to 19 October and 28 November.
-      ['2022-10-19', '2022-10-20'],
-      ['2022-11-28', '2022-11-29'],
-    ] as const) {
-      expect(at(giftThrough, through), `${giftThrough} ${through}`).toBeNull();
+    for (const through of ['2026-11-23', '2026-12-31']) {
+      expect(at('2026-10-14', through), through).toBeNull();
     }
-    for (const [giftThrough, through] of [
-      ['2026-10-01', '2026-10-14'],
-      ['2026-10-15', '2026-11-23'],
-      ['2026-11-24', '2026-12-31'],
-      ['2022-10-20', '2022-11-28'],
-      // No general election in an odd year: one report.
-      ['2025-10-14', '2025-12-31'],
-    ] as const) {
-      expect(at(giftThrough, through), `${giftThrough} ${through}`).not.toBeNull();
-    }
+    expect(at('2026-11-23', '2026-12-31')).toBeNull();
+    expect(at('2026-11-12', '2026-11-23')).not.toBeNull();
   });
 
-  it("a state's period is half a year and has an amount of its own", () => {
+  it('a state has the same days and an amount of its own', () => {
     const state = { ...STORED, scope: 'WA', cycle: 2027, electionsInCycle: null };
     const at = (giftThrough: string, through: string, between: number) =>
       giftFigures({ ...state, giftThrough, through, individualItemisedCents: 100_003 + between });
-    expect(at('2027-07-01', '2027-12-31', 1)).not.toBeNull();
-    expect(at('2027-06-30', '2027-07-01', 1)).toBeNull();
+    expect(at('2027-12-17', '2027-12-31', 1)).not.toBeNull();
+    expect(at('2027-12-16', '2027-12-31', 1)).toBeNull();
     expect(at('2027-06-30', '2027-12-31', 2_800_000)).toBeNull();
     expect(at('2027-06-30', '2027-12-31', 2_800_001)).not.toBeNull();
     expect(at('2027-07-01', '2027-06-30', 1)).toBeNull();

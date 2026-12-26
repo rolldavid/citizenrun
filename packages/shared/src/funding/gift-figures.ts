@@ -32,48 +32,26 @@ export type GiftFigures = {
   thresholdCents: number | null;
 };
 
-/** Days between a general election and the last day of the report before it, and of the one after it. */
-const ELECTION_REPORT_DAYS = 20;
+/** The last gift of a report may come this many days before the report ends. */
+const LAST_GIFT_DAYS = 14;
 
-/** The general election day of an even year: the first Tuesday after the first Monday in November. */
-function generalElectionDay(year: number): number {
-  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
-  return 2 + ((8 - first) % 7);
+/** Whether the gifts reach the end of the period's total: the last one is not after it, and close to it. */
+function reachesEnd(giftThrough: string, through: string): boolean {
+  const day = (text: string): number => Date.parse(`${text}T00:00:00Z`) / 86_400_000;
+  const days = day(through) - day(giftThrough);
+  return days >= 0 && days <= LAST_GIFT_DAYS;
 }
 
 /**
- * The reporting period a day lies in, as a text two days share only within one: a calendar quarter,
- * for a state half a year. The fourth quarter of a federal election year has three reports: to the
- * 20th day before the general election, to the 20th day after it, and to the end of the year.
- */
-function reportingPeriod(day: string, scope: string): string {
-  const year = Number(day.slice(0, 4));
-  const month = Number(day.slice(5, 7)) - 1;
-  if (scope !== 'federal') {
-    return `${String(year)}-${String(Math.floor(month / 6))}`;
-  }
-  const quarter = Math.floor(month / 3);
-  if (quarter < 3 || year % 2 !== 0) {
-    return `${String(year)}-${String(quarter)}`;
-  }
-  const election = Date.UTC(year, 10, generalElectionDay(year));
-  const days = Math.round((Date.parse(`${day}T00:00:00Z`) - election) / 86_400_000);
-  const report =
-    days <= -ELECTION_REPORT_DAYS ? 'pre' : days <= ELECTION_REPORT_DAYS ? 'post' : 'end';
-  return `${String(year)}-${String(quarter)}-${report}`;
-}
-
-/**
- * True when the last gift lies in another reporting period than the end of the period's total, in
- * either direction, and what is between the two may be a few people's (INV-75).
+ * True when the last gift lies after the end of the period's total, or so long before it that a
+ * report may lie between, and what is between the two may be a few people's (INV-75).
  */
 function partsFewGivers(i: GiftFiguresInput, giftCents: number, giftThrough: string): boolean {
   if (i.individualItemisedCents === null || i.through === null) {
     return false;
   }
   return (
-    reportingPeriod(giftThrough, i.scope) !== reportingPeriod(i.through, i.scope) &&
-    partFewGivers(i, i.individualItemisedCents, giftCents)
+    !reachesEnd(giftThrough, i.through) && partFewGivers(i, i.individualItemisedCents, giftCents)
   );
 }
 
