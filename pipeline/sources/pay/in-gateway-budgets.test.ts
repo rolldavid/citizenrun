@@ -4,7 +4,10 @@ import {
   InGatewayForm100RError,
   InGatewayHeaderError,
   classifyForm1Office,
+  normalizeInCountyName,
+  normalizeInUnitName,
   parseInGatewayForm1Text,
+  toInGatewayBudgetRegisterRecords,
 } from './in-gateway-budgets.ts';
 
 describe('classifyForm1Office (description-word matching)', () => {
@@ -142,5 +145,41 @@ describe('parseInGatewayForm1Text', () => {
     expect(() => parseInGatewayForm1Text('County,Unit Name\nMarion,Center')).toThrow(
       InGatewayHeaderError,
     );
+  });
+
+  it('auto-detects pipe-delimited Form 1 exports, normalizes Indiana unit names, and classifies county officers', () => {
+    const piped = [
+      'Budget Year|County Name|Unit Type|Unit Name|Fund Name|Line Description|Adopted Budget',
+      '2026|La Porte|City/Town|WESTVILLE CIVIL TOWN|General|Salary of Clerk-Treasurer|48000',
+      '2026|De Kalb|Township|UNION TOWNSHIP|Township|Salary of Trustee|16500',
+      '2026|Saint Joseph|County|ST JOSEPH COUNTY|General|Elected Assessor|89500',
+      '2026|Saint Joseph|County|ST JOSEPH COUNTY|General|County Sheriff|124000',
+      '2026|Marion|City/Town|LAWRENCE CIVIL CITY|General|Mayor Salary|112000',
+    ].join('\n');
+
+    const parsed = parseInGatewayForm1Text(piped);
+    expect(parsed.records).toHaveLength(5);
+
+    expect(normalizeInCountyName('La Porte')).toBe('LaPorte');
+    expect(normalizeInCountyName('De Kalb')).toBe('DeKalb');
+    expect(normalizeInCountyName('Saint Joseph')).toBe('St. Joseph');
+    expect(normalizeInUnitName('WESTVILLE CIVIL TOWN', 'city')).toBe('WESTVILLE');
+    expect(normalizeInUnitName('UNION TOWNSHIP', 'township')).toBe('Township of UNION');
+
+    const reg = toInGatewayBudgetRegisterRecords(parsed.records);
+    expect(reg).toHaveLength(5);
+    expect(reg.find((r) => r.position === 'Clerk-Treasurer')?.unit).toEqual({
+      name: 'WESTVILLE',
+      county: 'LaPorte',
+      kind: 'city',
+    });
+    expect(reg.find((r) => r.position === 'Township Trustee')?.unit).toEqual({
+      name: 'Township of UNION',
+      county: 'DeKalb',
+      kind: 'township',
+    });
+    expect(reg.find((r) => r.position === 'County Assessor')?.rate?.amount_cents).toBe(8_950_000);
+    expect(reg.find((r) => r.position === 'County Sheriff')?.rate?.amount_cents).toBe(12_400_000);
+    expect(reg.find((r) => r.position === 'Mayor')?.rate?.amount_cents).toBe(11_200_000);
   });
 });

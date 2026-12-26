@@ -226,4 +226,23 @@ describe('DC results contest map', () => {
     }
     expect(resolveOffice(row('Mayor'), { ...PARSE, state: 'MD' })).toBeNull();
   });
+
+  it('normalizes spelled-out ward numbers and Delegate from the District of Columbia headings', () => {
+    expect(
+      resolveOffice(
+        row('Delegate to the U.S. House of Representatives from the District of Columbia'),
+        PARSE,
+      ),
+    ).toBe('dc-delegate');
+    expect(resolveOffice(row('Ward Four Member of the Council'), PARSE)).toBe('dc-ward-4');
+    expect(
+      resolveOffice(row('Ward Four Member of the Council of the District of Columbia'), PARSE),
+    ).toBe('dc-ward-4');
+    expect(resolveOffice(row('Ward Seven Member of the State Board of Education'), PARSE)).toBe(
+      'dc-sboe-w7',
+    );
+    expect(resolveOffice(row('Attorney General for the District of Columbia'), PARSE)).toBe(
+      'dc-ag',
+    );
+  });
 });

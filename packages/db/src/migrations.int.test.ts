@@ -4233,6 +4233,31 @@ describe('the approved facts migrations', () => {
     ).toEqual(['offices_pay_min_cents_check', 'offices_pay_min_period_check']);
   });
 
+  it('a result has a nullable first day and its basis, checked on every row written from then on', async () => {
+    expect(await columnsOf('results', ['takes_office_on', 'takes_office_basis'])).toEqual([
+      { name: 'takes_office_basis', type: 'text', nullable: 'YES', default: null },
+      { name: 'takes_office_on', type: 'date', nullable: 'YES', default: null },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.results'::regclass and contype = 'c' and not convalidated
+          and conname in ('results_takes_office_on_check', 'results_takes_office_basis_check')`),
+    ).toEqual(['results_takes_office_basis_check', 'results_takes_office_on_check']);
+    const db = getTestDb();
+    const { id } = await insertResult(db);
+    const refused = async (values: SQL, constraint: string): Promise<void> => {
+      const caught = await db
+        .execute(sql`update results set ${values} where id = ${id}::uuid`)
+        .then(
+          () => null,
+          (error: unknown) => error,
+        );
+      expect(databaseError(caught)).toMatchObject({ code: '23514', constraint });
+    };
+    await refused(sql`takes_office_basis = 'guessed'`, 'results_takes_office_basis_check');
+    await refused(sql`takes_office_on = '2027-01-05'`, 'results_takes_office_on_check');
+  });
+
   it('the seats of an office are known unless a row says otherwise', async () => {
     expect(await columnsOf('offices', ['seats_known'])).toEqual([
       { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },

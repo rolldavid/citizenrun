@@ -105,8 +105,20 @@ export const arCounties = (
   url: 'https://www.arcounties.org/counties/' + slug + '/',
 }));
 type Site = (typeof arCounties)[number];
+/** Arkansas county judge and circuit clerk 2025-2026 term end. */
+export const AR_COUNTY_TERM_END = '2026-12-31';
+
 export function arPeriod(day: string) {
-  return day >= '2026-12-20' && day < '2027-01-01';
+  return day >= '2026-12-20' && day <= AR_COUNTY_TERM_END;
+}
+/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+export function arHoldPeriod(day: string, holdDays = 60): boolean {
+  if (arPeriod(day)) return true;
+  if (day < '2026-12-20') return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${AR_COUNTY_TERM_END}T00:00:00.000Z`)) /
+    86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 export function arOfficer(value: string) {
   if (

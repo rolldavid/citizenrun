@@ -413,6 +413,8 @@ function result(sourceKey: string, certified: boolean, sourceUrl: string): BResu
     yes_votes: null,
     no_votes: null,
     retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
   };
 }
 

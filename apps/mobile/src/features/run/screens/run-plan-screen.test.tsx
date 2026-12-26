@@ -2054,6 +2054,211 @@ describe('RunPlanScreenView', () => {
   });
 });
 
+describe('a window that changes its width', () => {
+  const PLAN = `${OFFICE}/run`;
+  const LANDSCAPE = [844, 390] as const;
+  /** A phone turned and turned back, and a wide window narrowed and widened again. */
+  const TURNS = {
+    'a phone turned': [COMPACT, LANDSCAPE, COMPACT],
+    'a window narrowed': [EXPANDED, COMPACT, EXPANDED],
+    'a phone opened out': [COMPACT, EXPANDED, MEDIUM],
+  } as const;
+  const WAYS = Object.entries(TURNS).flatMap(([turn, sizes]) =>
+    (['transparentModal', 'formSheet'] as const).map((route) => ({ turn, sizes, route })),
+  );
+
+  const settle = (ms = 2000): void => {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  };
+  /** Draws the plan at the first size, and gives back what turns it through the others. */
+  const opened = (
+    vm: RunPlanViewModel,
+    [first, ...rest]: readonly (readonly [number, number])[],
+  ): (() => Generator<string>) => {
+    setViewport(...(first ?? COMPACT));
+    draw(vm);
+    settle();
+    return function* turned() {
+      for (const viewport of rest) {
+        setViewport(viewport[0], viewport[1]);
+        settle();
+        yield `at ${String(viewport[0])}`;
+      }
+    };
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    resetNudgeVisitForTests();
+  });
+
+  afterEach(() => {
+    cleanup();
+    linksFake.reset();
+    resetNudgeVisitForTests();
+    setViewerPresence('unknown');
+  });
+
+  describe.each(WAYS)('$turn, the route a $route', ({ sizes, route }) => {
+    beforeEach(() => {
+      linksFake.setRouteSheet(route);
+    });
+
+    it('keeps the form with what was typed, and the focus in the field', () => {
+      const turned = opened(fixtures.runPlanFill, sizes);
+      const field = screen.getByTestId<HTMLInputElement>('run.fill-field-address');
+      fireEvent.change(field, { target: { value: MARKER } });
+      act(() => {
+        field.focus();
+      });
+      for (const where of turned()) {
+        expect(screen.getByTestId('run.fill-field-address'), where).toBe(field);
+        expect(field.value, where).toBe(MARKER);
+        expect(document.activeElement, where).toBe(field);
+      }
+    });
+
+    it('keeps the answers to the rules, and the sheet of one that is open', () => {
+      const turned = opened(fixtures.runPlanOpen, sizes);
+      fireEvent.click(screen.getByTestId('run.eligibility-0'));
+      fireEvent.click(screen.getByTestId('run.eligibility-answer-meets'));
+      settle();
+      fireEvent.click(screen.getByTestId('run.eligibility-1'));
+      const sheet = screen.getByTestId('run.eligibility-sheet');
+      for (const where of turned()) {
+        expect(nameOf(screen.getByTestId('run.eligibility-0')), where).toContain(
+          'You said you meet this',
+        );
+        expect(screen.getByTestId('run.eligibility-sheet'), where).toBe(sheet);
+      }
+    });
+
+    it('keeps a signature count that is being typed', () => {
+      const turned = opened(fixtures.runPlanOpen, sizes);
+      fireEvent.click(screen.getByTestId('run.petition-edit'));
+      settle();
+      const field = screen.getByTestId<HTMLInputElement>('run.petition-field');
+      fireEvent.change(field, { target: { value: '70' } });
+      act(() => {
+        field.focus();
+      });
+      for (const where of turned()) {
+        expect(screen.getByTestId('run.petition-field'), where).toBe(field);
+        expect(field.value, where).toBe('70');
+        expect(document.activeElement, where).toBe(field);
+      }
+    });
+
+    it('keeps an open question, and what it asks is still answered once', () => {
+      const onWithdraw = vi.fn();
+      const turned = opened(planWith(fixtures.runPlanOpen, { onWithdraw }), sizes);
+      fireEvent.click(screen.getByTestId('run.withdraw'));
+      settle();
+      const confirm = screen.getByTestId('run.withdraw-confirm');
+      for (const where of turned()) {
+        expect(screen.getByTestId('run.withdraw-confirm'), where).toBe(confirm);
+      }
+      fireEvent.click(confirm);
+      expect(onWithdraw).toHaveBeenCalledTimes(1);
+
+      const again = opened(fixtures.runPlanOpen, sizes);
+      fireEvent.click(screen.getByTestId('run.public-toggle'));
+      settle();
+      for (const where of again()) {
+        expect(screen.queryByTestId('run.public-confirm'), where).not.toBeNull();
+      }
+    });
+
+    it('keeps the filing question', () => {
+      const onAnswer = vi.fn();
+      const turned = opened(
+        planWith(fixtures.runPlanClaimApproved, { filedSurvey: { open: true, onAnswer } }),
+        sizes,
+      );
+      const question = screen.getAllByRole('dialog').at(-1);
+      for (const where of turned()) {
+        expect(screen.getAllByRole('dialog').at(-1), where).toBe(question);
+      }
+      expect(onAnswer).not.toHaveBeenCalled();
+    });
+
+    it("keeps the checklist's filter and a step's open sheet", () => {
+      const turned = opened(fixtures.runPlanSoon, sizes);
+      fireEvent.click(screen.getByTestId('run.filter-steps'));
+      expect(screen.queryByTestId('run.step-check-eligibility')).toBeNull();
+      fireEvent.click(screen.getByTestId('run.step-collect-signatures'));
+      const sheet = screen.getByTestId('run.step-sheet');
+      for (const where of turned()) {
+        expect(screen.queryByTestId('run.step-check-eligibility'), where).toBeNull();
+        expect(screen.getByTestId('run.step-sheet'), where).toBe(sheet);
+      }
+    });
+
+    it('keeps its place in the page', () => {
+      const turned = opened(fixtures.runPlanOpen, sizes);
+      const area = screen.getByTestId('run.sheet-scroll');
+      area.scrollTop = 640;
+      const link = screen.getByTestId('run.withdraw');
+      act(() => {
+        link.focus();
+      });
+      for (const where of turned()) {
+        expect(screen.getByTestId('run.sheet-scroll'), where).toBe(area);
+        expect(area.scrollTop, where).toBe(640);
+        expect(document.activeElement, where).toBe(link);
+      }
+    });
+
+    it('keeps the nudge it shows, which counts once', () => {
+      linksFake.appPromotionSupported = true;
+      setViewerPresence('signedIn');
+      storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+      setRoute(PLAN);
+      requestNudge('after_run', PLAN);
+      const turned = opened(fixtures.runPlanWeb, sizes);
+      const nudge = screen.getByTestId('nudge.after_run');
+      for (const where of turned()) {
+        expect(screen.getByTestId('nudge.after_run'), where).toBe(nudge);
+      }
+    });
+
+    it('says once that the dates are in the calendar', () => {
+      const turned = opened(fixtures.runPlanCalendarAdded, sizes);
+      const said = (): number =>
+        toasts.shown.filter(({ testID }) => testID === 'run.calendar-added').length;
+      expect(said()).toBe(1);
+      for (const where of turned()) {
+        expect(said(), where).toBe(1);
+      }
+    });
+  });
+
+  it('the web draws the sheet on a phone and the page wider, round the same plan', () => {
+    linksFake.setRouteSheet('transparentModal');
+    setCanGoBack(true);
+    const turned = opened(fixtures.runPlanOpen, [COMPACT, LANDSCAPE, COMPACT]);
+    const plan = screen.getByTestId('run.sheet');
+    const sheets = (): number => screen.queryAllByRole('dialog', { name: 'Your run plan' }).length;
+    expect(sheets()).toBe(1);
+    const seen: number[] = [];
+    for (const where of turned()) {
+      expect(screen.getByTestId('run.sheet'), where).toBe(plan);
+      seen.push(sheets());
+      expect(screen.queryAllByTestId('run.route-sheet-scrim'), where).toHaveLength(sheets());
+      expect(screen.queryAllByTestId('run.route-sheet-grabber'), where).toHaveLength(sheets());
+      expect(screen.queryAllByTestId('run.close'), where).toHaveLength(sheets());
+    }
+    expect(seen).toEqual([0, 1]);
+    // Turned back, it closes as a sheet does.
+    fireEvent.click(screen.getByTestId('run.close'));
+    expect(routerCalls).toEqual([]);
+    settle(motion.duration.sheet);
+    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
+  });
+});
+
 describe('the nudge after Run', () => {
   const NUDGE = 'nudge.after_run';
   const PLAN = `${OFFICE}/run`;

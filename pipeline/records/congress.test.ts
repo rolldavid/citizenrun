@@ -21,6 +21,8 @@ import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   CONGRESS_NEW_CHECKS_PER_RUN,
+  SENATE_NEW_CHECKS_PER_RUN,
+  SENATE_RECHECK_DAYS,
   createRecordsCongressStage,
   planCrossChecks,
   readPassed,
@@ -1012,6 +1014,8 @@ describe('the cross-checks of the 2017 window (D-1024)', { timeout: STAGE_CASE_M
 
   it('the cap keeps a nightly run of both chambers under 90 minutes at the two-second pace', () => {
     expect(2 * CONGRESS_NEW_CHECKS_PER_RUN * 2).toBeLessThanOrEqual(90 * 60);
+    expect(SENATE_NEW_CHECKS_PER_RUN).toBe(60);
+    expect([...SENATE_RECHECK_DAYS].sort((a, b) => a - b)).toEqual([1, 3, 14]);
     expect(() => planCrossChecks([], () => false, -1)).toThrow(RangeError);
     expect(planCrossChecks(pendingRollCalls(3), () => false, 0).pending).toHaveLength(3);
   });

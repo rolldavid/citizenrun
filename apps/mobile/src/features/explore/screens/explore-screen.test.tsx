@@ -1735,11 +1735,100 @@ describe('ExploreScreenView', () => {
         field.blur();
       });
       expect(document.activeElement).not.toBe(field);
-      // A wider window draws the field in another place: it does not take the focus again.
+      // A wider window has the same field: it does not take the focus again.
       setViewport(...EXPANDED);
-      const moved = screen.getByTestId(EXPLORE_TEST_IDS.searchField);
-      expect(moved).not.toBe(field);
-      expect(document.activeElement).not.toBe(moved);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchField)).toBe(field);
+      expect(document.activeElement).not.toBe(field);
     });
+  });
+});
+
+describe('a window that changes its width', () => {
+  const TURNS = [
+    [COMPACT, MEDIUM, COMPACT, EXPANDED],
+    [EXPANDED, COMPACT, MEDIUM, EXPANDED],
+  ] as const;
+
+  it('keeps what is typed in the search field, and the focus in it', () => {
+    for (const [first, ...rest] of TURNS) {
+      draw(fixtures.exploreSearch, first);
+      const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
+      fireEvent.change(field, { target: { value: 'county' } });
+      field.focus();
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(screen.getByTestId(EXPLORE_TEST_IDS.searchField), String(width)).toBe(field);
+        expect(field.value).toBe('county');
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
+
+  it('keeps the kind of result that was chosen', () => {
+    const heads = (): (string | null)[] =>
+      within(screen.getByTestId(EXPLORE_TEST_IDS.searchResults))
+        .queryAllByRole('heading')
+        .map((head) => head.textContent);
+    draw(fixtures.exploreSearch, COMPACT);
+    expect(heads()).toEqual(['Places', 'Offices', 'People']);
+    // A phone's row draws every chip without measuring one.
+    fireEvent.click(screen.getByTestId(`${EXPLORE_TEST_IDS.searchKinds}-offices`));
+    // One kind of result is listed without its heading.
+    expect(heads()).toEqual([]);
+    for (const [width, height] of [MEDIUM, COMPACT, EXPANDED, COMPACT]) {
+      setViewport(width, height);
+      expect(heads(), String(width)).toEqual([]);
+    }
+  });
+
+  it('keeps the open filters, with the choices not applied yet', () => {
+    draw(fixtures.exploreFiltersOpen, COMPACT);
+    const pay = screen.getByTestId(`${EXPLORE_TEST_IDS.filterMinPay}-40000`);
+    fireEvent.click(pay);
+    pay.focus();
+    for (const [width, height] of [MEDIUM, COMPACT, EXPANDED, COMPACT]) {
+      setViewport(width, height);
+      expect(screen.getByTestId(`${EXPLORE_TEST_IDS.filterMinPay}-40000`)).toBe(pay);
+      expect(pay.getAttribute('aria-checked'), String(width)).toBe('true');
+      expect(document.activeElement, String(width)).toBe(pay);
+    }
+  });
+
+  it("keeps a visitor's ZIP code, and the focus in its field", () => {
+    for (const [first, ...rest] of TURNS) {
+      draw(fixtures.exploreVisitor, first);
+      gridAt(first[0]);
+      const field = (): HTMLInputElement => screen.getByTestId(EXPLORE_TEST_IDS.zipField);
+      fireEvent.change(field(), { target: { value: '9410' } });
+      act(() => {
+        field().focus();
+      });
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        gridAt(width);
+        expect(field().value, String(width)).toBe('9410');
+        expect(document.activeElement, String(width)).toBe(field());
+      }
+    }
+  });
+
+  it("starts a visitor's ZIP field empty once the last code was used", () => {
+    const at = (vm: ExploreViewModel): ReactElement => (
+      <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+        <ExploreScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    );
+    cleanup();
+    setViewport(...COMPACT);
+    const { rerender } = renderWithProviders(at(fixtures.exploreVisitor));
+    gridAt(COMPACT[0]);
+    const field = (): HTMLInputElement => screen.getByTestId(EXPLORE_TEST_IDS.zipField);
+    fireEvent.change(field(), { target: { value: '00000' } });
+    field().focus();
+    rerender(at(fixtures.exploreVisitorZip));
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.zipField)).toBeNull();
+    rerender(at(fixtures.exploreVisitor));
+    expect(field().value).toBe('');
+    expect(document.activeElement).not.toBe(field());
   });
 });

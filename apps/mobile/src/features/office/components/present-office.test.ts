@@ -48,6 +48,7 @@ import {
   reportFieldLabel,
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
+import { presentIncoming } from './present-office-incoming';
 import { presentResults } from './present-office-scores';
 import {
   presentHolderRecord,
@@ -1441,6 +1442,57 @@ describe('the office in depth', () => {
       kind: 'words',
       line: 'Term ended, successor not confirmed',
     });
+  });
+
+  it('a winner says the first day until it has passed, and then never that they took the seat', () => {
+    const { incomingWinners } = dataOf(fixtures.officeIncoming).office;
+    const office = officeWith({
+      incomingWinners,
+      jurisdiction: { ...OFFICE.jurisdiction, timezone: 'America/New_York' },
+    });
+    const lineAt = (at: string, over: Partial<OfficeDetail> = {}): string | null | undefined =>
+      presentIncoming({ ...office, ...over }, t, { ...ctx, now: new Date(at) }, pageActions())
+        ?.people[0]?.line;
+    const ahead = 'Elected, term begins on Jan 5, 2027';
+    expect(lineAt('2026-12-28T17:00:00Z')).toBe(ahead);
+    // The first day lasts until midnight in the office's own zone.
+    expect(lineAt('2027-01-06T04:59:00Z')).toBe(ahead);
+    expect(lineAt('2027-01-06T05:01:00Z')).toBe(
+      'Elected for the term that began on Jan 5, 2027, not yet confirmed in office',
+    );
+    const unknown = incomingWinners && { ...incomingWinners, takesOfficeOn: null };
+    expect(lineAt('2027-01-06T05:01:00Z', { incomingWinners: unknown })).toBe(
+      'Elected, start of term not known yet',
+    );
+    expect(presentIncoming(OFFICE, t, ctx, pageActions())).toBeNull();
+  });
+
+  it('several winners are a row each, over the one source of the result', () => {
+    const { office } = dataOf(fixtures.officeIncomingBoard);
+    const page = pageActions();
+    const rows = presentIncoming(office, t, ctx, page);
+    expect(rows?.people.map((row) => row.testID)).toEqual([
+      'office.incoming-1',
+      'office.incoming-2',
+      'office.incoming-3',
+    ]);
+    expect(rows?.people.every((row) => row.href === null)).toBe(true);
+    expect(rows?.source).toMatchObject({
+      confidence: null,
+      text: 'results.example.test. Checked Nov 9.',
+    });
+    rows?.source?.onPress();
+    expect(page.openProof).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: 'Election result',
+        value: 'Fern Okafor, Maximiliana Featherstonehaugh-Villanueva, Teodoro Reyes Jr.',
+      }),
+    );
+    const { incomingWinners } = office;
+    const noPage = incomingWinners && { ...incomingWinners, sourceUrl: null };
+    expect(
+      presentIncoming({ ...office, incomingWinners: noPage }, t, ctx, page)?.source,
+    ).toBeNull();
   });
 
   it('a term end that is past is never said as ahead, by the calendar of the office', () => {

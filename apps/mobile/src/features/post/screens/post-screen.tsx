@@ -18,6 +18,7 @@ import { usePostViewModel } from '@/features/post/view-models/use-post-view-mode
 import { canGoBack, goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
+import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { useFocusBackOnLeave } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -166,17 +167,20 @@ function PostStates({ vm, heroKey }: { vm: PostViewModel; heroKey: string | null
     vm.status === 'loading' || (vm.status === 'ready' && ready.parts === null && !ready.failed);
   const [waited, setWaited] = useState(waits);
   if (waits && !waited) setWaited(true);
+  const [keptText] = useState(newKeptTexts);
   return (
-    <PostWaitedContext.Provider value={waited}>
-      {overPage && (vm.status === 'ready' || vm.status === 'loading') ? (
-        // No page round the dialog: its own fade is the rest of the post arriving.
-        <PostOverPage vm={vm} heroKey={heroKey} parts={ready.parts} onLeave={leave} />
-      ) : (
-        <HeroPage heroKey={heroKey}>
-          <PostPages vm={vm} heroKey={heroKey} ready={ready} />
-        </HeroPage>
-      )}
-    </PostWaitedContext.Provider>
+    <KeptTextsContext.Provider value={keptText}>
+      <PostWaitedContext.Provider value={waited}>
+        {overPage && (vm.status === 'ready' || vm.status === 'loading') ? (
+          // No page round the dialog: its own fade is the rest of the post arriving.
+          <PostOverPage vm={vm} heroKey={heroKey} parts={ready.parts} onLeave={leave} />
+        ) : (
+          <HeroPage heroKey={heroKey}>
+            <PostPages vm={vm} heroKey={heroKey} ready={ready} />
+          </HeroPage>
+        )}
+      </PostWaitedContext.Provider>
+    </KeptTextsContext.Provider>
   );
 }
 

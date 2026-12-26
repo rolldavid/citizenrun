@@ -120,12 +120,17 @@ type CongressBody = (typeof BODIES)[number];
 export const DEFAULT_WINDOW_FROM = '2017-01-03';
 /** A Clerk-checked roll call older than this is reused from the last good output. */
 export const RECHECK_DAYS = 14;
+/** Ages in days at which a Senate roll call is rechecked after its initial read. */
+export const SENATE_RECHECK_DAYS: ReadonlySet<number> = new Set([1, 3, 14]);
 /**
- * The most cross-check requests per chamber in one run, newest roll calls first (D-1024). At the
- * two-second pace both chambers' checks take at most 2 x 1,000 x 2 s, about 67 minutes, under the
- * 90 minutes a nightly run allows them; the rest wait for the next run.
+ * The most House cross-check requests in one run, newest roll calls first.
  */
 export const CONGRESS_NEW_CHECKS_PER_RUN = 1000;
+/**
+ * The most Senate cross-check requests in one nightly run, kept below the Senate site's burst
+ * refusal threshold.
+ */
+export const SENATE_NEW_CHECKS_PER_RUN = 60;
 
 const MOTION_MAX = 1000;
 const QUESTION_MAX = 300;
@@ -417,12 +422,17 @@ function failedCheck(name: string, detail: string): StageResult {
  */
 export function createRecordsCongressStage(
   method: RecordsMethod,
-  options: { readonly newChecksPerRun?: number } = {},
+  options: { readonly newChecksPerRun?: number; readonly senateNewChecksPerRun?: number } = {},
 ): StageModule {
   const pending = new Map<string, MethodState>();
   const checksPerRun = options.newChecksPerRun ?? CONGRESS_NEW_CHECKS_PER_RUN;
   if (!Number.isSafeInteger(checksPerRun) || checksPerRun < 0) {
     throw new RangeError('newChecksPerRun must be a whole number of 0 or more');
+  }
+  const senateChecksPerRun =
+    options.senateNewChecksPerRun ?? Math.min(checksPerRun, SENATE_NEW_CHECKS_PER_RUN);
+  if (!Number.isSafeInteger(senateChecksPerRun) || senateChecksPerRun < 0) {
+    throw new RangeError('senateNewChecksPerRun must be a whole number of 0 or more');
   }
 
   async function run(ctx: RunContext, state: string, opts: StageOptions): Promise<StageResult> {
@@ -522,7 +532,7 @@ export function createRecordsCongressStage(
       previous,
       legislators.bioguideByLis,
       counts,
-      checksPerRun,
+      senateChecksPerRun,
     );
     if (senate.status !== 'ok') fallbacks.add('senate_voteview_only');
     for (const item of working.values()) {
@@ -1293,6 +1303,16 @@ async function crossCheckHouse(
       checks.push({ ...base, status: 'fetch_error', fetched_at: now });
       continue;
     }
+    if (fetched.kind === 'candidate_election') {
+      checks.push({
+        ...base,
+        status: 'ok',
+        xml_sha256: fetched.xmlSha256,
+        fetched_at: now,
+      });
+      counts.add('clerk_ok', item.body);
+      continue;
+    }
     if (fetched.kind !== 'ok') {
       const status = fetched.kind;
       checks.push({ ...base, status, fetched_at: now });
@@ -1410,10 +1430,8 @@ async function crossCheckSenate(
   const reusable = new Set<string>();
   for (const item of senate) {
     const before = previous.rollCalls.get(item.row.source_key);
-    if (
-      before?.cross_check === 'senate_lis' &&
-      daysBetween(item.row.vote_date, ctx.today) > RECHECK_DAYS
-    ) {
+    const age = daysBetween(item.row.vote_date, ctx.today);
+    if (before?.cross_check === 'senate_lis' && !SENATE_RECHECK_DAYS.has(age)) {
       reusable.add(item.row.source_key);
     }
   }

@@ -12,6 +12,7 @@ import {
   RATE_LIMIT_RETRY_MS,
   HOST_429_BACKOFF_BASE_MS,
   HOST_429_COOLDOWN_MS,
+  SENATE_BLOCKED_RETRY_MS,
   HOST_MIN_GAP_MS,
   LEGISTAR_API_HOST,
   blockedRetryMs,
@@ -171,6 +172,20 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(reloaded.isBlocked('walled.example.test', T0 + DAY_MS - 1)).toBe(true);
     expect(reloaded.isBlocked('forbidden.example.test', T0 + DAY_MS)).toBe(false);
     expect(reloaded.isBlocked('walled.example.test', T0 + DAY_MS)).toBe(false);
+  });
+
+  it('uses the shorter refusal cooldown for www.senate.gov so two-hour Congress runs can retry', () => {
+    const bucket = createMemoryBucket();
+    const T0 = Date.parse('2026-12-28T06:00:00.000Z');
+    const registry = new HostRegistry(bucket);
+    registry.markBlocked('www.senate.gov', 403, 'first_request_403', new Date(T0).toISOString());
+
+    expect(blockedRetryMs('first_request_403', 1, 'www.senate.gov')).toBe(SENATE_BLOCKED_RETRY_MS);
+    expect(blockedRetryMs('challenge', 3, 'WWW.SENATE.GOV')).toBe(SENATE_BLOCKED_RETRY_MS);
+    expect(blockedRetryMs('first_request_403', 1, 'example.gov')).toBe(DAY_MS);
+    expect(registry.isBlocked('www.senate.gov', T0 + SENATE_BLOCKED_RETRY_MS - 1)).toBe(true);
+    expect(registry.isBlocked('www.senate.gov', T0 + SENATE_BLOCKED_RETRY_MS)).toBe(false);
+    expect(registry.isBlocked('www.senate.gov', T0 + 2 * 60 * 60 * 1000)).toBe(false);
   });
 
   it('lifts stale block marks on plain-GET reenabled hosts while keeping fresh or unrelated blocks', async () => {

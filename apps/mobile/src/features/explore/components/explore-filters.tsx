@@ -15,9 +15,9 @@ import { LevelMark } from '@/ui/components/level-mark';
 import { Pressable } from '@/ui/components/pressable';
 import { Switch } from '@/ui/components/switch';
 import { Text } from '@/ui/components/text';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
@@ -443,9 +443,9 @@ export function ExploreFilters({
   form: 'labeled' | 'icon';
 }): JSX.Element {
   const { t, locale } = useExploreT();
-  const compact = useBreakpoint().breakpoint === 'compact';
   const anchor = useRef<ViewInstance>(null);
   const { filters, filtersOpen, activeFilterCount } = data;
+  const compact = useKeptForm(filtersOpen);
   /** What the sheet's controls show until the foot's button applies it. */
   const [pending, setPending] = useState<Filters>(filters);
   const [seenOpen, setSeenOpen] = useState(filtersOpen);

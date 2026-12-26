@@ -550,6 +550,8 @@ describe('retention results', () => {
       yes_votes: 600,
       no_votes: 400,
       retained: true,
+      takes_office_on: null,
+      takes_office_basis: null,
     });
   });
 

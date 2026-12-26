@@ -19,7 +19,13 @@ import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { DocxUnreadable, extractDocxText } from '../crawlers/text-docx.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { isCfbBuffer } from '../crawlers/text-cfb.ts';
+import {
+  LegacyOfficeUnreadable,
+  extractDocText,
+  extractXlsText,
+} from '../crawlers/text-legacy-office.ts';
+import { PdfUnreadable, extractPdfText, isHtmlAtPdfUrl, isPdfUrl } from '../crawlers/text-pdf.ts';
 import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
@@ -241,9 +247,9 @@ function isIncompleteBrowserHtml(
   return group.every(({ node }) => !isQuoteGrounded(node.quote, keys));
 }
 
-function isDocxUrl(raw: string): boolean {
+function hasUrlExtension(raw: string, ext: string): boolean {
   try {
-    return new URL(raw).pathname.toLowerCase().endsWith('.docx');
+    return new URL(raw).pathname.toLowerCase().endsWith(ext);
   } catch {
     return false;
   }
@@ -261,7 +267,7 @@ async function pageText(
   if (
     media === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
     ((media === 'application/zip' || media === 'application/octet-stream' || media === '') &&
-      isDocxUrl(result.finalUrl))
+      hasUrlExtension(result.finalUrl, '.docx'))
   ) {
     try {
       const text = await extractDocxText(body);
@@ -270,6 +276,42 @@ async function pageText(
         : { kind: 'none', reason: 'unsupported_type' };
     } catch (error) {
       if (error instanceof DocxUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  if (
+    media === 'application/msword' ||
+    ((media === 'application/octet-stream' || media === '') &&
+      hasUrlExtension(result.finalUrl, '.doc') &&
+      isCfbBuffer(body))
+  ) {
+    try {
+      const text = extractDocText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof LegacyOfficeUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  if (
+    media === 'application/vnd.ms-excel' ||
+    ((media === 'application/octet-stream' || media === '') &&
+      hasUrlExtension(result.finalUrl, '.xls') &&
+      isCfbBuffer(body))
+  ) {
+    try {
+      const text = extractXlsText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof LegacyOfficeUnreadable) {
         return { kind: 'none', reason: 'unsupported_type' };
       }
       throw error;
@@ -307,14 +349,6 @@ async function pageText(
 
 /** Body limit for official template PDFs such as municipal charters. */
 export const TEMPLATE_PDF_MAX_BYTES = 50_000_000;
-
-function isPdfUrl(raw: string): boolean {
-  try {
-    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
-  } catch {
-    return false;
-  }
-}
 
 function hostOf(url: string): string {
   try {
@@ -591,6 +625,18 @@ export async function groundCited(
         );
         if (gaFallback.kind === 'ok') {
           result = gaFallback;
+        }
+      }
+    }
+    if (result.kind === 'ok' && !senate) {
+      const expectPdf =
+        isPdfUrl(url) || isPdfUrl(directUrl) || isPdfUrl(result.finalUrl) || nyPdfUrl !== null;
+      if (expectPdf) {
+        const rawBody = await ctx.bucket.getBytes(result.cacheKey);
+        if (isHtmlAtPdfUrl(directUrl, result.contentType, rawBody, true)) {
+          // A PDF address answering HTTP 200 with HTML is a refusal/block page; keep prior proof.
+          result = { kind: 'disallowed', reason: 'blocked_host' };
+          prefetchedPage = null;
         }
       }
     }

@@ -297,7 +297,10 @@ export function useCreateViewModel(input: {
           send({ type: 'denied', source, state: outcome.state });
           return;
         case 'failed':
-          send({ type: 'failure', failure: 'prepare_failed' });
+          send({
+            type: 'failure',
+            failure: source === 'camera' ? 'camera_failed' : 'prepare_failed',
+          });
           return;
         case 'cancelled':
         case 'unsupported':

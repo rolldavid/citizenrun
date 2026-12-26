@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { TextInputInstance, ViewStyle } from 'react-native';
 
 import { Dialog } from '@/ui/components/dialog';
+import { useKept } from '@/ui/components/kept-text';
 import { Notice } from '@/ui/components/notice';
 import { TextField } from '@/ui/components/text-field';
 import { showToast } from '@/ui/components/toast';
@@ -49,7 +50,7 @@ export function RepostOverlay({ flow }: RepostOverlayProps): JSX.Element {
   const { t } = usePostT();
   const { target, status, notice } = flow;
   const key = keyOf(target);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useKept('repost', () => '');
   // The kind last asked about: a dialog that is closing keeps its question.
   const [kind, setKind] = useState<RepostTarget['kind']>(target?.kind ?? 'post');
   const [shownKey, setShownKey] = useState(key);

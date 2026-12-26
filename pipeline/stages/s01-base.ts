@@ -133,6 +133,7 @@ import { runBlockSums } from './base/block-sums.ts';
 import type { BlockSum } from './base/block-sums.ts';
 import { BUDGET_COUNTER, stateBudgets, writeBudgetConflicts } from './base/budgets.ts';
 import type { Budget, StateBudgets } from './base/budgets.ts';
+import { collectAndWritePublicDetail } from './base/public-detail.ts';
 import { Coverage, CoverageRowSchema } from './base/coverage.ts';
 import { TOTAL_EXPENDITURE_CITATION } from './base/finance-items.ts';
 import {
@@ -1421,6 +1422,12 @@ export async function runState(
     files.push(await opts.out.writeRows(VTD_COUNTIES_FILE, precincts.counties));
   }
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
+  const publicDetail = await collectAndWritePublicDetail(ctx, {
+    state,
+    fips,
+    pid6s: loaded,
+    finance,
+  });
   const used: [string, string][] = [
     [LISTING_DATASET, LISTING_EDITION],
     [TIGER_DATASET, TIGER_EDITION],
@@ -1434,6 +1441,7 @@ export async function runState(
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
   for (const [dataset, edition] of aspep.used) used.push([dataset, edition]);
   for (const [dataset, edition] of comptroller.used) used.push([dataset, edition]);
+  for (const [dataset, edition] of publicDetail.employmentUsed) used.push([dataset, edition]);
   if (dotgovEdition !== null) used.push([DOTGOV_DATASET, dotgovEdition]);
   for (const [dataset, edition] of precincts?.used ?? []) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
@@ -1698,9 +1706,16 @@ export async function refreshBudgets(
     }
   }
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
+  const publicDetail = await collectAndWritePublicDetail(ctx, {
+    state,
+    fips,
+    pid6s: new Set(units.map((u) => u.pid6)),
+    finance,
+  });
   const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
   Object.assign(datasets, datasetEntries(ctx, finance.used));
   Object.assign(datasets, datasetEntries(ctx, comptroller.used));
+  Object.assign(datasets, datasetEntries(ctx, publicDetail.employmentUsed));
   return { files, checks, datasets };
 }
 

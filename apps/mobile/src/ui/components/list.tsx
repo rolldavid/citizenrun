@@ -131,6 +131,14 @@ const STAYS_AT_BOTTOM_WITHIN = 0.2;
 // The library keeps the items in view where they are when one arrives before them. At the top of a
 // list that would put what arrives out of sight, above the first item.
 const SHOWS_ARRIVALS = { disabled: true } as const;
+// React Native makes the scroller's children real views only while the scroller has this setting. Were
+// it given at the first scroll away from the top, the box that holds the items would become a real view
+// in the frame that draws new items, and Android can lose it there with every item in it. So the
+// scroller has the setting from its first frame, whatever the library is told. At the top it goes by
+// the first view that shows: the header, whose upper edge never moves, so nothing is held in place.
+const KEEPS_ITS_VIEWS = { minIndexForVisible: 0 } as const;
+// An empty header would show nothing, and the items would be held where they are when it is filled.
+const HEADER = { minHeight: rule.hairline } as const;
 
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
@@ -1015,6 +1023,7 @@ export function List<T>({
           {header}
         </>
       }
+      ListHeaderComponentStyle={bottom ? null : HEADER}
       ListFooterComponent={bottom ? null : pagingEdge()}
       ItemSeparatorComponent={separatorOf(separator)}
       {...(bottom
@@ -1088,13 +1097,12 @@ export function List<T>({
         activation.scrolled();
       }}
       onMomentumScrollEnd={activation.momentumEnded}
-      {...(focused
-        ? {
-            overrideProps: {
-              style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET },
-            },
-          }
-        : {})}
+      overrideProps={{
+        ...(!bottom && restsAtTop ? { maintainVisibleContentPosition: KEEPS_ITS_VIEWS } : {}),
+        ...(focused
+          ? { style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET } }
+          : {}),
+      }}
       onCommitLayoutEffect={() => {
         // Before the first paint of the items, so the list opens where it was left.
         const offset = restore.current;

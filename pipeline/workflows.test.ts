@@ -151,6 +151,7 @@ describe('pipeline-base.yml', () => {
         'people',
         'housekeeping',
         'local-cycles',
+        'contacts',
         'lean',
         'registration',
         'budgets',
@@ -176,6 +177,7 @@ describe('pipeline-base.yml', () => {
       'people',
       'housekeeping',
       'local-cycles',
+      'contacts',
       'coops',
       'registration',
       'budgets',
@@ -194,6 +196,7 @@ describe('pipeline-base.yml', () => {
       people: [DAILY, 'people', 300],
       housekeeping: [DAILY, 'housekeeping', 60],
       'local-cycles': [DAILY, 'local-cycles', 60],
+      contacts: [DAILY, 'contacts', 120],
       coops: [MONTHLY, 'coops', 300],
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
@@ -326,6 +329,7 @@ describe('pipeline-base.yml', () => {
       WEEKDAY_STEP,
       'pnpm run pipeline local-cycles --check --state "$STATES"',
     ]);
+    expect(runs(base, 'contacts')).toEqual(['pnpm run pipeline contacts --state "$STATES"']);
     expect(runs(base, 'coops')).toEqual(['pnpm run pipeline coops --state "$STATES"']);
     expect(runs(base, 'registration')).toEqual([
       'pnpm run pipeline registration --state "$STATES" --fetch',
@@ -583,8 +587,8 @@ describe('pipeline-base.yml', () => {
     }
   });
 
-  it('the holder jobs run daily and housekeeping and local-cycles keep their Monday', () => {
-    for (const id of ['known', 'people', 'housekeeping', 'local-cycles']) {
+  it('the holder and contact jobs run daily while housekeeping and local-cycles keep their Monday', () => {
+    for (const id of ['known', 'people', 'housekeeping', 'local-cycles', 'contacts']) {
       expect(holds(job(base, id).if, { schedule: DAILY, name: 'schedule', command: '' }), id).toBe(
         true,
       );

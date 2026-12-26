@@ -16,6 +16,7 @@ const FAILURES = [
   'PhotosBlocked',
   'CameraDenied',
   'CameraBlocked',
+  'CameraFailed',
   'UnsupportedFormat',
   'PhotoTooLarge',
   'VideoTooLong',

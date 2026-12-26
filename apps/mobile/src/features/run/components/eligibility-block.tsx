@@ -35,10 +35,10 @@ const ANSWER: ViewStyle = { marginTop: space.x4 };
  */
 export function EligibilityBlock({ data, t }: BlockProps): JSX.Element {
   const { checks, hatchActNotice } = data.plan.eligibility;
-  const scroller = useSheetScroll();
   const [answers, setAnswers] = useState<Readonly<Record<number, EligibilityAnswer>>>({});
   // The rule the sheet shows stays while the sheet closes over it.
   const [sheet, setSheet] = useState<{ index: number; open: boolean } | null>(null);
+  const scroller = useSheetScroll(sheet?.open === true);
   const shown = sheet === null ? undefined : checks?.[sheet.index];
   const domain = shown === undefined ? null : sourceDomain(shown.sourceUrl);
   const link = shown === undefined || domain === null ? null : shown.sourceUrl;

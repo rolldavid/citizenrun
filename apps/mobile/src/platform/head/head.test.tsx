@@ -26,7 +26,6 @@ describe('head', () => {
   it('both files export the same members', () => {
     expect(Object.keys(native.head).sort()).toEqual([
       'CoveredView',
-      'HiddenLayer',
       'ModalLayer',
       'ThemeColor',
       'Title',
@@ -34,7 +33,6 @@ describe('head', () => {
     ]);
     expect(Object.keys(web.head).sort()).toEqual([
       'CoveredView',
-      'HiddenLayer',
       'ModalLayer',
       'ThemeColor',
       'Title',
@@ -53,34 +51,6 @@ describe('head', () => {
     expect(target.current.hasAttribute('inert')).toBe(true);
     view.unmount();
     expect(target.current.hasAttribute('inert')).toBe(false);
-  });
-
-  it('takes a modal out of the page with its hold on the focus, and gives both back', async () => {
-    const layer = document.createElement('div');
-    layer.innerHTML =
-      '<i tabindex="0"></i><div><section><button>In it</button></section></div><i tabindex="0"></i>';
-    const elsewhere = document.createElement('button');
-    document.body.append(layer, elsewhere);
-    const target = { current: layer.querySelector('section') };
-    const button = layer.querySelector('button');
-    button?.focus();
-    const view = render(<web.head.HiddenLayer target={target} />);
-    expect(layer.style.display).toBe('none');
-    // A browser takes the focus off what is not drawn.
-    button?.blur();
-    view.unmount();
-    expect(layer.style.display).toBe('');
-    await Promise.resolve();
-    expect(document.activeElement).toBe(button);
-
-    // Focus that has gone somewhere else since stays there.
-    const again = render(<web.head.HiddenLayer target={target} />);
-    elsewhere.focus();
-    again.unmount();
-    await Promise.resolve();
-    expect(document.activeElement).toBe(elsewhere);
-    layer.remove();
-    elsewhere.remove();
   });
 
   describe('the box the library draws around an open modal', () => {

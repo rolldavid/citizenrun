@@ -5,9 +5,18 @@
 // outstanding, with strict R (reported) vs I (imputed) flag tracking.
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { RunContext } from '../lib/runner.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
 import { GOV_FINANCE_ITEMS } from '../stages/base/finance-items.ts';
-import { GovFinanceLayoutError, UNIT_FILE_LAYOUT, readUnitList } from './gov-finance.ts';
+import { datasetTempFile, readEditionRecord } from './dataset.ts';
+import {
+  GovFinanceLayoutError,
+  UNIT_FILES,
+  UNIT_FILE_LAYOUT,
+  readUnitList,
+} from './gov-finance.ts';
+import type { UnitFileSpec } from './gov-finance.ts';
 
 export type FunctionMeta = {
   readonly code: string;
@@ -1144,4 +1153,59 @@ export function extractReportedFinanceFacts(
     );
   }
   return facts;
+}
+
+export type ReadUnitFinanceDetailFile = {
+  readonly spec: UnitFileSpec;
+  readonly detail: UnitFinanceDetailResult;
+  readonly checkedAt: string;
+};
+
+export type GovFinanceDetailInputs = {
+  readonly files: readonly ReadUnitFinanceDetailFile[];
+};
+
+const runFinanceDetail = new WeakMap<RunContext, Promise<GovFinanceDetailInputs>>();
+
+async function loadGovFinanceDetail(ctx: RunContext): Promise<GovFinanceDetailInputs> {
+  const files: ReadUnitFinanceDetailFile[] = [];
+  for (const spec of UNIT_FILES) {
+    const record = await readEditionRecord(ctx, spec.dataset, spec.edition);
+    const key = bucketKeys.dataset(spec.dataset, spec.edition, spec.file);
+    if (
+      record?.files.some((file) => file.name === spec.file) !== true ||
+      (await ctx.bucket.head(key)) === null
+    ) {
+      continue;
+    }
+    const temp = await datasetTempFile(ctx, key, '.zip');
+    let detail: UnitFinanceDetailResult;
+    try {
+      detail = await sumUnitFinanceDetailZip(temp.path);
+    } catch (error) {
+      ctx.log.warn('gov_finance_detail.unreadable', {
+        dataset: spec.dataset,
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+      continue;
+    } finally {
+      await temp.remove();
+    }
+    const day = record.confirmed_on ?? record.downloaded_on;
+    files.push({ spec, detail, checkedAt: `${day}T00:00:00.000Z` });
+  }
+  return { files };
+}
+
+/**
+ * Reads full per-unit spending, tax, aid, and debt detail from stored Census Individual Unit File
+ * zips once per run. Returns empty when no unit file zip is stored in the bucket.
+ */
+export function readGovFinanceDetail(ctx: RunContext): Promise<GovFinanceDetailInputs> {
+  let found = runFinanceDetail.get(ctx);
+  if (found === undefined) {
+    found = loadGovFinanceDetail(ctx);
+    runFinanceDetail.set(ctx, found);
+  }
+  return found;
 }

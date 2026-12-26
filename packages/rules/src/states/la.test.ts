@@ -2,7 +2,11 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { LA_FIXTURES } from '../__fixtures__/la/index.ts';
 import { addDays, isBusinessDay, roll, weekdayOf, SATURDAY, SUNDAY, TUESDAY } from '../dates.ts';
-import { runStateRulesSuite } from '../testing/check-fixtures.ts';
+import {
+  checkPartyAndIndependent,
+  checkThreeYearsAndRoll,
+  runStateRulesSuite,
+} from '../testing/check-fixtures.ts';
 import type { FilerDeclaration, NewRegime, RuleDeclaration } from '../testing/check-fixtures.ts';
 import { classifyTurnout } from '../turnout.ts';
 import type { IsoDate, OfficeRef } from '../types.ts';
@@ -329,15 +333,27 @@ describe('LA rules cases', () => {
     });
   });
 
-  it('the 2027 qualifying week is not a fixture', async () => {
+  it('the 2027 elections calendar fixture covers BESE qualifying and non-party petition dates', async () => {
     await eachZone(() => {
       const cases = LA_FIXTURES.flatMap((fixture) => fixture.cases);
-      expect(
-        cases.filter(
-          (fixtureCase) =>
-            fixtureCase.contest.date.startsWith('2027') && fixtureCase.contest.kind === 'primary',
-        ),
-      ).toEqual([]);
+      const bese2027 = cases.filter(
+        (fixtureCase) =>
+          fixtureCase.office.officeTypeId === 'state-education-board' &&
+          fixtureCase.contest.date.startsWith('2027'),
+      );
+      expect(bese2027.map((c) => c.id)).toEqual([
+        'la-2027-bese-democratic-qualifying',
+        'la-2027-bese-republican-qualifying',
+        'la-2027-bese-independent-qualifying',
+      ]);
+      const independent = bese2027.find((c) => c.id === 'la-2027-bese-independent-qualifying');
+      expect(independent?.expect[0]).toMatchObject({
+        track: 'independent',
+        opensOn: '2027-01-13',
+        closesOn: '2027-01-15',
+        petitionOpens: '2026-09-15',
+        petitionDue: '2026-12-16',
+      });
     });
   });
 
@@ -727,5 +743,22 @@ describe('Louisiana register-verified municipal and parish schedules', () => {
       templateKey: 'municipal-mayor',
     });
     expect(laRules.contests({ office: zacharyMayor, year: 2030 })).toEqual([]);
+  });
+
+  it('passes new-regime fixture coverage on and after the 2027 BESE qualifying close', () => {
+    const suiteInput = {
+      state: 'LA',
+      rules: laRules,
+      fixtures: LA_FIXTURES,
+      declaredRules,
+      officialHosts: ['sos.la.gov', 'legis.la.gov', 'ethics.la.gov', 'calcasieuclerk.gov'],
+      partisanOfficeTypes: PARTISAN_OFFICE_TYPES,
+      partyPrimaryExempt: false,
+      newRegimeFilers,
+    };
+    expect(checkPartyAndIndependent(suiteInput, '2027-01-15')).toEqual([]);
+    expect(checkThreeYearsAndRoll(suiteInput, '2027-01-15')).toEqual([]);
+    expect(checkPartyAndIndependent(suiteInput, '2027-06-01')).toEqual([]);
+    expect(checkThreeYearsAndRoll(suiteInput, '2027-06-01')).toEqual([]);
   });
 });

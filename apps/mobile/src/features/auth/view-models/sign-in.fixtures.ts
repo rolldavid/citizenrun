@@ -24,6 +24,7 @@ export const signInMethods = {
   providersBusy: false,
   appleButton: FIXTURE_APPLE_BUTTON,
   googleButton: FIXTURE_GOOGLE_BUTTON,
+  providersDrawn: true,
   notice: null,
   legalLinks: {
     terms: 'https://example.test/terms',

@@ -332,6 +332,8 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['certified', 'bool'],
     ['source_url', 'text'],
     ['checked_at', 'timestamptz'],
+    ['takes_office_on', 'date'],
+    ['takes_office_basis', 'text'],
   ),
   // Never search, name or description: no bundle writes them (T-powers).
   powers: cols(['phrases', 'text[]']),

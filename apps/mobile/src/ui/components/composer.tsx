@@ -42,6 +42,8 @@ export type ComposerProps = {
   partTestIDs?: { field?: string; send?: string; image?: string; closed?: string };
   /** Given, the field takes the focus when this answers true. It is asked as the field is drawn. */
   takeFocus?: (() => boolean) | null;
+  /** Called when the field takes the focus and when it loses it, and not when it goes with it. */
+  onFocusChange?: ((focused: boolean) => void) | undefined;
   /** The ground it stands on: the page, or the surface of a dialog. Default 'page'. */
   ground?: 'page' | 'surface';
   testID: string;
@@ -121,6 +123,7 @@ export function Composer({
   closedText = null,
   partTestIDs,
   takeFocus = null,
+  onFocusChange,
   ground = 'page',
   testID,
 }: ComposerProps): JSX.Element {
@@ -243,9 +246,11 @@ export function Composer({
               maxLength={maxLength}
               onFocus={() => {
                 setFocused(true);
+                onFocusChange?.(true);
               }}
               onBlur={() => {
                 setFocused(false);
+                onFocusChange?.(false);
               }}
               onKeyPress={(event) => {
                 const news: KeyNews = event.nativeEvent;

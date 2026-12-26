@@ -9,6 +9,7 @@ import type { CommentEntry, PostData } from '@/features/post/view-models/post.ty
 import { useScreenFocused } from '@/lib/navigation';
 import { Avatar } from '@/ui/components/avatar';
 import { CommentRow } from '@/ui/components/comment-row';
+import { useKept, useKeptFocus } from '@/ui/components/kept-text';
 import { LazyComposer } from '@/ui/components/lazy-media-input';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
@@ -266,7 +267,7 @@ export function SignInLine({
 }
 
 /**
- * Where a comment is written. What is typed is this component's own: it leaves in the one call
+ * Where a comment is written. What is typed stays on this post's screen: it leaves in the one call
  * that sends it and is dropped when the comment is accepted. A refusal is said above the field.
  * Under a removed post the bar says comments are closed, and a visitor is asked to sign in.
  */
@@ -282,7 +283,9 @@ export function PostComposer({
   const layout = useBreakpoint();
   const { composer } = data;
   const inFront = useScreenFocused();
-  const [value, setValue] = useState('');
+  // The field of a page drawn anew takes the focus the last one had as it went.
+  const [value, setValue] = useKept('comment', () => '');
+  const { hadFocus, onFocusChange } = useKeptFocus('comment');
   // The field is cleared each time a comment is accepted.
   const [sent, setSent] = useState(composer.sentCount);
   if (composer.sentCount !== sent) {
@@ -297,6 +300,7 @@ export function PostComposer({
   }
 
   const closed = composer.mode === 'closed';
+  const asked = !closed && inFront && composer.focusAsked ? composer.takeFocus : null;
   const { replyingTo } = composer;
   return (
     <View>
@@ -329,7 +333,8 @@ export function PostComposer({
         }
         closedText={closed ? t('post:comments.closed') : null}
         // A page that still stands under sign-in waits until it is in front.
-        takeFocus={!closed && inFront && composer.focusAsked ? composer.takeFocus : null}
+        takeFocus={asked ?? hadFocus}
+        onFocusChange={onFocusChange}
         ground={ground}
         testID="post.comment"
       />

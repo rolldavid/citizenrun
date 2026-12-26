@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import type { ReportControl } from '@/ui/present/present-funding';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
@@ -14,6 +13,7 @@ import { Popover } from './popover';
 import { Pressable } from './pressable';
 import { Sheet } from './sheet';
 import { Text } from './text';
+import { useKeptForm } from './use-kept-form';
 import { UnderReview } from './under-review';
 
 export type TopicMoneyLineProps = {
@@ -124,7 +124,7 @@ export function TopicMoneyLine({
 }: TopicMoneyLineProps): JSX.Element {
   const target = useRef<ViewInstance>(null);
   const [open, setOpen] = useState(false);
-  const layout = useBreakpoint();
+  const isSheet = useKeptForm(open);
   const close = (): void => {
     setOpen(false);
   };
@@ -235,7 +235,7 @@ export function TopicMoneyLine({
           <Control control={report} testID={`${testID}-report`} />
         </View>
       )}
-      {unchecked === null || href !== null ? null : layout.breakpoint === 'compact' ? (
+      {unchecked === null || href !== null ? null : isSheet ? (
         <Sheet open={open} onClose={close} title={unchecked.title} testID={`${testID}-detail`}>
           {detail}
         </Sheet>

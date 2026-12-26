@@ -634,8 +634,11 @@ describe('Screen', () => {
       if (!bar || !box || !ground) {
         throw new Error('the screen draws no bar');
       }
-      // Where the bar has no box of its own it stands in the screen itself.
-      if (box.getAttribute('data-testid') === 'probe.screen') {
+      // Where the bar runs the width of the slot, the views round it set no width of their own.
+      expect(ground.parentElement?.getAttribute('data-testid')).toBe('probe.screen');
+      if (box.style.maxWidth === '') {
+        expect(box.style.width, String(width)).toBe('');
+        expect(ground.style.backgroundColor, String(width)).toBe('');
         return null;
       }
       // The bar's box and the content's are as wide and in the same place.
@@ -670,6 +673,27 @@ describe('Screen', () => {
     for (const viewport of [NARROW, COMPACT]) {
       expect(barBoxOf('column', viewport)).toBeNull();
       expect(barBoxOf('longForm', viewport)).toBeNull();
+    }
+  });
+
+  it('keeps its bar and the focus in a field while the window changes its width', () => {
+    setViewport(...COMPACT);
+    draw(
+      <Screen
+        testID="probe.screen"
+        width="column"
+        appBar={{ variant: 'screen', title: 'Settings', onBack: () => undefined }}
+      >
+        <input data-testid="probe.field" />
+      </Screen>,
+    );
+    const heading = screen.getByRole('heading', { level: 1 });
+    const field = screen.getByTestId('probe.field');
+    field.focus();
+    for (const [width, height] of [MEDIUM, EXPANDED, COMPACT]) {
+      setViewport(width, height);
+      expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+      expect(document.activeElement).toBe(field);
     }
   });
 

@@ -116,12 +116,33 @@ export const PLAIN_GET_REENABLED_BEFORE = '2026-12-25T00:00:00.000Z';
 const PLAIN_GET_REENABLED_SET: ReadonlySet<string> = new Set(PLAIN_GET_REENABLED_HOSTS);
 
 /**
- * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
- * limits (`repeated_429`), and 1 day for refusals (`challenge`, `first_request_403`).
+ * Per-host refusal cooldown overrides for hosts whose temporary refusals clear within an hour
+ * and are polled on a two-hour schedule (90 minutes ensures the next two-hour run can retry).
  */
-export function blockedRetryMs(reason: BlockReason | null, consecutiveBlocks = 1): number {
+export const SENATE_BLOCKED_RETRY_MS = 90 * 60 * 1000;
+
+export const HOST_BLOCKED_RETRY_MS: Readonly<Record<string, number>> = {
+  'www.senate.gov': SENATE_BLOCKED_RETRY_MS,
+};
+
+/**
+ * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
+ * limits (`repeated_429`), a host-specific override when configured, and 1 day for refusals
+ * (`challenge`, `first_request_403`).
+ */
+export function blockedRetryMs(
+  reason: BlockReason | null,
+  consecutiveBlocks = 1,
+  host?: string,
+): number {
   if (reason === 'repeated_429') {
     return RATE_LIMIT_RETRY_MS;
+  }
+  if (host !== undefined) {
+    const override = HOST_BLOCKED_RETRY_MS[host.toLowerCase()];
+    if (override !== undefined) {
+      return override;
+    }
   }
   const index = Math.min(
     BLOCKED_RETRY_TIERS_MS.length - 1,
@@ -423,7 +444,7 @@ export class HostRegistry {
     return (
       found !== null &&
       found.status === 'blocked_from_ci' &&
-      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason, found.consecutive_blocks)
+      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason, found.consecutive_blocks, host)
     );
   }
 
