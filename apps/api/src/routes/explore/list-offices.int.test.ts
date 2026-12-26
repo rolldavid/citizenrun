@@ -1079,6 +1079,57 @@ describe('GET /v1/offices score filters', () => {
   });
 });
 
+describe('GET /v1/offices openSeat', () => {
+  it('keeps the offices whose own answer says why the seat is open, in a list and a search', async () => {
+    const { db } = testApp.deps;
+    const district = await insertDistrict(db);
+    const office = (title: string, more: Parameters<typeof insertOffice>[1] = {}) =>
+      insertOffice(db, { districtId: district.id, title, ...more });
+    const vacant = await office('Fixture Harbor Seat 1', { bodySize: 5, vacantSeatsUpNext: 1 });
+    const limited = await office('Fixture Harbor Seat 2');
+    await insertOfficeholder(db, { officeId: limited.id, termLimited: true });
+    const leaving = await office('Fixture Harbor Seat 3');
+    await insertOfficeholder(db, { officeId: leaving.id, notRunning: true });
+    const stays = await office('Fixture Harbor Seat 4');
+    await insertOfficeholder(db, { officeId: stays.id, termLimited: false, notRunning: false });
+    const unknown = await office('Fixture Harbor Seat 5');
+    const open = [vacant.id, limited.id, leaving.id].sort();
+    const { auth } = await viewer([district.id]);
+
+    const all = await pageOf(auth);
+    expect(idsOf(all).sort()).toEqual([...open, stays.id, unknown.id].sort());
+    expect(new Map(all.items.map((item) => [item.id, item.openSeat]))).toEqual(
+      new Map([
+        [vacant.id, 'vacant'],
+        [limited.id, 'term_limited'],
+        [leaving.id, 'not_running'],
+        [stays.id, null],
+        [unknown.id, null],
+      ]),
+    );
+    const queries: Record<string, string>[] = [
+      {},
+      { scope: 'mine' },
+      { q: 'harbor' },
+      { district: district.id },
+      ...SORTS.map((sort) => ({ sort })),
+    ];
+    for (const query of queries) {
+      const page = await pageOf(auth, { ...query, openSeat: 'true' });
+      expect(idsOf(page).sort(), JSON.stringify(query)).toEqual(open);
+      expect(page.items.every((item) => item.openSeat !== null)).toBe(true);
+    }
+    // False asks for nothing: it never means the seats that are not open.
+    expect(idsOf(await pageOf(auth, { openSeat: 'false' }))).toHaveLength(5);
+    expect((await pageOf(auth, { scope: 'mine', openSeat: 'true' })).total).toBe(3);
+    const posted = await testApp.request.post('/v1/offices/query', {
+      auth,
+      body: { openSeat: true },
+    });
+    expect(idsOf(OfficeListPageSchema.parse(await posted.json())).sort()).toEqual(open);
+  });
+});
+
 describe('GET /v1/offices while the database is busy', () => {
   function databaseBusy(): void {
     const failure = Object.assign(new Error('the database gave no answer'), { code: '57014' });

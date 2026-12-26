@@ -6474,6 +6474,13 @@
                   "type": "string"
                 },
                 "maxItems": 20000
+              },
+              "open": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20000
               }
             },
             "required": [
@@ -11086,13 +11093,6 @@
           "paySort": {
             "$ref": "#/components/schemas/PaySort"
           },
-          "hoursPerWeek": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "fitsDayJob": {
           "termPayCents": {
             "type": [
               "integer",
@@ -11105,6 +11105,13 @@
               "null"
             ]
           },
+          "hoursPerWeek": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fitsDayJob": {
             "$ref": "#/components/schemas/FitsDayJob"
           },
           "fullTime": {
@@ -12440,6 +12447,8 @@
           "payMinPeriod",
           "payMinAnnualCents",
           "paySort",
+          "termPayCents",
+          "effectiveHourlyCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -12447,8 +12456,6 @@
           "filingFeeCents",
           "costToRunCents",
           "ease",
-          "termPayCents",
-          "effectiveHourlyCents",
           "easeConfidence",
           "impact",
           "impactMode",
@@ -12969,13 +12976,6 @@
           "paySort": {
             "$ref": "#/components/schemas/PaySort"
           },
-          "hoursPerWeek": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "fitsDayJob": {
           "termPayCents": {
             "type": [
               "integer",
@@ -12988,6 +12988,13 @@
               "null"
             ]
           },
+          "hoursPerWeek": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fitsDayJob": {
             "$ref": "#/components/schemas/FitsDayJob"
           },
           "fullTime": {
@@ -13312,6 +13319,8 @@
           "payMinPeriod",
           "payMinAnnualCents",
           "paySort",
+          "termPayCents",
+          "effectiveHourlyCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -13319,8 +13328,6 @@
           "filingFeeCents",
           "costToRunCents",
           "ease",
-          "termPayCents",
-          "effectiveHourlyCents",
           "easeConfidence",
           "impact",
           "impactMode",
@@ -16383,6 +16390,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
+          },
+          "openSeat": {
+            "type": "boolean"
           },
           "q": {
             "type": "string",
@@ -27441,6 +27451,18 @@
             "required": false,
             "name": "minEase",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "openSeat",
+            "in": "query"
           }
         ],
         "responses": {
@@ -30653,6 +30675,18 @@
             },
             "required": false,
             "name": "minEase",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "openSeat",
             "in": "query"
           },
           {
