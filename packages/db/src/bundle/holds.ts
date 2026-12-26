@@ -59,6 +59,28 @@ const MATERIAL_TRACK_COLUMNS = [
   'where_to_file',
 ] as const;
 
+/**
+ * The columns of a result that say what happened in the contest: never the election it is linked to,
+ * its source or its check time. A new result alone is material (T-offices); a restated one tells
+ * only that an office did not change by its holders alone (D-1135).
+ */
+const MATERIAL_RESULT_COLUMNS = [
+  'office_id',
+  'election_date',
+  'kind',
+  'party',
+  'total_votes',
+  'winner_votes',
+  'margin_votes',
+  'contested',
+  'yes_votes',
+  'no_votes',
+  'retained',
+  'candidates',
+  'certified',
+  'takes_office_on',
+] as const;
+
 /** The office columns whose change is material (T-offices). */
 const MATERIAL_OFFICE_COLUMNS = [
   'title',
@@ -170,6 +192,43 @@ function stagedOfficeValue(name: string): SQL {
  * the live ones, and only their holders and results can have changed.
  */
 export function materialChangeQuery(bundleId: string, today: string, officesLeftOut = false): SQL {
+  return officeChangeQuery(bundleId, today, officesLeftOut, [
+    'changed_elections',
+    'new_results',
+    'changed_tracks',
+    'removed_tracks',
+    'changed_holders',
+    'removed_holders',
+  ]);
+}
+
+/** The same of the offices that something other than their holders changes, a restated result too. */
+function changeBesideHoldersQuery(bundleId: string, today: string, officesLeftOut: boolean): SQL {
+  return officeChangeQuery(bundleId, today, officesLeftOut, [
+    'changed_elections',
+    'new_results',
+    'restated_results',
+    'changed_tracks',
+    'removed_tracks',
+  ]);
+}
+
+type ChildChange =
+  | 'changed_elections'
+  | 'new_results'
+  | 'restated_results'
+  | 'changed_tracks'
+  | 'removed_tracks'
+  | 'changed_holders'
+  | 'removed_holders';
+
+/** The offices with a change of their own columns or one of `children`, which name office keys. */
+function officeChangeQuery(
+  bundleId: string,
+  today: string,
+  officesLeftOut: boolean,
+  children: readonly ChildChange[],
+): SQL {
   const b = sql`${bundleId}::uuid`;
   const day = sql`${today}::date`;
   const own = sql.join(
@@ -319,13 +378,25 @@ export function materialChangeQuery(bundleId: string, today: string, officesLeft
       where r.bundle_id = ${b} and r.file = 'results'
         and not exists (select 1 from results l where l.id = r.id)
       group by 1),
+    restated_results as (
+      select r.data ->> 'office_key' as office_key
+      from staging.bundle_rows r
+      join results l on l.id = r.id
+      left join offices lo on lo.source_key = r.data ->> 'office_key'
+      where r.bundle_id = ${b} and r.file = 'results'
+        and ${recordedDiffers(
+          'results',
+          'l',
+          'r',
+          { office_id: sql`lo.id` },
+          MATERIAL_RESULT_COLUMNS,
+        )}
+      group by 1),
     child_changes as materialized (
-      select office_key from changed_elections
-      union select office_key from new_results
-      union select office_key from changed_tracks
-      union select office_key from removed_tracks
-      union select office_key from changed_holders
-      union select office_key from removed_holders)
+      ${sql.join(
+        children.map((name) => sql`select office_key from ${sql.identifier(name)}`),
+        sql` union `,
+      )})
     select o.id as office_id, o.state
     from so
     join offices o on o.source_key = so.source_key
@@ -365,6 +436,30 @@ async function futureDeadlines(
     'objects',
   );
   return { c: row?.c ?? 0, d: row?.d ?? 0 };
+}
+
+/**
+ * The offices the hold does not count (D-1135): a term began there with a certified winner in the
+ * seat (certifiedTurnovers), and nothing else about the office changes.
+ */
+async function turnoversAlone(
+  db: Db,
+  bundleId: string,
+  today: string,
+  officesLeftOut: boolean,
+): Promise<string[]> {
+  const turnovers = await certifiedTurnovers(db, bundleId, { today, zone: HOLD_TODAY_ZONE });
+  if (turnovers.length === 0) {
+    return [];
+  }
+  const beside = await db.execute<{ id: string }>(
+    sql`select c.office_id as id
+        from (${changeBesideHoldersQuery(bundleId, today, officesLeftOut)}) c
+        where c.office_id = any(${sql.param(turnovers)}::uuid[])`,
+    'objects',
+  );
+  const others = new Set(beside.map(({ id }) => id));
+  return turnovers.filter((id) => !others.has(id));
 }
 
 /** The changed offices of each state; `turnovers` are changed too and only left out of this count. */
@@ -437,8 +532,7 @@ export async function evaluateHolds(
     holds.push('future_deadlines');
     detail.future_deadlines = `${String(deadlines.c)} of ${String(deadlines.d)}`;
   }
-  // A term that began, with a certified winner in the seat, is no sign of a bad edition (D-1135).
-  const turnovers = await certifiedTurnovers(db, bundleId, { today, zone: HOLD_TODAY_ZONE });
+  const turnovers = await turnoversAlone(db, bundleId, today, officesLeftOut);
   const changed = await officesChanged(db, bundleId, today, officesLeftOut, turnovers);
   for (const { state, c, d } of changed) {
     // A state with no live offices is not counted: a first load of a state never holds.

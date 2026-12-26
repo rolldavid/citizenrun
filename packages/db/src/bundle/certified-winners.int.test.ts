@@ -2,6 +2,7 @@ import { civicId, electionKey, officeholderKey, rosterPersonKey } from '@citizen
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  fixtureSurname,
   fixtureVersion,
   getTestDb,
   loadFixture,
@@ -13,30 +14,20 @@ import type { FixtureRows } from '../testing/index.ts';
 import type { LoadResult } from './load.ts';
 
 // D-1135: an office whose term began since the live edition and whose new holder is a certified
-// winner does not count towards the hold on changed offices. In each case five of the state's twenty
-// offices change, which is over the fifth that holds a load.
+// winner does not count towards the hold on changed offices, when nothing else about it changes. In
+// most cases five of the state's twenty offices change, which is over the fifth that holds a load.
 
 const TODAY = '2027-01-15';
 const ELECTED_ON = '2026-11-03';
 const TIMEOUT_MS = 60_000;
-const NAMES = [
-  'Alder',
-  'Birch',
-  'Cedar',
-  'Dogwood',
-  'Elm',
-  'Fir',
-  'Ginkgo',
-  'Hazel',
-  'Ironwood',
-  'Juniper',
-];
+/** The seats with a result of the last election, unless a case has more offices. */
+const CONTESTED = 10;
 const FIVE = [1, 2, 3, 4, 5];
 
 type Row = Record<string, unknown>;
 
 const seat = (n: number): string => `zz-fixture-seat-${String(n).padStart(3, '0')}`;
-const nameOf = (n: number): string => NAMES[n - 1] ?? 'None';
+const nameOf = (n: number): string => fixtureSurname(n);
 const personKey = (n: number): string =>
   rosterPersonKey(seat(n), `fixture-${nameOf(n).toLowerCase()}`);
 
@@ -72,11 +63,12 @@ function contest(model: Row, n: number, change: Contest = {}): Row {
   };
 }
 
-/** Twenty offices, with the results of the last election for the seats of NAMES. */
-function before(change: Contest = {}): FixtureRows {
-  const rows = zzBundle({ today: TODAY, offices: 20, results: 1 });
+/** Twenty offices, with the results of the last election for the first ten. */
+function before(change: Contest = {}, offices = 20, contested = CONTESTED): FixtureRows {
+  const rows = zzBundle({ today: TODAY, offices, results: 1 });
   const model = rowsOf(rows, 'results')[0] ?? {};
-  return { ...rows, results: NAMES.map((_, index) => contest(model, index + 1, change)) };
+  const results = Array.from({ length: contested }, (_, i) => contest(model, i + 1, change));
+  return { ...rows, results };
 }
 
 type Seating = { readonly since?: string | null; readonly person?: Row };
@@ -154,11 +146,9 @@ describe('certified winners who take their seats', { timeout: TIMEOUT_MS }, () =
     expect(changed?.n).toBe(5);
   });
 
-  it('are known by a result of the same edition', async () => {
-    const rows = before();
-    // A new result is a change of its office too, so the edition brings those of the five alone.
-    const five = { ...rows, results: rowsOf(rows, 'results').slice(0, FIVE.length) };
-    expect(await holdsOf({ ...rows, results: [] }, seated(five, FIVE))).toEqual([]);
+  it('are the winners of an election at most a year before', async () => {
+    const rows = before({ election_date: '2026-01-15' });
+    expect(await holdsOf(rows, seated(rows, FIVE))).toEqual([]);
   });
 
   it('leave the other changed offices counted: four pass and five hold', async () => {
@@ -212,7 +202,7 @@ describe('a new holder who still counts', { timeout: TIMEOUT_MS }, () => {
   it('who won an election before the last one', async () => {
     const rows = before({ election_date: '2022-11-08' });
     const model = rowsOf(rows, 'results')[0] ?? {};
-    const last = NAMES.map((_, index) =>
+    const last = Array.from({ length: CONTESTED }, (_, index) =>
       contest(model, index + 1, {
         election_date: ELECTED_ON,
         candidates: [{ name: 'Fixture Other', party: null, votes: 9, winner: true }],
@@ -220,6 +210,18 @@ describe('a new holder who still counts', { timeout: TIMEOUT_MS }, () => {
     );
     const both = { ...rows, results: [...rowsOf(rows, 'results'), ...last] };
     expect(await holdsOf(both, seated(both, FIVE))).toEqual(HELD);
+  });
+
+  it('whose only result comes with the same edition', async () => {
+    // The holders of an edition are made from its results: a wrong one would vouch for itself.
+    const rows = before();
+    const five = { ...rows, results: rowsOf(rows, 'results').slice(0, FIVE.length) };
+    expect(await holdsOf({ ...rows, results: [] }, seated(five, FIVE))).toEqual(HELD);
+  });
+
+  it('who won an election more than a year before', async () => {
+    const rows = before({ election_date: '2026-01-14' });
+    expect(await holdsOf(rows, seated(rows, FIVE))).toEqual(HELD);
   });
 
   it('who comes to an office that loses more holders than it gains', async () => {
@@ -256,5 +258,116 @@ describe('a new holder who still counts', { timeout: TIMEOUT_MS }, () => {
     };
     // seated() drops both holders of a seat and names one.
     expect(await holdsOf(two, seated(two, FIVE))).toEqual(HELD);
+  });
+});
+
+describe('an office with a certified winner and another change', { timeout: TIMEOUT_MS }, () => {
+  const inFive = (row: Row): boolean => FIVE.some((n) => String(row.office_key) === seat(n));
+  const edit = (
+    rows: FixtureRows,
+    file: keyof FixtureRows,
+    which: (row: Row) => boolean,
+    change: (row: Row) => Row,
+  ): FixtureRows => ({
+    ...rows,
+    [file]: rowsOf(rows, file).map((row) => (which(row) ? { ...row, ...change(row) } : row)),
+  });
+
+  it('counts when the same fault multiplies its pay by ten: 50 of 200', async () => {
+    const fifty = Array.from({ length: 50 }, (_, i) => i + 1);
+    const rows = edit(
+      before({}, 200, 50),
+      'offices',
+      () => true,
+      () => ({ pay_annual_cents: 4_000_000 }),
+    );
+    const next = seated(rows, fifty);
+    const seats = new Set(fifty.map(seat));
+    const dear = edit(
+      next,
+      'offices',
+      (row) => seats.has(String(row.source_key)),
+      () => ({ pay_annual_cents: 40_000_000 }),
+    );
+    expect(await holdsOf(rows, dear)).toEqual(HELD);
+    // Without the fault the same fifty pass.
+    expect((await load('2027-01-15T13:00:00Z', next)).stats.holds).toEqual([]);
+  });
+
+  it.each<[string, (rows: FixtureRows) => FixtureRows]>([
+    [
+      'its election',
+      (rows) => edit(rows, 'elections', inFive, () => ({ turnout_class: 'presidential_general' })),
+    ],
+    [
+      'a filing track',
+      (rows) =>
+        edit(
+          rows,
+          'filing_tracks',
+          (row) => FIVE.some((n) => String(row.election_key).startsWith(`${seat(n)}|`)),
+          () => ({ fee_cents: 12_300 }),
+        ),
+    ],
+    ['a restated result', (rows) => edit(rows, 'results', inFive, () => ({ total_votes: 1_001 }))],
+    [
+      'a new result',
+      (rows) => {
+        const model = rowsOf(rows, 'results')[0] ?? {};
+        const older = FIVE.map((n) => contest(model, n, { election_date: '2022-11-08' }));
+        return { ...rows, results: [...rowsOf(rows, 'results'), ...older] };
+      },
+    ],
+  ])('counts: %s', async (_name, change) => {
+    const rows = before();
+    expect(await holdsOf(rows, seated(change(rows), FIVE))).toEqual(HELD);
+  });
+
+  /** `rows` with a second member, who stays, in each of the five offices, and `change` on them. */
+  function withStayer(rows: FixtureRows, change: Row = {}): FixtureRows {
+    const key = (n: number): string => rosterPersonKey(seat(n), 'fixture-stayer');
+    const person = rowsOf(rows, 'people')[0];
+    const holder = rowsOf(rows, 'officeholders')[0];
+    const since = change.since === undefined ? '2025-01-06' : (change.since as string | null);
+    return {
+      ...rows,
+      people: [
+        ...rowsOf(rows, 'people'),
+        ...FIVE.map((n) => ({
+          ...person,
+          source_key: key(n),
+          slug: `fixture-stayer-${String(n)}`,
+          name: `Fixture Stayer ${String(n)}`,
+          photo: null,
+          origin: { created_by: 'bundle', key: key(n), datasets: ['census-gus'] },
+        })),
+      ],
+      officeholders: [
+        ...rowsOf(rows, 'officeholders'),
+        ...FIVE.map((n) => ({
+          ...holder,
+          office_key: seat(n),
+          person_key: key(n),
+          term_end: '2029-01-01',
+          ...change,
+          source_key: officeholderKey(seat(n), key(n), since),
+          since,
+        })),
+      ],
+    };
+  }
+
+  it('passes beside a member who stays as they were', async () => {
+    const rows = before();
+    expect(await holdsOf(withStayer(rows), withStayer(seated(rows, FIVE)))).toEqual([]);
+  });
+
+  it.each<[string, Row]>([
+    ['the first day', { since: '2026-01-05' }],
+    ['the end of the term', { term_end: '2031-01-01' }],
+    ['the seat', { seat_label: 'Seat 2' }],
+  ])('counts when a member who stays changes: %s', async (_name, change) => {
+    const rows = before();
+    expect(await holdsOf(withStayer(rows), withStayer(seated(rows, FIVE), change))).toEqual(HELD);
   });
 });

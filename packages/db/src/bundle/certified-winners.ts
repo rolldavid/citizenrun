@@ -14,6 +14,9 @@ import { rowSuppressed } from './suppressions.ts';
 // The offices the hold on changed offices does not count (D-1135): on the day the winners of an
 // election take their seats, a fifth of a state's offices can rightly change at once.
 
+/** How long before a term begins the election that filled it can have been. */
+const ELECTED_WITHIN = '1 year';
+
 /** The elections that fill a seat; a primary names no holder and a retention no new one. */
 const SEATING_KINDS = ['general', 'general_runoff', 'special'] as const;
 
@@ -44,10 +47,12 @@ function isPerson(winner: string, holder: NewHolder, pairs: NicknamePairs): bool
 }
 
 /**
- * The live offices whose change is the start of a term: every holder the bundle newly seats there
- * began on or after the day the live edition was loaded, and by `today`, and is a certified winner of
- * the last election before that day; and the office loses no more holders than it gains. An office
- * with one new holder of another kind, or none, is counted like any other.
+ * The live offices whose holders change by the start of a term alone: every holder the bundle newly
+ * seats there began on or after the day the live edition was loaded, and by `today`, and is a
+ * certified winner of the last election in the year before that day; the office loses no more holders
+ * than it gains; and nothing changes for a member who stays, nor in the office's past holders. The
+ * results are the live ones: the holders of a bundle are made from its own, so a wrong one there
+ * would vouch for itself.
  */
 export async function certifiedTurnovers(
   db: Db | Tx,
@@ -56,19 +61,23 @@ export async function certifiedTurnovers(
 ): Promise<string[]> {
   const b = sql`${bundleId}::uuid`;
   const day = sql`${input.today}::date`;
-  // index: bundle_rows_key; data_bundles_loaded; officeholders_office; results_contest
+  // index: bundle_rows_key; data_bundles_loaded; officeholders_source_key_key; officeholders_office;
+  // results_contest
   const rows = await db.execute<NewHolder>(
     sql`with live as (
           select (max(loaded_at) at time zone ${input.zone})::date as day from data_bundles
           where kind = 'full' and loaded_at is not null and id <> ${b}),
-        held as materialized (
-          select h.data ->> 'office_key' as office_key, p.id as person_id, p.data as person,
-                 (h.data ->> 'since')::date as since
+        named as materialized (
+          select h.source_key, h.data ->> 'office_key' as office_key, p.id as person_id,
+                 p.data as person, h.data ->> 'seat_label' as seat_label,
+                 (h.data ->> 'since')::date as since, (h.data ->> 'until')::date as until,
+                 (h.data ->> 'term_end')::date as term_end
           from staging.bundle_rows h
           left join staging.bundle_rows p on p.bundle_id = ${b} and p.file = 'people'
                                          and p.source_key = h.data ->> 'person_key'
-          where h.bundle_id = ${b} and h.file = 'officeholders' and h.data ->> 'until' is null
+          where h.bundle_id = ${b} and h.file = 'officeholders'
             and not ${rowSuppressed('officeholders', sql`h.source_key`)}),
+        held as (select * from named where until is null),
         seated as materialized (
           select o.source_key as office_key, l.person_id
           from officeholders l join offices o on o.id = l.office_id
@@ -77,34 +86,47 @@ export async function certifiedTurnovers(
           select h.* from held h
           where not exists (select 1 from seated s
                             where s.office_key = h.office_key and s.person_id = h.person_id)),
-        gone as (
-          select s.office_key, count(*) as n from seated s
+        gone as materialized (
+          select s.office_key, s.person_id from seated s
           where not exists (select 1 from held h
-                            where h.office_key = s.office_key and h.person_id = s.person_id)
-          group by 1),
+                            where h.office_key = s.office_key and h.person_id = s.person_id)),
         turned as materialized (
           select f.office_key
-          from fresh f cross join live left join gone g on g.office_key = f.office_key
-          group by f.office_key, g.n
+          from fresh f cross join live
+          group by f.office_key
           having bool_and(coalesce(f.since >= live.day and f.since <= ${day}, false))
-             and count(*) >= coalesce(g.n, 0)),
-        contests as materialized (
-          select r.data ->> 'office_key' as office_key, (r.data ->> 'election_date')::date as held_on,
-                 (r.data ->> 'certified')::boolean as certified, r.data -> 'candidates' as candidates
-          from staging.bundle_rows r join turned t on t.office_key = r.data ->> 'office_key'
-          where r.bundle_id = ${b} and r.file = 'results'
-            and r.data ->> 'kind' in ${[...SEATING_KINDS]}
+             and count(*) >= (select count(*) from gone g where g.office_key = f.office_key)),
+        others as (   -- a holder row that changes and is neither an arrival nor a departure
+          select t.office_key
+          from turned t join named h on h.office_key = t.office_key
+          left join officeholders l on l.source_key = h.source_key
+          where (l.id is null
+                 or (l.seat_label, l.since, l.until, l.term_end)
+                    is distinct from (h.seat_label, h.since, h.until, h.term_end))
+            and not (h.until is null
+                     and exists (select 1 from fresh f
+                                 where f.office_key = h.office_key and f.person_id = h.person_id))
+            and not (l.id is not null and l.until is null
+                     and exists (select 1 from gone g
+                                 where g.office_key = h.office_key and g.person_id = l.person_id))
           union all
-          select t.office_key, r.election_date, r.certified, r.candidates
+          select t.office_key
+          from turned t join offices o on o.source_key = t.office_key
+          join officeholders l on l.office_id = o.id
+          where not exists (select 1 from named h where h.source_key = l.source_key)
+            and not (l.until is null
+                     and exists (select 1 from gone g
+                                 where g.office_key = t.office_key and g.person_id = l.person_id))),
+        contests as materialized (
+          select t.office_key, r.election_date as held_on, r.certified, r.candidates
           from results r join offices o on o.id = r.office_id
           join turned t on t.office_key = o.source_key
-          where r.kind in ${[...SEATING_KINDS]}
-            and not exists (select 1 from staging.bundle_rows s
-                            where s.bundle_id = ${b} and s.file = 'results'
-                              and s.source_key = r.source_key)),
+          where r.kind in ${[...SEATING_KINDS]}),
         last_contest as (
           select f.office_key, f.person_id, max(c.held_on) as held_on
-          from fresh f join contests c on c.office_key = f.office_key and c.held_on <= f.since
+          from fresh f join contests c on c.office_key = f.office_key
+                                      and c.held_on between f.since - ${ELECTED_WITHIN}::interval
+                                                        and f.since
           group by 1, 2)
         select o.id as office_id, f.person ->> 'first_name' as first_name,
                f.person ->> 'middle_name' as middle_name, f.person ->> 'last_name' as last_name,
@@ -118,7 +140,8 @@ export async function certifiedTurnovers(
                   and c.certified and (e ->> 'winner')::boolean) as winners
         from turned t
         join fresh f on f.office_key = t.office_key
-        join offices o on o.source_key = t.office_key`,
+        join offices o on o.source_key = t.office_key
+        where t.office_key not in (select x.office_key from others x)`,
     'objects',
   );
   if (rows.length === 0) {
