@@ -17,8 +17,10 @@ import {
   followRow,
   governmentEndsRow,
   helpOfferRow,
+  holderChangedRow,
   likeRow,
   repostRow,
+  resultCertifiedRow,
   newFilingRow,
   newMoneyRow,
   newRegistrationRow,
@@ -602,6 +604,7 @@ describe('social notification builders', () => {
         'follow',
         'government_ends',
         'help_offer',
+        'holder_changed',
         'like',
         'new_filing',
         'new_money',
@@ -611,6 +614,7 @@ describe('social notification builders', () => {
         'reply',
         'report_outcome',
         'repost',
+        'result_certified',
         'tag',
       ].sort(),
     );
@@ -681,6 +685,55 @@ describe('social notification builders', () => {
     expect(newMoneyRow({ ...input, scope: 'NC' }).target).toMatchObject({ scope: 'NC' });
     expect(() => newMoneyRow({ ...input, scope: 'nc' })).toThrow();
     expect(() => newMoneyRow({ ...input, cycle: 1900 })).toThrow();
+  });
+});
+
+describe('the news of a full load', () => {
+  it('results are one row per office and election day, whatever load brings them', () => {
+    const input = { officeId: OFFICE, electionDate: '2026-11-03', bundleId: BUNDLE };
+    expect(resultCertifiedRow(input)).toEqual({
+      type: 'result_certified',
+      actorId: null,
+      target: { type: 'office', id: OFFICE, election_date: '2026-11-03', bundle_id: BUNDLE },
+      groupKey: null,
+      dedupeKey: `result_certified:${OFFICE}:2026-11-03`,
+      pinned: false,
+    });
+    const later = resultCertifiedRow({ ...input, bundleId: SUBJECT });
+    expect(later.dedupeKey).toBe(resultCertifiedRow(input).dedupeKey);
+    expect(resultCertifiedRow({ ...input, electionDate: '2026-12-01' }).dedupeKey).not.toBe(
+      later.dedupeKey,
+    );
+    expect(() => resultCertifiedRow({ ...input, electionDate: 'soon' })).toThrow();
+  });
+
+  it('a new holder is one row per office and person', () => {
+    const input = {
+      officeId: OFFICE,
+      personId: SUBJECT,
+      since: '2026-12-07',
+      moreCount: 0,
+      bundleId: BUNDLE,
+    };
+    expect(holderChangedRow(input)).toEqual({
+      type: 'holder_changed',
+      actorId: null,
+      target: {
+        type: 'office',
+        id: OFFICE,
+        person_id: SUBJECT,
+        since: '2026-12-07',
+        more_count: 0,
+        bundle_id: BUNDLE,
+      },
+      groupKey: null,
+      dedupeKey: `holder_changed:${OFFICE}:${SUBJECT}`,
+      pinned: false,
+    });
+    expect(holderChangedRow({ ...input, since: '2026-12-08' }).dedupeKey).toBe(
+      holderChangedRow(input).dedupeKey,
+    );
+    expect(() => holderChangedRow({ ...input, moreCount: -1 })).toThrow();
   });
 });
 

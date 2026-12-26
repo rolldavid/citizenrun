@@ -43,6 +43,32 @@ function commentShown(viewerId: string): SQL {
       and (${visibleComment(viewerId, lstC, lstCu)} or ${ownComment(viewerId, lstC)}))`;
 }
 
+/** The office still has a certified result of the target's election day: an undone load takes it away. */
+function resultStands(): SQL {
+  // index: results_contest_key
+  return sql`exists (select 1 from results lst_r
+    where lst_r.office_id = ${targetId('id')} and lst_r.certified
+      and lst_r.election_date::text = n.target ->> 'election_date')`;
+}
+
+/**
+ * The office still has a holder row of the target's person, or of whom they were merged into, whose
+ * first day is not one long before the notice: a day corrected to years ago was no news.
+ */
+function holderStands(): SQL {
+  // index: people_pkey, officeholders_person
+  return sql`exists (
+    with recursive lst_holder(id, merged_into, hops) as (
+      select p.id, p.merged_into, 0 from people p where p.id = ${targetId('person_id')}
+      union all
+      select p.id, p.merged_into, c.hops + 1 from lst_holder c join people p on p.id = c.merged_into
+      where c.hops < ${sql.raw(String(MAX_MERGE_HOPS))}
+    )
+    select 1 from lst_holder c join officeholders lst_h on lst_h.person_id = c.id
+    where lst_h.office_id = ${targetId('id')}
+      and (lst_h.since is null or lst_h.since >= (n.created_at - interval '90 days')::date))`;
+}
+
 function officeLive(id: SQL): SQL {
   return sql`exists (select 1 from offices lst_o where lst_o.id = ${id} and lst_o.retired_at is null)`;
 }
@@ -69,7 +95,7 @@ function personLive(id: SQL): SQL {
  */
 export function listedNotificationSql(viewerId: string): SQL {
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
-  // declarations_pkey, candidacies_pkey, jurisdictions_pkey
+  // declarations_pkey, candidacies_pkey, jurisdictions_pkey, results_contest_key, officeholders_person
   return sql`(n.type <> 'admin_alert'
     and (n.actor_id is null
          or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')
@@ -91,6 +117,11 @@ export function listedNotificationSql(viewerId: string): SQL {
                        and (${governmentEndSourceSql('lst_j')}) is not null)
       when n.type in ('new_filing', 'new_vote', 'new_money')
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+      when n.type = 'result_certified'
+        then ${officeLive(targetId('id'))} and ${resultStands()}
+      when n.type = 'holder_changed'
+        then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+          and ${holderStands()}
       when n.type = 'claim_prompt'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('id'))}
       when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}

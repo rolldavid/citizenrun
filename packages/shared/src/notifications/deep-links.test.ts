@@ -50,6 +50,11 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
   },
   { input: { type: 'new_vote', personSlug: PERSON }, path: '/c/fixture-person-1/record' },
   { input: { type: 'new_money', personSlug: PERSON }, path: '/c/fixture-person-1/funding' },
+  {
+    input: { type: 'result_certified', officeSlug: OFFICE },
+    path: `/office/${OFFICE}?section=results`,
+  },
+  { input: { type: 'holder_changed', officeSlug: OFFICE }, path: `/office/${OFFICE}` },
   { input: { type: 'report_outcome' }, path: '/activity' },
   { input: { type: 'admin_alert' }, path: '/admin/queue' },
   {
