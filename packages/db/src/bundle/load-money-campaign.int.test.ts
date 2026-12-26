@@ -400,6 +400,48 @@ describe("the winners' median spending", () => {
     ]);
   });
 
+  it('a benchmark with a winner whose filing is not known yet waits, and one with an unknown winner is refused', async () => {
+    const later = 'filing:zz-fixture-later';
+    const pending = personCycleKey({ personKey: later, scope: 'federal', cycle: 2026 });
+    const known = benchmark({});
+    const rows = (winners: string[]): MoneyFixtureRows => {
+      const base = withCampaign();
+      const waits = benchmark({
+        source_key: 'federal|us-house|US|2026',
+        state: null,
+        group_level: 'national',
+        sample: winners.length,
+        winner_person_cycles: [...winners].sort(),
+      });
+      return {
+        ...base,
+        money_person_cycles: [
+          ...(base.money_person_cycles ?? []),
+          personCycle(later, 2026, { linked_committees: [] }),
+        ],
+        money_win_benchmarks: [known, waits],
+      };
+    };
+    const winners = known.winner_person_cycles as string[];
+    const result = await load(rows([...winners, pending]));
+    expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([]);
+    expect(result.status).toBe('loaded');
+    // The person cycle and the national benchmark; the state's own names no pending winner.
+    expect(result.stats.pending_filings).toBe(2);
+    expect((await rowsOf('money_win_benchmarks')).map((row) => row.source_key)).toEqual([
+      known.source_key,
+    ]);
+
+    const nobody = personCycleKey({
+      personKey: 'filing:zz-fixture-none',
+      scope: 'federal',
+      cycle: 2026,
+    });
+    expect(await refused(rows([...winners, nobody]), 'money_gate_17')).toContain(
+      'a winner is no staged person cycle',
+    );
+  });
+
   it('a sample that is not the number of them fails money_gate_17', async () => {
     const detail = await refused(
       { ...withCampaign(), money_win_benchmarks: [benchmark({ spent_sample: 2 })] },

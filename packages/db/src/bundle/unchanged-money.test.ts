@@ -32,7 +32,12 @@ describe('moneyFilesToRead', () => {
     expect(read('money_receipts')).toContain('money_comparisons');
     expect(read('money_person_cycles')).toContain('money_win_benchmarks');
     expect(read('finance_filer_links')).toEqual(
-      expect.arrayContaining(['money_receipts', 'money_person_cycles', 'money_spending_lines']),
+      expect.arrayContaining([
+        'money_receipts',
+        'money_person_cycles',
+        'money_comparisons',
+        'money_spending_lines',
+      ]),
     );
     expect(read('donor_categories')).toContain('money_category_breakdowns');
   });

@@ -27,6 +27,7 @@ import {
   FIXTURE_GIVER,
   TOTALS_AGREE,
   campaignLink,
+  personCycle,
   spendingRows,
   topicBundle,
   topicChecks,
@@ -550,6 +551,30 @@ describe('what waits is read again', () => {
       expect(leftOut(await loaded(rows))).toEqual(expect.arrayContaining(Object.keys(campaign)));
     },
   );
+
+  it('the benchmark of a winner whose filing was not known', { timeout: TIMEOUT }, async () => {
+    const filingKey = 'ZZ|fixture-src|2026-11-03|fixture office|Fixture Person';
+    const personKey = `filing:${filingKey}`;
+    const rows = everyFile();
+    rows.finance_filer_links.push(campaignLink(personKey, 'C99999830', 2026));
+    rows.money_person_cycles.push(personCycle(personKey, 2026, { linked_committees: [] }));
+    rows.money_win_benchmarks = rows.money_win_benchmarks.map((row) => ({
+      ...row,
+      sample: 3,
+      winner_person_cycles: [
+        ...(row.winner_person_cycles as string[]),
+        personCycleKey({ personKey, scope: 'federal', cycle: 2026 }),
+      ].sort(),
+    }));
+    const first = await loaded(rows);
+    expect(first.stats.pending_filings).toBe(3);
+    expect(first.stats.counts.money_win_benchmarks?.inserted).toBe(0);
+    await insertCandidacyFiling(db, { filingKey });
+    const next = await loaded(rows);
+    expect(next.stats.pending_filings).toBe(0);
+    expect(next.stats.counts.money_win_benchmarks?.inserted).toBe(1);
+    expect(leftOut(await loaded(rows))).toContain('money_win_benchmarks');
+  });
 
   it('the coverage a race held back', { timeout: TIMEOUT }, async () => {
     const coverage = async (): Promise<string | undefined> => {

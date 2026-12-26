@@ -140,8 +140,9 @@ export const OWN_FILER_ID = (row: SQL): SQL =>
  * Deletes from staging the rows of PERSON_KEY_FILES whose person key is pending; every staged receipt
  * that has a matching staged link and whose matching links are all pending; and every spending line,
  * with its payees, and every report whose filer has an own-campaign link in the period, all of them
- * pending. A row with no such link stays, for the gates to refuse. The links are read before they are
- * deleted. Returns how many rows were skipped.
+ * pending. A row with no such link stays, for the gates to refuse. A win benchmark goes with a staged
+ * person cycle of a pending winner. The links and cycles are read before they are deleted. Returns how
+ * many rows were skipped.
  */
 export async function skipPendingRows(
   db: Db | Tx,
@@ -209,11 +210,20 @@ export async function skipPendingRows(
       sql`select p.line from ${staged(bundleId, 'money_spending_payees')} p
           join skip_spending l on l.source_key = p.data ->> 'line_source_key'`,
     );
+    await makeSet(
+      tx,
+      'skip_benchmarks',
+      sql`select distinct b.line from ${staged(bundleId, 'money_win_benchmarks')} b
+          cross join lateral jsonb_array_elements_text(b.data -> 'winner_person_cycles') as w(key)
+          join ${staged(bundleId, 'money_person_cycles')} p on p.source_key = w.key
+          where (p.data ->> 'person_key') = any(${keys}::text[])`,
+    );
     const campaigns =
       (await skip('money_receipts', 'skip_receipts')) +
       (await skip('money_spending_payees', 'skip_payees')) +
       (await skip('money_spending_lines', 'skip_spending')) +
-      (await skip('money_reports', 'skip_reports'));
+      (await skip('money_reports', 'skip_reports')) +
+      (await skip('money_win_benchmarks', 'skip_benchmarks'));
     const [people] = await tx.execute<{ n: number }>(
       sql`with gone as (
             delete from staging.money_records_rows s

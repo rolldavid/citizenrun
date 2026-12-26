@@ -58,7 +58,7 @@ const ALWAYS_READ = [
 /**
  * Their rows wait while a person key is not known yet, their own or that of their filer's links, so the
  * same file can give more rows later. The receipts and the reports wait too and are read with the links,
- * the payees with their lines.
+ * the payees with their lines, the benchmarks with the person cycles.
  */
 const WAITING_FILES = [
   'finance_filer_links',
