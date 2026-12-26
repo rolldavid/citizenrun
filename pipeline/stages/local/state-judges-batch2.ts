@@ -43,6 +43,10 @@ import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appell
 import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
 import { IL_APPELLATE_JUDGES } from '../../sources/state-local-rosters/il-appellate-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
+import {
+  IL_SBE_OFFICIALS,
+  ilJudicialTermBoundary,
+} from '../../sources/state-local-rosters/il-sbe-officials.ts';
 import { IL_SUPREME_COURT } from '../../sources/state-local-rosters/il-supreme-court.ts';
 import { IN_COURTS_JUDGES } from '../../sources/state-local-rosters/in-courts-judges.ts';
 import { KY_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ky-appellate-judges.ts';
@@ -108,7 +112,12 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   ],
   GA: [GA_APPELLATE_JUDGES.key],
   ID: [ID_TRIAL_JUDGES.key],
-  IL: [IL_SUPREME_COURT.key, IL_APPELLATE_JUDGES.key, IL_COOK_CIRCUIT_JUDGES.key],
+  IL: [
+    IL_SUPREME_COURT.key,
+    IL_APPELLATE_JUDGES.key,
+    IL_COOK_CIRCUIT_JUDGES.key,
+    IL_SBE_OFFICIALS.key,
+  ],
   IN: [IN_COURTS_JUDGES.key],
   KY: [KY_APPELLATE_JUDGES.key],
   MD: [MD_MSA_CIRCUIT_JUDGES.key, MD_MSA_APPELLATE_JUDGES.key],
@@ -125,7 +134,16 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   WI: [WI_APPEALS_JUDGES.key],
 };
 
-const ALL_BATCH2_KEYS: ReadonlySet<string> = new Set(Object.values(BATCH2_KEYS_BY_STATE).flat());
+// Mixed-book directories (such as IL SBE party/county/judicial books) must NOT be excluded from
+// the general local-officials loop by `isStateJudgeBatch2Directory`, because their non-judicial
+// rows are placed there while their judicial rows are placed here.
+const MIXED_BATCH2_KEYS: ReadonlySet<string> = new Set([IL_SBE_OFFICIALS.key]);
+
+const ALL_BATCH2_KEYS: ReadonlySet<string> = new Set(
+  Object.values(BATCH2_KEYS_BY_STATE)
+    .flat()
+    .filter((key) => !MIXED_BATCH2_KEYS.has(key)),
+);
 
 const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'state-appellate-judge',
@@ -158,7 +176,49 @@ function normalizedBatch2StateTitle(state: string, title: string): string {
       '$1, Supreme Court Judicial District $2',
     );
   }
+  if (state === 'IL') {
+    return title.replace(
+      /\bTwenty-(First|Second|Third|Fourth)\b/u,
+      (_, second: string) => `Twenty-${second.toLowerCase()}`,
+    );
+  }
   return title;
+}
+
+function normalizedBatch2CountyTitle(state: string, title: string): string {
+  if (state === 'IL') {
+    const legacyResident =
+      /^Resident Circuit Judge, ([A-Za-z-]+) Judicial Circuit, ([A-Za-z.' -]+ County)$/u.exec(
+        title,
+      );
+    if (legacyResident?.[1] && legacyResident[2]) {
+      const ord = legacyResident[1].replace(
+        /^Twenty-(First|Second|Third|Fourth)$/iu,
+        (_, second: string) => `Twenty-${second.toLowerCase()}`,
+      );
+      return `${legacyResident[2]} Resident Circuit Judge, ${ord} Circuit`;
+    }
+    return title.replace(
+      /\bTwenty-(First|Second|Third|Fourth)\b/u,
+      (_, second: string) => `Twenty-${second.toLowerCase()}`,
+    );
+  }
+  return title;
+}
+
+function isExpiredJudicialTerm(
+  directory: string,
+  termEnd: string | null | undefined,
+  todayIso: string,
+): boolean {
+  if (!termEnd) return false;
+  const iso = fullIsoDate(termEnd);
+  if (iso !== null) return iso <= todayIso;
+  if (directory === IL_SBE_OFFICIALS.key && /^\d{4}$/u.test(termEnd.trim())) {
+    const year = Number.parseInt(termEnd.trim(), 10);
+    return ilJudicialTermBoundary(year) <= todayIso;
+  }
+  return false;
 }
 
 export type StateJudgesBatch2Input = {
@@ -242,6 +302,7 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
   }
 
   const { payload } = read;
+  const todayIso = now.toISOString().slice(0, 10);
   const out: RosterHolding[] = [];
   const placedOffices = new Set<string>();
 
@@ -257,9 +318,13 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
 
     for (const row of payload.rows) {
       if (row.directory !== key || !row.office_title || !row.name) continue;
+      if (isExpiredJudicialTerm(row.directory, row.term_end, todayIso)) continue;
       const candidates =
         row.unit_kind === 'county'
-          ? countyOfficesByKey.get(`${row.unit_name}|${row.office_title}`)
+          ? (countyOfficesByKey.get(`${row.unit_name}|${row.office_title}`) ??
+            countyOfficesByKey.get(
+              `${row.unit_name}|${normalizedBatch2CountyTitle(read.state, row.office_title)}`,
+            ))
           : row.unit_kind === 'city'
             ? cityOfficesByKey.get(`${directoryPlaceKey(row.unit_name)}|${row.office_title}`)
             : row.unit_kind === null
