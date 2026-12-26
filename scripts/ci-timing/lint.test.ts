@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CONCURRENCY,
+  SOLO_HEAP,
   WORKER_HEAP,
   bucketOwnsPath,
   cacheFileFor,
@@ -110,9 +111,13 @@ describe('cached parallel lint runner', () => {
       ]);
       expect(CONCURRENCY).toBe(2);
       expect(WORKER_HEAP).toBe('--max-old-space-size=6144');
+      expect(SOLO_HEAP).toBe('--max-old-space-size=10240');
       expect(eslintWorkerEnv({ NODE_OPTIONS: '--max-old-space-size=7168' })['NODE_OPTIONS']).toBe(
         '--max-old-space-size=7168 --max-old-space-size=6144',
       );
+      expect(
+        eslintWorkerEnv({ NODE_OPTIONS: '--max-old-space-size=7168' }, SOLO_HEAP)['NODE_OPTIONS'],
+      ).toBe('--max-old-space-size=7168 --max-old-space-size=10240');
       expect(eslintWorkerEnv({})['NODE_OPTIONS']).toBe('--max-old-space-size=6144');
     });
   });
@@ -306,6 +311,37 @@ describe('cached parallel lint runner', () => {
       expect(stdout).toContain('packages/shared/a.ts:1:1 error\n');
       expect(stdout).not.toContain('ok noise\n');
       expect(stderr).toEqual(['lint failed\n']);
+    });
+
+    it('runs the wide root bucket solo after parallel buckets finish', async () => {
+      const steps = parseLintScript(
+        'eslint apps/mobile --max-warnings 0 && eslint packages --max-warnings 0 && eslint . --ignore-pattern apps/mobile/** --max-warnings 0 && prettier --check .',
+      );
+      let active = 0;
+      let rootActiveAtStart = 0;
+      const finished: string[] = [];
+      const code = await runLintSteps({
+        steps: steps ?? [],
+        cacheDir: '/tmp/lint-cache',
+        root: ROOT,
+        env: {},
+        concurrency: 2,
+        execStep: async (step) => {
+          active += 1;
+          if (step.slug === 'root') {
+            rootActiveAtStart = active;
+          }
+          await new Promise((done) => setTimeout(done, 10));
+          finished.push(step.slug);
+          active -= 1;
+          return { code: 0, stdout: '', stderr: '' };
+        },
+        writeStdout: () => undefined,
+        writeStderr: () => undefined,
+      });
+      expect(code).toBe(0);
+      expect(rootActiveAtStart).toBe(1);
+      expect(finished[finished.length - 1]).toBe('root');
     });
 
     it('returns 0 when every step passes', async () => {

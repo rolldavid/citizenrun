@@ -18,8 +18,11 @@ import { repoRoot } from '../lib/repo-root.ts';
 /** Parallel worker limit so two ESLint processes fit comfortably inside a 16 GiB runner. */
 export const CONCURRENCY = 2;
 
-/** Per-worker V8 heap cap applied to ESLint workers, overriding any larger job-level setting. */
+/** Per-worker V8 heap cap applied to parallel ESLint workers, overriding any larger job-level setting. */
 export const WORKER_HEAP = '--max-old-space-size=6144';
+
+/** V8 heap cap for the wide `root` ESLint bucket, which runs solo after parallel workers finish. */
+export const SOLO_HEAP = '--max-old-space-size=10240';
 
 /** Metadata file stored inside the cache folder recording the commit SHA that populated it. */
 export const CACHE_META_FILE = 'cache-meta.json';
@@ -241,9 +244,12 @@ export function stepCommandArgs(step: LintStep, cacheDir: string): string[] {
   ];
 }
 
-/** Environment for an ESLint worker: appends WORKER_HEAP after existing NODE_OPTIONS so it wins. */
-export function eslintWorkerEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return { ...env, NODE_OPTIONS: `${env['NODE_OPTIONS'] ?? ''} ${WORKER_HEAP}`.trim() };
+/** Environment for an ESLint worker: appends `heap` after existing NODE_OPTIONS so it wins. */
+export function eslintWorkerEnv(
+  env: NodeJS.ProcessEnv,
+  heap: string = WORKER_HEAP,
+): NodeJS.ProcessEnv {
+  return { ...env, NODE_OPTIONS: `${env['NODE_OPTIONS'] ?? ''} ${heap}`.trim() };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -510,34 +516,49 @@ export async function runLintSteps(options: {
     ((step: LintStep) =>
       run('pnpm', stepCommandArgs(step, cacheDir), {
         cwd: root,
-        env: step.kind === 'eslint' ? eslintWorkerEnv(env) : env,
+        env:
+          step.kind === 'eslint'
+            ? eslintWorkerEnv(env, step.slug === 'root' ? SOLO_HEAP : WORKER_HEAP)
+            : env,
       }));
 
-  // Run Prettier first alongside the first ESLint bucket so fast formatting errors surface early.
-  const queue: LintStep[] = [
+  // Run Prettier first alongside the bounded ESLint buckets; run the wide `root` bucket solo
+  // afterward so it can use SOLO_HEAP without competing with a second ESLint worker.
+  const parallelQueue: LintStep[] = [
     ...steps.filter((step) => step.kind === 'prettier'),
-    ...steps.filter((step) => step.kind === 'eslint'),
+    ...steps.filter((step) => step.kind === 'eslint' && step.slug !== 'root'),
   ];
+  const soloQueue: LintStep[] = steps.filter(
+    (step) => step.kind === 'eslint' && step.slug === 'root',
+  );
   let failed = 0;
-  const worker = async (): Promise<void> => {
-    for (let step = queue.shift(); step !== undefined; step = queue.shift()) {
-      const started = performance.now();
-      const result = await execStep(step);
-      const seconds = ((performance.now() - started) / 1000).toFixed(1);
-      writeStdout(`${step.slug}: ${result.code === 0 ? 'ok' : 'failed'} ${seconds}s\n`);
-      if (result.code !== 0) {
-        failed += 1;
-        if (result.stdout !== '') {
-          writeStdout(result.stdout);
-        }
-        if (result.stderr !== '') {
-          writeStderr(result.stderr);
-        }
+  const runOne = async (step: LintStep): Promise<void> => {
+    const started = performance.now();
+    const result = await execStep(step);
+    const seconds = ((performance.now() - started) / 1000).toFixed(1);
+    writeStdout(`${step.slug}: ${result.code === 0 ? 'ok' : 'failed'} ${seconds}s\n`);
+    if (result.code !== 0) {
+      failed += 1;
+      if (result.stdout !== '') {
+        writeStdout(result.stdout);
+      }
+      if (result.stderr !== '') {
+        writeStderr(result.stderr);
       }
     }
   };
-  const workers = Math.max(1, Math.min(concurrency, queue.length));
-  await Promise.all(Array.from({ length: workers }, worker));
+  const worker = async (): Promise<void> => {
+    for (let step = parallelQueue.shift(); step !== undefined; step = parallelQueue.shift()) {
+      await runOne(step);
+    }
+  };
+  const workers = Math.max(1, Math.min(concurrency, parallelQueue.length));
+  if (parallelQueue.length > 0) {
+    await Promise.all(Array.from({ length: workers }, worker));
+  }
+  for (const step of soloQueue) {
+    await runOne(step);
+  }
   return failed === 0 ? 0 : 1;
 }
 
