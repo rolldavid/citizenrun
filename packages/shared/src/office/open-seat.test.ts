@@ -12,6 +12,7 @@ const SINGLE: OpenSeatOffice = {
   vacantSeatsUpNext: null,
   endedOn: null,
   lastChoice: null,
+  termsBegan: null,
   nextChoice: null,
   leftOn: null,
 };
@@ -34,6 +35,7 @@ const VACANT: OpenSeatOffice = {
   ...BODY,
   vacantSeatsUpNext: 1,
   lastChoice: '2026-11-03',
+  termsBegan: '2027-01-04',
   leftOn: '2027-02-01',
 };
 
@@ -60,7 +62,7 @@ describe('openSeatOf', () => {
 
 describe('a vote that chose who follows', () => {
   const LAST = '2026-11-03';
-  const VOTED: OpenSeatOffice = { ...SINGLE, lastChoice: LAST };
+  const VOTED: OpenSeatOffice = { ...SINGLE, lastChoice: LAST, termsBegan: '2027-01-04' };
   const reason = (office: Partial<OpenSeatOffice>, holder: Partial<OpenSeatHolder>) =>
     openSeatOf({ ...VOTED, ...office }, [{ ...LIMITED, termEnd: null, ...holder }], TODAY);
 
@@ -151,7 +153,7 @@ describe('choicesOf', () => {
       kind,
       electsOutright,
     });
-    expect(choicesOf([], TODAY)).toEqual({ lastChoice: null, nextChoice: null });
+    expect(choicesOf([], TODAY)).toEqual({ lastChoice: null, termsBegan: null, nextChoice: null });
     expect(
       choicesOf(
         [
@@ -166,11 +168,16 @@ describe('choicesOf', () => {
         ],
         TODAY,
       ),
-    ).toEqual({ lastChoice: '2026-11-03', nextChoice: { day: TODAY, special: true } });
+    ).toEqual({
+      lastChoice: '2026-11-03',
+      termsBegan: null,
+      nextChoice: { day: TODAY, special: true },
+    });
     expect(
       choicesOf([vote('2026-12-01', 'primary', true), vote('2027-04-01', 'primary', true)], TODAY),
     ).toEqual({
       lastChoice: '2026-12-01',
+      termsBegan: null,
       nextChoice: { day: '2027-04-01', special: false },
     });
     expect(choicesOf([vote('2026-12-05', 'general_runoff')], TODAY).lastChoice).toBe('2026-12-05');

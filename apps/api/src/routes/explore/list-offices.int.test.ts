@@ -1089,7 +1089,7 @@ describe('GET /v1/offices openSeat', () => {
     /** Someone left the office in the term the last vote filled. */
     const fellEmpty = async (officeId: string) => {
       await insertElection(db, { officeId, electionDate: '2024-11-05' });
-      await insertOfficeholder(db, { officeId, until: '2025-06-01' });
+      await insertOfficeholder(db, { officeId, until: '2025-12-01' });
     };
     const vacant = await office('Fixture Harbor Seat 1', { bodySize: 5, vacantSeatsUpNext: 1 });
     await fellEmpty(vacant.id);

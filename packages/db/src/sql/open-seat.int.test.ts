@@ -74,9 +74,17 @@ async function world(db: Db): Promise<World> {
   // The vote that filled every seat, and the end of the term it filled them for.
   const LAST = '2026-11-03';
   const termEnd = '2028-12-31';
+  /** What a result of that vote says of the first day of its terms, as the law has it. */
+  const cited = {
+    kind: 'general',
+    electionDate: LAST,
+    takesOfficeOn: '2027-01-04',
+    takesOfficeBasis: 'cited_term_start',
+  } as const;
   /** The office's vote was held, and someone left in the term it filled. */
   const fellEmpty = async (officeId: string) => {
     await insertElection(db, { officeId, electionDate: LAST });
+    await insertResult(db, { ...cited, officeId });
     await insertOfficeholder(db, { officeId, until: '2027-02-01' });
   };
 
@@ -201,7 +209,7 @@ async function world(db: Db): Promise<World> {
         ...winners.map((each) => ({ name: each, party: null, votes: 60, winner: true })),
         { name: 'PAT OTHER', party: null, votes: 40, winner: false },
       ];
-      await insertResult(db, { officeId: id, kind: 'general', electionDate: LAST, candidates });
+      await insertResult(db, { ...cited, officeId: id, candidates });
     }
   };
   const held = { electionDate: LAST };
@@ -217,9 +225,9 @@ async function world(db: Db): Promise<World> {
   });
   await voted('sat through a vote of long ago', null, [{ electionDate: '2020-11-03' }, next], sat);
   await voted('first day not known', null, [held], {});
-  await voted('came after the turnover', 'term_limited', [held, next], {
-    since: '2027-02-01',
-  });
+  const late = { since: '2027-02-01' };
+  await voted('came after the turnover', 'term_limited', [held, next], late, []);
+  await voted('came then, the turnover not known', null, [held, next], late);
   await voted('came on its day', null, [held, next], { since: LAST });
   await voted('returned by it', 'term_limited', [held, next], sat, ['TIM A FIXTURE']);
   await voted('its result only, another won', null, [], serving, ['PAT FIXTURE']);
@@ -271,10 +279,13 @@ async function world(db: Db): Promise<World> {
     const id = await office(name, reason, { ...body, vacantSeatsUpNext: 1 });
     for (const vote of votes) await insertElection(db, { ...vote, officeId: id });
     if (until !== null) await insertOfficeholder(db, { officeId: id, until });
+    return id;
   };
   await emptied('vacant, filled by the vote', null, [held, next]);
   await emptied('vacant before the vote', null, [held, next], '2026-08-01');
-  await emptied('vacant since', 'vacant', [held, next], '2027-02-01');
+  const since = await emptied('vacant since', 'vacant', [held, next], '2027-02-01');
+  await insertResult(db, { ...cited, officeId: since });
+  await emptied('vacant then, the turnover not known', null, [held, next], '2027-02-01');
   await emptied('vacant, special to come', 'vacant', [
     held,
     { electionDate: '2027-05-04', kind: 'special' },
@@ -317,9 +328,9 @@ describe('the open-seat rule', () => {
     const { offices } = await world(db);
     const { rows } = await db.execute<{
       id: string;
-      office: Omit<OpenSeatOffice, 'lastChoice' | 'nextChoice'>;
+      office: Omit<OpenSeatOffice, 'lastChoice' | 'termsBegan' | 'nextChoice'>;
       votes: Vote[];
-      winners: { day: string; names: string[] } | null;
+      winners: { day: string; names: string[] | null } | null;
       holders: (Omit<OpenSeatHolder, 'wonLastChoice'> & { name: string; mark: string | null })[];
     }>(sql`
       select o.id,
@@ -327,14 +338,16 @@ describe('the open-seat rule', () => {
                                'vacantSeatsUpNext', o.vacant_seats_up_next, 'endedOn', j.ended_on,
                                'leftOn', (select max(l.until) from officeholders l
                                           where l.office_id = o.id)) as office,
-             coalesce((select json_agg(v) from (
-                         select e.election_date as "electionDate", e.kind,
-                                e.elects_outright as "electsOutright"
+             coalesce((select json_agg(v.v) from (
+                         select json_build_object('electionDate', e.election_date, 'kind', e.kind,
+                                                  'electsOutright', e.elects_outright) as v
                          from elections e
                          where e.office_id = o.id
                            and (e.retired_at is null or e.retired_at >= e.election_date)
                          union all
-                         select r.election_date, r.kind, null from results r
+                         select json_build_object('electionDate', r.election_date, 'kind', r.kind,
+                                                  'electsOutright', null,
+                                                  'takesOfficeOn', r.takes_office_on) from results r
                          where r.office_id = o.id) v), '[]') as votes,
              (select json_build_object('day', r.election_date,
                                        'names', jsonb_path_query_array(
@@ -361,7 +374,7 @@ describe('the open-seat rule', () => {
     const said = new Map(
       rows.map((row) => {
         const choices = choicesOf(row.votes, TODAY);
-        const names = row.winners?.day === choices.lastChoice ? row.winners.names : [];
+        const names = row.winners?.day === choices.lastChoice ? (row.winners.names ?? []) : [];
         const holders = row.holders.map(({ name, mark, ...holder }) => ({
           ...holder,
           wonLastChoice: names.map(plain).includes(plain(mark === null ? name : `${name} ${mark}`)),
@@ -386,23 +399,24 @@ describe('the open-seat rule', () => {
         bodySize: vacant ? 5 : null,
         vacantSeatsUpNext: vacant ? 1 : null,
       });
-      for (const vote of votes) await insertElection(db, { ...vote, officeId });
+      for (const { takesOfficeOn, ...vote } of votes) {
+        await insertElection(db, { ...vote, officeId });
+        if (takesOfficeOn === undefined) continue;
+        const won = holder?.won === true;
+        await insertResult(db, {
+          ...vote,
+          officeId,
+          candidates: [{ name: 'TIM FIXTURE', party: null, votes: 60, winner: won }],
+          takesOfficeOn,
+          takesOfficeBasis: takesOfficeOn === null ? 'unknown_start' : 'cited_term_start',
+        });
+      }
       if (leftOn !== undefined) await insertOfficeholder(db, { officeId, until: leftOn });
       if (holder !== undefined) {
         const person = { name: 'Tim Fixture', firstName: 'Tim', lastName: 'Fixture' };
         const { id: personId } = await insertPerson(db, person);
         const { since, termEnd, says } = holder;
         await insertOfficeholder(db, { officeId, personId, since, termEnd, [says]: true });
-        const [last] = votes;
-        if (holder.won && last !== undefined) {
-          const candidates = [{ name: 'TIM FIXTURE', party: null, votes: 60, winner: true }];
-          await insertResult(db, {
-            officeId,
-            kind: 'general',
-            electionDate: last.electionDate,
-            candidates,
-          });
-        }
       }
       const [row] = await officeSummaryRows(db, {
         officeIds: [officeId],

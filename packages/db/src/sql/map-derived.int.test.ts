@@ -468,7 +468,7 @@ describe('the special shapes and the filter counts', () => {
       vacantSeatsUpNext: 1,
     });
     // Its seat fell empty in the term the last vote filled.
-    await insertElection(db(), { officeId: fireBoard, electionDate: '2026-11-03' });
+    await insertElection(db(), { officeId: fireBoard, electionDate: '2025-11-04' });
     await insertOfficeholder(db(), { officeId: fireBoard, until: '2027-02-01' });
     await refreshDistrictOfficeCounts(db(), { state: 'ZZ', issues, today: TODAY });
     while ((await refreshSpecialShapes(db(), 1)) > 0);

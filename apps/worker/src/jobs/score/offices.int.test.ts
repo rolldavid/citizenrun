@@ -780,7 +780,7 @@ describe('J-score.offices', () => {
         fieldMeta: { vacant_seats_up_next: meta('vacancy') },
       },
       elections: [
-        { date: days.daysAgo(300), turnoutClass: 'midterm_general' },
+        { date: days.daysAgo(500), turnoutClass: 'midterm_general' },
         { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
       ],
     });
@@ -818,6 +818,13 @@ describe('J-score.offices', () => {
           { date: days.daysAgo(100), turnoutClass: 'midterm_general' },
           { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
         ],
+      });
+      await insertResult(db, {
+        officeId,
+        kind: 'general',
+        electionDate: days.daysAgo(100),
+        takesOfficeOn: days.daysAgo(40),
+        takesOfficeBasis: 'cited_term_start',
       });
       await insertOfficeholder(db, { ...holder, officeId });
       return officeId;

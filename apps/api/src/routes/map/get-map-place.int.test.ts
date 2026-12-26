@@ -153,7 +153,7 @@ describe('GET /v1/map/places/{districtId}', () => {
     };
     // The council seat fell empty in the term the last vote filled.
     const council = await idOf('city-council');
-    await insertElection(db, { officeId: council, electionDate: '2026-11-03' });
+    await insertElection(db, { officeId: council, electionDate: '2025-11-04' });
     await insertOfficeholder(db, { officeId: council, until: '2027-02-01' });
     await insertOfficeholder(db, {
       officeId: await idOf('sheriff'),

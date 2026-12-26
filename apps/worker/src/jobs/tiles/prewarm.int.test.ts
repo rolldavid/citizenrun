@@ -257,7 +257,7 @@ describe('J-tiles.prewarm', () => {
         sql`select id from offices where retired_at is null and state <> 'US' order by id limit 1`,
         'objects',
       );
-      await insertOfficeholder(db, { officeId, notRunning: true, since: '2024-03-01' });
+      await insertOfficeholder(db, { officeId, notRunning: true, since: '2024-12-01' });
       // They came in the term the vote of 2023 filled.
       await insertElection(db, { officeId, kind: 'general', electionDate: '2023-11-07' });
       await insertElection(db, { officeId, kind: 'general', electionDate: '2027-11-02' });
