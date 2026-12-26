@@ -1369,6 +1369,12 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * have none: a judge or a prosecutor (D-1110), or an office of a government that has ended (D-1111).
    */
   contactPoints: z.array(ContactPointViewSchema).nullable(),
+  /**
+   * The official page of the office's state that says where and when to vote (L-voting-page). Null for
+   * a national office, where members of something vote, once the government has ended, and for a state
+   * whose page is not confirmed.
+   */
+  voterInfoUrl: nullableText,
   partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(

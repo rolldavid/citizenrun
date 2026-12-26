@@ -2773,6 +2773,16 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.electoral')).toBeNull();
   });
 
+  it('one link leads to the page of the state on where and when to vote', () => {
+    draw(fixtures.officeReady);
+    const link = screen.getByTestId('office.where-to-vote');
+    expect(link.textContent).toBe('Where and when to vote');
+    expect(link.getAttribute('href')).toBe('https://example.test/fixture-where-to-vote');
+    expect(sectionOf(link)).toBe(sectionOf(screen.getByTestId('office.field-electionDate')));
+    draw(fixtures.officePresident);
+    expect(screen.queryByTestId('office.where-to-vote')).toBeNull();
+  });
+
   it('how each state voted is closed until it is asked for', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);

@@ -1013,6 +1013,13 @@ describe('buildOfficeDetail', () => {
     expect(buildOfficeDetail(input({ contactPoints: null })).contactPoints).toBeNull();
   });
 
+  it("the state's own page on where and when to vote is sent, and none for the nation", () => {
+    const pageOf = (state: string): string | null =>
+      buildOfficeDetail(input({ summary: { ...summary(), state } })).voterInfoUrl;
+    expect(pageOf('TX')).toBe('https://www.votetexas.gov/voting/where.html');
+    expect(pageOf('US')).toBeNull();
+  });
+
   it('later keys have their empty forms', () => {
     const detail = buildOfficeDetail(input());
     expect(detail.declaredRunners).toEqual([]);

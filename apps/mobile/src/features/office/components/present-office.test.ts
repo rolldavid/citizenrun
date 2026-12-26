@@ -662,6 +662,22 @@ describe('the board and filing', () => {
     expect(filing.rows.some((row) => row.key === 'electionDate')).toBe(false);
   });
 
+  it('the way to where and when to vote stands with a coming vote, never without one', () => {
+    const wayOf = (over: Partial<OfficeDetail>) =>
+      presentFiling(officeWith(over), t, ctx, pageActions()).whereToVote;
+    const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
+    expect(wayOf({ voterInfoUrl })).toEqual({
+      label: 'Where and when to vote',
+      href: voterInfoUrl,
+    });
+    expect(wayOf({ voterInfoUrl: null })).toBeNull();
+    expect(wayOf({ voterInfoUrl, upcomingElections: [], nextElection: null })).toBeNull();
+    // An answer from before the field was sent.
+    const older: Partial<OfficeDetail> = officeWith({});
+    delete older.voterInfoUrl;
+    expect(presentFiling(older as OfficeDetail, t, ctx, pageActions()).whereToVote).toBeNull();
+  });
+
   it('the next vote stands on the page also once filing has closed', () => {
     const page = pageActions();
     const closed = officeWith({

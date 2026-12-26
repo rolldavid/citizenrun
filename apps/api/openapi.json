@@ -11551,6 +11551,12 @@
               "$ref": "#/components/schemas/ContactPointView"
             }
           },
+          "voterInfoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "partySelection": {
             "$ref": "#/components/schemas/PartySelection"
           },
@@ -12677,6 +12683,7 @@
           "bodyPageUrl",
           "contactUrl",
           "contactPoints",
+          "voterInfoUrl",
           "partySelection",
           "eligibility",
           "budget",

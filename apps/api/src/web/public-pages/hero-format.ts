@@ -132,12 +132,16 @@ function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
       detail.filingStatus === 'no_election' ? t('common:ui.closing.none') : t('common:notKnownYet'),
     );
   }
-  const line = escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'));
+  const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const url = vote.election.electionDateMeta?.sourceUrl ?? null;
   const domain = url === null ? null : sourceDomain(url);
-  return url === null || domain === null
-    ? line
-    : `${line} ${heroLink(url, domain, 'os-hero__source')}`;
+  if (url !== null && domain !== null) {
+    parts.push(heroLink(url, domain, 'os-hero__source'));
+  }
+  if (detail.voterInfoUrl !== null) {
+    parts.push(heroLink(detail.voterInfoUrl, t('office:vote.whereAndWhen'), 'os-hero__source'));
+  }
+  return parts.join(' ');
 }
 
 function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {

@@ -1165,6 +1165,7 @@
     "OfficeDetail.viewer.declarationId~ string office.viewer",
     "OfficeDetail.viewer.following boolean office.viewer",
     "OfficeDetail.viewer.running boolean office.viewer",
+    "OfficeDetail.voterInfoUrl~ string office.voting-page",
     "OfficeDetail.votesBasis~ enum office.votes",
     "OfficeDetail.votesEstimated~ boolean office.votes",
     "OfficeDetail.votesHigh~ number office.votes",

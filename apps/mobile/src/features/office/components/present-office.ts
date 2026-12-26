@@ -2551,6 +2551,8 @@ export type FilingProps = {
   /** Null for a seat that is not filled by filing, and where no date is known. */
   deadline: DeadlineBlockProps | null;
   rows: Fact[];
+  /** The official page of the state on where and when to vote; null without one or without a coming vote. */
+  whereToVote: { label: string; href: string } | null;
   sources: SourceLinkProps[];
   steps: { label: string; onPress: () => void; testID: string } | null;
 };
@@ -2813,6 +2815,8 @@ export function presentFiling(
     deadline = block.state === 'unknown' ? null : block;
   }
 
+  const nextVote = nextVoteFact(office, t, ctx, page);
+  const voterInfoUrl = sentOrNull(office.voterInfoUrl);
   const rows: Fact[] = [
     filed(
       'filingFeeCents',
@@ -2830,7 +2834,7 @@ export function presentFiling(
       claimAs(signatures),
     ),
     filed('whereToFile', words(office.whereToFile), depth.proofs['whereToFile']),
-    ...nextVoteFact(office, t, ctx, page),
+    ...nextVote,
     // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
     {
       key: 'costToRunCents',
@@ -2866,6 +2870,11 @@ export function presentFiling(
       office.partySelection === 'primary_ballot' ? t('office:partySelection.primaryBallot') : null,
     deadline,
     rows: rows.filter(isKnown),
+    // With no coming vote there is no place or hour to look for.
+    whereToVote:
+      nextVote.length === 0 || voterInfoUrl === null
+        ? null
+        : { label: t('office:vote.whereAndWhen'), href: voterInfoUrl },
     sources: sourceRows(others, 'filing', t, page).map((row, index) =>
       // A party seat's own source row is the section's first.
       partySeat?.source == null

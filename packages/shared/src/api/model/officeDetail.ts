@@ -191,6 +191,8 @@ export interface OfficeDetail {
   contactUrl: string | null;
   /** @nullable */
   contactPoints: ContactPointView[] | null;
+  /** @nullable */
+  voterInfoUrl: string | null;
   partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;

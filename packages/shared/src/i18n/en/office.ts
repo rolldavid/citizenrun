@@ -492,6 +492,7 @@ export const office = {
   vote: {
     next: 'Next vote',
     coming: 'Coming votes',
+    whereAndWhen: 'Where and when to vote',
     kind: {
       primary: 'Primary',
       primaryRunoff: 'Primary runoff',

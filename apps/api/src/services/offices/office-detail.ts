@@ -13,6 +13,7 @@ import {
   termPayCents,
   toFieldMeta,
   toPartyLabel,
+  votingPageOf,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -555,6 +556,7 @@ export function buildOfficeDetail(
     bodyPageUrl,
     contactUrl: contactLink,
     contactPoints: input.contactPoints,
+    voterInfoUrl: votingPageOf(summary),
     partySelection: row.partySelection,
     eligibility:
       row.eligibility === null

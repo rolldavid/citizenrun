@@ -192,6 +192,14 @@ describe('the office facts', () => {
     expect(next('general_runoff', { candidatesCount: 0 })).toBe(
       `Runoff if one is needed, November 2, 2027${source}`,
     );
+    // The state's own page on where and when to vote stands beside it, once and only with a vote.
+    const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
+    expect(next('general', {}, { voterInfoUrl })).toBe(
+      `General election, November 2, 2027${source} <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where and when to vote</a>`,
+    );
+    expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe(
+      'No election scheduled yet.',
+    );
     const workedOut = {
       ...fixtureProof('low'),
       sourceUrl: null,
