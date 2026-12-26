@@ -134,8 +134,30 @@ describe('the people of the last ballot on an office page', () => {
     await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
     await runs(await election({ kind: 'primary', electionDate: '2026-06-02' }), 'Wren Tate');
     await runs(await election({ kind: 'retention' }), 'Bea Quill');
-    await runs(await election({ kind: 'special', retiredAt: new Date(DAY_AFTER) }), 'Cora Finch');
+    await runs(await election({ kind: 'special', retiredAt: new Date('2026-10-01T12:00:00.000Z') }), 'Cora Finch');
     expect(names(await lastBallot(DAY_AFTER))).toEqual(['Wren Tate']);
+  });
+
+  it('are not shown after a later vote, of which nobody is on file', async () => {
+    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    // Not a vote on who holds it, held only where one is needed, dropped before its day, or to come.
+    await election({ kind: 'retention', electionDate: '2025-12-02' });
+    await election({ kind: 'general_runoff', electionDate: '2025-12-02' });
+    await election({
+      kind: 'special',
+      electionDate: '2026-02-03',
+      retiredAt: new Date('2026-01-05T00:00:00.000Z'),
+    });
+    await election({ electionDate: '2027-11-02' });
+    expect(names(await lastBallot(DAY_AFTER))).toEqual(['Alma Reyes']);
+    await election();
+    expect(await lastBallot(DAY_AFTER)).toBeNull();
+  });
+
+  it('are not shown after a later vote the files dropped once it was held', async () => {
+    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    await election({ retiredAt: new Date('2026-11-04T12:00:00.000Z') });
+    expect(await lastBallot(DAY_AFTER)).toBeNull();
   });
 
   it('are not shown under a day no source states', async () => {

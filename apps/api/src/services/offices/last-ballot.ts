@@ -32,7 +32,8 @@ type BallotRow = {
 /**
  * Everyone on the newest past ballot of an office that has no result: neither one of its own day,
  * for its party or for all, nor one of a later day. The parties' primaries of one day are one ballot.
- * Null for none, and where no source states the day.
+ * Null for none, where a later vote was held of which nobody is on file, and where no source states
+ * the day.
  */
 export async function loadLastBallot(
   db: Db,
@@ -69,6 +70,17 @@ export async function loadLastBallot(
                      or (r.election_date = e.election_date
                          and (r.party is null or e.party is null or r.party = e.party))))
           order by e.election_date desc, c.person_id, c.filed_on nulls last, c.id
+        ),
+        -- The last vote held on who holds the office. A runoff is held only where one is needed, and
+        -- a date dropped before its day was never held.
+        held as (
+          select max(e.election_date) as day
+          from elections e
+          where e.office_id = ${input.officeId}::uuid
+            and e.election_date < ${input.today}::date
+            and e.kind not in ('retention', 'primary_runoff', 'general_runoff')
+            and ${electionStandsAloneSql('e')}
+            and (e.retired_at is null or e.retired_at >= e.election_date + 1)
         )
         select ran.id,
                ran.election_id as "electionId",
@@ -78,6 +90,7 @@ export async function loadLastBallot(
                count(*) over ()::int as total
         from ran
         where ran.ballot = 1
+          and not exists (select 1 from held where held.day > ran.election_date)
         order by ran.party nulls first, ran.name, ran.id
         limit ${PEOPLE_MAX}`,
     'objects',
