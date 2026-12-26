@@ -6822,9 +6822,11 @@ const OWN_SPENDING = 'own-spending';
 const OWN_SPENDING_ONLY = 'own-spending-only';
 /** `money-raw --notices`: the day's Form 6 and Form 24 notices (D-945); no value. */
 const NOTICES = 'notices';
+/** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
+const FORCE = 'force';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
-const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
+const MONEY_CONDUITS_USAGE = 'money-conduits [--force] [--dry-run]';
 const MONEY_RAW_USAGE =
   'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run] | money-raw --notices [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only | --own-spending-only] [--dry-run]';
@@ -7040,8 +7042,14 @@ function moneyCommands(): Command[] {
       name: 'money-conduits',
       usage: MONEY_CONDUITS_USAGE,
       needsFetcher: () => true,
-      beforeEnv: (args) => moneyUsage(args, MONEY_CONDUITS_USAGE, []),
-      run: (ctx) => moneyConduitsCommand(ctx),
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_CONDUITS_USAGE,
+          [FORCE],
+          () => (args.flags.get(FORCE) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) => moneyConduitsCommand(ctx, { force: args.flags.has(FORCE) }),
     },
     {
       name: 'money-raw',
@@ -7847,7 +7855,8 @@ export async function main(
     noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, SUMMARY_SWITCH);
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
-  const replayState = packAll === null ? null : takeReplayState(packAll.argv);
+  const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
+  const replayState = forceSwitch === null ? null : takeReplayState(forceSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7884,6 +7893,7 @@ export async function main(
     summarySwitch === null ||
     artifactAll === null ||
     packAll === null ||
+    forceSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7952,6 +7962,7 @@ export async function main(
       [summarySwitch.on, SUMMARY_SWITCH],
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
+      [forceSwitch.on, FORCE],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
