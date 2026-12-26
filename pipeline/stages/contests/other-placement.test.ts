@@ -863,9 +863,13 @@ describe('MEDSL expansion rules for newly covered states and widened measured fo
     expect(placePa('Board of School Directors - Shaler Area SD (Vote for 4)')).toMatchObject({
       key: 'PA|census:950008|school-board|all',
     });
-    // Negative PA checks: excluded home-rule cities, warded council seats, and Auditor General stay unplaced.
+    // Warded borough council seats place onto their numbered ward, never at-large (`all`).
+    expect(placePa('Member of Council Aspinwall Ward 1')).toMatchObject({
+      key: 'PA|census:950006|city-council|1',
+      label: '1',
+    });
+    // Negative PA checks: excluded home-rule cities and state Auditor General stay unplaced.
     expect(placePa('Mayor - Pittsburgh (4 Year Term)')).toMatchObject({ reason: 'no_rule' });
-    expect(placePa('Member of Council Aspinwall Ward 1')).toMatchObject({ reason: 'no_rule' });
     expect(placePa('Auditor General')).toMatchObject({ reason: 'no_rule' });
   });
 });

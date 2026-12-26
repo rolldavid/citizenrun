@@ -630,4 +630,59 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('returns undefined for WA charter county officers absent from the calendar so inventory rules can place them', () => {
+    const charterCounty = 'San Juan County';
+    const charterKey = 'census:530055';
+    const charterFips = '53055';
+    const charterOffice = {
+      slug: 'wa-san-juan-county-assessor',
+      title: 'San Juan County Assessor',
+      officeTypeId: 'county-assessor',
+      jurisdictionKey: charterKey,
+      districtKey: 'tiger:county:' + charterFips,
+      placeholder: false,
+      seats: 1,
+    };
+    const charterParse: ParseContext = {
+      ...wa.parse,
+      jurisdictions: [{ key: charterKey, name: charterCounty, kind: 'county', parentKey: null }],
+      districts: [
+        { key: charterOffice.districtKey, jurisdictionKey: charterKey, name: charterCounty },
+      ],
+      offices: [charterOffice],
+      elections: [],
+    };
+    const charterInv: InventoryResolveContext = {
+      units: [
+        {
+          key: charterKey,
+          name: charterCounty,
+          kind: 'county',
+          folded: 'san juan county',
+          active: true,
+          countyGeoids: [charterFips],
+        },
+      ],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'WA',
+        {
+          ...tally,
+          contestName: 'Assessor',
+          jurisdictionText: charterCounty,
+          partyText: null,
+          electionLabel: '2026 General',
+        },
+        general,
+        'https://results.votewa.gov/results/public/api/elections/san-juan-county-wa/20261103/data',
+        charterParse,
+        source,
+        charterInv,
+      ),
+    ).toBeUndefined();
+  });
 });

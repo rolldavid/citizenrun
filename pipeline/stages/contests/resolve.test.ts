@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
+  cleanTitle,
   foldUnitName,
   inventoryKey,
   inventoryOfficeSlug,
@@ -992,5 +993,395 @@ describe('resolveInventoryContest', () => {
         'ZZ',
       ),
     ).toMatchObject({ reason: 'label_unreadable' });
+  });
+});
+
+describe('cleanTitle', () => {
+  it('strips term-length phrases, party affixes, vote instructions, and spelled-out numbers on a copy', () => {
+    expect(cleanTitle('City of Dover - Mayor (2 Year Term)')).toEqual({
+      title: 'City of Dover - Mayor',
+      short: true,
+    });
+    expect(cleanTitle('City of Dover - Mayor (4 Year Term)')).toEqual({
+      title: 'City of Dover - Mayor',
+      short: false,
+    });
+    expect(cleanTitle('Marion Township Treasurer Partial Term Ending 12/31/2027')).toEqual({
+      title: 'Marion Township Treasurer',
+      short: true,
+    });
+    expect(cleanTitle('City of Dover Council - Unexpired Term (Vote for 1)')).toEqual({
+      title: 'City of Dover Council',
+      short: true,
+    });
+    expect(
+      cleanTitle('City of Dover Council - To Fill Vacancy (Vote for not more than 3)'),
+    ).toEqual({
+      title: 'City of Dover Council',
+      short: true,
+    });
+    expect(cleanTitle('DEM - Mayor - Dover')).toEqual({
+      title: 'Mayor - Dover',
+      short: false,
+    });
+    expect(cleanTitle('Mayor - Dover - Republican')).toEqual({
+      title: 'Mayor - Dover',
+      short: false,
+    });
+    expect(cleanTitle('Special Election for City of Dover Mayor')).toEqual({
+      title: 'City of Dover Mayor',
+      short: true,
+    });
+    expect(cleanTitle('COUNTY BOARD - MEMBER DISTRICT ONE')).toEqual({
+      title: 'COUNTY BOARD - MEMBER DISTRICT 1',
+      short: false,
+    });
+    expect(cleanTitle('City Council District Twenty-Six')).toEqual({
+      title: 'City Council District 26',
+      short: false,
+    });
+    expect(cleanTitle('City Council District Twenty Six')).toEqual({
+      title: 'City Council District 26',
+      short: false,
+    });
+    expect(cleanTitle('Board of Ed Mem UTE 12/31/27')).toEqual({
+      title: 'Board of Ed Mem UTE 12/31/27',
+      short: true,
+    });
+    expect(cleanTitle('Water &amp; Sewer District 1 Commissioner 2')).toEqual({
+      title: 'Water & Sewer District 1 Commissioner 2',
+      short: false,
+    });
+    expect(cleanTitle('City of Dover Mayor City of Dover Mayor')).toEqual({
+      title: 'City of Dover Mayor',
+      short: false,
+    });
+  });
+
+  it('avoids false positives on place names like Ute, Demopolis, Republic, and Special District titles', () => {
+    expect(cleanTitle('City of Ute - Mayor')).toEqual({
+      title: 'City of Ute - Mayor',
+      short: false,
+    });
+    expect(cleanTitle('City of Demopolis Mayor')).toEqual({
+      title: 'City of Demopolis Mayor',
+      short: false,
+    });
+    expect(cleanTitle('Town of Republic Mayor')).toEqual({
+      title: 'Town of Republic Mayor',
+      short: false,
+    });
+    expect(cleanTitle('Special District Commissioner Position 1')).toEqual({
+      title: 'Special District Commissioner Position 1',
+      short: false,
+    });
+  });
+
+  it('preserves raw officeText on the contest group while placing cleaned titles and as-written unit names', () => {
+    const rawGroup = group({
+      officeText: 'CITY OF FIXTUREVILLE COUNCIL (2 Year Term)',
+      districtText: null,
+    });
+    const placed = placeGroup(rawGroup, RULES, UNITS, 'ZZ');
+    expect(placed).toMatchObject({ key: 'ZZ|census:900010|city-council|all' });
+    expect(rawGroup.officeText).toBe('CITY OF FIXTUREVILLE COUNCIL (2 Year Term)');
+
+    // As-written match preserves cities ending in "City" (e.g. Garden City).
+    const gardenUnits = unitIndex(
+      [jurisdiction('900050', 'city', 'Garden City city')],
+      new Map([['900050', { fips_state: '99', fips_county: '001' }]]),
+    );
+    expect(
+      placeGroup(
+        group({ officeText: 'CITY OF GARDEN CITY COUNCIL', districtText: null }),
+        RULES,
+        gardenUnits,
+        'ZZ',
+      ),
+    ).toMatchObject({ key: 'ZZ|census:900050|city-council|all' });
+  });
+});
+
+describe('published local-contests.yaml rules for WA county sites, Otsego NY, AL, and multi-state feeds', () => {
+  it('places Washington enhanced-voting county, charter county, utility, municipal, and district contests', async () => {
+    const rules = await loadLocalContestRules();
+    const waUnits = unitIndex(
+      [
+        { ...jurisdiction('530067', 'county', 'Thurston County'), state: 'WA' },
+        { ...jurisdiction('530055', 'county', 'San Juan County'), state: 'WA' },
+        { ...jurisdiction('530101', 'city', 'Tacoma city'), state: 'WA' },
+        { ...jurisdiction('530102', 'school_district', 'Curlew School District'), state: 'WA' },
+        {
+          ...jurisdiction(
+            '530103',
+            'special_district',
+            'Thurston County Public Utility District No. 1',
+          ),
+          state: 'WA',
+        },
+        {
+          ...jurisdiction(
+            '530104',
+            'special_district',
+            'Thurston County Fire Protection District 1',
+          ),
+          state: 'WA',
+        },
+      ],
+      new Map([
+        ['530067', { fips_state: '53', fips_county: '067' }],
+        ['530055', { fips_state: '53', fips_county: '055' }],
+        ['530101', { fips_state: '53', fips_county: '067' }],
+        ['530102', { fips_state: '53', fips_county: '067' }],
+        ['530103', { fips_state: '53', fips_county: '067' }],
+        ['530104', { fips_state: '53', fips_county: '067' }],
+      ]),
+    );
+    const placeWa = (
+      officeText: string,
+      countyFips = '53067',
+      jurisdictionText = 'Thurston County',
+    ) =>
+      placeGroup(
+        group({
+          source: 'enhanced-voting',
+          officeText,
+          districtText: null,
+          jurisdictionText,
+          countyFips,
+        }),
+        rules,
+        waUnits,
+        'WA',
+      );
+    expect(placeWa('Thurston County Assessor')).toMatchObject({
+      key: 'WA|census:530067|county-assessor|all',
+    });
+    expect(placeWa('Thurston County Prosecuting Attorney')).toMatchObject({
+      key: 'WA|census:530067|district-attorney|all',
+    });
+    expect(placeWa('Thurston County Commissioner District 3')).toMatchObject({
+      key: 'WA|census:530067|county-commission|3',
+    });
+    expect(
+      placeWa('San Juan County Council Residency District 2', '53055', 'San Juan County'),
+    ).toMatchObject({
+      key: 'WA|census:530055|county-commission|2',
+    });
+    expect(placeWa('Public Utility District No. 1 Commissioner District 2')).toMatchObject({
+      key: 'WA|census:530103|public-power-board|2',
+    });
+    expect(placeWa('CITY OF TACOMA Council at Large Pos. 7 (2 Year Unexpired Term)')).toMatchObject(
+      {
+        key: 'WA|census:530101|city-council|position-7',
+      },
+    );
+    expect(placeWa('CURLEW SD 050 SCHOOL DIRECTOR #1')).toMatchObject({
+      key: 'WA|census:530102|school-board|1',
+    });
+    expect(placeWa('FIRE DISTRICT 1 COMMISSIONER 1')).toMatchObject({
+      key: 'WA|census:530104|fire-district-board|1',
+    });
+  });
+
+  it('places Otsego County NY representative, town, and village contests under ny-otsego-results', async () => {
+    const rules = await loadLocalContestRules();
+    const nyUnits = unitIndex(
+      [
+        { ...jurisdiction('360077', 'county', 'Otsego County'), state: 'NY' },
+        { ...jurisdiction('360201', 'township', 'Hartwick town'), state: 'NY' },
+        { ...jurisdiction('360202', 'city', 'Cooperstown village'), state: 'NY' },
+      ],
+      new Map([
+        ['360077', { fips_state: '36', fips_county: '077' }],
+        ['360201', { fips_state: '36', fips_county: '077' }],
+        ['360202', { fips_state: '36', fips_county: '077' }],
+      ]),
+    );
+    const placeOtsego = (officeText: string) =>
+      placeGroup(
+        group({
+          source: 'ny-otsego-results',
+          officeText,
+          districtText: null,
+          jurisdictionText: 'Otsego County',
+          countyFips: '36077',
+        }),
+        rules,
+        nyUnits,
+        'NY',
+      );
+    expect(placeOtsego('County Representative District 1 (Vote for 1)')).toMatchObject({
+      key: 'NY|census:360077|county-commission|1',
+    });
+    expect(placeOtsego('County Legislator 4th District')).toMatchObject({
+      key: 'NY|census:360077|county-commission|4',
+    });
+    expect(placeOtsego('Hartwick Town Councilperson')).toMatchObject({
+      key: 'NY|census:360201|city-council|all',
+    });
+    expect(placeOtsego('Supervisor Hartwick')).toMatchObject({
+      key: 'NY|census:360201|township-board|all',
+    });
+    expect(placeOtsego('Village Mayor Village of Cooperstown')).toMatchObject({
+      key: 'NY|census:360202|mayor|all',
+    });
+  });
+
+  it('places Alabama county commission and county board of education title variants', async () => {
+    const rules = await loadLocalContestRules();
+    const alUnits = unitIndex(
+      [
+        { ...jurisdiction('010077', 'county', 'Lauderdale County'), state: 'AL' },
+        { ...jurisdiction('010021', 'county', 'Chilton County'), state: 'AL' },
+        { ...jurisdiction('010043', 'county', 'Cullman County'), state: 'AL' },
+        {
+          ...jurisdiction('010143', 'school_district', 'Cullman County School District'),
+          state: 'AL',
+        },
+        {
+          ...jurisdiction('010121', 'school_district', 'Chilton County School District'),
+          state: 'AL',
+        },
+        {
+          ...jurisdiction('010101', 'school_district', 'Autauga County School District'),
+          state: 'AL',
+        },
+      ],
+      new Map([
+        ['010077', { fips_state: '01', fips_county: '077' }],
+        ['010021', { fips_state: '01', fips_county: '021' }],
+        ['010043', { fips_state: '01', fips_county: '043' }],
+        ['010143', { fips_state: '01', fips_county: '043' }],
+        ['010121', { fips_state: '01', fips_county: '021' }],
+        ['010101', { fips_state: '01', fips_county: '001' }],
+      ]),
+    );
+    const placeAl = (officeText: string, jurisdictionText: string, countyFips: string) =>
+      placeGroup(
+        group({
+          source: 'al-sos-results',
+          officeText,
+          districtText: null,
+          jurisdictionText,
+          countyFips,
+        }),
+        rules,
+        alUnits,
+        'AL',
+      );
+    // Lauderdale compound district + place label.
+    expect(
+      placeAl('LAUDERDALE COUNTY COMMISSION, DIST NO. 1 PL NO. 2', 'Lauderdale', '01077'),
+    ).toMatchObject({
+      key: 'AL|census:010077|county-commission|district-1-place-2',
+      label: 'DISTRICT 1 PLACE 2',
+    });
+    // CO without dot, single-S COMMISION, ASSOC COMMISSIONER, loose trailing SION.
+    expect(placeAl('CULLMAN CO COMMISION, DIST 2 SION', 'Cullman', '01043')).toMatchObject({
+      key: 'AL|census:010043|county-commission|2',
+    });
+    expect(placeAl('ASSOC COMMISSIONER DIST 3', 'Lauderdale', '01077')).toMatchObject({
+      key: 'AL|census:010077|county-commission|3',
+    });
+    // Chairman / Chair / President of the commission.
+    expect(placeAl('CHAIRMAN, CULLMAN COUNTY COMMISSION', 'Cullman', '01043')).toMatchObject({
+      key: 'AL|census:010043|county-commission|all',
+    });
+    expect(placeAl('COUNTY COMMISSION PRESIDENT', 'Cullman', '01043')).toMatchObject({
+      key: 'AL|census:010043|county-commission|all',
+    });
+    // CO without dot + BD OF ED + school name before DIST + AT-LARGE + whole-board Chilton.
+    expect(placeAl('AUTAUGA CO BD OF ED, DIST 4', 'Autauga', '01001')).toMatchObject({
+      key: 'AL|census:010101|school-board|4',
+    });
+    expect(placeAl('CULLMAN CO BOARD OF ED, FAIRVIEW DIST 2', 'Cullman', '01043')).toMatchObject({
+      key: 'AL|census:010143|school-board|2',
+    });
+    expect(placeAl('CULLMAN COUNTY BOARD OF EDUCATION AT-LARGE', 'Cullman', '01043')).toMatchObject(
+      {
+        key: 'AL|census:010143|school-board|all',
+      },
+    );
+    expect(placeAl('CHILTON COUNTY COMMISSION', 'Chilton', '01021')).toMatchObject({
+      key: 'AL|census:010021|county-commission|all',
+    });
+    expect(placeAl('CHILTON COUNTY BOARD OF EDUCATION', 'Chilton', '01021')).toMatchObject({
+      key: 'AL|census:010121|school-board|all',
+    });
+  });
+
+  it('places multi-state sample contests using cleanTitle and abbreviation squeezing', async () => {
+    const rules = await loadLocalContestRules();
+    const sampleUnits = unitIndex(
+      [
+        { ...jurisdiction('190101', 'city', 'Oto city'), state: 'IA' },
+        { ...jurisdiction('390101', 'city', 'Shaker Heights city'), state: 'OH' },
+        { ...jurisdiction('170101', 'county', 'Sangamon County'), state: 'IL' },
+        { ...jurisdiction('480101', 'city', 'Keller city'), state: 'TX' },
+      ],
+      new Map([
+        ['190101', { fips_state: '19', fips_county: '193' }],
+        ['390101', { fips_state: '39', fips_county: '035' }],
+        ['170101', { fips_state: '17', fips_county: '167' }],
+        ['480101', { fips_state: '48', fips_county: '439' }],
+      ]),
+    );
+    expect(
+      placeGroup(
+        group({
+          source: 'ia-clarity-results',
+          officeText: 'City of Oto - Mayor (2 Year Term)',
+          districtText: null,
+          jurisdictionText: 'Woodbury',
+          countyFips: '19193',
+        }),
+        rules,
+        sampleUnits,
+        'IA',
+      ),
+    ).toMatchObject({ key: 'IA|census:190101|mayor|all' });
+    expect(
+      placeGroup(
+        group({
+          source: 'enhanced-voting',
+          officeText: 'Shaker Hts Council',
+          districtText: null,
+          jurisdictionText: 'Cuyahoga County',
+          countyFips: '39035',
+        }),
+        rules,
+        sampleUnits,
+        'OH',
+      ),
+    ).toMatchObject({ key: 'OH|census:390101|city-council|all' });
+    expect(
+      placeGroup(
+        group({
+          source: 'clarity-enr',
+          officeText: 'COUNTY BOARD - MEMBER DISTRICT ONE',
+          districtText: null,
+          jurisdictionText: 'Sangamon County',
+          countyFips: '17167',
+        }),
+        rules,
+        sampleUnits,
+        'IL',
+      ),
+    ).toMatchObject({ key: 'IL|census:170101|county-commission|district-1' });
+    expect(
+      placeGroup(
+        group({
+          source: 'clarity-enr',
+          officeText: 'City of Keller City Council Place 5 (Unexpired Term)',
+          districtText: null,
+          jurisdictionText: 'Tarrant',
+          countyFips: '48439',
+        }),
+        rules,
+        sampleUnits,
+        'TX',
+      ),
+    ).toMatchObject({ key: 'TX|census:480101|city-council|place-5' });
   });
 });

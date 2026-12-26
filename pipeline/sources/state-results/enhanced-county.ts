@@ -675,6 +675,9 @@ export function resolveEnhancedCounty(
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === office.slug && e.date === electionDate,
   );
+  // Washington charter county officers (e.g. San Juan, Clark, Clallam, King, Pierce, Whatcom) may
+  // vote on county-specific cycles absent from the generic calendar: fall through to inventory rules.
+  if (state === 'WA' && calendar.length === 0) return undefined;
   if (
     calendar.some((e) => e.kind !== ballot.kind || (party !== null && e.party === null)) ||
     (party === null && calendar.length !== 1)
