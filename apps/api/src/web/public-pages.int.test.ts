@@ -21,12 +21,14 @@ import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import { PUBLIC_HERO_CSS, PublicPageDataSchema, formatDate } from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
 import { slideDesign } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadPersonDetail } from '../services/people/get-person.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { escapeHtml, isSafeHref } from './escape.ts';
-import { officeImageMeta } from './og.ts';
+import { officeImageMeta, personPreviewStatus } from './og.ts';
 import { pageContextOf } from './public-pages/context.ts';
 import type * as Summary from './public-pages/summary.ts';
 
@@ -523,6 +525,49 @@ describe('the candidate page', () => {
       for (const word of ['vote for', 'elect ', 'defeat', 'vote against']) {
         expect(written.toLowerCase(), word).not.toContain(word);
       }
+    }
+  });
+
+  it('a holder whose old race still says filed is named by the seat, in head, hero and preview', async () => {
+    const db = testApp.deps.db;
+    const seat = await countyOffice({ title: 'County Treasurer' });
+    const raceIn = async (days: number) => {
+      const { person } = await candidateOf('filed');
+      await db.execute(sql`update elections set election_date = ${day(days)}::date
+        where id = (select election_id from candidacies where person_id = ${person.id}::uuid)`);
+      await insertOfficeholder(db, { officeId: seat.id, personId: person.id, since: '2023-01-02' });
+      return person;
+    };
+    const cases = [
+      {
+        person: await raceIn(-30),
+        status: 'holds',
+        office: 'County Treasurer',
+        said: 'holds the office of',
+      },
+      { person: await raceIn(30), status: 'filed', office: 'County Clerk', said: 'filed for' },
+    ] as const;
+    for (const { person, status, office, said } of cases) {
+      const { html } = await page(`/c/${person.slug}`);
+      const place = `${office}, Fixture County, ZZ`;
+      expect(metaContent(html, 'name', 'description'), status).toBe(
+        escapeHtml(`${person.name} ${said} ${place}.`),
+      );
+      const hero = heroOf(html);
+      expect(hero, status).toContain(`<p class="os-hero__subtitle">${place}</p>`);
+      // The days of the old race are not said under the seat.
+      expect(hero.includes('os-hero__timeline'), status).toBe(status === 'filed');
+      const detail = await loadPersonDetail(testApp.deps, {
+        idOrSlug: person.id,
+        viewerId: null,
+        now: testApp.deps.clock.now(),
+        publicPage: true,
+      });
+      if (detail === null) throw new Error('the person has a page');
+      expect(personPreviewStatus(detail, testApp.deps.clock.now())).toMatchObject({
+        status,
+        office: { title: office },
+      });
     }
   });
 
