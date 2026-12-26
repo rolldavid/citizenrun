@@ -113,48 +113,45 @@ const HEADER_LEAD: ViewStyle = {
   alignItems: 'center',
   gap: space.x2,
 };
-const HEADER_ACTION: ViewStyle = { paddingRight: space.x3 };
+const HEADER_ACTIONS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
+// A button that ends the bar stands further from its edge than an icon in its own target does.
+const HEADER_LAST: ViewStyle = { paddingRight: space.x3 };
 
-/** The bar of the studio: the way back, its title and the one thing the stage ends with. */
+/**
+ * The bar of the studio: the way back, its title, the one thing the stage ends with, and the way out
+ * of the post. On a phone the tab bar is the way out of the first stage, and Back out of the slides.
+ */
 function StudioHeader({
   vm,
   mode,
-  onClose,
   t,
 }: {
   vm: PostStudioViewModel;
   mode: StudioLayout['mode'];
-  /** Closes the dialog; null on a phone, whose tab bar is the way out of the first stage. */
-  onClose: (() => void) | null;
   t: TFunction;
 }): JSX.Element {
   const { studio } = vm;
   const { stage } = studio;
   const phone = mode === 'compact';
   const beside = mode === 'expanded';
-  const typing = phone && studio.typingBoxId !== null;
-  const close =
-    stage !== 'start' || onClose === null ? null : (
-      <IconButton icon="close" label={t('common:ui.close')} onPress={onClose} testID="post.close" />
-    );
+  const typing = studio.typingBoxId !== null;
+  // Asking to leave takes nobody out of the words: a slide's, or the caption.
+  const bar = useKeepsFocus(typing || stage === 'details');
+  const closes = !phone || stage === 'details';
   const title = (
     <Text role="bodyStrong" heading={phone ? 1 : 2} numberOfLines={1}>
       {t('post:create.title')}
     </Text>
   );
   return (
-    <View style={[HEADER, { height: phone ? size.appBar : size.studioHeader }]}>
+    <View ref={bar} style={[HEADER, { height: phone ? size.appBar : size.studioHeader }]}>
       {beside ? null : (
         <View style={HEADER_TITLE} pointerEvents="none">
           {title}
         </View>
       )}
       <View style={HEADER_LEAD}>
-        {stage === 'start' ? (
-          beside ? null : (
-            close
-          )
-        ) : (
+        {stage === 'start' ? null : (
           <IconButton
             icon="back"
             label={t('common:ui.nav.back')}
@@ -166,32 +163,39 @@ function StudioHeader({
           <View style={stage === 'start' ? { paddingLeft: space.cardPadding } : null}>{title}</View>
         ) : null}
       </View>
-      {stage === 'start' ? (
-        beside ? (
-          close
-        ) : null
-      ) : stage === 'edit' ? (
-        <View style={HEADER_ACTION}>
-          {typing ? (
-            <Button
-              variant="quiet"
-              size="sm"
-              label={t('post:studio.done')}
-              onPress={studio.onEndTyping}
-              testID="post.typing-done"
-            />
-          ) : (
-            <Button
-              variant="primary"
-              size="sm"
-              label={t('post:create.next')}
-              busy={vm.preparing}
-              onPress={vm.onNext}
-              testID="post.crop-confirm"
-            />
-          )}
-        </View>
-      ) : null}
+      <View style={[HEADER_ACTIONS, closes ? null : HEADER_LAST]}>
+        {stage !== 'edit' ? null : (
+          // In a view of its own: a button places itself at the start of the row it stands in.
+          <View>
+            {phone && typing ? (
+              <Button
+                variant="quiet"
+                size="sm"
+                label={t('post:studio.done')}
+                onPress={studio.onEndTyping}
+                testID="post.typing-done"
+              />
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                label={t('post:create.next')}
+                busy={vm.preparing}
+                onPress={vm.onNext}
+                testID="post.crop-confirm"
+              />
+            )}
+          </View>
+        )}
+        {closes ? (
+          <IconButton
+            icon="close"
+            label={t('common:ui.close')}
+            onPress={vm.onLeave}
+            testID="post.close"
+          />
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -330,6 +334,7 @@ function EditStage({
       typingRoom={phone ? Math.min(room ?? stage.height, stage.height) : null}
       enabled={!vm.preparing}
       hearsEscape={!inDialog}
+      waits={vm.confirmDiscard}
       onSelectBox={studio.onSelectBox}
       onBoxChange={studio.onBoxChange}
       onStep={onStep}
@@ -558,12 +563,9 @@ function DetailsStage({
  */
 export function CreateStudio({
   vm,
-  onClose,
   still,
 }: {
   vm: PostStudioViewModel;
-  /** Closes the dialog; null on a phone. */
-  onClose: (() => void) | null;
   still?: StudioStill;
 }): JSX.Element {
   const { t } = usePostT();
@@ -630,7 +632,7 @@ export function CreateStudio({
   const shared: StageProps = {
     vm,
     layout,
-    header: <StudioHeader vm={vm} mode={layout.mode} onClose={onClose} t={t} />,
+    header: <StudioHeader vm={vm} mode={layout.mode} t={t} />,
     notice,
     t,
   };

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { createReducer, initialCreateState } from './create.machine';
+import { createReducer, initialCreateState, losesNothing } from './create.machine';
 import type { CreateState } from './create.machine';
 import type { CreateMediaItem } from './create.types';
+import { newStudioBox } from './slide-draft';
 
 function photo(n: number): CreateMediaItem {
   return {
@@ -261,6 +262,32 @@ describe('the create machine', () => {
     expect(failed.failure).toBe('links_not_allowed');
     expect(failed.stage).toBe('crop');
     expect(createReducer(failed, { type: 'clearFailure' }).failure).toBeNull();
+  });
+});
+
+describe('what leaving would lose', () => {
+  const words = (text: string, over: Partial<CreateMediaItem> = {}): CreateMediaItem => ({
+    ...photo(9),
+    previewUri: '',
+    slide: { background: 'dawn', boxes: [newStudioBox('box', 'dawn', { text })] },
+    ...over,
+  });
+
+  it('is nothing with nothing made, or with slides that hold no word', () => {
+    expect(losesNothing([])).toBe(true);
+    expect(losesNothing([words('')])).toBe(true);
+    expect(losesNothing([words(' \n'), words('')])).toBe(true);
+    // How an empty slide looks is no work.
+    const ink = { background: 'ink', boxes: [] } as const;
+    expect(losesNothing([words('', { slide: ink })])).toBe(true);
+  });
+
+  it('is the words, a photo or a video', () => {
+    expect(losesNothing([words('Vote')])).toBe(false);
+    expect(losesNothing([words(''), words('Vote')])).toBe(false);
+    expect(losesNothing([photo(1)])).toBe(false);
+    expect(losesNothing([words(''), photo(1)])).toBe(false);
+    expect(losesNothing([clip(1000)])).toBe(false);
   });
 });
 

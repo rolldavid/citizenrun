@@ -8,6 +8,7 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
+import { losesNothing } from './create.machine';
 import type {
   ChosenTag,
   CreateFailure,
@@ -327,7 +328,9 @@ function create(
     onNext: noop,
     onCaptionChange: noop,
     onPost: noop,
+    losesNothing: video === null && losesNothing(slides.map(itemOf)),
     onBack: noop,
+    onLeave: noop,
     onDiscard: noop,
     onKeepEditing: noop,
     onAddMore: stage === 'edit' && slides.length < LIMITS.photosPerPost ? noop : null,

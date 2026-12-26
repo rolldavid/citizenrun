@@ -61,6 +61,8 @@ export type SlideCanvasProps = {
   enabled: boolean;
   /** Escape clears the selection and ends typing here; in a dialog the dialog hears the key. */
   hearsEscape: boolean;
+  /** True while a question stands over the studio: what is typed has the focus again after it. */
+  waits: boolean;
   onSelectBox: (id: string | null) => void;
   onBoxChange: (id: string, patch: Partial<SlideBox>) => void;
   onStep: StepBox;
@@ -236,6 +238,7 @@ export function SlideCanvas({
   typingRoom,
   enabled,
   hearsEscape,
+  waits,
   onSelectBox,
   onBoxChange,
   onStep,
@@ -454,6 +457,7 @@ export function SlideCanvas({
           onBoxChange(typing.id, { text });
         }}
         onEscape={hearsEscape ? onEndTyping : null}
+        waits={waits}
         testID={`${testID}-typing`}
       />
     );
