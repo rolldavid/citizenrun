@@ -471,7 +471,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     // The sheet reads a page of the place's offices for each level that has any.
     const pages: Promise<void>[] = [];
     const isPage = answersGet(operationPath('listOffices'), { place: null });
-    page.on('response', (response) => {
+    const readPage = (response: Response): void => {
       if (isPage(response) && response.ok()) {
         pages.push(
           response.json().then((body: unknown) => {
@@ -479,7 +479,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
           }),
         );
       }
-    });
+    };
+    page.on('response', readPage);
     const offices = page.waitForResponse(isPage);
     const centre = await mapCentre(page);
     await page.mouse.click(centre.x, centre.y);
@@ -517,6 +518,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
         { message: 'every office of the sheet came from the place reads' },
       )
       .toBe(true);
+    // Later steps leave places while their pages are on the way, and a page left has no body to read.
+    page.off('response', readPage);
     if (!desktop) {
       await mapSheetAtRest(page);
     }
