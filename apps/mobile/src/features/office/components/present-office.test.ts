@@ -52,7 +52,11 @@ import type { Fact, OfficePageActions } from './present-office';
 import { presentHolderSources } from './present-holder-sources';
 import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
-import { presentResultPeople, presentResults } from './present-office-scores';
+import {
+  presentResultPeople,
+  presentResults,
+  presentTurnoutNotKnown,
+} from './present-office-scores';
 import {
   presentHolderRecord,
   presentPersonDepth,
@@ -660,6 +664,43 @@ describe('the board and filing', () => {
     expect(filing.deadline).toBeNull();
     expect(filing.steps).toBeNull();
     expect(filing.rows.some((row) => row.key === 'electionDate')).toBe(false);
+  });
+
+  it('where to file begins with a capital and says its first sentence, with the rest in the sheet', () => {
+    const { office, depth } = dataOf(fixtures.officeFilingInWords);
+    const page = pageActions();
+    const tileOf = (each: OfficeDetail, facts = depth) =>
+      presentFiling(each, t, ctx, page, facts).rows.find((row) => row.key === 'whereToFile');
+    const tile = tileOf(office);
+    expect(tile).toMatchObject({
+      value: { text: 'The county board of elections.' },
+      line: 'Read the rest',
+    });
+    const whole = `T${office.whereToFile?.slice(1) ?? ''}`;
+    tile?.onPress?.();
+    const [proof] = page.openProof.mock.calls.at(-1) ?? [];
+    expect(proof?.value).toBe(whole);
+    // The text of the source stays as it was read.
+    expect(proof?.sources[0]?.quote).toBe(office.whereToFile);
+    // With nothing to open that holds the rest, the tile has it all.
+    const bare = tileOf(office, { ...depth, proofs: {} });
+    expect(bare?.value.text).toBe(whole);
+    expect(bare?.line).toBeUndefined();
+    // So it does under a mark, which takes the place of the way to the rest.
+    const own = depth.proofs['whereToFile'];
+    if (own === undefined) {
+      throw new Error('the fixture has a proof');
+    }
+    const late = tileOf(office, {
+      ...depth,
+      proofs: { ...depth.proofs, whereToFile: { ...own, stale: true } },
+    });
+    expect(late?.mark?.kind).toBe('stale');
+    expect(late?.value.text).toBe(whole);
+    // One sentence is said whole, with no word of a rest.
+    const one = tileOf({ ...office, whereToFile: 'the county clerk' });
+    expect(one).toMatchObject({ value: { text: 'The county clerk' } });
+    expect(one?.line).toBeUndefined();
   });
 
   it('the way to where and when to vote stands with a coming vote, never without one', () => {
@@ -1426,14 +1467,47 @@ describe('the office in depth', () => {
       text: '31.0% of registered voters',
       testID: 'office.result-turnout',
     });
-    // An older result has no turnout sent: it is not known, never a zero.
-    expect(table?.rows[1]?.cells['turnout']).toEqual({ text: null, about: false });
+    // An older result has no turnout sent: its row leaves it out, and one line says so of them all.
+    expect(table?.rows[1]?.cells).toHaveProperty('turnout', null);
 
     const adults = dataOf(fixtures.officeTurnoutAdults);
     const ofAdults = presentResults(adults.office, t, ctx, pageActions(), adults.depth);
     expect(cellProps(ofAdults?.rows[0]?.cells['turnout'])).toMatchObject({
       text: '22.4% of adults',
     });
+  });
+
+  it('the turnout nobody knows is said once, by the years or by how many', () => {
+    const [first] = DEPTH.office.results;
+    if (first === undefined) {
+      throw new Error('the fixture has results');
+    }
+    const lineOf = (...dates: string[]) => {
+      const older = dates.map((electionDate, place) => ({
+        ...first,
+        id: `older-${String(place)}`,
+        electionDate,
+      }));
+      return presentTurnoutNotKnown({ ...DEPTH.office, results: [first, ...older] }, t, ctx, {
+        ...DEPTH.depth,
+        results: DEPTH.depth.results.slice(0, 1),
+      });
+    };
+    expect(lineOf()).toBeNull();
+    expect(lineOf('2022-11-08')).toBe('Turnout is not known yet for 2022.');
+    expect(lineOf('2022-11-08', '2020-11-03')).toBe('Turnout is not known yet for 2022 and 2020.');
+    // Two results of one year are told apart as their rows are.
+    expect(lineOf(first.electionDate, '2022-11-08')).toBe(
+      'Turnout is not known yet for 2024 general and 2022 general.',
+    );
+    expect(lineOf('2022-11-08', '2020-11-03', '2018-11-06', '2016-11-08')).toBe(
+      'Turnout is not known yet for 4 of these 5 results.',
+    );
+    // Where none is known the results have no turnout at all.
+    const none = { ...DEPTH.depth, results: [] };
+    expect(presentTurnoutNotKnown(DEPTH.office, t, ctx, none)).toBeNull();
+    const plain = presentResults(DEPTH.office, t, ctx, pageActions(), none);
+    expect(plain?.columns.some((column) => column.id === 'turnout')).toBe(false);
   });
 
   it('turnout with two counts of the voters says that the sources differ, and no exact share', () => {

@@ -48,8 +48,11 @@ export type TableProps = {
   }[];
   rows: readonly {
     id: string;
-    /** By column id: a value the table draws, or an element drawn as given. */
-    cells: Readonly<Record<string, DisplayValue | ReactElement>>;
+    /**
+     * By column id: a value the table draws, or an element drawn as given. Null: a value nobody
+     * knows that the page says so of beside the table, so the row leaves it out.
+     */
+    cells: Readonly<Record<string, DisplayValue | ReactElement | null>>;
     onPress?: () => void;
     href?: string;
   }[];
@@ -366,6 +369,9 @@ export function Table({
     if (isValidElement(cell)) {
       return cell;
     }
+    if (cell === null) {
+      return null;
+    }
     // A cell the row does not give is a value nobody knows.
     const words = cell === undefined ? null : wordsOf(cell, about);
     return words === null ? (
@@ -392,16 +398,20 @@ export function Table({
       return '';
     }
     return columns
+      .filter((column) => row.cells[column.id] !== null)
       .map((column) => {
         const cell = row.cells[column.id];
         return (
-          (cell === undefined || isValidElement(cell) ? null : wordsOf(cell, about)) ??
-          t('notKnownYet')
+          (cell == null || isValidElement(cell) ? null : wordsOf(cell, about)) ?? t('notKnownYet')
         );
       })
       .filter((words) => words !== '')
       .join(', ');
   };
+
+  // A stacked row has no line for a value it leaves out.
+  const columnsOf = (row: Row): Column[] =>
+    columns.filter((column) => row.cells[column.id] !== null);
 
   if (stacked) {
     return (
@@ -420,7 +430,7 @@ export function Table({
           const content = (
             <GroupCard>
               <View style={CARDS}>
-                {columns.map((column, index) => (
+                {columnsOf(row).map((column, index) => (
                   <View key={column.id} style={FIELD}>
                     <View style={FIELD_NAME}>
                       <Text role="eyebrow" tone={index === 0 ? 'brand' : 'secondary'}>

@@ -5,10 +5,12 @@ import {
   assertNever,
   comingVoteDay,
   comingVoteKind,
+  capitalized,
   comingVoteLine,
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  firstSentence,
   formatCompact,
   formatDate,
   formatLocalTime,
@@ -510,6 +512,29 @@ function footingOf(
       page.openProof(sheet);
     },
   };
+}
+
+/**
+ * A fact whose value is a source's own words, as a tile holds it: from a capital, and the first
+ * sentence alone where the footing it opens has them all. Beside a mark, which takes the caption's
+ * place, and with no footing to hold the rest, the words stand whole.
+ */
+function inBrief(row: Fact, t: TFunction): Fact {
+  const { text } = row.value;
+  if (text === null) {
+    return row;
+  }
+  const whole = capitalized(text);
+  const first = firstSentence(whole);
+  const cut = first !== whole && row.proof != null && row.mark == null;
+  return cut
+    ? { ...row, value: words(first), line: t('office:filing.readRest') }
+    : { ...row, value: words(whole) };
+}
+
+/** A source's own words with a capital at their start; null where there are none. */
+function wordsOfSource(text: string | null): DisplayValue {
+  return words(text === null ? null : capitalized(text));
 }
 
 /**
@@ -1579,7 +1604,8 @@ export function presentPay(
       own === undefined || proofFields.length !== 1
         ? null
         : footingOf(own, label, saidOf(value, t), depth.proofs[own], t, ctx, page, claim);
-    rows.push(fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing));
+    const row = fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing);
+    rows.push(field === 'payChangeNote' ? inBrief(row, t) : row);
   };
 
   // The pay is the one large figure: the most it can rise to is a plain tile.
@@ -1655,7 +1681,7 @@ export function presentPay(
       [pay.field, 'hoursPerWeek'],
     );
   }
-  add('payChangeNote', words(office.payChangeNote), ['payChangeNote']);
+  add('payChangeNote', wordsOfSource(office.payChangeNote), ['payChangeNote']);
   add(
     'termLimitTerms',
     toDisplayValue({ value: office.termLimitTerms, meta: meta.termLimitTerms ?? null }, (count) =>
@@ -2750,7 +2776,7 @@ function whoCanRunFact(
     {
       key: 'eligibility',
       label,
-      value: words(said.charAt(0).toUpperCase() + said.slice(1)),
+      value: wordsOfSource(said),
       onPress: () => {
         page.openSources(label, sources);
       },
@@ -2834,7 +2860,10 @@ export function presentFiling(
       depth.proofs['signaturesRequired'],
       claimAs(signatures),
     ),
-    filed('whereToFile', words(office.whereToFile), depth.proofs['whereToFile']),
+    inBrief(
+      filed('whereToFile', wordsOfSource(office.whereToFile), depth.proofs['whereToFile']),
+      t,
+    ),
     ...nextVote,
     // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
     {
@@ -2971,7 +3000,7 @@ function trackRows(track: FilingTrack, t: TFunction, ctx: CardContext): Fact[] {
     {
       key: 'whereToFile',
       label: t('office:trackField.whereToFile'),
-      value: words(track.whereToFile),
+      value: wordsOfSource(track.whereToFile),
     },
   ];
 }
@@ -3110,7 +3139,7 @@ function runStep(
     rows.push({
       key: 'whereToFile',
       label: t('office:trackField.whereToFile'),
-      value: words(step.place),
+      value: wordsOfSource(step.place),
     });
   }
   const host = sourceDomain(step.formUrl);

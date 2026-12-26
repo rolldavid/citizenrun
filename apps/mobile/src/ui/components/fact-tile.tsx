@@ -27,7 +27,8 @@ export type FactTileProps = {
   label: string;
   icon?: IconName | null;
   value: DisplayValue;
-  valueRole: 'numeral' | 'heading';
+  /** 'body': a sentence, or more words than read at a glance. */
+  valueRole: 'numeral' | 'heading' | 'body';
   /** The date or the reason, under the value. */
   line: string | null;
   /**
@@ -187,7 +188,7 @@ export function FactTile({
   );
   const tight = stacked || (layout.breakpoint === 'compact' && longest > room);
   const numeral = lead && tight ? 'numeralHeading' : 'numeralTitle';
-  const role = valueRole === 'numeral' || lead ? numeral : 'heading';
+  const role = valueRole === 'numeral' || lead ? numeral : valueRole;
   // The small words before a figure: that it is an estimate, or the most or the least the law allows.
   const before = upTo
     ? t('qualifier.upTo')

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { isShortValue } from '@/ui/short-value';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
@@ -104,7 +105,7 @@ export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.El
             {shown.label}
           </Text>
           <View style={VALUE}>
-            <Text role="heading" heading={2}>
+            <Text role={isShortValue(shown.value, 'sheet') ? 'heading' : 'body'} heading={2}>
               {shown.value}
             </Text>
           </View>

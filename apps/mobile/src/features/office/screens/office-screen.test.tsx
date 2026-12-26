@@ -2773,6 +2773,20 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.electoral')).toBeNull();
   });
 
+  it('a sentence on a tile stands in the type of running text, a short value in the large one', () => {
+    draw(fixtures.officeFilingInWords);
+    const sizeOf = (id: string, text: string) =>
+      within(screen.getByTestId(id)).getByText(text).style.fontSize;
+    const large = sizeOf('office.field-filingFeeCents', '$50');
+    const calm = sizeOf('office.field-eligibility', 'Age 18 or over, residence, and other rules');
+    expect(parseFloat(calm)).toBeLessThan(parseFloat(large));
+    expect(sizeOf('office.field-whereToFile', 'The county board of elections.')).toBe(large);
+    // Its results say once whose turnout is not known, and none of them has a line for it.
+    expect(screen.getByTestId('office.turnout-not-known').textContent).toMatch(
+      /^Turnout is not known yet for /u,
+    );
+  });
+
   it('one link leads to the page of the state on where and when to vote', () => {
     draw(fixtures.officeReady);
     const link = screen.getByTestId('office.where-to-vote');

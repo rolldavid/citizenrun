@@ -429,6 +429,11 @@ export function presentResultPeople(
   };
 }
 
+/** The depth facts of one result. */
+function resultDepthOf(depth: OfficeDepth, result: ResultView): ResultDepth | undefined {
+  return depth.results.find((each) => each.resultId === result.id);
+}
+
 /** Words of a result that stand whole in their cell: they wrap, and are never cut. */
 function whole(text: string, testID?: string): ReturnType<typeof createElement> {
   return createElement(OfficeResultWords, testID === undefined ? { text } : { text, testID });
@@ -439,7 +444,8 @@ function whole(text: string, testID?: string): ReturnType<typeof createElement> 
  * many were cast. A result that is not certified says so beside its year (D-322). In a partisan
  * contest the winner's party stands after the name, as a word. A vote to keep the holder states
  * its yes and no votes in the margin's place. Where a result's turnout is known the table gains a
- * last column that states it with its basis. A row opens everyone who ran, with the source.
+ * last column that states it with its basis; a row whose turnout is not known leaves it out, and
+ * `presentTurnoutNotKnown` says so once. A row opens everyone who ran, with the source.
  * Null for an office with no result loaded.
  */
 export function presentResults(
@@ -454,14 +460,8 @@ export function presentResults(
   }
   const count = (value: number | null): DisplayValue =>
     value === null ? UNKNOWN : words(formatNumber(value, ctx.locale));
-  const depthOf = (result: ResultView, index: number): ResultDepth | undefined => {
-    const placed = depth.results[index];
-    return placed !== undefined && placed.resultId === result.id
-      ? placed
-      : depth.results.find((each) => each.resultId === result.id);
-  };
   const withTurnout = office.results.some(
-    (result, index) => (depthOf(result, index)?.turnout ?? null) !== null,
+    (result) => (resultDepthOf(depth, result)?.turnout ?? null) !== null,
   );
   // A vote to keep the holder states its margin in words, so the column reads as words do.
   const marginInWords = office.results.some((result) => result.kind === 'retention');
@@ -487,9 +487,9 @@ export function presentResults(
         ? [{ id: 'turnout', header: t('office:results.turnout'), width: WORDS_WIDTH }]
         : []),
     ],
-    rows: office.results.map((result, index) => {
+    rows: office.results.map((result) => {
       const year = resultYear(result, t);
-      const each = depthOf(result, index);
+      const each = resultDepthOf(depth, result);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
       const names = winnerNames(result, t);
@@ -536,7 +536,7 @@ export function presentResults(
             ? {
                 turnout:
                   turnout === null
-                    ? UNKNOWN
+                    ? null
                     : whole(turnoutWords(turnout, t), DEPTH_TEST_IDS.officeResultTurnout),
               }
             : {}),
@@ -579,6 +579,42 @@ export function presentResults(
     caption: t('office:results.caption'),
     testID: OFFICE_TEST_IDS.results,
   };
+}
+
+/** The most results the line under them names by their years. */
+const NAMED_YEARS = 3;
+
+/**
+ * The one line under the past results that says of which of them the turnout is not known. Null where
+ * it is known of all, and of none: the results then have no turnout to miss.
+ */
+export function presentTurnoutNotKnown(
+  office: OfficeDetail,
+  t: TFunction,
+  { locale }: Pick<CardContext, 'locale'>,
+  depth: OfficeDepth = officeDepthOf(office),
+): string | null {
+  const total = office.results.length;
+  const without = office.results.filter(
+    (result) => (resultDepthOf(depth, result)?.turnout ?? null) === null,
+  );
+  if (without.length === 0 || without.length === total) {
+    return null;
+  }
+  if (without.length > NAMED_YEARS) {
+    return t('office:results.turnoutNotKnownMany', {
+      number: formatNumber(without.length, locale),
+      total: formatNumber(total, locale),
+    });
+  }
+  const years = without.map((result) => result.electionDate.slice(0, 4));
+  // A year with two results names each by its kind, as its row does.
+  const alone = years.every(
+    (year) => office.results.filter((each) => each.electionDate.startsWith(year)).length === 1,
+  );
+  return t('office:results.turnoutNotKnown', {
+    years: formatList(alone ? years : without.map((result) => resultYear(result, t)), t),
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------

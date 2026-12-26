@@ -174,6 +174,13 @@ describe('the office facts', () => {
     );
   });
 
+  it('where to file begins with a capital, and its words are else as they were read', () => {
+    expect(fact('Where to file', { whereToFile: 'the county clerk. Use room 2.' })).toBe(
+      'The county clerk. Use room 2.',
+    );
+    expect(fact('Where to file', { whereToFile: null })).toBe('not known yet');
+  });
+
   it('names the next vote by its kind with a long date and its source, also after filing closed', () => {
     const next = (
       kind: ElectionView['kind'],

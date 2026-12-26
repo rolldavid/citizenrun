@@ -2,6 +2,7 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  capitalized,
   comingVoteLine,
   comingVotesOf,
   contactLinkLabel,
@@ -399,7 +400,9 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
     { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },
     {
       term: t('office:publicPage.factWhereToFile'),
-      definition: escapeHtml(detail.whereToFile ?? t('common:notKnownYet')),
+      definition: escapeHtml(
+        detail.whereToFile === null ? t('common:notKnownYet') : capitalized(detail.whereToFile),
+      ),
     },
     {
       term: t('office:publicPage.factHolders'),

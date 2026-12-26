@@ -2932,6 +2932,19 @@ export const officeTurnoutConflict: OfficeViewModel = ready(
   }),
 );
 
+const FILE_WITH =
+  'the county board of elections. For a district that lies in more than one county, file with the ' +
+  'board of the county that holds the most of its voters.';
+
+// Where to file is a whole text, as a law words it, and of the past results one alone has a turnout.
+export const officeFilingInWords: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    whereToFile: FILE_WITH,
+    fieldMeta: { ...DEPTH_OFFICE.fieldMeta, whereToFile: proof(FILING_SOURCE, FILE_WITH) },
+  }),
+);
+
 const NATION_ELECTION: ElectionView = {
   ...ELECTION,
   id: '01890000-0000-7000-8000-000000000191',

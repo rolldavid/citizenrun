@@ -230,6 +230,9 @@ export const office = {
     turnout: 'Turnout',
     turnoutRegistered: '{{rateBp, percent}} of registered voters',
     turnoutAdults: '{{rateBp, percent}} of adults',
+    // Said once under the results, for those of these years.
+    turnoutNotKnown: 'Turnout is not known yet for {{years}}.',
+    turnoutNotKnownMany: 'Turnout is not known yet for {{number}} of these {{total}} results.',
     // Two official counts of the registered voters differ: no exact share is said.
     turnoutDiffers:
       'About {{rateBp, share}} of registered voters. Sources differ on how many there are.',
@@ -486,6 +489,8 @@ export const office = {
     stepsTitle: 'How to file',
     noTracks: 'The filing steps are not known yet.',
     costToRun: 'Cost to run',
+    // Under the first sentence of a longer text, on a tile that opens it whole.
+    readRest: 'Read the rest',
     runHint: 'Tap Run for a step-by-step plan with these dates.',
   },
   // The days on which voters decide on the office. A day worked out from past elections is expected.
