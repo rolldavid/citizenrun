@@ -38,16 +38,14 @@ export type ParsedFiling = {
   readonly facts: readonly Fact[]; // template cross-checks: seats, term, partisan, not_running (D-325)
 };
 
-/** Why a row that was read has no status: no value of CandidacyStatusFromFiling is true of it. */
-export const UNSTATED_REASONS = ['deceased', 'not_submitted'] as const;
-export type UnstatedReason = (typeof UNSTATED_REASONS)[number];
-
-/** Such a row, by the parts of its filing key. The person stays as they were known, if they were (D-1145). */
+/**
+ * A row that was read and that no value of CandidacyStatusFromFiling is true of, by the parts of its filing
+ * key. The person stays as they were known, if they were (D-1147).
+ */
 export type UnstatedFiling = {
   readonly electionDate: string;
   readonly officeText: string;
   readonly rawName: string;
-  readonly reason: UnstatedReason;
 };
 
 export interface FilingAdapter {

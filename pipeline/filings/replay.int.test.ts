@@ -300,7 +300,7 @@ describe('replayFilings', () => {
     const { bucket } = await getTestBucket('data');
     await archiverPart(bucket, '2027-05-04', '1', `${URL}?e=1`, 'First Fixture');
     const single = adapter('zz-multi');
-    const dead: FilingAdapter & MultiPartSource = {
+    const unsaid: FilingAdapter & MultiPartSource = {
       ...single,
       combineParts: (parts) => parts[0]?.body ?? new Uint8Array(),
       parse: (raw, ctx) => {
@@ -313,7 +313,6 @@ describe('replayFilings', () => {
             electionDate: row.election_date,
             officeText: row.office_text,
             rawName: row.name,
-            reason: 'deceased' as const,
           })),
         };
       },
@@ -324,7 +323,7 @@ describe('replayFilings', () => {
       from: '2027-05-04',
       to: '2027-05-04',
       out,
-      adapters: [dead],
+      adapters: [unsaid],
     });
     const text = readFileSync(join(out, '2027-05-04', 'manifest.json'), 'utf8');
     const { checks } = BundleManifestSchema.parse(JSON.parse(text));

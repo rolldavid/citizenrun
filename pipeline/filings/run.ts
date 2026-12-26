@@ -58,7 +58,6 @@ import {
   incompleteSince,
   lastReadOf,
   provenBy,
-  unstatedAfter,
   metaFileName,
   readAttempts,
   readFilingsMeta,
@@ -72,13 +71,7 @@ import {
   writeAttempts,
   writeLastRead,
 } from './state-files.ts';
-import type {
-  AttemptsFile,
-  SourceFailure,
-  SourceFileKind,
-  SourceSnapshot,
-  Unstated,
-} from './state-files.ts';
+import type { AttemptsFile, SourceFailure, SourceFileKind, SourceSnapshot } from './state-files.ts';
 import { FilingFetchError, FilingFormatError, NONE_REASONS, isMultiPartSource } from './types.ts';
 import type {
   FilingAdapter,
@@ -328,12 +321,13 @@ export async function openWindowsByState(
  * The rows of a parse (step 5): each keyed and checked with BFilingSchema; a row that fails, and
  * the second and later rows with an equal key, are dropped and counted. Facts of kept rows only.
  * A national adapter's row takes the state of its `jurisdiction_text`, which must be one of the 50
- * states or DC; any other row is dropped and counted. `unstated` has the rows no status is true of.
+ * states or DC; any other row is dropped and counted. `unstated` has the filings no status is
+ * true of, by filingHash.
  */
 export function buildFilingRows(
   adapter: Pick<FilingAdapter, 'id' | 'state'>,
   result: ParseResult,
-): { rows: BFiling[]; facts: Fact[]; dropped: number; unstated: Unstated[] } {
+): { rows: BFiling[]; facts: Fact[]; dropped: number; unstated: string[] } {
   const rows: BFiling[] = [];
   const facts: Fact[] = [];
   const seen = new Set<string>();
@@ -378,16 +372,15 @@ export function buildFilingRows(
     rows.push(checked.data);
     appendAll(facts, parsed.facts);
   }
-  const unstated: Unstated[] = [];
-  for (const { reason, ...parts } of result.unstated ?? []) {
+  const unstated: string[] = [];
+  for (const parts of result.unstated ?? []) {
     try {
-      const key = filingKey({ state: adapter.state, source: adapter.id, ...parts });
-      unstated.push({ filing: filingHash(key), reason });
+      unstated.push(filingHash(filingKey({ state: adapter.state, source: adapter.id, ...parts })));
     } catch {
       dropped += 1;
     }
   }
-  return { rows, facts, dropped, unstated };
+  return { rows, facts, dropped, unstated: unstated.sort(byteOrder) };
 }
 
 /**
@@ -1015,7 +1008,7 @@ async function runSource(
     recorded,
     ctx.now,
   );
-  const unstated = unstatedAfter(built, recorded?.unstated);
+  const { unstated } = built;
   if (unstated.length > 0) {
     ctx.log.info('filings.rows_unstated', { state, source, rows: unstated.length });
   }

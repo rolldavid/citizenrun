@@ -170,10 +170,7 @@ describe('the Nebraska statewide candidate filing list', () => {
     const result = neSos.parse(LIST, EMPTY);
     // The two "Did Not Submit by Deadline" petitions were read, and no status means them.
     expect(result.errors).toBe(0);
-    expect(result.unstated?.map(({ reason }) => reason)).toEqual([
-      'not_submitted',
-      'not_submitted',
-    ]);
+    expect(result.unstated).toHaveLength(2);
     expect(result.rows).toHaveLength(15);
     for (const filing of result.rows) {
       expect(AllowedFilingRowSchema.parse(filing.row)).toEqual(filing.row);

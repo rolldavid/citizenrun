@@ -65,7 +65,7 @@ import {
 } from './state-files.ts';
 import type { SourceSnapshot } from './state-files.ts';
 import { FilingFetchError, FilingFormatError } from './types.ts';
-import type { AdapterClass, FilingAdapter, ParseResult, UnstatedReason } from './types.ts';
+import type { AdapterClass, FilingAdapter, ParseResult } from './types.ts';
 
 // 2027-05-03 is a Monday; the fixture window runs 2027-05-03 to 2027-05-07.
 const OFFICE = 'zz-fixture-office';
@@ -910,59 +910,42 @@ describe('runFilings', () => {
 
       it('does with a row no status is true of, which it names by a hash alone', async () => {
         const bucket = await windowBucket();
-        const [first, second] = names('Fixture', 3);
-        const without = (reasons: Record<string, UnstatedReason>) => (raw: Uint8Array) => {
-          const parsed = parseNames(raw);
+        const [first] = names('Fixture', 3);
+        // The list has the first and says nothing true of them.
+        const without = (raw: Uint8Array) => {
+          const { rows, ...rest } = parseNames(raw);
           return {
-            ...parsed,
-            rows: parsed.rows.filter(({ row }) => reasons[row.name] === undefined),
-            unstated: parsed.rows.flatMap(({ row }) => {
-              const reason = reasons[row.name];
-              return reason === undefined
-                ? []
-                : [
-                    {
-                      electionDate: row.election_date,
-                      officeText: row.office_text,
-                      rawName: row.name,
-                      reason,
-                    },
-                  ];
-            }),
+            ...rest,
+            rows: rows.filter(({ row }) => row.name !== first),
+            unstated: rows
+              .filter(({ row }) => row.name === first)
+              .map(({ row }) => ({
+                electionDate: row.election_date,
+                officeText: row.office_text,
+                rawName: row.name,
+              })),
           };
         };
-        const hashOf = (name: string | undefined) => {
-          const { row } = fixtureParsedFiling({ name: name ?? '' });
-          return filingHash(
-            filingKey({
-              state: 'ZZ',
-              source: SOURCE,
-              electionDate: row.election_date,
-              officeText: row.office_text,
-              rawName: row.name,
-            }),
-          );
-        };
-        const run = async (hour: number, count: number, reasons: Record<string, UnstatedReason>) =>
+        const run = async (hour: number, count: number) =>
           (
             await runAt(bucket, hour, [
-              adapter(SOURCE, [body(names('Fixture', 3).slice(-count))], {
-                rows: without(reasons),
-              }),
+              adapter(SOURCE, [body(names('Fixture', 3).slice(-count))], { rows: without }),
             ])
           ).carried;
-        const both = await run(9, 3, {
-          [first ?? '']: 'deceased',
-          [second ?? '']: 'not_submitted',
+        const { row } = fixtureParsedFiling({ name: first ?? '' });
+        const key = filingKey({
+          state: 'ZZ',
+          source: SOURCE,
+          electionDate: row.election_date,
+          officeText: row.office_text,
+          rawName: row.name,
         });
-        expect(both?.rows).toHaveLength(1);
-        expect(both?.proven.complete).toBe(true);
-        expect(both?.proven.unstated).toEqual([hashOf(first), hashOf(second)].sort());
-        expect(JSON.stringify(both?.snapshot)).not.toContain('Fixture 00');
-        // The list drops both: who has died is still not one who withdrew.
-        expect((await run(10, 1, {}))?.proven.unstated).toEqual([hashOf(first)]);
-        // One with a row again has a status again.
-        expect((await run(11, 3, {}))?.proven.unstated).toEqual([]);
+        const all = await run(9, 3);
+        expect(all?.rows).toHaveLength(2);
+        expect(all?.proven).toMatchObject({ complete: true, unstated: [filingHash(key)] });
+        expect(JSON.stringify(all?.snapshot)).not.toContain('Fixture 00');
+        // Once the list drops them they are missing like anyone else.
+        expect((await run(10, 2))?.proven.unstated).toEqual([]);
       });
 
       it('never does of a source that lists only its latest filings', async () => {

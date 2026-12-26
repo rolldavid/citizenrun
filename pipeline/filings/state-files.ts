@@ -18,19 +18,12 @@ import type { DataBucket } from '../lib/bucket.ts';
 import { orderKeys } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { StageMeta } from '../lib/runner.ts';
-import { NONE_REASONS, UNSTATED_REASONS } from './types.ts';
+import { NONE_REASONS } from './types.ts';
 
 export const FILINGS_STAGE = 's08-filings';
 
 const RunIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
 const LabelsSchema = z.array(z.string().min(1).max(200)).max(1000);
-
-/** A filing that was read and has no row, by its filingHash: its key has a name in it. */
-const UnstatedSchema = z.strictObject({
-  filing: z.string().regex(/^[0-9a-f]{16}$/),
-  reason: z.enum(UNSTATED_REASONS),
-});
-export type Unstated = z.infer<typeof UnstatedSchema>;
 
 /** `stage-out/s08-filings/<ST>/<source>.snapshot.json`: the last `full` snapshot's record. */
 export const SourceSnapshotSchema = z.strictObject({
@@ -53,8 +46,11 @@ export const SourceSnapshotSchema = z.strictObject({
   complete: z.boolean().optional(),
   /** When the first read of the list was that no complete one has followed; absent when this one is. */
   incomplete_since: IsoInstantSchema.optional(),
-  /** The rows it has and no status is true of (unstatedAfter); absent when it has none. */
-  unstated: z.array(UnstatedSchema).max(10_000).optional(),
+  /** The filings it has and no status is true of, by filingHash, for a key has a name; absent when none. */
+  unstated: z
+    .array(z.string().regex(/^[0-9a-f]{16}$/))
+    .max(10_000)
+    .optional(),
 });
 export type SourceSnapshot = z.infer<typeof SourceSnapshotSchema>;
 
@@ -311,26 +307,6 @@ export function filingHash(key: string): string {
   return sha256(Buffer.from(key, 'utf8')).slice(0, 16);
 }
 
-/**
- * The unstated of a list after a read: the read's own, and of those before it the ones who have died, who
- * stay when the list drops them, for they never withdrew (D-1145). None that has a row again.
- */
-export function unstatedAfter(
-  read: { readonly rows: readonly BFiling[]; readonly unstated: readonly Unstated[] },
-  before: readonly Unstated[] = [],
-): Unstated[] {
-  const found = new Map(
-    [...before.filter(({ reason }) => reason === 'deceased'), ...read.unstated].map((entry) => [
-      entry.filing,
-      entry,
-    ]),
-  );
-  for (const row of found.size === 0 ? [] : read.rows) {
-    found.delete(filingHash(row.filing_key));
-  }
-  return [...found.values()].sort((a, b) => byteOrder(a.filing, b.filing));
-}
-
 /** Records that the source was read at `readAt` and its body was that of this SHA-256. */
 export async function writeLastRead(
   bucket: DataBucket,
@@ -400,7 +376,7 @@ export function provenBy(
   return {
     complete,
     incomplete: since === undefined ? null : { since, bad_rows: snapshot.parse_errors },
-    unstated: (snapshot.unstated ?? []).map(({ filing }) => filing),
+    unstated: snapshot.unstated ?? [],
   };
 }
 

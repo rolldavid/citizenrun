@@ -338,7 +338,6 @@ export function parseNeLists(raw: Uint8Array): ParseResult {
         electionDate: read.row.election_date,
         officeText: read.row.office_text,
         rawName: read.row.name,
-        reason: 'not_submitted',
       });
     } else {
       rows.push({ ...filing, facts: [] });

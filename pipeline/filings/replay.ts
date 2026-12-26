@@ -22,7 +22,7 @@ import { loadParseContext } from './context.ts';
 import { archivedBodyOfDay, bodySha256, indexRawFilings } from './raw-snapshot.ts';
 import type { PartLabels, SourceIndex } from './raw-snapshot.ts';
 import { buildFilingRows, checkoutGitSha, personalRowCount, snapshotStatus } from './run.ts';
-import { isComplete, readParts, sortFilings, unstatedAfter } from './state-files.ts';
+import { isComplete, readParts, sortFilings } from './state-files.ts';
 import { FilingFormatError, isMultiPartSource } from './types.ts';
 import type { FilingAdapter, ParseResult } from './types.ts';
 
@@ -64,7 +64,7 @@ type SourceDay = {
   source: string;
   snapshot: 'full' | 'none';
   fetchedAt: string | null;
-  /** What the read proves (isComplete, unstatedAfter). */
+  /** What the read proves (isComplete, buildFilingRows). */
   proven: FilingsRead;
   rows: BFiling[];
 };
@@ -130,7 +130,7 @@ async function replaySource(
         }),
         // Since when is not known of an archived day.
         incomplete: null,
-        unstated: unstatedAfter(built).map(({ filing }) => filing),
+        unstated: built.unstated,
       },
       rows: built.rows,
     },
