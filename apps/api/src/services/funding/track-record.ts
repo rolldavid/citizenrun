@@ -5,7 +5,7 @@ import type { TrackRecordFunding } from '@citizenrun/shared';
 import { giftFigures, smallDonorFigures } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
-import { loadDisputedPeriods, withoutDisputedFigures } from './disputed.ts';
+import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
 import { coverageOf } from './figures.ts';
 import { compareHistory } from './history.ts';
 import { applyRaceRule } from './race.ts';
@@ -95,7 +95,7 @@ export async function trackRecordFunding(
     }
   }
   const shown = stored.filter((row) => federal && fundingShown(ctx, row.scope));
-  for (const row of withoutDisputedFigures(await applyRaceRule(tx, shown), disputed)) {
+  for (const row of withShownFigures(await applyRaceRule(tx, shown), disputed)) {
     byPerson.set(row.personId, [...(byPerson.get(row.personId) ?? []), row]);
   }
   const localOffices = [...byPerson.values()].flatMap((cycles) => {

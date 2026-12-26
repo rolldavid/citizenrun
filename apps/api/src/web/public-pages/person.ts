@@ -1,5 +1,5 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
-import { personPageMeta } from '@citizenrun/shared';
+import { personPageMeta, personStanding } from '@citizenrun/shared';
 import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -20,11 +20,6 @@ import {
   sourceDomain,
   timelineLine,
 } from './hero-format.ts';
-
-/** The office the subtitle names: the newest candidacy's, else the first current seat's. */
-function subtitleOffice(detail: PersonDetail): OfficeRef | null {
-  return detail.candidacies[0]?.office ?? detail.seats.find((seat) => seat.current)?.office ?? null;
-}
 
 /** The seats a government's end closed that the subtitle speaks of: those of its office, or any where it names none. */
 function closedSeats(detail: PersonDetail, office: OfficeRef | null): PersonDetail['seats'] {
@@ -133,6 +128,7 @@ export async function personPage(
   }
   const ctx = pageContextOf(env);
   const { t } = ctx;
+  const standing = personStanding(detail, now);
   // The lines of the sections the page's data carries (D-949), under the same switches and holds.
   const [image, funding, record] = await Promise.all([
     previewImageMeta(deps, { type: 'person', id: detail.id, now }),
@@ -142,11 +138,12 @@ export async function personPage(
   const meta = personPageMeta(
     detail,
     { t, origin: ctx.origin, appStoreId: ctx.appStoreId, image },
-    [funding, record],
+    { standing, lines: [funding, record] },
   );
   const figure = photoFigure(detail, t);
 
-  const office = subtitleOffice(detail);
+  // The hero, the head and the preview image name the person by the same office (D-1144).
+  const { office, race } = standing;
   // A seat that closed with its government is said with its day, whether or not the race that won it
   // is on file (D-1111); only a seat still held or a race for another office comes before it.
   const closed = closedSeatLine(closedSeats(detail, office), t);
@@ -167,11 +164,11 @@ export async function personPage(
       : named;
     subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
-  const newest = detail.candidacies[0];
+  // The days of a race stand only under the office of that race.
   const timeline =
-    newest === undefined
+    race === null
       ? ''
-      : `<ol class="os-hero__timeline">${newest.statusHistory
+      : `<ol class="os-hero__timeline">${race.statusHistory
           .map((entry) => `<li>${escapeHtml(timelineLine(entry.status, entry.on, t))}</li>`)
           .join('')}</ol>`;
   const domain = detail.website === null ? null : sourceDomain(detail.website);

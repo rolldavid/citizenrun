@@ -110,6 +110,7 @@ const CAROL: PersonDetail = {
     pendingClaim: null,
   },
 };
+const NOW = new Date('2026-08-01T12:00:00.000Z');
 const BIND = { share: noop, shareMenu: SHARE_MENU_CLOSED, publicPage: null, onRefresh: noop };
 
 function ready(person: PersonDetail) {
@@ -118,7 +119,12 @@ function ready(person: PersonDetail) {
 
 describe('buildPersonFunding', () => {
   it('is ready with the person row and the section', () => {
-    const vm = buildPersonFunding({ person: ready(CAROL), section: fundingReady, bind: BIND });
+    const vm = buildPersonFunding({
+      person: ready(CAROL),
+      section: fundingReady,
+      now: NOW,
+      bind: BIND,
+    });
     expect(vm.status).toBe('ready');
     if (vm.status !== 'ready') return;
     expect(vm.data.section).toBe(fundingReady);
@@ -136,7 +142,9 @@ describe('buildPersonFunding', () => {
   it('is notFound with Funding switched off', () => {
     const off = { ...CAROL, funding: null };
     expect(fundingShownFor(off)).toBe(false);
-    expect(buildPersonFunding({ person: ready(off), section: fundingReady, bind: BIND })).toEqual({
+    expect(
+      buildPersonFunding({ person: ready(off), section: fundingReady, now: NOW, bind: BIND }),
+    ).toEqual({
       status: 'notFound',
     });
   });
@@ -145,12 +153,14 @@ describe('buildPersonFunding', () => {
     const roster = { ...CAROL, rosterOnly: true };
     expect(fundingShownFor(roster)).toBe(false);
     expect(
-      buildPersonFunding({ person: ready(roster), section: fundingReady, bind: BIND }),
+      buildPersonFunding({ person: ready(roster), section: fundingReady, now: NOW, bind: BIND }),
     ).toEqual({ status: 'notFound' });
   });
 
   it('is notFound when the section answered 404', () => {
-    expect(buildPersonFunding({ person: ready(CAROL), section: null, bind: BIND })).toEqual({
+    expect(
+      buildPersonFunding({ person: ready(CAROL), section: null, now: NOW, bind: BIND }),
+    ).toEqual({
       status: 'notFound',
     });
   });
@@ -160,17 +170,18 @@ describe('buildPersonFunding', () => {
     expect(answeredNotFound(new ApiError('internal'))).toBe(false);
     expect(answeredNotFound(new TypeError('network'))).toBe(false);
     expect(
-      buildPersonFunding({ person: { status: 'notFound' }, section: null, bind: BIND }),
+      buildPersonFunding({ person: { status: 'notFound' }, section: null, now: NOW, bind: BIND }),
     ).toEqual({ status: 'notFound' });
   });
 
   it('passes the person query state on', () => {
     expect(
-      buildPersonFunding({ person: { status: 'loading' }, section: null, bind: BIND }),
+      buildPersonFunding({ person: { status: 'loading' }, section: null, now: NOW, bind: BIND }),
     ).toEqual({ status: 'loading' });
     const stale = buildPersonFunding({
       person: { ...ready(CAROL), stale: true, refreshing: true },
       section: fundingReady,
+      now: NOW,
       bind: BIND,
     });
     expect(stale).toMatchObject({ status: 'ready', stale: true, refreshing: true });
@@ -178,7 +189,11 @@ describe('buildPersonFunding', () => {
 });
 
 describe('the person row', () => {
-  const candidacy = (title: string): PersonDetail['candidacies'][number] => {
+  const AFTER = new Date('2027-02-01T12:00:00.000Z');
+  const candidacy = (
+    title: string,
+    over: Partial<PersonDetail['candidacies'][number]> = {},
+  ): PersonDetail['candidacies'][number] => {
     const seat = CAROL.seats[0];
     if (seat === undefined) throw new Error('the fixture has a seat');
     return {
@@ -196,25 +211,32 @@ describe('the person row', () => {
       filedOn: null,
       sourceUrl: null,
       campaignLinks: [],
+      ...over,
     };
   };
 
-  it('the line is the newest candidacy office, else the current seat, else null', () => {
-    expect(
-      personLineOf({ ...CAROL, candidacies: [candidacy('Fixture Mayor'), candidacy('Other')] }),
-    ).toBe('Fixture Mayor');
-    expect(personLineOf(CAROL)).toBe('County Treasurer');
+  it('the line is the office the person page names: the race now, else the seat, else the last race', () => {
+    const later = candidacy('Fixture Governor', {
+      status: 'committee_registered',
+      electionDate: '2030-11-05',
+    });
+    const both = { ...CAROL, candidacies: [later, candidacy('Fixture Mayor')] };
+    expect(personLineOf(both, NOW)).toBe('Fixture Mayor');
+    expect(personLineOf(both, AFTER)).toBe('County Treasurer');
+    expect(personLineOf({ ...both, seats: [] }, AFTER)).toBe('Fixture Governor');
+    expect(personLineOf(CAROL, NOW)).toBe('County Treasurer');
     const pastOnly = CAROL.seats.map((seat) => ({ ...seat, current: false }));
-    expect(personLineOf({ ...CAROL, seats: pastOnly })).toBeNull();
+    expect(personLineOf({ ...CAROL, seats: pastOnly }, NOW)).toBeNull();
   });
 
   it('the mark stands only beside the office of a seat whose term ended (D-1111)', () => {
     const seats = CAROL.seats.map((seat) => ({ ...seat, termEndedOn: '2027-01-04' }));
-    expect(personFundingPerson(CAROL).termEnded).toBe(false);
-    expect(personFundingPerson({ ...CAROL, seats }).termEnded).toBe(true);
-    expect(
-      personFundingPerson({ ...CAROL, seats, candidacies: [candidacy('Fixture Mayor')] }).termEnded,
-    ).toBe(false);
+    expect(personFundingPerson(CAROL, NOW).termEnded).toBe(false);
+    expect(personFundingPerson({ ...CAROL, seats }, NOW).termEnded).toBe(true);
+    const running = { ...CAROL, seats, candidacies: [candidacy('Fixture Mayor')] };
+    expect(personFundingPerson(running, NOW).termEnded).toBe(false);
+    // After that race the line is the seat's again.
+    expect(personFundingPerson(running, AFTER).termEnded).toBe(true);
   });
 
   it('the photo passes through', () => {
@@ -229,7 +251,7 @@ describe('the person row', () => {
       poster: null,
       durationMs: null,
     };
-    expect(personFundingPerson({ ...CAROL, photo }).photo).toBe(photo);
-    expect(personFundingPerson(CAROL).photo).toBeNull();
+    expect(personFundingPerson({ ...CAROL, photo }, NOW).photo).toBe(photo);
+    expect(personFundingPerson(CAROL, NOW).photo).toBeNull();
   });
 });

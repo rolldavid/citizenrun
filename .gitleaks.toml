@@ -94,3 +94,12 @@ regexes = [
 paths = [
   '''^pipeline/stages/derive/winner-writer\.test\.ts$''',
 ]
+
+
+[[allowlists]]
+description = "Minified code of the web build that reads like a key, such as s.key,l=R.routes.map"
+targetRules = ["generic-api-key"]
+condition = "AND"
+# One short name set to a chain of plain property names: letters and dots only, never a value.
+regexes = ['''^[A-Za-z_$]{1,2}=[A-Za-z_$]{1,2}(?:\.[A-Za-z]{1,24}){1,4}$''']
+paths = ['''(^|/)dist/_expo/static/js/web/[^/]+\.js$''']

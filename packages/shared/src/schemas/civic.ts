@@ -1290,6 +1290,8 @@ export const ContactPointViewSchema = z
     value: z.string(),
     /** The desk, a code of CONTACT_DESKS; a client that does not know it shows a plain word. */
     desk: z.string(),
+    /** True when the elections office is reached here too, so that the entry names both. */
+    alsoElections: z.boolean(),
     sourceUrl: z.string(),
     checkedOn: IsoDateSchema,
   })

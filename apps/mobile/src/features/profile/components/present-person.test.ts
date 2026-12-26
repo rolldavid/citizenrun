@@ -269,6 +269,28 @@ describe('presentPersonHeader', () => {
     expect(presentPersonOfficeRow(dataOf(fixtures.personNoCurrentSeat), t, CTX)).toBeNull();
   });
 
+  it('the row beside the page dates the office by its own race, not by a later committee', () => {
+    const [race] = CLAIMED.person.candidacies;
+    if (race === undefined) throw new Error('the fixture has a candidacy');
+    const committee = {
+      ...race,
+      status: 'committee_registered' as const,
+      electionDate: '2030-11-05',
+      office: { ...race.office, title: 'Governor' },
+    };
+    const both = withPerson(CLAIMED, { candidacies: [committee, race] });
+    expect(presentPersonOfficeRow(both, t, CTX)?.row).toMatchObject({
+      title: 'Mayor',
+      subtitle: 'Election on Nov 2, 2027',
+    });
+    // With the race over and no seat held, the last one names the row and dates it.
+    const after = { ...CTX, now: new Date('2028-01-10T12:00:00.000Z') };
+    expect(presentPersonOfficeRow({ ...both, seats: [] }, t, after)?.row).toMatchObject({
+      title: 'Governor',
+      subtitle: 'Election on Nov 5, 2030',
+    });
+  });
+
   it('a person with no seat and no race has no party', () => {
     const former = dataOf(fixtures.personNoCurrentSeat);
     expect(former.person.party).toBe('democratic');

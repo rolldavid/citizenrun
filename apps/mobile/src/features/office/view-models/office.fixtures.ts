@@ -1439,6 +1439,7 @@ const townContact = (point: Partial<ContactPointView>): ContactPointView => ({
   kind: 'phone',
   value: '(336) 555-2368',
   desk: 'main_office',
+  alsoElections: false,
   sourceUrl: TOWN_CONTACT,
   checkedOn: '2026-11-10',
   ...point,

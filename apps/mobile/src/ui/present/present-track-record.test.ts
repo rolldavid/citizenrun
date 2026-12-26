@@ -43,6 +43,20 @@ describe('a track record', () => {
     expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');
   });
 
+  it('gifts of too few people leave the total alone, and nothing is called not known', () => {
+    const { period } = TRACK_KNOWN.funding;
+    if (period === null) throw new Error('the period is known');
+    const funding = {
+      status: 'known' as const,
+      period: { ...period, smallDonorShareBp: null, giftCount: null, averageGiftCents: null },
+    };
+    expect(present({ votes: null, funding }, 'card')?.money).toEqual({
+      label: 'Raised',
+      figure: '$4,123,456',
+      lines: ['Federal, 2025-26', 'Reports through Sep 30, 2026'],
+    });
+  });
+
   it("a state's or a place's period is its own days, or its election year, never two years", () => {
     const place = (record: TrackRecordShape) => present(record)?.money?.lines[0];
     expect(place(TRACK_STATE)).toBe('Washington, Feb 3, 2025 to Sep 28, 2026');

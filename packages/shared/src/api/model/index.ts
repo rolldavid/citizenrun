@@ -529,6 +529,7 @@ export * from './openApiDocument.ts';
 export * from './ownSpending.ts';
 export * from './ownSpendingAgreement.ts';
 export * from './ownSpendingConflict.ts';
+export * from './ownSpendingJoined.ts';
 export * from './ownSpendingLine.ts';
 export * from './ownSpendingLineBasis.ts';
 export * from './ownSpendingNotItemised.ts';
