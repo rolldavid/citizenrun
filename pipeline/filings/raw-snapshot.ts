@@ -356,7 +356,13 @@ export function bodySha256(body: Uint8Array): string {
 
 /** The body a run or replay parses for one source and day, or why there is none. */
 export type ArchivedBody =
-  | { readonly kind: 'body'; readonly body: Uint8Array; readonly snapshot: RawSnapshot }
+  | {
+      readonly kind: 'body';
+      readonly body: Uint8Array;
+      readonly snapshot: RawSnapshot;
+      /** The addresses of the parts it was built from; empty for a list of one file. */
+      readonly parts: readonly string[];
+    }
   | { readonly kind: 'none' }
   | { readonly kind: 'format' };
 
@@ -382,6 +388,7 @@ export async function archivedBodyOfDay(
   const asBody = async (snapshot: ArchivedSnapshot): Promise<ArchivedBody> => ({
     kind: 'body',
     body: await readRawBody(bucket, snapshot.bodyKey),
+    parts: snapshot.parts ?? [],
     snapshot: {
       bodyKey: snapshot.bodyKey,
       fetchedAt: snapshot.fetchedAt,
@@ -433,6 +440,7 @@ export async function archivedBodyOfDay(
   return {
     kind: 'body',
     body,
+    parts: newestPerUrl.map((snapshot) => snapshot.url),
     snapshot: {
       bodyKey: newest.bodyKey,
       fetchedAt: newest.fetchedAt,

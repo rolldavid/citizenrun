@@ -833,7 +833,7 @@ function partyState(): { input: StateInputs; filings: BFiling[] } {
       results: [resultRow('zz-commission', 'constitution')],
     },
     filings: {
-      sources: [{ snapshot: list, rows: filings, readAt: list.fetched_at }],
+      sources: [{ snapshot: list, rows: filings, readAt: list.fetched_at, complete: true }],
       facts: [],
       failures: [],
     },

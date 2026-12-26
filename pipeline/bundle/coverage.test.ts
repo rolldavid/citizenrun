@@ -737,7 +737,12 @@ function filings(
   snapshots: readonly SourceSnapshot[] = [],
 ): FilingsInputs {
   return {
-    sources: snapshots.map((record) => ({ snapshot: record, rows: [], readAt: record.fetched_at })),
+    sources: snapshots.map((record) => ({
+      snapshot: record,
+      rows: [],
+      readAt: record.fetched_at,
+      complete: true,
+    })),
     facts: [],
     failures,
   };

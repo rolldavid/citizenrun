@@ -1623,10 +1623,14 @@ describe('the bundle writer at revision 3', () => {
     ]);
     expect(again.outcomes[0]).toMatchObject({ outcome: 'not_modified' });
     expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
-    expect((await manifestOf(bucket, R3)).filing_sources).toEqual([
+    const manifest = await manifestOf(bucket, R3);
+    expect(manifest.filing_sources).toEqual([
       { source: 'zz-alpha', state: 'ZZ', snapshot: 'full', fetched_at: FILED_2, rows: 2 },
       { source: 'zz-beta', state: 'ZZ', snapshot: 'full', fetched_at: FILED_1, rows: 1 },
     ]);
+    expect(
+      manifest.checks.filter((check) => check.name.startsWith('filings_read:')).map((c) => c.name),
+    ).toEqual(['filings_read:zz-alpha:ZZ', 'filings_read:zz-beta:ZZ']);
     const coverage = CoverageStatsSchema.parse(await json(bucket, bucketKeys.coverage(R3)));
     expect(coverage.states['ZZ']?.filing_adapters).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: 'zz-alpha', last_full_at: FILED_1 })]),

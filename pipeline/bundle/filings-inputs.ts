@@ -24,8 +24,10 @@ import { appendAll } from '../lib/arrays.ts';
 export type CarriedSource = {
   readonly snapshot: SourceSnapshot;
   readonly rows: readonly BFiling[];
-  /** When its list was last read in full (lastReadOf): for the manifest's `filing_sources` alone. */
+  /** When its list was last read (lastReadOf): for the manifest's `filing_sources` alone. */
   readonly readAt: string;
+  /** Whether that read proves who is not on the list: for the manifest's `checks` alone. */
+  readonly complete: boolean;
 };
 
 export type StateFilings = {
@@ -112,11 +114,8 @@ export async function readStateFilings(ctx: RunContext, state: string): Promise<
       ctx.log.warn('bundle.filings_source_unreadable', { source, state });
       continue;
     }
-    sources.push({
-      snapshot: read.snapshot,
-      rows: read.rows,
-      readAt: await lastReadOf(ctx.bucket, read.snapshot),
-    });
+    const { at, complete } = await lastReadOf(ctx.bucket, read.snapshot, ctx.now);
+    sources.push({ snapshot: read.snapshot, rows: read.rows, readAt: at, complete });
     appendAll(facts, sourceFacts);
   }
   return { sources, facts, failures };

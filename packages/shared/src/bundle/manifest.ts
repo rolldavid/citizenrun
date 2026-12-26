@@ -146,3 +146,12 @@ export const BundleManifestSchema = z
     'sample and real versions mixed',
   );
 export type BundleManifest = z.infer<typeof BundleManifestSchema>;
+
+/**
+ * The name of the entry of `checks` that says the read behind a `filing_sources` entry was complete,
+ * so that a filing it lacks is not on the list. Without the entry the read proves nobody absent
+ * (D-1145).
+ */
+export function filingsReadCheck(source: string, state: string): string {
+  return `filings_read:${source}:${state}`;
+}

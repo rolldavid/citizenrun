@@ -42,6 +42,8 @@ export const SourceSnapshotSchema = z.strictObject({
   party_labels: LabelsSchema,
   status_labels: LabelsSchema,
   run_id: RunIdSchema,
+  /** Whether a filing it lacks is not on the list (isComplete); absent from an older record. */
+  complete: z.boolean().optional(),
 });
 export type SourceSnapshot = z.infer<typeof SourceSnapshotSchema>;
 
@@ -97,7 +99,15 @@ export const LastReadSchema = z.strictObject({
   read_at: IsoInstantSchema,
   /** The body the read confirmed: the record says nothing of another one. */
   raw_sha256: Hex64Schema,
+  /** As the snapshot's, for this read. */
+  complete: z.boolean().optional(),
 });
+
+/** Sources that list only the filings of their last days: one they no longer have is not gone. */
+const ROLLING_SOURCES: ReadonlySet<string> = new Set(['fec-f2', 'ok-filings']);
+/** How long a part of a list that no longer answers is waited for before it counts as taken down. */
+const PART_WAIT_DAYS = 14;
+const DAY_MS = 86_400_000;
 
 /** The three files a source keeps under the state's stage output. */
 export type SourceFileKind = 'rows' | 'facts' | 'snapshot';
@@ -224,32 +234,69 @@ export async function mergeParts(
   await bucket.putJson(bucketKeys.filingsParts(source), merged, PartsFileSchema);
 }
 
+/**
+ * Whether a read is proof of who is not on the list: every row was read, no part seen in the
+ * PART_WAIT_DAYS before it is missing, and the source lists more than its latest filings. A fetch
+ * records each part it reads (mergeParts); a body from the archive names its own.
+ */
+export async function isComplete(
+  bucket: DataBucket,
+  source: string,
+  input: {
+    readonly errors: number;
+    /** When the read began. */
+    readonly startedAt: Date;
+    readonly parts?: readonly string[];
+  },
+): Promise<boolean> {
+  if (input.errors > 0 || ROLLING_SOURCES.has(source)) {
+    return false;
+  }
+  const started = input.startedAt.getTime();
+  return !Object.entries(await readParts(bucket, source)).some(([url, part]) => {
+    const seen = Date.parse(part.seen_at);
+    return (
+      seen < started &&
+      seen >= started - PART_WAIT_DAYS * DAY_MS &&
+      input.parts?.includes(url) !== true
+    );
+  });
+}
+
 /** Records that the source was read at `readAt` and its body was that of this SHA-256. */
 export async function writeLastRead(
   bucket: DataBucket,
   source: string,
-  input: { readonly readAt: string; readonly rawSha256: string },
+  input: { readonly readAt: string; readonly rawSha256: string; readonly complete: boolean },
 ): Promise<void> {
   await bucket.putJson(
     bucketKeys.filingsLastRead(source),
-    { read_at: input.readAt, raw_sha256: input.rawSha256 },
+    { read_at: input.readAt, raw_sha256: input.rawSha256, complete: input.complete },
     LastReadSchema,
   );
 }
 
-/** When the list of a snapshot was last read in full: its fetch, or a later read that found it unchanged. */
+/** When a list was last read, and whether that read proves who is not on it. */
+export type LastRead = { readonly at: string; readonly complete: boolean };
+
+/**
+ * The last read of a snapshot's list: its fetch, or a later one that found it unchanged. A record later
+ * than `now` is of a clock ahead of this one and says nothing.
+ */
 export async function lastReadOf(
   bucket: DataBucket,
-  snapshot: Pick<SourceSnapshot, 'source' | 'fetched_at' | 'raw_sha256'>,
-): Promise<string> {
+  snapshot: Pick<SourceSnapshot, 'source' | 'fetched_at' | 'raw_sha256' | 'complete'>,
+  now: Date,
+): Promise<LastRead> {
   const read = await bucket.readIndexFile(
     bucketKeys.filingsLastRead(snapshot.source),
     LastReadSchema,
   );
   return read?.raw_sha256 === snapshot.raw_sha256 &&
-    Date.parse(read.read_at) > Date.parse(snapshot.fetched_at)
-    ? read.read_at
-    : snapshot.fetched_at;
+    Date.parse(read.read_at) > Date.parse(snapshot.fetched_at) &&
+    Date.parse(read.read_at) <= now.getTime()
+    ? { at: read.read_at, complete: read.complete === true }
+    : { at: snapshot.fetched_at, complete: snapshot.complete === true };
 }
 
 /** A source's snapshot record, or null when absent or invalid. */

@@ -172,6 +172,13 @@ describe('replayFilings', () => {
       );
       expect(manifest.checks).toEqual([
         { name: 'personal_data', passed: true, detail: `rows ${String(manifest.files[0]?.rows)}` },
+        ...manifest.filing_sources
+          .filter((entry) => entry.snapshot === 'full')
+          .map((entry) => ({
+            name: `filings_read:${entry.source}:ZZ`,
+            passed: true,
+            detail: 'complete',
+          })),
       ]);
       expect(manifest.geometry_version).toBeNull();
       expect(manifest.coverage_path).toBeNull();
@@ -264,6 +271,24 @@ describe('replayFilings', () => {
       'none Second Fixture',
     ]);
     expect(await keysOf(bucket)).toEqual(before);
+    const read = async () => {
+      await replayFilings(filingsRunContext({ bucket, now: NOW }), {
+        state: 'ZZ',
+        from: day,
+        to: day,
+        out,
+        adapters: [multi],
+      });
+      const text = readFileSync(join(out, day, 'manifest.json'), 'utf8');
+      return BundleManifestSchema.parse(JSON.parse(text)).checks.at(-1);
+    };
+    const name = 'filings_read:zz-multi:ZZ';
+    expect(await read()).toEqual({ name, passed: true, detail: 'complete' });
+    // A part of the day before that this day's bodies lack: the day is no proof of who left.
+    await mergeParts(bucket, 'zz-multi', [
+      { url: `${URL}?e=3`, label: null, seenAt: '2027-05-03T09:00:00.000Z' },
+    ]);
+    expect((await read())?.name).toBe('personal_data');
   });
 
   it('parts a multi-part source refuses make the day none', async () => {

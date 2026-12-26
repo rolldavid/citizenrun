@@ -51,13 +51,18 @@ import {
   LastReadSchema,
   SourceFailureSchema,
   SourceSnapshotSchema,
+  lastReadOf,
+  mergeParts,
   metaFileName,
   readAttempts,
   readPublished,
+  readSourceSnapshot,
   rowsSha256,
   sourceFileKey,
+  writeLastRead,
   writePublished,
 } from './state-files.ts';
+import type { SourceSnapshot } from './state-files.ts';
 import { FilingFetchError, FilingFormatError } from './types.ts';
 import type { AdapterClass, FilingAdapter, ParseResult } from './types.ts';
 
@@ -789,6 +794,115 @@ describe('runFilings', () => {
       expect(await run(10, [])).toBe(at(9));
     });
 
+    describe('and whether it proves who is not on it', () => {
+      /** 200 names, of which the last `bad` no longer read: within the 1% a full read may lose. */
+      const long = (bad: number) =>
+        body([...names('Fixture', 200 - bad), ...Array.from({ length: bad }, () => 'ERROR')]);
+      const withParts = (seen: Record<string, string>, read: FilingAdapter): FilingAdapter => ({
+        ...read,
+        async fetch(ctx) {
+          await mergeParts(
+            ctx.run.bucket,
+            SOURCE,
+            Object.entries(seen).map(([url, seenAt]) => ({ url, label: null, seenAt })),
+          );
+          return read.fetch(ctx);
+        },
+      });
+      const PART = 'https://example.test/part';
+
+      it('does with no error, and not with a row in a hundred that no longer reads', async () => {
+        const bucket = await windowBucket();
+        const first = await runAt(bucket, 9, [adapter(SOURCE, [long(0)])]);
+        expect(first.carried).toMatchObject({ readAt: at(9), complete: true });
+        const second = await runAt(bucket, 10, [adapter(SOURCE, [long(2)])]);
+        expect(second).toMatchObject({
+          outcome: 'full',
+          carried: { readAt: at(10), complete: false },
+        });
+        expect(second.carried?.rows).toHaveLength(198);
+        // The same list again has the same rows it cannot read.
+        const third = await runAt(bucket, 11, [adapter(SOURCE, [])]);
+        expect(third).toMatchObject({
+          outcome: 'not_modified',
+          carried: { readAt: at(11), complete: false },
+        });
+        const fourth = await runAt(bucket, 12, [adapter(SOURCE, [long(0)])]);
+        expect(fourth.carried).toMatchObject({ readAt: at(12), complete: true });
+      });
+
+      it('does not while a part of the last two weeks is missing from it', async () => {
+        const bucket = await windowBucket();
+        const read = (hour: number, seen: Record<string, string>, list: readonly string[]) =>
+          runAt(bucket, hour, [withParts(seen, adapter(SOURCE, [body(list)]))]);
+        const [one, two] = [`${PART}/1`, `${PART}/2`];
+        const whole = await read(9, { [one]: at(9), [two]: at(9) }, names('Fixture', 4));
+        expect(whole.carried?.complete).toBe(true);
+        const lost = await read(10, { [one]: at(10) }, names('Fixture', 3));
+        expect(lost).toMatchObject({
+          outcome: 'full',
+          carried: { readAt: at(10), complete: false },
+        });
+        const back = await read(11, { [one]: at(11), [two]: at(11) }, names('Fixture', 4));
+        expect(back.carried?.complete).toBe(true);
+        // One not seen for longer is no part of the list any more.
+        await mergeParts(bucket, SOURCE, [
+          { url: two, label: null, seenAt: '2027-04-01T09:29:00.000Z' },
+        ]);
+        const gone = await read(12, { [one]: at(12) }, names('Fixture', 3));
+        expect(gone.carried?.complete).toBe(true);
+      });
+
+      it('does once a missing part is taken for gone, though the list is the same', async () => {
+        const bucket = await windowBucket();
+        const one = { [`${PART}/1`]: at(10) };
+        await runAt(bucket, 9, [
+          withParts({ [`${PART}/2`]: at(8) }, adapter(SOURCE, [body(names('Fixture', 3))])),
+        ]);
+        const lost = await runAt(bucket, 10, [withParts(one, adapter(SOURCE, []))]);
+        expect(lost.carried).toMatchObject({ readAt: at(10), complete: false });
+        await mergeParts(bucket, SOURCE, [
+          { url: `${PART}/2`, label: null, seenAt: '2027-04-01T09:29:00.000Z' },
+        ]);
+        const gone = await runAt(bucket, 11, [
+          withParts({ [`${PART}/1`]: at(11) }, adapter(SOURCE, [])),
+        ]);
+        expect(gone.carried).toMatchObject({ readAt: at(11), complete: true });
+      });
+
+      it('never does of a source that lists only its latest filings', async () => {
+        const bucket = await windowBucket();
+        for (const id of ['fec-f2', 'ok-filings']) {
+          const ctx = filingsRunContext({ bucket, now: at(9), runId: `run-${id}` });
+          await runFilings(ctx, { ...RUN, sources: [id], adapters: [adapter(id, [LIST])] });
+          const { sources } = await readStateFilings(ctx, 'ZZ');
+          expect(sources.find((each) => each.snapshot.source === id)?.complete).toBe(false);
+        }
+      });
+
+      it('is not known of a snapshot written before this was recorded', async () => {
+        const bucket = await readOnce();
+        const key = sourceFileKey('ZZ', SOURCE, 'snapshot');
+        const { complete, ...older } = (await bucket.getJson(key, SourceSnapshotSchema)) ?? {};
+        expect(complete).toBe(true);
+        const read = await lastReadOf(bucket, older as SourceSnapshot, new Date(at(10)));
+        expect(read).toEqual({ at: at(9), complete: false });
+      });
+    });
+
+    it('is not one later than now, which a clock ahead of this one wrote', async () => {
+      const bucket = await readOnce();
+      const snapshot = await readSourceSnapshot(bucket, 'ZZ', SOURCE);
+      if (snapshot === null) throw new Error('no snapshot');
+      await writeLastRead(bucket, SOURCE, {
+        readAt: at(20),
+        rawSha256: snapshot.raw_sha256,
+        complete: true,
+      });
+      expect((await lastReadOf(bucket, snapshot, new Date(at(12)))).at).toBe(at(9));
+      expect((await lastReadOf(bucket, snapshot, new Date(at(21)))).at).toBe(at(20));
+    });
+
     it('is the time of the source in the hourly filings edition', async () => {
       const bucket = await readOnce();
       await runAt(bucket, 10, [adapter(SOURCE, [])]);
@@ -805,6 +919,11 @@ describe('runFilings', () => {
       expect(manifest?.filing_sources).toEqual([
         { source: SOURCE, state: 'ZZ', snapshot: 'full', fetched_at: at(11), rows: 2 },
       ]);
+      expect(manifest?.checks).toContainEqual({
+        name: `filings_read:${SOURCE}:ZZ`,
+        passed: true,
+        detail: 'complete',
+      });
     });
   });
 

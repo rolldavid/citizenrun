@@ -774,7 +774,15 @@ async function publishFilings(home: DataBucket, dir: string): Promise<void> {
   expect(
     await publishFilingsBundle(
       ctx,
-      [{ source: 'zz-alpha', state: 'ZZ', fetchedAt: '2026-12-04T12:20:00.000Z', rows }],
+      [
+        {
+          source: 'zz-alpha',
+          state: 'ZZ',
+          fetchedAt: '2026-12-04T12:20:00.000Z',
+          complete: true,
+          rows,
+        },
+      ],
       { writerRevision: REVISION, artifactDir: dir },
     ),
   ).toEqual({ status: 'published', version: FILINGS_VERSION });

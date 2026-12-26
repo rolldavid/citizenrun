@@ -53,6 +53,7 @@ import {
   FILINGS_STAGE,
   SourceFailureSchema,
   SourceSnapshotSchema,
+  isComplete,
   lastReadOf,
   metaFileName,
   readAttempts,
@@ -433,7 +434,13 @@ async function fromArchive(ctx: RunContext, adapter: FilingAdapter): Promise<Arc
 }
 
 type Fetched =
-  | { kind: 'body'; body: Uint8Array; snapshot: RawSnapshot }
+  | {
+      kind: 'body';
+      body: Uint8Array;
+      snapshot: RawSnapshot;
+      /** Of a body from the archive: the parts it was built from. */
+      parts?: readonly string[];
+    }
   | { kind: 'not_modified' }
   | { kind: 'none'; reason: NoneReason; detail: string; errorMessage?: string };
 
@@ -811,14 +818,13 @@ async function runSource(
   };
 
   const national = state === NATIONAL_STATE;
-  const previous =
+  const last =
     attempt !== undefined && (attempt.outcome === 'full' || attempt.outcome === 'not_modified')
-      ? previousOf(
-          national
-            ? await nationalSnapshot(ctx, source)
-            : await readSourceSnapshot(ctx.bucket, state, source),
-        )
+      ? national
+        ? await nationalSnapshot(ctx, source)
+        : await readSourceSnapshot(ctx.bucket, state, source)
       : null;
+  const previous = previousOf(last);
   const response = await fetchSource(ctx, adapter, parse, previous, opts);
   if (response.kind === 'none') {
     const extra: Record<string, string> =
@@ -827,9 +833,15 @@ async function runSource(
   }
   /** The list was read and is as its last snapshot has it. A body built from the bucket is no read. */
   const recordUnchanged = async (): Promise<void> => {
-    if (previous !== null && !opts.dryRun && !isNoticeAdapter(source)) {
-      const readAt = ctx.now.toISOString();
-      await writeLastRead(ctx.bucket, source, { readAt, rawSha256: previous.sha256 });
+    if (last !== null && !opts.dryRun && !isNoticeAdapter(source)) {
+      await writeLastRead(ctx.bucket, source, {
+        readAt: ctx.now.toISOString(),
+        rawSha256: last.raw_sha256,
+        complete: await isComplete(ctx.bucket, source, {
+          errors: last.parse_errors,
+          startedAt: ctx.now,
+        }),
+      });
     }
   };
   const notModified = async (): Promise<SourceRun> => {
@@ -957,6 +969,13 @@ async function runSource(
     party_labels: cleanLabels(result.partyLabels),
     status_labels: cleanLabels(result.statusLabels),
     run_id: ctx.runId,
+    complete: await isComplete(
+      ctx.bucket,
+      source,
+      fetched.parts === undefined
+        ? { errors, startedAt: ctx.now }
+        : { errors, startedAt: new Date(fetched.snapshot.fetchedAt), parts: fetched.parts },
+    ),
   };
   if (!opts.dryRun && national) {
     byState = await writeNationalSource(ctx, {
@@ -1164,8 +1183,9 @@ export type ReadSource = {
     state: string;
     rows: BFiling[];
     snapshot: SourceSnapshot;
-    /** When the list was last read in full (lastReadOf). */
+    /** When the list was last read, and whether that read proves who is not on it (lastReadOf). */
     readAt: string;
+    complete: boolean;
   }[];
 };
 
@@ -1183,8 +1203,8 @@ async function readSource(
     if (read === null) {
       return null;
     }
-    const readAt = await lastReadOf(ctx.bucket, read.snapshot);
-    parts.push({ state: each, rows: read.rows, snapshot: read.snapshot, readAt });
+    const { at, complete } = await lastReadOf(ctx.bucket, read.snapshot, ctx.now);
+    parts.push({ state: each, rows: read.rows, snapshot: read.snapshot, readAt: at, complete });
   }
   return { source, state, national, parts };
 }
@@ -1250,6 +1270,7 @@ export async function publishSources(
       source: read.source,
       state: part.state,
       fetchedAt: part.readAt,
+      complete: part.complete,
       rows: part.rows,
       ...(read.national ? { national: true } : {}),
     })),

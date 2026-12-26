@@ -119,7 +119,7 @@ import {
   writeFallbackHistory,
 } from './fallback.ts';
 import type { StateFallbackHistory } from './fallback.ts';
-import { revisionWritesFilings } from './filings-bundle.ts';
+import { filingsReadChecks, revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
@@ -1561,7 +1561,12 @@ export async function runBundle(
         })),
       ].sort((a, b) => byteOrder(a.path, b.path)),
       datasets: unionDatasets(stageMetas(inputs)),
-      checks,
+      checks: [
+        ...checks,
+        ...filingsReadChecks(
+          carried.map(({ snapshot: { source, state }, complete }) => ({ source, state, complete })),
+        ),
+      ],
       filing_sources: carried.map((source) => ({
         source: source.snapshot.source,
         state: source.snapshot.state,
