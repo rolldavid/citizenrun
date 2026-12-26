@@ -125,9 +125,11 @@ import {
   MAX_CONSECUTIVE_FALLBACK_DAYS,
   partAges,
   readAcceptedEdition,
+  noteUnseated,
   readFallbackHistory,
   settledHistory,
   soundAcceptedRows,
+  unseatedOfState,
   writeFallbackHistory,
 } from './fallback.ts';
 import type { AcceptedEdition, StateFallbackHistory } from './fallback.ts';
@@ -1160,6 +1162,7 @@ export async function runBundle(
   // cannot, its state falls back whole.
   let acceptedEdition: AcceptedEdition | null = null;
   const restoredMaps: HeldPrecinctMap[] = [];
+  const unseatedOfMaps = new Map<string, readonly string[]>();
   const mapsBack = heldMaps.filter((held) => held.restore && !stateFailures.has(held.state));
   if (mapsBack.length > 0) {
     const version = acceptedFullVersion(acceptedLoads);
@@ -1182,6 +1185,7 @@ export async function runBundle(
               own.map((held) => held.map),
               people,
               ctx.today,
+              (map) => new Set(fallbackHistory.maps?.[map]?.people),
             )
           : null;
       if (back?.ok !== true) {
@@ -1198,6 +1202,7 @@ export async function runBundle(
       for (const person of back.rows.people) people.add(person.source_key);
       geometryByState.set(state, back.geometry);
       restoredMaps.push(...own);
+      for (const [map, lost] of back.people) unseatedOfMaps.set(map, lost);
     }
     if (loaded?.ok === true) acceptedEdition = loaded.edition;
   }
@@ -1236,6 +1241,7 @@ export async function runBundle(
       },
     },
   );
+  noteUnseated(maps.entries, unseatedOfMaps);
   const nextFallbackHistory: StateFallbackHistory = {
     ...policy.nextHistory,
     ...(Object.keys(maps.entries).length === 0 ? {} : { maps: maps.entries }),
@@ -1296,7 +1302,9 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
-    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows, ctx.today);
+    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows, ctx.today, (state) =>
+      unseatedOfState(fallbackHistory, state),
+    );
     logHeld(accepted.heldRows);
     logCleared(accepted.clearedRows);
     addCuts(cuts, accepted.cuts);
@@ -1309,6 +1317,7 @@ export async function runBundle(
       });
       return stop('checks_failed', [...flattenStateFailures(), ...reasons]);
     }
+    noteUnseated(nextFallbackHistory.states, accepted.people);
     dropped.push(...accepted.dropped);
     rows = applyStateFallbacks(rows, accepted.rows, failedSet);
     for (const state of failedSet) {

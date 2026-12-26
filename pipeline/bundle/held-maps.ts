@@ -7,7 +7,7 @@ import { TX_26P } from '../sources/tx-precincts.ts';
 import { WA_MAP } from '../sources/wa-precincts.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
-import { seatlessPeople, withoutEndedTerms } from './fallback.ts';
+import { stillUnseated, withoutEndedTerms } from './fallback.ts';
 import type { AcceptedEdition } from './fallback.ts';
 import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
@@ -74,8 +74,15 @@ export function isOfMap(
   );
 }
 
-/** The rows of the map in `rows`, with their people and what is known of those. */
-function rowsOfMap(map: PrecinctMap, rows: AssembledRows): AssembledRows {
+/**
+ * The rows of the map in `rows`, with their people, those of `unseated` whose holding of the map went
+ * earlier, and what is known of them.
+ */
+function rowsOfMap(
+  map: PrecinctMap,
+  rows: AssembledRows,
+  unseated: ReadonlySet<string>,
+): AssembledRows {
   const keys = (list: readonly { readonly source_key: string }[]) =>
     new Set(list.map((row) => row.source_key));
   const districts = rows.districts.filter((row) => map.district(row.source_key));
@@ -85,8 +92,7 @@ function rowsOfMap(map: PrecinctMap, rows: AssembledRows): AssembledRows {
   const elections = rows.elections.filter((row) => seats.has(row.office_key));
   const choices = keys(elections);
   const officeholders = rows.officeholders.filter((row) => seats.has(row.office_key));
-  // Those without any seat too: a holding of the map that went earlier may have been their last.
-  const holders = new Set(seatlessPeople(rows));
+  const holders = new Set(stillUnseated(rows, unseated));
   for (const row of officeholders) holders.add(row.person_key);
   return {
     ...emptyRows(),
@@ -149,6 +155,8 @@ export type RestoredMaps =
       readonly ok: true;
       readonly rows: AssembledRows;
       readonly geometry: readonly BGeometry[];
+      /** Who lost a holding of a map now, by the name of the map. */
+      readonly people: ReadonlyMap<string, readonly string[]>;
       readonly heldRows: readonly HeldRow[];
       readonly clearedRows: readonly HeldRow[];
       readonly dropped: readonly DroppedKeys[];
@@ -159,7 +167,8 @@ export type RestoredMaps =
 /**
  * The rows and shapes of one state, which have nothing of its maps `maps` (`applyPrecinctRamp`), with
  * those of the accepted edition, repaired and scanned as fresh rows are. A person of `people`, those
- * the new edition has a row of, keeps that one.
+ * the new edition has a row of, keeps that one. `unseated` are those whose holding of a map went
+ * earlier, by its name.
  */
 export function restoreHeldMaps(
   fresh: { readonly rows: AssembledRows; readonly geometry: readonly BGeometry[] },
@@ -167,6 +176,7 @@ export function restoreHeldMaps(
   maps: readonly PrecinctMap[],
   people: ReadonlySet<string>,
   today: string,
+  unseated: (map: string) => ReadonlySet<string>,
 ): RestoredMaps {
   const known = {
     units: new Set(fresh.rows.jurisdictions.map((row) => row.source_key)),
@@ -177,10 +187,11 @@ export function restoreHeldMaps(
   const clearedRows: HeldRow[] = [];
   const dropped: DroppedKeys[] = [];
   const back: AssembledRows[] = [];
+  const lost = new Map<string, readonly string[]>();
   const geometry = [...fresh.geometry];
   for (const map of maps) {
-    const own = rowsOfMap(map, accepted.rows);
-    const before = withoutEndedTerms(
+    const own = rowsOfMap(map, accepted.rows, unseated(map.name));
+    const { rows: before, people: now } = withoutEndedTerms(
       {
         ...own,
         people: own.people.filter((row) => !people.has(row.source_key)),
@@ -190,6 +201,7 @@ export function restoreHeldMaps(
       today,
       cuts,
     );
+    lost.set(map.name, now);
     const scanned = holdInvalidStateRows(map.state, before, emptyRows());
     // As in a state that falls back, there is nothing older to take for a value taken out.
     const settled = settleScopes([{ state: map.state, before, ...scanned, cleared: new Map() }]);
@@ -220,5 +232,14 @@ export function restoreHeldMaps(
     }
     (rows as Record<string, unknown>)[table] = [...merged.values()].sort(byKey);
   }
-  return { ok: true, rows, geometry: geometry.sort(byKey), heldRows, clearedRows, dropped, cuts };
+  return {
+    ok: true,
+    rows,
+    geometry: geometry.sort(byKey),
+    people: lost,
+    heldRows,
+    clearedRows,
+    dropped,
+    cuts,
+  };
 }

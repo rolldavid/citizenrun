@@ -69,6 +69,8 @@ export const StateFallbackEntrySchema = z.strictObject({
    * taken that one or a later one: the app shows the older rows until then.
    */
   fresh_in: z.string().min(1).max(60).optional(),
+  /** The people whose holding went with the part's older rows (`withoutEndedTerms`); none on an older entry. */
+  people: z.array(z.string().min(1)).optional(),
 });
 
 export const StateFallbackHistorySchema = z.strictObject({
@@ -168,6 +170,7 @@ export function partAges(
   for (const name of [...behind.keys()].sort(byteOrder)) {
     const reasons = [...new Set(behind.get(name) ?? [])].sort(byteOrder).slice(0, 20);
     const firstDay = before[name]?.first_day ?? today;
+    const people = before[name]?.people;
     const count = daysSince(firstDay, today);
     days.set(name, count);
     entries[name] = {
@@ -175,9 +178,31 @@ export function partAges(
       last_day: today,
       consecutive_days: count,
       reasons: reasons.length > 0 ? reasons : ['check_failed'],
+      ...(people === undefined ? {} : { people }),
     };
   }
   return { entries, days };
+}
+
+/** The people whose holding went earlier, by state, those of the state's maps among them. */
+export function unseatedOfState({ states, maps = {} }: StateFallbackHistory, state: string) {
+  const ofMaps = Object.entries(maps).filter(([name]) => name.slice(0, 2) === state);
+  return new Set(
+    [states[state], ...ofMaps.map(([, entry]) => entry)].flatMap((e) => e?.people ?? []),
+  );
+}
+
+/** Adds to the entry of each part the people whose holding went with it now. */
+export function noteUnseated(
+  entries: FallbackEntries,
+  unseated: ReadonlyMap<string, readonly string[]>,
+): void {
+  for (const [name, people] of unseated) {
+    const entry = entries[name];
+    if (entry === undefined || people.length === 0) continue;
+    const all = new Set([...(entry.people ?? []), ...people]);
+    entries[name] = { ...entry, people: [...all].sort(byteOrder) };
+  }
 }
 
 /**
@@ -389,39 +414,48 @@ export const ENDED_TERM_CUT = 'holder long past the end of the term';
  * The rows of an older edition without the holders whose `term_end` is so long past on `today` that a
  * fresh row would no longer name them (`evaluateLocalTermHold`): who holds the seat is not known there.
  * Until then the holder stays, who may have been elected again. A stated end stays, for it is a fact.
- * Only the holding goes, never its person.
+ * Only the holding goes, never its person: `people` are those who lost one.
  */
 export function withoutEndedTerms(
   rows: AssembledRows,
   today: string,
   cuts: RowCuts,
-): AssembledRows {
-  const officeholders = rows.officeholders.filter(
-    ({ term_end: end, term_ended_on: endedOn, until }) =>
+): { readonly rows: AssembledRows; readonly people: readonly string[] } {
+  const people: string[] = [];
+  const officeholders = rows.officeholders.filter((row) => {
+    const { term_end: end, term_ended_on: endedOn, until } = row;
+    const stays =
       until !== null ||
       (endedOn ?? null) !== null ||
-      evaluateLocalTermHold(end ?? null, today).status !== 'expired',
-  );
-  addCut(cuts, 'officeholders', ENDED_TERM_CUT, rows.officeholders.length - officeholders.length);
-  return { ...rows, officeholders };
+      evaluateLocalTermHold(end ?? null, today).status !== 'expired';
+    if (!stays) people.push(row.person_key);
+    return stays;
+  });
+  addCut(cuts, 'officeholders', ENDED_TERM_CUT, people.length);
+  return { rows: { ...rows, officeholders }, people };
 }
 
 /**
- * The people of an edition with no office and no committee in it: those whose last holding went, now
- * or in an edition before. No state is known of them, so none can lose them by falling back.
+ * Those of `unseated`, whose holding went in an edition before, who have no office and no committee in
+ * `rows`: nothing else there says that they belong to the part. Of any other person without a seat the
+ * state is not known, and the edition has them by its fresh rows or not at all.
  */
-export function seatlessPeople(rows: AssembledRows): ReadonlySet<string> {
-  const seated = new Set(rows.officeholders.map((row) => row.person_key));
-  for (const row of rows.committee_memberships ?? []) seated.add(row.person_key);
-  return new Set(rows.people.map((row) => row.source_key).filter((key) => !seated.has(key)));
+export function stillUnseated(
+  rows: AssembledRows,
+  unseated: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const left = new Set(unseated);
+  for (const row of rows.officeholders) left.delete(row.person_key);
+  for (const row of rows.committee_memberships ?? []) left.delete(row.person_key);
+  return left;
 }
 
 /**
  * The rows of `failedStates` in the accepted edition, repaired and scanned as fresh rows are, with what
  * refers to a row left out gone: an older writer may have let through what the loader now refuses. The
  * holders long past the end of their term on `today` are not among them (`withoutEndedTerms`), and
- * their people are, with those who had no seat before (`seatlessPeople`). A person left out keeps the
- * seat by the row `fresh` has of the same person. `failures` names a state that loses too much of its
+ * their people are, with those whose holding went before (`unseated`, by state; `stillUnseated`);
+ * `people` names, by state, who lost one now. A person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state that loses too much of its
  * accepted rows by it (`settleScopes`): there is nothing older to take.
  */
 export function soundAcceptedRows(
@@ -429,8 +463,10 @@ export function soundAcceptedRows(
   failedStates: ReadonlySet<string>,
   fresh: AssembledRows,
   today: string,
+  unseated: (state: string) => ReadonlySet<string>,
 ): {
   readonly rows: AssembledRows;
+  readonly people: ReadonlyMap<string, readonly string[]>;
   readonly heldRows: readonly HeldRow[];
   readonly clearedRows: readonly HeldRow[];
   readonly dropped: readonly DroppedKeys[];
@@ -440,24 +476,26 @@ export function soundAcceptedRows(
   const cuts: RowCuts = new Map();
   const split = splitEditionByState(accepted);
   const otherPeople = new Map(fresh.people.map((person) => [person.source_key, person]));
-  const seatless = seatlessPeople(accepted);
-  const scopes = [...failedStates].sort(byteOrder).map((state, at) => {
+  const people = new Map<string, readonly string[]>();
+  const scopes = [...failedStates].sort(byteOrder).map((state) => {
     const all = emptyRows();
     for (const table of STATE_TABLES) {
       (all as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
     }
-    if (at === 0) {
-      all.people = [...all.people, ...accepted.people.filter((p) => seatless.has(p.source_key))];
+    const earlier = stillUnseated(accepted, unseated(state));
+    if (earlier.size > 0) {
+      all.people = [...all.people, ...accepted.people.filter((p) => earlier.has(p.source_key))];
       all.person_aliases = [
         ...all.person_aliases,
-        ...accepted.person_aliases.filter((row) => seatless.has(row.person_key)),
+        ...accepted.person_aliases.filter((row) => earlier.has(row.person_key)),
       ];
       all.campaign_links = [
         ...(all.campaign_links ?? []),
-        ...(accepted.campaign_links ?? []).filter((row) => seatless.has(row.subject_key)),
+        ...(accepted.campaign_links ?? []).filter((row) => earlier.has(row.subject_key)),
       ];
     }
-    const before = withoutEndedTerms(all, today, cuts);
+    const { rows: before, people: now } = withoutEndedTerms(all, today, cuts);
+    people.set(state, now);
     const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
     // There are no older rows to take, so a value taken out of these is logged and fails nothing.
     return { state, before, ...held, cleared: new Map() };
@@ -475,6 +513,7 @@ export function soundAcceptedRows(
   }
   return {
     rows,
+    people,
     heldRows: scopes.flatMap((scope) => scope.heldRows),
     clearedRows: scopes.flatMap((scope) => scope.clearedRows),
     dropped: scopes.map((scope) => scope.dropped),
@@ -581,7 +620,7 @@ async function readVerifiedBundleRows<T>(
  * Loads and SHA-256 verifies the rows, filings and geometry of `statesNeeded` in the last accepted full
  * edition, and photo asset metadata, so failed states can fall back cleanly. Every file is read whole
  * and a row of another state is let go at once: of those only the keys of the people in office stay,
- * until the people are read. A person with no seat in any state is kept (`seatlessPeople`).
+ * until the people are read. A person with no seat in any state is kept, for the history may name them (`stillUnseated`).
  */
 export async function readAcceptedEdition(
   ctx: Pick<RunContext, 'bucket'>,

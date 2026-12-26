@@ -380,6 +380,13 @@ describe('a state that falls back to its last accepted edition', () => {
     const people = await rowsOf(bucket, NEXT_EDITION, 'people', BPersonSchema);
     const theirs = people.map((row) => row.source_key).filter((own) => own.startsWith('fixture:'));
     expect(theirs).toEqual(expect.arrayContaining(Object.keys(seats).map(key)));
+    // The next night, built on this edition, has them by the list of the state.
+    expect((await readFallbackHistory(bucket)).states['ZZ']?.people).toEqual([key('ended')]);
+    await accept(bucket, NEXT_EDITION);
+    const next = await context(bucket, '2026-11-27T17:00:00.000Z');
+    expect(await runBundle(next, RUN, failing)).toMatchObject({ status: 'published' });
+    const later = await rowsOf(bucket, '20261127T170000Z-full', 'people', BPersonSchema);
+    expect(later.map((row) => row.source_key)).toContain(key('ended'));
   }, 60_000);
 
   it('raises the alarm on the third day, although a night had no edition, and forgets it once the loader has a fresh one', async () => {

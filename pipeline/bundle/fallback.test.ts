@@ -7,18 +7,22 @@ import {
   BPersonAliasSchema,
   BPersonSchema,
 } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
   MAX_CONSECUTIVE_FALLBACK_DAYS,
   MAX_FALLBACK_STATES,
+  StateFallbackHistorySchema,
   acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
+  noteUnseated,
   settledHistory,
   soundAcceptedRows,
+  unseatedOfState,
 } from './fallback.ts';
+import type { StateFallbackHistory } from './fallback.ts';
 import { district, holder, jurisdiction, office, person } from './testing/rows.ts';
 
 function stateRows(state: string, suffix: string, sharedPersonName: string): AssembledRows {
@@ -217,11 +221,20 @@ describe('the holders of an older edition', () => {
     ],
     officeholders: [holder(SEAT, REP, { term_end: termEnd })],
   });
+  let history: StateFallbackHistory = { states: {} };
   const night = (accepted: AssembledRows, fresh: AssembledRows, today: string) => {
-    const older = soundAcceptedRows(accepted, failed, fresh, today);
+    const older = soundAcceptedRows(accepted, failed, fresh, today, (state) =>
+      unseatedOfState(history, state),
+    );
     expect(older.failures).toEqual([]);
+    const { nextHistory } = evaluateFallbackPolicy(history, new Map([['CA', ['late']]]), today);
+    noteUnseated(nextHistory.states, older.people);
+    history = nextHistory;
     return applyStateFallbacks(fresh, older.rows, failed);
   };
+  beforeEach(() => {
+    history = { states: {} };
+  });
 
   it('keep a member who was elected again on the last day of the old term and after it', () => {
     for (const today of ['2027-01-02', '2027-01-03', '2027-01-04']) {
@@ -248,7 +261,55 @@ describe('the holders of an older edition', () => {
       ).toEqual([REP]);
       expect(after.person_aliases, today).toHaveLength(1);
       expect(after.offices, today).toHaveLength(1);
+      expect(history.states['CA']?.people, today).toEqual([REP]);
     }
+  });
+
+  it('bring back no person of another state, who may have a new key there', () => {
+    const accepted = edition('2027-01-03');
+    accepted.people = [...accepted.people, person('fixture:old-key', { name: 'Fixture Moved' })];
+    const fresh = {
+      ...emptyRows(),
+      people: [person('fixture:new-key', { name: 'Fixture Moved' })],
+    };
+    let after = accepted;
+    for (const today of ['2027-03-05', '2027-03-06']) {
+      after = night(after, fresh, today);
+      expect(
+        after.people.map((row) => row.source_key),
+        today,
+      ).toEqual(['fixture:new-key', REP]);
+    }
+  });
+
+  it('are carried by no list of an entry that has none, and one is begun with the next to go', () => {
+    const entry = {
+      first_day: '2027-01-01',
+      last_day: '2027-03-04',
+      consecutive_days: 63,
+      reasons: ['late'],
+    };
+    history = StateFallbackHistorySchema.parse({ states: { CA: entry } });
+    const accepted = edition('2027-01-03');
+    accepted.people = [...accepted.people, person('fixture:unlisted')];
+    const after = night(accepted, emptyRows(), '2027-03-05');
+    expect(after.people.map((row) => row.source_key)).toEqual([REP]);
+    expect(history.states['CA']).toMatchObject({ first_day: '2027-01-01', people: [REP] });
+  });
+
+  it('are those of the maps too when their state falls back whole', () => {
+    const entry = {
+      first_day: '2027-01-01',
+      last_day: '2027-01-01',
+      consecutive_days: 1,
+      reasons: [],
+    };
+    const maps = {
+      'NY-city': { ...entry, people: ['a'] },
+      'OR-41039': { ...entry, people: ['b'] },
+    };
+    const both = { states: { NY: { ...entry, people: ['c'] } }, maps };
+    expect([...unseatedOfState(both, 'NY')].sort()).toEqual(['a', 'c']);
   });
 });
 
@@ -264,7 +325,7 @@ describe('per-state bundle fallback', () => {
     );
 
     const failed = new Set(['LA']);
-    const older = soundAcceptedRows(accepted, failed, next, '2026-12-28');
+    const older = soundAcceptedRows(accepted, failed, next, '2026-12-28', () => new Set());
     expect(older.failures).toEqual([]);
     const spliced = applyStateFallbacks(next, older.rows, failed);
 

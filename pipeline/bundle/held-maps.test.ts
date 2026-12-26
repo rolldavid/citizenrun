@@ -76,7 +76,9 @@ describe('the rows of a held map', () => {
     older: Parameters<typeof restoreHeldMaps>[1] = accepted,
     newer: Parameters<typeof restoreHeldMaps>[0] = fresh,
     people: readonly string[] = [],
-  ) => restoreHeldMaps(newer, older, [NEW_YORK_CITY], new Set(people), TODAY);
+    unseated: readonly string[] = [],
+  ) =>
+    restoreHeldMaps(newer, older, [NEW_YORK_CITY], new Set(people), TODAY, () => new Set(unseated));
 
   it('come back with their people and shapes, and no other row of the state does', () => {
     const back = restore();
@@ -86,10 +88,11 @@ describe('the rows of a held map', () => {
     expect(back.rows.officeholders.map((row) => row.office_key)).toEqual([SEAT]);
     expect(back.rows.people.map((row) => row.name)).toEqual(['Fixture Older']);
     expect(back.geometry.map((row) => row.source_key)).toEqual([ED, 'tiger:state:36']);
-    // Who had no seat any more in the older edition comes back too: of what state is not known.
+    // Whose holding of the map went earlier comes back too, and no other person without a seat.
     const { rows: before } = accepted;
-    const seatless = { ...before, people: [...before.people, person('fixture:seatless')] };
-    const all = restore({ ...accepted, rows: seatless });
+    const seatless = [person('fixture:seatless'), person('fixture:old-key')];
+    const rows = { ...before, people: [...before.people, ...seatless] };
+    const all = restore({ ...accepted, rows }, fresh, [], ['fixture:seatless']);
     expect(all.ok && all.rows.people.map((row) => row.source_key)).toEqual([
       'fixture:both',
       'fixture:seatless',
@@ -318,7 +321,13 @@ describe('an edition with a held map', () => {
     expect(partsBehindOf(third.manifest.checks)).toEqual({ 'NY-city': 3 });
     expect(await readFallbackHistory(bucket)).toMatchObject({
       states: {},
-      maps: { 'NY-city': { first_day: '2026-12-22', last_day: '2026-12-24' } },
+      maps: {
+        'NY-city': {
+          first_day: '2026-12-22',
+          last_day: '2026-12-24',
+          people: ['fixture:past'],
+        },
+      },
     });
   }, 90_000);
 
