@@ -135,6 +135,7 @@ describe('uptime and keepalive workflows', () => {
         'pipeline-filings.yml',
         'pipeline-results.yml',
         'pipeline-snapshots.yml',
+        'voting-pages.yml',
       ]),
     );
   });
