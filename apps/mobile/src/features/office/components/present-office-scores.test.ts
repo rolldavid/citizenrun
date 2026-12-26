@@ -30,6 +30,7 @@ vi.mock('@/ui/components/mini-map-still', () => ({
     openLabel: 'the open label',
   }),
 }));
+vi.mock('./office-result-people', () => ({ OfficeResultPeople: (): null => null }));
 vi.mock('./office-result-year', () => ({
   OfficeResultYear: (): null => null,
   OfficeResultWords: (): null => null,
@@ -174,7 +175,7 @@ describe('past results', () => {
     expect(page.openProof).toHaveBeenCalledTimes(1);
     expect(page.openProof).toHaveBeenCalledWith(
       expect.objectContaining({
-        label: '2024 general',
+        label: 'General election, November 5, 2024',
         value: 'Fixture Holder, Democratic',
         sources: [
           expect.objectContaining({

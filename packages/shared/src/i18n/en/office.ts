@@ -289,6 +289,7 @@ export const office = {
       filingFee: 'filing fee',
       signatures: 'signatures',
       whereToFile: 'where to file',
+      whoCanRun: 'who can run',
       electionDay: 'election day',
       lean: 'how the district votes',
       results: 'results',
@@ -472,6 +473,17 @@ export const office = {
     lineExpected: '{{kind}}, expected {{date}}',
     // Under a day: what is voted on, then the caption of the day ("From the 2023 result.").
     marked: '{{kind}}. {{mark}}',
+  },
+  // Who can run, in few words on its tile; each rule stands whole in the sheet it opens.
+  whoCanRun: {
+    ageFrom: 'age {{age}} or over',
+    age: 'age',
+    residency: 'residence',
+    registeredVoter: 'voter registration',
+    partyMember: 'party membership',
+    otherJobs: 'limits on other jobs',
+    resignToRun: 'resigning to run',
+    other: 'other rules',
   },
   partySelection: {
     caucus: 'Filled at a party caucus, not by filing.',

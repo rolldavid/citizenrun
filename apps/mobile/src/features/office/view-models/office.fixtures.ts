@@ -479,7 +479,29 @@ const OFFICE: OfficeDetail = {
   contactPoints: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
-  eligibility: null,
+  eligibility: [
+    {
+      kind: 'min_age',
+      value: '18',
+      quote: 'A person elected to a county office must be at least 18 years of age.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'medium',
+    },
+    {
+      kind: 'residency',
+      value: 'resident of the county for one year before the election',
+      quote: 'and must have resided in the county for one year before the election.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'medium',
+    },
+    {
+      kind: 'other',
+      value: 'bonded before taking office',
+      quote: 'The treasurer shall give bond before entering on the duties of the office.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'low',
+    },
+  ],
   budget: {
     cents: 8400000000,
     year: 2024,

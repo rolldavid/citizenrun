@@ -71,6 +71,7 @@ import {
   besideName,
   deadlineDate,
   deadlineInputOfElection,
+  eligibilityRequirement,
   formatList,
   noAddressWords,
   isFromResult,
@@ -91,7 +92,7 @@ import {
   sourceLine,
   staleDayOf,
 } from '@/ui/present';
-import type { FieldProofBind, SourceEntry } from '@/ui/present';
+import type { EligibilityCheck, FieldProofBind, SourceEntry } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import type { HolderLine } from './present-holder-sources';
@@ -2545,6 +2546,100 @@ function nextVoteFact(
   ];
 }
 
+/** The kinds of rule in the order they are said. */
+const RULE_KINDS: readonly EligibilityCheck['kind'][] = [
+  'min_age',
+  'residency',
+  'registered_voter',
+  'party_member',
+  'outside_employment_ban',
+  'resign_to_run',
+];
+
+function ruleWords(
+  kind: EligibilityCheck['kind'] | null,
+  checks: readonly EligibilityCheck[],
+  t: TFunction,
+): string {
+  switch (kind) {
+    case 'min_age': {
+      const ages = new Set(checks.flatMap((each) => (each.kind === kind ? [each.value] : [])));
+      const [age] = ages;
+      // An age with a condition ("25 when sworn in"), or more than one, is read in the sheet.
+      return ages.size === 1 && age !== undefined && /^\d+$/u.test(age)
+        ? t('office:whoCanRun.ageFrom', { age })
+        : t('office:whoCanRun.age');
+    }
+    case 'residency':
+      return t('office:whoCanRun.residency');
+    case 'registered_voter':
+      return t('office:whoCanRun.registeredVoter');
+    case 'party_member':
+      return t('office:whoCanRun.partyMember');
+    case 'outside_employment_ban':
+      return t('office:whoCanRun.otherJobs');
+    case 'resign_to_run':
+      return t('office:whoCanRun.resignToRun');
+    case 'other':
+    case null:
+    default:
+      // `other`, and a kind a newer server sends.
+      return t('office:whoCanRun.other');
+  }
+}
+
+/**
+ * Who can run: what the rules are about in one line, and in the sheet it opens each rule whole with
+ * the text it was read from and its source. None for an office with no rule on file, which the
+ * section's own line names. It says what the law asks, never whether a person meets it.
+ */
+function whoCanRunFact(
+  office: OfficeDetail,
+  t: TFunction,
+  page: Pick<OfficePageActions, 'openSources'>,
+): Fact[] {
+  const checks = office.eligibility ?? [];
+  if (checks.length === 0) {
+    return [];
+  }
+  const kinds = RULE_KINDS.filter((kind) => checks.some((each) => each.kind === kind));
+  const rest = checks.some(({ kind }) => !RULE_KINDS.includes(kind));
+  const said = formatList(
+    [...kinds, ...(rest ? [null] : [])].map((kind) => ruleWords(kind, checks, t)),
+    t,
+  );
+  const label = fieldLabel('eligibility', t);
+  const sources = checks.map((check, index): SourceEntry => {
+    const domain = sourceDomain(check.sourceUrl);
+    return {
+      id: `eligibility-${String(index + 1)}`,
+      covers: eligibilityRequirement(check, t),
+      // No day of a check is sent for a rule: its line says how sure it is, or that it has no link.
+      line:
+        domain === null
+          ? noAddressWords(check.confidence !== 'low', t)
+          : confidenceWords(check.confidence, t),
+      confidence: check.confidence,
+      quote: check.quote,
+      url: domain === null ? null : check.sourceUrl,
+      domain,
+      // A sure rule without an address has one that is kept back.
+      withheld: domain === null && check.confidence !== 'low',
+    };
+  });
+  return [
+    {
+      key: 'eligibility',
+      label,
+      value: words(said.charAt(0).toUpperCase() + said.slice(1)),
+      onPress: () => {
+        page.openSources(label, sources);
+      },
+      testID: `${OFFICE_TEST_IDS.field}-eligibility`,
+    },
+  ];
+}
+
 /** Filing: the deadline with its four parts, the facts a person acts on, and the way to the steps. */
 export function presentFiling(
   office: OfficeDetail,
@@ -2631,6 +2726,7 @@ export function presentFiling(
       ),
       testID: `${OFFICE_TEST_IDS.field}-costToRunCents`,
     },
+    ...whoCanRunFact(office, t, page),
   ];
 
   // The source row of the deadline, or of a party seat's sentence, stands above the rows; a row is
@@ -3421,6 +3517,8 @@ function missingItemName(item: OfficeMissingItem, t: TFunction): string {
       return t('office:missing.item.filingFee');
     case 'signatures':
       return t('office:missing.item.signatures');
+    case 'whoCanRun':
+      return t('office:missing.item.whoCanRun');
     case 'whereToFile':
       return t('office:missing.item.whereToFile');
     case 'electionDay':

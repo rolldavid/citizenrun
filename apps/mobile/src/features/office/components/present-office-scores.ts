@@ -513,27 +513,35 @@ export function presentResults(
               }
             : {}),
         },
-        onPress: () => {
-          page.openProof({
-            ...plainProof(
-              {
-                label: resultName(result, t, ctx),
-                value: outcome,
-                sourceUrl: result.sourceUrl,
-                quote: null,
-                checkedAt: result.checkedAt,
-                confidence: null,
+        // With neither a source nor a name on file there is nothing to open.
+        ...(result.sourceUrl === null && (result.candidates ?? []).length === 0
+          ? {}
+          : {
+              onPress: () => {
+                page.openProof({
+                  ...plainProof(
+                    {
+                      label: resultName(result, t, ctx),
+                      value: outcome,
+                      sourceUrl: result.sourceUrl,
+                      quote: null,
+                      checkedAt: result.checkedAt,
+                      confidence: null,
+                    },
+                    t,
+                    ctx,
+                    page.proofBind(null),
+                  ),
+                  body:
+                    result.kind === 'retention'
+                      ? null
+                      : createElement(
+                          OfficeResultPeople,
+                          presentResultPeople(office, result, t, ctx),
+                        ),
+                });
               },
-              t,
-              ctx,
-              page.proofBind(null),
-            ),
-            body:
-              result.kind === 'retention'
-                ? null
-                : createElement(OfficeResultPeople, presentResultPeople(office, result, t, ctx)),
-          });
-        },
+            }),
       };
     }),
     caption: t('office:results.caption'),

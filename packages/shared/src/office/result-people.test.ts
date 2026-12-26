@@ -13,9 +13,9 @@ describe('resultPeople', () => {
     const { people, otherVotes, gap } = resultPeople({
       totalVotes: 1000,
       candidates: [
+        line('BEA QUILL', 66),
         line('WREN TATE', 334, false, 'green'),
         line('ALMA REYES', 600, true, 'democratic'),
-        line('BEA QUILL', 66),
       ],
     });
     expect(people).toEqual([

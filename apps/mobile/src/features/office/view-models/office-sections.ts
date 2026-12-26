@@ -117,6 +117,12 @@ function filingSection(office: OfficeDetail, run: RunDepth, now: Date): OfficeSe
     entry(office.filingFeeCents !== null, 'filingFeeCents', 'filingFee'),
     entry(office.signaturesRequired !== null, 'signaturesRequired', 'signatures'),
     entry(office.whereToFile !== null, 'whereToFile', 'whereToFile'),
+    // An empty list is known: nothing is asked of a person. It is not a gap, and nothing is said.
+    entry(
+      (office.eligibility?.length ?? 0) > 0,
+      'eligibility',
+      office.eligibility === null ? 'whoCanRun' : null,
+    ),
     entry(
       officeComingVotes(office, now).length > 0,
       'electionDate',

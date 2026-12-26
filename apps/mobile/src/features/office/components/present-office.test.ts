@@ -105,11 +105,12 @@ function officeWith(over: Partial<OfficeDetail>): OfficeDetail {
 
 /** The page as a presenter sees it. A footing is bound to the field its report would name. */
 function pageActions(): OfficePageActions & {
+  openSources: ReturnType<typeof vi.fn<OfficePageActions['openSources']>>;
   openProof: ReturnType<typeof vi.fn<OfficePageActions['openProof']>>;
   proofBind: ReturnType<typeof vi.fn<OfficePageActions['proofBind']>>;
 } {
   return {
-    openSources: vi.fn(),
+    openSources: vi.fn<OfficePageActions['openSources']>(),
     openProof: vi.fn<OfficePageActions['openProof']>(),
     proofBind: vi.fn<OfficePageActions['proofBind']>(() => ({
       onOpenSource: vi.fn(),
@@ -632,6 +633,7 @@ describe('the board and filing', () => {
       ['Where to file', OFFICE.whereToFile],
       ['Next vote', 'Tuesday, April 6, 2027'],
       ['Cost to run', '$6,950'],
+      ['Who can run', 'Age 18 or over, residence, and other rules'],
     ]);
     // The cost to run is an estimate: it reads "about" and opens no source.
     const cost = filing.rows.find((row) => row.key === 'costToRunCents');
@@ -1494,6 +1496,54 @@ describe('the office in depth', () => {
     expect(holders[0]?.retention).toBe('Faces a retention vote on Nov 7, 2028.');
     // A seat on a nonpartisan ballot says so, whatever the holder's party.
     expect(holders[0]?.person.tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
+  });
+
+  it('who can run is one line, and each rule stands whole with its source in the sheet', () => {
+    const { office } = DEPTH;
+    const rule = (
+      kind: NonNullable<typeof office.eligibility>[number]['kind'],
+      value: string,
+    ): NonNullable<typeof office.eligibility>[number] => ({
+      kind,
+      value,
+      quote: 'The words of the law.',
+      sourceUrl: 'https://example.test/fixture-code',
+      confidence: 'medium',
+    });
+    const page = pageActions();
+    const tile = (eligibility: typeof office.eligibility) =>
+      presentFiling({ ...office, eligibility }, t, ctx, page).rows.find(
+        ({ key }) => key === 'eligibility',
+      );
+    const known = tile([
+      rule('other', 'member of the state bar'),
+      rule('registered_voter', 'elector of the county'),
+      rule('min_age', '25'),
+      rule('residency', 'resident of the county'),
+      rule('residency', 'resident of the state'),
+    ]);
+    expect(known).toMatchObject({
+      label: 'Who can run',
+      value: { text: 'Age 25 or over, residence, voter registration, and other rules' },
+    });
+    known?.onPress?.();
+    expect(page.openSources).toHaveBeenCalledWith('Who can run', expect.any(Array));
+    const [, entries] = page.openSources.mock.calls.at(-1) ?? [];
+    expect(entries).toHaveLength(5);
+    expect(entries?.[0]).toMatchObject({
+      covers: 'Also required: member of the state bar',
+      line: 'Medium confidence',
+      quote: 'The words of the law.',
+      url: 'https://example.test/fixture-code',
+    });
+    // Two ages, or an age with a condition, are read in the sheet.
+    expect(tile([rule('min_age', '25'), rule('min_age', '21')])?.value.text).toBe('Age');
+    expect(tile([rule('min_age', '30 when sworn in')])?.value.text).toBe('Age');
+    // A sure rule whose address is kept back says so; nothing on file draws no tile.
+    tile([{ ...rule('min_age', '18'), sourceUrl: null }])?.onPress?.();
+    expect(page.openSources.mock.calls.at(-1)?.[1][0]).toMatchObject({ url: null, withheld: true });
+    expect(tile([])).toBeUndefined();
+    expect(tile(null)).toBeUndefined();
   });
 
   it('everyone who ran in a past election', () => {

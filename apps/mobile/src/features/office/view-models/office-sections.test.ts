@@ -121,6 +121,14 @@ describe('each section', () => {
     expect(GAPS.byId.filing.missing).toEqual(['filingFee', 'whereToFile']);
   });
 
+  it('names who can run once where no rule is on file, and never where the law asks nothing', () => {
+    const none = sectionsWith(officeGaps, { eligibility: null }).byId.filing;
+    expect(none.missing).toEqual(['filingFee', 'whereToFile', 'whoCanRun']);
+    const asksNothing = sectionsWith(officeGaps, { eligibility: [] }).byId.filing;
+    expect(asksNothing.missing).not.toContain('whoCanRun');
+    expect(asksNothing.known).not.toContain('eligibility');
+  });
+
   it('holds a value of zero and an empty list of benefits', () => {
     const sections = sectionsWith(officeGaps, { filingFeeCents: 0, benefits: [] });
     expect(sections.byId.filing.known).toContain('filingFeeCents');

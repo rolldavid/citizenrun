@@ -1,3 +1,5 @@
+export { eligibilityRequirement } from './eligibility';
+export type { EligibilityCheck } from './eligibility';
 export { formatList } from './list';
 export { issueShortName } from './issue-short-name';
 export { presentOfficeToggles, presentRunSlot } from './present-run-slot';

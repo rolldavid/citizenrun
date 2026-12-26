@@ -22,6 +22,7 @@ const WIDE: ReadonlySet<string> = new Set([
   'payMaxCents',
   'payChangeNote',
   'whereToFile',
+  'eligibility',
   'cashOnHandCents',
 ]);
 
@@ -38,6 +39,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   filingFeeCents: 'coins',
   signaturesRequired: 'edit',
   whereToFile: 'pin',
+  eligibility: 'check',
   electionDate: 'calendar',
   seatsUpNext: 'people',
   costToRunCents: 'coins',
