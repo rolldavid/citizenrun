@@ -270,7 +270,7 @@ export const record = {
     allVotes: {
       title: 'All votes',
       pageTitle: 'All votes of {{name}}',
-      note: 'Votes as recorded, newest first. A vote with no topic is not part of any count.',
+      note: 'Newest first. A vote with no topic is not counted under any topic.',
       all: 'See all votes',
       topic: 'Topic: {{topic}}',
       empty: 'No votes are listed for this person yet.',
