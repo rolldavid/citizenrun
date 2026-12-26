@@ -79,6 +79,7 @@ export type ResultsSourceId =
   | 'ga-sos-results'
   | 'hi-oe-results'
   | 'id-results'
+  | 'il-regional-enr'
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'

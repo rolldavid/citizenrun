@@ -26,6 +26,7 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:IL', kind: 'state', name: 'Illinois', parentKey: null },
   { key: 'census:170001', kind: 'county', name: 'Cook County', parentKey: null },
   { key: 'census:170002', kind: 'county', name: 'Perry County', parentKey: null },
+  { key: 'census:162120', kind: 'county', name: 'Bond County', parentKey: null },
   { key: 'census:170100', kind: 'city', name: 'Chicago city', parentKey: null },
   { key: 'census:170101', kind: 'city', name: 'Oak Park village', parentKey: null },
   { key: 'census:170200', kind: 'township', name: 'Evanston township', parentKey: null },
@@ -228,6 +229,51 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'il-bond-clerk',
+    title: 'Bond County Clerk',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'tiger:county:17005',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'il-bond-treasurer',
+    title: 'Bond County Treasurer',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'tiger:county:17005',
+    officeTypeId: 'county-treasurer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'il-bond-sheriff',
+    title: 'Bond County Sheriff',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'tiger:county:17005',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'il-bond-board-2',
+    title: 'Bond County Board, District 2',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'parent_fallback:census:162120:district-2',
+    officeTypeId: 'county-commission',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'il-perry-commissioner',
+    title: 'Perry County Board',
+    jurisdictionKey: 'census:170002',
+    districtKey: 'tiger:county:17145',
+    officeTypeId: 'county-commission',
+    seats: 3,
+    placeholder: false,
+  },
+  {
     slug: 'il-chi-mayor',
     title: 'Chicago city Mayor',
     jurisdictionKey: 'census:170100',
@@ -348,6 +394,37 @@ describe('IL results contest map', () => {
       'il-cook-cc',
     );
     expect(resolveOffice(row('Cook County Assessor'), PARSE)).toBe('il-cook-assessor');
+    expect(
+      resolveOffice(
+        row('FOR COUNTY CLERK AND RECORDER', { jurisdiction_text: 'Bond County' }),
+        PARSE,
+      ),
+    ).toBe('il-bond-clerk');
+    expect(
+      resolveOffice(
+        row('COUNTY TREASURER AND COLLECTOR', { jurisdiction_text: 'Bond County' }),
+        PARSE,
+      ),
+    ).toBe('il-bond-treasurer');
+    expect(resolveOffice(row('SHERIFF', { jurisdiction_text: 'Bond County' }), PARSE)).toBe(
+      'il-bond-sheriff',
+    );
+    expect(
+      resolveOffice(
+        row('COUNTY BOARD MEMBER, DISTRICT 2', { jurisdiction_text: 'Bond County' }),
+        PARSE,
+      ),
+    ).toBe('il-bond-board-2');
+    expect(
+      resolveOffice(row('COUNTY COMMISSIONER', { jurisdiction_text: 'Perry County' }), PARSE),
+    ).toBe('il-perry-commissioner');
+    // Bare "Treasurer" resolves to Illinois State Treasurer, never County Treasurer.
+    expect(
+      resolveOffice(row('Treasurer', { jurisdiction_text: 'Bond County' }), {
+        ...PARSE,
+        offices: OFFICES.filter((o) => o.slug !== 'il-treas'),
+      }),
+    ).toBeNull();
     expect(resolveOffice(row('City Mayor City of Chicago'), PARSE)).toBe('il-chi-mayor');
     expect(resolveOffice(row('City Clerk City of Chicago'), PARSE)).toBe('il-chi-clerk');
     expect(resolveOffice(row('Chicago Alderperson, Ward 10'), PARSE)).toBe('il-chi-ward-10');

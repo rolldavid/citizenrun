@@ -91,6 +91,7 @@ const SPECIAL_TAIL =
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
+    .replace(/^for\s+/u, '')
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
@@ -279,9 +280,17 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
 const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
   clerk: { type: 'county-clerk', suffix: 'clerk' },
+  'clerk and recorder': { type: 'county-clerk', suffix: 'clerk' },
+  'clerk & recorder': { type: 'county-clerk', suffix: 'clerk' },
+  'clerk and ex officio recorder': { type: 'county-clerk', suffix: 'clerk' },
   treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
+  'treasurer and collector': { type: 'county-treasurer', suffix: 'treasurer' },
+  'treasurer & collector': { type: 'county-treasurer', suffix: 'treasurer' },
+  'treasurer and ex officio collector': { type: 'county-treasurer', suffix: 'treasurer' },
+  'treasurer and tax collector': { type: 'county-treasurer', suffix: 'treasurer' },
   "state's attorney": { type: 'district-attorney', suffix: "state's attorney" },
   'states attorney': { type: 'district-attorney', suffix: "state's attorney" },
+  coroner: { type: 'county-row-other', suffix: 'coroner' },
   recorder: { type: 'county-row-other', suffix: 'recorder' },
   'clerk of the circuit court': {
     type: 'county-row-other',
@@ -290,6 +299,7 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   'circuit clerk': { type: 'county-row-other', suffix: 'clerk of the circuit court' },
   auditor: { type: 'county-row-other', suffix: 'auditor' },
   assessor: { type: 'county-assessor', suffix: 'assessor' },
+  'supervisor of assessments': { type: 'county-assessor', suffix: 'assessor' },
 };
 
 const CIRCUIT_ORDINAL_PATTERN =
@@ -523,7 +533,7 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'county-commission',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:board of commissioners|county board)(?: member| commissioner)?(?: (?:district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:members? (?:of (?:the )?)?)?(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:board of (?:county )?commissioners|county board|county commissioners?)(?: members?| commissioners?)?(?: at[- ]large)?(?: (?:district|dist|no) (?<n>\d{1,2})| (?<ord>\d{1,2})(?:st|nd|rd|th) district)?`,
     ),
     resolve: (m, row, parse) => {
       const county = ilCounty(m.groups?.['county'] ?? '', row, parse);
@@ -534,7 +544,10 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
           office.jurisdictionKey === county.key &&
           office.officeTypeId === 'county-commission',
       );
-      const n = readNumber(m, row);
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['n'] || m.groups?.['ord'] || '' },
+      }) as RegExpExecArray;
+      const n = readNumber(merged, row);
       if (n !== null) {
         return pickOne(
           seats.filter((office) => seatMatches(office, county.key, 'district', n)),
@@ -548,11 +561,12 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?:county )?(?<role1>clerk of the circuit court|circuit clerk|state'?s attorney|sheriff|clerk|treasurer|recorder|auditor|assessor)|(?<county>[a-z .'-]+?) (?:county )?(?<role2>clerk of the circuit court|circuit clerk|state'?s attorney|sheriff|clerk|treasurer|recorder|auditor|assessor))`,
+      String.raw`(?:(?:county )?(?<role1>clerk of the circuit court|circuit clerk|state'?s attorney|sheriff|coroner|recorder|auditor|supervisor of assessments)|county (?<role3>clerk(?: (?:and|&) (?:ex officio )?recorder)?|treasurer(?: (?:and|&) (?:ex officio )?(?:tax )?collector)?|assessor)|(?<county>[a-z .'-]+?) county (?<role2>clerk of the circuit court|circuit clerk|state'?s attorney|sheriff|coroner|clerk(?: (?:and|&) (?:ex officio )?recorder)?|treasurer(?: (?:and|&) (?:ex officio )?(?:tax )?collector)?|recorder|auditor|assessor|supervisor of assessments))`,
     ),
     resolve: (m, row, parse) => {
       const county = ilCounty(m.groups?.['county'] ?? '', row, parse);
-      const role = COUNTY_ROLES[m.groups?.['role1'] || m.groups?.['role2'] || ''];
+      const roleKey = m.groups?.['role1'] || m.groups?.['role2'] || m.groups?.['role3'] || '';
+      const role = COUNTY_ROLES[roleKey];
       if (county === null || role === undefined) return null;
       const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
       return pickOne(
