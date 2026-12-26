@@ -52,7 +52,13 @@ import type { BEntityTopicLink } from '../topics.ts';
 import { STATE_ADAPTERS, adapterScope, stateAdapterFor } from './adapters.ts';
 import { loadNicknamePairs, loadScopePersons, loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
-import { USED_LINK_COUNTS, ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
+import {
+  USED_LINK_COUNTS,
+  ambiguousJurisdictionFilers,
+  proposeLinks,
+  recoverChangedPersonLinks,
+  usedLinks,
+} from './join.ts';
 import type { StateLinkQueueItem, UsedLink } from './join.ts';
 import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
 import {
@@ -619,11 +625,27 @@ async function buildState(
     entries: ready.links,
     filers: filerById,
     today: ctx.today,
+    autoLink: scopeEntry.auto_link,
   });
   const personByKey = new Map<string, StatePerson>(persons.map((p) => [p.personKey, p]));
-  // A reviewed link names a person key; one that is not a covered person has no office or role.
-  const links: UsedLink[] = used.links.filter((link) => personByKey.has(link.personKey));
-  const linkPersonAbsent = used.links.length - links.length;
+  const noLinkPairs = new Set(
+    ready.links
+      .filter((link) => link.decision === 'no_link' && link.state_filer_id !== null)
+      .map((link) => JSON.stringify([link.person, link.state_filer_id])),
+  );
+  // A reviewed link whose person key changed (e.g., slug/roster migration) rebinds only when a
+  // single current person matches the filer's full name and office; departed people stay absent.
+  const resolvedLinks = recoverChangedPersonLinks({
+    links: used.links,
+    persons,
+    filers: filerById,
+    profile,
+    pairs: nicknames.pairs,
+    jurisdictions,
+    noLinkPairs,
+  });
+  const links: UsedLink[] = resolvedLinks.links;
+  const linkPersonAbsent = resolvedLinks.absent;
 
   // Audit every reviewed link entry for this scope: log each unused link and check the 5% ratio.
   const reviewedEntries = ready.links.filter(
@@ -634,11 +656,12 @@ async function buildState(
       .filter((link) => link.decision === 'no_link' && link.state_filer_id !== null)
       .map((link) => JSON.stringify([link.person, link.state_filer_id, link.cycle])),
   );
-  const usedStateRuleTriples = new Set(
-    links
+  const usedStateRuleTriples = new Set<string>([
+    ...links
       .filter((link) => link.method === 'state_rule')
       .map((link) => JSON.stringify([link.personKey, link.filerId, link.cycle])),
-  );
+    ...resolvedLinks.recoveredTriples,
+  ]);
   const unusedByReason = {
     filerAbsent: 0,
     noLinkRemoved: 0,

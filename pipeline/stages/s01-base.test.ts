@@ -1636,6 +1636,108 @@ describe('stage 1: websites', () => {
     });
   });
 
+  it('falls back to the verified NCES website when a school district Census address is dead', async () => {
+    const deadCensusAddress = 'old-dead-district.k12.de.us';
+    const liveNcesAddress = 'fixtureunified.org';
+    const liveCensusAddress = 'live-district.org';
+    const unusedNcesAddress = 'unused-nces-fallback.org';
+    const rowFor = (leaid: string, name: string, website: string): string => {
+      const cells: Partial<Record<(typeof CCD_LEA_HEADER)[number], string>> = {
+        FIPST: '10',
+        ST: 'DE',
+        LEA_NAME: name,
+        LEAID: leaid,
+        WEBSITE: website,
+        UPDATED_STATUS: '1',
+        LEA_TYPE: '1',
+        CHARTER_LEA: 'NOTCHR',
+      };
+      return CCD_LEA_HEADER.map((col) => cells[col] ?? '').join(',');
+    };
+    const directory = storedZip([
+      {
+        name: CCD_LEA.entry,
+        data: Buffer.from(
+          `${CCD_LEA_HEADER.join(',')}\r\n` +
+            `${rowFor('1000004', 'Fixture Unified School District', liveNcesAddress)}\r\n` +
+            `${rowFor('1000005', 'Live Census School District', unusedNcesAddress)}\r\n`,
+        ),
+      },
+    ]);
+    const { bucket, ctx, fetcher } = scriptedRun((url) => {
+      if (url === CCD_LEA.url) {
+        return { kind: 'body', contentType: 'application/x-zip-compressed', body: directory };
+      }
+      if (url === `https://${deadCensusAddress}/`) {
+        return { kind: 'body', status: 404, contentType: HTML_TYPE, body: 'Not Found' };
+      }
+      if (url === `https://${liveNcesAddress}/`) {
+        return { kind: 'body', contentType: HTML_TYPE, body: '<title>Fixture Unified</title>' };
+      }
+      if (url === `https://${liveCensusAddress}/`) {
+        return { kind: 'body', contentType: HTML_TYPE, body: '<title>Live Census</title>' };
+      }
+      return undefined;
+    }, WEBSITES_NOW);
+    await writeParsedListing(ctx, [
+      listingRow('990004', 'FIXTURE UNIFIED SCHOOL DISTRICT', deadCensusAddress),
+      listingRow('990005', 'LIVE CENSUS SCHOOL DISTRICT', liveCensusAddress),
+    ]);
+    const previous: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DE']),
+      async run(_ctx, _state, opts) {
+        const files = [
+          await opts.out.writeRows('jurisdictions', [
+            siteUnit('990004', 'school_district', 'Fixture Unified School District'),
+            siteUnit('990005', 'school_district', 'Live Census School District'),
+          ]),
+          await opts.out.writeRows('districts', [
+            districtRow('tiger:unsd:1000004', 'census:990004'),
+            districtRow('tiger:unsd:1000005', 'census:990005'),
+          ]),
+          await opts.out.writeRows('coverage', [{ name: 'units:school_district', value: 2 }]),
+        ];
+        return { files, checks: [], datasets: {} };
+      },
+    };
+    expect((await runStage(previous, ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+
+    const result = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(result.exitCode).toBe(0);
+    const byKey = new Map(
+      (await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema)).map((r) => [
+        r.source_key,
+        r,
+      ]),
+    );
+    expect(byKey.get('census:990004')?.website).toBe(`https://${liveNcesAddress}/`);
+    expect(byKey.get('census:990004')?.field_meta['website']).toEqual({
+      source_url: CCD_LEA.url,
+      quote: `LEAID 1000004: WEBSITE ${liveNcesAddress}`,
+      confidence: 'medium',
+      checked_at: WEBSITES_NOW.toISOString(),
+    });
+    // A live Census address is kept as-is without fetching its NCES fallback URL.
+    expect(byKey.get('census:990005')?.website).toBe(`https://${liveCensusAddress}/`);
+    const asked = fetcher.requests.map((request) => request.url);
+    expect(asked).toContain(`https://${deadCensusAddress}/`);
+    expect(asked).toContain(`https://${liveNcesAddress}/`);
+    expect(asked).not.toContain(`https://${unusedNcesAddress}/`);
+
+    const counters = Object.fromEntries(
+      (await rowsOfStage(bucket, 'coverage', CoverageRowSchema)).map((c) => [c.name, c.value]),
+    );
+    expect(counters).toMatchObject({
+      units_with_website: 2,
+      units_website_from_nces: 1,
+      units_website_valid: 2,
+      website_invalid: 0,
+    });
+  });
+
   it('a state with no stage 1 output, and the nation, fail without writing', async () => {
     const { bucket, ctx } = scriptedRun(() => undefined, WEBSITES_NOW);
     const out: StageOutput = {

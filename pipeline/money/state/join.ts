@@ -620,7 +620,8 @@ const NO_EVIDENCE: StateLinkQueueItem['evidence'] = {
 
 /**
  * The links the run uses (a reviewed `links.yaml` state entry as `state_rule`, a unique three-way
- * name match as `name_match`) and the queue of everything else. No unreviewed proposal is used.
+ * name match as `name_match`, and when `autoLink` is enabled, unambiguous exact seat + full-name
+ * proposals as `auto_link`) and the queue of everything else.
  */
 export function usedLinks(input: {
   state: string;
@@ -630,6 +631,7 @@ export function usedLinks(input: {
   entries: readonly LinksFileEntry[];
   filers: ReadonlyMap<string, StateFiler>;
   today?: string;
+  autoLink?: boolean;
 }): { links: UsedLink[]; queue: StateLinkQueueItem[]; counts: Record<string, number> } {
   const counts: Record<string, number> = Object.fromEntries(
     USED_LINK_COUNTS.map((key) => [key, 0]),
@@ -642,11 +644,13 @@ export function usedLinks(input: {
   );
   const covered = new Set<string>();
   const noLink = new Set<string>();
+  const noLinkPairs = new Set<string>();
   for (const entry of stateEntries) {
     const key = tripleKey(entry.person, entry.state_filer_id ?? '', entry.cycle);
     covered.add(key);
     if (entry.decision === 'no_link') {
       noLink.add(key);
+      noLinkPairs.add(JSON.stringify([entry.person, entry.state_filer_id ?? '']));
     }
   }
 
@@ -745,6 +749,38 @@ export function usedLinks(input: {
       committeeName: input.filers.get(p.filerId)?.candidateName ?? p.evidence.filerName,
     });
   }
+  if (input.autoLink === true) {
+    for (const p of input.proposals) {
+      if (
+        p.outcome !== 'proposed' ||
+        p.tier === 'full_name' ||
+        p.evidence.givenNameRule !== 'exact'
+      ) {
+        continue;
+      }
+      if (p.cycle === null) {
+        add('link_cycle_missing');
+        continue;
+      }
+      const key = tripleKey(p.personKey, p.filerId, p.cycle);
+      if (
+        candidates.has(key) ||
+        noLink.has(key) ||
+        noLinkPairs.has(JSON.stringify([p.personKey, p.filerId]))
+      ) {
+        continue;
+      }
+      candidates.set(key, {
+        personKey: p.personKey,
+        filerId: p.filerId,
+        cycle: p.cycle,
+        method: 'auto_link',
+        reviewedOn: null,
+        committeeName: input.filers.get(p.filerId)?.candidateName ?? p.evidence.filerName,
+      });
+      covered.add(key);
+    }
+  }
 
   const links: UsedLink[] = [];
   for (const [key, link] of candidates) {
@@ -799,5 +835,117 @@ export function usedLinks(input: {
     links: links.sort(keyOrder),
     queue: queue.sort((a, b) => keyOrder(a, b) || byteOrder(a.kind, b.kind)),
     counts,
+  };
+}
+
+function rosterNameSuffix(personKey: string): string | null {
+  if (!personKey.startsWith('roster:')) return null;
+  const parts = personKey.split(':');
+  if (parts.length < 3) return null;
+  const suffix = parts.slice(2).join(':').trim();
+  return suffix === '' ? null : suffix;
+}
+
+/**
+ * Resolves reviewed `state_rule` links whose stored `personKey` disappeared after a key migration
+ * (e.g., an updated office slug in a `roster:` key or a `legistar:` id change) to the single
+ * current person in `persons` whose exact full name (and, when available, office and prior roster
+ * name suffix) matches the linked filer. Departed officials not present in `persons`, successors
+ * with different names, and ambiguous names are never rebound and remain absent.
+ */
+export function recoverChangedPersonLinks(input: {
+  readonly links: readonly UsedLink[];
+  readonly persons: readonly StatePerson[];
+  readonly filers: ReadonlyMap<string, StateFiler>;
+  readonly profile: StateAdapterProfile;
+  readonly pairs: ReadonlySet<string>;
+  readonly jurisdictions?: readonly JurisdictionName[];
+  readonly noLinkPairs?: ReadonlySet<string>;
+}): {
+  readonly links: UsedLink[];
+  readonly absent: number;
+  readonly recoveredTriples: ReadonlySet<string>;
+} {
+  const personByKey = new Map<string, StatePerson>(input.persons.map((p) => [p.personKey, p]));
+  const jurisdictions = input.jurisdictions ?? [];
+  const viewCache = new Map<string, FilerView>();
+  const viewOf = (filer: StateFiler): FilerView => {
+    const cached = viewCache.get(filer.filerId);
+    if (cached !== undefined) return cached;
+    const variants = filerNameVariants(filer.candidateName, input.profile.nameFormat);
+    const local =
+      input.profile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null) ?? null;
+    const built: FilerView = {
+      filer,
+      chamber: input.profile.chamberOf(filer.officeText),
+      officeType: input.profile.statewideOfficeOf?.(filer.officeText) ?? null,
+      local:
+        local === null
+          ? null
+          : {
+              officeTypeId: local.officeTypeId,
+              jurisdictionKey: jurisdictionKeyOf(local.jurisdictionName, jurisdictions),
+              district: seatLabelKey(local.district ?? filer.district),
+            },
+      district: districtNumber(filer.district),
+      variants,
+      tokens: new Set(variants.flatMap((variant) => variant.tokens)),
+    };
+    viewCache.set(filer.filerId, built);
+    return built;
+  };
+
+  const kept = new Map<string, UsedLink>();
+  const recoveredTriples = new Set<string>();
+  let absent = 0;
+
+  for (const link of input.links) {
+    if (personByKey.has(link.personKey)) {
+      kept.set(tripleKey(link.personKey, link.filerId, link.cycle), link);
+      continue;
+    }
+    if (link.method !== 'state_rule') {
+      absent += 1;
+      continue;
+    }
+    const filer = input.filers.get(link.filerId);
+    if (filer === undefined) {
+      absent += 1;
+      continue;
+    }
+    const view = viewOf(filer);
+    const expectedRosterName = rosterNameSuffix(link.personKey);
+    const filerHasOffice = view.chamber !== null || view.officeType !== null || view.local !== null;
+    const matches = input.persons.filter((person) => {
+      if (input.noLinkPairs?.has(JSON.stringify([person.personKey, link.filerId])) === true) {
+        return false;
+      }
+      if (!familyMatch(person, view)) return false;
+      if (givenNameRule(person.firstName, view.variants, input.pairs) !== 'exact') return false;
+      if (
+        expectedRosterName !== null &&
+        nameKey(person.firstName, person.lastName) !== expectedRosterName
+      ) {
+        return false;
+      }
+      if (filerHasOffice && !officeAgrees(person, view)) return false;
+      return true;
+    });
+    if (matches.length !== 1 || matches[0] === undefined) {
+      absent += 1;
+      continue;
+    }
+    const target = matches[0];
+    recoveredTriples.add(tripleKey(link.personKey, link.filerId, link.cycle));
+    const nextKey = tripleKey(target.personKey, link.filerId, link.cycle);
+    if (!kept.has(nextKey)) {
+      kept.set(nextKey, { ...link, personKey: target.personKey });
+    }
+  }
+
+  return {
+    links: [...kept.values()].sort(keyOrder),
+    absent,
+    recoveredTriples,
   };
 }

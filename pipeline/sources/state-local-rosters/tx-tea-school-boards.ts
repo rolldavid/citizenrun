@@ -17,6 +17,10 @@ import { load } from 'cheerio';
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  TX_STATE_MANAGED_SHORT_NAMES,
+  TX_STATE_MANAGED_TEA_NUMBERS,
+} from '../tx-state-managed-school-districts.ts';
+import {
   cleanRows,
   countsOf,
   directoryRow,
@@ -52,14 +56,7 @@ const BOARD_ROLE_SET: ReadonlySet<string> = new Set(TX_ASKTED_BOARD_ROLES);
  * regular elected school board publication.
  */
 export const TX_EXCLUDED_DISTRICT_NUMBERS: ReadonlySet<string> = new Set([
-  '123910', // Beaumont ISD (state-managed / conservator history)
-  '161921', // Connally ISD (state-managed)
-  '220905', // Fort Worth ISD (state-managed)
-  '101912', // Houston ISD (board of managers)
-  '108912', // La Joya ISD (board of managers)
-  '220910', // Lake Worth ISD (state-managed)
-  '204904', // Shepherd ISD (state-managed)
-  '015908', // South San Antonio ISD (state-managed)
+  ...TX_STATE_MANAGED_TEA_NUMBERS,
   '180901', // Boys Ranch ISD (appointed)
   '015906', // Randolph Field ISD (military appointed)
   '015913', // Lackland ISD (military appointed)
@@ -68,14 +65,7 @@ export const TX_EXCLUDED_DISTRICT_NUMBERS: ReadonlySet<string> = new Set([
 ]);
 
 export const TX_EXCLUDED_DISTRICT_NAMES: ReadonlySet<string> = new Set([
-  'BEAUMONT ISD',
-  'CONNALLY ISD',
-  'FORT WORTH ISD',
-  'HOUSTON ISD',
-  'LA JOYA ISD',
-  'LAKE WORTH ISD',
-  'SHEPHERD ISD',
-  'SOUTH SAN ANTONIO ISD',
+  ...TX_STATE_MANAGED_SHORT_NAMES,
   'BOYS RANCH ISD',
   'RANDOLPH FIELD ISD',
   'LACKLAND ISD',

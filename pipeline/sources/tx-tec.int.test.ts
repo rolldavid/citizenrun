@@ -115,17 +115,35 @@ beforeEach(async () => {
 });
 
 describe('the Texas Ethics Commission editions', () => {
-  it('a fresh edition is reused', async () => {
+  it('revalidates recent and same-day editions conditionally and keeps stored copies on not_modified', async () => {
     const bucket = await data();
     const edition = addDays(TODAY, -3);
     const key = await seedEdition(bucket, edition);
-    const fetcher = fakeFetcher(bucket, 'zip');
-    expect(await ensureTxTecEdition(runOf(bucket, fetcher))).toEqual({
+    const notModified = fakeFetcher(bucket, { kind: 'not_modified', finalUrl: ZIP_URL });
+    expect(await ensureTxTecEdition(runOf(bucket, notModified))).toEqual({
       edition,
       objectKey: key,
       sourceUrl: ZIP_URL,
     });
-    expect(fetcher.downloads).toEqual([]);
+    expect(notModified.downloads).toHaveLength(1);
+    expect(notModified.downloads[0]?.req).toMatchObject({
+      url: ZIP_URL,
+      conditional: { etag: '"seeded-etag"', lastModified: null },
+    });
+
+    // A same-day run still asks the source and updates immediately if the file changed.
+    await seedEdition(bucket, TODAY);
+    const updated = fakeFetcher(bucket, 'zip');
+    expect(await ensureTxTecEdition(runOf(bucket, updated))).toEqual({
+      edition: TODAY,
+      objectKey: `datasets/tx-tec/${TODAY}/${FILE}`,
+      sourceUrl: ZIP_URL,
+    });
+    expect(updated.downloads).toHaveLength(1);
+    expect(updated.downloads[0]?.req).toMatchObject({
+      url: ZIP_URL,
+      conditional: { etag: '"seeded-etag"', lastModified: null },
+    });
   });
 
   it("an old edition is downloaded to today's key", async () => {

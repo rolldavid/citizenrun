@@ -53,8 +53,8 @@ export const TX_TEC_DATASET = 'tx-tec';
 /** The largest zip the download accepts. */
 export const TX_TEC_MAX_BYTES = 2_000_000_000;
 
-/** An edition at most this many days old is read without a request. */
-export const TX_TEC_FRESH_DAYS = 6;
+/** Editions are conditionally revalidated on every run so due-date filings are never held stale. */
+export const TX_TEC_FRESH_DAYS = 0;
 
 /** The Commission's campaign-finance search page, the source page of a filer's rows: no per-filer page of the Commission at a stable address is known. */
 export const TX_TEC_SEARCH_PAGE =
@@ -593,22 +593,14 @@ function asEdition(stored: StoredEdition | null): TxTecEdition | null {
 const HTML = /^text\/html\b/i;
 
 /**
- * Newest edition under datasets/tx-tec/ when it is at most 6 days old; otherwise a conditional
- * download (dataset class, maxBytes 2_000_000_000, streamed with fetcher.download) to
- * datasets/tx-tec/<ctx.today>/<file name>. On not_modified, refusal, challenge or error: the newest
- * existing edition, else null.
+ * Ensures an edition under datasets/tx-tec/ by issuing a conditional download (dataset class,
+ * maxBytes 2_000_000_000, streamed with fetcher.download) against the newest stored edition's
+ * ETag / Last-Modified on every run so due-date filings are never held stale. On not_modified,
+ * refusal, challenge or error: the newest existing edition, else null.
  */
 export async function ensureTxTecEdition(ctx: RunContext): Promise<TxTecEdition | null> {
   const { url, file } = await zipOfSource();
   const newest = await newestEdition(ctx, file);
-  const fresh =
-    newest !== null &&
-    IsoDateSchema.safeParse(newest.edition).success &&
-    addDays(newest.edition, TX_TEC_FRESH_DAYS) >= ctx.today;
-  if (fresh) {
-    ctx.log.info('tx_tec.edition', { edition: newest.edition, outcome: 'fresh' });
-    return asEdition(newest);
-  }
   const listed = newest?.record.files.find((entry) => entry.name === newest.file) ?? null;
   const partKey = bucketKeys.dataset(TX_TEC_DATASET, ctx.today, `${file}.part-${ctx.runId}`);
   let result;
