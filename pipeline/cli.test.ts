@@ -295,6 +295,7 @@ describe('the command line', () => {
         'results-rekey',
         'home-copy',
         'law-watch',
+        'mo-filing-notices',
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,
@@ -4414,5 +4415,101 @@ describe('daily-plan and adapter-health commands', () => {
       'snapshot-rosters period=2026-12-23 states=2 copied=1 skipped=0',
     );
     expect(printed.join('\n')).toContain('refused=1');
+  });
+
+  it('mo-filing-notices validates arguments, parses Missouri Column notices, and writes fee_cents to bucket state', async () => {
+    const preset = newMemoryBucket();
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const { deps } = fixtureDeps();
+    const errLines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errLines.push(parts.map(String).join(' '));
+    });
+
+    // Rejects --state, bad --year, bad --since, and unknown flags with exit code 2.
+    expect(await main(['mo-filing-notices', '--state', 'MO'], deps)).toBe(2);
+    expect(await main(['mo-filing-notices', '--year', '1999'], deps)).toBe(2);
+    expect(await main(['mo-filing-notices', '--since', 'not-a-day'], deps)).toBe(2);
+    expect(await main(['mo-filing-notices', '--unknown', '1'], deps)).toBe(2);
+
+    const payload = {
+      success: true,
+      page: { current: 1, total_pages: 1, total_results: 1, size: 1000 },
+      results: [
+        {
+          id: 'col-gv-1',
+          newspapername: 'Examiner',
+          noticetype: 'Notice of Election',
+          county: 'Jackson',
+          state: 'Missouri',
+          publishedtimestamp: Date.parse('2026-12-03T00:00:00Z'),
+          text:
+            'NOTICE OF ELECTION FILING City of Grain Valley, Jackson County, Missouri. ' +
+            'An election will be held on Tuesday, April 6, 2027 to elect One Alderman Ward 1 for a two-year term. ' +
+            'Filing starting at 8:00 a.m., Tuesday, December 15, 2026, and ending at 5:00 p.m., Tuesday, January 5, 2027. ' +
+            'Filing Fee of $5.00.',
+        },
+      ],
+    };
+
+    let fetchCount = 0;
+    const moDeps: CliDeps = {
+      ...deps,
+      moCensusUnits: () =>
+        Promise.resolve([
+          { censusId: '290101', kind: 'muni', name: 'GRAIN VALLEY', county: 'JACKSON' },
+        ]),
+      makeFetcher: (_env, bucket) =>
+        Promise.resolve({
+          async fetch(req: FetchRequest) {
+            fetchCount += 1;
+            const cacheKey = `cache/raw/mo-cli-${String(fetchCount)}.json`;
+            await bucket.putBytes(
+              cacheKey,
+              new Uint8Array(Buffer.from(JSON.stringify(payload), 'utf8')),
+              'application/json',
+            );
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'application/json',
+              etag: null,
+              lastModified: null,
+              sha256: '0'.repeat(64),
+              bytes: 256,
+              cacheKey,
+            };
+          },
+          download: () => Promise.reject(new Error('unused')),
+          stream: () => Promise.reject(new Error('unused')),
+          close: () => Promise.resolve(),
+        } as unknown as PipelineFetcher),
+    };
+
+    printed.length = 0;
+    expect(
+      await main(
+        ['mo-filing-notices', '--year', '2027', '--since', '2026-11-15', '--json'],
+        moDeps,
+      ),
+    ).toBe(0);
+    const out = JSON.parse(printed.join('\n')) as {
+      ok: boolean;
+      accepted: number;
+      feeExtractedCount: number;
+      rows: { census_id: string; fee_cents: number | null; filing_close_date: string | null }[];
+    };
+    expect(out.ok).toBe(true);
+    expect(out.accepted).toBe(1);
+    expect(out.feeExtractedCount).toBe(1);
+    expect(out.rows[0]).toMatchObject({
+      census_id: '290101',
+      fee_cents: 500,
+      filing_close_date: '2027-01-05',
+    });
+    expect(fetchCount).toBe(2);
+    expect(await preset.head('pipeline-state/notices/mo-filing-notices.json')).not.toBeNull();
   });
 });
