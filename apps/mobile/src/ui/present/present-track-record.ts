@@ -81,7 +81,7 @@ function moneyOf(
   if (period === null) {
     return { label: t('record:ui.track.money'), figure: null, lines: [] };
   }
-  const { through, smallDonorShareBp } = period;
+  const { through, smallDonorShareBp, giftCount, averageGiftCents } = period;
   return {
     label:
       period.level === 'federal' ? t('record:ui.track.raised') : t('record:ui.track.contributions'),
@@ -94,6 +94,14 @@ function moneyOf(
       ...(through === null
         ? []
         : [t('record:ui.track.through', { date: formatDate(through, ctx.locale, 'medium') })]),
+      ...(giftCount === null || averageGiftCents === null
+        ? []
+        : [
+            t('record:ui.track.gifts', {
+              count: giftCount,
+              average: formatMoney(averageGiftCents, ctx.locale),
+            }),
+          ]),
       // A list keeps to the pair of figures; the person's own page has the room for the share.
       ...(form === 'card' && smallDonorShareBp !== null
         ? [

@@ -38,6 +38,7 @@ describe('the office fixtures', () => {
         'officeSignedOut',
         'officeAllUnknown',
         'officePayNotKnown',
+        'officePayYears',
         'officeDeadlineNotKnown',
         'officeLowConfidence',
         'officeDeadlineConflict',

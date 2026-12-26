@@ -1323,7 +1323,7 @@ function payPeriodLabel(period: PayPeriod | null, t: TFunction): string {
 }
 
 /** A sum with the period it is paid by: "$60,000 a year"; the sum alone where no period is known. */
-function amountWithPeriod(
+export function amountWithPeriod(
   cents: number,
   period: PayPeriod | null,
   t: TFunction,

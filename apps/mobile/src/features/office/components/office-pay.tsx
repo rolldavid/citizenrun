@@ -1,7 +1,10 @@
+import { sentOrNull } from '@citizenrun/shared';
+import { Suspense, lazy } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Disclosure } from '@/ui/components/disclosure';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -25,6 +28,11 @@ import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentPay } from './present-office';
 
+/** The table of earlier years, which is loaded when it is opened. */
+const PayYears = lazy(() =>
+  import('./office-pay-years').then((parts) => ({ default: parts.OfficePayYears })),
+);
+
 // The law's words start where the tile's words do.
 const LAW: ViewStyle = {
   marginTop: space.x2,
@@ -39,12 +47,14 @@ const LAW: ViewStyle = {
  * Where only the least is, it is that with "at least" and the law's own words under it, and the pay
  * is still named as not known (D-1111). The figure and every tile with a proof of its own open
  * that proof, and what nobody knows is one line under them. They carry the one caption that says a
- * value is disputed or past its target (D-945).
+ * value is disputed or past its target (D-945). The pay of the years a source states is behind a
+ * control, last.
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
   const pay = presentPay(data.office, t, ctx, page, data.depth);
   const { figure } = pay;
+  const years = sentOrNull(data.office.payYears) ?? [];
   /** What makes the wash panel one target: the name it is read by. */
   const pressOf = (label: string, onPress?: () => void): WashPress | null =>
     onPress === undefined
@@ -127,6 +137,19 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           {pay.sources.map((source) => (
             <SourceLink key={source.testID} {...source} />
           ))}
+        </View>
+      )}
+      {years.length === 0 ? null : (
+        <View style={UNDER}>
+          <Disclosure
+            icon="clock"
+            labels={{ open: t('office:pay.years.open'), close: t('office:pay.years.close') }}
+            testID={OFFICE_TEST_IDS.payYears}
+          >
+            <Suspense fallback={null}>
+              <PayYears years={years} t={t} ctx={ctx} />
+            </Suspense>
+          </Disclosure>
         </View>
       )}
     </View>

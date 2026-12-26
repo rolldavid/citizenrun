@@ -12869,6 +12869,55 @@
               "peopleCount"
             ]
           },
+          "payYears": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer"
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "year",
+                    "month",
+                    "meeting",
+                    "day"
+                  ]
+                },
+                "amountCents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "statute",
+                    "register"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "year",
+                "period",
+                "amountCents",
+                "basis",
+                "sourceUrl",
+                "checkedAt"
+              ]
+            }
+          },
           "boardControl": {
             "type": [
               "object",

@@ -316,6 +316,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     holdersNotKnown: 0,
     incomingWinners: null,
     lastBallot: null,
+    payYears: [],
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),

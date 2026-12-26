@@ -53,6 +53,7 @@ export const OFFICE_TEST_IDS = {
   incoming: 'office.incoming',
   incomingSource: 'office.incoming-source',
   payLaw: 'office.pay-law',
+  payYears: 'office.pay-years',
   officialLink: 'office.official-link',
   /** Around the official contact points; and the base of one id per row, by its kind and place. */
   contact: 'office.contact',

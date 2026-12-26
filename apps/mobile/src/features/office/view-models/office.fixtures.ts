@@ -2630,6 +2630,31 @@ function withDepthHolder(over: Partial<Officeholder>): OfficeDetail {
 
 export const officeDepthReady: OfficeViewModel = ready(depthData(DEPTH_OFFICE));
 
+// The pay of earlier years, one of them also stated for a meeting.
+const PAY_YEAR = {
+  period: 'year',
+  basis: 'statute',
+  sourceUrl: 'https://code.example.test/pay',
+  checkedAt: '2026-10-28T12:00:00.000Z',
+} as const;
+export const officePayYears: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    payYears: [
+      { ...PAY_YEAR, year: 2026, amountCents: 6_000_000 },
+      { ...PAY_YEAR, year: 2026, period: 'meeting', amountCents: 15_000 },
+      { ...PAY_YEAR, year: 2025, amountCents: 5_800_000 },
+      {
+        ...PAY_YEAR,
+        year: 2024,
+        amountCents: 5_612_345,
+        basis: 'register',
+        sourceUrl: 'https://pay.example.test/2024',
+      },
+    ],
+  }),
+);
+
 // The pay not known; the most the law allows is $12,000 a year (D-317: never the pay itself).
 export const officePayUpTo: OfficeViewModel = ready(
   depthData({

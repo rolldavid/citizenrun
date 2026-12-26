@@ -464,6 +464,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     ...PAY,
     upstream: ['offices.pay_change_note', 'offices.benefits'],
   }),
+  entry('office.pay-years', 'collected', ['OfficeDetail#payYears[].**'], {
+    ...PAY,
+    upstream: ['office_pay_years.year', 'office_pay_years.period', 'office_pay_years.amount_cents'],
+    freshness: 'official_pages',
+    note: 'Each period a year is stated in stands alone; none is turned into another.',
+  }),
   entry('office.pay-derived', 'derived', onOffice('termPayCents', 'effectiveHourlyCents'), {
     ...PAY,
     upstream: [

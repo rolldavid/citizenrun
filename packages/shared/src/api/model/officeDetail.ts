@@ -40,6 +40,7 @@ import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
+import type { OfficeDetailPayYearsItem } from './officeDetailPayYearsItem.ts';
 import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
 import type { OfficeDetailRankInputs } from './officeDetailRankInputs.ts';
 import type { OfficeDetailViewer } from './officeDetailViewer.ts';
@@ -228,6 +229,7 @@ export interface OfficeDetail {
   incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */
   lastBallot: OfficeDetailLastBallot;
+  payYears?: OfficeDetailPayYearsItem[];
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

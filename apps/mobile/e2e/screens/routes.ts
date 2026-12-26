@@ -8293,6 +8293,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-pay-years',
+    path: '/dev/screens/office-slug/officePayYears',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-pay-up-to',
     path: '/dev/screens/office-slug/officePayUpTo',
     auth: 'none',
