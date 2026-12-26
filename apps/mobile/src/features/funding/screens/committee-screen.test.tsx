@@ -112,7 +112,7 @@ beforeAll(async () => {
 describe('CommitteeScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(17);
+    expect(Object.keys(FIXTURES)).toHaveLength(19);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -221,6 +221,53 @@ describe('CommitteeScreenView', () => {
         );
       }
     }
+  });
+
+  it('says where the money comes from, one period at a time', () => {
+    draw(fixtures.committeeSources);
+    const block = screen.getByTestId('committee.sources');
+    expect(within(block).getByRole('heading', { name: 'Where the money comes from' })).toBeTruthy();
+    expect(block.textContent).toContain('Named gifts to this committee: $4,150,000.');
+    fireEvent.click(within(block).getByRole('radio', { name: '2023-24' }));
+    const older = screen.getByTestId('committee.sources');
+    expect(older.textContent).toContain('Named gifts to this committee: $3,880,000.');
+    expect(older.textContent).not.toContain('$4,150,000');
+  });
+
+  it('gives the reason and no table where fewer than five donors gave, and no block without any', () => {
+    draw(fixtures.committeeFewDonors);
+    const block = screen.getByTestId('committee.sources');
+    expect(block.textContent).toContain('Fewer than five donors gave a named gift');
+    expect(screen.queryByTestId('committee.sources-table')).toBeNull();
+    expect(screen.queryByTestId('committee.sources-period')).toBeNull();
+    draw(fixtures.committeeReady);
+    expect(screen.queryByTestId('committee.sources')).toBeNull();
+    expect(screen.queryByTestId('committee.lobbying')).toBeNull();
+  });
+
+  it('shows pay and expenses to a state in two columns', () => {
+    draw(fixtures.committeeSources);
+    const table = screen.getByTestId('committee.lobbying-0-table');
+    for (const name of ['Year', 'Pay to lobbyists', 'Expenses']) {
+      expect(within(table).getByRole('columnheader', { name })).toBeTruthy();
+    }
+    expect(table.textContent).toContain('$182,500');
+    expect(table.textContent).toContain('not known yet');
+  });
+
+  it('opens with 20 transfers and brings more when asked, the first new one with the focus', () => {
+    draw(fixtures.committeeSources);
+    const rows = () => screen.getAllByText(/^Fixture Transfer Committee \d+$/u);
+    expect(rows()).toHaveLength(20);
+    const more = screen.getByRole('button', { name: 'Show more: Transfers to other committees' });
+    fireEvent.click(more);
+    expect(rows()).toHaveLength(40);
+    expect(document.activeElement?.textContent).toBe('Fixture Transfer Committee 21');
+    fireEvent.click(screen.getByTestId('committee.transfers-more'));
+    expect(rows()).toHaveLength(45);
+    expect(screen.queryByTestId('committee.transfers-more')).toBeNull();
+    draw(fixtures.committeeSuperPac);
+    expect(screen.queryByTestId('committee.transfers-more')).toBeNull();
   });
 
   it('block 8 sits between status and links', () => {

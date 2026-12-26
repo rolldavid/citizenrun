@@ -24,7 +24,5 @@ export const METHOD_ANCHORS = [
   'coverage',
   'corrections',
 ] as const; // SCR-how-we-count
-/** The rows of a long list before "Show more", and how many each press adds. */
-export const FIRST_ROWS = 20;
 export const TOPIC_LIST_PAGE_SIZE = 50; // E-FND-05
 export const TOPIC_ANCHOR_PREFIX = 'topic-';

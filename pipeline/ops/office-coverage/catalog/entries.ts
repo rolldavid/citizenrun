@@ -2326,6 +2326,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'derived',
     [
       'CommitteeDetail#sources[].**',
+      'CommitteeDetail#sourceLines[].**',
       'MoneySources#**',
       'MoneySourceBreakdown#**',
       'MoneySourceLine#**',

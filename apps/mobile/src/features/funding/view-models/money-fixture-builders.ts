@@ -760,6 +760,7 @@ export function committeeDetail(over: Partial<CommitteeDetail> = {}): CommitteeD
     filers: [],
     registrant: null,
     sources: [],
+    sourceLines: [],
     stateLobbying: [],
     links: [committeeLink(committee)],
     changes: [],

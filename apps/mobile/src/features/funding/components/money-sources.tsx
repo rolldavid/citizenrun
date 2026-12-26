@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -11,7 +11,11 @@ import type { MoneySourcesView, PeriodSourcesView } from '@/ui/present/present-f
 import { size, space } from '@/ui/tokens';
 
 /** `committees`: the same of the committees that gave, behind a control; nothing without it. */
-export type MoneySourcesProps = MoneySourcesView & Partial<Pick<PeriodSourcesView, 'committees'>>;
+export type MoneySourcesProps = MoneySourcesView &
+  Partial<Pick<PeriodSourcesView, 'committees'>> & {
+    /** The control that chooses the period, under the heading; without it the page has one. */
+    choice?: ReactNode;
+  };
 
 const BLOCK: ViewStyle = { gap: space.x3 };
 // A name may run to several lines: it keeps room over and under it inside its row.
@@ -40,11 +44,13 @@ export function MoneySources({
   method,
   receipt,
   committees = null,
+  choice = null,
   testID,
 }: MoneySourcesProps): JSX.Element {
   return (
     <View style={BLOCK} testID={testID}>
       <MoneyGroupHeading text={title} sentence={false} level={3} />
+      {choice}
       {lines.map((line, index) => (
         // The lines stand in the order sent and never reorder, so a line's place is its key.
         <Text key={index} role="body" selectable={true}>

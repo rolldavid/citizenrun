@@ -212,9 +212,9 @@ export const funding = {
     sources_method: 'Grouped by employer and occupation; some with an AI model.',
     sources_committees_method:
       'Grouped by the kind of committee each one registered as; some by a person who checked it.',
-    sources_few: 'Fewer than five people gave a named gift, so their industries are not shown.',
+    sources_few: 'Fewer than five donors gave a named gift, so their industries are not shown.',
     sources_no_count:
-      'The reports do not say how many people gave, so their industries are not shown.',
+      'The reports do not say how many donors gave, so their industries are not shown.',
     own_money: "{{name}}'s own money in the campaign, as reported. A loan may be paid back later.",
     own_money_none: '{{name}} reported putting no money of their own into the campaign.',
     cash_on_hand: "{{name}}'s campaign had {{amountCents, money}} on {{asOf, date}}.",
@@ -526,6 +526,13 @@ export const funding = {
         'Its rows are not shown: our reading of its filings did not match the total it reported.',
       noChanges: 'No changes recorded.',
       topics: 'Topic lists',
+      lobbying: 'State lobbying',
+      lobbyingBy: 'As {{employer}} reported to {{state}}',
+      lobbyingYear: 'Year',
+      lobbyingPay: 'Pay to lobbyists',
+      lobbyingExpenses: 'Expenses',
+      lobbyingConflict:
+        '{{year}}: another list of the state gives {{amountCents, money}} for both together. Both figures are shown as filed.',
     },
     basis: { reviewed: 'Reviewed {{date, date}}' },
     field: {

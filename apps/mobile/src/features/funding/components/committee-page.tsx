@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { JSX, ReactElement } from 'react';
+import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
@@ -9,22 +9,20 @@ import { CommitteeHeader } from '@/ui/components/committee-header';
 import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { FactRow } from '@/ui/components/fact-row';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
-import { Link } from '@/ui/components/link';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
-import type { DisplayValue } from '@/ui/display-value';
 import { presentCommittee, presentCommitteeTopics } from '@/ui/present/present-committee';
 import { reportControl } from '@/ui/present/present-report-sheet';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import type { CommitteeViewModel } from '../view-models/committee.types';
 import { COMMITTEE_TEST_IDS as TOPIC_TEST_IDS } from '../view-models/test-ids';
 
+import { CommitteeLobbying, CommitteeSources, CommitteeTransfers } from './committee-money';
 import { CommitteeTopics } from './committee-topics';
-import { COMMITTEE_TEST_IDS, REPORT_SHEET_TEST_ID } from './funding-ids';
+import { COMMITTEE_TEST_IDS, REPORT_SHEET_TEST_ID, SOURCES_METHOD_HREF } from './funding-ids';
 import { useFundingWords } from './funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from './land-once';
 import { usePublicPageReady } from './public-page';
@@ -37,8 +35,6 @@ type ReadyCommittee = Extract<CommitteeViewModel, { status: 'ready' }>;
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 const BLOCK: ViewStyle = { marginTop: space.x8 };
-const CELL_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
-const CELL_LINE = { role: 'body' } as const;
 const UNDER_ROW: ViewStyle = { paddingBottom: space.x2 };
 const ENTRY: ViewStyle = { paddingVertical: space.x3 };
 const ENTRY_LINE: ViewStyle = { marginTop: space.x1 };
@@ -64,6 +60,7 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
   usePublicPageReady(publicPage);
   const page = presentCommittee(committee, funding, ctx, {
     onOpenLink,
+    sourcesMethodHref: SOURCES_METHOD_HREF,
     factReport: (fact) =>
       reportControl(report, fact.reportTarget, committee.name, reportT, vm.stale),
   });
@@ -99,7 +96,7 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
       : -1;
   const dropped = page.dropped + (topics?.dropped ?? 0);
 
-  const { transfers, status, registrant, changes } = page;
+  const { sources, transfers, lobbying, status, registrant, changes } = page;
   return (
     <>
       <View style={PAGE}>
@@ -146,6 +143,12 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
           </View>
         )}
 
+        {sources === null ? null : (
+          <View style={BLOCK}>
+            <CommitteeSources sources={sources} />
+          </View>
+        )}
+
         <View style={BLOCK}>
           <CommitteeTotals
             {...page.totals}
@@ -156,32 +159,13 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
 
         {transfers === null ? null : (
           <View style={BLOCK}>
-            <SectionHeader label={transfers.title} />
-            <Table
-              caption={transfers.caption}
-              columns={transfers.columns}
-              rows={transfers.rows.map((row, index) => {
-                const period: DisplayValue = { text: row.period, about: false };
-                const amount: DisplayValue = { text: row.amount, about: false };
-                const { href } = row.to;
-                // The other committee's name stands whole, as a link where it has a page.
-                const to: ReactElement =
-                  href === null ? (
-                    <Text role="body">{row.to.label}</Text>
-                  ) : (
-                    <Link
-                      href={href}
-                      row={CELL_LINK}
-                      line={CELL_LINE}
-                      testID={`${COMMITTEE_TEST_IDS.transferLink}-${String(index)}`}
-                    >
-                      {row.to.label}
-                    </Link>
-                  );
-                return { id: row.id, cells: { period, to, amount } };
-              })}
-              testID={COMMITTEE_TEST_IDS.transfers}
-            />
+            <CommitteeTransfers transfers={transfers} />
+          </View>
+        )}
+
+        {lobbying === null ? null : (
+          <View style={BLOCK}>
+            <CommitteeLobbying lobbying={lobbying} />
           </View>
         )}
 

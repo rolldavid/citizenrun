@@ -35,7 +35,7 @@ import { loadMoneyChanges } from './changes.ts';
 import { committeeStateLobbying } from './lobbying.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
-import { committeeSources, schemeOf } from './sources.ts';
+import { committeeSourceLines, committeeSources, schemeOf } from './sources.ts';
 import { committeeTopics, listedOnATopic } from './topics.ts';
 
 // E-FND-03: the page of a committee that has one (rule M, or listed on a topic while the topic
@@ -299,6 +299,7 @@ export async function buildCommitteeDetail(
       categoryBreakdownsForEntity(tx, entity.id),
       donorCategoryScheme(tx),
     ]);
+  const sources = committeeSources(sourceRows, schemeOf(schemeRows), ctx.log);
   const changes = await loadMoneyChanges(tx, {
     rowKeys: totals.map((r) => r.key),
     financeLinkKeys: totals.map((r) => r.linkKey),
@@ -419,7 +420,8 @@ export async function buildCommitteeDetail(
       entity.ldaRegistrantName === null
         ? null
         : { name: entity.ldaRegistrantName, issueCodes: entity.ldaIssueCodes },
-    sources: committeeSources(sourceRows, schemeOf(schemeRows), ctx.log),
+    sources,
+    sourceLines: committeeSourceLines(sources),
     stateLobbying,
     links: FEC_ID.test(fecId)
       ? byPeriod.filter((f) => f.cycle % 2 === 0).map((f) => committeeLink(fecId, f.cycle, name))

@@ -192,6 +192,13 @@ describe("a committee's sources", () => {
     expect(page.sources[0]?.individuals?.lines.map((l) => l.code)).toEqual(['naics-11']);
     expect(page.sources[0]?.committees?.givers).toBe('committees');
     expect(page.sources[1]?.committees).toBeNull();
+    // The same as sentences: the newest period with both kinds of givers, the older with one.
+    expect(
+      page.sourceLines?.map((s) => [s.cycle, s.individuals !== null, s.committees !== null]),
+    ).toEqual([
+      [2026, true, true],
+      [2024, true, false],
+    ]);
     expect((await committeeOf(OTHER.fecId)).sources).toHaveLength(1);
   });
 
@@ -199,6 +206,8 @@ describe("a committee's sources", () => {
     const db = testApp.deps.db;
     await turnFundingOn(testApp);
     await insertGiver(db, COMMITTEE);
-    expect((await committeeOf(COMMITTEE.fecId)).sources).toEqual([]);
+    const bare = await committeeOf(COMMITTEE.fecId);
+    expect(bare.sources).toEqual([]);
+    expect(bare.sourceLines).toEqual([]);
   });
 });

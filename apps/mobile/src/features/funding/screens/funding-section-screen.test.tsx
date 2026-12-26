@@ -1015,7 +1015,7 @@ describe('FundingSectionScreenView', () => {
   it('says why no industries are shown, and that the person put nothing in', () => {
     draw(fixtures.fundingFewGivers);
     const sources = screen.getByTestId('funding.sources');
-    expect(sources.textContent).toContain('Fewer than five people gave a named gift');
+    expect(sources.textContent).toContain('Fewer than five donors gave a named gift');
     expect(within(sources).queryByTestId('funding.sources-table')).toBeNull();
     expect(screen.getByTestId('funding.campaign-money').textContent).toBe(
       'Dana Fixture reported putting no money of their own into the campaign.',

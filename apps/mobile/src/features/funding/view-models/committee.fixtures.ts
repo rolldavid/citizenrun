@@ -15,6 +15,7 @@ import {
   SHARE_MENU_CLOSED,
   committeeDetail,
   committeeLink,
+  moneySources,
 } from './money-fixture-builders';
 
 // SCR-committees-id's states. Every committee and organization is invented, and no fixture names a
@@ -456,5 +457,111 @@ export const committeeRegistrant = ready({
       ...change,
       subject: { kind: 'committee', key: INDUSTRY_KEY, name: INDUSTRY.name, href: INDUSTRY_URL },
     })),
+  },
+});
+
+/** A period's named gifts by industry, as the server sends them for a committee. */
+function sourcesOf(cycle: number, baseCents: number) {
+  const { sources, sourceLines } = moneySources({
+    baseCents,
+    classifiedBp: 6200,
+    groups: [
+      {
+        code: 'finance',
+        kind: 'industry',
+        name: 'Finance, insurance and real estate',
+        cents: Math.round(baseCents * 0.41),
+        shareBp: 4100,
+      },
+      {
+        code: 'health',
+        kind: 'industry',
+        name: 'Health',
+        cents: Math.round(baseCents * 0.21),
+        shareBp: 2100,
+      },
+    ],
+    unclassified: { cents: Math.round(baseCents * 0.38), shareBp: 3800 },
+  });
+  return {
+    sources: { cycle, ...sources },
+    lines: { cycle, individuals: sourceLines, committees: null, withheld: null },
+  };
+}
+
+const GIVEN_2026 = sourcesOf(2026, 415_000_000);
+const GIVEN_2024 = sourcesOf(2024, 388_000_000);
+
+/** What the committees that gave registered as. */
+const COMMITTEES_GAVE = {
+  lines: [line('money.sources_committees', { amountCents: 92_000_000 })],
+  groups: [
+    { code: 'pac', line: line('money.sources_group', { group: 'Trade groups', shareBp: 7400 }) },
+    { code: 'labor', line: line('money.sources_group', { group: 'Labor unions', shareBp: 2600 }) },
+  ],
+  method: line('money.sources_committees_method', {}),
+};
+
+const lobbyingYear = (
+  year: number,
+  compensationCents: number | null,
+  expensesCents: number | null,
+  crossCheckCents: number | null = null,
+): CommitteeDetail['stateLobbying'][number] => ({
+  scope: 'WA',
+  year,
+  employerName: 'Fixture Industries Group',
+  compensationCents,
+  expensesCents,
+  crossCheck: crossCheckCents === null ? 'single_source' : 'conflict',
+  crossCheckCents,
+  sourceUrl: `https://www.pdc.wa.gov/fixture-lobbying/${String(year)}`,
+  checkedAt: '2026-10-30T12:00:00.000Z',
+});
+
+/** Where the money comes from in two periods, the state reports of the organization, long transfers. */
+export const committeeSources: CommitteeViewModel = ready({
+  ...READY_DATA,
+  committee: {
+    ...RULE_M_PAC,
+    sources: [GIVEN_2026.sources, GIVEN_2024.sources],
+    sourceLines: [{ ...GIVEN_2026.lines, committees: COMMITTEES_GAVE }, GIVEN_2024.lines],
+    stateLobbying: [
+      lobbyingYear(2026, 18_250_000, 1_140_000, 21_000_000),
+      lobbyingYear(2025, 16_400_000, null),
+    ],
+    transfers: Array.from({ length: 45 }, (_, index) => ({
+      cycle: 2026,
+      to: {
+        key: `fec:C0000${String(1001 + index)}`,
+        fecId: `C0000${String(1001 + index)}`,
+        name: `Fixture Transfer Committee ${String(index + 1)}`,
+        hasPage: index % 2 === 0,
+      },
+      amountCents: 25_000_000 - index * 500_000,
+    })),
+  },
+});
+
+/** Too few donors for a table: the sentence that says why, and the committees that gave. */
+export const committeeFewDonors: CommitteeViewModel = ready({
+  ...READY_DATA,
+  committee: {
+    ...SUPER_PAC,
+    sources: [
+      {
+        ...GIVEN_2026.sources,
+        individuals: null,
+        individualsWithheld: 'few_contributors',
+      },
+    ],
+    sourceLines: [
+      {
+        cycle: 2026,
+        individuals: null,
+        committees: COMMITTEES_GAVE,
+        withheld: line('money.sources_few', {}),
+      },
+    ],
   },
 });

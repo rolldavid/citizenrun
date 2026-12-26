@@ -613,6 +613,20 @@ export const CommitteeDetailSchema = z
       .nullable(),
     // D-946: the committee's own receipts by the givers' category per cycle, newest first.
     sources: z.array(z.strictObject({ cycle: PeriodSchema, ...MoneySourcesSchema.shape })),
+    /**
+     * The same as sentences, one entry per cycle that has one, newest first; `withheld` says why the
+     * named gifts are not grouped. Always sent; only the answer of an older API has no such key.
+     */
+    sourceLines: z
+      .array(
+        z.strictObject({
+          cycle: PeriodSchema,
+          individuals: MoneySourceLinesSchema.nullable(),
+          committees: MoneySourceLinesSchema.nullable(),
+          withheld: RenderedLineSchema.nullable(),
+        }),
+      )
+      .optional(),
     stateLobbying: z.array(CommitteeStateLobbyingSchema),
     links: z.array(ReceiptLinkSchema),
     changes: z.array(CorrectionItemSchema),

@@ -1070,7 +1070,7 @@ export function presentSpendingGroup(
  * A state by its name inside a sentence; its code where this build has no name for it. Washington
  * says that it is the state, or a report to it would read as one to the capital.
  */
-function stateNamed(code: string, t: FundingT): string {
+export function stateNamed(code: string, t: FundingT): string {
   if (code === 'DC') {
     return t('funding:ui.district');
   }
@@ -1207,7 +1207,7 @@ function checkedDate(checkedAt: string, ctx: PresentCtx): string | null {
 }
 
 /** "host. Checked date." for a stored link and the moment it was last read; null without either. */
-function checkedLine(
+export function checkedLine(
   url: string,
   checkedAt: string,
   t: FundingT,

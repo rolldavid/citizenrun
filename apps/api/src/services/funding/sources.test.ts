@@ -2,6 +2,7 @@ import type { CategoryBreakdownRead, DonorCategoryRead } from '@citizenrun/db/re
 import { MoneySourceLinesSchema, MoneySourcesSchema, createLogger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
+  committeeSourceLines,
   committeeSources,
   donorCategoriesOf,
   schemeOf,
@@ -250,6 +251,34 @@ describe('committeeSources', () => {
       log,
     );
     expect(sources.map((s) => s.cycle)).toEqual([2026, 2024]);
+  });
+
+  it('words each cycle, the reason beside it, and leaves out a cycle with nothing to say', () => {
+    const { log } = capture();
+    const sources = committeeSources(
+      [
+        row({ cycle: 2022, subjectKind: 'committee', baseCents: 0, lines: [] }),
+        row({
+          cycle: 2024,
+          subjectKind: 'committee',
+          withheld: 'few_contributors',
+          baseCents: null,
+        }),
+        row({ cycle: 2026, subjectKind: 'committee' }),
+      ],
+      SCHEME,
+      log,
+    );
+    const lines = committeeSourceLines(sources);
+    expect(lines.map((each) => each.cycle)).toEqual([2026, 2024]);
+    expect(lines[0]?.individuals).toEqual(sourceLinesOf(sources[0] ?? null, 'individuals'));
+    expect(lines[0]?.withheld).toBeNull();
+    expect(lines[1]).toEqual({
+      cycle: 2024,
+      individuals: null,
+      committees: null,
+      withheld: { template: 'money.sources_few', values: {} },
+    });
   });
 });
 

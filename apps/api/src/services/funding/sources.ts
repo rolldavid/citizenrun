@@ -1,6 +1,7 @@
 import type { CategoryBreakdownRead, DonorCategoryRead } from '@citizenrun/db/records';
 import { MoneySourceLineSchema } from '@citizenrun/shared';
 import type {
+  CommitteeDetail,
   Logger,
   MoneyMethod,
   MoneySourceBreakdown,
@@ -314,4 +315,20 @@ export function sourcesWithheldLine(sources: MoneySources | null): RenderedLine 
     case null:
       return null;
   }
+}
+
+/** A committee's sources as sentences, per cycle in the order given; a cycle with none is left out. */
+export function committeeSourceLines(
+  sources: ReadonlyArray<{ cycle: number } & MoneySources>,
+): NonNullable<CommitteeDetail['sourceLines']> {
+  return sources.flatMap((entry) => {
+    const lines = {
+      individuals: sourceLinesOf(entry, 'individuals'),
+      committees: sourceLinesOf(entry, 'committees'),
+      withheld: sourcesWithheldLine(entry),
+    };
+    return Object.values(lines).every((value) => value === null)
+      ? []
+      : [{ cycle: entry.cycle, ...lines }];
+  });
 }

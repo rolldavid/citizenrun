@@ -176,6 +176,7 @@ const REPORT: ReportControl = { label: 'Report a problem', onPress: () => undefi
 function bind() {
   return {
     onOpenLink: vi.fn<(url: string) => void>(),
+    sourcesMethodHref: '/how-we-count#sources',
     factReport: vi.fn<(fact: Fact) => ReportControl>(() => REPORT),
   };
 }
@@ -208,6 +209,100 @@ function keys(value: unknown, found = new Set<string>()): Set<string> {
   }
   return found;
 }
+
+describe('where a committee’s money comes from', () => {
+  const given = {
+    lines: [line('money.sources_individuals', { amountCents: 41_500_000 })],
+    groups: [{ code: 'f', line: line('money.sources_group', { group: 'Finance', shareBp: 4100 }) }],
+    method: line('money.sources_method', {}),
+  };
+
+  it('is a block for each period, newest first as sent, with the filing it was read from', () => {
+    const { sources } = present({
+      sources: [
+        {
+          cycle: 2026,
+          individuals: null,
+          individualsWithheld: null,
+          committees: null,
+          schemeVersion: '1',
+          sourceUrl: 'https://www.fec.gov/data/committee/C00000001/',
+          checkedAt: '2026-10-30T12:00:00.000Z',
+        },
+      ],
+      sourceLines: [
+        { cycle: 2026, individuals: given, committees: null, withheld: null },
+        {
+          cycle: 2024,
+          individuals: null,
+          committees: null,
+          withheld: line('money.sources_few', {}),
+        },
+      ],
+    });
+    expect(sources?.periods.map((each) => each.label)).toEqual(['2025-26', '2023-24']);
+    expect(sources?.periods[0]?.view.groups).toEqual([{ id: 'f', name: 'Finance', share: '41.0%' }]);
+    expect(sources?.periods[0]?.view.receipt?.url).toContain('fec.gov');
+    // A committee can take money from companies: the reason never says "people".
+    expect(sources?.periods[1]?.view.lines).toEqual([
+      'Fewer than five donors gave a named gift, so their industries are not shown.',
+    ]);
+    expect(sources?.periods[1]?.view.receipt).toBeNull();
+  });
+
+  it('is nothing when nothing is sent, and for the answer of an older API', () => {
+    expect(present({ sourceLines: [] }).sources).toBeNull();
+    const { sourceLines: _none, ...older } = detail();
+    expect(presentCommittee(older, t, ctx, bind()).sources).toBeNull();
+  });
+});
+
+describe('what a committee’s organization reported to a state', () => {
+  const reported = {
+    scope: 'WA',
+    year: 2026,
+    employerName: 'Fixture Industries Group',
+    compensationCents: 18_250_000,
+    expensesCents: null,
+    crossCheck: 'conflict' as const,
+    crossCheckCents: 21_000_000,
+    sourceUrl: 'https://www.pdc.wa.gov/fixture',
+    checkedAt: '2026-10-30T12:00:00.000Z',
+  };
+
+  it('keeps pay and expenses apart, says a missing one is not known, and links each page once', () => {
+    const { lobbying } = present({
+      stateLobbying: [
+        reported,
+        { ...reported, year: 2025, crossCheck: 'agrees', crossCheckCents: 18_250_000 },
+        {
+          ...reported,
+          scope: 'OH',
+          year: 2025,
+          crossCheck: 'single_source',
+          crossCheckCents: null,
+        },
+      ],
+    });
+    expect(lobbying?.employers.map((each) => each.caption)).toEqual([
+      'As Fixture Industries Group reported to Washington State',
+      'As Fixture Industries Group reported to Ohio',
+    ]);
+    const [first] = lobbying?.employers ?? [];
+    expect(first?.rows.map((row) => row.cells.year.text)).toEqual(['2026', '2025']);
+    expect(first?.rows[0]?.cells.pay.text).toBe('$182,500');
+    expect(first?.rows[0]?.cells.expenses.text).toBeNull();
+    expect(first?.sources).toHaveLength(1);
+    // Only the year the two lists differ in says so.
+    expect(first?.notes).toEqual([
+      '2026: another list of the state gives $210,000 for both together. Both figures are shown as filed.',
+    ]);
+  });
+
+  it('is left out when nothing is on file', () => {
+    expect(present().lobbying).toBeNull();
+  });
+});
 
 describe('presentCommittee', () => {
   it('builds the page block by block', () => {
