@@ -19,15 +19,15 @@ import type { PresentCtx } from './present-person';
  */
 export function PersonOffice({
   data,
-  source: withSource,
+  besideFilings,
   bind,
   onOpenProof,
   t,
   ctx,
 }: {
   data: PersonReadyData;
-  /** False beside the filings: they name the source under the seat itself. */
-  source: boolean;
+  /** The filings are beside it: they say the term and name its source under the seat itself. */
+  besideFilings: boolean;
   /** What the footing binds its actions to. */
   bind: FieldProofBind;
   /** Opens the footing. */
@@ -35,11 +35,11 @@ export function PersonOffice({
   t: TFunction;
   ctx: PresentCtx;
 }): JSX.Element | null {
-  const office = presentPersonOfficeRow(data, t, ctx);
+  const office = presentPersonOfficeRow(data, t, ctx, besideFilings);
   if (office === null) {
     return null;
   }
-  const held = withSource ? office.held : null;
+  const held = besideFilings ? null : office.held;
   const seat = held === null ? undefined : data.seats[held];
   const facts = held === null ? undefined : data.depth.seats[held];
   const source =

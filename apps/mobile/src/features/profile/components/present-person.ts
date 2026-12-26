@@ -482,7 +482,7 @@ export function presentSeatSource(
   const proof = presentNameProof(t('profile:seat.holder'), office.title, name, t, ctx, bind);
   const last = ended?.proof ?? null;
   return {
-    // One quiet line: how sure the source is stands in the footing it opens.
+    // One quiet line: how sure the source is stands in the footing it opens. That sources differ is said.
     confidence: null,
     text: name.disputed
       ? t('common:source.withNote', { note: t('common:proof.holderDisputed'), line: text })
@@ -552,12 +552,14 @@ function seatEndSource(
  * The office the header names as one row beside the page: with the day of the election for whoever
  * runs for it, and with its term for whoever holds it. `note` is the last day of a term that ended
  * with no successor on file (D-1114), else null. `held` is the seat's place where the person holds
- * the office, else null. The row opens the office.
+ * the office, else null. With `datesBeside` the dates of the term stand beside the row, so it says
+ * the office's place instead. The row opens the office.
  */
 export function presentPersonOfficeRow(
   data: PersonReadyData,
   t: TFunction,
   ctx: PresentCtx,
+  datesBeside = false,
 ): {
   row: ListRowProps & { subtitle: string };
   note: string | null;
@@ -573,7 +575,9 @@ export function presentPersonOfficeRow(
   const [newest] = data.person.candidacies;
   let subtitle: string;
   let note: string | null = null;
-  if (seat !== undefined) {
+  if (seat !== undefined && datesBeside) {
+    subtitle = office.jurisdictionName;
+  } else if (seat !== undefined) {
     const presented = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx);
     subtitle = presented.row.subtitle;
     note = sentOrNull(seat.seat.termEndedOn) === null ? null : presented.note;

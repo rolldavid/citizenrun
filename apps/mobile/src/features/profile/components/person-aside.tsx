@@ -72,7 +72,7 @@ export function PersonAside({
       {expanded ? (
         <PersonOffice
           data={data}
-          source={!besideFilings}
+          besideFilings={besideFilings}
           bind={bind}
           onOpenProof={onOpenProof}
           t={t}

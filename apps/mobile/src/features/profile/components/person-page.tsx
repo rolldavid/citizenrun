@@ -282,7 +282,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         <View style={OFFICE}>
           <PersonOffice
             data={data}
-            source={true}
+            besideFilings={false}
             bind={bind}
             onOpenProof={setProof}
             t={t}

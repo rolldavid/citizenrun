@@ -278,7 +278,7 @@ describe('PersonScreenView', () => {
         openTab('filings');
         expect(root.isConnected ? root.textContent : '', name).not.toContain('{{');
         expect(
-          screen.getAllByTestId(/^person\.seat-/u).map((row) => row.getAttribute('data-testid')),
+          screen.queryAllByTestId(/^person\.seat-/u).map((row) => row.getAttribute('data-testid')),
           name,
         ).toEqual(vm.data.seats.map((each) => `person.seat-${each.seat.office.slug}`));
       }
@@ -287,7 +287,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(59);
+    expect(Object.keys(FIXTURES)).toHaveLength(62);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -742,6 +742,23 @@ describe('PersonScreenView', () => {
       ]);
       // The office is not said twice in a row either.
       expect(screen.queryByTestId('person.office-row')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('beside the filings the row of the office held says its place, and no date again', () => {
+    setViewport(...EXPANDED);
+    for (const [vm, day] of [
+      [fixtures.personTermEnded, 'Oct 31, 2026'],
+      [fixtures.personTermEnds, 'Jan 4, 2027'],
+    ] as const) {
+      draw(vm);
+      expect(screen.getByTestId('person.office-row').textContent).toContain(day);
+      openTab('filings');
+      expect(document.body.textContent.split(day), day).toHaveLength(2);
+      expect(nameOf(screen.getByTestId('person.office-row'))).toBe(
+        'County Treasurer. Fixture Wren County',
+      );
     }
     setViewport(...COMPACT);
   });

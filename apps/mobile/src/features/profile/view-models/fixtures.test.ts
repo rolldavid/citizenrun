@@ -342,7 +342,13 @@ describe("a person's page fixtures", () => {
     const message = personData(personFixtures.personMessage);
     expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
     expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
-    const toOwner = ['personClaimed', 'personClaimedOffered', 'personHelpError', 'personToolsOff'];
+    const toOwner = [
+      'personClaimed',
+      'personClaimedOffered',
+      'personFirstRace',
+      'personHelpError',
+      'personToolsOff',
+    ];
     for (const [name, vm] of Object.entries(PERSON_STATES)) {
       if (vm.status !== 'ready' || name === 'personMessage') continue;
       if (toOwner.includes(name)) {

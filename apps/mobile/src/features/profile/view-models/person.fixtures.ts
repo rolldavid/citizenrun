@@ -827,6 +827,44 @@ function ownWith(owner: Partial<PersonOwner>, person: PersonDetail = DANA_OWN): 
   return ready({ ...ownData, person, owner: { ...OWNER_BASE, ...owner } });
 }
 
+/** Two offices held at once and one held before, each name read on a site of its own. */
+export const personSeveralOffices = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          termEnd: '2027-01-04',
+          nameProof: NAME_READ,
+        },
+        {
+          ...TREASURER_SEAT,
+          office: COUNCIL,
+          seatLabel: 'Ward 2',
+          since: '2024-01-01',
+          termEnd: '2027-12-31',
+          nameProof: {
+            ...NAME_READ,
+            sourceUrl: 'https://alder-city.example.test/council',
+            checkedAt: '2026-10-30T09:00:00.000Z',
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+
+/** A first race: no office held now or before, and nothing posted. */
+export const personFirstRace: PersonViewModel = ready({
+  ...claimedData,
+  person: { ...DANA, seats: [], candidacies: DANA.candidacies.slice(0, 1) },
+  seats: [],
+  posts: pagedOf([]),
+});
+
 // Unclaimed, from a filing: Follow and "Claim this profile".
 export const personUnclaimed: PersonViewModel = ready(unclaimedData);
 
