@@ -28,51 +28,57 @@ describe('giftFigures', () => {
     });
   });
 
-  it('stands beside a total to the end of the same report, however little lies between', () => {
+  it('stands beside a total to the end of the same period, however little lies between', () => {
     // The last gift came in July and the report ends in September.
-    const report = { ...STORED, giftThrough: '2026-07-02', through: '2026-09-30' };
+    const report = { ...STORED, giftThrough: '2026-07-01', through: '2026-09-30' };
     for (const individualItemisedCents of [100_004, 150_003, 90_000_000]) {
       expect(giftFigures({ ...report, individualItemisedCents })?.donorCount).toBe(5);
     }
   });
 
-  it("gives nothing where an older file of the gifts would leave a few people's", () => {
-    const older = { ...STORED, giftCents: 5_100_003, through: '2026-10-01' };
-    expect(
-      giftFigures({ ...older, through: '2026-09-30', individualItemisedCents: 5_100_004 }),
-    ).not.toBeNull();
-    // Four people may give 350,000 for each of the two elections.
-    for (const between of [1, 40_701, 2_800_000, -40_701]) {
-      expect(
-        giftFigures({ ...older, individualItemisedCents: 5_100_003 + between }),
-        String(between),
-      ).toBeNull();
+  it('gives nothing where the last gift is of another period and few people may lie between', () => {
+    const at = (giftThrough: string, through: string, between: number) =>
+      giftFigures({
+        ...STORED,
+        giftCents: 5_100_003,
+        giftThrough,
+        through,
+        individualItemisedCents: 5_100_003 + between,
+      });
+    // Totals of a later quarter, one day later or 91, and gifts of a later quarter or year.
+    for (const [giftThrough, through] of [
+      ['2026-06-30', '2026-07-01'],
+      ['2026-03-31', '2026-06-30'],
+      ['2026-06-30', '2026-09-30'],
+      ['2026-06-30', '2026-03-31'],
+      ['2025-06-30', '2026-06-30'],
+    ] as const) {
+      // Four people may give 350,000 for each of the two elections.
+      for (const between of [1, 40_701, 2_800_000, -40_701]) {
+        expect(at(giftThrough, through, between), `${giftThrough} ${between}`).toBeNull();
+      }
+      expect(at(giftThrough, through, 2_800_001)).not.toBeNull();
+      // The same sum: nothing is parted.
+      expect(at(giftThrough, through, 0)).not.toBeNull();
     }
-    expect(giftFigures({ ...older, individualItemisedCents: 7_900_004 })).not.toBeNull();
-    // The same sum, or no total or no day beside them: nothing is parted.
-    expect(giftFigures({ ...older, individualItemisedCents: 5_100_003 })).not.toBeNull();
-    expect(giftFigures({ ...older, individualItemisedCents: null })).not.toBeNull();
-    expect(giftFigures({ ...older, individualItemisedCents: 1, through: null })).not.toBeNull();
+    const later = { ...STORED, through: '2026-09-30' };
+    expect(giftFigures({ ...later, individualItemisedCents: null })).not.toBeNull();
+    expect(giftFigures({ ...later, individualItemisedCents: 1, through: null })).not.toBeNull();
     // Without the number of elections the federal test cannot be made.
     expect(
-      giftFigures({ ...older, individualItemisedCents: 90_000_000, electionsInCycle: null }),
+      giftFigures({ ...later, individualItemisedCents: 90_000_000, electionsInCycle: null }),
     ).toBeNull();
   });
 
-  it("a state's period has half a year and an amount of its own", () => {
-    const state = {
-      ...STORED,
-      scope: 'WA',
-      cycle: 2027,
-      electionsInCycle: null,
-      giftThrough: '2027-06-30',
-    };
-    const at = (through: string, between: number) =>
-      giftFigures({ ...state, through, individualItemisedCents: 100_003 + between });
-    expect(at('2027-12-31', 1)).not.toBeNull();
-    expect(at('2028-01-01', 1)).toBeNull();
-    expect(at('2028-01-01', 2_800_000)).toBeNull();
-    expect(at('2028-01-01', 2_800_001)).not.toBeNull();
+  it("a state's period is half a year and has an amount of its own", () => {
+    const state = { ...STORED, scope: 'WA', cycle: 2027, electionsInCycle: null };
+    const at = (giftThrough: string, through: string, between: number) =>
+      giftFigures({ ...state, giftThrough, through, individualItemisedCents: 100_003 + between });
+    expect(at('2027-07-01', '2027-12-31', 1)).not.toBeNull();
+    expect(at('2027-06-30', '2027-07-01', 1)).toBeNull();
+    expect(at('2027-06-30', '2027-12-31', 2_800_000)).toBeNull();
+    expect(at('2027-06-30', '2027-12-31', 2_800_001)).not.toBeNull();
+    expect(at('2027-07-01', '2027-06-30', 1)).toBeNull();
   });
 
   it('five gifts from fewer than five donors give nothing', () => {

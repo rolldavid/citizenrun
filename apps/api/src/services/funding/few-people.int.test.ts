@@ -441,7 +441,7 @@ describe('what fewer than five people gave', () => {
     await db.execute(
       sql`update money_person_cycles
           set gift_donor_count = 10, gift_count = 10, gift_cents = ${5_000_100 - FEW_PAID * 10 + 7},
-              gift_median_cents = 300000, gift_through = '2026-06-30', through = '2026-10-01'
+              gift_median_cents = 300000, gift_through = '2026-06-30', through = '2026-09-30'
           where person_id = ${p.person.id}::uuid`,
     );
     const answers = await answersOf(p);

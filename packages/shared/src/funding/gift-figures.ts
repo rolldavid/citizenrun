@@ -32,26 +32,24 @@ export type GiftFigures = {
   thresholdCents: number | null;
 };
 
-/**
- * The days of the longest reporting period: a quarter for a federal campaign, half a year for a
- * state's. The last gift of a report lies up to that long before the report's last day, so only a
- * longer gap says that the gifts were read from an older file than the total.
- */
-const PERIOD_DAYS = { federal: 92, state: 184 } as const;
-const DAY_MS = 86_400_000;
+/** The reporting period a day lies in, counted from year 0: a calendar quarter, for a state half a year. */
+function reportingPeriod(day: string, scope: string): number {
+  const months = scope === 'federal' ? 3 : 6;
+  const month = Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
+  return Math.floor(month / months);
+}
 
 /**
- * True when the gifts were read from an older file than the period's total of them, and what lies
- * between the two may be a few people's (INV-75).
+ * True when the last gift lies in another reporting period than the end of the period's total, in
+ * either direction, and what is between the two may be a few people's (INV-75).
  */
 function partsFewGivers(i: GiftFiguresInput, giftCents: number, giftThrough: string): boolean {
   if (i.individualItemisedCents === null || i.through === null) {
     return false;
   }
-  const gapDays = (Date.parse(i.through) - Date.parse(giftThrough)) / DAY_MS;
   const cents = Math.abs(i.individualItemisedCents - giftCents);
   return (
-    gapDays > (i.scope === 'federal' ? PERIOD_DAYS.federal : PERIOD_DAYS.state) &&
+    reportingPeriod(giftThrough, i.scope) !== reportingPeriod(i.through, i.scope) &&
     cents > 0 &&
     mayBeFewGivers({ ...i, cents })
   );
