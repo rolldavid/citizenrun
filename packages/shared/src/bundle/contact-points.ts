@@ -276,6 +276,8 @@ export type ContactUnit = {
   readonly website: string | null;
   /** The website of the county the unit lies in; null when it has none on file. */
   readonly countyWebsite: string | null;
+  /** The .gov name registered to that county (D-1140); absent or null for none. */
+  readonly countyGovSite?: string | null;
   /** The holders and candidates of the unit's offices in the bundle, by name. Only compared with. */
   readonly people: readonly string[];
 };

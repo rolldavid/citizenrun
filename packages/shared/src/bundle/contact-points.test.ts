@@ -181,6 +181,18 @@ describe('what proves a contact point', () => {
     const county = { countyWebsite: 'https://www.county.example.test/' };
     expect(from('https://county.example.test/towns', county)).toBe('government');
     expect(from('https://county.example.test/towns')).toBeNull();
+    // The .gov name registered to the unit's county, a name below it, and no other county's.
+    const registered = { countyGovSite: 'https://wrencounty.gov/' };
+    expect(from('https://www.wrencounty.gov/towns', registered)).toBe('government');
+    expect(from('https://clerk.wrencounty.gov/towns', registered)).toBe('government');
+    for (const other of ['fernwrencounty.gov', 'ferncounty.gov', 'wrencounty.gov.example.test']) {
+      expect(from(`https://${other}/towns`, registered), other).toBeNull();
+    }
+    expect(from('https://www.wrencounty.gov/towns')).toBeNull();
+    // The field holds a .gov name or proves nothing.
+    expect(
+      from('https://county.example.test/towns', { countyGovSite: 'https://county.example.test/' }),
+    ).toBeNull();
     expect(from('https://www.othertown.gov/')).toBeNull();
     expect(from('https://sos.va.gov/')).toBeNull();
     expect(from('https://town.example.test.evil.example/')).toBeNull();

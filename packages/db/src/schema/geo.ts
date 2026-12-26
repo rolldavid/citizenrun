@@ -50,6 +50,7 @@ export const jurisdictions = pgTable(
     censusActive: boolean('census_active'),
     endedOn: date('ended_on', { mode: 'string' }), // D-1111: the government's last day
     successorId: uuid('successor_id'), // D-1111: the government that took its place
+    countyGovSite: text('county_gov_site'), // D-1140: the .gov name registered to the unit's county
     labelPoint: point4326('label_point'),
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
@@ -74,6 +75,10 @@ export const jurisdictions = pgTable(
     ),
     check('jurisdictions_state_check', sql`${table.state} ~ '^[A-Z]{2}$'`),
     check('jurisdictions_website_check', sql`${table.website} like 'https://%'`),
+    check(
+      'jurisdictions_county_gov_site_check',
+      sql`${table.countyGovSite} ~ '^https://[a-z0-9-]+[.]gov/$'`,
+    ),
     index('jurisdictions_state').on(table.state, table.kind),
     index('jurisdictions_parent')
       .on(table.parentId)

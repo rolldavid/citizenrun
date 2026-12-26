@@ -29,7 +29,7 @@ export type ContactFilterEdition = {
   readonly today: string;
   readonly jurisdictions: readonly Pick<
     BJurisdiction,
-    'source_key' | 'name' | 'kind' | 'state' | 'parent_key' | 'website'
+    'source_key' | 'name' | 'kind' | 'state' | 'parent_key' | 'website' | 'county_gov_site'
   >[];
   readonly offices: readonly Pick<
     BOffice,
@@ -158,6 +158,7 @@ export function filterContactPoints(
       state: jurisdiction.state,
       website: jurisdiction.website,
       countyWebsite: parent !== null && parent.kind === 'county' ? parent.website : null,
+      countyGovSite: jurisdiction.county_gov_site ?? null,
       people: peopleByUnit.get(jurisdiction.source_key) ?? [],
     };
   };

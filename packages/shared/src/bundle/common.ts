@@ -33,7 +33,8 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  auto_link method of a finance link (D-1110, D-1117),
  *  r35 the contact_points file (D-1125),
  *  r36 the result's takes_office_on and takes_office_basis (D-1134),
- *  r37 the records kind's vote_basis of a roll call and of a member vote (D-1138). */
+ *  r37 the records kind's vote_basis of a roll call and of a member vote (D-1138),
+ *  r38 the jurisdiction's county_gov_site (D-1140). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
 export const WIN_BENCHMARKS_REVISION = 28;
@@ -46,7 +47,8 @@ export const GIFT_FIGURES_REVISION = 34;
 export const CONTACT_POINTS_REVISION = 35;
 export const RESULT_FIRST_DAY_REVISION = 36;
 export const VOTE_BASIS_REVISION = 37;
-export const BUNDLE_SCHEMA_REVISION = VOTE_BASIS_REVISION;
+export const COUNTY_SITE_REVISION = 38;
+export const BUNDLE_SCHEMA_REVISION = COUNTY_SITE_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

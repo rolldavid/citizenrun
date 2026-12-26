@@ -37,6 +37,7 @@ import {
   BFieldReportResolutionSchema,
   BundleManifestSchema,
   BundlePointerSchema,
+  COUNTY_SITE_REVISION,
   FILE_FIRST_REVISION,
   personalHits,
 } from '@citizenrun/shared';
@@ -67,6 +68,7 @@ import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { keepRegisteredSlugs, loadSlugRegistry } from '../lib/slug.ts';
+import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { s01Base } from '../stages/s01-base.ts';
 import { s02Coops } from '../stages/s02-coops.ts';
 import { s02Known } from '../stages/s02-known.ts';
@@ -102,6 +104,7 @@ import {
   updateSlugRegistries,
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
+import { withCountySites } from './county-sites.ts';
 import {
   CoverageStatsSchema,
   coverageStats,
@@ -1114,6 +1117,13 @@ export async function runBundle(
 
   // 5. Personal data, integrity and stage 1's checks.
   enter('checks');
+  // Before the contact points are judged: the loader judges them by the same site (D-1140).
+  if (opts.kind === 'full' && COUNTY_SITE_REVISION <= deps.writerRevision) {
+    const listings = inputs.states.flatMap(
+      (state) => state.base.meta.datasets[LISTING_DATASET]?.edition ?? [],
+    );
+    rows.jurisdictions = await withCountySites(ctx, rows.jurisdictions, new Set(listings));
+  }
   rows.contact_points = soundRows('contact_points', rows.contact_points ?? [], cuts);
   if (cuts.size > 0) {
     ctx.log.warn('bundle.rows_cut', { cuts: Object.fromEntries([...cuts].sort()) });

@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f6fe6777-f8b2-48d4-9ac2-d80cffaf30de",
+  "prevIds": [
+    "447b00f1-a49f-4152-b07a-7b879b15844e",
+    "89561ea6-8aae-4faa-a63c-95df2c884e3b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jurisdictions",
+        "county_gov_site"
+      ],
+      "writes": [
+        "s|col|public.jurisdictions.county_gov_site",
+        "n|col|public.jurisdictions.county_gov_site",
+        "e|col|public.jurisdictions.county_gov_site"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "jurisdictions"
+      ],
+      "writes": [
+        "s|ck|public.jurisdictions.jurisdictions_county_gov_site_check",
+        "n|ck|public.jurisdictions.jurisdictions_county_gov_site_check",
+        "e|ck|public.jurisdictions.jurisdictions_county_gov_site_check",
+        "n|con|public.jurisdictions.jurisdictions_county_gov_site_check"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.county_gov_site"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "county_gov_site",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_county_gov_site_check",
+        "value": "\"county_gov_site\" ~ '^https://[a-z0-9-]+[.]gov/$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

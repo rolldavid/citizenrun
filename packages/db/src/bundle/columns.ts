@@ -144,6 +144,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['census_active', 'bool'],
     ['ended_on', 'date'],
     ['successor_id', 'uuid'],
+    ['county_gov_site', 'text'],
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),

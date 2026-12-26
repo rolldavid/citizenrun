@@ -156,9 +156,10 @@ async function newestEdition(ctx: RunContext): Promise<StoredEdition | null> {
 
 /**
  * Body discovery is a reader of the monthly base job's verified directory. Never
- * start a competing download, use a stale result, or substitute a guessed host.
+ * start a competing download, use a stale result, or substitute a guessed host. `freshDays` is the
+ * age at which a reader takes the directory as stale.
  */
-export async function storedUnitDomains(ctx: RunContext) {
+export async function storedUnitDomains(ctx: RunContext, freshDays = DOTGOV_FRESH_DAYS) {
   const stored = await newestEdition(ctx);
   if (!stored) return null;
   const { record, edition, key } = stored;
@@ -176,7 +177,7 @@ export async function storedUnitDomains(ctx: RunContext) {
     record.downloaded_on !== edition ||
     day < edition ||
     day > ctx.today ||
-    addDays(day, DOTGOV_FRESH_DAYS) < ctx.today ||
+    addDays(day, freshDays) < ctx.today ||
     file.bytes < 1 ||
     file.bytes > DOTGOV_MAX_BYTES
   )

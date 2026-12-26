@@ -78,6 +78,52 @@ function claim(m: Map<string, string | null>, id: string, value: string) {
   m.set(id, m.has(id) ? null : value);
 }
 
+const GOV_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gov$/u;
+
+/**
+ * The `.gov` name registered to each county of `state`, by the county's key. The registered
+ * organization has to name one county and no other. A county with several names gets the one its
+ * website on file uses, and none when that does not decide.
+ */
+export function countyDomains(
+  state: string,
+  jurisdictions: readonly Pick<Unit, 'source_key' | 'state' | 'name' | 'kind' | 'website'>[],
+  rows: readonly DotgovRow[],
+): Map<string, string> {
+  const byName = new Map<string, string | null>();
+  const websites = new Map<string, string | null>();
+  for (const county of jurisdictions) {
+    if (county.state !== state || county.kind !== 'county') continue;
+    websites.set(county.source_key, county.website);
+    const id = key('County', county.name);
+    if (id !== null) claim(byName, id, county.source_key);
+  }
+  const owners = new Map<string, string | null>();
+  for (const row of rows) {
+    if (!GOV_NAME.test(row.domain)) continue;
+    const isCounty = row.domainType === 'County' && row.state === state;
+    const id = isCounty ? key('County', row.organization) : null;
+    const owner = id === null ? undefined : (byName.get(id) ?? undefined);
+    // A name listed twice says nothing for sure.
+    owners.set(row.domain, owners.has(row.domain) ? null : (owner ?? null));
+  }
+  const names = new Map<string, string[]>();
+  for (const [domain, owner] of owners) {
+    if (owner !== null) names.set(owner, [...(names.get(owner) ?? []), domain]);
+  }
+  const found = new Map<string, string>();
+  for (const [county, domains] of names) {
+    const website = websites.get(county) ?? null;
+    const host = website === null ? null : new URL(website).hostname.toLowerCase();
+    const [only] =
+      domains.length === 1
+        ? domains
+        : domains.filter((domain) => host === domain || host?.endsWith(`.${domain}`) === true);
+    if (only !== undefined) found.set(county, only);
+  }
+  return found;
+}
+
 export function unitDomains(
   state: string,
   jurisdictions: readonly Unit[],
@@ -120,13 +166,7 @@ export function unitDomains(
   }
   const routes = new Map<string, string>();
   for (const [owner, domain] of matched) {
-    if (
-      !domain ||
-      !available.has(owner) ||
-      taken.has(domain) ||
-      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gov$/u.test(domain)
-    )
-      continue;
+    if (!domain || !available.has(owner) || taken.has(domain) || !GOV_NAME.test(domain)) continue;
     routes.set(owner, 'https://' + domain + '/');
   }
   return routes;

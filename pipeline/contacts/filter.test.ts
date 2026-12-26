@@ -89,6 +89,27 @@ function point(overrides: Partial<ContactPointInput> = {}) {
 }
 
 describe('filterContactPoints (contactPointSet pre-write filter)', () => {
+  it("takes a row of the .gov name registered to the unit's county, and none of another county's", () => {
+    const edition = fixtureEdition();
+    const at = (host: string, value: string) =>
+      point({ value, quote: `Main Office ${value}`, source_url: `https://www.${host}/districts` });
+    const own = at('wrencounty.gov', '(336) 555-2371');
+    const other = at('ferncounty.gov', '(336) 555-2372');
+    const withSite = {
+      ...edition,
+      jurisdictions: edition.jurisdictions.map((unit) => ({
+        ...unit,
+        parent_key: null,
+        county_gov_site: 'https://wrencounty.gov/',
+      })),
+    };
+    expect(filterContactPoints([own, other], withSite)).toMatchObject({
+      kept: [own],
+      refusedByReason: { source_not_official: 1 },
+    });
+    expect(filterContactPoints([own, other], edition).kept).toEqual([]);
+  });
+
   it('keeps valid unit, body, and office contact points and verifies countyWebsite and places', () => {
     const edition = fixtureEdition();
     const validRows = [
