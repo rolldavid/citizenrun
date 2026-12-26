@@ -64,6 +64,23 @@ export function schemaRule(error: z.ZodError): string {
 
 type KeyedRow = { readonly source_key: string };
 
+/** The keys of the rows left out, by table. */
+export type DroppedKeys = ReadonlyMap<StateTable, ReadonlySet<string>>;
+
+/** The days that say a holder left or a unit is no more. */
+const ENDING_DAYS: Partial<Record<StateTable, readonly string[]>> = {
+  jurisdictions: ['ended_on'],
+  officeholders: ['until', 'term_ended_on'],
+};
+
+/** True when `row` states an end that `prior` does not know: `prior` in its place would undo it. */
+function reopens(table: StateTable, row: unknown, prior: KeyedRow): boolean {
+  const day = (of: unknown, field: string) => (of as Record<string, unknown>)[field] ?? null;
+  return (ENDING_DAYS[table] ?? []).some(
+    (field) => day(row, field) !== null && day(prior, field) === null,
+  );
+}
+
 type StateTable =
   | 'jurisdictions'
   | 'districts'
@@ -134,19 +151,23 @@ function readRow(table: StateTable, schema: z.ZodType, row: unknown, cuts: RowCu
  * Validates every row of one state's assembled tables against its bundle schema, puts its days and
  * addresses right, and scans it for personal data as the loader will (`cuts` counts what was taken
  * out, per file).
- * For any invalid row, restores its valid pre-merge row when present; otherwise omits that single
- * row and cascades removal of dependent rows in the same state so referential integrity holds.
+ * For any invalid row, restores its valid pre-merge row when present, or for a person the row another
+ * scope has of the same person (`otherPeople`); otherwise omits that single row and cascades removal
+ * of dependent rows in the same state so referential integrity holds. What another scope refers to is
+ * for `settleDropped`, by the keys in `dropped`.
  */
 export function holdInvalidStateRows(
   state: string,
   current: AssembledRows,
   preMerge: AssembledRows,
   preHeld: readonly HeldRow[] = [],
+  otherPeople: ReadonlyMap<string, KeyedRow> = new Map(),
 ): {
   readonly rows: AssembledRows;
   readonly heldRows: HeldRow[];
   readonly exceededFiles: string[];
   readonly cuts: RowCuts;
+  readonly dropped: DroppedKeys;
 } {
   const cuts: RowCuts = new Map();
   const heldRows: HeldRow[] = [...preHeld];
@@ -158,6 +179,7 @@ export function holdInvalidStateRows(
 
   const next: AssembledRows = { ...current };
   const dropped = new Map<StateTable, Set<string>>();
+  const undated = new Set<unknown>();
 
   for (const [table, schema] of STATE_TABLE_SCHEMAS) {
     const list = (current[table] ?? []) as readonly KeyedRow[];
@@ -189,14 +211,15 @@ export function holdInvalidStateRows(
         const preList = (preMerge[table] ?? []) as readonly KeyedRow[];
         priorMap = new Map(preList.map((item) => [item.source_key, item]));
       }
-      const prior = priorMap.get(key);
-      if (prior !== undefined) {
-        const priorRead = readRow(table, schema, prior, cuts);
-        if (priorRead.row !== null) {
-          kept.push(priorRead.row);
-          continue;
-        }
+      const restored = [priorMap.get(key), table === 'people' ? otherPeople.get(key) : undefined]
+        .filter((prior) => prior !== undefined && !reopens(table, row, prior))
+        .map((prior) => readRow(table, schema, prior, cuts).row)
+        .find((prior) => prior !== null);
+      if (restored !== undefined) {
+        kept.push(restored);
+        continue;
       }
+      if (table === 'filing_tracks') undated.add((row as { election_key?: unknown }).election_key);
       let set = dropped.get(table);
       if (set === undefined) {
         set = new Set();
@@ -210,7 +233,29 @@ export function holdInvalidStateRows(
     }
   }
 
-  // Cascade omitted parent rows within this state so referential integrity holds.
+  // An election's deadline is the earliest of its tracks: with one of them gone, a later one would
+  // stand for it, so none is known.
+  if (undated.size > 0) {
+    next.filing_tracks = next.filing_tracks.filter((track) => !undated.has(track.election_key));
+  }
+
+  const exceededFiles: string[] = [];
+  for (const [file, held] of [...heldByFile.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const total = totalByFile.get(file) ?? 0;
+    if (exceedsRowHoldThreshold(held, total)) {
+      exceededFiles.push(file);
+    }
+  }
+
+  return { ...withoutDependents(next, dropped), heldRows, exceededFiles, cuts };
+}
+
+/** `rows` without what refers to a row left out, and the keys of all that is gone. */
+function withoutDependents(
+  rows: AssembledRows,
+  dropped: DroppedKeys,
+): { readonly rows: AssembledRows; readonly dropped: DroppedKeys } {
+  const next: AssembledRows = { ...rows };
   const droppedJurisdictions = dropped.get('jurisdictions') ?? new Set<string>();
   const droppedDistricts = new Set<string>(dropped.get('districts') ?? []);
   if (droppedJurisdictions.size > 0) {
@@ -317,13 +362,49 @@ export function holdInvalidStateRows(
     );
   }
 
-  const exceededFiles: string[] = [];
-  for (const [file, held] of [...heldByFile.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const total = totalByFile.get(file) ?? 0;
-    if (exceedsRowHoldThreshold(held, total)) {
-      exceededFiles.push(file);
+  return {
+    rows: next,
+    dropped: new Map<StateTable, ReadonlySet<string>>([
+      ...dropped,
+      ['districts', droppedDistricts],
+      ['offices', droppedOffices],
+      ['elections', droppedElections],
+    ]),
+  };
+}
+
+/**
+ * The scopes of an edition (its states and the nation) without what any of them still says about a row
+ * another one left out: a holder of a national office whose person was a state's row, say. A key that
+ * is still in one of the scopes is not gone.
+ */
+export function settleDropped(
+  scopes: readonly AssembledRows[],
+  left: readonly DroppedKeys[],
+): AssembledRows[] {
+  const gone = new Map<StateTable, Set<string>>();
+  const add = (dropped: DroppedKeys) => {
+    for (const [table, keys] of dropped) {
+      gone.set(table, new Set([...(gone.get(table) ?? []), ...keys]));
+    }
+  };
+  const count = () => [...gone.values()].reduce((sum, keys) => sum + keys.size, 0);
+  left.forEach(add);
+  if (count() > 0) {
+    for (const [table, keys] of gone) {
+      for (const rows of scopes) {
+        for (const row of (rows[table] ?? []) as readonly KeyedRow[]) keys.delete(row.source_key);
+      }
     }
   }
-
-  return { rows: next, heldRows, exceededFiles, cuts };
+  let settled = [...scopes];
+  for (let known = 0; count() > known;) {
+    known = count();
+    const next = settled.map((rows) => withoutDependents(rows, gone));
+    settled = next.map(({ rows }) => rows);
+    next.forEach(({ dropped }) => {
+      add(dropped);
+    });
+  }
+  return settled;
 }

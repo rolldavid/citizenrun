@@ -11,27 +11,20 @@ type Fields = Record<string, unknown>;
 /** The rule of a row left out for a day that does not exist. */
 export const NO_SUCH_DAY_RULE = 'no_such_day';
 
-const TRACK_DAYS = {
-  opens_on: [],
-  closes_on: ['closes_time'],
-  petition_opens: [],
-  petition_due: [],
-} as const;
-
 /**
- * The days a row can do without, each with the fields that say nothing without it. Every other day of
- * a row is needed: an election's own, a report's due day, the day of a count, the day a value was
- * checked, and the day a holder left, for a holder with no such day would be shown in office.
+ * The days a row can do without, each with the fields that say nothing without it: an empty one is
+ * read as "not known yet" and as nothing else. Every other day of a row is needed: an election's own, a
+ * report's due day, the day of a count and the day a value was checked. So is every day whose absence
+ * says something: a holder with no last day is in office and a unit with none is live, and a filing
+ * window with no first day is open, one with no last day leaves a later one to stand for its election.
  */
 const OPTIONAL_DAYS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
-  jurisdictions: { ended_on: ['successor_key'] },
   results: { takes_office_on: ['takes_office_basis'] },
-  filing_tracks: TRACK_DAYS,
-  ballot_tracks: TRACK_DAYS,
+  filing_tracks: { petition_opens: [] },
+  ballot_tracks: { petition_opens: [] },
   officeholders: {
     since: [],
     term_end: [],
-    term_ended_on: [],
     cash_as_of: ['cash_on_hand_cents', 'cash_source_url'],
   },
   finance_report_deadlines: { period_start: [], period_end: [] },
@@ -110,6 +103,11 @@ export function withRealValues<T extends object>(file: string, row: T, cuts: Row
   if (Array.isArray(next['ballot_tracks'])) {
     for (const track of next['ballot_tracks'] as unknown[]) {
       if (isFields(track)) cleared += clearDays('ballot_tracks', track);
+    }
+    // One track is as much as the contest: without its days the others would stand for all.
+    if (needsRepair(next['ballot_tracks'])) {
+      next['ballot_tracks'] = null;
+      cleared += 1;
     }
   }
   if (file === 'campaign_links' && typeof next['url'] === 'string') {

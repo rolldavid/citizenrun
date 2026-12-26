@@ -8,6 +8,7 @@ import {
   ROW_HOLD_MAX_RATIO,
   exceedsRowHoldThreshold,
   holdInvalidStateRows,
+  settleDropped,
 } from './row-hold.ts';
 import {
   alias,
@@ -171,40 +172,74 @@ describe('row-level holdback', () => {
     expect(both.rows.people).toEqual([]);
   });
 
-  it('cuts a quote and keeps the row, with its value and its source', () => {
+  it('drops a quote with a hit whole and keeps the row, with its value and its source', () => {
     const quote = 'Fixture Person, call 919-555-0100';
     const holding = holder('zz-board', 'fixture:one', {
       since: '2025-01-06',
       field_meta: { since: proof({ quote }) },
     });
-    const pay = payYear('zz-board');
     const input = rowsWith({
       offices: [office('zz-board')],
       people: [person('fixture:one')],
       officeholders: [holding],
-      office_pay_years: [{ ...pay, quote: `${pay.quote}, call 919-555-0100` }],
     });
     const { rows, heldRows, cuts } = holdInvalidStateRows('ZZ', input, input);
     expect(rows.officeholders).toEqual([
       { ...holding, field_meta: { since: proof({ quote: null, confidence: 'low' }) } },
     ]);
-    expect(rows.office_pay_years).toHaveLength(1);
-    expect(rows.office_pay_years[0]?.quote).toContain(pay.quote);
-    expect(rows.office_pay_years[0]?.quote).not.toContain('919');
     expect(heldRows).toEqual([]);
-    expect(Object.fromEntries(cuts)).toEqual({
-      'officeholders quote with personal data': 1,
-      'office_pay_years quote with personal data': 1,
-    });
+    expect(Object.fromEntries(cuts)).toEqual({ 'officeholders quote with personal data': 1 });
     expect(personalDataCheck(rows).passed).toBe(true);
   });
 
-  it('leaves out a row whose required quote is all personal data', () => {
+  it('leaves out a pay year whose quote has a hit, with no part of the quote', () => {
+    for (const quote of [
+      // Only the number is a hit: the name and the house before it are one to a reader.
+      'Town Clerk Jane Fixture, 1234 Old Mill Creek Ranch House Road, 919-555-0100, salary $50,000',
+      'Call 919-555-0100: clerk salary $50,000',
+      '919-555-0100',
+    ]) {
+      const input = rowsWith({
+        offices: [office('zz-board')],
+        office_pay_years: [{ ...payYear('zz-board'), quote }],
+      });
+      const { rows, heldRows, cuts } = holdInvalidStateRows('ZZ', input, rowsWith({}));
+      expect(rows.office_pay_years, quote).toEqual([]);
+      expect(Object.fromEntries(cuts)).toEqual({ 'office_pay_years row with personal data': 1 });
+      expect(heldRows.map((row) => [row.file, row.rule])).toEqual([
+        ['office_pay_years', 'personal_data'],
+      ]);
+    }
+  });
+
+  it('takes a photo or a website with a hit from a person, and keeps the person and the seat', () => {
+    const photo = {
+      asset: `../../assets/photos/${'a'.repeat(64)}.jpg`,
+      width: 100,
+      height: 100,
+      source_url: 'https://example.test/p/9195550100',
+      author: 'Fixture Author',
+      license: 'CC0-1.0' as const,
+      license_url: 'https://example.test/license',
+      credit_text: 'Fixture Author, 123 Main Street',
+      modified: false,
+      retrieved_at: '2026-11-20T00:00:00.000Z',
+    };
+    const plain = person('fixture:one');
+    const seat = holder('zz-board', 'fixture:one');
     const input = rowsWith({
       offices: [office('zz-board')],
-      office_pay_years: [{ ...payYear('zz-board'), quote: '919-555-0100' }],
+      people: [{ ...plain, photo, website: 'https://example.test/?to=fixture@example.test' }],
+      officeholders: [seat],
     });
-    expect(holdInvalidStateRows('ZZ', input, input).rows.office_pay_years).toEqual([]);
+    const { rows, heldRows, cuts } = holdInvalidStateRows('ZZ', input, input);
+    expect(rows.people).toMatchObject([{ ...plain, photo: null, website: null }]);
+    expect(rows.officeholders).toEqual([seat]);
+    expect(heldRows).toEqual([]);
+    expect(Object.fromEntries(cuts)).toEqual({
+      'people photo with personal data': 1,
+      'people website with personal data': 1,
+    });
   });
 
   it('clears what named a dropped unit, committee or district', () => {
@@ -232,5 +267,34 @@ describe('row-level holdback', () => {
     ]);
     expect(rows.districts.map((row) => row.source_key)).toEqual(['zz:kept']);
     expect(rows.district_fallbacks).toEqual([]);
+  });
+
+  it('follows a row left out into the other states and the nation, unless it is still in one', () => {
+    const unit = 'census:1';
+    const far = election('zz-far', '2027-11-02');
+    const state = rowsWith({
+      jurisdictions: [{ ...jurisdiction(unit), name: '' }],
+      people: [person('fixture:gone', { name: 'PO Box 12' }), person('fixture:here', { name: '' })],
+    });
+    const nation = rowsWith({
+      offices: [office('zz-far', { jurisdiction_key: unit }), office('zz-near')],
+      elections: [far],
+      people: [person('fixture:here')],
+      officeholders: [
+        holder('zz-near', 'fixture:gone'),
+        holder('zz-near', 'fixture:here'),
+        holder('zz-far', 'fixture:here'),
+      ],
+    });
+    // A row of a third scope that names only what fell with the second.
+    const third = rowsWith({ filing_tracks: [track(far.source_key)] });
+    const held = holdInvalidStateRows('ZZ', state, state);
+    const [, second, last] = settleDropped([held.rows, nation, third], [held.dropped]);
+    expect(second?.offices.map((row) => row.source_key)).toEqual(['zz-near']);
+    expect(second?.elections).toEqual([]);
+    expect(second?.officeholders.map((row) => row.source_key)).toEqual([
+      holder('zz-near', 'fixture:here').source_key,
+    ]);
+    expect(last?.filing_tracks).toEqual([]);
   });
 });

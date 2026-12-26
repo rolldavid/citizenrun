@@ -52,13 +52,9 @@ describe('withRealValues', () => {
     expect(
       repaired('results', { takes_office_on: NO_DAY, takes_office_basis: 'cited_term_start' }).row,
     ).toEqual({ takes_office_on: null, takes_office_basis: null });
-    expect(repaired('filing_tracks', { closes_on: NO_DAY, closes_time: '17:00' }).row).toEqual({
-      closes_on: null,
-      closes_time: null,
+    expect(repaired('filing_tracks', { petition_opens: NO_DAY }).row).toEqual({
+      petition_opens: null,
     });
-    expect(repaired('elector_contests', { ballot_tracks: [{ petition_due: NO_DAY }] }).row).toEqual(
-      { ballot_tracks: [{ petition_due: null }] },
-    );
     expect(repaired('filings', { raw: { filed_on: NO_DAY } }).row).toEqual({
       raw: { filed_on: null },
     });
@@ -74,14 +70,31 @@ describe('withRealValues', () => {
       ['filings', { raw: { election_date: NO_DAY } }],
       ['office_pay_years', { checked_at: '2027-02-31T00:00:00.000Z' }],
       ['office_pay_years', { checked_at: '2027-02-01T25:00:00.000Z' }],
-      // Without its day a holder who left would be shown in office.
+      // Without its day a holder who left would be shown in office, and a dissolved unit as live.
       ['officeholders', { until: NO_DAY }],
+      ['officeholders', { term_ended_on: NO_DAY }],
+      ['jurisdictions', { ended_on: NO_DAY }],
+      // Without its first day a window is shown open, without its last a later one stands for it.
+      ['filing_tracks', { opens_on: NO_DAY }],
+      ['filing_tracks', { closes_on: NO_DAY }],
+      ['filing_tracks', { petition_due: NO_DAY }],
     ] as const) {
       expect(repaired(file, row), `${file} ${JSON.stringify(row)}`).toEqual({
         row: null,
         cuts: {},
       });
     }
+  });
+
+  it('says of a presidential contest whose tracks have a wrong day that they are not known', () => {
+    for (const day of ['opens_on', 'closes_on', 'petition_due']) {
+      const contest = { ballot_tracks: [{ track: 'a' }, { track: 'b', [day]: NO_DAY }] };
+      expect(repaired('elector_contests', contest).row, day).toEqual({ ballot_tracks: null });
+    }
+    const contest = { ballot_tracks: [{ track: 'a', petition_opens: NO_DAY }] };
+    expect(repaired('elector_contests', contest).row).toEqual({
+      ballot_tracks: [{ track: 'a', petition_opens: null }],
+    });
   });
 
   it('writes the scheme of every address in lower case, and leaves other text alone', () => {
@@ -135,6 +148,58 @@ describe('the days of a state in the writer', () => {
     expect(rows.filing_tracks.map((row) => row.election_key)).toEqual([good.source_key]);
     expect(heldRows.map((row) => [row.file, row.rule])).toEqual([['elections', 'no_such_day']]);
     expect(Object.fromEntries(cuts)).toEqual({ 'elections row whose day does not exist': 1 });
+  });
+
+  it('never shows a former holder or a dissolved unit again by its row from before the merge', () => {
+    const seat = holder('zz-board', 'fixture:one');
+    const unit = jurisdiction('census:1');
+    const before = rowsWith({
+      jurisdictions: [unit],
+      offices: [office('zz-board')],
+      people: [person('fixture:one')],
+      officeholders: [seat],
+    });
+    const ended = proof({ source_url: 'https://example.test/order' });
+    for (const wrong of [
+      { until: NO_DAY },
+      { term_ended_on: NO_DAY, field_meta: { term_ended_on: ended } },
+    ]) {
+      const { rows } = holdInvalidStateRows(
+        'ZZ',
+        { ...before, officeholders: [{ ...seat, ...wrong }] },
+        before,
+      );
+      expect(rows.officeholders, JSON.stringify(wrong)).toEqual([]);
+    }
+    const gone = { ...unit, ended_on: NO_DAY, field_meta: { ended_on: ended } };
+    const { rows } = holdInvalidStateRows('ZZ', { ...before, jurisdictions: [gone] }, before);
+    expect(rows.jurisdictions).toEqual([]);
+    // A row from before the merge that says the holder left is as good as any.
+    const left = { ...seat, until: '2025-01-31' };
+    const restored = holdInvalidStateRows(
+      'ZZ',
+      { ...before, officeholders: [{ ...seat, until: NO_DAY }] },
+      { ...before, officeholders: [left] },
+    );
+    expect(restored.rows.officeholders).toEqual([left]);
+  });
+
+  it('leaves no later deadline standing for one whose day does not exist', () => {
+    const [first, other] = [election('zz-board', '2027-11-02'), election('zz-board', '2028-11-07')];
+    const wrong = track(first.source_key, {
+      source_key: `${first.source_key}|a`,
+      closes_on: NO_DAY,
+    });
+    const later = track(first.source_key, { source_key: `${first.source_key}|b` });
+    const apart = track(other.source_key);
+    const input = rowsWith({
+      offices: [office('zz-board')],
+      elections: [first, other],
+      filing_tracks: [wrong, later, apart],
+    });
+    const { rows } = holdInvalidStateRows('ZZ', input, input);
+    expect(rows.elections).toHaveLength(2);
+    expect(rows.filing_tracks).toEqual([apart]);
   });
 
   it('keeps a holder whose first day does not exist, without the day', () => {
