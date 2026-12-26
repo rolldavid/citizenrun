@@ -22,11 +22,10 @@ export function ThreadScreenPreview({
   list: InboxViewModel;
 }): JSX.Element {
   const panes = useMessagePanes();
-  if (panes === null) {
-    return <ThreadScreenView vm={vm} />;
-  }
   return (
-    <MessagesSplitView list={<InboxListPane vm={list} box="inbox" variant="pane" />}>
+    <MessagesSplitView
+      list={panes === null ? null : <InboxListPane vm={list} box="inbox" variant="pane" />}
+    >
       <ThreadScreenView vm={vm} />
     </MessagesSplitView>
   );

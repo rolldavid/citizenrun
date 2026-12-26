@@ -21,6 +21,9 @@ export type ExploreFieldState = {
   /** What is typed. It lives in the screen, outside the field, and goes nowhere else. */
   text: string;
   onText: (text: string) => void;
+  /** Which kind of result is shown, 'all' for every one. */
+  kind: string;
+  onKind: (kind: string) => void;
   /** A new key mounts the field again. */
   fieldKey: string;
   /** The field takes focus as it mounts. */
@@ -97,17 +100,27 @@ function ExploreSearchField({ data, field }: RowProps): JSX.Element {
 }
 
 /**
- * Row 1 on a phone and a tablet: the search field, then Sort and Filters as icon buttons. While
- * search is in use, Cancel stands in their place.
+ * The row of controls: the search field, then Sort and Filters. On a phone and a tablet the two are
+ * icon buttons, and while search is in use Cancel stands in their place; a desktop has the issues
+ * between them and the field. The field and the two buttons are the same elements at every width, so
+ * a window that changes its width keeps the focus in the field, and the sheet of filters open.
  */
-export function ExploreSearchRow({ data, field }: RowProps): JSX.Element {
+export function ExploreControls({ data, field }: RowProps): JSX.Element {
   const { t } = useExploreT();
+  const expanded = useBreakpoint().breakpoint === 'expanded';
+  const form = expanded ? 'labeled' : 'icon';
+  const button = expanded ? ROW_BUTTON : null;
   return (
-    <View style={ROW}>
-      <View style={FIELD}>
+    <View style={expanded ? CONTROL_ROW : ROW}>
+      <View style={expanded ? ROW_FIELD : FIELD}>
         <ExploreSearchField data={data} field={field} />
       </View>
-      {data.search.active ? (
+      {expanded ? (
+        <View style={ROW_CHIPS}>
+          <ExploreChipRow data={data} />
+        </View>
+      ) : null}
+      {data.search.active && !expanded ? (
         <View>
           <Button
             variant="quiet"
@@ -118,30 +131,14 @@ export function ExploreSearchRow({ data, field }: RowProps): JSX.Element {
         </View>
       ) : (
         <>
-          <ExploreSort data={data} form="icon" />
-          <ExploreFilters data={data} form="icon" />
+          <View style={button}>
+            <ExploreSort data={data} form={form} />
+          </View>
+          <View style={button}>
+            <ExploreFilters data={data} form={form} />
+          </View>
         </>
       )}
-    </View>
-  );
-}
-
-/** A desktop's one row of controls: the search field, the issues, Sort and Filters. */
-export function ExploreControlRow({ data, field }: RowProps): JSX.Element {
-  return (
-    <View style={CONTROL_ROW}>
-      <View style={ROW_FIELD}>
-        <ExploreSearchField data={data} field={field} />
-      </View>
-      <View style={ROW_CHIPS}>
-        <ExploreChipRow data={data} />
-      </View>
-      <View style={ROW_BUTTON}>
-        <ExploreSort data={data} form="labeled" />
-      </View>
-      <View style={ROW_BUTTON}>
-        <ExploreFilters data={data} form="labeled" />
-      </View>
     </View>
   );
 }

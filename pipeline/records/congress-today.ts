@@ -12,9 +12,9 @@ import {
   rollCallKey,
 } from '@citizenrun/shared/record';
 import type { CongressMeasureType, MemberVoteOption } from '@citizenrun/shared/record';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { storeText } from '../crawlers/text-store.ts';
-import { selectionKey, versionMapKey } from '../lib/bucket.ts';
+import { RECORDS_PREFIXES, selectionKey, versionMapKey } from '../lib/bucket.ts';
 import { loadParties } from '../lib/data-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { readStageMeta, runStage } from '../lib/runner.ts';
@@ -121,6 +121,7 @@ const COUNT_NAMES = [
   'clerk_refused',
   'clerk_fetch_error',
   'clerk_parse_error',
+  'clerk_candidate_election',
   'house_cap_reached',
   'senate_list_unavailable',
   'senate_refused',
@@ -138,12 +139,22 @@ const COUNT_NAMES = [
   'roll_calls_no_measure',
 ] as const;
 
-/** What one run did: the roll calls it added per chamber and whether the output changed. */
+/** `pipeline-state/records/congress-today-health.json`: consecutive refusal state for alarms. */
+export const CONGRESS_TODAY_HEALTH_KEY = `${RECORDS_PREFIXES.state}congress-today-health.json`;
+
+const CongressTodayHealthSchema = z.strictObject({
+  consecutive_senate_refusals: z.number().int().min(0),
+  checked_at: z.iso.datetime(),
+});
+
+/** What one run did: the roll calls it added per chamber, whether the output changed, and any alarm. */
 export type CongressTodayOutcome = {
   readonly house: number;
-  /** `refused` when the Senate's list or a vote's XML was refused (12b 1.7 rule 2). */
+  /** `refused` when the Senate's list or a vote's XML was refused. */
   readonly senate: number | 'refused';
   readonly changed: boolean;
+  readonly alarm?: boolean;
+  readonly alarmReasons?: readonly string[];
 };
 
 /** The session of a day within its Congress: 1 in the odd year, 2 in the even one. */
@@ -474,6 +485,18 @@ async function readHouse(
       counts.add('clerk_parse_error', 'us-house');
       return out;
     }
+    if (fetched.kind === 'candidate_election') {
+      counts.add('clerk_candidate_election', 'us-house');
+      out.checks.push({
+        roll_call_key: rollCallKey({ chamber: 'house', ...at, number: rollNumber }),
+        status: 'ok',
+        xml_sha256: fetched.xmlSha256,
+        disagreements: 0,
+        missing_members: 0,
+        fetched_at: now,
+      });
+      continue;
+    }
     if (fetched.kind !== 'ok') {
       counts.add(`clerk_${fetched.kind}`, 'us-house');
       if (fetched.kind === 'refused') {
@@ -499,6 +522,8 @@ async function readHouse(
 type Senate = {
   added: Added[];
   refused: boolean;
+  menuHighest: number | null;
+  missingOlderVotes: number;
   /** The Senate's answer for the report: the list's, or a vote's when one was refused. */
   probe: {
     status: 'ok' | 'refused' | 'unavailable' | 'not_tried';
@@ -518,6 +543,8 @@ async function readSenate(
   const out: Senate = {
     added: [],
     refused: false,
+    menuHighest: null,
+    missingOlderVotes: 0,
     probe: { status: 'not_tried', httpStatus: null, key: null },
   };
   const menu = await readVoteMenu(ctx, at.congress, at.session);
@@ -533,19 +560,23 @@ async function readSenate(
     return out;
   }
   out.probe = { status: 'ok', httpStatus: 200, key: null };
-  const wanted = menu.menu.votes
-    .map((vote) =>
-      rollCallKey({
+  const lastMenuVote = menu.menu.votes[menu.menu.votes.length - 1];
+  out.menuHighest = lastMenuVote === undefined ? null : lastMenuVote.number;
+  const wantedEntries = menu.menu.votes
+    .map((vote) => ({
+      vote,
+      key: rollCallKey({
         chamber: 'senate',
         congress: at.congress,
         session: at.session,
         number: vote.number,
       }),
-    )
-    .filter((key) => !prior.rollCalls.has(key));
-  if (wanted.length === 0) return out;
+    }))
+    .filter(({ key }) => !prior.rollCalls.has(key));
+  if (wantedEntries.length === 0) return out;
   const { bioguideByLis } = await loadLegislatorIds(ctx);
-  for (const key of wanted) {
+  const fetchedKeys = new Set<string>();
+  for (const { key } of wantedEntries) {
     let fetched;
     try {
       fetched = await fetchSenateRollCall(ctx, key, bioguideByLis);
@@ -559,7 +590,7 @@ async function readSenate(
       out.probe = { status: 'refused', httpStatus: null, key };
       counts.add('senate_refused', 'us-senate');
       ctx.log.warn('records.senate_refused', { rollCallKey: key });
-      return out;
+      break;
     }
     if (fetched.kind !== 'ok') {
       counts.add('senate_unavailable', 'us-senate');
@@ -567,6 +598,15 @@ async function readSenate(
     }
     counts.add('lis_unmapped', 'us-senate', fetched.rollCall.lisUnmapped);
     out.added.push(senateRow(fetched.rollCall, now));
+    fetchedKeys.add(key);
+  }
+  const dayBeforeYesterday = new Date(Date.parse(`${ctx.today}T00:00:00.000Z`) - 2 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  for (const { vote, key } of wantedEntries) {
+    if (!fetchedKeys.has(key) && vote.date !== null && vote.date <= dayBeforeYesterday) {
+      out.missingOlderVotes += 1;
+    }
   }
   return out;
 }
@@ -596,18 +636,67 @@ async function runToday(
 
   const house = await readHouse(ctx, prior, at, parties, counts, now);
   const senate = await readSenate(ctx, prior, at, counts, now);
+  const priorHealth = await ctx.bucket.getJson(
+    CONGRESS_TODAY_HEALTH_KEY,
+    CongressTodayHealthSchema,
+  );
+  const prevRefusals =
+    priorHealth?.consecutive_senate_refusals ??
+    (prior.report?.senate_lis?.status === 'refused' ? 1 : 0);
+  const consecutiveSenateRefusals = senate.refused
+    ? prevRefusals + 1
+    : senate.probe.status === 'ok'
+      ? 0
+      : prevRefusals;
+  if (!opts.dryRun) {
+    await ctx.bucket.putJson(
+      CONGRESS_TODAY_HEALTH_KEY,
+      { consecutive_senate_refusals: consecutiveSenateRefusals, checked_at: now },
+      CongressTodayHealthSchema,
+    );
+  }
+  const senateHeldHighest = highestRollNumber(
+    [...prior.rollCalls.keys(), ...senate.added.map((item) => item.row.source_key)],
+    'senate',
+    at.congress,
+    at.session,
+  );
+  const alarmReasons: string[] = [];
+  if (consecutiveSenateRefusals >= 2) {
+    alarmReasons.push('senate_refused_twice');
+  }
+  if (senate.missingOlderVotes > 0) {
+    alarmReasons.push('senate_votes_missing');
+  }
+  const alarm = alarmReasons.length > 0;
   const added = [...house.added, ...senate.added];
   const outcome: CongressTodayOutcome = {
     house: house.added.length,
     senate: senate.refused ? 'refused' : senate.added.length,
     changed: added.length > 0,
+    alarm,
+    alarmReasons,
   };
   ctx.log.info('records.congress_today', {
     house: house.added.length,
     senate: senate.added.length,
     senateRefused: senate.refused,
+    senateMenuHighest: senate.menuHighest,
+    senateHeldHighest,
+    senateMissingOlder: senate.missingOlderVotes,
+    consecutiveSenateRefusals,
+    alarm,
     ...counts.record(),
   });
+  if (alarm) {
+    ctx.log.warn('records.congress_today_alarm', {
+      reasons: alarmReasons,
+      senateMenuHighest: senate.menuHighest,
+      senateHeldHighest,
+      senateMissingOlder: senate.missingOlderVotes,
+      consecutiveSenateRefusals,
+    });
+  }
   if (added.length === 0) {
     return { outcome, result: { skipped: true, files: [], checks: [], datasets: {} }, state: null };
   }

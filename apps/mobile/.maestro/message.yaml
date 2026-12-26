@@ -14,6 +14,9 @@ onFlowComplete:
 ---
 - runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/message-setup.js
+# The photo sent below, added early: the system's picker is empty until the library has read it.
+- addMedia:
+    - media/photo-1600x2000.jpg
 - launchApp:
     clearState: true
     clearKeychain: true
@@ -61,8 +64,6 @@ onFlowComplete:
       text: ${output.msg.reply}
     timeout: 5000
 # A photo from the device's library: the system's picker shows the photo just added first.
-- addMedia:
-    - media/photo-1600x2000.jpg
 - tapOn:
     id: 'messages.attach'
 - runFlow:

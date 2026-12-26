@@ -102,6 +102,7 @@ export const PLAIN_GET_REENABLED_HOSTS: readonly string[] = [
   'lis.njleg.state.nj.us',
   'query.wikidata.org',
   'sos.ms.gov',
+  'webapi.legistar.com',
   'www.cga.ct.gov',
   'www.leg.state.nv.us',
   'www.miamidade.gov',
@@ -115,12 +116,33 @@ export const PLAIN_GET_REENABLED_BEFORE = '2026-12-25T00:00:00.000Z';
 const PLAIN_GET_REENABLED_SET: ReadonlySet<string> = new Set(PLAIN_GET_REENABLED_HOSTS);
 
 /**
- * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
- * limits (`repeated_429`), and 1 day for refusals (`challenge`, `first_request_403`).
+ * Per-host refusal cooldown overrides for hosts whose temporary refusals clear within an hour
+ * and are polled on a two-hour schedule (90 minutes ensures the next two-hour run can retry).
  */
-export function blockedRetryMs(reason: BlockReason | null, consecutiveBlocks = 1): number {
+export const SENATE_BLOCKED_RETRY_MS = 90 * 60 * 1000;
+
+export const HOST_BLOCKED_RETRY_MS: Readonly<Record<string, number>> = {
+  'www.senate.gov': SENATE_BLOCKED_RETRY_MS,
+};
+
+/**
+ * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
+ * limits (`repeated_429`), a host-specific override when configured, and 1 day for refusals
+ * (`challenge`, `first_request_403`).
+ */
+export function blockedRetryMs(
+  reason: BlockReason | null,
+  consecutiveBlocks = 1,
+  host?: string,
+): number {
   if (reason === 'repeated_429') {
     return RATE_LIMIT_RETRY_MS;
+  }
+  if (host !== undefined) {
+    const override = HOST_BLOCKED_RETRY_MS[host.toLowerCase()];
+    if (override !== undefined) {
+      return override;
+    }
   }
   const index = Math.min(
     BLOCKED_RETRY_TIERS_MS.length - 1,
@@ -140,6 +162,52 @@ export const HOST_MIN_GAP_MS: Readonly<Record<string, number>> = {
 /** The host's floor gap between request starts: its entry in HOST_MIN_GAP_MS, never under `floorMs`. */
 export function hostMinGapMs(host: string, floorMs: number): number {
   return Math.max(floorMs, HOST_MIN_GAP_MS[host.toLowerCase()] ?? 0);
+}
+
+/**
+ * Per-host base retry delay (ms) after HTTP 429 for shared public query services whose rate-limit
+ * window exceeds the default exponential backoff (28s total across 3 retries). Wikidata Query
+ * Service enforces a 60-second sliding window, so 20s / 40s / 80s clears transient bursts.
+ */
+export const HOST_429_BACKOFF_BASE_MS: Readonly<Record<string, number>> = {
+  'query.wikidata.org': 20_000,
+};
+
+/**
+ * In-process cooldown (ms) after exhausting HTTP 429 retries on a shared public query service
+ * whose transient bursts must not write a global 6-hour CI host block.
+ */
+export const HOST_429_COOLDOWN_MS: Readonly<Record<string, number>> = {
+  'query.wikidata.org': 60_000,
+};
+
+/**
+ * Shared public query hosts where exhausted HTTP 429 retries cool down only inside the current
+ * process so one parallel state job never writes a global 6-hour host block that starves others.
+ */
+export const PROCESS_LOCAL_429_HOSTS: ReadonlySet<string> = new Set(['query.wikidata.org']);
+
+/** True when HTTP 429 exhaustion on `host` stays scoped to the current process instead of `hosts.json`. */
+export function isProcessLocalRateLimitHost(host: string): boolean {
+  return PROCESS_LOCAL_429_HOSTS.has(host.toLowerCase());
+}
+
+/** Backoff delay (ms) for 1-indexed retry `attempt` after HTTP 429 on `host`. */
+export function hostRateLimitBackoffMs(
+  host: string,
+  attempt: number,
+  defaultBaseMs: number,
+): number {
+  const customBase = HOST_429_BACKOFF_BASE_MS[host.toLowerCase()];
+  if (customBase !== undefined) {
+    return 2 ** Math.max(0, attempt - 1) * customBase;
+  }
+  return 2 ** attempt * defaultBaseMs;
+}
+
+/** In-process cooldown (ms) applied when a process-local 429 host exhausts retries. */
+export function hostRateLimitCooldownMs(host: string): number {
+  return HOST_429_COOLDOWN_MS[host.toLowerCase()] ?? 60_000;
 }
 
 /**
@@ -254,6 +322,35 @@ export function isSharedStorageHost(host: string): boolean {
   return SHARED_STORAGE_HOSTS.some((pattern) => pattern.test(lower));
 }
 
+/** Multi-tenant Legistar Web API host serving independent municipal clients under `/v1/<client>/`. */
+export const LEGISTAR_API_HOST = 'webapi.legistar.com';
+
+/** Extracts the lower-cased Legistar client slug from `/v1/<client>/...`, or null. */
+export function legistarClientOf(url: URL): string | null {
+  if (url.hostname.toLowerCase() !== LEGISTAR_API_HOST) {
+    return null;
+  }
+  const match = /^\/v1\/([a-z0-9][a-z0-9._-]*)(?:\/|$)/i.exec(url.pathname);
+  return match?.[1]?.toLowerCase() ?? null;
+}
+
+/**
+ * Tenant-scoped key for a multi-tenant API URL (`webapi.legistar.com/v1/<client>`), or null when
+ * the URL does not address an individual tenant.
+ */
+export function multiTenantKeyOf(url: URL): string | null {
+  const client = legistarClientOf(url);
+  return client === null ? null : `${LEGISTAR_API_HOST}/v1/${client}`;
+}
+
+/**
+ * True for multi-tenant API hosts where a plain 403 belongs to a single disabled or restricted
+ * tenant rather than the entire host. A challenge page from such a host still blocks it globally.
+ */
+export function isMultiTenantApiHost(host: string): boolean {
+  return host.toLowerCase() === LEGISTAR_API_HOST;
+}
+
 /**
  * A meeting platform whose terms or robots refuse collection (12b 1.8): every host under `domain`
  * is refused before any request, whatever the register says, except the hosts under an `except`
@@ -347,7 +444,7 @@ export class HostRegistry {
     return (
       found !== null &&
       found.status === 'blocked_from_ci' &&
-      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason, found.consecutive_blocks)
+      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason, found.consecutive_blocks, host)
     );
   }
 
@@ -378,6 +475,30 @@ export class HostRegistry {
           entry.status === 'blocked_from_ci' &&
           entry.reason === 'first_request_403' &&
           isSharedStorageHost(host),
+      )
+      .map(([host]) => host)
+      .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    if (lifted.length > 0) {
+      const removed = new Set(lifted);
+      this.#hosts = Object.fromEntries(
+        Object.entries(this.#hosts).filter(([host]) => !removed.has(host)),
+      );
+    }
+    return lifted;
+  }
+
+  /**
+   * Removes every `first_request_403` mark on a multi-tenant API host (such as
+   * `webapi.legistar.com`), where a plain 403 belongs to a single tenant and no longer blocks the
+   * entire host. Returns the hosts removed, in byte order.
+   */
+  liftMultiTenantApiBlocks(): readonly string[] {
+    const lifted = Object.entries(this.#hosts)
+      .filter(
+        ([host, entry]) =>
+          entry.status === 'blocked_from_ci' &&
+          entry.reason === 'first_request_403' &&
+          isMultiTenantApiHost(host),
       )
       .map(([host]) => host)
       .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));

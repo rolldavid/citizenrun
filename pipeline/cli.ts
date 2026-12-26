@@ -209,6 +209,7 @@ import { checkLocalCycles, readLocalCycles } from './stages/expand/local-cycles.
 import type { LocalCycleRow } from './stages/expand/local-cycles.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import { s05FinanceReports } from './stages/s05-finance-reports.ts';
+import { s06Contacts } from './stages/s06-contacts.ts';
 import { s08CampaignLinks } from './campaign/stage.ts';
 import {
   DEFAULT_FTM_YEARS,
@@ -453,6 +454,7 @@ export type StageCommandName =
   | 'expand'
   | 'deadlines'
   | 'finance-reports'
+  | 'contacts'
   | 'campaign-links'
   | 'people'
   | 'local-bodies'
@@ -4109,6 +4111,7 @@ function recordsCongressCommand(deps: CliDeps): Command {
           dryRun: args.dryRun,
         });
         console.log(`changed=${String(outcome.changed)}`);
+        console.log(`alarm=${String(outcome.alarm === true)}`);
         console.log(
           `house=${String(outcome.house)} senate=${outcome.senate === 'refused' ? 'refused' : String(outcome.senate)}`,
         );
@@ -6427,6 +6430,12 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       module: stages['finance-reports'],
     }),
     stageCommand({
+      name: 'contacts',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages.contacts,
+    }),
+    stageCommand({
       name: 'campaign-links',
       states: 'ST,ST|all',
       needsFetcher: true,
@@ -7593,6 +7602,7 @@ export function defaultCliDeps(): CliDeps {
       expand: s04Expand,
       deadlines: s05Deadlines,
       'finance-reports': s05FinanceReports,
+      contacts: s06Contacts,
       'campaign-links': s08CampaignLinks,
       people: s09People,
       'local-bodies': s09Local,

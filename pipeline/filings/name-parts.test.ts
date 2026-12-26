@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { joinNameColumns, nameFormatOf, nameParts } from './name-parts.ts';
+import {
+  cleanFiledNameInput,
+  displayFiledName,
+  joinNameColumns,
+  nameFormatOf,
+  nameParts,
+} from './name-parts.ts';
 
 describe('nameParts', () => {
   it('reads a last-first name with a middle initial and a suffix', () => {
@@ -8,6 +14,39 @@ describe('nameParts', () => {
       middle_name: 'A.',
       last_name: 'SMITH',
       suffix: 'jr',
+    });
+  });
+
+  it('strips trailing honorifics on filed-order names without dropping generational suffixes', () => {
+    expect(nameParts('Walker, Bradley Mark Mr.', 'last_first')).toEqual({
+      first_name: 'Bradley',
+      middle_name: 'Mark',
+      last_name: 'Walker',
+      suffix: null,
+    });
+    expect(nameParts('Walker, Bradley Mark Jr. Mr.', 'last_first')).toEqual({
+      first_name: 'Bradley',
+      middle_name: 'Mark',
+      last_name: 'Walker',
+      suffix: 'jr',
+    });
+    expect(nameParts('Walker, Bradley Mark Mr. III', 'last_first')).toEqual({
+      first_name: 'Bradley',
+      middle_name: 'Mark',
+      last_name: 'Walker',
+      suffix: 'iii',
+    });
+    expect(nameParts('Walker, Jr., Bradley Mark Dr.', 'last_first')).toEqual({
+      first_name: 'Bradley',
+      middle_name: 'Mark',
+      last_name: 'Walker',
+      suffix: 'jr',
+    });
+    expect(nameParts('Smith, Jane, Mrs.', 'last_first')).toEqual({
+      first_name: 'Jane',
+      middle_name: null,
+      last_name: 'Smith',
+      suffix: null,
     });
   });
 
@@ -77,5 +116,30 @@ describe('nameFormatOf', () => {
 
   it('is first_last for no value', () => {
     expect(nameFormatOf([])).toBe('first_last');
+  });
+});
+
+describe('displayFiledName', () => {
+  it('reverses filed-order names with honorifics cleanly into display order', () => {
+    expect(displayFiledName('Walker, Bradley Mark Mr.')).toBe('Bradley Mark Walker');
+    expect(displayFiledName('Smith, Jane Ms.')).toBe('Jane Smith');
+    expect(displayFiledName('Doe, Evelyn Marie Mrs.')).toBe('Evelyn Marie Doe');
+    expect(displayFiledName('Patel, Anita Dr.')).toBe('Anita Patel');
+    expect(displayFiledName('De La Cruz, Maria Mrs.')).toBe('Maria De La Cruz');
+  });
+
+  it('preserves generational suffixes when reversing filed-order names with honorifics', () => {
+    expect(displayFiledName('Walker, Bradley Mark Jr. Mr.')).toBe('Bradley Mark Walker Jr.');
+    expect(displayFiledName('Walker, Bradley Mark Mr. Jr.')).toBe('Bradley Mark Walker Jr.');
+    expect(displayFiledName('Walker, Bradley Mark III Dr.')).toBe('Bradley Mark Walker III');
+    expect(displayFiledName('Walker, Jr., Bradley Mark Mr.')).toBe('Bradley Mark Walker Jr.');
+    expect(displayFiledName('SMITH, JOHN A. JR.')).toBe('JOHN A. SMITH Jr.');
+  });
+
+  it('keeps first-last names clean and strips trailing honorifics', () => {
+    expect(displayFiledName('Bradley Mark Walker')).toBe('Bradley Mark Walker');
+    expect(displayFiledName('Dr. Bradley Mark Walker III')).toBe('Bradley Mark Walker III');
+    expect(cleanFiledNameInput('   ')).toBe('');
+    expect(displayFiledName('   ')).toBe('');
   });
 });

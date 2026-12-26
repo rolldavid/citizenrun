@@ -9,6 +9,7 @@ import { fixture as la2026GeneralParishQualifying } from './2026-general-parish-
 import { fixture as la2026GeneralUsHouse } from './2026-general-us-house.fixtures.ts';
 import { fixture as la2026General } from './2026-general.fixtures.ts';
 import { fixture as la2026Spring } from './2026-spring.fixtures.ts';
+import { fixture as la2027ElectionsCalendar } from './2027-elections-calendar.fixtures.ts';
 import { fixture as la2027General } from './2027-general.fixtures.ts';
 
 export const LA_FIXTURES: readonly RulesFixture[] = [
@@ -22,5 +23,6 @@ export const LA_FIXTURES: readonly RulesFixture[] = [
   la2026GeneralUsHouse,
   la2026General,
   la2026Spring,
+  la2027ElectionsCalendar,
   la2027General,
 ];

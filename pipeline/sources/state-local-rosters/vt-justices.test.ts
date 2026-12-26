@@ -1,3 +1,4 @@
+import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
 import { VT_CLERKS_TREASURERS } from './vt-clerks.ts';
 import { VT_SAS_STATES_ATTORNEYS } from './vt-sas-states-attorneys.ts';
@@ -261,6 +262,7 @@ describe('Vermont justice register', () => {
         VT_MUNICIPAL_WEBSITES.key,
         VT_SAS_STATES_ATTORNEYS.key,
         VT_DEMOCRATIC_STATE_COMMITTEE.key,
+        OPEN_DATA_WORKS_OFFICIALS.key,
       ]),
     );
     expect(reads).toEqual([{ kind: 'format', directory: VT_JP, url: VT_JP_URL }]);

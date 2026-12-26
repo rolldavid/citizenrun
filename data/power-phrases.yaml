@@ -30,6 +30,7 @@
     - can my city block a data center through zoning
     - who decides where stores and offices can go
     - who approves plans to build on farmland
+    - who decides where cannabis dispensaries can open
 - power_id: rent-tenant-rules
   phrases:
     - who can limit rent increases
@@ -606,6 +607,7 @@
     - who can reopen a criminal case
     - who decides charges in juvenile cases
     - who decides whether to prosecute shoplifting
+    - who decides whether to prosecute marijuana possession
 - power_id: jail-and-patrol
   phrases:
     - who runs the county jail
@@ -638,6 +640,7 @@
     - who decides programs for people held in jail
     - who runs the jail's work release program
     - who decides how deputies patrol my area
+    - who decides local cooperation with ICE and immigration enforcement
 - power_id: police-jail-budget
   phrases:
     - who sets the police budget
@@ -830,6 +833,8 @@
     - who can lower drug prices in my state
     - who decides if my state runs its own health exchange
     - who passes Medicaid budget laws
+    - who decides abortion laws in my state
+    - who sets reproductive health care rules in my state
 - power_id: federal-legislation
   phrases:
     - who votes on Medicare for All
@@ -862,6 +867,11 @@
     - what office votes on national defense spending
     - who decides federal aid to other countries
     - who votes on sanctions against other countries
+    - who votes on federal gun laws
+    - who votes on federal firearm regulations
+    - who votes on federal reproductive health laws
+    - who decides federal immigration and border policy
+    - who votes on asylum and visa laws
 - power_id: school-governance
   phrases:
     - who runs my school district
@@ -1310,3 +1320,9 @@
     - who controls what local governments are allowed to do
     - who decides if my town can ban gas stoves
     - who votes on state laws about local minimum wages
+    - who decides marijuana legalization in my state
+    - who passes cannabis laws in my state
+    - who passes gun laws in my state
+    - who decides firearm background check laws in my state
+    - who votes on abortion bans or protections in my state
+    - who passes state laws on immigration enforcement

@@ -19,6 +19,11 @@ const SCOPE = 'US';
 /** `by_whom` names the Vice President (saved file: "Vice President of the United States"). */
 const VICE_PRESIDENT = /\bVice President\b/iu;
 
+/** True when a Senate tie-breaker carries a Vice President vote. */
+export function isVicePresidentTieBreaker(tie: Pick<SenateTieBreaker, 'byWhom' | 'vote'>): boolean {
+  return tie.byWhom !== null && VICE_PRESIDENT.test(tie.byWhom) && tie.vote !== null;
+}
+
 export type FederalBillStatusInput = {
   readonly bills: readonly BillPresidentActions[];
   /** The readers' own counters (`unknown_president_action`, `override_one_chamber`). */
@@ -39,7 +44,11 @@ export type FederalTieBreakersInput =
       readonly tieBreakers: readonly SenateTieBreaker[];
       readonly unavailable?: number;
     }
-  | { readonly status: 'refused' };
+  | {
+      readonly status: 'refused';
+      readonly tieBreakers?: readonly SenateTieBreaker[];
+      readonly unavailable?: number;
+    };
 
 export type FederalExecutiveInput = {
   readonly billStatus: FederalBillStatusInput;
@@ -158,23 +167,22 @@ export function federalDrafts(input: FederalExecutiveInput): {
     add(`federal_register_${input.orders.status}`, 1);
   }
 
-  if (input.tieBreakers.status === 'ok') {
-    add('senate_unavailable', input.tieBreakers.unavailable ?? 0);
-    for (const tie of input.tieBreakers.tieBreakers) {
-      if (tie.byWhom === null) continue;
-      if (!VICE_PRESIDENT.test(tie.byWhom)) {
-        add('tie_breaker_not_vice_president', 1);
-        continue;
-      }
-      const draft = tieDraft(tie, input.vicePresidentOfficeKey);
-      if (draft === null) {
-        add('tie_breaker_no_vote', 1);
-        continue;
-      }
-      drafts.push(draft);
-    }
-  } else {
+  if (input.tieBreakers.status === 'refused') {
     add('senate_refused', 1);
+  }
+  add('senate_unavailable', input.tieBreakers.unavailable ?? 0);
+  for (const tie of input.tieBreakers.tieBreakers ?? []) {
+    if (tie.byWhom === null) continue;
+    if (!VICE_PRESIDENT.test(tie.byWhom)) {
+      add('tie_breaker_not_vice_president', 1);
+      continue;
+    }
+    const draft = tieDraft(tie, input.vicePresidentOfficeKey);
+    if (draft === null) {
+      add('tie_breaker_no_vote', 1);
+      continue;
+    }
+    drafts.push(draft);
   }
 
   const sorted: Record<string, number> = {};

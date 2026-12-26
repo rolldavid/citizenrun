@@ -1,5 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, size, space } from '@/ui/tokens';
 
@@ -19,9 +20,9 @@ const LEAST_HEIGHT = size.listRowMin * 3;
  * it has. In the dialog form the frame grows with its content, so the area stops at the window's
  * height less the frame's own padding, its title and the room kept clear round it.
  */
-export function useSheetScroll(): ViewStyle {
+export function useSheetScroll(open: boolean): ViewStyle {
   const layout = useBreakpoint();
-  if (layout.breakpoint === 'compact') {
+  if (useKeptForm(open)) {
     return SHRINKS;
   }
   const chrome = layout.gutter * 2 + space.x6 * 2 + space.x4 + space.x12;

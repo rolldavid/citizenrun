@@ -14,7 +14,12 @@ import {
   KindPointerSchema,
   MONEY_FILES_R7,
 } from '@citizenrun/shared/kinds';
-import type { KindManifest, MoneyFileName, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import type {
+  KindManifest,
+  MoneyFileName,
+  MoneyFileNameR7,
+  MoneyKindFileName,
+} from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
@@ -259,7 +264,7 @@ export class PreviousBundleInvalid extends Error {
 async function previousFile<T>(
   ctx: RunContext,
   manifest: KindManifest,
-  name: MoneyFileNameR7,
+  name: MoneyKindFileName,
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   const entry = manifest.files.find((file) => file.name === name && file.part === '');
@@ -278,6 +283,15 @@ async function previousFile<T>(
     }
   }
   return out;
+}
+
+/** Reads one gzipped NDJSON file from the previous money bundle as loose objects; [] if unlisted. */
+export async function readPreviousLooseFile(
+  ctx: RunContext,
+  manifest: KindManifest,
+  name: MoneyKindFileName,
+): Promise<Record<string, unknown>[]> {
+  return previousFile(ctx, manifest, name, LooseRowSchema);
 }
 
 /** The last published `money` bundle named by the pointer, or null on the first publish. */

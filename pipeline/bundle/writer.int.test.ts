@@ -1044,7 +1044,7 @@ describe('the bundle writer at revision 1', () => {
     expect(phrases).toHaveLength(41);
     for (const row of phrases) expect(row.source_key).toBe(row.power_id);
     const synonyms = await bundleRows(bucket, version, 'search_synonyms', BSearchSynonymSchema);
-    expect(synonyms).toHaveLength(36);
+    expect(synonyms).toHaveLength(49);
     for (const row of synonyms) expect(row.source_key).toBe(row.term);
     expect(await bundleRows(bucket, version, 'results', BResultSchema)).toHaveLength(2);
     expect(manifest.checks.every((check) => check.passed)).toBe(true);
@@ -1413,7 +1413,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(35);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(36);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {

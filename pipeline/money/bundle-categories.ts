@@ -665,12 +665,20 @@ export async function fiveRuleCheck(input: FiveRuleInput): Promise<GateResult> {
   };
 }
 
-/** A federal cycle's cells from the partials, as the categories build merges them. */
+/** A federal cycle's cells from the partials, memoized per cycle across checks in one run. */
 export function partialsCells(
   ctx: RunContext,
   files: CategoryFiles,
 ): (cycle: number) => Promise<CellsByCommittee> {
-  return async (cycle) => (await federalCells(ctx, cycle, { files })).committees;
+  const byCycle = new Map<number, Promise<CellsByCommittee>>();
+  return (cycle) => {
+    let pending = byCycle.get(cycle);
+    if (pending === undefined) {
+      pending = federalCells(ctx, cycle, { files }).then((loaded) => loaded.committees);
+      byCycle.set(cycle, pending);
+    }
+    return pending;
+  };
 }
 
 export type CategoryAssembly = {

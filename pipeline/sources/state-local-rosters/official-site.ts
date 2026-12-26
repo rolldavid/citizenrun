@@ -142,7 +142,11 @@ export async function officialPage(
 // Never carry a label through another officer. A name and its role must be
 // within one card (including a list item or table row), or a single line.
 // Reject ambiguous dates, stale and future panels, and subordinate positions.
-export function officerCards(html: string, role: RegExp) {
+export function officerCards(
+  html: string,
+  role: RegExp,
+  opts: { readonly allowTermEnd?: boolean } = {},
+) {
   const $ = load(html);
   $(
     'head script,script,style,nav,footer,header,aside,iframe,template,svg,[hidden],[aria-hidden=true],[role=navigation],noscript,form input,button',
@@ -168,8 +172,9 @@ export function officerCards(html: string, role: RegExp) {
   )
     return [];
   const slots: string[][] = [];
-  const forbidden =
-    /\b(?:deputy|assistant|nonvoting|acting|interim|resigned|vacant|vacancy|former|past|candidate|elect|appointed|term|expires?|serving|retired|unfilled|pending|student|ex[ -]?officio|district|ward|precinct|through|since|until|(?:19|20)\d{2})\b/iu;
+  const forbidden = opts.allowTermEnd
+    ? /\b(?:deputy|assistant|nonvoting|acting|interim|resigned|vacant|vacancy|former|past|candidate|elect|appointed|serving|retired|unfilled|pending|student|ex[ -]?officio|district|ward|precinct|since|begins?|starts?)\b/iu
+    : /\b(?:deputy|assistant|nonvoting|acting|interim|resigned|vacant|vacancy|former|past|candidate|elect|appointed|term|expires?|serving|retired|unfilled|pending|student|ex[ -]?officio|district|ward|precinct|through|since|until|(?:19|20)\d{2})\b/iu;
   for (const el of $('body *').toArray()) {
     const node = $(el);
     const label = words(node.text());

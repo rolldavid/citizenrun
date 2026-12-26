@@ -683,6 +683,11 @@ export const createFailedCameraBlocked = failed(
   create(),
 ) satisfies PostStudioViewModel;
 
+export const createFailedCameraFailed = failed(
+  'camera_failed',
+  create(),
+) satisfies PostStudioViewModel;
+
 export const createFailedUnsupportedFormat = failed(
   'unsupported_format',
   edit(THREE_PHOTOS),

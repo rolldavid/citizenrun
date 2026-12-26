@@ -35,6 +35,7 @@ import {
   OR_DISTRICT_MAY_ODD,
   OR_DISTRICT_NONPARTISAN,
   OR_DISTRICT_PUD,
+  OR_DISTRICT_SWCD,
   orSpecialDistrictsPart,
 } from './special-districts.ts';
 
@@ -115,6 +116,7 @@ describe('OR special-district rules', () => {
       OR_DISTRICT_GENERAL_EVEN,
       OR_DISTRICT_NONPARTISAN,
       OR_DISTRICT_PUD,
+      OR_DISTRICT_SWCD,
     ]);
     for (const id of ids) {
       expect(id.startsWith('or_district_'), id).toBe(true);
@@ -153,6 +155,27 @@ describe('OR special-district rules', () => {
   it("people's utility district directors are elected at the general election of even years", () => {
     // The Tuesday after the first Monday in November: 6 November 2028 is a Monday, 7 November.
     expect(datesOf(PUD, [2027, 2028, 2029, 2030])).toEqual(['2028-11-07', '2030-11-05']);
+  });
+
+  it('soil and water conservation district directors are elected in November of even years with no county-clerk May track', () => {
+    const swcd: OfficeRef = {
+      ...PUD,
+      templateKey: 'soil-and-water-conservation-district-board',
+      officeTypeId: 'soil-water-conservation-board',
+      schedule: OR_DISTRICT_GENERAL_EVEN,
+      trackSet: OR_DISTRICT_SWCD,
+    };
+    expect(datesOf(swcd, [2026, 2027, 2028, 2029])).toEqual(['2026-11-03', '2028-11-07']);
+    const [contest] = rules.contests({ office: swcd, year: 2028 });
+    expect(contest).toMatchObject({
+      date: '2028-11-07',
+      kind: 'general',
+      party: null,
+      electsOutright: false,
+    });
+    expect(contest?.dateCitation.citation).toBe('ORS 568.520(1)');
+    expect(rules.filingTracks({ office: swcd, contest: election('2028-11-07') })).toEqual([]);
+    expect(rules.filingTracks({ office: swcd, contest: election('2027-05-18') })).toEqual([]);
   });
 
   it('a district candidate files in the district window', () => {

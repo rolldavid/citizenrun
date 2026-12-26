@@ -3,6 +3,7 @@
 // (P8-18).
 import { citationText } from '../collect/citation-pages.ts';
 import { AL_GRAPHQL_URL, alabamaCodeSection, fetchAlabamaSection } from './al-law.ts';
+import { groundCaliforniaCodeItems, isCaliforniaCodeUrl } from './ca-code-zip.ts';
 import { fetchGaCharterFallback, gaCharterFallbackRoute } from './ga-charters.ts';
 import { groundIndianaCodeItems, isIndianaCodeUrl } from './in-code-zip.ts';
 import {
@@ -18,7 +19,13 @@ import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { DocxUnreadable, extractDocxText } from '../crawlers/text-docx.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { isCfbBuffer } from '../crawlers/text-cfb.ts';
+import {
+  LegacyOfficeUnreadable,
+  extractDocText,
+  extractXlsText,
+} from '../crawlers/text-legacy-office.ts';
+import { PdfUnreadable, extractPdfText, isHtmlAtPdfUrl, isPdfUrl } from '../crawlers/text-pdf.ts';
 import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
@@ -240,9 +247,9 @@ function isIncompleteBrowserHtml(
   return group.every(({ node }) => !isQuoteGrounded(node.quote, keys));
 }
 
-function isDocxUrl(raw: string): boolean {
+function hasUrlExtension(raw: string, ext: string): boolean {
   try {
-    return new URL(raw).pathname.toLowerCase().endsWith('.docx');
+    return new URL(raw).pathname.toLowerCase().endsWith(ext);
   } catch {
     return false;
   }
@@ -260,7 +267,7 @@ async function pageText(
   if (
     media === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
     ((media === 'application/zip' || media === 'application/octet-stream' || media === '') &&
-      isDocxUrl(result.finalUrl))
+      hasUrlExtension(result.finalUrl, '.docx'))
   ) {
     try {
       const text = await extractDocxText(body);
@@ -269,6 +276,42 @@ async function pageText(
         : { kind: 'none', reason: 'unsupported_type' };
     } catch (error) {
       if (error instanceof DocxUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  if (
+    media === 'application/msword' ||
+    ((media === 'application/octet-stream' || media === '') &&
+      hasUrlExtension(result.finalUrl, '.doc') &&
+      isCfbBuffer(body))
+  ) {
+    try {
+      const text = extractDocText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof LegacyOfficeUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  if (
+    media === 'application/vnd.ms-excel' ||
+    ((media === 'application/octet-stream' || media === '') &&
+      hasUrlExtension(result.finalUrl, '.xls') &&
+      isCfbBuffer(body))
+  ) {
+    try {
+      const text = extractXlsText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof LegacyOfficeUnreadable) {
         return { kind: 'none', reason: 'unsupported_type' };
       }
       throw error;
@@ -306,14 +349,6 @@ async function pageText(
 
 /** Body limit for official template PDFs such as municipal charters. */
 export const TEMPLATE_PDF_MAX_BYTES = 50_000_000;
-
-function isPdfUrl(raw: string): boolean {
-  try {
-    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
-  } catch {
-    return false;
-  }
-}
 
 function hostOf(url: string): string {
   try {
@@ -373,10 +408,26 @@ export async function groundCited(
     readonly outages?: Set<string>;
     /** Optional second law publisher corpus loader for the 9 covered states when primary fetch fails. */
     readonly secondPublisher?: SecondPublisherLookup;
+    /**
+     * When true, allows falling back to verified saved citations or owner saves for any state
+     * when the live source cannot be read directly from CI.
+     */
+    readonly allowSavedCitation?: boolean;
   },
 ): Promise<Record<string, GroundedMark>> {
+  const marks: Record<string, GroundedMark> = {};
+  const transport =
+    ctx.isCi && opts.rulePaths && opts.outages
+      ? templateTransport(ctx.now, opts.previous, opts.rulePaths)
+      : null;
+
   const byUrl = new Map<string, GroundItem[]>();
+  const caCodeItems: GroundItem[] = [];
   for (const item of items) {
+    if (isCaliforniaCodeUrl(item.node.source_url)) {
+      caCodeItems.push(item);
+      continue;
+    }
     const list = byUrl.get(item.node.source_url);
     if (list === undefined) {
       byUrl.set(item.node.source_url, [item]);
@@ -384,11 +435,33 @@ export async function groundCited(
       list.push(item);
     }
   }
-  const marks: Record<string, GroundedMark> = {};
-  const transport =
-    ctx.isCi && opts.rulePaths && opts.outages
-      ? templateTransport(ctx.now, opts.previous, opts.rulePaths)
-      : null;
+  if (caCodeItems.length > 0) {
+    const caToGround: GroundItem[] = [];
+    const caByUrl = new Map<string, GroundItem[]>();
+    for (const item of caCodeItems) {
+      const list = caByUrl.get(item.node.source_url);
+      if (list === undefined) {
+        caByUrl.set(item.node.source_url, [item]);
+      } else {
+        list.push(item);
+      }
+    }
+    for (const [url, group] of caByUrl) {
+      if (transport?.retain(url, group, marks)) continue;
+      caToGround.push(...group);
+    }
+    if (caToGround.length > 0) {
+      Object.assign(
+        marks,
+        await groundCaliforniaCodeItems(ctx, caToGround, {
+          state: opts.state,
+          previous: opts.previous,
+          ...(opts.rulePaths === undefined ? {} : { rulePaths: opts.rulePaths }),
+          ...(opts.outages === undefined ? {} : { outages: opts.outages }),
+        }),
+      );
+    }
+  }
   const report =
     opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
       ? await readHawaiiSalaryPages(ctx)
@@ -477,7 +550,9 @@ export async function groundCited(
               }
             : {}),
           ...(senate ? { followRedirect: () => false } : {}),
-          ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
+          ...(opts.state === 'NV' || opts.allowSavedCitation
+            ? { checkCitation: true as const }
+            : {}),
           ...(opts.state === null ? {} : { state: opts.state }),
         });
       } catch (error) {
@@ -553,6 +628,18 @@ export async function groundCited(
         }
       }
     }
+    if (result.kind === 'ok' && !senate) {
+      const expectPdf =
+        isPdfUrl(url) || isPdfUrl(directUrl) || isPdfUrl(result.finalUrl) || nyPdfUrl !== null;
+      if (expectPdf) {
+        const rawBody = await ctx.bucket.getBytes(result.cacheKey);
+        if (isHtmlAtPdfUrl(directUrl, result.contentType, rawBody, true)) {
+          // A PDF address answering HTTP 200 with HTML is a refusal/block page; keep prior proof.
+          result = { kind: 'disallowed', reason: 'blocked_host' };
+          prefetchedPage = null;
+        }
+      }
+    }
     if (senate) {
       const raw =
         result.kind === 'ok' &&
@@ -615,11 +702,19 @@ export async function groundCited(
       }
     } else {
       page = { kind: 'none', reason: refusalReason(result) };
-      if (
+      const allowSavedCitation = opts.allowSavedCitation === true;
+      const localBrowser =
         result.kind === 'disallowed' &&
         result.reason === 'local_only' &&
-        (url === MO_SALARY_ISSUE || result.localBrowser)
-      ) {
+        result.localBrowser === true;
+      const canFallbackToSaved = allowSavedCitation
+        ? (result.kind === 'disallowed' &&
+            (result.reason === 'local_only' || result.reason === 'blocked_host')) ||
+          result.kind === 'challenge'
+        : result.kind === 'disallowed' &&
+          result.reason === 'local_only' &&
+          (url === MO_SALARY_ISSUE || localBrowser);
+      if (canFallbackToSaved) {
         const earlier = Object.values(opts.previous ?? {}).filter(
           (mark) => mark.source_url === url,
         );
@@ -631,15 +726,21 @@ export async function groundCited(
         const unreadable = earlier.some((mark) =>
           ['unsupported_type', 'no_text_layer', 'pdf_unreadable'].includes(mark.reason),
         );
-        const saved = unreadable
-          ? null
-          : result.localBrowser && opts.state === 'NV'
-            ? await citationText(ctx, opts.state, url, lastRead ?? null)
-            : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+        let saved: { readonly text: string; readonly savedAt: string } | null = null;
+        if (!unreadable) {
+          if (localBrowser || allowSavedCitation) {
+            saved = await citationText(ctx, opts.state, url, lastRead ?? null, {
+              allowSavedCitation,
+            });
+          }
+          if (saved === null && (url === MO_SALARY_ISSUE || allowSavedCitation)) {
+            saved = await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+          }
+        }
         if (saved) {
           page = { kind: 'text', text: saved.text };
           checkedAt = saved.savedAt;
-          localDirect = opts.state === 'NV' && result.localBrowser === true;
+          localDirect = localBrowser;
         }
       }
     }

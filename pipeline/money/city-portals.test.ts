@@ -18,6 +18,12 @@ import {
   CITY_PORTALS,
   CityPortalError,
   CityPortalFieldsChanged,
+  DAL_COLUMNS,
+  DAL_DATASET_ID,
+  DAL_HOST,
+  DAL_NEVER_SELECTED,
+  DAL_SCOPE,
+  DAL_TRANSACTIONS,
   MOCO_LOBBY_ACTIVITY,
   MOCO_NAMED_COLUMNS,
   SOURCE_IDS,
@@ -25,7 +31,10 @@ import {
   austinLocalOfficeOf,
   createAustinCfAdapter,
   createChicagoLobbyAdapter,
+  createDallasCfAdapter,
   createMocoLobbyAdapter,
+  dallasFilerId,
+  dallasLocalOfficeOf,
   dateOf,
   decimalCents,
   parseAustinNamedRows,
@@ -121,10 +130,11 @@ function pathOf(url: string): string {
 // ---- The survey and the register -------------------------------------------------------------
 
 describe('the city portal survey', () => {
-  it('covers the nine city systems, each read, left to its state system or not read with a reason', () => {
+  it('covers the surveyed city systems, each read, left to its state system or not read with a reason', () => {
     expect(CITY_PORTALS.map((portal) => portal.city).sort()).toEqual([
       'Austin',
       'Chicago',
+      'Dallas',
       'Denver',
       'Minneapolis',
       'Montgomery County',
@@ -176,6 +186,11 @@ describe('the city portal survey', () => {
     for (const column of AUS_NEVER_SELECTED) {
       expect([...AUS_COLUMNS['g4yx-aw9r'], ...AUS_COLUMNS['b2pc-2s8n']]).not.toContain(column);
     }
+    const dallas = await fieldsOf(DAL_TRANSACTIONS);
+    for (const column of DAL_COLUMNS) expect(dallas.has(column), column).toBe(true);
+    for (const column of DAL_NEVER_SELECTED) {
+      expect(DAL_COLUMNS).not.toContain(column);
+    }
     const chicago = await fieldsOf(CHI_LOBBY_COMPENSATION);
     for (const column of CHI_NAMED_COLUMNS) expect(chicago.has(column), column).toBe(true);
     const moco = await fieldsOf(MOCO_LOBBY_ACTIVITY);
@@ -186,10 +201,10 @@ describe('the city portal survey', () => {
     expect(() => {
       assertAdapterRegistry(CITY_FINANCE_ADAPTERS);
     }).not.toThrow();
+    expect(CITY_FINANCE_ADAPTERS.map((entry) => entry.scope)).toEqual([AUS_SCOPE, DAL_SCOPE]);
     for (const entry of CITY_FINANCE_ADAPTERS) {
-      expect(entry.scope).toBe(AUS_SCOPE);
       expect(LOCAL_SCOPE_PATTERN.test(entry.scope ?? '')).toBe(true);
-      expect(entry.profile.datasets).toEqual([AUS_TRANSACTIONS, AUS_REPORTS]);
+      expect(entry.profile.datasets.length).toBeGreaterThan(0);
     }
     expect(new Set(CITY_LOBBYING_ADAPTERS.map((entry) => entry.id)).size).toBe(
       CITY_LOBBYING_ADAPTERS.length,
@@ -1027,5 +1042,249 @@ describe('the Montgomery County lobbying adapter', () => {
       expect(paramsOf(req.url).get('$select')).not.toMatch(/lobbyist|firm|additional/);
       expect(req).toMatchObject({ class: 'api', state: 'MD' });
     }
+  });
+});
+
+describe('the Dallas local campaign finance adapter (TX-DAL)', () => {
+  it('maps Dallas mayor and council places 1-14', () => {
+    expect(dallasLocalOfficeOf('Mayor')).toEqual({
+      officeTypeId: 'mayor',
+      jurisdictionName: 'Dallas city',
+      district: null,
+    });
+    expect(dallasLocalOfficeOf('City Council Place 15')).toEqual({
+      officeTypeId: 'mayor',
+      jurisdictionName: 'Dallas city',
+      district: null,
+    });
+    expect(dallasLocalOfficeOf('City Council District 7')).toEqual({
+      officeTypeId: 'city-council',
+      jurisdictionName: 'Dallas city',
+      district: '7',
+    });
+    expect(dallasLocalOfficeOf('Place 03')).toEqual({
+      officeTypeId: 'city-council',
+      jurisdictionName: 'Dallas city',
+      district: '3',
+    });
+    expect(dallasLocalOfficeOf('')).toBeNull();
+  });
+
+  it('queries strictly non-PII columns, enforces money adapter rules, and caches reads', async () => {
+    const fields = (await registered(DAL_TRANSACTIONS)).fields ?? [];
+    const rows = [
+      // Amended transaction_id T1: newer filing_date wins (600 over 400)
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'Contribution',
+        transaction_date: '2026-03-10T00:00:00.000',
+        amount: '400.00',
+        contact_type: 'PAC',
+        entity_name: 'Trinity Builders PAC',
+        report_id: 'R100',
+        transaction_id: 'T1',
+        filing_date: '2026-04-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'Contribution',
+        transaction_date: '2026-03-10T00:00:00.000',
+        amount: '600.00',
+        contact_type: 'PAC',
+        entity_name: 'Trinity Builders PAC',
+        report_id: 'R101',
+        transaction_id: 'T1',
+        filing_date: '2026-05-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      // In-kind contribution counted
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'In-Kind Contribution',
+        transaction_date: '2026-03-15',
+        amount: '250.00',
+        contact_type: 'ENTITY',
+        entity_name: 'North Texas Print LLC',
+        report_id: 'R101',
+        transaction_id: 'T2',
+        filing_date: '2026-05-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      // Individual contribution aggregated without ever requesting giver name
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'Contribution',
+        transaction_date: '2026-03-18',
+        amount: '100.00',
+        contact_type: 'INDIVIDUAL',
+        entity_name: '',
+        report_id: 'R101',
+        transaction_id: 'T3',
+        filing_date: '2026-05-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      // Loan, expenditure, and future date dropped
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'Loan',
+        transaction_date: '2026-03-20',
+        amount: '5000.00',
+        contact_type: 'SELF',
+        entity_name: '',
+        report_id: 'R101',
+        transaction_id: 'T4',
+        filing_date: '2026-05-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'Expenditure',
+        transaction_date: '2026-03-21',
+        amount: '300.00',
+        contact_type: 'ENTITY',
+        entity_name: 'Sign Shop LLC',
+        report_id: 'R101',
+        transaction_id: 'T5',
+        filing_date: '2026-05-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      {
+        candidate_name: 'Fixture, Ada',
+        record_type: 'Contribution',
+        transaction_date: '2027-02-01',
+        amount: '200.00',
+        contact_type: 'PAC',
+        entity_name: 'Future PAC',
+        report_id: 'R101',
+        transaction_id: 'T6',
+        filing_date: '2026-05-01',
+        office_sought: 'City Council District 7',
+        district: '7',
+        election_date: '2026-05-02',
+      },
+      // Second filer with missing election_date -> electionYear null, negative org group emits no line
+      {
+        candidate_name: 'Sample, Bo',
+        record_type: 'Contribution',
+        transaction_date: '2026-04-01',
+        amount: '-150.00',
+        contact_type: 'ENTITY',
+        entity_name: 'Oak Cliff Logistics LLC',
+        report_id: 'R200',
+        transaction_id: 'T7',
+        filing_date: '2026-04-15',
+        office_sought: 'Mayor',
+        district: '',
+        election_date: '',
+      },
+      // Third filer with unreadable amount -> entire filer withheld
+      {
+        candidate_name: 'Other, Cy',
+        record_type: 'Contribution',
+        transaction_date: '2026-04-02',
+        amount: '300.00',
+        contact_type: 'ENTITY',
+        entity_name: 'Metro Civic Corp',
+        report_id: 'R300',
+        transaction_id: 'T8',
+        filing_date: '2026-04-15',
+        office_sought: 'City Council District 2',
+        district: '2',
+        election_date: '',
+      },
+      {
+        candidate_name: 'Other, Cy',
+        record_type: 'Contribution',
+        transaction_date: '2026-04-03',
+        amount: 'INVALID',
+        contact_type: 'ENTITY',
+        entity_name: 'Metro Civic Corp',
+        report_id: 'R300',
+        transaction_id: 'T9',
+        filing_date: '2026-04-15',
+        office_sought: 'City Council District 2',
+        district: '2',
+        election_date: '',
+      },
+    ];
+
+    const fetcher = streamFetcher((rawUrl): StreamAnswer => {
+      const url = new URL(rawUrl);
+      if (url.hostname === DAL_HOST && url.pathname === `/api/views/${DAL_DATASET_ID}.json`) {
+        return { body: zzMetadata(fields, EDITION) };
+      }
+      if (url.hostname === DAL_HOST && url.pathname === `/resource/${DAL_DATASET_ID}.json`) {
+        const select = url.searchParams.get('$select') ?? '';
+        for (const forbidden of DAL_NEVER_SELECTED) {
+          expect(select.split(',')).not.toContain(forbidden);
+        }
+        return { body: JSON.stringify(rows) };
+      }
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    });
+
+    const ctx = contextOf(fetcher);
+    const adapter = createDallasCfAdapter({ sources });
+    const filers = await all(adapter.filers(ctx));
+    expect(filers).toHaveLength(3);
+    const ada = filers.find((f) => f.candidateName === 'Fixture, Ada');
+    const bo = filers.find((f) => f.candidateName === 'Sample, Bo');
+    expect(ada).toMatchObject({
+      filerId: dallasFilerId('Fixture, Ada'),
+      district: '7',
+      electionYear: 2026,
+      jurisdictionText: 'Dallas city',
+    });
+    expect(bo?.electionYear).toBeNull();
+
+    const window2026: StateWindow = {
+      rule: 'two_year_dated',
+      cycle: 2026,
+      from: '2025-01-01',
+      to: '2026-12-31',
+      chamber: null,
+      filerIds: filers.map((f) => f.filerId),
+    };
+    const contribs = await all(adapter.contributions(ctx, window2026));
+    // Re-running contributions uses cached Socrata read.
+    await all(adapter.contributions(ctx, window2026));
+    expect(fetcher.requests.filter((r) => pathOf(r.url).includes('/resource/'))).toHaveLength(1);
+
+    expect(contribs).toHaveLength(3);
+    expect(contribs.find((r) => r.organisationName === 'Trinity Builders PAC')?.amountCents).toBe(
+      60_000,
+    );
+    expect(contribs.find((r) => r.organisationName === 'North Texas Print LLC')?.amountCents).toBe(
+      25_000,
+    );
+    expect(contribs.find((r) => r.contributorClass === 'INDIVIDUAL')).toMatchObject({
+      filerId: dallasFilerId('Fixture, Ada'),
+      amountCents: 10_000,
+      organisationName: null,
+    });
+    expect(adapter.report().duplicatesRemoved).toBe(1);
+    expect(adapter.report().rowsDropped).toEqual(
+      expect.arrayContaining([
+        { reason: 'loan', count: 1 },
+        { reason: 'non_contribution', count: 1 },
+        { reason: 'future_date', count: 1 },
+        { reason: 'negative_or_zero_group', count: 1 },
+        { reason: 'row_unreadable', count: 1 },
+        { reason: 'filer_withheld_unreadable', count: 1 },
+      ]),
+    );
   });
 });

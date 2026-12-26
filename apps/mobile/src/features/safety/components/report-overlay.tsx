@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { JSX } from 'react';
 
 import type { ReportFlow, ReportTarget } from '@/lib/view-models/common.types';
+import { useKept, useKeptFocus } from '@/ui/components/kept-text';
 import { ReportSheet } from '@/ui/components/report-sheet';
 
 import { presentReportSheet } from './present-report';
@@ -36,12 +37,15 @@ function capped(value: string, max: number): string {
 /**
  * The report sheet over a report flow. It holds the chosen reason and the typed details for as long
  * as the sheet is open on one target: nothing is chosen for the person, and what is typed leaves
- * only in the report that is sent. A sheet that is closing keeps the words it closed with.
+ * only in the report that is sent. A screen that draws the sheet in another place at another width
+ * keeps both, and the focus in the details. A sheet that is closing keeps the words it closed with.
  */
 export function ReportOverlay({ flow }: { flow: ReportFlow }): JSX.Element {
   const t = useSafetyT();
-  const [form, setForm] = useState<Form>(EMPTY);
-  const [name, setName] = useState(nameOf(flow.target));
+  const name = nameOf(flow.target);
+  const [form, setForm] = useKept('report', () => ({ ...EMPTY, target: name }));
+  const { hadFocus, onFocusChange } = useKeptFocus('report');
+  const [takesFocus, setTakesFocus] = useState(hadFocus);
   const [shown, setShown] = useState<Shown>({
     target: flow.target,
     status: flow.status,
@@ -49,9 +53,9 @@ export function ReportOverlay({ flow }: { flow: ReportFlow }): JSX.Element {
   });
 
   // Another target, or a closed sheet: the choice and the details are dropped.
-  if (nameOf(flow.target) !== name) {
-    setName(nameOf(flow.target));
-    setForm(EMPTY);
+  if (name !== form.target) {
+    setForm({ ...EMPTY, target: name });
+    setTakesFocus(false);
   }
   // While it leaves, a closed sheet draws what it last showed, so a sent report does not turn back
   // into its form on the way out.
@@ -81,6 +85,8 @@ export function ReportOverlay({ flow }: { flow: ReportFlow }): JSX.Element {
       onDetailChange={(value) => {
         setForm((held) => ({ ...held, detail: capped(value, LIMITS.reportNoteChars) }));
       }}
+      detailTakesFocus={takesFocus}
+      onDetailFocusChange={onFocusChange}
       onSubmit={() => {
         if (form.reason !== null) {
           flow.onSubmit({ reason: form.reason, note: form.detail });

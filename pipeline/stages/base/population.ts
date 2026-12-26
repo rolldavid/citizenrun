@@ -98,6 +98,14 @@ export function blockSumPopulation(
   };
 }
 
+/** TIGER school-district boundary layers whose population can backfill school_district jurisdictions. */
+export const SCHOOL_DISTRICT_LAYERS: ReadonlySet<LayerId> = new Set(['unsd', 'elsd', 'scsd']);
+
+export type JurisdictionPopulation = {
+  readonly population: number;
+  readonly meta: FieldMetaRow;
+};
+
 /** A general-purpose unit's listing POPULATION and its proof; null for other tabs or no value. */
 export function listingPopulation(
   row: Pick<
@@ -105,7 +113,7 @@ export function listingPopulation(
     'tab' | 'pid6' | 'unit_name' | 'population' | 'population_source_year'
   >,
   checkedAt: string,
-): { population: number; meta: FieldMetaRow } | null {
+): JurisdictionPopulation | null {
   if (row.tab !== 'General Purpose' || row.population === null) {
     return null;
   }
@@ -121,4 +129,28 @@ export function listingPopulation(
       ...(year !== null && year >= 2000 && year <= 2100 ? { population_year: year } : {}),
     },
   };
+}
+
+/**
+ * Resolves a unit's jurisdiction population: the Census listing population for general-purpose
+ * units, or the already-computed 1-to-1 TIGER school-district population (`unsd`/`elsd`/`scsd`)
+ * for school districts when the listing carries no population. Non-school special districts stay
+ * null unless a caller explicitly supplies an exact 1-to-1 boundary match.
+ */
+export function jurisdictionPopulation(
+  row: Pick<
+    ParsedListingRow,
+    'tab' | 'pid6' | 'unit_name' | 'population' | 'population_source_year'
+  >,
+  checkedAt: string,
+  schoolDistrictPopulation: JurisdictionPopulation | null = null,
+): JurisdictionPopulation | null {
+  const fromListing = listingPopulation(row, checkedAt);
+  if (fromListing !== null) {
+    return fromListing;
+  }
+  if (row.tab === 'School District' || row.tab === 'DEP School Dist') {
+    return schoolDistrictPopulation;
+  }
+  return null;
 }

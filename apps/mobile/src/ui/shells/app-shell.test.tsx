@@ -19,6 +19,7 @@ import { CompactShell } from './compact-shell';
 import { ExpandedShell } from './expanded-shell';
 import { MediumShell } from './medium-shell';
 import { subscribeReselect } from './reselect';
+import { useCoverShell } from './shell-cover';
 import { useWindowTopInset } from './top-chrome';
 import { layoutFor, useBreakpoint } from './use-breakpoint';
 import { ACCOUNT, UNKNOWN_VIEWER, VISITOR } from './viewer.fixtures';
@@ -739,5 +740,40 @@ describe('AppShell', () => {
     for (const part of screen.getByTestId('shell.rail').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
     }
+  });
+});
+
+describe('a view of a screen that stands over the shell', () => {
+  function Covering({ on, onMount }: { on: boolean; onMount: () => void }): JSX.Element {
+    useCoverShell(on);
+    return <Mounted onMount={onMount} />;
+  }
+
+  it('puts the bars under it and out of reach, and gives them back, with the screen kept', () => {
+    setViewport(390, 844);
+    const onMount = vi.fn<() => void>();
+    const shell = (on: boolean): JSX.Element => (
+      <AppShell {...STATES.signedIn} topBar={<View testID="probe.top" />}>
+        <Covering on={on} onMount={onMount} />
+      </AppShell>
+    );
+    const { rerender } = renderWithProviders(shell(false));
+    const top = screen.getByTestId('probe.top');
+    expect(top.closest('[inert]')).toBeNull();
+
+    rerender(shell(true));
+    expect(screen.getByTestId('probe.top')).toBe(top);
+    expect(top.closest('[inert]')).not.toBeNull();
+    expect(screen.getByRole('main').closest('[inert]')).toBeNull();
+
+    rerender(shell(false));
+    expect(top.closest('[inert]')).toBeNull();
+    expect(onMount).toHaveBeenCalledTimes(1);
+  });
+
+  it('is no shell to cover outside one', () => {
+    const onMount = vi.fn<() => void>();
+    draw(<Covering on={true} onMount={onMount} />);
+    expect(onMount).toHaveBeenCalledTimes(1);
   });
 });

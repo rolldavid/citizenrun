@@ -547,14 +547,14 @@ describe('Michigan statute pass, statewide', () => {
     expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
     expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
     // The Governor's and the Secretary of State's defaults are carried, now with their quotes.
-    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 3]]);
     expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
       ['election-administration', 3],
       ['election-rules-enforcement', 3],
     ]);
     // Both chambers carry their national defaults grounded in the constitutional vesting clause.
     expect([...(defaults.get('state-senate') ?? [])]).toEqual([
-      ['state-legislation', 2],
+      ['state-legislation', 3],
       ['state-health-law', 2],
     ]);
     expect(

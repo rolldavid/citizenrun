@@ -10,7 +10,7 @@ import { SearchField } from '@/ui/components/search-field';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { size, space } from '@/ui/tokens';
 
 import type { InboxReady } from '../view-models/inbox.types';
@@ -95,8 +95,9 @@ function PickerAccount({
  */
 export function PickerSheet({ picker }: { picker: InboxReady['picker'] }): JSX.Element {
   const { t } = useInboxT();
-  const layout = useBreakpoint();
-  const [text, setText] = useState('');
+  const isSheet = useKeptForm(picker.open);
+  // A picker that is open as its list is drawn anew has the text that was typed in it.
+  const [text, setText] = useState(picker.open ? (picker.text ?? '') : '');
   const [wasOpen, setWasOpen] = useState(picker.open);
   // The title the picker opened with stays while it leaves.
   const [sharing, setSharing] = useState(picker.sharing !== null);
@@ -150,7 +151,7 @@ export function PickerSheet({ picker }: { picker: InboxReady['picker'] }): JSX.E
       title={sharing ? t('messages:share.title') : t('messages:new')}
       testID="messages.picker"
     >
-      <View style={layout.breakpoint === 'compact' ? SHEET_BODY : DIALOG_BODY}>
+      <View style={isSheet ? SHEET_BODY : DIALOG_BODY}>
         <SearchField
           label={t('messages:picker.search')}
           placeholder={t('messages:picker.search')}

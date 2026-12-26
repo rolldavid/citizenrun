@@ -1,5 +1,5 @@
 import { ApiError } from '@citizenrun/shared';
-import type { ErrorCode, SharedItem, UnreadMessageCounts } from '@citizenrun/shared';
+import type { ErrorCode, UnreadMessageCounts } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -32,10 +32,8 @@ import {
   sharingRef,
 } from './inbox.build';
 import type { InboxRouteInput, InboxToast, InboxViewModel } from './inbox.types';
+import { PICKER_CLOSED, usePickerHold } from './picker-hold';
 
-type PickerState = { open: boolean; sharing: SharedItem | null };
-
-const PICKER_CLOSED: PickerState = { open: false, sharing: null };
 const NO_COUNTS: UnreadMessageCounts = { messages: 0, requests: 0 };
 
 /** The code a failed lookup shows: the API's, or 'internal' when the error carries none. */
@@ -50,9 +48,8 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   const router = useRouter();
   const online = useIsOnline();
 
-  const [picker, setPicker] = useState<PickerState>(PICKER_CLOSED);
-  const [rawQuery, setRawQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const { picker, setPicker, text: rawQuery, setText: setRawQuery } = usePickerHold(input.box);
+  const [debouncedQuery, setDebouncedQuery] = useState(rawQuery);
   const [toast, setToast] = useState<InboxToast | null>(null);
   const lookupBusy = useRef(false);
 
@@ -80,7 +77,7 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   const resetQuery = useCallback(() => {
     setRawQuery('');
     setDebouncedQuery('');
-  }, []);
+  }, [setRawQuery]);
 
   // The search waits until the typing stops.
   useEffect(() => {
@@ -134,22 +131,18 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
     }
     setPicker({ open: true, sharing: item });
     resetQuery();
-  }, [shareArrived, router, showError, resetQuery]);
+  }, [shareArrived, router, showError, setPicker, resetQuery]);
 
   const onNewMessage = useCallback(() => {
     setPicker({ open: true, sharing: null });
     resetQuery();
-  }, [resetQuery]);
+  }, [setPicker, resetQuery]);
 
   const onClose = useCallback(() => {
     if (latest.current.picker.sharing !== null) clearPendingShare();
     setPicker(PICKER_CLOSED);
     resetQuery();
-  }, [resetQuery]);
-
-  const onQueryChange = useCallback((text: string) => {
-    setRawQuery(text);
-  }, []);
+  }, [setPicker, resetQuery]);
 
   const onPick = useCallback(
     (userId: string) => {
@@ -182,7 +175,7 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
           lookupBusy.current = false;
         });
     },
-    [queryClient, router, showError, resetQuery],
+    [queryClient, router, showError, setPicker, resetQuery],
   );
 
   const { refetch, fetchNextPage, hasNextPage, isFetching } = list;
@@ -221,7 +214,7 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
         recent,
         results,
         status: pickerStatus(pickerQuery, search.status, search.users.length),
-        onQueryChange,
+        onQueryChange: setRawQuery,
         onPick,
         onClose,
       },

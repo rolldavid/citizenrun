@@ -56,7 +56,7 @@ export function TracksSheet({
   onOpenSources,
 }: TracksSheetProps): JSX.Element {
   const formTarget = useLineTarget('label', 'text');
-  const scroller = useSheetScroll();
+  const scroller = useSheetScroll(open);
   const steps = presentTracks(election, t, ctx, { openSources: onOpenSources });
   return (
     <Sheet

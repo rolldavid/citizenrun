@@ -142,11 +142,14 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
     ).toEqual([]);
   }
   expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(2);
+  const heldJan1 = placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings;
+  expect(heldJan1).toHaveLength(2);
+  expect(heldJan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
   for (const change of [
     { rows: rows.concat(rows) },
     { units: [unit, unit] },
     { refs: refs.concat(refs) },
-    { today: '2027-01-01' },
+    { today: '2027-03-02' },
   ])
     expect(placeDirectoryRows({ ...m, ...change }).holdings).toEqual([]);
 });

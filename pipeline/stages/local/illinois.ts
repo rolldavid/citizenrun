@@ -1,7 +1,14 @@
 import { isRosterReadKept } from './roster-retention.ts';
-import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import type { BJurisdiction, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema, SlugSchema } from '@citizenrun/shared';
+import {
+  IsoDateSchema,
+  IsoInstantSchema,
+  SafeUrlSchema,
+  SlugSchema,
+  nameKey,
+  parseName,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import type { RosterHolding } from '../s09-local.ts';
@@ -439,4 +446,133 @@ export function illinoisHoldings(
     });
   }
   return result;
+}
+
+const IL_COUNTY_TOWNSHIP_YEARBOOKS: ReadonlySet<string> = new Set([
+  'il-dekalb-townships',
+  'il-whiteside-townships',
+]);
+
+/** True when a directory key belongs to an Illinois county township yearbook/roster. */
+export function isIllinoisTownshipYearbookDirectory(directory: string | undefined): boolean {
+  if (directory === undefined) return false;
+  return IL_COUNTY_TOWNSHIP_YEARBOOKS.has(directory) || /^il-\d{5}-townships$/u.test(directory);
+}
+
+/** True when an office ref is a single-seat Illinois township supervisor office. */
+export function isIllinoisTownshipSupervisorRef(ref: OfficeRefRow | undefined): boolean {
+  return (
+    ref !== undefined &&
+    ref.jurisdiction_kind === 'township' &&
+    ref.office_type_id === 'township-board' &&
+    ref.seats === 1
+  );
+}
+
+function holdingNameKey(holding: Pick<RosterHolding, 'first' | 'last' | 'name'>): string | null {
+  if (holding.first !== null || holding.last !== null) {
+    return nameKey(holding.first, holding.last);
+  }
+  const parts = parseName(holding.name, 'auto');
+  return nameKey(parts.first, parts.last);
+}
+
+function withConflictEntries(proof: FieldMetaRow, dropped: readonly RosterHolding[]): FieldMetaRow {
+  const added = dropped.map((item) => ({
+    value: item.name.slice(0, 500),
+    source_url: item.proof.source_url,
+    quote: item.proof.quote,
+    checked_at: item.proof.checked_at,
+  }));
+  if (added.length === 0) return proof;
+  const merged = [...(proof.conflict ?? []), ...added].slice(0, 5);
+  return { ...proof, conflict: merged };
+}
+
+/**
+ * Reconciles Illinois Comptroller supervisor rows with county township yearbook rows on single-seat
+ * township supervisor offices. When both sources name different people, keeps the currently shown
+ * person (falling back to the state file over an older county yearbook when none is shown yet) and
+ * records the superseded source in `proof.conflict`.
+ */
+export function reconcileIllinoisSupervisors(input: {
+  readonly holdings: readonly RosterHolding[];
+  readonly stateHoldings: readonly RosterHolding[];
+  readonly refs: ReadonlyMap<string, OfficeRefRow>;
+  readonly shownToday?: ReadonlyMap<string, string>;
+}): {
+  readonly holdings: RosterHolding[];
+  readonly addedStateCount: number;
+  readonly conflicts: number;
+} {
+  const existingByOffice = new Map<string, RosterHolding[]>();
+  for (const holding of input.holdings) {
+    const list = existingByOffice.get(holding.officeKey);
+    if (list === undefined) existingByOffice.set(holding.officeKey, [holding]);
+    else list.push(holding);
+  }
+
+  const replacements = new Map<string, RosterHolding[]>();
+  const appended: RosterHolding[] = [];
+  let addedStateCount = 0;
+  let conflicts = 0;
+
+  for (const stateHolding of input.stateHoldings) {
+    const officeKey = stateHolding.officeKey;
+    const existing = existingByOffice.get(officeKey);
+    if (existing === undefined || existing.length === 0) {
+      appended.push(stateHolding);
+      addedStateCount += 1;
+      continue;
+    }
+    const ref = input.refs.get(officeKey);
+    const allYearbooks =
+      isIllinoisTownshipSupervisorRef(ref) &&
+      existing.every(
+        (h) => h.kind === 'directory' && isIllinoisTownshipYearbookDirectory(h.directory),
+      );
+    if (!allYearbooks) {
+      continue;
+    }
+
+    const stateKey = holdingNameKey(stateHolding);
+    const differing = existing.filter((h) => holdingNameKey(h) !== stateKey);
+    if (differing.length === 0) {
+      continue;
+    }
+
+    conflicts += 1;
+    const shown = input.shownToday?.get(officeKey) ?? null;
+    const matchingYearbook =
+      shown === null ? undefined : existing.find((h) => holdingNameKey(h) === shown);
+    if (matchingYearbook !== undefined) {
+      replacements.set(
+        officeKey,
+        existing.map((h) =>
+          h === matchingYearbook
+            ? { ...h, proof: withConflictEntries(h.proof, [stateHolding]) }
+            : h,
+        ),
+      );
+    } else {
+      replacements.set(officeKey, [
+        { ...stateHolding, proof: withConflictEntries(stateHolding.proof, differing) },
+      ]);
+      addedStateCount += 1;
+    }
+  }
+
+  const out: RosterHolding[] = [];
+  const emittedReplaced = new Set<string>();
+  for (const holding of input.holdings) {
+    const replaced = replacements.get(holding.officeKey);
+    if (replaced === undefined) {
+      out.push(holding);
+    } else if (!emittedReplaced.has(holding.officeKey)) {
+      emittedReplaced.add(holding.officeKey);
+      out.push(...replaced);
+    }
+  }
+  out.push(...appended);
+  return { holdings: out, addedStateCount, conflicts };
 }

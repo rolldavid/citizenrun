@@ -70,6 +70,13 @@ import type { RegisteredPayRegister } from '../sources/pay/index.ts';
 import { titleMapOf } from '../sources/pay/socrata-payroll.ts';
 import { loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
+import {
+  countMatchedUnitsByRegister,
+  evaluatePayRegisterHealth,
+  formatPayHealthDetail,
+  payObservationsFromStageRun,
+  shouldPreservePreviousPayRows,
+} from '../ops/pay-health.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S03_PAY_FILES = PAY_FILES;
@@ -78,6 +85,8 @@ export const S03_PAY_FILES = PAY_FILES;
 export const PAY_STAGE_CHECK = 'pay';
 /** The non-blocking check that lists the statute parts whose page changed under them. */
 export const STATUTE_REVIEW_CHECK = 'statute_review';
+/** The non-blocking check that reports register matched-unit drift and freshness alarms. */
+export const PAY_HEALTH_CHECK = 'pay_health';
 
 const CoverageRowSchema = z.strictObject({
   name: z.string().min(1).max(200),
@@ -751,14 +760,16 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
     const previousPages =
       (await loadStageRows(ctx, 's03-pay', state, PAY_FILES.pages, StatutePageRowSchema)) ?? [];
 
-    // Registers (steps 2 to 4). A register that fails keeps its previous good rows.
+    // Registers (steps 2 to 4). A register that fails or silently drops to zero keeps its previous good rows.
     const registerOut: PayRegisterRow[] = [];
     const datasets: Record<string, RegisterEdition> = {};
+    const stateRegisterIds: string[] = [];
     for (const entry of await readableRegisters()) {
       const id = entry.register.id;
       if (!entry.register.states.includes(state)) {
         continue;
       }
+      stateRegisterIds.push(id);
       const previous = previousRegister.filter((row) => row.register === id);
       let survey: RegisterEdition | null = null;
       try {
@@ -789,6 +800,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
           ) {
             appendAll(registerOut, previous);
             counts[`register_rows:${id}`] = previous.length;
+            counts[`matched_units:${id}`] = countMatchedUnitsByRegister(previous).get(id) ?? 0;
             continue;
           }
           survey = await entry.register.fetch(ctx);
@@ -796,11 +808,25 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
         }
         const result = await registerRows(ctx, state, entry, units, previous, deps, socrata);
         if (survey) datasets[id] = survey;
-        appendAll(registerOut, result.rows);
         Object.assign(counts, result.counts);
+        if (shouldPreservePreviousPayRows(result.rows.length, previous.length)) {
+          counts[`register_preserved_on_zero:${id}`] = 1;
+          counts[`register_rows:${id}`] = previous.length;
+          counts[`matched_units:${id}`] = 0;
+          appendAll(registerOut, previous);
+          ctx.log.warn('s03_pay.register_preserved_on_zero', {
+            register: id,
+            state,
+            previousRows: previous.length,
+          });
+        } else {
+          counts[`matched_units:${id}`] = countMatchedUnitsByRegister(result.rows).get(id) ?? 0;
+          appendAll(registerOut, result.rows);
+        }
         counts[`register_failed:${id}`] = 0;
       } catch (error) {
         counts[`register_failed:${id}`] = 1;
+        counts[`matched_units:${id}`] = countMatchedUnitsByRegister(previous).get(id) ?? 0;
         appendAll(registerOut, previous);
         ctx.log.warn('s03_pay.register_failed', {
           register: id,
@@ -812,6 +838,21 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       if (edition !== undefined) {
         datasets[id] = edition;
       }
+    }
+
+    let healthReport: ReturnType<typeof evaluatePayRegisterHealth> | undefined;
+    if (stateRegisterIds.length > 0) {
+      const healthObservations = payObservationsFromStageRun({
+        state,
+        observedOn: ctx.today,
+        registerIds: stateRegisterIds,
+        currentRows: registerOut,
+        previousRows: previousRegister,
+        counts,
+        datasets,
+      });
+      healthReport = evaluatePayRegisterHealth(healthObservations);
+      counts['pay_health_alarms'] = healthReport.alarms.length;
     }
 
     // Statute pay files (step 5).
@@ -829,6 +870,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       registerOut.sort(compareRegisterRows),
       grounding,
       datasets,
+      healthReport,
     );
   }
   async function output(
@@ -839,6 +881,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
     registerOut: readonly PayRegisterRow[],
     grounding: StatuteGrounding,
     datasets: StageResult['datasets'],
+    healthReport?: ReturnType<typeof evaluatePayRegisterHealth>,
   ): Promise<StageResult> {
     Object.assign(counts, grounding.counts);
 
@@ -872,6 +915,15 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
           passed: true,
           detail: reviewDetail.trim().slice(0, DETAIL_MAX),
         },
+        ...(healthReport !== undefined
+          ? [
+              {
+                name: PAY_HEALTH_CHECK,
+                passed: healthReport.alarms.length === 0,
+                detail: formatPayHealthDetail(healthReport, DETAIL_MAX),
+              },
+            ]
+          : []),
       ],
       datasets,
     };

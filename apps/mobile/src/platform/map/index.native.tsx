@@ -17,10 +17,11 @@ import type {
   VectorSourceRef,
   ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native';
+import { requireNativeView } from 'expo';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
-import type { JSX } from 'react';
-import { StyleSheet, View } from 'react-native';
-import type { LayoutChangeEvent, NativeSyntheticEvent } from 'react-native';
+import type { ComponentType, JSX } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import type { LayoutChangeEvent, NativeSyntheticEvent, ViewProps } from 'react-native';
 
 import { PlatformError } from '@/platform/shared';
 
@@ -52,6 +53,13 @@ import type {
  * same id; '.n' is the fallback that declares a separate copy, which every layer then reads (PM-map).
  */
 const NATIVE_SOURCE_SUFFIX: '' | '.n' = '';
+
+/**
+ * Round a passive preview. The library's Android view takes the focus by itself when Android looks for a view to
+ * give it to, and the page then opens scrolled down to its map.
+ */
+const PassiveFrame: ComponentType<ViewProps> =
+  Platform.OS === 'android' ? requireNativeView<ViewProps>('FocusBlock') : View;
 
 const NO_PINS: PinnedTransitions = new Map();
 
@@ -475,6 +483,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   // The library's own words are English whatever the app's language. They are hidden with everything
   // in its view, so not where that view holds the credit's button.
   const quiet = !attributionButton;
+  const Frame = focusable ? View : PassiveFrame;
   const phoneLayers = forPhones(layers);
   const declared = new Set([
     ...sources.map((source) => source.id),
@@ -489,7 +498,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   };
 
   return (
-    <View
+    <Frame
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       // With the library's view hidden, this one is the map for a screen reader. A preview inside a
@@ -547,7 +556,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           .map((spec) => renderLayer(spec, nextPinned, spec.source))}
         {children}
       </MapView>
-    </View>
+    </Frame>
   );
 }
 

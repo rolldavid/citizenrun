@@ -357,6 +357,23 @@ const PARTISAN_ROWS: readonly {
   { below: 5_000_000, range: [4_000, 8_000] },
 ];
 
+/** The rows of MCL 168.544f by population: the nonpartisan petition's least and most signatures. */
+const NONPARTISAN_ROWS: readonly {
+  readonly below: number;
+  readonly range: readonly [number, number];
+}[] = [
+  { below: 10_000, range: [6, 20] },
+  { below: 25_000, range: [40, 100] },
+  { below: 50_000, range: [100, 200] },
+  { below: 75_000, range: [200, 400] },
+  { below: 100_000, range: [400, 800] },
+  { below: 200_000, range: [600, 1_000] },
+  { below: 500_000, range: [1_000, 2_000] },
+  { below: 1_000_000, range: [2_000, 4_000] },
+  { below: 2_000_000, range: [4_000, 8_000] },
+  { below: 5_000_000, range: [6_200, 12_000] },
+];
+
 /** The Detroit offices whose petition the charter counts from the office's own last vote. */
 const DETROIT_OWN_VOTE_KEYS: ReadonlySet<string> = new Set(['detroit-mayor', 'detroit-clerk']);
 
@@ -371,6 +388,17 @@ function partisanSignatures(office: OfficeRef): Computed<SignatureRule> | null {
     return null;
   }
   const row = PARTISAN_ROWS.find((candidate) => population < candidate.below);
+  return row === undefined
+    ? null
+    : { value: { kind: 'range', min: row.range[0], max: row.range[1] }, citation: SIGNATURE_TABLE };
+}
+
+function nonpartisanSignatures(office: OfficeRef): Computed<SignatureRule> | null {
+  const population = office.population;
+  if (population === null) {
+    return null;
+  }
+  const row = NONPARTISAN_ROWS.find((candidate) => population < candidate.below);
   return row === undefined
     ? null
     : { value: { kind: 'range', min: row.range[0], max: row.range[1] }, citation: SIGNATURE_TABLE };
@@ -474,7 +502,9 @@ function nonpartisanPetition(input: {
           value: { kind: 'percent_of_votes', percent: 0.25, base: 'last_same_office' },
           citation: DETROIT_SIGNATURES,
         }
-      : null,
+      : input.deadline === VILLAGE_PETITION
+        ? nonpartisanSignatures(input.office)
+        : null,
     alternatives: [],
     holidays: input.holidays,
   });
