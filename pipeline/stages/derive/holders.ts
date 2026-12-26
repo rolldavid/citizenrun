@@ -38,7 +38,11 @@ import type {
 } from '../../sources/state-local-rosters/party-table.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { evaluateTermStart, termEndFor } from '../../templates/term-start.ts';
-import { effectiveEvidenceDate, evaluateTurnoverFreshness } from '../shared/turnover.ts';
+import {
+  effectiveEvidenceDate,
+  evaluateTurnoverFreshness,
+  statutoryHoldoverPolicy,
+} from '../shared/turnover.ts';
 import type { EvidenceDateInput } from '../shared/turnover.ts';
 import {
   ElectRowSchema,
@@ -138,6 +142,12 @@ export type HoldersInput = {
   readonly vacantOffices?: ReadonlySet<string>;
   /** Offices covered by a complete current roster read without a holder for the seat. */
   readonly fullRosterOffices?: ReadonlySet<string>;
+  /**
+   * Optional certified general election dates (`YYYY-MM-DD`) whose full state results file has
+   * been loaded. Used with statutory holdover rules to distinguish an office absent because nobody
+   * ran from an election whose results have not yet been loaded.
+   */
+  readonly certifiedElectionDates?: ReadonlySet<string>;
   /** Optional shared official party affiliation rows to fill remaining empty holder parties. */
   readonly officialPartyRows?: readonly OfficialPartyRow[];
   /** Optional jurisdiction metadata (county, place) by jurisdiction_key for official party table joins. */
@@ -334,6 +344,23 @@ function certifiedGeneralsDesc(results: readonly BResult[]): BResult[] {
 /** The office's newest certified regular general (or general runoff), with no party. */
 export function newestGeneral(results: readonly BResult[]): BResult | null {
   return certifiedGeneralsDesc(results)[0] ?? null;
+}
+
+/**
+ * Classifies a certified general result that marks zero winners:
+ * - `'no_winner'`: no candidates filed, zero votes cast, or exact tie at the top (failure to elect).
+ * - `'unmarked_leader'`: candidates received votes with a clear leader whose winner flag is absent
+ *   (the seat was contested and the incumbent may have lost; never apply statutory holdover).
+ */
+function classifyZeroWinnerResult(result: BResult): 'no_winner' | 'unmarked_leader' {
+  const candidates = result.candidates ?? [];
+  if (candidates.length === 0) return 'no_winner';
+  const sortedVotes = candidates.map((c) => c.votes).sort((a, b) => b - a);
+  const topVotes = sortedVotes[0] ?? 0;
+  if (topVotes <= 0) return 'no_winner';
+  const secondVotes = sortedVotes[1] ?? 0;
+  if (candidates.length >= 2 && topVotes === secondVotes) return 'no_winner';
+  return 'unmarked_leader';
 }
 
 /**
@@ -1000,6 +1027,40 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
   for (const dates of regularElectionDatesByOffice.values()) {
     dates.sort();
   }
+  const officeBySlug = new Map<string, BOffice>(input.offices.map((o) => [o.slug, o]));
+  const certifiedHoldoverYearsByState = new Map<string, Set<number>>();
+  const recordCertifiedHoldoverYear = (stateCode: string, electionDate: string): void => {
+    if (electionDate > input.today) return;
+    const year = Number(electionDate.slice(0, 4));
+    if (!Number.isInteger(year)) return;
+    const set = certifiedHoldoverYearsByState.get(stateCode) ?? new Set<number>();
+    set.add(year);
+    certifiedHoldoverYearsByState.set(stateCode, set);
+  };
+  const explicitState = input.state?.toUpperCase();
+  for (const date of input.certifiedElectionDates ?? []) {
+    if (explicitState !== undefined) {
+      recordCertifiedHoldoverYear(explicitState, date);
+    } else {
+      for (const o of input.offices) {
+        recordCertifiedHoldoverYear(o.slug.slice(0, 2).toUpperCase(), date);
+      }
+    }
+  }
+  for (const result of input.results) {
+    if (!result.certified || result.party !== null || !GENERAL_KINDS.has(result.kind)) continue;
+    if (result.election_date > input.today) continue;
+    const o = officeBySlug.get(result.office_key);
+    const st = (explicitState ?? result.office_key.slice(0, 2)).toUpperCase();
+    // Only count local/county statutory-holdover offices as proof that the state's local results
+    // file was loaded (never let a federal/statewide feed imply local results are loaded).
+    if (
+      o !== undefined &&
+      statutoryHoldoverPolicy(st, o.office_type_id).mode === 'hold_until_successor'
+    ) {
+      recordCertifiedHoldoverYear(st, result.election_date);
+    }
+  }
   const offices = [...input.offices].sort((a, b) => byteOrder(a.slug, b.slug));
   for (const office of offices) {
     const results = byOffice.get(office.slug) ?? [];
@@ -1037,9 +1098,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       readonly result: BResult;
       readonly claim: Extract<SeatClaim, { readonly state: 'seated' }> | null;
       readonly heldTermEndedOn?: string | null;
+      readonly heldStatutoryCitation?: string | null;
     };
     const seatedCohorts: SeatedCohort[] = [];
     const rule = input.termStarts?.get(office.slug) ?? null;
+    const holdoverPolicy = statutoryHoldoverPolicy(officeState, office.office_type_id);
     let electingResults: readonly BResult[] = [];
 
     if (precinct) {
@@ -1069,7 +1132,24 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         readonly result: BResult;
         readonly endedOn: string;
         readonly basis: 'cited' | 'stand_in';
+        readonly statutoryCitation: string | null;
       }[] = [];
+
+      const uncertifiedContestedYears = new Set<number>();
+      for (const r of results) {
+        if (
+          !r.certified &&
+          r.party === null &&
+          GENERAL_KINDS.has(r.kind) &&
+          r.election_date <= input.today &&
+          (r.candidates?.length ?? 0) > 0
+        ) {
+          uncertifiedContestedYears.add(Number(r.election_date.slice(0, 4)));
+        }
+      }
+      const noWinnerCertifiedYears = new Set<number>();
+      const unmarkedLeaderYears = new Set<number>();
+      const partialWinnerCertifiedYears = new Set<number>();
 
       const scheduledRegularDates =
         office.seats === 1 ? (regularElectionDatesByOffice.get(office.slug) ?? []) : [];
@@ -1114,6 +1194,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             if (office.seats === 1) break;
             continue;
           }
+          const candidateWinners = (candidateResult.candidates ?? []).filter((c) => c.winner);
+          if (candidateWinners.length === 0) {
+            const cycleYear = cycleYearOf(candidateResult, electing);
+            if (classifyZeroWinnerResult(candidateResult) === 'no_winner') {
+              noWinnerCertifiedYears.add(cycleYear);
+            } else {
+              unmarkedLeaderYears.add(cycleYear);
+            }
+            continue;
+          }
           // Skip a preliminary general superseded by a same-cycle general runoff already collected.
           const supersededByRunoff =
             candidateResult.kind === 'general' &&
@@ -1124,6 +1214,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               return gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
             });
           if (supersededByRunoff) continue;
+          if (candidateWinners.length < office.seats) {
+            partialWinnerCertifiedYears.add(cycleYearOf(candidateResult, electing));
+          }
           seatedCohorts.push({ result: candidateResult, claim });
           if (office.seats === 1) break;
           continue;
@@ -1169,13 +1262,68 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               nextRegularElectionDate,
             );
             const noWinnerElapsed = dayNumber(input.today) - dayNumber(holdAnchor);
+
+            let statutoryHoldoverCitation: string | null = null;
+            if (
+              pending === null &&
+              holdoverPolicy.mode === 'hold_until_successor' &&
+              office.term_years !== null &&
+              office.term_years > 0 &&
+              Number.isInteger(office.term_years)
+            ) {
+              const baseCycleYear = cycleYearOf(candidateResult, electing);
+              const stepYears = office.term_years;
+              const firstSuccessorYear =
+                nextRegularElectionDate !== null
+                  ? Number(nextRegularElectionDate.slice(0, 4))
+                  : baseCycleYear + stepYears;
+              const stateCertifiedYears = certifiedHoldoverYearsByState.get(officeState);
+              const todayYear = Number(input.today.slice(0, 4));
+              let allElapsedCyclesConfirmedNoReplacement = true;
+              let checkedCycles = 0;
+              for (let y = firstSuccessorYear; y <= todayYear + 1; y += stepYears) {
+                const probeDate =
+                  y === firstSuccessorYear && nextRegularElectionDate !== null
+                    ? nextRegularElectionDate
+                    : `${String(y)}-11-01`;
+                const cycleStart = rule !== null ? safeEvaluateTermStart(rule, y, probeDate) : null;
+                const cycleStartDate =
+                  cycleStart !== null
+                    ? cycleStart.kind === 'exact'
+                      ? cycleStart.date
+                      : cycleStart.latest
+                    : `${String(y + 1)}-01-01`;
+                if (cycleStartDate > input.today) break;
+                checkedCycles += 1;
+                if (uncertifiedContestedYears.has(y) || unmarkedLeaderYears.has(y)) {
+                  allElapsedCyclesConfirmedNoReplacement = false;
+                  break;
+                }
+                const hasConfirmedNoReplacement =
+                  noWinnerCertifiedYears.has(y) ||
+                  partialWinnerCertifiedYears.has(y) ||
+                  stateCertifiedYears?.has(y) === true;
+                if (!hasConfirmedNoReplacement) {
+                  allElapsedCyclesConfirmedNoReplacement = false;
+                  break;
+                }
+              }
+              if (checkedCycles > 0 && allElapsedCyclesConfirmedNoReplacement) {
+                statutoryHoldoverCitation = holdoverPolicy.citation;
+              }
+            }
+
             const withinNoWinnerHold =
-              pending === null && noWinnerElapsed <= DERIVED_TURNOVER_HOLD_DAYS;
-            if (waitingForPending || withinNoWinnerHold) {
+              pending === null &&
+              holdoverPolicy.mode !== 'no_holdover' &&
+              unmarkedLeaderYears.size === 0 &&
+              noWinnerElapsed <= DERIVED_TURNOVER_HOLD_DAYS;
+            if (waitingForPending || statutoryHoldoverCitation !== null || withinNoWinnerHold) {
               heldCandidates.push({
                 result: candidateResult,
                 endedOn: expired.end,
                 basis: expired.basis,
+                statutoryCitation: statutoryHoldoverCitation,
               });
             }
           }
@@ -1217,8 +1365,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               result: held.result,
               claim: null,
               heldTermEndedOn: held.basis === 'cited' ? held.endedOn : null,
+              heldStatutoryCitation: held.statutoryCitation,
             });
             bump(counts, 'derived_held_turnover', addedCount);
+            if (held.statutoryCitation !== null) {
+              bump(counts, 'derived_statutory_holdover', addedCount);
+            }
             if (currentCount >= office.seats) break;
           }
         }
@@ -1278,6 +1430,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       readonly result: BResult;
       readonly claim: Extract<SeatClaim, { readonly state: 'seated' }> | null;
       readonly heldTermEndedOn: string | null;
+      readonly heldStatutoryCitation: string | null;
     };
     const stackedWinners: StackedWinner[] = [];
     const seenWinnerKeys = new Set<string>();
@@ -1296,6 +1449,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           result: cohort.result,
           claim: cohort.claim,
           heldTermEndedOn: cohort.heldTermEndedOn ?? null,
+          heldStatutoryCitation: cohort.heldStatutoryCitation ?? null,
         });
       }
     }
@@ -1375,7 +1529,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       }
       let emitted = 0;
       for (const entry of stackedWinners) {
-        const { winner, result: sourceResult, claim, heldTermEndedOn } = entry;
+        const {
+          winner,
+          result: sourceResult,
+          claim,
+          heldTermEndedOn,
+          heldStatutoryCitation,
+        } = entry;
         const key = winnerKey(winner);
         if (key === null || looksPersonal(winner.name)) {
           bump(counts, 'winner_unnamed');
@@ -1397,7 +1557,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               }
             : unopposedMeta?.statutoryBasis != null
               ? { rule_citation: unopposedMeta.statutoryBasis }
-              : {}),
+              : heldStatutoryCitation !== null
+                ? { rule_citation: heldStatutoryCitation }
+                : {}),
           derived: { rule: 'result_winner', inputs: [sourceResult.source_key] },
         };
         const person = winnerPerson(
@@ -1425,6 +1587,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             quote: winnerQuote(winner),
             confidence: 'low',
             checked_at: entryCheckedAt,
+            ...(heldStatutoryCitation !== null ? { rule_citation: heldStatutoryCitation } : {}),
             derived: { rule: 'result_winner', inputs: [sourceResult.source_key] },
           };
         }
