@@ -18,7 +18,8 @@ export type OrderValue =
 
 /**
  * The value of `office` in the order `sort`; null where the office shows it without this: its
- * closing date, and pay its source gives by the meeting or the day. Null also for the default order,
+ * closing date, pay its source gives by the meeting or the day, and an unpaid seat, which is unpaid by
+ * the term and the hour alike, however long either is. Null also for the default order,
  * and for a score by the person's issues where they have none: the list then goes by another number.
  */
 export function orderValueOf(office: OfficeSummary, sort: OfficeSort): OrderValue | null {
@@ -40,6 +41,7 @@ export function orderValueOf(office: OfficeSummary, sort: OfficeSort): OrderValu
       return { kind: 'pay', per: 'year', cents: known, bound: known === null ? null : 'upTo' };
     }
     case 'pay_term': {
+      if (office.payKind === 'none') return null;
       // An answer from before the field was sent has none.
       const cents = sentOrNull(office.termPayCents);
       const { payAnnualCents, termYears } = office.fieldMeta;
@@ -48,6 +50,7 @@ export function orderValueOf(office: OfficeSummary, sort: OfficeSort): OrderValu
       return { kind: 'pay', per: 'term', cents, bound: about ? 'about' : null };
     }
     case 'pay_hourly': {
+      if (office.payKind === 'none') return null;
       const cents = sentOrNull(office.effectiveHourlyCents);
       // The hours are an estimate, so the figure always is one.
       return { kind: 'pay', per: 'hour', cents, bound: cents === null ? null : 'about' };

@@ -177,6 +177,24 @@ describe('buildOfficeThumb', () => {
       expect(hourly(null)).toEqual(missing('Hourly pay not known yet'));
     });
 
+    it('an unpaid office is unpaid in every order by pay, its term and hours known or not', () => {
+      const unpaid = {
+        payKind: 'none',
+        payAnnualCents: 0,
+        payAmountCents: null,
+        payPeriod: null,
+      } as const;
+      for (const [term, hour] of [
+        [null, null],
+        [0, 0],
+      ] as const) {
+        const office = { ...unpaid, termPayCents: term, effectiveHourlyCents: hour };
+        for (const sort of ['pay', 'pay_term', 'pay_hourly'] as const) {
+          expect(footOf(sort, office)).toEqual(figure(null, 'Unpaid', null));
+        }
+      }
+    });
+
     it('an answer from before the fields were sent says they are not known', () => {
       const older = dataWith({});
       const office: Partial<OfficeSummary> = { ...older.office };
