@@ -51,6 +51,7 @@ async function build(
   ctx: RunContext,
   root: string,
   files: LoadedRecordsFiles,
+  opts?: { readonly includeTallyDerived?: boolean },
 ): Promise<LocalBuild> {
   return buildLocalBodies(ctx, 'ZZ', {
     bodies: files.bodies ?? [],
@@ -61,6 +62,9 @@ async function build(
     links: reviewedPriorOffice(files.priorOffice ?? null),
     families: [],
     fairnessSigned: false,
+    ...(opts?.includeTallyDerived === undefined
+      ? {}
+      : { includeTallyDerived: opts.includeTallyDerived }),
   });
 }
 
@@ -447,12 +451,28 @@ describe('buildLocalBodies', () => {
       ['ZZ'],
       { dryRun: false },
     );
-    const out = await build(ctx, root, files);
+    // Default build holds tally-derived rows back until the target loader accepts vote_basis.
+    const heldDefault = await build(ctx, root, files);
+    expect(heldDefault.bodies[0]).toMatchObject({
+      unreadable_title_held: 3,
+      roll_calls_out: 1,
+      named_roll_calls_out: 1,
+      tally_derived_roll_calls_out: 0,
+      tally_derived_roll_calls_held: 1,
+      selected: 0,
+    });
+    expect(heldDefault.rows.roll_calls?.map((rc) => rc.source_key)).toEqual([`${CITY}:9701`]);
+    expect(heldDefault.rows.member_votes?.every((v) => v.roll_call_key === `${CITY}:9701`)).toBe(
+      true,
+    );
+
+    const out = await build(ctx, root, files, { includeTallyDerived: true });
     const bodyCount = out.bodies[0];
     expect(bodyCount?.unreadable_title_held).toBe(3);
     expect(bodyCount?.roll_calls_out).toBe(2);
     expect(bodyCount?.named_roll_calls_out).toBe(1);
     expect(bodyCount?.tally_derived_roll_calls_out).toBe(1);
+    expect(bodyCount?.tally_derived_roll_calls_held).toBe(0);
     expect(bodyCount?.selected).toBe(0);
     expect(out.tagJobs).toEqual([]);
     // Only the two readable-title measures go out (including the 2024 vote far older than 30 days).
@@ -705,9 +725,26 @@ describe('buildMinutesBodies', () => {
       { dryRun: false },
     );
     const people = await readPeopleFacts(ctx);
+    // Default build holds tally-derived minutes roll calls until the loader accepts vote_basis.
+    const heldDefault = await buildMinutesBodies(ctx, 'ZZ', {
+      people,
+      minutesAudits: new Map([['ZZ', minutesAudits('2025-12-10')]]),
+    });
+    expect(heldDefault.bodies[0]).toMatchObject({
+      selected: 0,
+      roll_calls_out: 0,
+      unreadable_title_held: 2,
+      named_roll_calls_out: 0,
+      tally_derived_roll_calls_out: 0,
+      tally_derived_roll_calls_held: 1,
+    });
+    expect(heldDefault.rows.roll_calls).toEqual([]);
+    expect(heldDefault.rows.member_votes).toEqual([]);
+
     const built = await buildMinutesBodies(ctx, 'ZZ', {
       people,
       minutesAudits: new Map([['ZZ', minutesAudits('2025-12-10')]]),
+      includeTallyDerived: true,
     });
     expect(built.tagJobs).toEqual([]);
     expect(built.bodies[0]).toMatchObject({
@@ -716,6 +753,7 @@ describe('buildMinutesBodies', () => {
       unreadable_title_held: 2,
       named_roll_calls_out: 0,
       tally_derived_roll_calls_out: 1,
+      tally_derived_roll_calls_held: 0,
     });
     expect(built.rows.roll_calls).toHaveLength(1);
     expect(built.rows.roll_calls?.[0]?.vote_basis).toBe('tally_derived');

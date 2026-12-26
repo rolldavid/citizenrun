@@ -118,6 +118,8 @@ export type BuildInputs = {
   /** The rubric's family rows, for the one claims path. */
   readonly families: ClaimRows['families'];
   readonly fairnessSigned: boolean;
+  /** Emit tally-derived roll calls and member votes only when the target loader supports vote_basis. */
+  readonly includeTallyDerived?: boolean;
 };
 
 /** One local body's counts, for the scope's run report. */
@@ -141,6 +143,7 @@ export type LocalBodyCounts = {
   readonly unreadable_title_held: number;
   readonly named_roll_calls_out: number;
   readonly tally_derived_roll_calls_out: number;
+  readonly tally_derived_roll_calls_held: number;
 };
 
 export type LocalBuild = {
@@ -350,6 +353,7 @@ export async function buildLocalBodies(
         unreadable_title_held: 0,
         named_roll_calls_out: 0,
         tally_derived_roll_calls_out: 0,
+        tally_derived_roll_calls_held: 0,
       });
     };
     // 2.1 Status: a missing output, a failed body, or a body that is not `votes`.
@@ -574,15 +578,34 @@ export async function buildLocalBodies(
       versionKnown: (key) => versionsByKey.has(key),
     });
     const byBasis = separateByVoteBasis(sent.rollCalls);
+    const emitTallyDerived = inputs.includeTallyDerived === true;
+    const emittedRollCalls = emitTallyDerived ? sent.rollCalls : byBasis.named;
+    const emittedRollCallKeys = new Set(emittedRollCalls.map((rc) => rc.source_key));
+    const emittedVotes = emitTallyDerived
+      ? sent.memberVotes
+      : sent.memberVotes.filter((vote) => emittedRollCallKeys.has(vote.roll_call_key));
+    const emittedMeasureKeys = new Set<string>([
+      ...sent.labels.map((label) => label.measure_key),
+      ...emittedRollCalls.map((rc) => rc.measure_key),
+    ]);
+    const emittedVersionKeys = new Set<string>();
+    for (const rc of emittedRollCalls) {
+      if (rc.version_key !== null && versionsByKey.has(rc.version_key)) {
+        emittedVersionKeys.add(rc.version_key);
+      }
+    }
+    for (const label of sent.labels) {
+      if (versionsByKey.has(label.version_key)) emittedVersionKeys.add(label.version_key);
+    }
     out.record_bodies.push(row);
-    appendAll(out.roll_calls, sent.rollCalls);
-    appendAll(out.member_votes, sent.memberVotes);
+    appendAll(out.roll_calls, emittedRollCalls);
+    appendAll(out.member_votes, emittedVotes);
     appendAll(out.measure_labels, sent.labels);
-    for (const key of sent.measureKeys) {
+    for (const key of emittedMeasureKeys) {
       const measure = measuresB.get(key);
       if (measure !== undefined) out.measures.push(measure);
     }
-    for (const key of sent.versionKeys) {
+    for (const key of emittedVersionKeys) {
       const version = versionsByKey.get(key);
       if (version !== undefined) out.measure_versions.push(bundleVersion(version));
     }
@@ -617,10 +640,11 @@ export async function buildLocalBodies(
       people_missing: peopleMissing,
       person_matches: queue.proposals.length,
       prior_office_moved: applied.counts.moved,
-      roll_calls_out: sent.rollCalls.length,
+      roll_calls_out: emittedRollCalls.length,
       unreadable_title_held: unreadableTitleHeld,
       named_roll_calls_out: byBasis.named.length,
-      tally_derived_roll_calls_out: byBasis.tallyDerived.length,
+      tally_derived_roll_calls_out: emitTallyDerived ? byBasis.tallyDerived.length : 0,
+      tally_derived_roll_calls_held: emitTallyDerived ? 0 : byBasis.tallyDerived.length,
     });
   }
   return {
