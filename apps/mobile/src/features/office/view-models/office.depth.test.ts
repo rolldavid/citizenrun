@@ -52,6 +52,7 @@ describe('officeDepthOf', () => {
       basis: 'registered',
       base: 111300,
       baseYear: 2024,
+      counts: null,
     });
     expect(depth.results[1]?.turnout).toBeNull();
     expect(depth.results[0]?.winnerParty).toBe('democratic');
