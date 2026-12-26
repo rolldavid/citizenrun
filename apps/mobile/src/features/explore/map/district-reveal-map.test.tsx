@@ -128,7 +128,7 @@ function draw(
 
 function ready(): void {
   act(() => {
-    mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+    mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
   });
 }
 

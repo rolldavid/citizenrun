@@ -771,6 +771,6 @@ describe('the phone map surface', () => {
     act(() => {
       mapEvent('onDidFinishLoadingStyle')();
     });
-    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 0 });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 0, missing: 0 });
   });
 });

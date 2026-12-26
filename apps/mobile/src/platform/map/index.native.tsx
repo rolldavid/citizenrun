@@ -469,7 +469,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
   const onStyleLoaded = (): void => {
     live.current.styleLoaded = true;
-    live.current.onStatus({ kind: 'ready', styleErrors: 0 });
+    live.current.onStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
   };
 
   const onLoadFailed = (): void => {

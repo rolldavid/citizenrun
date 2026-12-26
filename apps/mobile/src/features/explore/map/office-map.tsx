@@ -318,6 +318,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const moves = useRef(0);
   // How often the view has changed under what was read of it: an answer from before a change is not used.
   const views = useRef(0);
+  // Whether the map is up and nothing of ours is missing from the view. Not read from the state: the
+  // surface can say that a tile came and that the view is settled in one frame.
+  const whole = useRef(false);
   // MAP-states: the view-model hears of every mount, once.
   const announced = useRef(false);
 
@@ -654,7 +657,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onStatus = (next: MapStatus): void => {
-    if (next.kind !== 'ready' || next.styleErrors > 0) forgetView();
+    whole.current = next.kind === 'ready' && next.missing === 0;
+    if (!whole.current) forgetView();
     switch (next.kind) {
       case 'loading':
         setStatus({ kind: 'loading' });
@@ -709,7 +713,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const onSettled = async (): Promise<void> => {
     const handle = surface.current;
     if (level === null || handle === null || isOffline || !match.active) return;
-    if (status.kind !== 'ready' || status.styleErrors > 0) return;
+    if (!whole.current) return;
     const view = views.current;
     const found = await handle.queryRenderedFeatures('viewport', [
       ...HIT_LAYERS,

@@ -168,9 +168,9 @@ function draw(
   };
 }
 
-function ready(styleErrors = 0): void {
+function ready(styleErrors = 0, missing = styleErrors): void {
   act(() => {
-    mapFake.emitStatus({ kind: 'ready', styleErrors });
+    mapFake.emitStatus({ kind: 'ready', styleErrors, missing });
   });
 }
 
@@ -699,7 +699,7 @@ describe('OfficeMap', () => {
     mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
     draw({ filter: levelFilter('local') });
     await settle(() => {
-      mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 9 });
     });
     expect(screen.queryByTestId('explore.map-borders')).toBeNull();
@@ -765,6 +765,37 @@ describe('OfficeMap', () => {
     expect(empty()).toBeTruthy();
     // A tile that did not arrive may hold one.
     ready(1);
+    expect(empty()).toBeNull();
+  });
+
+  it('says it again once the failed tile has come, and keeps it when only the base map fails', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    ready(1);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    // The surface says both in one frame, before anything is drawn again in between.
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 1, missing: 0 });
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // An error that took nothing of ours away leaves the note where it is.
+    ready(2, 0);
+    expect(empty()).toBeTruthy();
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // And the other way round: a tile that fails in the frame of the read is not read past.
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 3, missing: 1 });
+      mapFake.emitSettled();
+    });
     expect(empty()).toBeNull();
   });
 

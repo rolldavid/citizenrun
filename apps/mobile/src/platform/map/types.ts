@@ -63,7 +63,10 @@ export type MapErrorCode = 'map.webgl_unavailable' | 'map.style_failed' | 'map.l
 
 export type MapStatus =
   | { kind: 'loading' }
-  | { kind: 'ready'; styleErrors: number } // styleErrors: error events since the style loaded (0 on phones, which report none)
+  // styleErrors: error events since the style loaded, those of the base map too. missing: how many parts of
+  // the caller's own layers the view lacks now; one that comes after all, or that the camera leaves behind,
+  // is no longer counted. Both are 0 on phones, which report no failure.
+  | { kind: 'ready'; styleErrors: number; missing: number }
   | { kind: 'error'; code: MapErrorCode };
 
 /** A rendered feature. `id` is the tile feature id (districts.tile_id, the cluster id, D-052, D-205) or null. */

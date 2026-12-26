@@ -23,6 +23,8 @@ import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
+import { createMissingParts } from './missing-parts';
+import type { MissingParts } from './missing-parts';
 import { createTileRetries } from './tile-retry';
 import type { TileRetries } from './tile-retry';
 import type {
@@ -289,6 +291,10 @@ type Track = {
   /** Errors reported as a failed load; the load step reports `ready` only when none arrives during it. */
   failedLoads: number;
   styleErrors: number;
+  /** What failed and has not come since. */
+  parts: MissingParts;
+  /** The `missing` of the last `ready`. */
+  missing: number;
   styleUrl: string;
   applied: readonly MapLayerSpec[];
   geojson: Map<string, string>;
@@ -309,6 +315,24 @@ function markChanged(track: Track, map: GlMap): void {
     map.triggerRepaint();
   } catch {
     // Library errors stay inside the module (PM-map).
+  }
+}
+
+/** How many parts of the caller's own layers the view lacks; one where the library cannot be asked. */
+function missingFrom(track: Track, map: GlMap, layers: readonly MapLayerSpec[]): number {
+  try {
+    return track.parts.count({
+      zoom: map.getZoom(),
+      layers,
+      wanted: (sourceId) => {
+        const source = map.getSource(sourceId) as Partial<MapLibre.VectorTileSource> | undefined;
+        const { minzoom = 0, maxzoom = map.getMaxZoom(), tileSize = 512 } = source ?? {};
+        const tiles = map.coveringTiles({ minzoom, maxzoom, tileSize });
+        return { tiles: tiles.map((tile) => tile.canonical), maxzoom };
+      },
+    });
+  } catch {
+    return 1;
   }
 }
 
@@ -347,6 +371,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     ready: false,
     failedLoads: 0,
     styleErrors: 0,
+    parts: createMissingParts(),
+    missing: 0,
     styleUrl,
     applied: [],
     geojson: new Map(),
@@ -375,6 +401,16 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     latest.current.onStatus(status);
   }, []);
 
+  /** Says `ready` again with what is missing now. */
+  const announceReady = useCallback(
+    (map: GlMap): void => {
+      const t = track.current;
+      t.missing = missingFrom(t, map, latest.current.layers);
+      announce({ kind: 'ready', styleErrors: t.styleErrors, missing: t.missing });
+    },
+    [announce],
+  );
+
   /** The caller's layers on the map, in the map's order (D-544). */
   const markLayers = useCallback((map: GlMap, applied: readonly MapLayerSpec[]): void => {
     const root = nodeOf(rootRef);
@@ -402,14 +438,14 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     };
 
     /** A failure: before the caller's layers are on the map it is a failed load; after, one more style error. */
-    const fail = (code: 'map.style_failed' | 'map.load_failed'): void => {
+    const fail = (code: 'map.style_failed' | 'map.load_failed', map: GlMap): void => {
       if (!t.ready) {
         t.failedLoads += 1;
         report({ kind: 'error', code });
         return;
       }
       t.styleErrors += 1;
-      report({ kind: 'ready', styleErrors: t.styleErrors });
+      if (!cancelled) announceReady(map);
     };
 
     const run = async (): Promise<void> => {
@@ -515,9 +551,16 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       t.tileRetries = tileRetries;
 
       map.on('error', (event: MapLibre.ErrorEvent) => {
-        if (t.ready) tileRetries.failed(event);
+        if (t.ready) {
+          tileRetries.failed(event);
+          t.parts.failed(event);
+        }
         const url = (event.error as { url?: unknown } | undefined)?.url;
-        fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed');
+        fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed', map);
+      });
+
+      map.on('sourcedata', (event: MapLibre.MapSourceDataEvent) => {
+        if (t.parts.came(event)) markChanged(t, map);
       });
 
       // The library fires no click for a press that moved (a drag), so a drag that ends on a pin
@@ -557,6 +600,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       map.on('render', () => {
         if (!t.ready || !t.unsettled || !isWhole(map)) return;
         t.unsettled = false;
+        // The tile came, or the camera left it behind: said first, so the caller reads this view with it.
+        if (missingFrom(t, map, latest.current.layers) !== t.missing) announceReady(map);
         latest.current.onSettled?.();
       });
 
@@ -597,7 +642,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           }
           for (const op of diffLayers([], current.layers)) applyOp(map, op);
         } catch {
-          fail('map.load_failed');
+          fail('map.load_failed', map);
           return;
         }
         // An error event during the step is a failed load, never a `ready` over it (PM-map).
@@ -605,9 +650,11 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         t.applied = current.layers;
         t.ready = true;
         t.styleErrors = 0;
+        t.parts.clear();
+        t.missing = 0;
         markLayers(map, current.layers);
         markChanged(t, map);
-        report({ kind: 'ready', styleErrors: 0 });
+        report({ kind: 'ready', styleErrors: 0, missing: 0 });
         if (!cancelled) setLoads((n) => n + 1);
       });
 
@@ -631,7 +678,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       t.webStyleKey = null;
       t.hoverKey = null;
     };
-  }, [announce, markLayers]);
+  }, [announce, announceReady, markLayers]);
 
   // A new style reloads everything; feature state is cleared and the caller re-applies it on `ready` (PM-map).
   useEffect(() => {
@@ -661,11 +708,12 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         applyOp(surface.map, op);
       } catch {
         t.styleErrors += 1;
-        announce({ kind: 'ready', styleErrors: t.styleErrors });
+        t.parts.broke();
+        announceReady(surface.map);
       }
     }
     markLayers(surface.map, layers);
-  }, [surface, loads, layers, announce, markLayers]);
+  }, [surface, loads, layers, announceReady, markLayers]);
 
   useEffect(() => {
     const t = track.current;
@@ -680,10 +728,11 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         t.geojson.set(source.id, text);
       } catch {
         t.styleErrors += 1;
-        announce({ kind: 'ready', styleErrors: t.styleErrors });
+        t.parts.broke();
+        announceReady(surface.map);
       }
     }
-  }, [surface, loads, geojsonSources, announce]);
+  }, [surface, loads, geojsonSources, announceReady]);
 
   const [west, south, east, north] = maxBounds ?? [];
   useEffect(() => {
