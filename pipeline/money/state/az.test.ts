@@ -688,6 +688,8 @@ describe('the az-sos exports and the source', () => {
     const header = INCOME_HEADER.filter((column) => column !== 'Amount');
     const fetcher = fakeFetcher({ income: { '3101': encodeWide({ header, rows: [] }) } });
     await expect(run({ fetcher })).rejects.toBeInstanceOf(AzFieldsChanged);
+    const emptyFetcher = fakeFetcher({ income: { '3101': Buffer.alloc(0) } });
+    await expect(run({ fetcher: emptyFetcher })).rejects.toBeInstanceOf(AzFieldsChanged);
   });
 
   it('a challenge or a refusal throws AzSourceRefused', async () => {

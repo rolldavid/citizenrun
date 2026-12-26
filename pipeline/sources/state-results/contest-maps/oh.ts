@@ -6,6 +6,7 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { stripOhMiTermQualifiers } from '../oh-mi-local-terms.ts';
 
 const STATE_KEY = 'state:OH';
 const STATE_FIPS = '39';
@@ -48,10 +49,11 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib|grn)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|lib|grn|d|r|l|g|np)\))+$/u;
 const TERM_DATE_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:full term commencing|term commencing|unexpired term ending|unexpired term|short term|special(?: election)?|to fill (?:a )?vacancy)(?:\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\s+[a-z]+\s+\d{1,2}\s+\d{4})?\)?)+$/u;
+  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:full term commencing|term commencing|ftc|unexpired term ending|unexpired term|ute|partial term ending|short term|special(?: election)?|to fill (?:a )?vacancy)(?:\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\s+[a-z]+\s+\d{1,2}\s+\d{4})?\)?)+$/u;
 
 function cleanHeading(raw: string): string {
-  return normaliseOfficeText(raw)
+  const preStripped = stripOhMiTermQualifiers(raw);
+  return normaliseOfficeText(preStripped)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')

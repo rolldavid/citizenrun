@@ -6,8 +6,14 @@ import type { OwnSiteResult } from '../common.ts';
 import { AR_VOTES_HOST, AR_VOTES_PARSER_ID, parseRollCalls as parseAr } from './ar-votes.ts';
 import { CA_PUBINFO_HOST, CA_PUBINFO_PARSER_ID, parseRollCalls as parseCa } from './ca-pubinfo.ts';
 import type { NativeContext, NativeDocument } from './common.ts';
+import { DC_COUNCIL_HOST, DC_COUNCIL_PARSER_ID, parseRollCalls as parseDc } from './dc-council.ts';
 import { FL_VOTES_HOST, FL_VOTES_PARSER_ID, parseRollCalls as parseFl } from './fl-votes.ts';
 import { MO_JOURNAL_HOST, MO_JOURNAL_PARSER_ID, parseRollCalls as parseMo } from './mo-journal.ts';
+import {
+  ND_ROLLCALLS_HOST,
+  ND_ROLLCALLS_PARSER_ID,
+  parseRollCalls as parseNd,
+} from './nd-rollcalls.ts';
 import { NY_OPENLEG_HOST, NY_OPENLEG_PARSER_ID, parseRollCalls as parseNy } from './ny-openleg.ts';
 import {
   PA_ROLLCALLS_HOST,
@@ -63,6 +69,16 @@ export const NATIVE_PARSERS = {
     needsKey: false,
     parseRollCalls: parseCa,
   },
+  [DC_COUNCIL_PARSER_ID]: {
+    id: DC_COUNCIL_PARSER_ID,
+    state: 'DC',
+    host: DC_COUNCIL_HOST,
+    sourceId: 'dc-council-votes',
+    chambers: ['dc-legislature'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseDc,
+  },
   [FL_VOTES_PARSER_ID]: {
     id: FL_VOTES_PARSER_ID,
     state: 'FL',
@@ -82,6 +98,16 @@ export const NATIVE_PARSERS = {
     input: 'pdf_item_lines',
     needsKey: false,
     parseRollCalls: parseMo,
+  },
+  [ND_ROLLCALLS_PARSER_ID]: {
+    id: ND_ROLLCALLS_PARSER_ID,
+    state: 'ND',
+    host: ND_ROLLCALLS_HOST,
+    sourceId: 'nd-roll-calls',
+    chambers: ['nd-house', 'nd-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseNd,
   },
   [NY_OPENLEG_PARSER_ID]: {
     id: NY_OPENLEG_PARSER_ID,

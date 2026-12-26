@@ -121,7 +121,14 @@ describe('congressToday over the store', () => {
         method: stubMethod(),
         dryRun: false,
       });
-      expect(one).toEqual({ house: 1, senate: 1, changed: true, exitCode: 0 });
+      expect(one).toEqual({
+        house: 1,
+        senate: 1,
+        changed: true,
+        exitCode: 0,
+        alarm: false,
+        alarmReasons: [],
+      });
       const afterOne = await rollKeys(bucket);
       expect(urls(first, 'https://www.govinfo.gov/')).toEqual([BILL_URL]);
 
@@ -139,7 +146,14 @@ describe('congressToday over the store', () => {
         method: stubMethod(),
         dryRun: false,
       });
-      expect(two).toEqual({ house: 1, senate: 0, changed: true, exitCode: 0 });
+      expect(two).toEqual({
+        house: 1,
+        senate: 0,
+        changed: true,
+        exitCode: 0,
+        alarm: false,
+        alarmReasons: [],
+      });
       expect(urls(second, 'https://clerk.house.gov/')).toEqual([
         clerkUrl(119, 2, 287),
         clerkUrl(119, 2, 288),
@@ -180,7 +194,14 @@ describe('congressToday over the store', () => {
         method: stubMethod(),
         dryRun: false,
       });
-      expect(three).toEqual({ house: 0, senate: 0, changed: false, exitCode: 0 });
+      expect(three).toEqual({
+        house: 0,
+        senate: 0,
+        changed: false,
+        exitCode: 0,
+        alarm: false,
+        alarmReasons: [],
+      });
       expect(await outputMeta(bucket)).toEqual(metaBefore);
       expect(await rollKeys(bucket)).toEqual(afterTwo);
     },

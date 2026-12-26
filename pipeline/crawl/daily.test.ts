@@ -17,6 +17,7 @@ import {
   HostStateFileSchema,
   crawlHostStateKey,
   crawlIndexKey,
+  mainText,
   readStateIndex,
   runShard,
 } from './daily.ts';
@@ -670,5 +671,53 @@ describe('template pages', () => {
     expect(listed.transport.pages('www.zz-fixture-leg.example.gov').map((req) => req.path)).toEqual(
       ['/statutes/163-106'],
     );
+  });
+
+  it('treats an HTTP 200 HTML block page at a watched PDF URL as a refusal and preserves the prior crawl row', async () => {
+    const pdfUrl = `${BASE}/pay-schedule.pdf`;
+    const priorHash = 'a'.repeat(64);
+    const priorTextHash = 'b'.repeat(64);
+    const blockPage =
+      '<!doctype html><html><head><title>Blocked</title></head><body><p>Automated access denied.</p></body></html>';
+    const priorRow = row(pdfUrl, {
+      page_kind: 'statute',
+      etag: '"pdf-v1"',
+      change_sha256: priorHash,
+      text_sha256: priorTextHash,
+      checked_at: '2026-12-01T05:00:00.000Z',
+      last_changed_at: '2026-11-01T05:00:00.000Z',
+    });
+
+    expect(
+      await mainText('text/html; charset=utf-8', pdfUrl, new TextEncoder().encode(blockPage)),
+    ).toBeNull();
+    expect(
+      await mainText('application/pdf', pdfUrl, new TextEncoder().encode(blockPage)),
+    ).toBeNull();
+
+    const h = await harness({
+      handler: (req, url) =>
+        url.pathname === '/pay-schedule.pdf'
+          ? {
+              status: 200,
+              headers: { 'content-type': 'text/html; charset=utf-8', etag: '"block-1"' },
+              body: blockPage,
+            }
+          : conditional(() => page('Filing closes on March 6.'))(req, url),
+      sites: [site()],
+      rows: [row(`${BASE}/`), priorRow],
+    });
+
+    const outcome = await run(h);
+    expect(await events(h.ctx)).toEqual([]);
+    expect(outcome.report.states.NC?.refused_pages.challenge).toBe(1);
+    const after = (await rowsByUrl(h.bucket)).get(pdfUrl);
+    expect(after).toMatchObject({
+      etag: '"pdf-v1"',
+      change_sha256: priorHash,
+      text_sha256: priorTextHash,
+      checked_at: '2026-12-01T05:00:00.000Z',
+      last_changed_at: '2026-11-01T05:00:00.000Z',
+    });
   });
 });

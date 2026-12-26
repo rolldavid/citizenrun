@@ -92,6 +92,36 @@ describe('Virginia page labels', () => {
     });
   });
 
+  it('a year-first dated special election label', () => {
+    expect(parseVaLabel('2026 January 6 Special Election')).toEqual({
+      year: 2026,
+      month: 1,
+      date: '2026-01-06',
+      kind: 'special',
+      party: null,
+    });
+    expect(resolveVaElection('2026 January 6 Special Election', null, vaParseContext)).toEqual({
+      date: '2026-01-06',
+      kind: 'special',
+      party: null,
+    });
+    expect(parseVaLabel('2026_February_10_Special_Candidate_List')).toEqual({
+      year: 2026,
+      month: 2,
+      date: '2026-02-10',
+      kind: 'special',
+      party: null,
+    });
+    // Month-only year-first labels without a day keep date: null.
+    expect(parseVaLabel('2026 November Special Election')).toEqual({
+      year: 2026,
+      month: 11,
+      date: null,
+      kind: 'special',
+      party: null,
+    });
+  });
+
   it('an unreadable label gives null', () => {
     expect(parseVaLabel('Candidate List')).toBeNull();
     expect(resolveVaElection('Candidate List', null, vaParseContext)).toBeNull();

@@ -16,5 +16,5 @@ own_source:
   listing_url: 'https://lims.dccouncil.gov/'
   format: json
   parser: null
-  reason: 'needs a key: the DC Council LIMS API requires a free API key; Open States covers DC Council daily'
+  reason: 'read by the keyless native roll-call parser dc-council via GetCouncilMemberVotingSearch; Open States also covers DC Council daily'
 chambers: [dc-legislature]

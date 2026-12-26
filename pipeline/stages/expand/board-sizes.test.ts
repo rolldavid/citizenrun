@@ -7,6 +7,7 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
   applyVerifiedBoardSizes,
   loadVerifiedBoardSizes,
+  mergeVerifiedBoardSizesFiles,
   verifiedBoardSizesForState,
 } from './board-sizes.ts';
 
@@ -77,13 +78,39 @@ function sampleRef(overrides: Partial<OfficeRefRow> = {}): OfficeRefRow {
 }
 
 describe('verified board sizes', () => {
-  it('loads data/verified-board-sizes.yaml cleanly with zero uncitable hosts', async () => {
+  it('loads data/verified-board-sizes.yaml and data/board-size-rules/*.yaml cleanly with zero uncitable hosts', async () => {
     const file = await loadVerifiedBoardSizes();
-    expect(file.sizes.length).toBeGreaterThanOrEqual(13799);
-    expect(file.removals.length).toBe(196);
+    expect(file.sizes.length).toBeGreaterThanOrEqual(14476);
+    expect(file.removals.length).toBeGreaterThanOrEqual(259);
     expect(
       file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
     ).toBe(2001);
+    expect(
+      file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
+    ).toBe(95);
+    expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
+    // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
+    for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
+      expect(
+        file.removals.some(
+          (r) => r.state === 'WA' && r.unit_key === unitKey && r.office_type_id === 'mayor',
+        ),
+        unitKey,
+      ).toBe(false);
+    }
+    // Olympia and Washougal adjust their 7-seat councils to 6 non-mayor seats.
+    for (const unitKey of ['census:176884', 'census:187881']) {
+      const council = file.sizes.find(
+        (r) => r.state === 'WA' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(6);
+      expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
+    }
+    // Private municipal association rows from mma.org must never appear in verified board sizes.
+    expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
+    expect(
+      file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
+    ).toEqual([]);
 
     const sources = await loadSources();
     const uncitable = new Set(
@@ -309,5 +336,329 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.body_size).toBe(5);
     expect(out.offices[0]?.seats_known).toBeUndefined();
     expect(out.offices[0]?.seat_count_known).toBeUndefined();
+  });
+
+  it('refuses a council size with includes_mayor when the unit has an elected mayor, and allows it when the mayor blank is removed', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/charter' }],
+        sizes: [
+          {
+            state: 'MO',
+            unit_key: 'census:168001',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'census_1992',
+            source: 0,
+            as_of: 1992,
+            includes_mayor: true,
+            grade: 'B',
+          },
+          {
+            state: 'MO',
+            unit_key: 'census:168002',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            includes_mayor: true,
+            grade: 'A',
+          },
+        ],
+        removals: [
+          {
+            state: 'MO',
+            unit_key: 'census:168002',
+            office_type_id: 'mayor',
+            reason: 'chosen_by_the_board',
+            source_url: 'https://example.gov/statute',
+          },
+        ],
+      },
+      'MO',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'mo-u1-mayor',
+          slug: 'mo-u1-mayor',
+          jurisdiction_key: 'census:168001',
+          office_type_id: 'mayor',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mo-u1-council',
+          slug: 'mo-u1-council',
+          jurisdiction_key: 'census:168001',
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'mo-u2-mayor',
+          slug: 'mo-u2-mayor',
+          jurisdiction_key: 'census:168002',
+          office_type_id: 'mayor',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'mo-u2-council',
+          slug: 'mo-u2-council',
+          jurisdiction_key: 'census:168002',
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'mo-u1-mayor',
+          jurisdiction_key: 'census:168001',
+          office_type_id: 'mayor',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mo-u1-council',
+          jurisdiction_key: 'census:168001',
+          office_type_id: 'city-council',
+        }),
+        sampleRef({
+          slug: 'mo-u2-mayor',
+          jurisdiction_key: 'census:168002',
+          office_type_id: 'mayor',
+        }),
+        sampleRef({
+          slug: 'mo-u2-council',
+          jurisdiction_key: 'census:168002',
+          office_type_id: 'city-council',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.skippedMayorOverlap).toBe(1);
+    expect(out.removed).toBe(1);
+    expect(out.sized).toBe(1);
+    expect(out.offices.map((o) => [o.slug, o.placeholder, o.seats])).toEqual([
+      ['mo-u1-mayor', false, 1],
+      ['mo-u1-council', true, 1],
+      ['mo-u2-council', false, 5],
+    ]);
+  });
+
+  it('merges supplementary board-size rule files while preserving base precedence and remapping sources', () => {
+    const merged = mergeVerifiedBoardSizesFiles(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/base' }],
+        sizes: [
+          {
+            state: 'IA',
+            unit_key: 'census:104307',
+            office_type_id: 'county-commission',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      [
+        {
+          schema_version: 1,
+          sources: [{ url: 'https://example.gov/extra' }],
+          sizes: [
+            {
+              state: 'IA',
+              unit_key: 'census:104307',
+              office_type_id: 'county-commission',
+              seats: 3,
+              basis: 'official_source',
+              source: 0,
+            },
+            {
+              state: 'IA',
+              unit_key: 'census:104312',
+              office_type_id: 'county-commission',
+              seats: 3,
+              basis: 'official_source',
+              source: 0,
+            },
+          ],
+          removals: [
+            {
+              state: 'MO',
+              unit_key: 'census:168782',
+              office_type_id: 'mayor',
+              reason: 'chosen_by_the_board',
+              source_url: 'https://example.gov/mo',
+            },
+          ],
+        },
+      ],
+    );
+
+    expect(merged.sources).toEqual([
+      { url: 'https://example.gov/base' },
+      { url: 'https://example.gov/extra' },
+    ]);
+    expect(merged.sizes).toHaveLength(2);
+    expect(merged.sizes[0]?.seats).toBe(5);
+    expect(merged.sizes[0]?.source).toBe(0);
+    expect(merged.sizes[1]?.seats).toBe(3);
+    expect(merged.sizes[1]?.source).toBe(1);
+    expect(merged.removals).toHaveLength(1);
+  });
+
+  it('refuses a chosen_by_the_board mayor removal when official results or overrides name a mayor contest', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          { url: 'https://results.vote.wa.gov/results/20251104/export/20251104_allcounties.csv' },
+        ],
+        sizes: [
+          {
+            state: 'WA',
+            unit_key: 'census:176816',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            includes_mayor: true,
+            grade: 'B',
+          },
+        ],
+        removals: [
+          {
+            state: 'WA',
+            unit_key: 'census:176816',
+            office_type_id: 'mayor',
+            reason: 'chosen_by_the_board',
+            source_url: 'https://mrsc.org/research-tools/washington-city-and-town-profiles',
+          },
+        ],
+      },
+      'WA',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      electedMayorUnits: new Set(['census:176816']),
+      offices: [
+        sampleOffice({
+          source_key: 'wa-vancouver-city-mayor',
+          slug: 'wa-vancouver-city-mayor',
+          jurisdiction_key: 'census:176816',
+          office_type_id: 'mayor',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'wa-vancouver-city-council',
+          slug: 'wa-vancouver-city-council',
+          jurisdiction_key: 'census:176816',
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'wa-vancouver-city-mayor',
+          jurisdiction_key: 'census:176816',
+          office_type_id: 'mayor',
+        }),
+        sampleRef({
+          slug: 'wa-vancouver-city-council',
+          jurisdiction_key: 'census:176816',
+          office_type_id: 'city-council',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.removed).toBe(0);
+    expect(out.skippedBoardChosenMayor).toBe(1);
+    expect(out.skippedMayorOverlap).toBe(1);
+    expect(out.offices.map((o) => o.slug)).toEqual([
+      'wa-vancouver-city-mayor',
+      'wa-vancouver-city-council',
+    ]);
+  });
+
+  it('adjusts an already-sized council down by one seat when adjust_for_elected_mayor is set and mayor is elected', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          { url: 'https://results.vote.wa.gov/results/20231107/export/20231107_allcounties.csv' },
+        ],
+        sizes: [
+          {
+            state: 'WA',
+            unit_key: 'census:176884',
+            office_type_id: 'city-council',
+            seats: 6,
+            basis: 'charter_or_official_record',
+            source: 0,
+            adjust_for_elected_mayor: true,
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'WA',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'wa-olympia-city-mayor',
+          slug: 'wa-olympia-city-mayor',
+          jurisdiction_key: 'census:176884',
+          office_type_id: 'mayor',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'wa-olympia-city-council',
+          slug: 'wa-olympia-city-council',
+          jurisdiction_key: 'census:176884',
+          office_type_id: 'city-council',
+          placeholder: false,
+          seats: 7,
+          body_size: 7,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'wa-olympia-city-mayor',
+          jurisdiction_key: 'census:176884',
+          office_type_id: 'mayor',
+        }),
+        sampleRef({
+          slug: 'wa-olympia-city-council',
+          jurisdiction_key: 'census:176884',
+          office_type_id: 'city-council',
+          seats: 7,
+          body_size: 7,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    const council = out.offices.find((o) => o.slug === 'wa-olympia-city-council');
+    expect(council?.seats).toBe(6);
+    expect(council?.body_size).toBe(6);
+    const councilRef = out.officeRefs.find((r) => r.slug === 'wa-olympia-city-council');
+    expect(councilRef?.seats).toBe(6);
+    expect(councilRef?.body_size).toBe(6);
   });
 });

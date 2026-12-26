@@ -483,6 +483,78 @@ describe('the join of persons to state filers', () => {
     expect(disagree?.evidence.agreeingTokenCount).toBe(1);
   });
 
+  it('a reviewed committee link without an election year stays active across two-year periods up to today while latest_campaign and chamber-cycle scopes stay unchanged', () => {
+    const ongoing = [filer('F-ONGOING', 'Jane Fixture', null)];
+    const dated2027 = proposeLinks({
+      persons: [JANE],
+      filers: ongoing,
+      profile: WA_LIKE,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: '2027-01-05',
+    });
+    expect(dated2027.proposals.map((p) => p.cycle)).toEqual([2018, 2020, 2022, 2024, 2026, 2028]);
+
+    // A reviewed 2026 link for a yearless committee extends through 2028 on 2027-01-05,
+    // covers the 2028 proposal so it does not linger in the queue, and still honors explicit no_link.
+    const usedDated = usedLinks({
+      state: 'TX',
+      rule: 'two_year_dated',
+      proposals: dated2027.proposals,
+      noFiler: dated2027.noFiler,
+      entries: [
+        entry(JANE.personKey, 'F-ONGOING', 2026, 'link', 'TX'),
+        entry(JANE.personKey, 'F-ONGOING', 2018, 'no_link', 'TX'),
+      ],
+      filers: new Map(ongoing.map((f) => [f.filerId, f])),
+      today: '2027-01-05',
+    });
+    expect(usedDated.links.map((l) => [l.filerId, l.cycle, l.method])).toEqual([
+      ['F-ONGOING', 2020, 'state_rule'],
+      ['F-ONGOING', 2022, 'state_rule'],
+      ['F-ONGOING', 2024, 'state_rule'],
+      ['F-ONGOING', 2026, 'state_rule'],
+      ['F-ONGOING', 2028, 'state_rule'],
+    ]);
+    expect(usedDated.queue).toEqual([]);
+
+    // A two_year_dated filer that DOES carry an electionYear is not rolled forward into 2028.
+    const fixedYear = [filer('F-2026', 'Jane Fixture', 2026)];
+    const usedFixed = usedLinks({
+      state: 'TX',
+      rule: 'two_year_dated',
+      proposals: [],
+      noFiler: [],
+      entries: [entry(JANE.personKey, 'F-2026', 2026, 'link', 'TX')],
+      filers: new Map(fixedYear.map((f) => [f.filerId, f])),
+      today: '2027-01-05',
+    });
+    expect(usedFixed.links.map((l) => l.cycle)).toEqual([2026]);
+
+    // WA, NJ, DC, CA-LAC (latest_campaign) and LA (election_cycle_by_chamber) stay untouched.
+    for (const [scope, rule] of [
+      ['WA', 'latest_campaign'],
+      ['NJ', 'latest_campaign'],
+      ['DC', 'latest_campaign'],
+      ['CA-LAC', 'latest_campaign'],
+      ['LA', 'election_cycle_by_chamber'],
+    ] as const) {
+      const kept = usedLinks({
+        state: scope,
+        rule,
+        proposals: [],
+        noFiler: [],
+        entries: [entry(JANE.personKey, 'F-ONGOING', 2026, 'link', scope)],
+        filers: new Map(ongoing.map((f) => [f.filerId, f])),
+        today: '2027-01-05',
+      });
+      expect(
+        kept.links.map((l) => l.cycle),
+        scope,
+      ).toEqual([2026]);
+    }
+  });
+
   it('every list is sorted by person key, then filer id, then cycle', () => {
     const b = person('openstates:ocd-person/zz-b', 'Jane', 'Fixture', { district: 4 });
     const a = person('openstates:ocd-person/zz-a', 'Jane', 'Fixture');
@@ -744,6 +816,112 @@ describe('the join of statewide persons', () => {
     expect(two.proposals.map((p) => [p.filerId, p.outcome])).toEqual([
       ['F1', 'ambiguous'],
       ['F5', 'ambiguous'],
+    ]);
+  });
+
+  it('office_full_name does not cross-match two statewide offices that share one broad office_type_id', () => {
+    const disambiguated = statewideProfile(['office_full_name'], {
+      statewideOfficeOf: (officeText) => {
+        if (officeText === 'LIEUTENANT GOVERNOR' || officeText === 'STATE AUDITOR') {
+          return 'statewide-executive-other';
+        }
+        if (officeText === 'CON' || officeText === 'TRE') {
+          return 'state-treasurer';
+        }
+        if (officeText === 'LANDCOMM' || officeText === 'RRCOMM') {
+          return 'oil-gas-land-commission';
+        }
+        return null;
+      },
+      statewideOfficeKeyOf: (officeText) => {
+        const keys: Record<string, string> = {
+          'LIEUTENANT GOVERNOR': 'lieutenant-governor',
+          'STATE AUDITOR': 'auditor',
+          CON: 'controller',
+          TRE: 'treasurer',
+          LANDCOMM: 'land-commissioner',
+          RRCOMM: 'railroad-commissioner',
+        };
+        return officeText === null ? null : (keys[officeText] ?? null);
+      },
+    });
+    const ltGov = statewidePerson(
+      'roster:wa-ltgov',
+      'Pat',
+      'Fixtureholt',
+      'statewide-executive-other',
+      {
+        officeKey: 'wa-lieutenant-governor',
+      },
+    );
+    const auditor = statewidePerson(
+      'roster:wa-auditor',
+      'Pat',
+      'Fixtureholt',
+      'statewide-executive-other',
+      {
+        officeKey: 'wa-state-auditor',
+      },
+    );
+    const waProposed = propose(
+      [ltGov, auditor],
+      [
+        officeFiler('LTG1', 'Pat Fixtureholt', 'LIEUTENANT GOVERNOR'),
+        officeFiler('AUD1', 'Pat Fixtureholt', 'STATE AUDITOR'),
+      ],
+      { profile: disambiguated },
+    );
+    expect(waProposed.proposals.map((p) => [p.personKey, p.filerId, p.tier, p.outcome])).toEqual([
+      ['roster:wa-auditor', 'AUD1', 'office_full_name', 'proposed'],
+      ['roster:wa-ltgov', 'LTG1', 'office_full_name', 'proposed'],
+    ]);
+
+    const controller = statewidePerson('roster:ca-con', 'Pat', 'Fixtureholt', 'state-treasurer', {
+      officeKey: 'ca-controller',
+    });
+    const treasurer = statewidePerson('roster:ca-tre', 'Pat', 'Fixtureholt', 'state-treasurer', {
+      officeKey: 'ca-treasurer',
+    });
+    const caProposed = propose(
+      [controller, treasurer],
+      [
+        officeFiler('CON1', 'Pat Fixtureholt', 'CON'),
+        officeFiler('TRE1', 'Pat Fixtureholt', 'TRE'),
+      ],
+      { profile: disambiguated },
+    );
+    expect(caProposed.proposals.map((p) => [p.personKey, p.filerId, p.outcome])).toEqual([
+      ['roster:ca-con', 'CON1', 'proposed'],
+      ['roster:ca-tre', 'TRE1', 'proposed'],
+    ]);
+
+    const land = statewidePerson(
+      'roster:tx-land',
+      'Pat',
+      'Fixtureholt',
+      'oil-gas-land-commission',
+      {
+        officeKey: 'tx-land-commissioner',
+      },
+    );
+    const railroad = statewidePerson(
+      'roster:tx-rr',
+      'Pat',
+      'Fixtureholt',
+      'oil-gas-land-commission',
+      { officeKey: 'tx-railroad-commissioner' },
+    );
+    const txProposed = propose(
+      [land, railroad],
+      [
+        officeFiler('LAND1', 'Pat Fixtureholt', 'LANDCOMM'),
+        officeFiler('RR1', 'Pat Fixtureholt', 'RRCOMM'),
+      ],
+      { profile: disambiguated },
+    );
+    expect(txProposed.proposals.map((p) => [p.personKey, p.filerId, p.outcome])).toEqual([
+      ['roster:tx-land', 'LAND1', 'proposed'],
+      ['roster:tx-rr', 'RR1', 'proposed'],
     ]);
   });
 });
@@ -1029,9 +1207,16 @@ describe('the join of local persons', () => {
       proposals: [],
       noFiler: [NORA.personKey],
     });
-    // full_name never crosses into a known legislative office; a filer naming no office is tried.
-    const withFullName = localProfile(['chamber_district_family', 'full_name']);
+    // full_name never crosses into a known legislative or statewide office; a filer naming no office is tried.
+    const withFullName = localProfile(['chamber_district_family', 'full_name'], {
+      statewideOfficeOf: (officeText) => (officeText === 'Governor' ? 'governor' : null),
+    });
     expect(proposeLocal([NORA], legislative, { profile: withFullName })).toEqual({
+      proposals: [],
+      noFiler: [NORA.personKey],
+    });
+    const statewideFiler = [officeFiler('SW1', 'Nora Fixturelane', 'Governor', 2025)];
+    expect(proposeLocal([NORA], statewideFiler, { profile: withFullName })).toEqual({
       proposals: [],
       noFiler: [NORA.personKey],
     });

@@ -618,6 +618,7 @@ async function buildState(
     noFiler,
     entries: ready.links,
     filers: filerById,
+    today: ctx.today,
   });
   const personByKey = new Map<string, StatePerson>(persons.map((p) => [p.personKey, p]));
   // A reviewed link names a person key; one that is not a covered person has no office or role.

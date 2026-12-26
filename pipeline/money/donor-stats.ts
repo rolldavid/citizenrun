@@ -60,6 +60,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   MA: 5_000,
   // Md. Election Law 13-304 (all contributions itemised from $0)
   MD: 0,
+  // MCL 169.226(1)(e) (all contributions itemised from $0)
+  MI: 0,
   // Minn. Stat. 10A.20, subd. 3(b) ($200 aggregate in a calendar year)
   MN: 20_000,
   // N.C.G.S. 163-278.11(a)(1) ($50 cumulative per election)
@@ -74,10 +76,14 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   'NY-NYC': 0,
   // 25 P.S. 3246(b)(1)-(2) ($50 aggregate in a reporting period)
   PA: 5_000,
+  // S.C. Code Ann. 8-13-1308(F)(1) ($100 aggregate in an election cycle)
+  SC: 10_000,
   // Tex. Elec. Code 254.031(a)(1); 1 TAC 18.31 ($110 CPI-adjusted threshold)
   TX: 11_000,
   // Austin City Code 2-2-21; Tex. Elec. Code 254.031(a)(1) ($110 threshold)
   'TX-AUS': 11_000,
+  // Dallas City Code Ch. 15A; Tex. Elec. Code 254.031(a)(1) ($110 threshold)
+  'TX-DAL': 11_000,
   // Utah Code 20A-11-204(4)(c) ($50 threshold)
   UT: 5_000,
   // Va. Code 24.2-947.4(B)(2) ($100 aggregate in an election cycle)
