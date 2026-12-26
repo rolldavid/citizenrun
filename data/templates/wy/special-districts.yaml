@@ -482,7 +482,11 @@ special_districts:
           quote: At that election three (3) trustees shall be elected for four (4) year terms and three (3) for two (2) year terms.
           citation: W.S. 35-8-305
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://wyoleg.gov/statutes/compress/title35.pdf
+          quote: At that election three (3) trustees shall be elected for four (4) year terms and three (3) for two (2) year terms.
+          citation: W.S. 35-8-305
         term_limit_terms: null
         schedule: wy_district_director
         track_set: wy_district_director
@@ -924,7 +928,11 @@ special_districts:
           quote: The district shall be managed and controlled by a board of directors consisting of three (3) members.
           citation: W.S. 18-16-108
         stagger: []
-        term_years: null
+        term_years:
+          value: 3
+          source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+          quote: One (1) shall serve for three (3) years, one (1) for four (4) years and one (1) for five (5) years after formation of the district and until their successors are elected and qualified at the regular scheduled subsequent director election as provided in W.S. 22-29-112(a). The subsequent directors shall be elected pursuant to W.S. 18-16-119. Each year, commencing with the third anniversary of the first director election an election shall be held to elect a director to fill the vacancy resulting from expiration of the term of the director whose term expires at that time.
+          citation: W.S. 18-16-108
         term_limit_terms: null
         schedule: wy_district_director
         track_set: wy_district_director
