@@ -56,7 +56,7 @@ function brokenZz(change: (t: Mutable) => void): string {
 }
 
 /** A cited fixture value. */
-function fixtureCited(value: number | readonly number[]): Mutable {
+function fixtureCited(value: boolean | number | readonly number[]): Mutable {
   return {
     value,
     source_url: 'https://example.test/zz/code',
@@ -1007,5 +1007,23 @@ describe('validateTemplateText', () => {
         zzContext(),
       ),
     ).toContain('statewide.0.term_start.value.seats.1.seat_label');
+  });
+
+  it('validates optional default: true on partisan and rejects default: false', () => {
+    const ok = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        ...fixtureCited(false),
+        default: true,
+      };
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const bad = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        ...fixtureCited(false),
+        default: false,
+      };
+    });
+    expect(paths(bad, zzContext())).toEqual(['government_types.1.offices.0.partisan.default']);
   });
 });
