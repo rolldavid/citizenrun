@@ -167,6 +167,79 @@ describe('Twin Falls October 2026 precinct register', () => {
           .holdings,
       ).toEqual([]);
     }
+
+    // Non-carried reads still respect the 7-day freshness limit; carried reads stay through day 60
+    // (including across the 2027-01-07 review boundary) and expire on day 61.
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2026-12-27',
+        checkedAt: '2026-12-27T12:00:00Z',
+        attemptedAt: { [TWIN_FALLS.key]: day + 'T12:00:00Z' },
+      }).holdings,
+    ).toHaveLength(1);
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2026-12-28',
+        checkedAt: '2026-12-28T12:00:00Z',
+        attemptedAt: { [TWIN_FALLS.key]: day + 'T12:00:00Z' },
+      }).holdings,
+    ).toEqual([]);
+    for (const dayCheck of ['2026-12-28', '2027-01-08', '2027-02-18'] as const) {
+      const carried = placeDirectoryRows({
+        ...input,
+        today: dayCheck,
+        checkedAt: dayCheck + 'T12:00:00Z',
+        attemptedAt: { [TWIN_FALLS.key]: dayCheck + 'T12:00:00Z' },
+        retainedChecks: { [TWIN_FALLS.key]: day + 'T12:00:00Z' },
+        outcomes: { [TWIN_FALLS.key]: 'fetch_error' },
+      });
+      expect(carried.holdings, dayCheck).toHaveLength(1);
+      expect(carried.holdings[0]?.carried, dayCheck).toBe(true);
+      expect(carried.holdings[0]?.proof.checked_at, dayCheck).toBe(day + 'T12:00:00Z');
+    }
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-02-19',
+        checkedAt: '2027-02-19T12:00:00Z',
+        attemptedAt: { [TWIN_FALLS.key]: '2027-02-19T12:00:00Z' },
+        retainedChecks: { [TWIN_FALLS.key]: day + 'T12:00:00Z' },
+        outcomes: { [TWIN_FALLS.key]: 'fetch_error' },
+      }).holdings,
+    ).toEqual([]);
+
+    // A row read on 2027-01-06 survives a not_found read on 2027-01-08 through day 60 (2027-03-07)
+    // and expires on day 61 (2027-03-08).
+    const janRow = twinFallsRows(fixture, '2027-01-06')?.[0];
+    const janSaved = janRow && directoryHolderOf(janRow);
+    if (!janSaved) throw Error('missing jan test row');
+    for (const dayCheck of ['2027-01-08', '2027-03-07'] as const) {
+      const carried = placeDirectoryRows({
+        ...input,
+        rows: [janSaved],
+        today: dayCheck,
+        checkedAt: dayCheck + 'T12:00:00Z',
+        attemptedAt: { [TWIN_FALLS.key]: dayCheck + 'T12:00:00Z' },
+        retainedChecks: { [TWIN_FALLS.key]: '2027-01-06T12:00:00Z' },
+        outcomes: { [TWIN_FALLS.key]: 'not_found' },
+      });
+      expect(carried.holdings, dayCheck).toHaveLength(1);
+      expect(carried.holdings[0]?.carried, dayCheck).toBe(true);
+      expect(carried.holdings[0]?.proof.checked_at, dayCheck).toBe('2027-01-06T12:00:00Z');
+    }
+    expect(
+      placeDirectoryRows({
+        ...input,
+        rows: [janSaved],
+        today: '2027-03-08',
+        checkedAt: '2027-03-08T12:00:00Z',
+        attemptedAt: { [TWIN_FALLS.key]: '2027-03-08T12:00:00Z' },
+        retainedChecks: { [TWIN_FALLS.key]: '2027-01-06T12:00:00Z' },
+        outcomes: { [TWIN_FALLS.key]: 'not_found' },
+      }).holdings,
+    ).toEqual([]);
   });
   it('does not retry or cache a refusal', async () => {
     const bucket = createMemoryBucket();

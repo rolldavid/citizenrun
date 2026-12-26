@@ -1,4 +1,4 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import { isRosterReadKept, resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   waElectedSource,
@@ -270,6 +270,14 @@ export function waElectedSeats(input: Input) {
       seen.add(k);
     }
   }
+  const directoryRead = {
+    read_at: input.checkedAt,
+    payload: {
+      outcomes: input.outcomes ?? {},
+      ...(input.attemptedAt === undefined ? {} : { attempted_at: input.attemptedAt }),
+      ...(input.retainedChecks === undefined ? {} : { retained_checks: input.retainedChecks }),
+    },
+  };
   for (const r of input.rows) {
     const s = waElectedSource(r.directory),
       p = r.roster_party;
@@ -279,7 +287,6 @@ export function waElectedSeats(input: Input) {
       !r.seat ||
       !r.name ||
       r.source_url !== s.url ||
-      input.outcomes?.[r.directory] !== 'ok' ||
       r.saved_at ||
       r.unit_kind !== null ||
       r.unit_site ||
@@ -294,15 +301,10 @@ export function waElectedSeats(input: Input) {
       r.body_size
     )
       continue;
-    const at = input.attemptedAt?.[r.directory] ?? input.checkedAt;
-    const day = at.slice(0, 10);
-    if (
-      day !== r.read_on ||
-      day > input.today ||
-      !(Date.parse(at) <= Date.parse(input.checkedAt)) ||
-      !isRosterReadKept(day, input.today)
-    )
-      continue;
+    const resolved = resolveDirectoryCheckOnDay(directoryRead, r.directory, input.today);
+    if (resolved === null) continue;
+    const { day } = resolved;
+    if (day !== r.read_on || !isRosterReadKept(day, input.today)) continue;
     const proof = waElectedMember(s, p, r.seat, r.name, day);
     const id = nameKey(r.first, r.last);
     if (

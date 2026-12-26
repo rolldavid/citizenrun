@@ -214,6 +214,7 @@ import type { RegistryDistrict } from './base/registry-boundaries.ts';
 import {
   buildWardDistricts,
   filterBalancedWardDistricts,
+  settleChangedWardBalance,
   settleInvalidWardShapes,
   wardDistrictsChanged,
   wardEntriesForState,
@@ -2158,6 +2159,7 @@ const WARD_COVERAGE_COUNTERS: ReadonlySet<string> = new Set([
   'ward_layer_failed',
   'ward_layer_preserved',
   'ward_unit_held_unbalanced',
+  'ward_unit_held_untested',
   'districts:exact',
 ]);
 
@@ -2366,10 +2368,18 @@ export async function refreshWards(
   const unchangedAfterSettle = settled.districts.filter(
     (ward) => !changedAfterSettle.includes(ward),
   );
-  const balancedChanged =
-    sums.size > 0
-      ? filterBalancedWardDistricts(changedAfterSettle, sums)
-      : { kept: changedAfterSettle, held: [] };
+  const balancedChanged = settleChangedWardBalance(changedAfterSettle, sums, previousWards.byUnit);
+  for (const item of balancedChanged.preserved) {
+    ctx.log.warn('wards.kept_last_good', item);
+  }
+  if (balancedChanged.untestedUnits.length > 0) {
+    ctx.log.warn('wards.balance_untested', {
+      state,
+      untested: balancedChanged.untestedUnits.length,
+      preserved: balancedChanged.preserved.length,
+      units: balancedChanged.untestedUnits.slice(0, INVALID_DETAIL_KEYS),
+    });
+  }
   if (balancedChanged.held.length > 0) {
     ctx.log.warn('wards.population_unbalanced', {
       state,
@@ -2438,8 +2448,12 @@ export async function refreshWards(
     }
   }
   coverage.set('ward_layer_failed', wards.failures.length);
-  coverage.set('ward_layer_preserved', (wards.preserved?.length ?? 0) + settled.preserved.length);
+  coverage.set(
+    'ward_layer_preserved',
+    (wards.preserved?.length ?? 0) + settled.preserved.length + balancedChanged.preserved.length,
+  );
   coverage.set('ward_unit_held_unbalanced', balancedChanged.held.length);
+  coverage.set('ward_unit_held_untested', balancedChanged.untestedUnits.length);
   coverage.set(
     'districts:exact',
     nextDistricts.filter((d) => d.geometry_quality === 'exact').length,

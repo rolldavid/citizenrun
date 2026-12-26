@@ -1,4 +1,4 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import { isRosterReadKept, resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
@@ -58,24 +58,31 @@ export function philadelphiaSeats(input: {
   readonly today: string;
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly attemptedAt?: Readonly<Record<string, string>>;
+  readonly retainedChecks?: Readonly<Record<string, string>>;
 }) {
   const placed = new Map<DirectoryHolder, Target>();
-  const check = input.attemptedAt?.[directory] ?? input.checkedAt,
-    day = check.slice(0, 10);
-  // A new batch timestamp cannot renew an older source. Do not retain a
-  // previous group on a refusal, a changed edition or a missing current link.
+  const resolved = resolveDirectoryCheckOnDay(
+    {
+      read_at: input.checkedAt,
+      payload: {
+        outcomes: input.outcomes ?? {},
+        ...(input.attemptedAt === undefined ? {} : { attempted_at: input.attemptedAt }),
+        ...(input.retainedChecks === undefined ? {} : { retained_checks: input.retainedChecks }),
+      },
+    },
+    directory,
+    input.today,
+  );
+  // A new batch timestamp cannot renew an older source; carried rows keep their original check day.
   if (
     !input.refs ||
     !input.records ||
-    input.outcomes?.[directory] !== 'ok' ||
-    !Number.isFinite(Date.parse(check)) ||
-    !Number.isFinite(Date.parse(input.checkedAt)) ||
-    !philadelphiaReviewActive(input.today, new Date(check)) ||
-    day > input.today ||
-    Date.parse(check) > Date.parse(input.checkedAt) ||
-    !isRosterReadKept(day, input.today)
+    resolved === null ||
+    !philadelphiaReviewActive(input.today, new Date(resolved.at)) ||
+    !isRosterReadKept(resolved.day, input.today)
   )
     return placed;
+  const { day } = resolved;
   const targets = new Map<string, Target | null>();
   for (const party of ['democratic', 'republican'] as const) {
     const file = philadelphiaFiles[party];

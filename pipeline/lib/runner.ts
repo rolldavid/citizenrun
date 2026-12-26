@@ -273,6 +273,22 @@ export class StageOutputNameError extends Error {
   override readonly name = 'StageOutputNameError';
 }
 
+/** Another run updated `_meta.json` while a partial stage rewrite was running. */
+export class StageCommitConflictError extends Error {
+  override readonly name = 'StageCommitConflictError';
+
+  constructor(
+    stage: StageId,
+    state: string,
+    expectedRunId: string | null,
+    actualRunId: string | null,
+  ) {
+    super(
+      `concurrent commit conflict on ${stage}/${state}: _meta.json run_id changed from ${expectedRunId ?? 'none'} to ${actualRunId ?? 'none'}`,
+    );
+  }
+}
+
 /** The fetcher of a command that makes no outside request: every method throws. */
 export const NO_FETCHER: Fetcher = Object.freeze({
   fetch(): Promise<never> {
@@ -418,10 +434,16 @@ export async function runStage(
 ): Promise<{ exitCode: 0 | 1; summaries: readonly StateRunSummary[] }> {
   const list = states === 'all' ? await module.states(ctx) : states;
   const sha = gitSha();
+  const isPartialRewrite =
+    (opts.part !== undefined && opts.part !== 'all') || opts.refresh !== undefined;
   const summaries: StateRunSummary[] = [];
   for (const state of list) {
     StagePartitionSchema.parse(state);
     const started = new Date();
+    const initialMetaRunId =
+      isPartialRewrite && !opts.dryRun
+        ? ((await readStageMeta(ctx.bucket, module.id, state))?.run_id ?? null)
+        : undefined;
     const written: Written[] = [];
     const out = createOutput(ctx.bucket, module.id, state, ctx.runId, written);
     const base = { stage: module.id, state, runId: ctx.runId };
@@ -528,6 +550,19 @@ export async function runStage(
     }
 
     if (!opts.dryRun) {
+      if (initialMetaRunId !== undefined) {
+        const currentMetaRunId =
+          (await readStageMeta(ctx.bucket, module.id, state))?.run_id ?? null;
+        if (currentMetaRunId !== initialMetaRunId) {
+          await deleteParts(ctx.bucket, written);
+          ctx.log.error('stage.commit_conflict', {
+            ...base,
+            expectedRunId: initialMetaRunId,
+            actualRunId: currentMetaRunId,
+          });
+          throw new StageCommitConflictError(module.id, state, initialMetaRunId, currentMetaRunId);
+        }
+      }
       for (const file of written) {
         const part = await ctx.bucket.getStream(file.partKey);
         if (part === null) {

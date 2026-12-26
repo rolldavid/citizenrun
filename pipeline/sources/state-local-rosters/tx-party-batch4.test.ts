@@ -227,20 +227,20 @@ describe('Texas party batch 4 (Lubbock, Gillespie, Atascosa, Hays, Rockwall)', (
       read_on: '2026-12-22',
     };
     expect(txBatch4District(holder)).toBe('tiger:vtd:48209000110');
-    expect(
-      txBatch4Unit(
-        holder,
-        [
-          {
-            source_key: 'party:TX:48209:democratic',
-            kind: 'party',
-            state: 'TX',
-            name: 'Hays County Democratic Party',
-          },
-        ],
-        '2026-12-22',
-      ),
-    ).toBe('party:TX:48209:democratic');
+    const haysUnits = [
+      {
+        source_key: 'party:TX:48209:democratic',
+        kind: 'party' as const,
+        state: 'TX',
+        name: 'Hays County Democratic Party',
+      },
+    ];
+    expect(txBatch4Unit(holder, haysUnits, '2026-12-22')).toBe('party:TX:48209:democratic');
+    expect(txBatch4Unit(holder, haysUnits, '2026-12-29')).toBe('party:TX:48209:democratic');
+    expect(txBatch4Unit(holder, haysUnits, '2026-12-30')).toBeNull();
+    expect(txBatch4Unit(holder, haysUnits, '2026-12-30', true)).toBe('party:TX:48209:democratic');
+    expect(txBatch4Unit(holder, haysUnits, '2027-02-20', true)).toBe('party:TX:48209:democratic');
+    expect(txBatch4Unit(holder, haysUnits, '2027-02-21', true)).toBeNull();
   });
 
   it('parses Rockwall County GOP cards, skips OPEN and post-2020 split precincts', () => {

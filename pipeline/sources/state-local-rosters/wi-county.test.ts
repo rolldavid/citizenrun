@@ -207,7 +207,7 @@ describe('Three-source Wisconsin county officers', () => {
       { ...input, offices: [{ ...office, seats: 2 }] },
       { ...input, offices: [{ ...office, officeTypeId: 'county-row-other' }] },
       { ...input, offices: [office, office] },
-      { ...input, today: '2026-12-29' },
+      { ...input, today: '2027-02-20' },
       {
         ...input,
         today: '2027-07-01',
@@ -216,6 +216,21 @@ describe('Three-source Wisconsin county officers', () => {
       },
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
+
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...input,
+        today: later,
+        checkedAt: later + 'T12:00:00.000Z',
+        attemptedAt: { [WI_COUNTY_OFFICERS.key]: later + 'T12:00:00.000Z' },
+        retainedChecks: { [WI_COUNTY_OFFICERS.key]: input.checkedAt },
+        outcomes: { [WI_COUNTY_OFFICERS.key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(input.checkedAt);
+    }
   });
 
   it('stops before further reads on refusal, and before the first read outside the cycle', async () => {

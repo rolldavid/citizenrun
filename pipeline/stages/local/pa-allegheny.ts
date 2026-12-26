@@ -1,4 +1,4 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import { isRosterReadKept, resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   ALLEGHENY_COMMITTEE,
@@ -66,8 +66,18 @@ function confirmed(row: DirectoryHolder, day: string) {
 
 export function alleghenySeats(input: Parameters<typeof philadelphiaSeats>[0]) {
   const placed = new Map<DirectoryHolder, { unit: string; slug: string }>();
-  const check = input.attemptedAt?.[directory] ?? input.checkedAt,
-    day = check.slice(0, 10);
+  const resolved = resolveDirectoryCheckOnDay(
+    {
+      read_at: input.checkedAt,
+      payload: {
+        outcomes: input.outcomes ?? {},
+        ...(input.attemptedAt === undefined ? {} : { attempted_at: input.attemptedAt }),
+        ...(input.retainedChecks === undefined ? {} : { retained_checks: input.retainedChecks }),
+      },
+    },
+    directory,
+    input.today,
+  );
   const units = input.units.filter((u) => u.source_key === unit),
     party = units[0];
   if (
@@ -78,13 +88,12 @@ export function alleghenySeats(input: Parameters<typeof philadelphiaSeats>[0]) {
     party.name !== unitName ||
     party.kind !== 'party' ||
     party.state !== 'PA' ||
-    input.outcomes?.[directory] !== 'ok' ||
-    !(Date.parse(check) <= Date.parse(input.checkedAt)) ||
-    !alleghenyReviewActive(input.today, new Date(check)) ||
-    day > input.today ||
-    !isRosterReadKept(day, input.today)
+    resolved === null ||
+    !alleghenyReviewActive(input.today, new Date(resolved.at)) ||
+    !isRosterReadKept(resolved.day, input.today)
   )
     return placed;
+  const { day } = resolved;
 
   // Recheck the complete reviewed key-to-label relation on staged offices.
   // A partial refresh cannot move an observation to a renamed precinct.

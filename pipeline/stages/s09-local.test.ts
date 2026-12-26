@@ -4680,6 +4680,54 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(txPlaced.holdings).toHaveLength(1);
     expect(txPlaced.holdings[0]?.officeKey).toBe('tx-denton-dem-pct-1001');
     expect(txPlaced.holdings[0]?.rosterParty).toBe('democratic');
+
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      for (const dayCheck of ['2026-12-31', '2027-02-21'] as const) {
+        const carried = placeDirectoryRows({
+          rows: txRow ? [txRow] : [],
+          units: [txParty],
+          offices: [bodyOfficeOf(txOffice)],
+          refs: [txRef],
+          records: new Map([[txOffice.slug, txOffice]]),
+          outcomes: { 'tx-denton-democratic-precinct-chairs': outcome },
+          retainedChecks: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+          attemptedAt: { 'tx-denton-democratic-precinct-chairs': `${dayCheck}T12:00:00.000Z` },
+          checkedAt: `${dayCheck}T12:00:00.000Z`,
+          today: dayCheck,
+        });
+        expect(carried.holdings, `${outcome}@${dayCheck}`).toHaveLength(1);
+        expect(carried.holdings[0]?.carried, `${outcome}@${dayCheck}`).toBe(true);
+        expect(carried.holdings[0]?.proof.checked_at, `${outcome}@${dayCheck}`).toBe(
+          '2026-12-23T12:00:00.000Z',
+        );
+      }
+      const expired = placeDirectoryRows({
+        rows: txRow ? [txRow] : [],
+        units: [txParty],
+        offices: [bodyOfficeOf(txOffice)],
+        refs: [txRef],
+        records: new Map([[txOffice.slug, txOffice]]),
+        outcomes: { 'tx-denton-democratic-precinct-chairs': outcome },
+        retainedChecks: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+        attemptedAt: { 'tx-denton-democratic-precinct-chairs': '2027-02-22T12:00:00.000Z' },
+        checkedAt: '2027-02-22T12:00:00.000Z',
+        today: '2027-02-22',
+      });
+      expect(expired.holdings, `${outcome}@2027-02-22`).toEqual([]);
+    }
+    expect(
+      placeDirectoryRows({
+        rows: txRow ? [txRow] : [],
+        units: [txParty],
+        offices: [bodyOfficeOf(txOffice)],
+        refs: [txRef],
+        records: new Map([[txOffice.slug, txOffice]]),
+        outcomes: { 'tx-denton-democratic-precinct-chairs': 'ok' },
+        attemptedAt: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+        checkedAt: '2026-12-31T12:00:00.000Z',
+        today: '2026-12-31',
+      }).holdings,
+    ).toEqual([]);
   });
 
   it('routes statewide prosecutors, Maine anchor-county DAs, Kentucky KACo, Missouri MCTA, Oregon SWCDs, and TX/WA precinct rosters', () => {

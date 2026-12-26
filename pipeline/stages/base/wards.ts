@@ -470,6 +470,86 @@ export function filterBalancedWardDistricts(
 }
 
 /**
+ * Applies the 2020 Census population-balance gate to newly changed ward districts while preserving
+ * each held unit's last good stored shapes:
+ * - When `blockSums.size === 0` (block population file unavailable), changed units are held as
+ *   untested rather than published unchecked, keeping any previously stored good shapes.
+ * - When `blockSums.size > 0`, changed units are checked with `filterBalancedWardDistricts`, and
+ *   any unit that fails keeps its previously stored good shapes instead of disappearing.
+ */
+export function settleChangedWardBalance(
+  changedDistricts: readonly WardDistrict[],
+  blockSums: ReadonlyMap<string, { readonly p1: number }>,
+  previousWards?: ReadonlyMap<string, readonly StoredWardDistrict[]>,
+  options: { readonly defaultMaxDeviationPct?: number } = {},
+): {
+  readonly kept: WardDistrict[];
+  readonly held: WardBalanceHold[];
+  readonly untestedUnits: string[];
+  readonly preserved: WardPreserved[];
+} {
+  if (changedDistricts.length === 0) {
+    return { kept: [], held: [], untestedUnits: [], preserved: [] };
+  }
+  const layerByUnit = new Map<string, string>();
+  const fetchedCountByUnit = new Map<string, number>();
+  for (const district of changedDistricts) {
+    const unit = wardUnitFromKey(district.key);
+    if (unit === null) continue;
+    if (district.layerKey !== undefined) layerByUnit.set(unit, district.layerKey);
+    fetchedCountByUnit.set(unit, (fetchedCountByUnit.get(unit) ?? 0) + 1);
+  }
+  const restorePrevious = (
+    unitGeoid: string,
+    reason: string,
+    into: WardDistrict[],
+    preserved: WardPreserved[],
+  ): void => {
+    const prev = previousWards?.get(unitGeoid) ?? [];
+    if (prev.length === 0 || !prev.every((row) => row.geometry.lookup_wkb !== null)) return;
+    const layer = layerByUnit.get(unitGeoid) ?? `ward:${unitGeoid}`;
+    for (const row of prev) {
+      into.push({
+        key: row.key,
+        jurisdictionKey: row.jurisdictionKey,
+        name: row.name,
+        geometry: row.geometry,
+        lookupWkbHex: row.geometry.lookup_wkb ?? '',
+        layerKey: layer,
+        preserved: true,
+      });
+    }
+    preserved.push({
+      layer,
+      unitGeoid,
+      reason,
+      previousCount: prev.length,
+      fetchedCount: fetchedCountByUnit.get(unitGeoid) ?? 0,
+    });
+  };
+
+  if (blockSums.size === 0) {
+    const untestedUnits = [...fetchedCountByUnit.keys()].sort();
+    const kept: WardDistrict[] = [];
+    const preserved: WardPreserved[] = [];
+    for (const unitGeoid of untestedUnits) {
+      restorePrevious(unitGeoid, 'balance_untested', kept, preserved);
+    }
+    kept.sort((a, b) => Buffer.compare(Buffer.from(a.key), Buffer.from(b.key)));
+    return { kept, held: [], untestedUnits, preserved };
+  }
+
+  const filtered = filterBalancedWardDistricts(changedDistricts, blockSums, options);
+  const kept: WardDistrict[] = [...filtered.kept];
+  const preserved: WardPreserved[] = [];
+  for (const hold of filtered.held) {
+    restorePrevious(hold.unitGeoid, 'population_unbalanced', kept, preserved);
+  }
+  kept.sort((a, b) => Buffer.compare(Buffer.from(a.key), Buffer.from(b.key)));
+  return { kept, held: filtered.held, untestedUnits: [], preserved };
+}
+
+/**
  * Handles PostGIS-invalid newly fetched ward districts: removes those ward keys from `invalid`
  * (preventing an external layer from breaking the state's `geometry_valid` check), drops the
  * invalid unit's newly fetched shapes, and restores the unit's last good stored shapes when present.

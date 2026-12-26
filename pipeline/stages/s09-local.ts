@@ -4542,7 +4542,18 @@ const exactTitles = new Map<
 
 // Numbered rosters have an independent VTD key as well as a printed name.
 // Uniqueness is per party since the precincts are shared across parties.
-const numberedPrecincts = new Map([
+type NumberedPrecinctEntry = {
+  readonly fips: string;
+  readonly district: (row: DirectoryHolder) => string | null;
+  readonly unit: (
+    row: DirectoryHolder,
+    units: readonly BJurisdiction[],
+    today: string,
+    carried?: boolean,
+  ) => string | null;
+};
+
+const numberedPrecincts = new Map<string, NumberedPrecinctEntry>([
   ...ohioBatch4Sources.map(
     (s) => [s.key, { fips: s.fips, district: ohioBatch4District, unit: ohioBatch4Unit }] as const,
   ),
@@ -5187,7 +5198,7 @@ export function placeDirectoryRows(input: {
     const districtKey = numbered?.district(row);
     if (
       (texasPrecinct || row.directory === TWIN_FALLS.key) &&
-      (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
+      ((status !== 'ok' && !carried) || checkedAt.slice(0, 10) !== row.read_on)
     ) {
       noteDrop(row, 'directory_out_of_scope');
       continue;
@@ -5248,11 +5259,11 @@ export function placeDirectoryRows(input: {
               : meMpaAnchor !== null
                 ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, directoryUnits)
                 : numbered
-                  ? numbered.unit(row, input.units, input.today)
+                  ? numbered.unit(row, input.units, input.today, carried)
                   : txBatch5
-                    ? txBatch5Unit(row, input.units, input.today)
+                    ? txBatch5Unit(row, input.units, input.today, carried)
                     : txBatch6
-                      ? txBatch6Unit(row, input.units, input.today)
+                      ? txBatch6Unit(row, input.units, input.today, carried)
                       : sangamon
                         ? sangamonUnit(row, input.units, input.today)
                         : mchenry
@@ -5264,11 +5275,9 @@ export function placeDirectoryRows(input: {
                               : committee
                                 ? ohioCommitteeUnit(committee, row, input.units, input.today)
                                 : partyChair
-                                  ? (texas ? texasChairUnit : southCarolinaChairUnit)(
-                                      row,
-                                      input.units,
-                                      input.today,
-                                    )
+                                  ? texas
+                                    ? texasChairUnit(row, input.units, input.today, carried)
+                                    : southCarolinaChairUnit(row, input.units, input.today)
                                   : vaSchool
                                     ? vaSchoolUnit(row, input.units)
                                     : vaSwcd
@@ -5407,7 +5416,7 @@ export function placeDirectoryRows(input: {
       (unit?.state !== 'WI' ||
         unit.kind !== 'county' ||
         checkedAt.slice(0, 10) !== row.read_on ||
-        (status !== 'ok' && status !== 'fetch_error' && status !== 'deferred') ||
+        (status !== 'ok' && !carried) ||
         !wiCountyScope(row, input.today) ||
         unitOffices.find(
           (o) =>
@@ -8890,10 +8899,6 @@ async function runRosters(
               ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
               : stored?.payload.retained_checks?.[key];
           const keep =
-            !txChairSource(key) &&
-            !txCountyPartyConfig(key) &&
-            !txPartyBatch3Config(key) &&
-            !txBatch4Config(key) &&
             (interrupted.has(read.kind) ||
               ((isMta(key) || key === IN_AIM.key) && read.kind === 'format') ||
               (key === DC_ANC.key && read.kind === 'not_found')) &&
@@ -9009,14 +9014,7 @@ async function runRosters(
           priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
             ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
             : stored?.payload.retained_checks?.[key];
-        if (
-          shouldKeepPreviousDirectoryRows(previous.length, accepted) &&
-          priorAt !== undefined &&
-          !txChairSource(key) &&
-          !txCountyPartyConfig(key) &&
-          !txPartyBatch3Config(key) &&
-          !txBatch4Config(key)
-        ) {
+        if (shouldKeepPreviousDirectoryRows(previous.length, accepted) && priorAt !== undefined) {
           rows.length = start;
           outcomes[key] = 'format';
           retainedChecks[key] = priorAt;

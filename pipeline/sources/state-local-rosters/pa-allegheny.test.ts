@@ -237,4 +237,34 @@ describe('Allegheny public precinct roster', () => {
     ])
       expect(placeDirectoryRows(bad).holdings).toEqual([]);
   });
+
+  it('retains prior good rows with original check day up to 60 days on failed, format, or not_found reads', () => {
+    fixtureMap();
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...args,
+        today: later,
+        checkedAt: later + 'T14:15:00.000Z',
+        attemptedAt: { [key]: later + 'T14:15:00.000Z' },
+        retainedChecks: { [key]: checkedAt },
+        outcomes: { [key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(2);
+      for (const h of holdings) {
+        expect(h.carried, outcome).toBe(true);
+        expect(h.proof.checked_at, outcome).toBe(checkedAt);
+      }
+    }
+    expect(
+      placeDirectoryRows({
+        ...args,
+        today: '2028-04-25',
+        checkedAt: '2028-04-25T14:15:00.000Z',
+        attemptedAt: { [key]: '2028-04-25T14:15:00.000Z' },
+        retainedChecks: { [key]: checkedAt },
+        outcomes: { [key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
+  });
 });

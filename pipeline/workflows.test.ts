@@ -222,8 +222,10 @@ describe('pipeline-base.yml', () => {
     expect(job(base, 'people').needs).toBe('known');
     expect(job(base, 'base').needs).toBe('plan');
     expect(job(base, 'lean').needs).toEqual(['plan', 'base-us']);
-    for (const id of ['base-us', 'people', 'lean']) {
-      expect(job(base, id).if).toMatch(/^\$\{\{ !cancelled\(\) && /);
+    expect(job(base, 'websites').needs).toEqual(['plan', 'budgets']);
+    expect(job(base, 'wards-refresh').needs).toEqual(['plan', 'budgets', 'websites']);
+    for (const id of ['base-us', 'people', 'lean', 'websites', 'wards-refresh']) {
+      expect(job(base, id).if, id).toMatch(/^\$\{\{ !cancelled\(\) && /);
     }
   });
 
@@ -462,10 +464,12 @@ describe('pipeline-base.yml', () => {
 
   it('the monthly job runs website discovery', () => {
     const websites = job(base, 'websites');
-    expect(websites.needs).toBe('plan');
+    expect(websites.needs).toEqual(['plan', 'budgets']);
     expect(websites['runs-on']).toBe('ubuntu-24.04');
     expect(websites.environment).toBe('staging');
     expect(websites['timeout-minutes']).toBe(360);
+    expect(websites.if).toMatch(/^\$\{\{ !cancelled\(\) && /);
+    expect(websites.if).toContain("needs.plan.result == 'success'");
     expect(websites.if).toContain(READY);
     expect(websites.if).toContain("needs.plan.outputs.states != '[]'");
     expect(websites.strategy).toEqual({
@@ -512,10 +516,12 @@ describe('pipeline-base.yml', () => {
 
   it('the monthly job runs ward boundary refresh', () => {
     const wardsRefresh = job(base, 'wards-refresh');
-    expect(wardsRefresh.needs).toBe('plan');
+    expect(wardsRefresh.needs).toEqual(['plan', 'budgets', 'websites']);
     expect(wardsRefresh['runs-on']).toBe('ubuntu-24.04');
     expect(wardsRefresh.environment).toBe('staging');
     expect(wardsRefresh['timeout-minutes']).toBe(180);
+    expect(wardsRefresh.if).toMatch(/^\$\{\{ !cancelled\(\) && /);
+    expect(wardsRefresh.if).toContain("needs.plan.result == 'success'");
     expect(wardsRefresh.if).toContain(READY);
     expect(wardsRefresh.if).toContain("needs.plan.outputs.states != '[]'");
     expect(wardsRefresh.strategy).toEqual({
@@ -547,6 +553,22 @@ describe('pipeline-base.yml', () => {
         false,
       );
     }
+    expect(
+      holds(wardsRefresh.if, {
+        schedule: MONTHLY,
+        name: 'schedule',
+        command: '',
+        planResult: 'failure',
+      }),
+    ).toBe(false);
+    expect(
+      holds(job(base, 'websites').if, {
+        schedule: MONTHLY,
+        name: 'schedule',
+        command: '',
+        planResult: 'failure',
+      }),
+    ).toBe(false);
   });
 
   it('the pay cron runs the pay job and no other, and the pay job runs on nothing else', () => {

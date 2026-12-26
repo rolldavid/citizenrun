@@ -48,13 +48,16 @@ export function currentTxChair(
   today: string | undefined,
   read: string,
   heading: string,
+  carried = false,
 ) {
   if (
     !today ||
     !txChairPeriod(today) ||
     !txChairPeriod(read) ||
     read > today ||
-    !(Date.parse(today) - Date.parse(read) < 7 * 86400000)
+    !(carried
+      ? Date.parse(today) - Date.parse(read) <= 60 * 86400000
+      : Date.parse(today) - Date.parse(read) < 7 * 86400000)
   )
     return false;
   if (s === harrisChairs) return heading === harrisChairs.title;
