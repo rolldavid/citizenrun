@@ -690,9 +690,14 @@ export async function loadOfficeDetail(
     loadContactPoints(db, summary),
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
-    people.then(([{ officeholders, says }]) =>
+    Promise.all([people, detailRow]).then(([[{ officeholders, says }], detail]) =>
       loadLeaving(db, {
-        office: { ...summary, id: officeId },
+        office: {
+          ...summary,
+          id: officeId,
+          termYears: detail?.termYears ?? null,
+          termLimitTerms: detail?.termLimitTerms ?? null,
+        },
         today,
         holders: officeholders,
         says,

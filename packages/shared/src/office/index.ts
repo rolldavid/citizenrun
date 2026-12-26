@@ -5,3 +5,4 @@ export * from './next-vote.ts';
 export * from './open-seat.ts';
 export * from './result-people.ts';
 export * from './section-address.ts';
+export * from './term-count.ts';
