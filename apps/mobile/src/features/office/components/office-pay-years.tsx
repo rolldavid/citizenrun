@@ -16,13 +16,12 @@ import { amountWithPeriod } from './present-office';
 
 type PayYear = NonNullable<OfficeDetail['payYears']>[number];
 
-const PERIODS = ['year', 'month', 'meeting', 'day'] as const satisfies readonly PayYear['period'][];
-const TABLES: ViewStyle = { gap: space.x4 };
+const BLOCK: ViewStyle = { gap: space.x4 };
 const YEAR: ViewStyle = { paddingVertical: space.x2 };
 
 /**
- * The pay of the office in each year a source states, newest first. A yearly amount and one a
- * meeting stand in tables of their own: they are not the same measure, and nothing joins them.
+ * The pay of the office in each year a source states, newest first as sent. Every amount says what
+ * it is paid for, a year or a meeting: a year stated both ways has two rows, and nothing joins them.
  */
 export function OfficePayYears({
   years,
@@ -38,38 +37,32 @@ export function OfficePayYears({
     if (row.sourceUrl !== null && !sources.has(row.sourceUrl)) sources.set(row.sourceUrl, row);
   }
   return (
-    <View style={TABLES}>
-      {PERIODS.map((period) => {
-        const rows = years.filter((row) => row.period === period);
-        return rows.length === 0 ? null : (
-          <Table
-            key={period}
-            caption={t('office:pay.years.title')}
-            columns={[
-              { id: 'year', header: t('office:pay.years.year') },
-              { id: 'pay', header: t('office:pay.label'), numeric: true },
-            ]}
-            rows={rows.map((row) => ({
-              id: String(row.year),
-              cells: {
-                year: (
-                  <View style={YEAR}>
-                    <Text role="body" selectable={true}>
-                      {String(row.year)}
-                    </Text>
-                    <WordSpace />
-                    <Text role="caption" tone="secondary">
-                      {t(`office:pay.years.${row.basis}`)}
-                    </Text>
-                  </View>
-                ),
-                pay: { text: amountWithPeriod(row.amountCents, period, t, ctx), about: false },
-              },
-            }))}
-            testID={`${OFFICE_TEST_IDS.payYears}-${period}`}
-          />
-        );
-      })}
+    <View style={BLOCK}>
+      <Table
+        caption={t('office:pay.years.title')}
+        columns={[
+          { id: 'year', header: t('office:pay.years.year') },
+          { id: 'pay', header: t('office:pay.label'), numeric: true },
+        ]}
+        rows={years.map((row) => ({
+          id: `${String(row.year)}-${row.period}`,
+          cells: {
+            year: (
+              <View style={YEAR}>
+                <Text role="body" selectable={true}>
+                  {String(row.year)}
+                </Text>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {t(`office:pay.years.${row.basis}`)}
+                </Text>
+              </View>
+            ),
+            pay: { text: amountWithPeriod(row.amountCents, row.period, t, ctx), about: false },
+          },
+        }))}
+        testID={`${OFFICE_TEST_IDS.payYears}-table`}
+      />
       <View>
         {[...sources].map(([url, row], at) => (
           <SourceLine
