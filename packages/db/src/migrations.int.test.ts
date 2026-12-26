@@ -1,6 +1,14 @@
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6180,6 +6188,32 @@ describe('the campaign figures migration', () => {
       }
     },
   );
+
+  it('locks the money tables in the order of a load, and the tables every page reads after them', () => {
+    const source = harnessSettings().migrationsDir;
+    const own = readdirSync(source).find((name) => name.endsWith('_add_campaign_figures')) ?? '';
+    const statements = readFileSync(join(source, own, 'migration.sql'), 'utf8')
+      .replace(/^--(?!>).*$/gm, '')
+      .split('--> statement-breakpoint')
+      .map((statement) => statement.trim());
+    const created = statements.flatMap((statement) =>
+      [...statement.matchAll(/^CREATE TABLE "(\w+)"/g)].map((match) => match[1]),
+    );
+    const locked = statements.flatMap((statement) =>
+      [...statement.matchAll(/^ALTER TABLE "(\w+)"| REFERENCES "(\w+)"/g)].map(
+        (match) => match[1] ?? match[2],
+      ),
+    );
+    expect([...new Set(locked)].filter((table) => !created.includes(table))).toEqual([
+      'money_scopes',
+      'money_person_cycles',
+      'money_category_breakdowns',
+      'money_win_benchmarks',
+      'jurisdictions',
+      'offices',
+      'people',
+    ]);
+  });
 
   async function refusedBy(attempt: Promise<unknown>): Promise<unknown> {
     const caught = await attempt.then(

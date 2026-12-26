@@ -5,6 +5,12 @@
 -- widened scope checks keep each value it writes. The money tables are small and validated here;
 -- jurisdictions has no value yet in the new column, so its check holds for every row written from now on
 -- and its rows are not read under the lock of this migration.
+--
+-- Everything pending runs in one transaction, so each lock is held to its end. The order is that of a
+-- money load, which reads money_scopes before anything else and then writes the person cycles, the
+-- breakdowns and the benchmarks: money_scopes first, so this waits for a running load while it holds
+-- nothing, and neither can wait for the other. jurisdictions, offices and people, which every page
+-- reads, are locked last, once no money table can keep this waiting.
 CREATE TABLE "money_reports" (
 	"id" uuid PRIMARY KEY,
 	"source_key" text NOT NULL CONSTRAINT "money_reports_source_key_key" UNIQUE,
@@ -64,7 +70,11 @@ CREATE TABLE "money_seat_cycles" (
 	CONSTRAINT "money_seat_cycles_source_url_check" CHECK (source_url like 'https://%')
 );
 --> statement-breakpoint
-ALTER TABLE "jurisdictions" ADD COLUMN "budget_basis" text;--> statement-breakpoint
+CREATE INDEX "money_reports_fec" ON "money_reports" ("fec_committee_id","cycle") WHERE fec_committee_id is not null;--> statement-breakpoint
+CREATE INDEX "money_reports_state" ON "money_reports" ("scope","state_filer_id","cycle") WHERE state_filer_id is not null;--> statement-breakpoint
+CREATE INDEX "money_seat_cycles_office" ON "money_seat_cycles" ("office_id","election_date");--> statement-breakpoint
+CREATE INDEX "money_seat_cycles_person" ON "money_seat_cycles" ("person_id") WHERE person_id is not null;--> statement-breakpoint
+ALTER TABLE "money_scopes" ADD COLUMN "source_changed_on" date;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD COLUMN "total_spent_cents" bigint;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD COLUMN "candidate_loans_repaid_cents" bigint;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD COLUMN "cash_on_hand_cents" bigint;--> statement-breakpoint
@@ -77,16 +87,6 @@ ALTER TABLE "money_person_cycles" ADD COLUMN "home_district_cents" bigint;--> st
 ALTER TABLE "money_person_cycles" ADD COLUMN "district_unsure_cents" bigint;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD COLUMN "place_gift_count" integer;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD COLUMN "place_min_donors" integer;--> statement-breakpoint
-ALTER TABLE "money_scopes" ADD COLUMN "source_changed_on" date;--> statement-breakpoint
-ALTER TABLE "money_win_benchmarks" ADD COLUMN "spent_sample" integer;--> statement-breakpoint
-ALTER TABLE "money_win_benchmarks" ADD COLUMN "median_spent_cents" bigint;--> statement-breakpoint
-CREATE INDEX "money_reports_fec" ON "money_reports" ("fec_committee_id","cycle") WHERE fec_committee_id is not null;--> statement-breakpoint
-CREATE INDEX "money_reports_state" ON "money_reports" ("scope","state_filer_id","cycle") WHERE state_filer_id is not null;--> statement-breakpoint
-CREATE INDEX "money_seat_cycles_office" ON "money_seat_cycles" ("office_id","election_date");--> statement-breakpoint
-CREATE INDEX "money_seat_cycles_person" ON "money_seat_cycles" ("person_id") WHERE person_id is not null;--> statement-breakpoint
-ALTER TABLE "money_seat_cycles" ADD CONSTRAINT "money_seat_cycles_office_id_fkey" FOREIGN KEY ("office_id") REFERENCES "offices"("id");--> statement-breakpoint
-ALTER TABLE "money_seat_cycles" ADD CONSTRAINT "money_seat_cycles_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "people"("id");--> statement-breakpoint
-ALTER TABLE "jurisdictions" ADD CONSTRAINT "jurisdictions_budget_basis_check" CHECK ("budget_basis" in ('census_total_expenditure', 'school_total_expenditure', 'adopted_budget', 'state_report')) NOT VALID;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD CONSTRAINT "money_person_cycles_campaign_check" CHECK (total_spent_cents >= 0 and candidate_loans_repaid_cents >= 0 and debts_cents >= 0) NOT VALID;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD CONSTRAINT "money_person_cycles_balances_check" CHECK ((balances_as_of is null) = (cash_on_hand_cents is null and debts_cents is null)) NOT VALID;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" ADD CONSTRAINT "money_person_cycles_place_check" CHECK ((num_nonnulls(place_base_cents, home_state_cents, home_district_cents, district_unsure_cents,
@@ -97,13 +97,19 @@ ALTER TABLE "money_person_cycles" ADD CONSTRAINT "money_person_cycles_place_chec
         and coalesce(home_district_cents, 0) >= 0 and coalesce(district_unsure_cents, 0) >= 0
         and coalesce(home_district_cents, 0) + coalesce(district_unsure_cents, 0) <= home_state_cents
         and place_gift_count >= 100 and place_min_donors >= 5 and place_gift_count >= place_min_donors)) NOT VALID;--> statement-breakpoint
+ALTER TABLE "money_category_breakdowns" DROP CONSTRAINT "money_category_breakdowns_scope_check", ADD CONSTRAINT "money_category_breakdowns_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$') NOT VALID;--> statement-breakpoint
+ALTER TABLE "money_win_benchmarks" ADD COLUMN "spent_sample" integer;--> statement-breakpoint
+ALTER TABLE "money_win_benchmarks" ADD COLUMN "median_spent_cents" bigint;--> statement-breakpoint
 ALTER TABLE "money_win_benchmarks" ADD CONSTRAINT "money_win_benchmarks_spent_check" CHECK ((median_spent_cents is null) = (coalesce(spent_sample, 0) < 5)
     and coalesce(spent_sample, 0) >= 0 and coalesce(median_spent_cents, 0) >= 0) NOT VALID;--> statement-breakpoint
-ALTER TABLE "money_category_breakdowns" DROP CONSTRAINT "money_category_breakdowns_scope_check", ADD CONSTRAINT "money_category_breakdowns_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$') NOT VALID;--> statement-breakpoint
 ALTER TABLE "money_win_benchmarks" DROP CONSTRAINT "money_win_benchmarks_scope_check", ADD CONSTRAINT "money_win_benchmarks_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$') NOT VALID;--> statement-breakpoint
 ALTER TABLE "money_person_cycles" VALIDATE CONSTRAINT "money_person_cycles_campaign_check";--> statement-breakpoint
 ALTER TABLE "money_person_cycles" VALIDATE CONSTRAINT "money_person_cycles_balances_check";--> statement-breakpoint
 ALTER TABLE "money_person_cycles" VALIDATE CONSTRAINT "money_person_cycles_place_check";--> statement-breakpoint
 ALTER TABLE "money_win_benchmarks" VALIDATE CONSTRAINT "money_win_benchmarks_spent_check";--> statement-breakpoint
 ALTER TABLE "money_category_breakdowns" VALIDATE CONSTRAINT "money_category_breakdowns_scope_check";--> statement-breakpoint
-ALTER TABLE "money_win_benchmarks" VALIDATE CONSTRAINT "money_win_benchmarks_scope_check";
+ALTER TABLE "money_win_benchmarks" VALIDATE CONSTRAINT "money_win_benchmarks_scope_check";--> statement-breakpoint
+ALTER TABLE "jurisdictions" ADD COLUMN "budget_basis" text;--> statement-breakpoint
+ALTER TABLE "jurisdictions" ADD CONSTRAINT "jurisdictions_budget_basis_check" CHECK ("budget_basis" in ('census_total_expenditure', 'school_total_expenditure', 'adopted_budget', 'state_report')) NOT VALID;--> statement-breakpoint
+ALTER TABLE "money_seat_cycles" ADD CONSTRAINT "money_seat_cycles_office_id_fkey" FOREIGN KEY ("office_id") REFERENCES "offices"("id");--> statement-breakpoint
+ALTER TABLE "money_seat_cycles" ADD CONSTRAINT "money_seat_cycles_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "people"("id");
