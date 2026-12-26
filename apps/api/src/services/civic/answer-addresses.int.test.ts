@@ -359,6 +359,8 @@ async function world(): Promise<World> {
   await insertOfficeholder(db, {
     officeId: president.id,
     personId: holder.id,
+    // The vote for the next term is still to come, so that they are not running is said.
+    termEnd: '2029-01-20',
     notRunning: true,
     fieldMeta: { not_running: proof('not-running') },
   });
