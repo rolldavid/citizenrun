@@ -312,6 +312,7 @@ describe('the command line', () => {
         'money-bundle',
         'money-lobbying',
         'money-window',
+        'money-ftm-archive',
         'money-state-due',
         'money-spending-purposes',
         'money-exports pull',
