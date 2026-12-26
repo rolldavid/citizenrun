@@ -75,6 +75,9 @@ jobs:
     # The schedule has no inputs, so it always runs the existing steps.
     if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     environment: staging
     timeout-minutes: 30
     env:
@@ -92,6 +95,9 @@ jobs:
       - run: pnpm run pipeline owner-saves load --from bucket
       # The snapshot still reports when the load fails; the job fails either way.
       - if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: pnpm run pipeline ops-snapshot
 
   # Two coverage reports compared per state and office level (D-1005). Dispatch only; the report

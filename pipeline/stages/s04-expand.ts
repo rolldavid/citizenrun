@@ -625,6 +625,13 @@ async function applyCharters(
     counts.charter_filled = applied.counts.charter_filled;
     counts.charter_powers = applied.counts.charter_powers;
     counts.charter_absent = 0;
+    if (applied.skippedInvalid > 0) {
+      ctx.log.warn('expand.charter_invalid_office', {
+        state,
+        source: 'charters',
+        skippedInvalid: applied.skippedInvalid,
+      });
+    }
   }
   const localFacts = await loadStageRows(ctx, 's09-local', state, 'facts', FactSchema);
   if (localFacts !== null && localFacts.length > 0) {
@@ -633,6 +640,13 @@ async function applyCharters(
       offices: current.offices,
       officeRefs: current.officeRefs,
     });
+    if (bodyGraduated.skippedInvalid > 0) {
+      ctx.log.warn('expand.charter_invalid_office', {
+        state,
+        source: 'body_pages',
+        skippedInvalid: bodyGraduated.skippedInvalid,
+      });
+    }
     if (bodyGraduated.replaced > 0) {
       current = {
         ...current,
@@ -1063,6 +1077,12 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         checkedAt: ctx.now.toISOString(),
         electedMayorUnits,
       });
+      if (boardSized.skippedInvalid > 0) {
+        ctx.log.warn('expand.board_size_invalid_office', {
+          state,
+          skippedInvalid: boardSized.skippedInvalid,
+        });
+      }
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.removed === 0
           ? chartered.output

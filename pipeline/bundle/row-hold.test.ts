@@ -6,6 +6,7 @@ import {
   ROW_HOLD_MAX_COUNT,
   ROW_HOLD_MAX_RATIO,
   exceedsRowHoldThreshold,
+  filterValidBundleRows,
   holdInvalidStateRows,
   withoutOffices,
 } from './row-hold.ts';
@@ -86,6 +87,55 @@ describe('row-level holdback', () => {
     const result = holdInvalidStateRows('ZZ', input, input);
     expect(result.heldRows).toHaveLength(21);
     expect(result.exceededFiles).toEqual(['offices']);
+  });
+
+  it('restores a valid row from the last accepted edition when pre-merge is also invalid, while refusing expired holders', () => {
+    const broken = { ...office('zz-city-council'), seats: 0 };
+    const acceptedOffice = office('zz-city-council', { seats: 5 });
+    const expiredHolder = holder('zz-city-council', 'person:old', {
+      term_end: '2026-11-30',
+    });
+    const brokenHolder = { ...expiredHolder, person_key: '' };
+
+    const result = holdInvalidStateRows(
+      'ZZ',
+      rowsWith({ offices: [broken], officeholders: [brokenHolder] }),
+      rowsWith({ offices: [broken], officeholders: [brokenHolder] }),
+      [],
+      {
+        acceptedRows: rowsWith({ offices: [acceptedOffice], officeholders: [expiredHolder] }),
+        today: '2026-12-26',
+      },
+    );
+    // Accepted office is restored so the loader never retires an existing office.
+    expect(result.rows.offices).toHaveLength(1);
+    expect(result.rows.offices[0]?.seats).toBe(5);
+    // Expired accepted holder is NOT brought back.
+    expect(result.rows.officeholders).toEqual([]);
+    expect(result.heldRows.map((h) => h.file)).toEqual(['offices', 'officeholders']);
+  });
+
+  it('holds back a single invalid row in filterValidBundleRows and keeps accepted fallback when clean', () => {
+    const bad = { ...office('zz-bad'), seats: 0 };
+    const good = office('zz-good');
+    const acceptedBad = office('zz-bad', { seats: 3 });
+
+    const withAccepted = filterValidBundleRows('offices', [bad, good], BOfficeSchema, {
+      state: 'ZZ',
+      accepted: [acceptedBad],
+    });
+    expect(withAccepted.heldRows).toHaveLength(1);
+    expect(withAccepted.heldRows[0]?.source_key).toBe('zz-bad');
+    expect(withAccepted.rows.map((o) => [o.source_key, o.seats])).toEqual([
+      ['zz-bad', 3],
+      ['zz-good', 1],
+    ]);
+
+    const withoutAccepted = filterValidBundleRows('offices', [bad, good], BOfficeSchema, {
+      state: 'ZZ',
+    });
+    expect(withoutAccepted.heldRows).toHaveLength(1);
+    expect(withoutAccepted.rows.map((o) => o.source_key)).toEqual(['zz-good']);
   });
 
   it('leaves an office out with every row that depends on it and keeps its people', () => {

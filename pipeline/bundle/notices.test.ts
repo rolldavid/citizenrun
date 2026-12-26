@@ -772,4 +772,19 @@ describe('settleDeadlineNotices', () => {
       }),
     ]);
   });
+
+  it('preserves a law-derived petition window when a scraped notice would make the track implausible', () => {
+    const petitionTrack = computed(GENERAL, {
+      opens_on: null,
+      closes_on: null,
+      petition_opens: '2026-06-01',
+      petition_due: '2026-08-01',
+    });
+    const out = settle({
+      tracks: [petitionTrack],
+      notices: [notice({ field: 'filing_closes', value: '2026-11-10' })],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual(petitionTrack);
+    expect(out.counts['rule_implausible']).toBe(1);
+  });
 });

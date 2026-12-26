@@ -1268,6 +1268,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       }
     }
     const body = Readable.from(counting(), { objectMode: false });
+    const setCookies = response.headers.getSetCookie();
     const meta: StreamMeta = {
       status,
       contentType: response.headers.get('content-type'),
@@ -1275,6 +1276,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       lastModified: response.headers.get('last-modified'),
       contentRange: response.headers.get('content-range'),
       contentLength: nonNegativeInt(response.headers.get('content-length')),
+      ...(setCookies.length > 0 ? { setCookies } : {}),
     };
     const stop = () => {
       ended = true;
@@ -1332,6 +1334,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     let method = req.method ?? 'GET';
     let body = req.body;
     let extraHeaders: Readonly<Record<string, string>> = req.headers ?? {};
+    let sessionCookie = req.sessionCookie;
+    if (sessionCookie !== undefined && /[\r\n]/u.test(sessionCookie)) {
+      throw new FetchRequestError('sessionCookie must not contain line breaks');
+    }
     // Election-night hosts this request has already been let through to: a redirect hop or a
     // retry of the same request keeps going (D-945).
     const paced = new Set<string>();
@@ -1473,6 +1479,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       }
       if (conditional !== undefined && conditional.lastModified !== null) {
         headers['If-Modified-Since'] = conditional.lastModified;
+      }
+      if (sessionCookie !== undefined && sessionCookie !== '') {
+        headers['Cookie'] = sessionCookie;
       }
       Object.assign(headers, baseHeaders());
 
@@ -1620,7 +1629,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             method = method === 'HEAD' ? 'HEAD' : 'GET';
             body = undefined;
           }
-          extraHeaders = headersForRedirect(extraHeaders, host, next.hostname.toLowerCase());
+          const nextHost = next.hostname.toLowerCase();
+          extraHeaders = headersForRedirect(extraHeaders, host, nextHost);
+          if (nextHost !== host) {
+            sessionCookie = undefined;
+          }
           target = { url: next, upgraded };
           continue;
         }

@@ -12,6 +12,7 @@ import { z } from 'zod';
 import {
   BucketJsonError,
   RECORDS_PREFIXES,
+  bucketKeys,
   recordsStateKey,
   selectionKey,
   versionMapKey,
@@ -53,6 +54,7 @@ import type {
   OwnSiteRows,
   RosterMember,
 } from './daily/parsers/index.ts';
+import { applySessionHandover } from './daily/parsers/incoming-members.ts';
 import { loadPresidingOfficers, presidingAliasesForState } from './daily/presiding.ts';
 import type { PresidingOfficerEntry } from './daily/presiding.ts';
 import { parseVoteHistory, rollCallsFrom, voteHistoryUrl } from './daily/parsers/nc-votes.ts';
@@ -2510,24 +2512,68 @@ function memoryTables(rows: ReadonlyMap<DumpTableName, readonly DumpRow[]>): Dum
   };
 }
 
-/** The context's tables with the own site's vote rows, and a person row for each voter. */
-function ownSiteTables(context: OwnSiteContextFile, own: OwnSiteRows): DumpTables {
+/** The context's tables with the own site's vote rows, and a person + membership row for each voter. */
+function ownSiteTables(
+  context: OwnSiteContextFile,
+  own: OwnSiteRows,
+  incomingRoster: readonly RosterMember[] = [],
+): DumpTables {
   const rows = new Map<DumpTableName, readonly DumpRow[]>();
   for (const spec of DUMP_TABLES) rows.set(spec.table, context.tables[spec.table] ?? []);
   rows.set('opencivicdata_voteevent', own.opencivicdata_voteevent);
   rows.set('opencivicdata_votecount', own.opencivicdata_votecount);
   rows.set('opencivicdata_personvote', own.opencivicdata_personvote);
   rows.set('opencivicdata_votesource', own.opencivicdata_votesource);
+  const incomingByPerson = new Map(incomingRoster.map((member) => [member.personId, member]));
   const persons = new Set((context.tables['opencivicdata_person'] ?? []).map((row) => row['id']));
-  const extra: DumpRow[] = [];
+  const extraPersons: DumpRow[] = [];
+  const extraMemberships: DumpRow[] = [];
+  const seenMemberships = new Set(
+    (context.tables['opencivicdata_membership'] ?? []).map(
+      (row) =>
+        `${row['person_id'] ?? ''}|${row['organization_id'] ?? ''}|${row['start_date'] ?? ''}`,
+    ),
+  );
   for (const vote of own.opencivicdata_personvote) {
     const id = vote['voter_id'] ?? null;
-    if (id !== null && !persons.has(id)) {
+    if (id === null) continue;
+    const incoming = incomingByPerson.get(id);
+    if (!persons.has(id)) {
       persons.add(id);
-      extra.push({ id });
+      extraPersons.push(
+        incoming === undefined
+          ? { id }
+          : {
+              id,
+              name: incoming.name,
+              given_name: incoming.givenName ?? null,
+              family_name: incoming.familyName ?? null,
+            },
+      );
+    }
+    if (incoming?.orgId) {
+      const mKey = `${id}|${incoming.orgId}|${incoming.start ?? ''}`;
+      if (!seenMemberships.has(mKey)) {
+        seenMemberships.add(mKey);
+        extraMemberships.push({
+          person_id: id,
+          organization_id: incoming.orgId,
+          start_date: incoming.start ?? null,
+          end_date: incoming.end ?? null,
+        });
+      }
     }
   }
-  rows.set('opencivicdata_person', [...(context.tables['opencivicdata_person'] ?? []), ...extra]);
+  rows.set('opencivicdata_person', [
+    ...(context.tables['opencivicdata_person'] ?? []),
+    ...extraPersons,
+  ]);
+  if (extraMemberships.length > 0) {
+    rows.set('opencivicdata_membership', [
+      ...(context.tables['opencivicdata_membership'] ?? []),
+      ...extraMemberships,
+    ]);
+  }
   return memoryTables(rows);
 }
 
@@ -2539,19 +2585,22 @@ export function ownSiteBase(
     readonly aliases?: readonly AliasEntry[];
     readonly presiding?: readonly PresidingOfficerEntry[];
     readonly roster?: readonly RosterMember[];
+    readonly completeChambers?: ReadonlySet<string>;
+    readonly turnoverStartByOrg?: ReadonlyMap<string, string>;
+    readonly dailySessions?: readonly DailyRecordsFile['openstates']['sessions'][number][];
   } = {},
 ): Omit<OwnSiteContext, 'url'> {
-  const memberships = new Map<string, RawMembership[]>();
+  const dumpMemberships = new Map<string, RawMembership[]>();
   for (const row of context.tables['opencivicdata_membership'] ?? []) {
     const person = row['person_id'];
     if (!nonEmpty(person)) continue;
-    const list = memberships.get(person) ?? [];
+    const list = dumpMemberships.get(person) ?? [];
     list.push({
       orgId: row['organization_id'] ?? '',
       start: row['start_date'] ?? null,
       end: row['end_date'] ?? null,
     });
-    memberships.set(person, list);
+    dumpMemberships.set(person, list);
   }
   const bills = new Map<string, string>();
   for (const row of context.tables['opencivicdata_bill'] ?? []) {
@@ -2562,34 +2611,262 @@ export function ownSiteBase(
       bills.set(billKey(session, identifier), id);
     }
   }
-  const roster: RosterMember[] = [];
+  const dumpRoster: RosterMember[] = [];
   for (const row of context.tables['opencivicdata_person'] ?? []) {
     const personId = row['id'];
     const name = row['name'];
     if (!nonEmpty(personId) || !nonEmpty(name)) continue;
-    roster.push({
+    dumpRoster.push({
       personId,
       name,
       givenName: row['given_name'] ?? null,
       familyName: row['family_name'] ?? null,
     });
   }
+  const handover = applySessionHandover({
+    memberships: dumpMemberships,
+    dumpRoster,
+    incomingRoster: opts.roster ?? [],
+    ...(opts.completeChambers === undefined ? {} : { completeChambers: opts.completeChambers }),
+    ...(opts.turnoverStartByOrg === undefined
+      ? {}
+      : { turnoverStartByOrg: opts.turnoverStartByOrg }),
+  });
   const combinedAliases: AliasEntry[] = [
     ...(opts.aliases ?? []),
     ...presidingAliasesForState(opts.presiding ?? [], context.state, context.chambers),
   ];
+  // Ensure new sessions configured in `data/records/daily/<st>.yaml` are available even before
+  // they appear in the monthly Open States dump.
+  const sessions = [...context.sessions];
+  const seenIdentifiers = new Set(sessions.map((s) => s.identifier));
+  for (const configured of opts.dailySessions ?? []) {
+    if (seenIdentifiers.has(configured.id)) continue;
+    seenIdentifiers.add(configured.id);
+    sessions.push({
+      id: `session:${context.state}:${configured.id}`,
+      identifier: configured.id,
+      start: configured.start,
+      end: configured.end,
+    });
+  }
   return {
     chambers: context.chambers,
-    sessions: context.sessions,
+    sessions,
     bills,
     names: new NameIndex({
       dumpLinks: context.names,
       aliases: combinedAliases,
-      memberships,
-      roster: [...roster, ...(opts.roster ?? [])],
+      memberships: handover.memberships,
+      roster: handover.roster,
     }),
     from,
   };
+}
+
+export type StateLegislativeHandover = {
+  readonly roster: readonly RosterMember[];
+  readonly completeChambers: ReadonlySet<string>;
+  readonly turnoverStartByOrg: ReadonlyMap<string, string>;
+};
+
+const KnownOfficeRowSchema = z.looseObject({
+  source_key: z.string(),
+  office_type_id: z.string(),
+  district_key: z.string().optional(),
+});
+
+const KnownPersonRowSchema = z.looseObject({
+  source_key: z.string(),
+  name: z.string(),
+  first_name: z.string().nullable().optional(),
+  last_name: z.string().nullable().optional(),
+  party: z.string().nullable().optional(),
+});
+
+const KnownHolderRowSchema = z.looseObject({
+  office_key: z.string(),
+  person_key: z.string(),
+  since: z.string().nullable().optional(),
+  term_end: z.string().nullable().optional(),
+  term_ended_on: z.string().nullable().optional(),
+});
+
+function chamberOrgForOfficeType(
+  officeTypeId: string,
+  chambers: Readonly<Record<string, string>>,
+): string | null {
+  if (officeTypeId === 'state-senate') {
+    for (const [bodyKey, orgId] of Object.entries(chambers)) {
+      if (bodyKey.endsWith('-senate')) return orgId;
+    }
+    return null;
+  }
+  if (officeTypeId === 'state-house') {
+    for (const [bodyKey, orgId] of Object.entries(chambers)) {
+      if (!bodyKey.endsWith('-senate')) return orgId;
+    }
+    return null;
+  }
+  return null;
+}
+
+function districtCodeOf(districtKey: string | undefined): string | null {
+  if (districtKey === undefined || districtKey === '') return null;
+  const last = districtKey.split(':').at(-1)?.trim() ?? '';
+  if (last === '') return null;
+  const numeric = /^0*(\d+)$/u.exec(last)?.[1];
+  return numeric ?? last;
+}
+
+/**
+ * Loads the state's newly seated legislative roster from `stage-out/s02-known/<ST>/` so own-site
+ * roll-call readers (such as WA and NC during January session turnover) link votes to incoming
+ * legislators before the next monthly Open States dump arrives. Fails soft to an empty roster.
+ */
+export async function loadStateLegislativeHandover(
+  ctx: RunContext,
+  state: string,
+  context: OwnSiteContextFile,
+  daily: DailyRecordsFile,
+): Promise<StateLegislativeHandover> {
+  const empty: StateLegislativeHandover = {
+    roster: [],
+    completeChambers: new Set(),
+    turnoverStartByOrg: new Map(),
+  };
+  const [officesBytes, peopleBytes, holdersBytes] = await Promise.all([
+    ctx.bucket.getBytes(bucketKeys.stageOut('s02-known', state, 'offices.ndjson.gz')),
+    ctx.bucket.getBytes(bucketKeys.stageOut('s02-known', state, 'people.ndjson.gz')),
+    ctx.bucket.getBytes(bucketKeys.stageOut('s02-known', state, 'officeholders.ndjson.gz')),
+  ]);
+  if (officesBytes === null || peopleBytes === null || holdersBytes === null) {
+    return empty;
+  }
+  try {
+    const officeInfo = new Map<string, { orgId: string; district: string | null }>();
+    for await (const row of readNdjsonGz(
+      Readable.from([Buffer.from(officesBytes)]),
+      KnownOfficeRowSchema,
+    )) {
+      const orgId = chamberOrgForOfficeType(row.office_type_id, context.chambers);
+      if (orgId === null) continue;
+      officeInfo.set(row.source_key, { orgId, district: districtCodeOf(row.district_key) });
+    }
+    if (officeInfo.size === 0) return empty;
+
+    const peopleByKey = new Map<string, z.infer<typeof KnownPersonRowSchema>>();
+    for await (const row of readNdjsonGz(
+      Readable.from([Buffer.from(peopleBytes)]),
+      KnownPersonRowSchema,
+    )) {
+      if (row.source_key.startsWith('openstates:')) {
+        peopleByKey.set(row.source_key, row);
+      }
+    }
+
+    // Newest session starting on or before today anchors session turnover for open-ended dump roles.
+    const latestStartedSession = [...daily.openstates.sessions]
+      .filter((s) => s.start <= ctx.today)
+      .sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : 0))[0];
+
+    const candidates: {
+      readonly officeKey: string;
+      readonly orgId: string;
+      readonly district: string | null;
+      readonly personId: string;
+      readonly name: string;
+      readonly givenName: string | null;
+      readonly familyName: string | null;
+      readonly party: string | null;
+      readonly start: string | null;
+      readonly passedEnd: string | null;
+    }[] = [];
+    const activePersonsByOffice = new Map<string, Set<string>>();
+
+    for await (const holder of readNdjsonGz(
+      Readable.from([Buffer.from(holdersBytes)]),
+      KnownHolderRowSchema,
+    )) {
+      const office = officeInfo.get(holder.office_key);
+      const person = peopleByKey.get(holder.person_key);
+      if (office === undefined || person === undefined) continue;
+      const personId = holder.person_key.slice('openstates:'.length);
+      const start = holder.since ?? latestStartedSession?.start ?? null;
+      const termEndedOn =
+        holder.term_ended_on !== undefined &&
+        holder.term_ended_on !== null &&
+        holder.term_ended_on !== ''
+          ? holder.term_ended_on
+          : null;
+      const termEnd =
+        holder.term_end !== undefined && holder.term_end !== null && holder.term_end !== ''
+          ? holder.term_end
+          : null;
+      const passedEnd = termEndedOn ?? (termEnd !== null && termEnd < ctx.today ? termEnd : null);
+      if (passedEnd === null) {
+        const set = activePersonsByOffice.get(holder.office_key) ?? new Set<string>();
+        set.add(personId);
+        activePersonsByOffice.set(holder.office_key, set);
+      }
+      candidates.push({
+        officeKey: holder.office_key,
+        orgId: office.orgId,
+        district: office.district,
+        personId,
+        name: person.name,
+        givenName: person.first_name ?? null,
+        familyName: person.last_name ?? null,
+        party: person.party ?? null,
+        start,
+        passedEnd,
+      });
+    }
+
+    const roster: RosterMember[] = [];
+    const activeCountByOrg = new Map<string, number>();
+    const turnoverStartByOrg = new Map<string, string>();
+
+    for (const row of candidates) {
+      // A turnover hold keeps the prior term end date on a sitting member for 60 days.
+      // Cut a member off only when another person actively holds the seat; never treat a passed
+      // term end date or hold mark alone as departure.
+      const activeOnSeat = activePersonsByOffice.get(row.officeKey);
+      const replacedByOther =
+        row.passedEnd !== null &&
+        activeOnSeat !== undefined &&
+        [...activeOnSeat].some((otherId) => otherId !== row.personId);
+      const end = replacedByOther ? row.passedEnd : null;
+      roster.push({
+        personId: row.personId,
+        orgId: row.orgId,
+        name: row.name,
+        givenName: row.givenName,
+        familyName: row.familyName,
+        district: row.district,
+        party: row.party,
+        start: row.start,
+        end,
+      });
+      if (end === null) {
+        activeCountByOrg.set(row.orgId, (activeCountByOrg.get(row.orgId) ?? 0) + 1);
+      }
+      if (latestStartedSession !== undefined) {
+        turnoverStartByOrg.set(row.orgId, latestStartedSession.start);
+      }
+    }
+
+    // Mark a chamber complete only when the known stage provides a substantial sitting cohort
+    // (>= 10 members), preventing a partial/empty read from capping existing dump memberships.
+    const completeChambers = new Set<string>();
+    for (const [orgId, count] of activeCountByOrg.entries()) {
+      if (count >= 10) completeChambers.add(orgId);
+    }
+    return { roster, completeChambers, turnoverStartByOrg };
+  } catch (error) {
+    if (error instanceof NdjsonLineError) return empty;
+    throw error;
+  }
 }
 
 // --- Reading a legislature's own site ---
@@ -2805,6 +3082,8 @@ export type OpenstatesDailyDeps = {
   readonly aliases?: ReadonlyMap<string, RecordsAliasesFile>;
   /** Presiding-officer table; `data/records/presiding.yaml` when absent. */
   readonly presiding?: readonly PresidingOfficerEntry[];
+  /** Newly seated legislative handover roster; `loadStateLegislativeHandover` when absent. */
+  readonly incomingRoster?: typeof loadStateLegislativeHandover;
 };
 
 /** The rows a day's tables give, built by steps 3 to 10 exactly as the monthly run builds them. */
@@ -2892,12 +3171,25 @@ export async function runOpenstatesDaily(
     } else {
       const stateAliases = (deps.aliases ?? loadRecordsFiles(repoRoot()).aliases).get(state) ?? [];
       const presiding = deps.presiding ?? loadPresidingOfficers(repoRoot());
+      const handover = await (deps.incomingRoster ?? loadStateLegislativeHandover)(
+        ctx,
+        state,
+        context,
+        daily,
+      );
       const cursor = await readOwnSiteCursor(ctx);
       const from = cursor.states[state]?.through ?? dayBefore(ctx.today, OWN_SITE_FIRST_DAYS);
       const read = new OwnSiteRead(ctx, parser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
       await OWN_SITE_READERS[parserId]({
         read,
-        base: ownSiteBase(context, from, { aliases: stateAliases, presiding }),
+        base: ownSiteBase(context, from, {
+          aliases: stateAliases,
+          presiding,
+          roster: handover.roster,
+          completeChambers: handover.completeChambers,
+          turnoverStartByOrg: handover.turnoverStartByOrg,
+          dailySessions: daily.openstates.sessions,
+        }),
         daily,
         from,
         today: ctx.today,
@@ -2917,7 +3209,7 @@ export async function runOpenstatesDaily(
         const through = read.complete ? ctx.today : from;
         runs.push({
           source: parserId,
-          tables: ownSiteTables(context, read.rows),
+          tables: ownSiteTables(context, read.rows, handover.roster),
           heldBackIds: read.heldBackIds,
           commit: async () => {
             const current = await readOwnSiteCursor(ctx);

@@ -1,0 +1,526 @@
+# Volatile official pages and county election-board result files archived under
+# `raw/year-end/<ST>/<date>/<entry>/` (separate from `data/snapshot-sources.yaml` and outside
+# the 400-day `raw/filings/` cleanup window). Each URL gets a deterministic hash part id and a
+# `.meta.json` sidecar so `.json` bodies never overwrite their sidecar.
+
+- entry: nm-governor-orders
+  state: NM
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.governor.state.nm.us/about-the-governor/executive-orders/
+      - https://www.governor.state.nm.us/about-the-governor/executive-orders-archive/
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 300
+
+- entry: fl-governor-orders
+  state: FL
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=0
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=1
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=2
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=3
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=4
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=5
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=6
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=7
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=8
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=9
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=10
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=11
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=12
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=13
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=14
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=15
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=16
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=17
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=18
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=19
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=20
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=21
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=22
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=23
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=24
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=25
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=26
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=27
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=28
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=29
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=30
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=31
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=32
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=33
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=34
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=35
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=36
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=37
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=38
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=39
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=40
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=41
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=42
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=43
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=44
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=45
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=46
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=47
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=48
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=49
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=50
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=51
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=52
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=53
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=54
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=55
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=56
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=57
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=58
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=59
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=60
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=61
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=62
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=63
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=64
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=65
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=66
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=67
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=68
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=69
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=70
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=71
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=72
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=73
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=74
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=75
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=76
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=77
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=78
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=79
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=80
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=81
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=82
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=83
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=84
+      - https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=85
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 300
+
+- entry: sc-governor-orders
+  state: SC
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://governor.sc.gov/executive-branch/executive-orders
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 300
+
+- entry: al-governor-orders
+  state: AL
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://governor.alabama.gov/newsroom/category/executive-orders/
+      - https://governor.alabama.gov/newsroom/category/executive-orders/page/2/
+      - https://governor.alabama.gov/newsroom/category/executive-orders/page/3/
+      - https://governor.alabama.gov/newsroom/category/executive-orders/page/4/
+      - https://governor.alabama.gov/newsroom/category/executive-orders/page/5/
+    follow: 'governor\.alabama\.gov/newsroom/20\d{2}/'
+    max_follow: 100
+
+- entry: nv-governor-orders
+  state: NV
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://gov.nv.gov/executive-actions/executive-orders/2023-executive-orders/
+      - https://gov.nv.gov/executive-actions/executive-orders/2024-executive-orders/
+      - https://gov.nv.gov/executive-actions/executive-orders/2025-executive-orders/
+      - https://gov.nv.gov/executive-actions/executive-orders/2026-executive-orders/
+    follow: 'executive-order'
+    max_follow: 100
+
+- entry: ga-governor-orders
+  state: GA
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://gov.georgia.gov/executive-action/executive-orders/2019-executive-orders
+      - https://gov.georgia.gov/executive-action/executive-orders/2020-executive-orders
+      - https://gov.georgia.gov/executive-action/executive-orders/2020-executive-orders?page=1
+      - https://gov.georgia.gov/executive-action/executive-orders/2021-executive-orders
+      - https://gov.georgia.gov/executive-action/executive-orders/2021-executive-orders?page=1
+      - https://gov.georgia.gov/executive-action/executive-orders/2022
+      - https://gov.georgia.gov/executive-action/executive-orders/2023
+      - https://gov.georgia.gov/executive-action/executive-orders/2023?page=1
+      - https://gov.georgia.gov/executive-action/executive-orders/2024
+      - https://gov.georgia.gov/executive-action/executive-orders/2024?page=1
+      - https://gov.georgia.gov/executive-action/executive-orders/2025
+      - https://gov.georgia.gov/executive-action/executive-orders/2026
+      - https://gov.georgia.gov/executive-action/executive-orders/2026?page=1
+    follow: '(?:/document/|\.pdf(?:\?|$))'
+    max_follow: 300
+
+- entry: co-governor-orders
+  state: CO
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.colorado.gov/governor/2019-executive-orders
+      - https://www.colorado.gov/governor/2020-executive-orders
+      - https://www.colorado.gov/governor/2021-executive-orders
+      - https://www.colorado.gov/governor/2022-executive-orders
+      - https://www.colorado.gov/governor/2023-executive-orders
+      - https://www.colorado.gov/governor/2024-executive-orders
+      - https://www.colorado.gov/governor/2025-executive-orders
+      - https://www.colorado.gov/governor/2026-executive-orders
+
+- entry: ca-governor-orders
+  state: CA
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.gov.ca.gov/wp-json/wp/v2/posts?categories=27&per_page=100&_fields=id,date,title,link&page=1
+      - https://www.gov.ca.gov/wp-json/wp/v2/posts?categories=27&per_page=100&_fields=id,date,title,link&page=2
+
+- entry: me-governor-orders
+  state: ME
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.maine.gov/governor/mills/official_documents
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 100
+
+- entry: il-pollresults
+  state: IL
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://il-bond.pollresults.net/Home/ElectionData
+      - https://il-boone.pollresults.net/Home/ElectionData
+      - https://il-bureau.pollresults.net/Home/ElectionData
+      - https://il-carroll.pollresults.net/Home/ElectionData
+      - https://il-christian.pollresults.net/Home/ElectionData
+      - https://il-clark.pollresults.net/Home/ElectionData
+      - https://il-clay.pollresults.net/Home/ElectionData
+      - https://il-coles.pollresults.net/Home/ElectionData
+      - https://il-crawford.pollresults.net/Home/ElectionData
+      - https://il-dewitt.pollresults.net/Home/ElectionData
+      - https://il-douglas.pollresults.net/Home/ElectionData
+      - https://il-edgar.pollresults.net/Home/ElectionData
+      - https://il-ford.pollresults.net/Home/ElectionData
+      - https://il-hardin.pollresults.net/Home/ElectionData
+      - https://il-kankakee.pollresults.net/Home/ElectionData
+      - https://il-lee.pollresults.net/Home/ElectionData
+      - https://il-livingston.pollresults.net/Home/ElectionData
+      - https://il-logan.pollresults.net/Home/ElectionData
+      - https://il-macon.pollresults.net/Home/ElectionData
+      - https://il-macoupin.pollresults.net/Home/ElectionData
+      - https://il-marshall.pollresults.net/Home/ElectionData
+      - https://il-mason.pollresults.net/Home/ElectionData
+      - https://il-mercer.pollresults.net/Home/ElectionData
+      - https://il-montgomery.pollresults.net/Home/ElectionData
+      - https://il-moultrie.pollresults.net/Home/ElectionData
+      - https://il-ogle.pollresults.net/Home/ElectionData
+      - https://il-piatt.pollresults.net/Home/ElectionData
+      - https://il-putnam.pollresults.net/Home/ElectionData
+      - https://il-shelby.pollresults.net/Home/ElectionData
+      - https://il-stephenson.pollresults.net/Home/ElectionData
+      - https://il-tazewell.pollresults.net/Home/ElectionData
+      - https://il-vermilion.pollresults.net/Home/ElectionData
+      - https://il-whiteside.pollresults.net/Home/ElectionData
+
+- entry: il-fixed-pages
+  state: IL
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.elections.schuyler.il.us/results-2.pdf
+      - https://www.woodfordcountyelections.com/results.html
+
+- entry: mt-county-results
+  state: MT
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=01&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=02&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=03&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=04&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=05&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=06&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=07&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=08&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=09&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=10&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=11&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=12&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=13&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=14&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=15&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=16&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=17&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=18&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=19&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=20&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=21&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=22&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=23&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=24&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=25&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=26&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=27&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=28&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=29&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=30&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=31&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=32&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=33&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=34&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=35&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=36&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=37&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=38&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=39&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=40&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=41&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=42&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=43&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=44&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=45&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=46&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=47&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=48&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=49&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=50&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=51&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=52&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=53&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=54&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=55&map=CTY
+      - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=56&map=CTY
+      - https://electionresults.mt.gov/ResultsExport.aspx
+
+- entry: nv-clark-results
+  state: NV
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://elections.clarkcountynv.gov/electionresultsTV/
+
+- entry: wi-waukesha-results
+  state: WI
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://electionresults.waukeshacounty.gov/contests.aspx?contest=-1
+
+- entry: ak-matsu-results
+  state: AK
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://matsugov.us/data/elections/results.pdf
+
+- entry: tn-fixed-pages
+  state: TN
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.obionvotes.com/electionresults/summary.html
+      - https://www.govoteweakley.gov/uploads/1/5/3/6/153624680/summary_4.pdf
+      - https://www.smithcountyelection.com/upload_results/Smith_ElecSumm_All.htm
+      - https://www.bentoncotnelections.com/unofficial
+      - https://hawkinscountytn.gov/pdfs/elections/election_results.pdf
+
+- entry: mo-lewis-results
+  state: MO
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://lewiscountyvotes.org/current-election-results/
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 20
+
+- entry: us-congress-lists
+  state: US
+  windows:
+    - { from: '2026-12-26', to: '2027-01-06' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://clerk.house.gov/xml/lists/MemberData.xml
+      - https://clerk.house.gov/committee_info/scsoal.pdf
+      - https://www.senate.gov/general/contact_information/senators_cfm.xml
+      - https://pressgallery.house.gov/member-data/casualty-list
+
+- entry: ny-nyc-contest-list
+  state: NY
+  holds_home_addresses: true
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.vote.nyc/page/list-candidates
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 50
+
+- entry: nj-monmouth-candidates
+  state: NJ
+  holds_home_addresses: true
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.monmouthcountyvotes.gov/current-election-candidates-and-questions/
+    follow: '\.pdf(?:\?|$)'
+    max_follow: 50
+
+- entry: ny-petition-files
+  state: NY
+  holds_home_addresses: true
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://elections.erie.gov/pdfs/07.28.26%20Petitions%20Log.pdf
+      - https://elections.erie.gov/pdfs/2026%20Primary%20Candidates%20List%20For%20Web4pm.pdf
+      - https://oneidacountynyvotes.gov/wp-json/wp/v2/media?search=committee
+      - https://ucdems.org/committee-members
+
+- entry: pay-tables
+  state: US
+  windows:
+    - { from: '2026-12-26', to: '2027-01-15' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://open.sd.gov/executive_salaries.aspx
+      - https://www.cga.ct.gov/hr/legislators/salary.asp
+      - https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      - https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+
+- entry: nh-roll-call-files
+  state: NH
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://gc.nh.gov/dynamicdatadump/RollCallSummary.txt
+      - https://gc.nh.gov/dynamicdatadump/RollCallHistory.txt
+      - https://gc.nh.gov/dynamicdatadump/LSRs.txt
+      - https://gc.nh.gov/dynamicdatadump/legislators.txt
+
+# Pennsylvania county November 2025 election-board result files archived before counties overwrite
+# fixed URLs with subsequent election cycles. Excludes primary write-in files.
+- entry: pa-county-results
+  state: PA
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://adamscountypa.gov/getmedia/d25d9b16-1a90-4aac-9313-63d40535b226/Election-Summary-Report-General-2025.pdf
+      - https://www.co.armstrong.pa.us/images/resources/pastelectionresults/2025/2025nov/official/totals.pdf
+      - https://www.beavercountypa.gov/getmedia/322131e1-9ca6-4bf7-9df5-e9034b59d5c1/Municipal-Election-Summary-Results-2025-11-26-25_Official_Final.pdf
+      - https://www.bedfordcountypa.org/Elections/General%20Results%2011.4.25/ElectionSummaryReportRPT.pdf%2011.24.25.pdf
+      - https://www.berkspa.gov/getmedia/5dff5091-5559-4134-959e-fb98c0fbce64/Official-Summary-11-4-2025.pdf
+      - https://www.blaircountypa.gov/getmedia/756b5ef9-4e36-44b7-953c-aa19aa619949/Official-Summary-Results-Report.pdf
+      - https://www.bradfordcountypa.gov/DocumentCenter/View/1560/2025-General-Election-Final-Results
+      - https://butlercountypa.gov/DocumentCenter/View/11066
+      - https://www.cameroncountypa.com/2025%20Municipal%20Election%20Results%20with%20Write%20In%20Names.pdf?t=202511061610180
+      - https://www.carboncountypa.gov/Document%20Center/Service/Elections%20Voter%20Registration/2025%20Nov%204%20Municipal%20General/2025%20Official%20Results.pdf?t=202605191517400
+      - https://centrecountypa.gov/DocumentCenter/View/32743/election-summary
+      - https://www.chesco.org/DocumentCenter/View/81849/CHESTER_2025GENERAL_OFFICIAL_SUMMARY_RESULTS?bidId=
+      - https://www.co.clarion.pa.us/OFFICIAL%20COUNTY%20WIDE.pdf
+      - https://clearfieldcountypa.gov/Archive.aspx?ADID=66835
+      - https://crawfordcountypa.net/wp-content/uploads/2026/02/2025general.pdf
+      - https://records.ccpa.net/Weblink_Public/ElectronicFile.aspx?docid=1869218&dbid=7&repo=County-of-Cumberland-8
+      - https://elections.dauphincounty.gov/?key=40
+      - https://countyofelkpa.gov/wp-content/uploads/2025_GMedia.pdf
+      - https://www.fayettecountypa.org/DocumentCenter/View/6917
+      - https://lfweb.franklincountypa.gov/Election%20Results/WriteInReport.pdf
+      - https://greenecountypa.gov/elections/Default.aspx?PageLayout=SUMMARY&Election=30063
+      - https://www.huntingdoncountypa.gov/getmedia/1254ac94-9d6f-4820-be63-e6d0a4965388/2025-Municipal-Election-Results-1.pdf
+      - https://www.indianacountypa.gov/wp-content/uploads/November-4-2025-official-results-summary-including-write-ins.pdf
+      - https://www.juniatacountypa.gov/DocumentCenter/View/438
+      - https://www.lackawannacounty.org/Document_center/Department/Elections/SUM.CERT.GEN25.pdf
+      - https://electionresults.lancastercountypa.gov/results/public/api/elections/lancaster-county-pa/2025GeneralElection/data
+      - https://lawrencecountypa.gov/getmedia/9e2f9025-6e7c-4384-bc76-d100e4b4b8b6/2025-GENERAL-ELECTION-SUMMARY-OFFICIAL-RESULTS.pdf
+      - https://lebanoncountypa.gov/getmedia/47ec2638-d93c-411d-8b83-b1b2dd104db2/Election-Summary-V8.pdf
+      - https://www.lehighcounty.org/Portals/0/PDF/Voter/Lehigh1stCertWinTop.pdf
+      - https://www.luzernecounty.org/DocumentCenter/View/41992/ElectionSummaryReportRPT
+      - https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/PreviousResults/2025MEOfficial.pdf
+      - https://www.mckeancountypa.gov/GEN25%20Official%20Notice%20of%20Election%20for%20Military%20and%20Overseas%20Voters%20with%20UNOFFICIAL%20CANDIDATE%20LIST.pdf
+      - https://www.mercercountypa.gov/election/Election.Results/2025/GENERAL/Summary.pdf
+      - https://www.mifflincountypa.gov/getmedia/6e47c828-642d-4e05-8945-fc480d482040/2025-General-Municipal-Election-Official-Results-11-4-2025
+      - https://www.monroecountypa.gov/getmedia/f12c5dbd-4ae2-48f9-8466-bce22110f5bd/OFFICIAL_2025_Mun_Election_Write-ins.pdf
+      - https://webapp07.montcopa.org/election/2025UnofficialGeneralElectionSummaryReport.pdf
+      - https://assets.montgomerycountypa.gov/files/CASTING-OF-LOTS---NOV-21---RESULTS-52768.pdf
+      - https://www.montourcounty.gov/getmedia/73669a7c-87f6-4f1f-ae7a-77a848996da0/Official-Election-Summary-04-November-2025.pdf
+      - https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/GE25%20Summary%20Results_2714.pdf
+      - https://www.northumberlandcountypa.gov/htdocs/wp-content/uploads/documents/elections/2025_1104_official/overall.pdf
+      - https://perryco.org/wp-content/uploads/2025/11/11_10-DETAIL-ONLY-Statement-of-Votes-Cast-by-Precincts-for-PA_Perry_2025G_UNOFFICIAL2-255.pdf
+      - https://perryco.org/wp-content/uploads/2025/12/11-4-2025-Official-Accepted-Write-In-Candidates.xlsx
+      - https://schuylkillcountypa.gov/Document_Center/Departments/Election%20Bureau/2025/General/11-25-25%20EMS%20Report%20Official%20with%20Write-Ins.pdf?t=202605131042320
+      - https://www.snydercounty.org/wp-content/uploads/2025/11/Election-Summary-Official-11.24.2025-1.pdf
+      - https://www.sullivancountypa.gov/s/FINAL-Official-Results-Nov-4-2025.pdf
+      - https://www.susqco.com/getmedia/cead5b68-23ce-4adf-a6dc-1428b4662960/2025-General-Certified-Results.pdf
+      - https://www.tiogacountypa.us/getmedia/a2a98777-1857-4acb-bdf8-893bfee9e187/General-Municipal-Nov-4-2025-Official-Results.pdf
+      - https://www.venangocountypa.gov/Documents/Government/Voters%20and%20Elections/Election%20Results%20Archive/2025%20General%20Election%20-%20Official.pdf
+      - https://warrencountypa.gov/DocumentCenter/View/3305/Official-Results-2025-Municipal-Election
+      - https://cms.washingtoncopa.gov/uploads/2025_Municipal_Election_Summary_Official_616372b872.pdf
+      - https://www.waynecountypa.gov/Archive.aspx?ADID=371
+      - https://wyomingcountypa.gov/wp-content/uploads/2025-Municipal-Totals-v2.pdf
+
+- entry: pa-philadelphia-board-workers
+  state: PA
+  holds_home_addresses: true
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://vote.phila.gov/voting/current-elected-officials/current-election-board-workers/
+    follow: '\.xlsx?(?:\?|$)'
+    max_follow: 5

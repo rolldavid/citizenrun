@@ -8,10 +8,12 @@ import { Readable } from 'node:stream';
 import {
   BCampaignLinkSchema,
   BCommitteeMembershipSchema,
+  BContactPointSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFilingSchema,
   BFilingTrackSchema,
   BFinanceReportDeadlineSchema,
@@ -33,10 +35,12 @@ import {
 import type {
   BCampaignLink,
   BCommitteeMembership,
+  BContactPoint,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
   BElection,
+  BElectorContest,
   BFiling,
   BFilingTrack,
   BFinanceReportDeadline,
@@ -57,7 +61,7 @@ import { z } from 'zod';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
-import type { RunContext } from '../lib/runner.ts';
+import type { RunContext, StageId } from '../lib/runner.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { AssetRow } from './inputs.ts';
@@ -199,7 +203,8 @@ type StateTableName =
   | 'committee_memberships'
   | 'people'
   | 'person_aliases'
-  | 'campaign_links';
+  | 'campaign_links'
+  | 'contact_points';
 
 const STATE_TABLES: readonly StateTableName[] = [
   'jurisdictions',
@@ -220,6 +225,7 @@ const STATE_TABLES: readonly StateTableName[] = [
   'people',
   'person_aliases',
   'campaign_links',
+  'contact_points',
 ];
 
 type KeyedRow = { readonly source_key: string };
@@ -351,6 +357,19 @@ export function splitEditionByState(
       put('campaign_links', state, row);
     }
   }
+  for (const row of rows.contact_points ?? []) {
+    let state: string | undefined;
+    if (row.owner_kind === 'office') {
+      state = officeState.get(row.owner_key);
+    } else if (row.owner_kind === 'unit') {
+      state = jurisdictionState.get(row.owner_key);
+    } else {
+      const sep = row.owner_key.indexOf('|');
+      const unitKey = sep === -1 ? '' : row.owner_key.slice(0, sep);
+      state = jurisdictionState.get(unitKey);
+    }
+    if (state !== undefined) put('contact_points', state, row);
+  }
 
   return byTable;
 }
@@ -399,6 +418,169 @@ export function applyStateFallbacks(
   return out;
 }
 
+export type AdditiveCarryForward = {
+  readonly state: string;
+  readonly stage: StageId;
+  readonly count: number;
+};
+
+/**
+ * Carries forward rows or enriched fields for held additive/optional stages (`s06-contacts`,
+ * `s07-money`, `s11-lean`, `s07-results`, `s08-campaign-links`, `s05-finance-reports`,
+ * `s12-forms`, `s07-registration`) from the last accepted full edition for the named states,
+ * while leaving all healthy stages and all other states untouched.
+ */
+export function applyAdditiveFallbacks(
+  next: AssembledRows,
+  accepted: AssembledRows,
+  heldByState: ReadonlyMap<string, ReadonlySet<StageId>>,
+): { readonly rows: AssembledRows; readonly carried: readonly AdditiveCarryForward[] } {
+  if (heldByState.size === 0) return { rows: next, carried: [] };
+  const acceptedSplit = splitEditionByState(accepted);
+  const nextSplit = splitEditionByState(next);
+  const out: AssembledRows = { ...next };
+  const carried: AdditiveCarryForward[] = [];
+
+  const officeKeys = new Set(next.offices.map((o) => o.source_key));
+  const electionKeys = new Set(next.elections.map((e) => e.source_key));
+  const personKeys = new Set(next.people.map((p) => p.source_key));
+  const districtKeys = new Set(next.districts.map((d) => d.source_key));
+
+  const statesWithStage = (stage: StageId): string[] =>
+    [...heldByState.entries()]
+      .filter(([, stages]) => stages.has(stage))
+      .map(([state]) => state)
+      .sort(byteOrder);
+
+  const spliceTable = <T extends KeyedRow>(
+    table: StateTableName,
+    stage: StageId,
+    adapt: (row: T) => T | null,
+  ): void => {
+    const affected = statesWithStage(stage);
+    if (affected.length === 0) return;
+    const affectedSet = new Set(affected);
+    const inAffected = new Set<string>();
+    const inOther = new Set<string>();
+    for (const [state, list] of nextSplit.get(table) ?? []) {
+      for (const row of list) {
+        if (affectedSet.has(state)) inAffected.add(row.source_key);
+        else inOther.add(row.source_key);
+      }
+    }
+    const merged = new Map<string, KeyedRow>();
+    for (const state of affected) {
+      let count = 0;
+      for (const raw of (acceptedSplit.get(table)?.get(state) ?? []) as unknown as readonly T[]) {
+        const adapted = adapt(raw);
+        if (adapted !== null) {
+          merged.set(adapted.source_key, adapted);
+          count += 1;
+        }
+      }
+      carried.push({ state, stage, count });
+    }
+    for (const row of (out[table] ?? []) as readonly KeyedRow[]) {
+      if (inOther.has(row.source_key) || !inAffected.has(row.source_key)) {
+        merged.set(row.source_key, row);
+      }
+    }
+    (out as Record<string, unknown>)[table] = [...merged.values()].sort((a, b) =>
+      byteOrder(a.source_key, b.source_key),
+    );
+  };
+
+  spliceTable<BResult>('results', 's07-results', (row) => {
+    if (!officeKeys.has(row.office_key)) return null;
+    if (row.election_key !== null && !electionKeys.has(row.election_key)) {
+      return { ...row, election_key: null };
+    }
+    return row;
+  });
+  spliceTable<BCampaignLink>('campaign_links', 's08-campaign-links', (row) =>
+    personKeys.has(row.subject_key) ? row : null,
+  );
+  spliceTable<BFinanceReportDeadline>(
+    'finance_report_deadlines',
+    's05-finance-reports',
+    (row) => row,
+  );
+  spliceTable<BContactPoint>('contact_points', 's06-contacts', (row) => row);
+  spliceTable<BForm>('forms', 's12-forms', (row) => row);
+  spliceTable<BDistrictRegistration>('district_registrations', 's07-registration', (row) =>
+    districtKeys.has(row.district_key) ? row : null,
+  );
+
+  // s07-money enriches officeholder cash fields rather than owning a separate table.
+  const moneyStates = statesWithStage('s07-money');
+  if (moneyStates.length > 0) {
+    const holderByKey = new Map<string, { state: string; row: BOfficeholder }>();
+    const counts = new Map<string, number>(moneyStates.map((st) => [st, 0]));
+    for (const state of moneyStates) {
+      for (const row of (acceptedSplit.get('officeholders')?.get(state) ??
+        []) as unknown as readonly BOfficeholder[]) {
+        if (row.cash_on_hand_cents !== null) {
+          holderByKey.set(row.source_key, { state, row });
+        }
+      }
+    }
+    out.officeholders = out.officeholders.map((holder) => {
+      if (holder.cash_on_hand_cents !== null) return holder;
+      const prior = holderByKey.get(holder.source_key);
+      if (prior === undefined) return holder;
+      counts.set(prior.state, (counts.get(prior.state) ?? 0) + 1);
+      const cashMeta = prior.row.field_meta['cash_on_hand_cents'];
+      return {
+        ...holder,
+        cash_on_hand_cents: prior.row.cash_on_hand_cents,
+        cash_as_of: prior.row.cash_as_of,
+        cash_source_url: prior.row.cash_source_url,
+        field_meta:
+          cashMeta === undefined
+            ? holder.field_meta
+            : { ...holder.field_meta, cash_on_hand_cents: cashMeta },
+      };
+    });
+    for (const state of moneyStates) {
+      carried.push({ state, stage: 's07-money', count: counts.get(state) ?? 0 });
+    }
+  }
+
+  // s11-lean enriches district lean fields rather than owning a separate table.
+  const leanStates = statesWithStage('s11-lean');
+  if (leanStates.length > 0) {
+    const distByKey = new Map<string, { state: string; row: BDistrict }>();
+    const counts = new Map<string, number>(leanStates.map((st) => [st, 0]));
+    for (const state of leanStates) {
+      for (const row of (acceptedSplit.get('districts')?.get(state) ??
+        []) as unknown as readonly BDistrict[]) {
+        if (row.lean !== null) {
+          distByKey.set(row.source_key, { state, row });
+        }
+      }
+    }
+    out.districts = out.districts.map((dist) => {
+      if (dist.lean !== null) return dist;
+      const prior = distByKey.get(dist.source_key);
+      if (prior === undefined) return dist;
+      counts.set(prior.state, (counts.get(prior.state) ?? 0) + 1);
+      const leanMeta = prior.row.field_meta['lean'];
+      return {
+        ...dist,
+        lean: prior.row.lean,
+        lean_basis: prior.row.lean_basis,
+        field_meta:
+          leanMeta === undefined ? dist.field_meta : { ...dist.field_meta, lean: leanMeta },
+      };
+    });
+    for (const state of leanStates) {
+      carried.push({ state, stage: 's11-lean', count: counts.get(state) ?? 0 });
+    }
+  }
+
+  return { rows: out, carried };
+}
+
 // --- Loading the last accepted full edition from the bucket ---
 
 /**
@@ -423,6 +605,7 @@ export type AcceptedEdition = {
   readonly manifest: BundleManifest;
   readonly rows: AssembledRows;
   readonly filings: readonly BFiling[];
+  readonly electorContests: readonly BElectorContest[];
   readonly geometry: ReadonlyMap<string, readonly BGeometry[]>;
   readonly photoAssets: ReadonlyMap<string, AssetRow>;
 };
@@ -446,8 +629,12 @@ async function readVerifiedBundleRows<T>(
     if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
       return null;
     }
-    for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
-      out.push(row);
+    try {
+      for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
+        out.push(row);
+      }
+    } catch {
+      return null;
     }
   }
   return out;
@@ -476,6 +663,7 @@ export async function readAcceptedEdition(
   }
   const availableStates = new Set(manifest.states);
   for (const state of statesNeeded) {
+    if (state === 'US') continue;
     if (!availableStates.has(state)) {
       return { ok: false, reason: `accepted_missing_state:${state}` };
     }
@@ -525,6 +713,7 @@ export async function readAcceptedEdition(
       BCommitteeMembershipSchema,
       (l) => (rows.committee_memberships = l as BCommitteeMembership[]),
     ],
+    ['contact_points', BContactPointSchema, (l) => (rows.contact_points = l as BContactPoint[])],
   ];
 
   for (const [name, schema, assign] of loaders) {
@@ -540,13 +729,28 @@ export async function readAcceptedEdition(
     BFilingSchema,
   );
   if (filings === null) return { ok: false, reason: 'accepted_file_unverified:filings' };
+  const electorContests = await readVerifiedBundleRows(
+    ctx.bucket,
+    version,
+    manifest,
+    'elector_contests',
+    BElectorContestSchema,
+  );
+  if (electorContests === null) {
+    return { ok: false, reason: 'accepted_file_unverified:elector_contests' };
+  }
 
   const geometry = new Map<string, readonly BGeometry[]>();
   if (manifest.geometry_version !== null) {
-    const geomManifest = await ctx.bucket.getJson(
-      bucketKeys.bundleFile(manifest.geometry_version, MANIFEST_FILE),
-      BundleManifestSchema,
-    );
+    let geomManifest: BundleManifest | null;
+    try {
+      geomManifest = await ctx.bucket.getJson(
+        bucketKeys.bundleFile(manifest.geometry_version, MANIFEST_FILE),
+        BundleManifestSchema,
+      );
+    } catch {
+      return { ok: false, reason: 'accepted_geometry_manifest_unreadable' };
+    }
     if (geomManifest === null) {
       return { ok: false, reason: 'accepted_geometry_manifest_missing' };
     }
@@ -560,8 +764,15 @@ export async function readAcceptedEdition(
         return { ok: false, reason: `accepted_geometry_unverified:${state}` };
       }
       const list: BGeometry[] = [];
-      for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), BGeometrySchema)) {
-        list.push(row);
+      try {
+        for await (const row of readNdjsonGz(
+          Readable.from([Buffer.from(bytes)]),
+          BGeometrySchema,
+        )) {
+          list.push(row);
+        }
+      } catch {
+        return { ok: false, reason: `accepted_geometry_unverified:${state}` };
       }
       geometry.set(state, list);
     }
@@ -583,6 +794,6 @@ export async function readAcceptedEdition(
 
   return {
     ok: true,
-    edition: { version, manifest, rows, filings, geometry, photoAssets },
+    edition: { version, manifest, rows, filings, electorContests, geometry, photoAssets },
   };
 }

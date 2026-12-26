@@ -9,6 +9,7 @@ import {
   OPS_SNAPSHOT_MAX_BYTES,
   OpsSnapshotSchema,
   OwnerSavesIndexSchema,
+  WorkflowJobAlarmsReportSchema,
 } from '@citizenrun/shared';
 import type { BlockerKind, OpsSnapshot, SourceFreshnessRow } from '@citizenrun/shared';
 import { CoverageStatsSchema } from '../bundle/coverage.ts';
@@ -34,7 +35,18 @@ import type { RunContext } from '../lib/runner.ts';
 import { UNREACHABLE_FAILURES, buildBlockers } from './blockers.ts';
 import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
+import { checkFullEditionAge, formatFullEditionAgeAlarm } from './edition-watch.ts';
+import type { FullEditionAgeStatus } from './edition-watch.ts';
+import {
+  DEFAULT_MONITORED_JOBS,
+  WorkflowJobsNotCheckedError,
+  evaluateWorkflowJobAlarms,
+  fetchGitHubWorkflowJobs,
+  toWorkflowJobAlarmsReport,
+} from './job-alarms.ts';
+import type { GitHubActionsFetch, WorkflowJobHealth } from './job-alarms.ts';
 import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
+import type { DailySubmitAlarm } from './schedules.ts';
 
 /** The crawl reports and index files read: the last 8 days (PIPE-ops-snapshot). */
 export const CRAWL_LOOKBACK_DAYS = 8;
@@ -57,6 +69,8 @@ export type OpsSnapshotOptions = {
   readonly repoRoot: string;
   /** The `data/` folder; the repository's by default. */
   readonly dataDir?: string;
+  /** Optional GitHub Actions REST fetch override for job-level alarm checks in tests. */
+  readonly actionsFetch?: GitHubActionsFetch;
 };
 
 export type OpsSnapshotResult = {
@@ -65,6 +79,16 @@ export type OpsSnapshotResult = {
   readonly keys: { readonly dated: string; readonly latest: string };
   /** Blocker candidates that did not fit the schema. */
   readonly skippedBlockers: number;
+  /** Firing workflow job-level alarms evaluated from GitHub Actions runs, if queried. */
+  readonly jobAlarms?: readonly WorkflowJobHealth[];
+  /** Whether workflow job alarms were checked, skipped (no GitHub credentials), or could not be checked. */
+  readonly jobAlarmsStatus?: 'checked' | 'not_checked' | 'skipped';
+  /** Reason workflow job alarms were not checked (e.g. `http_403`), when `jobAlarmsStatus === 'not_checked'`. */
+  readonly jobAlarmsNotCheckedReason?: string | null;
+  /** Daily non-urgent ai-submit freshness check from recent run records. */
+  readonly aiSubmitAlarm?: DailySubmitAlarm;
+  /** 30-hour full-edition write-age watch evaluated against bundles/index/full.json. */
+  readonly fullEditionAlarm?: FullEditionAgeStatus;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -341,9 +365,71 @@ export async function runOpsSnapshot(
       thresholdHours: submitAlarm.thresholdHours,
     });
   }
+  const ghToken = ctx.env.GITHUB_TOKEN?.trim() ?? '';
+  const ghRepo = ctx.env.GITHUB_REPOSITORY?.trim() ?? '';
+  let jobAlarms: readonly WorkflowJobHealth[] = [];
+  let jobAlarmsStatus: 'checked' | 'not_checked' | 'skipped' = 'skipped';
+  let jobAlarmsNotCheckedReason: string | null = null;
+  if ((ghToken !== '' && ghRepo !== '') || opts.actionsFetch !== undefined) {
+    try {
+      const workflows = [...new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow))];
+      const observed = await fetchGitHubWorkflowJobs({
+        repository: ghRepo !== '' ? ghRepo : 'local/repo',
+        token: ghToken !== '' ? ghToken : 'test-token',
+        workflows,
+        now: ctx.now,
+        ...(opts.actionsFetch === undefined ? {} : { fetchImpl: opts.actionsFetch }),
+      });
+      const evaluated = evaluateWorkflowJobAlarms({ jobs: observed, now: ctx.now });
+      jobAlarms = evaluated.alarms;
+      jobAlarmsStatus = 'checked';
+      for (const alarm of evaluated.alarms) {
+        ctx.log.warn('ops_snapshot.job_alarm', {
+          workflow: alarm.workflow,
+          job: alarm.jobName,
+          reason: alarm.reason,
+          lastSuccessAt: alarm.lastSuccessAt,
+          lastAttemptAt: alarm.lastAttemptAt,
+          lastConclusion: alarm.lastConclusion,
+          ageHours: alarm.ageHours,
+          thresholdHours: alarm.thresholdHours,
+        });
+      }
+    } catch (error) {
+      jobAlarms = [];
+      jobAlarmsStatus = 'not_checked';
+      jobAlarmsNotCheckedReason =
+        error instanceof WorkflowJobsNotCheckedError ? error.reason : 'fetch_error';
+      ctx.log.warn('ops_snapshot.job_alarms_not_checked', {
+        reason: jobAlarmsNotCheckedReason,
+        ...(error instanceof WorkflowJobsNotCheckedError
+          ? { workflow: error.workflow, status: error.status }
+          : {}),
+      });
+    }
+  }
+  const fullEditionAlarm = await checkFullEditionAge(ctx.bucket, ctx.now);
+  if (!fullEditionAlarm.ok) {
+    ctx.log.warn('ops_snapshot.full_edition_stale', {
+      version: fullEditionAlarm.version,
+      publishedAt: fullEditionAlarm.publishedAt,
+      ageHours: fullEditionAlarm.ageHours,
+      thresholdHours: fullEditionAlarm.thresholdHours,
+    });
+  }
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
   await ctx.bucket.putJson(keys.dated, snapshot, OpsSnapshotSchema);
   await ctx.bucket.putJson(keys.latest, snapshot, OpsSnapshotSchema);
+  if (jobAlarmsStatus !== 'skipped' || !fullEditionAlarm.ok) {
+    const alarmReport = toWorkflowJobAlarmsReport({
+      generatedAt: ctx.now,
+      status: jobAlarmsStatus,
+      notCheckedReason: jobAlarmsNotCheckedReason,
+      alarms: jobAlarms,
+      fullEditionAlarm,
+    });
+    await ctx.bucket.putJson(bucketKeys.opsJobAlarms(), alarmReport, WorkflowJobAlarmsReportSchema);
+  }
   const byKind = blockerCounts(snapshot);
   ctx.log.info('ops_snapshot.done', {
     schedules: snapshot.schedules.length,
@@ -355,10 +441,23 @@ export async function runOpsSnapshot(
     missingReader: byKind.missing_reader,
     unreachable: byKind.unreachable,
     coverageStates: snapshot.coverage?.states.length ?? null,
+    jobAlarms: jobAlarmsStatus === 'not_checked' ? null : jobAlarms.length,
+    jobAlarmsStatus,
+    fullEditionStale: !fullEditionAlarm.ok,
     bytes,
     dryRun: ctx.bucket.dryRun,
   });
-  return { snapshot, bytes, keys, skippedBlockers };
+  return {
+    snapshot,
+    bytes,
+    keys,
+    skippedBlockers,
+    jobAlarms,
+    jobAlarmsStatus,
+    jobAlarmsNotCheckedReason,
+    aiSubmitAlarm: submitAlarm,
+    fullEditionAlarm,
+  };
 }
 
 function blockerCounts(snapshot: OpsSnapshot): Record<BlockerKind, number> {
@@ -382,5 +481,13 @@ export function snapshotLines(result: OpsSnapshotResult): string[] {
     `coverage states: ${snapshot.coverage === null ? 'not known yet' : String(snapshot.coverage.states.length)}`,
     `owner saves: ${snapshot.owner_saves === null ? 'not known yet' : String(snapshot.owner_saves.saves.length)}`,
     `snapshot: ${String(result.bytes)} bytes`,
+    ...(result.jobAlarmsStatus === 'not_checked'
+      ? ['job alarms: not checked']
+      : result.jobAlarms === undefined || result.jobAlarms.length === 0
+        ? []
+        : [`job alarms: ${String(result.jobAlarms.length)}`]),
+    ...(result.fullEditionAlarm !== undefined && !result.fullEditionAlarm.ok
+      ? [`full edition alarm: ${formatFullEditionAgeAlarm(result.fullEditionAlarm)}`]
+      : []),
   ];
 }

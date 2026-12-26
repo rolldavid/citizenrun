@@ -59,6 +59,11 @@ import {
   runSnapshots,
   snapshotsExitCode,
 } from './crawlers/archiver.ts';
+import {
+  failedYearEndEntries,
+  loadYearEndSaves,
+  runYearEndSaves,
+} from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
 import type { FilingRegistry } from './filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
@@ -356,6 +361,8 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
+import { formatFullEditionAgeAlarm } from './ops/edition-watch.ts';
+import { formatJobAlarm } from './ops/job-alarms.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
@@ -4105,8 +4112,16 @@ const opsSnapshotCommand: Command = {
   async run(ctx, args) {
     const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
     const summaryPath = ctx.env.GITHUB_STEP_SUMMARY;
+    const jobAlarms = result.jobAlarms ?? [];
+    const fullEditionAlarm = result.fullEditionAlarm ?? null;
+    let failed = false;
     if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
-      const report = await deliverySummary(ctx.bucket, result.snapshot);
+      const report = await deliverySummary(ctx.bucket, result.snapshot, {
+        jobAlarms,
+        jobAlarmsNotChecked: result.jobAlarmsStatus === 'not_checked',
+        aiSubmitAlarm: result.aiSubmitAlarm ?? null,
+        fullEditionAlarm,
+      });
       appendFileSync(summaryPath, report.markdown);
       for (const warning of report.warnings)
         console.log('::warning title=Data delivery::' + warning);
@@ -4122,7 +4137,7 @@ const opsSnapshotCommand: Command = {
           console.error(
             '::error title=Office inventory::Could not verify the publication or save the next crawl priorities',
           );
-          return 1;
+          failed = true;
         }
       } else {
         console.log(
@@ -4130,8 +4145,26 @@ const opsSnapshotCommand: Command = {
         );
       }
     }
+    if (result.jobAlarmsStatus === 'not_checked') {
+      console.warn('::warning title=Job alarms::not checked');
+    }
+    for (const alarm of jobAlarms) {
+      console.error('::error title=Job alarm::' + formatJobAlarm(alarm));
+    }
+    if (fullEditionAlarm !== null && !fullEditionAlarm.ok) {
+      console.error(
+        '::error title=Full edition age::' + formatFullEditionAgeAlarm(fullEditionAlarm),
+      );
+    }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
+    }
+    if (
+      failed ||
+      (!args.dryRun &&
+        (jobAlarms.length > 0 || (fullEditionAlarm !== null && !fullEditionAlarm.ok)))
+    ) {
+      return 1;
     }
     return 0;
   },
@@ -6791,6 +6824,58 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     {
+      name: 'year-end-snapshots',
+      usage: 'year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        const entryRaw = args.flags.get('entry');
+        const forceFlag = args.flags.get('force');
+        const allowed = new Set(['entry', 'force']);
+        if (
+          [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+          (forceFlag !== undefined && forceFlag !== SWITCH_ON)
+        ) {
+          console.error(
+            'usage: pnpm run pipeline year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+          );
+          return 2;
+        }
+        const onlyEntries =
+          entryRaw !== undefined && entryRaw !== ''
+            ? entryRaw
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s !== '')
+            : null;
+        const entries = await loadYearEndSaves();
+        const outcomes = await runYearEndSaves(ctx, entries, {
+          states: args.states ?? 'all',
+          onlyEntries,
+          force: forceFlag === SWITCH_ON,
+        });
+        const saved = outcomes.filter((o) => o.result === 'saved').length;
+        const unchanged = outcomes.filter((o) => o.result === 'unchanged').length;
+        const refused = outcomes.filter(
+          (o) => o.result === 'refused' || o.result === 'challenge' || o.result === 'disallowed',
+        ).length;
+        const errors = outcomes.filter((o) => o.result === 'error').length;
+        const failedEntries = failedYearEndEntries(outcomes);
+        ctx.log.info('year_end_snapshots.done', {
+          parts: outcomes.length,
+          saved,
+          unchanged,
+          refused,
+          errors,
+          failedEntries,
+        });
+        if (failedEntries.length > 0) {
+          console.error(`year-end-snapshots failed entries: ${failedEntries.join(', ')}`);
+          return 1;
+        }
+        return 0;
+      },
+    },
+    {
       name: 'reachability',
       usage: 'reachability --states <ST,ST|all> [--out <path>]',
       needsFetcher: () => true,
@@ -6916,7 +7001,7 @@ const OWN_SPENDING = 'own-spending';
 const OWN_SPENDING_ONLY = 'own-spending-only';
 /** `money-raw --notices`: the day's Form 6 and Form 24 notices (D-945); no value. */
 const NOTICES = 'notices';
-/** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
+/** `money-conduits --force` and `year-end-snapshots --force`: bypass reuse/skip guards; no value. */
 const FORCE = 'force';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';

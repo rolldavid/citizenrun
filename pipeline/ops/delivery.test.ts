@@ -325,4 +325,53 @@ describe('daily data delivery', () => {
     ).toBe(false);
     expect(() => filingMatchReceiptKey('../raw')).toThrow();
   });
+
+  it('surfaces firing workflow job alarms in warnings and a Job alarms summary section', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    const report = await deliverySummary(bucket, snapshot, {
+      ...defaultOpts,
+      jobAlarms: [
+        {
+          workflow: 'pipeline-local.yml',
+          jobName: 'local-bodies (TX)',
+          ok: false,
+          reason: 'timed_out',
+          lastSuccessAt: '2026-12-05T04:00:00.000Z',
+          lastAttemptAt: '2026-12-07T07:17:00.000Z',
+          lastConclusion: 'timed_out',
+          ageHours: 54.7,
+          thresholdHours: 26,
+        },
+      ],
+    });
+    expect(
+      report.warnings.some((w) => w.includes('pipeline-local.yml · local-bodies (TX) · timed_out')),
+    ).toBe(true);
+    expect(report.markdown).toContain('### Job alarms');
+    expect(report.markdown).toContain('pipeline-local.yml · local-bodies (TX) · timed_out');
+  });
+
+  it('surfaces a 30-hour full-edition age alarm in warnings and summary markdown', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    const report = await deliverySummary(bucket, snapshot, {
+      ...defaultOpts,
+      fullEditionAlarm: {
+        ok: false,
+        status: 'stale',
+        version: '20261208T200000Z-full',
+        publishedAt: '2026-12-08T20:00:00.000Z',
+        ageHours: 37.5,
+        thresholdHours: 30,
+      },
+    });
+    expect(
+      report.warnings.some((w) =>
+        w.includes('Full edition age alarm · newest written full edition 20261208T200000Z-full'),
+      ),
+    ).toBe(true);
+    expect(report.markdown).toContain('### Full edition watch');
+    expect(report.markdown).toContain('20261208T200000Z-full is 37.5h old (threshold 30h)');
+  });
 });

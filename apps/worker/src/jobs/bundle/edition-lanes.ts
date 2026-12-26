@@ -13,6 +13,9 @@ import { dataBucketClient } from './io.ts';
 /** Hours after its publication within which a changed lane is to be live. */
 export const LANE_LATE_HOURS = 3;
 
+/** Hours since the newest full edition was written before alerting with `no_edition`. */
+export const FULL_EDITION_MAX_AGE_HOURS = 30;
+
 const HOUR_MS = 3_600_000;
 const LANE_ALERT_SECONDS = 86_400; // J-ops.alert: lane_late
 
@@ -163,6 +166,43 @@ export function lateLanes(rows: readonly EditionRow[], now: Date): LateLane[] {
   });
 }
 
+export type FullEditionMissingAlarm = {
+  /** Whole hours since the newest full edition was written (`published_at`). */
+  readonly hours: number;
+  readonly version: string;
+  readonly reason: 'no_edition';
+};
+
+/**
+ * Checks whether the newest written full edition is older than FULL_EDITION_MAX_AGE_HOURS (30h),
+ * measuring from its write timestamp (`published_ms`) rather than load completion time so a slow
+ * load never triggers a false alarm.
+ */
+export function fullEditionAgeAlarm(
+  rows: readonly EditionRow[],
+  now: Date,
+): FullEditionMissingAlarm | null {
+  let newest: EditionRow | null = null;
+  for (const row of rows) {
+    if (row.kind !== 'full') continue;
+    if (
+      newest === null ||
+      row.published_ms > newest.published_ms ||
+      (row.published_ms === newest.published_ms && row.version > newest.version)
+    ) {
+      newest = row;
+    }
+  }
+  if (newest === null) return null;
+  const ageMs = now.getTime() - newest.published_ms;
+  if (ageMs <= FULL_EDITION_MAX_AGE_HOURS * HOUR_MS) return null;
+  return {
+    hours: Math.floor(ageMs / HOUR_MS),
+    version: newest.version,
+    reason: 'no_edition',
+  };
+}
+
 /** Raises `lane_late` for each lane that is behind, once a day for a lane. */
 export async function checkLanes(ctx: JobContext): Promise<void> {
   // index: data_bundles_version_key. The editions from the live one of each kind on; sample versions
@@ -183,7 +223,8 @@ export async function checkLanes(ctx: JobContext): Promise<void> {
         where b.version not like 'sample-%' and (l.version is null or b.version >= l.version)`,
     'objects',
   );
-  for (const { lane, hours, version, reason } of lateLanes(rows, ctx.now())) {
+  const now = ctx.now();
+  for (const { lane, hours, version, reason } of lateLanes(rows, now)) {
     const sent = await ctx.enqueue(
       'ops.alert',
       { kind: 'lane_late', values: { lane, hoursSince: hours, version, reason } },
@@ -192,6 +233,29 @@ export async function checkLanes(ctx: JobContext): Promise<void> {
     // A throttled send returns null: the lane was told of already, so nothing is logged either.
     if (sent !== null) {
       ctx.log.warn('bundle.lane_late', { lane, hours, version, reason });
+    }
+  }
+  const missingFull = fullEditionAgeAlarm(rows, now);
+  if (missingFull !== null) {
+    const sent = await ctx.enqueue(
+      'ops.alert',
+      {
+        kind: 'lane_late',
+        values: {
+          lane: 'full',
+          hoursSince: missingFull.hours,
+          version: missingFull.version,
+          reason: missingFull.reason,
+        },
+      },
+      { throttle: { seconds: LANE_ALERT_SECONDS, key: 'lane_late:full:no_edition' } },
+    );
+    if (sent !== null) {
+      ctx.log.warn('bundle.full_edition_stale', {
+        hours: missingFull.hours,
+        version: missingFull.version,
+        reason: missingFull.reason,
+      });
     }
   }
 }

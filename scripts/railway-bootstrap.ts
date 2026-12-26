@@ -870,8 +870,21 @@ export function reusedStagingValues(
 
 /** Everything step 12 writes to the `production` GitHub Environment, by name (OPS-gh-secrets). */
 export const PRODUCTION_GITHUB_VALUES = {
-  secrets: ['RAILWAY_TOKEN_PRODUCTION', 'DATA_ACCESS_KEY_ID', 'DATA_SECRET_ACCESS_KEY'],
-  variables: ['DATA_BUCKET', 'DATA_ENDPOINT', 'DATA_REGION'],
+  secrets: [
+    'RAILWAY_TOKEN_PRODUCTION',
+    'DATA_ACCESS_KEY_ID',
+    'DATA_SECRET_ACCESS_KEY',
+    'HOME_DATA_ACCESS_KEY_ID',
+    'HOME_DATA_SECRET_ACCESS_KEY',
+  ],
+  variables: [
+    'DATA_BUCKET',
+    'DATA_ENDPOINT',
+    'DATA_REGION',
+    'HOME_DATA_BUCKET',
+    'HOME_DATA_ENDPOINT',
+    'HOME_DATA_REGION',
+  ],
 } as const;
 
 /**
@@ -910,6 +923,19 @@ const DATA_COPIES: readonly {
   { name: 'DATA_REGION', kind: 'variable', value: 'region' },
   { name: 'DATA_ACCESS_KEY_ID', kind: 'secret', value: 'accessKeyId' },
   { name: 'DATA_SECRET_ACCESS_KEY', kind: 'secret', value: 'secretAccessKey' },
+];
+
+/** The staging `data` bucket values step 12 copies into the `production` GitHub Environment. */
+const HOME_DATA_COPIES: readonly {
+  name: string;
+  kind: 'variable' | 'secret';
+  value: keyof BucketCredentials;
+}[] = [
+  { name: 'HOME_DATA_BUCKET', kind: 'variable', value: 'bucket' },
+  { name: 'HOME_DATA_ENDPOINT', kind: 'variable', value: 'endpoint' },
+  { name: 'HOME_DATA_REGION', kind: 'variable', value: 'region' },
+  { name: 'HOME_DATA_ACCESS_KEY_ID', kind: 'secret', value: 'accessKeyId' },
+  { name: 'HOME_DATA_SECRET_ACCESS_KEY', kind: 'secret', value: 'secretAccessKey' },
 ];
 
 /** Fields OPS-check-iac-fields moved out of railway.ts; step 10 sets each with the CLI. */
@@ -2776,6 +2802,56 @@ async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
   return true;
 }
 
+// The staging `data` bucket values into the `production` GitHub Environment so production's
+// reports-pull and promote jobs can read/write the home bucket strictly.
+async function copyHomeDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
+  if (ctx.args.env !== 'production') {
+    return true;
+  }
+  const result = await cli(
+    ctx,
+    'railway',
+    ['bucket', 'credentials', '-b', 'data', '-e', 'staging', '--json'],
+    {
+      mutating: false,
+    },
+  );
+  let credentials: BucketCredentials | null = null;
+  if (!ctx.args.dryRun) {
+    if (result.code !== 0) {
+      out.line('fail', `bucket credentials -b data -e staging: exit ${String(result.code)}`);
+      return false;
+    }
+    credentials = toCredentials(result.stdout);
+    if (credentials === null) {
+      out.line('fail', 'bucket credentials -b data -e staging: unexpected output');
+      return false;
+    }
+  }
+  const allowed: Record<'variable' | 'secret', readonly string[]> = {
+    variable: PRODUCTION_GITHUB_VALUES.variables,
+    secret: PRODUCTION_GITHUB_VALUES.secrets,
+  };
+  const copies = HOME_DATA_COPIES.filter((copy) => allowed[copy.kind].includes(copy.name));
+  for (const copy of copies) {
+    const set = await cli(ctx, 'gh', [copy.kind, 'set', copy.name, '--env', 'production'], {
+      stdin: credentials === null ? '' : credentials[copy.value],
+      mutating: true,
+    });
+    if (set.code !== 0) {
+      out.line('fail', `gh ${copy.kind} set ${copy.name}: exit ${String(set.code)}`);
+      return false;
+    }
+  }
+  const names = copies.map((copy) => copy.name).join(', ');
+  if (ctx.args.dryRun) {
+    out.line('skip', `dry-run: ${names} not set`);
+    return true;
+  }
+  out.line('ok', `${names} set in the GitHub Environment production`);
+  return true;
+}
+
 // The api.data.gov key into staging's GitHub Environment only, never onto Railway (OI-datagov-key).
 async function copyFecKey(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (ctx.args.env !== 'staging') {
@@ -3163,6 +3239,9 @@ async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
     return;
   }
   if (!(await copyDataValues(ctx, out))) {
+    return;
+  }
+  if (!(await copyHomeDataValues(ctx, out))) {
     return;
   }
   await copyFecKey(ctx, out);

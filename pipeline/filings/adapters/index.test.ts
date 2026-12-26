@@ -118,6 +118,7 @@ describe('the filing adapter registry', () => {
       'nh-sos',
       'nj-sos',
       'nm-sos',
+      'ok-filings',
       'ok-sbe',
       'sc-ec',
       ...(built('tn-sos') ? ['tn-sos'] : []),
@@ -144,12 +145,12 @@ describe('the filing adapter registry', () => {
     expect(adapterById('zz-not-registered')).toBeNull();
   });
 
-  it('keeps opt-in adapters out of the scheduled registry', () => {
-    expect(OPT_IN_FILING_ADAPTERS.map((adapter) => adapter.id)).toEqual(['ok-filings']);
-    expect(optInAdapterById('ok-filings')?.state).toBe('OK');
-    expect(optInAdapterById('ok-filings')?.coversLocalOffices).toBe(true);
-    expect(adapterById('ok-filings')).toBeNull();
-    expect(ids).not.toContain('ok-filings');
+  it('registers ok-filings in the scheduled registry with local office coverage', () => {
+    expect(OPT_IN_FILING_ADAPTERS).toEqual([]);
+    expect(optInAdapterById('ok-filings')).toBeNull();
+    expect(adapterById('ok-filings')?.state).toBe('OK');
+    expect(adapterById('ok-filings')?.coversLocalOffices).toBe(true);
+    expect(ids).toContain('ok-filings');
   });
 
   it('no source on the no-list path is registered', () => {

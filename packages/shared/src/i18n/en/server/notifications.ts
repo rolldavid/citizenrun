@@ -297,6 +297,10 @@ export const notifications = {
       bodyLanding:
         'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old and its strip of posts empty. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
     },
+    pipelineJobAlarm: {
+      subject: '[{{appName}} {{env}}] Pipeline job alarm: {{workflow}} ({{job}})',
+      body: 'Scheduled job {{job}} in {{workflow}} raised {{reason}} (last conclusion: {{conclusion}}; hours since last success: {{hoursSince}}). Check the workflow runs in GitHub Actions.',
+    },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',
       body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',

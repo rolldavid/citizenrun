@@ -1,0 +1,5 @@
+# Known transient or upstream pipeline source failures tracked by the ops failure watcher.
+# Each entry requires a last_good_read (or null if never succeeded) and a retry_after date.
+# Entries whose retry_after date has passed raise an alarm; healed sources stay green and
+# are removed after three consecutive good reads.
+[]

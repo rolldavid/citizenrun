@@ -925,12 +925,20 @@ describe('pipeline-bundle.yml', () => {
     ]);
     expect(runs(bundle, 'stages')).toEqual([
       'pnpm run pipeline templates --state "$GROUP"',
-      [
-        'pnpm run pipeline expand --state "$GROUP"',
-        'pnpm run pipeline deadlines --state "$GROUP"',
-      ].join('\n'),
+      'pnpm run pipeline expand --state "$GROUP"',
+      'pnpm run pipeline deadlines --state "$GROUP"',
       'pnpm run pipeline derive --state "$GROUP"',
     ]);
+    const expandStep = stages.steps.find((step) => step.run?.includes('pipeline expand'));
+    expect(expandStep?.if).toContain('!cancelled()');
+    expect(expandStep?.['timeout-minutes']).toBe(60);
+    const deadlinesStep = stages.steps.find((step) => step.run?.includes('pipeline deadlines'));
+    expect(deadlinesStep?.if).toContain('!cancelled()');
+    expect(deadlinesStep?.['timeout-minutes']).toBe(35);
+    const deriveStep = stages.steps.find((step) => step.run?.includes('pipeline derive'));
+    expect(deriveStep?.if).toContain('!cancelled()');
+    expect(deriveStep?.['continue-on-error']).toBe(true);
+    expect(deriveStep?.['timeout-minutes']).toBe(15);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
@@ -3667,6 +3675,10 @@ describe('pipeline-ops.yml', () => {
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
     ]);
+    expect(steps[3]?.env).toEqual({
+      GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
+      GITHUB_REPOSITORY: '${{ github.repository }}',
+    });
     for (const line of body.split('\n').filter((row) => /uses: (?!\.\/)/.test(row))) {
       expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
     }

@@ -66,7 +66,7 @@ import { readPublished, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
-import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
+import type { RunContext, StageId, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { keepRegisteredSlugs, loadSlugRegistry } from '../lib/slug.ts';
 import { s01Base } from '../stages/s01-base.ts';
 import { s02Coops } from '../stages/s02-coops.ts';
@@ -115,13 +115,14 @@ import {
 } from './coverage.ts';
 import {
   acceptedFullVersion,
+  applyAdditiveFallbacks,
   applyStateFallbacks,
   evaluateFallbackPolicy,
   readAcceptedEdition,
   readFallbackHistory,
   writeFallbackHistory,
 } from './fallback.ts';
-import type { StateFallbackHistory } from './fallback.ts';
+import type { AcceptedEdition, StateFallbackHistory } from './fallback.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
@@ -130,7 +131,7 @@ import { planGeometry } from './geometry.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
-import type { BundleInputs, StateInputs } from './inputs.ts';
+import type { BundleInputs, StageFileHeld, StateInputs } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -147,7 +148,7 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows, withoutOffices } from './row-hold.ts';
+import { filterValidBundleRows, holdInvalidStateRows, withoutOffices } from './row-hold.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -865,6 +866,35 @@ export async function runBundle(
     }
   }
   let read: BundleInputs | null = await readInputs(ctx, baseScopes);
+  const nationFailures: string[] = [];
+  const addNationFailure = (reason: string): void => {
+    if (!nationFailures.includes(reason)) nationFailures.push(reason);
+  };
+  const additiveHeldByState = new Map<string, Set<StageId>>();
+  const recordHeldStageFiles = (heldList: readonly StageFileHeld[] | undefined): void => {
+    for (const held of heldList ?? []) {
+      if (held.kind === 'core') {
+        if (held.state === 'US') {
+          addNationFailure(`stage_file_held:${held.stage}:${held.file}`);
+        } else {
+          addStateFailure(held.state, `stage_file_held:${held.stage}:${held.file}`);
+        }
+      } else {
+        const set = additiveHeldByState.get(held.state) ?? new Set<StageId>();
+        set.add(held.stage);
+        additiveHeldByState.set(held.state, set);
+        checks.push({
+          name: `stage_file_held:${held.state}:${held.stage}`,
+          passed: true,
+          detail: `file=${held.file} line=${held.lineNumber === null ? 'mismatch' : String(held.lineNumber)}`,
+        });
+      }
+    }
+  };
+  recordHeldStageFiles(read.heldStageFiles);
+  if (opts.kind !== 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
+  }
   // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
     const newlyStale: { state: string; reasons: string[] }[] = [];
@@ -894,6 +924,7 @@ export async function runBundle(
         recoveredStates.push(item.state);
       }
       const reread = await readInputs(ctx, recoveredStates);
+      recordHeldStageFiles(reread.heldStageFiles);
       const rereadByState = new Map(reread.states.map((s) => [s.state, s]));
       read = {
         ...read,
@@ -967,8 +998,16 @@ export async function runBundle(
     assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
+    undefined,
+    { holdFailedMaps: opts.kind === 'full' },
   );
   let assembled: ReturnType<typeof assemble> | null = ramped.assembled;
+  for (const heldMap of ramped.heldMaps) {
+    ctx.log.warn('bundle.precinct_map_held', { state: heldMap.state, rule: heldMap.rule });
+    if (opts.kind === 'full') {
+      addStateFailure(heldMap.state, `precinct_map_held:${heldMap.state}`);
+    }
+  }
   const rampCheck = precinctRampCheck(ramped.ramp);
   ctx.log.info('bundle.precinct_ramp', {
     check: rampCheck.name,
@@ -999,6 +1038,20 @@ export async function runBundle(
     opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
   let reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
   const withoutOffice = new Map<string, number>();
+  const statePreHold = new Map<
+    string,
+    {
+      readonly candidateRows: AssembledRows;
+      readonly preMerge: AssembledRows;
+      readonly noticedHeld: readonly {
+        readonly file: string;
+        readonly state: string;
+        readonly source_key: string;
+        readonly rule: string;
+      }[];
+      readonly droppedCount: number;
+    }
+  >();
   const assembledOfficeRefs = assembled.officeRefs;
   let states = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
@@ -1046,6 +1099,14 @@ export async function runBundle(
       state.rows,
       noticed.heldRows,
     );
+    if (validated.droppedKeys.length > 0) {
+      statePreHold.set(state.state, {
+        candidateRows,
+        preMerge: state.rows,
+        noticedHeld: noticed.heldRows,
+        droppedCount: validated.droppedKeys.length,
+      });
+    }
     for (const held of validated.heldRows) {
       ctx.log.warn('bundle.row_held', {
         file: held.file,
@@ -1062,6 +1123,35 @@ export async function runBundle(
     }
     return { state: state.state, rows: validated.rows, counts };
   });
+  // When any non-failed state had a bad row that pre-merge could not recover, try restoring its
+  // last accepted row from the previous full edition so the loader never retires an existing entity.
+  const recoverableStates = [...statePreHold.keys()].filter((st) => !stateFailures.has(st));
+  if (opts.kind === 'full' && recoverableStates.length > 0) {
+    const acceptedVer = acceptedFullVersion(acceptedLoads);
+    if (acceptedVer !== null) {
+      const loadedForRows = await readAcceptedEdition(ctx, acceptedVer, new Set(recoverableStates));
+      if (loadedForRows.ok) {
+        states = states.map((entry) => {
+          const pending = statePreHold.get(entry.state);
+          if (pending === undefined || stateFailures.has(entry.state)) return entry;
+          const recovered = holdInvalidStateRows(
+            entry.state,
+            pending.candidateRows,
+            pending.preMerge,
+            pending.noticedHeld,
+            { acceptedRows: loadedForRows.edition.rows, today: ctx.today },
+          );
+          if (recovered.droppedKeys.length < pending.droppedCount) {
+            ctx.log.info('bundle.rows_restored_from_accepted', {
+              state: entry.state,
+              restored: pending.droppedCount - recovered.droppedKeys.length,
+            });
+          }
+          return { ...entry, rows: recovered.rows };
+        });
+      }
+    }
+  }
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
   let electorContests = keepElectorContests(
@@ -1081,50 +1171,88 @@ export async function runBundle(
   let bundleOfficeRefs = new Map(assembled.officeRefs);
   const fallenBackStates = new Set<string>();
   let nextFallbackHistory: StateFallbackHistory = { states: {} };
-  if (opts.kind === 'full' && stateFailures.size > 0) {
-    const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
-    if (!policy.allowed) {
+  let loadedAcceptedEdition: AcceptedEdition | null = null;
+  if (opts.kind === 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    const policy =
+      stateFailures.size > 0
+        ? evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today)
+        : null;
+    if (policy !== null && !policy.allowed) {
       ctx.log.error('bundle.state_fallback_refused', {
         failedStates: [...stateFailures.keys()].sort(byteOrder),
         tooManyStates: policy.tooManyStates,
         exceededStates: [...policy.exceededStates],
       });
-      return stop('checks_failed', flattenStateFailures());
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     const acceptedVer = acceptedFullVersion(acceptedLoads);
     if (acceptedVer === null) {
-      ctx.log.error('bundle.state_fallback_unavailable', {
-        failedStates: [...stateFailures.keys()].sort(byteOrder),
-        reason: acceptedLoads?.status ?? 'no_accepted_full',
-      });
-      return stop('checks_failed', flattenStateFailures());
+      if (stateFailures.size > 0) {
+        ctx.log.error('bundle.state_fallback_unavailable', {
+          failedStates: [...stateFailures.keys()].sort(byteOrder),
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+      }
+      if (nationFailures.length > 0) {
+        ctx.log.error('bundle.nation_fallback_unavailable', {
+          reasons: nationFailures,
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+      }
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     if (acceptedLoads?.status === 'stale') {
       ctx.log.warn('bundle.state_fallback_stale_receipt', {
         acceptedVersion: acceptedVer,
-        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        failedStates: [...stateFailures.keys(), ...(nationFailures.length > 0 ? ['US'] : [])].sort(
+          byteOrder,
+        ),
       });
     }
     const failedSet = new Set(stateFailures.keys());
-    const loaded = await readAcceptedEdition(ctx, acceptedVer, failedSet);
+    const fallbackScopes = new Set([...failedSet, ...(nationFailures.length > 0 ? ['US'] : [])]);
+    const loaded = await readAcceptedEdition(ctx, acceptedVer, fallbackScopes);
     if (!loaded.ok) {
-      ctx.log.error('bundle.state_fallback_unavailable', {
-        failedStates: [...failedSet].sort(byteOrder),
-        acceptedVersion: acceptedVer,
-        reason: loaded.reason,
-      });
-      return stop('checks_failed', flattenStateFailures());
+      if (stateFailures.size > 0) {
+        ctx.log.error('bundle.state_fallback_unavailable', {
+          failedStates: [...failedSet].sort(byteOrder),
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+      }
+      if (nationFailures.length > 0) {
+        ctx.log.error('bundle.nation_fallback_unavailable', {
+          reasons: nationFailures,
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+      }
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
-    rows = applyStateFallbacks(rows, loaded.edition.rows, failedSet);
-    for (const state of failedSet) {
-      const geom = loaded.edition.geometry.get(state);
-      if (geom !== undefined) geometryByState.set(state, geom);
+    loadedAcceptedEdition = loaded.edition;
+    rows = applyStateFallbacks(rows, loaded.edition.rows, fallbackScopes);
+    for (const scope of fallbackScopes) {
+      const geom = loaded.edition.geometry.get(scope);
+      if (geom !== undefined) geometryByState.set(scope, geom);
     }
-    if (withFilings) {
+    if (withFilings && failedSet.size > 0) {
       filingRows = [
         ...filingRows.filter((row) => !failedSet.has(row.state)),
         ...loaded.edition.filings.filter((row) => failedSet.has(row.state)),
       ];
+    }
+    if (nationFailures.length > 0) {
+      electorContests = { contests: [...loaded.edition.electorContests], dropped: 0 };
+      ctx.log.warn('bundle.nation_fallback_used', {
+        state: 'US',
+        acceptedVersion: loaded.edition.version,
+        reasons: nationFailures,
+      });
+      checks.push({
+        name: 'nation_fallback_alarm:US',
+        passed: true,
+        detail: `warning version=${loaded.edition.version} reasons=${nationFailures.join(',')}`,
+      });
     }
     // Keep photo asset metadata for fallback people whose photos came from the accepted edition.
     const assetMap = new Map(bundleAssets.map((asset) => [asset.path, asset]));
@@ -1138,47 +1266,97 @@ export async function runBundle(
       }
     }
     bundleAssets = [...assetMap.values()].sort((a, b) => byteOrder(a.path, b.path));
-    // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
-    const failedJurisdictions = new Set(
-      inputs.states
-        .filter((s) => failedSet.has(s.state))
-        .flatMap((s) => [
-          ...s.base.jurisdictions.map((j) => j.source_key),
-          ...s.coops.jurisdictions.map((j) => j.source_key),
-          ...s.expand.jurisdictions.map((j) => j.source_key),
-        ]),
-    );
-    bundleOfficeRefs = new Map(
-      [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
-    );
-    nextFallbackHistory = policy.nextHistory;
-    const exceededSet = new Set(policy.exceededStates);
-    for (const state of [...failedSet].sort(byteOrder)) {
-      fallenBackStates.add(state);
-      const streak = policy.streaks.get(state) ?? 1;
-      const reasons = stateFailures.get(state) ?? [];
-      ctx.log.warn('bundle.state_fallback_used', {
-        state,
-        acceptedVersion: loaded.edition.version,
-        consecutiveDays: streak,
-        reasons,
-      });
-      checks.push({
-        name: `state_fallback:${state}`,
-        passed: true,
-        detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
-      });
-      if (exceededSet.has(state)) {
-        ctx.log.warn('bundle.state_fallback_streak_alarm', {
+    if (policy !== null) {
+      // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
+      const failedJurisdictions = new Set(
+        inputs.states
+          .filter((s) => failedSet.has(s.state))
+          .flatMap((s) => [
+            ...s.base.jurisdictions.map((j) => j.source_key),
+            ...s.coops.jurisdictions.map((j) => j.source_key),
+            ...s.expand.jurisdictions.map((j) => j.source_key),
+          ]),
+      );
+      bundleOfficeRefs = new Map(
+        [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
+      );
+      nextFallbackHistory = policy.nextHistory;
+      const exceededSet = new Set(policy.exceededStates);
+      for (const state of [...failedSet].sort(byteOrder)) {
+        fallenBackStates.add(state);
+        const streak = policy.streaks.get(state) ?? 1;
+        const reasons = stateFailures.get(state) ?? [];
+        ctx.log.warn('bundle.state_fallback_used', {
           state,
           acceptedVersion: loaded.edition.version,
           consecutiveDays: streak,
           reasons,
         });
         checks.push({
-          name: `state_fallback_alarm:${state}`,
+          name: `state_fallback:${state}`,
           passed: true,
-          detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
+          detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
+        });
+        if (exceededSet.has(state)) {
+          ctx.log.warn('bundle.state_fallback_streak_alarm', {
+            state,
+            acceptedVersion: loaded.edition.version,
+            consecutiveDays: streak,
+            reasons,
+          });
+          checks.push({
+            name: `state_fallback_alarm:${state}`,
+            passed: true,
+            detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
+          });
+        }
+      }
+    }
+  }
+  if (opts.kind === 'full' && additiveHeldByState.size > 0) {
+    const activeAdditiveHeld = new Map<string, ReadonlySet<StageId>>();
+    for (const [state, stages] of additiveHeldByState) {
+      if (!fallenBackStates.has(state)) {
+        activeAdditiveHeld.set(state, stages);
+      }
+    }
+    if (activeAdditiveHeld.size > 0) {
+      const flattenAdditiveHeld = (): string[] =>
+        [...activeAdditiveHeld.keys()]
+          .sort(byteOrder)
+          .flatMap((state) =>
+            [...(activeAdditiveHeld.get(state) ?? [])]
+              .sort(byteOrder)
+              .map((stage) => `stage_file_held:${state}:${stage}`),
+          );
+      if (loadedAcceptedEdition === null) {
+        const acceptedVer = acceptedFullVersion(acceptedLoads);
+        if (acceptedVer === null) {
+          ctx.log.error('bundle.additive_fallback_unavailable', {
+            heldStates: [...activeAdditiveHeld.keys()].sort(byteOrder),
+            reason: acceptedLoads?.status ?? 'no_accepted_full',
+          });
+          return stop('checks_failed', flattenAdditiveHeld());
+        }
+        const loaded = await readAcceptedEdition(ctx, acceptedVer, new Set());
+        if (!loaded.ok) {
+          ctx.log.error('bundle.additive_fallback_unavailable', {
+            heldStates: [...activeAdditiveHeld.keys()].sort(byteOrder),
+            acceptedVersion: acceptedVer,
+            reason: loaded.reason,
+          });
+          return stop('checks_failed', flattenAdditiveHeld());
+        }
+        loadedAcceptedEdition = loaded.edition;
+      }
+      const applied = applyAdditiveFallbacks(rows, loadedAcceptedEdition.rows, activeAdditiveHeld);
+      rows = applied.rows;
+      for (const item of applied.carried) {
+        ctx.log.warn('bundle.additive_stage_carried_forward', {
+          state: item.state,
+          stage: item.stage,
+          acceptedVersion: loadedAcceptedEdition.version,
+          count: item.count,
         });
       }
     }
@@ -1358,6 +1536,8 @@ export async function runBundle(
   // and full-bundle tables so the nationwide run stays well below Node's heap limit.
   let zipCentroids: readonly BZipCentroid[] = assembled.zipCentroids;
   let reportState = reports?.state ?? null;
+  statePreHold.clear();
+  loadedAcceptedEdition = null;
   geometryIndex.clear();
   bundleOfficeRefs.clear();
   stateInputs.clear();
@@ -1537,16 +1717,29 @@ export async function runBundle(
     const clearRowTable = (key: keyof AssembledRows): void => {
       (rows as unknown as Record<string, unknown>)[key] = [];
     };
+    const encodeResilient = async <T>(
+      list: readonly T[],
+      schema: z.ZodType<T>,
+      name: string,
+    ): Promise<{ bytes: Uint8Array; sha256: string; rows: number }> => {
+      const checked = filterValidBundleRows(name, list, schema);
+      for (const held of checked.heldRows) {
+        ctx.log.warn('bundle.row_held', {
+          file: held.file,
+          state: held.state,
+          source_key: held.source_key,
+          rule: held.rule,
+        });
+      }
+      return encodeFileAsync(checked.rows, schema, name);
+    };
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
-      const encoded = await encodeFileAsync(
-        rows[name] as readonly unknown[],
-        FILE_SCHEMAS[name],
-        name,
-      );
+      const list = rows[name] as readonly unknown[];
+      clearRowTable(name);
+      const encoded = await encodeResilient(list, FILE_SCHEMAS[name], name);
       const path = `${name}.ndjson.gz`;
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable(name);
       if (isWithholdable(name) && activeWithholds.has(name)) {
         const expires = activeWithholds.get(name) ?? 'none';
         checks.push({
@@ -1569,10 +1762,11 @@ export async function runBundle(
     }
     // Every carried source's rows in one file, after the files of revision 2 (B-filings).
     if (withFilings) {
-      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
+      const list = filingRows;
+      filingRows = [];
+      const encoded = await encodeResilient(list, BFilingSchema, 'filings');
       const path = 'filings.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      filingRows = [];
       files.push({
         name: 'filings',
         state: null,
@@ -1586,14 +1780,15 @@ export async function runBundle(
     // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
     // filings: every report whose values the merged rows hold; with no state file it has no row.
     if (withResolutions) {
-      const encoded = await encodeFileAsync(
-        resolutions,
+      const list = resolutions;
+      resolutions = [];
+      const encoded = await encodeResilient(
+        list,
         BFieldReportResolutionSchema,
         'field_report_resolutions',
       );
       const path = 'field_report_resolutions.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      resolutions = [];
       files.push({
         name: 'field_report_resolutions',
         state: null,
@@ -1606,10 +1801,11 @@ export async function runBundle(
     }
     // From revision 8, the party names (B-parties), after the resolutions.
     if (withParties) {
-      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
+      const list = parties.parties;
+      parties = { parties: [], missing: [] };
+      const encoded = await encodeResilient(list, BPartySchema, 'parties');
       const path = 'parties.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      parties = { parties: [], missing: [] };
       files.push({
         name: 'parties',
         state: null,
@@ -1622,14 +1818,11 @@ export async function runBundle(
     }
     // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
     if (withElectorContests) {
-      const encoded = await encodeFileAsync(
-        electorContests.contests,
-        BElectorContestSchema,
-        'elector_contests',
-      );
+      const list = electorContests.contests;
+      electorContests = { contests: [], dropped: 0 };
+      const encoded = await encodeResilient(list, BElectorContestSchema, 'elector_contests');
       const path = 'elector_contests.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      electorContests = { contests: [], dropped: 0 };
       files.push({
         name: 'elector_contests',
         state: null,
@@ -1642,14 +1835,15 @@ export async function runBundle(
     }
     // From revision 11, the registered voters of the districts (B-district_registrations).
     if (withRegistrations) {
-      const encoded = await encodeFileAsync(
-        rows.district_registrations ?? [],
+      const list = rows.district_registrations ?? [];
+      clearRowTable('district_registrations');
+      const encoded = await encodeResilient(
+        list,
         BDistrictRegistrationSchema,
         'district_registrations',
       );
       const path = 'district_registrations.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable('district_registrations');
       files.push({
         name: 'district_registrations',
         state: null,
@@ -1671,10 +1865,10 @@ export async function runBundle(
         ],
         ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
       ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        clearRowTable(name);
+        const encoded = await encodeResilient(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        clearRowTable(name);
         files.push({
           name,
           state: null,
@@ -1692,10 +1886,10 @@ export async function runBundle(
         ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
         ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
       ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        clearRowTable(name);
+        const encoded = await encodeResilient(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        clearRowTable(name);
         files.push({
           name,
           state: null,
@@ -1709,10 +1903,11 @@ export async function runBundle(
     }
     if (withHistory) {
       const name = 'office_pay_years';
-      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const list = rows.office_pay_years;
+      clearRowTable('office_pay_years');
+      const encoded = await encodeResilient(list, BOfficePayYearSchema, name);
       const path = 'office_pay_years.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable('office_pay_years');
       files.push({
         name,
         state: null,
@@ -1726,12 +1921,12 @@ export async function runBundle(
     // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
     // is never written (an empty contact_points file triggers a loader hold).
     const contactPoints = rows.contact_points ?? [];
+    clearRowTable('contact_points');
     if (wantsContactPoints && contactPoints.length > 0) {
       const name = 'contact_points';
-      const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
+      const encoded = await encodeResilient(contactPoints, BContactPointSchema, name);
       const path = 'contact_points.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable('contact_points');
       files.push({
         name,
         state: null,
@@ -1752,7 +1947,9 @@ export async function runBundle(
       git_sha: sha,
       geometry_version: geometryVersion,
       tiger_vintage: null,
-      states: inputs.states.map((s) => s.state).sort(byteOrder),
+      states: [...new Set([...inputs.states.map((s) => s.state), ...fallenBackStates])].sort(
+        byteOrder,
+      ),
       files,
       assets: [
         ...bundleAssets.map((asset) => ({

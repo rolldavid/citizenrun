@@ -297,3 +297,189 @@ export function createNameIndexWithIncoming(input: {
 }): NameIndex {
   return new NameIndex(input);
 }
+
+const DAY_MS = 86_400_000;
+
+function isoDayBefore(isoDate: string): string {
+  const ms = Date.parse(`${isoDate.slice(0, 10)}T00:00:00.000Z`);
+  if (Number.isNaN(ms)) return isoDate;
+  return new Date(ms - DAY_MS).toISOString().slice(0, 10);
+}
+
+export type SessionHandoverInput = {
+  /** Existing memberships from the monthly dump, keyed by `ocd-person/...`. */
+  readonly memberships: ReadonlyMap<string, readonly RawMembership[]>;
+  /** Existing roster profiles from the monthly dump. */
+  readonly dumpRoster: readonly RosterMember[];
+  /** Newly seated (and optionally departed-with-end) legislative members for the state. */
+  readonly incomingRoster: readonly RosterMember[];
+  /**
+   * Chambers for which `incomingRoster` represents the complete active sitting cohort at
+   * turnover: any dump-only member absent from `incomingRoster` gets open-ended memberships
+   * capped the day before the chamber's turnover date.
+   */
+  readonly completeChambers?: ReadonlySet<string>;
+  /** Turnover start date (`YYYY-MM-DD`) per chamber orgId (e.g. WA 2027-01-11, NC 2027-01-13). */
+  readonly turnoverStartByOrg?: ReadonlyMap<string, string>;
+};
+
+export type SessionHandoverResult = {
+  readonly memberships: Map<string, RawMembership[]>;
+  readonly roster: RosterMember[];
+  readonly handedOver: number;
+  readonly cappedDeparted: number;
+};
+
+/**
+ * Hands newly seated legislators to the own-site vote reader while capping open-ended dump
+ * memberships of departed legislators at the day before turnover so new-session roll calls
+ * link to incoming legislators rather than departed ones (even when surnames collide).
+ */
+export function applySessionHandover(input: SessionHandoverInput): SessionHandoverResult {
+  const memberships = new Map<string, RawMembership[]>();
+  for (const [personId, list] of input.memberships.entries()) {
+    memberships.set(
+      personId,
+      list.map((m) => ({ ...m })),
+    );
+  }
+  const dumpRoster = [...input.dumpRoster];
+  if (input.incomingRoster.length === 0) {
+    return { memberships, roster: dumpRoster, handedOver: 0, cappedDeparted: 0 };
+  }
+
+  // Track active incoming members, per-chamber turnover start, and district replacements.
+  // A passed end date alone (e.g. during a 60-day turnover hold) never cuts a member off:
+  // only cut a member off when another person holds the district or the member is absent from
+  // a complete active chamber cohort.
+  const activeByOrg = new Map<string, Set<string>>();
+  const activeDistrictHolders = new Map<string, Set<string>>();
+  const explicitEndByOrgPerson = new Map<string, string>();
+  const turnoverByOrg = new Map<string, string>(input.turnoverStartByOrg ?? []);
+  const incomingDistrictStart = new Map<string, { start: string; personIds: Set<string> }>();
+  const dumpDistrictByPerson = new Map<string, string>();
+  for (const member of dumpRoster) {
+    const dist = normaliseDistrict(member.district);
+    if (dist !== null) dumpDistrictByPerson.set(member.personId, dist.toLowerCase());
+  }
+
+  const membersWithEnd: RosterMember[] = [];
+  for (const member of input.incomingRoster) {
+    const orgId = member.orgId ?? '';
+    if (orgId === '') continue;
+    if (member.end !== undefined && member.end !== null && member.end !== '') {
+      membersWithEnd.push(member);
+      continue;
+    }
+    const active = activeByOrg.get(orgId) ?? new Set<string>();
+    active.add(member.personId);
+    activeByOrg.set(orgId, active);
+
+    const dist = normaliseDistrict(member.district);
+    if (dist !== null) {
+      const distKey = `${orgId}\u0000${dist.toLowerCase()}`;
+      const holders = activeDistrictHolders.get(distKey) ?? new Set<string>();
+      holders.add(member.personId);
+      activeDistrictHolders.set(distKey, holders);
+    }
+
+    const start = member.start ?? null;
+    if (start !== null && /^\d{4}-\d{2}-\d{2}$/u.test(start)) {
+      const existingStart = turnoverByOrg.get(orgId);
+      if (existingStart === undefined || start > existingStart) {
+        turnoverByOrg.set(orgId, start);
+      }
+      if (dist !== null) {
+        const key = `${orgId}\u0000${dist.toLowerCase()}`;
+        const slot = incomingDistrictStart.get(key) ?? { start, personIds: new Set<string>() };
+        if (start < slot.start) slot.start = start;
+        slot.personIds.add(member.personId);
+        incomingDistrictStart.set(key, slot);
+      }
+    }
+  }
+
+  // Members carrying a passed end date are cut off only when another person actively holds their
+  // district; otherwise they remain active holders (turnover hold).
+  const retainedHeldMembers: RosterMember[] = [];
+  for (const member of membersWithEnd) {
+    const orgId = member.orgId ?? '';
+    if (orgId === '') continue;
+    const dist = normaliseDistrict(member.district);
+    const activeInDistrict =
+      dist === null ? undefined : activeDistrictHolders.get(`${orgId}\u0000${dist.toLowerCase()}`);
+    const anotherHoldsDistrict =
+      activeInDistrict !== undefined &&
+      [...activeInDistrict].some((otherId) => otherId !== member.personId);
+    if (
+      anotherHoldsDistrict &&
+      member.end !== undefined &&
+      member.end !== null &&
+      member.end !== ''
+    ) {
+      explicitEndByOrgPerson.set(`${orgId}\u0000${member.personId}`, member.end);
+    } else {
+      const active = activeByOrg.get(orgId) ?? new Set<string>();
+      active.add(member.personId);
+      activeByOrg.set(orgId, active);
+      retainedHeldMembers.push({ ...member, end: null });
+    }
+  }
+
+  let cappedDeparted = 0;
+  for (const [personId, list] of memberships.entries()) {
+    const dumpDist = dumpDistrictByPerson.get(personId);
+    for (let i = 0; i < list.length; i += 1) {
+      const m = list[i];
+      if (m === undefined) continue;
+      const orgId = m.orgId;
+      // 1. Departed member explicitly replaced by another active holder of the district.
+      const explicitEnd = explicitEndByOrgPerson.get(`${orgId}\u0000${personId}`);
+      if (explicitEnd !== undefined && (m.end === null || m.end === '' || m.end > explicitEnd)) {
+        list[i] = { ...m, end: explicitEnd };
+        cappedDeparted += 1;
+        continue;
+      }
+      if (m.end !== null && m.end !== '') continue;
+      if (activeByOrg.get(orgId)?.has(personId) === true) continue;
+
+      // 2. Complete chamber handover: dump-only member absent from active incoming chamber cohort.
+      const turnoverStart = turnoverByOrg.get(orgId);
+      if (input.completeChambers?.has(orgId) === true && turnoverStart !== undefined) {
+        const cap = isoDayBefore(turnoverStart);
+        if (m.start === null || m.start === '' || m.start <= cap) {
+          list[i] = { ...m, end: cap };
+          cappedDeparted += 1;
+          continue;
+        }
+      }
+
+      // 3. District-level replacement: a new legislator takes this chamber+district on `slot.start`.
+      if (dumpDist !== undefined) {
+        const slot = incomingDistrictStart.get(`${orgId}\u0000${dumpDist}`);
+        if (slot !== undefined && !slot.personIds.has(personId)) {
+          const cap = isoDayBefore(slot.start);
+          if (m.start === null || m.start === '' || m.start <= cap) {
+            list[i] = { ...m, end: cap };
+            cappedDeparted += 1;
+          }
+        }
+      }
+    }
+  }
+
+  // Merge active incoming members (and held members not replaced by another person) into the roster.
+  const roster = [...dumpRoster];
+  let handedOver = 0;
+  for (const member of input.incomingRoster) {
+    if (member.end !== undefined && member.end !== null && member.end !== '') continue;
+    roster.push(member);
+    handedOver += 1;
+  }
+  for (const member of retainedHeldMembers) {
+    roster.push(member);
+    handedOver += 1;
+  }
+
+  return { memberships, roster, handedOver, cappedDeparted };
+}

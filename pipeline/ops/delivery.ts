@@ -18,6 +18,11 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { activeBundleWithholds, loadBundleWithholds } from '../lib/data-files.ts';
 import type { BundleWithhold } from '../lib/data-files.ts';
+import { formatFullEditionAgeAlarm } from './edition-watch.ts';
+import type { FullEditionAgeStatus } from './edition-watch.ts';
+import { formatJobAlarm } from './job-alarms.ts';
+import type { WorkflowJobHealth } from './job-alarms.ts';
+import type { DailySubmitAlarm } from './schedules.ts';
 
 type ReportInputs = Pick<OpsSnapshot, 'sources' | 'coverage' | 'generated_at'>;
 const HOUR = 3_600_000;
@@ -181,6 +186,10 @@ export async function deliverySummary(
   opts: {
     readonly clock?: () => Date;
     readonly withholds?: readonly BundleWithhold[];
+    readonly jobAlarms?: readonly WorkflowJobHealth[];
+    readonly jobAlarmsNotChecked?: boolean;
+    readonly aiSubmitAlarm?: DailySubmitAlarm | null;
+    readonly fullEditionAlarm?: FullEditionAgeStatus | null;
   } = {},
 ): Promise<{ markdown: string; warnings: string[] }> {
   const warnings: string[] = [];
@@ -368,6 +377,39 @@ export async function deliverySummary(
       lines.push('', 'Coverage edition · ' + stats.version, '', ...coverageTable(stats));
     } else warnings.push('Coverage edition is missing or inconsistent');
   } else warnings.push('Office coverage is unmeasured');
+  const jobAlarms = opts.jobAlarms ?? [];
+  if (opts.jobAlarmsNotChecked === true) {
+    warnings.push('Job alarms · not checked');
+    lines.push('', '### Job alarms', '', '- not checked');
+  } else if (jobAlarms.length > 0) {
+    lines.push('', '### Job alarms', '');
+    for (const alarm of jobAlarms) {
+      const text = formatJobAlarm(alarm);
+      warnings.push(`Job alarm · ${text}`);
+      lines.push(`- ${text}`);
+    }
+  }
+  const submitAlarm = opts.aiSubmitAlarm;
+  if (
+    submitAlarm != null &&
+    !submitAlarm.ok &&
+    submitAlarm.reason === 'stale' &&
+    !jobAlarms.some(
+      (alarm) => alarm.workflow === 'pipeline-ai-submit.yml' && alarm.jobName === 'ai-submit',
+    )
+  ) {
+    const age =
+      submitAlarm.ageHours === null ? 'unknown age' : `${submitAlarm.ageHours.toFixed(1)}h`;
+    warnings.push(
+      `Daily ai-submit is stale (${age} since last non-urgent success; threshold ${String(submitAlarm.thresholdHours)}h)`,
+    );
+  }
+  const fullAlarm = opts.fullEditionAlarm;
+  if (fullAlarm != null && !fullAlarm.ok) {
+    const text = formatFullEditionAgeAlarm(fullAlarm);
+    warnings.push(`Full edition age alarm · ${text}`);
+    lines.push('', '### Full edition watch', '', `- ${text}`);
+  }
   if (warnings.length)
     lines.splice(2, 0, '### Needs attention', '', ...warnings.map((w) => '- ' + w), '');
   return { markdown: lines.join('\n') + '\n', warnings };

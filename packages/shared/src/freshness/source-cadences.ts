@@ -164,6 +164,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://files.floridados.gov/media/709819/2026-reporting-dates-statewide-candidates.pdf',
     'https://files.illinoiscomptroller.gov/LocGov/UnitData.csv',
     'https://filings.okelections.gov/',
+    'https://filings.okelections.gov/ViewCandidates',
     'https://flathead.mt.gov/',
     'https://flatheadcounty.gov/',
     'https://flauditor.gov/pages/dsb_efiles.html',

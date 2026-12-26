@@ -52,6 +52,7 @@ export type CharterOfficesOutput = {
   readonly officeRefs: readonly OfficeRefRow[];
   readonly officePowers: readonly BOfficePower[];
   readonly counts: CharterExpandCounts;
+  readonly skippedInvalid: number;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -102,12 +103,14 @@ export function applyCharterOffices(input: CharterOfficesInput): CharterOfficesO
       officeRefs: input.officeRefs,
       officePowers: input.officePowers,
       counts,
+      skippedInvalid: 0,
     };
   }
 
   const seenPowers = new Set(input.officePowers.map((row) => row.source_key));
   const addedPowers: BOfficePower[] = [];
   const updatedBySlug = new Map<string, BOffice>();
+  let skippedInvalid = 0;
 
   const offices = input.offices.map((office) => {
     const record = byUnit.get(office.jurisdiction_key);
@@ -180,14 +183,19 @@ export function applyCharterOffices(input: CharterOfficesInput): CharterOfficesO
       }
 
       if (Object.keys(set).length > 0) {
-        next = BOfficeSchema.parse({
+        const parsed = BOfficeSchema.safeParse({
           ...office,
           ...set,
           field_meta: { ...office.field_meta, ...meta },
         });
-        updatedBySlug.set(next.slug, next);
-        if (patch.action === 'replace') counts.charter_placeholder_replaced += 1;
-        else counts.charter_filled += 1;
+        if (!parsed.success) {
+          skippedInvalid += 1;
+        } else {
+          next = parsed.data;
+          updatedBySlug.set(next.slug, next);
+          if (patch.action === 'replace') counts.charter_placeholder_replaced += 1;
+          else counts.charter_filled += 1;
+        }
       }
     }
 
@@ -195,19 +203,22 @@ export function applyCharterOffices(input: CharterOfficesInput): CharterOfficesO
       for (const power of record.powers) {
         const sourceKey = `${next.slug}|${power.power}`;
         if (seenPowers.has(sourceKey)) continue;
+        const parsedPower = BOfficePowerSchema.safeParse({
+          source_key: sourceKey,
+          office_key: next.slug,
+          power_id: power.power,
+          relevance: power.relevance,
+          quote: power.quote,
+          source_url: power.source_url,
+          confidence: 'medium',
+          checked_at: record.read_at,
+        });
+        if (!parsedPower.success) {
+          skippedInvalid += 1;
+          continue;
+        }
         seenPowers.add(sourceKey);
-        addedPowers.push(
-          BOfficePowerSchema.parse({
-            source_key: sourceKey,
-            office_key: next.slug,
-            power_id: power.power,
-            relevance: power.relevance,
-            quote: power.quote,
-            source_url: power.source_url,
-            confidence: 'medium',
-            checked_at: record.read_at,
-          }),
-        );
+        addedPowers.push(parsedPower.data);
         counts.charter_powers += 1;
       }
     }
@@ -218,13 +229,18 @@ export function applyCharterOffices(input: CharterOfficesInput): CharterOfficesO
   const officeRefs = input.officeRefs.map((ref) => {
     const updated = updatedBySlug.get(ref.slug);
     if (updated === undefined) return ref;
-    return OfficeRefRowSchema.parse({
+    const parsedRef = OfficeRefRowSchema.safeParse({
       ...ref,
       seats: updated.seats,
       body_size: updated.body_size,
       term_years: updated.term_years,
       pay_annual_cents: updated.pay_annual_cents,
     });
+    if (!parsedRef.success) {
+      skippedInvalid += 1;
+      return ref;
+    }
+    return parsedRef.data;
   });
 
   return {
@@ -235,6 +251,7 @@ export function applyCharterOffices(input: CharterOfficesInput): CharterOfficesO
         ? input.officePowers
         : bySourceKey([...input.officePowers, ...addedPowers]),
     counts,
+    skippedInvalid,
   };
 }
 
@@ -317,15 +334,17 @@ function uniqueVerifiedFact(
     ) {
       continue;
     }
+    const metaParsed = FieldMetaRowSchema.safeParse({
+      source_url,
+      quote,
+      confidence: 'medium',
+      checked_at,
+      ...(rule_citation ? { rule_citation } : {}),
+    });
+    if (!metaParsed.success) continue;
     valid.push({
       value: fact.value,
-      meta: FieldMetaRowSchema.parse({
-        source_url,
-        quote,
-        confidence: 'medium',
-        checked_at,
-        ...(rule_citation ? { rule_citation } : {}),
-      }),
+      meta: metaParsed.data,
     });
   }
   if (valid.length === 0) return null;
@@ -350,9 +369,15 @@ export function applyBodyPagePlaceholders(input: {
   readonly offices: readonly BOffice[];
   readonly officeRefs: readonly OfficeRefRow[];
   readonly replaced: number;
+  readonly skippedInvalid: number;
 } {
   if (input.facts.length === 0) {
-    return { offices: input.offices, officeRefs: input.officeRefs, replaced: 0 };
+    return {
+      offices: input.offices,
+      officeRefs: input.officeRefs,
+      replaced: 0,
+      skippedInvalid: 0,
+    };
   }
   const byOffice = new Map<string, Fact[]>();
   for (const fact of input.facts) {
@@ -363,12 +388,18 @@ export function applyBodyPagePlaceholders(input: {
     byOffice.set(fact.key, list);
   }
   if (byOffice.size === 0) {
-    return { offices: input.offices, officeRefs: input.officeRefs, replaced: 0 };
+    return {
+      offices: input.offices,
+      officeRefs: input.officeRefs,
+      replaced: 0,
+      skippedInvalid: 0,
+    };
   }
 
   const refBySlug = new Map(input.officeRefs.map((ref) => [ref.slug, ref]));
   const updatedBySlug = new Map<string, BOffice>();
   let replaced = 0;
+  let skippedInvalid = 0;
 
   const offices = input.offices.map((office) => {
     const unsized =
@@ -407,7 +438,7 @@ export function applyBodyPagePlaceholders(input: {
     const restOffice = { ...office };
     delete restOffice.seats_known;
     delete restOffice.seat_count_known;
-    const next = BOfficeSchema.parse({
+    const parsed = BOfficeSchema.safeParse({
       ...restOffice,
       placeholder: false,
       seats: size.value,
@@ -415,13 +446,23 @@ export function applyBodyPagePlaceholders(input: {
       ...(term === null ? {} : { term_years: term.value }),
       field_meta: fieldMeta,
     });
+    if (!parsed.success) {
+      skippedInvalid += 1;
+      return office;
+    }
+    const next = parsed.data;
     updatedBySlug.set(next.slug, next);
     replaced += 1;
     return next;
   });
 
   if (replaced === 0) {
-    return { offices: input.offices, officeRefs: input.officeRefs, replaced: 0 };
+    return {
+      offices: input.offices,
+      officeRefs: input.officeRefs,
+      replaced: 0,
+      skippedInvalid,
+    };
   }
 
   const officeRefs = input.officeRefs.map((ref) => {
@@ -429,13 +470,18 @@ export function applyBodyPagePlaceholders(input: {
     if (updated === undefined) return ref;
     const restRef = { ...ref };
     delete restRef.seat_count_known;
-    return OfficeRefRowSchema.parse({
+    const parsedRef = OfficeRefRowSchema.safeParse({
       ...restRef,
       seats: updated.seats,
       body_size: updated.body_size,
       term_years: updated.term_years,
     });
+    if (!parsedRef.success) {
+      skippedInvalid += 1;
+      return ref;
+    }
+    return parsedRef.data;
   });
 
-  return { offices: bySourceKey(offices), officeRefs, replaced };
+  return { offices: bySourceKey(offices), officeRefs, replaced, skippedInvalid };
 }

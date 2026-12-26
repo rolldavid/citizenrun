@@ -279,6 +279,7 @@ describe('the command line', () => {
         'bundle',
         'sample-bundle',
         'snapshots',
+        'year-end-snapshots',
         'spike-labels',
         'spike-donors',
         'spike-fec-selftest',
@@ -4415,6 +4416,60 @@ describe('daily-plan and adapter-health commands', () => {
       'snapshot-rosters period=2026-12-23 states=2 copied=1 skipped=0',
     );
     expect(printed.join('\n')).toContain('refused=1');
+  });
+
+  it('year-end-snapshots exits 1 with failed entry names when an entry fails completely and 0 when saved', async () => {
+    const preset = newMemoryBucket();
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const errLines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errLines.push(parts.map(String).join(' '));
+    });
+    const makeStub = (reply: 'ok' | 'fail') =>
+      fixtureDeps({
+        makeFetcher: (_env, bucket) =>
+          Promise.resolve({
+            fetch: () => Promise.reject(new Error('unexpected fetch')),
+            stream: () => Promise.reject(new Error('unexpected stream')),
+            close: () => Promise.resolve(),
+            async download(req: { url: string }, destKey: string) {
+              if (reply === 'fail') {
+                return { kind: 'challenge' as const, status: 403, marker: 'cloudflare' };
+              }
+              const bytes = new TextEncoder().encode('<html>ok</html>');
+              await bucket.putBytes(destKey, bytes, 'text/html');
+              return {
+                kind: 'ok' as const,
+                status: 200,
+                finalUrl: req.url,
+                contentType: 'text/html',
+                etag: null,
+                lastModified: null,
+                sha256: '0'.repeat(64),
+                bytes: bytes.byteLength,
+                cacheKey: destKey,
+              };
+            },
+          } as unknown as PipelineFetcher),
+      }).deps;
+
+    expect(
+      await main(
+        ['year-end-snapshots', '--entry', 'nm-governor-orders', '--force'],
+        makeStub('fail'),
+      ),
+    ).toBe(1);
+    expect(errLines.join('\n')).toContain('year-end-snapshots failed entries: nm-governor-orders');
+
+    errLines.length = 0;
+    expect(
+      await main(
+        ['year-end-snapshots', '--entry', 'nm-governor-orders', '--force'],
+        makeStub('ok'),
+      ),
+    ).toBe(0);
+    expect(errLines).toEqual([]);
   });
 
   it('mo-filing-notices validates arguments, parses Missouri Column notices, and writes fee_cents to bucket state', async () => {
