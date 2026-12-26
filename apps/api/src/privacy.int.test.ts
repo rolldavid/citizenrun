@@ -2695,6 +2695,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listCorrections: 'Codes, keys and cursors only.',
   getPersonRecord: 'Codes, keys and cursors only.',
   listPersonRecordVotes: 'Codes, keys and cursors only.',
+  listPersonVotes: 'Codes, keys and cursors only.',
   getMeasure: 'Codes, keys and cursors only.',
   getRubric: 'Codes, keys and cursors only.',
   getRecordCoverage: 'Codes, keys and cursors only.',

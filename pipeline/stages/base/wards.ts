@@ -1,8 +1,8 @@
 // Ward and council-district layers (D-320): every layer data/boundary_sources.yaml registers for
-// the state's places, downloaded as GeoJSON, written as exact `ward:` districts through the
-// geometry steps 2 to 8. Which cities have a layer is discovery's rule alone (every municipality of
-// 10,000 or more whose council is elected by district or ward, largest first; ward-discover.ts):
-// the stage loads every registered layer, with no limit a state.
+// the state's places, counties, or school districts, downloaded as GeoJSON (or read from Census
+// TIGER cousub), written as exact `ward:` districts through geometry steps 2 to 8. Includes
+// 2020 Census population-balance gating so stale pre-redistricting lines are held back, and
+// last-good-shape preservation when a source fails, loses districts, or returns invalid geometry.
 import { BGeometrySchema } from '@citizenrun/shared';
 import { boundaryStateFips, boundaryUnitGeoid } from '../../lib/data-files.ts';
 import type { BoundarySource } from '../../lib/data-files.ts';
@@ -25,6 +25,10 @@ export const WARD_DATASET = 'ward-layers';
 export const GEOJSON = /^(application\/((vnd\.)?geo\+)?json|text\/plain)\b/i;
 /** A layer larger than this is not a city's ward layer. */
 export const WARD_MAX_BYTES = 50_000_000;
+/** Default maximum allowed total population deviation `(max - min) / mean * 100` across a unit's districts. */
+export const WARD_MAX_POPULATION_DEVIATION_PCT = 12;
+/** Maximum number of ArcGIS pages fetched for one paginated layer. */
+const MAX_WARD_PAGES = 20;
 
 export type WardDistrict = {
   readonly key: string;
@@ -33,10 +37,46 @@ export type WardDistrict = {
   readonly name: string;
   readonly geometry: GeometryRow;
   readonly lookupWkbHex: string;
-  readonly display: MultiPolygonCoords;
+  readonly display?: MultiPolygonCoords;
+  readonly layerKey?: string;
+  readonly maxPopulationDeviationPct?: number;
+  readonly preserved?: boolean;
+};
+
+/** A previously stored ward district row and geometry, used to preserve last-good shapes on failure. */
+export type StoredWardDistrict = {
+  readonly key: string;
+  readonly jurisdictionKey: string;
+  readonly name: string;
+  readonly geometry: GeometryRow;
 };
 
 export type WardFailure = { readonly layer: string; readonly reason: string };
+
+/** Recorded whenever last-good shapes are kept instead of dropping districts on a failed or shrunken read. */
+export type WardPreserved = {
+  readonly layer: string;
+  readonly unitGeoid: string;
+  readonly reason: string;
+  readonly previousCount: number;
+  readonly fetchedCount: number;
+};
+
+/** Recorded whenever a unit's districts fail the 2020 Census population-balance check and are held back. */
+export type WardBalanceHold = {
+  readonly unitGeoid: string;
+  readonly districts: number;
+  readonly totalPopulation: number;
+  readonly deviationPct: number | null;
+  readonly maxDeviationPct: number;
+};
+
+const WARD_KEY_UNIT = /^ward:([^:]+):/u;
+
+/** Extracts the unit GEOID from `ward:<unitGeoid>:<label>`, or null for other district keys. */
+export function wardUnitFromKey(key: string): string | null {
+  return WARD_KEY_UNIT.exec(key)?.[1] ?? null;
+}
 
 /** A label in its kebab form: lower-case letters and digits joined by single hyphens. */
 export function kebab(label: string): string {
@@ -65,9 +105,53 @@ function applyLabelPrefix(raw: string, prefix: string): string {
   return trimmed.toLowerCase().startsWith(prefix.toLowerCase()) ? trimmed : `${prefix}${trimmed}`;
 }
 
+/** Formats a feature's raw label using optional extraction, mapping, and prefixing rules. */
+export function formatWardLabel(raw: string, entry: BoundarySource): string {
+  let value = raw.trim();
+  if (value === '') return '';
+  if (entry.label_extract === 'last_integer') {
+    const match = /(\d+)(?!.*\d)/u.exec(value);
+    if (match?.[1] !== undefined) {
+      value = String(Number(match[1]));
+    }
+  }
+  if (entry.label_map !== undefined) {
+    const mapped = entry.label_map[value] ?? entry.label_map[value.toLowerCase()];
+    if (mapped !== undefined) {
+      value = mapped;
+    }
+  }
+  return applyLabelPrefix(value, entry.label_prefix ?? '');
+}
+
+function resolveUnitGeoid(
+  rawValue: string,
+  entry: BoundarySource,
+  unitMap: ReadonlyMap<string, string> | null,
+): string {
+  const trimmed = rawValue.trim();
+  if (unitMap !== null) {
+    const mapped = unitMap.get(trimmed.toLowerCase());
+    if (mapped !== undefined) return mapped;
+  }
+  if (entry.unit_prefix_length !== undefined && trimmed.length >= entry.unit_prefix_length) {
+    return trimmed.slice(0, entry.unit_prefix_length);
+  }
+  return trimmed;
+}
+
+function buildUnitLookup(entry: BoundarySource): Map<string, string> | null {
+  if (entry.unit_map === undefined) return null;
+  const map = new Map<string, string>();
+  for (const [name, geoid] of Object.entries(entry.unit_map)) {
+    map.set(name.trim().toLowerCase(), geoid);
+  }
+  return map;
+}
+
 async function toWardDistricts(
   keyed: readonly { key: string; jurisdictionKey: string; feature: LayerFeature }[],
-  layerKey: string,
+  entry: BoundarySource,
   ctx: { stateFips: string; mask: MultiPolygonCoords },
 ): Promise<{ districts: WardDistrict[] } | WardFailure> {
   const clipped = await displayLayer(
@@ -78,7 +162,7 @@ async function toWardDistricts(
   for (const { key, jurisdictionKey, feature } of keyed) {
     const display = clipped.get(key) ?? null;
     if (display === null) {
-      return { layer: layerKey, reason: 'a feature lies outside the land' };
+      return { layer: entry.key, reason: 'a feature lies outside the land' };
     }
     const shifted = shiftForAlaska(display, ctx.stateFips);
     const outline = outlineFor(shifted);
@@ -90,6 +174,10 @@ async function toWardDistricts(
       name: feature.namelsad,
       lookupWkbHex,
       display,
+      layerKey: entry.key,
+      ...(entry.max_population_deviation_pct === undefined
+        ? {}
+        : { maxPopulationDeviationPct: entry.max_population_deviation_pct }),
       geometry: BGeometrySchema.parse({
         source_key: key,
         lookup_wkb: lookupWkbHex,
@@ -132,36 +220,40 @@ export async function wardLayerDistricts(
     }
     throw error;
   }
-  if (read.invalid.length > 0) {
+  if (read.invalid.length > 0 && entry.skip_invalid_features !== true) {
     return { layer: entry.key, reason: 'a feature has no valid polygon' };
   }
   if (read.features.length === 0) {
     return { layer: entry.key, reason: 'the layer has no feature' };
   }
-  const prefix = entry.label_prefix ?? '';
   const byKebab = new Map<string, LayerFeature>();
   for (const raw of read.features) {
-    const feature = { ...raw, namelsad: applyLabelPrefix(raw.namelsad, prefix) };
-    const label = kebab(feature.namelsad);
+    const formatted = formatWardLabel(raw.namelsad, entry);
+    const label = kebab(formatted);
     if (label === '') {
+      if (entry.skip_invalid_features === true) continue;
       return { layer: entry.key, reason: 'a feature has no label' };
     }
     if (byKebab.has(label)) {
       return { layer: entry.key, reason: 'two features share a label' };
     }
-    byKebab.set(label, feature);
+    byKebab.set(label, { ...raw, namelsad: formatted });
+  }
+  if (byKebab.size === 0) {
+    return { layer: entry.key, reason: 'the layer has no feature' };
   }
   const keyed = [...byKebab].map(([label, feature]) => ({
     key: `ward:${unitGeoid}:${label}`,
     jurisdictionKey: ctx.jurisdictionKey,
     feature: { ...feature, geoid: `ward:${unitGeoid}:${label}` },
   }));
-  return toWardDistricts(keyed, entry.key, ctx);
+  return toWardDistricts(keyed, entry, ctx);
 }
 
 /**
- * Multi-unit GeoJSON layer (one statewide file covering many counties, cities, or school districts
- * keyed by `unit_field`). Units listed in `exclude_geoids` or not in `unitOwners` are skipped.
+ * Multi-unit GeoJSON layer (one statewide or regional file covering many counties, cities, or
+ * school districts keyed by `unit_field` and optional `unit_map`). Units listed in `exclude_geoids`
+ * or not in `unitOwners` are skipped.
  */
 export async function multiUnitWardLayerDistricts(
   json: object,
@@ -190,21 +282,22 @@ export async function multiUnitWardLayerDistricts(
     }
     throw error;
   }
-  if (read.invalid.length > 0) {
+  if (read.invalid.length > 0 && entry.skip_invalid_features !== true) {
     return { layer: entry.key, reason: 'a feature has no valid polygon' };
   }
   if (read.features.length === 0) {
     return { layer: entry.key, reason: 'the layer has no feature' };
   }
   const excluded = new Set(entry.exclude_geoids ?? []);
-  const prefix = entry.label_prefix ?? '';
+  const unitMap = buildUnitLookup(entry);
   const byUnit = new Map<string, Map<string, LayerFeature>>();
   for (const raw of read.features) {
-    const unitGeoid = raw.geoid.trim();
+    const unitGeoid = resolveUnitGeoid(raw.geoid, entry, unitMap);
     if (excluded.has(unitGeoid) || !ctx.unitOwners.has(unitGeoid)) continue;
-    const feature = { ...raw, namelsad: applyLabelPrefix(raw.namelsad, prefix) };
-    const label = kebab(feature.namelsad);
+    const formatted = formatWardLabel(raw.namelsad, entry);
+    const label = kebab(formatted);
     if (label === '') {
+      if (entry.skip_invalid_features === true) continue;
       return { layer: entry.key, reason: 'a feature has no label' };
     }
     let unitLabels = byUnit.get(unitGeoid);
@@ -215,7 +308,7 @@ export async function multiUnitWardLayerDistricts(
     if (unitLabels.has(label)) {
       return { layer: entry.key, reason: 'two features share a label' };
     }
-    unitLabels.set(label, feature);
+    unitLabels.set(label, { ...raw, namelsad: formatted });
   }
   const keyed: { key: string; jurisdictionKey: string; feature: LayerFeature }[] = [];
   for (const [unitGeoid, labels] of byUnit) {
@@ -229,7 +322,7 @@ export async function multiUnitWardLayerDistricts(
   if (keyed.length === 0) {
     return { layer: entry.key, reason: 'no loaded unit matched the layer' };
   }
-  return toWardDistricts(keyed, entry.key, ctx);
+  return toWardDistricts(keyed, entry, ctx);
 }
 
 function cousubCountyGeoid(feature: LayerFeature): string | null {
@@ -249,7 +342,7 @@ function cousubDistrictLabel(feature: LayerFeature, entry: BoundarySource): stri
     feature.properties['NAME'] ??
     feature.namelsad;
   const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw : '';
-  return applyLabelPrefix(text, entry.label_prefix ?? '');
+  return formatWardLabel(text, entry);
 }
 
 /**
@@ -304,14 +397,312 @@ export async function cousubWardDistricts(
   if (keyed.length === 0) {
     return { layer: entry.key, reason: 'no matching cousub districts found' };
   }
-  return toWardDistricts(keyed, entry.key, ctx);
+  return toWardDistricts(keyed, entry, ctx);
+}
+
+/**
+ * Computes overall population deviation `(max - min) / mean * 100` for a unit's districts.
+ * Returns `null` when any district has zero population or total population is zero.
+ */
+export function populationDeviationPct(populations: readonly number[]): number | null {
+  if (populations.length < 2) return 0;
+  let total = 0;
+  let min = Infinity;
+  let max = -Infinity;
+  for (const pop of populations) {
+    if (!Number.isFinite(pop) || pop <= 0) return null;
+    total += pop;
+    if (pop < min) min = pop;
+    if (pop > max) max = pop;
+  }
+  if (total <= 0) return null;
+  const ideal = total / populations.length;
+  return Number((((max - min) / ideal) * 100).toFixed(1));
+}
+
+/**
+ * Holds back any unit whose mapped districts exceed the allowed 2020 Census population deviation
+ * (default 12%) so stale pre-redistricting lines are not published. Single-district units pass.
+ */
+export function filterBalancedWardDistricts(
+  districts: readonly WardDistrict[],
+  blockSums: ReadonlyMap<string, { readonly p1: number }>,
+  options: { readonly defaultMaxDeviationPct?: number } = {},
+): { readonly kept: WardDistrict[]; readonly held: WardBalanceHold[] } {
+  const defaultMax = options.defaultMaxDeviationPct ?? WARD_MAX_POPULATION_DEVIATION_PCT;
+  const byUnit = new Map<string, WardDistrict[]>();
+  const ungrouped: WardDistrict[] = [];
+  for (const district of districts) {
+    const unit = wardUnitFromKey(district.key);
+    if (unit === null) {
+      ungrouped.push(district);
+      continue;
+    }
+    const list = byUnit.get(unit) ?? [];
+    list.push(district);
+    byUnit.set(unit, list);
+  }
+  const kept: WardDistrict[] = [...ungrouped];
+  const held: WardBalanceHold[] = [];
+  for (const [unitGeoid, unitDistricts] of byUnit) {
+    if (unitDistricts.length < 2) {
+      appendAll(kept, unitDistricts);
+      continue;
+    }
+    const maxDeviationPct = unitDistricts[0]?.maxPopulationDeviationPct ?? defaultMax;
+    const populations = unitDistricts.map((district) => blockSums.get(district.key)?.p1 ?? 0);
+    const totalPopulation = populations.reduce((sum, n) => sum + n, 0);
+    const deviationPct = populationDeviationPct(populations);
+    if (deviationPct === null || deviationPct > maxDeviationPct) {
+      held.push({
+        unitGeoid,
+        districts: unitDistricts.length,
+        totalPopulation,
+        deviationPct,
+        maxDeviationPct,
+      });
+      continue;
+    }
+    appendAll(kept, unitDistricts);
+  }
+  kept.sort((a, b) => Buffer.compare(Buffer.from(a.key), Buffer.from(b.key)));
+  return { kept, held };
+}
+
+/**
+ * Handles PostGIS-invalid newly fetched ward districts: removes those ward keys from `invalid`
+ * (preventing an external layer from breaking the state's `geometry_valid` check), drops the
+ * invalid unit's newly fetched shapes, and restores the unit's last good stored shapes when present.
+ */
+export function settleInvalidWardShapes(
+  districts: readonly WardDistrict[],
+  invalidKeys: readonly string[],
+  previousWards?: ReadonlyMap<string, readonly StoredWardDistrict[]>,
+): {
+  readonly districts: WardDistrict[];
+  readonly remainingInvalid: string[];
+  readonly droppedUnits: string[];
+  readonly preserved: WardPreserved[];
+} {
+  const wardKeys = new Set(districts.map((d) => d.key));
+  const badWardUnits = new Set<string>();
+  const remainingInvalid: string[] = [];
+  for (const key of invalidKeys) {
+    if (wardKeys.has(key)) {
+      const unit = wardUnitFromKey(key);
+      if (unit !== null) badWardUnits.add(unit);
+      continue;
+    }
+    remainingInvalid.push(key);
+  }
+  if (badWardUnits.size === 0) {
+    return { districts: [...districts], remainingInvalid, droppedUnits: [], preserved: [] };
+  }
+  const layerByUnit = new Map<string, string>();
+  const fetchedCountByUnit = new Map<string, number>();
+  const kept: WardDistrict[] = [];
+  for (const district of districts) {
+    const unit = wardUnitFromKey(district.key);
+    if (unit !== null && badWardUnits.has(unit)) {
+      if (district.layerKey !== undefined) layerByUnit.set(unit, district.layerKey);
+      fetchedCountByUnit.set(unit, (fetchedCountByUnit.get(unit) ?? 0) + 1);
+      continue;
+    }
+    kept.push(district);
+  }
+  const preserved: WardPreserved[] = [];
+  const droppedUnits: string[] = [];
+  for (const unitGeoid of [...badWardUnits].sort()) {
+    const prev = previousWards?.get(unitGeoid) ?? [];
+    const layer = layerByUnit.get(unitGeoid) ?? `ward:${unitGeoid}`;
+    if (prev.length > 0 && prev.every((row) => row.geometry.lookup_wkb !== null)) {
+      for (const row of prev) {
+        kept.push({
+          key: row.key,
+          jurisdictionKey: row.jurisdictionKey,
+          name: row.name,
+          geometry: row.geometry,
+          lookupWkbHex: row.geometry.lookup_wkb ?? '',
+          layerKey: layer,
+          preserved: true,
+        });
+      }
+      preserved.push({
+        layer,
+        unitGeoid,
+        reason: 'invalid_geometry',
+        previousCount: prev.length,
+        fetchedCount: fetchedCountByUnit.get(unitGeoid) ?? 0,
+      });
+    } else {
+      droppedUnits.push(unitGeoid);
+    }
+  }
+  kept.sort((a, b) => Buffer.compare(Buffer.from(a.key), Buffer.from(b.key)));
+  return { districts: kept, remainingInvalid, droppedUnits, preserved };
+}
+
+/** Compares newly built ward districts against stored ward districts by `(key, geom_hash)`. */
+export function wardDistrictsChanged(
+  previousWards: ReadonlyMap<string, readonly StoredWardDistrict[]>,
+  nextDistricts: readonly WardDistrict[],
+): { readonly changed: boolean; readonly changedUnits: readonly string[] } {
+  const nextByUnit = new Map<string, Map<string, string>>();
+  for (const district of nextDistricts) {
+    const unit = wardUnitFromKey(district.key);
+    if (unit === null) continue;
+    let map = nextByUnit.get(unit);
+    if (map === undefined) {
+      map = new Map();
+      nextByUnit.set(unit, map);
+    }
+    map.set(district.key, district.geometry.geom_hash);
+  }
+  const allUnits = new Set([...previousWards.keys(), ...nextByUnit.keys()]);
+  const changedUnits: string[] = [];
+  for (const unit of [...allUnits].sort()) {
+    const prevList = previousWards.get(unit) ?? [];
+    const nextMap = nextByUnit.get(unit) ?? new Map<string, string>();
+    if (prevList.length !== nextMap.size) {
+      changedUnits.push(unit);
+      continue;
+    }
+    if (prevList.some((row) => nextMap.get(row.key) !== row.geometry.geom_hash)) {
+      changedUnits.push(unit);
+    }
+  }
+  return { changed: changedUnits.length > 0, changedUnits };
+}
+
+function withQueryParam(url: string, key: string, value: string): string {
+  const parsed = new URL(url);
+  parsed.searchParams.set(key, value);
+  return parsed.toString();
+}
+
+function hasExceededTransferLimit(json: Record<string, unknown>): boolean {
+  if (json['exceededTransferLimit'] === true) return true;
+  const props = json['properties'];
+  return (
+    typeof props === 'object' &&
+    props !== null &&
+    (props as Record<string, unknown>)['exceededTransferLimit'] === true
+  );
+}
+
+async function fetchLayerGeoJson(
+  ctx: RunContext,
+  entry: BoundarySource,
+): Promise<{ json: object } | { reason: string }> {
+  const readPage = async (
+    url: string,
+    fileName: string,
+  ): Promise<{ json: Record<string, unknown> } | { reason: string }> => {
+    const file = await ensureDatasetFile(ctx, {
+      dataset: WARD_DATASET,
+      edition: entry.retrieved_on,
+      url,
+      file: fileName,
+      class: 'api',
+      maxBytes: WARD_MAX_BYTES,
+      expectContentType: GEOJSON,
+    });
+    if (!('key' in file)) {
+      return { reason: 'needsSeed' in file ? 'needs_seed' : file.failed };
+    }
+    const chunks: Buffer[] = [];
+    for await (const chunk of await openDatasetFile(ctx, file.key)) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
+    }
+    let json: unknown;
+    try {
+      json = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch {
+      return { reason: 'the layer is not JSON' };
+    }
+    if (typeof json !== 'object' || json === null || Array.isArray(json)) {
+      return { reason: 'the layer is not a GeoJSON object' };
+    }
+    return { json: json as Record<string, unknown> };
+  };
+
+  const first = await readPage(entry.url, `${entry.key}.geojson`);
+  if ('reason' in first) return first;
+  if (entry.paginate !== true || !hasExceededTransferLimit(first.json)) {
+    return first;
+  }
+  const rawInitial = first.json['features'];
+  const initialFeatures: unknown[] = Array.isArray(rawInitial)
+    ? [...(rawInitial as unknown[])]
+    : [];
+  if (initialFeatures.length === 0) return first;
+  let offset = initialFeatures.length;
+  for (let page = 1; page < MAX_WARD_PAGES; page += 1) {
+    const pageUrl = withQueryParam(entry.url, 'resultOffset', String(offset));
+    const next = await readPage(pageUrl, `${entry.key}-page-${String(page)}.geojson`);
+    if ('reason' in next) return next;
+    const rawNext = next.json['features'];
+    const features: unknown[] = Array.isArray(rawNext) ? (rawNext as unknown[]) : [];
+    if (features.length === 0) break;
+    initialFeatures.push(...features);
+    offset += features.length;
+    if (!hasExceededTransferLimit(next.json)) break;
+  }
+  return { json: { ...first.json, features: initialFeatures } };
+}
+
+function toPreservedDistricts(
+  stored: readonly StoredWardDistrict[],
+  entry: BoundarySource,
+): WardDistrict[] {
+  return stored.map((row) => ({
+    key: row.key,
+    jurisdictionKey: row.jurisdictionKey,
+    name: row.name,
+    geometry: row.geometry,
+    lookupWkbHex: row.geometry.lookup_wkb ?? '',
+    layerKey: entry.key,
+    ...(entry.max_population_deviation_pct === undefined
+      ? {}
+      : { maxPopulationDeviationPct: entry.max_population_deviation_pct }),
+    preserved: true,
+  }));
+}
+
+function candidatePreviousUnitsForEntry(
+  entry: BoundarySource,
+  stateFips: string,
+  owners: {
+    readonly countyOwners: ReadonlyMap<string, string>;
+    readonly allUnitOwners: ReadonlyMap<string, string>;
+  },
+  previousWards: ReadonlyMap<string, readonly StoredWardDistrict[]> | undefined,
+): string[] {
+  if (previousWards === undefined || previousWards.size === 0) return [];
+  const excluded = new Set(entry.exclude_geoids ?? []);
+  const singleGeoid = boundaryUnitGeoid(entry);
+  if (singleGeoid !== null) {
+    return !excluded.has(singleGeoid) && previousWards.has(singleGeoid) ? [singleGeoid] : [];
+  }
+  if (entry.unit_map !== undefined) {
+    return [...new Set(Object.values(entry.unit_map))]
+      .filter((geoid) => !excluded.has(geoid) && previousWards.has(geoid))
+      .sort();
+  }
+  const sourceOwners = entry.format === 'tiger_cousub' ? owners.countyOwners : owners.allUnitOwners;
+  return [...previousWards.keys()]
+    .filter(
+      (geoid) => geoid.startsWith(stateFips) && !excluded.has(geoid) && sourceOwners.has(geoid),
+    )
+    .sort();
 }
 
 /**
  * Every registered layer of the state's places, counties, or school districts: downloaded through
  * the fetcher (`api` class) into `datasets/ward-layers/<retrieved_on>/<key>.geojson`, or read from
- * the already-downloaded Census `cousub` layer. A layer that fails is logged and counted and leaves
- * the other layers and the state's run alone.
+ * the already-downloaded Census `cousub` layer. When `previousWards` is supplied, any failed layer
+ * or unit whose fetched district count drops below its stored count preserves its last good stored
+ * shapes and logs a warning alarm instead of dropping districts.
  */
 export async function buildWardDistricts(
   ctx: RunContext,
@@ -326,11 +717,18 @@ export async function buildWardDistricts(
     schoolOwners?: ReadonlyMap<string, string>;
     /** The state's already-loaded Census TIGER `cousub` features. */
     cousubFeatures?: readonly LayerFeature[];
+    /** Previously stored ward districts by unit GEOID, for last-good-shape preservation. */
+    previousWards?: ReadonlyMap<string, readonly StoredWardDistrict[]>;
     mask: MultiPolygonCoords;
   },
-): Promise<{ districts: WardDistrict[]; failures: WardFailure[] }> {
+): Promise<{
+  districts: WardDistrict[];
+  failures: WardFailure[];
+  preserved?: WardPreserved[];
+}> {
   const districts: WardDistrict[] = [];
   const failures: WardFailure[] = [];
+  const preserved: WardPreserved[] = [];
   const countyOwners = input.countyOwners ?? new Map<string, string>();
   const schoolOwners = input.schoolOwners ?? new Map<string, string>();
   const allUnitOwners = new Map<string, string>([
@@ -338,10 +736,84 @@ export async function buildWardDistricts(
     ...countyOwners,
     ...schoolOwners,
   ]);
+
+  const keepPreviousForUnits = (
+    entry: BoundarySource,
+    units: readonly string[],
+    reason: string,
+    fetchedCountByUnit: ReadonlyMap<string, number>,
+  ): void => {
+    for (const unitGeoid of units) {
+      const prev = input.previousWards?.get(unitGeoid) ?? [];
+      if (prev.length === 0) continue;
+      const fetchedCount = fetchedCountByUnit.get(unitGeoid) ?? 0;
+      appendAll(districts, toPreservedDistricts(prev, entry));
+      preserved.push({
+        layer: entry.key,
+        unitGeoid,
+        reason,
+        previousCount: prev.length,
+        fetchedCount,
+      });
+      ctx.log.warn('wards.kept_last_good', {
+        layer: entry.key,
+        unitGeoid,
+        reason,
+        previousCount: prev.length,
+        fetchedCount,
+      });
+    }
+  };
+
+  const commitEntryDistricts = (entry: BoundarySource, fetched: readonly WardDistrict[]): void => {
+    const prevUnits = candidatePreviousUnitsForEntry(
+      entry,
+      input.stateFips,
+      { countyOwners, allUnitOwners },
+      input.previousWards,
+    );
+    if (prevUnits.length === 0) {
+      appendAll(districts, fetched);
+      return;
+    }
+    const fetchedByUnit = new Map<string, WardDistrict[]>();
+    for (const district of fetched) {
+      const unit = wardUnitFromKey(district.key);
+      if (unit === null) {
+        districts.push(district);
+        continue;
+      }
+      const list = fetchedByUnit.get(unit) ?? [];
+      list.push(district);
+      fetchedByUnit.set(unit, list);
+    }
+    const allUnits = new Set([...fetchedByUnit.keys(), ...prevUnits]);
+    for (const unitGeoid of [...allUnits].sort()) {
+      const nextList = fetchedByUnit.get(unitGeoid) ?? [];
+      const prevList = input.previousWards?.get(unitGeoid) ?? [];
+      if (prevList.length > 0 && nextList.length < prevList.length) {
+        const reason = nextList.length === 0 ? 'unit_missing' : 'district_count_dropped';
+        failures.push({ layer: entry.key, reason });
+        keepPreviousForUnits(entry, [unitGeoid], reason, new Map([[unitGeoid, nextList.length]]));
+        continue;
+      }
+      appendAll(districts, nextList);
+    }
+  };
+
   for (const entry of wardEntriesForState(input.entries, input.stateFips)) {
+    const prevUnits = candidatePreviousUnitsForEntry(
+      entry,
+      input.stateFips,
+      { countyOwners, allUnitOwners },
+      input.previousWards,
+    );
     const fail = (reason: string) => {
       failures.push({ layer: entry.key, reason });
       ctx.log.warn('wards.layer_failed', { layer: entry.key, reason });
+      if (prevUnits.length > 0) {
+        keepPreviousForUnits(entry, prevUnits, reason, new Map());
+      }
     };
     if (entry.format === 'tiger_cousub') {
       const result = await cousubWardDistricts(input.cousubFeatures ?? [], entry, {
@@ -353,7 +825,7 @@ export async function buildWardDistricts(
         fail(result.reason);
         continue;
       }
-      appendAll(districts, result.districts);
+      commitEntryDistricts(entry, result.districts);
       continue;
     }
     const singleGeoid = boundaryUnitGeoid(entry);
@@ -371,42 +843,19 @@ export async function buildWardDistricts(
         continue;
       }
     }
-    const file = await ensureDatasetFile(ctx, {
-      dataset: WARD_DATASET,
-      edition: entry.retrieved_on,
-      url: entry.url,
-      file: `${entry.key}.geojson`,
-      class: 'api',
-      maxBytes: WARD_MAX_BYTES,
-      expectContentType: GEOJSON,
-    });
-    if (!('key' in file)) {
-      fail('needsSeed' in file ? 'needs_seed' : file.failed);
-      continue;
-    }
-    const chunks: Buffer[] = [];
-    for await (const chunk of await openDatasetFile(ctx, file.key)) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
-    }
-    let json: unknown;
-    try {
-      json = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    } catch {
-      fail('the layer is not JSON');
-      continue;
-    }
-    if (typeof json !== 'object' || json === null) {
-      fail('the layer is not a GeoJSON object');
+    const fetched = await fetchLayerGeoJson(ctx, entry);
+    if ('reason' in fetched) {
+      fail(fetched.reason);
       continue;
     }
     const result =
       jurisdictionKey !== undefined
-        ? await wardLayerDistricts(json, entry, {
+        ? await wardLayerDistricts(fetched.json, entry, {
             jurisdictionKey,
             stateFips: input.stateFips,
             mask: input.mask,
           })
-        : await multiUnitWardLayerDistricts(json, entry, {
+        : await multiUnitWardLayerDistricts(fetched.json, entry, {
             unitOwners: allUnitOwners,
             stateFips: input.stateFips,
             mask: input.mask,
@@ -415,7 +864,7 @@ export async function buildWardDistricts(
       fail(result.reason);
       continue;
     }
-    appendAll(districts, result.districts);
+    commitEntryDistricts(entry, result.districts);
   }
-  return { districts, failures };
+  return preserved.length > 0 ? { districts, failures, preserved } : { districts, failures };
 }

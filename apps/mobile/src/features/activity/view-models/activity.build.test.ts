@@ -166,6 +166,7 @@ const VIEWS: {
     vote: {
       measureNumber: 'H.R. 7',
       measureTitle: 'A fixture measure',
+      voteBasis: 'named',
       option: 'no',
       itemUrl: 'https://rolls.example.test/7',
     },

@@ -98,11 +98,11 @@ export function effectiveRows(input: EffectiveInput): SQL {
              s.data ->> 'version_key' as version_key, s.data ->> 'kind' as kind,
              s.data ->> 'not_counted_reason' as not_counted_reason,
              (s.data ->> 'passed')::boolean as passed, (s.data ->> 'vote_date')::date as vote_date,
-             s.data ->> 'body_key' as body_key
+             s.data ->> 'body_key' as body_key, s.data ->> 'vote_basis' as vote_basis
       from ${stagedFile(b, 'roll_calls')} s
       union all
       select r.source_key, m.source_key, v.source_key, r.kind, r.not_counted_reason, r.passed,
-             r.vote_date, rb.source_key
+             r.vote_date, rb.source_key, r.vote_basis
       from roll_calls r
       join record_bodies rb on rb.id = r.body_id
       join measures m on m.id = r.measure_id
@@ -111,11 +111,11 @@ export function effectiveRows(input: EffectiveInput): SQL {
     ),
     eff_member_votes as not materialized (
       select s.data ->> 'roll_call_key' as roll_call_key, pm.id as person_id,
-             s.data ->> 'option' as option
+             s.data ->> 'option' as option, s.data ->> 'vote_basis' as vote_basis
       from ${stagedFile(b, 'member_votes')} s
       join pm on pm.key = s.data ->> 'person_key'
       union all
-      select r.source_key, mv.person_id, mv.option
+      select r.source_key, mv.person_id, mv.option, mv.vote_basis
       from member_votes mv
       join roll_calls r on r.id = mv.roll_call_id
       join record_bodies rb on rb.id = r.body_id

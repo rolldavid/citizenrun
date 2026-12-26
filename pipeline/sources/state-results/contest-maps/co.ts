@@ -4,6 +4,7 @@
 // cells the candidate lists write, then the filing map places the row; a name no rule rewrites is
 // left to the contest inventory (null here).
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { isSubUnitDistrictKey } from '../../../lib/district-keys.ts';
 import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/co-sos/contest-map.ts';
 import { ordinal } from '../../../filings/adapters/ks-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
@@ -453,7 +454,7 @@ function resolveCoSchoolBoard(
         !o.placeholder &&
         o.jurisdictionKey === unit.key &&
         o.officeTypeId === 'school-board' &&
-        !o.districtKey.startsWith('parent_fallback:'),
+        !isSubUnitDistrictKey(o.districtKey),
     ),
     row,
     parse,
