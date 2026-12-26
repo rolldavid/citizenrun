@@ -2092,7 +2092,7 @@ function holderSourceLine(
       text,
       reads: [name.meta],
       stale: name.stale,
-      // A disputed name is kept apart by its footing, which says so.
+      // A disputed name is kept apart by its footing; the note of its row says so.
       alone: false,
     };
   }
@@ -2150,7 +2150,8 @@ function holderSourceLine(
 /**
  * One holder as the page words them, in the hero and in "Who holds it" alike (D-944): the party as
  * tags, the year the holder took the seat and the day the term ends or ran to on one line, and one
- * note where the sources differ on the party or a date is worked out, disputed or past its target.
+ * note where the sources differ on the name or the party, or a date is worked out, disputed or past its
+ * target.
  */
 function holderParts(
   office: OfficeDetail,
@@ -2238,6 +2239,7 @@ function holderParts(
   const mark = presentFactMark(marked, t, ctx);
   const aged = mark?.kind === 'stale' && marked !== null && staleDayOf(marked, ctx) === saidDay;
   const notes = [
+    each?.name?.disputed === true ? t('common:proof.holderDisputed') : null,
     ended ? t('common:termEnded') : null,
     row.note ?? null,
     aged ? null : (mark?.text ?? null),

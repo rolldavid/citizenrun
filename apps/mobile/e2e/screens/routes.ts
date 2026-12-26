@@ -4528,6 +4528,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-person-name-disputed',
+    path: '/dev/screens/c-slug/personNameDisputed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-several-offices',
+    path: '/dev/screens/c-slug/personSeveralOffices',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-first-race',
+    path: '/dev/screens/c-slug/personFirstRace',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-person-name-aged',
     path: '/dev/screens/c-slug/personNameAged',
     auth: 'none',

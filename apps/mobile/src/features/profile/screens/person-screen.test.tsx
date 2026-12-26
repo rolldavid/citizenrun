@@ -905,6 +905,20 @@ describe('PersonScreenView', () => {
     }
   });
 
+  it('a name another source disputes says so under the office, before the sheet is opened', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personNameDisputed);
+    for (const open of [false, true]) {
+      if (open) openTab('filings');
+      const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+      expect(nameOf(source)).toBe(
+        'Sources differ on who holds this office. wrencounty.example. Checked Nov 10.',
+      );
+    }
+    draw(fixtures.personNameChecked);
+    expect(document.body.textContent).not.toContain('Sources differ');
+  });
+
   it('a name worked out from a result is not said to be read from a page that names the holder', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNameResult);

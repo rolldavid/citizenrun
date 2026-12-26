@@ -484,7 +484,9 @@ export function presentSeatSource(
   return {
     // One quiet line: how sure the source is stands in the footing it opens.
     confidence: null,
-    text,
+    text: name.disputed
+      ? t('common:source.withNote', { note: t('common:proof.holderDisputed'), line: text })
+      : text,
     testID: `${PERSON_TEST_IDS.seatSource}-${office.slug}`,
     proof:
       last === null

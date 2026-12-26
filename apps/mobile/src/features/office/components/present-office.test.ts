@@ -1530,8 +1530,18 @@ describe('the office in depth', () => {
     expect(JSON.stringify(sheet)).not.toContain('Named as the holder');
   });
 
-  it('a name another source disputes says so in its own sheet', () => {
-    const { own, text, opened } = councilOf([{ nameProof: { ...NAME, disputed: true } }, {}, {}]);
+  it('a name another source disputes says so on its row and in its own sheet', () => {
+    const { own, text, opened, rows } = councilOf([
+      { nameProof: { ...NAME, disputed: true } },
+      {},
+      {},
+    ]);
+    // The row says it as the party's does, before any sheet is opened.
+    expect(rows.map((row) => row.person.note)).toEqual([
+      'Sources differ on who holds this office.',
+      null,
+      null,
+    ]);
     expect(text).toEqual(['2 of 3 names: wrencounty.example. Checked Nov 13.']);
     expect(own[0]?.text).toBe('wrencounty.example. Checked Nov 13.');
     expect(opened(own[0]?.onPress).disputed).toBe('Sources differ on who holds this office.');

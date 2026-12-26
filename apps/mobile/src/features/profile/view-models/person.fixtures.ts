@@ -455,6 +455,19 @@ export const personNameChecked = ready(
     true,
   ),
 );
+/** Another source names somebody else as the holder. */
+export const personNameDisputed = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        { ...TREASURER_SEAT, nameProof: { ...NAME_READ, confidence: 'medium', disputed: true } },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
 /** The name was read longer ago than its target. */
 export const personNameAged = ready(
   dataOf(
