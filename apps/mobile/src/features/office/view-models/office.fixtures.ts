@@ -588,6 +588,7 @@ const OFFICE: OfficeDetail = {
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -1112,6 +1113,7 @@ export const officeGaps: OfficeViewModel = ready({
     seatsUpNext: null,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1368,6 +1370,7 @@ export const officeBoard: OfficeViewModel = ready({
     seatsUpNext: 3,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: {
       seats: 1,
       bodySize: 7,
@@ -1394,6 +1397,7 @@ export const officeSeatsNotKnown: OfficeViewModel = ready({
     seatsUpNext: 3,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: {
       seats: null,
       bodySize: 7,
@@ -2028,6 +2032,72 @@ function withCandidates(
 
 export const officeCandidates: OfficeViewModel = ready(
   withCandidates(FOUR_FILED, 4, [AMES_RUNNING]),
+);
+
+/** A person of the ballot of November 3, 2026. */
+function ranOnBallot(
+  n: number,
+  name: string,
+  party: string,
+): NonNullable<OfficeDetail['lastBallot']>['people'][number] {
+  const { id, person: who } = filedCandidacy(n, fixtureCandidate(n, name), 'on_ballot', null, []);
+  return {
+    candidacyId: id,
+    person: who,
+    party,
+    partyLabel: {
+      kind: 'party',
+      key: party,
+      name: null,
+      lines: [],
+      sourceUrl: FILINGS_SOURCE,
+      asOf: '2026-10-20',
+      stale: false,
+      conflict: false,
+    },
+    electionParty: null,
+    status: 'on_ballot',
+    sourceUrl: FILINGS_SOURCE,
+    checkedAt: '2026-10-20T08:00:00.000Z',
+  };
+}
+
+// Twelve days after the vote: filing has closed, no result is on file, and a runoff may follow.
+export const officeLastBallot: OfficeViewModel = ready(
+  withOffice({
+    ...NO_ELECTION,
+    filingStatus: 'closed',
+    partisan: true,
+    upcomingElections: [
+      {
+        ...ELECTION,
+        id: '01890000-0000-7000-8000-000000000190',
+        kind: 'general_runoff',
+        electionDate: '2026-12-01',
+        electionDateMeta: proof(
+          FILING_SOURCE,
+          'A runoff, where one is needed, is December 1, 2026.',
+        ),
+        filingOpens: null,
+        filingDeadline: null,
+        filingStatus: 'closed',
+        tracks: [],
+      },
+    ],
+    lastBallot: {
+      electionDate: '2026-11-03',
+      electionDateMeta: proof(FILING_SOURCE, 'The general election is November 3, 2026.'),
+      people: [
+        ranOnBallot(71, 'Fixture Candidate Abbott', 'republican'),
+        ranOnBallot(72, 'Fixture Candidate Boyd', 'democratic'),
+        ranOnBallot(73, 'Fixture Candidate Cole', 'libertarian'),
+        ranOnBallot(74, 'Fixture Candidate Dunn', 'independent'),
+        ranOnBallot(75, 'Fixture Candidate Ennis', 'democratic'),
+        ranOnBallot(76, 'Fixture Candidate Frye', 'republican'),
+      ],
+      peopleCount: 6,
+    },
+  }),
 );
 
 export const officeCandidatesCommittee: OfficeViewModel = ready(

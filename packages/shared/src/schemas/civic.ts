@@ -1526,6 +1526,32 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       checkedAt: InstantSchema.nullable(),
     })
     .nullable(),
+  /**
+   * The people of the office's newest past ballot while no result of it is on file, by party and name;
+   * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is
+   * no result and is never worded as one here.
+   */
+  lastBallot: z
+    .object({
+      electionDate: IsoDateSchema,
+      electionDateMeta: FieldMetaSchema,
+      /** At most 60. */
+      people: z.array(
+        z.object({
+          candidacyId: z.uuid(),
+          person: PersonSummarySchema,
+          party: nullableText,
+          partyLabel: PartyLabelSchema,
+          /** The party whose primary it was; null for any other election. */
+          electionParty: nullableText,
+          status: CandidacyStatusSchema,
+          sourceUrl: nullableText,
+          checkedAt: InstantSchema.nullable(),
+        }),
+      ),
+      peopleCount: z.number().int().min(1),
+    })
+    .nullable(),
   boardControl: z
     .object({
       /** Null when the number of seats is not known (D-1111). */

@@ -59,6 +59,7 @@ describe('the office fixtures', () => {
         'officeNameChecked',
         'officeNameAged',
         'officeNameResult',
+        'officeLastBallot',
         'officeCouncil',
         'officeCouncilDays',
         'officeCouncilFigures',

@@ -977,6 +977,30 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.incoming-1')).toBeNull();
   });
 
+  it('the people of the last ballot stand on the page until a result replaces them', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLastBallot);
+    const block = screen.getByTestId('office.last-ballot');
+    expect(within(block).getByRole('heading', { name: 'On the ballot' })).toBeTruthy();
+    expect(block.textContent).toContain(
+      'The vote was on November 3, 2026. The results are not known yet.',
+    );
+    expect(screen.getAllByTestId('office.last-ballot-row')).toHaveLength(5);
+    fireEvent.click(screen.getByTestId('office.last-ballot-show-all'));
+    const rows = screen.getAllByTestId('office.last-ballot-row');
+    expect(rows).toHaveLength(6);
+    expect(rows[5]?.getAttribute('href')).toBe('/c/fixture-candidate-frye');
+    // The next vote is a runoff that is held only where one is needed.
+    expect(screen.getByTestId('office.hero').textContent).toContain(
+      'Runoff if one is needed, Dec 1, 2026',
+    );
+    fireEvent.click(screen.getByTestId('office.last-ballot-source'));
+    expect(document.body.textContent).toContain('The general election is November 3, 2026.');
+
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.last-ballot')).toBeNull();
+  });
+
   it('a council of thirty names its source once, and three seats with no name in one line', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeCouncil);

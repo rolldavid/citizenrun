@@ -464,6 +464,8 @@ export * from './officeDetailIssueRelevanceItem.ts';
 export * from './officeDetailIssueRelevanceItemRelevance.ts';
 export * from './officeDetailIssuesItem.ts';
 export * from './officeDetailIssuesItemRelevance.ts';
+export * from './officeDetailLastBallot.ts';
+export * from './officeDetailLastBallotPeopleItem.ts';
 export * from './officeDetailLean.ts';
 export * from './officeDetailNextElection.ts';
 export * from './officeDetailOfficeholdersItem.ts';

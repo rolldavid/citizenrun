@@ -152,6 +152,8 @@ export type OfficeDetailInput = {
   holdersNotKnown: number;
   /** loadIncomingWinners' answer for the office (D-1134). */
   incomingWinners: OfficeDetail['incomingWinners'];
+  /** loadLastBallot's answer for the office. */
+  lastBallot: OfficeDetail['lastBallot'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -576,6 +578,8 @@ export function buildOfficeDetail(
     })),
     holdersNotKnown: input.holdersNotKnown,
     incomingWinners: input.incomingWinners,
+    // Of an ended government its results stay, not a ballot still waiting for one (D-1111).
+    lastBallot: summary.endedOn === null ? input.lastBallot : null,
     // The last holders of an ended government control nothing (D-1111).
     boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({

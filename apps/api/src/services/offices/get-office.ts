@@ -49,6 +49,7 @@ import {
 import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
+import { loadLastBallot } from './last-ballot.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import {
   buildOfficeDetail,
@@ -623,6 +624,7 @@ export async function loadOfficeDetail(
     financeReports,
     contactPoints,
     incomingWinners,
+    lastBallot,
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
@@ -661,6 +663,7 @@ export async function loadOfficeDetail(
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     loadContactPoints(db, summary),
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
+    loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
     winParts,
     positionsRead,
   ]);
@@ -707,6 +710,7 @@ export async function loadOfficeDetail(
         termLongOver: holders.termLongOver,
       }),
       incomingWinners,
+      lastBallot,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,

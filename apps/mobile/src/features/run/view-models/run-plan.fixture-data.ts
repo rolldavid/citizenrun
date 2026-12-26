@@ -252,6 +252,7 @@ export const fixtureRunOffice = {
   officeholders: [],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],

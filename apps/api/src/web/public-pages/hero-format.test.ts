@@ -205,6 +205,37 @@ describe('the office facts', () => {
     expect(next('general', { electionDate: '2027-01-19' })).toBe('not known yet');
   });
 
+  it('names the people of the last ballot until its result is known, and calls nobody the winner', () => {
+    const { person, party, partyLabel } = candidateFixture(personSummaryFixture, 'on_ballot');
+    const ran = (status: CandidacyStatus, name: string) => ({
+      candidacyId: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f98',
+      person: { ...person, name },
+      party,
+      partyLabel,
+      electionParty: null,
+      status,
+      sourceUrl: null,
+      checkedAt: null,
+    });
+    const ballot = (people: ReturnType<typeof ran>[]): Partial<OfficeDetail> => ({
+      lastBallot: {
+        electionDate: '2027-01-12',
+        electionDateMeta: fixtureProof('high'),
+        people,
+        peopleCount: people.length,
+      },
+    });
+    const won = facts(ballot([ran('won', 'Ada <b>Fixture'), ran('on_ballot', 'Bo Fixture')]));
+    expect([...won.keys()]).toEqual([...TERMS, 'On the ballot']);
+    expect(won.get('On the ballot')).toBe(
+      'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The results are not known yet.',
+    );
+    // One who is only on file as having filed: the list says no more than that.
+    expect(
+      fact('Filed to run', ballot([ran('filed', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')])),
+    ).toContain('Ada Fixture, Bo Fixture');
+  });
+
   it('says that no election is scheduled only where the office does', () => {
     expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('No election scheduled yet.');
     expect(fact('Next vote', { filingStatus: 'dates_not_known' })).toBe('not known yet');

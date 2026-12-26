@@ -166,6 +166,14 @@ export const office = {
     began: 'Elected for the term that began on {{date}}, not yet confirmed in office',
     result: 'Election result',
   },
+  // The people of the last ballot, until a result replaces them.
+  lastBallot: {
+    onBallot: 'On the ballot',
+    filed: 'Filed to run',
+    line: 'The vote was on {{date}}. The results are not known yet.',
+    more_one: 'And {{number}} more person',
+    more_other: 'And {{number}} more people',
+  },
   candidate: {
     filedOn: 'Filed {{date}} · created from public filings',
     committee: 'Registered a campaign committee',
@@ -888,6 +896,7 @@ export const office = {
     holderLastKnown: '{{name}} (last known holder)',
     noneFiled: 'No one has filed yet',
     deadlineAt: '{{date}} at {{time}}',
+    lastBallot: '{{date}}: {{names}}. The results are not known yet.',
     candidateCommitteeRegistered: '{{name}}, registered a campaign committee',
     candidateFiled: '{{name}}, filed',
     candidateQualified: '{{name}}, qualified',

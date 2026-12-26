@@ -4073,6 +4073,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-last-ballot',
+    path: '/dev/screens/office-slug/officeLastBallot',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-council',
     path: '/dev/screens/office-slug/officeCouncil',
     auth: 'none',

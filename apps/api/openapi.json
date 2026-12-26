@@ -12385,6 +12385,87 @@
               "checkedAt"
             ]
           },
+          "lastBallot": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "electionDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "electionDateMeta": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "people": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "candidacyId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "person": {
+                      "$ref": "#/components/schemas/PersonSummary"
+                    },
+                    "party": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "partyLabel": {
+                      "$ref": "#/components/schemas/PartyLabel"
+                    },
+                    "electionParty": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/CandidacyStatus"
+                    },
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "candidacyId",
+                    "person",
+                    "party",
+                    "partyLabel",
+                    "electionParty",
+                    "status",
+                    "sourceUrl",
+                    "checkedAt"
+                  ]
+                }
+              },
+              "peopleCount": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "electionDate",
+              "electionDateMeta",
+              "people",
+              "peopleCount"
+            ]
+          },
           "boardControl": {
             "type": [
               "object",
@@ -12587,6 +12668,7 @@
           "officeholders",
           "holdersNotKnown",
           "incomingWinners",
+          "lastBallot",
           "boardControl",
           "candidates",
           "candidatesCount",

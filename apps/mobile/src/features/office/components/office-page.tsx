@@ -17,6 +17,7 @@ import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeFirstFacts, OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
+import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeLinks } from '@/features/office/components/office-links';
 import { OfficeLean } from '@/features/office/components/office-lean';
 import { StillCollecting } from '@/features/office/components/office-missing';
@@ -359,6 +360,11 @@ export function OfficePage({
                 <OfficeWin {...block} />
               </Block>
             ) : null}
+            {sentOrNull(office.lastBallot) === null ? null : (
+              <Block id="lastBallot" style={SECTION} onPlace={place}>
+                <OfficeLastBallot {...block} />
+              </Block>
+            )}
             {hasRunning ? (
               <Block id="running" style={SECTION} onPlace={place}>
                 <OfficeRunning {...block} stale={stale} />

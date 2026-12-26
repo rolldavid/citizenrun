@@ -50,6 +50,7 @@ import {
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
 import { presentHolderSources } from './present-holder-sources';
+import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
 import { presentResults } from './present-office-scores';
 import {
@@ -678,6 +679,62 @@ describe('the board and filing', () => {
     expect(
       presentHero({ ...dataOf(fixtures.officeReady), office: closed }, t, ctx, page).lines,
     ).toEqual(['Fixture Wren County, ZZ', 'General election, Apr 6, 2027']);
+  });
+
+  it('the people of the last ballot stand by name with their party, and nobody is said to have won', () => {
+    const page = pageActions();
+    const { office } = dataOf(fixtures.officeLastBallot);
+    const first = presentLastBallot(office, t, ctx, page, false);
+    expect(first).toMatchObject({
+      title: 'On the ballot',
+      line: 'The vote was on November 3, 2026. The results are not known yet.',
+      showAll: 'Show all 6',
+      more: null,
+    });
+    expect(first?.rows).toHaveLength(5);
+    const all = presentLastBallot(office, t, ctx, page, true);
+    expect(all?.rows.map((row) => [row.name, row.tags?.map((tag) => tag.text)])).toContainEqual([
+      'Fixture Candidate Frye',
+      ['Republican'],
+    ]);
+    expect(all?.showAll).toBeNull();
+    // The day's source, then the page the names were read from.
+    first?.source.onPress();
+    expect(page.openProof).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: 'November 3, 2026',
+        sources: [
+          expect.objectContaining({ quote: 'The general election is November 3, 2026.' }),
+          expect.objectContaining({
+            url: 'https://example.test/filings',
+            value: expect.stringContaining('Fixture Candidate Abbott, Fixture Candidate Boyd'),
+          }),
+        ],
+      }),
+    );
+
+    const { lastBallot } = office;
+    if (lastBallot === null) throw new Error('expected a ballot');
+    const [one, ...rest] = lastBallot.people;
+    if (one === undefined) throw new Error('expected a person');
+    const won = { ...lastBallot, people: [{ ...one, status: 'won' as const }, ...rest] };
+    const said = presentLastBallot({ ...office, lastBallot: won }, t, ctx, page, true);
+    expect(JSON.stringify([said?.title, said?.line, said?.rows])).not.toMatch(
+      /won|elected|winner/iu,
+    );
+    // One of them is only on file as having filed.
+    const filed = { ...lastBallot, people: [{ ...one, status: 'filed' as const }, ...rest] };
+    expect(presentLastBallot({ ...office, lastBallot: filed }, t, ctx, page, true)?.title).toBe(
+      'Filed to run',
+    );
+    // More people than the answer sends are counted, not dropped.
+    const many = { ...lastBallot, peopleCount: 63 };
+    expect(presentLastBallot({ ...office, lastBallot: many }, t, ctx, page, true)?.more).toBe(
+      'And 57 more people',
+    );
+    // An older server sends no such key.
+    const { lastBallot: _none, ...older } = office;
+    expect(presentLastBallot(older as OfficeDetail, t, ctx, page, true)).toBeNull();
   });
 
   it('a day that was worked out is said as expected, with what it was worked out from', () => {

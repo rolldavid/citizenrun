@@ -121,6 +121,7 @@ export type OfficeBlockId =
   | 'filing'
   | 'effort'
   | 'sources'
+  | 'lastBallot'
   | 'running'
   | 'outside'
   | 'posts'

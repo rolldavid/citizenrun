@@ -84,6 +84,12 @@ export const OFFICE_TEST_IDS = {
   candidateMenu: 'office.candidate-menu',
   /** The menu that button opens. */
   candidateMenuItems: 'office.candidate-menu-items',
+  /** Around the people of the last ballot, while its result is not known. */
+  lastBallot: 'office.last-ballot',
+  /** The row of a person of that ballot; every such row has this id. */
+  lastBallotRow: 'office.last-ballot-row',
+  lastBallotShowAll: 'office.last-ballot-show-all',
+  lastBallotSource: 'office.last-ballot-source',
   runningShowAll: 'office.running-show-all',
   /** Around the people who say they are running: their head, their rows and "Show all". */
   declaredRunners: 'office.declared-runners',

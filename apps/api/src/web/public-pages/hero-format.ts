@@ -19,6 +19,7 @@ import {
   holdersNotKnownText,
   seatsNotKnown,
   termRunOut,
+  wereOnBallot,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -335,8 +336,30 @@ function holderText(
     : t('office:publicPage.holderTermRan', { name, date: formatDate(ran.on, LOCALE, 'medium') });
 }
 
+/** The people of the last ballot while its result is not known, by name; no row for none. */
+function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const { lastBallot } = detail;
+  if (lastBallot === null) {
+    return [];
+  }
+  return [
+    {
+      term: wereOnBallot(lastBallot)
+        ? t('office:lastBallot.onBallot')
+        : t('office:lastBallot.filed'),
+      definition: escapeHtml(
+        t('office:publicPage.lastBallot', {
+          date: formatDate(lastBallot.electionDate, LOCALE, 'long'),
+          names: lastBallot.people.map(({ person }) => person.name).join(', '),
+        }),
+      ),
+    },
+  ];
+}
+
 /**
- * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
+ * The eight facts of the office hero, in 03e section 10.3's order, then the last ballot while its
+ * result is not known. Officeholders and filed
  * candidates are people from public records; no user is ever named here (INV-56). An office whose
  * government has ended has one: who held it last (D-1111).
  */
@@ -380,6 +403,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
         candidates.length > 0 ? candidates.join(', ') : t('office:publicPage.noneFiled'),
       ),
     },
+    ...lastBallotFact(detail, t),
   ];
 }
 
