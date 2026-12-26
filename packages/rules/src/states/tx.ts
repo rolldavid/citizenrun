@@ -13,6 +13,8 @@ import { txSchoolsPart } from './tx/schools.ts';
 import { txSpecialDistrictsPart } from './tx/special-districts.ts';
 import { txStatewidePart } from './tx/statewide.ts';
 
+export { TX_NOVEMBER_SPECIAL_DISTRICTS } from './tx/november-districts.ts';
+
 export const txRules: StateRules = composeStateRules({
   state: 'TX',
   holidays: txHolidays,
