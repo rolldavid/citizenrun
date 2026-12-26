@@ -16,12 +16,16 @@ type PersonRecordCoverage =
 
 /** The switches, scope rules and money scopes a request reads once (the record context). */
 export type RecordContext = {
-  /** `disclosuresOn` is `disclosures_on`; a context built without it reads it as off. */
+  /**
+   * `disclosuresOn` is `disclosures_on`, `lobbyingOn` the switch of the state lobbying rows; a
+   * context built without one reads it as off.
+   */
   switches: {
     fundingOn: boolean;
     recordsOn: boolean;
     topicLinesOn: boolean;
     disclosuresOn?: boolean;
+    lobbyingOn?: boolean;
   };
   /** Keyed by record scope: `US` and state codes. */
   scopeRules: ReadonlyMap<string, { lists: 'on' | 'off'; directions: 'on' | 'off' }>;
@@ -80,6 +84,14 @@ export function fundingShown(ctx: RecordContext, moneyScope: string): boolean {
   }
   const scope = ctx.moneyScopes.get(moneyScope);
   return scope !== undefined && scope.loadedCycles.length > 0;
+}
+
+/**
+ * The state lobbying rows: their own switch, for every state alike, whatever campaign money the
+ * state has loaded. They stand in the Funding section, so `funding_on` off hides them too.
+ */
+export function lobbyingShown(ctx: RecordContext): boolean {
+  return ctx.switches.fundingOn && ctx.switches.lobbyingOn === true;
 }
 
 /** Topic lines: both switches, the money scope's topic lines live, and the Record section shown. */

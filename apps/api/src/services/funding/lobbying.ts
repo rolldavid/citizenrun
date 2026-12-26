@@ -1,17 +1,17 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { stateLobbyingForEntity, stateLobbyingForPerson } from '@citizenrun/db/records';
 import type { StateLobbyingRead } from '@citizenrun/db/records';
-import { SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
 import type { CommitteeStateLobbying, RenderedLine, StateLobbyingLine } from '@citizenrun/shared';
-import { hostMatchesPattern } from '@citizenrun/shared/kinds';
-import { fundingShown, line } from '@citizenrun/shared/record';
+import { lobbyingLinkAllowed } from '@citizenrun/shared/kinds';
+import { line, lobbyingShown } from '@citizenrun/shared/record';
 import type { FundingReadContext } from './rows.ts';
 
 // The state lobbying lines of the money API (D-942): `PersonMoney.lobbying` (E-FND-01) and
 // `CommitteeDetail.stateLobbying` (E-FND-03). Facts about the filing only: the reviewed employer's
 // display name, never a filed spelling, a lobbyist or a firm (INV-75), and no vote (INV-77).
+// One rule for all states: the rows show with their own switch (`lobbyingShown`) and a link on the
+// state's own list of hosts, whether or not the state's campaign money is loaded.
 
-const FEDERAL = 'federal';
 const OFFICIAL_KINDS = ['official_employment', 'official_benefit'] as const;
 const BENEFIT_KINDS = ['employment', 'entertainment', 'gift', 'travel', 'other'] as const;
 const CROSS_CHECKS = ['agrees', 'conflict', 'single_source'] as const;
@@ -21,27 +21,12 @@ function oneOf<T extends string>(value: string | null, options: readonly T[]): v
 }
 
 /**
- * True when the row's stored link may be sent as a state link is (L-money-links): a safe `https:`
- * URL whose host matches the scope's `money_scopes.official_hosts`; no official hosts, no link.
+ * The rows whose link is on their state's own list of official hosts (L-money-links); every other
+ * row is left out and logged with its key only.
  */
-export function lobbyingLinkShown(row: Pick<StateLobbyingRead, 'sourceUrl' | 'officialHosts'>) {
-  if (row.officialHosts === null || row.officialHosts.length === 0) {
-    return false;
-  }
-  const safe = parseSafeUrl(row.sourceUrl, SOURCE_URL_MAX);
-  if (safe === null) {
-    return false;
-  }
-  // parseSafeUrl gives `https://<lower-case host><:port?><rest>`; a pattern read, never URL (L-links).
-  const authority = /^https:\/\/([^/?#]*)/.exec(safe.url)?.[1] ?? '';
-  const host = authority.replace(/:\d+$/, '');
-  return row.officialHosts.some((pattern) => hostMatchesPattern(pattern.toLowerCase(), host));
-}
-
-/** The rows whose link passes; every other row is left out and logged with its key only. */
 function withShownLink(ctx: FundingReadContext, rows: readonly StateLobbyingRead[]) {
   return rows.filter((row) => {
-    if (lobbyingLinkShown(row)) {
+    if (lobbyingLinkAllowed(row.scope, row.sourceUrl)) {
       return true;
     }
     ctx.log.warn('funding.link_invalid', { key: row.key, parts: 'lobbying:source_url' });
@@ -91,36 +76,42 @@ export function lobbyingLineOf(
 }
 
 /**
- * `PersonMoney.lobbying` for the answered scope: the person's official rows in a state scope whose
- * money scope is shown (`fundingShown`), newest year first, then key; `[]` for `federal`, and for a
- * state whose money scope is not loaded (the rows are stored but not sent).
+ * `PersonMoney.lobbying` for the answered scope, newest year first, then key; `[]` while the
+ * lobbying switch is off. A state's rows stand in that state's answer. The rows of a state that is
+ * none of the person's `scopes` (its campaign money is not loaded, or names nobody) stand in the
+ * answer the section opens with, the first of `scopes`, so no stored row is without a place.
  */
 export async function personLobbyingLines(
   tx: Db | Tx,
   ctx: FundingReadContext,
-  personId: string,
-  scope: string,
-  personName: string,
+  person: { id: string; name: string },
+  answer: { scope: string; scopes: readonly string[] },
 ): Promise<StateLobbyingLine[]> {
-  if (scope === FEDERAL || !fundingShown(ctx, scope)) {
+  if (!lobbyingShown(ctx)) {
     return [];
   }
-  const rows = await stateLobbyingForPerson(tx, personId, scope);
+  const opensWith = answer.scopes[0] === answer.scope;
+  const rows = (await stateLobbyingForPerson(tx, person.id)).filter(
+    (row) => row.scope === answer.scope || (opensWith && !answer.scopes.includes(row.scope)),
+  );
   return withShownLink(ctx, rows).flatMap((row) => {
-    const shown = lobbyingLineOf(row, personName);
+    const shown = lobbyingLineOf(row, person.name);
     return shown === null ? [] : [shown];
   });
 }
 
 /**
  * `CommitteeDetail.stateLobbying`: the employer years linked by review to the committee's entity,
- * newest year first, then scope; `[]` when none. The caller has already checked `funding_on`.
+ * newest year first, then scope; `[]` when none, and while the lobbying switch is off.
  */
 export async function committeeStateLobbying(
   tx: Db | Tx,
   ctx: FundingReadContext,
   entityId: string,
 ): Promise<CommitteeStateLobbying[]> {
+  if (!lobbyingShown(ctx)) {
+    return [];
+  }
   const rows = await stateLobbyingForEntity(tx, entityId);
   return withShownLink(ctx, rows).flatMap((row): CommitteeStateLobbying[] =>
     row.kind === 'employer_year' && oneOf(row.crossCheck, CROSS_CHECKS)

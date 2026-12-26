@@ -898,9 +898,8 @@ export async function newestMoneyBundle(
 }
 
 /**
- * A state lobbying row as the funding reads send it (T-state_lobbying_rows), with its scope's
- * `money_scopes.official_hosts` (null when the scope has no row) for the link check. The filed
- * spellings (`employer_names_as_filed`) are never read here.
+ * A state lobbying row as the funding reads send it (T-state_lobbying_rows). The filed spellings
+ * (`employer_names_as_filed`) are never read here.
  */
 export type StateLobbyingRead = {
   key: string;
@@ -918,7 +917,6 @@ export type StateLobbyingRead = {
   crossCheckCents: number | null;
   sourceUrl: string;
   checkedAt: string;
-  officialHosts: string[] | null;
 };
 
 type StateLobbyingDbRow = Omit<
@@ -937,8 +935,7 @@ const STATE_LOBBYING_COLUMNS = sql`r.source_key as key, r.scope::text as scope, 
   r.expenses_cents::float8 as "expensesCents", r.amount_cents::float8 as "amountCents",
   r.amount_text as "amountText", r.cross_check as "crossCheck",
   r.cross_check_cents::float8 as "crossCheckCents", r.source_url as "sourceUrl",
-  to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
-  s.official_hosts as "officialHosts"`;
+  to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt"`;
 
 function stateLobbyingOf(row: StateLobbyingDbRow): StateLobbyingRead {
   return {
@@ -950,18 +947,16 @@ function stateLobbyingOf(row: StateLobbyingDbRow): StateLobbyingRead {
   };
 }
 
-/** A person's official rows (`official_employment`, `official_benefit`) in one state scope, newest year first, then key. */
+/** A person's official rows (`official_employment`, `official_benefit`) of every state, newest year first, then key. */
 export async function stateLobbyingForPerson(
   db: Db | Tx,
   personId: string,
-  scope: string,
 ): Promise<StateLobbyingRead[]> {
-  // index: state_lobbying_rows_person, money_scopes_scope_key
+  // index: state_lobbying_rows_person
   const rows = await db.execute<StateLobbyingDbRow>(
     sql`select ${STATE_LOBBYING_COLUMNS}
         from state_lobbying_rows r
-        left join money_scopes s on s.scope = r.scope::text
-        where r.person_id = ${personId}::uuid and r.scope = ${scope}
+        where r.person_id = ${personId}::uuid
           and r.kind in ('official_employment', 'official_benefit')
         order by r.year desc, r.source_key`,
     'objects',
@@ -974,11 +969,10 @@ export async function stateLobbyingForEntity(
   db: Db | Tx,
   entityId: string,
 ): Promise<StateLobbyingRead[]> {
-  // index: state_lobbying_rows_entity, money_scopes_scope_key
+  // index: state_lobbying_rows_entity
   const rows = await db.execute<StateLobbyingDbRow>(
     sql`select ${STATE_LOBBYING_COLUMNS}
         from state_lobbying_rows r
-        left join money_scopes s on s.scope = r.scope::text
         where r.entity_id = ${entityId}::uuid and r.kind = 'employer_year'
         order by r.year desc, r.scope, r.source_key`,
     'objects',

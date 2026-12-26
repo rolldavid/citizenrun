@@ -416,6 +416,22 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByTestId('funding.group-lobbying')).toBeNull();
   });
 
+  it('lobbying reports stand where no campaign money is known, and the page still says so', () => {
+    const uncovered = readyOf(fixtures.fundingNotCovered);
+    const { lobbying } = readyOf(fixtures.fundingLobbying).data.money;
+    const money = { ...uncovered.data.money, lobbying };
+    draw({ ...uncovered, data: { ...uncovered.data, money } });
+    expect(
+      within(screen.getByTestId('funding.group-lobbying')).getAllByRole('listitem'),
+    ).toHaveLength(lobbying.length);
+    const said = screen.getByTestId('funding.section-screen').textContent;
+    draw(fixtures.fundingNotCovered);
+    const alone = screen.getByTestId('funding.section-screen').textContent;
+    // The coverage line that opens the section is the same with the reports and without them.
+    expect(said.slice(0, 60)).toBe(alone.slice(0, 60));
+    expect(screen.queryByTestId('funding.group-lobbying')).toBeNull();
+  });
+
   it('where the money comes from', () => {
     setViewport(...COMPACT);
     draw(fixtures.fundingSources);
