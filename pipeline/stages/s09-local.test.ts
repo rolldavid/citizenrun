@@ -32,6 +32,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
+import { kyCertifiedNov2026WinnersByOffice } from './local/kentucky.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
@@ -5111,6 +5112,50 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(kyPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
       ['ky-mccracken-sheriff', 'Taylor Brooks'],
       ['ky-mccracken-magistrate', 'Devon Lane'],
+      ['ky-cw-2', 'Jamie Carter'],
+    ]);
+
+    // From January 4, 2027 onward, KACo directory rows are accepted seat-by-seat only when they
+    // agree with the certified November 2026 winner (when one exists for that seat).
+    const kyCertifiedNov2026Winners = kyCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'ky-mccracken-sheriff',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Taylor Brooks', party: 'republican', votes: 14200, winner: true },
+          { name: 'Outgoing Opponent', party: 'democratic', votes: 9100, winner: false },
+        ],
+      },
+      {
+        office_key: 'ky-mccracken-magistrate',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Jordan Lane', party: 'republican', votes: 8400, winner: true },
+          { name: 'Devon Lane', party: 'democratic', votes: 6100, winner: false },
+        ],
+      },
+    ]);
+    const kyPostTurnover = placeDirectoryRows({
+      rows: kyRows,
+      units: [kyState, kyCounty],
+      offices: [bodyOfficeOf(kySheriff), bodyOfficeOf(kyMag), bodyOfficeOf(kyCw)],
+      records: new Map([
+        [kySheriff.slug, kySheriff],
+        [kyMag.slug, kyMag],
+        [kyCw.slug, kyCw],
+      ]),
+      kyCertifiedNov2026Winners,
+      checkedAt: '2027-01-04T12:00:00.000Z',
+      today: '2027-01-04',
+    });
+    // Sheriff matches certified winner (accepted); Magistrate is a defeated relative with the same
+    // surname (rejected); Commonwealth's Attorney has no Nov 2026 certified winner (accepted).
+    expect(kyPostTurnover.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ky-mccracken-sheriff', 'Taylor Brooks'],
       ['ky-cw-2', 'Jamie Carter'],
     ]);
 

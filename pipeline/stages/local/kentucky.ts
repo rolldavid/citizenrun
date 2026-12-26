@@ -1,8 +1,145 @@
+import { namesShareKey, type BJurisdiction, type BOffice, type BResult } from '@citizenrun/shared';
 import { isRosterReadKept } from './roster-retention.ts';
-import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { kyFact, kySources, kyPeriod } from '../../sources/state-local-rosters/ky.ts';
+import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
+
+export const KY_NOV_2026_ELECTION_DATE = '2026-11-03';
+export const KY_COUNTY_NEW_TERM_START = '2027-01-04';
+export const KY_PVA_NEW_TERM_START = '2026-12-07';
+
+export type KyCertifiedWinnerName = {
+  readonly first: string | null;
+  readonly middle: string | null;
+  readonly last: string | null;
+  readonly suffix: string | null;
+};
+
+export type KyCertifiedNov2026Winners = ReadonlyMap<string, readonly KyCertifiedWinnerName[]>;
+
+const normNameToken = (value: string): string =>
+  value
+    .toLowerCase()
+    .replaceAll('\u2019', "'")
+    .replace(/[^a-z0-9]/gu, '')
+    .trim();
+
+/**
+ * Indexes certified November 3, 2026 Kentucky election winners by office slug so post-turnover
+ * county association directory rows can be checked seat by seat.
+ */
+export function kyCertifiedNov2026WinnersByOffice(
+  results: readonly Pick<
+    BResult,
+    'office_key' | 'election_date' | 'kind' | 'certified' | 'candidates'
+  >[],
+): KyCertifiedNov2026Winners {
+  const byOffice = new Map<string, KyCertifiedWinnerName[]>();
+  for (const result of results) {
+    if (
+      !result.certified ||
+      result.election_date !== KY_NOV_2026_ELECTION_DATE ||
+      (result.kind !== 'general' && result.kind !== 'special') ||
+      result.candidates === null
+    ) {
+      continue;
+    }
+    for (const candidate of result.candidates) {
+      if (!candidate.winner) continue;
+      const parsed = holderName(candidate.name);
+      if (parsed === null || parsed.first === null || parsed.last === null) continue;
+      let list = byOffice.get(result.office_key);
+      if (list === undefined) {
+        list = [];
+        byOffice.set(result.office_key, list);
+      }
+      list.push({
+        first: parsed.first,
+        middle: parsed.middle,
+        last: parsed.last,
+        suffix: parsed.suffix,
+      });
+    }
+  }
+  return byOffice;
+}
+
+/**
+ * Strict first-and-last name agreement between a county association directory entry and a
+ * certified election winner (rejecting relatives sharing only a surname or conflicting suffixes).
+ */
+export function kyKacoWinnerAgrees(
+  holder: KyCertifiedWinnerName,
+  winner: KyCertifiedWinnerName,
+): boolean {
+  if (
+    holder.first === null ||
+    holder.last === null ||
+    winner.first === null ||
+    winner.last === null
+  ) {
+    return false;
+  }
+  if (!namesShareKey(holder, winner)) return false;
+  if (holder.suffix !== null && winner.suffix !== null) {
+    if (normNameToken(holder.suffix) !== normNameToken(winner.suffix)) return false;
+  }
+  if (holder.middle !== null && winner.middle !== null) {
+    const a = normNameToken(holder.middle);
+    const b = normNameToken(winner.middle);
+    if (a !== '' && b !== '' && a !== b) {
+      const initialMatches = (a.length === 1 || b.length === 1) && a[0] === b[0];
+      if (!initialMatches) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Seat-by-seat turnover check for Kentucky Association of Counties directory rows:
+ * - Before term start (`2027-01-04` for county offices, `2026-12-07` for Property Valuation
+ *   Administrators), directory rows remain valid.
+ * - On or after term start, whenever a certified November 2026 winner exists for the placed seat
+ *   (or for county-commission district seats of that county when placed on an unsized county
+ *   commission placeholder), accepts the directory row only when its name agrees with a certified
+ *   winner so defeated incumbents are kept out.
+ * - Seats with no certified November 2026 winner on file (such as off-cycle offices or uncertified
+ *   counties) pass through unchanged.
+ */
+export function kyKacoRowAcceptedAfterTurnover(input: {
+  readonly today: string;
+  readonly officeSlug: string;
+  readonly officeTitle: string | null;
+  readonly holder: KyCertifiedWinnerName;
+  readonly certifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly fallbackOfficeSlugs?: readonly string[];
+}): boolean {
+  const turnoverDate =
+    input.officeTitle === 'Property Valuation Administrator'
+      ? KY_PVA_NEW_TERM_START
+      : KY_COUNTY_NEW_TERM_START;
+  if (input.today < turnoverDate) return true;
+  const winnersByOffice = input.certifiedNov2026Winners;
+  if (winnersByOffice === undefined || winnersByOffice.size === 0) return true;
+
+  let winners = winnersByOffice.get(input.officeSlug);
+  if (
+    (winners === undefined || winners.length === 0) &&
+    input.fallbackOfficeSlugs !== undefined &&
+    input.fallbackOfficeSlugs.length > 0
+  ) {
+    const pooled: KyCertifiedWinnerName[] = [];
+    for (const slug of input.fallbackOfficeSlugs) {
+      const districtWinners = winnersByOffice.get(slug);
+      if (districtWinners !== undefined) pooled.push(...districtWinners);
+    }
+    if (pooled.length > 0) winners = pooled;
+  }
+
+  if (winners === undefined || winners.length === 0) return true;
+  return winners.some((winner) => kyKacoWinnerAgrees(input.holder, winner));
+}
 
 const sources = new Map<string, (typeof kySources)[number]>(kySources.map((s) => [s.key, s]));
 export function kentuckySeats(input: {

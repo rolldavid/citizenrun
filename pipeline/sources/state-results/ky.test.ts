@@ -7,6 +7,7 @@ import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
+import type { InventoryResolveContext } from './contest.ts';
 import { runStateResults } from './index.ts';
 import {
   SOURCE,
@@ -702,6 +703,7 @@ describe('ky-sbe-results', () => {
       jurisdictions: [
         { key: 'census:21235', kind: 'county', name: 'Whitley County', parentKey: 'state:KY' },
         { key: 'census:21121', kind: 'county', name: 'Knox County', parentKey: 'state:KY' },
+        { key: 'census:21125', kind: 'county', name: 'Laurel County', parentKey: 'state:KY' },
         { key: 'census:2117362', kind: 'city', name: 'Corbin city', parentKey: 'state:KY' },
       ],
       offices: [
@@ -741,6 +743,51 @@ describe('ky-sbe-results', () => {
         },
       ],
     };
+    const inventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'census:21235',
+          kind: 'county',
+          name: 'Whitley County',
+          countyGeoids: ['21235'],
+        },
+        {
+          key: 'census:21121',
+          kind: 'county',
+          name: 'Knox County',
+          countyGeoids: ['21121'],
+        },
+        {
+          key: 'census:21125',
+          kind: 'county',
+          name: 'Laurel County',
+          countyGeoids: ['21125'],
+        },
+        {
+          key: 'census:2117362',
+          kind: 'city',
+          name: 'Corbin city',
+          countyGeoids: ['21121', '21125', '21235'],
+        },
+      ],
+      offices: [],
+    };
+    const laurelRecapPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'Summary Results Report OFFICIAL RESULTS' },
+        { x: 36, y: 544, text: '2026 General Election' },
+        { x: 36, y: 528, text: 'November 3, 2026 Laurel County, Kentucky' },
+        { x: 36, y: 512, text: 'Run Date 11/10/2026' },
+        { x: 36, y: 484, text: 'MAYOR City of London' },
+        { x: 36, y: 470, text: 'Vote For 1' },
+        { x: 36, y: 454, text: 'TOTAL VOTE % Election Day Early Voting Absentee' },
+        { x: 36, y: 438, text: 'London Winner 2,400 60.00% 1,500 700 200' },
+        { x: 36, y: 424, text: 'London Runnerup 1,600 40.00% 1,000 450 150' },
+        { x: 36, y: 410, text: 'Total Votes Cast 4,000 100.00% 2,500 1,150 350' },
+        { x: 36, y: 396, text: 'Contest Totals 4,050 2,530 1,165 355' },
+      ],
+    ]);
     const certificationByElectionKey = new Map<string, string>([
       [`ky-whitley-county-judge-executive|${electionDate}|general|`, '2026-11-20'],
       [`ky-corbin-city-council|${electionDate}|general|`, '2026-11-20'],
@@ -754,20 +801,34 @@ describe('ky-sbe-results', () => {
         log: captureLogger().log,
       });
 
-    // 1. Only Whitley County sheet present (Knox missing): Corbin MUST be held rather than
+    // 1. Only Whitley County sheet present (Knox & Laurel missing): Corbin MUST be held rather than
     //    emitting a partial-county winner, while Whitley's county judge/executive still publishes.
     await storeRecap('Whitley', whitleyRecapPdf);
     const partialRun = await runStateResults(makeCtx(), 'KY', {
       parseContext,
+      inventory,
       certificationByElectionKey,
     });
     expect(partialRun.rows.map((r) => r.office_key)).toEqual(['ky-whitley-county-judge-executive']);
 
-    // 2. Now Knox County sheet also arrives: Corbin totals sum across Whitley + Knox
-    //    (Alpha=400, Beta=360, Gamma=350 -> Beta flips Gamma for the 2nd seat!).
+    // 2. Knox arrives, but Laurel (also in Corbin's Census county list) is still missing: still held.
     await storeRecap('Knox', knoxRecapPdf);
+    const missingLaurelRun = await runStateResults(makeCtx(), 'KY', {
+      parseContext,
+      inventory,
+      certificationByElectionKey,
+    });
+    expect(missingLaurelRun.rows.map((r) => r.office_key)).toEqual([
+      'ky-whitley-county-judge-executive',
+    ]);
+
+    // 3. Laurel County sheet arrives (second layout, never mentions Corbin): Laurel counts as done
+    //    because its sheet was read, so Corbin publishes from Whitley + Knox totals
+    //    (Alpha=400, Beta=360, Gamma=350 -> Beta flips Gamma for the 2nd seat!).
+    await storeRecap('Laurel', laurelRecapPdf);
     const completeRun = await runStateResults(makeCtx(), 'KY', {
       parseContext,
+      inventory,
       certificationByElectionKey,
     });
     expect(completeRun.rows.map((r) => r.office_key).sort()).toEqual([
@@ -792,34 +853,37 @@ describe('ky-sbe-results', () => {
     ).tallies;
     const knoxTallies = (await parseKyPdf(knoxRecapPdf, { date: electionDate, county: 'Knox' }))
       .tallies;
-    const aggregated = aggregateKyDateExports([
-      {
-        stored: {
-          date: electionDate,
-          objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-whitley.pdf',
-          url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Whitley.pdf',
-          sha256: 'a'.repeat(64),
-          etag: null,
-          lastModified: null,
-          fetchedAt: '2026-11-25T12:00:00.000Z',
+    const aggregated = aggregateKyDateExports(
+      [
+        {
+          stored: {
+            date: electionDate,
+            objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-whitley.pdf',
+            url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Whitley.pdf',
+            sha256: 'a'.repeat(64),
+            etag: null,
+            lastModified: null,
+            fetchedAt: '2026-11-25T12:00:00.000Z',
+          },
+          tallies: whitleyTallies,
+          certifiedStated: true,
         },
-        tallies: whitleyTallies,
-        certifiedStated: true,
-      },
-      {
-        stored: {
-          date: electionDate,
-          objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-knox.pdf',
-          url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Knox.pdf',
-          sha256: 'b'.repeat(64),
-          etag: null,
-          lastModified: null,
-          fetchedAt: '2026-11-25T12:00:00.000Z',
+        {
+          stored: {
+            date: electionDate,
+            objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-knox.pdf',
+            url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Knox.pdf',
+            sha256: 'b'.repeat(64),
+            etag: null,
+            lastModified: null,
+            fetchedAt: '2026-11-25T12:00:00.000Z',
+          },
+          tallies: knoxTallies,
+          certifiedStated: true,
         },
-        tallies: knoxTallies,
-        certifiedStated: true,
-      },
-    ]);
+      ],
+      { expectedCountiesByCity: new Map([['corbin', ['Knox', 'Whitley']]]) },
+    );
     const mergedCorbin = aggregated
       .flatMap((e) => e.tallies)
       .find((t) => t.contestName === 'CITY COUNCIL City of Corbin');
@@ -946,5 +1010,249 @@ describe('ky-sbe-results', () => {
       ['MAYOR City of Williamsburg', 1],
       ['SHERIFF', 1],
     ]);
+  });
+
+  it('parses the second county-sheet summary layout (Madison, Knox, Laurel), routes every county file to the sheet parser, and publishes Berea and Corbin from the unit inventory', async () => {
+    const electionDate = '2026-11-03';
+
+    // Madison County Electionware Summary Results Report (no `GENERAL ELECTION HELD ON`, includes
+    // `Run Date`, multi-line contest title, total-first columns with and without `%`, `Write-In
+    // Totals`, and `Contest Totals`).
+    const madisonPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 570, text: 'Summary Results Report OFFICIAL RESULTS' },
+        { x: 36, y: 554, text: '2026 General Election' },
+        { x: 36, y: 538, text: 'November 3, 2026' },
+        { x: 36, y: 522, text: 'Madison County, Kentucky' },
+        { x: 36, y: 506, text: 'Run Time 2:15 PM' },
+        { x: 36, y: 492, text: 'Run Date 11/10/2026' },
+        { x: 36, y: 470, text: 'STATISTICS' },
+        { x: 36, y: 456, text: 'Registered Voters - Total 65,432' },
+        { x: 36, y: 442, text: 'Ballots Cast - Total 38,120' },
+        { x: 36, y: 416, text: 'MAYOR' },
+        { x: 36, y: 402, text: 'City of Berea' },
+        { x: 36, y: 388, text: 'Vote For 1' },
+        { x: 36, y: 374, text: 'TOTAL VOTE % Election Day Early Voting Absentee' },
+        { x: 36, y: 360, text: 'Bruce Fraley 3,420 62.18% 2,100 1,020 300' },
+        { x: 36, y: 346, text: 'Berea Challenger 2,060 37.45% 1,300 560 200' },
+        { x: 36, y: 332, text: 'Write-In Totals 20 0.36% 15 5 0' },
+        { x: 36, y: 318, text: 'Total Votes Cast 5,500 100.00% 3,415 1,585 500' },
+        { x: 36, y: 304, text: 'Contest Totals 5,612 3,486 1,616 510' },
+        { x: 36, y: 276, text: 'COUNTY SHERIFF' },
+        { x: 36, y: 262, text: 'Vote For 1' },
+        { x: 36, y: 248, text: 'TOTAL Election Day Early Voting Absentee' },
+        { x: 36, y: 234, text: 'Sheriff Winner (REP) 21,500 12,000 7,000 2,500' },
+        { x: 36, y: 220, text: 'Sheriff Opponent (DEM) 15,200 8,500 5,000 1,700' },
+        { x: 36, y: 206, text: 'Contest Totals 36,700 20,500 12,000 4,200' },
+      ],
+    ]);
+
+    const madisonStored = {
+      date: electionDate,
+      objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-madison.pdf',
+      url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Madison.pdf',
+      sha256: 'c'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-11-25T12:00:00.000Z',
+    };
+
+    // Route through SOURCE.certifiedStored and SOURCE.parseStored directly (no statewide fallback).
+    expect(await SOURCE.certifiedStored?.(madisonStored, madisonPdf)).toBe(true);
+    const madisonTallies = (await SOURCE.parseStored?.(madisonStored, madisonPdf)) ?? [];
+    expect(madisonTallies).toEqual([
+      {
+        contestName: 'COUNTY SHERIFF',
+        jurisdictionText: 'Madison',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Sheriff Opponent', partyText: 'DEM', votes: 15200, writeIn: false },
+          { name: 'Sheriff Winner', partyText: 'REP', votes: 21500, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'MAYOR City of Berea',
+        jurisdictionText: 'Madison',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Berea Challenger', partyText: null, votes: 2060, writeIn: false },
+          { name: 'Bruce Fraley', partyText: null, votes: 3420, writeIn: false },
+        ],
+        writeInTotal: 20,
+      },
+    ]);
+
+    // Because Berea is single-county in the Census unit inventory (not in expectedCountiesByCity),
+    // it publishes directly from Madison County without waiting for Rockcastle County.
+    const aggregatedBerea = aggregateKyDateExports(
+      [{ stored: madisonStored, tallies: madisonTallies, certifiedStated: true }],
+      { expectedCountiesByCity: new Map([['corbin', ['Knox', 'Laurel', 'Whitley']]]) },
+    );
+    const bereaMayor = aggregatedBerea
+      .flatMap((e) => e.tallies)
+      .find((t) => t.contestName === 'MAYOR City of Berea');
+    expect(bereaMayor?.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'Bruce Fraley',
+    ]);
+
+    // Second-layout Knox County recap for Corbin + Whitley + Laurel (Laurel never names Corbin):
+    // Corbin publishes as soon as Laurel's sheet is read, summing Knox + Whitley.
+    const knoxSecondLayoutPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'Election Summary Report' },
+        { x: 36, y: 544, text: 'Official Results - 2026 General Election' },
+        { x: 36, y: 528, text: '11/03/2026 Knox County, KY' },
+        { x: 36, y: 496, text: 'MAYOR City of Corbin' },
+        { x: 36, y: 482, text: 'Vote For 1' },
+        { x: 36, y: 468, text: 'TOTAL VOTE % Election Day Absentee' },
+        { x: 36, y: 454, text: 'Corbin Winner 410 68.33% 310 100' },
+        { x: 36, y: 440, text: 'Corbin Runnerup 190 31.67% 140 50' },
+        { x: 36, y: 426, text: 'Total Votes Cast 600 100.00% 450 150' },
+      ],
+    ]);
+    const knoxStored = {
+      date: electionDate,
+      objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-knox.pdf',
+      url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Knox.pdf',
+      sha256: 'd'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-11-25T12:00:00.000Z',
+    };
+    const knoxSecondTallies = (await SOURCE.parseStored?.(knoxStored, knoxSecondLayoutPdf)) ?? [];
+    expect(knoxSecondTallies).toHaveLength(1);
+    expect(knoxSecondTallies[0]?.contestName).toBe('MAYOR City of Corbin');
+
+    const whitleyCorbinTallies = parseKyRecapLines(
+      [
+        [
+          'OFFICIAL RECAPITULATION - WHITLEY COUNTY, KENTUCKY',
+          'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+          'MAYOR City of Corbin (Vote for 1)',
+          'Corbin Winner 900',
+          'Corbin Runnerup 1,000',
+        ],
+      ],
+      { date: electionDate, county: 'Whitley' },
+    ).tallies;
+    const laurelOnlyLondonTallies = parseKyRecapLines(
+      [
+        [
+          'Summary Results Report OFFICIAL RESULTS',
+          '2026 General Election',
+          'November 3, 2026',
+          'Laurel County, Kentucky',
+          'MAYOR City of London',
+          'Vote For 1',
+          'London Mayor 1,500 100.00%',
+          'Total Votes Cast 1,500 100.00%',
+        ],
+      ],
+      { date: electionDate, county: 'Laurel' },
+    ).tallies;
+    const whitleyStored = {
+      date: electionDate,
+      objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-whitley.pdf',
+      url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Whitley.pdf',
+      sha256: 'e'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-11-25T12:00:00.000Z',
+    };
+    const laurelStored = {
+      date: electionDate,
+      objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-laurel.pdf',
+      url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Laurel.pdf',
+      sha256: 'f'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-11-25T12:00:00.000Z',
+    };
+
+    const expectedCorbin = new Map([['corbin', ['Knox', 'Laurel', 'Whitley']]]);
+    const withoutLaurel = aggregateKyDateExports(
+      [
+        { stored: whitleyStored, tallies: whitleyCorbinTallies, certifiedStated: true },
+        { stored: knoxStored, tallies: knoxSecondTallies, certifiedStated: true },
+      ],
+      { expectedCountiesByCity: expectedCorbin },
+    );
+    expect(
+      withoutLaurel.flatMap((e) => e.tallies).some((t) => t.contestName === 'MAYOR City of Corbin'),
+    ).toBe(false);
+
+    const withLaurel = aggregateKyDateExports(
+      [
+        { stored: whitleyStored, tallies: whitleyCorbinTallies, certifiedStated: true },
+        { stored: knoxStored, tallies: knoxSecondTallies, certifiedStated: true },
+        { stored: laurelStored, tallies: laurelOnlyLondonTallies, certifiedStated: true },
+      ],
+      { expectedCountiesByCity: expectedCorbin },
+    );
+    const mergedCorbinMayor = withLaurel
+      .flatMap((e) => e.tallies)
+      .find((t) => t.contestName === 'MAYOR City of Corbin');
+    // Whitley (900 vs 1,000) + Knox (410 vs 190) = 1,310 vs 1,190 -> Corbin Winner wins!
+    expect(mergedCorbinMayor?.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'Corbin Winner',
+    ]);
+    expect(mergedCorbinMayor?.candidates.find((c) => c.name === 'Corbin Winner')?.votes).toBe(1310);
+
+    // Second-layout sheets that are wrong-date, unofficial, or primary must still be refused.
+    expect(
+      parseKyRecapLines(
+        [
+          [
+            'Summary Results Report OFFICIAL RESULTS',
+            '2022 General Election',
+            'November 8, 2022',
+            'Madison County, Kentucky',
+            'MAYOR City of Berea',
+            'Vote For 1',
+            'Old Mayor 3,000 100.00%',
+          ],
+        ],
+        { date: electionDate, county: 'Madison' },
+      ),
+    ).toEqual({ official: false, tallies: [] });
+    expect(
+      parseKyRecapLines(
+        [
+          [
+            'Summary Results Report UNOFFICIAL RESULTS',
+            '2026 General Election',
+            'November 3, 2026',
+            'Madison County, Kentucky',
+            'MAYOR City of Berea',
+            'Vote For 1',
+            'Early Leader 1,000 100.00%',
+          ],
+        ],
+        { date: electionDate, county: 'Madison' },
+      ),
+    ).toEqual({ official: false, tallies: [] });
+    expect(
+      parseKyRecapLines(
+        [
+          [
+            'Summary Results Report OFFICIAL RESULTS',
+            '2026 Primary Election',
+            'May 19, 2026',
+            'Madison County, Kentucky',
+            'COUNTY SHERIFF',
+            'Vote For 1',
+            'Primary Candidate 1,000 100.00%',
+          ],
+        ],
+        { date: electionDate, county: 'Madison' },
+      ),
+    ).toEqual({ official: false, tallies: [] });
   });
 });

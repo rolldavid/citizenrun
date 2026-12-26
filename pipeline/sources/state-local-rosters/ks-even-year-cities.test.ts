@@ -9,6 +9,7 @@ import {
   parseKs2026CountyCanvassLines,
   parseKsLab2024Html,
   readKsEvenYearCities,
+  talliesToKs2026Rows,
 } from './ks-even-year-cities.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
@@ -267,5 +268,77 @@ describe('ks-even-year-cities', () => {
     expect(
       read.rows.some((r) => r.unit.name === 'Lansing city' && r.holder?.full === 'Anthony McNeill'),
     ).toBe(true);
+  });
+
+  it('rejects unverified, missing-total, mismatched-total, and split contests on official canvasses', () => {
+    const sedgwickUrl =
+      'https://www.sedgwickcounty.org/media/74722/2026-general-official-results-election-summary.pdf';
+
+    // Page-break split write-in contest (part 1 lacks Total Votes Cast, part 2 has a mismatched
+    // total) must be held, while a fully verified contest on the same canvass is still accepted.
+    const splitAndVerifiedLines = [
+      'OFFICIAL RESULTS ELECTION SUMMARY',
+      'GENERAL ELECTION - NOVEMBER 3, 2026',
+      'SEDGWICK COUNTY, KANSAS',
+      'Andale Mayor',
+      'Vote For 1',
+      'Write-In: Jordan Leader 28 58.33%',
+      'Write-In: Casey Second 20 41.67%',
+      'Andale Mayor',
+      'Vote For 1',
+      'Write-In: Jordan Leader 15 57.69%',
+      'Write-In: Casey Second 11 42.31%',
+      'Total Votes Cast 74 100.00%',
+      'Garden Plain City Council',
+      'Vote For 2',
+      'Mismatch One 200 50.00%',
+      'Mismatch Two 150 37.50%',
+      'Total Votes Cast 400 100.00%',
+      'Colwich City Council',
+      'Vote For 2',
+      'Verified Alpha 380 54.68%',
+      'Verified Beta 315 45.32%',
+      'Total Votes Cast 695 100.00%',
+    ];
+
+    const rows = parseKs2026CountyCanvassLines(
+      splitAndVerifiedLines,
+      'Sedgwick County',
+      sedgwickUrl,
+      KS_2026_HANDOVER_DATE,
+    );
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Colwich city', 'City Council', 'Verified Alpha'],
+      ['Colwich city', 'City Council', 'Verified Beta'],
+    ]);
+
+    // Direct call to talliesToKs2026Rows must also refuse any record whose verification !== 'verified'.
+    const unverifiedRows = talliesToKs2026Rows(
+      [
+        {
+          tally: {
+            contestName: 'Andale Mayor',
+            jurisdictionText: 'Sedgwick County',
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Jordan Leader', partyText: null, votes: 43, writeIn: true },
+              { name: 'Casey Second', partyText: null, votes: 31, writeIn: true },
+            ],
+            writeInTotal: 0,
+          },
+          flags: { unexpired: false, shortTerm: false, special: false },
+          printedTotalVotes: null,
+          computedTotalVotes: 74,
+          verification: 'unverified_no_total',
+        },
+      ],
+      'Sedgwick County',
+      sedgwickUrl,
+      KS_2026_HANDOVER_DATE,
+    );
+    expect(unverifiedRows).toEqual([]);
   });
 });

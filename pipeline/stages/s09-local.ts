@@ -220,7 +220,13 @@ import {
   readArkansas,
 } from '../sources/state-local-rosters/ar.ts';
 import { kySources, kyPeriod, readKentucky } from '../sources/state-local-rosters/ky.ts';
-import { kentuckySeats } from './local/kentucky.ts';
+import {
+  KY_PVA_NEW_TERM_START,
+  kentuckySeats,
+  kyCertifiedNov2026WinnersByOffice,
+  kyKacoRowAcceptedAfterTurnover,
+  type KyCertifiedNov2026Winners,
+} from './local/kentucky.ts';
 import {
   conservationDay,
   conservationGroups,
@@ -4683,6 +4689,7 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  */
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
+  readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -5892,6 +5899,35 @@ export function placeDirectoryRows(input: {
     ) {
       noteDrop(row, 'directory_out_of_scope');
       continue;
+    }
+    if (row.directory === KY_KACO_OFFICIALS.key) {
+      const placedOffice = unitOffices.find((o) => o.slug === placement.slug);
+      const isCountyCommissionPlaceholder =
+        placedOffice?.officeTypeId === 'county-commission' &&
+        isUnsizedBody(input.records?.get(placement.slug));
+      const fallbackOfficeSlugs = isCountyCommissionPlaceholder
+        ? unitOffices
+            .filter((o) => o.officeTypeId === 'county-commission' && o.slug !== placement.slug)
+            .map((o) => o.slug)
+        : undefined;
+      if (
+        !kyKacoRowAcceptedAfterTurnover({
+          today: input.today,
+          officeSlug: placement.slug,
+          officeTitle: row.office_title,
+          holder: {
+            first: row.first,
+            middle: row.middle,
+            last: row.last,
+            suffix: row.suffix,
+          },
+          certifiedNov2026Winners: input.kyCertifiedNov2026Winners,
+          fallbackOfficeSlugs,
+        })
+      ) {
+        noteDrop(row, 'not_current');
+        continue;
+      }
     }
     bump('placed');
     if (placedViaCanonicalRow) bump('canonical_row_placed');
@@ -9197,6 +9233,14 @@ async function runRosters(
   if (directories.read !== null) {
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
+    const kyCertifiedNov2026Winners =
+      state === 'KY' &&
+      ctx.today >= KY_PVA_NEW_TERM_START &&
+      directories.read.payload.rows.some((r) => r.directory === KY_KACO_OFFICIALS.key)
+        ? kyCertifiedNov2026WinnersByOffice(
+            await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
+          )
+        : undefined;
     const placed = placeDirectoryRows({
       ...(state === 'IA'
         ? {
@@ -9208,6 +9252,7 @@ async function runRosters(
             ),
           }
         : {}),
+      ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,

@@ -17,6 +17,8 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   parseCountyCanvassLines,
   parseCountyCanvassPdf,
+  type CanvassContestRecord,
+  type WithheldCanvassContest,
 } from '../state-results/county-canvass-pdf.ts';
 import type { ContestTally } from '../state-results/types.ts';
 import {
@@ -712,18 +714,44 @@ function matchCanvassContest(
   return { city, role, district, unexpired };
 }
 
-function talliesToKs2026Rows(
-  tallies: readonly ContestTally[],
+function contestCohortKey(matched: {
+  readonly city: KsEvenYearCity;
+  readonly role: 'mayor' | 'city-council';
+  readonly district: string | null;
+  readonly unexpired: boolean;
+}): string {
+  return `${matched.city.censusUnit}|${matched.role}|${matched.district ?? ''}|${matched.unexpired ? 'u' : ''}`;
+}
+
+/**
+ * Converts arithmetically verified November 2026 county canvass contest records into directory
+ * rows. Refuses any contest whose proof status is not `'verified'` and holds any contest that also
+ * has a withheld fragment (such as a contest split across a page break).
+ */
+export function talliesToKs2026Rows(
+  contests: readonly CanvassContestRecord[],
   county: string,
   sourceUrl: string,
   today: string,
+  withheld: readonly WithheldCanvassContest[] = [],
 ): readonly DirectoryRow[] {
+  const withheldCohorts = new Set<string>();
+  for (const item of withheld) {
+    const matchedWithheld = matchCanvassContest(item.tally, county);
+    if (matchedWithheld !== null) {
+      withheldCohorts.add(contestCohortKey(matchedWithheld));
+    }
+  }
+
   const rows: DirectoryRow[] = [];
   const seen = new Set<string>();
 
-  for (const tally of tallies) {
+  for (const record of contests) {
+    if (record.verification !== 'verified') continue;
+    const { tally } = record;
     const matched = matchCanvassContest(tally, county);
     if (matched === null) continue;
+    if (withheldCohorts.has(contestCohortKey(matched))) continue;
 
     // Never guess magnitude or mutate office seat counts: mayor defaults to 1, council requires
     // an explicit `Vote For` count on the certified canvass.
@@ -797,9 +825,10 @@ export function parseKs2026CountyCanvassLines(
   const parsed = parseCountyCanvassLines(lines, {
     sourceId: KS_EVEN_YEAR_CITIES_SOURCE.key,
     jurisdictionText: county,
+    requirePrintedTotal: true,
   });
   if (!parsed.certification.accepted || !parsed.certification.certified) return [];
-  return talliesToKs2026Rows(parsed.tallies, county, sourceUrl, today);
+  return talliesToKs2026Rows(parsed.contests, county, sourceUrl, today, parsed.withheld);
 }
 
 /**
@@ -815,9 +844,10 @@ export async function parseKs2026CountyCanvassPdf(
   const parsed = await parseCountyCanvassPdf(pdfBytes, {
     sourceId: KS_EVEN_YEAR_CITIES_SOURCE.key,
     jurisdictionText: county,
+    requirePrintedTotal: true,
   });
   if (!parsed.certification.accepted || !parsed.certification.certified) return [];
-  return talliesToKs2026Rows(parsed.tallies, county, sourceUrl, today);
+  return talliesToKs2026Rows(parsed.contests, county, sourceUrl, today, parsed.withheld);
 }
 
 function cohortKey(row: DirectoryRow): string {
