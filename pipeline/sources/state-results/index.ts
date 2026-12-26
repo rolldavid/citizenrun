@@ -90,6 +90,7 @@ import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
+import { ohCountyResults } from './oh-county-results.ts';
 import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as orSosResults } from './or.ts';
 import { SOURCE as paDosResults } from './pa.ts';
@@ -189,7 +190,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource],
-  OH: [ohSosResults],
+  OH: [ohSosResults, ohCountyResults],
   OK: [okSosResults],
   OR: [orSosResults],
   PA: [paDosResults],
