@@ -35,6 +35,7 @@ export const OFFICE_TEST_IDS = {
   issueList: 'office.toggle-issues',
   miniMap: 'office.mini-map',
   results: 'office.results',
+  resultPeople: 'office.result-people',
   lean: 'office.lean',
   leanPrimaryDecides: 'office.lean-primary-decides',
   holderEntrenched: 'office.holder-entrenched',

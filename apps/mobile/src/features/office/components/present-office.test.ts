@@ -52,7 +52,7 @@ import type { Fact, OfficePageActions } from './present-office';
 import { presentHolderSources } from './present-holder-sources';
 import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
-import { presentResults } from './present-office-scores';
+import { presentResultPeople, presentResults } from './present-office-scores';
 import {
   presentHolderRecord,
   presentPersonDepth,
@@ -75,6 +75,9 @@ vi.mock('@/ui/components/mini-map-still', () => ({
     openLabel: 'the open label',
   }),
 }));
+
+// The people of a past result are read by the props they are given.
+vi.mock('./office-result-people', () => ({ OfficeResultPeople: (): null => null }));
 
 // The cells of a past result that are drawn as given are read by their props.
 vi.mock('./office-result-year', () => ({
@@ -1444,7 +1447,9 @@ describe('the office in depth', () => {
     row?.onPress?.();
     expect(page.openProof).toHaveBeenCalledWith(
       expect.objectContaining({
-        label: '2020 retention',
+        label: 'Retention vote, November 3, 2020',
+        // Nobody ran: the yes and the no are the whole of it.
+        body: null,
         value: 'Kept: 71,000 yes, 29,000 no',
       }),
     );
@@ -1489,6 +1494,95 @@ describe('the office in depth', () => {
     expect(holders[0]?.retention).toBe('Faces a retention vote on Nov 7, 2028.');
     // A seat on a nonpartisan ballot says so, whatever the holder's party.
     expect(holders[0]?.person.tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
+  });
+
+  it('everyone who ran in a past election', () => {
+    const { office } = DEPTH;
+    const [newest] = office.results;
+    if (newest === undefined) {
+      throw new Error('the fixture has a result');
+    }
+    const people = (change: Partial<typeof newest>, on = office): unknown =>
+      presentResultPeople(on, { ...newest, ...change }, t, ctx);
+    const [holder, challenger] = [
+      { name: 'Fixture Holder', party: 'democratic', votes: 6000, winner: true },
+      { name: 'Fixture Challenger', party: 'republican', votes: 3000, winner: false },
+    ];
+    const writeIns = { name: 'Write-ins', party: null, votes: 1000, winner: false };
+    const candidates = [challenger, writeIns, holder];
+    // By votes, each with a share while the list holds every vote; the write-ins name nobody.
+    expect(people({ candidates, totalVotes: 10000, contested: true, certified: true })).toEqual({
+      unofficial: null,
+      rows: [
+        {
+          key: '0:Fixture Holder',
+          name: 'Fixture Holder',
+          party: 'Democratic',
+          outcome: 'Won',
+          votes: '6,000 votes',
+          share: '60.0%',
+        },
+        {
+          key: '1:Fixture Challenger',
+          name: 'Fixture Challenger',
+          party: 'Republican',
+          outcome: null,
+          votes: '3,000 votes',
+          share: '30.0%',
+        },
+        {
+          key: 'other',
+          name: 'Other votes',
+          party: null,
+          outcome: null,
+          votes: '1,000 votes',
+          share: '10.0%',
+        },
+      ],
+      note: null,
+      testID: 'office.result-people',
+    });
+    // A vote missing from the list: no share of anybody.
+    expect(people({ candidates, totalVotes: 10001, certified: false })).toMatchObject({
+      unofficial: 'Unofficial',
+      rows: [{ share: null }, { share: null }, { share: null }],
+      note: 'This list is 1 vote short of the total, so no shares are shown.',
+    });
+    expect(people({ candidates, totalVotes: 9000 })).toMatchObject({
+      note: 'These votes add up to more than the total, so no shares are shown.',
+    });
+    // Only the winner is on file of an election others ran in.
+    expect(people({ candidates: [holder], totalVotes: 10000, contested: true })).toMatchObject({
+      rows: [{ name: 'Fixture Holder', share: null }],
+      note: 'The votes of everyone else who ran are not known yet.',
+    });
+    expect(people({ candidates: null })).toMatchObject({
+      rows: [],
+      note: 'The votes of everyone who ran are not known yet.',
+    });
+    // A ballot that named no parties shows none.
+    expect(people({ candidates }, { ...office, partisan: false })).toMatchObject({
+      rows: [{ party: null }, { party: null }, { party: null }],
+    });
+  });
+
+  it('a past result with no address of its source still opens who ran', () => {
+    const page = pageActions();
+    const [newest] = DEPTH.office.results;
+    if (newest === undefined) {
+      throw new Error('the fixture has a result');
+    }
+    const table = presentResults(
+      { ...DEPTH.office, results: [{ ...newest, sourceUrl: null, party: 'republican' }] },
+      t,
+      ctx,
+      page,
+      DEPTH.depth,
+    );
+    table?.rows[0]?.onPress?.();
+    expect(page.openProof).toHaveBeenCalledWith(
+      expect.objectContaining({ label: 'General election, Republican, November 5, 2024' }),
+    );
   });
 
   it('holder line', () => {

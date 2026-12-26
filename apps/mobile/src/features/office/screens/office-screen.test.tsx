@@ -2671,7 +2671,14 @@ describe('the office in depth', () => {
     fireEvent.click(screen.getByTestId(`office.results-${newest.id}`));
     const sheet = screen.getByTestId('office.proof-sheet');
     expect(within(sheet).getByRole('heading', { name: 'Fixture Holder, Democratic' })).toBeTruthy();
-    expect(sheet.textContent).toContain('2024 general');
+    expect(sheet.textContent).toContain('General election, November 5, 2024');
+    const ran = within(sheet).getAllByTestId('office.result-people-row');
+    expect(ran.map((row) => row.textContent.replaceAll(/\s+/gu, ' '))).toEqual([
+      expect.stringContaining('Fixture Holder'),
+      expect.stringContaining('Fixture Challenger'),
+    ]);
+    expect(ran[1]?.textContent).toContain('16,301 votes');
+    expect(ran[1]?.textContent).toContain('47.2%');
     expect(sheet.textContent).toContain('Checked Nov 9, 2026');
     expect(
       within(sheet)
