@@ -44,9 +44,20 @@ const NATIONAL_HOSTS: ReadonlySet<string> = new Set([
   'fcc.gov',
   'opendata.fcc.gov',
   'nces.ed.gov',
+  'imls.gov',
   'eac.gov',
   'usa.gov',
 ]);
+
+/** Exact HUD Public Housing Authorities ArcGIS FeatureServer path permitted on services.arcgis.com. */
+const HUD_PHA_ARCGIS_PATH = '/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/';
+
+function isNationalDirectoryUrl(url: URL, host: string): boolean {
+  return (
+    NATIONAL_HOSTS.has(host) ||
+    (host === 'services.arcgis.com' && url.pathname.startsWith(HUD_PHA_ARCGIS_PATH))
+  );
+}
 
 /** State hosts whose name holds neither the state's name nor its postal code alone. */
 const OTHER_STATE_HOSTS: Readonly<Record<string, readonly string[]>> = {
@@ -257,7 +268,7 @@ export function sourceOf(url: URL, unit: HostUnit): 'own' | 'government' | null 
   }
   const host = withoutWww(url.hostname);
   const county = siteOf(unit.countyWebsite);
-  return NATIONAL_HOSTS.has(host) ||
+  return isNationalDirectoryUrl(url, host) ||
     isStateHost(host, unit) ||
     (county !== null && county.path === '/' && isWithin(host, county.host))
     ? 'government'

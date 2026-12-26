@@ -2820,6 +2820,24 @@ import {
   readMoRecorders,
 } from '../sources/state-local-rosters/mo-recorders.ts';
 import {
+  MO_MCMEA_CORONERS,
+  moMcmeaCoronerTitle,
+  readMoMcmeaCoroners,
+} from '../sources/state-local-rosters/mo-mcmea-coroners.ts';
+import {
+  WI_CIRCUIT_CLERKS_PDF,
+  wiCircuitClerkPdfTitle,
+  readWiCircuitClerksPdf,
+} from '../sources/state-local-rosters/wi-circuit-pdf.ts';
+import {
+  COUNTY_OFFICE_PAGES,
+  readCountyOfficePagesForState,
+} from '../sources/state-local-rosters/county-office-pages.ts';
+import {
+  OPEN_DATA_WORKS_OFFICIALS,
+  readOpenDataWorksOfficials,
+} from '../sources/state-local-rosters/open-data-works.ts';
+import {
   TX_TEA_SCHOOL_BOARDS,
   readTxTeaSchoolBoards,
 } from '../sources/state-local-rosters/tx-tea-school-boards.ts';
@@ -2836,6 +2854,14 @@ import {
   FL_SPECIAL_DISTRICT_NOTICES,
   readFlSpecialDistrictNotices,
 } from '../sources/state-local-rosters/fl-special-district-notices.ts';
+import {
+  FL_ETHICS_DISTRICTS,
+  readFlEthicsSpecialDistricts,
+} from '../sources/state-local-rosters/fl-ethics-districts.ts';
+import {
+  SC_SIC_SCHOOL_COUNCILS,
+  readScSchoolCouncils,
+} from '../sources/state-local-rosters/sc-school-councils.ts';
 import {
   DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS,
   TX_TCEQ_WATER_REPORTS,
@@ -4332,6 +4358,7 @@ const exactTitles = new Map<
   [TN_SHERIFFS.key, tennesseeOfficeTitle],
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
+  [WI_CIRCUIT_CLERKS_PDF.key, wiCircuitClerkPdfTitle],
   [WI_COUNTY_OFFICERS.key, wiCountyTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
@@ -4427,6 +4454,7 @@ const exactTitles = new Map<
   [MI_MSA_SHERIFFS.key, miMsaSheriffTitle],
   [MO_MACCEA_CLERKS.key, moMacceaClerkTitle],
   [MO_RECORDERS.key, moRecorderTitle],
+  [MO_MCMEA_CORONERS.key, moMcmeaCoronerTitle],
   [OR_OSSA_SHERIFFS.key, orOssaSheriffTitle],
   [SD_SDSA_SHERIFFS.key, sdSdsaSheriffTitle],
   [TN_TNDAGC_ATTORNEYS.key, tnTndagcAttorneyTitle],
@@ -10251,6 +10279,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
     [FL_FAC_COUNTIES.key, (ctx) => readFlFacCounties(ctx)],
     [FL_SPECIAL_DISTRICT_NOTICES.key, (ctx) => readFlSpecialDistrictNotices(ctx)],
+    [FL_ETHICS_DISTRICTS.key, (ctx) => readFlEthicsSpecialDistricts(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -10454,6 +10483,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_CIRCUIT_JUDGES.key, (ctx) => readMoCircuitJudges(ctx)],
     [MO_SOS_ROSTER.key, async (ctx) => withoutMoSosCountyRows(await readMoSosRoster(ctx))],
     [MO_RECORDERS.key, (ctx) => readMoRecorders(ctx)],
+    [MO_MCMEA_CORONERS.key, (ctx) => readMoMcmeaCoroners(ctx).then((r) => r.read)],
     [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
     [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
     [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
@@ -10494,6 +10524,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [KS_CRAWFORD_PRECINCT_COMMITTEE.key, (ctx) => readKsCrawfordPrecinctCommittee(ctx)],
     [KS_FRANKLIN_PRECINCT_COMMITTEE.key, (ctx) => readKsFranklinPrecinctCommittee(ctx)],
     [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
+    [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   ],
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
@@ -10604,6 +10635,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       NY_PUTNAM_COUNTY_COMMITTEE.key,
       (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee'),
     ],
+    [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
@@ -10821,6 +10853,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_ELK_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaElkDemocraticCommittee(ctx)],
     [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
     [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
+    [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -10911,6 +10944,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readIlMontgomeryRepublicanCommitteepersons(ctx),
     ],
     [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
+    [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'IL')],
     ...IL_BATCH23_READERS,
   ],
   RI: [
@@ -10930,6 +10964,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
     [SC_SCATT_OFFICERS.key, readScScattOfficers],
     [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
+    [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],
   ],
   SD: [
     [SD_MANUAL.key, readSouthDakotaManual],
@@ -11074,6 +11109,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_KING_COUNCIL.key, readWaKingCouncil],
     [WA_WAPA_PROSECUTORS.key, readWaWapaProsecutors],
     [WA_EV_PCOS.key, (ctx) => readWaEvPcos(ctx)],
+    [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WA')],
     ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
   WV: [
@@ -11111,6 +11147,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
+    [WI_CIRCUIT_CLERKS_PDF.key, (ctx) => readWiCircuitClerksPdf(ctx).then((r) => r.read)],
+    [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WI')],
     [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
     [WI_DOJ_SHERIFFS.key, readWiDojSheriffs],
     [WI_JUDGES.key, readWiJudges],
@@ -11202,6 +11240,29 @@ function isUnsizedBody(
     { readonly placeholder: boolean; readonly seat_count_known?: boolean | undefined } | undefined,
 ): boolean {
   return row !== undefined && (row.placeholder || row.seat_count_known === false);
+}
+
+/** Memoized nationwide Open Data Works read per RunContext so multi-state runs download packs once. */
+const odwByCtx = new WeakMap<RunContext, Promise<DirectoryRead>>();
+
+async function readOpenDataWorksForState(ctx: RunContext, state: string): Promise<DirectoryRead> {
+  let shared = odwByCtx.get(ctx);
+  if (shared === undefined) {
+    shared = readOpenDataWorksOfficials(ctx).then((result) => result.read);
+    odwByCtx.set(ctx, shared);
+  }
+  const read = await shared;
+  if (read.kind !== 'ok') return read;
+  const rows = read.rows.filter((row) => row.unit.state === state);
+  return {
+    ...read,
+    rows,
+    counts: {
+      ...read.counts,
+      rows: rows.length,
+      holders: rows.filter((row) => row.holder !== null).length,
+    },
+  };
 }
 
 /** Max distinct hosts polled concurrently when refreshing a state's local directories. */
@@ -11389,6 +11450,21 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       appendAll(reads, await readMtaGroups(ctx, michigan, skip));
     if (state === 'TX' && taxTargets.length)
       appendAll(reads, await readTexasTaxGroups(ctx, taxTargets, skip));
+    if (!skip.has(OPEN_DATA_WORKS_OFFICIALS.key)) {
+      try {
+        const odwRead = await readOpenDataWorksForState(ctx, state);
+        if (odwRead.kind !== 'ok' || odwRead.rows.length > 0) {
+          reads.push(odwRead);
+        }
+      } catch (error) {
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory: OPEN_DATA_WORKS_OFFICIALS.key,
+          errorClass: errorClassOf(error),
+        });
+        reads.push({ kind: 'failed', directory: OPEN_DATA_WORKS_OFFICIALS.key });
+      }
+    }
     if (sitesFor(state).length && units.length) {
       const rules = await loadBodiesRegisters();
       const due = siteDay(state, ctx.today);

@@ -4,7 +4,8 @@ import { novemberElectionDay } from '@citizenrun/rules';
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { ordinal } from '../../../filings/adapters/ks-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
-import type { ParseContext } from '../../../filings/types.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { stripOhMiTermQualifiers } from '../oh-mi-local-terms.ts';
 import { senateClassOfYear } from './senate.ts';
 
 const STATE = 'tiger:state:26';
@@ -127,38 +128,282 @@ function identity(row: AllowedFilingRow): Identity | null {
     : { officeTypeId: statewide[0], title: statewide[1], districtKey: STATE };
 }
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const year = Number(row.election_date.slice(0, 4));
-  if (
-    parse.state !== 'MI' ||
-    !/^20\d{2}-11-\d{2}$/u.test(row.election_date) ||
-    year % 2 !== 0 ||
-    row.election_date !== novemberElectionDay(year)
-  )
-    return null;
-  const target = identity(row);
-  if (!target) return null;
-  const matches = parse.offices.filter(
-    (o) =>
-      !o.placeholder &&
-      o.jurisdictionKey === 'state:MI' &&
-      o.officeTypeId === target.officeTypeId &&
-      o.districtKey === target.districtKey,
+const MI_COUNTY_ROLES: Readonly<Record<string, string>> = {
+  'county executive': 'county-executive',
+  executive: 'county-executive',
+  sheriff: 'sheriff',
+  'county sheriff': 'sheriff',
+  'county clerk': 'county-clerk',
+  'county clerk and register of deeds': 'county-clerk',
+  clerk: 'county-clerk',
+  'county treasurer': 'county-treasurer',
+  treasurer: 'county-treasurer',
+  'prosecuting attorney': 'district-attorney',
+  'county prosecuting attorney': 'district-attorney',
+  'register of deeds': 'county-row-other',
+  'drain commissioner': 'county-row-other',
+  'water resources commissioner': 'county-row-other',
+  'road commissioner': 'county-row-other',
+  'county surveyor': 'county-row-other',
+  'county commissioner': 'county-commission',
+  commissioner: 'county-commission',
+};
+
+const MI_TOWNSHIP_ROLES: Readonly<
+  Record<string, { readonly type: string; readonly suffix: string }>
+> = {
+  supervisor: { type: 'town-executive', suffix: 'supervisor' },
+  clerk: { type: 'city-officer', suffix: 'clerk' },
+  treasurer: { type: 'city-officer', suffix: 'treasurer' },
+  trustee: { type: 'town-board', suffix: 'trustee' },
+  trustees: { type: 'town-board', suffix: 'trustee' },
+};
+
+function miPickUniqueOffice(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const real = offices.filter((o) => !o.placeholder);
+  if (real.length === 1 && real[0] !== undefined) return real[0].slug;
+  const dated = real.filter((o) =>
+    parse.elections.some((e) => e.officeSlug === o.slug && e.date === row.election_date),
   );
-  const title = normaliseOfficeText(target.title);
-  const found = matches.filter((o) => normaliseOfficeText(o.title) === title);
-  const [only] = found;
-  if (found.length !== 1 || !only) return null;
-  // A simultaneous special election or a conflicting calendar cannot establish the class.
+  return dated.length === 1 && dated[0] !== undefined ? dated[0].slug : null;
+}
+
+function miUniqueUnit(
+  parse: ParseContext,
+  kind: ContestJurisdiction['kind'],
+  rawName: string,
+  suffixes: readonly string[],
+): ContestJurisdiction | null {
+  let base = normaliseOfficeText(rawName).trim();
+  base = base.replace(/^(?:charter\s+township|township|city|village)\s+of\s+/u, '').trim();
+  for (const suffix of suffixes) {
+    base = base.replace(new RegExp(`\\s+${suffix}$`, 'u'), '').trim();
+  }
+  if (base === '') return null;
+  const variants = new Set<string>([base, ...suffixes.map((s) => `${base} ${s}`)]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === kind && variants.has(normaliseOfficeText(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function miSeatMatches(office: ContestOffice, unitKey: string, kind: string, num: number): boolean {
+  const token = `${kind}-${String(num)}`;
   if (
-    target.officeTypeId === 'us-senate' &&
-    parse.elections.some(
-      (e) =>
-        e.date === row.election_date &&
-        matches.some((o) => o.slug === e.officeSlug) &&
-        (e.officeSlug !== only.slug || e.kind !== 'general'),
-    )
-  )
+    office.districtKey === `parent_fallback:${unitKey}:${token}` ||
+    office.districtKey.endsWith(`:${token}`)
+  ) {
+    return true;
+  }
+  const norm = normaliseOfficeText(office.title);
+  return norm.endsWith(`, ${kind} ${String(num)}`) || norm.endsWith(` ${kind} ${String(num)}`);
+}
+
+function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  if (parse.jurisdictions.length === 0) return null;
+  const stripped = normaliseOfficeText(stripOhMiTermQualifiers(row.office_text));
+  if (stripped === '' || /\b(?:proposal|millage|bond|levy|judge|justice|court)\b/u.test(stripped)) {
     return null;
-  return only.slug;
+  }
+
+  // Township offices: e.g. "CHARTER TOWNSHIP OF CANTON TRUSTEE" or "CANTON TOWNSHIP SUPERVISOR"
+  const twpPrefix =
+    /^(?:(?:charter )?township of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?township) (?:township )?(?<role>supervisor|clerk|treasurer|trustees?)$/u.exec(
+      stripped,
+    );
+  if (twpPrefix !== null) {
+    const unitName = twpPrefix.groups?.['unit1'] || twpPrefix.groups?.['unit2'] || '';
+    const roleSpec = MI_TOWNSHIP_ROLES[twpPrefix.groups?.['role'] ?? ''];
+    const unit = miUniqueUnit(parse, 'township', unitName, ['charter township', 'township']);
+    if (unit !== null && roleSpec !== undefined) {
+      return miPickUniqueOffice(
+        parse.offices.filter(
+          (o) =>
+            !o.placeholder &&
+            o.jurisdictionKey === unit.key &&
+            (o.officeTypeId === roleSpec.type ||
+              normaliseOfficeText(o.title).includes(roleSpec.suffix)),
+        ),
+        row,
+        parse,
+      );
+    }
+  }
+
+  // City / village mayor and council: e.g. "CITY OF ANN ARBOR COUNCIL MEMBER WARD 1"
+  const muniMatch =
+    /^(?:(?:city|village) of (?<unit1>[a-z .'-]+?)|(?<unit2>[a-z .'-]+?) (?:city|village)) (?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commissioner|trustee)(?: .+)?)$/u.exec(
+      stripped,
+    );
+  if (muniMatch !== null) {
+    const unitName = muniMatch.groups?.['unit1'] || muniMatch.groups?.['unit2'] || '';
+    const rest = (muniMatch.groups?.['rest'] ?? '').trim();
+    const unit = miUniqueUnit(parse, 'city', unitName, ['city', 'village']);
+    if (unit !== null) {
+      if (rest === 'mayor' || rest === 'village president' || rest === 'president') {
+        return miPickUniqueOffice(
+          parse.offices.filter(
+            (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'mayor',
+          ),
+          row,
+          parse,
+        );
+      }
+      const councilMatch =
+        /^(?:(?:city|village) )?(?:council(?: ?member| ?person)?|commissioner|trustee)(?: (?<atlarge>at[- ]large)| (?<kind>ward|district) (?<n>\d{1,2}))?$/u.exec(
+          rest,
+        );
+      if (councilMatch !== null) {
+        const seats = parse.offices.filter(
+          (o) =>
+            !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'city-council',
+        );
+        if (councilMatch.groups?.['atlarge']) {
+          return miPickUniqueOffice(
+            seats.filter((o) => normaliseOfficeText(o.title).includes('at large')),
+            row,
+            parse,
+          );
+        }
+        const n = councilMatch.groups?.['n'] ? Number(councilMatch.groups['n']) : null;
+        if (n !== null && Number.isInteger(n) && n >= 1) {
+          const kind = councilMatch.groups?.['kind'] ?? 'ward';
+          return miPickUniqueOffice(
+            seats.filter((o) => miSeatMatches(o, unit.key, kind, n)),
+            row,
+            parse,
+          );
+        }
+        return miPickUniqueOffice(
+          seats.filter((o) => !/,\s*(?:ward|district|at large)/iu.test(o.title)),
+          row,
+          parse,
+        );
+      }
+    }
+  }
+
+  // School board: e.g. "DETROIT PUBLIC SCHOOLS COMMUNITY DISTRICT BOARD MEMBER"
+  const schoolMatch =
+    /^(?<school>[a-z0-9 .'-]+?)\s+(?:school\s+)?(?:board\s+member|board\s+of\s+education(?:\s+member)?|trustee)$/u.exec(
+      stripped,
+    );
+  if (schoolMatch !== null) {
+    const unit = miUniqueUnit(parse, 'school_district', schoolMatch.groups?.['school'] ?? '', [
+      'public schools community district',
+      'community schools',
+      'public schools',
+      'school district',
+    ]);
+    if (unit !== null) {
+      return miPickUniqueOffice(
+        parse.offices.filter(
+          (o) =>
+            !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'school-board',
+        ),
+        row,
+        parse,
+      );
+    }
+  }
+
+  // County officers and county commissioners
+  const countyCommMatch =
+    /^(?:(?<county>[a-z .'-]+?) )?county commissioner(?: (?<ord>\d{1,2})(?:st|nd|rd|th) district| district (?<n>\d{1,2}))?$/u.exec(
+      stripped,
+    );
+  if (countyCommMatch !== null) {
+    const unit = miUniqueUnit(
+      parse,
+      'county',
+      countyCommMatch.groups?.['county'] || (row.jurisdiction_text ?? ''),
+      ['county'],
+    );
+    if (unit !== null) {
+      const nRaw = countyCommMatch.groups?.['ord'] || countyCommMatch.groups?.['n'] || '';
+      const n = nRaw !== '' ? Number(nRaw) : null;
+      const seats = parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'county-commission',
+      );
+      if (n !== null && Number.isInteger(n) && n >= 1) {
+        return miPickUniqueOffice(
+          seats.filter((o) => miSeatMatches(o, unit.key, 'district', n)),
+          row,
+          parse,
+        );
+      }
+      return miPickUniqueOffice(seats, row, parse);
+    }
+  }
+
+  const countyOfficerMatch =
+    /^(?:(?<county>[a-z .'-]+?) county )?(?<role>county executive|executive|county sheriff|sheriff|county clerk and register of deeds|county clerk|clerk|county treasurer|treasurer|county prosecuting attorney|prosecuting attorney|register of deeds|drain commissioner|water resources commissioner|road commissioner|county surveyor)$/u.exec(
+      stripped,
+    );
+  if (countyOfficerMatch !== null) {
+    const unit = miUniqueUnit(
+      parse,
+      'county',
+      countyOfficerMatch.groups?.['county'] || (row.jurisdiction_text ?? ''),
+      ['county'],
+    );
+    const officeTypeId = MI_COUNTY_ROLES[countyOfficerMatch.groups?.['role'] ?? ''];
+    if (unit !== null && officeTypeId !== undefined) {
+      return miPickUniqueOffice(
+        parse.offices.filter(
+          (o) =>
+            !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === officeTypeId,
+        ),
+        row,
+        parse,
+      );
+    }
+  }
+
+  return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  if (parse.state !== 'MI') return null;
+  const year = Number(row.election_date.slice(0, 4));
+  const isEvenGeneral =
+    /^20\d{2}-11-\d{2}$/u.test(row.election_date) &&
+    year % 2 === 0 &&
+    row.election_date === novemberElectionDay(year);
+  if (isEvenGeneral) {
+    const target = identity(row);
+    if (target !== null) {
+      const matches = parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === 'state:MI' &&
+          o.officeTypeId === target.officeTypeId &&
+          o.districtKey === target.districtKey,
+      );
+      const title = normaliseOfficeText(target.title);
+      const found = matches.filter((o) => normaliseOfficeText(o.title) === title);
+      const [only] = found;
+      if (found.length !== 1 || !only) return null;
+      // A simultaneous special election or a conflicting calendar cannot establish the class.
+      if (
+        target.officeTypeId === 'us-senate' &&
+        parse.elections.some(
+          (e) =>
+            e.date === row.election_date &&
+            matches.some((o) => o.slug === e.officeSlug) &&
+            (e.officeSlug !== only.slug || e.kind !== 'general'),
+        )
+      )
+        return null;
+      return only.slug;
+    }
+  }
+  return resolveMiLocalOffice(row, parse);
 }

@@ -20,13 +20,17 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   NY_LOBBY_BIMONTHLY,
+  NY_LOBBY_BIMONTHLY_CHUNK,
   NY_LOBBY_CLIENT,
   NY_LOBBY_CURRENT_FIRST_YEAR,
   NY_LOBBY_FIELDS_CHANGED,
   NY_LOBBY_JCOPE_BIMONTHLY,
   NY_LOBBY_JCOPE_CLIENT,
   NY_LOBBY_JCOPE_UNREGISTERED,
+  NY_LOBBY_TARGET_CHUNK,
   createNyLobbyAdapter,
+  isNyLobbyStaffTarget,
+  normalizeNyBillNumber,
   nyBenefitKind,
   nyClientReportUrl,
   nyEmployerId,
@@ -790,5 +794,161 @@ describe('New York lobbying from 2018', () => {
     expect(
       asked.some((url) => (url.searchParams.get('$where') ?? '').includes('reporting_year = 2018')),
     ).toBe(false);
+  });
+
+  it('uses 300-id bi-monthly chunks and extracts deduplicated legislator and bill targets while splitting on timeout and filtering staff', async () => {
+    expect(NY_LOBBY_BIMONTHLY_CHUNK).toBe(300);
+    expect(NY_LOBBY_TARGET_CHUNK).toBe(300);
+    expect(isNyLobbyStaffTarget('Chief of Staff to Senator Fixture')).toBe(true);
+    expect(isNyLobbyStaffTarget('Senator Ada Fixture')).toBe(false);
+    expect(normalizeNyBillNumber('S. 1234A')).toBe('S1234A');
+    expect(normalizeNyBillNumber('A00456')).toBe('A00456');
+
+    const bimonthlyFields = await fieldsOf(NY_LOBBY_BIMONTHLY);
+    const targetRows = [
+      // Earlier superseded report (id 100) vs newer amended report (id 250)
+      {
+        form_submission_id: '100',
+        reporting_year: '2026',
+        reporting_period: 'Jan/Feb',
+        principal_lobbyist_name: 'Hidden Lobbyist Firm LLC',
+        contractual_client_name: 'Empire Energy Alliance',
+        beneficial_client_name: '',
+        level_of_government: 'State',
+        lobbying_focus_type: 'Bill',
+        focus_identifying_number: 'S. 999',
+        government_body: 'State Senate',
+        party_name: 'Senator Old Superseded',
+        monitoring_only: 'No',
+      },
+      {
+        form_submission_id: '250',
+        reporting_year: '2026',
+        reporting_period: 'Jan/Feb',
+        principal_lobbyist_name: 'Hidden Lobbyist Firm LLC',
+        contractual_client_name: 'Empire Energy Alliance',
+        beneficial_client_name: '',
+        level_of_government: 'State',
+        lobbying_focus_type: 'Bill',
+        focus_identifying_number: 'S. 1234A',
+        government_body: 'State Senate',
+        party_name: 'Senator Ada Fixture',
+        monitoring_only: 'No',
+      },
+      // Staff mention -> skipped from legislator targets while bill still recorded
+      {
+        form_submission_id: '250',
+        reporting_year: '2026',
+        reporting_period: 'Jan/Feb',
+        principal_lobbyist_name: 'Hidden Lobbyist Firm LLC',
+        contractual_client_name: 'Empire Energy Alliance',
+        beneficial_client_name: '',
+        level_of_government: 'State',
+        lobbying_focus_type: 'Bill',
+        focus_identifying_number: 'A 456',
+        government_body: 'State Assembly',
+        party_name: 'Legislative Aide to Assemblymember',
+        monitoring_only: 'Yes',
+      },
+      // Municipal-only lobbying -> dropped
+      {
+        form_submission_id: '260',
+        reporting_year: '2026',
+        reporting_period: 'Jan/Feb',
+        principal_lobbyist_name: 'Hidden Lobbyist Firm LLC',
+        contractual_client_name: 'Local City Client',
+        beneficial_client_name: '',
+        level_of_government: 'Municipal',
+        lobbying_focus_type: 'Resolution',
+        focus_identifying_number: 'R 10',
+        government_body: 'City Council',
+        party_name: 'Council Member Example',
+        monitoring_only: 'No',
+      },
+    ];
+
+    const fetcher = streamFetcher((rawUrl): StreamAnswer => {
+      const url = new URL(rawUrl);
+      if (url.pathname === '/api/views/t9kf-dqbc.json') {
+        return { body: zzMetadata(bimonthlyFields, EDITION) };
+      }
+      if (url.pathname === '/resource/t9kf-dqbc.json') {
+        const select = url.searchParams.get('$select') ?? '';
+        if (select.includes('min(form_submission_id)')) {
+          return { body: JSON.stringify([{ lo: '1', hi: '500' }]) };
+        }
+        const where = url.searchParams.get('$where') ?? '';
+        const match = /between (\d+) and (\d+)/.exec(where);
+        if (match !== null) {
+          const from = Number(match[1]);
+          const to = Number(match[2]);
+          // Simulate Socrata timeout for ranges wider than 200 ids -> forces adaptive binary split.
+          if (to - from + 1 > 200) {
+            return { kind: 'error', status: null, reason: 'timeout' };
+          }
+          const slice = targetRows.filter((row) => {
+            const id = Number(row.form_submission_id);
+            return id >= from && id <= to;
+          });
+          return { body: JSON.stringify(slice) };
+        }
+      }
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    });
+
+    const ctx = fixtureContext({ bucket: createMemoryBucket(), fetcher, now: NOW });
+    const adapter = createNyLobbyAdapter({ sources });
+    const targets = await all(adapter.lobbyingTargets(ctx, [2026]));
+
+    expect(targets).toEqual([
+      {
+        employerId: nyEmployerId('Empire Energy Alliance'),
+        employerNameAsFiled: 'Empire Energy Alliance',
+        year: 2026,
+        sessionYear: 2025,
+        targetKind: 'bill',
+        targetName: 'A456',
+        billNumber: 'A456',
+        focusType: 'Bill',
+        governmentBody: 'State Assembly',
+        monitoringOnly: true,
+        sourceUrl: 'https://data.ny.gov/resource/t9kf-dqbc.json?form_submission_id=250',
+      },
+      {
+        employerId: nyEmployerId('Empire Energy Alliance'),
+        employerNameAsFiled: 'Empire Energy Alliance',
+        year: 2026,
+        sessionYear: 2025,
+        targetKind: 'bill',
+        targetName: 'S1234A',
+        billNumber: 'S1234A',
+        focusType: 'Bill',
+        governmentBody: 'State Senate',
+        monitoringOnly: false,
+        sourceUrl: 'https://data.ny.gov/resource/t9kf-dqbc.json?form_submission_id=250',
+      },
+      {
+        employerId: nyEmployerId('Empire Energy Alliance'),
+        employerNameAsFiled: 'Empire Energy Alliance',
+        year: 2026,
+        sessionYear: 2025,
+        targetKind: 'legislator',
+        targetName: 'Senator Ada Fixture',
+        billNumber: 'S1234A',
+        focusType: 'Bill',
+        governmentBody: 'State Senate',
+        monitoringOnly: false,
+        sourceUrl: 'https://data.ny.gov/resource/t9kf-dqbc.json?form_submission_id=250',
+      },
+    ]);
+    // Never leaks lobbyist firm name.
+    expect(JSON.stringify(targets)).not.toContain('Hidden Lobbyist Firm LLC');
+    expect(adapter.report().rowsDropped).toEqual(
+      expect.arrayContaining([
+        { reason: 'target_superseded', count: 1 },
+        { reason: 'target_staff_skipped', count: 1 },
+        { reason: 'target_municipal_only', count: 1 },
+      ]),
+    );
   });
 });

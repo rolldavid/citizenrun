@@ -137,6 +137,24 @@ function parsePlatform(raw: string): 'legistar' | 'civicclerk' {
   return raw.trim().toLowerCase().includes('civicclerk') ? 'civicclerk' : 'legistar';
 }
 
+function odwVoteOption(raw: string): MemberOption | null {
+  const mapped = localOption(raw);
+  if (mapped !== null) return mapped;
+  if (raw.trim().toLowerCase() === 'other') return 'not_voting';
+  return null;
+}
+
+function normalizedVoteValue(raw: string): string {
+  return raw.trim().toLowerCase() === 'other' ? 'Not Voting' : raw;
+}
+
+function compareMotionSeq(a: string, b: string): number {
+  const aDigits = /^\d+$/u.test(a);
+  const bDigits = /^\d+$/u.test(b);
+  if (aDigits && bDigits) return Number(a) - Number(b) || byteOrder(a, b);
+  return byteOrder(a, b);
+}
+
 function parsePassedFlag(rawPassed: string, rawOutcome: string): boolean | null {
   const p = rawPassed.trim().toLowerCase();
   if (p === '1' || p === 'true' || p === 'yes' || p === 'pass' || p === 'passed') return true;
@@ -303,7 +321,7 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
       voteDate,
       platform,
       agendaNumber: pick(row, ['agenda_number', 'item_number', 'file_number']),
-      matterId: pick(row, ['matter_id', 'file_number']),
+      matterId: pick(row, ['matter_id', 'matter_file', 'file_number']),
       title,
       motion,
       outcome,
@@ -312,13 +330,16 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
     });
   }
 
-  // 3. Group member vote rows by agenda_item_id, strictly excluding non-governing bodies.
+  // 3. Group member vote rows by agenda_item_id and motion_seq, strictly excluding non-governing bodies.
   type RawVote = {
     readonly personId: string | null;
     readonly personName: string;
     readonly value: string;
+    readonly motionText: string;
+    readonly outcome: string;
+    readonly passedRaw: string;
   };
-  const votesByItem = new Map<string, RawVote[]>();
+  const votesByItem = new Map<string, Map<string, RawVote[]>>();
   for (const row of input.agendaItemVotes) {
     const rawItemId = pick(row, ['agenda_item_id', 'item_id']);
     if (rawItemId === '') continue;
@@ -343,9 +364,18 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
     if (personName === '') continue;
     const value = pick(row, ['vote', 'vote_value', 'value']);
     const personId = pick(row, ['official_id', 'person_id', 'voter_id']) || null;
-    const list = votesByItem.get(rawItemId) ?? [];
-    list.push({ personId, personName, value });
-    votesByItem.set(rawItemId, list);
+    const motionSeq = pick(row, ['motion_seq', 'motion_sequence']);
+    const motionText = pick(row, ['motion_text', 'motion', 'action_name', 'action']);
+    const outcome = pick(row, ['outcome', 'result', 'result_text']);
+    const passedRaw = pick(row, ['passed', 'passed_flag']);
+    let byMotion = votesByItem.get(rawItemId);
+    if (byMotion === undefined) {
+      byMotion = new Map<string, RawVote[]>();
+      votesByItem.set(rawItemId, byMotion);
+    }
+    const list = byMotion.get(motionSeq) ?? [];
+    list.push({ personId, personName, value, motionText, outcome, passedRaw });
+    byMotion.set(motionSeq, list);
   }
 
   // 4. Build canonical roll calls and source vote rows grouped per government.
@@ -366,121 +396,152 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
   );
 
   for (const item of sortedItems) {
-    const rawVotes = votesByItem.get(item.rawItemId) ?? [];
-    if (rawVotes.length === 0) {
+    const byMotion = votesByItem.get(item.rawItemId);
+    if (byMotion === undefined || byMotion.size === 0) {
       bump(counts, 'voice_vote');
       continue;
     }
 
-    const options: MemberOption[] = [];
-    let allKnown = true;
-    for (const vote of rawVotes) {
-      const option = localOption(vote.value);
-      if (option === null) {
-        allKnown = false;
-        unknownValues.add(cutChars(vote.value.trim(), UNKNOWN_VALUE_MAX));
-      } else {
-        options.push(option);
+    const motionEntries = [...byMotion.entries()].sort(([a], [b]) => compareMotionSeq(a, b));
+    const hasMultipleMotions = motionEntries.length > 1;
+    if (hasMultipleMotions) {
+      bump(counts, 'multi_motion_items');
+    }
+
+    for (const [motionSeq, rawVotes] of motionEntries) {
+      if (rawVotes.length === 0) continue;
+
+      const options: MemberOption[] = [];
+      let allKnown = true;
+      for (const vote of rawVotes) {
+        const option = odwVoteOption(vote.value);
+        if (option === null) {
+          allKnown = false;
+          unknownValues.add(cutChars(vote.value.trim(), UNKNOWN_VALUE_MAX));
+        } else {
+          options.push(option);
+        }
       }
-    }
-    if (!allKnown) {
-      bump(counts, 'vote_value_unknown');
-      continue;
-    }
-    if (isAttendanceOnly(options)) {
-      bump(counts, 'attendance_only');
-      continue;
-    }
+      if (!allKnown) {
+        bump(counts, 'vote_value_unknown');
+        continue;
+      }
+      if (isAttendanceOnly(options)) {
+        bump(counts, 'attendance_only');
+        continue;
+      }
 
-    const bodyCtx = input.bodies.get(item.governmentId);
-    const gov = input.governments?.get(item.governmentId);
-    const clientSlug = bodyCtx?.clientSlug ?? defaultOdwClientSlug(item.governmentId, gov);
-    const bodyKey = localBodyKey(clientSlug);
+      const bodyCtx = input.bodies.get(item.governmentId);
+      const gov = input.governments?.get(item.governmentId);
+      const clientSlug = bodyCtx?.clientSlug ?? defaultOdwClientSlug(item.governmentId, gov);
+      const bodyKey = localBodyKey(clientSlug);
 
-    let bucket = buckets.get(item.governmentId);
-    if (bucket === undefined) {
-      bucket = {
-        clientSlug,
-        bodyKey,
-        rollCalls: [],
-        sourceVotes: [],
-        rollCallByItem: new Map(),
-      };
-      buckets.set(item.governmentId, bucket);
-    }
+      let bucket = buckets.get(item.governmentId);
+      if (bucket === undefined) {
+        bucket = {
+          clientSlug,
+          bodyKey,
+          rollCalls: [],
+          sourceVotes: [],
+          rollCallByItem: new Map(),
+        };
+        buckets.set(item.governmentId, bucket);
+      }
 
-    const numericItemId = digitsId(item.platform, item.rawItemId);
-    const rollCallKey = localRollCallKey(clientSlug, numericItemId);
-    if (bucket.rollCallByItem.has(numericItemId)) {
-      bump(counts, 'duplicate_item');
-      continue;
-    }
+      const rawRollId = hasMultipleMotions
+        ? `${item.rawItemId}:m${motionSeq === '' ? '0' : motionSeq}`
+        : item.rawItemId;
+      const numericItemId = digitsId(item.platform, rawRollId);
+      const rollCallKey = localRollCallKey(clientSlug, numericItemId);
+      if (bucket.rollCallByItem.has(numericItemId)) {
+        bump(counts, 'duplicate_item');
+        continue;
+      }
 
-    const countOpt = (wanted: readonly MemberOption[]) =>
-      options.filter((opt) => wanted.includes(opt)).length;
-    const yesCount = countOpt(['yes']);
-    const noCount = countOpt(['no']);
-    const presentCount = countOpt(['present', 'abstain']);
-    const notVotingCount = countOpt(['absent', 'excused', 'not_voting']);
+      const countOpt = (wanted: readonly MemberOption[]) =>
+        options.filter((opt) => wanted.includes(opt)).length;
+      const yesCount = countOpt(['yes']);
+      const noCount = countOpt(['no']);
+      const presentCount = countOpt(['present', 'abstain']);
+      const notVotingCount = countOpt(['absent', 'excused', 'not_voting']);
 
-    // Prefer the motion/action text over the agenda item title (an item title can be a section header).
-    const actionLabel =
-      item.motion !== '' ? item.motion : item.outcome !== '' ? item.outcome : 'Recorded vote';
-    const measureKey =
-      item.matterId !== ''
-        ? localMeasureKey(clientSlug, digitsId(item.platform, item.matterId))
-        : null;
-    const measureTitle = item.title !== '' ? cutAtSpace(item.title, TITLE_MAX).text : null;
-    const kind = item.passed !== null && item.motion !== '' ? 'passage' : 'unknown';
+      const rowMotion = rawVotes.find((v) => v.motionText !== '')?.motionText ?? '';
+      const rowOutcome = rawVotes.find((v) => v.outcome !== '')?.outcome ?? '';
+      const rowPassedRaw = rawVotes.find((v) => v.passedRaw !== '')?.passedRaw ?? '';
+      const effectiveMotion = rowMotion !== '' ? rowMotion : item.motion;
+      const effectiveOutcome = rowOutcome !== '' ? rowOutcome : item.outcome;
+      const effectivePassed =
+        rowPassedRaw !== '' || rowOutcome !== ''
+          ? parsePassedFlag(rowPassedRaw, effectiveOutcome)
+          : item.passed;
 
-    const rollCall = RecordsRollCallRowSchema.parse({
-      source_key: rollCallKey,
-      body_key: bodyKey,
-      session: item.voteDate.slice(0, 4),
-      roll_number: cutChars(
-        item.agendaNumber !== '' ? item.agendaNumber : numericItemId,
-        ROLL_NUMBER_MAX,
-      ),
-      vote_date: item.voteDate,
-      motion_text: cutChars(actionLabel, MOTION_MAX),
-      question: cutChars(actionLabel, QUESTION_MAX),
-      procedure: [],
-      measure_key: measureKey,
-      measure_type: measureKey !== null ? 'local_matter' : null,
-      measure_title: measureTitle,
-      yes_count: yesCount,
-      no_count: noCount,
-      present_count: presentCount,
-      not_voting_count: notVotingCount,
-      party_tallies: null,
-      tally_only: false,
-      result: cutChars(item.outcome !== '' ? item.outcome : actionLabel, RESULT_MAX),
-      passed: item.passed,
-      source_url: item.sourceUrl,
-      cross_check: item.platform,
-      checked_at: input.checkedAt,
-      kind,
-      yes_relation: yesRelationOf(kind),
-      fast_track_statute: null,
-      rule_id: null,
-      contest: contestOf(yesCount, noCount),
-      version_key: null,
-      not_counted_reason: null,
-    });
+      // Prefer the motion/action text over the agenda item title (an item title can be a section header).
+      const actionLabel =
+        effectiveMotion !== ''
+          ? effectiveMotion
+          : effectiveOutcome !== ''
+            ? effectiveOutcome
+            : 'Recorded vote';
+      const measureKey =
+        item.matterId !== ''
+          ? localMeasureKey(clientSlug, digitsId(item.platform, item.matterId))
+          : null;
+      const measureTitle = item.title !== '' ? cutAtSpace(item.title, TITLE_MAX).text : null;
+      const kind = effectivePassed !== null && effectiveMotion !== '' ? 'passage' : 'unknown';
 
-    bucket.rollCalls.push(rollCall);
-    bucket.rollCallByItem.set(numericItemId, { key: rollCallKey, date: item.voteDate });
+      const rollCall = RecordsRollCallRowSchema.parse({
+        source_key: rollCallKey,
+        body_key: bodyKey,
+        session: item.voteDate.slice(0, 4),
+        roll_number: cutChars(
+          item.agendaNumber !== ''
+            ? hasMultipleMotions && motionSeq !== ''
+              ? `${item.agendaNumber}-m${motionSeq}`
+              : item.agendaNumber
+            : numericItemId,
+          ROLL_NUMBER_MAX,
+        ),
+        vote_date: item.voteDate,
+        motion_text: cutChars(actionLabel, MOTION_MAX),
+        question: cutChars(actionLabel, QUESTION_MAX),
+        procedure: [],
+        measure_key: measureKey,
+        measure_type: measureKey !== null ? 'local_matter' : null,
+        measure_title: measureTitle,
+        yes_count: yesCount,
+        no_count: noCount,
+        present_count: presentCount,
+        not_voting_count: notVotingCount,
+        party_tallies: null,
+        tally_only: false,
+        result: cutChars(effectiveOutcome !== '' ? effectiveOutcome : actionLabel, RESULT_MAX),
+        passed: effectivePassed,
+        source_url: item.sourceUrl,
+        cross_check: item.platform,
+        checked_at: input.checkedAt,
+        kind,
+        yes_relation: yesRelationOf(kind),
+        fast_track_statute: null,
+        rule_id: null,
+        contest: contestOf(yesCount, noCount),
+        version_key: null,
+        not_counted_reason: null,
+      });
 
-    for (const vote of rawVotes) {
-      bucket.sourceVotes.push(
-        LocalSourceVoteRowSchema.parse({
-          client: clientSlug,
-          item_id: numericItemId,
-          person_id: vote.personId === null ? null : cutChars(vote.personId, 40),
-          person_name: cutChars(vote.personName, 200),
-          value: cutChars(vote.value, 80),
-        }),
-      );
+      bucket.rollCalls.push(rollCall);
+      bucket.rollCallByItem.set(numericItemId, { key: rollCallKey, date: item.voteDate });
+
+      for (const vote of rawVotes) {
+        bucket.sourceVotes.push(
+          LocalSourceVoteRowSchema.parse({
+            client: clientSlug,
+            item_id: numericItemId,
+            person_id: vote.personId === null ? null : cutChars(vote.personId, 40),
+            person_name: cutChars(vote.personName, 200),
+            value: cutChars(normalizedVoteValue(vote.value), 80),
+          }),
+        );
+      }
     }
   }
 
@@ -687,6 +748,7 @@ export async function readOpenDataWorksVotes(
     tables = await readOdwZipCsvTables(meetingsRes.bytes, [
       'odw-meetings.csv',
       'odw-agenda-items.csv',
+      'odw-votes.csv',
       'odw-agenda-item-votes.csv',
     ]);
   } catch {
@@ -701,7 +763,8 @@ export async function readOpenDataWorksVotes(
 
   const meetings = tables.get('odw-meetings.csv') ?? [];
   const agendaItems = tables.get('odw-agenda-items.csv') ?? [];
-  const agendaItemVotes = tables.get('odw-agenda-item-votes.csv') ?? [];
+  const agendaItemVotes =
+    tables.get('odw-votes.csv') ?? tables.get('odw-agenda-item-votes.csv') ?? [];
 
   const result = buildOdwLocalVotes({
     meetings,

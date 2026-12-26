@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import {
   BElectionSchema,
   BFilingTrackSchema,
+  BJurisdictionSchema,
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonSchema,
@@ -21,6 +22,7 @@ import type {
   BResult,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { OfficialPartyRowSchema } from '../sources/state-local-rosters/party-table.ts';
 import { readStateFilings } from '../bundle/filings-inputs.ts';
 import type { StateFilings } from '../bundle/filings-inputs.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -55,6 +57,8 @@ import {
 import type { Counts, DerivedFact } from './derive/output.ts';
 import { termLimited } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
+import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
@@ -63,6 +67,7 @@ import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
+import type { RunContext } from '../lib/runner.ts';
 
 /** A registered filings source, as far as the not-running rule reads it. */
 export type DeriveFilingAdapter = {
@@ -75,6 +80,11 @@ export type S10Deps = {
   readonly filingAdapters: readonly DeriveFilingAdapter[];
   /** `data/office-types.yaml`: each office type's level. */
   readonly officeLevels: () => Promise<ReadonlyMap<string, string>>;
+  /** Optional verified off-ballot / uncontested winners (for example NY § 6-160 party winners) merged before `deriveHolders`. */
+  readonly uncontestedWinners?: (
+    ctx: RunContext,
+    state: string,
+  ) => Promise<readonly UnifiedWinnerInput[]>;
 };
 
 const NATION = 'US';
@@ -386,6 +396,21 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const results = await rows('s07-results', 'results', BResultSchema);
       const resultsMeta = await readStageMeta(ctx.bucket, 's07-results', state);
       const knownMeta = await readStageMeta(ctx.bucket, 's02-known', state);
+      const uncontestedInputs =
+        deps.uncontestedWinners === undefined ? [] : await deps.uncontestedWinners(ctx, state);
+      const mergedWinners = mergeUnifiedWinnersIntoResults({
+        state,
+        offices,
+        results,
+        winners: uncontestedInputs,
+        checkedAt: ctx.now.toISOString(),
+      });
+      if (mergedWinners.added.length > 0) {
+        bump(counts, 'uncontested_winners_merged', mergedWinners.added.length);
+      }
+      if (mergedWinners.skipped.length > 0) {
+        bump(counts, 'uncontested_winners_skipped', mergedWinners.skipped.length);
+      }
       const extractFacts: readonly Fact[] = await rows(
         's06-extract',
         S06_EXTRACT_FILES.facts,
@@ -399,6 +424,34 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         knownDatasets: knownMeta?.datasets ?? null,
         knownChecks: knownMeta?.checks ?? null,
       });
+      const officialPartyRows =
+        (await loadStageRows(
+          ctx,
+          's09-local',
+          state,
+          'official_party_table',
+          OfficialPartyRowSchema,
+        )) ?? [];
+      const jurisdictionInfo = new Map<
+        string,
+        { readonly county: string | null; readonly place: string | null }
+      >();
+      if (officialPartyRows.length > 0) {
+        const jurisdictions =
+          (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
+        const byKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
+        for (const j of jurisdictions) {
+          if (j.kind === 'county') {
+            jurisdictionInfo.set(j.source_key, { county: j.name, place: null });
+          } else {
+            const parent = j.parent_key === null ? undefined : byKey.get(j.parent_key);
+            jurisdictionInfo.set(j.source_key, {
+              county: parent?.kind === 'county' ? parent.name : null,
+              place: j.name,
+            });
+          }
+        }
+      }
 
       const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
       if (filingsMeta === null) absent.add(FILINGS_STAGE);
@@ -435,12 +488,13 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         elections,
         offices,
         termStarts,
-        results,
+        results: mergedWinners.results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
         people,
         fullRosterOffices,
+        ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
       });
 
       // Step 2: not running, over every current holder.
