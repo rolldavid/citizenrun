@@ -12,6 +12,7 @@ import {
   BUNDLE_LOAD_STATUS_KEY,
   BundleLoadStatusSchema,
   BundleManifestSchema,
+  filingsReadOf,
 } from '@citizenrun/shared';
 import type { BFiling, BundleManifest } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -82,10 +83,16 @@ async function setup(
   return { bucket, deps };
 }
 
-/** A filings run of the list, by hand and unpublished; a name in capitals has an election day that is none. */
-async function readList(bucket: DataBucket, at: string, names: readonly string[]): Promise<void> {
+/** A filings run of a list, by hand and unpublished; a name in capitals has an election day that is none. */
+async function readList(
+  bucket: DataBucket,
+  at: string,
+  names: readonly string[],
+  id = 'zz-alpha',
+  outcome = 'full',
+): Promise<void> {
   const adapter = fakeAdapter({
-    id: 'zz-alpha',
+    id,
     state: 'ZZ',
     class: 'single_file',
     conditional: true,
@@ -103,14 +110,14 @@ async function readList(bucket: DataBucket, at: string, names: readonly string[]
     }),
   });
   const result = await runFilings(filingsRunContext({ bucket, now: at }), {
-    sources: ['zz-alpha'],
+    sources: [id],
     states: null,
     fromArchive: false,
     dryRun: false,
     adapters: [adapter],
     writerRevision: 2,
   });
-  expect(result.outcomes.map((outcome) => outcome.outcome)).toEqual(['full']);
+  expect(result.outcomes.map((each) => each.outcome)).toEqual([outcome]);
 }
 
 let runs = 0;
@@ -508,5 +515,46 @@ describe('a list with a row left out, day after day', () => {
     expect((await editionOf('2026-11-30')).checks.map((check) => check.detail)).toEqual([
       'zz-alpha ZZ days=1',
     ]);
+  }, 90_000);
+
+  it('is told of with the rows left out, and takes nothing from the read of a list beside it', async () => {
+    const beta = ['Fixture Beta One', 'Fixture Beta Two'];
+    const { bucket, deps } = await setup(['Fixture Alpha One', 'FIXTURE ALPHA TWO']);
+    await readList(bucket, '2026-11-26T15:00:00.000Z', beta, 'zz-beta');
+    const both = {
+      ...deps,
+      filingAdapters: ['zz-alpha', 'zz-beta'].map((id) => ({ id, state: 'ZZ' })),
+    };
+    const editionOf = async (day: string) => {
+      const ctx = await context(bucket, `${day}T16:00:00.000Z`);
+      expect(await runBundle(ctx, RUN, both)).toMatchObject({ status: 'published' });
+      const { checks, filing_sources: sources } = await manifestOf(
+        bucket,
+        `${day.replaceAll('-', '')}T160000Z-full`,
+      );
+      return { sources, read: (id: string) => filingsReadOf(checks, id, 'ZZ') };
+    };
+    const whole = { complete: true, incomplete: null, unstated: [] };
+    const cut = {
+      complete: false,
+      incomplete: { since: '2026-11-26T00:00:00.000Z', bad_rows: 1 },
+      unstated: [],
+    };
+    const first = await editionOf('2026-11-26');
+    // The next night the first list has one person less, and the second is unchanged.
+    await readList(bucket, '2026-11-27T15:00:00.000Z', ['FIXTURE ALPHA TWO']);
+    await readList(bucket, '2026-11-27T15:00:00.000Z', beta, 'zz-beta', 'not_modified');
+    const second = await editionOf('2026-11-27');
+    for (const [{ sources, read }, day, rows] of [
+      [first, '2026-11-26', 1],
+      [second, '2026-11-27', 0],
+    ] as const) {
+      expect(sources).toMatchObject([
+        { source: 'zz-alpha', snapshot: 'none', rows },
+        { source: 'zz-beta', snapshot: 'full', rows: 2, fetched_at: `${day}T15:00:00.000Z` },
+      ]);
+      expect(read('zz-alpha')).toEqual(cut);
+      expect(read('zz-beta')).toEqual(whole);
+    }
   }, 90_000);
 });

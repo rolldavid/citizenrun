@@ -39,7 +39,6 @@ import {
   BundlePointerSchema,
   COUNTY_SITE_REVISION,
   FILE_FIRST_REVISION,
-  filingsReadChecks,
   personalHits,
 } from '@citizenrun/shared';
 import type {
@@ -1141,13 +1140,15 @@ export async function runBundle(
       rows: fellBack ? filingRowsOf(snapshot).length : own.length,
     };
   });
-  const incomplete = await incompleteSources(ctx, filingSources);
-  checks.push(
-    ...incomplete.checks,
-    ...carried.flatMap(({ snapshot: { source, state }, proven }, at) =>
-      filingSources[at]?.snapshot === 'full' ? filingsReadChecks(source, state, proven) : [],
-    ),
+  const incomplete = await incompleteSources(
+    ctx,
+    filingSources,
+    carried.map(({ snapshot, rows: own, listed, proven }) => ({
+      proven,
+      cut: fallenBackStates.has(snapshot.state) ? 0 : listed - own.length,
+    })),
   );
+  checks.push(...incomplete.checks);
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(
     rows.forms,

@@ -329,6 +329,19 @@ describe('the rows of a source that was not read in full', () => {
     expect(await stored(bo)).toEqual({ status: 'withdrawn', gone: true, missed_at: read(16) });
   });
 
+  it('take nobody off on two nights, beside a list that was read in full on both', async () => {
+    const elsewhere = person('Umberland', { source: 'zz-other' });
+    const both = [ana, bo, elsewhere];
+    const other = (rows: number, day: number) => fullSource('zz-other', 'ZZ', rows, read(day));
+    await edition(both, [fullSource(LIST, 'ZZ', 2, read(15, 9)), other(1, 15)], load(15, 21));
+    for (const day of [16, 17]) {
+      const cut = { ...fullSource(LIST, 'ZZ', 1, read(day)), snapshot: 'none' as const };
+      await edition([ana], [cut, other(0, day)], load(day));
+    }
+    expect(await stored(bo)).toEqual(FILED);
+    expect((await stored(elsewhere))?.status).toBe('withdrawn');
+  });
+
   it('are no sight of a filing that is missed', async () => {
     await listed([ana], read(16), load(16));
     await carried([ana, bo], read(17), load(17));
@@ -430,6 +443,28 @@ describe('a list that is never read completely', () => {
       }
     }
     expect(told).toEqual([9, 16, 23]);
+  });
+
+  it('is told of too when its rows count for nothing, for one of them was left out', async () => {
+    const told: number[] = [];
+    for (let day = 2; day <= 17; day += 1) {
+      const { result } = await edition(
+        [ana],
+        [
+          {
+            ...fullSource(LIST, 'ZZ', 1, read(day)),
+            snapshot: 'none',
+            complete: false,
+            incomplete: { since: read(2), bad_rows: 1 },
+          },
+        ],
+        load(day),
+      );
+      if (result.incomplete.length > 0) {
+        told.push(day);
+      }
+    }
+    expect(told).toEqual([9, 16]);
   });
 
   it('is told of once for one list of many states, and beside another list', async () => {

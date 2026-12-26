@@ -334,7 +334,7 @@ export const notifications = {
     },
     filingsIncomplete: {
       subject: '[{{appName}} {{env}}] {{source}} not read completely for {{days}} days',
-      body: 'No read of the {{source}} list of {{state}} was complete in the last {{days}} days. Rows of the last one that could not be read: {{badRows}} (0 means that a part of the list was missing). Until a read is complete nobody who leaves the list is shown as withdrawn.',
+      body: 'No read of the {{source}} list of {{state}} was complete in the last {{days}} days. Rows of the last one that could not be read or used: {{badRows}} (0 means that a part of the list was missing). Until a read is complete nobody who leaves the list is shown as withdrawn.',
     },
     modelRejected: {
       subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',

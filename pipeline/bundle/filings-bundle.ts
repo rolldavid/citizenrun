@@ -9,7 +9,6 @@ import {
   BundlePointerSchema,
   filesOfRevision,
   filingRowLooksPersonal,
-  filingsReadChecks,
 } from '@citizenrun/shared';
 import type { BFiling, BundleManifest, FilingsRead } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -180,7 +179,14 @@ export async function publishFilingsBundle(
       rows: written,
     };
   });
-  const incomplete = await incompleteSources(ctx, filingSources);
+  const incomplete = await incompleteSources(
+    ctx,
+    filingSources,
+    ordered.map((source, at) => ({
+      proven: source.proven,
+      cut: source.rows.length - (filingSources[at]?.rows ?? 0),
+    })),
+  );
   const manifest: BundleManifest = BundleManifestSchema.parse({
     format: 'citizenrun-bundle',
     kind: 'filings',
@@ -208,9 +214,6 @@ export async function publishFilingsBundle(
       { name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` },
       ...(cuts.size > 0 ? [rowCutsCheck(cuts)] : []),
       ...incomplete.checks,
-      ...ordered.flatMap(({ source, state, proven }, at) =>
-        filingSources[at]?.snapshot === 'full' ? filingsReadChecks(source, state, proven) : [],
-      ),
     ],
     filing_sources: filingSources,
     two_source_fields: 0,

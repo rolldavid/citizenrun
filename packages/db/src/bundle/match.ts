@@ -1310,9 +1310,9 @@ async function incompleteLists(
   now: Date,
 ): Promise<readonly ListIncomplete[]> {
   const found = new Map<string, ListIncomplete>();
-  for (const { source, state, snapshot, incomplete } of sources) {
+  for (const { source, state, incomplete } of sources) {
     const days = Math.floor((now.getTime() - Date.parse(incomplete?.since ?? '')) / DAY_MS);
-    if (snapshot !== 'full' || !incomplete || !(days >= INCOMPLETE_DAYS)) {
+    if (!incomplete || !(days >= INCOMPLETE_DAYS)) {
       continue;
     }
     const other = found.get(source);

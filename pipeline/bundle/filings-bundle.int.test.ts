@@ -8,6 +8,7 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   LoaderInfoSchema,
+  filingsReadOf,
 } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -255,6 +256,12 @@ describe('publishFilingsBundle', () => {
       name: 'filing_sources_incomplete',
       passed: true,
       detail: 'zz-alpha ZZ days=1',
+    });
+    const read = (id: string, state: string) => filingsReadOf(manifest?.checks ?? [], id, state);
+    expect(read('zy-beta', 'ZY')).toMatchObject({ complete: true, incomplete: null });
+    expect(read('zz-alpha', 'ZZ')).toMatchObject({
+      complete: false,
+      incomplete: { bad_rows: 1 },
     });
     expect(JSON.stringify(manifest)).not.toContain('Main Street');
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('Main Street');
