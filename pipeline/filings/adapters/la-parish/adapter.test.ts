@@ -472,4 +472,50 @@ describe('la-parish adapter', () => {
       ['Landry, Taylor', 'disqualified'],
     ]);
   });
+
+  it('deduplicates a multi-parish candidate appearing on two parish exports without counting an error', () => {
+    const sharedRow = [
+      '03/20/2027',
+      'District Judge',
+      '15th Judicial District Court, Division A',
+      '1',
+      'Morgan',
+      'Guidry',
+      '',
+      '100 Main St',
+      'Lafayette',
+      'LA',
+      '70501',
+      'N',
+      '337-555-0111',
+      'morgan@example.test',
+      'Republican',
+      'White',
+      'Female',
+      '01/13/2027',
+      '',
+    ];
+    const acadia = parishPart(2, '03/20/2027', [sharedRow]);
+    const lafayette = parishPart(29, '03/20/2027', [sharedRow]);
+
+    const parsed = parseLaParishLists(combineLaParishParts([acadia, lafayette]), parseCtx());
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row).toMatchObject({
+      name: 'Guidry, Morgan',
+      office_text: 'District Judge',
+      district_text: '15th Judicial District Court, Division A',
+      jurisdiction_text: null,
+      status: 'qualified',
+    });
+
+    // Conflicting details for the same candidate within the same parish still count as an error.
+    const conflict = parishPart(2, '03/20/2027', [
+      sharedRow,
+      [...sharedRow.slice(0, 14), 'Democrat', ...sharedRow.slice(15)],
+    ]);
+    const conflicted = parseLaParishLists(combineLaParishParts([conflict]), parseCtx());
+    expect(conflicted.errors).toBe(1);
+    expect(conflicted.rows).toHaveLength(1);
+  });
 });

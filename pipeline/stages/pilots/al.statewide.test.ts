@@ -640,17 +640,35 @@ describe('Alabama statute pass, statewide', () => {
     }
   });
 
-  it('term starts the schema cannot state stay unset', () => {
-    // The Legislature's terms commence on the day after the general election (Const. § 46(a)), the
-    // executive officers' on the first Monday after the second Tuesday in January (§ 116), and the
-    // commissioners elected after 1 June 2026 on that same Monday (§ 37-1-3(c) as amended): days a
-    // fixed date or an nth weekday cannot state, so no rule is written and no term end derived.
+  it('term starts follow the constitution where statable and stay unset otherwise', () => {
     for (const chamber of merged.template.template.legislature) {
       expect(chamber.term_start, chamber.office_type).toBeNull();
     }
     expect(ownKeys).toHaveLength(21);
+    const constitutionalExecutives = new Set([
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'secretary-of-state',
+      'state-treasurer',
+      'state-auditor',
+      'commissioner-of-agriculture-and-industries',
+    ]);
     for (const key of ownKeys) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      const start = mergedEntry(key).term_start;
+      if (constitutionalExecutives.has(key)) {
+        expect(start?.value, key).toEqual({
+          kind: 'on_or_after',
+          month: 1,
+          from_day: 14,
+          weekday: 'mon',
+          year_offset: 1,
+        });
+        expect(start?.citation, key).toBe('Ala. Const. § 116');
+      } else {
+        expect(start, key).toBeNull();
+      }
     }
+    expect(mergedEntry('governor').roster_url).toBe('https://governor.alabama.gov/');
   });
 });

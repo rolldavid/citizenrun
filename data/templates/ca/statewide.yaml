@@ -49,6 +49,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
       quote: No Governor may serve more than 2 terms.
       citation: Cal. Const. art. V, § 2
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+      citation: Cal. Const. art. V, § 2
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -105,7 +115,7 @@ statewide:
         citation: Cal. Const. art. V, § 2
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: https://www.gov.ca.gov/
   - key: lieutenant-governor
     office_type: statewide-executive-other
     applies_to: null

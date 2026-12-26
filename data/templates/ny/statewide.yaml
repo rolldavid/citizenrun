@@ -45,6 +45,15 @@ statewide:
       quote: 'The executive power shall be vested in the governor, who shall hold office for four years;'
       citation: 'N.Y. Const. art. IV, § 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA13S4/'
+      quote: 'The political year and legislative term shall begin on the first day of January;'
+      citation: 'N.Y. Const. art. XIII, § 4; N.Y. Pub. Off. Law § 4(1)'
     schedule: 'ny_primary_general'
     track_set: 'ny_partisan'
     partisan:
@@ -106,7 +115,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://www.governor.ny.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null

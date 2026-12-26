@@ -496,14 +496,16 @@ describe('Maine statute pass, statewide', () => {
     ]);
   });
 
-  it('term starts the schema cannot state stay unset', () => {
-    // The Governor's term runs "from the first Wednesday after the first Tuesday of January"
-    // (art. V, pt. 1, § 2), and the House's "from the day next preceding the first Wednesday in
-    // December" (art. IV, pt. 1, § 2), the Senate's being the same (art. IV, pt. 2, § 1): neither
-    // is a fixed day nor an nth weekday of its month in every year (1 January 2031 and 1 December
-    // 2032 are Wednesdays), so no term start is written.
+  it('governor term start follows the constitution and legislative starts stay unset', () => {
     const governor = merged.template.template.statewide.find((e) => e.key === 'governor');
-    expect(governor?.term_start).toBeNull();
+    expect(governor?.term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(governor?.roster_url).toBe('https://www.maine.gov/governor/');
     expect(chamber('state-senate').term_start).toBeNull();
     expect(chamber('state-house').term_start).toBeNull();
   });

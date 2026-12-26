@@ -41,6 +41,16 @@ statewide:
       quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
       citation: 'RSA 653:1, I'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 2
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.nh.gov/glance/state-constitution'
+      quote: 'the secretary shall lay the same before the senate and house of representatives, on the first Wednesday following the first Tuesday of January to be by them examined, and in case of an election by a plurality of votes through the state, the choice shall be by them declared and published.'
+      citation: 'N.H. Const. pt. II, art. 42'
     schedule: 'nh_state'
     track_set: 'nh_partisan'
     partisan:
@@ -117,7 +127,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://www.governor.nh.gov/'
 legislature:
   # The General Court gives the regular term rate. RSA 653:1, III and IV give the
   # two-year terms and the Commission on Aging explicitly states the annual equivalent
