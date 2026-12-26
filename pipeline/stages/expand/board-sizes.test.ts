@@ -900,4 +900,158 @@ describe('verified board sizes', () => {
       ['nc-tiny-council', 1, 1],
     ]);
   });
+
+  it('verifies Indiana council and school board size repairs, additions, and holds', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const inSizes = file.sizes.filter((r) => r.state === 'IN');
+    const byKey = new Map(inSizes.map((r) => [`${r.unit_key}|${r.office_type_id}`, r]));
+
+    // Marion (6 district + 3 at-large = 9) and Westfield (5 district + 2 at-large = 7).
+    expect(byKey.get('census:126025|city-council')?.seats).toBe(9);
+    expect(byKey.get('census:204413|city-council')?.seats).toBe(7);
+
+    // 24 open Indiana town councils sized by agreeing ballots and directory counts (92 seats total).
+    const expectedTowns: readonly (readonly [string, number])[] = [
+      ['census:125993', 3],
+      ['census:163467', 5],
+      ['census:163468', 3],
+      ['census:190103', 5],
+      ['census:163506', 3],
+      ['census:163516', 3],
+      ['census:126019', 5],
+      ['census:163519', 3],
+      ['census:163521', 3],
+      ['census:204414', 3],
+      ['census:103812', 3],
+      ['census:163579', 3],
+      ['census:163598', 5],
+      ['census:163614', 3],
+      ['census:163616', 5],
+      ['census:163625', 7],
+      ['census:193264', 3],
+      ['census:163634', 5],
+      ['census:126070', 5],
+      ['census:163640', 3],
+      ['census:103877', 5],
+      ['census:163685', 3],
+      ['census:163695', 3],
+      ['census:163704', 3],
+    ];
+    let townSeatSum = 0;
+    for (const [unitKey, seats] of expectedTowns) {
+      const row = byKey.get(`${unitKey}|city-council`);
+      expect(row?.seats, unitKey).toBe(seats);
+      townSeatSum += row?.seats ?? 0;
+    }
+    expect(townSeatSum).toBe(92);
+
+    // Three towns with four names on ballots and directory stay held open.
+    for (const unitKey of ['census:125997', 'census:126034', 'census:204424']) {
+      expect(byKey.get(`${unitKey}|city-council`), unitKey).toBeUndefined();
+    }
+
+    // Seven repaired Indiana school boards with 5 or 7 distinct winners across 2024 and 2026.
+    const repairedSchools: readonly (readonly [string, number])[] = [
+      ['census:179329', 7], // Penn-Harris-Madison
+      ['census:179343', 7], // South Vermillion
+      ['census:179238', 5], // Zionsville
+      ['census:104265', 5], // Flat Rock Hawcreek
+      ['census:249701', 5], // Borden-Henryville
+      ['census:179247', 5], // Delaware
+      ['census:210297', 5], // North White County
+    ];
+    for (const [unitKey, seats] of repairedSchools) {
+      expect(byKey.get(`${unitKey}|school-board`)?.seats, unitKey).toBe(seats);
+    }
+
+    // Six boards with 4 winners stay held open (disproved 3-seat rows removed, no guessed size).
+    for (const unitKey of [
+      'census:179292', // Munster
+      'census:116438', // Wes-Del
+      'census:116462', // Whiting
+      'census:104289', // Elwood
+      'census:179313', // Central Noble
+      'census:116500', // Southern Wells
+    ]) {
+      expect(byKey.get(`${unitKey}|school-board`), unitKey).toBeUndefined();
+    }
+
+    // La Porte and Fremont (8 winners including short terms) remain held unchanged.
+    expect(byKey.get('census:185353|school-board')?.seats).toBe(5);
+    expect(byKey.get('census:116489|school-board')?.seats).toBe(7);
+
+    // 61 open school boards sized across matching 2022/2026 and 2024+2026 ballots (339 seats total).
+    const openSchoolUnits: readonly (readonly [string, number])[] = [
+      ['census:116443', 5],
+      ['census:179299', 7],
+      ['census:104266', 5],
+      ['census:179270', 5],
+      ['census:203130', 5],
+      ['census:213013', 5],
+      ['census:104280', 5],
+      ['census:116465', 5],
+      ['census:116437', 5],
+      ['census:104271', 7],
+      ['census:179347', 5],
+      ['census:179261', 7],
+      ['census:179267', 5],
+      ['census:179322', 7],
+      ['census:179300', 5],
+      ['census:201751', 5],
+      ['census:179246', 5],
+      ['census:188235', 5],
+      ['census:104286', 5],
+      ['census:116488', 5],
+      ['census:104287', 5],
+      ['census:104285', 5],
+      ['census:116466', 5],
+      ['census:179244', 7],
+      ['census:203129', 5],
+      ['census:179305', 5],
+      ['census:203142', 5],
+      ['census:116480', 5],
+      ['census:116473', 5],
+      ['census:116498', 7],
+      ['census:116463', 5],
+      ['census:116449', 5],
+      ['census:210272', 5],
+      ['census:116451', 5],
+      ['census:179312', 7],
+      ['census:116453', 5],
+      ['census:203131', 5],
+      ['census:179306', 7],
+      ['census:116477', 5],
+      ['census:116467', 7],
+      ['census:116469', 5],
+      ['census:104283', 5],
+      ['census:179308', 5],
+      ['census:179257', 7],
+      ['census:126532', 7],
+      ['census:179335', 7],
+      ['census:116470', 5],
+      ['census:116435', 7],
+      ['census:104293', 5],
+      ['census:179336', 5],
+      ['census:116450', 5],
+      ['census:179237', 5],
+      ['census:203134', 5],
+      ['census:116496', 5],
+      ['census:104291', 7],
+      ['census:210295', 7],
+      ['census:179301', 5],
+      ['census:116468', 7],
+      ['census:104278', 7],
+      ['census:179266', 5],
+      ['census:179286', 5],
+    ];
+    let openSchoolSeatSum = 0;
+    for (const [unitKey, seats] of openSchoolUnits) {
+      const row = byKey.get(`${unitKey}|school-board`);
+      expect(row?.seats, unitKey).toBe(seats);
+      openSchoolSeatSum += row?.seats ?? 0;
+    }
+    expect(openSchoolSeatSum).toBe(339);
+    expect(inSizes.filter((r) => r.office_type_id === 'school-board')).toHaveLength(139);
+    expect(inSizes.filter((r) => r.office_type_id === 'city-council')).toHaveLength(506);
+  });
 });
