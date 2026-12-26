@@ -7,10 +7,13 @@ import {
   COMMITTEES_URL,
   CongressCommitteesFormatError,
   MEMBERSHIP_URL,
+  congressNumberOn,
+  loadClerkMemberRoster,
   loadCongressCommittees,
   matchSenator,
   normaliseRole,
   parseClerkAssignments,
+  parseClerkMemberRoster,
   parseCommittees,
   parseMembership,
   parseSenateMembership,
@@ -235,6 +238,122 @@ describe('parseClerkAssignments', () => {
     expect(() => parseClerkAssignments('<MemberData><title-info/></MemberData>', [])).toThrow(
       CongressCommitteesFormatError,
     );
+  });
+});
+
+describe('congressNumberOn and parseClerkMemberRoster', () => {
+  it('advances Congress number on January 3 of every odd year', () => {
+    expect(congressNumberOn('2025-01-02')).toBe(118);
+    expect(congressNumberOn('2025-01-03')).toBe(119);
+    expect(congressNumberOn('2026-12-25')).toBe(119);
+    expect(congressNumberOn('2027-01-02')).toBe(119);
+    expect(congressNumberOn('2027-01-03')).toBe(120);
+    expect(congressNumberOn('2029-01-03')).toBe(121);
+  });
+
+  it('extracts publish date, Congress number, sworn-in dates, and CA34 vacancy from the saved excerpt without names', async () => {
+    const roster = parseClerkMemberRoster(await clerkText());
+    expect(roster.publishDate).toBe('2026-12-03');
+    expect(roster.congressNum).toBe(119);
+    expect(roster.seats).toHaveLength(13);
+
+    const al01 = roster.seats.find((s) => s.stateDistrict === 'AL01');
+    expect(al01).toEqual({
+      stateDistrict: 'AL01',
+      state: 'AL',
+      districtCode: '01',
+      bioguide: 'M001212',
+      swornDate: '2025-01-03',
+      electedDate: '2024-11-05',
+      vacant: false,
+      predecessorBioguide: null,
+      vacancyCause: null,
+      vacatedOn: null,
+      hasVacancyNote: false,
+    });
+
+    const ca34 = roster.seats.find((s) => s.stateDistrict === 'CA34');
+    expect(ca34).toEqual({
+      stateDistrict: 'CA34',
+      state: 'CA',
+      districtCode: '34',
+      bioguide: null,
+      swornDate: null,
+      electedDate: null,
+      vacant: true,
+      predecessorBioguide: 'G000585',
+      vacancyCause: 'resignation',
+      vacatedOn: '2026-12-03',
+      hasVacancyNote: true,
+    });
+
+    // Member names and personal notes never leave the parser.
+    const serialised = JSON.stringify(roster);
+    expect(serialised).not.toContain('Gomez');
+    expect(serialised).not.toContain('Moore');
+    expect(serialised).not.toContain('Salinas');
+  });
+
+  it('handles footnote-only vacancy dates, death causes, and ignores blank bioguide without a vacancy note', () => {
+    const xml =
+      '<MemberData publish-date="December 22, 2026">' +
+      '<title-info><congress-num>119</congress-num></title-info>' +
+      '<members>' +
+      '<member><statedistrict>CO04</statedistrict>' +
+      '<member-info><bioguideID/><footnote>Vacancy due to resignation, December 21, 2026.</footnote></member-info>' +
+      '<predecessor-info cause="R"><pred-memindex>Z000404</pred-memindex><pred-vacate-date date="20261221">December 21, 2026</pred-vacate-date></predecessor-info>' +
+      '</member>' +
+      '<member><statedistrict>TX23</statedistrict>' +
+      '<member-info><bioguideID/><footnote>Vacancy due to death, December 10, 2026.</footnote></member-info>' +
+      '<predecessor-info cause="D"><pred-memindex>Z000223</pred-memindex></predecessor-info>' +
+      '</member>' +
+      '<member><statedistrict>ZZ01</statedistrict>' +
+      '<member-info><bioguideID/></member-info>' +
+      '</member>' +
+      '</members></MemberData>';
+    const roster = parseClerkMemberRoster(xml);
+    expect(roster.publishDate).toBe('2026-12-22');
+    expect(roster.seats.find((s) => s.stateDistrict === 'CO04')).toMatchObject({
+      vacant: true,
+      predecessorBioguide: 'Z000404',
+      vacancyCause: 'resignation',
+      vacatedOn: '2026-12-21',
+    });
+    expect(roster.seats.find((s) => s.stateDistrict === 'TX23')).toMatchObject({
+      vacant: true,
+      predecessorBioguide: 'Z000223',
+      vacancyCause: 'death',
+      vacatedOn: '2026-12-10',
+    });
+    expect(roster.seats.find((s) => s.stateDistrict === 'ZZ01')).toMatchObject({
+      vacant: false,
+      bioguide: null,
+      vacatedOn: null,
+    });
+  });
+
+  it('loadClerkMemberRoster returns refused on host challenge and memoizes per run', async () => {
+    const { ctx: okCtx, fetcher: okFetcher } = scriptedRun((url) =>
+      url === CLERK_MEMBERS_URL
+        ? {
+            kind: 'body',
+            contentType: 'text/xml',
+            body: '<MemberData publish-date="January 3, 2027"><title-info><congress-num>120</congress-num></title-info><members/></MemberData>',
+          }
+        : undefined,
+    );
+    const first = await loadClerkMemberRoster(okCtx);
+    const second = await loadClerkMemberRoster(okCtx);
+    expect(first).toBe(second);
+    expect('refused' in first).toBe(false);
+    if (!('refused' in first)) {
+      expect(first.congressNum).toBe(120);
+      expect(first.publishDate).toBe('2027-01-03');
+    }
+    expect(okFetcher.requests).toHaveLength(1);
+
+    const { ctx: refusedCtx } = scriptedRun(() => ({ kind: 'challenge', status: 403 }));
+    expect(await loadClerkMemberRoster(refusedCtx)).toEqual({ refused: 'clerk.house.gov' });
   });
 });
 

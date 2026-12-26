@@ -10,6 +10,9 @@ import { committeeKey, committeeSeatKey } from '@citizenrun/shared/record';
 import type {
   ClerkAssignment,
   ClerkAssignments,
+  ClerkHouseSeat,
+  ClerkMemberRoster,
+  ClerkVacancyCause,
   CongressCommittee,
   CongressSeat,
   SeatRole,
@@ -17,7 +20,142 @@ import type {
   SenateSeat,
   SourceId,
 } from '../sources/congress-committees.ts';
-import { normaliseRole } from '../sources/congress-committees.ts';
+import {
+  CLERK_MEMBERS_URL,
+  congressNumberOn,
+  loadClerkMemberRoster,
+  normaliseRole,
+  parseClerkMemberRoster,
+} from '../sources/congress-committees.ts';
+
+export { CLERK_MEMBERS_URL, congressNumberOn, loadClerkMemberRoster, parseClerkMemberRoster };
+export type { ClerkHouseSeat, ClerkMemberRoster, ClerkVacancyCause };
+
+/** A vacant House seat extracted from the Clerk's `MemberData.xml` (no member names). */
+export type ClerkHouseVacancy = {
+  readonly stateDistrict: string;
+  readonly state: string;
+  readonly districtCode: string;
+  readonly predecessorBioguide: string | null;
+  readonly cause: ClerkVacancyCause | null;
+  /** ISO date the seat became vacant (from `pred-vacate-date`, footnote, or publish date fallback). */
+  readonly vacatedOn: string | null;
+  readonly publishDate: string | null;
+  readonly congressNum: number | null;
+};
+
+/** A seated House member's sworn-in date extracted from `MemberData.xml` (no member names). */
+export type ClerkSwornMember = {
+  readonly stateDistrict: string;
+  readonly state: string;
+  readonly districtCode: string;
+  readonly bioguide: string;
+  readonly swornDate: string;
+  readonly electedDate: string | null;
+  readonly publishDate: string | null;
+  readonly congressNum: number | null;
+};
+
+/**
+ * House seat state built from `MemberData.xml` for `today`: gated on matching the active
+ * Congress number so a stale prior-Congress file is never applied on or after January 3.
+ */
+export type ClerkHouseState = {
+  readonly accepted: boolean;
+  readonly reason: 'ok' | 'missing_congress_num' | 'stale_congress';
+  readonly expectedCongress: number;
+  readonly fileCongress: number | null;
+  readonly publishDate: string | null;
+  readonly swornByBioguide: ReadonlyMap<string, ClerkSwornMember>;
+  readonly vacanciesByDistrict: ReadonlyMap<string, ClerkHouseVacancy>;
+  readonly vacanciesByPredecessor: ReadonlyMap<string, ClerkHouseVacancy>;
+};
+
+/**
+ * Extracts House sworn-in dates and vacancies from a parsed `MemberData.xml` roster for `today`.
+ * Rejects files whose `<congress-num>` does not match `congressNumberOn(today)` (protecting the
+ * January 3 handover when all 441 seats roll into the new Congress). An empty `bioguideID` with
+ * a vacancy note or vacate date produces a vacancy ending the predecessor on that date.
+ */
+export function buildClerkHouseState(roster: ClerkMemberRoster, today: string): ClerkHouseState {
+  const expectedCongress = congressNumberOn(today);
+  const swornByBioguide = new Map<string, ClerkSwornMember>();
+  const vacanciesByDistrict = new Map<string, ClerkHouseVacancy>();
+  const vacanciesByPredecessor = new Map<string, ClerkHouseVacancy>();
+
+  if (roster.congressNum === null) {
+    return {
+      accepted: false,
+      reason: 'missing_congress_num',
+      expectedCongress,
+      fileCongress: null,
+      publishDate: roster.publishDate,
+      swornByBioguide,
+      vacanciesByDistrict,
+      vacanciesByPredecessor,
+    };
+  }
+  if (roster.congressNum !== expectedCongress) {
+    return {
+      accepted: false,
+      reason: 'stale_congress',
+      expectedCongress,
+      fileCongress: roster.congressNum,
+      publishDate: roster.publishDate,
+      swornByBioguide,
+      vacanciesByDistrict,
+      vacanciesByPredecessor,
+    };
+  }
+
+  for (const seat of roster.seats) {
+    if (seat.vacant) {
+      const effectiveVacatedOn =
+        seat.vacatedOn ?? (seat.hasVacancyNote ? roster.publishDate : null);
+      if (effectiveVacatedOn !== null && effectiveVacatedOn > today) {
+        continue;
+      }
+      const vacancy: ClerkHouseVacancy = {
+        stateDistrict: seat.stateDistrict,
+        state: seat.state,
+        districtCode: seat.districtCode,
+        predecessorBioguide: seat.predecessorBioguide,
+        cause: seat.vacancyCause,
+        vacatedOn: effectiveVacatedOn,
+        publishDate: roster.publishDate,
+        congressNum: roster.congressNum,
+      };
+      vacanciesByDistrict.set(seat.stateDistrict, vacancy);
+      if (seat.predecessorBioguide !== null) {
+        vacanciesByPredecessor.set(seat.predecessorBioguide, vacancy);
+      }
+      continue;
+    }
+    if (seat.bioguide !== null && seat.swornDate !== null) {
+      swornByBioguide.set(seat.bioguide, {
+        stateDistrict: seat.stateDistrict,
+        state: seat.state,
+        districtCode: seat.districtCode,
+        bioguide: seat.bioguide,
+        swornDate: seat.swornDate,
+        electedDate: seat.electedDate,
+        publishDate: roster.publishDate,
+        congressNum: roster.congressNum,
+      });
+    }
+  }
+
+  return {
+    accepted: true,
+    reason: 'ok',
+    expectedCongress,
+    fileCongress: roster.congressNum,
+    publishDate: roster.publishDate,
+    swornByBioguide,
+    vacanciesByDistrict,
+    vacanciesByPredecessor,
+  };
+}
 
 /** One row of B-record_committees. */
 export type CongressCommitteeRow = {
@@ -101,6 +239,8 @@ export type CongressCommitteesOutput = {
   readonly committees: CongressCommitteeRow[];
   readonly seats: BCommitteeSeat[];
   readonly conflicts: ConflictEntry[];
+  /** Vacant House seats reported in `MemberData.xml`, in `stateDistrict` order (no member names). */
+  readonly vacancies: ClerkHouseVacancy[];
   readonly report: CongressCommitteeReport;
 };
 
@@ -351,10 +491,30 @@ export function buildCongressCommittees(input: CongressCommitteesInput): Congres
       byteOrder(a.kind, b.kind),
   );
   const subcommittees = input.committees.filter((c) => c.parentThomasId !== null).length;
+  const clerkInput = 'refused' in input.clerk ? null : input.clerk;
+  const clerkPublishDate = clerkInput?.publishDate ?? null;
+  const clerkCongressNum = clerkInput?.congressNum ?? null;
+  const vacancies: ClerkHouseVacancy[] =
+    clerkInput?.seats === undefined
+      ? []
+      : clerkInput.seats
+          .filter((seat) => seat.vacant)
+          .map((seat) => ({
+            stateDistrict: seat.stateDistrict,
+            state: seat.state,
+            districtCode: seat.districtCode,
+            predecessorBioguide: seat.predecessorBioguide,
+            cause: seat.vacancyCause,
+            vacatedOn: seat.vacatedOn ?? (seat.hasVacancyNote ? clerkPublishDate : null),
+            publishDate: clerkPublishDate,
+            congressNum: clerkCongressNum,
+          }))
+          .sort((a, b) => byteOrder(a.stateDistrict, b.stateDistrict));
   return {
     committees,
     seats,
     conflicts,
+    vacancies,
     report: {
       committees: input.committees.length - subcommittees,
       subcommittees,

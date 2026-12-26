@@ -42,8 +42,8 @@ import type { Evidence } from '../lib/confidence.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
-import { loadElectoralVotes, loadParties } from '../lib/data-files.ts';
-import type { PartiesFile } from '../lib/data-files.ts';
+import { loadElectoralVotes, loadParties, loadTermLimitsFile } from '../lib/data-files.ts';
+import type { PartiesFile, TermLimitsFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
@@ -57,6 +57,19 @@ import {
 } from '../pay/appropriations.ts';
 import { OHIO_LEGISLATURE_STATUTE, ohioLegislatorSalary } from '../pay/ohio-statutory.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
+import {
+  CLERK_MEMBERS_URL,
+  buildClerkHouseState,
+  loadClerkMemberRoster,
+} from '../records/committees-congress.ts';
+import type { ClerkHouseState, ClerkMemberRoster } from '../records/committees-congress.ts';
+import {
+  CO_DEFAULT_SESSION_STARTS,
+  CO_LEGISLATURE_TERM_LIMIT_CITATION,
+  isColoradoTermLimitsCurrent,
+} from '../sources/co-term-limits.ts';
+import type { ColoradoTermLimitRow, ColoradoTermLimitsData } from '../sources/co-term-limits.ts';
+import { CongressCommitteesFormatError } from '../sources/congress-committees.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -93,6 +106,11 @@ import {
 import type { LegislatorRole, LegislatorRoles } from '../sources/openstates-legislature.ts';
 import { mapperFor } from '../sources/openstates-districts/index.ts';
 import type { DistrictMapper } from '../sources/openstates-districts/index.ts';
+import {
+  corroborateWithOpenStatesPulls,
+  loadOpenStatesPullSignals,
+} from '../sources/openstates-pulls.ts';
+import type { OpenStatesPullSummary } from '../sources/openstates-pulls.ts';
 import {
   evaluateOpenStatesStaleness,
   loadOpenStates,
@@ -186,6 +204,14 @@ export type KnownInput = {
   readonly legislature?: HolderFile<ReadonlyMap<string, LegislatorRoles>> | null;
   /** Verified legislative chamber and contact pages (`data/chamber-pages.yaml`). */
   readonly chamberPages?: ChamberPageIndex;
+  /** House Clerk `MemberData.xml` roster for sworn-in dates and vacancies; absent or null: none. */
+  readonly clerkHouse?: HolderFile<ClerkMemberRoster> | null;
+  /** Open pull-request change signals on `openstates/people` (second record only, never alone). */
+  readonly openStatesPulls?: OpenStatesPullSummary | null;
+  /** Colorado General Assembly term-limits publication rows (`CO` only). */
+  readonly coTermLimits?: HolderFile<ColoradoTermLimitsData> | null;
+  /** State term-limit rules and session convening dates (`data/term-limits/<st>.yaml`). */
+  readonly termLimitsFile?: TermLimitsFile | null;
 };
 
 /** A holder file's rows and the instant it was read. */
@@ -207,6 +233,13 @@ export const KNOWN_COUNTS = [
   'holders_term_end_known',
   'holders_term_end_agree',
   'holders_term_end_conflict',
+  'house_clerk_sworn',
+  'house_clerk_vacancies',
+  'house_clerk_stale_congress',
+  'openstates_open_pr_signals',
+  'openstates_open_pr_corroborated',
+  'co_term_limits_applied',
+  'co_term_limits_stale_assembly',
 ] as const;
 export type KnownCount = (typeof KNOWN_COUNTS)[number];
 
@@ -1041,6 +1074,48 @@ function partyOf(label: string | null, parties: PartiesFile): string | null {
   return label === null ? null : normaliseParty(label, parties);
 }
 
+/** Looks up a House Clerk vacancy for a U.S. House district key (`tiger:cd:<FIPS><DD>`). */
+function clerkVacancyForDistrict(
+  clerkState: ClerkHouseState,
+  state: string,
+  districtKey: string,
+  houseDistrictsCount: number,
+) {
+  const geoid = geoidOf(districtKey, 'cd');
+  const code = geoid.slice(-2);
+  const direct = clerkState.vacanciesByDistrict.get(`${state}${code}`);
+  if (direct !== undefined) return direct;
+  if (houseDistrictsCount === 1) {
+    return (
+      clerkState.vacanciesByDistrict.get(`${state}00`) ??
+      clerkState.vacanciesByDistrict.get(`${state}98`)
+    );
+  }
+  return undefined;
+}
+
+function surnameTokens(name: string): string[] {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => token.length > 1);
+}
+
+/** True when a Colorado term-limit row's member name matches the legislator's last name. */
+function coMemberMatchesPerson(
+  coRow: ColoradoTermLimitRow,
+  person: Omit<BPerson, 'slug'> | undefined,
+): boolean {
+  if (coRow.memberName === null) return true;
+  if (person === undefined) return false;
+  const rowTokens = surnameTokens(coRow.memberName);
+  if (rowTokens.length === 0) return false;
+  const lastTokens = surnameTokens(person.last_name ?? person.name);
+  const last = lastTokens[lastTokens.length - 1];
+  return last !== undefined && rowTokens.includes(last);
+}
+
 /** The known bodies of one state, from its stage 1 districts and the two files (pure). */
 export function buildKnownBodies(input: KnownInput): KnownOutput {
   const { state, stateFips, template, rules } = input;
@@ -1061,8 +1136,42 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     holders_term_end_known: 0,
     holders_term_end_agree: 0,
     holders_term_end_conflict: 0,
+    house_clerk_sworn: 0,
+    house_clerk_vacancies: 0,
+    house_clerk_stale_congress: 0,
+    openstates_open_pr_signals: 0,
+    openstates_open_pr_corroborated: 0,
+    co_term_limits_applied: 0,
+    co_term_limits_stale_assembly: 0,
   };
   const holdings = new Map<string, Holding>();
+  const clerkState: ClerkHouseState | null =
+    input.clerkHouse !== undefined && input.clerkHouse !== null
+      ? buildClerkHouseState(input.clerkHouse.rows, input.today)
+      : null;
+  if (clerkState !== null && !clerkState.accepted) {
+    counts.house_clerk_stale_congress = 1;
+  }
+
+  // Colorado General Assembly term-limits publication rows, gated on the active assembly.
+  const coTermLimitBySeat = new Map<string, ColoradoTermLimitRow>();
+  if (state === 'CO' && input.coTermLimits !== undefined && input.coTermLimits !== null) {
+    const sessionStarts =
+      input.termLimitsFile !== undefined &&
+      input.termLimitsFile !== null &&
+      input.termLimitsFile.session_starts.length > 0
+        ? input.termLimitsFile.session_starts
+        : CO_DEFAULT_SESSION_STARTS;
+    if (isColoradoTermLimitsCurrent(input.coTermLimits.rows, input.today, sessionStarts)) {
+      for (const row of input.coTermLimits.rows.rows) {
+        if (!row.vacant) {
+          coTermLimitBySeat.set(`${row.chamber}|${row.district}`, row);
+        }
+      }
+    } else {
+      counts.co_term_limits_stale_assembly = 1;
+    }
+  }
 
   // The legislative districts, without TIGER's "not defined" areas.
   const legislative = new Map<string, { layer: LegislativeLayer; district: BDistrict }>();
@@ -1210,6 +1319,19 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       }
     }
   }
+  // Open pull requests on openstates/people act strictly as a second-record early signal;
+  // they never create, rename, replace, or retire any person or officeholder on their own.
+  const primaryLegislatorChanges =
+    counts.legislator_seat_corrected +
+    counts.legislator_held_past_term_end +
+    counts.legislator_archive_only_current;
+  const pullCorroboration = corroborateWithOpenStatesPulls(
+    state,
+    primaryLegislatorChanges,
+    input.openStatesPulls,
+  );
+  counts.openstates_open_pr_signals = pullCorroboration.pullSignals;
+  counts.openstates_open_pr_corroborated = pullCorroboration.corroborated ? 1 : 0;
 
   // The legislative offices.
   const drafts: OfficeDraft[] = [];
@@ -1698,7 +1820,132 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       // The officeholder key keeps its empty third part when `since` is known (02 1.3).
       const sourceKey = `${slug}|${personKey}|`;
       const holding = holdings.get(personKey);
-      const dates = holderDates(sourceKey, datasetDates(holding, input), rule, input.now);
+      let dateSource = datasetDates(holding, input);
+      let extraSinceEvidence: Evidence | undefined;
+      let holderUntil: string | null = null;
+      let coTermLimited: boolean | null = null;
+      let coTermLimitedMeta: FieldMetaRow | null = null;
+
+      // House Clerk MemberData.xml: sworn-in dates and mid-term vacancies (gated on Congress number).
+      if (
+        holding !== undefined &&
+        holding.kind === 'congress' &&
+        draft.typeId === 'us-house' &&
+        clerkState !== null &&
+        clerkState.accepted &&
+        input.clerkHouse !== undefined &&
+        input.clerkHouse !== null
+      ) {
+        const clerkSworn = clerkState.swornByBioguide.get(holding.bioguide);
+        if (clerkSworn !== undefined && clerkSworn.state === state) {
+          const clerkQuote = `MemberData.xml ${clerkSworn.stateDistrict}, bioguide ${holding.bioguide}, sworn-date ${clerkSworn.swornDate}`;
+          if (dateSource === null || dateSource.since === null) {
+            dateSource = {
+              since: clerkSworn.swornDate,
+              termEnd: dateSource?.termEnd ?? null,
+              sourceUrl: dateSource?.sourceUrl ?? CLERK_MEMBERS_URL,
+              sinceQuote: clerkQuote,
+              termEndQuote: dateSource?.termEndQuote ?? '',
+              checkedAt: input.clerkHouse.checkedAt,
+            };
+            counts.house_clerk_sworn += 1;
+          } else if (dateSource.since === clerkSworn.swornDate) {
+            extraSinceEvidence = {
+              kind: 'dataset',
+              value: clerkSworn.swornDate,
+              source_url: CLERK_MEMBERS_URL,
+              quote: clerkQuote,
+              rule_citation: null,
+              checked_at: input.clerkHouse.checkedAt,
+            };
+            counts.house_clerk_sworn += 1;
+          }
+        }
+        const clerkVacancy =
+          clerkState.vacanciesByPredecessor.get(holding.bioguide) ??
+          clerkVacancyForDistrict(clerkState, state, draft.districtKey, houseDistricts.length);
+        if (
+          clerkVacancy !== undefined &&
+          clerkVacancy.vacatedOn !== null &&
+          clerkVacancy.vacatedOn <= input.today &&
+          (clerkVacancy.predecessorBioguide === null ||
+            clerkVacancy.predecessorBioguide === holding.bioguide)
+        ) {
+          holderUntil = clerkVacancy.vacatedOn;
+          counts.house_clerk_vacancies += 1;
+        }
+      }
+
+      // Colorado General Assembly term-limits publications: sworn-in date and term-limit year.
+      if (
+        state === 'CO' &&
+        holding !== undefined &&
+        holding.kind === 'openstates' &&
+        (holding.chamber === 'upper' || holding.chamber === 'lower') &&
+        input.coTermLimits !== undefined &&
+        input.coTermLimits !== null &&
+        coTermLimitBySeat.size > 0
+      ) {
+        const coRow = coTermLimitBySeat.get(`${holding.chamber}|${holding.district.trim()}`);
+        if (coRow !== undefined && coMemberMatchesPerson(coRow, people.get(personKey))) {
+          const chamberLabel = coRow.chamber === 'upper' ? 'Senate' : 'House';
+          let enriched = false;
+          if (coRow.swornIn !== null) {
+            const swornQuote = `Colorado ${chamberLabel} District ${coRow.district}, sworn in ${coRow.swornIn}`;
+            if (dateSource === null || dateSource.since === null) {
+              dateSource = {
+                since: coRow.swornIn,
+                termEnd: dateSource?.termEnd ?? null,
+                sourceUrl: dateSource?.sourceUrl ?? coRow.sourceUrl,
+                sinceQuote: swornQuote,
+                termEndQuote: dateSource?.termEndQuote ?? '',
+                checkedAt: input.coTermLimits.checkedAt,
+              };
+              enriched = true;
+            } else if (dateSource.since === coRow.swornIn) {
+              extraSinceEvidence = {
+                kind: 'dataset',
+                value: coRow.swornIn,
+                source_url: coRow.sourceUrl,
+                quote: swornQuote,
+                rule_citation: null,
+                checked_at: input.coTermLimits.checkedAt,
+              };
+              enriched = true;
+            }
+          }
+          if (coRow.termLimitYear !== null) {
+            const targetElectionYear =
+              next !== null
+                ? Number(next.date.slice(0, 4))
+                : coRow.nextElectionYear !== null
+                  ? coRow.nextElectionYear
+                  : electionYear;
+            if (targetElectionYear !== null) {
+              coTermLimited = coRow.termLimitYear <= targetElectionYear;
+              coTermLimitedMeta = {
+                source_url: coRow.sourceUrl,
+                quote: `Colorado ${chamberLabel} District ${coRow.district}, sworn in ${coRow.swornIn ?? 'unknown'}, term limit ${String(coRow.termLimitYear)}`,
+                confidence: 'medium',
+                checked_at: input.coTermLimits.checkedAt,
+                rule_citation: CO_LEGISLATURE_TERM_LIMIT_CITATION,
+              };
+              enriched = true;
+            }
+          }
+          if (enriched) {
+            counts.co_term_limits_applied += 1;
+          }
+        }
+      }
+
+      const dates = holderDates(
+        sourceKey,
+        dateSource,
+        rule,
+        input.now,
+        extraSinceEvidence === undefined ? undefined : { since: extraSinceEvidence, termEnd: [] },
+      );
       if (dates.since !== null) counts.holders_since_known += 1;
       if (dates.term_end !== null) counts.holders_term_end_known += 1;
       if (dates.agree) counts.holders_term_end_agree += 1;
@@ -1707,7 +1954,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         conflicts.push(dates.conflict);
       }
       const termEndedOn =
-        holding !== undefined && holding.kind === 'openstates'
+        holderUntil === null && holding !== undefined && holding.kind === 'openstates'
           ? (holding.termEndedOn ?? null)
           : null;
       const termEndedMeta: FieldMetaRow | null =
@@ -1723,6 +1970,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         ...dates.field_meta,
         ...(rosterProof ? { person: rosterProof } : {}),
         ...(termEndedMeta !== null ? { term_ended_on: termEndedMeta } : {}),
+        ...(coTermLimitedMeta !== null ? { term_limited: coTermLimitedMeta } : {}),
       };
       officeholders.push(
         BOfficeholderSchema.parse({
@@ -1731,11 +1979,11 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           person_key: personKey,
           seat_label: null,
           since: dates.since,
-          until: null,
+          until: holderUntil,
           term_end: dates.term_end,
           ...(termEndedOn !== null && termEndedMeta !== null ? { term_ended_on: termEndedOn } : {}),
           seat_up_next: next === null ? null : true,
-          term_limited: null,
+          term_limited: coTermLimited,
           not_running: null,
           cash_on_hand_cents: null,
           cash_as_of: null,
@@ -1868,11 +2116,14 @@ const HOLDER_DATES_CHECK = 'holder_dates';
 type HolderFiles = {
   readonly congress: Awaited<ReturnType<typeof loadCongressTerms>> | null;
   readonly legislature: Awaited<ReturnType<typeof loadLegislature>> | null;
+  readonly clerkHouse: ClerkMemberRoster | null;
+  readonly openStatesPulls: OpenStatesPullSummary | null;
   readonly checks: StageResult['checks'];
 };
 
 /**
- * `legislators-current.yaml` and the Open States legislator files, each once per run. A file that
+ * `legislators-current.yaml`, the Open States legislator files, the House Clerk `MemberData.xml`
+ * roster, and open `openstates/people` pull-request signals, each once per run. A file that
  * cannot be downloaded or read is null with a failed, non-blocking `holder_dates:<dataset>` check,
  * so its holders keep no dates and the state still loads.
  */
@@ -1887,7 +2138,11 @@ async function loadHolderFiles(ctx: RunContext): Promise<HolderFiles> {
       });
       return null;
     }
-    if (error instanceof DatasetFileMissingError || error instanceof CongressTermsUnreadableError) {
+    if (
+      error instanceof DatasetFileMissingError ||
+      error instanceof CongressTermsUnreadableError ||
+      error instanceof CongressCommitteesFormatError
+    ) {
       checks.push({ name: `${HOLDER_DATES_CHECK}:${dataset}`, passed: false, detail: error.name });
       return null;
     }
@@ -1899,13 +2154,29 @@ async function loadHolderFiles(ctx: RunContext): Promise<HolderFiles> {
   const legislature = await loadLegislature(ctx).catch((error: unknown) =>
     unavailable(error, OPENSTATES_PEOPLE_DATASET),
   );
+  const clerkLoaded = await loadClerkMemberRoster(ctx).catch((error: unknown) =>
+    unavailable(error, 'house-clerk-members'),
+  );
+  let clerkHouse: ClerkMemberRoster | null = null;
+  if (clerkLoaded !== null) {
+    if ('refused' in clerkLoaded) {
+      checks.push({
+        name: `${HOLDER_DATES_CHECK}:house-clerk-members`,
+        passed: false,
+        detail: `refused:${clerkLoaded.refused}`,
+      });
+    } else {
+      clerkHouse = clerkLoaded;
+    }
+  }
+  const openStatesPulls = await loadOpenStatesPullSignals(ctx).catch(() => null);
   if (legislature?.retainedAt)
     checks.push({
       name: HOLDER_DATES_CHECK + ':' + OPENSTATES_PEOPLE_DATASET,
       passed: false,
       detail: 'revision_unavailable: verified archive ' + legislature.retainedAt.slice(0, 10),
     });
-  return { congress, legislature, checks };
+  return { congress, legislature, clerkHouse, openStatesPulls, checks };
 }
 
 /**
@@ -2106,6 +2377,7 @@ export function makeS02Known(deps: {
         );
       const federalMarks = await groundFederalTerms(ctx);
       const { relevance, parties, chamberPages } = await loadReference();
+      const termLimitsFile = await loadTermLimitsFile(state);
       const failures: string[] = [];
       const assigner =
         (registry: SlugRegistry) =>
@@ -2145,6 +2417,10 @@ export function makeS02Known(deps: {
                 rows: holderFiles.legislature.people,
                 checkedAt: holderFiles.legislature.retainedAt ?? checkedAt,
               },
+        clerkHouse:
+          holderFiles.clerkHouse === null ? null : { rows: holderFiles.clerkHouse, checkedAt },
+        openStatesPulls: holderFiles.openStatesPulls,
+        termLimitsFile,
       });
       // A floterial label error fails the state, which keeps its last good output (rule 10).
       if (output.floterialError !== null) {
@@ -2209,6 +2485,20 @@ export function makeS02Known(deps: {
           });
         }
       }
+      if (holderFiles.openStatesPulls !== null && output.counts.openstates_open_pr_signals > 0) {
+        const statePulls = holderFiles.openStatesPulls.byState.get(state);
+        ctx.log.info('openstates.open_pr_signals', {
+          state,
+          signals: output.counts.openstates_open_pr_signals,
+          corroborated: output.counts.openstates_open_pr_corroborated === 1,
+          newestPull: statePulls?.newestPullNumber ?? holderFiles.openStatesPulls.newestPullNumber,
+        });
+        extraChecks.push({
+          name: 'openstates_open_prs',
+          passed: true,
+          detail: `signals=${String(output.counts.openstates_open_pr_signals)} corroborated=${String(output.counts.openstates_open_pr_corroborated)} newest_pr=${String(statePulls?.newestPullNumber ?? holderFiles.openStatesPulls.newestPullNumber ?? 0)}`,
+        });
+      }
       ctx.log.info('known.counts', { state, ...output.counts });
       const datasets: Record<string, StageResult['datasets'][string]> = {
         openstates: datasetEntry(ctx, 'openstates', ctx.today),
@@ -2216,6 +2506,9 @@ export function makeS02Known(deps: {
       };
       if (holderFiles.congress !== null) {
         datasets[CONGRESS_TERMS_DATASET] = datasetEntry(ctx, CONGRESS_TERMS_DATASET, ctx.today);
+      }
+      if (holderFiles.clerkHouse !== null) {
+        datasets['house-clerk-members'] = datasetEntry(ctx, 'house-clerk-members', ctx.today);
       }
       if (holderFiles.legislature !== null) {
         datasets[OPENSTATES_PEOPLE_DATASET] = {
