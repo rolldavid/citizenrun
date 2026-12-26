@@ -1,6 +1,7 @@
 // Oklahoma's statewide general export puts district numbers in the contest name.
 // A county or municipal entity is a constraint, never a statewide fallback.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { matchesSubDistrictKey } from '../../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateClassOfYear } from './senate.ts';
@@ -59,7 +60,7 @@ function local(parse: ParseContext, name: string, place: string): string | null 
         parse,
         'county-commission',
         (o) =>
-          o.districtKey === `parent_fallback:${o.jurisdictionKey}:district-${district}` &&
+          matchesSubDistrictKey(o.districtKey, o.jurisdictionKey, `district-${district}`) &&
           normaliseOfficeText(o.title) === `${place} commissioner, district ${district}`,
       );
     }

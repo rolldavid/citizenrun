@@ -2,6 +2,7 @@
 // county executive branch. The electoral offices belong to the school system.
 // The selected templates in data/templates/md/schools.yaml have an exact
 // match for every seat below. Never collapse residence districts into a pool.
+import { matchesSubDistrictKey } from '../../lib/district-keys.ts';
 import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { looksPersonal, nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { MD_MANUAL } from '../../sources/state-local-rosters/md.ts';
@@ -207,11 +208,11 @@ export function marylandSchoolHoldings(input: {
       if (!m || people.has(m.identity) || (m.number && numbers.has(m.number))) break;
       people.add(m.identity);
       numbers.add(m.number);
-      const key =
+      const matched = refs.filter((r) =>
         plan.seat === 'pool'
-          ? plan.district
-          : 'parent_fallback:' + unit.source_key + ':district-' + String(m.number);
-      const matched = refs.filter((r) => r.district_key === key);
+          ? r.district_key === plan.district
+          : matchesSubDistrictKey(r.district_key, unit.source_key, 'district-' + String(m.number)),
+      );
       const ref = matched[0];
       if (
         !ref ||
@@ -240,7 +241,7 @@ export function marylandSchoolHoldings(input: {
         o.placeholder ||
         o.partisan !== false ||
         o.jurisdiction_key !== unit.source_key ||
-        o.district_key !== key ||
+        o.district_key !== ref.district_key ||
         o.office_type_id !== 'school-board' ||
         o.seats !== seats ||
         o.term_years !== 4 ||
