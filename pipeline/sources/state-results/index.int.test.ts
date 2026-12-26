@@ -558,6 +558,7 @@ describe('runStateResults', () => {
       'va-results',
       'vt-sos-results',
       'wa-results',
+      'wi-county-canvass',
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',

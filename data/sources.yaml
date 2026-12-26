@@ -63515,6 +63515,29 @@
   publication:
     { name: 'Dane County official canvass and election results JSON feed', every_days: 180 }
 
+- id: wi-county-canvass
+  kind: adapter
+  name: Wisconsin county Board of Canvassers official election results
+  publisher: Wisconsin county clerks and Boards of Canvassers
+  url: https://www.co.portage.wi.gov/DocumentCenter/View/7666/Official-Resutls---Summary-11-3-26
+  terms_url: https://elections.wi.gov/
+  terms_read_on: 2026-12-26
+  basis: Official county Board of Canvassers summary statements published by Wisconsin county clerks under Wis. Stat. 7.60 and Wisconsin public records law.
+  licence_spdx: null
+  attribution: Wisconsin County Clerks and Boards of Canvassers
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [www.co.portage.wi.gov]
+  results_host: true
+  certified_label: Official Results
+  state: WI
+  notes: 'Reads official Wisconsin County Board of Canvassers summary statements (PDF, HTML, and CSV) for November 3, 2026 county constitutional officers (Sheriff, Clerk of Circuit Court, Coroner) across verified county clerk hosts. Enforces an explicit certification guard rejecting any document whose body prints Unofficial even when the filename says canvassed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Wisconsin county Board of Canvassers official summary statements', every_days: 730 }
+
 - id: nv-clark-results
   kind: adapter
   name: Clark County, Nevada election results
