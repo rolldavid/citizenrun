@@ -125,6 +125,11 @@ describe('Tag', () => {
     expect(words.textContent).toBe('not known yet');
   });
 
+  it('never cuts that a value is not known, in a tile as narrow as half a small phone', () => {
+    const { words } = draw(STATES.unknown);
+    expect(window.getComputedStyle(words).whiteSpace).not.toBe('nowrap');
+  });
+
   it('unknown reads not known yet', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { words, box } = draw({ variant: 'unknown' }, { theme });
