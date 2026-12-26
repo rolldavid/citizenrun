@@ -53,6 +53,8 @@ export function topicAnchor(issueId: string): string {
 
 type TopicListProps = {
   issueId: string;
+  /** The topic, which names the list's own control. */
+  topicName: string;
   state: TopicListState;
   onOpenBasis: (item: TopicListItem, issueId: string) => void;
   words: MethodWords;
@@ -63,7 +65,7 @@ type TopicListProps = {
  * what the list's paging asks for: a way to the next page, a row while it loads, or what failed
  * with another try. Nothing but a committee's name stands on a row.
  */
-function TopicList({ issueId, state, onOpenBasis, words }: TopicListProps): JSX.Element {
+function TopicList({ issueId, topicName, state, onOpenBasis, words }: TopicListProps): JSX.Element {
   const { t, plain } = words;
   const base = `${METHOD_TEST_IDS.topic}-${issueId}`;
   if (state.status === 'loading') {
@@ -103,6 +105,7 @@ function TopicList({ issueId, state, onOpenBasis, words }: TopicListProps): JSX.
             variant="secondary"
             size="sm"
             label={t('funding:ui.showMore')}
+            accessibilityLabel={t('funding:ui.showMoreOf', { list: topicName })}
             onPress={state.onMore}
             testID={`${base}-more`}
           />
@@ -220,7 +223,13 @@ export function TopicsSection({
                 </View>
               )
             ) : (
-              <TopicList issueId={issueId} state={state} onOpenBasis={onOpenBasis} words={words} />
+              <TopicList
+                issueId={issueId}
+                topicName={topic.topicName}
+                state={state}
+                onOpenBasis={onOpenBasis}
+                words={words}
+              />
             )}
           </View>
         );

@@ -74,7 +74,7 @@ function lobbyingOf(state: string): NonNullable<FundingSectionProps['lobbying']>
   const id = `gallery.funding-section-${state}-group-lobbying`;
   return {
     id: 'lobbying',
-    heading: { text: 'Reported by lobbyists to the state', sentence: false },
+    heading: { text: 'Reported by lobbyists to Washington', sentence: false },
     rows: [
       {
         name: 'Fixture Growers Council',

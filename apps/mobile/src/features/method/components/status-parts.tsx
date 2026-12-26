@@ -174,7 +174,12 @@ export function NotShownParts({
           {t('funding:ui.newerLines')}
         </Text>
       )}
-      <MoreRows onMore={onMore} words={words} testID={`${testID}-more`} />
+      <MoreRows
+        list={t('method:section.notShown')}
+        onMore={onMore}
+        words={words}
+        testID={`${testID}-more`}
+      />
     </>
   );
 }

@@ -72,7 +72,7 @@ function nameOf(place: Pick<MoneyPlace, 'scope' | 'level' | 'name' | 'system'>, 
   }
 }
 
-/** The periods of a place: two-year periods at the federal level, else the years of its elections. */
+/** The periods of a place: two-year periods at the federal level, else the years they end in. */
 function periodsOf(place: MoneyPlace, t: MethodMoneyT): string | null {
   const count = place.cycles.length;
   if (count === 0) {
@@ -84,11 +84,12 @@ function periodsOf(place: MoneyPlace, t: MethodMoneyT): string | null {
   const span = from === to ? from : t('method:places.span', { from, to });
   return place.level === 'federal'
     ? t('method:places.periods', { count, span })
-    : t('method:places.years', { count, span });
+    : t('method:places.endings', { count, span });
 }
 
 function placeRow(place: MoneyPlace, t: MethodMoneyT, ctx: PresentCtx): LinkedFact {
   const site = siteOf(place.siteUrl);
+  const checkedDay = place.checkedAt?.slice(0, 10) ?? null;
   const known =
     place.status === 'loaded'
       ? [
@@ -96,7 +97,10 @@ function placeRow(place: MoneyPlace, t: MethodMoneyT, ctx: PresentCtx): LinkedFa
           place.through === null
             ? t('method:places.throughUnknown')
             : t('method:places.through', { date: formatDate(place.through, ctx.locale, 'medium') }),
-          place.people === 0 ? t('method:places.nobody') : null,
+          checkedDay === null
+            ? null
+            : t('method:places.checked', { date: formatDate(checkedDay, ctx.locale, 'medium') }),
+          place.linked === false ? t('method:places.nobody') : null,
         ]
       : [place.status === 'not_shown' ? t('method:places.rowHeld') : t('method:places.rowUnknown')];
   const words = [...known, site === null ? null : t('method:places.site', { host: site.host })];
@@ -184,12 +188,15 @@ export function presentDonorGroups(
   });
 }
 
-/** The ways money is sorted, in the order they are tried, and the kind of giver each is used for. */
+/**
+ * The ways money is sorted, in the order they are tried, and the kind of giver each is used for. Only
+ * a committee that files with the FEC has a code of its own, so that way is of the federal level.
+ */
 const WAYS = [
-  { bp: 'filedCodeBp', of: 'committees' },
-  { bp: 'ruleBp', of: 'individuals' },
-  { bp: 'modelBp', of: 'individuals' },
-  { bp: 'reviewBp', of: 'committees' },
+  { bp: 'filedCodeBp', of: 'committees', federal: true },
+  { bp: 'ruleBp', of: 'individuals', federal: false },
+  { bp: 'modelBp', of: 'individuals', federal: false },
+  { bp: 'reviewBp', of: 'committees', federal: false },
 ] as const;
 
 export type SortedTable = {
@@ -216,7 +223,11 @@ function sortedTable(entry: SplitEntry, t: MethodMoneyT, ctx: PresentCtx): Sorte
         : t('method:sources.byCommittees'),
     rows: [
       // A way that is never used for these givers stands only where it was, so the shares add up.
-      ...WAYS.filter((way) => way.of === entry.givers || entry[way.bp] > 0).map((way) => ({
+      ...WAYS.filter(
+        (way) =>
+          entry[way.bp] > 0 ||
+          (way.of === entry.givers && (!way.federal || entry.scope === FEDERAL)),
+      ).map((way) => ({
         label: labels[way.bp],
         share: share(entry[way.bp]),
       })),

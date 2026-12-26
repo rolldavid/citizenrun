@@ -390,7 +390,7 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingLobbying);
     const lobbying = screen.getByTestId('funding.group-lobbying');
     expect(within(lobbying).getByRole('heading', { level: 3 }).textContent).toBe(
-      'Reported by lobbyists to the state',
+      'Reported by lobbyists to Washington',
     );
     expect(screen.getByTestId('funding.group-state').compareDocumentPosition(lobbying)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

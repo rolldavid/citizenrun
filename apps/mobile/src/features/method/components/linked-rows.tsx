@@ -59,10 +59,13 @@ export function useFirstRows(total: number): {
 
 /** The control under a list that has more rows. */
 export function MoreRows({
+  list,
   onMore,
   words,
   testID,
 }: {
+  /** Names the list, so that one page's controls are told apart by their names. */
+  list: string;
   onMore: (() => void) | null;
   words: MethodWords;
   testID: string;
@@ -73,6 +76,7 @@ export function MoreRows({
         variant="secondary"
         size="sm"
         label={words.t('funding:ui.showMore')}
+        accessibilityLabel={words.t('funding:ui.showMoreOf', { list })}
         onPress={onMore}
         testID={testID}
       />
@@ -131,7 +135,7 @@ export function LinkedRows({
           </View>
         ))}
       </View>
-      <MoreRows onMore={onMore} words={words} testID={`${testID}-more`} />
+      <MoreRows list={label} onMore={onMore} words={words} testID={`${testID}-more`} />
     </View>
   );
 }

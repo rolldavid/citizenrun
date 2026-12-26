@@ -31,8 +31,8 @@ import type {
 import { presentLine } from '@/ui/present/present-line';
 import {
   periodName,
+  presentCoverageLink,
   presentMoneyHistory,
-  presentSourceLine,
 } from '@/ui/present/present-money-depth';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
@@ -396,7 +396,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         coverageLink={
           coverage.text === null
             ? null
-            : presentSourceLine(money.coverageUrl, funding, COVERAGE_LINK_ID)
+            : presentCoverageLink(money.coverageLine, money.coverageUrl, funding, COVERAGE_LINK_ID)
         }
         seatLine={seat.text}
         periods={periods}

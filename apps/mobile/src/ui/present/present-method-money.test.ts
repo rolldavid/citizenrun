@@ -26,7 +26,7 @@ function place(over: Partial<MoneyPlace> & Pick<MoneyPlace, 'scope' | 'level'>):
     cycles: [2024],
     through: null,
     checkedAt: null,
-    people: 12,
+    linked: true,
     siteUrl: `https://${over.scope.toLowerCase()}.example.org/money`,
     ...over,
   };
@@ -37,12 +37,13 @@ const FEDERAL = place({
   level: 'federal',
   cycles: [2026, 2024],
   through: '2026-11-30',
+  checkedAt: '2026-12-20T09:00:00.000Z',
 });
 const WA = place({ scope: 'WA', level: 'state', name: 'Fixture WA', cycles: [2024, 2022, 2020] });
-const DC = place({ scope: 'DC', level: 'state', name: 'Fixture DC', people: 0 });
+const DC = place({ scope: 'DC', level: 'state', name: 'Fixture DC', linked: false });
 const CITY = place({ scope: 'CA-SF', level: 'local', system: 'Fixture City Commission' });
 const missing = (scope: string, status: 'not_known' | 'not_shown'): MoneyPlace =>
-  place({ scope, level: 'state', status, cycles: [], people: null });
+  place({ scope, level: 'state', status, cycles: [], linked: null });
 
 describe('the period a table opens on', () => {
   it('a two-year period has ended when its last day has passed', () => {
@@ -96,27 +97,35 @@ describe('the places', () => {
         name: 'Federal',
         url: 'https://federal.example.org/money',
         words:
-          '2 two-year periods, 2023-24 to 2025-26. Reports through Nov 30, 2026. Official site: federal.example.org.',
+          '2 two-year periods, 2023-24 to 2025-26. Reports through Nov 30, 2026. Last checked Dec 20, 2026. Official site: federal.example.org.',
       },
       {
         name: 'Fixture WA',
         url: 'https://wa.example.org/money',
         words:
-          '3 election years, 2020 to 2024. The last day the reports cover is not known yet. Official site: wa.example.org.',
+          '3 campaign periods, ending 2020 to 2024. The last day the reports cover is not known yet. Official site: wa.example.org.',
       },
       {
         name: 'Fixture DC',
         url: 'https://dc.example.org/money',
         words:
-          '1 election year, 2024. The last day the reports cover is not known yet. No one is linked to it yet. Official site: dc.example.org.',
+          '1 campaign period, ending 2024. The last day the reports cover is not known yet. No one is linked to it yet. Official site: dc.example.org.',
       },
       {
         name: 'Fixture City Commission',
         url: 'https://ca-sf.example.org/money',
         words:
-          '1 election year, 2024. The last day the reports cover is not known yet. Official site: ca-sf.example.org.',
+          '1 campaign period, ending 2024. The last day the reports cover is not known yet. Official site: ca-sf.example.org.',
       },
     ]);
+  });
+
+  it('says no one is linked only where that is known', () => {
+    const words = (linked: boolean | null): string =>
+      presentPlaces([{ ...WA, linked }], t, ctx).loaded[0]?.words ?? '';
+    expect(words(false)).toContain('No one is linked to it yet.');
+    expect(words(true)).not.toContain('linked');
+    expect(words(null)).not.toContain('linked');
   });
 
   it('a state without money data says so and where to look; a refused link is left out', () => {
@@ -253,6 +262,22 @@ describe('the donor groups', () => {
     expect(shown?.tables[0]?.rows.map((row) => row.share)).toEqual(['50%', '0%', '20%', '30%']);
   });
 
+  it('a place that has no committee codes of the FEC has no row for them', () => {
+    const labels = (over: Partial<Split>): string[] | undefined =>
+      presentSplits(
+        [split({ givers: 'committees', reviewBp: 4_000, notClassifiedBp: 6_000, ...over })],
+        [WA],
+        t,
+        ctx,
+      )[0]?.tables[0]?.rows.map((row) => row.label);
+    expect(labels({ scope: 'WA' })).toEqual(['By a reviewed decision', 'Not classified']);
+    // A share that was sent is never left out, and the federal level always has the row.
+    expect(labels({ scope: 'WA', reviewBp: 3_000, filedCodeBp: 1_000 })).toContain(
+      'By codes filed with the FEC',
+    );
+    expect(labels({})).toContain('By codes filed with the FEC');
+  });
+
   it('another place is named, after the federal level', () => {
     const shown = presentSplits(
       [split({ scope: 'WA', cycle: 2022 }), split({ cycle: 2024 })],
@@ -262,7 +287,7 @@ describe('the donor groups', () => {
     );
     expect(shown.map((each) => each.title)).toEqual([
       'How much was sorted, 2023-24',
-      'How much was sorted in Fixture WA, 2022',
+      'How much was sorted in Fixture WA, period ending 2022',
     ]);
   });
 });

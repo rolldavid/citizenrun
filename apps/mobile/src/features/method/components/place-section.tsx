@@ -1,4 +1,4 @@
-import type { MoneyMethod } from '@citizenrun/shared';
+import type { MoneyMethod, MoneyPlace } from '@citizenrun/shared';
 import { formatDate } from '@citizenrun/shared';
 import type { JSX } from 'react';
 
@@ -20,7 +20,7 @@ export function PlaceParts({
   words,
   testID,
 }: {
-  places: MoneyMethod['places'];
+  places: readonly MoneyPlace[];
   loaded: MoneyMethod['loaded'];
   words: MethodWords;
   testID: string;
@@ -37,7 +37,7 @@ export function PlaceParts({
           testID={`${testID}-show-loaded`}
         >
           <LinkedRows
-            label={t('method:places.showLoaded')}
+            label={t('method:places.listLoaded')}
             rows={shown.loaded}
             words={words}
             testID={`${testID}-loaded`}
@@ -51,7 +51,7 @@ export function PlaceParts({
           testID={`${testID}-show-missing`}
         >
           <LinkedRows
-            label={t('method:places.showMissing')}
+            label={t('method:places.listMissing')}
             rows={shown.missing}
             words={words}
             testID={`${testID}-missing`}

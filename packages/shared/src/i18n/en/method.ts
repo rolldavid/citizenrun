@@ -36,16 +36,19 @@ export const method = {
     district: 'the District of Columbia',
     locals_one: '1 city or county',
     locals_other: '{{count, number}} cities and counties',
+    listLoaded: 'Places with money data',
+    listMissing: 'States without money data',
     showLoaded: 'See the places with money data',
     hideLoaded: 'Hide the places with money data',
     showMissing: 'See the states without it',
     hideMissing: 'Hide the states without it',
     periods_one: '1 two-year period, {{span}}.',
     periods_other: '{{count, number}} two-year periods, {{span}}.',
-    years_one: '1 election year, {{span}}.',
-    years_other: '{{count, number}} election years, {{span}}.',
+    endings_one: '1 campaign period, ending {{span}}.',
+    endings_other: '{{count, number}} campaign periods, ending {{span}}.',
     span: '{{from}} to {{to}}',
     through: 'Reports through {{date}}.',
+    checked: 'Last checked {{date}}.',
     throughUnknown: 'The last day the reports cover is not known yet.',
     nobody: 'No one is linked to it yet.',
     rowUnknown: 'Not known yet.',
@@ -56,7 +59,7 @@ export const method = {
   sources: {
     title: 'How we group donors',
     individuals:
-      'The block "Where the money comes from" groups individuals by the employer and the occupation each contributor reported. It groups committees by the codes they filed with the FEC, or by a reviewed decision.',
+      'The block "Where the money comes from" groups individuals by the employer and the occupation each contributor reported. It groups committees by a code they filed with the FEC where there is one, or by a reviewed decision.',
     sorting:
       'A published rule sorts first. An AI model proposes a group for the contributions the rule cannot place, and the block says when a model was used. What fits no group is shown as not classified.',
     people_one:
@@ -65,7 +68,7 @@ export const method = {
       'A group of fewer than {{count, number}} different people is not shown. No individual is named.',
     updated: 'The groups are updated when new filings are loaded.',
     sorted: 'How much was sorted, {{period}}',
-    sortedIn: 'How much was sorted in {{place}}, {{period}}',
+    sortedIn: 'How much was sorted in {{place}}, period ending {{period}}',
     sortedUnknown: 'How much was sorted is not known yet.',
     byIndividuals: 'Money from individuals',
     byCommittees: 'Money from committees',
@@ -79,6 +82,7 @@ export const method = {
     hidePlaces: 'Hide other places',
     showGroups: 'See every group and its official basis',
     hideGroups: 'Hide the groups',
+    list: 'Donor groups',
     industry: 'Industry.',
     interestGroup: 'Interest group.',
     workStatus: 'Work status.',
@@ -93,7 +97,7 @@ export const method = {
     disclosure:
       'Money is shown here as disclosure, not as a forecast. We tested one committee, AIPAC PAC, on five Israel votes. Among House Democrats, members with more of its money and of the earmarked money it passed on voted for those measures more often. On four of the five votes most of those members still voted no. Among Republicans the money added almost nothing to party. Much of the money arrived after the vote. No other committee was tested.',
     cannotShow:
-      "Public records do not show giving on a group's recommendation without an earmark, donor networks, donors to organizations that do not report to the FEC, issue ads outside the FEC's reporting windows, lobbying spending as money a member received, refunds a campaign later made to individuals who gave through a conduit, or a super PAC's spending passed on through another committee. None of it is estimated here.",
+      "Public records do not show giving on a group's recommendation without an earmark, donor networks, donors to organizations that report them to no election agency, issue ads outside the FEC's reporting windows, lobbying spending as money a member received, refunds a campaign later made to individuals who gave through a conduit, or a super PAC's spending passed on through another committee. None of it is estimated here.",
     partyCoordinated: 'Party coordinated spending is party money and is not shown.',
     noTopic:
       "Committees about guns, abortion and crypto match none of the app's 19 issues. They appear in Funding like every other committee and are on no topic's list.",
@@ -110,7 +114,7 @@ export const method = {
   },
   money: {
     intro:
-      'Funding lists what committees reported to the Federal Election Commission, in kinds of row that are never added together: what a committee gave from its own account, what individuals gave earmarked through a committee, and what others reported spending for or against a candidate. Every row links to the filing it comes from.',
+      'Funding lists what was reported to the Federal Election Commission and to state and local agencies, in kinds of row that are never added together: what a committee or an organization gave from its own account, what individuals gave earmarked through a committee, and what others reported spending for or against a candidate. Every row links to its official source.',
   },
   channel: {
     direct:
@@ -133,9 +137,9 @@ export const method = {
     bundled_3l:
       "Contributions a campaign reported as forwarded by, or credited to, a registered lobbyist, a registrant or their committee, above the FEC's yearly threshold (FEC Form 3L).",
     state_direct:
-      'Contributions and spending as filed with a state agency, shown against a reviewed table of donor names.',
+      'Contributions and spending as filed with a state or local agency, shown against a reviewed table of donor names.',
     state_ie:
-      'Contributions and spending as filed with a state agency, shown against a reviewed table of donor names.',
+      'Contributions and spending as filed with a state or local agency, shown against a reviewed table of donor names.',
   },
   kinds: {
     colWhat: 'What it is',
@@ -152,8 +156,8 @@ export const method = {
     via_jfc: "The recipient's reports, checked against the giver's own.",
     jfc_transfer: "The recipient's reports, checked against the giver's own.",
     bundled_3l: "The campaign's Form 3L.",
-    state_direct: "The state agency's file.",
-    state_ie: "The state agency's file.",
+    state_direct: "The state or local agency's file.",
+    state_ie: "The state or local agency's file.",
   },
   numbers: {
     rowFloor:
@@ -162,39 +166,39 @@ export const method = {
     median:
       'A median among campaigns is printed only when {{count, number}} or more campaigns have such a row.',
     shortList:
-      'The short list holds the first {{max, number}} own contributions of {{directCents, money}} or more, every earmarked row, and every spending row of {{spendingCents, money}} or more. Show all lists everything from {{floorCents, money}}.',
+      'For federal money, the short list holds the first {{max, number}} own contributions of {{directCents, money}} or more, every earmarked row, and every spending row of {{spendingCents, money}} or more. Show all lists everything from {{floorCents, money}}. State and local rows have no short list.',
     typeBreakdown:
-      "Committee money is split by the FEC's committee types only when it is at least {{shareBp, percent}} of total receipts.",
+      "Federal committee money is split by the FEC's committee types only when it is at least {{shareBp, percent}} of total receipts.",
   },
   order: {
-    rows: 'Rows are listed by kind, then by FEC committee id. They are never ordered by amount.',
+    rows: "Rows are listed by kind. Within a kind, federal rows follow the FEC committee id, and state and local rows the donor's name. They are never ordered by amount.",
     limit:
-      "Beside a committee's own contribution stands the legal limit for that kind of committee.",
+      "Beside a federal committee's own contribution stands the legal limit for that kind of committee.",
     median:
       'Beside an earmarked row stands the median among campaigns for the same office in the same period.',
     context:
-      "Beside independent spending stands the spender's reported total and the number of candidates it named.",
+      "Beside independent spending in a federal race stands the spender's reported total and the number of candidates it named.",
     noRank:
       "No person is ranked. The number of officeholders with a row from a committee is printed on the committee's page, by chamber, and nowhere else.",
   },
   ruleM: {
     intro:
-      'A committee has a page here when, in the current or the previous two-year period, it reached any one of these amounts. Party committees, candidate committees, leadership PACs and payment platforms are outside the rule.',
+      'A committee that files with the FEC has a page here when, in the current or the previous two-year period, it reached any one of these amounts. Party committees, candidate committees, leadership PACs and payment platforms are outside the rule.',
     direct: 'Its own contributions to federal candidates',
     independent: 'Independent expenditures',
     earmarked: 'Contributions earmarked through it',
     periods: 'Periods counted',
-    note: "The rule decides which committees have a page. It does not decide which rows are shown: every committee's row of {{floorCents, money}} or more appears in Funding.",
+    note: "The rule decides which committees have a page. It does not decide which rows are shown: every federal committee's row of {{floorCents, money}} or more appears in Funding.",
   },
   platforms: {
     intro:
-      "A payment platform passes on donors' gifts for campaigns of any party. A platform never has a named row.",
+      "A payment platform passes on donors' gifts for campaigns of any party. In federal money a platform never has a named row.",
     name: 'Name',
     basis: 'Basis',
   },
   status: {
     intro:
-      "Each committee's rows carry a status for each period. A status describes how far the FEC's files and our reading of them match the committee's own reported totals.",
+      "This covers only committees that file with the FEC. Each committee's rows carry a status for each period. A status describes how far the FEC's files and our reading of them match the committee's own reported totals.",
     colStatus: 'Status',
     colMeaning: 'Meaning',
     colShown: 'Rows',
@@ -240,7 +244,7 @@ export const method = {
     partial: 'Rows shown, with a dated note',
   },
   notShown: {
-    none: 'Every committee read from its own filings matched its reported totals.',
+    none: 'Every FEC committee read from its own filings matched its reported totals.',
   },
   corrections: {
     intro:

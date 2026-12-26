@@ -119,7 +119,7 @@ export function DonorGroupParts({
           testID={`${testID}-show-groups`}
         >
           <LinkedRows
-            label={t('method:sources.title')}
+            label={t('method:sources.list')}
             rows={groups}
             words={words}
             testID={`${testID}-groups`}

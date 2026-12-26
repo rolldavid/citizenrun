@@ -73,7 +73,7 @@ function placeItem(
     cycles: loaded ? [2026, 2024, 2022] : [],
     through: loaded ? '2026-10-15' : null,
     checkedAt: loaded ? '2026-11-20T09:00:00.000Z' : null,
-    people: loaded ? 24 : null,
+    linked: loaded ? true : null,
     siteUrl: `https://${over.scope.toLowerCase()}.example.org/campaign-money`,
     ...over,
   };
@@ -88,7 +88,7 @@ const PLACES: MoneyPlace[] = [
       level: 'state',
       status: code === 'NC' ? 'not_shown' : STATES_WITHOUT.has(code) ? 'not_known' : 'loaded',
       // One place where the reports are loaded and nobody is linked to them, with no last day.
-      ...(code === 'AR' ? { people: 0, through: null } : {}),
+      ...(code === 'AR' ? { linked: false, through: null } : {}),
     }),
   ),
   placeItem({
@@ -104,7 +104,7 @@ const PLACES: MoneyPlace[] = [
     status: 'loaded',
     system: 'Fixture City Open Data Office',
     cycles: [2023],
-    people: 0,
+    linked: false,
   }),
 ];
 
