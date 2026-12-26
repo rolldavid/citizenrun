@@ -36,8 +36,6 @@ import {
   runBulkPass,
 } from './stream.ts';
 
-const INDIV_URL_2024 = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24.zip';
-
 const CAMPAIGN = 'C99999101';
 const PAC = 'C99999201';
 const FILE = 1_900_101;
@@ -384,7 +382,7 @@ async function runCycle(
     files: opts.categoryFiles ?? files,
     ...(opts.readerVersion === undefined ? {} : { readerVersion: opts.readerVersion }),
   });
-  if (report.changed && report.giftFigures !== undefined) {
+  if (report.changed && report.edition !== null && report.giftFigures != null) {
     await writeBulkGiftFigures(bucket, {
       version: 1,
       cycle: opts.cycle,
