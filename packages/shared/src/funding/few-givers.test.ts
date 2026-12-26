@@ -214,6 +214,7 @@ describe('passedOnShown', () => {
     const period = {
       ...PERIOD,
       ...NO_GIFTS,
+      electionsInCycle: 2,
       totalReceiptsCents: null,
       individualItemisedCents: 10_000_000,
     };
