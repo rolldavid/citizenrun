@@ -388,14 +388,14 @@ export function fixtureSurname(n: number): string {
 export function fixtureFilingSource(
   source: string,
   rows: number,
-  options: { state?: string; snapshot?: 'full' | 'none' } = {},
+  options: { state?: string; snapshot?: 'full' | 'none'; fetchedAt?: string } = {},
 ): BundleManifest['filing_sources'][number] {
   const snapshot = options.snapshot ?? 'full';
   return {
     source,
     state: options.state ?? 'ZZ',
     snapshot,
-    fetched_at: snapshot === 'full' ? '2027-01-15T05:00:00.000Z' : null,
+    fetched_at: snapshot === 'full' ? (options.fetchedAt ?? '2027-01-15T05:00:00.000Z') : null,
     rows,
   };
 }

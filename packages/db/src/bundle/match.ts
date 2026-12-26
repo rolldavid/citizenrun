@@ -34,7 +34,7 @@ import { resolveElection, resolveOffice } from './match-office.ts';
 import type { OfficeResolution } from './match-office.ts';
 import { filingName, loadNicknamePairs, poolCandidates } from './match-person.ts';
 import { readStagedFilings } from './match-staged.ts';
-import type { StagedFiling } from './match-staged.ts';
+import type { FilingSourceEntry, StagedFiling } from './match-staged.ts';
 import { candidacyStatusFromFilings } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
 import { applyTakedowns } from './takedown.ts';
@@ -88,6 +88,8 @@ const ACTIVE_STATUSES: readonly CandidacyStatus[] = [
 ];
 const WITHDRAWN_SHARE_MAX = 0.02; // D-328
 const WITHDRAWN_ROWS_MAX = 10; // D-328
+/** A read that lacks more than one in this many of a source's filings, and more than WITHDRAWN_ROWS_MAX, is cut short. */
+const SHRUNKEN_PART = 2; // D-1140
 const RECENT_DAYS = 7; // PIPE-loader-hold-revert
 const NEW_CANDIDACY_RATIO = 3; // PIPE-loader-hold-revert
 /** The new candidacies a state may have in a day: a quiet one's first are no sign of a bad list (D-1135). */
@@ -146,8 +148,13 @@ async function suppressedKeys(tx: Tx, ctx: RunContext, state: string): Promise<S
   return new Set(rows.map((r) => r.key));
 }
 
+/** Whether filing `f` is remembered as missed: a filing seen since then is not, whichever code saw it. */
+const MISSED = sql`(f.missed_at is not null and f.missed_at > f.last_seen_at)`;
+
 // Rule 1 for every known key of the state at once: status, source_url and last_seen_at updated,
-// gone_at cleared, each recorded with the old values. Suppressed keys are left alone.
+// gone_at and missed_at cleared, each recorded with the old values. Suppressed keys are left alone, and
+// so is a filing that a later read of its source than this bundle's already lacked: an edition with an
+// older read does not bring it back.
 async function updateKnownFilings(
   tx: Tx,
   ctx: RunContext,
@@ -156,12 +163,19 @@ async function updateKnownFilings(
   const b = sql`${ctx.bundleId}::uuid`;
   // index: bundle_rows_key; candidacy_filings_pkey; suppressions_target_key
   return tx.execute<KnownFiling>(
-    sql`with prev as (
+    sql`with reads as materialized (
+          select r.data ->> 'source' as source, max((r.data ->> 'fetched_at')::timestamptz) as at
+          from staging.bundle_rows r
+          where r.bundle_id = ${b} and r.file = 'filing_sources' and r.data ->> 'state' = ${state}
+          group by 1
+        ), prev as (
           select distinct on (f.filing_key)
                  f.filing_key, f.candidacy_id, f.status, f.source_url, f.last_seen_at, f.gone_at,
-                 s.data -> 'raw' as raw
+                 f.missed_at, s.data -> 'raw' as raw,
+                 coalesce(${MISSED} and reads.at < f.missed_at, false) as older
           from staging.bundle_rows s
           join candidacy_filings f on f.filing_key = s.source_key
+          left join reads on reads.source = f.source
           where s.bundle_id = ${b} and s.file = 'filings' and s.data ->> 'state' = ${state}
             and not exists (select 1 from suppressions x
                             where x.target_table = 'candidacies' and x.target_key = f.filing_key
@@ -170,17 +184,20 @@ async function updateKnownFilings(
         ), upd as (
           update candidacy_filings f
              set status = prev.raw ->> 'status', source_url = prev.raw ->> 'source_url',
-                 last_seen_at = ${ctx.now.toISOString()}::timestamptz, gone_at = null
+                 last_seen_at = ${ctx.now.toISOString()}::timestamptz, gone_at = null,
+                 missed_at = null
             from prev
-           where f.filing_key = prev.filing_key
+           where f.filing_key = prev.filing_key and not prev.older
           returning f.filing_key
         ), changes as (
           insert into bundle_changes (bundle_id, table_name, row_key, op, before)
           select ${b}, 'candidacy_filings', jsonb_build_object('filing_key', prev.filing_key),
                  'update',
                  jsonb_build_object('status', prev.status, 'source_url', prev.source_url,
-                                    'last_seen_at', prev.last_seen_at, 'gone_at', prev.gone_at)
+                                    'last_seen_at', prev.last_seen_at, 'gone_at', prev.gone_at,
+                                    'missed_at', prev.missed_at)
           from prev
+          where not prev.older
           returning 1
         )
         select prev.filing_key, prev.candidacy_id::text as candidacy_id
@@ -495,44 +512,132 @@ async function matchNewKey(
   );
 }
 
-// Rule 4 for one full source of the state: filings of elections today or later that the snapshot
-// lacks get gone_at, each recorded. A held election's filings are never marked gone (D-328).
-async function markGone(
+/** What one full read of a source says about the filings it lacks. */
+type ReadOfSource = {
+  /** Filings of elections to come the source had, without those already gone. */
+  known: number;
+  /** Those of them the read lacks. */
+  missing: number;
+  /** The rows staged of the source in the state. */
+  staged: number;
+};
+
+async function readOfSource(
   tx: Tx,
   ctx: RunContext,
   state: string,
   source: string,
-  work: StateWork,
-): Promise<void> {
+): Promise<ReadOfSource> {
   const b = sql`${ctx.bundleId}::uuid`;
   // index: candidacy_filings_source; bundle_rows_key
-  const gone = await tx.execute<{ candidacy_id: string }>(
-    sql`with gone as (
-          update candidacy_filings f set gone_at = ${ctx.now.toISOString()}::timestamptz
-            from candidacies c join elections e on e.id = c.election_id
-           where f.candidacy_id = c.id and f.source = ${source} and f.gone_at is null
+  const [row] = await tx.execute<ReadOfSource>(
+    sql`select count(*)::int as known,
+               count(*) filter (where not exists (
+                 select 1 from staging.bundle_rows s
+                 where s.bundle_id = ${b} and s.file = 'filings' and s.source_key = f.filing_key))::int
+                 as missing,
+               (select count(*)::int from staging.bundle_rows s
+                where s.bundle_id = ${b} and s.file = 'filings' and s.data ->> 'state' = ${state}
+                  and s.data ->> 'source' = ${source}) as staged
+        from candidacy_filings f
+        join candidacies c on c.id = f.candidacy_id
+        join elections e on e.id = c.election_id
+        where f.source = ${source} and f.gone_at is null and starts_with(f.filing_key, ${`${state}|`})
+          and e.election_date >= ${ctx.today}::date`,
+    'objects',
+  );
+  return row ?? { known: 0, missing: 0, staged: 0 };
+}
+
+// Rule 4 for one full source of the state. A filing of an election today or later that the read lacks
+// is only remembered as missed (missed_at, the time of the read); it gets gone_at when a second full
+// read, of a later day of DATE_ZONE, lacks it too (D-1140). So two editions with one read, or with two
+// reads of one day, count once, and a filing seen in between starts again. A read that is not later than
+// the last sight of a filing says nothing about it. A read with no time, with other rows than its
+// manifest counts or without most of what the source had counts for nothing. Every write is recorded. A
+// held election's filings are never marked gone (D-328). False when the read was cut short.
+async function markGone(
+  tx: Tx,
+  ctx: RunContext,
+  state: string,
+  entry: FilingSourceEntry,
+  work: StateWork,
+): Promise<boolean> {
+  const { source } = entry;
+  if (entry.fetched_at === null) {
+    return true;
+  }
+  const found = await readOfSource(tx, ctx, state, source);
+  if (found.missing === 0) {
+    return true;
+  }
+  if (
+    found.staged !== entry.rows ||
+    (found.missing > WITHDRAWN_ROWS_MAX && found.missing * SHRUNKEN_PART > found.known)
+  ) {
+    ctx.log?.warn('filings.read_cut_short', {
+      state,
+      source,
+      known: found.known,
+      missing: found.missing,
+    });
+    return false;
+  }
+  const b = sql`${ctx.bundleId}::uuid`;
+  const now = sql`${ctx.now.toISOString()}::timestamptz`;
+  // A clock ahead of this one never dates a read later than its load.
+  const read = sql`least(${entry.fetched_at}::timestamptz, ${now})`;
+  const dayOf = (at: SQL): SQL => sql`(${at} at time zone ${DATE_ZONE})::date`;
+  // index: candidacy_filings_source; bundle_rows_key
+  const written = await tx.execute<{ candidacy_id: string; gone: boolean }>(
+    sql`with lacking as materialized (
+          select f.filing_key, f.status, f.source_url, f.last_seen_at, f.missed_at, ${MISSED} as missed
+            from candidacy_filings f
+            join candidacies c on c.id = f.candidacy_id
+            join elections e on e.id = c.election_id
+           where f.source = ${source} and f.gone_at is null
              and starts_with(f.filing_key, ${`${state}|`})
              and e.election_date >= ${ctx.today}::date
+             and f.last_seen_at < ${read}
              and not exists (select 1 from staging.bundle_rows s
                              where s.bundle_id = ${b} and s.file = 'filings'
                                and s.source_key = f.filing_key)
-          returning f.filing_key, f.candidacy_id, f.status, f.source_url, f.last_seen_at
+        ), upd as (
+          update candidacy_filings f
+             set missed_at = case when l.missed then f.missed_at else ${read} end,
+                 gone_at = case when l.missed then ${now} end
+            from lacking l
+           where f.filing_key = l.filing_key
+             and (not l.missed or ${dayOf(sql`l.missed_at`)} < ${dayOf(read)})
+          returning f.filing_key, f.candidacy_id, f.gone_at is not null as gone
         ), changes as (
           insert into bundle_changes (bundle_id, table_name, row_key, op, before)
-          select ${b}, 'candidacy_filings', jsonb_build_object('filing_key', gone.filing_key),
+          select ${b}, 'candidacy_filings', jsonb_build_object('filing_key', l.filing_key),
                  'update',
-                 jsonb_build_object('status', gone.status, 'source_url', gone.source_url,
-                                    'last_seen_at', gone.last_seen_at, 'gone_at', null)
-          from gone
+                 jsonb_build_object('status', l.status, 'source_url', l.source_url,
+                                    'last_seen_at', l.last_seen_at, 'gone_at', null,
+                                    'missed_at', l.missed_at)
+          from upd join lacking l on l.filing_key = upd.filing_key
           returning 1
         )
-        select gone.candidacy_id::text as candidacy_id from gone`,
+        select upd.candidacy_id::text as candidacy_id, upd.gone from upd`,
     'objects',
   );
+  // One missed for the first time changes no status, so its candidacy is not touched.
+  const gone = written.filter((row) => row.gone);
   for (const g of gone) {
     work.touched.add(g.candidacy_id);
   }
   work.counts.gone += gone.length;
+  if (written.length > 0) {
+    ctx.log?.info('filings.missing', {
+      state,
+      source,
+      missed: written.length - gone.length,
+      gone: gone.length,
+    });
+  }
+  return true;
 }
 
 type StatusChange = { id: string; from: CandidacyStatus; to: CandidacyStatus };
@@ -777,9 +882,9 @@ async function matchState(
   ctx: RunContext,
   state: string,
   rows: readonly StagedFiling[],
-  fullSources: readonly string[],
+  fullSources: readonly FilingSourceEntry[],
   baseline: StateBaseline,
-): Promise<{ counts: StateCounts; notified: number }> {
+): Promise<{ counts: StateCounts; notified: number; cutShort: boolean }> {
   const record = changeRecorderFor(tx, ctx.bundleId);
   const caches: Caches = { offices: new Map(), elections: new Map() };
   const work: StateWork = {
@@ -831,8 +936,11 @@ async function matchState(
     }
     await matchNewKey(tx, ctx, row, work, record, caches);
   }
-  for (const source of fullSources) {
-    await markGone(tx, ctx, state, source, work);
+  let cutShort = false;
+  for (const entry of fullSources) {
+    if (!(await markGone(tx, ctx, state, entry, work))) {
+      cutShort = true;
+    }
   }
   const { changes, finalStatus } = await recomputeStatuses(tx, ctx, work.touched, record);
   const withdrawn = changes.filter(
@@ -851,7 +959,7 @@ async function matchState(
     throw new StateRollback('hold');
   }
   const notified = await enqueueNotices(tx, ctx, work.created, finalStatus, changes);
-  return { counts: work.counts, notified };
+  return { counts: work.counts, notified, cutShort };
 }
 
 // Byte order of the state codes and keys.
@@ -888,12 +996,12 @@ export async function matchFilings(
     pairs,
     matcher: active.status === 'active' ? active.model : null,
   };
-  const fullByState = new Map<string, string[]>();
+  const fullByState = new Map<string, FilingSourceEntry[]>();
   for (const s of sources) {
     if (s.snapshot === 'full') {
       const list = fullByState.get(s.state) ?? [];
-      if (!list.includes(s.source)) {
-        list.push(s.source);
+      if (!list.some((entry) => entry.source === s.source)) {
+        list.push(s);
       }
       fullByState.set(s.state, list);
     }
@@ -927,7 +1035,7 @@ export async function matchFilings(
           ctx,
           state,
           rowsByState.get(state) ?? [],
-          [...(fullByState.get(state) ?? [])].sort(byCode),
+          [...(fullByState.get(state) ?? [])].sort((x, y) => byCode(x.source, y.source)),
           baselines.get(state) ?? NO_BASELINE,
         ),
       );
@@ -938,6 +1046,10 @@ export async function matchFilings(
       totals.gone += outcome.counts.gone;
       totals.skipped += outcome.counts.skipped;
       notified += outcome.notified;
+      if (outcome.cutShort) {
+        // The state's rows are kept, but someone is to look at the list, as with too many withdrawals.
+        failedGates.push(`withdrawal:${state}`);
+      }
     } catch (error) {
       if (!(error instanceof StateRollback)) {
         throw error;

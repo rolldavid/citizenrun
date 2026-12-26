@@ -141,13 +141,13 @@ async function emptyBundle(): Promise<string> {
 
 async function run(
   rows: readonly BFiling[],
-  options: { sources?: readonly FilingSourceEntry[]; approved?: boolean } = {},
+  options: { sources?: readonly FilingSourceEntry[]; approved?: boolean; now?: Date } = {},
 ): Promise<{ bundleId: string; result: MatchResult }> {
   const bundleId = await emptyBundle();
   await stageFilings(db, bundleId, rows, options.sources ?? [noneSource()]);
   const result = await matchFilings(db, bundleId, {
     approved: options.approved ?? true,
-    now: NOW,
+    now: options.now ?? NOW,
     enqueue: recordingEnqueue,
   });
   return { bundleId, result };
@@ -493,8 +493,10 @@ describe('matchFilings with a filing matcher', () => {
                                            last_seen_at)
             select filing_key, id, 'zz-list', 'filed', ${LIST_URL}, '2027-01-01T00:00:00Z' from c`,
       );
+      await run(runners.slice(0, 485), { sources: [fullSource('zz-list', 'ZZ', 485)] });
       const gated = await run(runners.slice(0, 485), {
-        sources: [fullSource('zz-list', 'ZZ', 485)],
+        sources: [fullSource('zz-list', 'ZZ', 485, '2027-01-16T05:00:00.000Z')],
+        now: new Date('2027-01-16T18:00:00Z'),
       });
       expect(gated.result).toMatchObject({
         status: 'matched',

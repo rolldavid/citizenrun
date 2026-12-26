@@ -326,7 +326,7 @@ export const notifications = {
     },
     filingsWithdrawalGate: {
       subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',
-      body: "More than 2% of the active candidacies of {{state}} would have become withdrawn in bundle {{bundleId}}, so that state's filings were skipped.",
+      body: "Too many filings of {{state}} are missing from bundle {{bundleId}}, and none was taken as withdrawn. Either more than 2% of the active candidacies would have been, and that state's filings were skipped, or one list lacks more than half of its filings.",
     },
     modelRejected: {
       subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',

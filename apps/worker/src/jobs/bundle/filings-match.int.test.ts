@@ -167,6 +167,10 @@ function clock(): FakeClock {
   return new FakeClock(NOW);
 }
 
+/** A day of the fixtures: when a source was read, and the clock of the load that follows. */
+const DAY_2 = { read: '2027-01-16T05:00:00.000Z', load: new Date('2027-01-16T18:00:00Z') };
+const DAY_3 = { read: '2027-01-17T05:00:00.000Z', load: new Date('2027-01-17T18:00:00Z') };
+
 async function match(
   payload: MatchPayload,
   overrides: RunJobOverrides = {},
@@ -178,15 +182,16 @@ async function match(
 async function loadAndMatch(
   bundleId: string,
   mode: 'new' | 'approved' | 'reload' = 'new',
+  at: Date = NOW,
 ): Promise<RunJobResult> {
-  const loaded = await runJob(bundleLoad, { bundleId, mode }, { clock: clock() });
+  const loaded = await runJob(bundleLoad, { bundleId, mode }, { clock: new FakeClock(at) });
   expect(loaded.outcome, String(loaded.error)).toBe('completed');
   expect(await statusOf(bundleId)).toBe('loaded');
   const queued = (await peekQueue('filings.match')).find(
     (job) => (job.data as MatchPayload).bundleId === bundleId,
   );
   expect(queued).toBeDefined();
-  const result = await match(queued?.data as MatchPayload);
+  const result = await match(queued?.data as MatchPayload, { clock: new FakeClock(at) });
   expect(result.outcome, String(result.error)).toBe('completed');
   return result;
 }
@@ -562,12 +567,18 @@ describe('J-filings.match', () => {
     ).toBe(2);
   });
 
-  it('withdrawal by diff: a key gone from a full source withdraws the candidacy', async () => {
+  it('withdrawal by diff: a key the full reads of two days lack withdraws the candidacy', async () => {
     const office = await seat();
     const stays = filing(office, 'Stays');
     const leaves = filing(office, 'Leaves');
     await loadAndMatch((await publish([stays, leaves])).id);
-    await loadAndMatch((await publish([stays])).id);
+    const without = async (day: typeof DAY_2): Promise<void> => {
+      const source = fixtureFilingSource('zz-list', 1, { fetchedAt: day.read });
+      await loadAndMatch((await publish([stays], [source])).id, 'new', day.load);
+    };
+    await without(DAY_2);
+    expect(await candidacyStatus(leaves.filing_key)).toBe('filed');
+    await without(DAY_3);
     expect(await candidacyStatus(leaves.filing_key)).toBe('withdrawn');
     expect(await candidacyStatus(stays.filing_key)).toBe('filed');
   });
@@ -580,11 +591,21 @@ describe('J-filings.match', () => {
       const other = await seat({ state: 'ZY', jurisdiction: 'Fixture Other County' });
       const rows = await bulkCandidacies(office, 500);
       const newcomer = filing(other, 'Elsewhere', { state: 'ZY' });
+      const day2 = { fetchedAt: DAY_2.read };
+      const dayBefore = await publish(rows.slice(0, 485), [
+        fixtureFilingSource('zz-list', 485, day2),
+      ]);
+      await loadAndMatch(dayBefore.id, 'new', DAY_2.load);
+      expect((await statsOf(dayBefore.id)).gates.filter((gate) => !gate.passed)).toEqual([]);
+      const day3 = { fetchedAt: DAY_3.read };
       const bundle = await publish(
         [...rows.slice(0, 485), newcomer],
-        [fixtureFilingSource('zz-list', 485), fixtureFilingSource('zz-list', 1, { state: 'ZY' })],
+        [
+          fixtureFilingSource('zz-list', 485, day3),
+          fixtureFilingSource('zz-list', 1, { state: 'ZY', ...day3 }),
+        ],
       );
-      await loadAndMatch(bundle.id);
+      await loadAndMatch(bundle.id, 'new', DAY_3.load);
       const stats = await statsOf(bundle.id);
       expect(stats.gates.filter((gate) => !gate.passed)).toEqual([
         { name: 'withdrawal:ZZ', passed: false, detail: null },

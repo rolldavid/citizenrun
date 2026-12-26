@@ -255,6 +255,8 @@ export const candidacyFilings = pgTable(
       .notNull()
       .defaultNow(),
     goneAt: timestamp('gone_at', { withTimezone: true, mode: 'date' }),
+    /** The read of the source that first lacked the filing (D-1140); void once it was seen later. */
+    missedAt: timestamp('missed_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [

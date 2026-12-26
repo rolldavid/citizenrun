@@ -40,6 +40,8 @@ const NOW = new Date('2027-01-15T18:00:00Z');
 const LATER = new Date('2027-01-16T18:00:00Z');
 const ELECTION_DATE = '2027-11-02';
 const LIST_URL = 'https://example.test/zz-list';
+/** The read of the next day: a filing is gone once the reads of two days lack it. */
+const NEXT_READ = '2027-01-16T05:00:00.000Z';
 
 let db: Db;
 let zz: ZzElection;
@@ -327,8 +329,14 @@ describe('matchFilings', () => {
       state: 'WA',
       raw: { jurisdiction_text: 'Fixture Wa County' },
     });
+    const dayBefore = await run(runners(1, 485), { sources: [fullSource('zz-list', 'ZZ', 485)] });
+    expect(dayBefore.result.failedGates).toEqual([]);
     const { bundleId, result } = await run([...runners(1, 485), waRow], {
-      sources: [fullSource('zz-list', 'ZZ', 485), fullSource('zz-list', 'WA', 1)],
+      sources: [
+        fullSource('zz-list', 'ZZ', 485, NEXT_READ),
+        fullSource('zz-list', 'WA', 1, NEXT_READ),
+      ],
+      now: LATER,
     });
     expect(result.failedGates).toEqual(['withdrawal:ZZ']);
     expect(result.status).toBe('matched');
@@ -349,7 +357,11 @@ describe('matchFilings', () => {
 
   it('a snapshot missing 3 of 100 is not rejected', async () => {
     await bulkCandidacies(100);
-    const { result } = await run(runners(1, 97), { sources: [fullSource('zz-list', 'ZZ', 97)] });
+    await run(runners(1, 97), { sources: [fullSource('zz-list', 'ZZ', 97)] });
+    const { result } = await run(runners(1, 97), {
+      sources: [fullSource('zz-list', 'ZZ', 97, NEXT_READ)],
+      now: LATER,
+    });
     expect(result.failedGates).toEqual([]);
     expect(result.match).toMatchObject({ known: 97, gone: 3 });
     expect(
@@ -360,7 +372,7 @@ describe('matchFilings', () => {
       'objects',
     );
     expect(history?.status_history).toEqual([
-      { status: 'withdrawn', on: TODAY, source_url: LIST_URL },
+      { status: 'withdrawn', on: '2027-01-16', source_url: LIST_URL },
     ]);
   });
 
@@ -373,7 +385,11 @@ describe('matchFilings', () => {
     expect(
       await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
     ).toBe(0);
-    const { result } = await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    const { result } = await run([], {
+      sources: [fullSource('zz-list', 'ZZ', 0, NEXT_READ)],
+      now: LATER,
+    });
     expect(result.match.gone).toBe(5);
   });
 
@@ -387,7 +403,11 @@ describe('matchFilings', () => {
       window: 'none',
     });
     await bulkCandidacies(2, past.electionId);
-    const { result } = await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    const { result } = await run([], {
+      sources: [fullSource('zz-list', 'ZZ', 0, NEXT_READ)],
+      now: LATER,
+    });
     expect(result.match.gone).toBe(0);
     expect(
       await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
@@ -723,9 +743,14 @@ describe('matchFilings', () => {
 
     it('the stop on removals is as it was in a quiet state', async () => {
       await bulkCandidacies(40);
-      const { result } = await run(runners(1, 20), {
+      await run(runners(1, 20), {
         sources: [fullSource('zz-list', 'ZZ', 20)],
         approved: false,
+      });
+      const { result } = await run(runners(1, 20), {
+        sources: [fullSource('zz-list', 'ZZ', 20, NEXT_READ)],
+        approved: false,
+        now: LATER,
       });
       expect(result.failedGates).toEqual(['withdrawal:ZZ']);
       expect(result.holds).toEqual([]);
@@ -942,6 +967,7 @@ describe('matchFilings', () => {
           source_url: LIST_URL,
           last_seen_at: expect.stringMatching(/^2027-01-15T18:00:00/) as unknown,
           gone_at: null,
+          missed_at: null,
         },
       },
       { table_name: 'people', row_key: { id: freshPerson }, op: 'insert', before: null },
