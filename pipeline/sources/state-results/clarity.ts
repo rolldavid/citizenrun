@@ -778,7 +778,9 @@ export function enhancedVotingSource(
     // The answer's own official flag says whether it is certified; no label is read.
     certifiedLabel: null,
     severalPerDate: true,
-    parserVersion: 2,
+    backfillListedDates: true,
+    // 3: treat aggregate write-in labels such as "Scattering" with isQualifiedWriteIn as writeInTotal.
+    parserVersion: 3,
 
     async listDates(): Promise<readonly string[] | null> {
       return [...new Set((await listed()).map(({ entry }) => entry.election_date))].sort();

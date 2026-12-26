@@ -1261,4 +1261,20 @@ describe('a results source that serves several states', () => {
     const generalTallies = parseClarityDetailXml(generalXml, 'county');
     expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
   });
+
+  it('lists the eight verified official NY Enhanced Voting counties and enables backfillListedDates', async () => {
+    const nySource = enhancedVotingSource('NY');
+    expect(nySource.backfillListedDates).toBe(true);
+    const list = await loadClarityElections();
+    const ny2026 = new Set(
+      list
+        .filter((entry) => entry.state === 'NY' && entry.election_date === '2026-11-03')
+        .map((entry) => entry.county_fips),
+    );
+    for (const fips of ['36009', '36019', '36021', '36045', '36051', '36053', '36079', '36105']) {
+      expect(ny2026.has(fips), fips).toBe(true);
+    }
+    // Dutchess is unofficial on Enhanced Voting and must not be registered.
+    expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
+  });
 });
