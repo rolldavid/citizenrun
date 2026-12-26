@@ -512,4 +512,72 @@ describe('past holders since 2017', () => {
       { named: 'Jun Fixture', by_dates: null, by_dates_person_key: null },
     ]);
   });
+
+  it('keeps leaving governor attribution across Jan 1 and Jan 4 handovers and leaves handover-day acts empty', () => {
+    const miLeaving = 'openstates:ocd-person/9b425a88-36ae-439c-b2f9-8da167b9ff27';
+    const miIncoming = 'openstates:ocd-person/00000000-0000-4000-8000-000000009001';
+    const caLeaving = 'openstates:ocd-person/19e0dbe3-0e2d-4dec-b5dd-c34618cdc2c3';
+    const caIncoming = 'openstates:ocd-person/00000000-0000-4000-8000-000000009002';
+    const handoverIndex = buildHolderIndex({
+      fullVersion: '2027-01-05',
+      people: [
+        { source_key: miLeaving, name: 'Fixture Outgoing Michigan' },
+        { source_key: miIncoming, name: 'Fixture Incoming Michigan' },
+        { source_key: caLeaving, name: 'Fixture Outgoing California' },
+        { source_key: caIncoming, name: 'Fixture Incoming California' },
+      ].map((row) => HolderPersonRowSchema.parse(row)),
+      officeholders: [
+        {
+          office_key: 'mi-governor',
+          person_key: miLeaving,
+          since: '2019-01-01',
+          until: '2027-01-01',
+        },
+        { office_key: 'mi-governor', person_key: miIncoming, since: '2027-01-01', until: null },
+        {
+          office_key: 'ca-governor',
+          person_key: caLeaving,
+          since: '2019-01-07',
+          until: '2027-01-04',
+        },
+        { office_key: 'ca-governor', person_key: caIncoming, since: '2027-01-04', until: null },
+      ].map((row) => HolderOfficeholderRowSchema.parse(row)),
+      offices: [
+        { source_key: 'mi-governor', office_type_id: 'governor', jurisdiction_key: 'state:MI' },
+        { source_key: 'ca-governor', office_type_id: 'governor', jurisdiction_key: 'state:CA' },
+      ].map((row) => HolderOfficeRowSchema.parse(row)),
+      jurisdictions: [
+        { source_key: 'state:MI', kind: 'state', name: 'Michigan', state: 'MI' },
+        { source_key: 'state:CA', kind: 'state', name: 'California', state: 'CA' },
+      ].map((row) => HolderJurisdictionRowSchema.parse(row)),
+    });
+
+    // Michigan Jan 1 handover
+    expect(resolveHolder(handoverIndex, 'mi-governor', '2026-12-31', null).personKey).toBe(
+      miLeaving,
+    );
+    expect(resolveHolder(handoverIndex, 'mi-governor', '2027-01-01', null)).toEqual({
+      personKey: null,
+      basis: null,
+      conflict: null,
+      reason: 'several_rows',
+    });
+    expect(resolveHolder(handoverIndex, 'mi-governor', '2027-01-02', null).personKey).toBe(
+      miIncoming,
+    );
+
+    // California Jan 4 handover
+    expect(resolveHolder(handoverIndex, 'ca-governor', '2027-01-03', null).personKey).toBe(
+      caLeaving,
+    );
+    expect(resolveHolder(handoverIndex, 'ca-governor', '2027-01-04', null)).toEqual({
+      personKey: null,
+      basis: null,
+      conflict: null,
+      reason: 'several_rows',
+    });
+    expect(resolveHolder(handoverIndex, 'ca-governor', '2027-01-05', null).personKey).toBe(
+      caIncoming,
+    );
+  });
 });
