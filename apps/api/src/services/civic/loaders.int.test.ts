@@ -913,12 +913,7 @@ describe('turnout on the last result', () => {
       // The sweep itself: with one count the exact share is there to find, in each of its places.
       const agreed = await read(withRetention, false);
       expect(exactIn(agreed.detail)).toEqual(
-        expect.arrayContaining([
-          '.winLine.turnout.rateBp',
-          '.winPath.result.turnout.rateBp',
-          '.easeInputs.9.value',
-          '.rankInputs.turnout.rateBp',
-        ]),
+        expect.arrayContaining(['.winLine.turnout.rateBp', '.winPath.result.turnout.rateBp']),
       );
       expect(saysExact(agreed.html)).not.toEqual([]);
 
@@ -926,7 +921,10 @@ describe('turnout on the last result', () => {
       expect(exactIn(disputed.detail)).toEqual([]);
       expect(saysExact(disputed.html)).toEqual([]);
       expect(disputed.detail.lastResult?.turnoutConflict?.registered).toBe(48000);
-      expect(disputed.detail.rankInputs.turnout?.rateBp).toBe(withRetention ? 1900 : 2500);
+      // The estimate of the votes to win may rest on an older result: a whole percent in any case.
+      for (const { detail } of [agreed, disputed]) {
+        expect(detail.rankInputs.turnout?.rateBp).toBe(withRetention ? 1900 : 2500);
+      }
     }
   });
 

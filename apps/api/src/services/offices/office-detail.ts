@@ -246,10 +246,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * `offices.ease_inputs` in camelCase; a stored value that fails its schema is a server fault, never a
- * guess. Where two official counts of the office's voters differ, a turnout measured over registered
- * voters is sent as a whole percent, as its exact share would hide that.
+ * guess. A turnout measured over registered voters is sent as a whole percent: it may be of an older
+ * result than those whose counts are compared, so nothing here says whether its sources differ.
  */
-function easeInputsOf(stored: unknown, votersDisputed: boolean): OfficeDetail['easeInputs'] {
+function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
   if (stored === null || stored === undefined) {
     return null;
   }
@@ -260,7 +260,7 @@ function easeInputsOf(stored: unknown, votersDisputed: boolean): OfficeDetail['e
   return parsed.data.map((item) => ({
     key: item.key,
     value:
-      votersDisputed && item.note === 'turnout_registered' && item.value !== null
+      item.note === 'turnout_registered' && item.value !== null
         ? wholePercentBp(item.value)
         : item.value,
     known: item.known,
@@ -548,11 +548,7 @@ export function buildOfficeDetail(
     }
   }
 
-  const { lastResultTurnoutConflict, retentionTurnoutConflict } = input.win.row;
-  const easeInputs = easeInputsOf(
-    row.easeInputs,
-    lastResultTurnoutConflict !== null || retentionTurnoutConflict !== null,
-  );
+  const easeInputs = easeInputsOf(row.easeInputs);
   const detail: Omit<OfficeDetail, 'winPath'> = {
     ...summary,
     officeTypeName: row.officeTypeName,

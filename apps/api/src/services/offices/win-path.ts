@@ -42,7 +42,6 @@ export type WinPathRow = Pick<
   | 'retentionTurnoutDenominator'
   | 'retentionTurnoutSourceUrl'
   | 'retentionTurnoutConflict'
-  | 'lastResultTurnoutConflict'
   | 'retentionTurnoutCheckedAt'
 >;
 

@@ -222,7 +222,6 @@ const WIN_ROW: WinPathRow & OfficeRankRow = {
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
   retentionTurnoutConflict: null,
-  lastResultTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
@@ -1385,9 +1384,11 @@ describe('buildOfficeDetail rank inputs', () => {
       paySort: { cents: 240_000, basis: 'up_to' },
       relevanceBasis: 'quoted',
       confidenceFactor: 1,
-      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      // A whole percent of what is stored: whether that share's sources differ is not known here.
+      turnout: { rateBp: 1800, baseKind: 'registered', measured: true },
       retentionOnly: false,
     });
+    expect(detail.easeInputs?.find(({ key }) => key === 'turnout')?.value).toBe(1800);
     // Per issue over that issue's powers: the body's record count counts only for an issue it has a power for.
     expect(detail.impactInputs.issues.map((item) => [item.issueId, item.relevanceBasis])).toEqual([
       ['rent-housing', 'quoted'],

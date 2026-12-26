@@ -46,7 +46,6 @@ const ROW: WinPathRow = {
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
   retentionTurnoutConflict: null,
-  lastResultTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
