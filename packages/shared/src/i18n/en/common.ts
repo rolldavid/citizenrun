@@ -69,7 +69,7 @@ export const common = {
     qualified: 'Qualified',
     onBallot: 'On the ballot',
     advanced: 'Advanced',
-    withdrawn: 'Withdrew',
+    withdrawn: 'No longer running',
     disqualified: 'Disqualified',
     won: 'Won',
     lost: 'Lost',

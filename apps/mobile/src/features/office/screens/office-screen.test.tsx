@@ -681,7 +681,7 @@ describe('OfficeScreenView', () => {
         'Fixture Candidate Lee. Filed. Party not known yet. Filed Mar 2 · created from public filings',
         'Fixture Candidate Ortiz. Qualified. Party not known yet. Filed Feb 20 · created from public filings',
         'Fixture Candidate Park. Committee registered. Party not known yet. Registered a campaign committee',
-        'Fixture Candidate Reyes. Withdrew. Party not known yet. Filed Feb 25 · created from public filings',
+        'Fixture Candidate Reyes. No longer running. Party not known yet. Filed Feb 25 · created from public filings',
       ]);
       const head = within(section).getByText("Says they're running");
       const declared = within(section).getByTestId('office.declared-runners');
@@ -762,7 +762,7 @@ describe('OfficeScreenView', () => {
         expect(follows(row, menu)).toBe(true);
         // With the control at its end, the row keeps its status: the tag stands before the line.
         const tag = within(row).getByText(
-          ['Filed', 'Qualified', 'Committee registered', 'Withdrew'][index] ?? '',
+          ['Filed', 'Qualified', 'Committee registered', 'No longer running'][index] ?? '',
         );
         const line = within(row).getByText(/created from public filings|Registered a campaign/u);
         expect(follows(tag, line)).toBe(true);
@@ -816,7 +816,7 @@ describe('OfficeScreenView', () => {
         'Fixture Candidate Lee. Filed Mar 2 · created from public filings. Filed. Party not known yet',
         'Fixture Candidate Ortiz. Filed Feb 20 · created from public filings. Qualified. Party not known yet',
         'Fixture Candidate Park. Registered a campaign committee. Committee registered. Party not known yet',
-        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. Withdrew. Party not known yet',
+        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. No longer running. Party not known yet',
       ]);
       const [first] = rows;
       if (first === undefined) throw new Error('four rows');

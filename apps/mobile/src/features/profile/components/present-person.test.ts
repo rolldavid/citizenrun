@@ -227,7 +227,7 @@ describe('presentPersonHeader', () => {
     for (const [status, label] of [
       ['won', 'Won'],
       ['lost', 'Lost'],
-      ['withdrawn', 'Withdrew'],
+      ['withdrawn', 'No longer running'],
       ['disqualified', 'Disqualified'],
       ['committee_registered', 'Committee registered'],
     ] as const) {
@@ -413,7 +413,7 @@ describe('candidacyTagFor', () => {
       ['advanced', 'Advanced', 'solid'],
       ['won', 'Won', 'solid'],
       ['committee_registered', 'Committee registered', 'outline'],
-      ['withdrawn', 'Withdrew', 'outline'],
+      ['withdrawn', 'No longer running', 'outline'],
       ['disqualified', 'Disqualified', 'outline'],
       ['lost', 'Lost', 'outline'],
     ];
@@ -458,7 +458,7 @@ describe('presentCandidacy', () => {
       ['qualified', 'Qualified'],
       ['on_ballot', 'On the ballot'],
       ['advanced', 'Advanced'],
-      ['withdrawn', 'Withdrew'],
+      ['withdrawn', 'No longer running'],
       ['disqualified', 'Disqualified'],
       ['won', 'Won'],
       ['lost', 'Lost'],

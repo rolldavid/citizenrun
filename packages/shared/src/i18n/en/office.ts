@@ -849,7 +849,7 @@ export const office = {
     candidateQualified: '{{name}}, qualified',
     candidateOnBallot: '{{name}}, on the ballot',
     candidateAdvanced: '{{name}}, advanced',
-    candidateWithdrawn: '{{name}}, withdrew',
+    candidateWithdrawn: '{{name}}, no longer running',
     candidateDisqualified: '{{name}}, disqualified',
     candidateWon: '{{name}}, won',
     candidateLost: '{{name}}, lost',
