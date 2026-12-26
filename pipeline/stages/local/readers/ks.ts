@@ -25,6 +25,10 @@ import {
   readKansasKsdeSchoolBoards,
 } from '../../../sources/state-local-rosters/ks-ksde-schools.ts';
 import {
+  KS_EVEN_YEAR_CITIES_SOURCE,
+  readKsEvenYearCities,
+} from '../../../sources/state-local-rosters/ks-even-year-cities.ts';
+import {
   KS_KSA_SHERIFFS,
   readKsKsaSheriffs,
 } from '../../../sources/state-local-rosters/ks-ksa-sheriffs.ts';
@@ -68,6 +72,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_CRAWFORD_PRECINCT_COMMITTEE.key, (ctx) => readKsCrawfordPrecinctCommittee(ctx)],
   [KS_FRANKLIN_PRECINCT_COMMITTEE.key, (ctx) => readKsFranklinPrecinctCommittee(ctx)],
   [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
+  [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
 ];
 

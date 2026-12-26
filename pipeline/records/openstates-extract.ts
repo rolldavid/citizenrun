@@ -16,7 +16,7 @@ import type { RecordsBodyEntry } from '../lib/data-files.ts';
 import type { DumpTables, TableRead } from '../sources/openstates-dump/source.ts';
 import type { DumpRow, DumpTableName } from '../sources/openstates-dump/tables.ts';
 import { DUMP_TABLES } from '../sources/openstates-dump/tables.ts';
-import { bump, fullDate, isArtefactRow } from './openstates-build.ts';
+import { bump, fullDate, isArtefactRow, resolveRollCallVoteDate } from './openstates-build.ts';
 import type { Counts, RawBill, RawEvent, RawMembership } from './openstates-build.ts';
 import { chamberBodyKey, stateJurisdictionId } from './openstates-jurisdictions.ts';
 
@@ -237,7 +237,8 @@ function keptEvent(
     return null;
   }
   const startDateRaw = row['start_date'] ?? null;
-  const voteDate = fullDate((startDateRaw ?? '').slice(0, 10));
+  const resolvedDate = resolveRollCallVoteDate(state.state, startDateRaw);
+  const voteDate = resolvedDate.date;
   if (voteDate === null) {
     bump(state.counts, 'vote_events_no_date');
     return null;
@@ -245,6 +246,9 @@ function keptEvent(
   if (voteDate < (scope.windowFrom.get(bodyKey) ?? DEFAULT_WINDOW_FROM)) {
     bump(state.counts, 'vote_events_before_window');
     return null;
+  }
+  if (resolvedDate.shifted) {
+    bump(state.counts, 'vote_events_utc_date_shifted');
   }
   return {
     state,
@@ -266,6 +270,51 @@ function keptEvent(
       sources: [],
     },
   };
+}
+
+/**
+ * Kentucky House has 100 seats and Kentucky Senate has 38 (with occasional 39-40 named voters on
+ * mid-session replacements). Infer chamber from named-voter count (>= 60 = House, 1..59 = Senate)
+ * so swapped Open States chamber assignments are re-homed accurately.
+ */
+const KY_HOUSE_MIN_NAMED_VOTERS = 60;
+
+function countNamedVoters(votes: readonly RawEvent['votes'][number][]): number {
+  const linked = new Set<string>();
+  let unlinked = 0;
+  for (const vote of votes) {
+    if (vote.artefact) continue;
+    if (vote.voterId !== null) linked.add(vote.voterId);
+    else unlinked += 1;
+  }
+  return linked.size + unlinked;
+}
+
+function rehomeKentuckyEvents(
+  state: string,
+  events: RawEvent[],
+  chambers: ReadonlyMap<string, string>,
+  counts: Counts,
+): void {
+  if (state !== 'KY') return;
+  let houseOrg: string | undefined;
+  let senateOrg: string | undefined;
+  for (const [orgId, key] of chambers.entries()) {
+    if (key === 'ky-house') houseOrg = orgId;
+    else if (key === 'ky-senate') senateOrg = orgId;
+  }
+  if (houseOrg === undefined || senateOrg === undefined) return;
+  for (let i = 0; i < events.length; i += 1) {
+    const event = events[i];
+    if (event === undefined) continue;
+    const named = countNamedVoters(event.votes);
+    if (named === 0) continue;
+    const inferredBody = named >= KY_HOUSE_MIN_NAMED_VOTERS ? 'ky-house' : 'ky-senate';
+    if (inferredBody === event.bodyKey) continue;
+    const targetOrg = inferredBody === 'ky-house' ? houseOrg : senateOrg;
+    events[i] = { ...event, orgId: targetOrg, bodyKey: inferredBody };
+    bump(counts, 'ky_chamber_rehomed');
+  }
 }
 
 /** A vote count row's value: a non-negative safe integer, else null (the row is dropped). */
@@ -443,6 +492,9 @@ export async function extractStates(
 
   const reads = await readTables(tables, handlers, log);
   countMissingJurisdictions(scope);
+  for (const state of scope.states.values()) {
+    rehomeKentuckyEvents(state.state, state.events, state.chambers, state.counts);
+  }
   return {
     states: scope.states,
     partyOrgs: scope.partyOrgs,
@@ -1055,6 +1107,7 @@ export async function readStateSessions(
         const file = spool.file(session.id);
         if (file === undefined) continue;
         const extract = await readSpooled(file.path, state, session, order, held);
+        rehomeKentuckyEvents(state.state, extract.events, state.chambers, state.counts);
         for (const event of extract.events) addEvent(bySession, byYear, event, extract.bills);
         opts.log.info('records.openstates_session', {
           state: input.state,

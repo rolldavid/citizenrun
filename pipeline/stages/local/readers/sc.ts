@@ -2,6 +2,10 @@ import type { DirectoryReader } from './types.ts';
 import { SC_DNR, readScDnr } from '../../../sources/state-local-rosters/sc-conservation.ts';
 import { SC_DIRECTORY, readScDirectory } from '../../../sources/state-local-rosters/sc-county.ts';
 import {
+  SC_EC_WINNERS,
+  readScEcWinners,
+} from '../../../sources/state-local-rosters/sc-ec-winners.ts';
+import {
   SC_DEMOCRATIC_CHAIRS,
   readSouthCarolinaDemocraticChairs,
 } from '../../../sources/state-local-rosters/sc-party.ts';
@@ -37,6 +41,7 @@ import {
 export const READERS: readonly DirectoryReader[] = [
   [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
   [SC_DIRECTORY.key, readScDirectory],
+  [SC_EC_WINNERS.key, readScEcWinners],
   [SC_DNR.key, readScDnr],
   [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
   [SC_SCCA_CORONERS.key, readScSccaCoroners],

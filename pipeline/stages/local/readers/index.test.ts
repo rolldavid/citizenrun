@@ -488,6 +488,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ks-crawford-precinct-committee',
     'ks-franklin-precinct-committee',
     'ks-ksde-school-boards',
+    'ks-even-year-cities',
     'us-county-office-pages',
   ],
   KY: [
@@ -1044,6 +1045,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
   SC: [
     'sc-democratic-county-chairs',
     'sc-ac-counties',
+    'sc-ec-winners',
     'sc-dnr-conservation',
     'sc-scsa-sheriffs',
     'sc-scca-coroners',
