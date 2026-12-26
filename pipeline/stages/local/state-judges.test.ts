@@ -1,6 +1,7 @@
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { office, officeRef } from '../../bundle/testing/rows.ts';
+import { LA_JUDGES } from '../../sources/state-local-rosters/la-judges.ts';
 import { WI_JUDGES } from '../../sources/state-local-rosters/wi-judges.ts';
 import { WY_JUDGES } from '../../sources/state-local-rosters/wy-judges.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -322,5 +323,165 @@ describe('stateJudgeSeats', () => {
       'https://www.wyocourts.gov/court/district-court-1st-judicial-district-laramie-county/',
     );
     expect(byName.has('Jordan Expired')).toBe(false);
+  });
+
+  it('holds Louisiana judges with ExpDate 12/31/2026 for 60 days on 2027-01-01 and replaces them cleanly once a winner row arrives', () => {
+    const jdc19B = makeOffice(
+      'la-jdc-19-b',
+      'Judge, Nineteenth Judicial District Court, Division B',
+      'trial-judge',
+      1,
+      'LA',
+    );
+    const jdc21 = makeOffice(
+      'la-jdc-21',
+      'Judge, Twenty-First Judicial District Court',
+      'trial-judge',
+      2,
+      'LA',
+    );
+    const refs = [jdc19B.ref, jdc21.ref];
+    const records = new Map<string, BOffice>([
+      [jdc19B.record.slug, jdc19B.record],
+      [jdc21.record.slug, jdc21.record],
+    ]);
+
+    const heldRead: RosterRead<StoredDirectories> = {
+      state: 'LA',
+      source: 'directories',
+      read_on: '2026-12-30',
+      read_at: '2026-12-30T12:00:00.000Z',
+      payload: {
+        outcomes: { [LA_JUDGES.key]: 'ok' },
+        rows: [
+          holderRow({
+            directory: LA_JUDGES.key,
+            unit_name: 'Louisiana',
+            unit_kind: null,
+            office_title: 'Judge, Nineteenth Judicial District Court, Division B',
+            seat: 'Division B',
+            name: 'Alex Hebert',
+            first: 'Alex',
+            middle: null,
+            last: 'Hebert',
+            term_end: '2026-12-31',
+            source_url:
+              'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=210_0',
+            quote:
+              'District Judge … 19th Judicial District Court, Division B … Alex Hebert … 12/31/2026',
+            read_on: '2026-12-30',
+          }),
+          holderRow({
+            directory: LA_JUDGES.key,
+            unit_name: 'Louisiana',
+            unit_kind: null,
+            office_title: 'Judge, Twenty-First Judicial District Court',
+            seat: 'Division A',
+            name: 'Jordan Landry',
+            first: 'Jordan',
+            middle: null,
+            last: 'Landry',
+            term_end: '2026-12-31',
+            source_url:
+              'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=210_0',
+            quote:
+              'District Judge … 21st Judicial District Court, Division A … Jordan Landry … 12/31/2026',
+            read_on: '2026-12-30',
+          }),
+          holderRow({
+            directory: LA_JUDGES.key,
+            unit_name: 'Louisiana',
+            unit_kind: null,
+            office_title: 'Judge, Twenty-First Judicial District Court',
+            seat: 'Division B',
+            name: 'Casey Boudreaux',
+            first: 'Casey',
+            middle: null,
+            last: 'Boudreaux',
+            term_end: '2026-12-31',
+            source_url:
+              'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=210_0',
+            quote:
+              'District Judge … 21st Judicial District Court, Division B … Casey Boudreaux … 12/31/2026',
+            read_on: '2026-12-30',
+          }),
+        ],
+      },
+    };
+
+    // On 2027-01-01: all three stay seated in 60-day hold with termEndedOn: '2026-12-31'.
+    const jan1 = stateJudgeSeats({
+      state: 'LA',
+      read: heldRead,
+      now: new Date('2027-01-01T18:00:00.000Z'),
+      refs,
+      records,
+      blocked: new Set(),
+    });
+    expect(jan1).toHaveLength(3);
+    expect(jan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+
+    // Once certified/unopposed winners arrive alongside held incumbents, winners replace them
+    // cleanly without triggering over-seat failure!
+    const withWinners: RosterRead<StoredDirectories> = {
+      ...heldRead,
+      read_on: '2027-01-02',
+      read_at: '2027-01-02T12:00:00.000Z',
+      payload: {
+        outcomes: { [LA_JUDGES.key]: 'ok' },
+        rows: [
+          ...heldRead.payload.rows,
+          holderRow({
+            directory: LA_JUDGES.key,
+            unit_name: 'Louisiana',
+            unit_kind: null,
+            office_title: 'Judge, Nineteenth Judicial District Court, Division B',
+            seat: 'Division B',
+            name: 'Morgan Arceneaux',
+            first: 'Morgan',
+            middle: null,
+            last: 'Arceneaux',
+            term_start: '2027-01-01',
+            term_end: '2032-12-31',
+            source_url:
+              'https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20261103/Election+Results+(11-03-2026).xlsx',
+            quote:
+              'Judge, Nineteenth Judicial District Court, Division B … Morgan Arceneaux … certified 2026-11-03',
+            read_on: '2027-01-02',
+          }),
+          holderRow({
+            directory: LA_JUDGES.key,
+            unit_name: 'Louisiana',
+            unit_kind: null,
+            office_title: 'Judge, Twenty-First Judicial District Court',
+            seat: 'Division A',
+            name: 'Taylor Fontenot',
+            first: 'Taylor',
+            middle: null,
+            last: 'Fontenot',
+            term_start: '2027-01-01',
+            term_end: '2032-12-31',
+            source_url: 'https://voterportal.sos.la.gov/candidateinquiry#election=350',
+            quote:
+              'District Judge … 21st Judicial District Court, Division A … Taylor Fontenot … Outcome: Unopposed',
+            read_on: '2027-01-02',
+          }),
+        ],
+      },
+    };
+    const jan2 = stateJudgeSeats({
+      state: 'LA',
+      read: withWinners,
+      now: new Date('2027-01-02T18:00:00.000Z'),
+      refs,
+      records,
+      blocked: new Set(),
+    });
+    expect(jan2).toHaveLength(3);
+    expect(jan2.map((h) => [h.officeKey, h.seatLabel, h.name, h.termEndedOn ?? null])).toEqual([
+      ['la-jdc-19-b', 'Division B', 'Morgan Arceneaux', null],
+      ['la-jdc-21', 'Division B', 'Casey Boudreaux', '2026-12-31'],
+      ['la-jdc-21', 'Division A', 'Taylor Fontenot', null],
+    ]);
   });
 });

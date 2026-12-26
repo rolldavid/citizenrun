@@ -1,8 +1,9 @@
 // Seat placement for statewide judicial branch rosters (Supreme Courts, intermediate appellate
 // courts, and statewide trial-court directories). Matches each row's canonical `office_title`
 // against the state's expanded non-placeholder judicial offices (`state-appellate-judge` and
-// `trial-judge`), deduplicating multi-county repeats, rejecting cross-office name conflicts, and
-// failing closed if observed sitting judges exceed an office's statutory seat count.
+// `trial-judge`), deduplicating multi-county repeats, rejecting cross-office name conflicts,
+// holding recently ended terms for up to 60 days until replaced by a winner, and failing closed
+// if observed sitting judges exceed an office's statutory seat count.
 import { nameKey } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -13,6 +14,7 @@ import { CO_APPELLATE_JUDGES } from '../../sources/state-local-rosters/co-appell
 import { CT_PROBATE_JUDGES } from '../../sources/state-local-rosters/ct-probate-judges.ts';
 import { IA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ia-appellate-judges.ts';
 import { ID_APPELLATE_JUDGES } from '../../sources/state-local-rosters/id-appellate-judges.ts';
+import { LA_JUDGES } from '../../sources/state-local-rosters/la-judges.ts';
 import { ND_JUDGES } from '../../sources/state-local-rosters/nd-judges.ts';
 import { NM_APPELLATE_JUDGES } from '../../sources/state-local-rosters/nm-appellate-judges.ts';
 import { PA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/pa-appellate-judges.ts';
@@ -36,6 +38,7 @@ export const STATE_JUDGE_DIRECTORIES: ReadonlySet<string> = new Set([
   CT_PROBATE_JUDGES.key,
   IA_APPELLATE_JUDGES.key,
   ID_APPELLATE_JUDGES.key,
+  LA_JUDGES.key,
   ND_JUDGES.key,
   NM_APPELLATE_JUDGES.key,
   PA_APPELLATE_JUDGES.key,
@@ -52,12 +55,58 @@ const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'trial-judge',
 ]);
 
+export const STATE_JUDGE_TERM_HOLD_DAYS = 60;
+
 const IsoDateSchema = z.iso.date();
 
 function fullIsoDate(value: string | null | undefined): string | null {
   return value !== null && value !== undefined && IsoDateSchema.safeParse(value).success
     ? value
     : null;
+}
+
+function normalizeTermEndIso(termEnd: string): string | null {
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) return termEnd;
+  const ym = /^(\d{4})-(\d{2})$/u.exec(termEnd);
+  if (ym !== null) {
+    const year = Number(ym[1]);
+    const month = Number(ym[2]);
+    if (month >= 1 && month <= 12) {
+      return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+    }
+    return null;
+  }
+  if (/^\d{4}$/u.test(termEnd)) return `${termEnd}-12-31`;
+  return null;
+}
+
+type JudgeTermStatus =
+  | { readonly status: 'current' }
+  | { readonly status: 'held'; readonly termEndedOn: string }
+  | { readonly status: 'expired' };
+
+function evaluateJudgeTermHold(
+  termEnd: string | null,
+  today: string,
+  holdDays = STATE_JUDGE_TERM_HOLD_DAYS,
+): JudgeTermStatus {
+  if (termEnd === null) return { status: 'current' };
+  const endedOn = normalizeTermEndIso(termEnd);
+  if (endedOn === null) {
+    return termEnd < today.slice(0, termEnd.length) ? { status: 'expired' } : { status: 'current' };
+  }
+  if (endedOn >= today) return { status: 'current' };
+  const elapsed =
+    (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${endedOn}T00:00:00.000Z`)) / 86_400_000;
+  if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays) {
+    return { status: 'held', termEndedOn: endedOn };
+  }
+  return { status: 'expired' };
+}
+
+function normSeatKey(seat: string | null | undefined): string | null {
+  const trimmed = seat?.trim().toLowerCase() ?? '';
+  return trimmed === '' ? null : trimmed;
 }
 
 export type StateJudgeSeatsInput = {
@@ -72,6 +121,8 @@ export type StateJudgeSeatsInput = {
 /**
  * Places sitting judges from any active statewide judicial directory in `read` onto the state's
  * expanded non-placeholder judicial offices by exact canonical `BOffice.title`.
+ * Holds judges whose printed `term_end` passed within 60 days (`termEndedOn` set) until a
+ * current winner for that office or division replaces them cleanly.
  */
 export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
   const { state, read, now, refs, records, blocked } = input;
@@ -107,6 +158,11 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
     }
   }
 
+  type BatchMember = {
+    readonly row: DirectoryHolder;
+    readonly heldTermEndedOn: string | null;
+  };
+
   const out: RosterHolding[] = [];
   const { payload } = read;
 
@@ -121,14 +177,19 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
 
     const batches = new Map<
       string,
-      { readonly seats: number; readonly members: Map<string, DirectoryHolder> }
+      {
+        readonly seats: number;
+        readonly office: BOffice;
+        readonly members: Map<string, BatchMember>;
+      }
     >();
     const personOffice = new Map<string, string>();
     const conflictedPersons = new Set<string>();
 
     for (const row of dirRows) {
       if (row.read_on > today) continue;
-      if (row.term_end !== null && row.term_end < today.slice(0, row.term_end.length)) continue;
+      const termStatus = evaluateJudgeTermHold(row.term_end, today);
+      if (termStatus.status === 'expired') continue;
       if (
         row.office_title === null ||
         row.name === null ||
@@ -153,17 +214,44 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
 
       let batch = batches.get(target.ref.slug);
       if (batch === undefined) {
-        batch = { seats: target.office.seats, members: new Map() };
+        batch = { seats: target.office.seats, office: target.office, members: new Map() };
         batches.set(target.ref.slug, batch);
       }
-      if (!batch.members.has(personId)) {
-        batch.members.set(personId, row);
+      const heldTermEndedOn = termStatus.status === 'held' ? termStatus.termEndedOn : null;
+      const existing = batch.members.get(personId);
+      if (
+        existing === undefined ||
+        (existing.heldTermEndedOn !== null && heldTermEndedOn === null)
+      ) {
+        batch.members.set(personId, { row, heldTermEndedOn });
       }
     }
 
     for (const [officeKey, batch] of batches) {
-      if (batch.members.size === 0 || batch.members.size > batch.seats) continue;
-      for (const [personId, row] of batch.members) {
+      // When a current (non-held) winner arrives for a division/seat or single-seat office,
+      // supersede any held incumbent occupying that same seat/office before checking seat caps.
+      const currentSeats = new Set<string>();
+      let hasCurrent = false;
+      for (const member of batch.members.values()) {
+        if (member.heldTermEndedOn === null) {
+          hasCurrent = true;
+          const seat = normSeatKey(member.row.seat);
+          if (seat !== null) currentSeats.add(seat);
+        }
+      }
+      const effective = new Map<string, BatchMember>();
+      for (const [personId, member] of batch.members) {
+        if (member.heldTermEndedOn !== null) {
+          const seat = normSeatKey(member.row.seat);
+          if ((batch.seats === 1 && hasCurrent) || (seat !== null && currentSeats.has(seat))) {
+            continue;
+          }
+        }
+        effective.set(personId, member);
+      }
+
+      if (effective.size === 0 || effective.size > batch.seats) continue;
+      for (const [personId, { row, heldTermEndedOn }] of effective) {
         if (conflictedPersons.has(personId) || row.name === null) continue;
         const proof = {
           source_url: row.source_url,
@@ -175,6 +263,7 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
         const termEnd = fullIsoDate(row.term_end);
         out.push({
           kind: 'directory',
+          directory: row.directory,
           ...(check.carried ? { carried: true as const } : {}),
           officeKey,
           name: row.name,
@@ -182,9 +271,15 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
           middle: row.middle,
           last: row.last,
           suffix: row.suffix,
+          ...(row.roster_party && batch.office.partisan !== false
+            ? { rosterParty: row.roster_party }
+            : {}),
           seatLabel: row.seat,
           since,
           termEnd,
+          ...(heldTermEndedOn !== null
+            ? { termEndedOn: heldTermEndedOn, termEndedProof: proof }
+            : {}),
           sinceProof: since !== null ? proof : null,
           termEndProof: termEnd !== null ? proof : null,
           website: null,
