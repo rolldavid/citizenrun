@@ -18,13 +18,39 @@ export const SOURCE_IDS = ['in-gateway-budgets'] as const;
 export const IN_GATEWAY_BUDGETS_DATASET = 'in-gateway-budgets';
 export const IN_GATEWAY_DOWNLOAD_URL = 'https://gateway.ifionline.org/public/download.aspx';
 
-export type InBudgetOffice = 'trustee' | 'township_board' | 'council' | 'clerk_treasurer';
+export type InBudgetOffice =
+  | 'trustee'
+  | 'township_board'
+  | 'council'
+  | 'clerk_treasurer'
+  | 'mayor'
+  | 'city_clerk'
+  | 'city_judge'
+  | 'county_assessor'
+  | 'county_auditor'
+  | 'county_clerk'
+  | 'county_coroner'
+  | 'county_recorder'
+  | 'county_sheriff'
+  | 'county_surveyor'
+  | 'county_treasurer';
 
 const OFFICE_LABELS: Readonly<Record<InBudgetOffice, string>> = {
   trustee: 'Township Trustee',
   township_board: 'Township Board',
   council: 'Council',
   clerk_treasurer: 'Clerk-Treasurer',
+  mayor: 'Mayor',
+  city_clerk: 'City Clerk',
+  city_judge: 'City/Town Judge',
+  county_assessor: 'County Assessor',
+  county_auditor: 'County Auditor',
+  county_clerk: 'Clerk of the Circuit Court',
+  county_coroner: 'County Coroner',
+  county_recorder: 'County Recorder',
+  county_sheriff: 'County Sheriff',
+  county_surveyor: 'County Surveyor',
+  county_treasurer: 'County Treasurer',
 };
 
 /** Body-total offices whose line totals cover multiple seats and must NEVER be divided. */
@@ -63,7 +89,7 @@ export type InGatewayBudgetParseResult = {
 
 export type InGatewayBudgetParseOptions = {
   readonly budgetYear?: number;
-  readonly delimiter?: ',' | '\t';
+  readonly delimiter?: ',' | '\t' | '|';
   readonly sourceUrl?: string;
 };
 
@@ -218,6 +244,30 @@ export function classifyForm1Office(
     return 'council';
   }
 
+  const unitLower = (unitType ?? '').toLowerCase();
+  const isCounty = /\bcounty\b/u.test(unitLower);
+  const isMunicipal = /\b(?:city|town|municipal)\b/u.test(unitLower);
+
+  if (/\bmayor\b/u.test(norm)) {
+    return 'mayor';
+  }
+
+  if (isCounty) {
+    if (/\b(?:elected\s+)?assessor\b/u.test(norm)) return 'county_assessor';
+    if (/\b(?:elected\s+)?auditor\b/u.test(norm)) return 'county_auditor';
+    if (/\b(?:circuit\s+court\s+)?clerk\b/u.test(norm)) return 'county_clerk';
+    if (/\bcoroner\b/u.test(norm)) return 'county_coroner';
+    if (/\brecorder\b/u.test(norm)) return 'county_recorder';
+    if (/\bsheriff\b/u.test(norm)) return 'county_sheriff';
+    if (/\bsurveyor\b/u.test(norm)) return 'county_surveyor';
+    if (/\btreasurer\b/u.test(norm)) return 'county_treasurer';
+  }
+
+  if (isMunicipal) {
+    if (/\b(?:city|town)\s+clerk\b/u.test(norm)) return 'city_clerk';
+    if (/\b(?:city|town)\s+judge\b/u.test(norm)) return 'city_judge';
+  }
+
   return null;
 }
 
@@ -255,11 +305,56 @@ function formatDollars(cents: number): string {
     : `$${dollars.toLocaleString('en-US')}.${String(rem).padStart(2, '0')}`;
 }
 
-function detectDelimiter(text: string): ',' | '\t' {
+function detectDelimiter(text: string): ',' | '\t' | '|' {
   const firstLine = text.split(/\r?\n/u, 1)[0] ?? '';
+  const pipes = (firstLine.match(/\|/gu) ?? []).length;
   const tabs = (firstLine.match(/\t/gu) ?? []).length;
   const commas = (firstLine.match(/,/gu) ?? []).length;
+  if (pipes > tabs && pipes > commas) return '|';
   return tabs > commas ? '\t' : ',';
+}
+
+/**
+ * Normalizes Indiana Gateway county spellings to match Census county names
+ * (e.g., `La Porte` -> `LaPorte`, `De Kalb` -> `DeKalb`, `Saint Joseph` -> `St. Joseph`).
+ */
+export function normalizeInCountyName(county: string): string {
+  const cleaned = collapseSpaces(county)
+    .replace(/\s+county$/iu, '')
+    .trim();
+  if (/^la\s+porte$/iu.test(cleaned)) return 'LaPorte';
+  if (/^de\s+kalb$/iu.test(cleaned)) return 'DeKalb';
+  if (/^la\s+grange$/iu.test(cleaned)) return 'LaGrange';
+  if (/^(?:saint|st\.?)\s+joseph$/iu.test(cleaned)) return 'St. Joseph';
+  return cleaned;
+}
+
+/**
+ * Normalizes Indiana Gateway unit names to match Census listing names without mutating
+ * shared cross-state unit normalization rules:
+ * - Strips trailing `CIVIL TOWN` / `CIVIL CITY` suffixes
+ * - Rewrites `<Name> TOWNSHIP` to `TOWNSHIP OF <Name>` for township lookups
+ * - Normalizes Indiana-specific spellings (`La Porte` -> `LaPorte`, `De Kalb` -> `DeKalb`,
+ *   `Saint Joseph` -> `St. Joseph`).
+ */
+export function normalizeInUnitName(unitName: string, unitKind: UnitKind): string {
+  let cleaned = collapseSpaces(unitName)
+    .replace(/\bcivil\s+(?:town|city)\b/giu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  cleaned = cleaned
+    .replace(/\bla\s+porte\b/giu, 'LaPorte')
+    .replace(/\bde\s+kalb\b/giu, 'DeKalb')
+    .replace(/\bla\s+grange\b/giu, 'LaGrange')
+    .replace(/\bsaint\s+joseph\b/giu, 'St. Joseph');
+
+  if (unitKind === 'township') {
+    const trailingTwp = /^(.+?)\s+township$/iu.exec(cleaned);
+    if (trailingTwp?.[1] && !/^township\s+of\b/iu.test(cleaned)) {
+      return `Township of ${trailingTwp[1].trim()}`;
+    }
+  }
+  return cleaned;
 }
 
 type Accumulator = {
@@ -435,8 +530,8 @@ export function toInGatewayBudgetRegisterRecords(
     out.push({
       year: record.budgetYear,
       unit: {
-        name: record.unitName,
-        county: record.county,
+        name: normalizeInUnitName(record.unitName, record.unitKind),
+        county: normalizeInCountyName(record.county),
         kind: record.unitKind,
       },
       position: record.officeLabel,
@@ -458,6 +553,21 @@ export function toInGatewayBudgetRegisterRecords(
 const IN_GATEWAY_BUDGETS_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
   { position: 'Township Trustee', office_type_id: 'township-officer', title_contains: 'Trustee' },
   { position: 'Clerk-Treasurer', office_type_id: 'city-officer', title_contains: 'Clerk' },
+  { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+  { position: 'City Clerk', office_type_id: 'city-officer', title_contains: 'Clerk' },
+  { position: 'City/Town Judge', office_type_id: 'trial-judge', title_contains: null },
+  { position: 'County Assessor', office_type_id: 'county-assessor', title_contains: null },
+  { position: 'County Auditor', office_type_id: 'county-clerk', title_contains: 'Auditor' },
+  {
+    position: 'Clerk of the Circuit Court',
+    office_type_id: 'county-clerk',
+    title_contains: 'Clerk',
+  },
+  { position: 'County Coroner', office_type_id: 'county-row-other', title_contains: 'Coroner' },
+  { position: 'County Recorder', office_type_id: 'county-row-other', title_contains: 'Recorder' },
+  { position: 'County Sheriff', office_type_id: 'sheriff', title_contains: null },
+  { position: 'County Surveyor', office_type_id: 'county-row-other', title_contains: 'Surveyor' },
+  { position: 'County Treasurer', office_type_id: 'county-treasurer', title_contains: null },
 ]);
 
 async function* inGatewayBudgetRows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {

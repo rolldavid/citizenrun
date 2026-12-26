@@ -26,7 +26,10 @@ export const SOURCE_IDS = [
   'socrata-pay-databloomingtoningov-fcnf-g862',
   'socrata-pay-databrlagov-g9vh-zeiw',
   'socrata-pay-datacambridgemagov-ixg8-tyau',
+  'socrata-pay-datacincinnati-ohgov-wmj4-ygbf',
+  'socrata-pay-datacityofchicagoorg-xzkq-xp2w',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
+  'socrata-pay-datanorfolkgov-4fsk-z8s8',
 ] as const;
 
 /** The row limit of one request: far above the rows of the mapped titles of one year. */
@@ -211,7 +214,13 @@ export function parsePayrollAnswer(
     }
     // A zero amount is not a stated pay: payrolls leave the column at 0 where the position's
     // pay is kept elsewhere, so 0 reads as unknown, never as an unpaid office.
-    const given = amountCents(cells[dataset.amount_column]);
+    const rawGiven = amountCents(cells[dataset.amount_column]);
+    const given =
+      rawGiven === null
+        ? null
+        : dataset.round_to_dollar
+          ? Math.round(rawGiven / 100) * 100
+          : rawGiven;
     const amount = given === null || given === 0 ? null : given;
     let rate: RegisterRate | null = null;
     let paid: number | null = null;

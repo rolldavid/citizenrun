@@ -364,4 +364,54 @@ describe('Indiana counties family rules', () => {
       rules.certificationDate({ office: office(SHERIFF, 'cert'), contest: GENERAL_2026 }),
     ).not.toBeNull();
   });
+
+  it('returns exact 2027-2030 countywide 2% independent signature counts per county GEOID', () => {
+    const general2028: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+    const general2030: ContestRef = { date: '2030-11-05', kind: 'general', party: null };
+
+    // Harrison County (18061): 2% of 2026 SOS vote = 264.
+    const harrison = rules
+      .filingTracks({ office: office(SHERIFF, 'harrison-2030'), contest: general2030 })
+      .find((t) => t.track === 'independent');
+    expect(harrison?.signatures?.value).toEqual({ kind: 'fixed', count: 264 });
+    expect(harrison?.signatures?.citation.citation).toContain('IC 3-8-6-3');
+
+    // Marion (18097)=5195, LaGrange (18087)=127, Lake (18089)=2872, LaPorte (18091)=624, St. Joseph (18141)=1537, Scott (18143)=118.
+    for (const [geoid, expected] of [
+      ['18097', 5195],
+      ['18087', 127],
+      ['18089', 2872],
+      ['18091', 624],
+      ['18141', 1537],
+      ['18143', 118],
+    ] as const) {
+      const ind = rules
+        .filingTracks({
+          office: { ...office(AUDITOR, `ind-${geoid}`), countyGeoid: geoid },
+          contest: general2028,
+        })
+        .find((t) => t.track === 'independent');
+      expect(ind?.signatures?.value, geoid).toEqual({ kind: 'fixed', count: expected });
+    }
+
+    // 2026 contests and prosecuting attorney (circuit-level / Election Division) stay null.
+    const harrison2026 = rules
+      .filingTracks({ office: office(SHERIFF, 'harrison-2026'), contest: GENERAL_2026 })
+      .find((t) => t.track === 'independent');
+    expect(harrison2026?.signatures).toBeNull();
+
+    const prosecutor2030 = rules
+      .filingTracks({ office: office(PROSECUTING_ATTORNEY, 'pa-2030'), contest: general2030 })
+      .find((t) => t.track === 'independent');
+    expect(prosecutor2030?.signatures).toBeNull();
+
+    // Single-member county districts stay null so countywide totals are never misapplied to subdistricts.
+    const districted = rules
+      .filingTracks({
+        office: { ...office(AUDITOR, 'dist-2028'), districtKey: 'county:18061:d1' },
+        contest: general2028,
+      })
+      .find((t) => t.track === 'independent');
+    expect(districted?.signatures).toBeNull();
+  });
 });

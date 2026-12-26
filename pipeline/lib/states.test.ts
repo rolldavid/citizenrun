@@ -5,10 +5,12 @@ import {
   PIPELINE_STATES_AND_TERRITORIES,
   PIPELINE_TERRITORIES,
   UnknownStateError,
+  isTerritoryCode,
   stateByCode,
   stateByFips,
   stateOrTerritoryByCode,
   territoryByCode,
+  territoryByFips,
 } from './states.ts';
 
 describe('the pipeline states', () => {
@@ -46,13 +48,18 @@ describe('the pipeline states', () => {
     expect(() => stateByCode('XX')).toThrow(UnknownStateError);
   });
 
-  it('exposes the five territories separately beside PIPELINE_STATES without altering the 51 states', () => {
+  it('exposes the five U.S. territories separately without altering PIPELINE_STATES', () => {
+    expect(PIPELINE_STATES).toHaveLength(51);
     expect(PIPELINE_TERRITORIES).toHaveLength(5);
-    expect(PIPELINE_TERRITORIES.map((t) => t.code)).toEqual(['AS', 'GU', 'MP', 'PR', 'VI']);
+    expect(PIPELINE_TERRITORIES.map((row) => row.code)).toEqual(['AS', 'GU', 'MP', 'PR', 'VI']);
     expect(PIPELINE_STATES_AND_TERRITORIES).toHaveLength(56);
-    expect(territoryByCode('PR')?.fips).toBe('72');
+    expect(territoryByCode('PR')).toEqual({ code: 'PR', fips: '72', name: 'Puerto Rico' });
     expect(territoryByCode('VI')?.fips).toBe('78');
+    expect(territoryByFips('78')?.code).toBe('VI');
     expect(territoryByCode('WA')).toBeNull();
+    expect(territoryByCode('CA')).toBeNull();
+    expect(isTerritoryCode('GU')).toBe(true);
+    expect(isTerritoryCode('DC')).toBe(false);
     expect(stateOrTerritoryByCode('PR').fips).toBe('72');
     expect(stateOrTerritoryByCode('WA').fips).toBe('53');
     expect(() => stateOrTerritoryByCode('XX')).toThrow(UnknownStateError);

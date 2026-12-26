@@ -215,9 +215,14 @@ export const NATIONAL_DIRECTORY_HOSTS: ReadonlySet<string> = new Set([
   'fcc.gov',
   'opendata.fcc.gov',
   'nces.ed.gov',
+  'imls.gov',
   'eac.gov',
   'usa.gov',
 ]);
+
+/** Exact HUD Public Housing Authorities ArcGIS FeatureServer path accepted on services.arcgis.com. */
+export const HUD_PHA_ARCGIS_PATH_PREFIX =
+  '/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/';
 
 /** Closed set of role mailbox local parts accepted on a unit's own or government domain. */
 export const OFFICIAL_ROLE_MAILBOX_LOCALS: ReadonlySet<string> = new Set(
@@ -898,7 +903,10 @@ export function isOfficialSourceUrl(
   if (isGovernmentDomainForUnit(host, unit.name, unit.state)) {
     return 'own';
   }
-  if (NATIONAL_DIRECTORY_HOSTS.has(host)) {
+  if (
+    NATIONAL_DIRECTORY_HOSTS.has(host) ||
+    (host === 'services.arcgis.com' && url.pathname.startsWith(HUD_PHA_ARCGIS_PATH_PREFIX))
+  ) {
     return 'government';
   }
   if (unit.countyWebsite !== null && unit.countyWebsite !== undefined) {

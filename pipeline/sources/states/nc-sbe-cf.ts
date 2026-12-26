@@ -268,6 +268,13 @@ const STATEWIDE_TYPES: ReadonlyMap<string, string> = new Map(
   NC_STATEWIDE_OFFICES.map((office) => [office.text.toUpperCase(), office.officeTypeId]),
 );
 
+const NC_STATEWIDE_OFFICE_KEYS: Readonly<Record<string, string>> = {
+  'LIEUTENANT GOVERNOR': 'lieutenant-governor',
+  'STATE AUDITOR': 'auditor',
+  'SUPERINTENDENT OF PUBLIC INSTRUCTION': 'superintendent-of-public-instruction',
+  'COMMISSIONER OF AGRICULTURE': 'agriculture-commissioner',
+};
+
 const REPORT_ID_GROUP = /^([1-9][0-9]{0,11})\|/u;
 
 /** A transaction type's category; undefined for a type the profile does not list. */
@@ -286,6 +293,13 @@ export const ncSbeCfProfile: StateAdapterProfile = {
     return officeText === null
       ? null
       : (STATEWIDE_TYPES.get(officeText.trim().toUpperCase()) ?? null);
+  },
+  statewideOfficeKeyOf(officeText) {
+    if (officeText === null) return null;
+    const text = officeText.trim().toUpperCase();
+    return Object.hasOwn(NC_STATEWIDE_OFFICE_KEYS, text)
+      ? (NC_STATEWIDE_OFFICE_KEYS[text] ?? null)
+      : null;
   },
   duplicateRule: 'superseded_original',
   reportUrl(reportId, filerId) {
@@ -863,6 +877,50 @@ const NAMED: ReadonlySet<ContributorCategory | undefined> = new Set<
   ContributorCategory | undefined
 >(['organisation', 'party_caucus', undefined]);
 
+/**
+ * Resolves each committee to one chosen office across a set of office exports: the office with the
+ * most contribution rows (tie-breaking by `OFFICE_ORDER`), counting committees appearing in more
+ * than one office export.
+ */
+function chooseCommitteeOffices(
+  parts: readonly OfficeExport[],
+  dropped: Record<string, number>,
+): { officeOf: Map<string, string>; names: Map<string, string> } {
+  const names = new Map<string, string>();
+  const seenIn = new Map<string, Set<string>>();
+  const counts = new Map<string, Map<string, number>>();
+  for (const part of parts) {
+    for (const [id, name] of part.committees) {
+      if (!names.has(id)) {
+        names.set(id, name);
+      }
+      seenIn.set(id, (seenIn.get(id) ?? new Set<string>()).add(part.office));
+    }
+    for (const row of part.rows) {
+      const count = counts.get(row.filerId) ?? new Map<string, number>();
+      count.set(part.office, (count.get(part.office) ?? 0) + 1);
+      counts.set(row.filerId, count);
+    }
+  }
+  const officeOf = new Map<string, string>();
+  for (const [id, offices] of seenIn) {
+    const ordered = OFFICE_ORDER.filter((office) => offices.has(office));
+    if (ordered.length > 1) {
+      const chambers = ordered.every((office) => ncSbeCfProfile.chamberOf(office) !== null);
+      bump(dropped, chambers ? 'committee_two_chambers' : 'committee_two_offices');
+    }
+    const count = counts.get(id) ?? new Map<string, number>();
+    let chosen = ordered[0] ?? NC_OFFICE_TEXT.house;
+    for (const office of ordered) {
+      if ((count.get(office) ?? 0) > (count.get(chosen) ?? 0)) {
+        chosen = office;
+      }
+    }
+    officeOf.set(id, chosen);
+  }
+  return { officeOf, names };
+}
+
 export function makeNcSbeCfAdapter(
   deps: NcAdapterDeps = {},
 ): StateMoneyAdapter & { report(): AdapterReport } {
@@ -872,7 +930,8 @@ export function makeNcSbeCfAdapter(
   const openSession =
     deps.openSession ??
     ((ctx: RunContext) => openFormSession(pipelineFetcherOf(ctx.fetcher), ctx.log));
-  const exported = new Map<string, NcRow[]>();
+  const exported = new Map<string, OfficeExport[]>();
+  let chosenOffices: Map<string, string> | null = null;
   let groupIds: Map<string, number | null> | null = null;
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
@@ -944,10 +1003,7 @@ export function makeNcSbeCfAdapter(
       duplicatesRemoved += superseded;
       out.push({ office: ncOfficeText(office), rows: kept, committees: parsed.committees });
     }
-    exported.set(
-      `${window.from}|${window.to}`,
-      out.flatMap((part) => part.rows),
-    );
+    exported.set(`${window.from}|${window.to}`, out);
     ctx.log.info('nc_sbe_cf.exports', {
       datasetId: NC_DATASET_ID,
       exports: out.length,
@@ -997,40 +1053,8 @@ export function makeNcSbeCfAdapter(
         for (const window of windows) {
           parts.push(...(await exportWindow(ctx, session, entry, window)));
         }
-        const names = new Map<string, string>();
-        const seenIn = new Map<string, Set<string>>();
-        const counts = new Map<string, Map<string, number>>();
-        for (const part of parts) {
-          for (const [id, name] of part.committees) {
-            if (!names.has(id)) {
-              names.set(id, name);
-            }
-            seenIn.set(id, (seenIn.get(id) ?? new Set<string>()).add(part.office));
-          }
-          for (const row of part.rows) {
-            const count = counts.get(row.filerId) ?? new Map<string, number>();
-            count.set(part.office, (count.get(part.office) ?? 0) + 1);
-            counts.set(row.filerId, count);
-          }
-        }
-        // A committee in the exports of two offices takes the one with more rows; on a tie, the
-        // first in export order.
-        const officeOf = new Map<string, string>();
-        for (const [id, offices] of seenIn) {
-          const ordered = OFFICE_ORDER.filter((office) => offices.has(office));
-          if (ordered.length > 1) {
-            const chambers = ordered.every((office) => ncSbeCfProfile.chamberOf(office) !== null);
-            bump(dropped, chambers ? 'committee_two_chambers' : 'committee_two_offices');
-          }
-          const count = counts.get(id) ?? new Map<string, number>();
-          let chosen = ordered[0] ?? NC_OFFICE_TEXT.house;
-          for (const office of ordered) {
-            if ((count.get(office) ?? 0) > (count.get(chosen) ?? 0)) {
-              chosen = office;
-            }
-          }
-          officeOf.set(id, chosen);
-        }
+        const { officeOf, names } = chooseCommitteeOffices(parts, dropped);
+        chosenOffices = officeOf;
         const ids = [...officeOf.keys()].sort(byteOrder);
 
         const cache: CommitteeCache = { ...(await readCache(ctx)) };
@@ -1105,13 +1129,11 @@ export function makeNcSbeCfAdapter(
       }
       today ??= ctx.today;
       const entry = await ncClearance(ctx, sources);
-      let rows = exported.get(`${window.from}|${window.to}`);
-      if (rows === undefined) {
-        const parts = await withSession(ctx, (session) =>
-          exportWindow(ctx, session, entry, window),
-        );
-        rows = parts.flatMap((part) => part.rows);
+      let parts = exported.get(`${window.from}|${window.to}`);
+      if (parts === undefined) {
+        parts = await withSession(ctx, (session) => exportWindow(ctx, session, entry, window));
       }
+      const officeOf = chosenOffices ?? chooseCommitteeOffices(parts, dropped).officeOf;
       if (groupIds === null) {
         rememberGroupIds(await readCache(ctx));
       }
@@ -1121,35 +1143,42 @@ export function makeNcSbeCfAdapter(
         ncReportId(groups.get(row.filerId) ?? null, row.reportName);
 
       const sums = new IndividualSums(tally);
-      for (const row of rows) {
-        if (!wanted.has(row.filerId) || row.date < window.from || row.date > window.to) {
-          continue;
-        }
-        const reportId = reportIdOf(row);
-        if (NAMED.has(categoryOf(row.contributorClass))) {
-          yield {
+      for (const part of parts) {
+        for (const row of part.rows) {
+          if (!wanted.has(row.filerId) || row.date < window.from || row.date > window.to) {
+            continue;
+          }
+          const chosen = officeOf.get(row.filerId);
+          if (chosen !== undefined && chosen !== part.office) {
+            bump(dropped, 'duplicate_office_export');
+            continue;
+          }
+          const reportId = reportIdOf(row);
+          if (NAMED.has(categoryOf(row.contributorClass))) {
+            yield {
+              filerId: row.filerId,
+              reportId,
+              date: row.date,
+              amountCents: row.amountCents,
+              contributorClass: row.contributorClass,
+              organisationName: row.organisationName,
+              industryKey: row.industryKey,
+              contributorsCapped: null,
+            } satisfies StateContributionRow;
+            continue;
+          }
+          sums.add({
             filerId: row.filerId,
+            contributorClass: row.contributorClass,
             reportId,
             date: row.date,
             amountCents: row.amountCents,
-            contributorClass: row.contributorClass,
-            organisationName: row.organisationName,
-            industryKey: row.industryKey,
-            contributorsCapped: null,
-          } satisfies StateContributionRow;
-          continue;
+            category: row.category,
+            classified: true,
+            contributor: row.contributor,
+            counted: row.counted,
+          });
         }
-        sums.add({
-          filerId: row.filerId,
-          contributorClass: row.contributorClass,
-          reportId,
-          date: row.date,
-          amountCents: row.amountCents,
-          category: row.category,
-          classified: true,
-          contributor: row.contributor,
-          counted: row.counted,
-        });
       }
       yield* sums.rows();
     },
@@ -1160,8 +1189,8 @@ export function makeNcSbeCfAdapter(
       }
       today ??= ctx.today;
       const entry = await ncClearance(ctx, sources);
-      const rows = await withSession(ctx, async (session) => {
-        const out: NcExpenditure[] = [];
+      const chamberParts = await withSession(ctx, async (session) => {
+        const out: { office: string; rows: NcExpenditure[] }[] = [];
         const counts: { chamber: Chamber; rows: number }[] = [];
         for (const chamber of CHAMBER_ORDER) {
           const bytes = await exportBytes(ctx, session, window, chamber, 'expenditures');
@@ -1174,7 +1203,7 @@ export function makeNcSbeCfAdapter(
           rowsRead += parsed.rows.length;
           const { kept, dropped: superseded } = dropSupersededOriginals(parsed.rows);
           duplicatesRemoved += superseded;
-          out.push(...kept);
+          out.push({ office: ncOfficeText(chamber), rows: kept });
           counts.push({ chamber, rows: kept.length });
         }
         ctx.log.info('nc_sbe_cf.exports', {
@@ -1185,34 +1214,70 @@ export function makeNcSbeCfAdapter(
         });
         return out;
       });
+      // Resolve committees that appear in both chamber expenditure exports to one chamber only.
+      const expCounts = new Map<string, Map<string, number>>();
+      for (const part of chamberParts) {
+        for (const row of part.rows) {
+          const count = expCounts.get(row.filerId) ?? new Map<string, number>();
+          count.set(part.office, (count.get(part.office) ?? 0) + 1);
+          expCounts.set(row.filerId, count);
+        }
+      }
+      const chamberOffices = new Set<string>(CHAMBER_ORDER.map(ncOfficeText));
+      const expOfficeOf = new Map<string, string>();
+      for (const [id, count] of expCounts) {
+        const prior = chosenOffices?.get(id);
+        if (prior !== undefined && chamberOffices.has(prior) && count.has(prior)) {
+          expOfficeOf.set(id, prior);
+          continue;
+        }
+        let chosen: string = NC_OFFICE_TEXT.house;
+        let most = -1;
+        for (const chamber of CHAMBER_ORDER) {
+          const office = ncOfficeText(chamber);
+          const n = count.get(office) ?? 0;
+          if (n > most) {
+            most = n;
+            chosen = office;
+          }
+        }
+        expOfficeOf.set(id, chosen);
+      }
       if (groupIds === null) {
         rememberGroupIds(await readCache(ctx));
       }
       const groups = groupIds ?? new Map<string, number | null>();
       const wanted = new Set(window.filerIds);
-      for (const row of rows) {
-        if (!wanted.has(row.filerId)) continue;
-        const reportId = ncReportId(groups.get(row.filerId) ?? null, row.reportName);
-        const payee = {
-          purposeCode: null,
-          purposeText: row.purposeText,
-          payeeName: row.payeeName,
-          payeeEntityCode: null,
-          payeeZip: row.payeeZip,
-        };
-        if (row.date === null || row.amountCents === null) {
-          bump(dropped, 'expenditure_row_invalid');
-          yield { filerId: row.filerId, reportId, date: '', amountCents: 0, ...payee };
-          continue;
+      for (const part of chamberParts) {
+        for (const row of part.rows) {
+          if (!wanted.has(row.filerId)) continue;
+          const chosen = expOfficeOf.get(row.filerId);
+          if (chosen !== undefined && chosen !== part.office) {
+            bump(dropped, 'duplicate_office_export');
+            continue;
+          }
+          const reportId = ncReportId(groups.get(row.filerId) ?? null, row.reportName);
+          const payee = {
+            purposeCode: null,
+            purposeText: row.purposeText,
+            payeeName: row.payeeName,
+            payeeEntityCode: null,
+            payeeZip: row.payeeZip,
+          };
+          if (row.date === null || row.amountCents === null) {
+            bump(dropped, 'expenditure_row_invalid');
+            yield { filerId: row.filerId, reportId, date: '', amountCents: 0, ...payee };
+            continue;
+          }
+          if (row.date < window.from || row.date > window.to) continue;
+          yield {
+            filerId: row.filerId,
+            reportId,
+            date: row.date,
+            amountCents: row.amountCents,
+            ...payee,
+          } satisfies StateExpenditureRow;
         }
-        if (row.date < window.from || row.date > window.to) continue;
-        yield {
-          filerId: row.filerId,
-          reportId,
-          date: row.date,
-          amountCents: row.amountCents,
-          ...payee,
-        } satisfies StateExpenditureRow;
       }
     },
 

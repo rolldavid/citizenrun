@@ -262,6 +262,7 @@ describe('the command line', () => {
         'expand',
         'deadlines',
         'finance-reports',
+        'contacts',
         'campaign-links',
         'people',
         'local-bodies',

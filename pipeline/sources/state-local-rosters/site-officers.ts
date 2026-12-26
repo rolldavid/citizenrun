@@ -1,4 +1,5 @@
 import { nameKey } from '@citizenrun/shared';
+import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   officialPage,
@@ -17,7 +18,12 @@ import {
   type DirectoryRead,
   type DirectoryRow,
 } from './types.ts';
-import { siteByKey, currentSite, type OfficerSite } from './officer-sites.ts';
+import {
+  siteByKey,
+  currentSite,
+  currentOfficerRowTerm,
+  type OfficerSite,
+} from './officer-sites.ts';
 
 const roles = ['Clerk', 'Supervisor', 'Treasurer', 'Trustee'];
 const township = /\b(?:Clerk|Supervisor|Treasurer|Trustee)\b(?!@)/iu;
@@ -34,10 +40,36 @@ function labels(title: string) {
 }
 const mi = labels('(?:Township )?(?:Clerk|Supervisor|Treasurer|Trustee)');
 const nj = labels('(?:Borough )?(?:Mayor|Council ?(?:Woman|Man|Person|Member|President))');
+
+const NJ_TERM_END_RE =
+  /(?:\s*\(\s*|\s*(?:,|[-–—|])\s*|\s+)(?:term(?:\s+(?:expires?|ends?))?|expires?|ends?|through|until)\s*:?\s*(\d{1,2}\/\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|20\d{2})\s*\)?$/iu;
+
+function parseTermEndToken(raw: string): string | null {
+  const iso = z.iso.date().safeParse(raw);
+  if (iso.success) return iso.data;
+  const slash = /^(\d{1,2})\/(\d{1,2})\/(20\d{2})$/u.exec(raw);
+  if (slash?.[1] && slash[2] && slash[3]) {
+    const formatted = `${slash[3]}-${slash[1].padStart(2, '0')}-${slash[2].padStart(2, '0')}`;
+    return z.iso.date().safeParse(formatted).data ?? null;
+  }
+  if (/^20\d{2}$/u.test(raw)) return `${raw}-12-31`;
+  return null;
+}
+
 export function officerCard(quote: string, s: OfficerSite) {
+  let working = quote;
+  let termEnd: string | null = null;
+  if (s.state === 'NJ') {
+    const termMatch = NJ_TERM_END_RE.exec(quote);
+    if (termMatch?.[1]) {
+      termEnd = parseTermEndToken(termMatch[1]);
+      if (termEnd === null) return null;
+      working = quote.slice(0, termMatch.index).trim();
+    }
+  }
   const { after, before } = s.state === 'MI' ? mi : nj;
-  const a = after.exec(quote),
-    b = before.exec(quote);
+  const a = after.exec(working),
+    b = before.exec(working);
   const raw = a?.[2] ?? b?.[1],
     label = a?.[1] ?? b?.[2];
   if (
@@ -66,13 +98,13 @@ export function officerCard(quote: string, s: OfficerSite) {
     words(quote) !== quote
   )
     return null;
-  return { holder, role, quote };
+  return { holder, role, quote, termEnd };
 }
 
 export function parseOfficers(html: string, s: OfficerSite, day: string) {
   if (!currentSite(s, day)) return [];
   const marker = s.state === 'MI' ? township : borough;
-  const cards = officerCards(html, marker);
+  const cards = officerCards(html, marker, { allowTermEnd: s.state === 'NJ' });
   const rows: DirectoryRow[] = [];
   const names = new Set<string>();
   const totals = new Map<string, number>();
@@ -80,7 +112,7 @@ export function parseOfficers(html: string, s: OfficerSite, day: string) {
     const matches = options.map((quote) => officerCard(quote, s)).filter((r) => r !== null);
     const match = matches[0];
     if (!match || matches.length !== 1) continue;
-    const { holder, role, quote } = match;
+    const { holder, role, quote, termEnd } = match;
     const key = nameKey(holder.first, holder.last);
     if (!key || names.has(key)) return [];
     names.add(key);
@@ -90,6 +122,7 @@ export function parseOfficers(html: string, s: OfficerSite, day: string) {
       unit: { state: s.state, kind: s.kind, name: s.name, county: null },
       officeTitle: role,
       holder,
+      termEnd,
       sourceUrl: s.url,
       quote,
       readOn: day,
@@ -97,10 +130,21 @@ export function parseOfficers(html: string, s: OfficerSite, day: string) {
     if (rowCarriesContact(row)) return [];
     rows.push(row);
   }
-  // Require one unambiguous mayor and only take a complete at-large council.
+  // Require one unambiguous mayor and a complete at-large council on the page, then filter each
+  // row by its own term against `day` so active multi-year terms stay while ended rows expire.
   if (s.state === 'NJ') {
     if (totals.get('Mayor') !== 1) return [];
-    return rows.filter((r) => r.officeTitle === 'Mayor' || totals.get('Council') === s.seats);
+    const mayorRows = rows.filter(
+      (r) => r.officeTitle === 'Mayor' && currentOfficerRowTerm(r.termEnd, day),
+    );
+    if (totals.get('Council') !== s.seats) return mayorRows;
+    const councilRows = rows.filter((r) => r.officeTitle === 'Council');
+    const hasExpiredCouncil = councilRows.some((r) => !currentOfficerRowTerm(r.termEnd, day));
+    const activeCouncil = councilRows.filter((r) => {
+      if (!currentOfficerRowTerm(r.termEnd, day)) return false;
+      return !hasExpiredCouncil || r.termEnd !== null;
+    });
+    return [...mayorRows, ...activeCouncil];
   }
   // A township board roster must actually identify the three separate officers.
   if (['Clerk', 'Supervisor', 'Treasurer'].some((r) => totals.get(r) !== 1)) return [];
