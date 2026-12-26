@@ -924,6 +924,19 @@ describe('buildOfficeDetail', () => {
     // A government's page on a shared host makes nobody else's page there official.
     const shared = 'https://social.example/fixture-holder';
     expect(at(shared, shared, ['https://social.example/alder-council'])).toBeNull();
+    // Nor does the front of a host that gives anybody a page, but its page on that host does.
+    const google = 'https://sites.google.com/view/fixture-holder/about';
+    for (const front of [
+      'https://sites.google.com/',
+      'https://www.google.com',
+      'https://sites.google.com/view/',
+    ]) {
+      expect(at(google, google, [front]), front).toBeNull();
+    }
+    expect(at(google, google, ['https://sites.google.com/view/fixture-holder'])).not.toBeNull();
+    const town = 'https://alder-town.wordpress.com/council';
+    expect(at(town, town, ['https://wordpress.com/'])).toBeNull();
+    expect(at(town, town, ['https://alder-town.wordpress.com/'])).not.toBeNull();
   });
 
   it('a name read longer ago than its target is stale, and one with no proof that parses has none', () => {

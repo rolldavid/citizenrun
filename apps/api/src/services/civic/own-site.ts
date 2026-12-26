@@ -1,3 +1,4 @@
+import { SHARED_HOSTS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
@@ -28,6 +29,26 @@ export function ownSitesSql(personId: SQL): SQL {
  * page of its body. A contact page is none of them: it can be a page of the person's own.
  */
 export const GOVERNMENT_SITES_SQL: SQL = sql`array_remove(array[j.website, o.body_page_url], null)`;
+
+/** The services that give anybody a page under one host, whatever the name before theirs (`sites.google.com`). */
+const PAGES_UNDER_ONE_HOST =
+  /(?:^|\.)(?:facebook|google|instagram|linkedin|nextdoor|twitter|x|youtube)\.com$/;
+/** Where such a service begins the pages of everybody: `sites.google.com/view/`. */
+const EVERYBODYS_PATH =
+  /^\/(?:(?:a|channel|company|groups|in|pages|people|profile|site|user|view)\/)?$/;
+
+/**
+ * Whether an address on file is the front of a host that gives anybody a page, and so nobody's site.
+ * A page there with a name of its own is a site, and so is `alder.wordpress.com`.
+ */
+function isEverybodys(address: string): boolean {
+  const site = siteOf(address);
+  return (
+    site !== null &&
+    (SHARED_HOSTS.has(site.host) || PAGES_UNDER_ONE_HOST.test(site.host)) &&
+    EVERYBODYS_PATH.test(site.path)
+  );
+}
 
 /** The host without its www, and the path with a slash at its end; null for no address. */
 function siteOf(address: string): { host: string; path: string } | null {
@@ -61,7 +82,8 @@ function isOnSite(page: { host: string; path: string }, sites: readonly string[]
 /**
  * Whether a page is of the person's own making. The website on file for a person can be the one
  * their government gives them: a page of a government's own host, or of a site on file for the
- * government of the office, is never the person's own, whoever's website it is said to be.
+ * government of the office, is never the person's own, whoever's website it is said to be. The front
+ * of a host that gives anybody a page makes no page there a government's.
  */
 export function isOwnPage(
   address: string | null,
@@ -72,6 +94,9 @@ export function isOwnPage(
     page !== null &&
     isOnSite(page, sites.own) &&
     !OFFICIAL_HOST.test(page.host) &&
-    !isOnSite(page, sites.government)
+    !isOnSite(
+      page,
+      sites.government.filter((address) => !isEverybodys(address)),
+    )
   );
 }
