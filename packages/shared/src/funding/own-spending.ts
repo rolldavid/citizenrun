@@ -166,9 +166,9 @@ function comparePurposes(
  *
  * Money moved to the person's own other committees is in no purpose and not in `totalCents`. A
  * purpose that paid fewer than five people is in `joined`, with others until the sum covers five
- * people; where no purpose paid five, the whole is null. Where the conflicting filers or the others
- * would not cover five people, the agreement and its line are of the period's sums: there is never
- * one without the other.
+ * people; where no purpose paid five, the whole is null. Where a line paid fewer than five and only
+ * some of the filers conflict, the agreement and its line are of the period's sums: a total of some
+ * filers beside the purposes of all gives a purpose of theirs away.
  */
 export function ownSpendingLines(
   lines: readonly OwnSpendingLineInput[],
@@ -212,10 +212,7 @@ export function ownSpendingLines(
   const totalCents = itemisedCents - lines.reduce((sum, l) => sum + l.movedCents, 0);
   const conflicting = (l: OwnSpendingLineInput): boolean =>
     filers.get(l.filerId)?.agreement === 'conflict';
-  if (
-    !coversFivePeople(lines.filter(conflicting)) ||
-    !coversFivePeople(lines.filter((l) => !conflicting(l)))
-  ) {
+  if (lines.some(hidesFewPeople) && lines.some(conflicting) && !lines.every(conflicting)) {
     // The conflicting filers have no line of their own: the period is judged by its two sums.
     conflictTotal = itemisedCents;
     conflictSecond = secondSourceCents ?? 0;
