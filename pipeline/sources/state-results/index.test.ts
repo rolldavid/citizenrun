@@ -550,6 +550,7 @@ describe('the registered sources', () => {
       for (const s of list) {
         const multiple =
           s.id === 'ky-sbe-results' ||
+          s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
@@ -1294,6 +1295,189 @@ describe('results stage winner guard and shared-district guard', () => {
       state: 'PA',
       refused: 1,
       reasons: [expect.objectContaining({ label: 'Precinct Total 1', count: 1 })],
+    });
+  });
+
+  it('converts Yes/No judicial retention tallies into retention rows with the judge name and refuses unlabelled Yes/No winners', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date(NOW),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const judgeSlug = 'ks-lincoln-county-district-magistrate-judge';
+    const customSource: StateResultsSource = {
+      id: 'ks-sos-results',
+      state: 'KS',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: 'Official Vote Totals',
+      parserVersion: 3,
+      listDates: () => Promise.resolve(null),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'District Magistrate Judge 12-2',
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'YES', partyText: null, votes: 1_250, writeIn: false },
+              { name: 'NO', partyText: null, votes: 310, writeIn: false },
+            ],
+            writeInTotal: 0,
+            retentionCandidate: 'Norbert C. Marek',
+          },
+          {
+            contestName: 'District Magistrate Judge 12-3',
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'YES', partyText: null, votes: 900, writeIn: false },
+              { name: 'NO', partyText: null, votes: 200, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+    const key = 'datasets/ks-sos-results-20261103/2026-12-01/totals.pdf';
+    const payload = new TextEncoder().encode('Official Vote Totals');
+    const stored = await bucket.putBytes(key, payload, 'application/pdf');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf',
+        fetched_at: '2026-12-01T12:00:00.000Z',
+        sha256: stored.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: stored.bytes,
+      },
+      ExportSidecarSchema,
+    );
+    const ksParse: ParseContext = {
+      state: 'KS',
+      today: '2026-12-05',
+      checkedAt: NOW,
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: judgeSlug,
+          title: 'Lincoln County District Magistrate Judge',
+          jurisdictionKey: 'census:104500',
+          districtKey: 'tiger:county:20105',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-mitchell-county-district-magistrate-judge',
+          title: 'Mitchell County District Magistrate Judge',
+          jurisdictionKey: 'census:104501',
+          districtKey: 'tiger:county:20123',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const ksInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'KS',
+          source: 'ks-sos-results',
+          office_pattern: '^District Magistrate Judge 12-2$',
+          office_type_id: 'trial-judge',
+          unit_kind: 'county',
+          unit_from: 'fixed',
+          unit_key: 'census:104500',
+          strip_words: [],
+          district_from: 'none',
+          title: 'District Magistrate Judge',
+        },
+        {
+          state: 'KS',
+          source: 'ks-sos-results',
+          office_pattern: '^District Magistrate Judge 12-3$',
+          office_type_id: 'trial-judge',
+          unit_kind: 'county',
+          unit_from: 'fixed',
+          unit_key: 'census:104501',
+          strip_words: [],
+          district_from: 'none',
+          title: 'District Magistrate Judge',
+        },
+      ],
+      units: [
+        {
+          key: 'census:104500',
+          kind: 'county',
+          name: 'Lincoln County',
+          folded: 'lincoln county',
+          countyGeoids: ['20105'],
+          active: true,
+        },
+        {
+          key: 'census:104501',
+          kind: 'county',
+          name: 'Mitchell County',
+          folded: 'mitchell county',
+          countyGeoids: ['20123'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: judgeSlug,
+          identity: 'census:104500|magistrate|tiger:county:20105',
+          jurisdiction_key: 'census:104500',
+          office_type_id: 'trial-judge',
+          district_key: 'tiger:county:20105',
+        },
+        {
+          slug: 'ks-mitchell-county-district-magistrate-judge',
+          identity: 'census:104501|magistrate|tiger:county:20123',
+          jurisdiction_key: 'census:104501',
+          office_type_id: 'trial-judge',
+          district_key: 'tiger:county:20123',
+        },
+      ],
+    };
+    const outcome = await runStateResults(ctx, 'KS', {
+      parseContext: ksParse,
+      certificationByElectionKey: new Map(),
+      inventory: ksInventory,
+      sources: [customSource],
+    });
+    // The named retention contest produces a retention row (never seating "YES");
+    // the unlabelled Yes/No contest is refused rather than seating "YES".
+    expect(outcome.rows).toHaveLength(1);
+    expect(outcome.rows[0]).toMatchObject({
+      source_key: `${judgeSlug}|2026-11-03|retention|`,
+      office_key: judgeSlug,
+      kind: 'retention',
+      party: null,
+      total_votes: 1_560,
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      yes_votes: 1_250,
+      no_votes: 310,
+      retained: true,
+      candidates: [{ name: 'Norbert C. Marek', party: null, votes: 1_250, winner: false }],
     });
   });
 });

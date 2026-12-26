@@ -84,6 +84,25 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** Multi-member board office types whose whole-body ballot rows do not establish a 1-seat size. */
+const WHOLE_BOARD_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'city-council',
+  'county-commission',
+  'township-board',
+  'school-board',
+  'community-college-board',
+  'water-district-board',
+  'fire-district-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'soil-water-conservation-board',
+  'special-district-other',
+  'board-of-review',
+  'pension-board',
+  'coop-board',
+]);
+
 /** The rows of each unit that step 3a turns into offices, and the placeholders they replace. */
 function chooseRows(input: InventoryOfficesInput): {
   readonly chosen: readonly {
@@ -126,8 +145,11 @@ function chooseRows(input: InventoryOfficesInput): {
       replaced.push(...stepThree.map((o) => o.slug));
       continue;
     }
-    // (2) A `placeholder: true` or `seat_count_known: false` office of type T is replaced by the unit's rows of type T;
-    // (3) a row of a type none of the unit's offices has is added beside them.
+    // (2) A `placeholder: true` or `seat_count_known: false` template office of type T is kept when
+    // the only ballot row of type T names the whole body (`label === null`), preserving its slug,
+    // powers, schedule, and verified board size. When ballot rows name numbered/ward/district
+    // sub-seats, they replace the template office.
+    // (3) A row of a type none of the unit's offices has is added beside them.
     const entryByType = new Map<string, InventoryUnitOffice>();
     for (const o of existing) {
       if (
@@ -137,11 +159,21 @@ function chooseRows(input: InventoryOfficesInput): {
         entryByType.set(o.officeTypeId, o);
       }
     }
+    const rowsByType = new Map<string, InventoryRow[]>();
+    for (const row of rows) {
+      const list = rowsByType.get(row.office_type_id) ?? [];
+      list.push(row);
+      rowsByType.set(row.office_type_id, list);
+    }
     const served = new Set(existing.map((o) => o.officeTypeId));
     const replacedTypes = new Set<string>();
     for (const row of rows) {
       const entry = entryByType.get(row.office_type_id);
       if (entry !== undefined) {
+        const typeRows = rowsByType.get(row.office_type_id) ?? [row];
+        if (typeRows.length === 1 && typeRows[0]?.label === null) {
+          continue;
+        }
         chosen.push({ row, unit, replacedEntry: entry });
         replacedTypes.add(row.office_type_id);
       } else if (!served.has(row.office_type_id)) {
@@ -239,16 +271,23 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     const inheritedTemplateKey = replacedEntry?.templateKey ?? null;
     const inheritedTermStart = replacedEntry?.termStart ?? null;
     const inheritedEligibility = replacedEntry?.eligibility ?? null;
+    const unitTypeRows = rowsByUnitType.get(`${row.jurisdiction_key}|${row.office_type_id}`) ?? [
+      row,
+    ];
+    const hasLabelledSibling = unitTypeRows.some((sibling) => sibling.label !== null);
     const legalPick =
       replacedEntry?.legalSizes !== undefined
-        ? pickBoardSizeFromInventory(
-            rowsByUnitType.get(`${row.jurisdiction_key}|${row.office_type_id}`) ?? [row],
-            replacedEntry.legalSizes,
-            { cycleElections: inheritedTermYears === 3 ? 3 : 2 },
-          )
+        ? pickBoardSizeFromInventory(unitTypeRows, replacedEntry.legalSizes, {
+            cycleElections: inheritedTermYears === 3 ? 3 : 2,
+          })
         : null;
     const resolvedSeats = row.label === null && legalPick !== null ? legalPick.size : 1;
     const resolvedBodySize = legalPick !== null ? legalPick.size : null;
+    const unsizedWholeBoard =
+      row.label === null &&
+      !hasLabelledSibling &&
+      legalPick === null &&
+      WHOLE_BOARD_OFFICE_TYPES.has(row.office_type_id);
     const inheritedMeta: BOffice['field_meta'] = {};
     if (replacedEntry?.fieldMeta !== undefined) {
       for (const field of ['term_years', 'term_limit_terms', 'partisan', 'eligibility'] as const) {
@@ -277,6 +316,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         office_type_id: row.office_type_id,
         title: row.title,
         placeholder: false,
+        ...(unsizedWholeBoard ? { seats_known: false, seat_count_known: false } : {}),
         seats: resolvedSeats,
         body_size: resolvedBodySize,
         seats_up_next: null,
@@ -336,6 +376,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         pay_range: null,
         template_seats: null,
         population: unit.population,
+        ...(unsizedWholeBoard ? { seat_count_known: false } : {}),
         ...(inheritedTermStart === null ? {} : { term_start: inheritedTermStart }),
       }),
     );
