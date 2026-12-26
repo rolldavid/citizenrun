@@ -401,3 +401,14 @@ export function publicSitePolicy(
   );
   return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
 }
+
+/**
+ * Reads FOLLOWTHEMONEY_API_KEY from the process or supplied environment map without requiring
+ * bucket credentials or logging the secret value. Returns null when unset or blank.
+ */
+export function readFollowTheMoneyApiKey(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+): string | null {
+  const raw = source['FOLLOWTHEMONEY_API_KEY']?.trim() ?? '';
+  return raw === '' ? null : raw;
+}

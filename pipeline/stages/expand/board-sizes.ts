@@ -191,6 +191,11 @@ export function applyVerifiedBoardSizes(
   const removedSlugs = new Set<string>();
   const updatedBySlug = new Map<string, BOffice>();
   const nextOffices: BOffice[] = [];
+  const officesByUnitType = new Map<string, number>();
+  for (const office of input.offices) {
+    const key = `${office.jurisdiction_key}|${office.office_type_id}`;
+    officesByUnitType.set(key, (officesByUnitType.get(key) ?? 0) + 1);
+  }
   let sized = 0;
 
   for (const office of input.offices) {
@@ -201,7 +206,7 @@ export function applyVerifiedBoardSizes(
       removedSlugs.add(office.slug);
       continue;
     }
-    if (unsized) {
+    if (unsized && (officesByUnitType.get(key) ?? 0) === 1) {
       const entry = input.data.sizes.get(key);
       if (
         entry !== undefined &&

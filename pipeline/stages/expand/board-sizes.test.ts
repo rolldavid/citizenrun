@@ -310,4 +310,75 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.seats_known).toBeUndefined();
     expect(out.offices[0]?.seat_count_known).toBeUndefined();
   });
+
+  it('does not double-count seats when district offices sit beside an unsized whole-body board', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/board' }],
+        sizes: [
+          {
+            state: 'NC',
+            unit_key: 'census:370001',
+            office_type_id: 'county-commission',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            derived_from: 'Five commissioners.',
+            arrangement: 'mixed',
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'NC',
+    );
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'nc-fixture-county-board-of-commissioners',
+          slug: 'nc-fixture-county-board-of-commissioners',
+          jurisdiction_key: 'census:370001',
+          office_type_id: 'county-commission',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+          seats_known: false,
+          seat_count_known: false,
+        }),
+        sampleOffice({
+          source_key: 'nc-fixture-county-board-of-commissioners-district-1',
+          slug: 'nc-fixture-county-board-of-commissioners-district-1',
+          jurisdiction_key: 'census:370001',
+          office_type_id: 'county-commission',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'nc-fixture-county-board-of-commissioners',
+          jurisdiction_key: 'census:370001',
+          office_type_id: 'county-commission',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+        sampleRef({
+          slug: 'nc-fixture-county-board-of-commissioners-district-1',
+          jurisdiction_key: 'census:370001',
+          office_type_id: 'county-commission',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(0);
+    expect(out.offices[0]?.seats).toBe(1);
+    expect(out.offices[0]?.seats_known).toBe(false);
+  });
 });
