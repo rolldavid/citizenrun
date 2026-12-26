@@ -1984,6 +1984,10 @@ import {
   readAuroraCouncil,
 } from '../sources/state-local-rosters/co-aurora-council.ts';
 import { CO_SPECIAL_DISTRICT_BOARD_READERS } from '../sources/state-local-rosters/co-special-district-boards.ts';
+import {
+  CO_OSA_EXEMPTIONS,
+  readCoOsaExemptions,
+} from '../sources/audit-rosters/co-osa-exemptions.ts';
 import { MN_BATCH23_READERS } from '../sources/state-local-rosters/mn-townships-batch23.ts';
 import { ND_BATCH23_READERS } from '../sources/state-local-rosters/nd-townships-batch23.ts';
 import { NY_BATCH23_READERS } from '../sources/state-local-rosters/ny-officials-batch23.ts';
@@ -10477,6 +10481,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_CCI_COMMISSIONERS.key, (ctx) => readCoCciCommissioners(ctx)],
     [CO_CML_MUNICIPAL.key, (ctx) => readCoCmlMunicipal(ctx)],
     ...CO_SPECIAL_DISTRICT_BOARD_READERS,
+    [
+      CO_OSA_EXEMPTIONS.key,
+      (ctx, _browser, units) => readCoOsaExemptions(ctx, units !== undefined ? { units } : {}),
+    ],
     [CO_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readCoDemocraticCountyChairs(ctx)],
     [CO_DEMOCRATIC_OFFICERS.key, (ctx) => readCoDemocraticOfficers(ctx)],
   ],
