@@ -1,0 +1,31 @@
+# Verified person-level holds for election winners who resigned, declined, were ruled
+# ineligible, or had their win voided before taking office. Entries require an official
+# government source (proclamation, official county/city page, or court/canvass act).
+# Held winners are filtered out of Stage 10a holder derivation and elect rows while leaving
+# the underlying Stage 7 election result intact.
+
+- id: ar-2026-boone-county-assessor
+  state: AR
+  office_slug: ar-boone-county-assessor
+  winner_name: 'Brandi Diffey'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.boonecountyar.com/assessor
+  quote: 'Boone County Quorum Court declared a vacancy in the office of County Assessor after Brandi Diffey resigned effective November 2, 2026 and appointed Brandi Kernodle, published on the official county assessor page.'
+  verified_on: 2026-12-26
+  next_look: 2027-01-15
+  notes: 'Official county assessor page names the appointed successor; person-level hold prevents the resigned November winner from replacing the appointee at term handover.'
+
+- id: tx-2026-house-93
+  state: TX
+  office_slug: tx-texas-state-representative-district-93
+  office_type_id: state-house
+  district_key: 'tiger:sldl:48093'
+  winner_name: 'Ericka Lomick'
+  election_date: 2026-11-03
+  reason: ineligible
+  source_url: https://gov.texas.gov/uploads/files/press/PROC_calling_HD_93_Special_Election_Proc_IMAGE_12-21-2026.pdf
+  quote: 'Governor proclamation calling a February 2, 2027 special election for Texas House District 93 after November 2026 winner Ericka Lomick was declared ineligible.'
+  verified_on: 2026-12-26
+  next_look: 2027-02-03
+  notes: 'Special election is tracked as tx-2027-house-93; person-level hold keeps the disqualified winner out of derived elect and officeholder rows until the special election winner is seated.'
