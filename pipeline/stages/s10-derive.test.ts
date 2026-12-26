@@ -1,11 +1,13 @@
 import { BOfficeholderSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { holder, office, person } from '../bundle/testing/rows.ts';
+import { buildTarGz } from '../__fixtures__/s09/zz-s09.ts';
+import { election, holder, office, person } from '../bundle/testing/rows.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { TermStartRule } from '../templates/schema.ts';
@@ -140,6 +142,80 @@ describe('s10-derive', () => {
     expect(await said(house, 'Lee Ortiz')).toBe(true);
     // Another local office can be held beside it, or by someone of the same name.
     expect(await said(SHERIFF, 'Sam Ortiz')).toBe(true);
+  });
+
+  it('a legislator is not limited by a term that a result says another person won', async () => {
+    const id = 'ocd-person/00000000-0000-4000-8000-000000000001';
+    const seat = 'zz-state-house-district-2';
+    const role = (district: string, from: string, to?: string) => ({
+      type: 'lower',
+      jurisdiction: 'ocd-jurisdiction/country:us/state:zz/government',
+      district,
+      start_date: from,
+      ...(to === undefined ? {} : { end_date: to }),
+    });
+    const file = JSON.stringify({
+      id,
+      name: 'Sam Ortiz',
+      roles: [role('26', '2019-01-01', '2023-01-01'), role('2', '2023-01-01')],
+    });
+    const house = (slug: string) =>
+      office(slug, { office_type_id: 'state-house', term_years: 2, term_limit_terms: 4 });
+    const said = async (winner: string, day = '2018-11-06') => {
+      const bucket = createMemoryBucket();
+      await seedDeriveInputs(bucket);
+      const { known, results } = fixtureRows();
+      const edition = '2026-12-01';
+      await bucket.putBytes(
+        bucketKeys.dataset(OPENSTATES_PEOPLE_DATASET, edition, 'main.tar.gz'),
+        buildTarGz([{ path: 'people-main/data/zz/legislature/Sam-Ortiz.yml', body: file }]),
+        'application/gzip',
+      );
+      await writeOutput(
+        bucket,
+        's02-known',
+        {
+          ...known,
+          offices: [...known.offices, house(seat), house('zz-state-house-district-26')],
+          people: [
+            ...known.people,
+            person(`openstates:${id}`, {
+              name: 'Sam Ortiz',
+              first_name: 'Sam',
+              last_name: 'Ortiz',
+            }),
+          ],
+          officeholders: [...known.officeholders, holder(seat, `openstates:${id}`)],
+          elections: ['2', '26'].map((district) =>
+            election(`zz-state-house-district-${district}`, '2026-11-03'),
+          ),
+        },
+        {
+          [OPENSTATES_PEOPLE_DATASET]: {
+            edition,
+            downloaded_on: edition,
+            source_url: 'https://example.test/people',
+          },
+        },
+      );
+      const vote = {
+        office_type_id: 'state-house',
+        district: '26',
+        election_date: day,
+        kind: 'general',
+        winners: [winner],
+        source_url: 'https://example.test/returns',
+      };
+      await writeOutput(bucket, 's07-results', { results, seat_votes: [vote] });
+      const ctx = filingsRunContext({ bucket, now: '2026-12-26T12:00:00.000Z' });
+      expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const facts = await rows(bucket, 'facts', DerivedFactSchema);
+      return facts.find((fact) => fact.field === 'term_limited' && fact.key.startsWith(seat))
+        ?.value;
+    };
+    expect(await said('SAM ORTIZ')).toBe(true);
+    expect(await said('LEE MARSH')).toBeUndefined();
+    expect(await said('LEE MARSH', '2016-11-08')).toBe(true);
   });
 
   it('a stage 8 incumbency fact keeps the derived value out', async () => {

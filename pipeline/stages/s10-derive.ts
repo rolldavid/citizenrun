@@ -55,7 +55,7 @@ import {
   isCurrentHolder,
 } from './derive/output.ts';
 import type { Counts, DerivedFact } from './derive/output.ts';
-import { termLimited, winsByName } from './derive/term-limited.ts';
+import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
 import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
@@ -65,6 +65,7 @@ import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
+import { loadSeatVotes } from './shared/seat-votes.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -536,6 +537,9 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         mergedWinners.results,
         offices.filter((office) => coverageLevel(levels.get(office.office_type_id)) !== 'local'),
       );
+      const lostBy = wonByAnother(
+        seatVotesOf(await loadSeatVotes(ctx, state), mergedWinners.results, offices),
+      );
       const limited = termLimited(
         {
           today: ctx.today,
@@ -550,6 +554,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
               histories.sources,
             ),
           wins: (holder) => winsOf(people.get(holder.person_key)),
+          wonByAnother: (holder) => lostBy(people.get(holder.person_key)),
         },
         ctx.now,
       );

@@ -51,6 +51,7 @@ describe('term histories', () => {
       consecutive: 3,
       lifetime: 5,
       runStart: '2023-01-03',
+      firstServed: '2015-01-06',
       shortRoles: 0,
       seats: [],
       sourceUrl: LEGISLATORS_YAML_URL,
@@ -67,19 +68,21 @@ describe('term histories', () => {
         { ...stateRecord('201', 'Sam Ortiz', '2023-02-01', '2023-03-01'), memberType: 'Staff' },
       ],
     };
-    const found = termHistory(
-      { personKey: 'legistar:zz-city:201', termYears: 2, today: TODAY, ...COUNCIL },
-      sources({ legistar: new Map([['zz-city', state]]) }),
-    );
+    const asked = { personKey: 'legistar:zz-city:201', termYears: 2, today: TODAY, ...COUNCIL };
+    const legistar = sources({ legistar: new Map([['zz-city', state]]) });
+    const found = termHistory(asked, legistar);
     expect(found).toEqual({
       consecutive: 2,
       lifetime: 2,
       runStart: expect.any(String) as string,
+      firstServed: expect.any(String) as string,
       shortRoles: 0,
       seats: [],
       sourceUrl: CITY_RECORDS,
       checkedAt: CITY_PROCESSED,
     });
+    // The present term may run on for longer than the days served.
+    expect(termHistory({ ...asked, termEnd: '2030-12-31' }, legistar)?.lifetime).toBe(3);
   });
 
   it('counts the days in the chamber once, and a time with no first day as short', () => {

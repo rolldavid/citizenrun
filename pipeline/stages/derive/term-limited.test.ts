@@ -5,12 +5,18 @@ import { OPENSTATES_PEOPLE_TARBALL } from '../../sources/openstates-executive.ts
 import { HOUSE_TERM, SENATE_TERM } from '../federal.ts';
 import { termHistory } from './histories.ts';
 import type { HistorySources, TermHistory } from './histories.ts';
-import { termLimited, winsByName } from './term-limited.ts';
-import type { TermLimitedInput, Win } from './term-limited.ts';
+import { seatVotesOf, termLimited, winsByName, wonByAnother } from './term-limited.ts';
+import type { SeatVote, TermLimitedInput, Win } from './term-limited.ts';
+import type { SeatVoteRow } from '../shared/seat-votes.ts';
 import type { LegislatorRole } from '../../sources/openstates-legislature.ts';
 import { COUNCIL_2, HOUSE_1, TODAY, result } from './zz-derive.fixtures.ts';
 
 const SENATE = { officeTypeId: 'state-senate', bothChambers: false };
+const SAM = person('openstates:ocd-person/1', {
+  name: 'Sam Ortiz',
+  first_name: 'Sam',
+  last_name: 'Ortiz',
+});
 const NOW = new Date('2027-03-20T12:00:00.000Z');
 const HOLDER = holder(COUNCIL_2, 'legistar:zz-city:201', { since: '2025-01-01' });
 const HISTORY_URL = 'https://webapi.legistar.com/v1/zz-city/Bodies/7/OfficeRecords';
@@ -25,6 +31,7 @@ function history(
     consecutive,
     lifetime,
     runStart: '2025-01-06',
+    firstServed: '2025-01-06',
     shortRoles: 0,
     seats: [],
     sourceUrl: HISTORY_URL,
@@ -49,6 +56,7 @@ function input(found: TermHistory | null, extra: Partial<TermLimitedInput> = {})
     termStarts: new Map(),
     state: 'ZZ',
     wins: () => [],
+    wonByAnother: () => () => false,
     ...extra,
   };
 }
@@ -141,6 +149,7 @@ describe('term-limited', () => {
           termStarts: new Map(),
           state: 'ZZ',
           wins: () => [],
+          wonByAnother: () => () => false,
         },
         NOW,
       );
@@ -206,6 +215,7 @@ describe('term-limited', () => {
       consecutive: 2,
       lifetime: 3,
       runStart: '2019-01-09',
+      firstServed: '2019-01-09',
       shortRoles: 0,
       seats: [{ districts: ['4'], from: '2019-01-09', until: null }],
       sourceUrl: OPENSTATES_PEOPLE_TARBALL,
@@ -267,6 +277,8 @@ describe("a legislator's terms", () => {
       days?: Readonly<Record<string, readonly string[]>>;
       wins?: readonly Win[];
       office?: string;
+      votes?: readonly SeatVote[];
+      termEnd?: string;
     } = {},
   ): boolean | null {
     const present = roles[roles.length - 1] ?? roles[0];
@@ -292,12 +304,13 @@ describe("a legislator's terms", () => {
         today,
         state: given.state ?? 'ZZ',
         offices,
-        holders: [holder(held, `openstates:${ID}`)],
+        holders: [holder(held, `openstates:${ID}`, { term_end: given.termEnd ?? null })],
         history: (row, asked) =>
           termHistory({ personKey: row.person_key, today, ...asked }, sources),
         choiceDays: (row) => days[row.slug.replace(/^.*-/, '')] ?? [],
         termStarts: new Map(offices.map((row) => [row.slug, JANUARY])),
         wins: () => given.wins ?? [],
+        wonByAnother: () => wonByAnother(given.votes ?? [])(SAM),
       },
       NOW,
     );
@@ -355,6 +368,67 @@ describe("a legislator's terms", () => {
     const appointed = role('lower', '7', '2020-01-06');
     expect(valueOf([appointed])).toBeNull();
     expect(valueOf([appointed], { limit: 5 })).toBe(false);
+  });
+
+  it('measures the time to the end of the present term', () => {
+    // Appointed in July to the rest of a term, elected after it, and in 2026 in the middle of the next.
+    const appointed = [role('upper', '7', '2022-07-15')] as const;
+    const four = { termYears: 4, limit: 2, today: '2026-06-15' };
+    expect(valueOf(appointed, { ...four, days: { '7': ['2024-11-05'] } })).toBeNull();
+    // Where nothing says when the term ends, or how long it is, it may have just begun.
+    expect(valueOf(appointed, { ...four, termYears: 0 })).toBeNull();
+    expect(valueOf(appointed, { ...four, days: { '7': [] } })).toBeNull();
+    expect(
+      valueOf([role('upper', '7', '2023-01-04')], { ...four, days: { '7': ['2022-11-08'] } }),
+    ).toBe(false);
+    expect(valueOf(appointed, { ...four, days: { '7': [] }, termEnd: '2026-07-10' })).toBe(false);
+  });
+
+  it('a member first elected under the older limit of the state: null', () => {
+    const given = { termYears: 4, limit: 3, state: 'CA', days: { '7': ['2024-11-05'] } };
+    const now = role('upper', '7', '2024-12-02');
+    expect(valueOf([now], given)).toBe(false);
+    expect(valueOf([role('lower', '24', '2010-12-06', '2012-11-30'), now], given)).toBeNull();
+    expect(
+      valueOf([role('lower', '24', '2010-12-06', '2012-11-30'), now], { ...given, state: 'ZZ' }),
+    ).toBe(false);
+    expect(valueOf([role('lower', '24', '2012-12-03', '2014-11-30'), now], given)).toBe(false);
+    expect(valueOf([role('upper', '7', '2012-06-20')], { ...given, limit: 4 })).toBeNull();
+    expect(valueOf([role('upper', '7', '2012-12-03')], { ...given, limit: 4 })).toBe(true);
+  });
+
+  it('a term that began with a vote another person won is not theirs: the run is not known', () => {
+    const roles = [
+      role('lower', '26', '2019-01-01', '2023-01-01'),
+      role('lower', '7', '2023-01-01'),
+    ] as const;
+    const days = { '26': ['2018-11-06'], '7': ['2024-11-05'] };
+    const vote = (day: string, winners: string[], district = '26'): SeatVote => ({
+      officeTypeId: 'state-house',
+      district,
+      day,
+      winners,
+    });
+    const read = (...votes: SeatVote[]) => valueOf(roles, { days, votes });
+    expect(read()).toBe(true);
+    expect(read(vote('2018-11-06', ['SAM Q ORTIZ']), vote('2020-11-03', ['ORTIZ']))).toBe(true);
+    expect(read(vote('2018-11-06', ['LEE MARSH']))).toBeNull();
+    expect(read(vote('2020-11-03', ['LEE MARSH']))).toBeNull();
+    // The same person under an earlier last name, or with the name written as one word.
+    expect(read(vote('2018-11-06', ['SAM MARSH']))).toBe(true);
+    // A term less than the file has leaves "not limited" as it was.
+    expect(valueOf(roles, { days, votes: [vote('2018-11-06', ['LEE MARSH'])], limit: 5 })).toBe(
+      false,
+    );
+    // One of the winners of a district with several seats, or of a runoff.
+    expect(read(vote('2018-11-06', ['LEE MARSH', 'SAM ORTIZ']))).toBe(true);
+    expect(read(vote('2018-11-06', []), vote('2018-12-04', ['LEE MARSH']))).toBeNull();
+    expect(read(vote('2018-11-06', ['LEE MARSH']), vote('2018-12-04', ['SAM ORTIZ']))).toBe(true);
+    // Nothing of another district, of another chamber, of a vote with no winner, or from before the run.
+    expect(read(vote('2018-11-06', ['LEE MARSH'], '7'))).toBe(true);
+    expect(read({ ...vote('2018-11-06', ['LEE MARSH']), officeTypeId: 'state-senate' })).toBe(true);
+    expect(read(vote('2018-11-06', []))).toBe(true);
+    expect(read(vote('2016-11-08', ['LEE MARSH']))).toBe(true);
   });
 
   it('time in the chamber with no first day on file is not known to be short', () => {
@@ -460,12 +534,58 @@ describe("a legislator's terms", () => {
 });
 
 describe('the votes a person won', () => {
-  const SEAT = 'zz-state-house-district-7';
-  const sam = person('openstates:ocd-person/1', {
-    name: 'Sam Ortiz',
-    first_name: 'Sam',
-    last_name: 'Ortiz',
+  it('reads the votes kept by old numbers, and the results of later years by the office', () => {
+    const kept: SeatVoteRow = {
+      office_type_id: 'state-house',
+      district: '26',
+      election_date: '2018-11-06',
+      kind: 'general',
+      winners: ['LEE MARSH'],
+      source_url: 'https://example.test/returns',
+    };
+    const offices = [
+      office(SEAT, { office_type_id: 'state-house' }),
+      office(COUNCIL_2, { office_type_id: 'city-council' }),
+    ];
+    const read = seatVotesOf(
+      [kept],
+      [
+        // A result of a year with kept votes may be of a district that had another number.
+        result(SEAT, '2024-11-05', won(true)),
+        result(SEAT, '2026-11-03', won(true)),
+        result(SEAT, '2026-05-05', { ...won(true), kind: 'primary' }),
+        result(COUNCIL_2, '2026-11-03', won(true)),
+        result('zz-state-house-district-8', '2026-11-03', won(true)),
+      ],
+      offices,
+    );
+    expect(read).toEqual([
+      { officeTypeId: 'state-house', district: '26', day: '2018-11-06', winners: ['LEE MARSH'] },
+      { officeTypeId: 'state-house', district: '7', day: '2026-11-03', winners: ['SAM Q. ORTIZ'] },
+    ]);
   });
+
+  it('a last name written as one word is the same name', () => {
+    const seat = { officeTypeId: 'state-house', districts: ['16'], day: '2018-11-06' };
+    const votes = (winner: string) => [
+      { officeTypeId: 'state-house', district: '16', day: '2018-11-06', winners: [winner] },
+    ];
+    const tyler = person('openstates:ocd-person/2', {
+      name: 'Tyler Grey Wolf',
+      first_name: 'Tyler',
+      last_name: 'Grey Wolf',
+    });
+    expect(wonByAnother(votes('T GREYWOLF'))(tyler)(seat)).toBe(false);
+    expect(wonByAnother(votes('LEE MARSH'))(tyler)(seat)).toBe(true);
+    expect(wonByAnother(votes('LEE MARSH'))(undefined)(seat)).toBe(false);
+    expect(wonByAnother(votes('LEE MARSH'))(tyler)({ ...seat, districts: [] })).toBe(false);
+    // Every number the time is on file under has to have another winner.
+    expect(wonByAnother(votes('LEE MARSH'))(tyler)({ ...seat, districts: ['16', '8'] })).toBe(
+      false,
+    );
+  });
+
+  const SEAT = 'zz-state-house-district-7';
   const won = (winner: boolean) => ({
     candidates: [{ name: 'SAM Q. ORTIZ', party: null, votes: 1, winner }],
   });
@@ -482,7 +602,7 @@ describe('the votes a person won', () => {
       ],
       [office(SEAT, { office_type_id: 'state-house' })],
     );
-    expect(wins(sam)).toEqual([
+    expect(wins(SAM)).toEqual([
       { officeTypeId: 'state-house', day: '2022-11-08' },
       { officeTypeId: 'state-house', day: '2024-08-06' },
     ]);

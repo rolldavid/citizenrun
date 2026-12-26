@@ -42,10 +42,15 @@ export type RunSeat = {
 /** A holder's terms in the office: the unbroken run ending at the current term, and all of them. */
 export type TermHistory = {
   readonly consecutive: number;
-  /** The most that all of the time in the office can have been; null when a part of it has no first day. */
+  /**
+   * The most that all of the time in the office can have been by the end of the present term; null
+   * when a part of it has no first day.
+   */
   readonly lifetime: number | null;
   /** The first day of the unbroken run; null when not known. */
   readonly runStart: string | null;
+  /** The first day of any time that is counted; null when not known. */
+  readonly firstServed: string | null;
   /** How many of the run's counted terms are an ended role shorter than half a term. */
   readonly shortRoles: number;
   /** The seats of the run, first to last; empty where the history names no districts. */
@@ -62,6 +67,8 @@ export type HistoryHolder = {
   /** The office's term length, by which a role or record's days are counted in terms. */
   readonly termYears: number;
   readonly today: string;
+  /** The last day the present term can run to; `today` where it is not given. */
+  readonly termEnd?: string;
 };
 
 /** The histories as read: each null (or empty) when its file is not stored. */
@@ -131,7 +138,8 @@ function congressHistory(member: CongressMember): Counted | null {
     next = previous;
   }
   // Each entry is a term as the source counts it.
-  return { consecutive, lifetime, runStart: next.start, shortRoles: 0, seats: [] };
+  const firstServed = member.terms.map(({ start }) => start).sort(byteOrder)[0] ?? null;
+  return { consecutive, lifetime, runStart: next.start, firstServed, shortRoles: 0, seats: [] };
 }
 
 /** The types of the roles that hold an office of a chamber. */
@@ -157,11 +165,18 @@ function servedIn(person: LegislatorRoles, types: readonly string[], today: stri
     .sort((a, b) => byteOrder(a.from ?? '', b.from ?? '') || byteOrder(a.to, b.to));
 }
 
-/** The most terms the time can have been, however often it is on file; null when a first day is not. */
-function mostTerms(served: readonly Served[], termYears: number): number | null {
+/**
+ * The most terms the time can have been by the end of the present one, however often it is on file;
+ * null when a first day is not.
+ */
+function mostTerms(
+  served: readonly Served[],
+  { termYears, today, termEnd = today }: HistoryHolder,
+): number | null {
   const joined: { from: string; to: string }[] = [];
-  for (const { from, to } of served) {
+  for (const { from, to: until } of served) {
     if (from === null) return null;
+    const to = until === today && termEnd > today ? termEnd : until;
     const last = joined.at(-1);
     if (last !== undefined && dayNumber(from) - dayNumber(last.to) <= ROLE_GAP_DAYS) {
       if (to > last.to) last.to = to;
@@ -226,17 +241,16 @@ function openStatesHistory(person: LegislatorRoles, holder: HistoryHolder): Coun
   }
   const present = seats.at(-1);
   if (present !== undefined) present.until = null;
+  const counted = holder.bothChambers ? servedIn(person, LEGISLATIVE_ROLES, today) : own;
   const known = run.flatMap(({ from }) => (from === null ? [] : [from])).sort(byteOrder)[0];
   const byDays = termsIn(dayNumber(today) - dayNumber(known ?? today), termYears);
   return {
     // Of a time with no first day nothing says that it was a whole term.
     consecutive: byDays + (first === null ? 1 : 0),
     shortRoles: first === null ? 1 : 0,
-    lifetime: mostTerms(
-      holder.bothChambers ? servedIn(person, LEGISLATIVE_ROLES, today) : own,
-      termYears,
-    ),
+    lifetime: mostTerms(counted, holder),
     runStart: first,
+    firstServed: counted[0]?.from ?? null,
     seats,
   };
 }
@@ -250,8 +264,7 @@ type Span = { start: string; end: string; current: boolean };
 function legistarHistory(
   records: readonly StoredRecord[],
   personId: string,
-  termYears: number,
-  today: string,
+  { termYears, today, termEnd = today }: HistoryHolder,
 ): Counted | null {
   const own = records
     .filter(
@@ -282,12 +295,10 @@ function legistarHistory(
   const current = spans[at];
   if (current === undefined) return null;
   const count = (span: Span) => termsIn(dayNumber(span.end) - dayNumber(span.start), termYears);
-  const lifetime = spans
-    .slice(0, at + 1)
-    .reduce(
-      (sum, span) => sum + termsBegun(dayNumber(span.end) - dayNumber(span.start), termYears),
-      0,
-    );
+  const lifetime = spans.slice(0, at + 1).reduce((sum, span) => {
+    const end = span === current && termEnd > span.end ? termEnd : span.end;
+    return sum + termsBegun(dayNumber(end) - dayNumber(span.start), termYears);
+  }, 0);
   let consecutive = count(current);
   let shortRoles = 0;
   let first = current;
@@ -300,7 +311,8 @@ function legistarHistory(
     if (isShort(dayNumber(previous.end) - dayNumber(previous.start), termYears)) shortRoles += 1;
     first = previous;
   }
-  return { consecutive, lifetime, runStart: first.start, shortRoles, seats: [] };
+  const firstServed = spans[0]?.start ?? null;
+  return { consecutive, lifetime, runStart: first.start, firstServed, shortRoles, seats: [] };
 }
 
 /**
@@ -337,7 +349,7 @@ export function termHistory(holder: HistoryHolder, sources: HistorySources): Ter
     if (state === undefined || state.main_body_id === null || state.processed_at === null) {
       return null;
     }
-    const counted = legistarHistory(state.records, personId, holder.termYears, holder.today);
+    const counted = legistarHistory(state.records, personId, holder);
     return counted === null
       ? null
       : {
