@@ -92,7 +92,7 @@ import {
   sourceLine,
   staleDayOf,
 } from '@/ui/present';
-import type { EligibilityCheck, FieldProofBind, SourceEntry } from '@/ui/present';
+import type { EligibilityCheck, FieldProofBind, SheetSource, SourceEntry } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import type { HolderLine } from './present-holder-sources';
@@ -130,7 +130,7 @@ export type OfficeBlockId =
 
 /** What a block can open or move on the page. */
 export type OfficePageActions = {
-  openSources: (title: string, sources: readonly SourceEntry[]) => void;
+  openSources: (title: string, sources: readonly SheetSource[]) => void;
   /** Opens the page's one field proof sheet on the footing of a value (C-FieldProofSheet). */
   openProof: (proof: FieldProofProps) => void;
   /**
@@ -2647,16 +2647,13 @@ function whoCanRunFact(
     t,
   );
   const label = fieldLabel('eligibility', t);
-  const sources = checks.map((check, index): SourceEntry => {
+  const sources = checks.map((check, index): SheetSource => {
     const domain = sourceDomain(check.sourceUrl);
     return {
       id: `eligibility-${String(index + 1)}`,
       covers: eligibilityRequirement(check, t),
-      // No day of a check is sent for a rule: its line says how sure it is, or that it has no link.
-      line:
-        domain === null
-          ? noAddressWords(check.confidence !== 'low', t)
-          : confidenceWords(check.confidence, t),
+      // No day of a check is sent for a rule: its line says only that it has no link.
+      line: domain === null ? noAddressWords(check.confidence !== 'low', t) : null,
       confidence: check.confidence,
       quote: check.quote,
       url: domain === null ? null : check.sourceUrl,

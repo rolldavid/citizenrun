@@ -19,8 +19,8 @@ export type SourcesSheetProps = {
     id: string;
     /** What the source covers: "Pay". */
     covers: string;
-    /** The source line, as its caller worded it. */
-    line: string;
+    /** The source line, as its caller worded it; null where there is nothing to add to its confidence. */
+    line: string | null;
     confidence: 'high' | 'medium' | 'low';
     quote: string | null;
     url: string | null;
@@ -108,11 +108,13 @@ export function SourcesSheet({
             <Text role="label">{source.covers}</Text>
             <View style={PROOF}>
               <ConfidenceBadge kind="confidence" level={source.confidence} />
-              <View style={LINE}>
-                <Text role="meta" tone="secondary" selectable={true}>
-                  {source.line}
-                </Text>
-              </View>
+              {source.line === null ? null : (
+                <View style={LINE}>
+                  <Text role="meta" tone="secondary" selectable={true}>
+                    {source.line}
+                  </Text>
+                </View>
+              )}
             </View>
             {source.quote === null ? null : (
               <View style={PART}>

@@ -1532,7 +1532,9 @@ describe('the office in depth', () => {
     expect(entries).toHaveLength(5);
     expect(entries?.[0]).toMatchObject({
       covers: 'Also required: member of the state bar',
-      line: 'Medium confidence',
+      // The sheet draws the confidence itself, and nothing more is known of when it was read.
+      confidence: 'medium',
+      line: null,
       quote: 'The words of the law.',
       url: 'https://example.test/fixture-code',
     });
