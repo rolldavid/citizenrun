@@ -99,4 +99,21 @@ describe('encodeFile', () => {
       encodeFileAsync([office('zz-bad', { seats: 0 })], BOfficeSchema, 'offices'),
     ).rejects.toThrow(BundleRowInvalid);
   });
+
+  it('orders supplementary Unicode source_keys identically to UTF-8 byte order', async () => {
+    const rows = [
+      jurisdiction('census:\u{1f3db}'),
+      jurisdiction('census:\ue000'),
+      jurisdiction('census:é'),
+      jurisdiction('census:Z'),
+    ];
+    const sync = encodeFile(rows, BJurisdictionSchema, 'jurisdictions');
+    const streamed = await encodeFileAsync(rows, BJurisdictionSchema, 'jurisdictions');
+    expect(streamed.sha256).toBe(sync.sha256);
+    const keys = lines(streamed.bytes)
+      .filter((line) => line !== '')
+      .map((line) => (JSON.parse(line) as { source_key: string }).source_key);
+    // UTF-8 byte order: 'Z' (0x5a) < 'é' (0xc3) < U+E000 (0xee) < U+1F3DB (0xf0).
+    expect(keys).toEqual(['census:Z', 'census:é', 'census:\ue000', 'census:\u{1f3db}']);
+  });
 });

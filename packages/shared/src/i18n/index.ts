@@ -24,6 +24,11 @@ import { nudges } from './en/nudges.ts';
 import { record } from './en/record.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
+import { common as serverCommon } from './en/server/common.ts';
+import { notifications as serverNotifications } from './en/server/notifications.ts';
+import { office as serverOffice } from './en/server/office.ts';
+import { profile as serverProfile } from './en/server/profile.ts';
+import { withServerWords } from './server-words.ts';
 import { initI18n } from './create.ts';
 import type { I18nOptions } from './create.ts';
 
@@ -32,16 +37,16 @@ export { pluralCategory } from './format/plural-category.ts';
 
 export const RESOURCES = {
   en: {
-    common,
+    common: withServerWords(common, serverCommon),
     errors,
     native,
-    notifications,
+    notifications: withServerWords(notifications, serverNotifications),
     system,
     auth,
     onboarding,
     settings,
-    profile,
-    office,
+    profile: withServerWords(profile, serverProfile),
+    office: withServerWords(office, serverOffice),
     desks,
     feed,
     explore,

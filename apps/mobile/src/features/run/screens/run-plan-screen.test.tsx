@@ -1522,10 +1522,10 @@ describe('RunPlanScreenView', () => {
     fireEvent.click(screen.getByTestId('run.calendar-add'));
     expect(onAdd).toHaveBeenCalledTimes(1);
     const texts = onAdd.mock.calls[0]?.[0];
-    expect(Object.keys(texts?.byKind ?? {}).sort()).toEqual(
+    expect(Object.keys(texts?.byKey ?? {}).sort()).toEqual(
       ['deadline', 'election', 'opens', 'petition'].sort(),
     );
-    expect(texts?.byKind.deadline?.title).toBe(
+    expect(texts?.byKey.deadline?.title).toBe(
       'Filing deadline: Fixture County Treasurer, Wren County',
     );
     expect(toasts.shown).toEqual([]);

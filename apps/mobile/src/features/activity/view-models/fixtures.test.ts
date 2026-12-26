@@ -29,6 +29,7 @@ const READY = [
   activityFixtures.activityAccountNotices,
   activityFixtures.activityGovernmentEnds,
   activityFixtures.activityAlerts,
+  activityFixtures.activityOfficeNews,
   activityFixtures.activityReposts,
   activityFixtures.activityCandidates,
   activityFixtures.activityClaimSent,
@@ -57,6 +58,7 @@ describe('the activity fixtures', () => {
         'activityAccountNotices',
         'activityGovernmentEnds',
         'activityAlerts',
+        'activityOfficeNews',
         'activityReposts',
         'activityCandidates',
         'activityClaimSent',
@@ -183,6 +185,23 @@ describe('the activity fixtures', () => {
     for (const n of long) {
       expect('person' in n && n.person.name).toBe(LONG_TEXT.personName);
     }
+  });
+
+  it('draws certified results and new holders, which open the office page', () => {
+    const rows = dataOf(activityFixtures.activityOfficeNews).days.flatMap((day) => day.rows);
+    expect(rows.map((row) => row.notification.type)).toEqual([
+      'result_certified',
+      'holder_changed',
+      'result_certified',
+      'holder_changed',
+      'holder_changed',
+      'result_certified',
+      'holder_changed',
+    ]);
+    // The first two stand for many offices, and open the list of what the person follows.
+    const [results, holders, ...rest] = rows.map((row) => row.href);
+    expect([results, holders]).toEqual(['/profile?list=following', '/profile?list=following']);
+    expect(rest.every((href) => href?.startsWith('/office/'))).toBe(true);
   });
 
   it('draws the social rows of each new state', () => {

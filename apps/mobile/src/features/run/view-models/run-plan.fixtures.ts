@@ -83,6 +83,29 @@ function withDeclaration(
   return { ...BASE, declaration: { ...BASE_DECLARATION, ...changes }, ...rest };
 }
 
+function financeReport(
+  rule: string,
+  name: string,
+  dueOn: string,
+): RunPlan['financeReports'][number] {
+  return {
+    key: `${rule}-${dueOn.slice(0, 4)}`,
+    name,
+    dueOn,
+    periodStart: null,
+    periodEnd: null,
+    filedWith: 'state_agency',
+    agencyName: 'Fixture Finance Agency',
+    citation: 'Fixture Code 1-101',
+    sourceUrl: FIXTURE_RUN_SOURCE,
+    quote: null,
+    calendarSourceUrl: null,
+    calendarAgrees: null,
+    checkedAt: FIXTURE_RUN_CHECKED_AT,
+    confidence: 'medium',
+  };
+}
+
 /** Every dated step, the deadline, the petition and the calendar moved to `date`. */
 function closingOn(plan: RunPlan, date: string): RunPlan {
   const track = plan.track === null ? null : { ...plan.track, closesOn: date, petitionDue: date };
@@ -475,6 +498,32 @@ export const runPlanCalendarAdded = ready({
   ...BASE,
   calendar: { ...BASE.calendar, status: 'added', updates: false },
 }) satisfies RunPlanViewModel;
+
+/** The plan's own report dates among its dates, one of them disputed, and a day only expected. */
+export const runPlanReports = ready(
+  withPlan({
+    ...BASE_PLAN,
+    election:
+      BASE_PLAN.election === null
+        ? null
+        : {
+            ...BASE_PLAN.election,
+            electionDateMeta: {
+              ...fixtureRunProof(null, 'low'),
+              derived: { rule: 'result_cycle', inputCount: 2 },
+            },
+          },
+    financeReports: [
+      financeReport('zz_quarterly', 'Quarterly report', fixtureDate(24)),
+      {
+        ...financeReport('zz_pre_general', 'Pre-general report', fixtureDate(100)),
+        calendarSourceUrl: `${FIXTURE_RUN_SOURCE}/calendar`,
+        calendarAgrees: false,
+        confidence: 'low',
+      },
+    ],
+  }),
+) satisfies RunPlanViewModel;
 
 export const runPlanCalendarBlocked = ready({
   ...BASE,

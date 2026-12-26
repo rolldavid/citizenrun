@@ -24,6 +24,8 @@ const TABLE_ORDER = [
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
   'deadline_reminder',
   'deadline_changed',
   'claim_decision',
@@ -153,8 +155,14 @@ describe('resolveNotificationSetting', () => {
     expect(resolveNotificationSetting('garbage', 'account_notice', 'email')).toBe(true);
   });
 
-  it('registrations, votes and new money push by default and have no email', () => {
-    for (const type of ['new_registration', 'new_vote', 'new_money'] as const) {
+  it('news of offices pushes by default and has no email', () => {
+    for (const type of [
+      'new_registration',
+      'new_vote',
+      'new_money',
+      'result_certified',
+      'holder_changed',
+    ] as const) {
       expect(NOTIFICATION_SETTING_DEFAULTS[type], type).toEqual({ push: true, email: null });
       expect(resolveNotificationSetting({}, type, 'push'), type).toBe(true);
       expect(resolveNotificationSetting({}, type, 'email'), type).toBe(false);
@@ -194,6 +202,7 @@ describe('resolveNotificationSetting', () => {
 
 describe('an account that chose before the switch was there', () => {
   const later = ['new_registration', 'new_vote', 'new_money'] as const;
+  const latest = ['result_certified', 'holder_changed'] as const;
   const pushes = (stored: unknown) =>
     later.map((t) => resolveNotificationSetting(stored, t, 'push'));
 
@@ -206,6 +215,19 @@ describe('an account that chose before the switch was there', () => {
       true,
       false,
     ]);
+  });
+
+  it('gets no results and no new holders with news of offices off, and each has its own switch', () => {
+    for (const type of latest) {
+      expect(resolveNotificationSetting({ new_filing: { push: false } }, type, 'push')).toBe(false);
+      expect(resolveNotificationSetting({}, type, 'push')).toBe(true);
+    }
+    const off = applyNotificationSettingsUpdate(
+      {},
+      { items: [{ type: 'result_certified', push: false }] },
+    );
+    expect(off).toEqual({ result_certified: { push: false } });
+    expect(resolveNotificationSetting(off, 'holder_changed', 'push')).toBe(true);
   });
 
   it('another change leaves the stored form as it is', () => {
@@ -249,6 +271,8 @@ describe('an account that chose before the switch was there', () => {
       new_filing: { push: false },
       new_vote: { push: true },
       new_money: { push: true },
+      result_certified: { push: true },
+      holder_changed: { push: true },
     });
     expect(pushes(officesOff)).toEqual([false, true, true]);
     const officesOn = applyNotificationSettingsUpdate(

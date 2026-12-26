@@ -113,7 +113,7 @@ describe('SettingsNotificationsScreenView', () => {
       ).toEqual(['Notifications']);
       if (vm.status === 'ready') {
         expect(groupsOf(root), name).toEqual(['This device', 'Push and email']);
-        expect(within(root).getAllByRole('switch'), name).toHaveLength(12);
+        expect(within(root).getAllByRole('switch'), name).toHaveLength(14);
       }
     }
   });
@@ -203,7 +203,7 @@ describe('SettingsNotificationsScreenView', () => {
     expect(root.textContent).not.toContain(ON);
     expect(root.textContent).not.toContain(OFF);
     // The switches are the account's, so they are there on the web too.
-    expect(within(root).getAllByRole('switch')).toHaveLength(12);
+    expect(within(root).getAllByRole('switch')).toHaveLength(14);
   });
 
   it('a failed save shows a toast', () => {
@@ -249,7 +249,7 @@ describe('SettingsNotificationsScreenView', () => {
     });
     expect(stale.textContent).toContain('No connection. This may be out of date.');
     const switches = within(stale).getAllByRole('switch');
-    expect(switches).toHaveLength(12);
+    expect(switches).toHaveLength(14);
     for (const item of switches) {
       expect(isDisabled(item), item.getAttribute('data-testid') ?? '').toBe(true);
       fireEvent.click(item);

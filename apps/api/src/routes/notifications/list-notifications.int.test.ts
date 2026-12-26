@@ -12,10 +12,12 @@ import {
   followRow,
   governmentEndsRow,
   helpOfferRow,
+  holderChangedRow,
   insertNotificationRows,
   likeRow,
   newFilingRow,
   notifications,
+  officeholders,
   offices,
   people,
   posts,
@@ -23,6 +25,8 @@ import {
   replyRow,
   reportOutcomeRow,
   repostRow,
+  resultCertifiedRow,
+  results as resultsTable,
   tagRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
@@ -34,11 +38,13 @@ import {
   insertElection,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertPost,
   insertPostMedia,
   insertRateCounter,
   insertRepost,
+  insertResult,
   insertUser,
 } from '@citizenrun/db/testing';
 import {
@@ -548,6 +554,182 @@ describe('GET /v1/notifications', () => {
       const later = await page(viewer.auth);
       expect(ofType([...later.pinned, ...later.items], 'government_ends')).toEqual([]);
     }
+  });
+
+  it('results and a new holder carry their day and source, and go with what they rest on', async () => {
+    const viewer = await user();
+    const seat = await office({ title: 'Fixture Clerk' });
+    const result = await insertResult(db(), {
+      officeId: seat.id,
+      electionDate: '2027-01-12',
+      certified: true,
+      totalVotes: 1234,
+      sourceUrl: 'https://results.example.test/2027',
+    });
+    const before = await insertPerson(db(), { name: 'Fixture Before' });
+    const after = await insertPerson(db(), { name: 'Fixture After' });
+    const proof = { source_url: 'https://council.example.test/members' };
+    const since = utcDate(dayAt(6));
+    const held = await insertOfficeholder(db(), {
+      officeId: seat.id,
+      personId: after.id,
+      since,
+      fieldMeta: { since: proof },
+    });
+    await write(
+      viewer.id,
+      resultCertifiedRow({ officeId: seat.id, electionDate: '2027-01-12', bundleId: newId() }),
+      dayAt(2),
+    );
+    await write(
+      viewer.id,
+      holderChangedRow({
+        officeId: seat.id,
+        personId: before.id,
+        since,
+        moreCount: 2,
+        bundleId: newId(),
+      }),
+      dayAt(1),
+    );
+    const shown = async () => (await page(viewer.auth)).items;
+    const unread = async () => {
+      const me = await testApp.request.get('/v1/me', { auth: viewer.auth });
+      return MeSchema.parse(await me.json()).unreadNotifications;
+    };
+    // Nobody of that name holds the office: the row of the person before is not listed.
+    const [results, ...none] = await shown();
+    expect(none).toEqual([]);
+    expect(results).toMatchObject({
+      type: 'result_certified',
+      office: { id: seat.id, title: 'Fixture Clerk' },
+      electionDate: '2027-01-12',
+      officeCount: 1,
+      sourceUrl: 'https://results.example.test/2027',
+    });
+    expect(JSON.stringify(results)).not.toContain('1234');
+    expect(await unread()).toBe(1);
+    // Merged into the one who holds it: listed under that person, with the day as it stands now.
+    await db().update(people).set({ mergedInto: after.id }).where(eq(people.id, before.id));
+    expect((await shown())[0]).toMatchObject({
+      type: 'holder_changed',
+      person: { id: after.id },
+      since,
+      moreCount: 2,
+      officeCount: 1,
+      sourceUrl: proof.source_url,
+    });
+    expect(await unread()).toBe(2);
+    // A first day corrected to years ago: there was no new holder.
+    await db()
+      .update(officeholders)
+      .set({ since: '2020-01-01' })
+      .where(eq(officeholders.id, held.id));
+    expect((await shown()).map((view) => view.type)).toEqual(['result_certified']);
+    // The result taken back.
+    await db().update(resultsTable).set({ certified: false }).where(eq(resultsTable.id, result.id));
+    expect(await shown()).toEqual([]);
+    expect(await unread()).toBe(0);
+  });
+
+  it('a row for many offices counts and names those whose news still stands', async () => {
+    const viewer = await user();
+    const day = '2027-01-12';
+    const since = utcDate(dayAt(6));
+    const seats = [await office({ title: 'Clerk A' }), await office({ title: 'Clerk B' })];
+    seats.push(await office({ title: 'Clerk C' }));
+    const found: { office: string; result: string; person: string }[] = [];
+    for (const [n, seat] of seats.entries()) {
+      const result = await insertResult(db(), {
+        officeId: seat.id,
+        electionDate: day,
+        certified: true,
+        sourceUrl: `https://results.example.test/${String(n)}`,
+      });
+      const person = await insertPerson(db(), { name: `Fixture Holder ${'ABC'.charAt(n)}` });
+      await insertOfficeholder(db(), {
+        officeId: seat.id,
+        personId: person.id,
+        since,
+        fieldMeta: { since: { source_url: `https://council.example.test/${String(n)}` } },
+      });
+      found.push({ office: seat.id, result: result.id, person: person.id });
+    }
+    const [a, b, c] = found;
+    if (a === undefined || b === undefined || c === undefined) throw new Error('No scene.');
+    await write(
+      viewer.id,
+      resultCertifiedRow({
+        officeId: a.office,
+        electionDate: day,
+        bundleId: newId(),
+        summary: { office_count: 3, keys: found.map((one) => `${one.office}:${day}`) },
+      }),
+      dayAt(2),
+    );
+    await write(
+      viewer.id,
+      holderChangedRow({
+        officeId: a.office,
+        personId: a.person,
+        since,
+        moreCount: 2,
+        bundleId: newId(),
+        summary: {
+          office_count: 3,
+          keys: found.map((one) => `${one.office}:${one.person}:${since}`),
+        },
+      }),
+      dayAt(1),
+    );
+    const shown = async () => (await page(viewer.auth)).items;
+    const unread = async () => {
+      const me = await testApp.request.get('/v1/me', { auth: viewer.auth });
+      return MeSchema.parse(await me.json()).unreadNotifications;
+    };
+    expect(await shown()).toMatchObject([
+      { type: 'holder_changed', office: { title: 'Clerk A' }, officeCount: 3, moreCount: 2 },
+      { type: 'result_certified', office: { title: 'Clerk A' }, officeCount: 3 },
+    ]);
+
+    // The newest result is taken back, and the person named first is taken down.
+    await db().update(resultsTable).set({ certified: false }).where(eq(resultsTable.id, a.result));
+    await db().update(people).set({ rosterOnly: true }).where(eq(people.id, a.person));
+    expect(await shown()).toMatchObject([
+      { office: { title: 'Clerk B' }, person: { id: b.person }, officeCount: 2, moreCount: 0 },
+      { office: { title: 'Clerk B' }, officeCount: 2 },
+    ]);
+    expect(await unread()).toBe(2);
+
+    // One office is left: the row is told as its own.
+    await db()
+      .update(offices)
+      .set({ retiredAt: dayAt(1) })
+      .where(eq(offices.id, b.office));
+    expect(await shown()).toMatchObject([
+      {
+        office: { title: 'Clerk C' },
+        person: { id: c.person },
+        since,
+        officeCount: 1,
+        moreCount: 0,
+        sourceUrl: 'https://council.example.test/2',
+      },
+      {
+        office: { title: 'Clerk C' },
+        electionDate: day,
+        officeCount: 1,
+        sourceUrl: 'https://results.example.test/2',
+      },
+    ]);
+
+    // None is left.
+    await db()
+      .update(offices)
+      .set({ retiredAt: dayAt(1) })
+      .where(eq(offices.id, c.office));
+    expect(await shown()).toEqual([]);
+    expect(await unread()).toBe(0);
   });
 
   it('the export notice', async () => {

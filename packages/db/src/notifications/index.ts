@@ -11,6 +11,7 @@ export {
   DeadlineReminderTargetSchema,
   FollowTargetSchema,
   HelpOfferTargetSchema,
+  HolderChangedTargetSchema,
   NewFilingTargetSchema,
   NewMoneyTargetSchema,
   NewRegistrationTargetSchema,
@@ -20,6 +21,7 @@ export {
   REMINDER_THRESHOLDS,
   ReplyTargetSchema,
   ReportOutcomeTargetSchema,
+  ResultCertifiedTargetSchema,
   RepostTargetSchema,
   TARGET_SCHEMAS,
   accountNoticeRow,
@@ -32,6 +34,7 @@ export {
   deadlineReminderRow,
   followRow,
   helpOfferRow,
+  holderChangedRow,
   likeRow,
   newFilingRow,
   newMoneyRow,
@@ -41,6 +44,7 @@ export {
   replyRow,
   reportOutcomeRow,
   repostRow,
+  resultCertifiedRow,
   tagRow,
   targetSchemaFor,
 } from './storage.ts';
@@ -57,10 +61,12 @@ export type {
   DeadlineReminderTarget,
   FollowTarget,
   HelpOfferTarget,
+  HolderChangedTarget,
   NewFilingTarget,
   NewMoneyTarget,
   NewRegistrationTarget,
   NewVoteTarget,
+  NewsSummary,
   NotificationRowInput,
   PostTarget,
   PublicDeclarationTarget,
@@ -68,7 +74,10 @@ export type {
   ReplyTarget,
   ReportOutcomeTarget,
   RepostTarget,
+  ResultCertifiedTarget,
   StoredNotificationType,
 } from './storage.ts';
 export { NOTIFICATION_INSERT_MAX, insertNotificationRows } from './insert.ts';
 export type { NotificationInsert } from './insert.ts';
+export { readStandingNews } from './standing-news.ts';
+export type { StandingNews } from './standing-news.ts';

@@ -734,7 +734,7 @@ describe('J-account.export', () => {
       expect.objectContaining({ isPublic: false, ballotLine: 'independent' }),
     );
     expect(text).not.toContain(kind.run.otherDeclarationId);
-    expect(file.account.notificationSettings.items).toHaveLength(19);
+    expect(file.account.notificationSettings.items).toHaveLength(21);
   });
 
   it('raises the export notice once', async () => {

@@ -7,7 +7,7 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 
-import { calendarEventsOf } from './calendar-events';
+import { calendarEventKey, calendarEventsOf } from './calendar-events';
 
 const CHECKED_AT = '2026-11-09T12:00:00.000Z';
 const SOURCE = 'https://example.test/elections';
@@ -196,5 +196,56 @@ describe('calendarEventsOf', () => {
       const events = calendarEventsOf({ ...BASE, track: { ...TRACK, closesOn: '2027-01-01' } });
       expect(events.find((event) => event.kind === 'deadline')?.date).toBe('2027-01-01');
     });
+  });
+
+  it('the reports follow the four dates, under a key that holds no due date', () => {
+    const report = {
+      key: 'zz_pre_general-general-2027',
+      name: 'Pre-general report',
+      dueOn: '2027-02-18',
+      periodStart: null,
+      periodEnd: null,
+      filedWith: 'state_agency',
+      agencyName: null,
+      citation: 'Fixture Code 1-101',
+      sourceUrl: `${SOURCE}/reports`,
+      quote: null,
+      calendarSourceUrl: null,
+      calendarAgrees: false,
+      checkedAt: CHECKED_AT,
+      confidence: 'low',
+    } satisfies RunPlan['financeReports'][number];
+    const events = calendarEventsOf({ ...BASE, financeReports: [report] });
+    expect(events).toHaveLength(5);
+    expect(events[4]).toEqual({
+      kind: 'report',
+      date: '2027-02-18',
+      closesTime: null,
+      timezone: null,
+      sourceUrl: `${SOURCE}/reports`,
+      report: { key: report.key, name: 'Pre-general report', disputed: true },
+    });
+    expect(events.map(calendarEventKey)).toEqual([
+      'opens',
+      'deadline',
+      'petition',
+      'election',
+      'report-zz_pre_general-general-2027',
+    ]);
+    // A plan kept on the device from before the key existed gives no report event.
+    const { key: _key, ...old } = report;
+    const kept = { ...BASE, financeReports: [old] } as unknown as RunPlan;
+    expect(calendarEventsOf(kept)).toHaveLength(4);
+  });
+
+  it('an election day that was worked out is only expected', () => {
+    const expected = (electionDateMeta: FieldMeta | null) =>
+      calendarEventsOf({ ...BASE, election: { ...ELECTION, electionDateMeta } })[3]?.expected;
+    expect(expected(ELECTION.electionDateMeta)).toBeUndefined();
+    expect(expected({ ...ELECTION.electionDateMeta, confidence: 'low' })).toBe(true);
+    expect(
+      expected({ ...ELECTION.electionDateMeta, derived: { rule: 'result_cycle', inputCount: 1 } }),
+    ).toBe(true);
+    expect(expected(null)).toBeUndefined();
   });
 });

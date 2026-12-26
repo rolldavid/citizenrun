@@ -157,10 +157,28 @@ const VIEWS: {
     timezone: 'America/Chicago',
     sourceUrl: 'https://laws.example.test/fixture/2027-12',
   },
+  result_certified: {
+    ...COMMON,
+    type: 'result_certified',
+    office: OFFICE,
+    electionDate: '2027-01-12',
+    officeCount: 1,
+    sourceUrl: 'https://results.example.test/fixture/2027',
+  },
+  holder_changed: {
+    ...COMMON,
+    type: 'holder_changed',
+    office: OFFICE,
+    person: personSummaryFixture,
+    since: '2027-01-18',
+    moreCount: 0,
+    officeCount: 1,
+    sourceUrl: 'https://council.example.test/members',
+  },
 };
 
 describe('NotificationView', () => {
-  it('the stored types are the twenty, in order', () => {
+  it('the stored types are the twenty-two, in order', () => {
     expect(NotificationTypeSchema.options).toEqual([
       'like',
       'comment',
@@ -182,6 +200,8 @@ describe('NotificationView', () => {
       'new_vote',
       'new_money',
       'government_ends',
+      'result_certified',
+      'holder_changed',
     ]);
   });
 
@@ -192,7 +212,7 @@ describe('NotificationView', () => {
     for (const view of Object.values(VIEWS)) {
       expect(NotificationViewSchema.parse(view), view.type).toEqual(view);
     }
-    expect(NotificationViewSchema.options).toHaveLength(19);
+    expect(NotificationViewSchema.options).toHaveLength(21);
     expect(
       NotificationViewSchema.safeParse({
         ...COMMON,
@@ -311,6 +331,25 @@ describe('NotificationView', () => {
     expect(NotificationViewSchema.safeParse({ ...ends, timezone: null }).success).toBe(true);
     expect(NotificationViewSchema.safeParse({ ...ends, endsOn: null }).success).toBe(false);
     expect(NotificationViewSchema.safeParse({ ...ends, sourceUrl: null }).success).toBe(false);
+  });
+
+  it('results carry the day of the election and no count of votes', () => {
+    const result = VIEWS.result_certified;
+    expect(NotificationViewSchema.safeParse({ ...result, sourceUrl: null }).success).toBe(true);
+    expect(NotificationViewSchema.safeParse({ ...result, electionDate: null }).success).toBe(false);
+    expect(Object.keys(NotificationViewSchema.parse({ ...result, votes: 120 }))).not.toContain(
+      'votes',
+    );
+  });
+
+  it('a new holder is one person, with how many more took the office', () => {
+    const holder = VIEWS.holder_changed;
+    expect(
+      NotificationViewSchema.safeParse({ ...holder, since: null, sourceUrl: null }).success,
+    ).toBe(true);
+    expect(NotificationViewSchema.safeParse({ ...holder, moreCount: 2 }).success).toBe(true);
+    expect(NotificationViewSchema.safeParse({ ...holder, moreCount: -1 }).success).toBe(false);
+    expect(NotificationViewSchema.safeParse({ ...holder, person: null }).success).toBe(false);
   });
 
   it('actors are at most three', () => {

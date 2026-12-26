@@ -1,3 +1,4 @@
+import { LIMITS } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -79,7 +80,12 @@ export function CalendarFeedBlock({
   if (data.enabled) {
     return (
       <>
-        <Text role="body">{t('settings:calendar.on')}</Text>
+        <Text role="body">
+          {t('settings:calendar.on', { count: LIMITS.calendarFollowedOffices })}
+        </Text>
+        <View style={NOTICE}>
+          <Notice kind="info" text={t('settings:calendar.thirdParty')} />
+        </View>
         <View style={ACTIONS}>
           <Button
             variant="secondary"
@@ -104,7 +110,9 @@ export function CalendarFeedBlock({
 
   return (
     <>
-      <Text role="body">{t('settings:calendar.body')}</Text>
+      <Text role="body">
+        {t('settings:calendar.body', { count: LIMITS.calendarFollowedOffices })}
+      </Text>
       <View style={NOTICE}>
         <Notice kind="info" text={t('settings:calendar.thirdParty')} />
       </View>

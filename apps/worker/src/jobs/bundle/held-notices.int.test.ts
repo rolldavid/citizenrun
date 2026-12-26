@@ -20,6 +20,7 @@ import {
   civicId,
   electionKey,
   filingTrackKey,
+  officeholderKey,
   stateJurisdictionKey,
 } from '@citizenrun/shared';
 import type { BFiling, JobPayload } from '@citizenrun/shared';
@@ -66,9 +67,12 @@ function copyOf(
   return structuredClone(found);
 }
 
-/** The ZZ fixture bundle with a second state, ZY: one county seat whose filing window is open. */
-function twoStates(): FixtureRows {
-  const files = zzBundle({ today: TODAY });
+/**
+ * The ZZ fixture bundle with a second state, ZY: one county seat whose filing window is open. With
+ * `results` each office of ZZ has a certified result of an earlier election.
+ */
+function twoStates(results = 0): FixtureRows {
+  const files = zzBundle({ today: TODAY, results });
   const state = copyOf(files.jurisdictions, 'kind', 'state');
   const seat = copyOf(files.offices, 'source_key', ZZ_SEAT);
   const election = copyOf(files.elections, 'source_key', electionOf(ZZ_SEAT));
@@ -93,6 +97,78 @@ function twoStates(): FixtureRows {
     opens_on: datePlus(TODAY, -10),
     closes_on: datePlus(TODAY, 30),
   });
+  return files;
+}
+
+const VOTED_ON = datePlus(TODAY, -31);
+const TOOK_OFFICE = datePlus(TODAY, -4);
+
+/** A page of the members that stated `quote` when it was read on the test's day. */
+function proofOf(quote: string) {
+  return {
+    source_url: 'https://example.test/fixture-members',
+    quote,
+    confidence: 'medium' as const,
+    checked_at: `${TODAY}T01:00:00.000Z`,
+  };
+}
+
+/** The two states with a holder of ZZ_SEAT whose term ends on the day the next one takes office. */
+function beforeElection(): FixtureRows {
+  const files = twoStates(1);
+  files.people = (files.people ?? []).map((person, i) => ({
+    ...person,
+    first_name: `Fixture${String.fromCharCode(65 + i)}`,
+    last_name: `Holder${String.fromCharCode(65 + i)}`,
+  }));
+  files.officeholders = (files.officeholders ?? []).map((holder) =>
+    holder.office_key === ZZ_SEAT
+      ? {
+          ...holder,
+          term_end: TOOK_OFFICE,
+          field_meta: { term_end: proofOf('The term ends on January 11, 2027.') },
+        }
+      : holder,
+  );
+  return files;
+}
+
+/** The same after an election: ZZ_SEAT has a certified result and a new holder. */
+function afterElection(): FixtureRows {
+  const files = beforeElection();
+  const [result] = files.results ?? [];
+  const [person] = files.people ?? [];
+  if (result === undefined || person === undefined) {
+    throw new Error('The fixture bundle has no result or person.');
+  }
+  files.results?.push({
+    ...result,
+    source_key: electionKey(ZZ_SEAT, VOTED_ON, 'general', null),
+    office_key: ZZ_SEAT,
+    election_date: VOTED_ON,
+  });
+  const key = `${String(person.source_key)}-next`;
+  files.people?.push({
+    ...person,
+    source_key: key,
+    slug: 'fixture-newcomer',
+    name: 'Fixture Newcomer',
+    first_name: 'Newly',
+    last_name: 'Chosen',
+    origin: { created_by: 'bundle', key, datasets: ['census-gus'] },
+  });
+  files.officeholders = (files.officeholders ?? []).map((holder) =>
+    holder.office_key === ZZ_SEAT
+      ? {
+          ...holder,
+          source_key: officeholderKey(ZZ_SEAT, key, null),
+          person_key: key,
+          since: TOOK_OFFICE,
+          term_end: null,
+          field_meta: { since: proofOf('Took office on January 11, 2027.') },
+        }
+      : holder,
+  );
   return files;
 }
 
@@ -198,6 +274,10 @@ async function runNotices(at: number): Promise<string[]> {
     .sort();
 }
 
+function eventOf(job: { data: unknown }): string {
+  return (job.data as { event: string }).event;
+}
+
 /** Every stored row as recipient, type and candidacy. */
 async function told(): Promise<string[]> {
   const rows = await db.execute<{ line: string }>(
@@ -207,9 +287,12 @@ async function told(): Promise<string[]> {
   return rows.map((row) => row.line).sort();
 }
 
-/** The held bundle: ZZ's closing date moved, one new filing in each state, and who hears of it. */
-async function heldBundle() {
-  await loadBase();
+/**
+ * The held bundle: ZZ's closing date moved, one new filing in each state, and who hears of it.
+ * `base` is live before it; the held one is made from `next`.
+ */
+async function heldBundle(base = twoStates(), next = twoStates()) {
+  await loadBase(base);
   const officeId = (seat: string) => civicId('offices', seat);
   const runner = await insertUser(db);
   await insertDeclaration(db, {
@@ -229,7 +312,7 @@ async function heldBundle() {
   const zzFollower = await followerOf(ZZ_SEAT);
   const zyFollower = await followerOf(ZY_SEAT);
 
-  const files = twoStates();
+  const files = next;
   const track = files.filing_tracks?.find((row) => row.election_key === electionOf(ZZ_SEAT));
   if (track === undefined) {
     throw new Error('No such track.');
@@ -279,14 +362,16 @@ async function live(held: { zz: string; zy: string }) {
   return row;
 }
 
-async function loadBase(): Promise<void> {
-  const bundleId = await publish(0, twoStates());
-  const loaded = await runJob(
-    bundleLoad,
-    { bundleId, mode: 'new' },
-    { clock: new FakeClock(new Date(START)) },
-  );
+async function loadBase(files: FixtureRows): Promise<void> {
+  const bundleId = await publish(0, files);
+  const clock = new FakeClock(new Date(START));
+  const loaded = await runJob(bundleLoad, { bundleId, mode: 'new' }, { clock });
   expect(loaded.outcome, String(loaded.error)).toBe('completed');
+  // Its results bring a match of their own, which the next load waits for.
+  for (const job of await peekQueue('filings.match')) {
+    const matched = await runJob(filingsMatch, job.data as JobPayload<'filings.match'>, { clock });
+    expect(matched.outcome, String(matched.error)).toBe('completed');
+  }
   expect(await statusOf(bundleId)).toBe('loaded');
 }
 
@@ -312,8 +397,17 @@ describe('the notices of a bundle its filings match holds', () => {
     const held = await heldBundle();
     const heldAt = START + 24 * HOUR;
     // The changed date of ZZ and the filing of ZY, the state that matched.
-    expect(await runNotices(heldAt + HOUR / 2)).toEqual(['deadline_changed', 'new_candidacy']);
-    expect(await runNotices(heldAt + 30 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await runNotices(heldAt + HOUR / 2)).toEqual([
+      'deadline_changed',
+      'new_candidacy',
+      'office_news', // the look of the base, the first load: it tells nothing and is done
+      'office_news', // the look of the held bundle, which waits with it
+    ]);
+    expect(await runNotices(heldAt + 30 * HOUR)).toEqual([
+      'deadline_changed',
+      'new_candidacy',
+      'office_news',
+    ]);
     expect(await told()).toEqual([]);
 
     // The approval: the row back to loading, the load again, then the match without its hold.
@@ -321,11 +415,13 @@ describe('the notices of a bundle its filings match holds', () => {
     await settle(held.bundleId, 'loading');
     await loadAndMatch(held.bundleId, 'approved', approvedAt);
     expect(await statusOf(held.bundleId)).toBe('loaded');
-    // The two still waiting and the filing of ZZ; nothing is raised a second time.
+    // The three still waiting and the filing of ZZ; no notice is raised a second time.
     expect(await runNotices(approvedAt + HOUR / 2)).toEqual([
       'deadline_changed',
       'new_candidacy',
       'new_candidacy',
+      'office_news', // the look that waited
+      'office_news', // the look of the approved load, which every load starts with
     ]);
     expect(await told()).toEqual(everyone(held));
     expect(await runNotices(approvedAt + HOUR)).toEqual([]);
@@ -357,6 +453,9 @@ describe('the notices of a bundle its filings match holds', () => {
         'deadline_changed',
         'new_candidacy',
         'new_candidacy',
+        'office_news', // the look that waited with the held bundle
+        'office_news', // the look of the newer load
+        'office_news', // the look of its approved load
       ]);
       expect(await told()).toEqual(everyone(held));
       expect(await runNotices(newerAt + 4 * HOUR)).toEqual([]);
@@ -386,7 +485,11 @@ describe('the notices of a bundle its filings match holds', () => {
     await runNotices(heldAt + HOUR / 2);
     expect(await live(held)).toEqual(written(held));
     await settle(held.bundleId, 'rejected');
-    expect(await runNotices(heldAt + 30 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await runNotices(heldAt + 30 * HOUR)).toEqual([
+      'deadline_changed',
+      'new_candidacy',
+      'office_news', // the look of the rejected bundle still waits: its rows are in place
+    ]);
     expect(await told()).toEqual([]);
     expect(await live(held)).toEqual(written(held));
 
@@ -412,7 +515,11 @@ describe('the notices of a bundle its filings match holds', () => {
           where name = 'notify.event' and data ->> 'bundleId' = ${newerId}`,
     );
     // The rejected one's own notices: the filing goes out, the date that was put back does not.
-    expect(await runNotices(newerAt + 2 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await runNotices(newerAt + 2 * HOUR)).toEqual([
+      'deadline_changed',
+      'new_candidacy',
+      'office_news', // the look finds no result and no new holder
+    ]);
     expect(await told()).toEqual([`${held.zyFollower} new_filing ${held.zy}`]);
     expect(await peekQueue('notify.event')).toEqual([]);
   });
@@ -423,11 +530,87 @@ describe('the notices of a bundle its filings match holds', () => {
     await runNotices(heldAt);
     await settle(held.bundleId, 'rejected');
     await runNotices(heldAt + 7 * 24 * HOUR - HOUR);
-    expect(await peekQueue('notify.event')).toHaveLength(2);
+    // The changed date, the filing of the matched state and the look for news of offices.
+    expect((await peekQueue('notify.event')).map(eventOf).sort()).toEqual([
+      'deadline_changed',
+      'new_candidacy',
+      'office_news',
+    ]);
     await runNotices(heldAt + 7 * 24 * HOUR);
     expect(await peekQueue('notify.event')).toEqual([]);
     expect(await told()).toEqual([]);
     expect(await live(held)).toEqual(written(held));
+  });
+});
+
+// The held bundle also certifies the results of an election and seats its winner. Its one look for
+// such news waits with it; the looks of the base, of the approval and of the newer load add nothing.
+describe('the results and the new holder of a bundle its filings match holds', () => {
+  const HELD_AT = START + 24 * HOUR;
+  const withNews = (held: Awaited<ReturnType<typeof heldBundle>>): string[] =>
+    [
+      ...everyone(held),
+      `${held.zzFollower} result_certified`,
+      `${held.zzFollower} holder_changed`,
+    ].sort();
+
+  /** The bundle, held, with the looks and notices of its first half hour run: nobody is told. */
+  async function heldWithNews() {
+    const held = await heldBundle(beforeElection(), afterElection());
+    await runNotices(HELD_AT + HOUR / 2);
+    await runNotices(HELD_AT + 12 * HOUR);
+    expect(await told()).toEqual([]);
+    return held;
+  }
+
+  it('are told once when an admin approves it', async () => {
+    const held = await heldWithNews();
+    await settle(held.bundleId, 'loading');
+    await loadAndMatch(held.bundleId, 'approved', HELD_AT + 30 * HOUR);
+    await runNotices(HELD_AT + 31 * HOUR);
+    expect(await told()).toEqual(withNews(held));
+    expect(await runNotices(HELD_AT + 32 * HOUR)).toEqual([]);
+  });
+
+  it.each(['held', 'rejected'] as const)(
+    'are told once when it stays %s and a newer one with the same rows loads',
+    async (status) => {
+      const held = await heldWithNews();
+      if (status === 'rejected') {
+        await settle(held.bundleId, 'rejected');
+        await runNotices(HELD_AT + 20 * HOUR);
+        expect(await told()).toEqual([]);
+      }
+      await newerBundle(held.changed, HELD_AT + 24 * HOUR);
+      await runNotices(HELD_AT + 27 * HOUR);
+      expect(await told()).toEqual(withNews(held));
+      expect(await runNotices(HELD_AT + 28 * HOUR)).toEqual([]);
+    },
+  );
+
+  it('are not told when it is rejected and the newer one takes them back', async () => {
+    const held = await heldWithNews();
+    await settle(held.bundleId, 'rejected');
+    // The changed date and the filings stand. The old holder is back, and the result, which no load
+    // removes, is not certified.
+    const files = beforeElection();
+    files.results = (held.changed.results ?? []).map((row) =>
+      row.election_date === VOTED_ON ? { ...row, certified: false } : row,
+    );
+    files.filing_tracks = held.changed.filing_tracks ?? [];
+    files.filings = held.changed.filings;
+    await newerBundle(files, HELD_AT + 24 * HOUR);
+    await runNotices(HELD_AT + 27 * HOUR);
+    expect(await told()).toEqual(everyone(held));
+    expect(await runNotices(HELD_AT + 28 * HOUR)).toEqual([]);
+  });
+
+  it('are not told when it is rejected and no newer one loads within 7 days', async () => {
+    const held = await heldWithNews();
+    await settle(held.bundleId, 'rejected');
+    await runNotices(HELD_AT + 7 * 24 * HOUR + HOUR);
+    expect(await told()).toEqual([]);
+    expect(await peekQueue('notify.event')).toEqual([]);
   });
 });
 

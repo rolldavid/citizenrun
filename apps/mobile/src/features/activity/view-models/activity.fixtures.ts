@@ -547,6 +547,55 @@ const ALERT_ITEMS: NotificationView[] = [
   ].map(longRow),
 ];
 
+function resultCertified(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  officeCount = 1,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'result_certified',
+    office: REPRESENTATIVE,
+    electionDate: fixtureDate(-30),
+    officeCount,
+    sourceUrl: 'https://results.example.test/fixture',
+  };
+}
+
+function holderChanged(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  moreCount: number,
+  officeCount = 1,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'holder_changed',
+    office: moreCount === 0 ? TREASURER : SCHOOL_BOARD,
+    person: LEE,
+    since: fixtureDate(-4),
+    moreCount,
+    officeCount,
+    sourceUrl: 'https://council.example.test/fixture',
+  };
+}
+
+// Certified results and new holders of followed offices: unread today, one row each for many
+// offices, and each at its longest.
+const OFFICE_NEWS_ITEMS: NotificationView[] = [
+  resultCertified(265, fixtureInstant(0, '11:30'), false, 12),
+  holderChanged(266, fixtureInstant(0, '11:15'), true, 0, 7),
+  resultCertified(260, fixtureInstant(0, '11:00'), false),
+  holderChanged(261, fixtureInstant(0, '10:30'), false, 0),
+  holderChanged(262, fixtureInstant(0, '10:00'), true, 2),
+  ...[
+    resultCertified(263, fixtureInstant(-1, '11:00'), true),
+    holderChanged(264, fixtureInstant(-1, '10:00'), true, 2),
+  ].map(longRow),
+];
+
 const REMINDER_ITEMS: NotificationView[] = [
   reminder(20, fixtureInstant(0, '09:00'), {
     office: TREASURER,
@@ -608,6 +657,7 @@ function longRow(n: NotificationView): NotificationView {
     case 'deadline_reminder':
     case 'deadline_changed':
     case 'government_ends':
+    case 'result_certified':
       return { ...row, office: longOffice(row.office) };
     case 'new_vote':
       return {
@@ -620,6 +670,7 @@ function longRow(n: NotificationView): NotificationView {
     case 'claim_prompt':
     case 'new_registration':
     case 'new_money':
+    case 'holder_changed':
       return {
         ...row,
         office: longOffice(row.office),
@@ -801,6 +852,8 @@ export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies Activ
 export const activityAccountNotices = ready(page(ACCOUNT_NOTICE_ITEMS)) satisfies ActivityViewModel;
 
 export const activityAlerts = ready(page(ALERT_ITEMS)) satisfies ActivityViewModel;
+
+export const activityOfficeNews = ready(page(OFFICE_NEWS_ITEMS)) satisfies ActivityViewModel;
 
 export const activityGovernmentEnds = ready(
   page(GOVERNMENT_ENDS_ITEMS, GOVERNMENT_ENDS_PINNED),
