@@ -151,7 +151,7 @@ export type TxDistrictPendingObservation = {
   readonly name: string;
   readonly surname: string;
   readonly readOn: string;
-  readonly vacant?: boolean;
+  readonly vacant?: boolean | undefined;
 };
 
 const PendingObservationSchema = z.strictObject({
@@ -258,9 +258,9 @@ export function txDistrictTermStartForElection(electionDate: string): string | n
 export type ReconcileTexasDistrictInput = {
   readonly html: string;
   readonly today: string;
-  readonly previous?: readonly DirectoryRow[];
-  readonly pending?: ReadonlyMap<string, TxDistrictPendingObservation>;
-  readonly canvass?: ReadonlyMap<string, TxDistrictCanvassWinner>;
+  readonly previous?: readonly DirectoryRow[] | undefined;
+  readonly pending?: ReadonlyMap<string, TxDistrictPendingObservation> | undefined;
+  readonly canvass?: ReadonlyMap<string, TxDistrictCanvassWinner> | undefined;
 };
 
 export type ReconcileTexasDistrictResult = {

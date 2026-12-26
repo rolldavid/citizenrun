@@ -61,11 +61,15 @@ async function seedStageFile(
   stage: StageId,
   state: string,
   name: string,
-  rows: readonly unknown[],
+  rows: readonly Readonly<Record<string, unknown>>[],
 ): Promise<void> {
   const bytes = encodeNdjsonGz(rows);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
-  await bucket.putBytes(bucketKeys.stageOut(stage, state, `${name}.ndjson.gz`), bytes);
+  await bucket.putBytes(
+    bucketKeys.stageOut(stage, state, `${name}.ndjson.gz`),
+    bytes,
+    'application/gzip',
+  );
   await bucket.putJson(
     bucketKeys.stageOut(stage, state, '_meta.json'),
     {
@@ -614,6 +618,7 @@ describe('Louisiana judicial register handover and Act 243 section rules', () =>
     await bucket.putBytes(
       'pipeline-state/results/LA/2026-11-03.json.gz',
       gzipSync(Buffer.from(JSON.stringify(talliesPayload), 'utf8')),
+      'application/gzip',
     );
 
     // Store archived la-sos candidate inquiry CSV from November 2026 with Division A Unopposed.

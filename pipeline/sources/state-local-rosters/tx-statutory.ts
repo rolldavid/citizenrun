@@ -56,7 +56,7 @@ export type TxStatutoryPendingObservation = {
   readonly seat: string;
   readonly name: string;
   readonly readOn: string;
-  readonly vacant?: boolean;
+  readonly vacant?: boolean | undefined;
 };
 
 const StatutoryPendingSchema = z.strictObject({
@@ -91,8 +91,8 @@ type LiveStatutorySeat =
 export type ReconcileTexasStatutoryInput = {
   readonly html: string;
   readonly today: string;
-  readonly previous?: readonly DirectoryRow[];
-  readonly pending?: ReadonlyMap<string, TxStatutoryPendingObservation>;
+  readonly previous?: readonly DirectoryRow[] | undefined;
+  readonly pending?: ReadonlyMap<string, TxStatutoryPendingObservation> | undefined;
 };
 
 export type ReconcileTexasStatutoryResult = {
