@@ -133,6 +133,8 @@ export type Assembled = {
   readonly assets: readonly AssetRow[];
   /** The elector contests of the nation's two offices with their results (B-elector_contests). */
   readonly electorContests: readonly BElectorContest[];
+  /** The nation's own rows of the people it leaves to a state's row, by key. */
+  readonly nationPeople: ReadonlyMap<string, BPerson>;
 };
 
 /** The coverage counters of the nation (PIPE-coverage-stats, `US`). */
@@ -803,12 +805,16 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
   // The nation (D-943) after the states, under `US`: its geometry is a file of its own, and a
   // person a state already carries (a holder who also sits in Congress) keeps that state's row.
   let electorContests: BElectorContest[] = [];
+  const nationPeople = new Map<string, BPerson>();
   const nation = inputs.nation ?? null;
   if (nation !== null) {
     const built = assembleState(nation, activity);
     const statePeople = new Set(
       states.flatMap((state) => state.rows.people.map((person) => person.source_key)),
     );
+    for (const person of built.state.rows.people) {
+      if (statePeople.has(person.source_key)) nationPeople.set(person.source_key, person);
+    }
     const merged = mergeElectorContests(nation.electorContests, nation.electorResults.rows);
     electorContests = merged.rows;
     const counts: ElectorCounts = {
@@ -832,6 +838,7 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
   }
   return {
     electorContests,
+    nationPeople,
     states,
     givenNameAliases: [...inputs.givenNameAliases],
     powerPhrases: (inputs.powerPhrases ?? []).map((row) => ({

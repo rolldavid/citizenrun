@@ -218,20 +218,42 @@ describe('publishFilingsBundle', () => {
     expect(await keys(older, 'pipeline-state/')).toEqual([]);
   });
 
-  it('a personal-data row refuses the bundle', async () => {
+  it('a personal-data row is left out, its source is not written as full, and the others are', async () => {
     const bucket = await bucketWithLoader(3);
     const { log, lines } = captureLogger();
     const result = await publishFilingsBundle(
       filingsRunContext({ bucket, now: NOW, log }),
-      [source('ZZ', 'zz-alpha', ['Alpha One', 'Fixture 123 Main Street'])],
+      [
+        source('ZZ', 'zz-alpha', ['Alpha One', 'Fixture 123 Main Street']),
+        source('ZY', 'zy-beta', ['Beta One']),
+      ],
       R3,
     );
-    expect(result).toEqual({ status: 'refused', reason: 'personal_data' });
-    expect(await published(bucket)).toEqual([]);
-    expect(await keys(bucket, 'pipeline-state/')).toEqual([]);
-    const raw = lines.map((line) => line.raw).join('\n');
-    expect(raw).toContain('filings.publish_refused');
-    expect(raw).not.toContain('Main Street');
+    expect(result.status).toBe('published');
+    const written = await fileRows(bucket, VERSION);
+    expect(written.map((row) => row.raw.name).sort()).toEqual(['Alpha One', 'Beta One']);
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(
+      manifest?.filing_sources.map((entry) => [entry.source, entry.snapshot, entry.rows]),
+    ).toEqual([
+      ['zy-beta', 'full', 1],
+      ['zz-alpha', 'none', 1],
+    ]);
+    expect(manifest?.checks).toContainEqual({
+      name: 'rows_cut',
+      passed: true,
+      detail: 'filings row with personal data: 1',
+    });
+    expect(manifest?.checks).toContainEqual({
+      name: 'filing_sources_incomplete',
+      passed: true,
+      detail: 'zz-alpha ZZ days=1',
+    });
+    expect(JSON.stringify(manifest)).not.toContain('Main Street');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('Main Street');
   });
 
   it('a row whose election day does not exist is left out, and its source is not written as full', async () => {

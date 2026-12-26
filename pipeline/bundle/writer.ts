@@ -62,7 +62,7 @@ import {
 import type { BundleWithhold } from '../lib/data-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { filterContactPoints } from '../contacts/filter.ts';
-import { readPublished, writePublished } from '../filings/state-files.ts';
+import { readPublished, rowsSha256, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
@@ -119,6 +119,7 @@ import {
   evaluateFallbackPolicy,
   readAcceptedEdition,
   readFallbackHistory,
+  soundAcceptedRows,
   writeFallbackHistory,
 } from './fallback.ts';
 import type { StateFallbackHistory } from './fallback.ts';
@@ -127,6 +128,7 @@ import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
+import { incompleteSources } from './incomplete-sources.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
@@ -147,8 +149,9 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows } from './row-hold.ts';
-import { rowCutsCheck } from './row-repair.ts';
+import { holdInvalidStateRows, settleDropped } from './row-hold.ts';
+import type { DroppedKeys, HeldRow } from './row-hold.ts';
+import { addCuts, rowCutsCheck } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
 import { soundRows } from './row-values.ts';
 
@@ -878,7 +881,13 @@ export async function runBundle(
     opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
   const reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
   const withoutOffice = new Map<string, number>();
-  const states = assembled.states.map((state) => {
+  const logHeld = (rows: readonly HeldRow[]) => {
+    for (const { file, state, source_key, rule } of rows) {
+      ctx.log.warn('bundle.row_held', { file, state, source_key, rule });
+    }
+  };
+  const dropped: DroppedKeys[] = [];
+  const held = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
     const reportNotices = reports?.notices.get(state.state) ?? [];
@@ -923,24 +932,25 @@ export async function runBundle(
       candidateRows,
       state.rows,
       noticed.heldRows,
+      state.state === inputs.nation?.state ? undefined : assembled.nationPeople,
     );
-    for (const held of validated.heldRows) {
-      ctx.log.warn('bundle.row_held', {
-        file: held.file,
-        state: held.state,
-        source_key: held.source_key,
-        rule: held.rule,
-      });
-    }
+    dropped.push(validated.dropped);
+    logHeld(validated.heldRows);
     if (validated.heldRows.length > 0) {
       counts['rows_held'] = (counts['rows_held'] ?? 0) + validated.heldRows.length;
     }
-    for (const [name, count] of validated.cuts) cuts.set(name, (cuts.get(name) ?? 0) + count);
+    addCuts(cuts, validated.cuts);
     for (const file of validated.exceededFiles) {
       addStateFailure(state.state, `rows_held_exceeded:${file}:${state.state}`);
     }
     return { state: state.state, rows: validated.rows, counts };
   });
+  // What one of them left out, another may still name.
+  const settled = settleDropped(
+    held.map((state) => state.rows),
+    dropped,
+  );
+  const states = held.map((state, at) => ({ ...state, rows: settled[at] ?? state.rows }));
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
   const electorContests = keepElectorContests(
@@ -994,7 +1004,14 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
-    rows = applyStateFallbacks(rows, loaded.edition.rows, failedSet);
+    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows);
+    logHeld(accepted.heldRows);
+    addCuts(cuts, accepted.cuts);
+    const [spliced] = settleDropped(
+      [applyStateFallbacks(rows, accepted.rows, failedSet)],
+      accepted.dropped,
+    );
+    rows = spliced ?? rows;
     for (const state of failedSet) {
       const geom = loaded.edition.geometry.get(state);
       if (geom !== undefined) geometryByState.set(state, geom);
@@ -1002,7 +1019,11 @@ export async function runBundle(
     if (withFilings) {
       filingRows = [
         ...filingRows.filter((row) => !failedSet.has(row.state)),
-        ...loaded.edition.filings.filter((row) => failedSet.has(row.state)),
+        ...soundRows(
+          'filings',
+          loaded.edition.filings.filter((row) => failedSet.has(row.state)),
+          cuts,
+        ),
       ];
     }
     // Keep photo asset metadata for fallback people whose photos came from the accepted edition.
@@ -1076,6 +1097,24 @@ export async function runBundle(
     });
     emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
   }
+  // The photos of the people in the edition, and no other: a photo may have been taken from its person.
+  const photos = new Set(rows.people.map((person) => person.photo?.asset));
+  bundleAssets = bundleAssets.filter(({ path }) => photos.has(`../../${path}`) || photos.has(path));
+  // The rows of a state that fell back are older than its list: they prove nothing gone (D-1140).
+  const filingRowsOf = (of: { readonly source: string; readonly state: string }) =>
+    filingRows.filter((row) => row.source === of.source && row.state === of.state);
+  const filingSources = carried.map(({ snapshot, rows: own, listed }) => {
+    const fellBack = fallenBackStates.has(snapshot.state);
+    return {
+      source: snapshot.source,
+      state: snapshot.state,
+      snapshot: fellBack || own.length < listed ? ('none' as const) : ('full' as const),
+      fetched_at: snapshot.fetched_at,
+      rows: fellBack ? filingRowsOf(snapshot).length : own.length,
+    };
+  });
+  const incomplete = await incompleteSources(ctx, filingSources);
+  checks.push(...incomplete.checks);
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(
     rows.forms,
@@ -1592,13 +1631,7 @@ export async function runBundle(
       ].sort((a, b) => byteOrder(a.path, b.path)),
       datasets: unionDatasets(stageMetas(inputs)),
       checks,
-      filing_sources: carried.map((source) => ({
-        source: source.snapshot.source,
-        state: source.snapshot.state,
-        snapshot: source.rows.length === source.listed ? ('full' as const) : ('none' as const),
-        fetched_at: source.snapshot.fetched_at,
-        rows: source.rows.length,
-      })),
+      filing_sources: filingSources,
       two_source_fields: twoSourceFields(rows),
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
@@ -1646,16 +1679,22 @@ export async function runBundle(
       if (carried.length > 0) {
         const published: PublishedFile = { ...(await readPublished(ctx.bucket)) };
         for (const source of carried) {
+          // Of a state that fell back the edition carries the older list: by its digest the next
+          // filings run sees that the newer one, whose rows are counted here, is still to publish.
+          const fellBack = fallenBackStates.has(source.snapshot.state);
           published[source.snapshot.source] = {
             state: source.snapshot.state,
             rows: source.listed,
-            rows_sha256: source.snapshot.rows_sha256,
+            rows_sha256: fellBack
+              ? rowsSha256(filingRowsOf(source.snapshot))
+              : source.snapshot.rows_sha256,
             version: fullVersion,
             published_at: fullPointer.published_at,
           };
         }
         await writePublished(ctx.bucket, published);
       }
+      await incomplete.save();
       if (fallenBackStates.size > 0 || Object.keys(fallbackHistory.states).length > 0) {
         await writeFallbackHistory(ctx.bucket, nextFallbackHistory);
       }

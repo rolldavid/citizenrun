@@ -62,6 +62,10 @@ import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { AssetRow } from './inputs.ts';
 import type { LoadStatusResult } from './load-status.ts';
+import { holdInvalidStateRows } from './row-hold.ts';
+import type { DroppedKeys, HeldRow } from './row-hold.ts';
+import { addCuts } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
 
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
 export const MAX_FALLBACK_STATES = 10;
@@ -353,6 +357,51 @@ export function splitEditionByState(
   }
 
   return byTable;
+}
+
+/**
+ * The rows of `failedStates` in the accepted edition, repaired and scanned as fresh rows are, with what
+ * refers to a row left out gone: an older writer may have let through what the loader now refuses. A
+ * person left out keeps the seat by the row `fresh` has of the same person.
+ */
+export function soundAcceptedRows(
+  accepted: AssembledRows,
+  failedStates: ReadonlySet<string>,
+  fresh: AssembledRows,
+): {
+  readonly rows: AssembledRows;
+  readonly heldRows: readonly HeldRow[];
+  readonly dropped: readonly DroppedKeys[];
+  readonly cuts: RowCuts;
+} {
+  const split = splitEditionByState(accepted);
+  const freshPeople = new Map(fresh.people.map((person) => [person.source_key, person]));
+  const cuts: RowCuts = new Map();
+  const heldRows: HeldRow[] = [];
+  const dropped: DroppedKeys[] = [];
+  const byTable = new Map<StateTableName, Map<string, KeyedRow>>();
+  for (const state of [...failedStates].sort(byteOrder)) {
+    const own = emptyRows();
+    for (const table of STATE_TABLES) {
+      (own as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
+    }
+    const held = holdInvalidStateRows(state, own, emptyRows(), [], freshPeople);
+    heldRows.push(...held.heldRows);
+    dropped.push(held.dropped);
+    addCuts(cuts, held.cuts);
+    for (const table of STATE_TABLES) {
+      const rows = byTable.get(table) ?? new Map<string, KeyedRow>();
+      byTable.set(table, rows);
+      for (const row of (held.rows[table] ?? []) as readonly KeyedRow[]) {
+        rows.set(row.source_key, row);
+      }
+    }
+  }
+  const rows = emptyRows();
+  for (const [table, list] of byTable) {
+    (rows as Record<string, unknown>)[table] = [...list.values()];
+  }
+  return { rows, heldRows, dropped, cuts };
 }
 
 /**

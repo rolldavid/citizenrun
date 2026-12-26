@@ -19,9 +19,10 @@ import type { PublishedFile } from '../filings/state-files.ts';
 import { sha256Hex } from './files.ts';
 import { filingsArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { addCut, rowCutsCheck } from './row-repair.ts';
+import { incompleteSources } from './incomplete-sources.ts';
+import { rowCutsCheck } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
-import { withRealValues } from './row-values.ts';
+import { soundRows } from './row-values.ts';
 
 export type FilingsBundleSource = {
   readonly source: string;
@@ -111,10 +112,11 @@ export async function writeFilingsArtifact(
 
 /**
  * Publishes one filings-only bundle with every source given, each its complete current list
- * (`snapshot: 'full'`). Refuses, writing nothing, when there is no source, below the revision
- * that carries filings, when the deployed loader is missing or older, or when a row looks like
- * personal data. Throws FilingsBundleGitShaError outside a git checkout. With `artifactDir` a
- * published bundle's promotion artifact is written after it.
+ * (`snapshot: 'full'`); a row that looks like personal data or whose election day does not exist is
+ * left out, and its source is then `'none'` (D-1140). Refuses, writing nothing, when there is no
+ * source, below the revision that carries filings, or when the deployed loader is missing or older.
+ * Throws FilingsBundleGitShaError outside a git checkout. With `artifactDir` a published bundle's
+ * promotion artifact is written after it.
  */
 export async function publishFilingsBundle(
   ctx: RunContext,
@@ -137,21 +139,21 @@ export async function publishFilingsBundle(
   if (loader.kind === 'missing') return refuse('loader_missing');
   if (loader.kind === 'too_old') return refuse('loader_too_old');
 
-  // A row whose election day does not exist is left out, and its source is then written as not read
-  // in full, so nothing is inferred from what it lacks (D-328).
+  // A row whose election day does not exist, or that holds personal data, is left out, and its source
+  // is then written as not read in full, so nothing is inferred from what it lacks (D-328).
   const cuts: RowCuts = new Map();
   const real = new Map(
     sources.map((source) => [
       source,
-      source.rows.flatMap((row) => {
-        const kept = withRealValues('filings', BFilingSchema.parse(row), cuts);
-        if (kept === null) addCut(cuts, 'filings', 'row whose day does not exist');
-        return kept === null ? [] : [kept];
-      }),
+      soundRows(
+        'filings',
+        source.rows.map((row) => BFilingSchema.parse(row)),
+        cuts,
+      ),
     ]),
   );
   const all = [...real.values()].flat();
-  // The count only: a matched value is never logged (D-084).
+  // Nothing is left for this to find: it stands behind the scan above. No value is logged (D-084).
   if (all.some(filingRowLooksPersonal)) return refuse('personal_data');
   if (cuts.size > 0) ctx.log.warn('filings.rows_cut', { cuts: Object.fromEntries(cuts) });
 
@@ -165,6 +167,17 @@ export async function publishFilingsBundle(
   const ordered = [...sources].sort(
     (a, b) => byteOrder(a.source, b.source) || byteOrder(a.state, b.state),
   );
+  const filingSources = ordered.map((source) => {
+    const written = real.get(source)?.length ?? 0;
+    return {
+      source: source.source,
+      state: source.state,
+      snapshot: written === source.rows.length ? ('full' as const) : ('none' as const),
+      fetched_at: source.fetchedAt,
+      rows: written,
+    };
+  });
+  const incomplete = await incompleteSources(ctx, filingSources);
   const manifest: BundleManifest = BundleManifestSchema.parse({
     format: 'citizenrun-bundle',
     kind: 'filings',
@@ -191,17 +204,9 @@ export async function publishFilingsBundle(
     checks: [
       { name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` },
       ...(cuts.size > 0 ? [rowCutsCheck(cuts)] : []),
+      ...incomplete.checks,
     ],
-    filing_sources: ordered.map((source) => {
-      const written = real.get(source)?.length ?? 0;
-      return {
-        source: source.source,
-        state: source.state,
-        snapshot: written === source.rows.length ? 'full' : 'none',
-        fetched_at: source.fetchedAt,
-        rows: written,
-      };
-    }),
+    filing_sources: filingSources,
     two_source_fields: 0,
     coverage_path: null,
     attribution_path: null,
@@ -248,6 +253,7 @@ export async function publishFilingsBundle(
       published_at: publishedAt,
     };
   }
+  await incomplete.save();
   await writePublished(ctx.bucket, published);
 
   const counts: Record<string, number> = {};
