@@ -114,7 +114,7 @@ export function parseOpenStatesPullsPage(jsonText: string): OpenStatesPullMeta[]
 export function classifyPullFile(file: {
   readonly filename: string;
   readonly status: string;
-  readonly previous_filename?: string;
+  readonly previous_filename?: string | undefined;
 }): { readonly state: string; readonly kind: PullChangeKind } | null {
   const curLeg = LEGISLATURE_FILE.exec(file.filename);
   const curRet = RETIRED_FILE.exec(file.filename);
