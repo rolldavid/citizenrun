@@ -2024,4 +2024,402 @@ describe('derived holders', () => {
       value: 'republican',
     });
   });
+
+  describe('Indiana statutory holdover on January 1 turnover', () => {
+    const JAN_1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+    it('keeps a sitting Indiana township trustee and county council member on 2 January 2027 and past day 60 when nobody won in 2026 (including when absent from the 2026 file)', () => {
+      const IN_TRUSTEE = 'in-adams-township-trustee-allen';
+      const IN_COUNTY_COUNCIL = 'in-harrison-county-council-district-1';
+      const IN_REPLACED_TRUSTEE = 'in-cedar-creek-township-trustee-allen';
+      const IN_TIED_CLERK = 'in-shipshewana-town-clerk-treasurer';
+
+      const offices = [
+        office(IN_TRUSTEE, { office_type_id: 'township-officer', seats: 1, term_years: 4 }),
+        office(IN_COUNTY_COUNCIL, {
+          office_type_id: 'county-commission',
+          seats: 1,
+          term_years: 4,
+        }),
+        office(IN_REPLACED_TRUSTEE, {
+          office_type_id: 'township-officer',
+          seats: 1,
+          term_years: 4,
+        }),
+        office(IN_TIED_CLERK, { office_type_id: 'city-officer', seats: 1, term_years: 4 }),
+      ];
+      const termStarts = new Map<string, TermStartRule>(offices.map((o) => [o.slug, JAN_1]));
+
+      const results = [
+        // 2022 winners whose 4-year terms end 2027-01-01.
+        result(IN_TRUSTEE, '2022-11-08', {
+          candidates: [{ name: 'Pat Morgan', party: 'republican', votes: 810, winner: true }],
+        }),
+        result(IN_COUNTY_COUNCIL, '2022-11-08', {
+          candidates: [{ name: 'Robin Vance', party: 'republican', votes: 2400, winner: true }],
+        }),
+        result(IN_REPLACED_TRUSTEE, '2022-11-08', {
+          candidates: [{ name: 'Sam Porter', party: 'republican', votes: 950, winner: true }],
+        }),
+        result(IN_TIED_CLERK, '2022-11-08', {
+          candidates: [{ name: 'Dana Ellis', party: 'republican', votes: 310, winner: true }],
+        }),
+        // 2026 certified results:
+        // - IN_TRUSTEE is absent from the 2026 results file altogether (nobody ran).
+        // - IN_COUNTY_COUNCIL appears with 0 candidates (nobody filed / nobody won).
+        result(IN_COUNTY_COUNCIL, '2026-11-03', {
+          candidates: [],
+        }),
+        // - IN_REPLACED_TRUSTEE has a certified replacement winner who takes office 2027-01-01.
+        result(IN_REPLACED_TRUSTEE, '2026-11-03', {
+          candidates: [{ name: 'Jordan Lee', party: 'republican', votes: 1120, winner: true }],
+        }),
+        // - IN_TIED_CLERK ended in an exact tie with no winner declared.
+        result(IN_TIED_CLERK, '2026-11-03', {
+          candidates: [
+            { name: 'Dana Ellis', party: 'republican', votes: 185, winner: false },
+            { name: 'Casey Webb', party: 'democratic', votes: 185, winner: false },
+          ],
+        }),
+      ];
+
+      for (const today of ['2027-01-02', '2027-03-15']) {
+        const out = deriveHolders(
+          input({
+            today,
+            state: 'IN',
+            offices,
+            termStarts,
+            results,
+          }),
+        );
+        const byOffice = new Map(out.officeholders.map((h) => [h.office_key, h]));
+        const personByKey = new Map(out.people.map((p) => [p.source_key, p]));
+
+        // Absent-from-2026-file trustee keeps sitting member (not emptied).
+        const trusteeHolder = byOffice.get(IN_TRUSTEE);
+        expect(personByKey.get(trusteeHolder?.person_key ?? '')?.name).toBe('Pat Morgan');
+        expect(trusteeHolder?.term_ended_on).toBe('2027-01-01');
+        expect(trusteeHolder?.field_meta['term_ended_on']?.rule_citation).toContain(
+          'IC 3-13-10-6.5',
+        );
+
+        // Zero-candidate county council seat keeps sitting member (not emptied on Jan 1).
+        const councilHolder = byOffice.get(IN_COUNTY_COUNCIL);
+        expect(personByKey.get(councilHolder?.person_key ?? '')?.name).toBe('Robin Vance');
+        expect(councilHolder?.term_ended_on).toBe('2027-01-01');
+        expect(councilHolder?.field_meta['term_ended_on']?.rule_citation).toContain('IC 36-2-3-3');
+
+        // Tied town clerk-treasurer keeps sitting member until successor qualifies.
+        const clerkHolder = byOffice.get(IN_TIED_CLERK);
+        expect(personByKey.get(clerkHolder?.person_key ?? '')?.name).toBe('Dana Ellis');
+        expect(clerkHolder?.term_ended_on).toBe('2027-01-01');
+        expect(clerkHolder?.field_meta['term_ended_on']?.rule_citation).toContain('IC 3-13-9-5.6');
+
+        // Certified replacement seats the new winner cleanly with no term_ended_on.
+        const replacedHolder = byOffice.get(IN_REPLACED_TRUSTEE);
+        expect(personByKey.get(replacedHolder?.person_key ?? '')?.name).toBe('Jordan Lee');
+        expect(replacedHolder?.since).toBe('2027-01-01');
+        expect(replacedHolder?.term_end).toBe('2031-01-01');
+        expect(replacedHolder?.term_ended_on).toBeUndefined();
+
+        expect(out.counts['derived_holders']).toBe(4);
+        expect(out.counts['derived_statutory_holdover']).toBe(3);
+      }
+    });
+
+    it('keeps unambiguous holdovers on multi-seat Indiana township boards without duplicating a re-elected member or guessing when ambiguous', () => {
+      const UNCONTESTED_BOARD = 'in-perry-township-board-allen';
+      const PARTIAL_REELECT_BOARD = 'in-wayne-township-board-allen';
+      const PARTIAL_AMBIGUOUS_BOARD = 'in-jackson-township-board-allen';
+
+      const offices = [
+        office(UNCONTESTED_BOARD, { office_type_id: 'township-board', seats: 3, term_years: 4 }),
+        office(PARTIAL_REELECT_BOARD, {
+          office_type_id: 'township-board',
+          seats: 3,
+          term_years: 4,
+        }),
+        office(PARTIAL_AMBIGUOUS_BOARD, {
+          office_type_id: 'township-board',
+          seats: 3,
+          term_years: 4,
+        }),
+      ];
+      const termStarts = new Map<string, TermStartRule>(offices.map((o) => [o.slug, JAN_1]));
+
+      const results = [
+        // 3 incumbents elected in 2022 on each board.
+        result(UNCONTESTED_BOARD, '2022-11-08', {
+          candidates: [
+            { name: 'Alice Brown', party: null, votes: 400, winner: true },
+            { name: 'Bob Green', party: null, votes: 380, winner: true },
+            { name: 'Carol White', party: null, votes: 360, winner: true },
+          ],
+        }),
+        result(PARTIAL_REELECT_BOARD, '2022-11-08', {
+          candidates: [
+            { name: 'Alice Brown', party: null, votes: 400, winner: true },
+            { name: 'Bob Green', party: null, votes: 380, winner: true },
+            { name: 'Carol White', party: null, votes: 360, winner: true },
+          ],
+        }),
+        result(PARTIAL_AMBIGUOUS_BOARD, '2022-11-08', {
+          candidates: [
+            { name: 'Alice Brown', party: null, votes: 400, winner: true },
+            { name: 'Bob Green', party: null, votes: 380, winner: true },
+            { name: 'Carol White', party: null, votes: 360, winner: true },
+          ],
+        }),
+        // 2026: UNCONTESTED_BOARD is absent from the file completely.
+        // PARTIAL_REELECT_BOARD: only Alice Brown ran and was re-elected (2 open seats, 2 remaining incumbents).
+        result(PARTIAL_REELECT_BOARD, '2026-11-03', {
+          candidates: [{ name: 'Alice Brown', party: null, votes: 510, winner: true }],
+        }),
+        // PARTIAL_AMBIGUOUS_BOARD: 1 challenger won, leaving 3 incumbents for 2 seats -> cannot guess which 2 stay.
+        result(PARTIAL_AMBIGUOUS_BOARD, '2026-11-03', {
+          candidates: [{ name: 'Dana Challenger', party: null, votes: 520, winner: true }],
+        }),
+      ];
+
+      const out = deriveHolders(
+        input({
+          today: '2027-03-15',
+          state: 'IN',
+          offices,
+          termStarts,
+          results,
+        }),
+      );
+      const personByKey = new Map(out.people.map((p) => [p.source_key, p]));
+      const namesFor = (slug: string) =>
+        out.officeholders
+          .filter((h) => h.office_key === slug)
+          .map((h) => personByKey.get(h.person_key)?.name)
+          .sort();
+
+      // Absent 3-seat board keeps all 3 sitting members.
+      expect(namesFor(UNCONTESTED_BOARD)).toEqual(['Alice Brown', 'Bob Green', 'Carol White']);
+
+      // Re-elected Alice sits in the new term (no duplicate seat), while Bob and Carol hold over.
+      expect(namesFor(PARTIAL_REELECT_BOARD)).toEqual(['Alice Brown', 'Bob Green', 'Carol White']);
+      const partialRows = out.officeholders.filter((h) => h.office_key === PARTIAL_REELECT_BOARD);
+      expect(partialRows).toHaveLength(3);
+      const aliceRow = partialRows.find(
+        (h) => personByKey.get(h.person_key)?.name === 'Alice Brown',
+      );
+      expect(aliceRow?.since).toBe('2027-01-01');
+      expect(aliceRow?.term_ended_on).toBeUndefined();
+      const holdoverRows = partialRows.filter(
+        (h) => personByKey.get(h.person_key)?.name !== 'Alice Brown',
+      );
+      expect(holdoverRows.every((h) => h.term_ended_on === '2027-01-01')).toBe(true);
+
+      // Ambiguous board seats only the certified challenger rather than guessing 2 of 3 incumbents.
+      expect(namesFor(PARTIAL_AMBIGUOUS_BOARD)).toEqual(['Dana Challenger']);
+    });
+
+    it('never applies statutory holdover when 2026 results are unloaded, only federal results loaded, uncertified contested, or have an unmarked vote leader', () => {
+      const IN_TRUSTEE = 'in-monroe-township-trustee-allen';
+      const IN_US_HOUSE = 'in-us-house-district-3';
+      const IN_OTHER_TRUSTEE = 'in-cedar-creek-township-trustee-allen';
+      const trusteeOffice = office(IN_TRUSTEE, {
+        office_type_id: 'township-officer',
+        seats: 1,
+        term_years: 4,
+      });
+      const win2022 = result(IN_TRUSTEE, '2022-11-08', {
+        candidates: [{ name: 'Pat Morgan', party: null, votes: 700, winner: true }],
+      });
+      const termStarts = new Map([[IN_TRUSTEE, JAN_1]]);
+
+      // (a) No 2026 results loaded at all -> statutory holdover does NOT apply; expires past day 60.
+      const unloadedJan2 = deriveHolders(
+        input({
+          today: '2027-01-02',
+          state: 'IN',
+          offices: [trusteeOffice],
+          termStarts,
+          results: [win2022],
+        }),
+      );
+      expect(unloadedJan2.counts['derived_statutory_holdover']).toBeUndefined();
+      expect(
+        unloadedJan2.officeholders[0]?.field_meta['term_ended_on']?.rule_citation,
+      ).toBeUndefined();
+
+      const unloadedMar15 = deriveHolders(
+        input({
+          today: '2027-03-15',
+          state: 'IN',
+          offices: [trusteeOffice],
+          termStarts,
+          results: [win2022],
+        }),
+      );
+      expect(unloadedMar15.officeholders).toEqual([]);
+      expect(unloadedMar15.counts['derived_statutory_holdover']).toBeUndefined();
+
+      // (b) Only federal 2026 results loaded (no local IN results) -> does NOT prove local file loaded.
+      const federalOnly = deriveHolders(
+        input({
+          today: '2027-03-15',
+          state: 'IN',
+          offices: [
+            trusteeOffice,
+            office(IN_US_HOUSE, { office_type_id: 'us-house', seats: 1, term_years: 2 }),
+          ],
+          termStarts: new Map([
+            [IN_TRUSTEE, JAN_1],
+            [IN_US_HOUSE, { month: 1, day: 3, nth_weekday: null, year_offset: 1 }],
+          ]),
+          results: [
+            win2022,
+            result(IN_US_HOUSE, '2026-11-03', {
+              candidates: [{ name: 'Rep Winner', party: null, votes: 120000, winner: true }],
+            }),
+          ],
+        }),
+      );
+      expect(federalOnly.officeholders.some((h) => h.office_key === IN_TRUSTEE)).toBe(false);
+      expect(federalOnly.counts['derived_statutory_holdover']).toBeUndefined();
+
+      // (c) Uncertified contested 2026 result on this office -> seat was voted and incumbent may have lost!
+      const uncertifiedContested = deriveHolders(
+        input({
+          today: '2027-03-15',
+          state: 'IN',
+          offices: [
+            trusteeOffice,
+            office(IN_OTHER_TRUSTEE, {
+              office_type_id: 'township-officer',
+              seats: 1,
+              term_years: 4,
+            }),
+          ],
+          termStarts: new Map([
+            [IN_TRUSTEE, JAN_1],
+            [IN_OTHER_TRUSTEE, JAN_1],
+          ]),
+          results: [
+            win2022,
+            result(IN_TRUSTEE, '2026-11-03', {
+              certified: false,
+              candidates: [
+                { name: 'Challenger Ahead', party: null, votes: 490, winner: false },
+                { name: 'Pat Morgan', party: null, votes: 310, winner: false },
+              ],
+            }),
+            result(IN_OTHER_TRUSTEE, '2026-11-03', {
+              candidates: [{ name: 'Other Winner', party: null, votes: 800, winner: true }],
+            }),
+          ],
+        }),
+      );
+      expect(uncertifiedContested.officeholders.some((h) => h.office_key === IN_TRUSTEE)).toBe(
+        false,
+      );
+      expect(uncertifiedContested.counts['derived_statutory_holdover']).toBeUndefined();
+
+      // (d) Certified 2026 result with a clear vote leader lacking a winner flag -> never hold over incumbent.
+      const unmarkedLeader = deriveHolders(
+        input({
+          today: '2027-01-02',
+          state: 'IN',
+          offices: [trusteeOffice],
+          termStarts,
+          results: [
+            win2022,
+            result(IN_TRUSTEE, '2026-11-03', {
+              certified: true,
+              candidates: [
+                { name: 'Challenger Winner', party: null, votes: 540, winner: false },
+                { name: 'Pat Morgan', party: null, votes: 320, winner: false },
+              ],
+            }),
+          ],
+        }),
+      );
+      expect(unmarkedLeader.officeholders).toEqual([]);
+      expect(unmarkedLeader.counts['derived_statutory_holdover']).toBeUndefined();
+    });
+
+    it('does NOT keep Michigan or New Jersey township seats or Indiana General Assembly seats under holdover', () => {
+      const MI_TRUSTEE = 'mi-ada-township-supervisor';
+      const NJ_COMMITTEE = 'nj-cranford-township-committee';
+      const IN_HOUSE = 'in-state-house-district-1';
+
+      const miOffice = office(MI_TRUSTEE, {
+        office_type_id: 'township-officer',
+        seats: 1,
+        term_years: 4,
+      });
+      const njOffice = office(NJ_COMMITTEE, {
+        office_type_id: 'township-board',
+        seats: 1,
+        term_years: 4,
+      });
+      const inHouseOffice = office(IN_HOUSE, {
+        office_type_id: 'state-house',
+        seats: 1,
+        term_years: 2,
+      });
+
+      // Michigan township: no holdover on 2 January 2027 even when 2026 file has no winner.
+      const miOut = deriveHolders(
+        input({
+          today: '2027-01-02',
+          state: 'MI',
+          offices: [miOffice],
+          termStarts: new Map([[MI_TRUSTEE, JAN_1]]),
+          certifiedElectionDates: new Set(['2026-11-03']),
+          results: [
+            result(MI_TRUSTEE, '2022-11-08', {
+              candidates: [{ name: 'Alex MI', party: null, votes: 1200, winner: true }],
+            }),
+            result(MI_TRUSTEE, '2026-11-03', { candidates: [] }),
+          ],
+        }),
+      );
+      expect(miOut.officeholders).toEqual([]);
+      expect(miOut.counts['derived_statutory_holdover']).toBeUndefined();
+
+      // New Jersey township: no holdover on 2 January 2027 even when absent from 2026 file.
+      const njOut = deriveHolders(
+        input({
+          today: '2027-01-02',
+          state: 'NJ',
+          offices: [njOffice],
+          termStarts: new Map([[NJ_COMMITTEE, JAN_1]]),
+          certifiedElectionDates: new Set(['2026-11-03']),
+          results: [
+            result(NJ_COMMITTEE, '2022-11-08', {
+              candidates: [{ name: 'Blair NJ', party: null, votes: 1500, winner: true }],
+            }),
+          ],
+        }),
+      );
+      expect(njOut.officeholders).toEqual([]);
+      expect(njOut.counts['derived_statutory_holdover']).toBeUndefined();
+
+      // Indiana General Assembly: excluded by Ind. Const. art. 15, § 3 (expires past day 60, never statutory holdover).
+      const inHouseOut = deriveHolders(
+        input({
+          today: '2027-03-15',
+          state: 'IN',
+          offices: [inHouseOffice],
+          termStarts: new Map([[IN_HOUSE, JAN_1]]),
+          certifiedElectionDates: new Set(['2026-11-03']),
+          results: [
+            result(IN_HOUSE, '2024-11-05', {
+              candidates: [{ name: 'Rep Prior', party: null, votes: 12000, winner: true }],
+            }),
+            result(IN_HOUSE, '2026-11-03', { candidates: [] }),
+          ],
+        }),
+      );
+      expect(inHouseOut.officeholders).toEqual([]);
+      expect(inHouseOut.counts['derived_statutory_holdover']).toBeUndefined();
+    });
+  });
 });
