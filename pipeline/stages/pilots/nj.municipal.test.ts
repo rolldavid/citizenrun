@@ -349,15 +349,15 @@ describe('New Jersey municipal family', () => {
     // Jersey City: three at large and one member for each of six lettered wards, and the mayor.
     const jc = 'tiger:place:3436000';
     expect(familyOffices(JERSEY_CITY)).toEqual([
-      ['Jersey City city Council Member at Large', 'city-council', 3, jc, false],
+      ['Jersey City Council Member at Large', 'city-council', 3, jc, false],
       ...['a', 'b', 'c', 'd', 'e', 'f'].map((w) => [
-        `Jersey City city Council Member, Ward ${w.toUpperCase()}`,
+        `Jersey City Council Member, Ward ${w.toUpperCase()}`,
         'city-council',
         1,
         `parent_fallback:${JERSEY_CITY}:ward-${w}`,
         false,
       ]),
-      ['Jersey City city Mayor', 'mayor', 1, jc, false],
+      ['Jersey City Mayor', 'mayor', 1, jc, false],
     ]);
     // Paterson: three at large, one for each of six wards, and the mayor.
     const paterson = 'tiger:place:3457000';
@@ -394,7 +394,7 @@ describe('New Jersey municipal family', () => {
       [BAYONNE, 'Bayonne city Mayor'],
       [BAYONNE, 'Bayonne city Council Member, Ward 1'],
       [KEARNY, 'Kearny town Council Member, Ward 1'],
-      [JERSEY_CITY, 'Jersey City city Council Member at Large'],
+      [JERSEY_CITY, 'Jersey City Council Member at Large'],
       [PATERSON, 'Paterson city Mayor'],
       [PATERSON, 'Paterson city Council Member at Large'],
       [PRINCETON, 'Princeton Governing Body'],
@@ -637,7 +637,7 @@ describe('New Jersey statute pass, municipal', () => {
     ).toEqual([...BOROUGH_MAYOR_POWERS].sort(byPower));
     expect(boroughMayorRows.every((p) => p.quote !== null)).toBe(true);
     for (const [key, title] of [
-      [JERSEY_CITY, 'Jersey City city Mayor'],
+      [JERSEY_CITY, 'Jersey City Mayor'],
       [PATERSON, 'Paterson city Mayor'],
     ] as const) {
       const rows = powersOf(key, title);
@@ -650,7 +650,7 @@ describe('New Jersey statute pass, municipal', () => {
         title,
       ).toBe(true);
     }
-    const council = powersOf(JERSEY_CITY, 'Jersey City city Council Member at Large');
+    const council = powersOf(JERSEY_CITY, 'Jersey City Council Member at Large');
     expect(council.map((p) => p.power_id).sort()).toEqual([
       'local-transport-funding',
       'police-jail-budget',

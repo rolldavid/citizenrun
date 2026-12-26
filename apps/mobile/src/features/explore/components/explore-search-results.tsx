@@ -1,6 +1,6 @@
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -272,12 +272,7 @@ export function ExploreSearchResults({
   const { breakpoint, gutter } = useBreakpoint();
   const rows = useMemo(() => rowsOf(search), [search]);
 
-  const [choice, setChoice] = useState<string>('all');
-  const [lastText, setLastText] = useState(field.text);
-  if (lastText !== field.text) {
-    setLastText(field.text);
-    setChoice('all');
-  }
+  const { kind: choice, onKind: setChoice } = field;
   const kinds = rows.flatMap((row) => (row.kind === 'head' ? [row.id] : []));
   const mixed = search.status === 'ready' && kinds.length > 1;
   const selected = mixed ? (kinds.find((kind) => kind === choice) ?? 'all') : 'all';

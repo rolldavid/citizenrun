@@ -73,6 +73,7 @@ import {
   readMedslRows,
 } from '../sources/medsl.ts';
 import type { MedslRow, MedslYear, MedslYearSource } from '../sources/medsl.ts';
+import { choiceRole } from '../sources/state-results/aggregate.ts';
 import {
   RESULTS_STATES,
   ResultsFormatError,
@@ -935,16 +936,63 @@ export function checkResultsShrink(
   return { state, previous, current, drop: Math.max(0, drop), passed: !shrunk };
 }
 
-/** The blocking `results_shrink` check for one state. */
-export function resultsShrinkCheck(state: string, current: number, previous: number | null): Check {
-  const checked = checkResultsShrink(state, current, previous);
+export type RefusedShrinkCredit = {
+  /** Source keys withheld by the suspicious-winner guard in this run. */
+  readonly refusedKeys: readonly string[];
+  /** Source keys present in the new output (never credited as dropped). */
+  readonly currentKeys: ReadonlySet<string>;
+  /** Rows held by the previous output; only refused or non-candidate rows held here are credited. */
+  readonly previousRows: readonly Pick<BResult, 'source_key' | 'candidates'>[];
+};
+
+function previouslyHeldNonCandidateRow(row: Pick<BResult, 'candidates'>): boolean {
+  if (row.candidates === null || row.candidates.length === 0) return false;
+  const winners = row.candidates.filter((candidate) => candidate.winner);
+  if (winners.length > 0) {
+    return winners.some((candidate) => choiceRole(candidate.name) !== 'candidate');
+  }
+  return row.candidates.every((candidate) => choiceRole(candidate.name) !== 'candidate');
+}
+
+/**
+ * Counts previous-output rows absent from the new output because this run's winner guard refused
+ * their source key or because the previous output held a non-candidate label row.
+ */
+export function countPreviouslyHeldRefused(credit: RefusedShrinkCredit): number {
+  const refused = new Set(credit.refusedKeys);
+  let count = 0;
+  for (const row of credit.previousRows) {
+    if (credit.currentKeys.has(row.source_key)) continue;
+    if (refused.has(row.source_key) || previouslyHeldNonCandidateRow(row)) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+/**
+ * The blocking `results_shrink` check for one state. Credits only refused or filtered non-candidate
+ * rows that the previous output actually held and the new output omits, so genuine drops in later
+ * runs cannot hide behind repeated refusals.
+ */
+export function resultsShrinkCheck(
+  state: string,
+  current: number,
+  previous: number | null,
+  refused?: RefusedShrinkCredit,
+): Check {
+  const credited =
+    previous === null || refused === undefined ? 0 : countPreviouslyHeldRefused(refused);
+  const checked = checkResultsShrink(state, current + credited, previous);
   return {
     name: RESULTS_SHRINK_CHECK,
     passed: checked.passed,
     detail:
       previous === null
         ? `rows=${String(current)} previous=none`
-        : `state=${state} rows=${String(current)} previous=${String(previous)} drop=${String(checked.drop)}`,
+        : credited > 0
+          ? `state=${state} rows=${String(current)} refused_by_guard=${String(credited)} previous=${String(previous)} drop=${String(checked.drop)}`
+          : `state=${state} rows=${String(current)} previous=${String(previous)} drop=${String(checked.drop)}`,
   };
 }
 
@@ -1424,7 +1472,13 @@ async function statePart(
   refs: readonly OfficeRefRow[],
 ): Promise<
   | { kind: 'failed'; check: Check }
-  | { kind: 'rows'; rows: readonly BResult[]; checks: Check[]; datasets: Datasets }
+  | {
+      kind: 'rows';
+      rows: readonly BResult[];
+      checks: Check[];
+      datasets: Datasets;
+      refusedByGuardKeys: readonly string[];
+    }
 > {
   const certification = new Map(
     (
@@ -1458,6 +1512,7 @@ async function statePart(
         { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: true, detail: 'read' },
       ],
       datasets: { ...outcome.datasets },
+      refusedByGuardKeys: outcome.refusedByGuardKeys ?? [],
     };
   } catch (error) {
     if (!(error instanceof ResultsFormatError)) {
@@ -1579,9 +1634,28 @@ async function runPart(
     coverage: readonly Readonly<Record<string, unknown>>[],
     checks: readonly Check[],
     datasets: Datasets,
-    previousCount: number | null,
+    previous: {
+      readonly hasPrevious: boolean;
+      readonly results: readonly StoredRow[];
+    },
+    refusedKeys: readonly string[] = [],
   ): Promise<StageResult> => {
-    const shrink = resultsShrinkCheck(state, results.length, previousCount);
+    const previousCount = previous.hasPrevious ? previous.results.length : null;
+    const currentKeys = new Set(
+      results.flatMap((row) => (typeof row['source_key'] === 'string' ? [row['source_key']] : [])),
+    );
+    const shrink = resultsShrinkCheck(
+      state,
+      results.length,
+      previousCount,
+      previous.hasPrevious
+        ? {
+            refusedKeys,
+            currentKeys,
+            previousRows: previous.results.map((item) => item.row),
+          }
+        : undefined,
+    );
     const allChecks = [...checks, shrink];
     if (!shrink.passed) {
       return { files: [], checks: allChecks, datasets };
@@ -1593,7 +1667,6 @@ async function runPart(
     crosswalk = await districtHistory(ctx, state);
     // Never the MEDSL path: the previous output's MEDSL rows, files and checks are kept.
     const previous = await previousOutput(ctx, state);
-    const previousCount = previous.hasPrevious ? previous.results.length : null;
     const medsl = previous.results.filter((item) => !isStateExportRow(item.row, hosts));
     const keptChecks = previous.checks.filter(
       (check) => !isExportCheck(check.name) && check.name !== RESULTS_SHRINK_CHECK,
@@ -1649,7 +1722,7 @@ async function runPart(
           ...history.checks,
         ],
         { ...history.datasets, ...previous.datasets },
-        previousCount,
+        previous,
       );
     }
     const exported = await statePart(
@@ -1677,7 +1750,8 @@ async function runPart(
       merged.coverage,
       [...keptChecks, ...exported.checks],
       { ...keptDatasets, ...exported.datasets },
-      previousCount,
+      previous,
+      exported.refusedByGuardKeys,
     );
   }
 
@@ -1689,7 +1763,6 @@ async function runPart(
   }
   crosswalk = fresh.crosswalk;
   const previous = await previousOutput(ctx, state);
-  const previousCount = previous.hasPrevious ? previous.results.length : null;
   const previousExport = previous.results.filter((item) => isStateExportRow(item.row, hosts));
   const medsl: (StoredRow | BResult)[] = [...fresh.results];
   const current = new Set(offices.refs.map((ref) => ref.slug));
@@ -1757,7 +1830,7 @@ async function runPart(
           Object.entries(previous.datasets).filter(([id]) => STATE_EXPORT_DATASETS.has(id)),
         ),
       },
-      previousCount,
+      previous,
     );
   }
   // `all`: MEDSL first, then the state part on the fresh MEDSL rows.
@@ -1796,7 +1869,8 @@ async function runPart(
     merged.coverage,
     [...fresh.checks, ...exported.checks],
     { ...fresh.datasets, ...exported.datasets },
-    previousCount,
+    previous,
+    exported.refusedByGuardKeys,
   );
 }
 

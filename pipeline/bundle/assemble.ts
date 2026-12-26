@@ -1,6 +1,6 @@
 // Step 2 of the bundle writer: each bundle file's rows from the stages that own them, and the
 // parties file's rows from the party keys those rows name (B-parties, D-944).
-import { BPartySchema } from '@citizenrun/shared';
+import { BPartySchema, IsoDateSchema } from '@citizenrun/shared';
 import type {
   BCampaignLink,
   BCommitteeMembership,
@@ -620,20 +620,30 @@ function assembleState(
     }
     const at = holderAt.get(fact.key);
     const holder = at === undefined ? undefined : rows.officeholders[at];
-    if (
-      at === undefined ||
-      holder === undefined ||
-      (fact.field !== 'not_running' && fact.field !== 'term_limited') ||
-      typeof fact.value !== 'boolean' ||
-      listed.has(factKey(fact))
-    ) {
+    if (at === undefined || holder === undefined || listed.has(factKey(fact))) {
       continue;
     }
-    rows.officeholders[at] = {
-      ...holder,
-      [fact.field]: fact.value,
-      field_meta: { ...holder.field_meta, [fact.field]: meta },
-    };
+    if (
+      (fact.field === 'not_running' || fact.field === 'term_limited') &&
+      typeof fact.value === 'boolean'
+    ) {
+      rows.officeholders[at] = {
+        ...holder,
+        [fact.field]: fact.value,
+        field_meta: { ...holder.field_meta, [fact.field]: meta },
+      };
+    } else if (
+      fact.field === 'term_end' &&
+      typeof fact.value === 'string' &&
+      IsoDateSchema.safeParse(fact.value).success &&
+      holder.term_end === null
+    ) {
+      rows.officeholders[at] = {
+        ...holder,
+        term_end: fact.value,
+        field_meta: { ...holder.field_meta, term_end: meta },
+      };
+    }
   }
 
   // Reconcile the one seat after both holder sources and the derived flags

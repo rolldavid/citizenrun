@@ -956,6 +956,27 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.posts-more')).toBeNull();
   });
 
+  it('who was elected and does not hold the office yet stands under the holder', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeIncoming);
+    const row = screen.getByTestId('office.incoming-1');
+    expect(row.textContent).toContain('Fern Okafor');
+    expect(row.textContent).toContain('Elected, term begins on Jan 5, 2027');
+    expect(row.getAttribute('href')).toBeNull();
+    const [holder] = screen.getAllByTestId(/^office\.holder-/u);
+    if (holder === undefined) throw new Error('the fixture has a holder');
+    expect(holder.compareDocumentPosition(row)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    fireEvent.click(screen.getByTestId('office.incoming-source'));
+    expect(document.body.textContent).toContain('Election result');
+
+    // With nobody on file as the holder the block still stands for the winner.
+    draw(fixtures.officeIncomingAlone);
+    expect(screen.getByTestId('office.incoming-1').textContent).toContain('Fern Okafor');
+
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.incoming-1')).toBeNull();
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);
@@ -2753,6 +2774,7 @@ describe('the office in depth', () => {
     const office: typeof vm.data.office = {
       ...structuredClone(vm.data.office),
       holdersNotKnown: 0,
+      incomingWinners: null,
       bodyPageUrl: null,
       contactUrl: null,
     };
@@ -2772,6 +2794,7 @@ describe('the office in depth', () => {
     for (const field of [
       'featuredHolderTermEndedOn',
       'holdersNotKnown',
+      'incomingWinners',
       'bodyPageUrl',
       'contactUrl',
     ]) {

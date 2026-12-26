@@ -957,6 +957,21 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'No contest, suppressed totals and zero are different; an uncertified total is provisional.',
     },
   ),
+  entry('result.incoming', 'collected', ['OfficeDetail#incomingWinners.**'], {
+    ...RESULT,
+    upstream: [
+      'results.candidates',
+      'results.election_date',
+      'results.takes_office_on',
+      'results.takes_office_basis',
+      'results.source_url',
+      'results.checked_at',
+    ],
+    applies: 'has_result',
+    missing: 'null_not_applicable',
+    dimensions: ['holder'],
+    note: 'Certified winners who do not hold the office yet; never counted as holders.',
+  }),
   entry(
     'result.retention',
     'collected',

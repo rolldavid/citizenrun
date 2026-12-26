@@ -451,6 +451,10 @@ export const BElectionSchema = z.strictObject({
 });
 export type BElection = z.infer<typeof BElectionSchema>;
 
+/** What the first day of a result's winners rests on (D-1134): only `cited_term_start` gives a date. */
+export const TakesOfficeBasisSchema = z.enum(['cited_term_start', 'window_start', 'unknown_start']);
+export type TakesOfficeBasis = z.infer<typeof TakesOfficeBasisSchema>;
+
 export const BResultSchema = z
   .strictObject({
     source_key: SourceKeySchema,
@@ -483,13 +487,25 @@ export const BResultSchema = z
     certified: z.boolean(),
     source_url: SafeUrlSchema.nullable(),
     checked_at: IsoInstantSchema.nullable(),
+    // D-1134: the first day in office of the row's winners and what it rests on. A null basis says
+    // nothing. Defaulted so a row of an earlier revision still parses.
+    takes_office_on: IsoDateSchema.nullable().default(null),
+    takes_office_basis: TakesOfficeBasisSchema.nullable().default(null),
   })
   .refine(
     (r) =>
       r.kind === 'retention' ||
       (r.yes_votes === null && r.no_votes === null && r.retained === null),
     'yes_votes, no_votes and retained only on a retention row',
-  ); // results_retention_check
+  ) // results_retention_check
+  .refine(
+    (r) => (r.takes_office_on !== null) === (r.takes_office_basis === 'cited_term_start'),
+    'takes_office_on exactly when takes_office_basis is cited_term_start',
+  ) // results_takes_office_on_check
+  .refine(
+    (r) => r.takes_office_on === null || r.takes_office_on >= r.election_date,
+    'takes_office_on is not before election_date',
+  );
 export type BResult = z.infer<typeof BResultSchema>;
 
 /** The elector contest columns whose proof `field_meta` holds (D-943). */

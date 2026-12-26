@@ -345,4 +345,23 @@ describe('LandingScreenView', () => {
     expect(await screen.findByTestId('landing.screen')).toBeTruthy();
     expect(screen.getByTestId('landing.log-in').getAttribute('href')).toBe('/sign-in');
   });
+
+  it('keeps the ZIP field, and the focus in it, while the window changes its width', () => {
+    for (const vm of [landingSample, landingNoSample]) {
+      draw(vm, PHONE);
+      // What is typed is the view-model's: the field that shows it is what must stay.
+      const field = screen.getByTestId('landing.zip');
+      field.focus();
+      for (const [width, height] of [
+        [844, 390],
+        [1440, 900],
+        [820, 1180],
+        [390, 844],
+      ] as const) {
+        setViewport(width, height);
+        expect(screen.getByTestId('landing.zip'), String(width)).toBe(field);
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
 });

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -41,8 +42,27 @@ function ConnectedList(): JSX.Element {
 
 /**
  * SCR-settings: the route's screen. Where the layout of Settings already draws the list at the
- * left, the route draws the first page, the profile, beside it.
+ * left, the route draws the first page, the profile, beside it. A window made too narrow for both
+ * goes back to the list, unless the page holds a change that is not saved: it then stays, with what
+ * was typed, until its back control is pressed.
  */
 export function SettingsScreen(): JSX.Element {
-  return useSettingsPanes() === null ? <ConnectedList /> : <SettingsProfileScreen />;
+  const inPane = useSettingsPanes() !== null;
+  const [unsaved, setUnsaved] = useState(false);
+  const [kept, setKept] = useState(false);
+  const [wasInPane, setWasInPane] = useState(inPane);
+  if (wasInPane !== inPane) {
+    setWasInPane(inPane);
+    setKept(!inPane && unsaved);
+  }
+  if (!inPane && !kept) return <ConnectedList />;
+  return (
+    <SettingsProfileScreen
+      onUnsaved={setUnsaved}
+      onBack={() => {
+        setKept(false);
+        setUnsaved(false);
+      }}
+    />
+  );
 }

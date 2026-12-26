@@ -227,11 +227,13 @@ const HIERARCHICAL_ENTRY =
 const FLAT_SECTION_ENTRY =
   /(?:^|\/)(?:IC[ _-]*)?(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\.html?$/i;
 
+const FLAT_TITLE_ENTRY = /(?:^|\/)(?:IC[ _-]*)?(\d+(?:\.\d+)?)\.html?$/i;
+
 /**
  * Parses an HTML entry path inside the Indiana Code ZIP into its normalized `(title, article,
- * chapter, section)` coordinates. Supports both hierarchical (`Title_36/Article_3/Chapter_3.html`,
- * `2026-Indiana-Code-html/Title_36/Article_7.5/Chapter_2.htm`) and flat (`IC_36-3-3-2.html`,
- * `36-3-3-2.html`) layouts.
+ * chapter, section)` coordinates. Supports hierarchical (`Title_36/Article_3/Chapter_3.html`),
+ * flat section (`IC_36-3-3-2.html`, `36-3-3-2.html`), and single-title (`36.html`, `IC_36.html`)
+ * layouts.
  */
 export function parseIndianaCodeZipEntryName(entryName: string): IndianaCodeZipEntryInfo | null {
   if (!/\.html?$/i.test(entryName)) return null;
@@ -253,6 +255,16 @@ export function parseIndianaCodeZipEntryName(entryName: string): IndianaCodeZipE
       article: normalizeCodeSegment(flat[2]),
       chapter: normalizeCodeSegment(flat[3]),
       section: flat[4] === undefined ? null : normalizeCodeSegment(flat[4]),
+    };
+  }
+  const flatTitle = FLAT_TITLE_ENTRY.exec(entryName);
+  if (flatTitle?.[1] !== undefined) {
+    return {
+      name: entryName,
+      title: normalizeCodeSegment(flatTitle[1]),
+      article: null,
+      chapter: null,
+      section: null,
     };
   }
   return null;
@@ -444,6 +456,18 @@ export async function groundIndianaCodeItemsFromZip(
   const entryCache = new Map<string, CachedEntryText>();
   const shaCache = new Map<string, string>();
   const marks: Record<string, IndianaGroundMark> = {};
+
+  if (index.byTitle.size === 0) {
+    for (const item of items) {
+      marks[item.path] = {
+        grounded: false,
+        checked_at: null,
+        text_sha256: null,
+        reason: 'fetch_error',
+      };
+    }
+    return marks;
+  }
 
   const loadEntry = async (entryName: string): Promise<CachedEntryText> => {
     const cached = entryCache.get(entryName);

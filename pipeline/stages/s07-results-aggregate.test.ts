@@ -20,6 +20,7 @@ import {
   medslCandidateParty,
   medslKind,
   modeOutcome,
+  nameRole,
   retentionResult,
 } from './s07-results-aggregate.ts';
 import type { BuiltContest, ContestInput, RetentionRule } from './s07-results-aggregate.ts';
@@ -549,6 +550,8 @@ describe('retention results', () => {
       yes_votes: 600,
       no_votes: 400,
       retained: true,
+      takes_office_on: null,
+      takes_office_basis: null,
     });
   });
 
@@ -886,5 +889,61 @@ describe('modes', () => {
       1,
       1,
     ]);
+  });
+
+  it('classifies vote-line labels as non_vote or aggregate_writein while preserving existing markers and real names', () => {
+    expect(nameRole('Contest Total')).toBe('non_vote');
+    expect(nameRole('Affidavit')).toBe('non_vote');
+    expect(nameRole('Rejected write-ins')).toBe('non_vote');
+    expect(nameRole('Invalid write-ins')).toBe('non_vote');
+    expect(nameRole('Write-In Invalid/Fictitious')).toBe('non_vote');
+    expect(nameRole('Unqualified Write-In')).toBe('non_vote');
+    expect(nameRole('No Valid Petitions Filed')).toBe('non_vote');
+    expect(nameRole('Machine/Polling Place Total')).toBe('non_vote');
+    expect(nameRole('Same Day Registration (SDR)')).toBe('non_vote');
+    expect(nameRole('Over-Votes')).toBe('non_vote');
+    expect(nameRole('Under-Votes')).toBe('non_vote');
+    expect(nameRole('Blank Ballots')).toBe('non_vote');
+    expect(nameRole('Spoiled')).toBe('non_vote');
+
+    expect(nameRole('Unassigned Write-Ins')).toBe('aggregate_writein');
+    expect(nameRole('Unresolved Write-In')).toBe('aggregate_writein');
+    expect(nameRole('Total Write-Ins')).toBe('aggregate_writein');
+    expect(nameRole('Write-In Scattered')).toBe('aggregate_writein');
+    expect(nameRole('Scattered')).toBe('aggregate_writein');
+    expect(nameRole('Miscellaneous')).toBe('aggregate_writein');
+
+    expect(nameRole('John Blank')).toBe('candidate');
+    expect(nameRole('Rebecca Blanks')).toBe('candidate');
+    expect(nameRole('David Levy')).toBe('candidate');
+    expect(nameRole('Sarah Early')).toBe('candidate');
+
+    // Non-vote write-in lines are excluded from both winners and total_votes; aggregate write-ins count only in total_votes.
+    const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
+    tally.add({ candidate: 'Jane Doe', votes: 120, writein: false, magnitude: 1, party: null });
+    tally.add({
+      candidate: 'Rejected write-ins',
+      votes: 500,
+      writein: false,
+      magnitude: 1,
+      party: null,
+    });
+    tally.add({
+      candidate: 'Write-In Invalid/Fictitious',
+      votes: 250,
+      writein: false,
+      magnitude: 1,
+      party: null,
+    });
+    tally.add({
+      candidate: 'Unresolved Write-Ins',
+      votes: 15,
+      writein: false,
+      magnitude: 1,
+      party: null,
+    });
+    const row = built(tally.input());
+    expect(row.total_votes).toBe(135);
+    expect(row.candidates).toEqual([{ name: 'Jane Doe', party: null, votes: 120, winner: true }]);
   });
 });

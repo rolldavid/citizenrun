@@ -27,6 +27,8 @@ function result(sourceKey: string, certified: boolean, sourceUrl: string, votes 
     yes_votes: null,
     no_votes: null,
     retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
   };
 }
 

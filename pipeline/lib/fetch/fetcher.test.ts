@@ -2872,4 +2872,169 @@ describe('live fetch soft-block and magic-byte guard', () => {
     });
     expect(next.kind).toBe('ok');
   });
+
+  it('isolates plain 403/404 responses per Legistar client slug without globally blocking webapi.legistar.com', async () => {
+    for (const isCi of [true, false]) {
+      const bucket = createMemoryBucket();
+      const { fetcher, transport } = await makeFetcher({
+        isCi,
+        bucket,
+        handler: (_req, url) => {
+          if (url.pathname === '/robots.txt') return robotsAnswer(url);
+          if (url.pathname.startsWith('/v1/disabledcity/')) {
+            return { status: 403, body: 'Access denied for disabled tenant' };
+          }
+          if (url.pathname.startsWith('/v1/missingcity/')) {
+            return { status: 404, body: 'Client not found' };
+          }
+          if (url.pathname.startsWith('/v1/seattle/') || url.pathname.startsWith('/v1/a2gov/')) {
+            return ok('[{"BodyId":1}]', { 'content-type': 'application/json' });
+          }
+          return { status: 404, body: 'Not found' };
+        },
+      });
+
+      // 1. A disabled tenant returning plain 403 errors only for that tenant, never blocking webapi.legistar.com.
+      const disabledFirst = await fetcher.fetch({
+        url: 'https://webapi.legistar.com/v1/disabledcity/Bodies?$top=1',
+        class: 'api',
+      });
+      expect(disabledFirst).toMatchObject({ kind: 'error', status: 403, reason: 'http_status' });
+      const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+      expect(registry?.['webapi.legistar.com']).toBeUndefined();
+
+      // 2. Subsequent requests to the disabled tenant are stopped without hitting the wire.
+      const callsBefore = transport.pages().length;
+      expect(
+        await fetcher.fetch({
+          url: 'https://webapi.legistar.com/v1/disabledcity/Events?$top=1',
+          class: 'api',
+        }),
+      ).toEqual({ kind: 'disallowed', reason: 'blocked_host' });
+      expect(transport.pages()).toHaveLength(callsBefore);
+
+      // 3. A 404 tenant returns error without blocking other tenants.
+      expect(
+        await fetcher.fetch({
+          url: 'https://webapi.legistar.com/v1/missingcity/Bodies?$top=1',
+          class: 'api',
+        }),
+      ).toMatchObject({ kind: 'error', status: 404, reason: 'http_status' });
+
+      // 4. Other public Legistar cities continue succeeding cleanly in the same run.
+      expect(
+        (
+          await fetcher.fetch({
+            url: 'https://webapi.legistar.com/v1/seattle/Bodies?$top=1',
+            class: 'api',
+          })
+        ).kind,
+      ).toBe('ok');
+      expect(
+        (
+          await fetcher.fetch({
+            url: 'https://webapi.legistar.com/v1/a2gov/Bodies?$top=1',
+            class: 'api',
+          })
+        ).kind,
+      ).toBe('ok');
+    }
+  });
+
+  it('lifts a pre-existing first_request_403 mark on webapi.legistar.com at CI startup', async () => {
+    const bucket = createMemoryBucket();
+    const at = '2026-12-25T12:00:00.000Z';
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        'webapi.legistar.com': {
+          status: 'blocked_from_ci',
+          since: at,
+          last_status: 403,
+          last_checked_at: at,
+          reason: 'first_request_403',
+        },
+      },
+      HostRegistrySchema,
+    );
+    const { fetcher } = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock: new TestClock('2026-12-25T13:00:00.000Z'),
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : ok('[]', { 'content-type': 'application/json' }),
+    });
+    const res = await fetcher.fetch({
+      url: 'https://webapi.legistar.com/v1/seattle/Bodies?$top=1',
+      class: 'api',
+    });
+    expect(res.kind).toBe('ok');
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.['webapi.legistar.com']).toBeUndefined();
+  });
+
+  it('retries query.wikidata.org 429s across >60s backoff / Retry-After and avoids writing a global CI host block', async () => {
+    const wikidataHost = 'query.wikidata.org';
+    const wikidataUrl = `https://${wikidataHost}/sparql?query=SELECT+1`;
+    const bucket = createMemoryBucket();
+
+    // Case 1: Transient 429s with Retry-After recover cleanly on retry without blocking.
+    let transientCalls = 0;
+    const recoveryClock = new TestClock('2026-12-26T12:00:00.000Z');
+    const recovery = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock: recoveryClock,
+      handler: (_req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        transientCalls += 1;
+        if (transientCalls === 1) {
+          return { status: 429, headers: { 'retry-after': '65' }, body: 'Too Many Requests' };
+        }
+        return ok('{"results":{"bindings":[]}}', { 'content-type': 'application/json' });
+      },
+    });
+    const recovered = await recovery.fetcher.fetch({ url: wikidataUrl, class: 'api' });
+    expect(recovered.kind).toBe('ok');
+    expect(recoveryClock.sleeps).toContain(65_000);
+
+    // Case 2: Exhausted 429s wait >60s across retries, cool down only locally, and NEVER poison shared hosts.json.
+    const exhaustedClock = new TestClock('2026-12-26T13:00:00.000Z');
+    const job1 = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock: exhaustedClock,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : { status: 429, body: 'Rate limit exceeded' },
+    });
+    const failed = await job1.fetcher.fetch({ url: wikidataUrl, class: 'api' });
+    expect(failed).toEqual({ kind: 'error', status: 429, reason: 'http_status' });
+    expect(exhaustedClock.sleeps.filter((ms) => ms >= 20_000)).toEqual([20_000, 40_000, 80_000]);
+
+    // Shared hosts.json must NOT contain a 6-hour global block on query.wikidata.org.
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[wikidataHost]).toBeUndefined();
+
+    // Within job1's local 60s cooldown, immediate calls defer locally with retry_later.
+    expect(await job1.fetcher.fetch({ url: wikidataUrl, class: 'api' })).toEqual({
+      kind: 'disallowed',
+      reason: 'retry_later',
+    });
+
+    // A parallel CI state job sharing the exact same bucket is NOT blocked and succeeds immediately.
+    const job2 = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock: new TestClock('2026-12-26T13:02:30.000Z'),
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : ok('{"results":{"bindings":[]}}', { 'content-type': 'application/json' }),
+    });
+    expect((await job2.fetcher.fetch({ url: wikidataUrl, class: 'api' })).kind).toBe('ok');
+  });
 });

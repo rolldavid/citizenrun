@@ -193,6 +193,7 @@ describe('Colorado special districts', () => {
       ['irrigation-district', false],
       ['groundwater-management-district', false],
       ['conservancy-district-flood', false],
+      ['appointed-regional-metropolitan-district', false],
     ]);
   });
 
@@ -290,6 +291,63 @@ describe('Colorado special districts', () => {
     expect(
       blockOf('RUEDI RESERVOIR WATER AND POWER AUTHORITY', '92 - ELECTRIC POWER UTILITY'),
     ).toBeNull();
+  });
+
+  it('classifies the six regional metropolitan bodies as non-elected so they produce no elected district board', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const regionalBodies: readonly [string, string, string, string][] = [
+      [
+        'census:123834',
+        'DENVER METROPOLITAN SCIENTIFIC AND CULTURAL FACILITIES DIST',
+        '61 - PARKS AND RECREATION',
+        'appointed-regional-metropolitan-district',
+      ],
+      [
+        'census:123838',
+        'METROPOLITAN WASTEWATER RECLAMATION DISTRICT',
+        '80 - SEWERAGE',
+        'appointed-regional-metropolitan-district',
+      ],
+      [
+        'census:143693',
+        'LOWER FOUNTAIN METROPOLITAN SEWAGE DISPOSAL DISTRICT',
+        '80 - SEWERAGE',
+        'appointed-regional-metropolitan-district',
+      ],
+      [
+        'census:206136',
+        'METROPOLITAN FOOTBALL STADIUM DISTRICT',
+        '61 - PARKS AND RECREATION',
+        'appointed-regional-metropolitan-district',
+      ],
+      [
+        'census:143589',
+        'METROPOLITAN DENVER WATER AUTHORITY',
+        '91 - WATER SUPPLY UTILITY',
+        'authority-created-by-contract-between-governments',
+      ],
+      [
+        'census:223332',
+        'SOUTHEAST METROPOLITAN STORMWATER AUTHORITY',
+        '80 - SEWERAGE',
+        'authority-created-by-contract-between-governments',
+      ],
+    ];
+    for (const [key, name, fn, expectedBlock] of regionalBodies) {
+      const unit: ExpandUnit = {
+        ...district(name, fn),
+        key,
+        ownDistrictKey: `county_approx:${key}`,
+      };
+      const match = matchUnit(unit, template);
+      expect(match.kind, key).toBe('special_district');
+      if (match.kind === 'special_district') {
+        const block = template.special_districts[match.index];
+        expect(block?.key, key).toBe(expectedBlock);
+        expect(block?.elected.value, key).toBe(false);
+        expect(block?.offices, key).toEqual([]);
+      }
+    }
   });
 
   it('a special district of each block gets its board', () => {

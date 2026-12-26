@@ -4058,6 +4058,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-incoming',
+    path: '/dev/screens/office-slug/officeIncoming',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-incoming-began',
+    path: '/dev/screens/office-slug/officeIncomingBegan',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-incoming-board',
+    path: '/dev/screens/office-slug/officeIncomingBoard',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-incoming-alone',
+    path: '/dev/screens/office-slug/officeIncomingAlone',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-contact-points',
     path: '/dev/screens/office-slug/officeContactPoints',
     auth: 'none',
@@ -7290,6 +7310,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'create-create-failed-camera-blocked',
     path: '/dev/screens/create/createFailedCameraBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-failed-camera-failed',
+    path: '/dev/screens/create/createFailedCameraFailed',
     auth: 'none',
   },
   {

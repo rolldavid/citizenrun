@@ -712,8 +712,8 @@ special_districts:
           quote: consist of a board of either five or seven directors elected or appointed as provided by law
           citation: ORS 568.560
         term_limit_terms: null
-        schedule: or_district_may_odd
-        track_set: or_district_nonpartisan
+        schedule: or_district_general_even
+        track_set: or_district_swcd
         partisan:
           value: false
           source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf

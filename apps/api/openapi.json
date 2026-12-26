@@ -12245,6 +12245,52 @@
             "type": "integer",
             "minimum": 0
           },
+          "incomingWinners": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "takesOfficeOn": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "electionDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "checkedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "names",
+              "takesOfficeOn",
+              "electionDate",
+              "sourceUrl",
+              "checkedAt"
+            ]
+          },
           "boardControl": {
             "type": [
               "object",
@@ -12446,6 +12492,7 @@
           "electorContests",
           "officeholders",
           "holdersNotKnown",
+          "incomingWinners",
           "boardControl",
           "candidates",
           "candidatesCount",

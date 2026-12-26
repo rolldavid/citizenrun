@@ -393,7 +393,8 @@ const CITY_ELECTED_OFFICERS: readonly PowerRow[] = [
 ];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [`city-mayor-${String(n)}`, CITY_MAYOR])),
-  ...Object.fromEntries([1, 2, 3, 4].map((n) => [`city-council-${String(n)}`, CITY_COUNCIL])),
+  ...Object.fromEntries([2, 3, 4].map((n) => [`city-council-${String(n)}`, CITY_COUNCIL])),
+  'city-council-1': [...CITY_COUNCIL, ['tax-abatements', 3]],
   ...Object.fromEntries(
     [1, 2, 3, 4].map((n) => [`city-elected-officers-${String(n)}`, CITY_ELECTED_OFFICERS]),
   ),

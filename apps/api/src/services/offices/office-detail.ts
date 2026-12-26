@@ -146,6 +146,8 @@ export type OfficeDetailInput = {
   holderParties: ReadonlyArray<string | null>;
   /** The seats whose holder is not known, their last holder's term having ended too long ago (D-1111). */
   holdersNotKnown: number;
+  /** loadIncomingWinners' answer for the office (D-1134). */
+  incomingWinners: OfficeDetail['incomingWinners'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -505,6 +507,7 @@ export function buildOfficeDetail(
       trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     holdersNotKnown: input.holdersNotKnown,
+    incomingWinners: input.incomingWinners,
     // The last holders of an ended government control nothing (D-1111).
     boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({

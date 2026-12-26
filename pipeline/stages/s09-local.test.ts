@@ -64,6 +64,14 @@ import { VA_ELECT_SCHEDULES } from '../sources/state-local-rosters/va.ts';
 import { WA_PDC_OFFICIALS } from '../sources/state-local-rosters/wa-pdc-officials.ts';
 import { TX_OCA_ATTORNEYS } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
 import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../sources/state-local-rosters/tx-party-batch5.ts';
+import {
+  TX_TCEQ_WATER_REPORTS,
+  readTxTceqWaterReports,
+  tceqDistrictNumberOfRow,
+  tceqDistrictReportUrl,
+} from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
+import type { TexasWaterRow } from '../sources/tx-water.ts';
+import { Readable } from 'node:stream';
 import { writeStageOutput } from '../testing/filings.ts';
 import { bodyOfficeOf } from './local/bodies.ts';
 import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
@@ -6904,14 +6912,19 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     const read: DirectoryRead = {
       kind: 'ok',
       directory: 'mo-sos-roster',
-      url: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
-      readOn: '2026-12-25',
       rows: [
         makeDirectoryRow({
           directory: 'mo-sos-roster',
           unit: { state: 'MO', name: 'Adair County', kind: 'county', county: null },
           officeTitle: 'Sheriff',
-          holder: { full: 'Avery Quill', first: 'Avery', last: 'Quill', suffix: null },
+          holder: {
+            full: 'Avery Quill',
+            first: 'Avery',
+            middle: null,
+            last: 'Quill',
+            suffix: null,
+            nickname: null,
+          },
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'Adair County | Sheriff | Avery Quill',
           readOn: '2026-12-25',
@@ -6920,7 +6933,14 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           directory: 'mo-sos-roster',
           unit: { state: 'MO', name: 'St. Louis', kind: 'city', county: null },
           officeTitle: 'Sheriff',
-          holder: { full: 'Blake Marrow', first: 'Blake', last: 'Marrow', suffix: null },
+          holder: {
+            full: 'Blake Marrow',
+            first: 'Blake',
+            middle: null,
+            last: 'Marrow',
+            suffix: null,
+            nickname: null,
+          },
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'St. Louis | Sheriff | Blake Marrow',
           readOn: '2026-12-25',
@@ -6930,7 +6950,14 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           unit: { state: 'MO', name: 'Adair County', kind: 'county', county: null },
           officeTitle: 'Associate Circuit Judge, Adair County',
           role: 'Associate Circuit Judge',
-          holder: { full: 'Casey Birch', first: 'Casey', last: 'Birch', suffix: null },
+          holder: {
+            full: 'Casey Birch',
+            first: 'Casey',
+            middle: null,
+            last: 'Birch',
+            suffix: null,
+            nickname: null,
+          },
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'Associate Circuit Judge, Adair County | Casey Birch',
           readOn: '2026-12-25',
@@ -6940,14 +6967,29 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           unit: { state: 'MO', name: 'Missouri', kind: null, county: null },
           officeTitle: 'Governor',
           role: 'Governor',
-          holder: { full: 'Devon Alder', first: 'Devon', last: 'Alder', suffix: null },
+          holder: {
+            full: 'Devon Alder',
+            first: 'Devon',
+            middle: null,
+            last: 'Alder',
+            suffix: null,
+            nickname: null,
+          },
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'Governor | Devon Alder',
           readOn: '2026-12-25',
         }),
       ],
-      documents: 1,
-      unread: 0,
+      counts: {
+        documents: 1,
+        rows: 4,
+        holders: 4,
+        droppedContact: 0,
+        unread: 0,
+      },
+      refused: [],
+      failed: [],
+      unreadLines: [],
     };
     const filtered = withoutMoSosCountyRows(read);
     expect(filtered.kind).toBe('ok');
@@ -6956,5 +6998,401 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       'Associate Circuit Judge, Adair County',
       'Governor',
     ]);
+  });
+
+  it('checkpoints non-TCEQ Texas directories before TCEQ water reports start and rotates water districts across nights without losing rows', async () => {
+    const bucket = createMemoryBucket();
+    const cityKey = 'census:481900';
+    const cityOfficeSlug = 'tx-dallas-city-mayor';
+    const cityUnit = rowJurisdiction(cityKey, {
+      state: 'TX',
+      kind: 'city',
+      name: 'Dallas',
+    });
+    const cityOffice = rowOffice(cityOfficeSlug, {
+      jurisdiction_key: cityKey,
+      district_key: 'tiger:place:4819000',
+      office_type_id: 'mayor',
+      title: 'Dallas Mayor',
+      placeholder: false,
+      seats: 1,
+      body_size: null,
+    });
+    const cityOfficeRef = officeRef(cityOfficeSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: cityKey,
+      district_key: 'tiger:place:4819000',
+      office_type_id: 'mayor',
+      seats: 1,
+    });
+
+    const mudUnits = [1, 2, 3, 4].map((idx) => {
+      const unitKey = `census:48900${String(idx)}`;
+      const slug = `tx-mud-${String(idx)}-board-of-directors`;
+      return {
+        districtNumber: `1000${String(idx)}`,
+        districtName: `HARRIS COUNTY MUD ${String(idx)}`,
+        unit: rowJurisdiction(unitKey, {
+          state: 'TX',
+          kind: 'special_district',
+          name: `HARRIS COUNTY MUD ${String(idx)}`,
+        }),
+        office: rowOffice(slug, {
+          jurisdiction_key: unitKey,
+          district_key: `special:48900${String(idx)}`,
+          office_type_id: 'special-district-board',
+          title: `HARRIS COUNTY MUD ${String(idx)} Board of Directors`,
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+        }),
+        ref: officeRef(slug, {
+          jurisdiction_kind: 'special_district',
+          jurisdiction_key: unitKey,
+          district_key: `special:48900${String(idx)}`,
+          office_type_id: 'special-district-board',
+          seats: 5,
+          body_size: 5,
+        }),
+      };
+    });
+
+    await writeStageOutput(bucket, 's01-base', 'TX', {
+      jurisdictions: [cityUnit, ...mudUnits.map((m) => m.unit)],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'TX', {
+      offices: [cityOffice, ...mudUnits.map((m) => m.office)],
+      [OFFICE_REFS_FILE]: [cityOfficeRef, ...mudUnits.map((m) => m.ref)],
+    });
+
+    // Valid TexasWaterSchema register (min 2,900 rows, >=2,200 Active, >=1 Inactive).
+    const txWaterRegister: TexasWaterRow[] = [
+      ...mudUnits.map((m) => ({
+        county: 'HARRIS',
+        district_number: m.districtNumber,
+        distict_name: m.districtName,
+        district_type: 'MUNICIPAL UTILITY DISTRICT',
+        activity_status: 'Active' as const,
+      })),
+      ...Array.from({ length: 2196 }, (_, idx) => ({
+        county: 'HARRIS',
+        district_number: String(20_000 + idx),
+        distict_name: `EXTRA ACTIVE MUD ${String(idx + 1)}`,
+        district_type: 'MUNICIPAL UTILITY DISTRICT',
+        activity_status: 'Active' as const,
+      })),
+      ...Array.from({ length: 700 }, (_, idx) => ({
+        county: 'HARRIS',
+        district_number: String(90_000 + idx),
+        distict_name: `INACTIVE MUD ${String(idx + 1)}`,
+        district_type: 'MUNICIPAL UTILITY DISTRICT',
+        activity_status: 'Inactive' as const,
+      })),
+    ];
+
+    const mudHtml = (districtNumber: string, holder: string) => `
+      <table>
+        <tr><td>District Name:</td><td>HARRIS COUNTY MUD ${districtNumber.slice(-1)}</td></tr>
+        <tr><td>Primary County:</td><td>HARRIS</td></tr>
+        <tr><td>Activity Status:</td><td>Active</td></tr>
+        <tr><td>Type:</td><td>MUNICIPAL UTILITY DISTRICT</td></tr>
+        <tr><td>Number of Directors:</td><td>5</td></tr>
+      </table>
+      <h3>Officials and Consultants:</h3>
+      <table>
+        <tr>
+          <td>PRES</td>
+          <td>${holder}, President</td>
+          <td>Term Expires:</td><td>05/02/2028</td>
+          <td>Way Chosen:</td><td>Elected</td>
+        </tr>
+      </table>
+    `;
+
+    const dallasRead = (readOn: string, holder: string): DirectoryRead => ({
+      kind: 'ok',
+      directory: 'tx-dallas-council',
+      rows: [
+        makeDirectoryRow({
+          directory: 'tx-dallas-council',
+          unit: { state: 'TX', name: 'Dallas', kind: 'city', county: null },
+          officeTitle: 'Mayor',
+          bodyName: 'City Council',
+          holder: {
+            full: holder,
+            first: holder.split(' ')[0] ?? null,
+            middle: null,
+            last: holder.split(' ')[1] ?? null,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://dallascityhall.com/government/Pages/default.aspx',
+          quote: `Mayor | ${holder}`,
+          readOn,
+        }),
+      ],
+      counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    });
+
+    const requestedByNight: string[][] = [];
+    let checkpointSeenBeforeTceq: {
+      readonly outcomes: Record<string, string>;
+      readonly nonTceqRows: number;
+      readonly priorTceqRows: number;
+    } | null = null;
+
+    const makeNightFetcher = (
+      nightLog: string[],
+      replyFor: (districtNumber: string) => { kind: 'html'; html: string } | { kind: 'error' },
+    ) => {
+      const base = scriptFetcher(bucket, () => undefined);
+      return {
+        ...base,
+        async stream(
+          req: FetchRequest,
+          consume: (
+            body: Readable,
+            meta: {
+              status: number;
+              contentType: string | null;
+              etag: string | null;
+              lastModified: string | null;
+              contentRange: string | null;
+              contentLength: number | null;
+            },
+          ) => Promise<'done' | 'abort'>,
+        ) {
+          const districtNumber = new URL(req.url).searchParams.get('districtnumber') ?? '';
+          nightLog.push(districtNumber);
+          const reply = replyFor(districtNumber);
+          if (reply.kind === 'error') {
+            return {
+              kind: 'streamed' as const,
+              bytes: 0,
+              finalUrl: req.url,
+              status: 500,
+              aborted: false,
+            };
+          }
+          const bytes = Buffer.from(reply.html, 'utf8');
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed' as const,
+            bytes: bytes.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+    };
+
+    const directorNames: Readonly<Record<string, string>> = {
+      '10001': 'JORDAN ALVAREZ',
+      '10002': 'MORGAN REID',
+      '10003': 'CASEY BROOKS',
+      '10004': 'DEVON ALDER',
+    };
+
+    // Night 1 (2026-12-26): checkpoint must already contain tx-dallas-council BEFORE txWaterReports starts!
+    const night1Requested: string[] = [];
+    requestedByNight.push(night1Requested);
+    const ctxNight1 = s09Context(
+      bucket,
+      makeNightFetcher(night1Requested, (num) => ({
+        kind: 'html',
+        html: mudHtml(num, directorNames[num] ?? 'EMERY CEDAR'),
+      })),
+      { now: '2026-12-26T03:17:00.000Z' },
+    );
+    const rostersNight1: LocalRosterDeps = {
+      ...rosterDeps({ count: 0 }),
+      refreshDays: ROSTER_REFRESH_DAYS,
+      bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      texasWater: () => Promise.resolve(txWaterRegister),
+      txWaterMaxDistricts: 2,
+      directories: (_ctx, _state, _skip, _units, _tax, _mi, _league, waterTargets) => {
+        // Main non-TCEQ directories pass must not receive water targets when txWaterReports runs in Phase 2.
+        expect(waterTargets).toEqual([]);
+        return Promise.resolve([dallasRead('2026-12-26', 'Avery Quill')]);
+      },
+      txWaterReports: async (ctx, targets, opts) => {
+        // Verify non-TCEQ Texas lists were ALREADY saved to bucket before TCEQ starts.
+        const saved = await readRosterState(
+          ctxNight1,
+          'TX',
+          'directories',
+          StoredDirectoriesSchema,
+        );
+        checkpointSeenBeforeTceq =
+          saved === null
+            ? null
+            : {
+                outcomes: saved.payload.outcomes,
+                nonTceqRows: saved.payload.rows.filter(
+                  (r) => r.directory !== TX_TCEQ_WATER_REPORTS.key,
+                ).length,
+                priorTceqRows: saved.payload.rows.filter(
+                  (r) => r.directory === TX_TCEQ_WATER_REPORTS.key,
+                ).length,
+              };
+        return readTxTceqWaterReports(ctx, targets, opts);
+      },
+    };
+    const stageNight1 = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: rostersNight1,
+    });
+    expect((await runStage(stageNight1, ctxNight1, ['TX'], { dryRun: false })).exitCode).toBe(0);
+
+    expect(checkpointSeenBeforeTceq).toEqual({
+      outcomes: { 'tx-dallas-council': 'ok' },
+      nonTceqRows: 1,
+      priorTceqRows: 0,
+    });
+    expect(night1Requested).toEqual(['10001', '10002']);
+
+    const afterNight1 = await readRosterState(
+      ctxNight1,
+      'TX',
+      'directories',
+      StoredDirectoriesSchema,
+    );
+    expect(afterNight1?.payload.tx_water_checked_on).toEqual({
+      '10001': '2026-12-26',
+      '10002': '2026-12-26',
+    });
+    expect(
+      afterNight1?.payload.rows
+        .filter((r) => r.directory === TX_TCEQ_WATER_REPORTS.key)
+        .map((r) => tceqDistrictNumberOfRow(r))
+        .sort(),
+    ).toEqual(['10001', '10002']);
+
+    // Night 2 (2026-12-27): reads next 2 never-checked districts (10003, 10004) while keeping 10001 & 10002.
+    const night2Requested: string[] = [];
+    const ctxNight2 = s09Context(
+      bucket,
+      makeNightFetcher(night2Requested, (num) => ({
+        kind: 'html',
+        html: mudHtml(num, directorNames[num] ?? 'EMERY CEDAR'),
+      })),
+      { now: '2026-12-27T03:17:00.000Z' },
+    );
+    let night2CheckpointTceqRows = 0;
+    const stageNight2 = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        refreshDays: ROSTER_REFRESH_DAYS,
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        texasWater: () => Promise.resolve(txWaterRegister),
+        txWaterMaxDistricts: 2,
+        directories: () => Promise.resolve([dallasRead('2026-12-27', 'Avery Quill')]),
+        txWaterReports: async (ctx, targets, opts) => {
+          const saved = await readRosterState(
+            ctxNight2,
+            'TX',
+            'directories',
+            StoredDirectoriesSchema,
+          );
+          night2CheckpointTceqRows =
+            saved?.payload.rows.filter((r) => r.directory === TX_TCEQ_WATER_REPORTS.key).length ??
+            0;
+          return readTxTceqWaterReports(ctx, targets, opts);
+        },
+      },
+    });
+    expect((await runStage(stageNight2, ctxNight2, ['TX'], { dryRun: false })).exitCode).toBe(0);
+
+    // Checkpoint preserved Night 1's water rows alongside Night 2's fresh non-TCEQ Texas lists.
+    expect(night2CheckpointTceqRows).toBe(2);
+    expect(night2Requested).toEqual(['10003', '10004']);
+
+    const afterNight2 = await readRosterState(
+      ctxNight2,
+      'TX',
+      'directories',
+      StoredDirectoriesSchema,
+    );
+    const night2WaterRows =
+      afterNight2?.payload.rows.filter((r) => r.directory === TX_TCEQ_WATER_REPORTS.key) ?? [];
+    expect(night2WaterRows.map((r) => tceqDistrictNumberOfRow(r)).sort()).toEqual([
+      '10001',
+      '10002',
+      '10003',
+      '10004',
+    ]);
+    expect(afterNight2?.payload.tx_water_checked_on).toEqual({
+      '10001': '2026-12-26',
+      '10002': '2026-12-26',
+      '10003': '2026-12-27',
+      '10004': '2026-12-27',
+    });
+
+    // Night 3 (2026-12-28): if TCEQ throws/interrupts completely, Night 3's fresh non-TCEQ Texas
+    // directories AND all 4 prior water district rows are STILL safely saved in directories.json!
+    const ctxNight3 = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-28T03:17:00.000Z' },
+    );
+    const stageNight3 = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        refreshDays: ROSTER_REFRESH_DAYS,
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        texasWater: () => Promise.resolve(txWaterRegister),
+        txWaterMaxDistricts: 2,
+        directories: () => Promise.resolve([dallasRead('2026-12-28', 'Blake Marrow')]),
+        txWaterReports: () => Promise.reject(new Error('simulated timeout')),
+      },
+    });
+    expect((await runStage(stageNight3, ctxNight3, ['TX'], { dryRun: false })).exitCode).toBe(0);
+
+    const afterNight3 = await readRosterState(
+      ctxNight3,
+      'TX',
+      'directories',
+      StoredDirectoriesSchema,
+    );
+    expect(afterNight3?.payload.outcomes['tx-dallas-council']).toBe('ok');
+    expect(afterNight3?.payload.rows.find((r) => r.directory === 'tx-dallas-council')?.name).toBe(
+      'Blake Marrow',
+    );
+    expect(
+      afterNight3?.payload.rows
+        .filter((r) => r.directory === TX_TCEQ_WATER_REPORTS.key)
+        .map((r) => tceqDistrictNumberOfRow(r))
+        .sort(),
+    ).toEqual(['10001', '10002', '10003', '10004']);
+    expect(afterNight3?.payload.retained_checks?.[TX_TCEQ_WATER_REPORTS.key]).toBe(
+      '2026-12-27T03:17:00.000Z',
+    );
+    // Verify Night 3 stage output includes both the fresh non-TCEQ Dallas official and all 4
+    // carried rolling-batch water district directors from Dec 26 and Dec 27.
+    const night3People = await rows(bucket, 'people', BPersonSchema, 'TX');
+    expect(night3People.map((p) => p.name).sort()).toEqual([
+      'Blake Marrow',
+      'Casey Brooks',
+      'Devon Alder',
+      'Jordan Alvarez',
+      'Morgan Reid',
+    ]);
+    expect(tceqDistrictReportUrl('10001')).toContain('districtnumber=10001');
   });
 });

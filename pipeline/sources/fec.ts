@@ -5,7 +5,12 @@
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../lib/runner.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
-import { datasetEntry, datasetTempFile, requireDatasetFile } from './dataset.ts';
+import {
+  DatasetUnavailableError,
+  datasetEntry,
+  datasetTempFile,
+  requireDatasetFile,
+} from './dataset.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export const SOURCE_IDS = ['fec-weball'] as const;
@@ -241,15 +246,38 @@ type WeballLoad = {
 // Keyed by the run's context, which holds one run id.
 const loads = new WeakMap<RunContext, Promise<WeballLoad>>();
 
-/** Both cycles' files, memoised per run id; a WeballFormatError in either fails the money run (blocking check weball_format). */
+/**
+ * Both cycles' files, memoised per run id; a WeballFormatError in either fails the money run
+ * (blocking check weball_format). While the FEC has not yet posted an upcoming cycle's file
+ * (HTTP 404), falls back to the previous cycle while keeping a hard stop when the previous cycle
+ * is missing or on any non-404 error.
+ */
 export function loadWeball(ctx: RunContext): Promise<WeballLoad> {
   let load = loads.get(ctx);
   if (load === undefined) {
     load = (async () => {
+      const [currentCycle, previousCycle] = weballCycles(ctx.today);
+      const todayYear = Number(ctx.today.slice(0, 4));
       const rows: WeballRow[] = [];
       const datasets: Record<string, ReturnType<typeof datasetEntry>> = {};
-      for (const cycle of weballCycles(ctx.today)) {
-        appendAll(rows, await readCycle(ctx, cycle));
+      for (const cycle of [currentCycle, previousCycle]) {
+        try {
+          appendAll(rows, await readCycle(ctx, cycle));
+        } catch (error) {
+          if (
+            cycle === currentCycle &&
+            cycle > todayYear &&
+            error instanceof DatasetUnavailableError &&
+            error.status === 404
+          ) {
+            ctx.log.warn('fec.weball_cycle_not_posted', {
+              cycle,
+              fallback_cycle: previousCycle,
+            });
+            continue;
+          }
+          throw error;
+        }
         // Both files share one edition record; each entry names its own file.
         datasets[`${FEC_WEBALL_DATASET}:${String(cycle)}`] = {
           ...datasetEntry(ctx, FEC_WEBALL_DATASET, ctx.today),

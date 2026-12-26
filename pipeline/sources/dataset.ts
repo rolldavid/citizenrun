@@ -48,7 +48,7 @@ export const EditionRecordSchema = z.strictObject({
 export type EditionRecord = z.infer<typeof EditionRecordSchema>;
 
 export type DatasetFileResult =
-  { key: string; fromCache: boolean } | { needsSeed: true } | { failed: string };
+  { key: string; fromCache: boolean } | { needsSeed: true } | { failed: string; status?: number };
 
 export type EnsureDatasetFileOptions = {
   readonly dataset: string;
@@ -371,7 +371,9 @@ export async function ensureDatasetFile(
       return { failed: 'challenge' };
     case 'error':
       await ctx.bucket.delete([partKey]);
-      return { failed: result.reason };
+      return result.status === null
+        ? { failed: result.reason }
+        : { failed: result.reason, status: result.status };
   }
 }
 
@@ -481,11 +483,13 @@ export class DatasetUnavailableError extends Error {
   override readonly name = 'DatasetUnavailableError';
   readonly dataset: string;
   readonly reason: string;
+  readonly status: number | undefined;
 
-  constructor(dataset: string, reason: string) {
+  constructor(dataset: string, reason: string, status?: number) {
     super(`the dataset ${dataset} is unavailable: ${reason}`);
     this.dataset = dataset;
     this.reason = reason;
+    this.status = status;
   }
 }
 
@@ -512,7 +516,11 @@ export async function requireDatasetFile(
     ctx.log.warn('dataset.previous_file', { dataset: opts.dataset, edition: opts.edition, reason });
     return fileKey;
   }
-  throw new DatasetUnavailableError(opts.dataset, reason);
+  throw new DatasetUnavailableError(
+    opts.dataset,
+    reason,
+    'failed' in result ? result.status : undefined,
+  );
 }
 
 /**

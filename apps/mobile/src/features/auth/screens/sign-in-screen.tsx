@@ -73,7 +73,7 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
   const [value, setValue] = useState('');
   // Sent on as something that is no address, and not changed since.
   const [refused, setRefused] = useState(false);
-  const { email, chosenMethod, appleButton, googleButton } = vm;
+  const { email, chosenMethod, appleButton, googleButton, providersDrawn } = vm;
   const offered = appleButton !== null || googleButton !== null;
   const lead =
     (chosenMethod === 'apple' && appleButton !== null) ||
@@ -142,7 +142,7 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
         action={null}
         otherWay={
           <>
-            <Or />
+            {providersDrawn ? <Or /> : null}
             {field}
             <View style={EMAIL_ACTION}>
               <Button
@@ -178,7 +178,7 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
       otherWay={
         offered ? (
           <>
-            <Or />
+            {providersDrawn ? <Or /> : null}
             <ProviderButtons appleButton={appleButton} googleButton={googleButton} />
           </>
         ) : null
@@ -221,7 +221,10 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
       quiet={[{ ...resend, testID: RESEND_TEST_ID }]}
       after={
         <NoEmailLine
-          ways={{ apple: vm.appleButton !== null, google: vm.googleButton !== null }}
+          ways={{
+            apple: vm.providersDrawn && vm.appleButton !== null,
+            google: vm.providersDrawn && vm.googleButton !== null,
+          }}
           align="center"
         />
       }

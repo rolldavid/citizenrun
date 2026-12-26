@@ -13,6 +13,7 @@ const lib = vi.hoisted(() => {
   type Props = Record<string, unknown>;
   type Feature = { type: 'Feature'; id?: unknown; geometry: unknown; properties: Props | null };
   return {
+    platform: { OS: 'android' },
     map: null as Props | null,
     camera: null as Props | null,
     layers: [] as Props[],
@@ -86,10 +87,18 @@ vi.mock('@maplibre/maplibre-react-native', () => {
   };
 });
 
+vi.mock('expo', () => ({
+  requireNativeView: (name: string) => (props: ViewProps) => {
+    if (typeof props.testID === 'string') lib.views.set(props.testID, { ...props, native: name });
+    return createElement('div', { 'data-testid': props.testID }, props.children);
+  },
+}));
+
 vi.mock('react-native', async (importOriginal) => {
   const actual = await importOriginal<{ View: ComponentType<ViewProps> }>();
   return {
     ...actual,
+    Platform: lib.platform,
     View: (props: ViewProps): ReactElement => {
       if (typeof props.testID === 'string') lib.views.set(props.testID, { ...props });
       return createElement(actual.View, props);
@@ -194,6 +203,7 @@ function layOut(width: number, height: number): void {
 }
 
 beforeEach(() => {
+  lib.platform.OS = 'android';
   lib.map = null;
   lib.camera = null;
   lib.layers = [];
@@ -494,6 +504,24 @@ describe('the phone map surface', () => {
     render(<map.Surface {...surfaceProps({ attributionButton: true })} />);
     expect(lib.map).not.toHaveProperty('importantForAccessibility');
     expect(lib.map).not.toHaveProperty('accessibilityElementsHidden');
+  });
+
+  it('on Android a passive preview never takes the focus, and a map of its own can', async () => {
+    const map = await load();
+    const preview = render(<map.Surface {...surfaceProps({ focusable: false })} />);
+    expect(lib.views.get(TEST_ID)).toMatchObject({ native: 'FocusBlock' });
+    preview.unmount();
+    render(<map.Surface {...surfaceProps({ focusable: true })} />);
+    expect(lib.views.get(TEST_ID)).not.toHaveProperty('native');
+  });
+
+  it('on iOS a passive preview is drawn in a plain view', async () => {
+    vi.resetModules(); // the frame is chosen as the module loads
+    lib.platform.OS = 'ios';
+    const map = await load();
+    render(<map.Surface {...surfaceProps({ focusable: false })} />);
+    expect(lib.views.get(TEST_ID)).toBeDefined();
+    expect(lib.views.get(TEST_ID)).not.toHaveProperty('native');
   });
 
   describe('a cut and a new box', () => {

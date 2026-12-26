@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -14,6 +13,7 @@ import { SubjectCard } from './sign-up-subject';
 import { signUpWords } from './sign-up-words';
 import type { AccountActionKind } from './sign-up-words';
 import { Text } from './text';
+import { useKeptForm } from './use-kept-form';
 
 export type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
 export type { AccountActionKind } from './sign-up-words';
@@ -67,7 +67,7 @@ export function SignUpPrompt({
   testID = 'signup.prompt',
 }: SignUpPromptProps): JSX.Element {
   const { t } = useTranslation(['common', 'auth']);
-  const { breakpoint } = useBreakpoint();
+  const isSheet = useKeptForm(open);
   const words = signUpWords(t, action, subject?.title ?? '');
   return (
     <Sheet
@@ -141,7 +141,7 @@ export function SignUpPrompt({
             onPress={onLogIn}
           />
         </View>
-        <View style={breakpoint === 'compact' ? CLOSE_SHEET : CLOSE}>
+        <View style={isSheet ? CLOSE_SHEET : CLOSE}>
           <IconButton
             icon="close"
             label={t('common:ui.close')}

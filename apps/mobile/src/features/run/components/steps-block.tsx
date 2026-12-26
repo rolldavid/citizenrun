@@ -143,8 +143,8 @@ export function NextStep({ data, t, writable, checklist }: StepsProps): JSX.Elem
  */
 export function StepsBlock(props: StepsProps): JSX.Element {
   const { data, t, ctx, writable } = props;
-  const scroller = useSheetScroll();
   const { steps, done, current, sheet, open, close } = props.checklist;
+  const scroller = useSheetScroll(sheet?.open === true);
   const [hideDone, setHideDone] = useState(false);
   // Keep original step numbers even when previous steps are out of view.
   const canFilter = done > 0 && done < steps.length;

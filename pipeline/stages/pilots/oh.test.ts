@@ -514,19 +514,15 @@ describe('Ohio, every family', () => {
     );
   });
 
-  it('municipal: a larger village elects its council by stagger at partisan primaries', () => {
+  it('municipal: villages elect councils by stagger without party primaries unless confirmed partisan', () => {
     const coldwater = keyOf('municipal', 'Coldwater village');
     const mendon = keyOf('municipal', 'Mendon village');
-    // R.C. 731.09(A): four members in one odd year and two in the next, every fourth year; a
-    // village of two thousand or more nominates at the primary, a smaller one does not (R.C.
-    // 3513.251).
+    // R.C. 731.09(A): four members in one odd year and two in the next, every fourth year.
+    // Coldwater is not among the 41 Ohio places confirmed to print party affiliations, so only
+    // the November general elections are listed.
     expect(datesOf('municipal', coldwater, 'Coldwater village Council')).toEqual([
       '2025-11-04 general',
-      '2027-05-04 primary democratic',
-      '2027-05-04 primary republican',
       '2027-11-02 general',
-      '2029-05-08 primary democratic',
-      '2029-05-08 primary republican',
       '2029-11-06 general',
     ]);
     expect(datesOf('municipal', mendon, 'Mendon village Council')).toEqual([
