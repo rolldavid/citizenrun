@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,6 +9,7 @@ import {
   GENERATED_SHAPES,
   buildStyleFile,
   fillForValidation,
+  keepAsPrevious,
   readSpriteInputs,
   spriteInputsHash,
   styleProblems,
@@ -188,6 +189,23 @@ describe('gen:map', () => {
       await writeFile(join(dir, 'congress.svg'), '<svg/>\n');
       await writeFile(join(dir, 'map-dot.svg'), GENERATED_SHAPES['map-dot']);
       await expect(readSpriteInputs(dir)).rejects.toThrow(/map-dot/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('a new sprite keeps the one before it, whole', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'gen-map-previous-'));
+    try {
+      const files = ['sprite.inputs.sha256', 'sprite.json', 'sprite.png', 'sprite@2x.json'];
+      await mkdir(join(dir, 'previous'));
+      await writeFile(join(dir, 'previous/sprite.json'), 'older');
+      for (const file of [...files, 'sprite@2x.png'])
+        await writeFile(join(dir, file), `now ${file}`);
+      await keepAsPrevious(dir);
+      for (const file of [...files, 'sprite@2x.png']) {
+        expect(await readFile(join(dir, 'previous', file), 'utf8'), file).toBe(`now ${file}`);
+      }
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -3,7 +3,16 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,8 +60,9 @@ const SPREET_VERSION = '0.14.0';
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
 const OUT_DIR = 'apps/api/assets/map';
 const PINS_DIR = 'packages/cards/art/pins';
-const HASH_FILE = `${OUT_DIR}/sprite.inputs.sha256`;
 const SPRITE_FILES = ['sprite.json', 'sprite.png', 'sprite@2x.json', 'sprite@2x.png'] as const;
+const HASH_NAME = 'sprite.inputs.sha256';
+const PREVIOUS_DIR = 'previous';
 
 function byName(a: SpriteInput, b: SpriteInput): number {
   if (a.name < b.name) return -1;
@@ -87,6 +97,19 @@ export function spriteInputsHash(inputs: readonly SpriteInput[], spreetVersion: 
   }
   hash.update(`spreet ${spreetVersion} ${SPREET_FLAGS.join(' ')}`, 'utf8');
   return hash.digest('hex');
+}
+
+/**
+ * Keeps the sprite in `outDir` as the previous one, which the server goes on serving: styles of the
+ * last release name it. Two new sprites within one release would keep one that was never served, so the
+ * second takes the `previous` folder of the main branch back.
+ */
+export async function keepAsPrevious(outDir: string): Promise<void> {
+  const previous = join(outDir, PREVIOUS_DIR);
+  await mkdir(previous, { recursive: true });
+  for (const file of [HASH_NAME, ...SPRITE_FILES]) {
+    await copyFile(join(outDir, file), join(previous, file));
+  }
 }
 
 /** The committed text of one theme's style file. */
@@ -226,7 +249,7 @@ export async function main(argv: readonly string[]): Promise<number> {
 
   const inputs = await readSpriteInputs(join(root, PINS_DIR));
   const hash = spriteInputsHash(inputs, SPREET_VERSION);
-  const hashFile = join(root, HASH_FILE);
+  const hashFile = join(outDir, HASH_NAME);
   const recorded = existsSync(hashFile) ? (await readFile(hashFile, 'utf8')).trim() : null;
   if (recorded === hash && SPRITE_FILES.every((file) => existsSync(join(outDir, file)))) {
     out('gen:map sprite unchanged');
@@ -246,6 +269,7 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (spreet === null) return 1;
 
   const tmp = await mkdtemp(join(tmpdir(), 'gen-map-sprite-'));
+  const built = await mkdtemp(join(tmpdir(), 'gen-map-built-'));
   try {
     for (const input of inputs) {
       await writeFile(join(tmp, `${input.name}.svg`), input.bytes);
@@ -254,18 +278,22 @@ export async function main(argv: readonly string[]): Promise<number> {
       ['sprite', []],
       ['sprite@2x', ['--retina']],
     ] as const) {
-      const built = await runCommand(
+      const run = await runCommand(
         spreet,
-        [...SPREET_FLAGS, ...extra, tmp, join(outDir, target)],
+        [...SPREET_FLAGS, ...extra, tmp, join(built, target)],
         root,
       );
-      if (built.code !== 0) {
-        err(built.stderr.trim());
+      if (run.code !== 0) {
+        err(run.stderr.trim());
         return 1;
       }
     }
+    // Only once the new one is whole, and only when it is another one.
+    if (recorded !== null && recorded !== hash) await keepAsPrevious(outDir);
+    for (const file of SPRITE_FILES) await copyFile(join(built, file), join(outDir, file));
   } finally {
     await rm(tmp, { recursive: true, force: true });
+    await rm(built, { recursive: true, force: true });
   }
   await writeFile(hashFile, `${hash}\n`, 'utf8');
   out(`gen:map sprite built ${String(inputs.length)} images`);
