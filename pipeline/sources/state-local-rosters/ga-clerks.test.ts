@@ -238,7 +238,8 @@ describe('Georgia Superior Court Clerks', () => {
     const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
     expect((await readGaClerks(ctx)).kind).toBe('ok');
     expect((await readGaClerks(ctx)).kind).toBe('fetch_error');
-    expect((await readGaClerks({ ...ctx, today: '2027-02-01' })).kind).toBe('not_found');
-    expect(calls).toEqual([GA_CLERKS.file, GA_CLERKS.file]);
+    expect((await readGaClerks({ ...ctx, today: '2027-02-01' })).kind).toBe('fetch_error');
+    expect((await readGaClerks({ ...ctx, today: '2029-01-01' })).kind).toBe('not_found');
+    expect(calls).toEqual([GA_CLERKS.file, GA_CLERKS.file, GA_CLERKS.file]);
   });
 });

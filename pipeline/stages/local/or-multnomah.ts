@@ -1,4 +1,4 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import { isRosterReadKept, resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   MULTNOMAH,
@@ -124,19 +124,28 @@ function countySeats(input: Input, county: County) {
   const { directory } = county;
   type Target = { slug: string; unit: string; seats: number };
   const placed = new Map<DirectoryHolder, Target>();
-  const check = input.attemptedAt?.[directory] ?? input.checkedAt;
-  const day = check.slice(0, 10);
+  const resolved = resolveDirectoryCheckOnDay(
+    {
+      read_at: input.checkedAt,
+      payload: {
+        outcomes: input.outcomes ?? {},
+        ...(input.attemptedAt === undefined ? {} : { attempted_at: input.attemptedAt }),
+        ...(input.retainedChecks === undefined ? {} : { retained_checks: input.retainedChecks }),
+      },
+    },
+    directory,
+    input.today,
+  );
   if (
     !input.records ||
     !input.refs ||
-    input.outcomes?.[directory] !== 'ok' ||
-    !county.period(day) ||
+    resolved === null ||
+    !county.period(resolved.day) ||
     !county.period(input.today) ||
-    !(Date.parse(check) <= Date.parse(input.checkedAt)) ||
-    !isRosterReadKept(day, input.today) ||
-    day > input.today
+    !isRosterReadKept(resolved.day, input.today)
   )
     return placed;
+  const { day } = resolved;
   const targets = new Map<string, Target | null>();
   for (const p of ['democratic', 'republican'] as const) {
     const unit = 'party:OR:' + county.map.county + ':' + p;

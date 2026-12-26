@@ -15,6 +15,7 @@ import {
   runStage,
   verifyStageOutput,
   verifiedStageMeta,
+  StageCommitConflictError,
   StageOutputMismatchError,
 } from './runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from './runner.ts';
@@ -314,6 +315,65 @@ describe('stage 13 in the runner', () => {
     expect(seen).toEqual(['k-0']);
     expect(opened).toHaveLength(1);
     expect(opened[0]?.destroyed).toBe(true);
+  });
+
+  it('aborts a partial stage rewrite when another run updates _meta.json before commit', async () => {
+    const bucket = createMemoryBucket();
+    const initial = context(bucket, 'run-initial');
+    expect(
+      (await runStage(stage({ value: 1 }, []), initial.ctx, 'all', { dryRun: false })).exitCode,
+    ).toBe(0);
+
+    // Concurrent writer commits while a partial rewrite is executing.
+    const partial = context(bucket, 'run-partial');
+    const concurrentModule: StageModule = {
+      ...stage({}, []),
+      async run(_ctx, _state, opts) {
+        const file = await opts.out.writeRows('roll_calls', [{ key: 'a', value: 99 }]);
+        if (opts.out.writeJson === undefined) throw new Error('the runner gives writeJson');
+        const report = await opts.out.writeJson('report.json', { count: 99 }, ReportSchema);
+        // Simulate another job finishing and committing _meta.json before this job commits.
+        const winner = context(bucket, 'run-winner');
+        expect(
+          (await runStage(stage({ value: 2 }, []), winner.ctx, 'all', { dryRun: false })).exitCode,
+        ).toBe(0);
+        return {
+          files: [file, report],
+          checks: [{ name: 'must_pass', passed: true, detail: 'fixture' }],
+          datasets: {},
+        };
+      },
+    };
+
+    await expect(
+      runStage(concurrentModule, partial.ctx, 'all', { dryRun: false, part: 'websites' }),
+    ).rejects.toThrow(StageCommitConflictError);
+
+    // The concurrent winner's files and _meta.json remain intact and valid; partial parts are gone.
+    expect((await readStageMeta(bucket, 's13-records-congress', 'US'))?.run_id).toBe('run-winner');
+    expect(await verifyStageOutput(bucket, 's13-records-congress', 'US')).toBe(true);
+    expect(bucket.keys().filter((key) => key.includes('.part-'))).toEqual([]);
+    expect(
+      partial.lines.find((line) => line.parsed.event === 'stage.commit_conflict')?.parsed,
+    ).toMatchObject({
+      expectedRunId: 'run-initial',
+      actualRunId: 'run-winner',
+    });
+
+    // A partial rewrite with no concurrent overwrite commits cleanly.
+    const cleanPartial = context(bucket, 'run-partial-clean');
+    expect(
+      (
+        await runStage(stage({ value: 3 }, []), cleanPartial.ctx, 'all', {
+          dryRun: false,
+          refresh: 'budgets',
+        })
+      ).exitCode,
+    ).toBe(0);
+    expect((await readStageMeta(bucket, 's13-records-congress', 'US'))?.run_id).toBe(
+      'run-partial-clean',
+    );
+    expect(await verifyStageOutput(bucket, 's13-records-congress', 'US')).toBe(true);
   });
 });
 

@@ -10,7 +10,7 @@ import {
 } from '../../sources/state-local-rosters/ar-courts.ts';
 import { directoryHolderOf, mergeRosterHolders } from '../s09-local.ts';
 import { StoredDirectoriesSchema } from './state.ts';
-import { arCircuitSeats } from './ar-courts.ts';
+import { arCircuitOfficeTermEnd, arCircuitSeats } from './ar-courts.ts';
 
 const day = '2026-12-21',
   at = day + 'T12:00:00.000Z',
@@ -56,9 +56,48 @@ function model(separate: boolean) {
       schedule: 'ar_court_judicial',
       track_set: 'ar_court_judicial',
       template_seats: seats,
+      stagger: separate
+        ? []
+        : [
+            { group: 'A', seats: 6, every: 6, first: 2026 },
+            { group: 'B', seats: 1, every: 6, first: 2022 },
+          ],
     }),
   };
 }
+const area3 = {
+  id: 'court-circuit-3',
+  name: 'Third Judicial Circuit',
+  counties: ['05067', '05075', '05121', '05135'],
+};
+const uniform2026 = (() => {
+  const slug = 'circuit-judge-district-3';
+  const fields = {
+    office_type_id: 'trial-judge',
+    jurisdiction_key: 'state:AR',
+    district_key: 'county_union:AR:' + area3.id,
+    seats: 3,
+    body_size: 3,
+    term_years: 6,
+    partisan: false,
+  };
+  return {
+    record: office(slug, {
+      ...fields,
+      title: 'Circuit Judge, ' + area3.name,
+    }),
+    ref: officeRef(slug, {
+      ...fields,
+      template_key: slug,
+      jurisdiction_kind: 'state',
+      origin: 's04-expand',
+      schedule: 'ar_court_judicial',
+      track_set: 'ar_court_judicial',
+      template_seats: 3,
+      stagger: [{ group: 'A', seats: 3, every: 6, first: 2026 }],
+    }),
+  };
+})();
 const regular = model(false),
   split = model(true);
 function sample() {
@@ -120,8 +159,11 @@ it('requires current statewide county coverage and keeps no contact columns', ()
     html + table('Madison'),
   ])
     expect(circuitRows(bad, day)).toBeNull();
-  expect(circuitRows(html, '2027-01-01')).toBeNull();
+  expect(circuitRows(html, '2026-12-31')).toHaveLength(75);
+  expect(circuitRows(html, '2027-01-01')).toHaveLength(75);
   const htmlDiv6 = html.replaceAll('Division 1', 'Division 6');
+  expect(circuitRows(htmlDiv6, '2026-12-31')).toHaveLength(75);
+  expect(circuitRows(htmlDiv6, '2027-01-01')).toHaveLength(75);
   expect(circuitRows(htmlDiv6, '2027-01-02')).toHaveLength(75);
   expect(circuitRows(htmlDiv6, '2031-01-01')).toBeNull();
   for (const bad of [
@@ -223,18 +265,35 @@ it('holds missing, duplicated, changed or contested circuit assignments', () => 
     [],
   );
 });
-it('never re-dates a failed pass and stops 2026 divisions on Jan 1 while keeping 2024 divisions', () => {
+it('never re-dates a failed pass, holds uniform 2026 circuits on Jan 1, and keeps mixed and 2024 circuits unmarked', () => {
+  expect(arCircuitOfficeTermEnd(uniform2026.ref)).toBe('2026-12-31');
+  expect(arCircuitOfficeTermEnd(regular.ref)).toBeNull();
+  expect(arCircuitOfficeTermEnd(split.ref)).toBeNull();
+  expect(
+    arCircuitOfficeTermEnd({
+      ...uniform2026.ref,
+      stagger: [{ group: 'A', seats: 3, every: 6, first: 2022 }],
+    }),
+  ).toBe('2028-12-31');
+  expect(
+    arCircuitOfficeTermEnd({
+      ...uniform2026.ref,
+      stagger: [{ group: 'A', seats: 3, every: 6, first: 2024 }],
+    }),
+  ).toBe('2030-12-31');
+
   const input = sample(),
     { read } = input;
   expect(arCircuitSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
-  // Past day 7 within December keeps active divisions; Jan 1 turnover stops 2026 divisions.
+  // Mixed circuit (Fourth Judicial Circuit) and separate Division 6 stay current without marks on Jan 1 and Mar 2.
   expect(arCircuitSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(8);
-  expect(
-    arCircuitSeats({ ...input, now: new Date('2027-01-01') }).map((h) => [
-      h.officeKey,
-      h.seatLabel,
-    ]),
-  ).toEqual([[split.record.slug, 'Division 6']]);
+  const mixedJan1 = arCircuitSeats({ ...input, now: new Date('2027-01-01') });
+  expect(mixedJan1).toHaveLength(8);
+  expect(mixedJan1.every((h) => h.termEndedOn === undefined)).toBe(true);
+  const mixedMar2 = arCircuitSeats({ ...input, now: new Date('2027-03-02T12:00:00.000Z') });
+  expect(mixedMar2).toHaveLength(8);
+  expect(mixedMar2.every((h) => h.termEndedOn === undefined)).toBe(true);
+
   const carried = arCircuitSeats({
     ...input,
     now: new Date('2026-12-29T12:00:00.000Z'),
@@ -251,14 +310,53 @@ it('never re-dates a failed pass and stops 2026 divisions on Jan 1 while keeping
   });
   expect(carried).toHaveLength(8);
   expect(carried.every((h) => h.carried === true && h.proof.checked_at === at)).toBe(true);
+
+  // Combine a uniform 2026-cycle circuit (Third Judicial Circuit) with the mixed Fourth Judicial Circuit.
+  const thirdNames = ['Morgan Third', 'Taylor Third', 'Casey Third'];
+  const thirdRows = ['Jackson', 'Lawrence', 'Randolph', 'Sharp'].flatMap((county) =>
+    thirdNames.map((name, i) => {
+      const row = circuitJudge(county, area3.name, 'Division ' + String(i + 1), name, '2026-12-30');
+      const stored = row && directoryHolderOf(row);
+      if (!stored) throw Error('bad fixture');
+      return stored;
+    }),
+  );
   const lateDec = sample();
   lateDec.read.read_on = '2026-12-30';
   lateDec.read.read_at = '2026-12-30T12:00:00.000Z';
   lateDec.read.payload.attempted_at = { [key]: lateDec.read.read_at };
   for (const row of lateDec.read.payload.rows) row.read_on = '2026-12-30';
-  expect(arCircuitSeats({ ...lateDec, now: new Date('2026-12-31T12:00:00.000Z') })).toHaveLength(8);
-  const jan2 = arCircuitSeats({ ...lateDec, now: new Date('2027-01-02T12:00:00.000Z') });
-  expect(jan2.map((h) => [h.officeKey, h.seatLabel])).toEqual([[split.record.slug, 'Division 6']]);
+  lateDec.read.payload.rows.push(...thirdRows);
+  lateDec.refs.push(uniform2026.ref);
+  lateDec.records.set(uniform2026.record.slug, uniform2026.record);
+  lateDec.areas.push(area3);
+
+  // Dec 31: all 11 seats (8 in mixed District 4 + 3 in uniform-2026 District 3) are current and unmarked.
+  const dec31 = arCircuitSeats({ ...lateDec, now: new Date('2026-12-31T12:00:00.000Z') });
+  expect(dec31).toHaveLength(11);
+  expect(dec31.every((h) => h.termEndedOn === undefined)).toBe(true);
+
+  // Jan 1 & Jan 2: ONLY uniform-2026 District 3 enters the 60-day hold; mixed District 4 and Division 6 stay unmarked.
+  for (const checkDay of ['2027-01-01T12:00:00.000Z', '2027-01-02T12:00:00.000Z']) {
+    const seats = arCircuitSeats({ ...lateDec, now: new Date(checkDay) });
+    expect(seats).toHaveLength(11);
+    expect(
+      seats
+        .filter((h) => h.officeKey === uniform2026.record.slug)
+        .every((h) => h.termEndedOn === '2026-12-31'),
+    ).toBe(true);
+    expect(
+      seats
+        .filter((h) => h.officeKey !== uniform2026.record.slug)
+        .every((h) => h.termEndedOn === undefined),
+    ).toBe(true);
+  }
+
+  // On day 61 (2027-03-02), uniform-2026 District 3 expires while mixed District 4 and Division 6 remain seated.
+  const mar2 = arCircuitSeats({ ...lateDec, now: new Date('2027-03-02T12:00:00.000Z') });
+  expect(mar2).toHaveLength(8);
+  expect(mar2.some((h) => h.officeKey === uniform2026.record.slug)).toBe(false);
+  expect(mar2.every((h) => h.termEndedOn === undefined)).toBe(true);
   for (const change of [
     { outcomes: { [key]: 'fetch_error' } },
     { attempted_at: {} },

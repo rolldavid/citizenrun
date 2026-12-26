@@ -1,6 +1,6 @@
 import { namesShareKey, type BJurisdiction, type BOffice, type BResult } from '@citizenrun/shared';
 import { isRosterReadKept } from './roster-retention.ts';
-import { kyFact, kySources, kyPeriod } from '../../sources/state-local-rosters/ky.ts';
+import { kyFact, kyHoldPeriod, kyPeriod, kySources } from '../../sources/state-local-rosters/ky.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
@@ -153,7 +153,7 @@ export function kentuckySeats(input: {
   >;
 }) {
   const result = new Map<DirectoryHolder, { unit: string; slug: string }>();
-  if (!input.refs || !input.records || !kyPeriod(input.today)) return result;
+  if (!input.refs || !input.records || !kyHoldPeriod(input.today)) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
     if (unit.state === 'KY' && unit.kind === 'county' && unit.census_active === true) {
