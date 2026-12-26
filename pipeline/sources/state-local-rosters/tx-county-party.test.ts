@@ -330,6 +330,39 @@ describe('s09-local placement for direct TX county party rosters', () => {
         outcomes: { [dentonCfg.key]: 'fetch_error' },
       }).holdings,
     ).toEqual([]);
+    expect(
+      placeDirectoryRows({
+        ...baseInput,
+        today: '2026-12-30',
+        checkedAt: '2026-12-30T06:00:00Z',
+        attemptedAt: { [dentonCfg.key]: '2026-12-22T06:00:00Z' },
+      }).holdings,
+    ).toEqual([]);
+
+    // Carried rows are retained through day 60 and expire on day 61
+    for (const dayCheck of ['2026-12-30', '2027-02-20'] as const) {
+      const carried = placeDirectoryRows({
+        ...baseInput,
+        today: dayCheck,
+        checkedAt: dayCheck + 'T06:00:00Z',
+        attemptedAt: { [dentonCfg.key]: dayCheck + 'T06:00:00Z' },
+        retainedChecks: { [dentonCfg.key]: today + 'T06:00:00Z' },
+        outcomes: { [dentonCfg.key]: 'fetch_error' },
+      });
+      expect(carried.holdings, dayCheck).toHaveLength(1);
+      expect(carried.holdings[0]?.carried, dayCheck).toBe(true);
+      expect(carried.holdings[0]?.proof.checked_at, dayCheck).toBe(today + 'T06:00:00Z');
+    }
+    expect(
+      placeDirectoryRows({
+        ...baseInput,
+        today: '2027-02-21',
+        checkedAt: '2027-02-21T06:00:00Z',
+        attemptedAt: { [dentonCfg.key]: '2027-02-21T06:00:00Z' },
+        retainedChecks: { [dentonCfg.key]: today + 'T06:00:00Z' },
+        outcomes: { [dentonCfg.key]: 'fetch_error' },
+      }).holdings,
+    ).toEqual([]);
 
     // Never displaces an existing current holder or vacancy
     const direct = { officeKey: office.slug, proof: { source_url: dentonCfg.url } };

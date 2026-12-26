@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import {
   COLUMN_STANDARD_QUERIES,
   buildAspxPerPageForm,
   buildAspxSearchForm,
   buildColumnSearchBody,
+  buildMoFilingColumnQueries,
   extractAspxFormFields,
+  fetchColumnNotices,
   parseAspxGridRows,
   parseColumnSearchResponse,
   processPortalNoticeBatch,
@@ -119,5 +123,131 @@ describe('notice-portals', () => {
         noticeId: '99102',
       },
     ]);
+  });
+
+  it('parses live Column response shape (newspapername, noticetype, page metadata) and paginates fetchColumnNotices', async () => {
+    const moQueries = buildMoFilingColumnQueries('april 6, 2027');
+    expect(moQueries.map((q) => q.words)).toEqual(['candidacy', 'filing april 6, 2027']);
+
+    const bucket = createMemoryBucket();
+    const seenBodies: Record<string, unknown>[] = [];
+    const pages: readonly Record<string, unknown>[] = [
+      {
+        success: true,
+        page: { current: 1, total_pages: 2, total_results: 2, size: 1 },
+        results: [
+          {
+            id: 'mo-1',
+            text: 'NOTICE OF ELECTION City of Grain Valley April 6, 2027 Filing Fee of $5.00.',
+            newspapername: 'Examiner',
+            noticetype: 'Notice of Election',
+            county: 'Jackson',
+            state: 'Missouri',
+            publishedtimestamp: Date.parse('2026-12-03T00:00:00Z'),
+          },
+        ],
+      },
+      {
+        success: true,
+        page: { current: 2, total_pages: 2, total_results: 2, size: 1 },
+        results: [
+          {
+            id: 'mo-2',
+            text: 'NOTICE OF ELECTION City of Savannah April 6, 2027 Filing fee is $3.00.',
+            newspapername: 'Savannah Reporter',
+            noticetype: 'Notice of Election',
+            county: 'Andrew',
+            state: 'Missouri',
+            publishedtimestamp: Date.parse('2026-12-03T00:00:00Z'),
+          },
+        ],
+      },
+    ];
+
+    let callIdx = 0;
+    const fetcher: Fetcher = {
+      async fetch(req: FetchRequest): Promise<FetchResult> {
+        expect(req.method).toBe('POST');
+        expect(req.class).toBe('adapter');
+        expect(req.state).toBe('MO');
+        const payload = JSON.parse(
+          Buffer.from(req.body ?? new Uint8Array()).toString('utf8'),
+        ) as Record<string, unknown>;
+        seenBodies.push(payload);
+        const pagePayload = pages[callIdx] ?? {
+          results: [],
+          page: { current: callIdx + 1, total_pages: 2, total_results: 2 },
+        };
+        const key = `cache/raw/col-page-${String(callIdx)}.json`;
+        callIdx += 1;
+        await bucket.putBytes(
+          key,
+          new Uint8Array(Buffer.from(JSON.stringify(pagePayload), 'utf8')),
+          'application/json',
+        );
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          sha256: '0'.repeat(64),
+          bytes: 100,
+          cacheKey: key,
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+
+    const res = await fetchColumnNotices(
+      { fetcher, bucket },
+      {
+        words: 'candidacy',
+        stateName: 'Missouri',
+        stateCode: 'MO',
+        startMs: Date.parse('2026-11-15T00:00:00Z'),
+        endMs: Date.parse('2027-01-31T00:00:00Z'),
+        pageSize: 1,
+      },
+    );
+
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.pagesFetched).toBe(2);
+    expect(res.totalReported).toBe(2);
+    expect(res.notices).toHaveLength(2);
+    expect(res.notices[0]?.newspaper).toBe('Examiner');
+    expect(res.notices[0]?.noticeType).toBe('Notice of Election');
+    expect(res.notices[1]?.newspaper).toBe('Savannah Reporter');
+    expect(seenBodies.map((b) => b['current'])).toEqual([1, 2]);
+  });
+
+  it('returns ok=false on Column fetch failure without throwing', async () => {
+    const bucket = createMemoryBucket();
+    const failingFetcher: Fetcher = {
+      fetch: () => Promise.resolve({ kind: 'error', status: 503, reason: 'http_status' }),
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+
+    const res = await fetchColumnNotices(
+      { fetcher: failingFetcher, bucket },
+      {
+        words: 'candidacy',
+        stateName: 'Missouri',
+        stateCode: 'MO',
+        startMs: Date.parse('2026-11-15T00:00:00Z'),
+        endMs: Date.parse('2027-01-31T00:00:00Z'),
+      },
+    );
+
+    expect(res).toEqual({
+      ok: false,
+      reason: 'http_status',
+      status: 503,
+      pagesFetched: 0,
+    });
   });
 });

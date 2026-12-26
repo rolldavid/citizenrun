@@ -11,6 +11,8 @@
 // - Notices only add or confirm facts; failed or empty reads never remove previously saved data.
 import { load } from 'cheerio';
 import { z } from 'zod';
+import type { DataBucket } from '../lib/bucket.ts';
+import type { Fetcher } from '../lib/fetch/types.ts';
 import {
   extractGaQualifyingFeeNotice,
   extractNyFireDistrictNotice,
@@ -37,6 +39,7 @@ export const SOURCE_IDS = ['statutory-notices'] as const;
 export const COLUMN_SEARCH_URL = 'https://api.column.us/v1/column/default/search/public-notices';
 export const COLUMN_DEFAULT_PAGE_SIZE = 1000;
 export const COLUMN_TEXT_TRUNCATION_THRESHOLD = 8950;
+export const COLUMN_MAX_PAGES = 10;
 
 export type ColumnQuerySpec = {
   readonly id: string;
@@ -46,6 +49,35 @@ export type ColumnQuerySpec = {
   readonly purpose: string;
   readonly season: string;
 };
+
+/**
+ * Builds the two Missouri Column filing-notice search queries for an April municipal election date
+ * (for example `'april 6, 2027'`). Running both catches notices using "candidacy" as well as
+ * township and municipal notices that print "filing" alongside the election date.
+ */
+export function buildMoFilingColumnQueries(
+  electionDateLabel = 'april 6, 2027',
+): readonly ColumnQuerySpec[] {
+  const cleanedDate = electionDateLabel.trim().replace(/\s+/gu, ' ');
+  return [
+    {
+      id: 'mo-candidacy',
+      words: 'candidacy',
+      stateName: 'Missouri',
+      stateCode: 'MO',
+      purpose: 'seats up, filing fees, and filing details for April election',
+      season: '15 Nov to 20 Jan',
+    },
+    {
+      id: 'mo-filing-date',
+      words: `filing ${cleanedDate}`,
+      stateName: 'Missouri',
+      stateCode: 'MO',
+      purpose: 'filing notices naming the April election date without the word candidacy',
+      season: '15 Nov to 20 Jan',
+    },
+  ];
+}
 
 /** Checked seasonal Column queries covering WI incumbents/caucus, NY fire/villages, MO, and ID. */
 export const COLUMN_STANDARD_QUERIES: readonly ColumnQuerySpec[] = Object.freeze([
@@ -202,19 +234,31 @@ const ColumnHitSchema = z.object({
   noticeId: z.union([z.string(), z.number()]).optional(),
   title: z.string().nullish(),
   headline: z.string().nullish(),
+  noticetype: z.string().nullish(),
   text: z.string().nullish(),
   content: z.string().nullish(),
   state: z.string().nullish(),
   county: z.string().nullish(),
   newspaper: z.string().nullish(),
+  newspapername: z.string().nullish(),
+  newspaperName: z.string().nullish(),
   publisher: z.string().nullish(),
   url: z.string().nullish(),
+  pdfurl: z.string().nullish(),
   publishedtimestamp: z.union([z.number(), z.string()]).nullish(),
   publishedDate: z.string().nullish(),
 });
 
+const ColumnPageMetaSchema = z.object({
+  current: z.number().int().positive().optional(),
+  total_pages: z.number().int().nonnegative().optional(),
+  total_results: z.number().int().nonnegative().optional(),
+  size: z.number().int().positive().optional(),
+});
+
 export type NormalizedPortalNotice = StatutoryNoticeInput & {
   readonly newspaper: string | null;
+  readonly noticeType?: string | null;
   /** True when the feed text hits Column's 9,000-character truncation limit. */
   readonly textTruncated: boolean;
 };
@@ -253,11 +297,12 @@ function toIsoDate(
  */
 export function parseColumnSearchResponse(payload: unknown): {
   readonly total: number;
+  readonly totalPages: number;
   readonly notices: readonly NormalizedPortalNotice[];
   readonly truncatedCount: number;
 } {
   if (payload === null || typeof payload !== 'object') {
-    return { total: 0, notices: [], truncatedCount: 0 };
+    return { total: 0, totalPages: 0, notices: [], truncatedCount: 0 };
   }
   const obj = payload as Record<string, unknown>;
   const rawList = Array.isArray(obj['results'])
@@ -267,12 +312,21 @@ export function parseColumnSearchResponse(payload: unknown): {
       : Array.isArray(obj['data'])
         ? obj['data']
         : [];
+  const pageMeta = ColumnPageMetaSchema.safeParse(obj['page']);
   const total =
-    typeof obj['total'] === 'number'
-      ? obj['total']
-      : typeof obj['totalResults'] === 'number'
-        ? obj['totalResults']
-        : rawList.length;
+    pageMeta.success && pageMeta.data.total_results !== undefined
+      ? pageMeta.data.total_results
+      : typeof obj['total'] === 'number'
+        ? obj['total']
+        : typeof obj['totalResults'] === 'number'
+          ? obj['totalResults']
+          : rawList.length;
+  const totalPages =
+    pageMeta.success && pageMeta.data.total_pages !== undefined
+      ? pageMeta.data.total_pages
+      : rawList.length > 0
+        ? 1
+        : 0;
 
   const notices: NormalizedPortalNotice[] = [];
   let truncatedCount = 0;
@@ -289,9 +343,12 @@ export function parseColumnSearchResponse(payload: unknown): {
     const stateCode = toStateCode(hit.state);
     const title = (hit.title ?? hit.headline ?? body.slice(0, 120).split('\n')[0] ?? '').trim();
     const publishedDate = toIsoDate(hit.publishedtimestamp, hit.publishedDate);
-    const url = hit.url?.trim() || null;
+    const url = hit.url?.trim() || hit.pdfurl?.trim() || null;
     const portalId: StatutoryNoticePortalId | null =
       url !== null ? (findStatutoryNoticePortalByUrl(url)?.id ?? null) : null;
+    const newspaper =
+      (hit.newspaper ?? hit.newspapername ?? hit.newspaperName ?? hit.publisher)?.trim() || null;
+    const noticeType = hit.noticetype?.trim() || null;
 
     notices.push({
       portalId,
@@ -308,12 +365,129 @@ export function parseColumnSearchResponse(payload: unknown): {
       state: stateCode,
       county: hit.county?.trim() || null,
       publishedDate,
-      newspaper: (hit.newspaper ?? hit.publisher)?.trim() || null,
+      newspaper,
+      ...(noticeType !== null ? { noticeType } : {}),
       textTruncated,
     });
   }
 
-  return { total, notices, truncatedCount };
+  return { total, totalPages, notices, truncatedCount };
+}
+
+export type ColumnFetchDeps = {
+  readonly fetcher: Fetcher;
+  readonly bucket: DataBucket;
+};
+
+export type FetchColumnNoticesOptions = {
+  readonly words: string;
+  readonly stateName?: string;
+  readonly stateCode?: string;
+  readonly startMs: number;
+  readonly endMs: number;
+  readonly pageSize?: number;
+  readonly maxPages?: number;
+  readonly endpointUrl?: string;
+};
+
+export type FetchColumnNoticesResult =
+  | {
+      readonly ok: true;
+      readonly notices: readonly NormalizedPortalNotice[];
+      readonly pagesFetched: number;
+      readonly totalReported: number;
+      readonly truncatedCount: number;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: string;
+      readonly status: number | null;
+      readonly pagesFetched: number;
+    };
+
+/**
+ * Queries the Column public-notice search API via the pipeline fetcher and returns all parsed
+ * notices across pages up to `maxPages`. Failed reads return `{ ok: false }` without throwing so
+ * callers can preserve last-good stored facts.
+ */
+export async function fetchColumnNotices(
+  deps: ColumnFetchDeps,
+  opts: FetchColumnNoticesOptions,
+): Promise<FetchColumnNoticesResult> {
+  const endpointUrl = opts.endpointUrl ?? COLUMN_SEARCH_URL;
+  const pageSize = Math.min(1000, Math.max(1, opts.pageSize ?? COLUMN_DEFAULT_PAGE_SIZE));
+  const maxPages = Math.min(COLUMN_MAX_PAGES, Math.max(1, opts.maxPages ?? COLUMN_MAX_PAGES));
+
+  const notices: NormalizedPortalNotice[] = [];
+  let pagesFetched = 0;
+  let totalReported = 0;
+  let truncatedCount = 0;
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const requestBody = buildColumnSearchBody({
+      words: opts.words,
+      ...(opts.stateName !== undefined ? { stateName: opts.stateName } : {}),
+      startMs: opts.startMs,
+      endMs: opts.endMs,
+      page,
+      pageSize,
+    });
+    const encoded = new Uint8Array(Buffer.from(JSON.stringify(requestBody), 'utf8'));
+    const fetched = await deps.fetcher.fetch({
+      url: endpointUrl,
+      class: 'adapter',
+      method: 'POST',
+      body: encoded,
+      ...(opts.stateCode !== undefined ? { state: opts.stateCode } : {}),
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      expectedKind: 'json',
+    });
+
+    if (fetched.kind !== 'ok') {
+      const status =
+        fetched.kind === 'error' || fetched.kind === 'challenge' ? fetched.status : null;
+      const reason =
+        fetched.kind === 'not_modified'
+          ? 'not_modified'
+          : fetched.kind === 'challenge'
+            ? 'challenge'
+            : fetched.reason;
+      return { ok: false, reason, status, pagesFetched };
+    }
+
+    const bytes = await deps.bucket.getBytes(fetched.cacheKey);
+    if (bytes === null) {
+      return { ok: false, reason: 'cache_missing', status: fetched.status, pagesFetched };
+    }
+
+    let payload: unknown;
+    try {
+      payload = JSON.parse(Buffer.from(bytes).toString('utf8'));
+    } catch {
+      return { ok: false, reason: 'invalid_json', status: fetched.status, pagesFetched };
+    }
+
+    const parsed = parseColumnSearchResponse(payload);
+    pagesFetched += 1;
+    totalReported = Math.max(totalReported, parsed.total);
+    truncatedCount += parsed.truncatedCount;
+    notices.push(...parsed.notices);
+
+    if (parsed.totalPages <= page || parsed.notices.length === 0) {
+      break;
+    }
+  }
+
+  return {
+    ok: true,
+    notices,
+    pagesFetched,
+    totalReported,
+    truncatedCount,
+  };
 }
 
 // --- ASPX Press-List Portal Helpers --------------------------------------------------------------
