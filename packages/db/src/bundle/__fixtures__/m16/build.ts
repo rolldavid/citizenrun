@@ -411,6 +411,8 @@ export function m16MoneyRows(w: M16World): MoneyRows {
         personCycle(w.personA, 2026, {
           office_key: w.officeKey,
           election_key: w.electionKey,
+          // Far more than the platform and the conduit passed on, so many people gave directly.
+          total_receipts_cents: 90_000_000,
           form3l_lobbyist_count: M16_LOBBYIST_COUNT,
           form3l_lobbyist_cents: M16_LOBBYIST_CENTS,
           platform_totals: [
