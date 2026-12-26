@@ -58,6 +58,9 @@ describe('sourceCadences', () => {
   });
 
   it('SOURCE_CADENCES matches data/sources.yaml', () => {
-    expect(SOURCE_CADENCES).toEqual(sourceCadences(sources));
+    expect(
+      SOURCE_CADENCES,
+      'packages/shared/src/freshness/source-cadences.ts is behind data/sources.yaml: run pnpm gen:credits',
+    ).toEqual(sourceCadences(sources));
   });
 });

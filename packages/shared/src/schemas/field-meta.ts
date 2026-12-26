@@ -69,9 +69,13 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
   }
   const stored = parsed.data;
   const freshness = freshnessOf(stored.checked_at, opts);
-  // With two sources in the proof the word would read as said of both.
+  // With two sources in the proof the word would read as said of both. A low confidence may be of a
+  // quote no check has found, which is stored with the time the data was built.
   const cadence =
-    freshness.stale || stored.second_source_url !== undefined || stored.conflict !== undefined
+    freshness.stale ||
+    stored.confidence === 'low' ||
+    stored.second_source_url !== undefined ||
+    stored.conflict !== undefined
       ? null
       : checkCadenceOf(stored.source_url, stored.checked_at, opts.now);
   // population_source and population_year are not sent (D-439); a conflict's quote is not sent (D-944).

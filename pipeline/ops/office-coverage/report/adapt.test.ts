@@ -15,6 +15,7 @@ describe('wireHolder', () => {
       derivedRule: null,
       sourceWithheld: false,
       disputed: false,
+      cadence: null, // not the page of a scheduled source
     });
   });
 

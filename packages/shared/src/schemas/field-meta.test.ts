@@ -70,6 +70,10 @@ describe('toFieldMeta', () => {
     expect(read(weekly, 150)).not.toHaveProperty('cadence');
     const second = { ...daily, second_source_url: 'https://example.test/second' };
     expect(read(second)).not.toHaveProperty('cadence');
+    expect(read({ ...daily, confidence: 'low' })).not.toHaveProperty('cadence');
+    expect(read({ ...daily, checked_at: '2027-03-05T00:00:00.000Z' })).not.toHaveProperty(
+      'cadence',
+    );
     const conflict = [{ value: '4', source_url: null, quote: null, checked_at: ROW.checked_at }];
     expect(read({ ...daily, conflict })).not.toHaveProperty('cadence');
     const name = (row: unknown) => {

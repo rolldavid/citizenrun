@@ -20,6 +20,14 @@ describe('how often a source is checked', () => {
     }
   });
 
+  it('is not said of a check that a file states as a day alone', () => {
+    const url = SOURCE_CADENCES.daily[0] ?? '';
+    const now = new Date('2027-03-05T10:00:00.000Z');
+    expect(checkCadenceOf(url, '2027-03-05T00:00:00.000Z', now)).toBeNull();
+    expect(checkCadenceOf(url, '2027-03-05T00:00:00Z', now)).toBeNull();
+    expect(checkCadenceOf(url, '2027-03-05T00:00:07.120Z', now)).toBe('daily');
+  });
+
   it('is not known for another page of the same site, nor for a value with no address', () => {
     const url = SOURCE_CADENCES.daily[0] ?? '';
     expect(checkCadenceOf(`${url}another-page`, CHECKED, hoursLater(1))).toBeNull();
