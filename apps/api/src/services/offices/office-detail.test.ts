@@ -903,6 +903,29 @@ describe('buildOfficeDetail', () => {
     expect(at('https://holder.alder.gov/', ['https://holder.alder.gov'])).not.toBeNull();
   });
 
+  it("an official site outside .gov proves the name, whoever's website it is said to be", () => {
+    const at = (source_url: string, website: string, governmentSites: string[] = []) =>
+      holderNameProof(
+        { person: { ...PROOF, source_url } },
+        { now: NOW, ownSites: [website], governmentSites },
+      ).proof;
+    // The names of the .us tree a government alone can have, and one anybody can.
+    for (const host of ['www.ci.alder.or.us', 'co.alder.or.us', 'leg.state.or.us', 'state.or.us']) {
+      expect(at(`https://${host}/council`, `https://${host}/`), host).not.toBeNull();
+    }
+    for (const host of ['holder.alder.or.us', 'ci-holder.us', 'state.or.us.example']) {
+      expect(at(`https://${host}/about`, `https://${host}/`), host).toBeNull();
+    }
+    // The site on file for the office's own government, or a page below it.
+    const page = 'https://www.city-of-alder.example/council/holder';
+    expect(at(page, page)).toBeNull();
+    expect(at(page, page, ['https://city-of-alder.example/'])).not.toBeNull();
+    expect(at(page, page, ['https://city-of-alder.example/council'])).not.toBeNull();
+    // A government's page on a shared host makes nobody else's page there official.
+    const shared = 'https://social.example/fixture-holder';
+    expect(at(shared, shared, ['https://social.example/alder-council'])).toBeNull();
+  });
+
   it('a name read longer ago than its target is stale, and one with no proof that parses has none', () => {
     const at = (now: string) =>
       holderNameProof(

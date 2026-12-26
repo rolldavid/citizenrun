@@ -30,7 +30,7 @@ import type {
   ResultView,
   TrackRecord,
 } from '@citizenrun/shared';
-import { isOnSite } from '../civic/own-site.ts';
+import { isOwnPage } from '../civic/own-site.ts';
 import { provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
@@ -386,7 +386,7 @@ export function officeholderFieldMeta(
  */
 export function holderNameProof(
   stored: unknown,
-  read: { now: Date; ownSites?: readonly string[] },
+  read: { now: Date; ownSites?: readonly string[]; governmentSites?: readonly string[] },
 ): { proof: NameProof | null; invalid: string[] } {
   const { entries, invalid } = fieldMetaEntries(stored, [['name', 'person', true]], {
     table: 'officeholders',
@@ -395,7 +395,11 @@ export function holderNameProof(
   const meta = entries.name;
   return {
     proof:
-      meta === undefined || isOnSite(meta.sourceUrl, read.ownSites ?? [])
+      meta === undefined ||
+      isOwnPage(meta.sourceUrl, {
+        own: read.ownSites ?? [],
+        government: read.governmentSites ?? [],
+      })
         ? null
         : nameProofOf(meta),
     invalid,

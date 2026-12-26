@@ -9,6 +9,7 @@ import {
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema, PersonDetailSchema } from '@citizenrun/shared';
 import type { OfficeDetail, PersonDetail } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -121,6 +122,47 @@ describe("the proof of a holder's name", () => {
     });
     expect((await officeAt(office.id)).officeholders[0]?.nameProof).toBeNull();
     expect((await personAt(slug)).seats[0]?.nameProof).toBeNull();
+  });
+
+  it('stands where the site is the one of the government of the office, on both pages', async () => {
+    const { db } = testApp.deps;
+    const site = 'https://www.dalepike.example.test/';
+    const page = 'https://dalepike.example.test/council';
+    const held = async (
+      put: (office: { id: string; jurisdictionId: string }) => Promise<unknown>,
+    ) => {
+      const office = await council(await city(), { seats: 1 });
+      const { id, slug } = await insertPerson(db, { name: 'Dale Pike', website: site });
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: id,
+        since: '2023-01-02',
+        fieldMeta: { person: { ...NAME_META, source_url: page } },
+      });
+      await put(office);
+      return [
+        (await officeAt(office.id)).officeholders[0]?.nameProof?.sourceUrl ?? null,
+        (await personAt(slug)).seats[0]?.nameProof?.sourceUrl ?? null,
+      ];
+    };
+    expect(
+      await held(({ jurisdictionId }) =>
+        db.execute(
+          sql`update jurisdictions set website = ${site} where id = ${jurisdictionId}::uuid`,
+        ),
+      ),
+    ).toEqual([page, page]);
+    expect(
+      await held(({ id }) =>
+        db.execute(sql`update offices set body_page_url = ${page} where id = ${id}::uuid`),
+      ),
+    ).toEqual([page, page]);
+    // A contact page can be the person's own.
+    expect(
+      await held(({ id }) =>
+        db.execute(sql`update offices set contact_url = ${page} where id = ${id}::uuid`),
+      ),
+    ).toEqual([null, null]);
   });
 
   it('has no address where the address holds personal data', async () => {

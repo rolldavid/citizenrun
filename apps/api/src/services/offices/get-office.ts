@@ -36,7 +36,7 @@ import {
   loadResultViews,
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
-import { ownSitesSql } from '../civic/own-site.ts';
+import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { personPositions } from '../people/positions.ts';
 import {
@@ -306,6 +306,7 @@ type HolderRow = {
   cashSourceUrl: string | null;
   party: string | null;
   ownSites: string[];
+  governmentSites: string[];
 };
 
 /**
@@ -342,7 +343,8 @@ async function readOfficeholders(
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
                p.party,
-               ${ownSitesSql(sql`oh.person_id`)} as "ownSites"
+               ${ownSitesSql(sql`oh.person_id`)} as "ownSites",
+               ${GOVERNMENT_SITES_SQL} as "governmentSites"
         from officeholders oh
         join people p on p.id = oh.person_id
         join offices o on o.id = oh.office_id
@@ -371,7 +373,11 @@ async function readOfficeholders(
       return [];
     }
     const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
-    const name = holderNameProof(row.fieldMeta, { now: input.now, ownSites: row.ownSites });
+    const name = holderNameProof(row.fieldMeta, {
+      now: input.now,
+      ownSites: row.ownSites,
+      governmentSites: row.governmentSites,
+    });
     for (const column of [...proof.invalid, ...name.invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
