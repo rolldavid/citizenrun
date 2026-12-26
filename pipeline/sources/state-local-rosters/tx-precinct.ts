@@ -181,6 +181,7 @@ export function txChairUnit(
   row: DirectoryHolder,
   units: readonly Pick<BJurisdiction, 'source_key' | 'state' | 'kind' | 'name'>[],
   today: string,
+  carried = false,
 ) {
   const s = txChairSource(row.directory);
   if (
@@ -199,7 +200,7 @@ export function txChairUnit(
   )
     return null;
   const [heading] = row.quote.split(sep);
-  if (!heading || !currentTxChair(s, today, row.read_on, heading)) return null;
+  if (!heading || !currentTxChair(s, today, row.read_on, heading, carried)) return null;
   const base = [heading, s.tab, row.seat, row.name].join(sep);
   if (
     s === bexarChairs

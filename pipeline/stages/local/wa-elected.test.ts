@@ -111,6 +111,34 @@ describe('VoteWA precinct officer evidence', () => {
     // Past day 7 stays preserved with its original check timestamp until replaced.
     expect(placeDirectoryRows({ ...args, today: '2026-12-29' }).holdings).toHaveLength(1);
   });
+
+  it('retains prior good rows with original check day up to 60 days on failed, format, or not_found reads', () => {
+    const { args, s } = fixture();
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...args,
+        today: later,
+        checkedAt: later + 'T10:00:00.000Z',
+        attemptedAt: { [s.key]: later + 'T10:00:00.000Z' },
+        retainedChecks: { [s.key]: args.checkedAt },
+        outcomes: { [s.key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(args.checkedAt);
+    }
+    expect(
+      placeDirectoryRows({
+        ...args,
+        today: '2028-12-01',
+        checkedAt: '2028-12-01T10:00:00.000Z',
+        attemptedAt: { [s.key]: '2028-12-01T10:00:00.000Z' },
+        retainedChecks: { [s.key]: args.checkedAt },
+        outcomes: { [s.key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
+  });
   it('checks both the complete label and Census identifier on the reviewed county formats', () => {
     const pairs = [
       ['franklin', '001', '000001', 'Precinct 1'],
