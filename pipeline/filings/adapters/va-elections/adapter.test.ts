@@ -367,6 +367,39 @@ describe('the Virginia adapter', () => {
     expect(() => combineVaParts([])).toThrow(FilingFormatError);
   });
 
+  it('a candidate table under a header it does not know counts as an unreadable row', async () => {
+    const known = Buffer.from(
+      page(VA_COLUMNS, LOCAL.slice(0, 1), 'November 3, 2026 - Local Offices'),
+    ).toString('utf8');
+    const table = (header: readonly string[]) =>
+      `<table><tr>${header.map((cell) => `<th>${cell}</th>`).join('')}</tr><tr><td>x</td></tr></table>`;
+    const read = (html: string) =>
+      vaElections.parse(
+        combineVaParts([
+          part(LOCAL_URL, null, Buffer.from(known.replace('</body>', `${html}</body>`))),
+        ]),
+        vaParseContext,
+      );
+    expect(known).toContain('</body>');
+    expect(read(table(['Locality', 'Seat', 'Candidate']))).toMatchObject({ errors: 1 });
+    // A table of something else is no list.
+    expect(read(table(['Office hours', 'Phone', 'Fax']))).toMatchObject({ errors: 0 });
+
+    const sheet = (name: string, header: readonly string[]) => ({
+      name,
+      rows: [['A title of the candidate list'], [...header], ['a', 'b', 'c']],
+    });
+    const workbook = await writeXlsx([
+      sheet('Known', ['Office', 'District', 'Candidate Name']),
+      sheet('Renamed', ['Contested seat', 'District', 'Candidate Name']),
+      sheet('Help', ['Column', 'Meaning', 'Example']),
+    ]);
+    const records: string[][] = parseCsv(
+      Buffer.from(combineVaParts([part(HD20_XLSX_URL, 'List', workbook)])).toString('utf8'),
+    );
+    expect(records.slice(1).map((record) => field(record, 'Candidate Name'))).toEqual(['c', '']);
+  });
+
   it('a part with no label takes the page heading', () => {
     const local = part(
       LOCAL_URL,

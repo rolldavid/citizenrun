@@ -65,6 +65,16 @@ export function officeTitle(code: string, description: string): string | null {
   return TX_FINANCE_NO_OFFICE_CODES.has(code) || description === '' ? null : description;
 }
 
+/** True for a code that is new: neither listed nor described, and not one that names no office. */
+export function isUnknownOffice(code: string, description: string): boolean {
+  return (
+    description === '' &&
+    code !== 'OTHER' &&
+    !Object.hasOwn(TX_FINANCE_OFFICE_TITLES, code) &&
+    !TX_FINANCE_NO_OFFICE_CODES.has(code)
+  );
+}
+
 /** A registration's office text: the title, `, District <d>`, `, Place <p>` and ` (<county>)` when given. */
 export function officeText(title: string, district: string, place: string, county: string): string {
   return `${title}${district === '' ? '' : `, District ${district}`}${place === '' ? '' : `, Place ${place}`}${county === '' ? '' : ` (${county})`}`;

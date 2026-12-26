@@ -223,6 +223,30 @@ describe('the Indiana Election Division candidate lists adapter', () => {
     expect(parsed.errors).toBe(2);
   });
 
+  it('keeps a candidate printed above the first header of its columns', async () => {
+    const body = await writeXlsx([
+      {
+        name: 'General',
+        rows: [
+          ['2026 GENERAL ELECTION - 11/3/2026 11:59:00 PM'],
+          ['OFFICE CATEGORY:', 'SECRETARY OF STATE'],
+          ['A note on the office'],
+          ['Morgan Patel', 'Democratic', 'Secretary of State', '6/29/2026'],
+          [...IN_GENERAL_COLUMNS],
+          ['Sam Okafor', 'Republican', 'Secretary of State', '7/10/2026'],
+        ],
+      },
+    ]);
+    const text = Buffer.from(
+      combineInParts([
+        { url: GENERAL_URL, label: null, fetchedAt: '2026-12-22T21:12:00.000Z', body },
+      ]),
+    ).toString('utf8');
+    expect(text).toContain('Morgan Patel');
+    expect(text).toContain('Sam Okafor');
+    expect(text).not.toContain('A note on the office');
+  });
+
   it('refuses HTML pages and unrecognised workbook layouts', async () => {
     expect(() =>
       combineInParts([

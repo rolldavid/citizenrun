@@ -41,7 +41,7 @@ import {
   listPageUrls,
 } from './pages.ts';
 import { vaParty } from './status-map.ts';
-import { extractVaXlsxRows, isXlsxBytes } from './xlsx.ts';
+import { extractVaXlsxRows, isXlsxBytes, looksLikeListHeader } from './xlsx.ts';
 
 /** The list table's header, in order, as the pages write it (the first row of the table, no th cells). */
 export const VA_COLUMNS: readonly string[] = [
@@ -199,6 +199,9 @@ function tableRows(part: RawPart): { rows: string[][]; heading: string } {
       (columns) => header.length === columns.length && header.every((h, i) => h === columns[i]),
     );
     if (layout === undefined) {
+      if (looksLikeListHeader(header)) {
+        rows.push(VA_COLUMNS.map(() => ''));
+      }
       continue;
     }
     tables += 1;

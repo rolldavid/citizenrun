@@ -123,6 +123,20 @@ describe('the Texas finance-registration adapter', () => {
     expect(committee.counts.notCandidate).toBe(1);
   });
 
+  it('counts an office code it does not know as an error, unless a description names the office', () => {
+    const record = withField(recordOf('COMPTROLLER'), 'contestSeekOfficeCd', '');
+    const read = (code: string, description: string) =>
+      parseTxFinance(
+        body([
+          withField(withField(record, 'ctaSeekOfficeCd', code), 'ctaSeekOfficeDescr', description),
+        ]),
+        txFinanceParseContext,
+      );
+    expect(read('NEW_COURT', '')).toMatchObject({ rows: [], errors: 1, counts: { noOffice: 0 } });
+    expect(read('NEW_COURT', 'New Court Judge').rows[0]?.row.office_text).toContain('New Court');
+    expect(read('OTHER', '')).toMatchObject({ rows: [], errors: 0, counts: { noOffice: 1 } });
+  });
+
   it('reads the office the ballot data names when the appointment names none', () => {
     const fromContest = parsed.rows.filter((filing) =>
       ['State Senator, District 9', 'State Board of Education, District 4'].includes(
