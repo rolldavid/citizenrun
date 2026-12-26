@@ -26,13 +26,17 @@ import {
   writePartials,
 } from './partials.ts';
 import type { PartialLine } from './partials.ts';
+import { writeBulkGiftFigures } from './reports.ts';
 import {
   CATEGORY_READER_VERSION,
+  DONOR_COUNT_RULE_VERSION,
   IndivHeadError,
   UnknownTransactionTypesError,
   categoryRuleVersion,
   runBulkPass,
 } from './stream.ts';
+
+const INDIV_URL_2024 = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24.zip';
 
 const CAMPAIGN = 'C99999101';
 const PAC = 'C99999201';
@@ -163,6 +167,7 @@ describe('the bulk pass', () => {
       file_numbers: [FILE],
       content_length: expect.any(Number),
       rule_version: categoryRuleVersion(files),
+      donor_count_version: DONOR_COUNT_RULE_VERSION,
     });
   });
 
@@ -280,6 +285,63 @@ describe('the bulk pass', () => {
       runBulkPass(run.ctx, { cycle: 2026, ifChanged: true, dryRun: false, files }),
     ).rejects.toBeInstanceOf(IndivHeadError);
   });
+
+  it('re-reads a closed period when gift-figures or current donor-count version is missing, and skips once both exist', async () => {
+    const bucket = createMemoryBucket();
+    const run2024 = async (ifChanged: boolean) => {
+      const run = await fixtureRun(bucket, {
+        indiv: new Map([
+          [INDIV_URL_2024, { text: indivText([row(1)]), lastModified: LAST_MODIFIED }],
+        ]),
+      });
+      const report = await runBulkPass(run.ctx, {
+        cycle: 2024,
+        ifChanged,
+        dryRun: false,
+        files,
+      });
+      return { report, requests: run.requests };
+    };
+
+    // Initial pass writes partials and cursor (with current donor_count_version) but no gift-figures file yet.
+    const first = await run2024(false);
+    expect(first.report.changed).toBe(true);
+
+    // Same Last-Modified on a closed period, but gift-figures-2024.json is missing -> must re-read.
+    const missingGifts = await run2024(true);
+    expect(missingGifts.report.changed).toBe(true);
+    expect(missingGifts.requests).toEqual([`HEAD ${INDIV_URL_2024}`, `GET ${INDIV_URL_2024}`]);
+
+    // Write gift-figures-2024.json, then downgrade donor_count_version to simulate legacy name+zip partials -> must re-read.
+    await writeBulkGiftFigures(bucket, {
+      version: 1,
+      cycle: 2024,
+      edition: '2026-12-14',
+      streamed_at: '2026-12-15T13:07:00.000Z',
+      figures: {},
+    });
+    const cursor = await readCategoryCursor(bucket);
+    const held2024 = cursor.indiv['2024'];
+    if (held2024 === undefined) throw new Error('expected 2024 cursor');
+    await writeCategoryCursor(bucket, {
+      ...cursor,
+      indiv: {
+        ...cursor.indiv,
+        '2024': { ...held2024, donor_count_version: 1 },
+      },
+    });
+    const olderDonorCount = await run2024(true);
+    expect(olderDonorCount.report.changed).toBe(true);
+    expect(olderDonorCount.requests).toEqual([`HEAD ${INDIV_URL_2024}`, `GET ${INDIV_URL_2024}`]);
+    expect((await readCategoryCursor(bucket)).indiv['2024']?.donor_count_version).toBe(
+      DONOR_COUNT_RULE_VERSION,
+    );
+
+    // Now both gift-figures-2024.json and current donor_count_version are present -> skips cleanly.
+    const unchanged = await run2024(true);
+    expect(unchanged.report.changed).toBe(false);
+    expect(unchanged.requests).toEqual([`HEAD ${INDIV_URL_2024}`]);
+  });
 });
 
 const INDIV_24_INSERT = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_insert.zip';
@@ -322,6 +384,15 @@ async function runCycle(
     files: opts.categoryFiles ?? files,
     ...(opts.readerVersion === undefined ? {} : { readerVersion: opts.readerVersion }),
   });
+  if (report.changed && report.giftFigures !== undefined) {
+    await writeBulkGiftFigures(bucket, {
+      version: 1,
+      cycle: opts.cycle,
+      edition: report.edition,
+      streamed_at: '2026-12-15T13:07:00.000Z',
+      figures: Object.fromEntries(report.giftFigures),
+    });
+  }
   return { report, requests: run.requests };
 }
 

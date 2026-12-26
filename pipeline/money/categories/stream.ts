@@ -6,6 +6,8 @@
 // written at the end. With `--if-changed` one HEAD request decides whether the FEC rebuilt the file
 // since the edition the partials hold. Logs and reports carry counts only.
 import { createHash } from 'node:crypto';
+import { BucketJsonError } from '../../lib/bucket.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -32,8 +34,15 @@ import {
   writePartials,
 } from './partials.ts';
 import type { CategoryCursor } from './partials.ts';
+import { readBulkGiftFigures } from './reports.ts';
 
 const COMMITTEE_ID = /^C\d{8}$/;
+
+/**
+ * Version of the individual donor-count rule (five-donor floor) written into partials.
+ * 1: legacy normalised name + 5-digit ZIP; 2: normalised name alone.
+ */
+export const DONOR_COUNT_RULE_VERSION = 2;
 
 /** Unknown transaction types above this share of the pass's cents, in thousandths, fail it. */
 export const UNKNOWN_TYPES_MAX_PER_MILLE = 1;
@@ -72,8 +81,8 @@ export type BulkPassOptions = {
   readonly dryRun: boolean;
   readonly files?: CategoryFiles;
   readonly classifier?: OpenClassifierOptions;
-  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures. */
-  readonly campaignKeyOf?: (cmteId: string) => string;
+  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures; null skips the row. */
+  readonly campaignKeyOf?: (cmteId: string) => string | null;
   /** Optional superseded filing numbers per grouping key to omit from gift figures. */
   readonly supersededFiles?: ReadonlyMap<string, ReadonlySet<number>>;
   /** Override for CATEGORY_READER_VERSION (for testing reader-version bumps). */
@@ -219,14 +228,14 @@ class BulkFold {
   readonly #cells: PassCells;
   readonly #classifier: Awaited<ReturnType<typeof openClassifier>>;
   readonly #gifts: FederalGiftFiguresAccumulator;
-  readonly #campaignKeyOf: (cmteId: string) => string;
+  readonly #campaignKeyOf: (cmteId: string) => string | null;
 
   constructor(
     files: CategoryFiles,
     cells: PassCells,
     classifier: Awaited<ReturnType<typeof openClassifier>>,
     gifts: FederalGiftFiguresAccumulator,
-    campaignKeyOf: (cmteId: string) => string = (cmteId) => cmteId,
+    campaignKeyOf: (cmteId: string) => string | null = (cmteId) => cmteId,
   ) {
     const types = files.rules.indiv_transaction_types;
     this.#include = new Set(types.include.map((type) => type.code));
@@ -275,16 +284,19 @@ class BulkFold {
       line.amountCents,
       contributorNumber(contributor),
     );
-    this.#gifts.add({
-      key: this.#campaignKeyOf(line.cmteId),
-      name: line.name,
-      zip: line.zip,
-      amountCents: line.amountCents,
-      date: line.date,
-      memo: line.memo,
-      transactionType: type,
-      fileNum: line.fileNum,
-    });
+    const giftKey = this.#campaignKeyOf(line.cmteId);
+    if (giftKey !== null) {
+      this.#gifts.add({
+        key: giftKey,
+        name: line.name,
+        zip: line.zip,
+        amountCents: line.amountCents,
+        date: line.date,
+        memo: line.memo,
+        transactionType: type,
+        fileNum: line.fileNum,
+      });
+    }
   }
 
   /** True when the unknown types' cents pass 0.1% of every cent the type table was asked about. */
@@ -317,11 +329,23 @@ async function writeBulkPartials(
   }
 }
 
+async function hasBulkGiftFigures(bucket: DataBucket, cycle: number): Promise<boolean> {
+  try {
+    return (await readBulkGiftFigures(bucket, cycle)) !== null;
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      return false;
+    }
+    throw error;
+  }
+}
+
 /**
  * The bulk pass for one cycle (PIPE-money-categories step 2). With `ifChanged`, returns
- * `changed: false` without streaming when the file's `Last-Modified` equals the cursor's. A pass
- * whose unknown transaction types pass 0.1% of cents throws UnknownTransactionTypesError and writes
- * nothing.
+ * `changed: false` without streaming when the file's `Last-Modified` equals the cursor's, the
+ * partials carry the current donor-count rule version, and (for closed cycles) the stored
+ * gift-figures file exists. A pass whose unknown transaction types pass 0.1% of cents throws
+ * UnknownTransactionTypesError and writes nothing.
  */
 export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promise<BulkPassReport> {
   const { cycle } = opts;
@@ -345,22 +369,34 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
   const files = opts.files ?? (await loadCategoryFiles());
   const ruleVersion = categoryRuleVersion(files, opts.readerVersion ?? CATEGORY_READER_VERSION);
   const currentCycle = cycleOfDate(ctx.today);
+  const closed = isClosedCycle(cycle, currentCycle);
   if (opts.ifChanged && held !== undefined) {
     const ruleMatches = held.rule_version === ruleVersion;
-    if (lastModified === held.last_modified && ruleMatches) {
-      ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
-      return {
+    const hasCurrentDonorCount = held.donor_count_version === DONOR_COUNT_RULE_VERSION;
+    const hasGiftFigures = !closed || (await hasBulkGiftFigures(ctx.bucket, cycle));
+    if (lastModified === held.last_modified) {
+      if (ruleMatches && hasCurrentDonorCount && hasGiftFigures) {
+        ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
+        return {
+          cycle,
+          changed: false,
+          edition: held.edition,
+          dryRun: opts.dryRun,
+          counts: null,
+          committees: 0,
+          files: 0,
+          classifier: null,
+        };
+      }
+      ctx.log.info('categories.bulk_reread_required', {
         cycle,
-        changed: false,
         edition: held.edition,
-        dryRun: opts.dryRun,
-        counts: null,
-        committees: 0,
-        files: 0,
-        classifier: null,
-      };
-    }
-    if (isClosedCycle(cycle, currentCycle)) {
+        closed,
+        ruleMatches,
+        hasCurrentDonorCount,
+        hasGiftFigures,
+      });
+    } else if (closed && hasCurrentDonorCount && hasGiftFigures) {
       const hasPartials = (await listPartialCommittees(ctx.bucket, cycle)).length > 0;
       const check = await checkClosedCycleIndivUnchanged(ctx, {
         cycle,
@@ -441,6 +477,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
           file_numbers: [...covered].sort((a, b) => a - b),
           content_length: head.contentLength ?? streamed.contentLength ?? null,
           rule_version: ruleVersion,
+          donor_count_version: DONOR_COUNT_RULE_VERSION,
         },
       },
     });

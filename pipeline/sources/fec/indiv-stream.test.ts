@@ -146,6 +146,32 @@ describe('the indiv stream fold', () => {
     expect(four.fiveOrMore).toEqual([{ committeeId: SUPER_PAC, fiveOrMore: false }]);
   });
 
+  it('one person across five different ZIP codes does not set fiveOrMore, while five different names do', async () => {
+    const sample = linesOf(SYNTHETIC).find(
+      (line) => line.startsWith(`${SUPER_PAC}|`) && line.split('|')[6] === 'IND',
+    );
+    expect(sample).toBeDefined();
+    const withPerson = (name: string, zip: string): string => {
+      const parts = (sample ?? '').split('|');
+      parts[7] = name;
+      parts[10] = zip;
+      return parts.join('|');
+    };
+    const zips = ['98101', '98102', '98103', '98104', '98105'];
+    const samePersonFiveZips = zips.map((zip, idx) =>
+      withPerson(idx % 2 === 0 ? 'Fixture Person Same' : 'FIXTURE  PERSON SAME', zip),
+    );
+    expect((await fold(samePersonFiveZips.join('\n'))).fiveOrMore).toEqual([
+      { committeeId: SUPER_PAC, fiveOrMore: false },
+    ]);
+    const fiveNamedPeople = zips.map((zip, idx) =>
+      withPerson(`Fixture Person ${String(idx + 1)}`, zip),
+    );
+    expect((await fold(fiveNamedPeople.join('\n'))).fiveOrMore).toEqual([
+      { committeeId: SUPER_PAC, fiveOrMore: true },
+    ]);
+  });
+
   it('a memo 15E row is skipped', async () => {
     const memo = linesOf(SYNTHETIC).filter((line) => line.split('|')[18] === 'X');
     const result = await fold(memo.join('\n'));

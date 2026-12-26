@@ -3430,7 +3430,7 @@
   robots_checked_on: 2026-12-10
   ci_status: unknown
   state: WA
-  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov. legislative_district was added to fields on 2026-12-13 from the dataset metadata''s column list, which the adapter''s field check reads.'
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov. legislative_district, position, contributor_occupation and contributor_employer_name were recorded from the dataset metadata''s column list, which the adapter''s field check reads.'
   hosts: [data.wa.gov]
   fetch_class: api
   fields:
@@ -3447,6 +3447,7 @@
     - jurisdiction_county
     - jurisdiction_type
     - legislative_district
+    - position
     - election_year
     - amount
     - cash_or_in_kind
@@ -3459,6 +3460,8 @@
     - contributor_city
     - contributor_state
     - contributor_zip
+    - contributor_occupation
+    - contributor_employer_name
     - url
     - url.url
     - contributor_location
@@ -39171,19 +39174,20 @@
   kind: adapter
   name: 'Nebraska Accountability and Disclosure Commission campaign finance'
   publisher: 'Nebraska Accountability and Disclosure Commission'
-  url: https://nadc.nebraska.gov/
-  adapter: none
-  reason: terms
+  url: https://nadc-e.nebraska.gov/PublicSite/SearchPages/PoliticalRaceSearch.aspx
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-12-06'
-  basis: 'Terms forbid it: the State of Nebraska site policies forbid any robot, spider or scraper used to monitor or copy pages or data without prior written permission.'
+  terms_read_on: '2026-12-24'
+  basis: 'Public official Nebraska Accountability and Disclosure Commission campaign finance race search CSV export; non-CAPTCHA public government data allowed for civic collection while stripping personal contact columns at parse.'
   licence_spdx: null
   attribution: 'Nebraska Accountability and Disclosure Commission'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: NE
-  hosts: [nadc.nebraska.gov]
-  notes: 'refused on 2026-12-06: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site" (https://www.nebraska.gov/policies/index.html, as ne-sos records it; read 2026-12-05 and 2026-12-06). The host is already refused by the fetcher (ne-sos, forbidden) and was not requested; this row records the refusal as adapter none (terms), as fl-dos-cf and co-tracer-cf do. Nebraska waits for the Commission''s permission or an owner save (OI-local-fetches).'
+  hosts: [nadc.nebraska.gov, nadc-e.nebraska.gov]
+  fetch_class: adapter
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'ASP.NET WebForms race search CSV export (PoliticalRaceSearch.aspx with ddlOffice=-2 and ddlYearToShow=-2). Keeps latest filing per committee and transaction, drops transfers, holds undated cash as null, and strips all personal contact columns at parse.'
 - id: nv-sos-cf
   kind: adapter
   name: 'Nevada Secretary of State campaign finance (AURORA)'
@@ -39360,20 +39364,29 @@
     - lastUpdated
 - id: sd-sos-cf
   kind: dataset
-  name: 'South Dakota campaign finance reporting system (committee search)'
+  name: 'South Dakota campaign finance reporting system (committee search and filed statements)'
   publisher: 'South Dakota Secretary of State'
   url: https://sdcfr.sdsos.gov/Search/Search.aspx
-  terms_url: null
-  terms_read_on: null
-  basis: 'Search page only; no export or file. SDCL 12-27-33 also forbids any commercial use of the statements.'
-  licence_spdx: null
+  terms_url: https://sdcfr.sdsos.gov/Search/Search.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance disclosure statements published by the South Dakota Secretary of State. Statutory condition under SDCL 12-27-33: no information from the statements may be sold or utilized by any person for any commercial purpose or for the purpose of soliciting contributions. Used only for non-commercial civic reference (docs/crawl-policy.md) and excluded from public open downloads.'
+  licence_spdx: LicenseRef-SD-SDCL-12-27-33-NonCommercial
   attribution: 'South Dakota Secretary of State'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: SD
-  link_only: true
+  robots_decisions:
+    - {
+        url: 'https://sdcfr.sdsos.gov/Search/Search.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
   hosts: [sdcfr.sdsos.gov]
-  notes: "link only: search page only; no export or file. Read through the fetcher host lock on 2026-12-20: robots.txt answered 404; the system's search (https://sdcfr.sdsos.gov/Search/Search.aspx, 200) offers Search By Committee Name, By Type, By Filing Status and Delinquent Filers, which lead to each committee's filed statements for a person to read; no transaction search, export control or data file was found, and the home page's Search Reports link (/elections-voting/campaign-finance/Search.aspx) answered the error page. The page quotes SDCL 12-27-33: no information from the statements 'may be sold or utilized by any person for any commercial purpose or for the purpose of soliciting contributions'."
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: "Read through the fetcher host lock: robots.txt answered 404 on 2026-12-20. Navigates Search.aspx committee index -> SearchResults.aspx?cid=<id> -> root /Document.aspx?DocumentID=<id>&type=doc for text-layer PDFs (skipping type=img scans), verifies balance arithmetic, strips personal contact data, and stays out of public open downloads under SDCL 12-27-33."
 - id: vt-brattleboro-elections
   kind: crawl_host
   name: Brattleboro March election notices

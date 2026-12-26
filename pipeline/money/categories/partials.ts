@@ -353,6 +353,8 @@ const IndivEditionSchema = z.strictObject({
   content_length: z.int().min(0).nullable().optional(),
   /** Deterministic fingerprint of the category scheme, rules and employers used for this pass. */
   rule_version: z.string().min(1).max(64).optional(),
+  /** Version of the donor-count rule (five-donor floor) used when streaming partials. */
+  donor_count_version: z.int().min(1).optional(),
 });
 export type IndivEdition = z.infer<typeof IndivEditionSchema>;
 
