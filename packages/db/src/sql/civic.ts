@@ -33,7 +33,7 @@ import { declarations } from '../schema/social.ts';
 import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
-import { openOfficeIdsSql, openSeatSql } from './open-seat.ts';
+import { openOfficeIdsSql, openOfficesSql, openSeatSql } from './open-seat.ts';
 import type { OpenSeatReason } from './open-seat.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
 import { withBoundedReads } from './search.ts';
@@ -1433,8 +1433,8 @@ export function officeListFilterSql(
   }
   const openAt = filters.openAt ?? null;
   if (openAt !== null) {
-    // An array of the few open offices, worked out once, so that a list starts from them by id.
-    parts.push(sql`o.id = any(array(${openOfficeIdsSql(openAt)}))`);
+    // Joined to the open offices, which are worked out once.
+    parts.push(sql`o.id in (${openOfficeIdsSql(openAt)})`);
   }
   if (filters.q !== null) {
     // index: offices_search, offices_title_near
@@ -1670,9 +1670,28 @@ export function asksOpen(filters: OfficeListFilters): boolean {
   return (filters.openAt ?? null) !== null;
 }
 
+/**
+ * Whether the typed words have a read of their own. Of open seats alone they do not: the words are
+ * tested on those few offices, which are worked out once.
+ */
+export function readsWords(filters: OfficeListFilters): boolean {
+  return filters.q !== null && !asksOpen(filters);
+}
+
 /** Whether the walk of a sort's index answers every filter of the list. */
 export function onlyIssues(filters: OfficeListFilters): boolean {
   return filters.q === null && !narrows({ ...filters, issueIds: null });
+}
+
+/**
+ * The offices a whole list is read from, and the filters left to test on them: the open offices
+ * themselves where the list asks for those alone.
+ */
+export function listSource(filters: OfficeListFilters): { from: SQL; tests: OfficeListFilters } {
+  const openAt = filters.openAt ?? null;
+  return openAt === null
+    ? { from: sql`offices`, tests: filters }
+    : { from: openOfficesSql(openAt), tests: { ...filters, openAt: null } };
 }
 
 /** The office's type and jurisdiction, each joined only for a filter that reads it. */
@@ -1804,12 +1823,13 @@ function narrowedPageSql(
 ): SQL {
   const { filters, todayPagoPago } = input;
   const minImpact = filters.minImpact ?? null;
+  const source = listSource(filters);
   const where = sql.join(
     [
       sql`o.state = any(${sql.param(input.states)}::char(2)[])`,
       ...listedSql(input),
       ...officeListFilterSql(
-        { ...filters, minImpact: null, q: null },
+        { ...source.tests, minImpact: null, q: readsWords(filters) ? null : filters.q },
         todayPagoPago,
         impactOf(viewer),
       ),
@@ -1827,7 +1847,7 @@ function narrowedPageSql(
                             o.term_factor,
                             ${key.order ?? sql`null::text`} as sk,
                             ${key.cmp ?? sql`null`}::text as k
-                     from offices o
+                     from ${source.from} o
                      ${filterJoins(filters)}
                      where ${where}
                      order by ${key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`}
@@ -2066,7 +2086,7 @@ export async function officeListRankedPage(
       return toOfficeListRows(walked, key);
     }
   }
-  if (input.filters.q !== null) {
+  if (readsWords(input.filters)) {
     // A full page of the first offices is the page. Otherwise the matches are few, or sort late.
     const first = isScoreSort(input.sort)
       ? []

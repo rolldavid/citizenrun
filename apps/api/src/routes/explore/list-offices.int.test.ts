@@ -1119,6 +1119,13 @@ describe('GET /v1/offices openSeat', () => {
       expect(idsOf(page).sort(), JSON.stringify(query)).toEqual(open);
       expect(page.items.every((item) => item.openSeat !== null)).toBe(true);
     }
+    // Typed words keep to the open seats that hold them, for a viewer with issues of their own too.
+    const [issue] = await db.execute<{ id: string }>(
+      sql`select id from issues order by sort limit 1`,
+      'objects',
+    );
+    const personal = await viewer([district.id]);
+    await setUserIssues(db, personal.userId, [{ issueId: issue?.id ?? '', starred: true }]);
     // False asks for nothing: it never means the seats that are not open.
     expect(idsOf(await pageOf(auth, { openSeat: 'false' }))).toHaveLength(5);
     expect((await pageOf(auth, { scope: 'mine', openSeat: 'true' })).total).toBe(3);
@@ -1127,6 +1134,18 @@ describe('GET /v1/offices openSeat', () => {
       body: { openSeat: true },
     });
     expect(idsOf(OfficeListPageSchema.parse(await posted.json())).sort()).toEqual(open);
+
+    const lighthouse = await office('Fixture Lighthouse', { bodySize: 5, vacantSeatsUpNext: 1 });
+    // The nation's list by deadline holds only offices with one to come.
+    await db.update(offices).set({ nextFilingDeadline: '2099-01-15' });
+    for (const reader of [auth, personal.auth]) {
+      for (const sort of SORTS) {
+        const found = async (q: string): Promise<string[]> =>
+          idsOf(await pageOf(reader, { q, scope: 'nation', openSeat: 'true', sort })).sort();
+        expect(await found('lighthouse'), sort).toEqual([lighthouse.id]);
+        expect(await found('harbor'), sort).toEqual(open);
+      }
+    }
   });
 });
 

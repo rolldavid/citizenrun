@@ -66,7 +66,7 @@ function wonSql(person: SQL, day: SQL): SQL {
 /**
  * Whether voters are known not to have chosen yet who follows the holder in the row `holder` of the
  * office `o`, on `now`: the shared awaitsChoice. Every reader of a holder's term limit, or of their
- * not running, asks this first.
+ * not running, asks this first. The fence has the last choice worked out once and not at each mention.
  */
 export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
   const h = sql.identifier(holder);
@@ -78,7 +78,7 @@ export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
                      last.day is null)
       else last.day is null or coalesce(${h}.since > last.day, false)
            or ${wonSql(sql`${h}.person_id`, sql`last.day`)} end
-    from (select ${lastChoiceSql(today)} as day) last)`;
+    from (select ${lastChoiceSql(today)} as day offset 0) last)`;
 }
 
 /** The same of the vacant seat of the office `o`: the shared vacancyAwaitsChoice. */
@@ -89,7 +89,7 @@ export function vacancyAwaitsChoiceSql(now: Date): SQL {
       or coalesce((select e.kind = 'special' ${choicesToComeSql(today)}
                    order by e.election_date, (e.kind = 'special') desc limit 1), false)
       or exists (select 1 from officeholders lh where lh.office_id = o.id and lh.until > last.day)
-    from (select ${lastChoiceSql(today)} as day) last)`;
+    from (select ${lastChoiceSql(today)} as day offset 0) last)`;
 }
 
 /** A holder of the office `o` whose word opens its seat: named, in the seat up next and still in their term. */
@@ -115,24 +115,37 @@ export function openSeatSql(now: Date): SQL {
   const holder = (says: SQL): SQL =>
     sql`exists (select 1 from officeholders oh where ${says} and ${holderUpNext(now)})`;
   return sql`(case when (${ended}) is not null then null
-                   when o.vacant_seats_up_next >= 1 and ${vacancyAwaitsChoiceSql(now)} then 'vacant'
+                   when coalesce(o.vacant_seats_up_next, 0) >= 1 and ${vacancyAwaitsChoiceSql(now)} then 'vacant'
                    when ${holder(sql`oh.term_limited`)} then 'term_limited'
                    when ${holder(sql`oh.not_running`)} then 'not_running' end)`;
+}
+
+/** `what` of every office `o` whose seat is known to be open on `now`. */
+function openOfficeRows(what: SQL, now: Date): SQL {
+  // index: offices_vacant, officeholders_leaving, offices_pkey, jurisdictions_pkey
+  return sql`select ${what}
+             from (select v.id from offices v where v.vacant_seats_up_next >= 1
+                   union
+                   select l.office_id from officeholders l
+                   where l.until is null and (l.term_limited or l.not_running)) named
+             cross join lateral (select * from offices x where x.id = named.id offset 0) o
+             cross join lateral (select * from jurisdictions y where y.id = o.jurisdiction_id offset 0) j
+             where ${openSeatSql(now)} is not null`;
 }
 
 /**
  * The ids of every office whose seat is known to be open on `now`. The rule is asked only of the
  * offices that one of its three facts names, which are few: a list or a map tile that asks for open
- * seats reads these and never the whole table.
+ * seats reads these and never the whole table. The fences keep both rows looked up by id.
  */
 export function openOfficeIdsSql(now: Date): SQL {
-  // index: offices_vacant, officeholders_leaving, offices_pkey, jurisdictions_pkey
-  return sql`select o.id
-             from (select v.id from offices v where v.vacant_seats_up_next >= 1
-                   union
-                   select l.office_id from officeholders l
-                   where l.until is null and (l.term_limited or l.not_running)) named
-             join offices o on o.id = named.id
-             join jurisdictions j on j.id = o.jurisdiction_id
-             where ${openSeatSql(now)} is not null`;
+  return openOfficeRows(sql`o.id`, now);
+}
+
+/**
+ * The same offices as a table to read in place of `offices`. The fence keeps every other test of the
+ * list for these rows alone: the text index would start from each office that holds a common word.
+ */
+export function openOfficesSql(now: Date): SQL {
+  return sql`(${openOfficeRows(sql`o.*`, now)} offset 0)`;
 }
