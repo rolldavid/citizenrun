@@ -11,7 +11,7 @@ export const NEW_FILING_DEBOUNCE_SECONDS = 60;
 
 /**
  * The debounce window of a batched type: 60 seconds for `new_filing` and `new_registration`, 900
- * for every other, `new_vote` and `new_money` included (D-238).
+ * for every other, the news of a load included (D-238).
  */
 export function pushDebounceSeconds(type: GroupedPushType): number {
   return type === 'new_filing' || type === 'new_registration'

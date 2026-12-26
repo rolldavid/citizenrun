@@ -1,5 +1,6 @@
 import {
   bucketReader,
+  DEADLINE_NOTICE_DELAY_SECONDS,
   createMediaAssetWriter,
   firstFailedGate,
   loadBundle,
@@ -124,6 +125,16 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
     return;
   }
   await recordLoadStart(ctx, row);
+  if (row.kind === 'full') {
+    // Sent before the load, so that no crash after it can lose the notice: it waits for the bundle to
+    // be `loaded` and is dropped with one that is not. Its own delay leaves time for a load that
+    // takes the news back. One sent twice tells nobody twice.
+    await ctx.enqueue(
+      'notify.event',
+      { event: 'office_news', bundleId: row.id },
+      { startAfter: DEADLINE_NOTICE_DELAY_SECONDS },
+    );
+  }
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':

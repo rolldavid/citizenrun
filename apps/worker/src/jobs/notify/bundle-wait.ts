@@ -90,6 +90,8 @@ function subjectOf(payload: BundleEvent): string {
       return payload.bodyKey;
     case 'new_money':
       return payload.scope;
+    case 'office_news':
+      return 'offices'; // One event per bundle.
   }
 }
 

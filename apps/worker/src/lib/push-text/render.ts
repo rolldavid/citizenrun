@@ -156,6 +156,15 @@ export type PushRow =
       /** The calendar date the total is as of. */
       asOf: string;
     }
+  | { type: 'result_certified'; id: string; office: PushOfficeFacts; electionDate: string }
+  | {
+      type: 'holder_changed';
+      id: string;
+      office: PushOfficeFacts;
+      personName: string;
+      /** The others who took a seat of the office in the same load. */
+      moreCount: number;
+    }
   | {
       type: 'account_notice';
       id: string;
@@ -199,6 +208,8 @@ type ClaimPromptRow = Extract<PushRow, { type: 'claim_prompt' }>;
 type NewRegistrationRow = Extract<PushRow, { type: 'new_registration' }>;
 type NewVoteRow = Extract<PushRow, { type: 'new_vote' }>;
 type NewMoneyRow = Extract<PushRow, { type: 'new_money' }>;
+type ResultCertifiedRow = Extract<PushRow, { type: 'result_certified' }>;
+type HolderChangedRow = Extract<PushRow, { type: 'holder_changed' }>;
 
 // Push text is plain text: i18next escapes nothing. Spread into each call's options, so the
 // catalog check reads only the interpolated values.
@@ -536,6 +547,58 @@ function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushTex
   };
 }
 
+// That results are certified, and never who won or by how many votes: the office page says that.
+function resultCertifiedText(rows: readonly ResultCertifiedRow[], ctx: RenderContext): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const title = ctx.t('notifications:resultCertified.title', PLAIN_TEXT);
+  const count = new Set(rows.map((row) => row.office.id)).size;
+  if (count > 1) {
+    return {
+      title,
+      body: ctx.t('notifications:resultCertified.grouped', { count, ...PLAIN_TEXT }),
+      url: MANY_OFFICES_PATH,
+    };
+  }
+  return {
+    title,
+    body: ctx.t('notifications:resultCertified.single', {
+      office: newest.office.title,
+      date: formatDate(newest.electionDate, localeOf(ctx), 'medium'),
+      ...PLAIN_TEXT,
+    }),
+    url: notificationDeepLink({ type: 'result_certified', officeSlug: newest.office.slug }),
+  };
+}
+
+// The new holder of one office by name; of several offices, their count.
+function holderChangedText(rows: readonly HolderChangedRow[], ctx: RenderContext): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const title = ctx.t('notifications:holderChanged.title', PLAIN_TEXT);
+  const offices = new Set(rows.map((row) => row.office.id)).size;
+  if (offices > 1) {
+    return {
+      title,
+      body: ctx.t('notifications:holderChanged.grouped', { count: offices, ...PLAIN_TEXT }),
+      url: MANY_OFFICES_PATH,
+    };
+  }
+  const values = { person: newest.personName, office: newest.office.title, ...PLAIN_TEXT };
+  return {
+    title,
+    body:
+      newest.moreCount === 0
+        ? ctx.t('notifications:holderChanged.single', values)
+        : ctx.t('notifications:holderChanged.more', { ...values, count: newest.moreCount }),
+    url: notificationDeepLink({ type: 'holder_changed', officeSlug: newest.office.slug }),
+  };
+}
+
 // The type's one-row sentence: an explicit key per type, so the catalog check sees every key read.
 function socialSingle(type: SocialRow['type'], actor: string, t: NotificationsT): string {
   switch (type) {
@@ -853,6 +916,20 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         newest.type,
         newest.id,
         'n:new_filing',
+      );
+    case 'result_certified':
+      return finish(
+        resultCertifiedText(sameType(rows, 'result_certified'), ctx),
+        newest.type,
+        newest.id,
+        `n:result_certified:${newest.office.id}`,
+      );
+    case 'holder_changed':
+      return finish(
+        holderChangedText(sameType(rows, 'holder_changed'), ctx),
+        newest.type,
+        newest.id,
+        `n:holder_changed:${newest.office.id}`,
       );
     case 'new_registration':
       return finish(

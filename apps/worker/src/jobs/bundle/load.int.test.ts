@@ -19,6 +19,7 @@ import {
   getTestObject,
   insertDataBundle,
   insertDeclaration,
+  insertFollow,
   loadFixture,
   putTestObject,
   resetStorage,
@@ -34,8 +35,10 @@ import {
   LOADER_SCHEMA_REVISION,
   NotifyEventSchema,
   civicId,
+  electionKey,
   filingTrackKey,
   newId,
+  officeholderKey,
   stateJurisdictionKey,
   tigerDistrictKey,
 } from '@citizenrun/shared';
@@ -47,6 +50,7 @@ import { withCivicLock } from '../../lib/civic-lock.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import type { RunJobResult } from '../../testing/job.ts';
 import { notifyEvent } from '../notify/event.ts';
+import { filingsMatch } from './filings-match.ts';
 import { bundleLoad } from './load.ts';
 
 // J-bundle.load over the load core: the job's outcomes, alerts, supersession and failure path.
@@ -773,7 +777,20 @@ async function declareMany(officeId: string, electionId: string, count: number):
 
 type QueuedNotice = { data: unknown; delaySeconds: number };
 
+/** The queued deadline notices; the news of the load itself is newsJobs. */
 async function noticeJobs(): Promise<QueuedNotice[]> {
+  return (await eventJobs()).filter((job) => !isOfficeNews(job.data));
+}
+
+function isOfficeNews(data: unknown): boolean {
+  return (data as { event?: unknown }).event === 'office_news';
+}
+
+async function newsJobs(): Promise<QueuedNotice[]> {
+  return (await eventJobs()).filter((job) => isOfficeNews(job.data));
+}
+
+async function eventJobs(): Promise<QueuedNotice[]> {
   const rows = await getTestDb().execute<{ data: unknown; delay: number }>(
     sql`select data, extract(epoch from start_after - created_on)::float8 as delay
         from pgboss.job where name = 'notify.event' order by created_on, id`,
@@ -810,6 +827,142 @@ async function changingBundle(declarations: number): Promise<{
     moved: changed.moved,
   };
 }
+
+describe('J-bundle.load: the news of a load', () => {
+  const HOUR_MS = 3_600_000;
+  const DAY = '2026-12-15';
+  const FIRST_DAY = '2027-01-11';
+  const SLUG = 'zz-fixture-seat-001';
+
+  /** The fixture bundle with names that can be told apart, so its holders can be compared. */
+  function named(): FixtureRows {
+    const files = zzBundle({ today: TODAY, results: 1 });
+    files.people = (files.people ?? []).map((person, i) => ({
+      ...person,
+      first_name: `Fixture${String.fromCharCode(65 + i)}`,
+      last_name: `Holder${String.fromCharCode(65 + i)}`,
+    }));
+    return files;
+  }
+
+  /** The same bundle after an election: seat 001 has a certified result and a new holder. */
+  function afterElection(): FixtureRows {
+    const files = named();
+    const [first] = files.results ?? [];
+    const [person] = files.people ?? [];
+    if (first === undefined || person === undefined) {
+      throw new Error('the fixture bundle has no result or person');
+    }
+    files.results?.push({
+      ...first,
+      source_key: electionKey(SLUG, DAY, 'general', null),
+      election_date: DAY,
+    });
+    const key = `${String(person.source_key)}-next`;
+    files.people?.push({
+      ...person,
+      source_key: key,
+      slug: 'fixture-newcomer',
+      name: 'Fixture Newcomer',
+      first_name: 'Newly',
+      last_name: 'Chosen',
+      origin: { created_by: 'bundle', key, datasets: ['census-gus'] },
+    });
+    files.officeholders = (files.officeholders ?? []).map((holder) =>
+      holder.office_key === SLUG
+        ? {
+            ...holder,
+            source_key: officeholderKey(SLUG, key, null),
+            person_key: key,
+            since: FIRST_DAY,
+            field_meta: {
+              since: {
+                source_url: 'https://example.test/fixture-members',
+                quote: 'Took office on January 11, 2027.',
+                confidence: 'medium',
+                checked_at: `${TODAY}T00:00:00.000Z`,
+              },
+            },
+          }
+        : holder,
+    );
+    return files;
+  }
+
+  /** Loads a bundle, then runs the match its results bring, which the next load waits for. */
+  async function loadAndMatch(bundle: FixtureBundleInput, at: Date): Promise<string> {
+    const bundleId = await loadThroughJob(bundle, at);
+    for (const job of await peekQueue('filings.match')) {
+      const matched = await runJob(filingsMatch, job.data as never, { clock: new FakeClock(at) });
+      expect(matched.outcome, String(matched.error)).toBe('completed');
+    }
+    return bundleId;
+  }
+
+  async function runNews(data: unknown, at: Date): Promise<void> {
+    const result = await runJob(notifyEvent, data as never, { clock: new FakeClock(at) });
+    expect(result.outcome, String(result.error)).toBe('completed');
+  }
+
+  async function toldTypes(): Promise<string[]> {
+    const rows = await getTestDb().execute<{ type: string }>(
+      sql`select type from notifications order by type`,
+      'objects',
+    );
+    return rows.map((found) => found.type);
+  }
+
+  it('the first load tells nothing, the next one its result and its new holder, once', async () => {
+    const db = getTestDb();
+    await loadAndMatch(input(0, named()), NOW);
+    const [officeRow] = await db.execute<{ id: string }>(
+      sql`select id from offices where slug = ${SLUG}`,
+      'objects',
+    );
+    await insertFollow(db, { targetType: 'office', targetId: officeRow?.id ?? '' });
+    const [first] = await newsJobs();
+    expect(first?.delaySeconds).toBe(1800);
+
+    const second = await loadAndMatch(input(1, afterElection()), LATER);
+    const [, news] = await newsJobs();
+    expect(news?.data).toEqual({ event: 'office_news', bundleId: second });
+    const at = new Date(LATER.getTime() + HOUR_MS);
+    // The first load's own look comes after the second load, and still tells nothing.
+    await runNews(first?.data, at);
+    expect(await toldTypes()).toEqual([]);
+    await runNews(news?.data, at);
+    expect(await toldTypes()).toEqual(['holder_changed', 'result_certified']);
+
+    // The same rows in the next edition, a repeated load of this one and a second look add nothing.
+    await loadAndMatch(input(2, afterElection()), LATER);
+    await setStatus(second, 'loading');
+    await load(second, 'reload', LATER);
+    for (const job of await newsJobs()) {
+      await runNews(job.data, at);
+    }
+    expect(await toldTypes()).toEqual(['holder_changed', 'result_certified']);
+  }, 60_000);
+
+  it('an edition that brings a whole history of results and holders at once tells nothing', async () => {
+    const db = getTestDb();
+    const bare = named();
+    bare.results = [];
+    bare.officeholders = [];
+    await loadAndMatch(input(0, bare), NOW);
+    const all = await db.execute<{ id: string }>(sql`select id from offices`, 'objects');
+    for (const { id } of all) {
+      await insertFollow(db, { targetType: 'office', targetId: id });
+    }
+    // So many new rows are held for a person's yes.
+    const history = await publishLoading(input(1, afterElection()));
+    await load(history, 'approved', LATER);
+    expect(await statusOf(history)).toBe('loaded');
+    for (const job of await newsJobs()) {
+      await runNews(job.data, new Date(LATER.getTime() + HOUR_MS));
+    }
+    expect(await toldTypes()).toEqual([]);
+  }, 60_000);
+});
 
 describe('J-bundle.load: forms and deadline notices', () => {
   it('forms load, update and delete', async () => {

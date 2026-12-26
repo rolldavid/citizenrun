@@ -12,6 +12,7 @@ import {
   governmentEndSourceSql,
   governmentEndsRow,
   helpOfferRow,
+  holderChangedRow,
   insertNotificationRows,
   likeRow,
   newFilingRow,
@@ -23,6 +24,7 @@ import {
   replyRow,
   reportOutcomeRow,
   repostRow,
+  resultCertifiedRow,
   tagRow,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
@@ -39,6 +41,7 @@ import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { bundleAllows } from './bundle-wait.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
+import { alreadyTold, editionBefore, readCertifiedResults, readNewHolders } from './office-news.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
 import { stillChanged } from './still-changed.ts';
@@ -60,6 +63,7 @@ type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>
 type NewRegistrationEvent = Extract<NotifyEventPayload, { event: 'new_registration' }>;
 type NewVotesEvent = Extract<NotifyEventPayload, { event: 'new_votes' }>;
 type NewMoneyEvent = Extract<NotifyEventPayload, { event: 'new_money' }>;
+type OfficeNewsEvent = Extract<NotifyEventPayload, { event: 'office_news' }>;
 type HelpOfferEvent = Extract<NotifyEventPayload, { event: 'help_offer' }>;
 type ClaimDecidedEvent = Extract<NotifyEventPayload, { event: 'claim_decided' }>;
 
@@ -73,6 +77,7 @@ type DropReason =
   | 'ended'
   | 'recipient_inactive'
   | 'undone'
+  | 'first_load'
   | 'contest_passed'
   | 'not_mine'
   | 'not_ready'
@@ -1391,6 +1396,56 @@ async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> 
   finish(ctx, event, totals);
 }
 
+// The certified results and the new holders of a full load: one row per follower, office and election
+// day, or office and new holder, the newest first and at most NEWS_PER_PERSON_MAX of a type for one
+// person. A follower is read when their row is written, so one who has unfollowed gets none. Pushes
+// debounced 15 minutes per user and type; no email.
+async function officeNews(payload: OfficeNewsEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { bundleId, event } = payload;
+  const previousLoad = await editionBefore(ctx.db, bundleId);
+  if (previousLoad === null) {
+    drop(ctx, event, 'first_load');
+    return;
+  }
+  const results = await readCertifiedResults(ctx.db, { bundleId, now });
+  const holders = await readNewHolders(ctx.db, { bundleId, now, previousLoad });
+  const leftOut = results.leftOut + holders.leftOut;
+  if (leftOut > 0) {
+    ctx.log.warn('notify.event.capped', { notifyEvent: event, leftOut });
+  }
+  const rows = [
+    ...results.news.map((news) => ({ news, row: resultCertifiedRow({ ...news, bundleId }) })),
+    ...holders.news.map((news) => ({ news, row: holderChangedRow({ ...news, bundleId }) })),
+  ];
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  for (const { news, row } of rows) {
+    let after = FIRST_USER_ID;
+    for (;;) {
+      const batch = await moneyFollowerBatch(ctx.db, news.officeId, after);
+      const told = await alreadyTold(ctx.db, {
+        row,
+        bundleId,
+        userIds: batch.map((follower) => follower.userId),
+      });
+      totals.recipients += batch.length;
+      totals.inserted += await writePlanned(
+        ctx,
+        batch
+          .filter((follower) => !told.has(follower.userId))
+          .map((recipient) => ({ recipient, row })),
+        NO_EMAIL,
+      );
+      await heartbeat(ctx);
+      const last = batch.at(-1);
+      if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
+        break;
+      }
+      after = last.userId;
+    }
+  }
+  finish(ctx, event, totals);
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
@@ -1436,6 +1491,8 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return newVotes(payload, ctx);
       case 'new_money':
         return newMoney(payload, ctx);
+      case 'office_news':
+        return officeNews(payload, ctx, now);
       case 'repost':
         return repost(payload, ctx, now);
       case 'help_offer':

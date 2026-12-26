@@ -86,6 +86,8 @@ type Parsed =
       scope: string;
       cycle: number;
     }
+  | { type: 'result_certified'; id: string; officeId: string; electionDate: string }
+  | { type: 'holder_changed'; id: string; officeId: string; personId: string; moreCount: number }
   | {
       type: 'account_notice';
       id: string;
@@ -276,6 +278,29 @@ function parseRow(row: StoredNotification): Parsed | null {
             personId: target.data.person_id,
             scope: target.data.scope,
             cycle: target.data.cycle,
+          }
+        : null;
+    }
+    case 'result_certified': {
+      const target = targetSchemaFor('result_certified').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'result_certified',
+            id: row.id,
+            officeId: target.data.id,
+            electionDate: target.data.election_date,
+          }
+        : null;
+    }
+    case 'holder_changed': {
+      const target = targetSchemaFor('holder_changed').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'holder_changed',
+            id: row.id,
+            officeId: target.data.id,
+            personId: target.data.person_id,
+            moreCount: target.data.more_count,
           }
         : null;
     }
@@ -562,6 +587,8 @@ export async function loadPushRows(
       case 'new_registration':
       case 'new_vote':
       case 'new_money':
+      case 'result_certified':
+      case 'holder_changed':
         break;
     }
     const office = offices.get(row.officeId);
@@ -698,6 +725,25 @@ export async function loadPushRows(
             totalReceiptsCents: total.totalReceiptsCents,
             cycle: row.cycle,
             asOf: total.asOf,
+          });
+        }
+        break;
+      }
+      // As the two above: news of an office with a private declaration stays off the lock screen.
+      case 'result_certified':
+        if (!generic) {
+          out.push({ type: row.type, id: row.id, office, electionDate: row.electionDate });
+        }
+        break;
+      case 'holder_changed': {
+        const person = people.get(row.personId);
+        if (person !== undefined && !generic) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personName: person.name,
+            moreCount: row.moreCount,
           });
         }
         break;
