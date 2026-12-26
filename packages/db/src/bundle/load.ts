@@ -6,6 +6,7 @@ import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { addOfficeWords } from '../sql/office-search.ts';
 import type { MediaAssetWriter } from './assets.ts';
+import { SCORE_LIST_KEY, queueChangedOffices } from './changed-offices.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   beforeObject,
@@ -314,9 +315,10 @@ async function countChanges(
 }
 
 /**
- * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's score.offices
- * job, the filings.match job of a bundle with a filings or results file, the stats and status, the
- * staged rows dropped but those J-filings.match reads (steps 9 to 11).
+ * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's changed
+ * offices put on the scoring list with their score.offices job, the filings.match job of a bundle
+ * with a filings or results file, the stats and status, the staged rows dropped but those
+ * J-filings.match reads (steps 9 to 11).
  */
 async function record(
   db: Db,
@@ -344,11 +346,15 @@ async function record(
       await opts.enqueue('score.issues', { scope: 'offices', officeIds }, { tx });
     }
     if (prepared.manifest.kind === 'full') {
-      // Every full load rescores every office (PIPE-loader).
+      // The offices of this load wait in a table with those of earlier loads, so it loses nothing when
+      // the queue drops this send because one is waiting (PIPE-loader). Sent for no office too: the
+      // map is pre-warmed after it.
+      const offices = await queueChangedOffices(tx, prepared.bundleId);
+      opts.log?.info('bundle.offices_to_score', { bundleId: prepared.bundleId, offices });
       await opts.enqueue(
         'score.offices',
-        { scope: 'all', reason: 'bundle' },
-        { tx, singletonKey: 'score-all' },
+        { scope: 'offices', reason: 'bundle' },
+        { tx, singletonKey: SCORE_LIST_KEY },
       );
     }
     // The upsert transaction wrote the deadline notices' count; an attempt that found nothing

@@ -547,9 +547,17 @@ export const JOB_PAYLOADS = {
   ]),
   'db.size-check': Empty,
   'field-reports.export': Empty,
-  'score.offices': z
-    .object({ scope: z.literal('all'), reason: z.enum(['nightly', 'bundle', 'revert', 'manual']) })
-    .strict(),
+  // `offices` scores those listed in offices_to_score, never in the payload: the stately queue drops a
+  // second send, and with it a list it carried (D-1140).
+  'score.offices': z.discriminatedUnion('scope', [
+    z
+      .object({
+        scope: z.literal('all'),
+        reason: z.enum(['nightly', 'bundle', 'revert', 'manual']),
+      })
+      .strict(),
+    z.object({ scope: z.literal('offices'), reason: z.literal('bundle') }).strict(),
+  ]),
   'places.overlaps': Empty,
   'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
   'notify.event': NotifyEventSchema,

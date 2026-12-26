@@ -249,8 +249,10 @@ describe('loadBundle', () => {
       sql`select data, singleton_key from pgboss.job where name = 'score.offices'`,
     );
     expect(jobs).toEqual([
-      { data: { scope: 'all', reason: 'bundle' }, singleton_key: 'score-all' },
+      { data: { scope: 'offices', reason: 'bundle' }, singleton_key: 'score-list' },
     ]);
+    // Every office of a first load waits to be scored.
+    expect(await count('offices_to_score')).toBe(20);
   });
 
   it('the score.offices send is inside the record transaction', async () => {
@@ -282,6 +284,7 @@ describe('loadBundle', () => {
     ).rejects.toThrow('fixture failure after the scoring sends');
     expect(await fixtureJobs(db, 'score.offices')).toEqual([]);
     expect(await fixtureJobs(db, 'score.issues')).toEqual([]);
+    expect(await count('offices_to_score')).toBe(0);
     const [bundle] = await query<{ status: string }>(
       sql`select status from data_bundles where id = ${bundleId}::uuid`,
     );
