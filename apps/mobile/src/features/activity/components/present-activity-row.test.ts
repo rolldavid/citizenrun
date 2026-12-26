@@ -551,6 +551,51 @@ describe('presentActivityRow', () => {
     expect(presentActivityRow(rowOf(raised({ asOf: null })), t, ctx, 'day')).toBeNull();
   });
 
+  it('results say the election and the source, and no count of votes', () => {
+    const results: NotificationView = {
+      ...COMMON,
+      type: 'result_certified',
+      office: TREASURER,
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.results.example.test/2026',
+    };
+    const props = presentActivityRow(rowOf(results), t, ctx, 'day');
+    expect(saidOf(props?.text)).toBe('Results are certified: Fixture County Treasurer.');
+    expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
+    expect(props?.note).toBe('Election of Nov 3, 2026. Source: results.example.test');
+    expect(props?.leading.kind).toBe('office');
+    expect(props?.href).toBe(`/office/${TREASURER.slug}?section=results`);
+    expect(presentActivityRow(rowOf({ ...results, sourceUrl: null }), t, ctx, 'day')?.note).toBe(
+      'Election of Nov 3, 2026.',
+    );
+  });
+
+  it('a new holder is named with the office and the first day', () => {
+    const taken: Extract<NotificationView, { type: 'holder_changed' }> = {
+      ...COMMON,
+      type: 'holder_changed',
+      office: TREASURER,
+      person: ORTIZ,
+      since: '2027-01-04',
+      moreCount: 0,
+      sourceUrl: 'https://council.example.test/members',
+    };
+    const props = presentActivityRow(rowOf(taken), t, ctx, 'day');
+    expect(saidOf(props?.text)).toBe(
+      'Fixture Candidate Ortiz is new in office: Fixture County Treasurer.',
+    );
+    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
+    expect(props?.note).toBe('In office since Jan 4, 2027. Source: council.example.test');
+    expect(props?.href).toBe(`/office/${TREASURER.slug}`);
+    expect(said({ ...taken, moreCount: 2 })).toContain(
+      'Fixture Candidate Ortiz and 2 more people are new in office: Fixture County Treasurer.',
+    );
+    // A day that is not on file any more is not said.
+    expect(
+      presentActivityRow(rowOf({ ...taken, since: null, sourceUrl: null }), t, ctx, 'day')?.note,
+    ).toBeNull();
+  });
+
   it('a read pinned row under its day is drawn in the ordinary form', () => {
     const read = { ...CHANGED, read: true } satisfies NotificationView;
     expect(read.pinned).toBe(true);

@@ -468,6 +468,43 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
         ),
       };
     }
+    case 'result_certified':
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence((name) =>
+            t('notifications:resultCertified.row', { office: name(n.office.title) }),
+          ),
+          [
+            t('notifications:resultCertified.rowDay', {
+              date: formatDate(n.electionDate, ctx.locale, 'medium'),
+            }),
+            sourceNote(n.sourceUrl, t),
+          ],
+        ),
+      };
+    case 'holder_changed': {
+      const { moreCount: count, since } = n;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence((name) => {
+            const said = { person: name(n.person.name), office: n.office.title };
+            return count === 0
+              ? t('notifications:holderChanged.row', said)
+              : t('notifications:holderChanged.rowMore', { ...said, count });
+          }),
+          [
+            since === null
+              ? null
+              : t('notifications:holderChanged.rowSince', {
+                  date: formatDate(since, ctx.locale, 'medium'),
+                }),
+            sourceNote(n.sourceUrl, t),
+          ],
+        ),
+      };
+    }
     default:
       // A kind this build does not know is not drawn.
       return null;

@@ -192,6 +192,22 @@ const VIEWS: {
     timezone: 'America/Chicago',
     sourceUrl: 'https://laws.example.test/order',
   },
+  result_certified: {
+    ...COMMON,
+    type: 'result_certified',
+    office: OFFICE,
+    electionDate: '2027-01-12',
+    sourceUrl: 'https://results.example.test/7',
+  },
+  holder_changed: {
+    ...COMMON,
+    type: 'holder_changed',
+    office: OFFICE,
+    person: PERSON,
+    since: '2027-01-18',
+    moreCount: 0,
+    sourceUrl: 'https://council.example.test/7',
+  },
   report_outcome: { ...COMMON, type: 'report_outcome', reportId: OTHER_ID, outcome: 'actioned' },
   account_notice: {
     ...COMMON,
@@ -244,6 +260,8 @@ describe('isShownInActivity', () => {
       'new_vote',
       'new_money',
       'government_ends',
+      'result_certified',
+      'holder_changed',
       'report_outcome',
       'account_notice',
     ]);
@@ -395,6 +413,8 @@ describe('activityHref', () => {
     expect(activityHref(VIEWS.new_registration)).toBe('/c/fixture-person');
     expect(activityHref(VIEWS.new_vote)).toBe('/c/fixture-person/record');
     expect(activityHref(VIEWS.new_money)).toBe('/c/fixture-person/funding');
+    expect(activityHref(VIEWS.result_certified)).toBe(`/office/${OFFICE.slug}?section=results`);
+    expect(activityHref(VIEWS.holder_changed)).toBe(`/office/${OFFICE.slug}`);
     expect(activityHref(VIEWS.report_outcome)).toBe('/activity');
     expect(activityHref({ ...VIEWS.report_outcome, outcome: 'dismissed' })).toBe('/activity');
     const notices = {
