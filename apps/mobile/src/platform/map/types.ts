@@ -133,6 +133,12 @@ export type MapSurfaceProps = {
    * move, layers that draw something else. An opacity alone is no change.
    */
   onSettled?: () => void;
+  /**
+   * Phones only: while true, later frames say `onSettled` again, at most once a second. A caller sets it
+   * while it shows a view as empty, because the library does not say that a tile came after all, or
+   * that a paused map is drawn again. Default false.
+   */
+  settleAgain?: boolean;
   /** Web only (keyboardSupported): Enter and Escape while the map has keyboard focus. */
   onKeyCommand?: (command: 'select' | 'clear') => void;
 };
@@ -185,8 +191,8 @@ export interface MapModule {
    *  district ramp turns it off (`attributionButton`) and draws the credit itself (D-936). */
   readonly ownAttribution: boolean;
   /** Whether an empty read of a settled view means that the view holds nothing. True on the web. False on
-   *  phones: their library reports no failed tile, and on Android a map that is paused or off the window
-   *  answers an empty list. */
+   *  phones, where it means only that nothing is showing: their library reports no failed tile, and on
+   *  Android a map that is paused or off the window answers an empty list. */
   readonly knowsEmptyViews: boolean;
   /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
   preload(): Promise<void>;

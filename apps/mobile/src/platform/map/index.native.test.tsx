@@ -442,6 +442,71 @@ describe('the phone map surface', () => {
     }
   });
 
+  it('says it again with later frames, once a second, only while the caller asks', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    vi.useFakeTimers();
+    try {
+      const props = surfaceProps({ onSettled });
+      const drawn = render(<map.Surface {...props} />);
+      const frames = (ms: number): void => {
+        for (let done = 0; done < ms; done += 50) {
+          mapEvent('onDidFinishRenderingFrameFully')();
+          act(() => {
+            vi.advanceTimersByTime(50);
+          });
+        }
+      };
+      frames(3000);
+      expect(onSettled).toHaveBeenCalledTimes(1);
+      drawn.rerender(<map.Surface {...props} settleAgain={true} />);
+      // No frame, nothing new to read.
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(onSettled).toHaveBeenCalledTimes(1);
+      // A tile that came after all, or a map that is back on the screen, draws one.
+      frames(1050);
+      expect(onSettled).toHaveBeenCalledTimes(2);
+      frames(3000);
+      expect(onSettled.mock.calls.length).toBeGreaterThanOrEqual(4);
+      expect(onSettled.mock.calls.length).toBeLessThanOrEqual(5);
+      // Another level is chosen in the middle of the wait: what was there before it is drawn is not read.
+      frames(500);
+      const before = onSettled.mock.calls.length;
+      const other = [layer('cr-other-fill', { filter: ['has', 'l:c'] })];
+      drawn.rerender(<map.Surface {...props} settleAgain={true} layers={other} />);
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(onSettled).toHaveBeenCalledTimes(before);
+      frames(300);
+      expect(onSettled).toHaveBeenCalledTimes(before + 1);
+      // The same for the end of a move.
+      frames(500);
+      act(() => {
+        mapEvent('onRegionDidChange')({
+          nativeEvent: { center: [-78.64, 35.78], zoom: 9.5, bounds: [-79.5, 35.2, -77.8, 36.3] },
+        });
+        vi.advanceTimersByTime(1000);
+      });
+      expect(onSettled).toHaveBeenCalledTimes(before + 1);
+      frames(300);
+      expect(onSettled).toHaveBeenCalledTimes(before + 2);
+      frames(500);
+      drawn.rerender(<map.Surface {...props} settleAgain={true} />);
+      frames(300);
+      // No longer asked for: a wait under way is dropped too.
+      frames(500);
+      drawn.rerender(<map.Surface {...props} settleAgain={false} />);
+      const said = onSettled.mock.calls.length;
+      frames(3000);
+      expect(onSettled).toHaveBeenCalledTimes(said);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a layer that fades in place is no change of the view, and another filter is', async () => {
     const map = await load();
     const onSettled = vi.fn();
