@@ -118,9 +118,31 @@ describe('Wisconsin circuit clerks', () => {
       { ...input, records: new Map([[office.slug, { ...record, placeholder: true }]]) },
       { ...input, offices: [{ ...office, seats: 2 }] },
       { ...input, today: '2026-12-26' },
-      { ...input, today: '2027-01-04', rows: [{ ...row, read_on: '2027-01-03' }] },
+      { ...input, today: '2027-03-05', rows: [{ ...row, read_on: '2027-01-03' }] },
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
+
+    // Past the January 4 turnover, saved rows from the prior term stay held for 60 days with termEndedOn.
+    const heldJan4 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T12:00:00.000Z',
+      outcomes: { [WI_CIRCUIT_CLERKS.key]: 'not_found' },
+      retainedChecks: { [WI_CIRCUIT_CLERKS.key]: '2027-01-03T12:00:00.000Z' },
+      rows: [{ ...row, read_on: '2027-01-03' }],
+    }).holdings;
+    expect(heldJan4).toHaveLength(1);
+    expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-03-04',
+        checkedAt: '2027-03-04T12:00:00.000Z',
+        outcomes: { [WI_CIRCUIT_CLERKS.key]: 'not_found' },
+        retainedChecks: { [WI_CIRCUIT_CLERKS.key]: '2027-01-03T12:00:00.000Z' },
+        rows: [{ ...row, read_on: '2027-01-03' }],
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
   });
   it('holds an unreviewed roster and stops requesting before the next term', async () => {
     const bucket = createMemoryBucket();

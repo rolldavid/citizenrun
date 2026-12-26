@@ -101,6 +101,22 @@ export function inManualPeriod(day: string, role?: string, county?: string): boo
   return stop !== null && day <= stop;
 }
 
+/** Active term window plus the 60-day post-term-end hold window for saved or re-read rows. */
+export function inManualHoldPeriod(
+  day: string,
+  role?: string,
+  county?: string,
+  holdDays = 60,
+): boolean {
+  if (inManualPeriod(day, role, county)) return true;
+  if (day < '2025-01-01') return false;
+  const stop = role === undefined ? '2029-08-31' : manualRoleStop(role, county);
+  if (stop === null) return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
+
 // Only additional spellings of the same office. A combined role cannot fill either separate one.
 const titles = new Map([
   ['Assessor', 'Assessor'],
@@ -180,7 +196,7 @@ export function readManualPages(
         if (county === null) continue;
         const officeTitle = [...titles.keys()].find((title) => line.startsWith(title + ', '));
         if (officeTitle === undefined) continue;
-        if (!inManualPeriod(currentDay, officeTitle, county)) continue;
+        if (!inManualHoldPeriod(currentDay, officeTitle, county)) continue;
         const id = county + '|' + officeTitle;
         const rest = line.slice(officeTitle.length + 2);
         const withSuffix = /^([^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V)),/iu.exec(rest);

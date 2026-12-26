@@ -44,10 +44,27 @@ const offices = [
   ['Treasurer', 'treasurer', 'county-treasurer'],
 ] as const;
 const byTitle = new Map<string, (typeof offices)[number]>(offices.map((s) => [s[0], s]));
-export const scRoleStop = (role?: string): string =>
-  role === 'Treasurer' ? '2027-06-30' : '2026-12-31';
+// Statutory four-year cycles and term starts matching data/templates/sc/counties.yaml & courts.yaml:
+// - Sheriff, Clerk of Court, Coroner (S.C. Const. art. V, § 24): 2024-2028 cycle (end 2028-12-31).
+// - Treasurer and Auditor (S.C. Code §§ 4-11-10, 12-45-20): terms start July 1 (end 2027-06-30).
+// - Probate Judge (S.C. Code § 14-23-30): 2026-2030 cycle (prior term ends 2026-12-31).
+export const SC_DIRECTORY_MAX_STOP = '2028-12-31';
+export const scRoleStop = (role?: string): string => {
+  if (role === 'Sheriff' || role === 'Clerk of Court' || role === 'Coroner') return '2028-12-31';
+  if (role === 'Treasurer' || role === 'Auditor') return '2027-06-30';
+  return '2026-12-31';
+};
 export const scPeriod = (day: string, role?: string) =>
-  day >= '2026-12-20' && day <= (role === undefined ? '2027-06-30' : scRoleStop(role));
+  day >= '2026-12-20' && day <= (role === undefined ? SC_DIRECTORY_MAX_STOP : scRoleStop(role));
+/** Active term window plus the 60-day post-term-end hold window for saved or unchanged rows. */
+export function scHoldPeriod(day: string, role?: string, holdDays = 60): boolean {
+  if (scPeriod(day, role)) return true;
+  if (day < '2026-12-20') return false;
+  const stop = role === undefined ? SC_DIRECTORY_MAX_STOP : scRoleStop(role);
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
 const urlFor = (area: string) =>
   host + '/county/' + area.toLowerCase().replace(' ', '-') + '/directory';
 
@@ -55,7 +72,7 @@ function fact(parts: readonly string[], day: string) {
   const [file, area, role, name] = parts;
   if (
     !role ||
-    !scPeriod(day, role) ||
+    !scHoldPeriod(day, role) ||
     parts.length !== 4 ||
     file !== SC_DIRECTORY.pdf ||
     !area ||
@@ -90,7 +107,15 @@ function fact(parts: readonly string[], day: string) {
 export function scRule(title: string) {
   const spec = byTitle.get(title);
   return spec
-    ? { template: spec[1], type: spec[2], period: (day: string) => scPeriod(day, title), fact }
+    ? {
+        template: spec[1],
+        type: spec[2],
+        period: (day: string) => scPeriod(day, title),
+        holdPeriod: (day: string) => scHoldPeriod(day, title),
+        allowHeldRead: true,
+        termEnd: scRoleStop(title),
+        fact,
+      }
     : null;
 }
 

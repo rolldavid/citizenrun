@@ -4,10 +4,11 @@ import type { RunContext } from '../../lib/runner.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
   SD_MANUAL,
-  readSouthDakotaPages,
-  readSouthDakotaManual,
   inSouthDakotaManualPeriod,
+  readSouthDakotaManual,
+  readSouthDakotaPages,
   southDakotaOfficeTitle,
+  southDakotaRoleStop,
 } from './sd.ts';
 import type { PdfItem } from './va.ts';
 
@@ -126,8 +127,44 @@ describe('South Dakota Blue Book', () => {
     expect(inSouthDakotaManualPeriod('2027-01-04', 'Sheriff')).toBe(false);
     expect(inSouthDakotaManualPeriod('2027-02-28', 'Auditor')).toBe(true);
     expect(inSouthDakotaManualPeriod('2027-03-01', 'Auditor')).toBe(false);
-    expect(readSouthDakotaPages(pages(), '2027-03-01').kind).toBe('format');
-    expect((await readSouthDakotaManual({ today: '2027-03-01' } as RunContext)).kind).toBe(
+    expect(southDakotaRoleStop('Treasurer')).toBe('2028-12-31');
+    expect(southDakotaRoleStop('States Attorney')).toBe('2028-12-31');
+    expect(southDakotaRoleStop("State's Attorney")).toBe('2028-12-31');
+    expect(southDakotaRoleStop('Coroner')).toBe('2028-12-31');
+    expect(inSouthDakotaManualPeriod('2028-12-31', 'Treasurer')).toBe(true);
+    expect(inSouthDakotaManualPeriod('2029-01-01', 'Treasurer')).toBe(false);
+    expect(inSouthDakotaManualPeriod('2028-12-31')).toBe(true);
+    expect(inSouthDakotaManualPeriod('2029-01-01')).toBe(false);
+    // Reading on 2027-01-05 (inside Sheriff's 60-day hold) keeps the same 66 rows so placement holds them.
+    const jan5 = readSouthDakotaPages(pages(), '2027-01-05');
+    expect(jan5.kind).toBe('ok');
+    if (jan5.kind === 'ok') {
+      expect(jan5.rows).toHaveLength(66);
+    }
+    // After Sheriff's 60-day hold expires on 2027-03-05, Auditor remains held through 2027-04-29.
+    const mar5 = readSouthDakotaPages(pages(), '2027-03-05');
+    expect(mar5.kind).toBe('ok');
+    if (mar5.kind === 'ok') {
+      expect(mar5.rows.some((r) => r.officeTitle === 'Sheriff')).toBe(false);
+      expect(mar5.rows.some((r) => r.officeTitle === 'Auditor')).toBe(true);
+      expect(mar5.rows).toHaveLength(65);
+    }
+    // On 2027-04-30 (day 61 after Auditor's 2027-02-28 end), only 2024-cycle officers remain.
+    const apr30 = readSouthDakotaPages(pages(), '2027-04-30');
+    expect(apr30.kind).toBe('ok');
+    if (apr30.kind === 'ok') {
+      expect(
+        apr30.rows.every(
+          (r) =>
+            r.officeTitle === 'Treasurer' ||
+            r.officeTitle === 'States Attorney' ||
+            r.officeTitle === 'Coroner',
+        ),
+      ).toBe(true);
+      expect(apr30.rows).toHaveLength(64);
+    }
+    expect(readSouthDakotaPages(pages(), '2029-01-01').kind).toBe('format');
+    expect((await readSouthDakotaManual({ today: '2029-01-01' } as RunContext)).kind).toBe(
       'not_found',
     );
     const ctx = {
@@ -185,6 +222,57 @@ it('keeps directory evidence on the exact single seat and expires cached rows', 
     '2027-02-28',
   );
   expect(placeDirectoryRows({ ...input, today: '2027-04-30' }).holdings).toEqual([]);
+  // A fresh read on 2027-01-05 (inside Sheriff's 60-day hold) keeps Sheriff seated with termEndedOn = 2027-01-03.
+  const jan5Read = readSouthDakotaPages(pages(), '2027-01-05');
+  if (jan5Read.kind !== 'ok') throw Error('Expected ok SD read on 2027-01-05');
+  const sheriffRow = jan5Read.rows.find((r) => r.officeTitle === 'Sheriff');
+  const savedSheriff = sheriffRow ? directoryHolderOf(sheriffRow) : null;
+  if (!savedSheriff) throw Error('Missing Sheriff row on 2027-01-05');
+  const fixtureCounty = { ...jurisdiction, name: 'Fixture County', source_key: 'census:990002' };
+  const sheriffOffice = {
+    slug: 'fixture-sheriff-office',
+    jurisdictionKey: fixtureCounty.source_key,
+    officeTypeId: 'sheriff',
+    seats: 1,
+    label: null,
+  };
+  const sheriffInput = {
+    units: [fixtureCounty],
+    rows: [savedSheriff],
+    offices: [sheriffOffice],
+    records: new Map([
+      [sheriffOffice.slug, { title: 'Fixture County Sheriff', placeholder: false }],
+    ]),
+    checkedAt: '2027-01-05T00:00:00Z',
+    today: '2027-01-05',
+  };
+  const sheriffHeld = placeDirectoryRows(sheriffInput).holdings;
+  expect(sheriffHeld).toHaveLength(1);
+  expect(sheriffHeld[0]?.termEndedOn).toBe('2027-01-03');
+  expect(placeDirectoryRows({ ...sheriffInput, today: '2027-03-05' }).holdings).toEqual([]);
+  // 2024-cycle roles (States Attorney, Treasurer, Coroner) remain current without termEndedOn through 2028-12-31.
+  const statesAttorneyRow = read.rows.find((r) => r.officeTitle === 'States Attorney');
+  const savedSa = statesAttorneyRow ? directoryHolderOf(statesAttorneyRow) : null;
+  if (!savedSa) throw Error('Missing States Attorney fixture');
+  const saOffice = { ...office, slug: 'fixture-sa-office', officeTypeId: 'district-attorney' };
+  const saInput = {
+    ...input,
+    rows: [savedSa],
+    offices: [saOffice],
+    records: new Map([
+      [saOffice.slug, { title: "Aurora County State's Attorney", placeholder: false }],
+    ]),
+  };
+  const saJan10 = placeDirectoryRows({ ...saInput, today: '2027-01-10' }).holdings;
+  expect(saJan10).toHaveLength(1);
+  expect(saJan10[0]?.termEndedOn).toBeUndefined();
+  const saMar10 = placeDirectoryRows({ ...saInput, today: '2027-03-10' }).holdings;
+  expect(saMar10).toHaveLength(1);
+  expect(saMar10[0]?.termEndedOn).toBeUndefined();
+  const saJan2029 = placeDirectoryRows({ ...saInput, today: '2029-01-10' }).holdings;
+  expect(saJan2029).toHaveLength(1);
+  expect(saJan2029[0]?.termEndedOn).toBe('2028-12-31');
+  expect(placeDirectoryRows({ ...saInput, today: '2029-03-02' }).holdings).toEqual([]);
   expect(
     placeDirectoryRows({ ...input, rows: [{ ...saved, source_url: saved.source_url + 'x' }] })
       .holdings,

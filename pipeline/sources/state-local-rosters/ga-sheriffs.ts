@@ -24,9 +24,10 @@ export const GA_SHERIFFS = {
   book: 'https://georgiasheriffs.org/wp-content/uploads/2026/01/2026-directory.pdf',
 };
 const heading = 'Sheriffs by County';
-// Review the next annual edition. The article's modification time is a
-// freshness check on the page, not a sworn-in or individual update date.
-export const gaCurrent = (day: string) => day >= '2026-12-20' && day < '2027-02-01';
+// Georgia sheriffs, superior court clerks, and tax commissioners serve four-year terms
+// elected in presidential years (2025-2028 term, ending 2028-12-31). The article's
+// modification time is a freshness check on the page, not an individual service start date.
+export const gaCurrent = (day: string) => day >= '2026-12-20' && day < '2029-01-01';
 const stamp = z.iso.datetime({ offset: true });
 // Georgia county FIPS order, with the retired numbers left empty.
 export const gaCounties =

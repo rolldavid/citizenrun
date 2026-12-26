@@ -25,13 +25,23 @@ export const OH_COURTS = {
 // Statutory judicial election cycles and term starts matching data/templates/oh/courts.yaml:
 // - County courts (CC): 2022/2028 and 2024/2030 cycles (R.C. 1907.13(C)), next turnover 2029-01-01.
 // - Municipal courts (MC): odd-year elections only (R.C. 1901.07(A), 1901.08), next turnover 2028-01-01.
-// - Courts of Appeals (CA, R.C. 2501.02(B)) and Probate Divisions (P1, R.C. 2101.02): terms start February 9.
-// - Other Common Pleas divisions (CP1-CP5, DR1, J1, R.C. 2301.02/.03): seats up in 2026 start January 1, 2027.
+// - Probate divisions (P1, R.C. 2101.02): 2026 cycle statewide, terms start February 9, 2027.
+// - Courts of Appeals (CA, R.C. 2501.02(B)) and other Common Pleas divisions (CP1-CP5, DR1, J1,
+//   R.C. 2301.02/.03): election cycles and term-start dates vary by office (many are mid-term or
+//   mixed across staggered seats), so the directory stays open through 2028-12-31 and per-office
+//   2027 handovers are evaluated during placement.
 function ohCodeStop(code: string): string | null {
   if (code === 'CC') return '2029-01-01';
   if (code === 'MC') return '2028-01-01';
-  if (code === 'CA' || code === 'P1') return '2027-02-09';
-  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) return '2027-01-01';
+  if (code === 'P1') return '2027-02-09';
+  if (/^(?:CA|CP[1-5]|DR1|J1)$/.test(code)) return '2029-01-01';
+  return null;
+}
+
+export function ohCodeTermEnd(code: string): string | null {
+  if (code === 'CC') return '2028-12-31';
+  if (code === 'MC') return '2027-12-31';
+  if (code === 'P1') return '2027-02-08';
   return null;
 }
 
@@ -40,6 +50,18 @@ export function ohCourtPeriod(day: string, code?: string): boolean {
   if (code === undefined) return day < '2029-01-01';
   const stop = ohCodeStop(code);
   return stop !== null && day < stop;
+}
+
+/** Active judicial term window plus the 60-day post-term-end hold window. */
+export function ohCourtHoldPeriod(day: string, code?: string, holdDays = 60): boolean {
+  if (ohCourtPeriod(day, code)) return true;
+  if (day < '2026-12-21') return false;
+  const stop = code === undefined ? '2029-01-01' : ohCodeStop(code);
+  if (stop === null) return false;
+  const termEnd = code === undefined ? '2028-12-31' : (ohCodeTermEnd(code) ?? '2028-12-31');
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 const reviewed = {
   directory: '9f1824e0e796bda88eec4e4817c0c45839e68f7f6032c6375d34dd1cf60bc3d9',
@@ -60,7 +82,7 @@ const transition = new Set([
 
 export function ohJudge(county: string, court: string, code: string, full: string, day: string) {
   if (
-    !ohCourtPeriod(day, code) ||
+    !ohCourtHoldPeriod(day) ||
     transition.has(court) ||
     !/^[A-Za-z]+(?: [A-Za-z]+)* County$/.test(county) ||
     !/^[A-Za-z .-]+(?:Court|Court of Appeals)$/.test(court) ||
@@ -102,7 +124,7 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
     .map((e) => words(u(e).text()))
     .filter(Boolean);
   if (
-    !ohCourtPeriod(day) ||
+    !ohCourtHoldPeriod(day) ||
     table.length !== 1 ||
     !tr.length ||
     table.find('[hidden],[aria-hidden=true]').length ||
@@ -159,7 +181,6 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
 
   const rows: DirectoryRow[] = [];
   for (const [name = '', court = '', county = '', code = ''] of facts) {
-    if (!ohCourtPeriod(day, code)) continue;
     if (named(county, court)) {
       excluded.add(court);
       continue;

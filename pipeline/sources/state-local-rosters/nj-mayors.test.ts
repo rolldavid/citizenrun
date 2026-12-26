@@ -78,8 +78,16 @@ describe('NJ DCA borough roster', () => {
       unit: 'census:100001',
       slug: 'nj-sample-borough-mayor',
     });
+    expect(njBoroughSeat(m.row, { ...m, today: '2027-01-01' })).toEqual({
+      unit: 'census:100001',
+      slug: 'nj-sample-borough-mayor',
+    });
+    expect(njBoroughSeat(m.row, { ...m, today: '2027-03-01' })).toEqual({
+      unit: 'census:100001',
+      slug: 'nj-sample-borough-mayor',
+    });
     for (const override of [
-      { today: '2027-01-01' },
+      { today: '2027-03-02' },
       { units: [...m.units, ...m.units] },
       { refs: m.refs.map((r) => ({ ...r, county_geoid: '34005' })) },
       { refs: m.refs.map((r) => ({ ...r, template_key: 'city-mayor' })) },
@@ -198,5 +206,12 @@ describe('NJ DCA borough roster', () => {
       unit: 'census:100001',
       slug: 'nj-sample-borough-mayor',
     });
+
+    // A 2026-12-31 mayor passes through the 60-day term hold on 2027-01-01..2027-03-01 and expires 2027-03-02.
+    expect(boroughFact(expired, '2027-01-01', { holdDays: 60 })).toMatchObject({
+      start: '2023-01-01',
+      end: '2026-12-31',
+    });
+    expect(boroughFact(expired, '2027-03-02', { holdDays: 60 })).toBeNull();
   });
 });

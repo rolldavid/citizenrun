@@ -7,7 +7,7 @@ import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { ksTownships, parseKsTownships, readKsTownships } from './ks-townships.ts';
+import { ksPeriod, ksTownships, parseKsTownships, readKsTownships } from './ks-townships.ts';
 import type { PdfItem } from './va.ts';
 
 const [butler, douglas, miami] = ksTownships;
@@ -137,16 +137,24 @@ describe('Kansas township registers', () => {
     expect(change('Taylor Sample', 'Vacant Seat')).toHaveLength(2);
     expect(change('Taylor Sample', 'Acting Officer')).toHaveLength(2);
     expect(change('Taylor Sample', 'omit@example.org')).toHaveLength(2);
-    // Township Clerks serve through 2027-01-10 (before second Monday in January) and stop on 2027-01-11.
+    // Township Clerks serve through 2027-01-10 (before second Monday in January), enter the 60-day
+    // hold on 2027-01-11, and expire after 2027-03-11 when the list has not updated.
     const jan10 = parseKsTownships(butler, [pdf()], '2027-01-10');
     expect(jan10.kind).toBe('ok');
     if (jan10.kind === 'ok') {
       expect(jan10.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Clerk', 'Treasurer']);
     }
+    expect(ksPeriod('2027-01-10', 'Clerk')).toBe(true);
+    expect(ksPeriod('2027-01-11', 'Clerk')).toBe(false);
     const jan11 = parseKsTownships(butler, [pdf()], '2027-01-11');
     expect(jan11.kind).toBe('ok');
     if (jan11.kind === 'ok') {
-      expect(jan11.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Treasurer']);
+      expect(jan11.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Clerk', 'Treasurer']);
+    }
+    const mar12 = parseKsTownships(butler, [pdf()], '2027-03-12');
+    expect(mar12.kind).toBe('ok');
+    if (mar12.kind === 'ok') {
+      expect(mar12.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Treasurer']);
     }
     expect(parseKsTownships(butler, [pdf()], '2029-01-01').kind).toBe('format');
     const suffixed = change('Taylor Sample', 'Taylor Sample, Jr.');
@@ -358,7 +366,7 @@ describe('Kansas township registers', () => {
     expect(calls).toEqual([douglas.url, douglas.url, douglas.url]);
   });
 
-  it('keeps trustees and treasurers live on 2027-01-01 while expiring clerks', () => {
+  it('keeps trustees and treasurers live while holding pre-turnover clerks and re-accepting updated clerks', () => {
     for (const [data, source] of [
       [pdf(), butler],
       [html(), douglas],
@@ -378,7 +386,82 @@ describe('Kansas township registers', () => {
         checkedAt: '2027-01-11T03:00:00.000Z',
         rows: stored,
       });
-      expect(placed.holdings.map((h) => h.officeKey)).toEqual(['ks-sample-0', 'ks-sample-2']);
+      expect(placed.holdings.map((h) => h.officeKey)).toEqual([
+        'ks-sample-0',
+        'ks-sample-1',
+        'ks-sample-2',
+      ]);
+      expect(
+        placed.holdings.find((h) => h.officeKey === 'ks-sample-0')?.termEndedOn,
+      ).toBeUndefined();
+      expect(
+        placed.holdings.find((h) => h.officeKey === 'ks-sample-2')?.termEndedOn,
+      ).toBeUndefined();
+      expect(placed.holdings.find((h) => h.officeKey === 'ks-sample-1')?.termEndedOn).toBe(
+        source === butler ? '2027-01-10' : '2026-12-31',
+      );
+      const expired = placeDirectoryRows({
+        ...base,
+        today: '2027-03-12',
+        checkedAt: '2027-01-11T03:00:00.000Z',
+        rows: stored,
+      });
+      expect(expired.holdings.map((h) => h.officeKey)).toEqual(['ks-sample-0', 'ks-sample-2']);
     }
+
+    // Updated Douglas list printing a post-2027 clerk term end is accepted as current on/after Jan 11.
+    const douglasUpdatedHtml = html().replace('Term Expires: 2026', 'Term Expires: 2030');
+    const douglasParsed = parseKsTownships(douglas, douglasUpdatedHtml, '2027-01-11');
+    expect(douglasParsed.kind).toBe('ok');
+    if (douglasParsed.kind !== 'ok') throw Error('Expected ok');
+    const douglasRows = douglasParsed.rows.map(directoryHolderOf).filter((r) => r !== null);
+    const douglasPlaced = placeDirectoryRows({
+      ...fixture(html(), douglas),
+      today: '2027-01-11',
+      checkedAt: '2027-01-11T03:00:00.000Z',
+      rows: douglasRows,
+    });
+    expect(douglasPlaced.holdings.map((h) => h.officeKey)).toEqual([
+      'ks-sample-0',
+      'ks-sample-1',
+      'ks-sample-2',
+    ]);
+    expect(
+      douglasPlaced.holdings.find((h) => h.officeKey === 'ks-sample-1')?.termEndedOn,
+    ).toBeUndefined();
+
+    // Updated Miami list with post-2027 clerk term heading and/or revision date >= 2027-01-11 is accepted as current.
+    const miamiUpdatedPage = [
+      ...line(701, { 225: miami.heading }),
+      ...line(681, { 257: 'Trustee and Treasurer' }),
+      ...line(660, { 225: '4-Year Term: January 2025 – January 2029' }),
+      ...line(638, { 271: 'Township Clerk' }),
+      ...line(617, { 225: '4-Year Term: January 2027 – January 2031' }),
+      ...line(555, { 56: 'FIXTURE' }),
+      ...line(545, { 148: 'Trustee', 229: 'Taylor Sample' }),
+      ...line(504, { 144: 'Treasurer', 232: 'River Example' }),
+      ...line(464, { 152: 'Clerk', 211: 'Terry Fixture' }),
+      ...line(40, { 499: 'Rev 01.15.2027' }),
+    ];
+    const miamiParsed = parseKsTownships(miami, [miamiUpdatedPage], '2027-01-15');
+    expect(miamiParsed.kind).toBe('ok');
+    if (miamiParsed.kind !== 'ok') throw Error('Expected ok');
+    const miamiRows = miamiParsed.rows.map(directoryHolderOf).filter((r) => r !== null);
+    const miamiPlaced = placeDirectoryRows({
+      ...fixture(pdf(), miami),
+      today: '2027-01-15',
+      checkedAt: '2027-01-15T03:00:00.000Z',
+      rows: miamiRows,
+    });
+    expect(miamiPlaced.holdings.map((h) => h.officeKey)).toEqual([
+      'ks-sample-0',
+      'ks-sample-2',
+      'ks-sample-1',
+    ]);
+    expect(
+      miamiPlaced.holdings.find((h) => h.officeKey === 'ks-sample-1')?.termEndedOn,
+    ).toBeUndefined();
+    expect(ksPeriod('2027-01-15', 'Clerk', { asOf: '2027-01-15' })).toBe(true);
+    expect(ksPeriod('2027-01-15', 'Clerk', { termEnd: '2030' })).toBe(true);
   });
 });

@@ -229,8 +229,27 @@ describe('current Kentucky county officials', () => {
     if (r.kind !== 'ok') throw Error(r.kind);
     const m = model(r.rows[0]);
     expect(kentuckySeats({ ...m, today: '2026-12-28' }).size).toBe(1);
+    expect(kentuckySeats({ ...m, today: '2027-01-04' }).size).toBe(1);
+    const heldJan4 = placeDirectoryRows({
+      ...m,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T11:00:00.000Z',
+      outcomes: { [clerk.key]: 'not_found' },
+      retainedChecks: { [clerk.key]: checkedAt },
+    }).holdings;
+    expect(heldJan4).toHaveLength(1);
+    expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...m,
+        today: '2027-03-04',
+        checkedAt: '2027-03-04T11:00:00.000Z',
+        outcomes: { [clerk.key]: 'not_found' },
+        retainedChecks: { [clerk.key]: checkedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
     for (const change of [
-      { today: '2027-01-04' },
+      { today: '2027-03-05' },
       { rows: [m.row, m.row] },
       { units: [...m.units, ...m.units] },
       { refs: [...m.refs, ...m.refs] },
