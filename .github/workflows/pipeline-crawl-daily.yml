@@ -58,7 +58,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 345
+    timeout-minutes: 150
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     defaults:
       run:
