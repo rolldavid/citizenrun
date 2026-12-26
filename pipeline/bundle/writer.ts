@@ -38,7 +38,7 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   FILE_FIRST_REVISION,
-  looksPersonal,
+  personalHits,
 } from '@citizenrun/shared';
 import type {
   BElectorContest,
@@ -145,6 +145,8 @@ import {
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 import { holdInvalidStateRows } from './row-hold.ts';
+import { addCut, rowCutsCheck, withoutPersonalData } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -274,7 +276,7 @@ export function keepElectorContests(
 /** The check `elector_contests_personal_data`: no candidate name of a contest looks personal (D-084). */
 function electorContestsPersonalCheck(contests: readonly BElectorContest[]): CheckResult {
   const matches = contests
-    .filter((contest) => (contest.candidates ?? []).some((c) => looksPersonal(c.name)))
+    .filter((contest) => personalHits('elector_contests', contest).length > 0)
     .map((contest) => contest.source_key);
   return {
     name: 'elector_contests_personal_data',
@@ -812,8 +814,21 @@ export async function runBundle(
         ),
       }
     : read;
-  const carried: CarriedSource[] = inputs.states.flatMap((state) =>
-    withFilings ? [...(state.filings?.sources ?? [])] : [],
+  // What is taken out of a row, or left out, before the upload: counts only (D-084).
+  const cuts: RowCuts = new Map();
+  // A row left out of a source's list is not a withdrawal: such a source is written as not read in
+  // full, so nothing is inferred from what it lacks (D-328).
+  const carried: (CarriedSource & { readonly complete: boolean })[] = inputs.states.flatMap(
+    (state) =>
+      withFilings
+        ? (state.filings?.sources ?? []).map((source) => {
+            const kept = source.rows.filter(
+              (row) => withoutPersonalData('filings', row, cuts) !== null,
+            );
+            addCut(cuts, 'filings', 'row with personal data', source.rows.length - kept.length);
+            return { ...source, rows: kept, complete: kept.length === source.rows.length };
+          })
+        : [],
   );
   carried.sort(
     (a, b) =>
@@ -919,6 +934,7 @@ export async function runBundle(
     if (validated.heldRows.length > 0) {
       counts['rows_held'] = (counts['rows_held'] ?? 0) + validated.heldRows.length;
     }
+    for (const [name, count] of validated.cuts) cuts.set(name, (cuts.get(name) ?? 0) + count);
     for (const file of validated.exceededFiles) {
       addStateFailure(state.state, `rows_held_exceeded:${file}:${state.state}`);
     }
@@ -926,8 +942,17 @@ export async function runBundle(
   });
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
+  const soundContests = assembled.electorContests.filter(
+    (contest) => withoutPersonalData('elector_contests', contest, cuts) !== null,
+  );
+  addCut(
+    cuts,
+    'elector_contests',
+    'row with personal data',
+    assembled.electorContests.length - soundContests.length,
+  );
   const electorContests = keepElectorContests(
-    assembled.electorContests,
+    soundContests,
     nationState?.rows ?? { offices: [], elections: [] },
   );
   if (nationState !== undefined) {
@@ -1099,6 +1124,10 @@ export async function runBundle(
 
   // 5. Personal data, integrity and stage 1's checks.
   enter('checks');
+  if (cuts.size > 0) {
+    ctx.log.warn('bundle.rows_cut', { cuts: Object.fromEntries([...cuts].sort()) });
+    checks.push(rowCutsCheck(cuts));
+  }
   const geometryIndex = new Map<string, BGeometry>();
   for (const list of geometryByState.values()) {
     for (const row of list) geometryIndex.set(row.source_key, row);
@@ -1565,7 +1594,7 @@ export async function runBundle(
       filing_sources: carried.map((source) => ({
         source: source.snapshot.source,
         state: source.snapshot.state,
-        snapshot: 'full' as const,
+        snapshot: source.complete ? ('full' as const) : ('none' as const),
         fetched_at: source.snapshot.fetched_at,
         rows: source.rows.length,
       })),
@@ -1616,6 +1645,7 @@ export async function runBundle(
       if (carried.length > 0) {
         const published: PublishedFile = { ...(await readPublished(ctx.bucket)) };
         for (const source of carried) {
+          if (!source.complete) continue;
           published[source.snapshot.source] = {
             state: source.snapshot.state,
             rows: source.rows.length,

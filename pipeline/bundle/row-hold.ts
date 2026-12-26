@@ -25,6 +25,8 @@ import {
 } from '@citizenrun/shared';
 import type { z } from 'zod';
 import type { AssembledRows } from './assemble.ts';
+import { PERSONAL_DATA_RULE, addCut, withoutPersonalData } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
 
 /** Maximum held rows allowed for one file in one state before checking the share limit. */
 export const ROW_HOLD_MAX_COUNT = 20;
@@ -102,13 +104,32 @@ const STATE_TABLE_SCHEMAS: readonly (readonly [StateTable, z.ZodType])[] = [
   ['committee_memberships', BCommitteeMembershipSchema],
 ];
 
+const NO_KEY = '(no key)';
+
 function rowKey(row: unknown): string {
   const key = (row as { source_key?: unknown } | null | undefined)?.source_key;
-  return typeof key === 'string' && key !== '' && !looksPersonal(key) ? key : '(no key)';
+  return typeof key === 'string' && key !== '' ? key : NO_KEY;
+}
+
+/** One row as it may be written, or the rule that refuses it. */
+type ReadRow =
+  | { readonly row: KeyedRow; readonly cut: boolean; readonly rule: null }
+  | { readonly row: null; readonly rule: string };
+
+function readRow(table: StateTable, schema: z.ZodType, row: unknown, cuts: RowCuts): ReadRow {
+  const parsed = schema.safeParse(row);
+  if (!parsed.success) return { row: null, rule: schemaRule(parsed.error) };
+  const read = parsed.data as KeyedRow;
+  const scanned = withoutPersonalData(table, read, cuts);
+  // A cut quote may leave a row its schema refuses.
+  return scanned === null || (scanned !== read && !schema.safeParse(scanned).success)
+    ? { row: null, rule: PERSONAL_DATA_RULE }
+    : { row: scanned, cut: scanned !== read, rule: null };
 }
 
 /**
- * Validates every row of one state's assembled tables against its bundle schema.
+ * Validates every row of one state's assembled tables against its bundle schema, and scans it for
+ * personal data as the loader will (`cuts` counts what that took out, per file).
  * For any invalid row, restores its valid pre-merge row when present; otherwise omits that single
  * row and cascades removal of dependent rows in the same state so referential integrity holds.
  */
@@ -121,7 +142,9 @@ export function holdInvalidStateRows(
   readonly rows: AssembledRows;
   readonly heldRows: HeldRow[];
   readonly exceededFiles: string[];
+  readonly cuts: RowCuts;
 } {
+  const cuts: RowCuts = new Map();
   const heldRows: HeldRow[] = [...preHeld];
   const heldByFile = new Map<string, number>();
   const totalByFile = new Map<string, number>();
@@ -140,18 +163,20 @@ export function holdInvalidStateRows(
     const kept: KeyedRow[] = [];
 
     for (const row of list) {
-      const parsed = schema.safeParse(row);
-      if (parsed.success) {
-        kept.push(parsed.data as KeyedRow);
+      const read = readRow(table, schema, row, cuts);
+      if (read.row !== null) {
+        kept.push(read.row);
+        changed ||= read.cut;
         continue;
       }
       changed = true;
+      if (read.rule === PERSONAL_DATA_RULE) addCut(cuts, table, 'row with personal data');
       const key = rowKey(row);
       heldRows.push({
         file: table,
         state,
-        source_key: key,
-        rule: schemaRule(parsed.error),
+        source_key: looksPersonal(key) ? NO_KEY : key,
+        rule: read.rule,
       });
       heldByFile.set(table, (heldByFile.get(table) ?? 0) + 1);
 
@@ -161,9 +186,9 @@ export function holdInvalidStateRows(
       }
       const prior = priorMap.get(key);
       if (prior !== undefined) {
-        const priorParsed = schema.safeParse(prior);
-        if (priorParsed.success) {
-          kept.push(priorParsed.data as KeyedRow);
+        const priorRead = readRow(table, schema, prior, cuts);
+        if (priorRead.row !== null) {
+          kept.push(priorRead.row);
           continue;
         }
       }
@@ -191,10 +216,25 @@ export function holdInvalidStateRows(
       }
       return true;
     });
+    next.jurisdictions = next.jurisdictions.map((j) => {
+      const withoutParent =
+        j.parent_key !== null && droppedJurisdictions.has(j.parent_key)
+          ? { ...j, parent_key: null }
+          : j;
+      if (j.successor_key == null || !droppedJurisdictions.has(j.successor_key)) {
+        return withoutParent;
+      }
+      const fieldMeta = Object.entries(j.field_meta).filter(([field]) => field !== 'successor_key');
+      return { ...withoutParent, successor_key: null, field_meta: Object.fromEntries(fieldMeta) };
+    });
+    // A form of no unit is a form of the whole state, so a form of a dropped unit goes with it.
+    next.forms = next.forms.filter(
+      (f) => f.jurisdiction_key === null || !droppedJurisdictions.has(f.jurisdiction_key),
+    );
   }
   if (droppedDistricts.size > 0) {
     next.district_fallbacks = next.district_fallbacks.filter(
-      (f) => !droppedDistricts.has(f.district_key),
+      (f) => !droppedDistricts.has(f.district_key) && !droppedDistricts.has(f.via_district_key),
     );
     next.district_registrations = (next.district_registrations ?? []).filter(
       (r) => !droppedDistricts.has(r.district_key),
@@ -261,6 +301,11 @@ export function holdInvalidStateRows(
       (l) => !droppedPeople.has(l.subject_key),
     );
   }
+  if (droppedCommittees.size > 0) {
+    next.legislative_committees = (next.legislative_committees ?? []).map((c) =>
+      c.parent_key !== null && droppedCommittees.has(c.parent_key) ? { ...c, parent_key: null } : c,
+    );
+  }
   if (droppedPeople.size > 0 || droppedCommittees.size > 0) {
     next.committee_memberships = (next.committee_memberships ?? []).filter(
       (m) => !droppedPeople.has(m.person_key) && !droppedCommittees.has(m.committee_key),
@@ -275,5 +320,5 @@ export function holdInvalidStateRows(
     }
   }
 
-  return { rows: next, heldRows, exceededFiles };
+  return { rows: next, heldRows, exceededFiles, cuts };
 }

@@ -1,10 +1,5 @@
-import {
-  BGeometrySchema,
-  civicId,
-  filingRowLooksPersonal,
-  looksPersonal,
-} from '@citizenrun/shared';
-import type { BFiling, BGeometry, BundleManifest } from '@citizenrun/shared';
+import { BGeometrySchema, civicId, personalFields } from '@citizenrun/shared';
+import type { BGeometry, BundleManifest } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import {
@@ -54,36 +49,6 @@ export type StageReport = {
 
 export type StagedFile = FullFile | 'zip_centroids' | SideFile;
 type StagedRow = { line: number; id: string | null; sourceKey: string; data: string };
-
-/** The scanned name fields of each file (PIPE-loader-gates `personal_data`, D-084). */
-const PERSONAL_FIELDS: Partial<Record<StagedFile, readonly string[]>> = {
-  people: ['name', 'first_name', 'middle_name', 'last_name', 'suffix'],
-  person_aliases: ['alias'],
-  officeholders: ['seat_label'],
-};
-
-/** The files whose every string, nested ones included, is scanned (D-084, D-945). */
-const ALL_STRING_FILES: ReadonlySet<StagedFile> = new Set([
-  'finance_report_deadlines',
-  'campaign_links',
-  'legislative_committees',
-  'committee_memberships',
-  'office_pay_years', // a register's quote is scanned whole (D-084)
-]);
-
-/** True when any string in `value`, at any depth, matches a personal-data pattern. */
-function anyStringPersonal(value: unknown): boolean {
-  if (typeof value === 'string') {
-    return looksPersonal(value);
-  }
-  if (Array.isArray(value)) {
-    return (value as unknown[]).some(anyStringPersonal);
-  }
-  return isRecord(value) && Object.values(value).some(anyStringPersonal);
-}
-
-/** The name field of each entry of a result's candidates (PIPE-loader-gates `personal_data`). */
-const CANDIDATE_NAME_FIELD = 'candidates.name';
 
 /** A report with nothing in it. */
 export function emptyStageReport(): StageReport {
@@ -141,69 +106,16 @@ function recordSchemaFailure(report: StageReport, ref: LineRef): void {
   }
 }
 
-/** Every string of a filings row, `raw` included, by D-084's patterns; the detail names `raw.<field>` or the top-level field. */
-function scanFiling(report: StageReport, line: number, row: Record<string, unknown>): void {
-  // The row passed BFilingSchema in parseLine.
-  if (!filingRowLooksPersonal(row as BFiling)) {
-    return;
-  }
-  const fields: string[] = [];
-  for (const [field, value] of Object.entries(row)) {
-    if (field === 'raw' && isRecord(value)) {
-      for (const [inner, innerValue] of Object.entries(value)) {
-        if (anyStringPersonal(innerValue)) {
-          fields.push(`raw.${inner}`);
-        }
-      }
-    } else if (anyStringPersonal(value)) {
-      fields.push(field);
-    }
-  }
-  for (const field of fields.length === 0 ? ['raw'] : fields) {
-    if (report.personalData.length < REPORT_ENTRIES_KEPT) {
-      report.personalData.push({ file: 'filings', line, field });
-    }
-  }
-}
-
+/** The scan the bundle writer runs too (D-084); the report names the file, the line and the field, never the value. */
 function scanPersonal(
   report: StageReport,
   file: StagedFile,
   line: number,
   row: Record<string, unknown>,
 ): void {
-  if (file === 'filings') {
-    scanFiling(report, line, row);
-    return;
-  }
-  if (ALL_STRING_FILES.has(file)) {
-    for (const [field, value] of Object.entries(row)) {
-      if (anyStringPersonal(value) && report.personalData.length < REPORT_ENTRIES_KEPT) {
-        report.personalData.push({ file, line, field });
-      }
-    }
-    return;
-  }
-  for (const field of PERSONAL_FIELDS[file] ?? []) {
-    const value = row[field];
-    if (
-      typeof value === 'string' &&
-      looksPersonal(value) &&
-      report.personalData.length < REPORT_ENTRIES_KEPT
-    ) {
+  for (const field of personalFields(file, row)) {
+    if (report.personalData.length < REPORT_ENTRIES_KEPT) {
       report.personalData.push({ file, line, field });
-    }
-  }
-  if ((file === 'results' || file === 'elector_contests') && Array.isArray(row.candidates)) {
-    for (const candidate of row.candidates as unknown[]) {
-      const name = isRecord(candidate) ? candidate.name : undefined;
-      if (
-        typeof name === 'string' &&
-        looksPersonal(name) &&
-        report.personalData.length < REPORT_ENTRIES_KEPT
-      ) {
-        report.personalData.push({ file, line, field: CANDIDATE_NAME_FIELD });
-      }
     }
   }
 }

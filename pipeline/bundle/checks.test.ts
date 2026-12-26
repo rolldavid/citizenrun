@@ -123,6 +123,28 @@ describe('personalDataCheck', () => {
     expect(personalDataCheck(rows).passed).toBe(false);
   });
 
+  it('reads every file the loader scans whole', () => {
+    const pay = { ...payYear('zz-board'), quote: 'Fixture 919-555-0100' };
+    expect(personalDataCheck(rowsWith({ office_pay_years: [pay] })).failures).toEqual({
+      office_pay_years: 1,
+    });
+    const committee = {
+      source_key: 'fixture-committee',
+      state: 'ZZ',
+      chamber: 'upper' as const,
+      name: 'Fixture Committee, PO Box 12',
+      parent_key: null,
+      website: null,
+      source_url: 'https://example.test/pages/9195550100',
+    };
+    expect(personalDataCheck(rowsWith({ legislative_committees: [committee] })).passed).toBe(false);
+    expect(
+      personalDataCheck(
+        rowsWith({ legislative_committees: [{ ...committee, name: 'Fixture Committee' }] }),
+      ).passed,
+    ).toBe(true);
+  });
+
   it('passes where_to_file text with an address', () => {
     const check = personalDataCheck(sound());
     expect(check).toEqual({ name: 'personal_data', passed: true, detail: 'matches=0' });

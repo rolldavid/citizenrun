@@ -206,11 +206,17 @@ const TRAILING_SEPARATORS = /[\s,;:|/()[\]–—•·-]+$/u;
  */
 export function contactFreeQuote(quote: string, name: string): string | null {
   if (!looksPersonal(quote)) return quote;
+  const head = quoteBeforeContact(quote);
+  return head !== null && namedHolder([name], head) !== null ? head : null;
+}
+
+/** The part of a quote before its first contact value, with none in it; null when nothing is left. */
+export function quoteBeforeContact(quote: string): string | null {
   const first = Math.min(
     ...CONTACT_PATTERNS.map((pattern) => pattern.exec(quote)?.index ?? quote.length),
   );
   const head = quote.slice(0, first).replace(TRAILING_SEPARATORS, '');
-  return head !== '' && !looksPersonal(head) && namedHolder([name], head) !== null ? head : null;
+  return head !== '' && !looksPersonal(head) ? head : null;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 // Steps 5 to 8 of the bundle writer: the blocking checks. A detail names files, kinds, counts and
 // keys, never a matched value.
-import { filingRowLooksPersonal, looksPersonal, officeSlugBase } from '@citizenrun/shared';
+import { officeSlugBase, personalHits } from '@citizenrun/shared';
 import type { BFiling, BGeometry, BJurisdiction, BOffice, BPerson } from '@citizenrun/shared';
 import {
   applyOfficeSlugTransfers,
@@ -44,16 +44,6 @@ function cut(detail: string): string {
   return text.length <= DETAIL_MAX ? text : `${text.slice(0, DETAIL_MAX - 3)}...`;
 }
 
-function strings(value: unknown, out: string[]): void {
-  if (typeof value === 'string') {
-    out.push(value);
-  } else if (Array.isArray(value)) {
-    for (const item of value) strings(item, out);
-  } else if (value !== null && typeof value === 'object') {
-    for (const item of Object.values(value)) strings(item, out);
-  }
-}
-
 /**
  * Each failed check of a stopped bundle with its failure count and its failure kinds with theirs,
  * for the `bundle.stopped` line: counts only, never a key, slug or value (11 section 8.1). A stage's
@@ -75,13 +65,26 @@ export function failureCounts(
   });
 }
 
+/** The files the loader scans whole beside those of people (PIPE-loader-gates `personal_data`). */
+const SCANNED_FILES = [
+  'results',
+  'finance_report_deadlines',
+  'campaign_links',
+  'legislative_committees',
+  'committee_memberships',
+  'office_pay_years',
+] as const;
+
 /**
- * D-084: no address, post office box, phone number or email in any string of a person, alias or
- * officeholder row, nested ones included. `where_to_file` is on offices and tracks and is not scanned.
+ * D-084: the loader's own scan (`personalHits`) over every file it reads, with every string of a
+ * person, alias or officeholder row, nested ones included. `where_to_file` is on offices and tracks
+ * and is not scanned. The writer has taken out what it found before this, so a match is a fault.
  */
 export function personalDataCheck(
   rows: Pick<AssembledRows, 'people' | 'person_aliases' | 'officeholders'> &
-    Partial<Pick<AssembledRows, 'results'>> & { readonly filings?: readonly BFiling[] },
+    Partial<Pick<AssembledRows, (typeof SCANNED_FILES)[number]>> & {
+      readonly filings?: readonly BFiling[];
+    },
 ): CheckResult {
   const matches: string[] = [];
   const kinds: Record<string, number> = {};
@@ -89,25 +92,15 @@ export function personalDataCheck(
     matches.push(`${kind}:${key}`);
     kinds[kind] = (kinds[kind] ?? 0) + 1;
   };
-  for (const file of ['people', 'person_aliases', 'officeholders'] as const) {
-    for (const row of rows[file]) {
-      const found: string[] = [];
-      strings(row, found);
-      if (found.some((text) => looksPersonal(text))) {
-        match(file, row.source_key);
-      }
-    }
-  }
-  // The candidates' names of each result (D-084).
-  for (const row of rows.results ?? []) {
-    if ((row.candidates ?? []).some((candidate) => looksPersonal(candidate.name))) {
-      match('results', row.source_key);
+  for (const file of ['people', 'person_aliases', 'officeholders', ...SCANNED_FILES] as const) {
+    for (const row of rows[file] ?? []) {
+      if (personalHits(file, row, { everyString: true }).length > 0) match(file, row.source_key);
     }
   }
   // Every string of every filings row, `raw` included (B-filings). A filing's key holds a
   // candidate's name, so only its position is named.
   (rows.filings ?? []).forEach((row, index) => {
-    if (filingRowLooksPersonal(row)) match('filings', `#${String(index)}`);
+    if (personalHits('filings', row).length > 0) match('filings', `#${String(index)}`);
   });
   return {
     name: 'personal_data',
