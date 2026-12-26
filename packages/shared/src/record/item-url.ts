@@ -30,6 +30,9 @@ const CYCLE_MAX = 2100; // L-record-item-url
 const NONE_LINES: readonly string[] = ['ie_none', 'no_committee_money'];
 const FUNDING_PATH = /^\/c\/([^/]+)\/funding$/;
 const RECORD_PATH = /^\/c\/([^/]+)\/record\/([^/]+)$/;
+// The segment of the page with all of a person's votes, where a vote under no topic is found; no
+// issue id of the reference list is this word.
+const ALL_VOTES_SEGMENT = 'votes';
 const MEASURE_PATH = /^\/measures\/([^/]+)$/;
 const COMMITTEE_PATH = /^\/committees\/([^/]+)$/;
 
@@ -54,7 +57,10 @@ export function itemUrl(target: {
   targetKey: string;
   personSlug: string | null;
   committeeFecId: string | null;
-  /** The record paths' topic and `?topic=`; a money target leaves it out. */
+  /**
+   * The record paths' topic and `?topic=`; a money target leaves it out. A member vote with none is
+   * found on the page of all votes.
+   */
   issueId?: string | null;
   /** `/measures/<slug>`; only a measure label needs it. */
   measureSlug?: string | null;
@@ -84,7 +90,11 @@ export function itemUrl(target: {
       if (parts === null) {
         throw new RangeError('not a member vote key');
       }
-      return `${record()}?vote=${encodeURIComponent(parts.rollCallKey)}`;
+      const page =
+        target.issueId === null || target.issueId === undefined
+          ? `/c/${needed(target.personSlug, 'person')}/record/${ALL_VOTES_SEGMENT}`
+          : record();
+      return `${page}?vote=${encodeURIComponent(parts.rollCallKey)}`;
     }
     case 'measure_label':
       return `/measures/${needed(target.measureSlug, 'measure')}?label=1`;
@@ -201,10 +211,11 @@ function parseFundingPath(slug: string, params: Map<string, string>): ParsedItem
 
 function parseRecordPath(
   slug: string,
-  issueId: string,
+  segment: string,
   params: Map<string, string>,
 ): ParsedItemUrl | null {
-  if (!isSlug(slug) || !isIssueId(issueId)) {
+  const issueId = segment === ALL_VOTES_SEGMENT ? null : segment;
+  if (!isSlug(slug) || (issueId !== null && !isIssueId(issueId))) {
     return null;
   }
   const base = {
@@ -220,6 +231,9 @@ function parseRecordPath(
     return parseRollCallKey(vote) === null && !isLocalItemKey(vote)
       ? null
       : { ...base, targetType: 'member_vote', rollCallKey: vote };
+  }
+  if (issueId === null) {
+    return null; // the page of all votes names votes and nothing else
   }
   const family = params.get('family');
   const body = params.get('body');

@@ -1,6 +1,6 @@
 import type { LabelledVoteRow } from '@citizenrun/db/records';
 import { describe, expect, it } from 'vitest';
-import { chooseRows, localLineOf, rowGroup, sourceLineOf } from './votes.ts';
+import { chooseOneRow, chooseRows, localLineOf, rowGroup, sourceLineOf } from './votes.ts';
 
 // The row chooser of E-REC-02 step 2: which label of an issue a roll call's row shows.
 
@@ -9,6 +9,8 @@ const ISSUE = 'housing';
 function labelled(overrides: Partial<LabelledVoteRow> = {}): LabelledVoteRow {
   return {
     option: 'yes',
+    voteBasis: 'named',
+    tallyBasis: 'named',
     rollCallId: 'rc-1',
     rollCallKey: 'house:200:1:1',
     bodyId: 'body-1',
@@ -155,8 +157,33 @@ describe('chooseRows', () => {
   });
 });
 
+describe('chooseOneRow', () => {
+  it('writes a roll call once: the label on the voted version, then the lowest family sort', () => {
+    const chosen = chooseOneRow([
+      labelled({ labelId: 'other-version', labelVersionId: 'v-old', familySort: 0 }),
+      labelled({ labelId: 'second', issueId: 'health', familySort: 3 }),
+      labelled({ labelId: 'first', familySort: 2 }),
+      labelled({ labelId: 'elsewhere', rollCallId: 'rc-2', rollCallKey: 'house:200:1:2' }),
+    ]);
+    expect([...chosen].map(([id, row]) => [id, row.labelId])).toEqual([
+      ['rc-1', 'first'],
+      ['rc-2', 'elsewhere'],
+    ]);
+  });
+
+  it('chooses none where there is no label', () => {
+    expect(chooseOneRow([]).size).toBe(0);
+  });
+});
+
 describe('localLineOf', () => {
-  const unanimous = { contest: 'unanimous', yesCount: 9, noCount: 0 } as const;
+  const unanimous = {
+    kind: 'passage',
+    contest: 'unanimous',
+    tallyBasis: 'named',
+    yesCount: 9,
+    noCount: 0,
+  } as const;
 
   it('a local unanimous item that passed reads approved', () => {
     expect(localLineOf({ tier: 'local', passed: true, ...unanimous })).toEqual({
@@ -165,18 +192,55 @@ describe('localLineOf', () => {
     });
   });
 
+  it('has none where the counts are worked out from the result', () => {
+    expect(
+      localLineOf({ tier: 'local', passed: true, ...unanimous, tallyBasis: 'tally_derived' }),
+    ).toBeNull();
+  });
+
+  it('a passed motion that is no passage has none, nor has an empty tally', () => {
+    for (const kind of ['killing', 'procedure', 'amendment', 'unknown'] as const) {
+      expect(localLineOf({ tier: 'local', passed: true, ...unanimous, kind })).toBeNull();
+    }
+    expect(localLineOf({ tier: 'local', passed: true, ...unanimous, yesCount: 0 })).toBeNull();
+  });
+
   it('a local item with dissent has none', () => {
     expect(
-      localLineOf({ tier: 'local', contest: 'contested', passed: true, yesCount: 5, noCount: 4 }),
+      localLineOf({
+        tier: 'local',
+        kind: 'passage',
+        contest: 'contested',
+        passed: true,
+        tallyBasis: 'named',
+        yesCount: 5,
+        noCount: 4,
+      }),
     ).toBeNull();
     expect(
-      localLineOf({ tier: 'local', contest: 'lopsided', passed: true, yesCount: 10, noCount: 1 }),
+      localLineOf({
+        tier: 'local',
+        kind: 'passage',
+        contest: 'lopsided',
+        passed: true,
+        tallyBasis: 'named',
+        yesCount: 10,
+        noCount: 1,
+      }),
     ).toBeNull();
   });
 
   it('a local unanimous item that failed or has no result has none', () => {
     expect(
-      localLineOf({ tier: 'local', contest: 'unanimous', passed: false, yesCount: 0, noCount: 9 }),
+      localLineOf({
+        tier: 'local',
+        kind: 'passage',
+        contest: 'unanimous',
+        passed: false,
+        tallyBasis: 'named',
+        yesCount: 0,
+        noCount: 9,
+      }),
     ).toBeNull();
     expect(localLineOf({ tier: 'local', passed: null, ...unanimous })).toBeNull();
   });

@@ -25,6 +25,7 @@ export const INFINITE_OPERATIONS: readonly string[] = [
   'listPersonPosts',
   'listPersonQuotes',
   'listPersonRecordVotes',
+  'listPersonVotes',
   'listReplies',
   'listUserFollowers',
   'listUserFollowing',

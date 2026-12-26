@@ -33,7 +33,7 @@ export function parseWithholdFlag(value: string): readonly WithholdableFile[] | 
   return Object.freeze(out);
 }
 
-// The worker polls every fifteen minutes. A missed poll is possible. Older metadata
+// The worker polls every five minutes. A few missed polls are possible. Older metadata
 // must not label a new edition as live. Compare against the current wall clock read
 // after fetching the receipt, never a timestamp captured at process start.
 const MAX_AGE_MS = 60 * 60_000;

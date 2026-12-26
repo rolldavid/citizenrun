@@ -7,9 +7,10 @@ import {
   FRESHNESS_FAMILIES,
   LOAD_KINDS,
   filingMatchReceiptKey,
+  lanesOf,
 } from '@citizenrun/shared';
-import { KindPointerSchema } from '@citizenrun/shared/kinds';
-import type { OpsSnapshot } from '@citizenrun/shared';
+import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
+import type { BundleLoadStatus, OpsSnapshot } from '@citizenrun/shared';
 import { CoverageStatsSchema } from '../bundle/coverage.ts';
 import type { CoverageStats } from '../bundle/coverage.ts';
 import { currentLoads } from '../bundle/load-status.ts';
@@ -122,6 +123,58 @@ function coverageTable(stats: CoverageStats): string[] {
   return lines;
 }
 
+type LoadAttempt = BundleLoadStatus['loads'][number];
+
+async function lanesOfEdition(
+  bucket: DataBucket,
+  kind: LoadAttempt['kind'],
+  version: string,
+): Promise<ReturnType<typeof lanesOf> | null> {
+  const key = bucketKeys.bundleFile(version, 'manifest.json');
+  const manifest =
+    kind === 'full' || kind === 'filings'
+      ? await bucket.readIndexFile(key, BundleManifestSchema)
+      : await bucket.readIndexFile(key, KindManifestSchema);
+  return manifest === null ? null : lanesOf(manifest);
+}
+
+/**
+ * One line for each lane a publication brings: its oldest source, when it was published, and whether
+ * the app has it or what refused it (D-1135). When its load began is in the app's database alone.
+ */
+async function laneLines(
+  bucket: DataBucket,
+  kind: LoadAttempt['kind'],
+  pointer: { readonly version: string; readonly published_at: string },
+  attempt: LoadAttempt | undefined,
+): Promise<string[]> {
+  const published = await lanesOfEdition(bucket, kind, pointer.version);
+  if (published === null) return ['  - Lanes unmeasured · manifest missing or invalid'];
+  const active = attempt?.active ?? null;
+  const isActive = active?.version === pointer.version;
+  const live = active && !isActive ? await lanesOfEdition(bucket, kind, active.version) : null;
+  const refusal =
+    attempt?.latest === pointer.version
+      ? attempt.status + (attempt.failed_gate ? ' by ' + attempt.failed_gate : '')
+      : 'load unconfirmed';
+  return [...published].map(([lane, content]) => {
+    const state =
+      active && (isActive || live?.get(lane)?.files === content.files)
+        ? (isActive ? 'loaded ' : 'unchanged since the edition loaded ') + active.loaded_at
+        : 'not live · ' + refusal;
+    return (
+      '  - Lane ' +
+      lane +
+      ' · oldest source ' +
+      (content.oldestSource ?? 'unknown') +
+      ' · published ' +
+      pointer.published_at +
+      ' · ' +
+      state
+    );
+  });
+}
+
 export async function deliverySummary(
   bucket: DataBucket,
   snapshot: ReportInputs,
@@ -195,6 +248,7 @@ export async function deliverySummary(
         );
       }
     }
+    lines.push(...(await laneLines(bucket, kind, pointer, attempt)));
     if (kind === 'full' && Date.parse(snapshot.generated_at) - Date.parse(published) > 48 * HOUR)
       warnings.push('Full publication is over 48 hours old');
     if (kind === 'full' && snapshot.coverage?.version !== version)

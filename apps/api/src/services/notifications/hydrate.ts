@@ -890,6 +890,7 @@ export async function hydrateGroups(
             measureNumber: vote.measureIdentifier,
             measureTitle: vote.measureTitle,
             option: vote.option,
+            voteBasis: vote.voteBasis,
             itemUrl: vote.sourceUrl,
           },
         });

@@ -14,6 +14,7 @@ import {
   SESSION_ABSOLUTE_MAX_MS,
   uuidFloor,
 } from '@citizenrun/shared';
+import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import { postPrefix } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
@@ -646,15 +647,21 @@ const N7: RetentionRule = {
  * upsert may have committed them and a load that follows an approval writes them no second time. Of
  * a bundle whose rows are in place (`loaded_at` is set), loaded or rejected, they stay while fewer
  * than seven bundles of its kind have loaded since. A reverted bundle, and one that wrote no row,
- * need none.
+ * need none. Whatever a bundle wrote in the current day of the loads stays: the hold on new
+ * candidacies counts the day's by them (D-1135).
  */
-function changesPastUse(): SQL {
-  // index: data_bundles_loaded. sample- versions are no load of the kind (D-458).
+function changesPastUse(now: Date): SQL {
+  const local = sql`${instant(now)} at time zone ${HOLD_TODAY_ZONE}`;
+  // index: data_bundles_loaded; bundle_changes_bundle. sample- versions are no load of the kind
+  // (D-458).
   return sql`b.status not in ('loading', 'held')
     and (b.status = 'reverted' or b.loaded_at is null
          or (select count(*) from data_bundles n
              where n.kind = b.kind and n.status = 'loaded' and n.version not like 'sample-%'
-               and n.loaded_at > b.loaded_at) >= ${BUNDLE_CHANGES_KEEP_LOADS}::int)`;
+               and n.loaded_at > b.loaded_at) >= ${BUNDLE_CHANGES_KEEP_LOADS}::int)
+    and not exists (select 1 from bundle_changes d
+                    where d.bundle_id = b.id
+                      and d.created_at >= date_trunc('day', ${local}) at time zone ${HOLD_TODAY_ZONE})`;
 }
 
 const N8: RetentionRule = {
@@ -667,11 +674,11 @@ const N8: RetentionRule = {
     await ctx.db.execute(
       sql`update data_bundles b set changes_purged_at = ${instant(now)}
           where b.changes_purged_at is null and b.status <> 'reverted' and b.loaded_at is not null
-            and ${changesPastUse()}
+            and ${changesPastUse(now)}
             and exists (select 1 from bundle_changes c where c.bundle_id = b.id)`,
     );
     const purge = await ctx.db.execute<{ id: string }>(
-      sql`select b.id::text as id from data_bundles b where ${changesPastUse()}`,
+      sql`select b.id::text as id from data_bundles b where ${changesPastUse(now)}`,
       'objects',
     );
     if (purge.length === 0) {

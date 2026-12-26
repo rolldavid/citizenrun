@@ -2,6 +2,7 @@ import type { MemberVoteOption } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { recordedVoteSql } from './vote-facts.ts';
 
 // The reads of "What it takes to win" (D-943 item 6). The record part: a holder's rows on the
 // viewer's issues, the newest first, with what is listed per issue and the current own words. Each
@@ -216,6 +217,7 @@ async function latestRows(db: Db | Tx, q: WinPathRecordQuery): Promise<WinPathLa
           join measures m on m.id = rc.measure_id
           join measure_labels l on l.measure_id = rc.measure_id and ${listedLabel(sql`l`)}
           where l.issue_id = any(${issues}::text[])
+            and ${recordedVoteSql('mv', 'rc')}
             and ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
             and ${notHeld('measure_label', sql`m.source_key`)}
           order by mv.person_id, rc.id, l.issue_id
@@ -325,6 +327,7 @@ async function listedRows(db: Db | Tx, q: WinPathRecordQuery): Promise<WinPathLi
           join measure_versions lv on lv.id = l.measure_version_id
           left join issue_families f on f.id = l.family_id
           where l.issue_id = any(${sql.param([...new Set(q.issueIds)])}::text[])
+            and ${recordedVoteSql('mv', 'rc')}
         ),
         chosen as (
           select distinct on (person_id, roll_call_id, issue_id)
@@ -555,6 +558,7 @@ export async function winPathSummaryRows(
           cross join pk
           join roll_calls rc on ${ownKey} and rc.source_key = ${ref}
           join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = ${person}
+            and ${recordedVoteSql('mv', 'rc')}
           join record_bodies b on b.id = rc.body_id
           join measures m on m.id = rc.measure_id
           where ${labelled(sql`m.id`)}

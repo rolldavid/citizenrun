@@ -1,7 +1,8 @@
 import { BRecordBodyMemberSchema, type BRecordBodyMember } from '@citizenrun/shared/kinds';
 import type { MemberVoteOption } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
-import { loadSixMembers } from './claims.fixtures.ts';
+import { adjustMembers } from './bundle-assemble.ts';
+import { loadSixMembers, memberRow, PERSON, world } from './claims.fixtures.ts';
 import {
   buildBodyMembers,
   buildBodyMembersCounted,
@@ -125,6 +126,40 @@ describe('buildBodyMembers', () => {
     );
     expect(member?.roll_calls_linked).toBe(7);
     expect(member?.votes_cast).toBe(4);
+  });
+
+  it('a vote worked out from the result is linked and never in votes_cast', () => {
+    const derived = 'tally_derived' as const;
+    const member = one(
+      {
+        body: BODY,
+        // Roll calls 3 to 5 are worked out; the rest name every vote.
+        chamberRollCalls: rollCalls(5).map((rollCall, index) =>
+          index >= 2 ? { ...rollCall, voteBasis: derived } : rollCall,
+        ),
+        votes: [
+          ...votes(A, [1]),
+          // A worked-out vote on a roll call that carries no basis of its own.
+          ...votes(A, [2]).map((vote) => ({ ...vote, voteBasis: derived })),
+          ...votes(A, [3]).map((vote) => ({ ...vote, voteBasis: derived })),
+          // A vote without a basis reads as its roll call's.
+          ...votes(A, [4]),
+          // The one member the minutes name on a worked-out roll call.
+          ...votes(A, [5], 'no').map((vote) => ({ ...vote, voteBasis: 'named' as const })),
+        ],
+        service: [],
+        current: new Map([[A, 'us-house-zz-01']]),
+      },
+      A,
+    );
+    expect(member).toEqual(
+      expect.objectContaining({
+        roll_calls_in_service: 5,
+        roll_calls_linked: 5,
+        complete: true,
+        votes_cast: 2,
+      }),
+    );
   });
 
   it('current members have no last day', () => {
@@ -443,5 +478,34 @@ describe('completeShare', () => {
       },
     );
     expect(completeShare([])).toEqual({ complete: 0, of: 0, moreThanHalf: false });
+  });
+});
+
+describe('adjustMembers', () => {
+  const touched = new Set(['us-house']);
+  const adjusted = (basis: 'named' | 'tally_derived', change: 'withdraw' | 'no' | 'absent') => {
+    // Two votes, and the member's `votes_cast` as the builder counts it.
+    const { rows } = world([{}, {}], {
+      ...memberRow(PERSON, { inService: 2, linked: 2 }),
+      votes_cast: basis === 'named' ? 2 : 1,
+    });
+    const [first, second] = rows.memberVotes;
+    if (first === undefined || second === undefined) {
+      throw new Error('the world has two votes');
+    }
+    const before = [{ ...first, vote_basis: basis }, second];
+    const after =
+      change === 'withdraw' ? [second] : [{ ...first, vote_basis: basis, option: change }, second];
+    const [member] = adjustMembers(rows.members, rows.rollCalls, before, after, touched);
+    return { linked: member?.roll_calls_linked, cast: member?.votes_cast };
+  };
+
+  it('a withdrawn or corrected vote lowers votes_cast only when it was counted there', () => {
+    expect(adjusted('named', 'withdraw')).toEqual({ linked: 1, cast: 1 });
+    expect(adjusted('named', 'absent')).toEqual({ linked: 2, cast: 1 });
+    expect(adjusted('named', 'no')).toEqual({ linked: 2, cast: 2 });
+    expect(adjusted('tally_derived', 'withdraw')).toEqual({ linked: 1, cast: 1 });
+    expect(adjusted('tally_derived', 'absent')).toEqual({ linked: 2, cast: 1 });
+    expect(adjusted('tally_derived', 'no')).toEqual({ linked: 2, cast: 1 });
   });
 });

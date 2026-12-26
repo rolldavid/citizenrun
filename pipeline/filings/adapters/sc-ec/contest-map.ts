@@ -7,6 +7,7 @@
 // number in the county's or the county school district's own districts. A row no rule places, or
 // that several offices fit, keeps a null hint and the worker's matcher takes it.
 import { countyApproxDistrictKey, type AllowedFilingRow } from '@citizenrun/shared';
+import { isSubUnitDistrictKey, matchesSubDistrictKey } from '../../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../types.ts';
 
@@ -244,11 +245,10 @@ function tigerKey(layer: 'cd' | 'sldu' | 'sldl', n: string): string {
   return `tiger:${layer}:${SC_FIPS}${n.padStart(layer === 'cd' ? 2 : 3, '0')}`;
 }
 
-/** The offices on the numbered district of a jurisdiction (`parent_fallback:<key>:district-<n>`). */
+/** The offices on the numbered district of a jurisdiction (fallback or mapped ward key). */
 function onDistrict(offices: readonly ContestOffice[], key: string, n: string): ContestOffice[] {
-  return offices.filter(
-    (office) => office.districtKey === `parent_fallback:${key}:district-${String(Number(n))}`,
-  );
+  const label = `district-${String(Number(n))}`;
+  return offices.filter((office) => matchesSubDistrictKey(office.districtKey, key, label));
 }
 
 /** SC's special-district template names the conservation district after its entire county.
@@ -349,7 +349,7 @@ function placeOn(
         return n === null ? null : pickOne(onDistrict(inCounty, county, n), row, parse);
       }
       return pickOne(
-        inCounty.filter((o) => !o.districtKey.startsWith('parent_fallback:')),
+        inCounty.filter((o) => !isSubUnitDistrictKey(o.districtKey)),
         row,
         parse,
       );
@@ -366,7 +366,7 @@ function placeOn(
           ? null
           : pickOne(onDistrict(inDistrict, district, n), row, parse)
         : pickOne(
-            inDistrict.filter((o) => !o.districtKey.startsWith('parent_fallback:')),
+            inDistrict.filter((o) => !isSubUnitDistrictKey(o.districtKey)),
             row,
             parse,
           );

@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { retireTakenDownContactPoints } from './contact-takedown.ts';
+import { readEverythingNext } from './read-everything.ts';
 import { rowSuppressed } from './suppressions.ts';
 
 // Takes the rows a whole-row suppression names out of the app (T-suppressions, D-1124): in the
@@ -149,7 +150,7 @@ export async function lockTakedowns(tx: Tx, requestId?: string): Promise<void> {
  * at once when a candidacy or a seat of theirs is left, unless another suppression names them; one
  * with neither has no page to show, and returns with the next load or filing that brings one. What a
  * takedown deleted (a candidacy, a seat, a contact point, a photo, a website, where to file) returns
- * with the next load or filing that has it.
+ * with the next load or filing that has it, for which the next load reads every file.
  */
 export async function liftTakedown(
   tx: Tx,
@@ -198,6 +199,9 @@ export async function liftTakedown(
               and t.overrides -> ${row.field}::text -> 'suppressed' = 'true'::jsonb`,
       );
     }
+  }
+  if (lifted.length > 0) {
+    await readEverythingNext(tx);
   }
   return lifted
     .map(({ target_table: table, target_key: key, field, reason }) => ({

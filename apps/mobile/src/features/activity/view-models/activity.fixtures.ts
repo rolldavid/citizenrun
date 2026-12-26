@@ -483,6 +483,7 @@ function newVote(
     vote: {
       measureNumber: 'H.R. 7001',
       measureTitle: 'Fixture Housing Supply Act',
+      voteBasis: 'named',
       option: fields.option,
       itemUrl: 'https://rolls.example.test/fixture/7001',
     },

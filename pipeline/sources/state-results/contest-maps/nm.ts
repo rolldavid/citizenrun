@@ -4,6 +4,7 @@
 // `southern-contest.ts`. Congressional, Public Education Commission and county commission district
 // seats require post-2021 dates (`>= 2022-01-01`).
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { isSubUnitDistrictKey } from '../../../lib/district-keys.ts';
 import { ordinal } from '../../../filings/adapters/ks-sos/contest-map.ts';
 import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/nm-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
@@ -132,7 +133,7 @@ function resolveLocalSeat(
     // Do not collapse a numbered district seat onto an at-large body when no district office matches.
     return null;
   }
-  const atLarge = inUnit.filter((o) => !o.districtKey.startsWith('parent_fallback:'));
+  const atLarge = inUnit.filter((o) => !isSubUnitDistrictKey(o.districtKey));
   return pickOne(atLarge, row, parse);
 }
 

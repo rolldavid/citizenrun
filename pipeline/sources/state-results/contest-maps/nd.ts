@@ -5,6 +5,7 @@
 // city mayors and councils in the named city; township officers in the named township; and
 // school, park, soil conservation, and Southwest Water Authority seats in their districts.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { isSubUnitDistrictKey, matchesSubDistrictKey } from '../../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { numberedGeoid } from '../../openstates-districts/numbered.ts';
@@ -437,15 +438,17 @@ function placeOn(
       const seatDistrict = district ?? titleDistrictOf(row.office_text);
       return seatDistrict === null
         ? pickOne(
-            inCounty.filter((office) => !office.districtKey.startsWith('parent_fallback:')),
+            inCounty.filter((office) => !isSubUnitDistrictKey(office.districtKey)),
             row,
             parse,
           )
         : pickOne(
-            inCounty.filter(
-              (office) =>
-                office.districtKey ===
-                `parent_fallback:${county}:district-${String(Number(seatDistrict))}`,
+            inCounty.filter((office) =>
+              matchesSubDistrictKey(
+                office.districtKey,
+                county,
+                `district-${String(Number(seatDistrict))}`,
+              ),
             ),
             row,
             parse,

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { certifiedTurnovers } from './certified-winners.ts';
 import { LOADER_COLUMNS, nameLiteral, stagedValue } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
@@ -56,6 +57,27 @@ const MATERIAL_TRACK_COLUMNS = [
   'fee_cents',
   'signatures',
   'where_to_file',
+] as const;
+
+/**
+ * The columns of a result that say what happened in the contest: never the election it is linked to,
+ * its source, its check time or the day its winner takes office. A new result alone is material
+ * (T-offices); a restated one tells only that an office did not change by its holders alone (D-1135).
+ */
+const MATERIAL_RESULT_COLUMNS = [
+  'office_id',
+  'election_date',
+  'kind',
+  'party',
+  'total_votes',
+  'winner_votes',
+  'margin_votes',
+  'contested',
+  'yes_votes',
+  'no_votes',
+  'retained',
+  'candidates',
+  'certified',
 ] as const;
 
 /** The office columns whose change is material (T-offices). */
@@ -165,11 +187,50 @@ function stagedOfficeValue(name: string): SQL {
  * the load writes, and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions).
  * A holder of a government ended by `today` compares with the `until` the load writes. One the file
  * lacks is removed when the file names another holder of the office, and otherwise closed (D-1111).
+ * When the load leaves the office file out as unchanged (`officesLeftOut`, D-1135), its offices are
+ * the live ones, and only their holders and results can have changed.
  */
-export function materialChangeQuery(bundleId: string, today: string): SQL {
+export function materialChangeQuery(bundleId: string, today: string, officesLeftOut = false): SQL {
+  return officeChangeQuery(bundleId, today, officesLeftOut, [
+    'changed_elections',
+    'new_results',
+    'changed_tracks',
+    'removed_tracks',
+    'changed_holders',
+    'removed_holders',
+  ]);
+}
+
+/** The same of the offices that something other than their holders changes, a restated result too. */
+function changeBesideHoldersQuery(bundleId: string, today: string, officesLeftOut: boolean): SQL {
+  return officeChangeQuery(bundleId, today, officesLeftOut, [
+    'changed_elections',
+    'new_results',
+    'restated_results',
+    'changed_tracks',
+    'removed_tracks',
+  ]);
+}
+
+type ChildChange =
+  | 'changed_elections'
+  | 'new_results'
+  | 'restated_results'
+  | 'changed_tracks'
+  | 'removed_tracks'
+  | 'changed_holders'
+  | 'removed_holders';
+
+/** The offices with a change of their own columns or one of `children`, which name office keys. */
+function officeChangeQuery(
+  bundleId: string,
+  today: string,
+  officesLeftOut: boolean,
+  children: readonly ChildChange[],
+): SQL {
   const b = sql`${bundleId}::uuid`;
   const day = sql`${today}::date`;
-  const direct = sql.join(
+  const own = sql.join(
     MATERIAL_OFFICE_COLUMNS.map(
       (name) =>
         sql`case when o.overrides ? ${nameLiteral(name)} then false
@@ -177,12 +238,19 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
     ),
     sql` or `,
   );
+  const direct = officesLeftOut ? sql`false` : own;
+  const offices = officesLeftOut
+    ? sql`select o.source_key, null::jsonb as data, j.source_key as jurisdiction_key
+          from offices o join jurisdictions j on j.id = o.jurisdiction_id
+          where o.retired_at is null or j.ended_on <= ${day}`
+    : sql`select s.source_key, s.data, s.data ->> 'jurisdiction_key' as jurisdiction_key
+          from staging.bundle_rows s
+          where s.bundle_id = ${b} and s.file = 'offices'
+            and not ${rowSuppressed('offices', sql`s.source_key`)}`;
   // index: bundle_rows_key; <table>_source_key_key; elections_contest_key; officeholders_office;
   // filing_tracks_track_key; results_pkey
   return sql`with recursive
-    so as (select s.source_key, s.data from staging.bundle_rows s
-           where s.bundle_id = ${b} and s.file = 'offices'
-             and not ${rowSuppressed('offices', sql`s.source_key`)}),
+    so as (${offices}),
     ended_units as (   -- was: the last day the live row has, on which its holders were closed
       select j.source_key, (j.data ->> 'ended_on')::date as ended_on,
              case when lj.ended_on <= ${day} then lj.ended_on end as was
@@ -198,7 +266,7 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
                         where j.bundle_id = ${b} and j.file = 'jurisdictions' and j.source_key = lj.source_key)),
     ended_offices as (
       select so.source_key as office_key, u.ended_on, u.was
-      from so join ended_units u on u.source_key = so.data ->> 'jurisdiction_key'),
+      from so join ended_units u on u.source_key = so.jurisdiction_key),
     pchain(person_key, cur_id, depth) as (
       select distinct h.data ->> 'person_key', coalesce(p.id, sp.id), 0
       from staging.bundle_rows h
@@ -309,13 +377,25 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
       where r.bundle_id = ${b} and r.file = 'results'
         and not exists (select 1 from results l where l.id = r.id)
       group by 1),
+    restated_results as (
+      select r.data ->> 'office_key' as office_key
+      from staging.bundle_rows r
+      join results l on l.id = r.id
+      left join offices lo on lo.source_key = r.data ->> 'office_key'
+      where r.bundle_id = ${b} and r.file = 'results'
+        and ${recordedDiffers(
+          'results',
+          'l',
+          'r',
+          { office_id: sql`lo.id` },
+          MATERIAL_RESULT_COLUMNS,
+        )}
+      group by 1),
     child_changes as materialized (
-      select office_key from changed_elections
-      union select office_key from new_results
-      union select office_key from changed_tracks
-      union select office_key from removed_tracks
-      union select office_key from changed_holders
-      union select office_key from removed_holders)
+      ${sql.join(
+        children.map((name) => sql`select office_key from ${sql.identifier(name)}`),
+        sql` union `,
+      )})
     select o.id as office_id, o.state
     from so
     join offices o on o.source_key = so.source_key
@@ -357,16 +437,44 @@ async function futureDeadlines(
   return { c: row?.c ?? 0, d: row?.d ?? 0 };
 }
 
+/**
+ * The offices the hold does not count (D-1135): a term began there with a certified winner or the same
+ * people in the seats (certifiedTurnovers), and nothing else about the office changes.
+ */
+async function turnoversAlone(
+  db: Db,
+  bundleId: string,
+  today: string,
+  officesLeftOut: boolean,
+): Promise<string[]> {
+  const turnovers = await certifiedTurnovers(db, bundleId, { today, zone: HOLD_TODAY_ZONE });
+  if (turnovers.length === 0) {
+    return [];
+  }
+  const beside = await db.execute<{ id: string }>(
+    sql`select c.office_id as id
+        from (${changeBesideHoldersQuery(bundleId, today, officesLeftOut)}) c
+        where c.office_id = any(${sql.param(turnovers)}::uuid[])`,
+    'objects',
+  );
+  const others = new Set(beside.map(({ id }) => id));
+  return turnovers.filter((id) => !others.has(id));
+}
+
+/** The changed offices of each state; `turnovers` are changed too and only left out of this count. */
 async function officesChanged(
   db: Db | Tx,
   bundleId: string,
   today: string,
+  officesLeftOut: boolean,
+  turnovers: readonly string[],
 ): Promise<{ state: string; c: number; d: number }[]> {
   // index: offices_state_rank (state, live offices)
   return db.execute<{ state: string; c: number; d: number }>(
-    sql`with m as materialized (${materialChangeQuery(bundleId, today)})
+    sql`with m as materialized (${materialChangeQuery(bundleId, today, officesLeftOut)})
         select o.state::text as state,
-               (count(*) filter (where o.id in (select m.office_id from m)))::int as c,
+               (count(*) filter (where o.id in (select m.office_id from m)
+                                   and o.id <> all(${sql.param([...turnovers])}::uuid[])))::int as c,
                count(*)::int as d
         from offices o
         where o.retired_at is null
@@ -403,13 +511,15 @@ async function contactPointsRetired(
  * The holds the staged bundle crosses: `future_deadlines`, then `offices_changed:<ST>` in state
  * order, then `contact_points_refused` and `contact_points_retired`; `detail` gives each crossed
  * hold's `C of D`. `today` is the Pacific/Pago_Pago calendar date of the load, `contactPoints` the
- * rows of the bundle's contact_points file and how many were refused, null for a bundle without it.
+ * rows of the bundle's contact_points file and how many were refused, null for a bundle without it,
+ * `officesLeftOut` whether the load leaves the office file out as unchanged (D-1135).
  */
 export async function evaluateHolds(
   db: Db,
   bundleId: string,
   today: string,
   contactPoints: { readonly rows: number; readonly refused: number } | null = null,
+  officesLeftOut = false,
 ): Promise<{ holds: string[]; detail: Record<string, string> }> {
   const holds: string[] = [];
   const detail: Record<string, string> = {};
@@ -421,7 +531,9 @@ export async function evaluateHolds(
     holds.push('future_deadlines');
     detail.future_deadlines = `${String(deadlines.c)} of ${String(deadlines.d)}`;
   }
-  for (const { state, c, d } of await officesChanged(db, bundleId, today)) {
+  const turnovers = await turnoversAlone(db, bundleId, today, officesLeftOut);
+  const changed = await officesChanged(db, bundleId, today, officesLeftOut, turnovers);
+  for (const { state, c, d } of changed) {
     // A state with no live offices is not counted: a first load of a state never holds.
     if (d > 0 && c * 100 > d * OFFICES_CHANGED_PERCENT) {
       const name = `offices_changed:${state}`;

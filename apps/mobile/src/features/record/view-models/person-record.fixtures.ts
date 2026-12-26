@@ -147,3 +147,5 @@ export const recordLensMine = onPage(section.recordLensMine);
 export const recordLensAll = onPage(section.recordLensAll);
 export const recordLensNoIssues = onPage(section.recordLensNoIssues);
 export const recordDepthTextScale = onPage(section.recordDepthTextScale);
+export const recordVotesBoth = onPage(section.recordVotesBoth);
+export const recordVotesNoTopic = onPage(section.recordVotesNoTopic, LEE_ROW);
