@@ -445,6 +445,15 @@ export function clearExploreOfficeParam(): void {
   router.setParams({ office: undefined });
 }
 
+/** Whether the route asks for the viewer's own Following list (FOLLOWING_PATH). */
+export function asksForFollowing(list: string | readonly string[] | undefined): boolean {
+  return searchParamOf(list) === 'following';
+}
+
+export function clearProfileListParam(): void {
+  router.setParams({ list: undefined });
+}
+
 // SCR-onboarding-reveal. Memory only.
 let revealShowing = false;
 const revealListeners = new Set<() => void>();

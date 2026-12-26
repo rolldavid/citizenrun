@@ -13,7 +13,7 @@ export type CalendarStore = {
   events: Record<string, { eventId: string; date: string; title: string }>;
 };
 
-const EVENT_KEY = /^[0-9a-f-]{36}:(opens|deadline|petition|election)$/;
+const EVENT_KEY = /^[0-9a-f-]{36}:(opens|deadline|petition|election|report-[a-z0-9_-]{1,120})$/;
 
 export const CalendarStoreSchema: z.ZodType<CalendarStore> = z.strictObject({
   calendarId: z.string().min(1).nullable(),

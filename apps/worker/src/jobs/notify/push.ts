@@ -55,6 +55,8 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
   'deadline_reminder',
   'deadline_changed',
   'government_ends',

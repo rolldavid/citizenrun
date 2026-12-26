@@ -19,6 +19,8 @@ export const SettableNotificationType = {
   new_registration: 'new_registration',
   new_vote: 'new_vote',
   new_money: 'new_money',
+  result_certified: 'result_certified',
+  holder_changed: 'holder_changed',
   deadline_reminder: 'deadline_reminder',
   deadline_changed: 'deadline_changed',
   claim_decision: 'claim_decision',

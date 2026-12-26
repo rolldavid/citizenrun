@@ -4,4 +4,6 @@ export type {
   CalendarDate,
   CalendarDeclaration,
   CalendarEventKind,
+  CalendarOfficeElection,
+  CalendarReport,
 } from './ics.ts';

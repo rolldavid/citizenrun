@@ -227,6 +227,8 @@ export const GroupedPushTypeSchema = z.enum([
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -391,6 +393,10 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       bundleId: Id,
       waitingSinceMs: WaitingSinceMs,
     })
+    .strict(),
+  // The certified results and the new holders of a full load, read from its records.
+  z
+    .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
     .strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;

@@ -20,7 +20,7 @@ import type {
   ElectionView,
   FieldMeta,
   FilingTrack,
-  FinanceReportView,
+  RunFinanceReportView,
   RunPlan,
   RunPlanStep,
   RunPlanTemplate,
@@ -82,7 +82,7 @@ export type RunPlanContext = {
   election: ElectionView | null;
   rowsPerSheet: number | null;
   /** The selected election's report deadlines (loadRunPlanFinanceReports). */
-  financeReports: FinanceReportView[];
+  financeReports: RunFinanceReportView[];
 };
 
 type StoredEligibility = {
@@ -275,7 +275,7 @@ export async function loadRunPlanContext(
     selection,
     election,
     rowsPerSheet: petitionForm === undefined ? null : rowsPerSheetOf(petitionForm.fieldMap),
-    financeReports,
+    financeReports: financeReports.map((report) => report.view),
   };
 }
 

@@ -5,9 +5,10 @@ import {
   personTakenDown,
   readAlertMoney,
   readAlertVotes,
+  readStandingNews,
   targetSchemaFor,
 } from '@citizenrun/db';
-import type { AlertSwitches, AlertVote, Db } from '@citizenrun/db';
+import type { AlertSwitches, AlertVote, Db, StandingNews } from '@citizenrun/db';
 import {
   BRAND,
   displayPersonName,
@@ -18,6 +19,7 @@ import {
 import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type {
+  PushNewsSummary,
   NoticeSubjectType,
   PushOfficeFacts,
   PushRow,
@@ -87,6 +89,21 @@ type Parsed =
       cycle: number;
     }
   | {
+      type: 'result_certified';
+      id: string;
+      officeId: string;
+      electionDate: string;
+      summary: PushNewsSummary | null;
+    }
+  | {
+      type: 'holder_changed';
+      id: string;
+      officeId: string;
+      personId: string;
+      moreCount: number;
+      summary: PushNewsSummary | null;
+    }
+  | {
       type: 'account_notice';
       id: string;
       notice: PushedNotice;
@@ -116,6 +133,11 @@ function isLinksNotice(notice: PushedNotice): boolean {
 
 function isPushedNotice(notice: string): notice is PushedNotice {
   return PUSHED_NOTICES.has(notice);
+}
+
+/** What a push says of a row for many offices; one office left is told as itself. */
+function summaryOf({ officeCount, officeIds }: StandingNews): PushNewsSummary | null {
+  return officeCount > 1 ? { officeCount, officeIds } : null;
 }
 
 // The row's target read with its type's one schema (D-432); null when it fails, or when the row
@@ -276,6 +298,31 @@ function parseRow(row: StoredNotification): Parsed | null {
             personId: target.data.person_id,
             scope: target.data.scope,
             cycle: target.data.cycle,
+          }
+        : null;
+    }
+    case 'result_certified': {
+      const target = targetSchemaFor('result_certified').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'result_certified',
+            id: row.id,
+            officeId: target.data.id,
+            electionDate: target.data.election_date,
+            summary: null,
+          }
+        : null;
+    }
+    case 'holder_changed': {
+      const target = targetSchemaFor('holder_changed').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'holder_changed',
+            id: row.id,
+            officeId: target.data.id,
+            personId: target.data.person_id,
+            moreCount: target.data.more_count,
+            summary: null,
           }
         : null;
     }
@@ -450,13 +497,17 @@ export async function loadPushRows(
   now: Date,
   flags: AlertSwitches | null = null,
 ): Promise<PushRow[]> {
+  const standing = await readStandingNews(db, rows);
   const parsed: Parsed[] = [];
   for (const row of [...rows].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))) {
-    const read = parseRow(row);
+    const news = standing.get(row.id);
+    const read = parseRow(news === undefined ? row : { ...row, target: news.target });
     if (read === null) {
       log.warn('notify.push.target_invalid', { notificationId: row.id });
     } else {
-      parsed.push(read);
+      parsed.push(
+        news !== undefined && 'summary' in read ? { ...read, summary: summaryOf(news) } : read,
+      );
     }
   }
   const officeIds = [
@@ -562,6 +613,8 @@ export async function loadPushRows(
       case 'new_registration':
       case 'new_vote':
       case 'new_money':
+      case 'result_certified':
+      case 'holder_changed':
         break;
     }
     const office = offices.get(row.officeId);
@@ -698,6 +751,33 @@ export async function loadPushRows(
             totalReceiptsCents: total.totalReceiptsCents,
             cycle: row.cycle,
             asOf: total.asOf,
+          });
+        }
+        break;
+      }
+      // As the two above: news of an office with a private declaration stays off the lock screen. A
+      // row for many offices names none.
+      case 'result_certified':
+        if (!generic || row.summary !== null) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            electionDate: row.electionDate,
+            summary: row.summary,
+          });
+        }
+        break;
+      case 'holder_changed': {
+        const person = people.get(row.personId);
+        if (person !== undefined && (!generic || row.summary !== null)) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personName: person.name,
+            moreCount: row.moreCount,
+            summary: row.summary,
           });
         }
         break;

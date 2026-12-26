@@ -46,7 +46,7 @@ const EVENTS: readonly RunCalendarEvent[] = [
 
 const TEXTS: RunCalendarTexts = {
   ownCalendarName: 'Fixture calendar',
-  byKind: {
+  byKey: {
     opens: { title: 'Filing opens', notes: 'Opens note' },
     deadline: { title: 'Filing deadline', notes: 'Deadline note' },
     petition: { title: 'Petition due', notes: 'Petition note' },
@@ -82,6 +82,39 @@ describe('useCalendarFlow', () => {
           { declarationId: DECLARATION_ID, kind: 'deadline', date: '2027-01-15' },
           { declarationId: DECLARATION_ID, kind: 'petition', date: '2027-01-10' },
           { declarationId: DECLARATION_ID, kind: 'election', date: '2027-03-02' },
+        ],
+      },
+    ]);
+  });
+
+  it('two reports are two events, each under its own key', async () => {
+    const due = (key: string, date: string): RunCalendarEvent => ({
+      kind: 'report',
+      date,
+      closesTime: null,
+      timezone: null,
+      sourceUrl: null,
+      report: { key, name: 'Fixture report', disputed: false },
+    });
+    const { result } = renderFlow([due('zz_a-2027', '2027-01-20'), due('zz_b-2027', '2027-04-20')]);
+    act(() => {
+      result.current.onAdd({
+        ...TEXTS,
+        byKey: {
+          'report-zz_a-2027': { title: 'Report A', notes: 'Note' },
+          'report-zz_b-2027': { title: 'Report B', notes: 'Note' },
+        },
+      });
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('added');
+    });
+    expect(calendarFake.calls).toEqual([
+      {
+        op: 'addEvents',
+        events: [
+          { declarationId: DECLARATION_ID, kind: 'report-zz_a-2027', date: '2027-01-20' },
+          { declarationId: DECLARATION_ID, kind: 'report-zz_b-2027', date: '2027-04-20' },
         ],
       },
     ]);

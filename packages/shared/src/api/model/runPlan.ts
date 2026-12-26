@@ -4,7 +4,7 @@
 import type { BallotLine } from './ballotLine.ts';
 import type { ElectionView } from './electionView.ts';
 import type { FilingStatus } from './filingStatus.ts';
-import type { FinanceReportView } from './financeReportView.ts';
+import type { RunFinanceReportView } from './runFinanceReportView.ts';
 import type { RunPlanBallotLineOptionsItem } from './runPlanBallotLineOptionsItem.ts';
 import type { RunPlanCostToRun } from './runPlanCostToRun.ts';
 import type { RunPlanDeadlineConflictItem } from './runPlanDeadlineConflictItem.ts';
@@ -48,5 +48,5 @@ export interface RunPlan {
   lowestConfidence: RunPlanLowestConfidence;
   noticeKey: RunPlanNoticeKey;
   filed: boolean;
-  financeReports: FinanceReportView[];
+  financeReports: RunFinanceReportView[];
 }
