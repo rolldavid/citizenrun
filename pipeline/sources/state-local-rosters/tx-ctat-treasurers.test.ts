@@ -84,11 +84,7 @@ describe('Texas CTAT county treasurers adapter', () => {
     ): RosterHolding => ({
       kind: 'directory',
       directory: TX_CTAT_TREASURERS.key,
-      officeKey: overrides.officeKey,
-      name: overrides.name,
-      first: overrides.first,
       middle: null,
-      last: overrides.last,
       suffix: null,
       seatLabel: null,
       since: null,
@@ -168,20 +164,27 @@ describe('Texas CTAT county treasurers adapter', () => {
         checked_at: '2026-12-23T12:00:00.000Z',
       },
     });
-    const countySiteCorroborator = makeHolding({
+    const countySiteCorroborator: RosterHolding = {
       kind: 'body_page',
-      directory: undefined,
       officeKey: 'tx-ellis-county-treasurer',
       name: 'Alex Current',
       first: 'Alex',
+      middle: null,
       last: 'Current',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
       proof: {
         source_url: 'https://www.co.ellis.tx.us/treasurer',
         quote: 'County Treasurer: Alex Current',
         confidence: 'medium',
         checked_at: '2026-12-23T12:00:00.000Z',
       },
-    });
+    };
     // 4. Fresh SOS beats carried CTAT; non-treasurer SOS rows and SOS-only treasurers stay untouched.
     const ctatCarried = makeHolding({
       officeKey: 'tx-brown-county-treasurer',
