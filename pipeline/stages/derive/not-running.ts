@@ -1,8 +1,8 @@
 // PIPE-derived step 2: "not running" from a candidate list read in full after the filing window of
 // the office's next election closed. Absence proves nothing unless every list that covers the
 // office's level ended `full` (PIPE-filings) and the window has closed; where a list with an
-// incumbency flag marks nobody for the seat (D-325), that list alone is enough. Either way the
-// value is worked out here, never the holder's word, so it carries a derived proof. Pure.
+// incumbency flag marks nobody for the seat (D-325), that list alone is enough. Either way no row of
+// those lists may have been left unread: it could be the holder's. The value is worked out here, never the holder's word, so it carries a derived proof. Pure.
 import {
   SafeUrlSchema,
   nameKey,
@@ -39,6 +39,8 @@ export type FilingSourceView = {
   readonly covers: ReadonlySet<CoverageLevel>;
   /** The newest attempt ended `full`: a snapshot exists and no failure is newer. */
   readonly full: boolean;
+  /** Rows of the snapshot that could not be read; a `full` one may have a few. */
+  readonly rowErrors: number;
   readonly url: string | null;
   readonly fetchedAt: string | null;
   readonly rows: readonly BFiling[];
@@ -160,10 +162,14 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
         ? source.rows.filter((row) => row.raw.election_date === day)
         : [],
     );
-    const listing = covering.find((source) =>
+    const listings = covering.filter((source) =>
       source.rows.some((row) => row.raw.election_date === day && row.office_hint === office.slug),
     );
+    const listing = listings[0];
     if (listing === undefined) continue;
+    const allRead = (unflagged === undefined ? covering : listings).every(
+      (source) => source.rowErrors === 0,
+    );
     const named = holderKey(input.people.get(holder.person_key));
     if (named === null) continue;
     const officeRows = onDay.filter((row) => row.office_hint === office.slug);
@@ -171,6 +177,7 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
     if (officeRows.some((row) => rowKeys(row).full.has(named.key))) {
       value = false;
     } else if (
+      allRead &&
       !onDay.some((row) => {
         const rowWords = rowKeys(row).words;
         return named.last.some((word) => rowWords.has(word));

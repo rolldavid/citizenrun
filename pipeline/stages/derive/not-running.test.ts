@@ -21,6 +21,7 @@ function source(rows: readonly BFiling[], extra: Partial<FilingSourceView> = {})
     id: 'zz-list',
     covers: new Set(['federal', 'state', 'local']),
     full: true,
+    rowErrors: 0,
     url: LIST_URL,
     fetchedAt: LIST_FETCHED,
     rows,
@@ -178,6 +179,19 @@ describe('not running', () => {
     ).toEqual([true]);
   });
 
+  it('a list with a row nobody could read: null for one who is not on it, false for one who is', () => {
+    const listed = (rows: readonly BFiling[], rowErrors: number) =>
+      values({ sources: [source(rows, { rowErrors })] });
+    const others = [filing(COUNCIL_2, 'Avery', 'Chen')];
+    expect(listed(others, 0)).toEqual([true]);
+    expect(listed(others, 1)).toEqual([]);
+    expect(listed([filing(COUNCIL_2, 'Sam', 'Ortiz')], 1)).toEqual([false]);
+    // Any list of the level may hold the row that names them.
+    expect(
+      values({ sources: [source(others), source([], { id: 'zz-other', rowErrors: 1 })] }),
+    ).toEqual([]);
+  });
+
   it('a window still open: null', () => {
     expect(values({ tracks: [track(ELECTION_KEY, { closes_on: TODAY })] })).toEqual([]);
     expect(values({ tracks: [track(ELECTION_KEY, { closes_on: null })] })).toEqual([]);
@@ -230,6 +244,15 @@ describe('not running', () => {
       expect(said([], { sources: [source([filing(COUNCIL_2, 'Avery', 'Chen')]), failed] })).toEqual(
         [],
       );
+    });
+
+    it('says nothing where a row of the list could not be read', () => {
+      const rows = [filing(COUNCIL_2, 'Avery', 'Chen')];
+      expect(said([], { sources: [source(rows, { rowErrors: 1 }), other] })).toEqual([]);
+      // A list that does not name the seat takes nothing from the one that does.
+      expect(said([], { sources: [source(rows), { ...other, rowErrors: 1 }] })).toHaveLength(1);
+      const own = source([filing(COUNCIL_2, 'Sam', 'Ortiz')], { rowErrors: 1 });
+      expect(said([], { sources: [own, other] }).map((fact) => fact.value)).toEqual([false]);
     });
 
     it('says nothing without the rows of the seat to look through', () => {

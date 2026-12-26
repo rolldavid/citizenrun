@@ -221,7 +221,8 @@ describe('s10-derive', () => {
   it('a list that flags no incumbent gives a value of its own, with its derived proof', async () => {
     const bucket = createMemoryBucket();
     const key = `${COUNCIL_2}|legistar:zz-city:201|2025-01-01`;
-    await seedDeriveInputs(bucket, {
+    const seeds = (listErrors: number): Parameters<typeof seedDeriveInputs>[1] => ({
+      listErrors,
       stage8Facts: [
         {
           table: 'officeholders',
@@ -240,6 +241,7 @@ describe('s10-derive', () => {
         },
       ],
     });
+    await seedDeriveInputs(bucket, seeds(0));
     const ctx = filingsRunContext({ bucket, now: NOW });
     expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
     const facts = await rows(bucket, 'facts', DerivedFactSchema);
@@ -257,6 +259,16 @@ describe('s10-derive', () => {
         derived: { rule: 'no_filing_after_close' },
       },
     });
+
+    // The row that could not be read may be the holder's.
+    const unread = createMemoryBucket();
+    await seedDeriveInputs(unread, seeds(1));
+    const again = filingsRunContext({ bucket: unread, now: NOW });
+    expect((await runStage(module, again, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const left = await rows(unread, 'facts', DerivedFactSchema);
+    expect(left.filter((fact) => fact.key === key).map((fact) => fact.field)).toEqual([
+      'term_limited',
+    ]);
   });
 
   it('holds 2026 winners in elects until term start using office_refs term_start rules', async () => {
