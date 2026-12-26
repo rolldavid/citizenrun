@@ -1,5 +1,11 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { jurisdiction, office } from '../../bundle/testing/rows.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { loadPilotUnits } from '../../stages/pilots/harness.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { repoRoot } from '../../stages/shared/repo.ts';
 import {
   KY_KACO_DIRECTORY_URL,
   KY_KACO_OFFICIALS,
@@ -106,6 +112,71 @@ describe('Kentucky KACo officials adapter', () => {
       ['Boone County', 'Magistrate', 'Fiscal Court', 'Taylor Quinn'],
     ]);
     expect(parsed?.unread).toEqual([]);
+  });
+
+  it('places the officers of Fayette County on the merged unit until their term is over', async () => {
+    const captured = await loadPilotUnits(
+      join(repoRoot(), 'pipeline/stages/pilots/__fixtures__/ky/counties/consolidated'),
+    );
+    const unit = captured.jurisdictions.find((u) => u.name === 'Lexington-Fayette urban county');
+    expect(unit).toMatchObject({ source_key: 'census:165831', kind: 'city', census_active: true });
+    if (!unit) throw Error('No unit');
+    const listed = [
+      ['County Sheriff', 'Sheriff', 'sheriff'],
+      ['County Clerk', 'Clerk', 'county-clerk'],
+      ['County Attorney', 'Attorney', 'district-attorney'],
+      ['County Coroner', 'Coroner', 'county-row-other'],
+      ['Circuit Court Clerk', 'Circuit Court Clerk', 'county-row-other'],
+      ['County PVA', 'Property Valuation Administrator', 'county-assessor'],
+      // The merged unit has no such office.
+      ['County Jailer', null, null],
+      ['County Judge/Executive', null, null],
+    ] as const;
+    const offices = listed.flatMap(([, role, type]) =>
+      role === null
+        ? []
+        : [
+            office(`ky-fayette-${role.toLowerCase().replaceAll(' ', '-')}`, {
+              title: `Fayette County ${role}`,
+              jurisdiction_key: unit.source_key,
+              office_type_id: type,
+              seats: 1,
+            }),
+          ],
+    );
+    const parsed = parseKyKacoOfficialsHtml(
+      listed
+        .map(
+          ([title], i) =>
+            `<div class="contact-county"><span class="title-county-name-all">Fayette County</span><div class="official-name"><h3>Morgan Reyes${String.fromCharCode(97 + i)}</h3></div><div class="official-title">${title}</div></div>`,
+        )
+        .join(''),
+      { sourceUrl: KY_KACO_PAGE_URL, readOn: '2026-12-26' },
+      1,
+    );
+    const input = {
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      rows: (parsed?.rows ?? []).flatMap((row) => directoryHolderOf(row) ?? []),
+      records: new Map(offices.map((o) => [o.slug, o])),
+      offices: offices.map(bodyOfficeOf),
+      units: [
+        unit,
+        jurisdiction('census:999001', { state: 'KY', kind: 'county', name: 'Adair County' }),
+      ],
+      outcomes: { [KY_KACO_OFFICIALS.key]: 'ok' } as const,
+    };
+    expect(input.rows).toHaveLength(8);
+    const placed = (today: string) =>
+      placeDirectoryRows({ ...input, today })
+        .holdings.map((h) => h.officeKey)
+        .sort();
+    expect(placed('2026-12-26')).toEqual(offices.map((o) => o.slug).sort());
+    expect(placed('2027-01-03')).toHaveLength(6);
+    // The list prints no date: from the first Monday in January it may still name the old officers.
+    expect(placed('2027-01-04')).toEqual([
+      'ky-fayette-circuit-court-clerk',
+      'ky-fayette-property-valuation-administrator',
+    ]);
   });
 
   it('reads via fetcher and reports refused on 403', async () => {

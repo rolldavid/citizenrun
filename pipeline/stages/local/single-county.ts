@@ -3,6 +3,7 @@ import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   GA_SHERIFFS,
   gaCurrent,
+  gaMerged,
   gaSheriff,
 } from '../../sources/state-local-rosters/ga-sheriffs.ts';
 import {
@@ -177,17 +178,27 @@ export function singleCountySeats(input: {
     // Only the Virginia directories also identify independent
     // cities by both county-equivalent code and place boundary.
     const place = 'place' in fact && typeof fact.place === 'string' ? fact.place : undefined;
-    const kind = place ? 'city' : 'county';
+    // Georgia's merged counties name their city unit, its key and its boundary.
+    const merged =
+      fact.row.unit.state === 'GA'
+        ? [...gaMerged.values()].find((m) => m.name === fact.row.unit.name)
+        : undefined;
+    const kind = place || merged ? 'city' : 'county';
     if (
       row.unit_kind !== kind ||
       (place && row.directory !== VA_CIRCUIT.key && row.directory !== VA_SHERIFFS.key)
     )
       continue;
     const unit = units.get(fact.row.unit.state + '|' + kind + '|' + fact.row.unit.name);
-    if (!unit) continue;
-    const template = place ? rule.template.replace(/^county-/u, 'city-') : rule.template;
+    if (!unit || (merged && unit !== merged.unit)) continue;
+    const template = merged
+      ? 'consolidated-' + rule.template
+      : place
+        ? rule.template.replace(/^county-/u, 'city-')
+        : rule.template;
     const ref = refs.get(unit + '|' + template);
-    const boundary = place ? 'tiger:place:' + place : 'tiger:county:' + fact.fips;
+    const boundary =
+      merged?.district ?? (place ? 'tiger:place:' + place : 'tiger:county:' + fact.fips);
     if (
       !ref ||
       ref.origin !== 's04-expand' ||

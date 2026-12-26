@@ -39,16 +39,35 @@ const codes = new Map(
     { county: n + ' County', fips: String(13001 + 2 * i) },
   ]),
 );
-// Consolidated governments use different offices. Hold reported suspensions
+// Counties merged with their city: the elected county officers sit on the city unit. The keys and
+// names are the Census unit's, the districts the unit's own boundary.
+export const gaMerged: ReadonlyMap<string, { unit: string; name: string; district: string }> =
+  new Map([
+    ['BIBB', { unit: 'census:102163', name: 'Macon-Bibb County', district: 'tiger:place:1349008' }],
+    [
+      'CLARKE',
+      {
+        unit: 'census:161834',
+        name: 'Athens-Clarke County unified government',
+        district: 'tiger:concity:1303436',
+      },
+    ],
+    ['MUSCOGEE', { unit: 'census:161944', name: 'Columbus city', district: 'tiger:place:1319000' }],
+    [
+      'RICHMOND',
+      {
+        unit: 'census:194679',
+        name: 'Augusta-Richmond County consolidated government (balance)',
+        district: 'tiger:place:1304204',
+      },
+    ],
+  ]);
+// Three small consolidated governments are not placed. Hold reported suspensions
 // (https://gov.georgia.gov/executive-action/executive-orders/2026), successors
 // under review, and the three offices already covered at first collection.
 const excluded = new Set([
-  'BIBB',
   'CHATTAHOOCHEE',
-  'CLARKE',
-  'MUSCOGEE',
   'QUITMAN',
-  'RICHMOND',
   'WEBSTER',
   'TOWNS',
   'HALL',
@@ -89,9 +108,15 @@ export function gaSheriff(parts: readonly string[], day: string) {
   const holder = holderName(name);
   if (!holder?.first || holder.full !== name || !holder.last || !nameKey(holder.first, holder.last))
     return null;
+  const merged = gaMerged.get(area);
   const row = directoryRow({
     directory: GA_SHERIFFS.key,
-    unit: { kind: 'county', name: code.county, state: 'GA', county: null },
+    unit: {
+      kind: merged ? 'city' : 'county',
+      name: merged?.name ?? code.county,
+      state: 'GA',
+      county: null,
+    },
     sourceUrl: GA_SHERIFFS.url,
     officeTitle: 'Sheriff',
     holder,

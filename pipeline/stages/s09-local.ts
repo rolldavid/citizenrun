@@ -2224,6 +2224,7 @@ import {
   KY_KACO_OFFICIALS,
   kyCommonwealthAttorneyTitle,
   kyKacoOfficialTitle,
+  kyKacoTermOver,
   readKyKacoOfficials,
 } from '../sources/state-local-rosters/ky-kaco-officials.ts';
 import {
@@ -5616,6 +5617,13 @@ export function placeDirectoryRows(input: {
       continue;
     }
     if (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length)) {
+      noteDrop(row, 'not_current');
+      continue;
+    }
+    if (
+      row.directory === KY_KACO_OFFICIALS.key &&
+      kyKacoTermOver(row.unit_name, row.office_title, input.today)
+    ) {
       noteDrop(row, 'not_current');
       continue;
     }

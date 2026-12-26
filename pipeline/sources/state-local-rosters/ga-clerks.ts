@@ -3,7 +3,7 @@
 import { nameKey } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import { gaCounties, gaCurrent } from './ga-sheriffs.ts';
+import { gaCounties, gaCurrent, gaMerged } from './ga-sheriffs.ts';
 import {
   countsOf,
   directoryRow,
@@ -21,20 +21,9 @@ export const GA_CLERKS = {
   file: 'https://gaclerks.org/data/clerks.json',
 };
 const countyIndex = new Map(gaCounties.map((c, i) => [c.toUpperCase(), i]));
-// Skip consolidated governments and the split template for Clayton. Two
+// Skip the small consolidated governments and the split template for Clayton. Two
 // county spot checks did not confirm a full name on the local site.
-const excluded = new Set([
-  'BIBB',
-  'CHATTAHOOCHEE',
-  'CLARKE',
-  'MUSCOGEE',
-  'QUITMAN',
-  'RICHMOND',
-  'WEBSTER',
-  'CLAYTON',
-  'FLOYD',
-  'OCONEE',
-]);
+const excluded = new Set(['CHATTAHOOCHEE', 'QUITMAN', 'WEBSTER', 'CLAYTON', 'FLOYD', 'OCONEE']);
 const entry = z.object({
   id: z.string().min(1),
   county: z.string().min(1),
@@ -89,9 +78,15 @@ export function gaClerk(parts: readonly string[], day: string) {
     !nameKey(holder.first, holder.last)
   )
     return null;
+  const merged = gaMerged.get(county.toUpperCase());
   const row = directoryRow({
     directory: GA_CLERKS.key,
-    unit: { kind: 'county', state: 'GA', name: area + ' County', county: null },
+    unit: {
+      kind: merged ? 'city' : 'county',
+      state: 'GA',
+      name: merged?.name ?? area + ' County',
+      county: null,
+    },
     sourceUrl: GA_CLERKS.url,
     officeTitle: 'Clerk of Superior Court',
     holder,

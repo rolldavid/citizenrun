@@ -3,7 +3,7 @@
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
-import { gaCounties, gaCurrent } from './ga-sheriffs.ts';
+import { gaCounties, gaCurrent, gaMerged } from './ga-sheriffs.ts';
 import {
   countsOf,
   directoryRow,
@@ -24,17 +24,8 @@ export const GA_TAX = {
 const edition = 'Search for County Tag Offices - 2025';
 const role = ', County Tax Commissioner';
 const names = gaCounties.filter(Boolean);
-// Consolidated governments and Clayton use separate office templates.
-const excluded = new Set([
-  'Bibb',
-  'Chattahoochee',
-  'Clarke',
-  'Clayton',
-  'Muscogee',
-  'Quitman',
-  'Richmond',
-  'Webster',
-]);
+// The small consolidated governments and Clayton use separate office templates.
+const excluded = new Set(['Chattahoochee', 'Clayton', 'Quitman', 'Webster']);
 export const gaTaxPeriod = (day: string) => day >= '2026-12-21' && gaCurrent(day);
 
 function officer(display: string) {
@@ -79,9 +70,15 @@ export function gaTaxFact(parts: readonly string[], day: string) {
   if (asOf < '2026-12-17' || asOf > day) return null;
   const holder = officer(line.slice(0, -role.length));
   if (!holder) return null;
+  const merged = gaMerged.get(county.toUpperCase());
   const row = directoryRow({
     directory: GA_TAX.key,
-    unit: { kind: 'county', name: county + ' County', state: 'GA', county: null },
+    unit: {
+      kind: merged ? 'city' : 'county',
+      name: merged?.name ?? county + ' County',
+      state: 'GA',
+      county: null,
+    },
     officeTitle: 'Tax Commissioner',
     holder,
     sourceUrl: GA_TAX.url,
