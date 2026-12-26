@@ -36,6 +36,8 @@ import {
   issueFamilies,
   personExecutiveSummary,
   personLabelledVotes,
+  personVotePlace,
+  personVotesPage,
   priorMembershipsOf,
   recordBodies,
   seatBodiesOf,
@@ -308,7 +310,11 @@ describe('the office rule and the bodies of people', () => {
     const person = refOf(await insertPerson(db));
     await insertRecordBodyMember(db, { body, person, complete: false, rollCallsLinked: 90 });
     await insertRecordBodyMember(db, { body: other, person });
-    expect(await bodyMembers(db, [person.id], [body.id])).toEqual([
+    const { members, withVotes } = await bodyMembers(db, [
+      { personId: person.id, bodyId: body.id },
+    ]);
+    expect(withVotes.size).toBe(0);
+    expect(members).toEqual([
       {
         bodyId: body.id,
         personId: person.id,
@@ -438,6 +444,214 @@ describe('labelled votes', () => {
   });
 });
 
+describe('all votes of a person', () => {
+  /** A vote of the person on a new measure with no label. */
+  async function plainVote(
+    db: Db,
+    body: Ref,
+    person: Ref,
+    o: { date: string; key: string; title?: string; identifier?: string },
+  ): Promise<void> {
+    const measure = await insertMeasure(db, {
+      bodyId: body.id,
+      ...(o.title === undefined ? {} : { title: o.title }),
+      ...(o.identifier === undefined ? {} : { identifier: o.identifier }),
+    });
+    const rollCall = await insertRollCall(db, {
+      body,
+      measure: refOf(measure),
+      measureVersionId: null,
+      notCountedReason: 'no_version',
+      sourceKey: o.key,
+      voteDate: o.date,
+    });
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall.id, measureVersionId: null },
+      person,
+    });
+  }
+
+  it('pages newest first across bodies, by key on one day, with no label asked for', async () => {
+    const db = getTestDb();
+    const [one, two] = [refOf(await insertRecordBody(db)), refOf(await insertRecordBody(db))];
+    const person = refOf(await insertPerson(db));
+    await plainVote(db, one, person, { date: '2025-03-01', key: 'house:200:1:2' });
+    await plainVote(db, two, person, { date: '2025-03-01', key: 'house:200:1:1' });
+    await plainVote(db, one, person, { date: '2025-03-05', key: 'house:200:1:3' });
+    await plainVote(db, one, person, { date: '2025-02-01', key: 'house:200:1:9' });
+    const read = async (place: Partial<Parameters<typeof personVotesPage>[1]>) =>
+      (
+        await personVotesPage(db, {
+          personId: person.id,
+          bodyIds: [one.id, two.id],
+          limit: 10,
+          ...place,
+        })
+      ).map((row) => row.rollCallKey);
+    const all = ['house:200:1:3', 'house:200:1:1', 'house:200:1:2', 'house:200:1:9'];
+    expect(await read({})).toEqual(all);
+    expect(await read({ limit: 2 })).toEqual(all.slice(0, 2));
+    const placeOf = (rollCallKey: string, bodyIds = [one.id, two.id]) =>
+      personVotePlace(db, { personId: person.id, bodyIds, rollCallKey });
+    const place = await placeOf('house:200:1:1');
+    expect(place).toEqual({ date: '2025-03-01', key: 'house:200:1:1' });
+    expect(await read({ after: place })).toEqual(all.slice(2));
+    expect(await read({ from: place })).toEqual(all.slice(1));
+    expect(await read({ bodyIds: [two.id] })).toEqual(['house:200:1:1']);
+    // A roll call the list does not hold has no place: an unknown one, or one of another body.
+    expect(await placeOf('no-such-roll-call')).toBeNull();
+    expect(await placeOf('house:200:1:1', [one.id])).toBeNull();
+  });
+
+  it('keeps the days of an ended membership and leaves out a measure with no title', async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db));
+    const person = refOf(await insertPerson(db));
+    await insertRecordBodyMember(db, {
+      body,
+      person,
+      firstDay: '2025-01-10',
+      lastDay: '2025-01-20',
+      isCurrent: false,
+    });
+    for (const [date, key] of [
+      ['2025-01-09', 'house:200:1:1'],
+      ['2025-01-10', 'house:200:1:2'],
+      ['2025-01-20', 'house:200:1:3'],
+      ['2025-01-21', 'house:200:1:4'],
+    ] as const) {
+      await plainVote(db, body, person, { date, key });
+    }
+    await plainVote(db, body, person, {
+      date: '2025-01-15',
+      key: 'house:200:1:5',
+      title: 'H.R. 5',
+      identifier: 'H.R. 5',
+    });
+    const rows = await personVotesPage(db, { personId: person.id, bodyIds: [body.id], limit: 10 });
+    expect(rows.map((row) => row.rollCallKey)).toEqual(['house:200:1:3', 'house:200:1:2']);
+    const placed: string[] = [];
+    for (const n of [1, 2, 3, 4, 5]) {
+      const rollCallKey = `house:200:1:${String(n)}`;
+      if (
+        (await personVotePlace(db, { personId: person.id, bodyIds: [body.id], rollCallKey })) !==
+        null
+      ) {
+        placed.push(rollCallKey);
+      }
+    }
+    expect(placed).toEqual(['house:200:1:2', 'house:200:1:3']);
+  });
+
+  it('gives a person with many votes the pages one with few gets, past the walk of a long body', async () => {
+    const db = getTestDb();
+    const [long, brief] = [refOf(await insertRecordBody(db)), refOf(await insertRecordBody(db))];
+    const [busy, idle] = [refOf(await insertPerson(db)), refOf(await insertPerson(db))];
+    const measure = await insertMeasure(db, { bodyId: long.id, title: 'A fixture measure' });
+    // 2,200 roll calls in one body and 400 in the other, two on each day.
+    for (const [body, session, count] of [
+      [long, 200, 2_200],
+      [brief, 201, 400],
+    ] as const) {
+      const model = await insertRollCall(db, {
+        body,
+        measure: refOf(measure),
+        measureVersionId: null,
+        notCountedReason: 'no_version',
+        sourceKey: `house:${String(session)}:2:1`,
+        voteDate: '2026-06-01',
+      });
+      await db.execute(sql`
+        insert into roll_calls
+        select (jsonb_populate_record(r, jsonb_build_object(
+                 'id', md5(${session}::text || '-' || n)::uuid,
+                 'source_key', 'house:' || ${session}::text || ':1:' || n,
+                 'vote_date', date '2026-05-01' - (n / 2)))).*
+        from roll_calls r, generate_series(1, ${count}::int) n
+        where r.id = ${model.id}::uuid`);
+    }
+    // Busy: every vote of the brief body, and three of the long one, the last past the walk.
+    await db.execute(sql`
+      insert into member_votes (roll_call_id, person_id, option)
+      select rc.id, ${busy.id}::uuid, 'yes' from roll_calls rc
+      where rc.body_id = ${brief.id}::uuid
+        or rc.source_key in ('house:200:1:5', 'house:200:1:1500', 'house:200:1:2150')`);
+    await db.execute(sql`
+      insert into member_votes (roll_call_id, person_id, option)
+      select rc.id, ${idle.id}::uuid, 'no' from roll_calls rc
+      where rc.source_key in ('house:200:1:5', 'house:200:1:2150')`);
+    const bodyIds = [long.id, brief.id];
+    const keys = async (
+      personId: string,
+      ids: string[],
+      after: { date: string; key: string } | null,
+    ) =>
+      (await personVotesPage(db, { personId, bodyIds: ids, after, limit: 50 })).map((row) => ({
+        date: row.voteDate,
+        key: row.rollCallKey,
+      }));
+    expect((await keys(busy.id, [long.id], null)).map((row) => row.key)).toEqual([
+      'house:200:1:5',
+      'house:200:1:1500',
+      'house:200:1:2150',
+    ]);
+    expect((await keys(idle.id, bodyIds, null)).map((row) => row.key)).toEqual([
+      'house:200:1:5',
+      'house:200:1:2150',
+    ]);
+    const expected = await db.execute<{ key: string }>(
+      sql`select rc.source_key as key from member_votes mv join roll_calls rc on rc.id = mv.roll_call_id
+          where mv.person_id = ${busy.id}::uuid
+          order by rc.vote_date desc, rc.source_key collate "C"`,
+      'objects',
+    );
+    const paged: string[] = [];
+    let after: { date: string; key: string } | null = null;
+    do {
+      const page: { date: string; key: string }[] = await keys(busy.id, bodyIds, after);
+      paged.push(...page.map((row) => row.key));
+      after = page.at(-1) ?? null;
+    } while (after !== null);
+    expect(paged).toEqual(expected.map((row) => row.key));
+    expect(paged.length).toBeGreaterThan(400);
+  });
+
+  it('says which pairs with no membership that counts have a vote the list shows', async () => {
+    const db = getTestDb();
+    const [one, two] = [refOf(await insertRecordBody(db)), refOf(await insertRecordBody(db))];
+    const person = refOf(await insertPerson(db));
+    await plainVote(db, one, person, { date: '2025-03-01', key: 'house:200:1:1' });
+    // A vote the list leaves out, for want of a title, is not a vote the pair has.
+    await plainVote(db, two, person, {
+      date: '2025-03-01',
+      key: 'house:200:1:2',
+      title: 'H.R. 6',
+      identifier: 'H.R. 6',
+    });
+    const pairs = [one, two].map((body) => ({ personId: person.id, bodyId: body.id }));
+    expect(await bodyMembers(db, pairs)).toEqual({
+      members: [],
+      withVotes: new Set([`${person.id}|${one.id}`]),
+    });
+    // A membership that counts no roll call says as little; one that does speaks for itself.
+    await insertRecordBodyMember(db, {
+      body: one,
+      person,
+      rollCallsInService: 0,
+      rollCallsLinked: 0,
+      votesCast: 0,
+    });
+    const empty = await bodyMembers(db, pairs);
+    expect(empty.members).toHaveLength(1);
+    expect(empty.withVotes.size).toBe(1);
+    await db.execute(
+      sql`update record_body_members
+          set roll_calls_in_service = 1, roll_calls_linked = 1, votes_cast = 1`,
+    );
+    expect((await bodyMembers(db, pairs)).withVotes.size).toBe(0);
+  });
+});
+
 describe('claims and families', () => {
   it('claims come with their evidence in ordinal order', async () => {
     const db = getTestDb();
@@ -513,8 +727,7 @@ describe('claims and families', () => {
       expect(await recordBodies(db, { ids: [] })).toEqual([]);
       expect(await seatBodiesOf(db, [])).toEqual([]);
       expect(await candidacyBodiesOf(db, [])).toEqual([]);
-      expect(await bodyMembers(db, [], [newId()])).toEqual([]);
-      expect(await bodyMembers(db, [person.id], [])).toEqual([]);
+      expect((await bodyMembers(db, [])).members).toEqual([]);
       expect(
         await personLabelledVotes(db, { personId: person.id, bodyIds: [], issueId: null }),
       ).toEqual([]);

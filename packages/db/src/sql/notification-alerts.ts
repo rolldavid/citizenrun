@@ -1,8 +1,10 @@
+import type { VoteBasis } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { FlagReader } from '../flags.ts';
 import { targetSchemaFor } from '../notifications/storage.ts';
+import { readableTitleSql, voteBasisSql } from './vote-facts.ts';
 import { periodLinkWithdrawnSql } from './withdrawn-links.ts';
 
 // What a `new_vote` and a `new_money` row may show now (D-948): the one read of the Activity list,
@@ -17,6 +19,8 @@ export type AlertMoneyRef = { personId: string; scope: string; cycle: number };
 
 export type AlertVote = {
   option: string;
+  /** Whether the record names the vote or it is worked out from the result (D-1138). */
+  voteBasis: VoteBasis;
   measureIdentifier: string;
   measureTitle: string;
   sourceUrl: string;
@@ -53,7 +57,8 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 
 /**
  * Each headline vote still shown, by alertVoteKey: `records_on`, the body not `off`, its scope's
- * lists on, and neither the vote nor its measure's label held or withdrawn (D-414 rule 11).
+ * lists on, a readable title, and neither the vote nor its measure's label held or withdrawn
+ * (D-414 rule 11, D-1137).
  */
 export async function readAlertVotes(
   db: Db | Tx,
@@ -68,18 +73,20 @@ export async function readAlertVotes(
     roll_call_id: string;
     person_id: string;
     option: string;
+    vote_basis: AlertVote['voteBasis'];
     identifier: string;
     title: string;
     source_url: string;
   }>(
     sql`/* alert-new-vote */
-        select rc.id as roll_call_id, mv.person_id, mv.option, m.identifier, m.title, rc.source_url
+        select rc.id as roll_call_id, mv.person_id, mv.option,
+               ${voteBasisSql('mv', 'rc')} as vote_basis, m.identifier, m.title, rc.source_url
         from unnest(${sql.param(refs.map((ref) => ref.rollCallId))}::uuid[],
                     ${sql.param(refs.map((ref) => ref.personId))}::uuid[]) as w(rc, person)
         join roll_calls rc on rc.id = w.rc
         join record_bodies b on b.id = rc.body_id and b.stage <> 'off' and b.retired_at is null
         join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
-        join measures m on m.id = rc.measure_id
+        join measures m on m.id = rc.measure_id and ${readableTitleSql('m')}
         join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
         join people p on p.id = mv.person_id
         where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
@@ -91,6 +98,7 @@ export async function readAlertVotes(
       alertVoteKey({ rollCallId: row.roll_call_id, personId: row.person_id }),
       {
         option: row.option,
+        voteBasis: row.vote_basis,
         measureIdentifier: row.identifier,
         measureTitle: row.title,
         sourceUrl: row.source_url,

@@ -3,6 +3,7 @@ import { AccountNoticeKindSchema, DeadlineChangeSchema } from '../jobs.ts';
 import { PersonSummarySchema } from './civic.ts';
 import { InstantSchema, MediaVariantSchema } from './common.ts';
 import { UserSummarySchema } from './users.ts';
+import { VoteBasisSchema } from './vote-basis.ts';
 
 // The shapes and request schemas of the `notifications` area. Response keys are always present;
 // request schemas drop unknown keys.
@@ -80,11 +81,12 @@ export const NotificationCommonSchema = z.object({
 const DAYS_LEFT_MAX = 30;
 
 // The headline vote of a `new_vote` row: the measure's official number and title, the holder's
-// recorded option as the source prints it and the roll call's official link (D-948).
+// option, whether the record names it (D-1138), and the roll call's official link (D-948).
 const NotificationVoteSchema = z.object({
   measureNumber: z.string(),
   measureTitle: z.string(),
   option: z.string(),
+  voteBasis: VoteBasisSchema,
   itemUrl: z.string(),
 });
 

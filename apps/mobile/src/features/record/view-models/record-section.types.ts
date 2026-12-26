@@ -11,6 +11,7 @@ import type { Href, Paged } from '@/lib/view-models/common.types';
 
 import type { ShareMenuViewModel } from '../data/share';
 
+import type { RecentVotes } from './record-votes.types';
 import type { ItemFocus, ReceiptShare, RecordReportFlow, SectionState } from './shared.types';
 
 export type ReplyEditorState = {
@@ -42,6 +43,7 @@ export type RecordSectionData = {
   actionsHref: Href | null; // record.executive.href, the paged list of executive actions; null with no executive block
   service: PersonService | null; // committee seats and attendance per body (GET /v1/people/:id/service), as sent; null until answered, or when not sent
   documents: PersonDocuments | null; // disclosures and ethics records (GET /v1/people/:id/documents), as sent; null until answered, or when not sent
+  votes: RecentVotes; // the newest of all the person's votes (GET /v1/people/:id/record/votes)
   personName: string; // for topicLineToRendered
   fundingHref: (input: { cycle: number; committees: readonly string[] }) => Href; // '/c/<slug>/funding?cycle=<cycle>&committees=<keys>'
   topicListHref: (issueId: string) => Href; // '/how-we-count#topic-<issueId>'

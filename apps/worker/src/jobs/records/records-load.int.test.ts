@@ -264,6 +264,13 @@ describe('J-records.load', () => {
       .lines.map((entry) => entry.raw)
       .join('\n');
     expect(raw).not.toMatch(/ocd-bill|ocd-vote|zz-house|Fixture words|https?:\/\//);
+    // The record of the edition: its one lane, and when the load began (D-1135).
+    const [record] = await getTestDb().execute<{ lanes: string[]; started: boolean }>(
+      sql`select array(select jsonb_object_keys(lanes)) as lanes, load_started_at is not null as started
+          from data_bundles where id = ${bundleId}::uuid`,
+      'objects',
+    );
+    expect(record).toEqual({ lanes: ['records'], started: true });
     const [claims] = await getTestDb().execute<{ n: number }>(
       sql`select count(*)::int as n from position_claims`,
       'objects',

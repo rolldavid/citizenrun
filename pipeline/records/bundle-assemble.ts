@@ -23,6 +23,7 @@ import type {
 } from '../disputes/records-types.ts';
 import { buildVoteClaims } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
+import { isRecordedCast } from './claims-members.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
 import type { ScopeRows } from './bundle-rows.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -163,15 +164,10 @@ export function mergeScopes(
   };
 }
 
-/** A recorded vote cast: yes, no, present or abstain (PIPE-records-claims step 6). */
-function isCast(option: MemberVoteRow['option']): boolean {
-  return option === 'yes' || option === 'no' || option === 'present' || option === 'abstain';
-}
-
 /**
  * Each member row of a touched body adjusted by the corrections of its member votes: a removed
- * row lowers `roll_calls_linked`, `votes_cast` follows whether the old and new options are cast,
- * and `complete` is recomputed against the unchanged `roll_calls_in_service` (the claim builders' count).
+ * row lowers `roll_calls_linked`, `votes_cast` follows whether the old and new votes are recorded
+ * votes cast, and `complete` is recomputed against the unchanged `roll_calls_in_service` (the claim builders' count).
  */
 export function adjustMembers(
   members: readonly MemberRow[],
@@ -180,16 +176,20 @@ export function adjustMembers(
   after: readonly MemberVoteRow[],
   touched: ReadonlySet<string>,
 ): MemberRow[] {
-  const bodyOf = new Map(rollCalls.map((rollCall) => [rollCall.source_key, rollCall.body_key]));
+  const rollCallOf = new Map(rollCalls.map((rollCall) => [rollCall.source_key, rollCall]));
+  const castOf = (vote: MemberVoteRow): number =>
+    isRecordedCast(vote.option, vote.vote_basis, rollCallOf.get(vote.roll_call_key)?.vote_basis)
+      ? 1
+      : 0;
   const finalVotes = new Map(after.map((vote) => [vote.source_key, vote]));
   const delta = new Map<string, { linked: number; cast: number }>();
   for (const vote of before) {
-    const body = bodyOf.get(vote.roll_call_key);
+    const body = rollCallOf.get(vote.roll_call_key)?.body_key;
     if (body === undefined || !touched.has(body)) {
       continue;
     }
     const next = finalVotes.get(vote.source_key);
-    if (next !== undefined && next.option === vote.option) {
+    if (next !== undefined && next.option === vote.option && castOf(next) === castOf(vote)) {
       continue;
     }
     // The body member key; written out because the shared builder takes chamber keys only and a
@@ -198,9 +198,9 @@ export function adjustMembers(
     const change = delta.get(key) ?? { linked: 0, cast: 0 };
     if (next === undefined) {
       change.linked -= 1;
-      change.cast -= isCast(vote.option) ? 1 : 0;
+      change.cast -= castOf(vote);
     } else {
-      change.cast += (isCast(next.option) ? 1 : 0) - (isCast(vote.option) ? 1 : 0);
+      change.cast += castOf(next) - castOf(vote);
     }
     delta.set(key, change);
   }

@@ -1,6 +1,7 @@
 // The 82 active S01 counties corroborated by the county FIPS on S04 refs.
 // Verify the name, county code, countywide or numbered district identity,
 // office template, title, type and capacity together before assigning anyone.
+import { matchesSubDistrictKey } from '../../lib/district-keys.ts';
 import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
@@ -190,14 +191,17 @@ export function mississippiSeats(input: {
       )
         continue;
       const record = input.records.get(ref.slug);
-      const district = descriptor.district
-        ? 'parent_fallback:' + unit.source_key + ':district-' + descriptor.district
-        : 'tiger:county:' + fips;
+      const districtMatches = (key: string | undefined): boolean =>
+        key !== undefined &&
+        (descriptor.district
+          ? matchesSubDistrictKey(key, unit.source_key, 'district-' + descriptor.district, fips)
+          : key === 'tiger:county:' + fips);
       if (
         !record ||
         record.placeholder ||
-        record.district_key !== district ||
-        ref.district_key !== district
+        !districtMatches(record.district_key) ||
+        !districtMatches(ref.district_key) ||
+        record.district_key !== ref.district_key
       )
         continue;
       placed.set(row, { unit: unit.source_key, slug: ref.slug });

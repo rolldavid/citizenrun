@@ -539,7 +539,10 @@ export async function buildPersonRecord(
       continue;
     }
     const member = prior ?? section.members.get(body.id);
-    const memberCoverage = memberCoverageOf(member);
+    const memberCoverage =
+      prior === null
+        ? (section.memberCoverage.get(body.id) ?? memberCoverageOf(member))
+        : memberCoverageOf(member);
     const bodyRows = [...chosen.values()].flat().filter((row) => row.bodyId === body.id);
     const yearsSeen = bodyRows.map((row) => yearOf(row.voteDate));
     const lines = [line('record.as_of', { date: body.asOf, body: body.name })];

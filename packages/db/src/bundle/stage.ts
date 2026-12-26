@@ -407,6 +407,16 @@ export class BundleRestageError extends Error {
   override readonly name = 'BundleRestageError';
 }
 
+/** The files the bundle's load left out because the live edition had the same (D-1135). */
+export async function skippedFilesOf(db: Db, bundleId: string): Promise<ReadonlySet<string>> {
+  // index: data_bundles_pkey
+  const [row] = await db.execute<{ files: string[] | null }>(
+    sql`select stats -> 'skipped_files' as files from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return new Set(row?.files ?? []);
+}
+
 /** Deletes the bundle's staged rows of the files J-filings.match reads (MATCH_FILES). */
 export async function clearMatchStaging(db: Db, bundleId: string): Promise<void> {
   // index: bundle_rows pkey (bundle_id, file prefix)
@@ -419,8 +429,8 @@ export async function clearMatchStaging(db: Db, bundleId: string): Promise<void>
 /**
  * Stages the bundle's `filings`, `results` and `filing_sources` rows again, as step 2 stages them,
  * after a crash emptied the unlogged staging table (J-filings.match step 3). Rows of other bundles
- * stay. A manifest that no longer reads, a checksum, a schema or a personal-data failure clears
- * what it staged and throws BundleRestageError.
+ * stay. A file the load left out as unchanged stays out (D-1135). A manifest that no longer reads, a
+ * checksum, a schema or a personal-data failure clears what it staged and throws BundleRestageError.
  */
 export async function restageForMatch(
   db: Db,
@@ -438,9 +448,10 @@ export async function restageForMatch(
     throw error;
   }
   await clearMatchStaging(db, bundleId);
+  const skipped = await skippedFilesOf(db, bundleId);
   const report = emptyStageReport();
   for (const file of FULL_FILES) {
-    if (file !== 'results' && file !== 'filings') {
+    if ((file !== 'results' && file !== 'filings') || skipped.has(file)) {
       continue;
     }
     const entry = manifest.files.find((candidate) => candidate.name === file);

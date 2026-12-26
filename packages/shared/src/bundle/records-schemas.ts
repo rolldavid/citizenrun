@@ -378,6 +378,12 @@ function inPartyOrder(tallies: readonly { party: string }[]): boolean {
 /** Where a roll call was read from: a structured source, or a body's published minutes (D-942 O-Q). */
 export const ROLL_CALL_READ_FROM = ['structured', 'minutes'] as const;
 export type RollCallReadFrom = (typeof ROLL_CALL_READ_FROM)[number];
+/**
+ * Whether individual member votes were printed by name (`named`) or worked out from a stated
+ * tally and attendance (`tally_derived`). Optional so rows from earlier revisions parse as `named`.
+ */
+export const VOTE_BASIS = ['named', 'tally_derived'] as const;
+export type VoteBasis = (typeof VOTE_BASIS)[number];
 /** The length bounds of a minutes roll call's vote sentence, in characters as Postgres counts them. */
 export const ROLL_CALL_QUOTE_MIN = 20;
 export const ROLL_CALL_QUOTE_MAX = 1200;
@@ -451,6 +457,8 @@ export const BRollCallSchema = z
       .refine((q) => !q.includes('\u0000'), 'no NUL character')
       .nullable()
       .optional(),
+    /** Whether member votes on this roll call were printed by name or worked out from a tally. */
+    vote_basis: z.enum(VOTE_BASIS).optional(),
   })
   .superRefine((r, ctx) => {
     check(ctx, ROLL_CALL_SOURCE_KEY.test(r.source_key), 'roll_calls_source_key_check');
@@ -504,6 +512,8 @@ export const BMemberVoteSchema = z
     roll_call_key: SourceKeySchema,
     person_key: PersonKeySchema,
     option: z.enum(VOTE_OPTIONS),
+    /** Whether this member vote was printed by name or worked out from a tally/attendance. */
+    vote_basis: z.enum(VOTE_BASIS).optional(),
   })
   .superRefine((v, ctx) => {
     check(

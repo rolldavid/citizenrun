@@ -279,6 +279,8 @@ function specs(c: RecordsUpsertContext): Partial<Record<RecordsBundleFileName, U
         // A row of a revision before ROLL_CALL_SOURCE_REVISION carries neither field: structured, no quote.
         fixed('read_from', sql`coalesce(${field('read_from')}, 'structured')`),
         text('source_quote'),
+        // Null for a row of a revision before VOTE_BASIS_REVISION, which reads as `named`.
+        text('vote_basis'),
       ],
       from: fromStaged(b, 'roll_calls'),
     },
@@ -289,6 +291,7 @@ function specs(c: RecordsUpsertContext): Partial<Record<RecordsBundleFileName, U
         fixed('roll_call_id', idOf('roll_calls', 'roll_call_key')),
         fixed('person_id', PERSON),
         text('option'),
+        text('vote_basis'),
       ],
       from: fromStaged(b, 'member_votes'),
     },

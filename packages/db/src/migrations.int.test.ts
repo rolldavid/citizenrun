@@ -36,6 +36,7 @@ import {
   insertForm,
   insertIssueFamily,
   insertJurisdiction,
+  insertMemberVote,
   insertMoneyPersonCycle,
   insertMoneyWinBenchmark,
   insertNotification,
@@ -50,6 +51,7 @@ import {
   insertRecordBody,
   insertRestoreCredential,
   insertResult,
+  insertRollCall,
   insertModelVersion,
   insertSuggestion,
   insertTileVersion,
@@ -4256,6 +4258,38 @@ describe('the approved facts migrations', () => {
     };
     await refused(sql`takes_office_basis = 'guessed'`, 'results_takes_office_basis_check');
     await refused(sql`takes_office_on = '2027-01-05'`, 'results_takes_office_on_check');
+  });
+
+  it('a roll call and a member vote have a nullable basis, checked on every row written from then on', async () => {
+    const db = getTestDb();
+    const { id } = await insertRollCall(db);
+    await insertMemberVote(db, { rollCall: { id, measureVersionId: null } });
+    for (const [table, key] of [
+      ['roll_calls', 'id'],
+      ['member_votes', 'roll_call_id'],
+    ] as const) {
+      expect(await columnsOf(table, ['vote_basis'])).toEqual([
+        { name: 'vote_basis', type: 'text', nullable: 'YES', default: null },
+      ]);
+      const constraint = `${table}_vote_basis_check`;
+      expect(
+        await namesOf(sql`select conname as name from pg_constraint
+          where conrelid = ${`public.${table}`}::regclass and conname = ${constraint}
+            and contype = 'c' and not convalidated`),
+      ).toEqual([constraint]);
+      const set = (value: string): Promise<unknown> =>
+        db
+          .execute(
+            sql`update ${sql.identifier(table)} set vote_basis = ${value}
+                where ${sql.identifier(key)} = ${id}::uuid`,
+          )
+          .then(
+            () => null,
+            (error: unknown) => error,
+          );
+      expect(databaseError(await set('guessed'))).toMatchObject({ code: '23514', constraint });
+      expect(await set('tally_derived')).toBeNull();
+    }
   });
 
   it('the seats of an office are known unless a row says otherwise', async () => {

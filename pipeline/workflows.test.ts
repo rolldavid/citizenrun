@@ -158,6 +158,7 @@ describe('pipeline-base.yml', () => {
         'pay',
         'finance-links',
         'wards',
+        'wards-refresh',
         'websites',
       ],
       default: 'base',
@@ -181,6 +182,7 @@ describe('pipeline-base.yml', () => {
       'registration',
       'budgets',
       'websites',
+      'wards-refresh',
       'pay',
       'finance-links-plan',
       'finance-links',
@@ -199,6 +201,7 @@ describe('pipeline-base.yml', () => {
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
       websites: [MONTHLY, 'websites', 360],
+      'wards-refresh': [MONTHLY, 'wards-refresh', 180],
       pay: [PAY_DAILY, 'pay', 180],
       'finance-links-plan': [FINANCE_DAILY, 'finance-links', 15],
       'finance-links': [FINANCE_DAILY, 'finance-links', 180],
@@ -286,14 +289,15 @@ describe('pipeline-base.yml', () => {
     expect(job(base, 'wards')['timeout-minutes']).toBeGreaterThan(100);
   });
 
-  it('the base, base-us and lean jobs have the postgres service and no other job has a service', () => {
+  it('the base, base-us, lean and wards-refresh jobs have the postgres service and no other job has a service', () => {
     const services = job(base, 'base').services;
     expect(Object.keys(services ?? {})).toEqual(['postgres']);
     expect(services?.postgres?.image).toMatch(/^postgis\/postgis:17-3\.7@sha256:[0-9a-f]{64}$/);
     expect(job(base, 'lean').services).toEqual(services);
     expect(job(base, 'base-us').services).toEqual(services);
+    expect(job(base, 'wards-refresh').services).toEqual(services);
     for (const [id, entry] of Object.entries(base.jobs)) {
-      if (id !== 'base' && id !== 'lean' && id !== 'base-us') {
+      if (id !== 'base' && id !== 'lean' && id !== 'base-us' && id !== 'wards-refresh') {
         expect(entry.services, id).toBeUndefined();
       }
     }
@@ -336,6 +340,9 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'pay')).toEqual(['pnpm run pipeline pay --state "$STATES" --fetch']);
     expect(runs(base, 'websites')).toEqual([
       'pnpm run pipeline base --state "${{ matrix.state }}" --part websites',
+    ]);
+    expect(runs(base, 'wards-refresh')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part wards',
     ]);
     expect(runs(base, 'finance-links')).toEqual([
       'pnpm run pipeline finance-reports --state "${{ matrix.state }}"',
@@ -424,7 +431,14 @@ describe('pipeline-base.yml', () => {
     const monthly = Object.entries(base.jobs)
       .filter(([, entry]) => holds(entry.if, { schedule: MONTHLY, name: 'schedule', command: '' }))
       .map(([id]) => id);
-    expect(monthly).toEqual(['plan', 'coops', 'registration', 'budgets', 'websites']);
+    expect(monthly).toEqual([
+      'plan',
+      'coops',
+      'registration',
+      'budgets',
+      'websites',
+      'wards-refresh',
+    ]);
     for (const id of ['registration', 'budgets']) {
       const entry = job(base, id);
       expect(entry.if, id).toContain(READY);
@@ -462,6 +476,9 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'websites')).toEqual([
       'pnpm run pipeline base --state "${{ matrix.state }}" --part websites',
     ]);
+    expect(runs(base, 'wards-refresh')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part wards',
+    ]);
     // The base job's settings without its PostGIS service: step 10 sums no blocks.
     expect(websites.env).toEqual(job(base, 'base').env);
     expect(websites.services).toBeUndefined();
@@ -491,6 +508,45 @@ describe('pipeline-base.yml', () => {
     expect(holds(websites.if, { schedule: '', name: 'workflow_dispatch', command: 'base' })).toBe(
       false,
     );
+  });
+
+  it('the monthly job runs ward boundary refresh', () => {
+    const wardsRefresh = job(base, 'wards-refresh');
+    expect(wardsRefresh.needs).toBe('plan');
+    expect(wardsRefresh['runs-on']).toBe('ubuntu-24.04');
+    expect(wardsRefresh.environment).toBe('staging');
+    expect(wardsRefresh['timeout-minutes']).toBe(180);
+    expect(wardsRefresh.if).toContain(READY);
+    expect(wardsRefresh.if).toContain("needs.plan.outputs.states != '[]'");
+    expect(wardsRefresh.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(runs(base, 'wards-refresh')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part wards',
+    ]);
+    expect(wardsRefresh.env).toEqual(job(base, 'base').env);
+    expect(wardsRefresh.services).toEqual(job(base, 'base').services);
+    for (const event of [
+      { schedule: MONTHLY, name: 'schedule', command: '' },
+      { schedule: '', name: 'workflow_dispatch', command: 'wards-refresh' },
+    ]) {
+      expect(holds(job(base, 'plan').if, event)).toBe(true);
+      expect(holds(wardsRefresh.if, event)).toBe(true);
+      expect(holds(job(base, 'base').if, event)).toBe(false);
+    }
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'wards-refresh' };
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) => holds(entry.if, dispatch))
+        .map(([id]) => id),
+    ).toEqual(['plan', 'wards-refresh']);
+    for (const cron of [YEARLY, DAILY, PAY_DAILY, FINANCE_DAILY]) {
+      expect(holds(wardsRefresh.if, { schedule: cron, name: 'schedule', command: '' }), cron).toBe(
+        false,
+      );
+    }
   });
 
   it('the pay cron runs the pay job and no other, and the pay job runs on nothing else', () => {
