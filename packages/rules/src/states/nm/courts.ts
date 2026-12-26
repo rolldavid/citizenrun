@@ -782,6 +782,10 @@ function filingTracks(
 
 // --- certification ---
 
+const COUNTY_CERTIFICATE = code(
+  '1-13-13(C)',
+  'On the thirty-first day after any primary or general election, the secretary of state shall issue to those candidates entitled by law election certificates, or certificate of nomination in the case of the primary election, to all county officers, magistrates and to members of the legislature elected from districts wholly within the county.',
+);
 const STATE_CANVASS = code(
   '1-13-15(A)',
   'The state canvassing board shall meet in the state capitol on the third Tuesday after each statewide election and proceed to approve the report of the canvass and declare the results of the election or nomination of each candidate voted upon by the entire state and by the voters of more than one county.',
@@ -789,8 +793,10 @@ const STATE_CANVASS = code(
 
 /**
  * The state canvassing board declares the result of an office voted on by the whole state or by
- * more than one county on the third Tuesday after the election (§ 1-13-15(A)); an office of one
- * county is declared by its county canvassing board, on no fixed day (D-322).
+ * more than one county on the third Tuesday after the election (§ 1-13-15(A)); the Secretary of
+ * State issues certificates to county officers and magistrates on the thirty-first day after any
+ * primary or general election (§ 1-13-13(C)). Single-county district courts and the metropolitan
+ * court are declared by their county canvassing board, on no fixed day (D-322).
  */
 function certificationDate(office: OfficeRef, contestRef: ContestRef): Computed<IsoDate> | null {
   // A municipal judge's result is the county canvassing board's (D-322): no fixed day.
@@ -798,6 +804,12 @@ function certificationDate(office: OfficeRef, contestRef: ContestRef): Computed<
     return null;
   }
   const court = courtOf(office);
+  if (court === 'magistrate' || court === 'county_office') {
+    if (contestRef.kind !== 'primary' && contestRef.kind !== 'general') {
+      return null;
+    }
+    return { value: addDays(contestRef.date, 31), citation: COUNTY_CERTIFICATE };
+  }
   const statewideOrMultiCounty =
     court === 'appellate' ||
     (court === 'district' && !ONE_COUNTY_DISTRICTS.has(office.templateKey));
