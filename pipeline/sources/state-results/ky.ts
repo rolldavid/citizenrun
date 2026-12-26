@@ -469,7 +469,7 @@ function extractDateFromSnippet(snippet: string): string | null {
 export function extractKyRecapDate(sampleText: string): string | null {
   if (RECAP_GENERAL_MARKER.test(sampleText)) {
     const afterMarker =
-      /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[:,\s]*(?:(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)[,\s]+)?([^\n]{4,60})/iu.exec(
+      /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[:,\s]*(?:(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)[,\s]+)?([\s\S]{4,160})/iu.exec(
         sampleText,
       )?.[1];
     return afterMarker === undefined ? null : extractDateFromSnippet(afterMarker);
@@ -568,7 +568,12 @@ function pickTotalFromStats(
   if (nums.length === 0) return null;
   if (nums.length === 1) return nums[0] ?? null;
   // Percentages right after the first number (`<total> 52.3% <ed> <abs>`) signal total-first.
-  if (stats.length >= 2 && VOTE_NUMBER.test(stats[0] ?? '') && RECAP_PCT.test(stats[1] ?? '')) {
+  if (
+    stats.length >= 2 &&
+    VOTE_NUMBER.test(stats[0] ?? '') &&
+    RECAP_PCT.test(stats[1] ?? '') &&
+    stats.filter((t) => RECAP_PCT.test(t)).length === 1
+  ) {
     return nums[0] ?? null;
   }
   // When 3+ whole numbers appear without percentages, check whether the first or last equals the
@@ -894,7 +899,13 @@ function createKyRecapParser(
         continue;
       }
 
-      if (RECAP_SKIP_LINE.test(line) || RECAP_COUNTY_ONLY_LINE.test(line)) {
+      if (
+        /\d[\d,]* of \d[\d,]* (?:registered voters )?= |\d[\d,]* ballots cast$|^Your filtered search found no results/u.test(
+          line,
+        ) ||
+        RECAP_SKIP_LINE.test(line) ||
+        RECAP_COUNTY_ONLY_LINE.test(line)
+      ) {
         state.pendingHeadingLines = [];
         continue;
       }

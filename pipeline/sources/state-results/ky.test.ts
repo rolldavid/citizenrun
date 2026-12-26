@@ -1267,4 +1267,418 @@ describe('ky-sbe-results', () => {
       ),
     ).toEqual({ official: false, tallies: [] });
   });
+
+  it('parses an Adair County official recap sheet with multi-line date, per-mode percentages, and turnout lines into 14 county winners', async () => {
+    const electionDate = '2026-11-03';
+    const adairSheetLines: readonly (readonly string[])[] = [
+      [
+        'COMMONWEALTH OF KENTUCKY',
+        'OFFICIAL RECAPITULATION SHEET',
+        'GENERAL ELECTION HELD ON',
+        'ADAIR COUNTY, KENTUCKY',
+        'TUESDAY, NOVEMBER 3, 2026',
+        '6,420 of 13,210 registered voters = 48.60%',
+        '12 of 12 = 100.00%',
+        '6,420 ballots cast',
+        'COUNTY JUDGE/EXECUTIVE (Vote for 1)',
+        'Absentee % Early % Election Day % Total %',
+        'Judge Runnerup DEM 320 58.18% 640 41.03% 1,190 28.00% 2,150 33.81%',
+        'Judge Winner REP 230 41.82% 920 58.97% 3,060 72.00% 4,210 66.19%',
+        'Total Votes Cast 550 100.00% 1,560 100.00% 4,250 100.00% 6,360 100.00%',
+        'Adair County 6,420 ballots cast',
+        'COUNTY CLERK (Vote for 1)',
+        'Clerk Runnerup DEM 310 55.36% 620 40.00% 1,270 30.24% 2,200 34.87%',
+        'Clerk Winner REP 250 44.64% 930 60.00% 2,930 69.76% 4,110 65.13%',
+        'Total Votes Cast 560 100.00% 1,550 100.00% 4,200 100.00% 6,310 100.00%',
+        'COUNTY ATTORNEY (Vote for 1)',
+        'Attorney Winner REP 480 100.00% 1,410 100.00% 3,890 100.00% 5,780 100.00%',
+        'SHERIFF (Vote for 1)',
+        '12 of 12 = 100.00%',
+        'Sheriff Runnerup DEM 290 52.73% 580 38.67% 1,230 28.94% 2,100 33.33%',
+        'Sheriff Winner REP 260 47.27% 920 61.33% 3,020 71.06% 4,200 66.67%',
+        'JAILER (Vote for 1)',
+        'Jailer Winner REP 470 100.00% 1,390 100.00% 3,820 100.00% 5,680 100.00%',
+        'CORONER (Vote for 1)',
+        'Coroner Winner REP 460 100.00% 1,380 100.00% 3,790 100.00% 5,630 100.00%',
+        'PROPERTY VALUATION ADMINISTRATOR (Vote for 1)',
+        'PVA Runnerup DEM 305 55.45% 600 39.47% 1,245 29.71% 2,150 34.35%',
+        'PVA Winner REP 245 44.55% 920 60.53% 2,945 70.29% 4,110 65.65%',
+      ],
+      [
+        'MAGISTRATE DISTRICT 1 (Vote for 1)',
+        '752 of 1,580 registered voters = 47.59%',
+        '752 ballots cast',
+        'Magistrate One Runnerup DEM 55 55.00% 95 38.00% 110 27.50% 260 34.67%',
+        'Magistrate One Winner REP 45 45.00% 155 62.00% 290 72.50% 490 65.33%',
+        'MAGISTRATE DISTRICT 2 (Vote for 1)',
+        'Magistrate Two Winner REP 90 100.00% 210 100.00% 480 100.00% 780 100.00%',
+        'MAGISTRATE DISTRICT 3 (Vote for 1)',
+        'Magistrate Three Runnerup DEM 62 56.36% 110 40.74% 128 29.09% 300 36.59%',
+        'Magistrate Three Winner REP 48 43.64% 160 59.26% 312 70.91% 520 63.41%',
+        'MAGISTRATE DISTRICT 4 (Vote for 1)',
+        'Magistrate Four Winner REP 85 100.00% 205 100.00% 495 100.00% 785 100.00%',
+        'MAGISTRATE DISTRICT 5 (Vote for 1)',
+        'Magistrate Five Winner REP 88 100.00% 198 100.00% 474 100.00% 760 100.00%',
+        'MAGISTRATE DISTRICT 6 (Vote for 1)',
+        'Magistrate Six Runnerup DEM 58 53.70% 102 38.93% 140 31.11% 300 36.59%',
+        'Magistrate Six Winner REP 50 46.30% 160 61.07% 310 68.89% 520 63.41%',
+        'MAGISTRATE DISTRICT 7 (Vote for 1)',
+        'Magistrate Seven Winner REP 92 100.00% 215 100.00% 513 100.00% 820 100.00%',
+      ],
+    ];
+
+    expect(extractKyRecapDate(adairSheetLines[0]?.join('\n') ?? '')).toBe(electionDate);
+
+    const parsed = parseKyRecapLines(adairSheetLines, { date: electionDate, county: 'Adair' });
+    expect(parsed.official).toBe(true);
+    expect(parsed.tallies).toHaveLength(14);
+    expect(
+      parsed.tallies.every((t) =>
+        t.candidates.every((c) => !/ballots cast|registered voters|of \d+ =/iu.test(c.name)),
+      ),
+    ).toBe(true);
+
+    const adairPdf = await syntheticKyPdf(
+      adairSheetLines.map((page) => page.map((text, idx) => ({ x: 36, y: 580 - idx * 14, text }))),
+    );
+    const bucket = createMemoryBucket();
+    const key = exportKey(SOURCE, electionDate, '2026-11-25', 'recap-adair.pdf');
+    const written = await bucket.putBytes(key, adairPdf, 'application/pdf');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Adair.pdf',
+        fetched_at: '2026-11-25T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const adairOffices = [
+      {
+        slug: 'ky-adair-county-judge-executive',
+        title: 'Adair County Judge/Executive',
+        officeTypeId: 'county-executive',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-adair-county-clerk',
+        title: 'Adair County Clerk',
+        officeTypeId: 'county-clerk',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-adair-county-attorney',
+        title: 'Adair County Attorney',
+        officeTypeId: 'district-attorney',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-adair-county-sheriff',
+        title: 'Adair County Sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-adair-county-jailer',
+        title: 'Adair County Jailer',
+        officeTypeId: 'county-row-other',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-adair-county-coroner',
+        title: 'Adair County Coroner',
+        officeTypeId: 'county-row-other',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-adair-county-pva',
+        title: 'Adair County Property Valuation Administrator',
+        officeTypeId: 'county-assessor',
+        jurisdictionKey: 'census:21001',
+        districtKey: 'census:21001',
+        seats: 1,
+        placeholder: false,
+      },
+      ...[1, 2, 3, 4, 5, 6, 7].map((d) => ({
+        slug: `ky-adair-county-magistrate-${String(d)}`,
+        title: `Adair County Magistrate, District ${String(d)}`,
+        officeTypeId: 'county-commission',
+        jurisdictionKey: 'census:21001',
+        districtKey: `parent_fallback:census:21001:district-${String(d)}`,
+        seats: 1,
+        placeholder: false,
+      })),
+    ] as const;
+
+    const parseContext: ParseContext = {
+      state: 'KY',
+      today: '2026-12-10',
+      checkedAt: '2026-12-10T00:00:00Z',
+      jurisdictions: [
+        { key: 'census:21001', kind: 'county', name: 'Adair County', parentKey: 'state:KY' },
+      ],
+      districts: [],
+      offices: adairOffices,
+      elections: adairOffices.map((o) => ({
+        key: `${o.slug}|${electionDate}|general|`,
+        officeSlug: o.slug,
+        date: electionDate,
+        kind: 'general' as const,
+        party: null,
+      })),
+      tracks: [],
+      officeholders: [],
+    };
+    const certificationByElectionKey = new Map(
+      parseContext.elections.map((e) => [e.key, '2026-11-20'] as const),
+    );
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'fixture-run',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const ctx = createRunContext({
+      env,
+      now: new Date('2026-12-10T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captureLogger().log,
+    });
+
+    const result = await runStateResults(ctx, 'KY', {
+      parseContext,
+      inventory: {
+        rules: [],
+        units: [
+          {
+            key: 'census:21001',
+            kind: 'county',
+            name: 'Adair County',
+            folded: 'adair county',
+            active: true,
+            countyGeoids: ['21001'],
+          },
+        ],
+        offices: [],
+      },
+      certificationByElectionKey,
+    });
+
+    expect(result.rows).toHaveLength(14);
+    const winnersByOffice = new Map(
+      result.rows.map((r) => [
+        r.office_key,
+        {
+          winner: r.candidates?.find((c) => c.winner)?.name ?? null,
+          votes: r.winner_votes,
+        },
+      ]),
+    );
+    expect([...winnersByOffice.entries()].sort(([a], [b]) => a.localeCompare(b))).toEqual([
+      ['ky-adair-county-attorney', { winner: 'Attorney Winner', votes: 5780 }],
+      ['ky-adair-county-clerk', { winner: 'Clerk Winner', votes: 4110 }],
+      ['ky-adair-county-coroner', { winner: 'Coroner Winner', votes: 5630 }],
+      ['ky-adair-county-jailer', { winner: 'Jailer Winner', votes: 5680 }],
+      ['ky-adair-county-judge-executive', { winner: 'Judge Winner', votes: 4210 }],
+      ['ky-adair-county-magistrate-1', { winner: 'Magistrate One Winner', votes: 490 }],
+      ['ky-adair-county-magistrate-2', { winner: 'Magistrate Two Winner', votes: 780 }],
+      ['ky-adair-county-magistrate-3', { winner: 'Magistrate Three Winner', votes: 520 }],
+      ['ky-adair-county-magistrate-4', { winner: 'Magistrate Four Winner', votes: 785 }],
+      ['ky-adair-county-magistrate-5', { winner: 'Magistrate Five Winner', votes: 760 }],
+      ['ky-adair-county-magistrate-6', { winner: 'Magistrate Six Winner', votes: 520 }],
+      ['ky-adair-county-magistrate-7', { winner: 'Magistrate Seven Winner', votes: 820 }],
+      ['ky-adair-county-pva', { winner: 'PVA Winner', votes: 4110 }],
+      ['ky-adair-county-sheriff', { winner: 'Sheriff Winner', votes: 4200 }],
+    ]);
+  });
+
+  it('ignores filtered-search no-results banners so Campbell County produces no winner for coroner', async () => {
+    const electionDate = '2026-11-03';
+    const campbellLines: readonly (readonly string[])[] = [
+      [
+        'COMMONWEALTH OF KENTUCKY',
+        'OFFICIAL RECAPITULATION SHEET',
+        'GENERAL ELECTION HELD ON',
+        'CAMPBELL COUNTY, KENTUCKY',
+        'TUESDAY, NOVEMBER 3, 2026',
+        '41250 of 72100 registered voters = 57.21%',
+        '41250 ballots cast',
+        'COUNTY CLERK (Vote for 1)',
+        'Absentee % Early % Election Day % Total %',
+        'Campbell Clerk Runnerup DEM 2,100 56.76% 4,900 44.55% 9,800 37.69% 16,800 41.28%',
+        'Campbell Clerk Winner REP 1,600 43.24% 6,100 55.45% 16,200 62.31% 23,900 58.72%',
+        'Total Votes Cast 3,700 100.00% 11,000 100.00% 26,000 100.00% 40,700 100.00%',
+        'CORONER (Vote for 1)',
+        'Your filtered search found no results. 1',
+        'Your filtered search found no results.',
+        'Total Votes Cast 0 0.00%',
+        'SHERIFF (Vote for 1)',
+        'Campbell Sheriff Winner REP 2,800 100.00% 8,900 100.00% 21,400 100.00% 33,100 100.00%',
+      ],
+    ];
+
+    const parsed = parseKyRecapLines(campbellLines, { date: electionDate, county: 'Campbell' });
+    expect(parsed.official).toBe(true);
+    expect(parsed.tallies.find((t) => /coroner/iu.test(t.contestName))).toBeUndefined();
+    expect(
+      parsed.tallies.every((t) =>
+        t.candidates.every((c) => !/filtered search found no results/iu.test(c.name)),
+      ),
+    ).toBe(true);
+
+    const campbellPdf = await syntheticKyPdf(
+      campbellLines.map((page) => page.map((text, idx) => ({ x: 36, y: 580 - idx * 14, text }))),
+    );
+    const bucket = createMemoryBucket();
+    const key = exportKey(SOURCE, electionDate, '2026-11-25', 'recap-campbell.pdf');
+    const written = await bucket.putBytes(key, campbellPdf, 'application/pdf');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Campbell.pdf',
+        fetched_at: '2026-11-25T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const campbellOffices = [
+      {
+        slug: 'ky-campbell-county-clerk',
+        title: 'Campbell County Clerk',
+        officeTypeId: 'county-clerk',
+        jurisdictionKey: 'census:21037',
+        districtKey: 'census:21037',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-campbell-county-coroner',
+        title: 'Campbell County Coroner',
+        officeTypeId: 'county-row-other',
+        jurisdictionKey: 'census:21037',
+        districtKey: 'census:21037',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-campbell-county-sheriff',
+        title: 'Campbell County Sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKey: 'census:21037',
+        districtKey: 'census:21037',
+        seats: 1,
+        placeholder: false,
+      },
+    ] as const;
+
+    const parseContext: ParseContext = {
+      state: 'KY',
+      today: '2026-12-10',
+      checkedAt: '2026-12-10T00:00:00Z',
+      jurisdictions: [
+        { key: 'census:21037', kind: 'county', name: 'Campbell County', parentKey: 'state:KY' },
+      ],
+      districts: [],
+      offices: campbellOffices,
+      elections: campbellOffices.map((o) => ({
+        key: `${o.slug}|${electionDate}|general|`,
+        officeSlug: o.slug,
+        date: electionDate,
+        kind: 'general' as const,
+        party: null,
+      })),
+      tracks: [],
+      officeholders: [],
+    };
+    const certificationByElectionKey = new Map(
+      parseContext.elections.map((e) => [e.key, '2026-11-20'] as const),
+    );
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'fixture-run',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const ctx = createRunContext({
+      env,
+      now: new Date('2026-12-10T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captureLogger().log,
+    });
+
+    const result = await runStateResults(ctx, 'KY', {
+      parseContext,
+      inventory: {
+        rules: [],
+        units: [
+          {
+            key: 'census:21037',
+            kind: 'county',
+            name: 'Campbell County',
+            folded: 'campbell county',
+            active: true,
+            countyGeoids: ['21037'],
+          },
+        ],
+        offices: [],
+      },
+      certificationByElectionKey,
+    });
+
+    expect(result.rows.find((r) => r.office_key === 'ky-campbell-county-coroner')).toBeUndefined();
+    expect(
+      result.rows.map((r) => [r.office_key, r.candidates?.find((c) => c.winner)?.name]).sort(),
+    ).toEqual([
+      ['ky-campbell-county-clerk', 'Campbell Clerk Winner'],
+      ['ky-campbell-county-sheriff', 'Campbell Sheriff Winner'],
+    ]);
+  });
 });

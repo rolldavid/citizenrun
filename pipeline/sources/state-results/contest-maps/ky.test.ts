@@ -281,6 +281,33 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ky-jefferson-attorney',
+    title: 'Jefferson County Attorney',
+    jurisdictionKey: 'census:210100',
+    districtKey: 'tiger:county:21111',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-fayette-clerk',
+    title: 'Fayette County Clerk',
+    jurisdictionKey: 'census:210101',
+    districtKey: 'tiger:county:21067',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-fayette-attorney',
+    title: 'Fayette County Attorney',
+    jurisdictionKey: 'census:210101',
+    districtKey: 'tiger:county:21067',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'ky-lou-mayor',
     title: 'Louisville/Jefferson County metro government Mayor',
     jurisdictionKey: 'census:210100',
@@ -472,6 +499,18 @@ describe('KY results contest map', () => {
     ).toBe('ky-kenton-pva');
     expect(resolveOffice(row('Kenton County Jailer'), PARSE)).toBe('ky-kenton-jailer');
     expect(resolveOffice(row('Jefferson County Clerk'), PARSE)).toBe('ky-jefferson-clerk');
+    expect(resolveOffice(row('COUNTY CLERK', { jurisdiction_text: 'Jefferson' }), PARSE)).toBe(
+      'ky-jefferson-clerk',
+    );
+    expect(
+      resolveOffice(row('COUNTY ATTORNEY', { jurisdiction_text: 'Jefferson County' }), PARSE),
+    ).toBe('ky-jefferson-attorney');
+    expect(resolveOffice(row('COUNTY CLERK', { jurisdiction_text: 'Fayette' }), PARSE)).toBe(
+      'ky-fayette-clerk',
+    );
+    expect(
+      resolveOffice(row('COUNTY ATTORNEY', { jurisdiction_text: 'Fayette County' }), PARSE),
+    ).toBe('ky-fayette-attorney');
     expect(resolveOffice(row('Louisville Mayor'), PARSE)).toBe('ky-lou-mayor');
     expect(resolveOffice(row('Louisville Metro Council, District 5'), PARSE)).toBe(
       'ky-lou-council-5',

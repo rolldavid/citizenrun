@@ -597,7 +597,7 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
       const named = m.groups?.['county'] ?? '';
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (role === undefined) return null;
-      const base = countyBase(named !== '' ? named : (row.jurisdiction_text ?? ''));
+      const base = countyBase(named) || countyBase(row.jurisdiction_text ?? '');
       if (base === 'jefferson' || base === 'fayette') {
         const wantedMetro = `${base} county ${role.suffix}`;
         const metro = pickOne(
