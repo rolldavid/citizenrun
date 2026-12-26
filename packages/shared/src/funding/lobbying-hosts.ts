@@ -1,6 +1,8 @@
 // The official hosts of each state's lobbying filings: where a state lobbying row's link may lead.
 // A list of its own, apart from the hosts of the state's campaign money (`money_scopes`): another
 // agency often keeps the lobbying filings, and a state can have them with no campaign money loaded.
+// Maine's is the reporting site its Ethics Commission names as its own (www.maine.gov/ethics); the
+// host that only serves that site's data files is left out, because a reader cannot read a file.
 import { hostMatches } from '../record/source-hosts.ts';
 import type { HostPattern } from '../record/source-hosts.ts';
 import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts';
@@ -19,7 +21,7 @@ export const STATE_LOBBYING_HOSTS: Readonly<Record<string, readonly HostPattern[
   KS: ['kpdc.kansas.gov'],
   KY: ['klec.ky.gov'],
   MD: ['lobby-ethics.maryland.gov', 'opendata.maryland.gov'],
-  ME: ['api.mainelobbying.com'],
+  ME: ['mainelobbying.com'],
   MI: ['www.michigan.gov'],
   MN: ['cfb.mn.gov'],
   MT: ['lobbyist-ext.mt.gov'],

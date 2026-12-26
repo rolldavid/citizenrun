@@ -37,7 +37,7 @@ const URLS: Readonly<Record<string, string>> = {
   WA: 'https://data.wa.gov/resource/zz-fixture.json',
   // Ohio and Maine have no campaign money scope, so no answer of theirs can be asked for by scope.
   OH: 'https://www2.jlec-olig.state.oh.us/olac/zz-fixture',
-  ME: 'https://api.mainelobbying.com/zz-fixture',
+  ME: 'https://mainelobbying.com/zz-fixture',
 };
 const SPELLING_MARKER = 'ZQXLOBBYISTMARKER';
 const LINE_KEYS = [

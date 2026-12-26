@@ -205,7 +205,7 @@
   topics_matched_on: null
   official_hosts: [mi-boe.entellitrak.com, www.michigan.gov]
   totals_as_filed: false
-  state_site_url: https://mi-boe.entellitrak.com/etk-mi-boe-prod/page.request.do?page=gov.mi.boe.component.cfrexport.page.cfrexportresults&pageSize=100&pageNumber=1&sortDirection=DESC&sortBy=year&type=
+  state_site_url: https://www.michigan.gov/sos/elections/disclosure/cfr
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://www.michigan.gov/sos/elections/disclosure/cfr
   statewide: true
@@ -371,7 +371,7 @@
   topics_matched_on: null
   official_hosts: [www.dallasopendata.com, dallascityhall.com]
   totals_as_filed: false
-  state_site_url: https://www.dallasopendata.com/resource/ndxz-gccx.json
+  state_site_url: https://www.dallasopendata.com/Services/Campaign-Finance/ndxz-gccx
   itemisation_threshold_cents: 11000
   itemisation_rule_url: https://citysecretary2.dallascityhall.com/
   local:

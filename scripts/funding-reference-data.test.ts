@@ -137,6 +137,19 @@ describe("the states' campaign money sites", () => {
     }
   });
 
+  it("every place's site is a page to read, never an export or a data file, on an official host", () => {
+    const FILE = /\.(?:json|csv|tsv|xml|zip|xlsx?|geojson)(?:$|[?#])|\/resource\/|\/api\/|export/iu;
+    const sites = [
+      ...Object.entries(STATE_MONEY_SITES),
+      ...stateScopes.map((s) => [s.scope, s.state_site_url ?? ''] as const),
+    ];
+    expect(sites.filter(([, url]) => url === '' || FILE.test(url))).toEqual([]);
+    for (const { scope, state_site_url, official_hosts } of stateScopes) {
+      const host = parseSafeUrl(state_site_url ?? '', SOURCE_URL_MAX)?.url.split('/')[2] ?? '';
+      expect([scope, hostMatches(host, official_hosts ?? [])]).toEqual([scope, true]);
+    }
+  });
+
   it('a state held back by a decision is one of the states', () => {
     for (const state of STATE_MONEY_NOT_SHOWN) {
       expect(Object.keys(STATE_MONEY_SITES)).toContain(state);

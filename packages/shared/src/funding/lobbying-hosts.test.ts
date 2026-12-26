@@ -30,6 +30,9 @@ describe("the official hosts of a state's lobbying filings", () => {
     expect(lobbyingLinkAllowed('WA', 'https://data.wa.gov.example.org/a')).toBe(false);
     expect(lobbyingLinkAllowed('WA', 'http://data.wa.gov/a')).toBe(false);
     expect(lobbyingLinkAllowed('WA', 'not a link')).toBe(false);
+    // Maine's reporting site opens; the host of its data files does not.
+    expect(lobbyingLinkAllowed('ME', 'https://mainelobbying.com/a')).toBe(true);
+    expect(lobbyingLinkAllowed('ME', 'https://api.mainelobbying.com/a/csv')).toBe(false);
     expect(lobbyingLinkAllowed('ZZ', 'https://data.wa.gov/a')).toBe(false);
     expect(lobbyingLinkAllowed('constructor', 'https://data.wa.gov/a')).toBe(false);
   });

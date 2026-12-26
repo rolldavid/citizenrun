@@ -28,7 +28,7 @@ export const STATE_MONEY_SITES: Readonly<Record<string, string>> = {
   MA: 'https://www.ocpf.us/Reports/SearchItems',
   MD: 'https://campaignfinance.maryland.gov/',
   ME: 'https://www.maine.gov/ethics/',
-  MI: 'https://mi-boe.entellitrak.com/etk-mi-boe-prod/page.request.do?page=gov.mi.boe.component.cfrexport.page.cfrexportresults&pageSize=100&pageNumber=1&sortDirection=DESC&sortBy=year&type=',
+  MI: 'https://www.michigan.gov/sos/elections/disclosure/cfr',
   MN: 'https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/',
   MO: 'https://mec.mo.gov/',
   MS: 'https://www.sos.ms.gov/elections-voting/campaign-finance',
