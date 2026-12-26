@@ -375,7 +375,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'jurisdiction.facts',
     'collected',
-    ['JurisdictionRef#name', 'JurisdictionRef#kind', 'JurisdictionRef#state'],
+    [
+      'JurisdictionRef#name',
+      'JurisdictionRef#kind',
+      'PersonDetail#seats[].jurisdictionKind',
+      'JurisdictionRef#state',
+    ],
     {
       owner: 'pipeline/s01-base',
       grain: 'jurisdiction',
@@ -1428,6 +1433,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'A declaration, a committee registration and ballot status are three different events.',
     },
   ),
+  entry('candidacy.result-on-file', 'derived', ['PersonCandidacyView#resultOnFile'], {
+    ...RESULT,
+    grain: 'candidacy',
+    upstream: ['results.election_date', 'results.kind', 'results.party'],
+    freshness: 'results',
+    missing: 'always_present',
+    note: 'Whether the results the office lists hold this contest; it says nothing of who won.',
+  }),
   entry('candidacy.links', 'collected', ['CampaignLinkView#**'], {
     ...CANDIDACY,
     upstream: ['filings:campaign_links'],
