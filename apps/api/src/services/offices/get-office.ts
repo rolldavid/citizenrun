@@ -47,7 +47,12 @@ import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
-import { buildOfficeDetail, holderNameProof, officeholderFieldMeta } from './office-detail.ts';
+import {
+  buildOfficeDetail,
+  holderNameProof,
+  officeholderFieldMeta,
+  seatsWithHolderNotKnown,
+} from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
@@ -79,6 +84,11 @@ type DetailRead = OfficeDetailRow & {
   districtPopulationMeta: unknown;
   jurisdictionPopulation: number | null;
   jurisdictionPopulationMeta: unknown;
+  /**
+   * Another office in force of the same type and government that is not an office of one person: the
+   * two may fill the seats of one body (D-1140).
+   */
+  sharesBody: boolean;
 };
 
 /**
@@ -122,7 +132,12 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                d.population as "districtPopulation",
                d.field_meta -> 'population' as "districtPopulationMeta",
                j.population as "jurisdictionPopulation",
-               j.field_meta -> 'population' as "jurisdictionPopulationMeta"
+               j.field_meta -> 'population' as "jurisdictionPopulationMeta",
+               exists (select 1 from offices sib
+                       where sib.jurisdiction_id = o.jurisdiction_id
+                         and sib.office_type_id = o.office_type_id
+                         and sib.id <> o.id and sib.retired_at is null
+                         and (sib.seats <> 1 or sib.body_size is distinct from 1)) as "sharesBody"
         from offices o
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -293,9 +308,9 @@ type HolderRow = {
 
 /**
  * Current officeholders, roster directors included (D-316) and those still in their term first
- * (D-1114), the party of each holder, and how many seats have a last holder whose term ended too
- * long ago to name them (D-1111). For an office whose government ended these are its last holders,
- * each until that day: a holding said to have begun after it is not one of them.
+ * (D-1114), the party of each holder, and how many last holders are left out because their term
+ * ended too long ago to name them (D-1111). For an office whose government ended these are its last
+ * holders, each until that day: a holding said to have begun after it is not one of them.
  */
 async function readOfficeholders(
   db: Db,
@@ -303,7 +318,7 @@ async function readOfficeholders(
 ): Promise<{
   officeholders: OfficeholderInput[];
   parties: Array<string | null>;
-  notKnown: number;
+  termLongOver: number;
 }> {
   const today = officeTodaySql(sql`j.timezone`, input.now);
   const ended = endedTermSql('oh', today);
@@ -379,7 +394,7 @@ async function readOfficeholders(
   return {
     officeholders,
     parties: rows.map((row) => row.party),
-    notKnown: read.length - rows.length,
+    termLongOver: read.length - rows.length,
   };
 }
 
@@ -669,7 +684,13 @@ export async function loadOfficeDetail(
       electorContests: electorContests.get(officeId) ?? [],
       officeholders: holders.officeholders,
       holderParties: holders.parties,
-      holdersNotKnown: holders.notKnown,
+      holdersNotKnown: seatsWithHolderNotKnown({
+        office: summary,
+        sharesBody: row.sharesBody,
+        vacancies: entry.row.vacantSeatsUpNext,
+        holders: new Set(holders.officeholders.map(({ person }) => person.id)).size,
+        termLongOver: holders.termLongOver,
+      }),
       incomingWinners,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,

@@ -1151,10 +1151,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry('holder.not-known', 'derived', ['OfficeDetail#holdersNotKnown'], {
     owner: 'api/offices',
     grain: 'office',
-    upstream: ['officeholders.term_ended_on', 'jurisdictions.timezone'],
+    upstream: [
+      'offices.seats',
+      'offices.seats_known',
+      'offices.body_size',
+      'offices.vacant_seats_up_next',
+      'officeholders.term_ended_on',
+      'jurisdictions.timezone',
+    ],
     missing: 'always_present',
     dimensions: ['holder'],
-    note: 'Seats whose last holder is no longer named: the term ended and no successor is on file.',
+    note: 'Seats less holders less stated vacancies where the office is a whole body of known size; else the seats whose last holder is no longer named.',
   }),
   entry(
     'holder.cash',

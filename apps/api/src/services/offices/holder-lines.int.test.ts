@@ -4,6 +4,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertResult,
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema, PersonDetailSchema } from '@citizenrun/shared';
 import type { OfficeDetail, PersonDetail } from '@citizenrun/shared';
@@ -11,8 +12,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 
-// The proof of a holder's name (D-1140), from the stored rows to the answers and the public
-// pages. Every name, address and number is invented.
+// The proof of a holder's name and the seats nobody is known to hold (D-1140), from the stored rows
+// to the answers and the public pages. Every name, address and number is invented.
 
 const NOW = '2027-01-05T17:00:00.000Z';
 const ROSTER = 'https://alder.example.test/council';
@@ -109,5 +110,66 @@ describe("the proof of a holder's name", () => {
     const left = await council(await city(), { seats: 1 });
     const slug = await hold(left.id, { until: '2026-01-05', fieldMeta: { person: NAME_META } });
     expect((await personAt(slug)).seats[0]).toMatchObject({ current: false, nameProof: null });
+  });
+});
+
+describe('the seats nobody is known to hold', () => {
+  it('a council of seven with four names, one vacancy a source states: two', async () => {
+    const office = await council(await city(), { seats: 7, bodySize: 7 });
+    for (let each = 0; each < 4; each += 1) {
+      await hold(office.id);
+    }
+    expect((await officeAt(office.id)).holdersNotKnown).toBe(3);
+    const stated = await council(await city(), {
+      seats: 7,
+      bodySize: 7,
+      seatsUpNext: 3,
+      vacantSeatsUpNext: 1,
+    });
+    for (let each = 0; each < 4; each += 1) {
+      await hold(stated.id);
+    }
+    expect((await officeAt(stated.id)).holdersNotKnown).toBe(2);
+    expect(await text(`/office/${stated.slug}`)).toContain('2 seats not known yet');
+  });
+
+  it('a council split by ward, or one of unknown size, counts no seat nobody is on file for', async () => {
+    const place = await city();
+    const ward = await council(place, { seats: 1 });
+    const atLarge = await council(place, { seats: 2 });
+    expect((await officeAt(ward.id)).holdersNotKnown).toBe(0);
+    expect((await officeAt(atLarge.id)).holdersNotKnown).toBe(0);
+    const part = await council(await city(), { seats: 2, bodySize: 7 });
+    expect((await officeAt(part.id)).holdersNotKnown).toBe(0);
+    const unsized = await council(await city(), { seats: 1, seatsKnown: false, bodySize: 7 });
+    expect((await officeAt(unsized.id)).holdersNotKnown).toBe(0);
+  });
+
+  it('another office of one person, or a retired one, splits no body', async () => {
+    const place = await city();
+    const board = await council(place, { seats: 3, bodySize: 3 });
+    await council(place, { seats: 1, bodySize: 1 });
+    await council(place, { seats: 1, retiredAt: new Date('2026-01-01T00:00:00.000Z') });
+    await hold(board.id);
+    expect((await officeAt(board.id)).holdersNotKnown).toBe(2);
+  });
+
+  it('a winner who does not sit yet is named and is no holder', async () => {
+    const office = await council(await city(), { seats: 3, bodySize: 3 });
+    await hold(office.id);
+    await insertResult(testApp.deps.db, {
+      officeId: office.id,
+      electionDate: '2026-11-03',
+      certified: true,
+      candidates: [{ name: 'Fern Okafor', party: null, votes: 900, winner: true }],
+      sourceUrl: ROSTER,
+      checkedAt: new Date('2026-12-30T12:00:00.000Z'),
+      takesOfficeOn: '2027-02-01',
+      takesOfficeBasis: 'cited_term_start',
+    });
+    const read = await officeAt(office.id);
+    expect(read.incomingWinners?.names).toEqual(['Fern Okafor']);
+    expect(read.officeholders).toHaveLength(1);
+    expect(read.holdersNotKnown).toBe(2);
   });
 });

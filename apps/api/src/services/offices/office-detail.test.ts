@@ -22,12 +22,14 @@ import {
   holderNameProof,
   officeholderFieldMeta,
   partyLabelInOffice,
+  seatsWithHolderNotKnown,
 } from './office-detail.ts';
 import type {
   OfficeDetailInput,
   OfficeDetailRow,
   OfficeholderInput,
   OfficeRankRow,
+  SeatsNotKnownInput,
 } from './office-detail.ts';
 import type { WinPathRow } from './win-path.ts';
 
@@ -1364,5 +1366,63 @@ describe('buildOfficeDetail rank inputs', () => {
       retentionOnly: null,
     });
     expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+  });
+});
+
+describe('seatsWithHolderNotKnown', () => {
+  const BOARD: SeatsNotKnownInput = {
+    office: { placeholder: false, seats: 7, seatsKnown: true, bodySize: 7, endedOn: null },
+    sharesBody: false,
+    vacancies: null,
+    holders: 4,
+    termLongOver: 0,
+  };
+  const count = (
+    office: Partial<SeatsNotKnownInput['office']>,
+    over: Partial<SeatsNotKnownInput> = {},
+  ) => seatsWithHolderNotKnown({ ...BOARD, ...over, office: { ...BOARD.office, ...office } });
+
+  it('a whole body of known size: seats less holders less known vacancies', () => {
+    expect(count({})).toBe(3);
+    expect(count({}, { vacancies: 1 })).toBe(2);
+    expect(count({}, { vacancies: 0 })).toBe(3);
+    expect(count({}, { holders: 7 })).toBe(0);
+    expect(count({}, { holders: 0 })).toBe(7);
+    // The office states its seats, and no source the size of a body beside them.
+    expect(count({ bodySize: null })).toBe(3);
+  });
+
+  it('is never below zero', () => {
+    expect(count({}, { holders: 9 })).toBe(0);
+    expect(count({}, { holders: 6, vacancies: 3 })).toBe(0);
+  });
+
+  it('a holder no longer named is counted once, as a seat with nobody listed', () => {
+    expect(count({}, { termLongOver: 2 })).toBe(3);
+    // One seat with a last holder long gone and a successor who sits.
+    expect(count({ seats: 1, bodySize: 1 }, { holders: 1, termLongOver: 1 })).toBe(0);
+  });
+
+  it('a size nobody knows, and a placeholder, count only the holders no longer named', () => {
+    expect(count({ seatsKnown: false, seats: 1, bodySize: null }, { holders: 0 })).toBe(0);
+    expect(count({ seatsKnown: false, seats: 1, bodySize: 7 }, { termLongOver: 2 })).toBe(2);
+    expect(count({ placeholder: true }, { holders: 0 })).toBe(0);
+  });
+
+  it('a body whose seats are split over several offices is not counted by any of them', () => {
+    expect(count({ seats: 1, bodySize: 7 }, { holders: 0 })).toBe(0);
+    expect(count({ seats: 2, bodySize: 7 }, { holders: 0, termLongOver: 1 })).toBe(1);
+    expect(count({ seats: 2, bodySize: 2 }, { holders: 0, sharesBody: true })).toBe(0);
+    expect(count({ seats: 1, bodySize: null }, { holders: 0, sharesBody: true })).toBe(0);
+  });
+
+  it('an office of one person is a body of its own beside others of its type', () => {
+    expect(count({ seats: 1, bodySize: 1 }, { holders: 0, sharesBody: true })).toBe(1);
+    expect(count({ seats: 1, bodySize: null }, { holders: 0 })).toBe(1);
+    expect(count({ seats: 1, bodySize: 1 }, { holders: 0, vacancies: 1 })).toBe(0);
+  });
+
+  it('nothing is looked for once the government has ended', () => {
+    expect(count({ endedOn: '2026-12-31' }, { holders: 0, termLongOver: 2 })).toBe(0);
   });
 });

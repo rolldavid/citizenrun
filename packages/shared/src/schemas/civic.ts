@@ -1497,7 +1497,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       trackRecord: TrackRecordSchema,
     }),
   ),
-  /** The seats whose last holder's term ended more than 90 days ago with no successor on file: who holds them is not known (D-1111). */
+  /**
+   * How many seats have a holder nobody can name. Where the office is the whole body and its size is
+   * known: its seats less the holders listed and the vacancies a source states (D-1140). Else the
+   * seats whose last holder's term ended more than 90 days ago with no successor on file (D-1111).
+   */
   holdersNotKnown: z.number().int().min(0),
   /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,

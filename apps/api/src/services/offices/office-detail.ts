@@ -145,7 +145,7 @@ export type OfficeDetailInput = {
   officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
-  /** The seats whose holder is not known, their last holder's term having ended too long ago (D-1111). */
+  /** How many seats have a holder nobody can name (seatsWithHolderNotKnown). */
   holdersNotKnown: number;
   /** loadIncomingWinners' answer for the office (D-1134). */
   incomingWinners: OfficeDetail['incomingWinners'];
@@ -401,6 +401,41 @@ export function holderNameProof(
           },
     invalid,
   };
+}
+
+/** What decides how many of an office's seats have a holder nobody can name. */
+export type SeatsNotKnownInput = {
+  office: Pick<OfficeSummary, 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'>;
+  /** Another office may fill seats of the same body: a holder of this one may be on file there. */
+  sharesBody: boolean;
+  /** The vacancies a source states (`offices.vacant_seats_up_next`); null when none does. */
+  vacancies: number | null;
+  /** The different people listed as holding the office. */
+  holders: number;
+  /** The holders no longer listed: their term ended too long ago (D-1111). */
+  termLongOver: number;
+};
+
+/**
+ * How many seats have a holder nobody can name (D-1140): the seats less the holders listed and the
+ * vacancies a source states, never below 0. It is counted only where the office is the whole body
+ * and its size is known; elsewhere a seat with nobody on file proves nothing, and only the seats
+ * whose last holder's term ended too long ago count (D-1111). Whoever is elected and does not sit
+ * yet is no holder. 0 once the government has ended.
+ */
+export function seatsWithHolderNotKnown(input: SeatsNotKnownInput): number {
+  const { office } = input;
+  if (office.endedOn !== null) {
+    return 0;
+  }
+  // An office of one person is a body of its own, whatever stands beside it.
+  const wholeBody =
+    (office.bodySize ?? office.seats) === office.seats &&
+    (office.bodySize === 1 || !input.sharesBody);
+  if (office.placeholder || !office.seatsKnown || !wholeBody) {
+    return input.termLongOver;
+  }
+  return Math.max(0, office.seats - input.holders - (input.vacancies ?? 0));
 }
 
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */
