@@ -874,8 +874,9 @@ export const moneyPersonCycles = pgTable(
     noReportReason: text('no_report_reason'),
     noReportThresholdCents: bigint('no_report_threshold_cents', { mode: 'number' }),
     noReportUrl: text('no_report_url'),
-    // The campaign's own spending, loans paid back to the candidate, and what it held and owed on one
-    // day, as filed: null is not given, zero is a filed zero, and cash may be below zero.
+    // The campaign's own spending less the money moved to its own other committees, loans paid back to
+    // the candidate, and what it held and owed on one day, as filed: null is not given, zero is a filed
+    // zero, and cash may be below zero.
     totalSpentCents: bigint('total_spent_cents', { mode: 'number' }),
     candidateLoansRepaidCents: bigint('candidate_loans_repaid_cents', { mode: 'number' }),
     cashOnHandCents: bigint('cash_on_hand_cents', { mode: 'number' }),
@@ -884,7 +885,7 @@ export const moneyPersonCycles = pgTable(
     /** The first day the figures cover; `through` is the last. */
     coveredFrom: date('covered_from', { mode: 'string' }),
     // The named gifts by the giver's place, set together, from 100 gifts and from five donors behind
-    // every part that holds money (INV-75).
+    // every part that holds money, the givers with no state on file being one (INV-75).
     placeBaseCents: bigint('place_base_cents', { mode: 'number' }),
     homeStateCents: bigint('home_state_cents', { mode: 'number' }),
     homeDistrictCents: bigint('home_district_cents', { mode: 'number' }),
@@ -1584,6 +1585,7 @@ export const moneyReports = pgTable(
     coverageThrough: date('coverage_through', { mode: 'string' }).notNull(),
     filedOn: date('filed_on', { mode: 'string' }),
     receiptsCents: bigint('receipts_cents', { mode: 'number' }),
+    /** All money paid out, as filed: transfers to the campaign's own other committees included. */
     spentCents: bigint('spent_cents', { mode: 'number' }),
     /** Cash and debts on the last day covered. */
     cashOnHandCents: bigint('cash_on_hand_cents', { mode: 'number' }),
@@ -1649,6 +1651,7 @@ export const moneySeatCycles = pgTable(
     fecCandidateId: text('fec_candidate_id'),
     stateFilerId: text('state_filer_id'),
     totalReceiptsCents: bigint('total_receipts_cents', { mode: 'number' }),
+    /** Less the money moved to the campaign's own other committees, as on a person cycle. */
     totalSpentCents: bigint('total_spent_cents', { mode: 'number' }),
     through: date('through', { mode: 'string' }),
     sourceUrl: text('source_url').notNull(),

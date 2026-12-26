@@ -55,12 +55,17 @@ const ALWAYS_READ = [
   'record_report_resolutions',
 ] as const satisfies readonly MoneyKindFileName[];
 
-/** Their rows wait while a person key is not known yet, so the same file can give more rows later. */
+/**
+ * Their rows wait while a person key is not known yet, their own or that of their filer's links, so the
+ * same file can give more rows later. The receipts and the reports wait too and are read with the links,
+ * the payees with their lines.
+ */
 const WAITING_FILES = [
   'finance_filer_links',
   'money_person_cycles',
   'state_lobbying_rows',
   'money_category_breakdowns',
+  'money_spending_lines',
   'money_seat_cycles',
 ] as const satisfies readonly MoneyKindFileName[];
 

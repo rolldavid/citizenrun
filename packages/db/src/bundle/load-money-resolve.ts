@@ -124,8 +124,24 @@ export const RECEIPT_FILERS = sql`
     ('state_filer:' || (r.data ->> 'state_filer_id'))) as k(filer)`;
 
 /**
- * Deletes from staging the rows of PERSON_KEY_FILES whose person key is pending, and every staged receipt that has a matching staged link and whose matching links are
- * all pending (found before the links are deleted). Returns how many rows were skipped.
+ * Whether a staged finance link `l` is of a person's own campaign, which money_gate_18 asks of each
+ * spending line and report: a federal `P` or `A` committee link of kind campaign, or a state filer link.
+ */
+export const OWN_CAMPAIGN_LINK = sql`(
+  (l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'scope' = 'federal'
+     and l.data ->> 'link_kind' = 'campaign' and l.data ->> 'fec_designation' in ('P', 'A'))
+  or (l.data ->> 'filer_kind' = 'state_filer' and l.data ->> 'scope' <> 'federal'))`;
+
+/** The filer's own id in a staged finance link, spending line or report. */
+export const OWN_FILER_ID = (row: SQL): SQL =>
+  sql`coalesce(${row}.data ->> 'fec_committee_id', ${row}.data ->> 'state_filer_id')`;
+
+/**
+ * Deletes from staging the rows of PERSON_KEY_FILES whose person key is pending; every staged receipt
+ * that has a matching staged link and whose matching links are all pending; and every spending line,
+ * with its payees, and every report whose filer has an own-campaign link in the period, all of them
+ * pending. A row with no such link stays, for the gates to refuse. The links are read before they are
+ * deleted. Returns how many rows were skipped.
  */
 export async function skipPendingRows(
   db: Db | Tx,
@@ -137,6 +153,20 @@ export async function skipPendingRows(
   }
   const keys = sql.param([...pending]);
   return inCheck(db, async (tx) => {
+    const skip = async (file: MoneyKindFileName, set: string): Promise<number> => {
+      const [row] = await tx.execute<{ n: number }>(
+        sql`with gone as (
+              delete from staging.money_records_rows r
+              using ${sql.identifier(set)} x
+              where r.bundle_id = ${bundleId}::uuid and r.file = ${file} and r.part = ''
+                and r.line = x.line
+              returning 1
+            )
+            select count(*)::int as n from gone`,
+        'objects',
+      );
+      return row?.n ?? 0;
+    };
     // `kept`: a link of the filer names a person who is not pending.
     await makeSet(
       tx,
@@ -156,17 +186,34 @@ export async function skipPendingRows(
           group by r.line
           having not bool_or(f.kept)`,
     );
-    const [receipts] = await tx.execute<{ n: number }>(
-      sql`with gone as (
-            delete from staging.money_records_rows r
-            using skip_receipts x
-            where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts' and r.part = ''
-              and r.line = x.line
-            returning 1
-          )
-          select count(*)::int as n from gone`,
-      'objects',
+    await makeSet(
+      tx,
+      'skip_own_filers',
+      sql`select l.data ->> 'scope' as scope, (l.data ->> 'cycle')::int as cycle,
+                 ${OWN_FILER_ID(sql`l`)} as filer
+          from ${staged(bundleId, 'finance_filer_links')} l
+          where ${OWN_CAMPAIGN_LINK}
+          group by 1, 2, 3
+          having not coalesce(bool_or((l.data ->> 'person_key') <> all(${keys}::text[])), false)`,
     );
+    const ofOwnFilers = (file: 'money_spending_lines' | 'money_reports'): SQL =>
+      sql`select r.line, r.source_key from ${staged(bundleId, file)} r
+          join skip_own_filers f
+            on f.filer = ${OWN_FILER_ID(sql`r`)} and f.scope = r.data ->> 'scope'
+               and f.cycle = (r.data ->> 'cycle')::int`;
+    await makeSet(tx, 'skip_spending', ofOwnFilers('money_spending_lines'));
+    await makeSet(tx, 'skip_reports', ofOwnFilers('money_reports'));
+    await makeSet(
+      tx,
+      'skip_payees',
+      sql`select p.line from ${staged(bundleId, 'money_spending_payees')} p
+          join skip_spending l on l.source_key = p.data ->> 'line_source_key'`,
+    );
+    const campaigns =
+      (await skip('money_receipts', 'skip_receipts')) +
+      (await skip('money_spending_payees', 'skip_payees')) +
+      (await skip('money_spending_lines', 'skip_spending')) +
+      (await skip('money_reports', 'skip_reports'));
     const [people] = await tx.execute<{ n: number }>(
       sql`with gone as (
             delete from staging.money_records_rows s
@@ -178,7 +225,7 @@ export async function skipPendingRows(
           select count(*)::int as n from gone`,
       'objects',
     );
-    return (receipts?.n ?? 0) + (people?.n ?? 0);
+    return campaigns + (people?.n ?? 0);
   });
 }
 

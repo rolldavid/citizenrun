@@ -17,7 +17,9 @@ import {
   FIXTURE_CAMPAIGN,
   FIXTURE_CHECKED_AT,
   baseMoneyRows,
+  campaignLink,
   personCycle,
+  spendingRows,
 } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureOptions, MoneyFixtureRows } from './__fixtures__/money/build.ts';
 import {
@@ -67,7 +69,15 @@ const PLACE = {
   place_gift_count: 140,
   place_min_donors: 6,
 };
-const FIGURES = { ...CAMPAIGN, ...PLACE };
+/** The gift figures the place shares are a part of: six gifts have no state on file. */
+const GIFTS = {
+  gift_donor_count: 90,
+  gift_count: 146,
+  gift_cents: 905_000,
+  gift_median_cents: 5_000,
+  gift_through: '2026-03-31',
+};
+const FIGURES = { ...CAMPAIGN, ...GIFTS, ...PLACE };
 const COMMITTEE_URL = `https://www.fec.gov/data/committee/${FIXTURE_CAMPAIGN}/?cycle=2026`;
 
 function report(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -268,6 +278,65 @@ describe('a money bundle of CAMPAIGN_FIGURES_REVISION', () => {
     const rows = withCampaign();
     Object.assign(rows.money_person_cycles?.[0] ?? {}, { place_min_donors: 4 });
     await refused(rows, 'schema_valid');
+  });
+
+  it('place shares that leave one gift without a state never load', async () => {
+    const rows = withCampaign();
+    Object.assign(rows.money_person_cycles?.[0] ?? {}, { gift_count: 141 });
+    await refused(rows, 'schema_valid');
+  });
+
+  it('the reports and spending of a campaign whose one filing is not known yet are skipped and counted', async () => {
+    const other = 'C99999899';
+    const spending = spendingRows(world);
+    const ofOther = (list: readonly Record<string, unknown>[]): Record<string, unknown>[] =>
+      list.map(
+        (row) =>
+          JSON.parse(JSON.stringify(row).replaceAll(FIXTURE_CAMPAIGN, other)) as Record<
+            string,
+            unknown
+          >,
+      );
+    const lines = ofOther(spending.money_spending_lines);
+    const payees = ofOther(spending.money_spending_payees);
+    const rows = (...links: Record<string, unknown>[]): MoneyFixtureRows => {
+      const base = withCampaign();
+      return {
+        ...base,
+        finance_filer_links: [...(base.finance_filer_links ?? []), ...links],
+        money_reports: [report(), ...ofOther([report()])],
+        money_spending_lines: [...spending.money_spending_lines, ...lines],
+        money_spending_payees: [...spending.money_spending_payees, ...payees],
+      };
+    };
+    const link = campaignLink('filing:zz-fixture-later', other, 2026);
+    const result = await load(rows(link));
+    expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([]);
+    expect(result.status).toBe('loaded');
+    // The link itself, its report, its lines and their payees; the other campaign's rows load.
+    expect(result.stats.pending_filings).toBe(2 + lines.length + payees.length);
+    expect((await rowsOf('money_reports')).map((row) => row.fec_committee_id)).toEqual([
+      FIXTURE_CAMPAIGN,
+    ]);
+    expect(await rowsOf('money_spending_lines')).toHaveLength(spending.money_spending_lines.length);
+    expect(await rowsOf('money_spending_payees')).toHaveLength(
+      spending.money_spending_payees.length,
+    );
+
+    // No link at all, or only a pending one that is not of an own campaign: still refused, though
+    // another filing is pending.
+    const elsewhere = campaignLink('filing:zz-fixture-later', 'C99999898', 2026);
+    const joint = campaignLink('filing:zz-fixture-later', other, 2026, {
+      fec_designation: 'J',
+      link_kind: 'jfc',
+      campaign_group: null,
+    });
+    for (const links of [[elsewhere], [elsewhere, joint]]) {
+      const detail = await refused(rows(...links), 'money_gate_18');
+      expect(detail).toContain(
+        `fec:2026:${other}:report:2026-01-01:2026-03-31: no own campaign link`,
+      );
+    }
   });
 
   it('a report of a filer with no link, and an address off the money hosts, fail money_gate_18', async () => {

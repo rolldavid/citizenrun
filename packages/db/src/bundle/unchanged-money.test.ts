@@ -37,6 +37,24 @@ describe('moneyFilesToRead', () => {
     expect(read('donor_categories')).toContain('money_category_breakdowns');
   });
 
+  it('reads the reports with the links and scopes, and the campaigns of a seat with the scopes', () => {
+    expect(read('money_reports')).toEqual([
+      'finance_filer_links',
+      'issue_money_lists',
+      'money_reports',
+      'money_scopes',
+    ]);
+    expect(read('money_seat_cycles')).toEqual([
+      'issue_money_lists',
+      'money_scopes',
+      'money_seat_cycles',
+    ]);
+    expect(read('finance_filer_links')).toContain('money_reports');
+    expect(read('money_scopes')).toEqual(
+      expect.arrayContaining(['money_reports', 'money_seat_cycles']),
+    );
+  });
+
   it('whatever changed, no file read is judged by one that is left out, nor one left out by a changed one', () => {
     for (const file of MONEY_KIND_FILES) {
       const files = new Set(read(file));

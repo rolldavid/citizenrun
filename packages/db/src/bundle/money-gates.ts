@@ -36,6 +36,8 @@ import { MONEY_FAILURES_KEPT, MONEY_TOPICS_REVISION, failureDetail } from './loa
 import type { GateFailure } from './load-money-stage.ts';
 import {
   LINK_FILER,
+  OWN_CAMPAIGN_LINK,
+  OWN_FILER_ID,
   RECEIPT_FILERS,
   firstFailures,
   personArrays,
@@ -492,7 +494,22 @@ export async function moneyGate06(c: MoneyGateContext): Promise<MoneyGateResult>
 const GIFT_FIGURES = sql`num_nonnulls(p.data ->> 'gift_donor_count', p.data ->> 'gift_count',
   p.data ->> 'gift_cents', p.data ->> 'gift_median_cents', p.data ->> 'gift_through')`;
 
-/** money_gate_07: nothing rests on fewer than five individuals, a person cycle's gift figures and place shares included, and a small group links only to the committee's FEC page. */
+/**
+ * Whether the place shares of a staged person cycle rest on enough gifts and people, and so does what is
+ * left of its gift figures without them: the gifts of givers with no state on file. Null, so not true,
+ * when a figure it needs is missing.
+ */
+const PLACE_FITS = sql`(
+  (p.data ->> 'place_min_donors')::numeric >= ${PLACE_DONOR_FLOOR}::int
+  and (p.data ->> 'place_gift_count')::numeric >= ${PLACE_GIFT_FLOOR}::int
+  and (p.data ->> 'place_min_donors')::numeric <= (p.data ->> 'gift_donor_count')::numeric
+  and case when p.data ->> 'gift_count' = p.data ->> 'place_gift_count'
+        then p.data ->> 'gift_cents' = p.data ->> 'place_base_cents'
+        else (p.data ->> 'gift_count')::numeric - (p.data ->> 'place_gift_count')::numeric
+               >= (p.data ->> 'place_min_donors')::numeric
+             and (p.data ->> 'gift_cents')::numeric > (p.data ->> 'place_base_cents')::numeric end)`;
+
+/** money_gate_07: nothing rests on fewer than five individuals, a person cycle's gift figures, place shares and the difference of the two included, and a small group links only to the committee's FEC page. */
 export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult> {
   const query = sql`
     select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
@@ -514,10 +531,10 @@ export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult>
        or (p.data ->> 'gift_count')::numeric < (p.data ->> 'gift_donor_count')::numeric
        or (p.data ->> 'gift_cents')::numeric <= 0
        or (p.data ->> 'gift_median_cents')::numeric <= 0
-       or ((p.data ->> 'place_base_cents' is not null or p.data ->> 'home_state_cents' is not null
-            or p.data ->> 'home_district_cents' is not null or p.data ->> 'district_unsure_cents' is not null)
-           and (coalesce((p.data ->> 'place_min_donors')::numeric, 0) < ${PLACE_DONOR_FLOOR}::int
-                or coalesce((p.data ->> 'place_gift_count')::numeric, 0) < ${PLACE_GIFT_FLOOR}::int))
+       or (num_nonnulls(p.data ->> 'place_base_cents', p.data ->> 'home_state_cents',
+                        p.data ->> 'home_district_cents', p.data ->> 'district_unsure_cents',
+                        p.data ->> 'place_gift_count', p.data ->> 'place_min_donors') > 0
+           and ${PLACE_FITS} is not true)
     union all
     select 'money_filers', f.line from ${rows(c, 'money_filers')} f
     where (f.data ->> 'receipts_individual_contributors')::numeric < 5
@@ -1286,13 +1303,10 @@ async function stagedOwnFilers(c: MoneyGateContext): Promise<Set<string>> {
     person: string;
   }>(
     sql`select l.data ->> 'scope' as scope, (l.data ->> 'cycle')::int as cycle,
-               coalesce(l.data ->> 'fec_committee_id', l.data ->> 'state_filer_id') as filer,
+               ${OWN_FILER_ID(sql`l`)} as filer,
                l.data ->> 'person_key' as person
         from ${rows(c, 'finance_filer_links')} l
-        where (l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'scope' = 'federal'
-               and l.data ->> 'link_kind' = 'campaign'
-               and l.data ->> 'fec_designation' in ('P', 'A'))
-           or (l.data ->> 'filer_kind' = 'state_filer' and l.data ->> 'scope' <> 'federal')`,
+        where ${OWN_CAMPAIGN_LINK}`,
     'objects',
   );
   const out = new Set<string>();

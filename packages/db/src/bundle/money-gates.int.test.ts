@@ -1249,6 +1249,56 @@ describe('gate rules the row schemas also enforce, on rows staged directly', () 
       await expectGate(moneyGate07, 'money_person_cycles', { ...good, ...bad }, good);
     }
   });
+
+  it('money_gate_07: place shares of too few gifts or people, the gifts without a state included', async () => {
+    const place = {
+      place_base_cents: 900_000,
+      home_state_cents: 500_000,
+      home_district_cents: 200_000,
+      district_unsure_cents: 0,
+      place_gift_count: 100,
+      place_min_donors: 5,
+    };
+    const good = personCycle('fixture:people:direct', 2026, {
+      gift_donor_count: 60,
+      gift_count: 105,
+      gift_cents: 905_000,
+      gift_median_cents: 5_000,
+      gift_through: '2026-03-31',
+      ...place,
+    });
+    const without = (figures: Record<string, unknown>) =>
+      Object.fromEntries(Object.keys(figures).map((field) => [field, null]));
+    for (const bad of [
+      { place_min_donors: 4 },
+      { place_min_donors: null },
+      { place_gift_count: 99 },
+      { place_gift_count: null },
+      { ...without(place), home_district_cents: 200_000 },
+      { ...without(place), place_min_donors: 5 },
+      // One to four gifts left without a state, and five that are said to be of six people.
+      { gift_count: 101 },
+      { gift_count: 104 },
+      { place_min_donors: 6 },
+      // Amounts that do not fit the counts, and more placed gifts than gifts.
+      { gift_count: 100 },
+      { gift_cents: 900_000 },
+      { gift_count: 99 },
+      { gift_donor_count: 5, place_min_donors: 6, gift_count: 106 },
+      {
+        gift_donor_count: null,
+        gift_count: null,
+        gift_cents: null,
+        gift_median_cents: null,
+        gift_through: null,
+      },
+    ]) {
+      await expectGate(moneyGate07, 'money_person_cycles', { ...good, ...bad }, good);
+    }
+    // Every gift has a state.
+    const all = { ...good, gift_count: 100, gift_cents: 900_000 };
+    await expectGate(moneyGate07, 'money_person_cycles', { ...all, gift_count: 101 }, all);
+  });
 });
 
 describe('the law behind an itemisation threshold (D-1117)', () => {

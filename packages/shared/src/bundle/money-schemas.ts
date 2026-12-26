@@ -983,7 +983,10 @@ export const GIFT_DONOR_FLOOR = 5;
 
 /** The least number of named gifts the place shares of a person cycle rest on. */
 export const PLACE_GIFT_FLOOR = 100;
-/** The least number of different donors behind every part of the place shares that holds money (INV-75). */
+/**
+ * The least number of different donors behind every part of the place shares that holds money, the
+ * givers with no state on file being a part too (INV-75).
+ */
 export const PLACE_DONOR_FLOOR = 5;
 
 /** Why no campaign report is on file for a person in a period (D-1110). */
@@ -996,6 +999,28 @@ export const NO_REPORT_REASONS = [
 export type NoReportReason = (typeof NO_REPORT_REASONS)[number];
 /** The reasons that rest on an amount, so no_report_threshold_cents is set. */
 const THRESHOLD_REASONS: readonly NoReportReason[] = ['declared_under', 'none_on_file'];
+
+/**
+ * Whether what is left of the gift figures without the place shares, the gifts of givers with no state
+ * on file, can rest on the number of people place_min_donors states: every giver gave at least one gift.
+ * Without the gift figures it cannot be told, so it does not fit.
+ */
+function placeRestFits(p: {
+  gift_donor_count?: number | null | undefined;
+  gift_count?: number | null | undefined;
+  gift_cents?: number | null | undefined;
+  place_gift_count?: number | null | undefined;
+  place_base_cents?: number | null | undefined;
+  place_min_donors?: number | null | undefined;
+}): boolean {
+  const donors = p.place_min_donors ?? 0;
+  const gifts = (p.gift_count ?? 0) - (p.place_gift_count ?? 0);
+  const cents = (p.gift_cents ?? 0) - (p.place_base_cents ?? 0);
+  return (
+    donors <= (p.gift_donor_count ?? 0) &&
+    (gifts === 0 ? cents === 0 : gifts >= donors && cents > 0)
+  );
+}
 
 export const BMoneyPersonCycleSchema = z
   .strictObject({
@@ -1052,8 +1077,9 @@ export const BMoneyPersonCycleSchema = z
     no_report_threshold_cents: PositiveCentsSchema.nullable().optional(),
     no_report_url: SafeUrlSchema.nullable().optional(),
     // From CAMPAIGN_FIGURES_REVISION, each absent in an earlier bundle, which loads it as null. A null
-    // is not given by the source; a filed zero is 0. Spending is without money moved to the campaign's
-    // own other committees. Cash is as filed, so it may be below zero, and stands with its day.
+    // is not given by the source; a filed zero is 0. total_spent_cents is the period's spending less the
+    // money moved to the campaign's own other committees, so it is not the sum of the spent_cents of
+    // B-money_reports. Cash is as filed, so it may be below zero, and stands with its day.
     total_spent_cents: NonNegCentsSchema.nullable().optional(),
     candidate_loans_repaid_cents: NonNegCentsSchema.nullable().optional(),
     cash_on_hand_cents: CentsSchema.nullable().optional(),
@@ -1062,7 +1088,9 @@ export const BMoneyPersonCycleSchema = z
     covered_from: IsoDateSchema.nullable().optional(), // the first day the figures cover; `through` is the last
     // The named gifts whose giver's state is filed: all of them, those from the campaign's own state and,
     // of those, the ones from its own district and the ones whose district cannot be told (both null
-    // where the district is not looked at). Set together, from PLACE_GIFT_FLOOR gifts.
+    // where the district is not looked at). Set together, from PLACE_GIFT_FLOOR gifts, and only beside
+    // the gift figures, of which they are a part: what is left of those is from givers with no state on
+    // file, one more part that place_min_donors counts.
     place_base_cents: PositiveCentsSchema.nullable().optional(),
     home_state_cents: NonNegCentsSchema.nullable().optional(),
     home_district_cents: NonNegCentsSchema.nullable().optional(),
@@ -1194,6 +1222,11 @@ export const BMoneyPersonCycleSchema = z
             (district === null) === (unsure === null) &&
             (district ?? 0) + (unsure ?? 0) <= (p.home_state_cents ?? 0),
       'money_person_cycles_place_check',
+    );
+    check(
+      ctx,
+      place.some((figure) => figure === null) || placeRestFits(p),
+      'the gifts with no state on file must be none, or from no fewer people than place_min_donors',
     );
     const reason = p.no_report_reason ?? null;
     const threshold = p.no_report_threshold_cents ?? null;
@@ -1735,7 +1768,8 @@ export function moneyReportKey(p: {
 /**
  * B-money_reports (T-money_reports): what one report of a person's own campaign says, one row per
  * filer and days covered, from its newest version. The amounts are of those days alone, as filed, so
- * one may be below zero; null is not given by the source, and a filed zero is 0.
+ * one may be below zero; null is not given by the source, and a filed zero is 0. spent_cents is the
+ * report's own total of money paid out, transfers to the campaign's own other committees included.
  */
 export const BMoneyReportSchema = z
   .strictObject({
@@ -1797,8 +1831,9 @@ export function seatCycleKey(p: {
 /**
  * B-money_seat_cycles (T-money_seat_cycles): what a campaign for a seat raised and spent in the period
  * of a decided election, for the campaign of each winner and of the runner-up. The votes are the
- * result's. `person_key` is null for a campaign whose person is not in the data. No rank of people
- * (L-49): `finish` is the result of one election.
+ * result's. total_spent_cents means what it means on a person cycle: less the money moved to the
+ * campaign's own other committees. `person_key` is null for a campaign whose person is not in the data.
+ * No rank of people (L-49): `finish` is the result of one election.
  */
 export const BMoneySeatCycleSchema = z
   .strictObject({

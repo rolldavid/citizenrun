@@ -26,6 +26,7 @@ import {
   FIXTURE_CHECKED_AT,
   FIXTURE_GIVER,
   TOTALS_AGREE,
+  campaignLink,
   spendingRows,
   topicBundle,
   topicChecks,
@@ -495,6 +496,60 @@ describe('what waits is read again', () => {
     expect(next.stats.counts.state_lobbying_rows?.inserted).toBe(1);
     expect(leftOut(await loaded(rows))).toContain('state_lobbying_rows');
   });
+
+  it('the campaign of a seat whose person was not known', { timeout: TIMEOUT }, async () => {
+    const filingKey = 'ZZ|fixture-src|2026-11-03|fixture office|Fixture Person';
+    const rows = everyFile();
+    rows.money_seat_cycles = rows.money_seat_cycles.map((row) => ({
+      ...row,
+      person_key: `filing:${filingKey}`,
+    }));
+    expect((await loaded(rows)).stats.pending_filings).toBe(1);
+    await insertCandidacyFiling(db, { filingKey });
+    const next = await loaded(rows);
+    expect(next.stats.pending_filings).toBe(0);
+    expect(next.stats.counts.money_seat_cycles?.inserted).toBe(1);
+    expect(leftOut(await loaded(rows))).toContain('money_seat_cycles');
+  });
+
+  it(
+    'the spending, its payees and the reports of a campaign whose person was not known',
+    { timeout: TIMEOUT },
+    async () => {
+      const filingKey = 'ZZ|fixture-src|2026-11-03|fixture office|Fixture Person';
+      const other = 'C99999830';
+      const rows = everyFile();
+      // The campaign's rows again, for a committee linked to that person alone.
+      const ofOther = (list: Record<string, unknown>[]): Record<string, unknown>[] =>
+        list.map(
+          (row) =>
+            JSON.parse(JSON.stringify(row).replaceAll(FIXTURE_CAMPAIGN, other)) as Record<
+              string,
+              unknown
+            >,
+        );
+      rows.finance_filer_links.push(campaignLink(`filing:${filingKey}`, other, 2026));
+      const campaign = {
+        money_spending_lines: ofOther(rows.money_spending_lines),
+        money_spending_payees: ofOther(rows.money_spending_payees),
+        money_reports: ofOther(rows.money_reports),
+      };
+      rows.money_spending_lines.push(...campaign.money_spending_lines);
+      rows.money_spending_payees.push(...campaign.money_spending_payees);
+      rows.money_reports.push(...campaign.money_reports);
+      const waiting = Object.values(campaign).flat().length;
+      expect((await loaded(rows)).stats.pending_filings).toBe(waiting + 1);
+
+      await insertCandidacyFiling(db, { filingKey });
+      const next = await loaded(rows);
+      expect(next.stats.pending_filings).toBe(0);
+      for (const [file, waited] of Object.entries(campaign)) {
+        expect(waited.length, file).toBeGreaterThan(0);
+        expect(next.stats.counts[file]?.inserted, file).toBe(waited.length);
+      }
+      expect(leftOut(await loaded(rows))).toEqual(expect.arrayContaining(Object.keys(campaign)));
+    },
+  );
 
   it('the coverage a race held back', { timeout: TIMEOUT }, async () => {
     const coverage = async (): Promise<string | undefined> => {

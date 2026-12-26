@@ -2691,6 +2691,15 @@ const PLACE = {
   place_gift_count: 100,
   place_min_donors: 5,
 };
+/** The gift figures the place shares are a part of: no gift is left without a state. */
+const PLACED_GIFTS = {
+  gift_donor_count: 60,
+  gift_count: 100,
+  gift_cents: 1_000_000,
+  gift_median_cents: 5_000,
+  gift_through: '2026-06-30',
+};
+const PLACED = { ...PLACED_GIFTS, ...PLACE };
 const REPORT = {
   source_key: 'fec:2026:C99999903:report:2026-04-01:2026-06-30',
   scope: 'federal',
@@ -2732,7 +2741,7 @@ describe('the campaign figures of a period (CAMPAIGN_FIGURES_REVISION)', () => {
     for (const row of [PERSON_CYCLE, STATE_PERSON_CYCLE]) {
       expect(messages(BMoneyPersonCycleSchema, row)).toEqual([]);
       expect(
-        messages(BMoneyPersonCycleSchema, { ...row, ...CAMPAIGN, ...PLACE, covered_from: null }),
+        messages(BMoneyPersonCycleSchema, { ...row, ...CAMPAIGN, ...PLACED, covered_from: null }),
       ).toEqual([]);
     }
   });
@@ -2770,17 +2779,17 @@ describe('the campaign figures of a period (CAMPAIGN_FIGURES_REVISION)', () => {
     [
       'money_person_cycles_place_check',
       BMoneyPersonCycleSchema,
-      { ...PERSON_CYCLE, ...PLACE, home_state_cents: 1_000_001 },
+      { ...PERSON_CYCLE, ...PLACED, home_state_cents: 1_000_001 },
     ],
     [
       'money_person_cycles_place_check',
       BMoneyPersonCycleSchema,
-      { ...PERSON_CYCLE, ...PLACE, home_district_cents: 500_001 },
+      { ...PERSON_CYCLE, ...PLACED, home_district_cents: 500_001 },
     ],
     [
       'money_person_cycles_place_check',
       BMoneyPersonCycleSchema,
-      { ...PERSON_CYCLE, ...PLACE, district_unsure_cents: null },
+      { ...PERSON_CYCLE, ...PLACED, district_unsure_cents: null },
     ],
     [
       'money_person_cycles_place_check',
@@ -2790,18 +2799,47 @@ describe('the campaign figures of a period (CAMPAIGN_FIGURES_REVISION)', () => {
     [
       'money_person_cycles_place_check',
       BMoneyPersonCycleSchema,
-      { ...PERSON_CYCLE, ...PLACE, place_min_donors: null },
+      { ...PERSON_CYCLE, ...PLACED, place_min_donors: null },
     ],
   ]);
 
   it('the place shares rest on 100 gifts and on five donors in every part', () => {
-    const few = { ...PLACE, home_district_cents: null, district_unsure_cents: null };
+    const few = { ...PLACED, home_district_cents: null, district_unsure_cents: null };
     expect(messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...few })).toEqual([]);
+    // Six gifts without a state from six people, so only the floors refuse the changes.
+    const good = {
+      ...PERSON_CYCLE,
+      ...PLACED,
+      gift_count: 106,
+      gift_cents: 1_030_000,
+    };
+    expect(messages(BMoneyPersonCycleSchema, good)).toEqual([]);
     for (const change of [{ place_gift_count: 99 }, { place_min_donors: 4 }]) {
-      expect(
-        BMoneyPersonCycleSchema.safeParse({ ...PERSON_CYCLE, ...PLACE, ...change }).success,
-      ).toBe(false);
+      expect(BMoneyPersonCycleSchema.safeParse({ ...good, ...change }).success).toBe(false);
     }
+  });
+
+  it('the gifts left without a state are none, or from five people or more', () => {
+    const REST =
+      'the gifts with no state on file must be none, or from no fewer people than place_min_donors';
+    const read = (change: Record<string, unknown>) =>
+      messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...PLACED, ...change });
+    expect(read({ gift_count: 105, gift_cents: 1_005_000 })).toEqual([]);
+    for (const gift_count of [101, 104]) {
+      expect(read({ gift_count, gift_cents: 1_005_000 }), String(gift_count)).toEqual([REST]);
+    }
+    // Five gifts cannot be of the six people the fewest-people figure states, and six can.
+    expect(read({ gift_count: 105, gift_cents: 1_005_000, place_min_donors: 6 })).toEqual([REST]);
+    expect(read({ gift_count: 106, gift_cents: 1_005_000, place_min_donors: 6 })).toEqual([]);
+    // Amounts that do not fit the counts, more placed gifts than gifts, more people than gave.
+    expect(read({ gift_cents: 1_005_000 })).toEqual([REST]);
+    expect(read({ gift_count: 105 })).toEqual([REST]);
+    expect(read({ gift_count: 99 })).toEqual([REST]);
+    expect(read({ place_min_donors: 61 })).toEqual([REST]);
+    // Without the gift figures it cannot be told.
+    expect(
+      read(Object.fromEntries(Object.keys(PLACED_GIFTS).map((field) => [field, null]))),
+    ).toEqual([REST]);
   });
 
   it('a scope says the day its source changed, or nothing', () => {
