@@ -3347,7 +3347,6 @@ describe('stage 9 beside stage 9b (B4)', () => {
     };
     const liveBodyRow: RosterHolding = {
       kind: 'body_page',
-      directory: null,
       officeKey: R_COUNCIL(1),
       name: 'Alex Rivera',
       first: 'Alex',
