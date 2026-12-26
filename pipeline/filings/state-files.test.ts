@@ -5,7 +5,7 @@ import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { captureLogger } from '../testing/capture-log.ts';
-import { fixtureFilingRow } from '../testing/filings.ts';
+import { fixtureFilingRow, memoryBucket } from '../testing/filings.ts';
 import {
   AttemptsFileSchema,
   PartsFileSchema,
@@ -13,6 +13,8 @@ import {
   SourceFailureSchema,
   SourceSnapshotSchema,
   filingsNdjson,
+  isComplete,
+  mergeParts,
   metaFileName,
   parseMetaFileName,
   readAttempts,
@@ -202,6 +204,36 @@ describe('the readers', () => {
         'time',
       ]);
     }
+  });
+});
+
+describe('the parts of a source whose lists share one address', () => {
+  const PAGE = 'https://example.test/lists';
+  const part = (label: string, day: number) => ({
+    url: PAGE,
+    label,
+    seenAt: `2027-01-${String(day).padStart(2, '0')}T09:00:00.000Z`,
+  });
+  const complete = (bucket: ReturnType<typeof memoryBucket>, day: number) =>
+    isComplete(bucket, 'zz-fixture', {
+      errors: 0,
+      startedAt: new Date(part('', day).seenAt),
+    });
+
+  it('are told apart, so that one of them missing is seen', async () => {
+    const bucket = memoryBucket();
+    // What the code before this one wrote is not a part that is missing.
+    await mergeParts(bucket, 'zz-fixture', [part('Primary', 8)]);
+    await mergeParts(bucket, 'zz-fixture', [part('Primary', 9), part('General', 9)], {
+      sharedUrl: true,
+    });
+    expect(Object.keys(await readParts(bucket, 'zz-fixture'))).toEqual([
+      `${PAGE}#Primary`,
+      `${PAGE}#General`,
+    ]);
+    expect(await complete(bucket, 9)).toBe(true);
+    await mergeParts(bucket, 'zz-fixture', [part('General', 10)], { sharedUrl: true });
+    expect(await complete(bucket, 10)).toBe(false);
   });
 });
 

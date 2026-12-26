@@ -61,7 +61,8 @@ function source(
   names: readonly string[],
   fetchedAt = '2027-05-04T09:00:00.000Z',
 ): FilingsBundleSource {
-  return { source: id, state, fetchedAt, complete: true, rows: rowsOf(state, id, names) };
+  const proven = { complete: true, incomplete: null, unstated: [] };
+  return { source: id, state, fetchedAt, proven, rows: rowsOf(state, id, names) };
 }
 
 async function keys(bucket: DataBucket, prefix: string): Promise<string[]> {
@@ -331,7 +332,7 @@ describe('publishFilingsBundle', () => {
       source: 'fec',
       state,
       fetchedAt,
-      complete: false,
+      proven: { complete: false, incomplete: null, unstated: [] },
       rows: all.filter((row) => row.state === state),
       national: true,
     });

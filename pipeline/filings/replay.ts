@@ -10,9 +10,10 @@ import {
   BUNDLE_SCHEMA_REVISION,
   BUNDLE_SCHEMA_VERSION,
   BundleManifestSchema,
+  filingsReadChecks,
 } from '@citizenrun/shared';
-import type { BFiling, BundleManifest } from '@citizenrun/shared';
-import { filingsReadChecks, publishFilingsBundle } from '../bundle/filings-bundle.ts';
+import type { BFiling, BundleManifest, FilingsRead } from '@citizenrun/shared';
+import { publishFilingsBundle } from '../bundle/filings-bundle.ts';
 import type { PublishResult } from '../bundle/filings-bundle.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -21,7 +22,7 @@ import { loadParseContext } from './context.ts';
 import { archivedBodyOfDay, bodySha256, indexRawFilings } from './raw-snapshot.ts';
 import type { PartLabels, SourceIndex } from './raw-snapshot.ts';
 import { buildFilingRows, checkoutGitSha, personalRowCount, snapshotStatus } from './run.ts';
-import { isComplete, readParts, sortFilings } from './state-files.ts';
+import { isComplete, readParts, sortFilings, unstatedAfter } from './state-files.ts';
 import { FilingFormatError, isMultiPartSource } from './types.ts';
 import type { FilingAdapter, ParseResult } from './types.ts';
 
@@ -63,8 +64,8 @@ type SourceDay = {
   source: string;
   snapshot: 'full' | 'none';
   fetchedAt: string | null;
-  /** Whether the read proves who is not on the list (isComplete). */
-  complete: boolean;
+  /** What the read proves (isComplete, unstatedAfter). */
+  proven: FilingsRead;
   rows: BFiling[];
 };
 
@@ -83,7 +84,7 @@ async function replaySource(
     source: adapter.id,
     snapshot: 'none',
     fetchedAt: null,
-    complete: false,
+    proven: { complete: false, incomplete: null, unstated: [] },
     rows: [],
   };
   const multi = isMultiPartSource(adapter);
@@ -121,11 +122,16 @@ async function replaySource(
       source: adapter.id,
       snapshot: 'full',
       fetchedAt: archived.snapshot.fetchedAt,
-      complete: await isComplete(ctx.bucket, adapter.id, {
-        errors,
-        startedAt: new Date(archived.snapshot.fetchedAt),
-        parts: archived.parts,
-      }),
+      proven: {
+        complete: await isComplete(ctx.bucket, adapter.id, {
+          errors,
+          startedAt: new Date(archived.snapshot.fetchedAt),
+          parts: archived.parts,
+        }),
+        // Since when is not known of an archived day.
+        incomplete: null,
+        unstated: unstatedAfter(built).map(({ filing }) => filing),
+      },
       rows: built.rows,
     },
     hadBody: true,
@@ -166,8 +172,8 @@ function dayManifest(input: {
     datasets: {},
     checks: [
       { name: 'personal_data', passed: true, detail: `rows ${String(input.file.rows)}` },
-      ...filingsReadChecks(
-        input.sources.map(({ source, complete }) => ({ source, state: input.state, complete })),
+      ...input.sources.flatMap(({ source, proven }) =>
+        filingsReadChecks(source, input.state, proven),
       ),
     ],
     filing_sources: input.sources.map((source) => ({
@@ -263,7 +269,7 @@ export async function replayFilings(
                       source: source.source,
                       state: opts.state,
                       fetchedAt: source.fetchedAt,
-                      complete: source.complete,
+                      proven: source.proven,
                       rows: source.rows,
                     },
                   ]

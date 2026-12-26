@@ -317,9 +317,12 @@ describe('the Kentucky Secretary of State filings adapter', () => {
         ),
       );
       expect(sidecar.parts).toEqual([KY_SOS_STATEWIDE_LIST_URL]);
-      expect(Object.keys(await readParts(bucket, 'ky-sos-statewide'))).toEqual([
-        KY_SOS_STATEWIDE_LIST_URL,
-      ]);
+      // Every election has the page's one address, so each is kept by its label too.
+      const kept = await readParts(bucket, 'ky-sos-statewide');
+      expect(Object.keys(kept)).toHaveLength(2);
+      for (const [key, { label }] of Object.entries(kept)) {
+        expect(key).toBe(`${KY_SOS_STATEWIDE_LIST_URL}#${label ?? ''}`);
+      }
       const stored = kySosStatewide.parse(
         (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array(),
         CONTEXT,

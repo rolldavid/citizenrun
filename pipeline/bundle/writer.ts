@@ -39,6 +39,7 @@ import {
   BundlePointerSchema,
   FILE_FIRST_REVISION,
   looksPersonal,
+  filingsReadChecks,
 } from '@citizenrun/shared';
 import type {
   BElectorContest,
@@ -119,7 +120,7 @@ import {
   writeFallbackHistory,
 } from './fallback.ts';
 import type { StateFallbackHistory } from './fallback.ts';
-import { filingsReadChecks, revisionWritesFilings } from './filings-bundle.ts';
+import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
@@ -1128,6 +1129,19 @@ export async function runBundle(
   } else {
     rows.contact_points = [];
   }
+  // The rows of a state that fell back are older than its list: they prove nothing gone (D-1140).
+  const filingRowsOf = (of: { readonly source: string; readonly state: string }) =>
+    filingRows.filter((row) => row.source === of.source && row.state === of.state);
+  const filingSources = carried.map(({ snapshot, rows: own, readAt }) => {
+    const fellBack = fallenBackStates.has(snapshot.state);
+    return {
+      source: snapshot.source,
+      state: snapshot.state,
+      snapshot: fellBack ? ('none' as const) : ('full' as const),
+      fetched_at: readAt,
+      rows: fellBack ? filingRowsOf(snapshot).length : own.length,
+    };
+  });
   const withElectorContests = FILE_FIRST_REVISION.elector_contests <= deps.writerRevision;
   const nationCheck = nationGeometryCheck(inputs);
   const stage1Checks = copyStage1Checks(inputs).filter((check) => {
@@ -1563,17 +1577,13 @@ export async function runBundle(
       datasets: unionDatasets(stageMetas(inputs)),
       checks: [
         ...checks,
-        ...filingsReadChecks(
-          carried.map(({ snapshot: { source, state }, complete }) => ({ source, state, complete })),
-        ),
+        ...carried
+          .filter(({ snapshot }) => !fallenBackStates.has(snapshot.state))
+          .flatMap(({ snapshot: { source, state }, proven }) =>
+            filingsReadChecks(source, state, proven),
+          ),
       ],
-      filing_sources: carried.map((source) => ({
-        source: source.snapshot.source,
-        state: source.snapshot.state,
-        snapshot: 'full' as const,
-        fetched_at: source.readAt,
-        rows: source.rows.length,
-      })),
+      filing_sources: filingSources,
       two_source_fields: twoSourceFields(rows),
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,

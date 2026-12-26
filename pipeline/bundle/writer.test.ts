@@ -10,14 +10,16 @@ import {
   BundleLoadStatusSchema,
   BundleManifestSchema,
 } from '@citizenrun/shared';
-import type { BOffice, BResult } from '@citizenrun/shared';
+import type { BFiling, BOffice, BResult } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
 import { box, exactGeometry } from '../__fixtures__/s04/zz-units.ts';
+import { runFilings } from '../filings/run.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { runStage } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { captureLogger } from '../testing/capture-log.ts';
+import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { WithholdableFile } from './load-status.ts';
 import {
@@ -536,6 +538,118 @@ describe('bundle writer per-state resilience', () => {
       BundleManifestSchema,
     );
     expect(manifest?.checks.some((c) => c.name === 'state_fallback:ZZ' && c.passed)).toBe(true);
+  }, 60_000);
+
+  it('writes the older filings of a fallen-back state as no list read, also when both have as many rows', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    await bucket.putBytes(
+      bucketKeys.loaderInfo(),
+      Buffer.from(
+        JSON.stringify({
+          schema_version: 1,
+          schema_revision: 3,
+          updated_at: '2026-12-21T14:00:00.000Z',
+        }),
+      ),
+      'application/json',
+    );
+    const readList = async (at: string, names: readonly string[]) => {
+      const adapter = fakeAdapter({
+        id: 'zz-alpha',
+        state: 'ZZ',
+        class: 'single_file',
+        conditional: true,
+        bodies: [Buffer.from(names.join('\n'))],
+        rows: () => ({
+          rows: names.map((name) => fixtureParsedFiling({ name })),
+          errors: 0,
+          partyLabels: [],
+          statusLabels: [],
+        }),
+      });
+      const result = await runFilings(filingsRunContext({ bucket, now: at }), {
+        sources: ['zz-alpha'],
+        states: null,
+        fromArchive: false,
+        dryRun: false,
+        adapters: [adapter],
+        writerRevision: 2,
+      });
+      expect(['full', 'not_modified']).toContain(result.outcomes[0]?.outcome);
+    };
+    const night = async (at: string, extra: Partial<Parameters<typeof zzBundleDeps>[1]> = {}) => {
+      const outcome = await runBundle(
+        await zzContext(bucket, new Date(at), `older-filings-${at.slice(8, 10)}`),
+        { kind: 'full', dryRun: false, states: [] },
+        zzBundleDeps(templatesDir, {
+          writerRevision: 3,
+          filingAdapters: [{ id: 'zz-alpha', state: 'ZZ' }],
+          clock: () => new Date('2026-12-22T18:05:00.000Z'),
+          ...extra,
+        }),
+      );
+      if (outcome.status !== 'published') {
+        throw new Error('the edition was not published');
+      }
+      const version = outcome.fullVersion ?? '';
+      const manifest = await bucket.getJson(
+        bucketKeys.bundleFile(version, 'manifest.json'),
+        BundleManifestSchema,
+      );
+      const filings = await readNdjsonRows<BFiling>(
+        bucket,
+        bucketKeys.bundleFile(version, 'filings.ndjson.gz'),
+      );
+      return {
+        version,
+        names: filings.map((row) => row.raw.name),
+        sources: manifest?.filing_sources,
+        read: manifest?.checks.filter((check) => check.name.startsWith('filings_')),
+      };
+    };
+
+    await readList('2026-12-21T17:30:00.000Z', ['Ana Fixture', 'Bo Fixture']);
+    const accepted = await night('2026-12-21T18:00:00.000Z');
+    expect(accepted.sources).toMatchObject([{ source: 'zz-alpha', snapshot: 'full', rows: 2 }]);
+    expect(accepted.read).toHaveLength(1);
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: accepted.version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: accepted.version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+    // Another file hash with the same rows makes the calendar stale, and its recovery fails.
+    await rewriteStageOutput(
+      await zzContext(bucket, new Date('2026-12-22T17:00:00.000Z'), 'older-filings-stale'),
+      's02-known',
+      'ZZ',
+      { office_refs: (rows) => rows.reverse() },
+    );
+    for (const day of ['22', '23']) {
+      await readList(`2026-12-${day}T17:30:00.000Z`, ['Ana Fixture', 'Carl Fixture']);
+      const older = await night(`2026-12-${day}T18:00:00.000Z`, {
+        runStage: () => Promise.resolve({ failedChecks: ['stage_error'] }),
+      });
+      expect(older.names).toEqual(['Ana Fixture', 'Bo Fixture']);
+      expect(older.sources).toMatchObject([
+        { source: 'zz-alpha', state: 'ZZ', snapshot: 'none', rows: 2 },
+      ]);
+      expect(older.read).toEqual([]);
+    }
   }, 60_000);
 
   it('refuses the full edition when more than 10 states fail', async () => {

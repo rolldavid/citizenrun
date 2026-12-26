@@ -741,7 +741,7 @@ function filings(
       snapshot: record,
       rows: [],
       readAt: record.fetched_at,
-      complete: true,
+      proven: { complete: true, incomplete: null, unstated: [] },
     })),
     facts: [],
     failures,

@@ -180,6 +180,7 @@ export async function seedFilings(
       ctx.bucket,
       adapter.id,
       manifest.parts.map((p) => ({ url: p.url, label: p.label, seenAt: p.fetched_at })),
+      { sharedUrl: new Set(manifest.parts.map((p) => p.url)).size < manifest.parts.length },
     );
   }
   ctx.log.info('filings_seed.done', {

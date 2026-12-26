@@ -779,7 +779,7 @@ async function publishFilings(home: DataBucket, dir: string): Promise<void> {
           source: 'zz-alpha',
           state: 'ZZ',
           fetchedAt: '2026-12-04T12:20:00.000Z',
-          complete: true,
+          proven: { complete: true, incomplete: null, unstated: [] },
           rows,
         },
       ],

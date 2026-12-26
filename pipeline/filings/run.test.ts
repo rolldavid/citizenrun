@@ -61,10 +61,11 @@ import {
   sourceFileKey,
   writeLastRead,
   writePublished,
+  filingHash,
 } from './state-files.ts';
 import type { SourceSnapshot } from './state-files.ts';
 import { FilingFetchError, FilingFormatError } from './types.ts';
-import type { AdapterClass, FilingAdapter, ParseResult } from './types.ts';
+import type { AdapterClass, FilingAdapter, ParseResult, UnstatedReason } from './types.ts';
 
 // 2027-05-03 is a Monday; the fixture window runs 2027-05-03 to 2027-05-07.
 const OFFICE = 'zz-fixture-office';
@@ -814,21 +815,21 @@ describe('runFilings', () => {
       it('does with no error, and not with a row in a hundred that no longer reads', async () => {
         const bucket = await windowBucket();
         const first = await runAt(bucket, 9, [adapter(SOURCE, [long(0)])]);
-        expect(first.carried).toMatchObject({ readAt: at(9), complete: true });
+        expect(first.carried).toMatchObject({ readAt: at(9), proven: { complete: true } });
         const second = await runAt(bucket, 10, [adapter(SOURCE, [long(2)])]);
         expect(second).toMatchObject({
           outcome: 'full',
-          carried: { readAt: at(10), complete: false },
+          carried: { readAt: at(10), proven: { complete: false } },
         });
         expect(second.carried?.rows).toHaveLength(198);
         // The same list again has the same rows it cannot read.
         const third = await runAt(bucket, 11, [adapter(SOURCE, [])]);
         expect(third).toMatchObject({
           outcome: 'not_modified',
-          carried: { readAt: at(11), complete: false },
+          carried: { readAt: at(11), proven: { complete: false } },
         });
         const fourth = await runAt(bucket, 12, [adapter(SOURCE, [long(0)])]);
-        expect(fourth.carried).toMatchObject({ readAt: at(12), complete: true });
+        expect(fourth.carried).toMatchObject({ readAt: at(12), proven: { complete: true } });
       });
 
       it('does not while a part of the last two weeks is missing from it', async () => {
@@ -837,20 +838,20 @@ describe('runFilings', () => {
           runAt(bucket, hour, [withParts(seen, adapter(SOURCE, [body(list)]))]);
         const [one, two] = [`${PART}/1`, `${PART}/2`];
         const whole = await read(9, { [one]: at(9), [two]: at(9) }, names('Fixture', 4));
-        expect(whole.carried?.complete).toBe(true);
+        expect(whole.carried?.proven.complete).toBe(true);
         const lost = await read(10, { [one]: at(10) }, names('Fixture', 3));
         expect(lost).toMatchObject({
           outcome: 'full',
-          carried: { readAt: at(10), complete: false },
+          carried: { readAt: at(10), proven: { complete: false } },
         });
         const back = await read(11, { [one]: at(11), [two]: at(11) }, names('Fixture', 4));
-        expect(back.carried?.complete).toBe(true);
+        expect(back.carried?.proven.complete).toBe(true);
         // One not seen for longer is no part of the list any more.
         await mergeParts(bucket, SOURCE, [
           { url: two, label: null, seenAt: '2027-04-01T09:29:00.000Z' },
         ]);
         const gone = await read(12, { [one]: at(12) }, names('Fixture', 3));
-        expect(gone.carried?.complete).toBe(true);
+        expect(gone.carried?.proven.complete).toBe(true);
       });
 
       it('does once a missing part is taken for gone, though the list is the same', async () => {
@@ -860,14 +861,108 @@ describe('runFilings', () => {
           withParts({ [`${PART}/2`]: at(8) }, adapter(SOURCE, [body(names('Fixture', 3))])),
         ]);
         const lost = await runAt(bucket, 10, [withParts(one, adapter(SOURCE, []))]);
-        expect(lost.carried).toMatchObject({ readAt: at(10), complete: false });
+        expect(lost.carried).toMatchObject({ readAt: at(10), proven: { complete: false } });
         await mergeParts(bucket, SOURCE, [
           { url: `${PART}/2`, label: null, seenAt: '2027-04-01T09:29:00.000Z' },
         ]);
         const gone = await runAt(bucket, 11, [
           withParts({ [`${PART}/1`]: at(11) }, adapter(SOURCE, [])),
         ]);
-        expect(gone.carried).toMatchObject({ readAt: at(11), complete: true });
+        expect(gone.carried).toMatchObject({ readAt: at(11), proven: { complete: true } });
+      });
+
+      it('tells since when no read did, through failures and unchanged reads, and how many rows are bad', async () => {
+        const bucket = await windowBucket();
+        const since = async (hour: number, bodies: readonly Uint8Array[]) =>
+          (await runAt(bucket, hour, [adapter(SOURCE, bodies)])).carried?.proven.incomplete;
+        expect(await since(8, [long(0)])).toBeNull();
+        expect(await since(9, [long(2)])).toEqual({ since: at(9), bad_rows: 2 });
+        expect(await since(10, [])).toEqual({ since: at(9), bad_rows: 2 });
+        // A failed read, after which the list is asked for anew.
+        expect(await since(11, [body(['<html>', 'ERROR'])])).toEqual({ since: at(9), bad_rows: 2 });
+        expect(await since(12, [long(1)])).toEqual({ since: at(9), bad_rows: 1 });
+        expect(await since(13, [long(0)])).toBeNull();
+        expect(await since(14, [long(1)])).toEqual({ since: at(14), bad_rows: 1 });
+      });
+
+      it('does as soon as the reader knows the rows it could not read, though the list is the same', async () => {
+        const bucket = await windowBucket();
+        await runAt(bucket, 9, [adapter(SOURCE, [long(2)])]);
+        const knowing = (raw: Uint8Array) =>
+          parseNames(
+            Buffer.from(
+              Buffer.from(raw)
+                .toString('utf8')
+                .replace(/^ERROR$/gmu, 'X Fixture'),
+            ),
+          );
+        const read = await runAt(bucket, 10, [adapter(SOURCE, [], { rows: knowing })]);
+        // Two lines of one name are one filing, so one of them is still not read.
+        expect(read).toMatchObject({
+          outcome: 'full',
+          carried: { readAt: at(10), proven: { incomplete: { since: at(9), bad_rows: 1 } } },
+        });
+        expect(read.carried?.rows).toHaveLength(199);
+        const same = await runAt(bucket, 11, [adapter(SOURCE, [], { rows: knowing })]);
+        expect(same).toMatchObject({ outcome: 'not_modified', carried: { readAt: at(11) } });
+        expect(same.carried?.snapshot.fetched_at).toBe(at(10));
+      });
+
+      it('does with a row no status is true of, which it names by a hash alone', async () => {
+        const bucket = await windowBucket();
+        const [first, second] = names('Fixture', 3);
+        const without = (reasons: Record<string, UnstatedReason>) => (raw: Uint8Array) => {
+          const parsed = parseNames(raw);
+          return {
+            ...parsed,
+            rows: parsed.rows.filter(({ row }) => reasons[row.name] === undefined),
+            unstated: parsed.rows.flatMap(({ row }) => {
+              const reason = reasons[row.name];
+              return reason === undefined
+                ? []
+                : [
+                    {
+                      electionDate: row.election_date,
+                      officeText: row.office_text,
+                      rawName: row.name,
+                      reason,
+                    },
+                  ];
+            }),
+          };
+        };
+        const hashOf = (name: string | undefined) => {
+          const { row } = fixtureParsedFiling({ name: name ?? '' });
+          return filingHash(
+            filingKey({
+              state: 'ZZ',
+              source: SOURCE,
+              electionDate: row.election_date,
+              officeText: row.office_text,
+              rawName: row.name,
+            }),
+          );
+        };
+        const run = async (hour: number, count: number, reasons: Record<string, UnstatedReason>) =>
+          (
+            await runAt(bucket, hour, [
+              adapter(SOURCE, [body(names('Fixture', 3).slice(-count))], {
+                rows: without(reasons),
+              }),
+            ])
+          ).carried;
+        const both = await run(9, 3, {
+          [first ?? '']: 'deceased',
+          [second ?? '']: 'not_submitted',
+        });
+        expect(both?.rows).toHaveLength(1);
+        expect(both?.proven.complete).toBe(true);
+        expect(both?.proven.unstated).toEqual([hashOf(first), hashOf(second)].sort());
+        expect(JSON.stringify(both?.snapshot)).not.toContain('Fixture 00');
+        // The list drops both: who has died is still not one who withdrew.
+        expect((await run(10, 1, {}))?.proven.unstated).toEqual([hashOf(first)]);
+        // One with a row again has a status again.
+        expect((await run(11, 3, {}))?.proven.unstated).toEqual([]);
       });
 
       it('never does of a source that lists only its latest filings', async () => {
@@ -876,7 +971,12 @@ describe('runFilings', () => {
           const ctx = filingsRunContext({ bucket, now: at(9), runId: `run-${id}` });
           await runFilings(ctx, { ...RUN, sources: [id], adapters: [adapter(id, [LIST])] });
           const { sources } = await readStateFilings(ctx, 'ZZ');
-          expect(sources.find((each) => each.snapshot.source === id)?.complete).toBe(false);
+          // Nor is anyone told that it does not.
+          expect(sources.find((each) => each.snapshot.source === id)?.proven).toEqual({
+            complete: false,
+            incomplete: null,
+            unstated: [],
+          });
         }
       });
 

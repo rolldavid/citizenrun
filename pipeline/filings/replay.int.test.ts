@@ -3,7 +3,12 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { BFilingSchema, BundleManifestSchema, LoaderInfoSchema } from '@citizenrun/shared';
+import {
+  BFilingSchema,
+  BundleManifestSchema,
+  LoaderInfoSchema,
+  filingsReadOf,
+} from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { defaultCliDeps, main } from '../cli.ts';
 import type { CliDeps } from '../cli.ts';
@@ -289,6 +294,41 @@ describe('replayFilings', () => {
       { url: `${URL}?e=3`, label: null, seenAt: '2027-05-03T09:00:00.000Z' },
     ]);
     expect((await read())?.name).toBe('personal_data');
+  });
+
+  it('names the rows of a day that no status is true of', async () => {
+    const { bucket } = await getTestBucket('data');
+    await archiverPart(bucket, '2027-05-04', '1', `${URL}?e=1`, 'First Fixture');
+    const single = adapter('zz-multi');
+    const dead: FilingAdapter & MultiPartSource = {
+      ...single,
+      combineParts: (parts) => parts[0]?.body ?? new Uint8Array(),
+      parse: (raw, ctx) => {
+        const { rows, ...rest } = single.parse(raw, ctx);
+        return {
+          ...rest,
+          rows: [],
+          withheld: rows.length,
+          unstated: rows.map(({ row }) => ({
+            electionDate: row.election_date,
+            officeText: row.office_text,
+            rawName: row.name,
+            reason: 'deceased' as const,
+          })),
+        };
+      },
+    };
+
+    await replayFilings(filingsRunContext({ bucket, now: NOW }), {
+      state: 'ZZ',
+      from: '2027-05-04',
+      to: '2027-05-04',
+      out,
+      adapters: [dead],
+    });
+    const text = readFileSync(join(out, '2027-05-04', 'manifest.json'), 'utf8');
+    const { checks } = BundleManifestSchema.parse(JSON.parse(text));
+    expect(filingsReadOf(checks, 'zz-multi', 'ZZ').unstated).toHaveLength(1);
   });
 
   it('parts a multi-part source refuses make the day none', async () => {

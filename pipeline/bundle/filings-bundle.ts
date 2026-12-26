@@ -9,9 +9,9 @@ import {
   BundlePointerSchema,
   filesOfRevision,
   filingRowLooksPersonal,
-  filingsReadCheck,
+  filingsReadChecks,
 } from '@citizenrun/shared';
-import type { BFiling, BundleManifest } from '@citizenrun/shared';
+import type { BFiling, BundleManifest, FilingsRead } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -25,8 +25,8 @@ export type FilingsBundleSource = {
   readonly source: string;
   readonly state: string;
   readonly fetchedAt: string;
-  /** Whether the read proves who is not on the list (lastReadOf). */
-  readonly complete: boolean;
+  /** What the read proves (provenBy). */
+  readonly proven: FilingsRead;
   readonly rows: readonly BFiling[];
   /**
    * One state's part of a national source (`state` 'US' in its adapter): `published.json` keeps one
@@ -68,22 +68,6 @@ const ONE_SECOND_MS = 1000;
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
-}
-
-/**
- * The manifest's checks of the lists read completely (filingsReadCheck). One that was not has none: the
- * loader refuses an edition with a failed check.
- */
-export function filingsReadChecks(
-  reads: readonly { readonly source: string; readonly state: string; readonly complete: boolean }[],
-): BundleManifest['checks'] {
-  return reads
-    .filter((read) => read.complete)
-    .map((read) => ({
-      name: filingsReadCheck(read.source, read.state),
-      passed: true,
-      detail: 'complete',
-    }));
 }
 
 /** True when a writer of `revision` writes filings (FILE_FIRST_REVISION.filings). */
@@ -192,7 +176,7 @@ export async function publishFilingsBundle(
     datasets: {},
     checks: [
       { name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` },
-      ...filingsReadChecks(ordered),
+      ...ordered.flatMap(({ source, state, proven }) => filingsReadChecks(source, state, proven)),
     ],
     filing_sources: ordered.map((source) => ({
       source: source.source,
