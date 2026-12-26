@@ -5,11 +5,14 @@
 // contributors are added up in memory. The per-committee partials and the cursor's edition are
 // written at the end. With `--if-changed` one HEAD request decides whether the FEC rebuilt the file
 // since the edition the partials hold. Logs and reports carry counts only.
+import { BucketJsonError } from '../../lib/bucket.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { indivSource, indivUrl, streamIndiv } from '../../sources/fec/indiv-stream.ts';
 import type { IndivLine } from '../../sources/fec/indiv-stream.ts';
+import { cycleOfDate, isClosedCycle } from '../period.ts';
 import { openClassifier } from './classify.ts';
 import type { ClassifierPassReport, OpenClassifierOptions } from './classify.ts';
 import { FederalGiftFiguresAccumulator } from './gift-figures.ts';
@@ -25,8 +28,15 @@ import {
   writePartials,
 } from './partials.ts';
 import type { CategoryCursor } from './partials.ts';
+import { readBulkGiftFigures } from './reports.ts';
 
 const COMMITTEE_ID = /^C\d{8}$/;
+
+/**
+ * Version of the individual donor-count rule (five-donor floor) written into partials.
+ * 1: legacy normalised name + 5-digit ZIP; 2: normalised name alone.
+ */
+export const DONOR_COUNT_RULE_VERSION = 2;
 
 /** Unknown transaction types above this share of the pass's cents, in thousandths, fail it. */
 export const UNKNOWN_TYPES_MAX_PER_MILLE = 1;
@@ -263,11 +273,23 @@ async function writeBulkPartials(
   }
 }
 
+async function hasBulkGiftFigures(bucket: DataBucket, cycle: number): Promise<boolean> {
+  try {
+    return (await readBulkGiftFigures(bucket, cycle)) !== null;
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      return false;
+    }
+    throw error;
+  }
+}
+
 /**
  * The bulk pass for one cycle (PIPE-money-categories step 2). With `ifChanged`, returns
- * `changed: false` without streaming when the file's `Last-Modified` equals the cursor's. A pass
- * whose unknown transaction types pass 0.1% of cents throws UnknownTransactionTypesError and writes
- * nothing.
+ * `changed: false` without streaming when the file's `Last-Modified` equals the cursor's, the
+ * partials carry the current donor-count rule version, and (for closed cycles) the stored
+ * gift-figures file exists. A pass whose unknown transaction types pass 0.1% of cents throws
+ * UnknownTransactionTypesError and writes nothing.
  */
 export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promise<BulkPassReport> {
   const { cycle } = opts;
@@ -288,18 +310,31 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     };
   }
   const lastModified = head.lastModified;
+  const currentCycle = cycleOfDate(ctx.today);
+  const closed = isClosedCycle(cycle, currentCycle);
   if (opts.ifChanged && held !== undefined && lastModified === held.last_modified) {
-    ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
-    return {
+    const hasCurrentDonorCount = held.donor_count_version === DONOR_COUNT_RULE_VERSION;
+    const hasGiftFigures = !closed || (await hasBulkGiftFigures(ctx.bucket, cycle));
+    if (hasCurrentDonorCount && hasGiftFigures) {
+      ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
+      return {
+        cycle,
+        changed: false,
+        edition: held.edition,
+        dryRun: opts.dryRun,
+        counts: null,
+        committees: 0,
+        files: 0,
+        classifier: null,
+      };
+    }
+    ctx.log.info('categories.bulk_reread_required', {
       cycle,
-      changed: false,
       edition: held.edition,
-      dryRun: opts.dryRun,
-      counts: null,
-      committees: 0,
-      files: 0,
-      classifier: null,
-    };
+      closed,
+      hasCurrentDonorCount,
+      hasGiftFigures,
+    });
   }
   const edition = editionOf(lastModified) ?? ctx.today;
   const files = opts.files ?? (await loadCategoryFiles());
@@ -351,6 +386,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
           edition,
           streamed_at: ctx.now.toISOString(),
           file_numbers: [...covered].sort((a, b) => a - b),
+          donor_count_version: DONOR_COUNT_RULE_VERSION,
         },
       },
     });

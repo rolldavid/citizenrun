@@ -349,6 +349,8 @@ const IndivEditionSchema = z.strictObject({
   streamed_at: IsoInstantSchema,
   /** The file numbers the edition's rows carry, sorted. */
   file_numbers: z.array(FileNumSchema).max(2_000_000),
+  /** Version of the donor-count rule (five-donor floor) used when streaming partials. */
+  donor_count_version: z.int().min(1).optional(),
 });
 export type IndivEdition = z.infer<typeof IndivEditionSchema>;
 
