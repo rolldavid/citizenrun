@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
 
+import { EdgeFade } from '@/ui/components/edge-fade';
 import { Icon } from '@/ui/components/icon';
 import { LevelMark } from '@/ui/components/level-mark';
 import { Pressable } from '@/ui/components/pressable';
@@ -29,7 +30,8 @@ export type LevelControlProps = {
   levels: readonly MapLevel[];
   /**
    * True on a map with room for the words beside the glyphs. False: each word stands under its glyph
-   * and the cells share the map's width; where large text needs more, the row scrolls sideways.
+   * and the cells share the map's width; where large text needs more, the row scrolls sideways and
+   * fades out at an end that holds more.
    */
   beside: boolean;
   onLevelChange: (level: MapLevel | null) => void;
@@ -48,6 +50,10 @@ const ROW_UNDER: ViewStyle = { ...ROW, minWidth: '100%', columnGap: 0 };
 /** How often the row says where it is while it is scrolled. */
 const SCROLL_REPORT_MS = 16;
 const SCROLLER: ViewStyle = { flexGrow: 0 };
+const FADE_WIDTH = space.x8;
+const FADE: ViewStyle = { position: 'absolute', top: 0, bottom: 0, width: FADE_WIDTH };
+const FADE_BEFORE: ViewStyle = { ...FADE, left: 0 };
+const FADE_AFTER: ViewStyle = { ...FADE, right: 0 };
 const SHARE: ViewStyle = { flexGrow: 1 };
 const CELL: ViewStyle = {
   alignItems: 'center',
@@ -92,10 +98,11 @@ function stepOf(key: string): 1 | -1 | null {
 
 type Span = { x: number; width: number };
 
-/** The scroll offset that shows a cell whole; the offset it stands at when it already does. */
+/** The scroll offset that shows a cell whole and clear of the fades; the one it stands at when it already does. */
 export function offsetShowing(cell: Span, offset: number, room: number): number {
-  if (cell.x - BAR_INSET < offset) return Math.max(0, cell.x - BAR_INSET);
-  const end = cell.x + cell.width + BAR_INSET;
+  const start = Math.max(0, cell.x - FADE_WIDTH);
+  if (start < offset) return start;
+  const end = cell.x + cell.width + FADE_WIDTH;
   return end > offset + room ? end - room : offset;
 }
 
@@ -111,23 +118,35 @@ export function LevelControl({
   const reduced = useReducedMotion();
   const cells = useRef<(ViewInstance | null)[]>([]);
   const scroll = useRef<ScrollViewInstance>(null);
-  const offset = useRef(0);
-  const [room, setRoom] = useState(0);
+  // Where the row stands: how far it is scrolled, how wide its window is and how wide all cells are.
+  const row = useRef({ offset: 0, room: 0, content: 0 });
+  /** How far the row can be scrolled at most. */
+  const [beyond, setBeyond] = useState(0);
+  const [hidden, setHidden] = useState({ before: false, after: false });
   const [spans, setSpans] = useState<Readonly<Partial<Record<MapPicture, Span>>>>({});
   const light = theme.name === 'light';
   const chosenId = pictureOf(level);
   const choices: readonly MapPicture[] = ['all', ...levels];
   const stop = Math.max(choices.indexOf(chosenId), 0);
 
+  /** Takes what a layout or a scroll says, and which ends then hold more than a point out of sight. */
+  const place = (change: Partial<typeof row.current>): void => {
+    Object.assign(row.current, change);
+    const { offset, room, content } = row.current;
+    const most = room === 0 ? 0 : Math.max(0, content - room);
+    const next = { before: most > 1 && offset > 1, after: most - offset > 1 };
+    setBeyond(most);
+    setHidden((was) => (was.before === next.before && was.after === next.after ? was : next));
+  };
+
   // Where the row is wider than its room, the chosen cell is in view.
   const span = spans[chosenId];
   useEffect(() => {
-    if (span === undefined || room === 0) return;
-    const to = offsetShowing(span, offset.current, room);
-    if (to === offset.current) return;
-    offset.current = to;
-    scroll.current?.scrollTo({ x: to, animated: !reduced });
-  }, [span, room, reduced]);
+    if (span === undefined || beyond === 0) return;
+    const { offset, room } = row.current;
+    const to = Math.min(beyond, offsetShowing(span, offset, room));
+    if (to !== offset) scroll.current?.scrollTo({ x: to, animated: !reduced });
+  }, [span, beyond, reduced]);
 
   const choose = (id: MapPicture): void => {
     onLevelChange(id === 'all' ? null : id);
@@ -169,11 +188,15 @@ export function LevelControl({
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={SCROLL_REPORT_MS}
           style={SCROLLER}
+          testID={`${TEST_ID}-row`}
           onScroll={(event) => {
-            offset.current = event.nativeEvent.contentOffset.x;
+            place({ offset: event.nativeEvent.contentOffset.x });
+          }}
+          onContentSizeChange={(width) => {
+            place({ content: width });
           }}
           onLayout={(event) => {
-            setRoom(event.nativeEvent.layout.width);
+            place({ room: event.nativeEvent.layout.width });
           }}
           contentContainerStyle={beside ? ROW : ROW_UNDER}
         >
@@ -246,6 +269,22 @@ export function LevelControl({
             );
           })}
         </ScrollView>
+        {!hidden.before ? null : (
+          <EdgeFade
+            side="before"
+            ground={theme.color.surface}
+            style={FADE_BEFORE}
+            testID={`${TEST_ID}-fade-before`}
+          />
+        )}
+        {!hidden.after ? null : (
+          <EdgeFade
+            side="after"
+            ground={theme.color.surface}
+            style={FADE_AFTER}
+            testID={`${TEST_ID}-fade-after`}
+          />
+        )}
       </View>
     </View>
   );

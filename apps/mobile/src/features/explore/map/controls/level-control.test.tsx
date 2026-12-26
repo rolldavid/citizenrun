@@ -1,8 +1,8 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
-import { color, level as levelColor, rule } from '@/ui/tokens';
+import { color, level as levelColor, rule, space } from '@/ui/tokens';
 
 import { LEVEL_ORDER } from '../layer-ids';
 import type { MapLevel, MapPicture } from '../layer-ids';
@@ -59,6 +59,21 @@ function boxOf(level: MapPicture): HTMLElement {
   );
   if (box === undefined) throw new Error(`the ${level} cell draws no box`);
   return box;
+}
+
+/**
+ * jsdom lays nothing out, so the handler the page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function emitLayout(
+  element: Element,
+  { x = 0, width, height }: { x?: number; width: number; height: number },
+): void {
+  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+  if (typeof handler !== 'function') throw new Error('the element listens for no layout');
+  Reflect.apply(handler as () => void, element, [
+    { nativeEvent: { layout: { x, y: 0, width, height } } },
+  ]);
 }
 
 /** A color as the page's style object gives it back. */
@@ -160,14 +175,98 @@ describe('LevelControl', () => {
   });
 
   it('shows the chosen cell whole where the row is wider than its room', () => {
-    // In view already: the row stays where it is.
+    // Under neither fade already: the row stays where it is.
     expect(offsetShowing({ x: 60, width: 50 }, 0, 320)).toBe(0);
-    // Past the end: its end comes into view with the bar's own inset after it.
-    const end = offsetShowing({ x: 400, width: 80 }, 0, 320);
-    expect(end).toBeGreaterThanOrEqual(160);
-    expect(end).toBeLessThan(170);
-    // Before the start: its start comes back.
+    // Past the end: its end comes into view clear of the fade there.
+    expect(offsetShowing({ x: 400, width: 80 }, 0, 320)).toBe(400 + 80 + space.x8 - 320);
+    // Before the start: its start comes back, clear of the fade, and never past the row's own start.
+    expect(offsetShowing({ x: 200, width: 80 }, 190, 320)).toBe(200 - space.x8);
     expect(offsetShowing({ x: 3, width: 80 }, 120, 320)).toBe(0);
+  });
+
+  describe('a row wider than its room', () => {
+    const ROOM = 312;
+    const CELL = 80;
+    const fades = (): string[] =>
+      ['before', 'after'].filter(
+        (side) => screen.queryByTestId(`explore.level-fade-${side}`) !== null,
+      );
+    const scroller = (): HTMLElement => {
+      const row = cell('all').closest<HTMLElement>('[data-testid="explore.level-row"]');
+      if (row === null) throw new Error('the row does not scroll');
+      return row;
+    };
+
+    function layOut(cellWidth: number, room = ROOM): void {
+      const row = scroller();
+      const content = row.firstElementChild;
+      if (!(content instanceof HTMLElement)) throw new Error('the row holds nothing');
+      act(() => {
+        CHOICES.forEach((choice, index) => {
+          const box = cell(choice).closest('[data-testid="explore.level-row"] > * > *');
+          if (box === null) throw new Error('a cell has no box');
+          emitLayout(box, { x: index * cellWidth, width: cellWidth, height: 48 });
+        });
+        emitLayout(row, { width: room, height: 52 });
+        emitLayout(content, { width: cellWidth * CHOICES.length + 2 * space.x1, height: 52 });
+      });
+    }
+
+    function scrollTo(x: number): void {
+      const row = scroller();
+      Object.defineProperty(row, 'scrollLeft', { configurable: true, value: x });
+      vi.useFakeTimers();
+      try {
+        fireEvent.scroll(row);
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it('fades at the end that holds more, and at both in the middle', () => {
+      draw({ beside: false, level: null });
+      expect(fades()).toEqual([]);
+      layOut(CELL);
+      expect(fades()).toEqual(['after']);
+      scrollTo(60);
+      expect(fades()).toEqual(['before', 'after']);
+      scrollTo(CELL * CHOICES.length + 2 * space.x1 - ROOM);
+      expect(fades()).toEqual(['before']);
+      // A fade is a sign and no control: it takes no press and no reader comes to it.
+      const fade = screen.getByTestId('explore.level-fade-before');
+      expect(getComputedStyle(fade).pointerEvents).toBe('none');
+      expect(fade.closest('[aria-hidden="true"]')).toBeTruthy();
+    });
+
+    it('has none where every level fits', () => {
+      draw({ beside: false, level: null });
+      layOut(50);
+      expect(fades()).toEqual([]);
+      // Larger text, or a narrower map, brings it.
+      layOut(CELL);
+      expect(fades()).toEqual(['after']);
+      layOut(CELL, 600);
+      expect(fades()).toEqual([]);
+    });
+
+    it('brings the chosen level into view, clear of the fade', () => {
+      const props = { levels: LEVEL_ORDER, beside: false, onLevelChange: () => undefined };
+      const view = renderWithProviders(<LevelControl {...props} level={null} />);
+      const moved = vi.fn();
+      Object.defineProperty(scroller(), 'scroll', { configurable: true, value: moved });
+      layOut(CELL);
+      expect(moved).not.toHaveBeenCalled();
+      view.rerender(<LevelControl {...props} level="county" />);
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: 4 * CELL + space.x8 - ROOM });
+      // The last one: the row is scrolled to its end, and not past it.
+      view.rerender(<LevelControl {...props} level="special" />);
+      expect(moved.mock.lastCall?.[0]).toMatchObject({
+        left: CELL * CHOICES.length + 2 * space.x1 - ROOM,
+      });
+    });
   });
 
   it('a press chooses a level, and a press on the chosen one does nothing', () => {
