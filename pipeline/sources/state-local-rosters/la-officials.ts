@@ -277,22 +277,29 @@ const NON_INCUMBENT_NAME =
 
 const SUFFIX_PATTERN = /^(?:|Jr\.?|Sr\.?|II|III|IV|V|VI)$/iu;
 
+function stripLeadingFirstNameQuotes(first: string): string {
+  if (/^['‘]([\p{L}'’.-]+)['’]$/u.test(first)) return first.slice(1, -1);
+  if (/^["“]([\p{L}'’.-]+)["”]$/u.test(first)) return first.slice(1, -1);
+  return first.replace(/^(?:['‘]([^'’]+)['’]|["“]([^"”]+)["”])(?=$|\s)/u, '$1$2');
+}
+
 function parseLaHolder(firstRaw: string, lastRaw: string, suffixRaw: string): HolderName | null {
   const first = words(firstRaw);
   const last = words(lastRaw);
   const suffix = words(suffixRaw);
   if (first === '' || last === '' || !SUFFIX_PATTERN.test(suffix)) return null;
-  const full = [first, last, suffix].filter(Boolean).join(' ');
+  // Strip outer quotes wrapping the first name (`'Pat'` -> `Pat`) in the displayed full name,
+  // while leaving any middle nickname (`Casey 'Bud' Guidry`) intact.
+  const displayFirst = stripLeadingFirstNameQuotes(first);
+  const full = [displayFirst, last, suffix].filter(Boolean).join(' ');
   if (NON_INCUMBENT_NAME.test(full)) return null;
-  // Handle Louisiana SOS nickname conventions while preserving exact source spelling in `full`:
-  // 1) A first name written solely in quotes (`'Chris'` -> `Chris`) is parsed as the given name.
+  // Handle Louisiana SOS nickname conventions for the shared name parser:
+  // 1) A first name written in quotes (`'Chris'` -> `Chris`) is already unquoted in `displayFirst`.
   // 2) Single-word middle nicknames (`'Bud'`) convert to double quotes for `parseName`.
   // 3) Multi-word middle nicknames (`'Big Daddy'`) are stripped for parsing only.
-  const firstForParse = /^['‘]([\p{L}'’.-]+)['’]$/u.test(first)
-    ? first.slice(1, -1)
-    : first
-        .replace(/ ['‘]([\p{L}.-]+)['’](?= |$)/gu, ' "$1"')
-        .replace(/ ['‘][^'’]+['’](?= |$)/gu, '');
+  const firstForParse = displayFirst
+    .replace(/ ['‘]([\p{L}.-]+)['’](?= |$)/gu, ' "$1"')
+    .replace(/ ['‘][^'’]+['’](?= |$)/gu, '');
   const normalized = words([firstForParse, last, suffix].filter(Boolean).join(' '));
   const parsed = holderName(normalized);
   if (!parsed || parsed.first === null || parsed.last === null) return null;

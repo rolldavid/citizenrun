@@ -64041,3 +64041,54 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ms-mml-town-pages
+  kind: crawl_host
+  name: 'Mississippi Municipal League Municipal Directory'
+  publisher: 'Mississippi Municipal League'
+  url: https://www.mmlonline.com/members/municipalities/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public Mississippi Municipal League municipal directory covering sitting mayors and governing boards (aldermen, council members, commissioners, selectmen) across Mississippi municipalities. No terms of use restrict reading public rosters; streams HTML strictly in memory, holds pages with past Next Election dates, and discards clerks, police, appointed staff, and all contact details.'
+  licence_spdx: null
+  attribution: 'Mississippi Municipal League'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MS
+  hosts: [www.mmlonline.com]
+  robots_decisions:
+    - {
+        url: 'https://www.mmlonline.com/members/municipalities/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams Mississippi Municipal League town pages strictly in memory (`transientStream: true`), keeping only elected Mayor and governing-board rows from the Government Contacts table while holding stale pages whose Next Election date is in the past and stripping all contact details.'
+  cadence: weekly
+  schedule:
+    {
+      none: 'Exported from ms-mml-town-pages.ts; ready for per-state Mississippi local reader wiring.',
+    }
+
+- id: nh-sos-county-roster
+  kind: crawl_host
+  name: 'New Hampshire Secretary of State 2027-2028 County Officers Roster'
+  publisher: 'New Hampshire Secretary of State'
+  url: https://mm.nh.gov/files/uploads/sos/docs/roster-county-2027-2028.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official certified New Hampshire Secretary of State 2027-2028 county officers roster PDF loaded from owner-saves item nh-sos-officeholder-rosters (public government record; skips home-address columns at parse time).'
+  licence_spdx: null
+  attribution: 'New Hampshire Secretary of State'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NH
+  hosts: [mm.nh.gov]
+  fetch_class: adapter
+  notes: 'Reads the owner-saved New Hampshire 2027-2028 county officers roster PDF for all 10 counties (Sheriff, County Attorney, County Treasurer, Register of Deeds, Register of Probate, and County Commissioners by district), skipping home-address columns on reading.'
+  cadence: yearly
+  schedule:
+    {
+      none: 'Exported from nh-sos-county-roster.ts; reads owner-saved PDF nh-county-roster-2027-2028.pdf.',
+    }

@@ -100,12 +100,14 @@ describe('la-officials', () => {
       'Council Member,Metro District  4,Taylor,Landry,,100 Main St,Baton Rouge,LA,70801,225-555-0110,Democrat,Black,Female,12/31/2028,EAST BATON ROUGE ',
       "Police Juror,District  2,Casey 'Bud',Guidry,,200 River Rd,Crowley,LA,70526,337-555-0111,Republican,White,Male,01/09/2028,ACADIA ",
       "Police Juror,District  3,'Pat',Daigle,,201 River Rd,Crowley,LA,70526,337-555-0114,Republican,White,Male,01/09/2028,ACADIA ",
+      'Police Juror,District  5,"""Chris""",Boudreaux,,202 River Rd,Crowley,LA,70526,337-555-0115,Republican,White,Male,01/09/2028,ACADIA ',
+      "Police Juror,District  6,O'Neal,Hebert,,203 River Rd,Crowley,LA,70526,337-555-0116,Democrat,White,Male,01/09/2028,ACADIA ",
       'Police Juror,District  4,Riley,Broussard,,300 Lake Rd,Cameron,LA,70631,337-555-0112,No Party,White,Male,01/09/2028,CAMERON ',
       'Police Juror,District  4,Quinn,Fontenot,,301 Lake Rd,Cameron,LA,70631,337-555-0113,No Party,White,Female,01/09/2028,CAMERON ',
     ].join('\n');
 
     const parsedBody = parseLaOfficeCsv(endpointById('245_0'), bodyCsv, '2026-12-22');
-    expect(parsedBody?.rows).toHaveLength(3);
+    expect(parsedBody?.rows).toHaveLength(5);
     expect(parsedBody?.rows[0]).toMatchObject({
       unit: { state: 'LA', name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' },
       officeTitle: 'Metropolitan Council Member',
@@ -118,6 +120,22 @@ describe('la-officials', () => {
       bodyName: 'Police Jury',
       seat: 'District 2',
       holder: { full: "Casey 'Bud' Guidry", first: 'Casey', last: 'Guidry', nickname: 'Bud' },
+    });
+    // Leading quotes wrapping a first name are stripped in full, while middle nicknames and internal apostrophes stay intact.
+    expect(parsedBody?.rows[2]?.holder).toMatchObject({
+      full: 'Pat Daigle',
+      first: 'Pat',
+      last: 'Daigle',
+    });
+    expect(parsedBody?.rows[3]?.holder).toMatchObject({
+      full: 'Chris Boudreaux',
+      first: 'Chris',
+      last: 'Boudreaux',
+    });
+    expect(parsedBody?.rows[4]?.holder).toMatchObject({
+      full: "O'Neal Hebert",
+      first: "O'Neal",
+      last: 'Hebert',
     });
 
     const schoolCsv = [
