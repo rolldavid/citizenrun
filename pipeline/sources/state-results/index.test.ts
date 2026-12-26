@@ -522,6 +522,7 @@ describe('the registered sources', () => {
       'ca-ceda-school-results',
       'ca-county-results',
       'enhanced-voting',
+      'county-archive-official',
     ]);
     expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual([
       'il-sbe-results',
@@ -547,6 +548,7 @@ describe('the registered sources', () => {
       'ny-sboe-results',
       'ny-nyc-boe-results',
       'enhanced-voting',
+      'county-archive-official',
     ]);
     // County sources, KY county recaps, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
@@ -561,6 +563,7 @@ describe('the registered sources', () => {
           s.id === 'wi-wec-results' ||
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
+          s.id === 'county-archive-official' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }

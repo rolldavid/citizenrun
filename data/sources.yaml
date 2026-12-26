@@ -63319,23 +63319,44 @@
   schedule: { none: 'Read by the St. Charles County election results adapter.' }
 
 - id: openelections-county-officers
-  kind: crawl_host
+  kind: adapter
   name: 'OpenElections County Officer Election Results (KS, CA, MO, NY)'
   publisher: 'OpenElections'
-  url: https://raw.githubusercontent.com/openelections/openelections-data-ks/master/2024/20241105__ks__general__precinct.csv
+  url: https://github.com/openelections/openelections-data-ks/tree/master/2026
   terms_url: https://openelections.net/about/
-  terms_read_on: 2026-12-25
-  basis: 'OpenElections public county and precinct CSV conversions of official election results across KS, CA, MO, and NY; sums candidate votes (including NY fusion party lines) with strict tie, write-in, and contact-data guards.'
+  terms_read_on: 2026-12-26
+  basis: 'OpenElections public county and precinct CSV conversions of official election results across KS, CA, MO, and NY; sums candidate votes (including NY fusion party lines) with strict tie, write-in, and contact-data guards. Rows carry archive-copy provenance until confirmed by primary county canvass.'
   licence_spdx: null
   attribution: 'OpenElections'
-  robots_checked_on: 2026-12-25
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: KS
+  hosts: [api.github.com, raw.githubusercontent.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Extracts multi-cycle county officer election winners (including Kansas 2024+2026 county commissioners and township clerks) from pinned OpenElections repository commits. Archive-copy rows never self-certify until primary county canvass verification confirms them.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: county-archive-official
+  kind: adapter
+  name: 'Official County Election Result Files in Public OpenElections Source Archives (11 states)'
+  publisher: 'County election offices (copies in public OpenElections source archives)'
+  url: https://github.com/openelections/openelections-sources-tx/tree/master/2026/general
+  terms_url: https://openelections.net/about/
+  terms_read_on: 2026-12-26
+  basis: 'Official county election result files published by county election offices across AZ, CA, CO, KS, MI, MO, NE, NJ, NY, OR, and TX and mirrored in public OpenElections source archives; county remains the publisher and files are gated strictly on explicit official/certified/canvass markings with unofficial and preliminary files rejected.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: US
   hosts: [raw.githubusercontent.com]
+  results_host: true
   fetch_class: adapter
-  notes: 'Extracts multi-cycle county officer election winners from pinned OpenElections repository commits for KS (2024+2026), CA (2026), MO (2024), and NY (2026 with fusion-line summing).'
-  cadence: monthly
-  schedule: { none: 'Read by the OpenElections county officers adapter.' }
+  notes: 'Shared 11-state loader (AZ, CA, CO, KS, MI, MO, NE, NJ, NY, OR, TX) reading pinned 40-hex commit SHAs and explicit single county files mapped in data/results/county-archive-manifest.yaml. Preserves county publisher provenance, verifies optional byte size/SHA-256 against county copies, rejects unofficial or preliminary files, and strips PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: sd-sos-auditors
   kind: crawl_host
