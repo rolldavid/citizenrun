@@ -667,7 +667,7 @@ export const office = {
       turnoutRegistered: 'Turnout measured in past elections here, out of registered voters',
       turnoutAdults: 'Turnout measured in past elections here, out of adults who live here',
       turnoutTable: 'Turnout is the national average for this kind of election',
-      openSeatDerived: 'Worked out from the latest election results',
+      openSeatDerived: 'Worked out from the terms served or from who has filed',
       retentionOnly: 'Only retention votes are coming up, so there is no race to enter',
       benchmarkNational: 'Compared with winners of this office nationwide.',
     },

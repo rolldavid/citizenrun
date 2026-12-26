@@ -300,6 +300,14 @@ describe('what Ease is worked out from', () => {
     }
   });
 
+  it('says of an open seat that was worked out only what is true of either way to it', () => {
+    // A count of the terms served, or the list of who filed; never the results of an election.
+    const noted = presentEaseInputs(withEaseRow('open_seat', { note: 'open_seat_derived' }), t, ctx);
+    expect(noted.find((input) => input.id === 'open_seat-note')?.sentence).toBe(
+      'Worked out from the terms served or from who has filed',
+    );
+  });
+
   it('ease inputs', () => {
     const inputs = presentEaseInputs(OFFICE, t, ctx);
     expect(inputs.map((input) => input.id)).toEqual([
