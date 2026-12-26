@@ -11,6 +11,7 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLine } from '@/ui/components/source-line';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
+import { WordSpace } from '@/ui/components/word-space';
 import type { CommitteePresentation } from '@/ui/present/present-committee';
 import { size, space } from '@/ui/tokens';
 
@@ -86,17 +87,29 @@ export function CommitteeTransfers({
                 {row.to.label}
               </Link>
             );
+          // Under the name, so a long name has the room of two columns on a phone.
+          const period = (
+            <>
+              <WordSpace />
+              <Text role="caption" tone="secondary">
+                {row.period}
+              </Text>
+            </>
+          );
           return {
             id: row.id,
             cells: {
-              period: { text: row.period, about: false },
               to:
                 landing === index ? (
                   <View ref={landingRef} style={[CELL, QUIET_FOCUS]} {...focusable}>
                     {to}
+                    {period}
                   </View>
                 ) : (
-                  <View style={CELL}>{to}</View>
+                  <View style={CELL}>
+                    {to}
+                    {period}
+                  </View>
                 ),
               amount: { text: row.amount, about: false },
             },

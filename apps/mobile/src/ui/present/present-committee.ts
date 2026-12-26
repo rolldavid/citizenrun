@@ -383,7 +383,6 @@ export function presentCommittee(
           title: transfersTitle,
           caption: transfersTitle,
           columns: [
-            { id: 'period', header: period },
             { id: 'to', header: t('funding:ui.column.to') },
             { id: 'amount', header: t('funding:ui.column.amount'), numeric: true },
           ],

@@ -482,7 +482,7 @@ describe('presentCommittee', () => {
         amount: '$10,000',
       },
     ]);
-    expect(transfers?.columns.map((column) => column.header)).toEqual(['Period', 'To', 'Amount']);
+    expect(transfers?.columns.map((column) => column.header)).toEqual(['To', 'Amount']);
     // A committee that reported no transfer has no such block.
     expect(present({ transfers: [] }).transfers).toBeNull();
   });

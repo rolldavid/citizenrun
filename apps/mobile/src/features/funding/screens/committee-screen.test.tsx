@@ -262,7 +262,7 @@ describe('CommitteeScreenView', () => {
     const more = screen.getByRole('button', { name: 'Show more: Transfers to other committees' });
     fireEvent.click(more);
     expect(rows()).toHaveLength(40);
-    expect(document.activeElement?.textContent).toBe('Fixture Transfer Committee 21');
+    expect(document.activeElement?.textContent).toBe('Fixture Transfer Committee 21 2025-26');
     fireEvent.click(screen.getByTestId('committee.transfers-more'));
     expect(rows()).toHaveLength(45);
     expect(screen.queryByTestId('committee.transfers-more')).toBeNull();
