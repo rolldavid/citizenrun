@@ -112,6 +112,19 @@ describe('lateLanes', () => {
     ]);
   });
 
+  it('does not wait for the newest of a row of editions that all hang in loading', () => {
+    const loading = { kind: 'filings', status: 'loading', placed: false, matched: false };
+    const hourly = Array.from({ length: 20 }, (_, index) =>
+      edition(index + 0.5, { filings: `f${String(index + 2)}` }, loading),
+    );
+    expect(lateLanes([edition(30, ALL), ...hourly], NOW)).toEqual([
+      expect.objectContaining({ lane: 'filings', hours: 19, version: hourly[0]?.version }),
+    ]);
+    // The same row, refused instead: the newest one is healthy so far.
+    const before = hourly.slice(1).map((row) => ({ ...row, ...refused }));
+    expect(lanes([edition(30, ALL), ...before, ...hourly.slice(0, 1)])).toEqual([]);
+  });
+
   it('a filing is live with its match, the rest of the edition with its rows', () => {
     const held = { status: 'held', matched: false, hold: 'new_candidacies:ZZ' };
     const next = { calendar: 'c2', people: 'p2', results: 'r2', filings: 'f2' };

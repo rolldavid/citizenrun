@@ -121,7 +121,8 @@ function reasonOf(row: EditionRow): string {
  * when the newest edition that brings it is newer than the live one and has other files; its age is
  * that of the first such edition, so that one refused edition after another does not start it anew.
  * What a person decided about an edition settles it and the ones before it. While the newest edition
- * is loading there is nothing to say yet, until it is itself LANE_LATE_HOURS old.
+ * is loading there is nothing to say yet, unless that edition or one before it that is not live has
+ * been loading for more than LANE_LATE_HOURS: a load that hangs is not a load to wait for.
  */
 export function lateLanes(rows: readonly EditionRow[], now: Date): LateLane[] {
   const sorted = [...rows].sort((a, b) => (a.version < b.version ? -1 : 1));
@@ -144,7 +145,8 @@ export function lateLanes(rows: readonly EditionRow[], now: Date): LateLane[] {
     }
     const isLate = (row: EditionRow): boolean =>
       now.getTime() - row.published_ms > LANE_LATE_HOURS * HOUR_MS;
-    if (newest.status === 'loading' && !isLate(newest)) {
+    const hangs = changed.some((row) => row.status === 'loading' && isLate(row));
+    if (newest.status === 'loading' && !hangs) {
       return [];
     }
     const behindMs = now.getTime() - first.published_ms;

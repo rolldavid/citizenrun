@@ -1,6 +1,8 @@
+import { createEnqueue } from '@citizenrun/db';
 import { emptyStats } from '@citizenrun/db/bundle';
 import {
   captureLogs,
+  createTestBoss,
   fixtureVersion,
   getTestDb,
   insertDataBundle,
@@ -159,6 +161,37 @@ describe('the alarm of a lane', () => {
     await settle(sql`status = 'rejected', stats = jsonb_set(stats, '{gates}', ${gates}::jsonb)`);
     expect(await poll(at(9))).toEqual([]);
     expect(await laneAlerts()).toEqual([]);
+  });
+
+  it('is raised for hourly filings editions that all hang in loading', async () => {
+    await refusedPeople();
+    // Each has its load job still, or the poll would settle it as failed.
+    const enqueue = createEnqueue(await createTestBoss());
+    for (let hour = 0; hour < 20; hour += 1) {
+      const publishedAt = new Date(Date.parse(PUBLISHED) + hour * HOUR_MS);
+      const { id } = await insertDataBundle(getTestDb(), {
+        version: fixtureVersion(publishedAt.toISOString(), 'filings'),
+        kind: 'filings',
+        status: 'loading',
+        loadedAt: null,
+        publishedAt,
+        stats: emptyStats(),
+        lanes: { filings: lane(`f${String(hour + 2)}`) },
+      });
+      await enqueue('bundle.load', { bundleId: id, mode: 'new' });
+    }
+    await poll(at(19.5));
+    expect(await laneAlerts()).toContainEqual({
+      data: {
+        kind: 'lane_late',
+        values: expect.objectContaining({
+          lane: 'filings',
+          hoursSince: 19,
+          reason: 'its load has not started',
+        }) as unknown,
+      },
+      singletonKey: 'lane_late:filings',
+    });
   });
 
   it('is not raised once a newer edition with the lane is live', async () => {
