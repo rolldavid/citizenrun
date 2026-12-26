@@ -13,20 +13,13 @@ export type EdgeFadeProps = {
   solidFrom?: number;
   /** Its place over the row. */
   style: ViewStyle;
-  testID?: string;
 };
 
 /**
  * The sign that a row goes on past its edge: what is there fades into the ground. It takes no press
  * and no reader comes to it.
  */
-export function EdgeFade({
-  side,
-  ground,
-  solidFrom = 1,
-  style,
-  testID,
-}: EdgeFadeProps): JSX.Element {
+export function EdgeFade({ side, ground, solidFrom = 1, style }: EdgeFadeProps): JSX.Element {
   const id = `edge-fade-${useId().replace(/[^A-Za-z0-9]/g, '')}`;
   const after = side === 'after';
   return (
@@ -36,7 +29,6 @@ export function EdgeFade({
       aria-hidden={true}
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
-      {...(testID === undefined ? {} : { testID })}
     >
       <Svg width="100%" height="100%">
         <Defs>

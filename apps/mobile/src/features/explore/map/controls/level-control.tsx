@@ -50,12 +50,26 @@ const ROW_UNDER: ViewStyle = { ...ROW, minWidth: '100%', columnGap: 0 };
 /** How often the row says where it is while it is scrolled. */
 const SCROLL_REPORT_MS = 16;
 const SCROLLER: ViewStyle = { flexGrow: 0 };
-const FADE_WIDTH = space.x8;
 /** The room beside the first and the last word: with no more than this out of sight, no word is cut. */
 const WORD_ROOM = space.x2;
-const FADE: ViewStyle = { position: 'absolute', top: 0, bottom: 0, width: FADE_WIDTH };
-const FADE_BEFORE: ViewStyle = { ...FADE, left: 0 };
-const FADE_AFTER: ViewStyle = { ...FADE, right: 0 };
+/** The part of the row's window one press of an end's arrow moves it by, as in C-ChipRow. */
+const STEP_SHARE = 0.75;
+const END_WIDTH = size.target;
+const END: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  width: END_WIDTH,
+  justifyContent: 'center',
+};
+const END_FADE: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+/** Where the fade has become the bar's ground: the arrow stands on the rest. */
+const FADE_SHARE = space.x4 / END_WIDTH;
+const ARROW: ViewStyle = {
+  height: size.target,
+  justifyContent: 'center',
+  paddingHorizontal: space.x1,
+};
 const SHARE: ViewStyle = { flexGrow: 1 };
 const CELL: ViewStyle = {
   alignItems: 'center',
@@ -100,11 +114,44 @@ function stepOf(key: string): 1 | -1 | null {
 
 type Span = { x: number; width: number };
 
-/** The scroll offset that shows a cell whole and clear of the fades; the one it stands at when it already does. */
+/**
+ * The end of a row that goes on out of sight: it fades into the bar, and an arrow says so where the
+ * gap between two words falls on the fade. The arrow is for a pointer alone: a keyboard and a screen
+ * reader reach every level through the group.
+ */
+function RowEnd({ side, onPress }: { side: 'before' | 'after'; onPress: () => void }): JSX.Element {
+  const theme = useTheme();
+  const { t } = useTranslation(['explore']);
+  const after = side === 'after';
+  return (
+    <View
+      style={[END, after ? { right: 0 } : { left: 0 }]}
+      aria-hidden={true}
+      accessibilityElementsHidden={true}
+      importantForAccessibility="no-hide-descendants"
+    >
+      <EdgeFade side={side} ground={theme.color.surface} solidFrom={FADE_SHARE} style={END_FADE} />
+      <Pressable
+        role="button"
+        label={t('explore:map.levelSwitchLabel')}
+        focusable={false}
+        radius={CELL_RADIUS}
+        testID={`${TEST_ID}-${side}`}
+        onPress={onPress}
+      >
+        <View style={[ARROW, { alignItems: after ? 'flex-end' : 'flex-start' }]}>
+          <Icon name={after ? 'chevronRight' : 'back'} size="small" tone="secondary" />
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+/** The scroll offset that shows a cell whole and clear of the ends' fades; the one it stands at when it already does. */
 export function offsetShowing(cell: Span, offset: number, room: number): number {
-  const start = Math.max(0, cell.x - FADE_WIDTH);
+  const start = Math.max(0, cell.x - END_WIDTH);
   if (start < offset) return start;
-  const end = cell.x + cell.width + FADE_WIDTH;
+  const end = cell.x + cell.width + END_WIDTH;
   return end > offset + room ? end - room : offset;
 }
 
@@ -149,6 +196,12 @@ export function LevelControl({
     const to = Math.min(beyond, offsetShowing(span, offset, room));
     if (to !== offset) scroll.current?.scrollTo({ x: to, animated: !reduced });
   }, [span, beyond, reduced]);
+
+  const move = (direction: 1 | -1): void => {
+    const { offset, room } = row.current;
+    const to = offset + direction * room * STEP_SHARE;
+    scroll.current?.scrollTo({ x: Math.min(beyond, Math.max(0, to)), animated: !reduced });
+  };
 
   const choose = (id: MapPicture): void => {
     onLevelChange(id === 'all' ? null : id);
@@ -271,22 +324,22 @@ export function LevelControl({
             );
           })}
         </ScrollView>
-        {!hidden.before ? null : (
-          <EdgeFade
+        {hidden.before ? (
+          <RowEnd
             side="before"
-            ground={theme.color.surface}
-            style={FADE_BEFORE}
-            testID={`${TEST_ID}-fade-before`}
+            onPress={() => {
+              move(-1);
+            }}
           />
-        )}
-        {!hidden.after ? null : (
-          <EdgeFade
+        ) : null}
+        {hidden.after ? (
+          <RowEnd
             side="after"
-            ground={theme.color.surface}
-            style={FADE_AFTER}
-            testID={`${TEST_ID}-fade-after`}
+            onPress={() => {
+              move(1);
+            }}
           />
-        )}
+        ) : null}
       </View>
     </View>
   );

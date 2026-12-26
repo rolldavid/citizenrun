@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
-import { color, level as levelColor, rule, space } from '@/ui/tokens';
+import { color, level as levelColor, rule, size, space } from '@/ui/tokens';
 
 import { LEVEL_ORDER } from '../layer-ids';
 import type { MapLevel, MapPicture } from '../layer-ids';
@@ -178,9 +178,9 @@ describe('LevelControl', () => {
     // Under neither fade already: the row stays where it is.
     expect(offsetShowing({ x: 60, width: 50 }, 0, 320)).toBe(0);
     // Past the end: its end comes into view clear of the fade there.
-    expect(offsetShowing({ x: 400, width: 80 }, 0, 320)).toBe(400 + 80 + space.x8 - 320);
+    expect(offsetShowing({ x: 400, width: 80 }, 0, 320)).toBe(400 + 80 + size.target - 320);
     // Before the start: its start comes back, clear of the fade, and never past the row's own start.
-    expect(offsetShowing({ x: 200, width: 80 }, 190, 320)).toBe(200 - space.x8);
+    expect(offsetShowing({ x: 200, width: 80 }, 190, 320)).toBe(200 - size.target);
     expect(offsetShowing({ x: 3, width: 80 }, 120, 320)).toBe(0);
   });
 
@@ -188,9 +188,7 @@ describe('LevelControl', () => {
     const ROOM = 312;
     const CELL = 80;
     const fades = (): string[] =>
-      ['before', 'after'].filter(
-        (side) => screen.queryByTestId(`explore.level-fade-${side}`) !== null,
-      );
+      ['before', 'after'].filter((side) => screen.queryByTestId(`explore.level-${side}`) !== null);
     const scroller = (): HTMLElement => {
       const row = cell('all').closest<HTMLElement>('[data-testid="explore.level-row"]');
       if (row === null) throw new Error('the row does not scroll');
@@ -235,10 +233,27 @@ describe('LevelControl', () => {
       expect(fades()).toEqual(['before', 'after']);
       scrollTo(CELL * CHOICES.length + 2 * space.x1 - ROOM);
       expect(fades()).toEqual(['before']);
-      // A fade is a sign and no control: it takes no press and no reader comes to it.
-      const fade = screen.getByTestId('explore.level-fade-before');
-      expect(getComputedStyle(fade).pointerEvents).toBe('none');
-      expect(fade.closest('[aria-hidden="true"]')).toBeTruthy();
+    });
+
+    it('has an arrow on the fade that moves the row on, for a pointer alone', () => {
+      const { onLevelChange } = draw({ beside: false, level: null });
+      const moved = vi.fn();
+      Object.defineProperty(scroller(), 'scroll', { configurable: true, value: moved });
+      layOut(CELL);
+      const most = CELL * CHOICES.length + 2 * space.x1 - ROOM;
+      const on = screen.getByTestId('explore.level-after');
+      // The gap between two words can fall on the fade: the arrow is what says that there is more.
+      expect(on.querySelectorAll('svg')).toHaveLength(1);
+      // A keyboard and a reader reach every level in the group itself.
+      expect(on.getAttribute('tabindex')).not.toBe('0');
+      expect(on.closest('[aria-hidden="true"]')).toBeTruthy();
+      expect(screen.getAllByRole('radio')).toHaveLength(CHOICES.length);
+      fireEvent.click(on);
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: most });
+      scrollTo(most);
+      fireEvent.click(screen.getByTestId('explore.level-before'));
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: 0 });
+      expect(onLevelChange).not.toHaveBeenCalled();
     });
 
     it('has none where every level fits', () => {
@@ -265,7 +280,7 @@ describe('LevelControl', () => {
       layOut(CELL);
       expect(moved).not.toHaveBeenCalled();
       view.rerender(<LevelControl {...props} level="county" />);
-      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: 4 * CELL + space.x8 - ROOM });
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: 4 * CELL + size.target - ROOM });
       // The last one: the row is scrolled to its end, and not past it.
       view.rerender(<LevelControl {...props} level="special" />);
       expect(moved.mock.lastCall?.[0]).toMatchObject({
