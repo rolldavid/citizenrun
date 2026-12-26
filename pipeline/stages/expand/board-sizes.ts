@@ -1,9 +1,10 @@
 // Verified per-unit board sizes and obsolete-blank removals loaded from
-// `data/verified-board-sizes.yaml`. Graduates matching `placeholder: true` or
-// `seat_count_known: false` governing-body offices into exact modeled seats (preserving slug and
-// identity), never overrides already-sized template offices, and removes verified appointed or
-// duplicate county-board blanks. Pure.
-import { readFile } from 'node:fs/promises';
+// `data/verified-board-sizes.yaml` and any supplementary YAML rule files under
+// `data/board-size-rules/`. Graduates matching `placeholder: true` or `seat_count_known: false`
+// governing-body offices into exact modeled seats (preserving slug and identity), never overrides
+// already-sized template offices, guards against double-counting an elected mayor, and removes
+// verified appointed, board-chosen, or duplicate blanks. Pure.
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   BOfficeSchema,
@@ -36,18 +37,22 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
     'statute_strong_default',
     'charter_or_official_record',
     'official_source',
+    'census_1992',
   ]),
   source: z.int().min(0),
   derived_from: z.string().min(1).max(2000).optional(),
   arrangement: z.enum(['at_large', 'district', 'mixed']).optional(),
   grade: z.enum(['A', 'B']).optional(),
+  as_of: z.int().min(1900).max(2100).optional(),
+  includes_mayor: z.boolean().optional(),
+  adjust_for_elected_mayor: z.boolean().optional(),
 });
 
 export const VerifiedBoardRemovalRowSchema = z.strictObject({
   state: StateCodeSchema,
   unit_key: SourceKeySchema,
   office_type_id: RefIdSchema,
-  reason: z.enum(['appointed_not_elected', 'duplicate_county_board']),
+  reason: z.enum(['appointed_not_elected', 'duplicate_county_board', 'chosen_by_the_board']),
   source_url: SafeUrlSchema,
 });
 
@@ -71,13 +76,16 @@ export type VerifiedBoardSizeEntry = {
   readonly derivedFrom?: string | undefined;
   readonly arrangement?: 'at_large' | 'district' | 'mixed' | undefined;
   readonly grade?: 'A' | 'B' | undefined;
+  readonly asOf?: number | undefined;
+  readonly includesMayor?: boolean | undefined;
+  readonly adjustForElectedMayor?: boolean | undefined;
 };
 
 export type VerifiedBoardRemovalEntry = {
   readonly state: string;
   readonly unitKey: string;
   readonly officeTypeId: string;
-  readonly reason: 'appointed_not_elected' | 'duplicate_county_board';
+  readonly reason: 'appointed_not_elected' | 'duplicate_county_board' | 'chosen_by_the_board';
   readonly sourceUrl: string;
 };
 
@@ -88,25 +96,113 @@ export type StateVerifiedBoardSizes = {
 
 let cachedFile: Promise<VerifiedBoardSizesFile> | null = null;
 
-/** Loads and validates `data/verified-board-sizes.yaml` once per process. */
+function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoardSizesFile {
+  const parsed = parseYamlWith(text, label, VerifiedBoardSizesFileSchema);
+  for (const row of parsed.sizes) {
+    if (parsed.sources[row.source] === undefined) {
+      throw new Error(`${label}: invalid source index ${String(row.source)}`);
+    }
+  }
+  return parsed;
+}
+
+/**
+ * Merges supplementary board-size rule files onto a base file. Earlier files (the base file first,
+ * then rule files in sorted filename order) take precedence for duplicate `(state, unit_key,
+ * office_type_id)` entries.
+ */
+export function mergeVerifiedBoardSizesFiles(
+  base: VerifiedBoardSizesFile,
+  supplements: readonly VerifiedBoardSizesFile[],
+): VerifiedBoardSizesFile {
+  if (supplements.length === 0) {
+    return base;
+  }
+  const sources = [...base.sources];
+  const sourceIndex = new Map<string, number>();
+  for (let i = 0; i < sources.length; i += 1) {
+    const src = sources[i];
+    if (src !== undefined) {
+      sourceIndex.set(`${src.url}\0${src.quote ?? ''}`, i);
+    }
+  }
+  const sizes = [...base.sizes];
+  const seenSizes = new Set(
+    sizes.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`),
+  );
+  const removals = [...base.removals];
+  const seenRemovals = new Set(
+    removals.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`),
+  );
+
+  for (const file of supplements) {
+    const remap: number[] = [];
+    for (const src of file.sources) {
+      const key = `${src.url}\0${src.quote ?? ''}`;
+      let idx = sourceIndex.get(key);
+      if (idx === undefined) {
+        idx = sources.length;
+        sources.push(src);
+        sourceIndex.set(key, idx);
+      }
+      remap.push(idx);
+    }
+    for (const row of file.sizes) {
+      const key = `${row.state}|${row.unit_key}|${row.office_type_id}`;
+      if (seenSizes.has(key)) continue;
+      seenSizes.add(key);
+      const mapped = remap[row.source];
+      if (mapped === undefined) {
+        throw new Error(
+          `verified-board-sizes: invalid supplementary source index ${String(row.source)}`,
+        );
+      }
+      sizes.push({ ...row, source: mapped });
+    }
+    for (const row of file.removals) {
+      const key = `${row.state}|${row.unit_key}|${row.office_type_id}`;
+      if (seenRemovals.has(key)) continue;
+      seenRemovals.add(key);
+      removals.push(row);
+    }
+  }
+
+  return { schema_version: 1, sources, sizes, removals };
+}
+
+async function loadRuleFiles(root: string): Promise<VerifiedBoardSizesFile[]> {
+  const dir = join(root, 'data', 'board-size-rules');
+  let entries: string[];
+  try {
+    entries = (await readdir(dir))
+      .filter((name) => name.endsWith('.yaml') || name.endsWith('.yml'))
+      .sort();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return [];
+    }
+    throw error;
+  }
+  const files: VerifiedBoardSizesFile[] = [];
+  for (const name of entries) {
+    const text = await readFile(join(dir, name), 'utf8');
+    files.push(parseVerifiedBoardSizesFile(text, `data/board-size-rules/${name}`));
+  }
+  return files;
+}
+
+/** Loads and validates `data/verified-board-sizes.yaml` plus `data/board-size-rules/*.yaml` once per process. */
 export function loadVerifiedBoardSizes(root: string = repoRoot()): Promise<VerifiedBoardSizesFile> {
   if (root === repoRoot() && cachedFile !== null) {
     return cachedFile;
   }
   const filePath = join(root, 'data', 'verified-board-sizes.yaml');
-  const promise = readFile(filePath, 'utf8').then((text) => {
-    const parsed = parseYamlWith(
-      text,
-      'data/verified-board-sizes.yaml',
-      VerifiedBoardSizesFileSchema,
-    );
-    for (const row of parsed.sizes) {
-      if (parsed.sources[row.source] === undefined) {
-        throw new Error(`verified-board-sizes: invalid source index ${String(row.source)}`);
-      }
-    }
-    return parsed;
-  });
+  const promise = Promise.all([readFile(filePath, 'utf8'), loadRuleFiles(root)]).then(
+    ([text, supplements]) => {
+      const base = parseVerifiedBoardSizesFile(text, 'data/verified-board-sizes.yaml');
+      return mergeVerifiedBoardSizesFiles(base, supplements);
+    },
+  );
   if (root === repoRoot()) {
     cachedFile = promise;
   }
@@ -134,6 +230,11 @@ export function verifiedBoardSizesForState(
       ...(row.derived_from !== undefined ? { derivedFrom: row.derived_from } : {}),
       ...(row.arrangement !== undefined ? { arrangement: row.arrangement } : {}),
       ...(row.grade !== undefined ? { grade: row.grade } : {}),
+      ...(row.as_of !== undefined ? { asOf: row.as_of } : {}),
+      ...(row.includes_mayor !== undefined ? { includesMayor: row.includes_mayor } : {}),
+      ...(row.adjust_for_elected_mayor !== undefined
+        ? { adjustForElectedMayor: row.adjust_for_elected_mayor }
+        : {}),
     });
   }
   const removals = new Map<string, VerifiedBoardRemovalEntry>();
@@ -156,6 +257,8 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly officeRefs: readonly OfficeRefRow[];
   readonly officePowers: readonly BOfficePower[];
   readonly checkedAt: string;
+  /** Units where an official election result or explicit override names a mayor contest. */
+  readonly electedMayorUnits?: ReadonlySet<string> | undefined;
 };
 
 export type ApplyVerifiedBoardSizesOutput = {
@@ -165,14 +268,35 @@ export type ApplyVerifiedBoardSizesOutput = {
   readonly removedSlugs: ReadonlySet<string>;
   readonly sized: number;
   readonly removed: number;
+  readonly skippedMayorOverlap: number;
+  readonly skippedBoardChosenMayor: number;
 };
+
+function isRefusedBoardChosenMayorRemoval(
+  office: BOffice,
+  removal: VerifiedBoardRemovalEntry | undefined,
+  electedMayorUnits: ReadonlySet<string> | undefined,
+): boolean {
+  return (
+    removal !== undefined &&
+    removal.reason === 'chosen_by_the_board' &&
+    office.office_type_id === 'mayor' &&
+    (electedMayorUnits?.has(office.jurisdiction_key) ?? false)
+  );
+}
 
 /**
  * Applies verified board sizes and blank removals onto stage 4's offices, office refs, and powers:
- * - removes `placeholder: true` or `seat_count_known: false` blanks listed in `data.removals`;
+ * - removes `placeholder: true` or `seat_count_known: false` blanks listed in `data.removals`,
+ *   refusing any `chosen_by_the_board` mayor removal when an official election result or explicit
+ *   override names a mayor contest for the unit;
  * - graduates `placeholder: true` or `seat_count_known: false` offices listed in `data.sizes` to
  *   `placeholder: false` with exact `seats` and `body_size` and cited proof;
- * - never alters an already-sized non-placeholder office.
+ * - refuses to apply a `city-council` size with `includesMayor: true` when the unit already has
+ *   a non-removed `mayor` office, preventing double-counting;
+ * - adjusts an already-sized `city-council` down by one seat only when an explicit
+ *   `adjustForElectedMayor: true` rule matches a unit with a non-removed `mayor` office;
+ * - never otherwise alters an already-sized non-placeholder office.
  */
 export function applyVerifiedBoardSizes(
   input: ApplyVerifiedBoardSizesInput,
@@ -185,24 +309,69 @@ export function applyVerifiedBoardSizes(
       removedSlugs: new Set<string>(),
       sized: 0,
       removed: 0,
+      skippedMayorOverlap: 0,
+      skippedBoardChosenMayor: 0,
     };
+  }
+
+  const unitsWithElectedMayor = new Set<string>();
+  for (const office of input.offices) {
+    if (office.office_type_id !== 'mayor') continue;
+    const unsized =
+      office.placeholder || office.seats_known === false || office.seat_count_known === false;
+    const key = `${office.jurisdiction_key}|${office.office_type_id}`;
+    const removal = input.data.removals.get(key);
+    if (
+      unsized &&
+      removal !== undefined &&
+      !isRefusedBoardChosenMayorRemoval(office, removal, input.electedMayorUnits)
+    ) {
+      continue;
+    }
+    unitsWithElectedMayor.add(office.jurisdiction_key);
   }
 
   const removedSlugs = new Set<string>();
   const updatedBySlug = new Map<string, BOffice>();
   const nextOffices: BOffice[] = [];
   let sized = 0;
+  let skippedMayorOverlap = 0;
+  let skippedBoardChosenMayor = 0;
 
   for (const office of input.offices) {
     const unsized =
       office.placeholder || office.seats_known === false || office.seat_count_known === false;
     const key = `${office.jurisdiction_key}|${office.office_type_id}`;
-    if (unsized && input.data.removals.has(key)) {
+    const removal = input.data.removals.get(key);
+    if (unsized && removal !== undefined) {
+      if (isRefusedBoardChosenMayorRemoval(office, removal, input.electedMayorUnits)) {
+        skippedBoardChosenMayor += 1;
+        nextOffices.push(office);
+        continue;
+      }
       removedSlugs.add(office.slug);
       continue;
     }
-    if (unsized) {
-      const entry = input.data.sizes.get(key);
+    const entry = input.data.sizes.get(key);
+    const shouldAdjustForElectedMayor =
+      !unsized &&
+      entry !== undefined &&
+      entry.adjustForElectedMayor === true &&
+      office.office_type_id === 'city-council' &&
+      unitsWithElectedMayor.has(office.jurisdiction_key) &&
+      office.seats === entry.seats + 1;
+    if (unsized || shouldAdjustForElectedMayor) {
+      if (
+        unsized &&
+        entry !== undefined &&
+        entry.includesMayor === true &&
+        office.office_type_id === 'city-council' &&
+        unitsWithElectedMayor.has(office.jurisdiction_key)
+      ) {
+        skippedMayorOverlap += 1;
+        nextOffices.push(office);
+        continue;
+      }
       if (
         entry !== undefined &&
         checkSeats({
@@ -248,6 +417,8 @@ export function applyVerifiedBoardSizes(
       removedSlugs,
       sized: 0,
       removed: 0,
+      skippedMayorOverlap,
+      skippedBoardChosenMayor,
     };
   }
 
@@ -282,5 +453,7 @@ export function applyVerifiedBoardSizes(
     removedSlugs,
     sized,
     removed: removedSlugs.size,
+    skippedMayorOverlap,
+    skippedBoardChosenMayor,
   };
 }

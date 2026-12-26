@@ -10,6 +10,10 @@
 // Division's publications that state it and name the section.
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { IN_COUNTY_OFFICER_FIRST_YEAR } from './cycle-data.ts';
+import {
+  IN_2027_CANDIDATE_GUIDE_URL,
+  IN_COUNTY_INDEPENDENT_SIGNATURES_2027_2030,
+} from './county-signatures.ts';
 import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { inCertification } from '../statutory-certification.ts';
@@ -30,6 +34,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -286,6 +291,42 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate, holidays: StateH
   };
 }
 
+const COUNTY_INDEPENDENT_SIGNATURES_2027_2030: Citation = {
+  citation: 'IC 3-8-6-3; Indiana Election Division, 2027 Candidate Guide',
+  sourceUrl: IN_2027_CANDIDATE_GUIDE_URL,
+  quote:
+    'The petition must be signed by a number of voters equal to two percent (2%) of the total vote cast in the last election for Secretary of State in the election district the candidate seeks to represent.',
+  validFrom: '2027-01-01',
+  validTo: '2030-12-31',
+};
+
+function statedDistrictKey(office: OfficeRef): string | null {
+  const desc = Object.getOwnPropertyDescriptor(office, 'districtKey');
+  if (desc === undefined || typeof desc.get === 'function') {
+    return null;
+  }
+  return typeof desc.value === 'string' ? desc.value : null;
+}
+
+function countyIndependentSignatures(
+  office: OfficeRef,
+  year: number,
+): Computed<SignatureRule> | null {
+  if (
+    year < 2027 ||
+    year > 2030 ||
+    office.jurisdictionKind !== 'county' ||
+    office.countyGeoid === null ||
+    statedDistrictKey(office) !== null ||
+    ELECTION_DIVISION_TYPES.has(office.officeTypeId)
+  ) {
+    return null;
+  }
+  const count = IN_COUNTY_INDEPENDENT_SIGNATURES_2027_2030.get(office.countyGeoid);
+  if (count === undefined) return null;
+  return computed({ kind: 'fixed', count }, COUNTY_INDEPENDENT_SIGNATURES_2027_2030);
+}
+
 function independentTrack(
   office: OfficeRef,
   year: number,
@@ -302,7 +343,7 @@ function independentTrack(
     petitionOpens: computed(daysBefore(primary, DECLARATION_OPENS_DAYS), PETITION_FIRST_DAY),
     petitionDue: filingDay(onDay(year, '06-30'), PETITION_TO_REGISTRATION, holidays),
     fee: computed({ kind: 'none' }, IN_NO_FEE),
-    signatures: null,
+    signatures: countyIndependentSignatures(office, year),
     alternatives: [],
     whereToFile: divisionFiler
       ? computed('Indiana Election Division', DIVISION_PETITION)

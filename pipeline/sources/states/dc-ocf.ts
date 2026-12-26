@@ -783,14 +783,45 @@ export function dcReportId(filerId: string, date: string): string {
 export type DcFilerOf = (committee: string, candidate: string | null) => DcFiler | null;
 
 /**
+ * True when a non-individual contributor name is safe to keep and classify: non-empty, holds no
+ * personal contact data (`looksPersonal`), does not match `LAST, FIRST` (`looksLikePersonName`),
+ * and is not a `First Last` or `First Middle Last` person-shaped name of two or three alphabetic
+ * tokens with no organisation word (`hasOrganisationWord`).
+ */
+export function dcOrganisationNamed(name: string | null): boolean {
+  if (name === null) {
+    return false;
+  }
+  const trimmed = oneSpace(name);
+  if (trimmed === '' || looksPersonal(trimmed) || looksLikePersonName(trimmed)) {
+    return false;
+  }
+  if (!hasOrganisationWord(trimmed) && !/[,&/\d]/u.test(trimmed)) {
+    const tokens = trimmed
+      .split(/\s+/u)
+      .filter((token) => token !== '')
+      .filter((token, i, all) => !(i === all.length - 1 && NAME_SUFFIX.has(words(token))));
+    if (
+      tokens.length >= 2 &&
+      tokens.length <= 3 &&
+      tokens.every((token) => NAME_TOKEN.test(token))
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * One receipt: a row of no listed filer, a transfer (by its filed type, or a contributor named as
  * one of the filer's own committees), a form of receipt the profile does not list, an unreadable
  * date or amount, a zero and a returned contribution are dropped by reason. An organisation's or
- * party's row is named with the classifier's proposal unless its filed name is empty, reads as an
- * address, a phone number or an email, or has a person's `LAST, FIRST` shape, when it is kept
- * unnamed and is never classified. An individual's or the candidate's own row is a total's part
- * with no name: the name is hashed here, the individual's employer classified here, and both are
- * dropped. A class the profile does not hold leaves with no name or category, and fails the run.
+ * party's row is named with the classifier's proposal unless its filed name fails
+ * `dcOrganisationNamed` (empty, contact data, or a `LAST, FIRST` / `First Last` person name with
+ * no organisation word), when it is kept unnamed and is never classified. An individual's or the
+ * candidate's own row is a total's part with no name: the name is hashed here, the individual's
+ * employer classified here, and both are dropped. A class the profile does not hold leaves with no
+ * name or category, and fails the run.
  */
 export function parseDcRow(row: Attributes, filerOf: DcFilerOf, reader: DcReader): DcRowOutcome {
   const committee = text(row, 'COMMITTEENAME');
@@ -873,8 +904,7 @@ export function parseDcRow(row: Attributes, filerOf: DcFilerOf, reader: DcReader
   if (category === undefined) {
     return { kind: 'named', ...base, organisationName: null, industryKey: null };
   }
-  const organisationName =
-    name === null || looksPersonal(name) || looksLikePersonName(name) ? null : name;
+  const organisationName = dcOrganisationNamed(name) ? name : null;
   return {
     kind: 'named',
     ...base,

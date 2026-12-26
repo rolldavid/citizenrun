@@ -476,7 +476,7 @@ export async function readNycCsv(
     }
     onRecord(record);
   }
-  return null;
+  return width < 0 ? onHeader([]) : null;
 }
 
 // ---------------------------------------------------------------------------------------------
