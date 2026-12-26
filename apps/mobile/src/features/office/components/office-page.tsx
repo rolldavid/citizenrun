@@ -402,7 +402,12 @@ export function OfficePage({
               </Block>
             ) : null}
             {data.depth.electoral === null || sentOrNull(office.endedOn) !== null ? null : (
-              <Block id="electoral" style={SECTION} onPlace={place}>
+              <Block
+                id="electoral"
+                {...(hasLastBallot || holds('results') ? {} : { target: landing })}
+                style={SECTION}
+                onPlace={place}
+              >
                 <OfficeElectoral {...block} />
               </Block>
             )}

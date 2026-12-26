@@ -9,7 +9,8 @@ const SETTLE_MS = 1000;
 /** The blocks that answer an address, the first one the page has. */
 const BLOCKS: Readonly<Record<OfficeSectionAddress, readonly OfficeBlockId[]>> = {
   // While the last vote has no result, its ballot is what the page has of it, above older results.
-  results: ['lastBallot', 'results'],
+  // An office won by electoral votes has its results, state by state, in how it is won.
+  results: ['lastBallot', 'results', 'electoral'],
 };
 
 export type SectionLanding = {
