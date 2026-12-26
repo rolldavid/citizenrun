@@ -1466,7 +1466,15 @@ describe('buildOfficeDetail rank inputs', () => {
 
 describe('seatsWithHolderNotKnown', () => {
   const BOARD: SeatsNotKnownInput = {
-    office: { placeholder: false, seats: 7, seatsKnown: true, bodySize: 7, endedOn: null },
+    office: {
+      officeTypeId: 'school-board',
+      state: 'ZZ',
+      placeholder: false,
+      seats: 7,
+      seatsKnown: true,
+      bodySize: 7,
+      endedOn: null,
+    },
     sharesBody: false,
     vacancies: null,
     holders: 4,
@@ -1515,6 +1523,13 @@ describe('seatsWithHolderNotKnown', () => {
     expect(count({ seats: 1, bodySize: 1 }, { holders: 0, sharesBody: true })).toBe(1);
     expect(count({ seats: 1, bodySize: null }, { holders: 0 })).toBe(1);
     expect(count({ seats: 1, bodySize: 1 }, { holders: 0, vacancies: 1 })).toBe(0);
+  });
+
+  it('a kind whose size is held, everywhere or in one state, counts only the holders no longer named', () => {
+    const board = { ...BOARD, termLongOver: 1 };
+    expect(seatsWithHolderNotKnown(board, new Set(['school-board']))).toBe(1);
+    expect(seatsWithHolderNotKnown(board, new Set(['school-board:ZZ']))).toBe(1);
+    expect(seatsWithHolderNotKnown(board, new Set(['school-board:TX', 'mayor']))).toBe(3);
   });
 
   it('nothing is looked for once the government has ended', () => {

@@ -443,9 +443,19 @@ export function holderNameProof(
   };
 }
 
+/**
+ * The kinds of office whose number of seats is not to be trusted, everywhere (`coop-board`) or in one
+ * state (`coop-board:TX`): their pages do not count the seats nobody is on file for, so a wrong size
+ * never becomes a sentence about missing names. holders-not-known.sql counts the line by kind.
+ */
+export const HELD_BOARD_SIZES: ReadonlySet<string> = new Set<string>();
+
 /** What decides how many of an office's seats have a holder nobody can name. */
 export type SeatsNotKnownInput = {
-  office: Pick<OfficeSummary, 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'>;
+  office: Pick<
+    OfficeSummary,
+    'officeTypeId' | 'state' | 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'
+  >;
   /** Another office may fill seats of the same body: a holder of this one may be on file there. */
   sharesBody: boolean;
   /** The vacancies a source states (`offices.vacant_seats_up_next`); null when none does. */
@@ -459,11 +469,14 @@ export type SeatsNotKnownInput = {
 /**
  * How many seats have a holder nobody can name (D-1140): the seats less the holders listed and the
  * vacancies a source states, never below 0. It is counted only where the office is the whole body
- * and its size is known; elsewhere a seat with nobody on file proves nothing, and only the seats
+ * and its size is known and not held (HELD_BOARD_SIZES); elsewhere a seat with nobody on file proves nothing, and only the seats
  * whose last holder's term ended too long ago count (D-1111). Whoever is elected and does not sit
  * yet is no holder. 0 once the government has ended.
  */
-export function seatsWithHolderNotKnown(input: SeatsNotKnownInput): number {
+export function seatsWithHolderNotKnown(
+  input: SeatsNotKnownInput,
+  held: ReadonlySet<string> = HELD_BOARD_SIZES,
+): number {
   const { office } = input;
   if (office.endedOn !== null) {
     return 0;
@@ -472,7 +485,9 @@ export function seatsWithHolderNotKnown(input: SeatsNotKnownInput): number {
   const wholeBody =
     (office.bodySize ?? office.seats) === office.seats &&
     (office.bodySize === 1 || !input.sharesBody);
-  if (office.placeholder || !office.seatsKnown || !wholeBody) {
+  const sizeHeld =
+    held.has(office.officeTypeId) || held.has(`${office.officeTypeId}:${office.state}`);
+  if (office.placeholder || !office.seatsKnown || !wholeBody || sizeHeld) {
     return input.termLongOver;
   }
   return Math.max(0, office.seats - input.holders - (input.vacancies ?? 0));
