@@ -1,10 +1,11 @@
+import { getSessionPresence } from '@/lib/session-state';
 import { upload } from '@/platform/upload';
 import type { PickedVideo, PreparedFile, PrepareOutcome } from '@/platform/upload';
 
-import { requestPostTicket } from './post-requests';
+import { announceFile, discardFile, requestPostTicket } from './post-requests';
 
 // Sends the files of a post while its caption is still being written, so that "Post" has little
-// left to wait for. Nothing of it is shown and nothing of it fails a post: a file that did not
+// left to wait for. The server checks and converts each one as it arrives. Nothing of it is shown and nothing of it fails a post: a file that did not
 // arrive this way is sent by the post's own upload. No file, URI or key is logged.
 
 /** What can be sent ahead: a photo or slide that is ready, or a video as it was picked. */
@@ -16,20 +17,23 @@ export type Ahead = {
   sent: Promise<string | null>; // the key the bucket took; null when it has to be sent again
   fraction: () => number; // of a video's preparation
   sentBytes: () => number;
+  uploadId: () => string | null; // null until it has a ticket
   watch: (listener: () => void) => () => void;
-  stop: () => void; // the file is not wanted any more
+  stop: () => void; // the file is not wanted any more: the server throws away what it has of it
 };
 
 /** How many files are sent at the same time. */
 const AT_ONCE = 3;
 /**
- * How many files may be sent for nothing while the app is open. Every file counts toward the
- * day's quota of the account, so a person who keeps changing their mind sends the rest at "Post".
+ * How much may be sent for nothing while the app is open. A file thrown away gives its place in the
+ * day's count back, up to a day's worth, but its bytes stay counted: a new account has 300 MiB a
+ * day. A person who keeps changing their mind sends the rest at "Post".
  */
-const TO_SPARE = { photo: 20, video: 1 } as const;
+const TO_SPARE = { photo: 40, video: 2 } as const;
+const BYTES_TO_SPARE = 100 * 1024 * 1024;
 
 const going = new Map<AheadSource, Ahead>();
-let spared = { photo: 0, video: 0 };
+let spared = { photo: 0, video: 0, bytes: 0 };
 let free = AT_ONCE;
 let waiting: (() => void)[] = [];
 
@@ -65,28 +69,42 @@ function stopped(signal: AbortSignal): Promise<null> {
 
 async function send(
   file: PreparedFile,
+  postId: string,
   signal: AbortSignal,
+  onTicket: (uploadId: string) => void,
   onSent: (bytes: number) => void,
 ): Promise<string | null> {
   const isStopped = (): boolean => signal.aborted;
   if (isStopped()) return null;
   const ticket = await requestPostTicket(file);
-  if (!ticket.ok || isStopped()) return null;
+  if (!ticket.ok) return null;
+  const { uploadId } = ticket.value;
+  onTicket(uploadId);
+  if (isStopped()) return null;
   const outcome = await upload.send(file, ticket.value, {
     onProgress: (progress) => {
       onSent(progress.sentBytes);
     },
     signal,
   });
-  return outcome.kind === 'sent' ? outcome.key : null;
+  if (outcome.kind !== 'sent') return null;
+  if (!isStopped()) void announceFile(uploadId, postId);
+  return outcome.key;
 }
 
-function begin(source: AheadSource): Ahead {
+/** The server's copy goes too, while there is a session to say so. */
+function throwAway(uploadId: string, size: number): void {
+  spared = { ...spared, bytes: spared.bytes + size };
+  if (getSessionPresence() !== 'absent') void discardFile(uploadId);
+}
+
+function begin(source: AheadSource, postId: string): Ahead {
   const abort = new AbortController();
   const { signal } = abort;
   const listeners = new Set<() => void>();
   let fraction = 0;
   let sentBytes = 0;
+  let ticketed: { uploadId: string; size: number } | null = null;
   const tell = (): void => {
     for (const listener of [...listeners]) listener();
   };
@@ -105,10 +123,20 @@ function begin(source: AheadSource): Ahead {
       outcome.kind === 'ready'
         ? inTurn(() =>
             Promise.race([
-              send(outcome.file, signal, (bytes) => {
-                sentBytes = bytes;
-                tell();
-              }),
+              send(
+                outcome.file,
+                postId,
+                signal,
+                (uploadId) => {
+                  ticketed = { uploadId, size: outcome.file.size };
+                  // Its ticket came after it was stopped.
+                  if (signal.aborted) throwAway(uploadId, outcome.file.size);
+                },
+                (bytes) => {
+                  sentBytes = bytes;
+                  tell();
+                },
+              ),
               stopped(signal),
             ]),
           )
@@ -120,6 +148,7 @@ function begin(source: AheadSource): Ahead {
     sent,
     fraction: () => fraction,
     sentBytes: () => sentBytes,
+    uploadId: () => ticketed?.uploadId ?? null,
     watch: (listener) => {
       listeners.add(listener);
       return () => {
@@ -129,6 +158,7 @@ function begin(source: AheadSource): Ahead {
     stop: () => {
       if (signal.aborted) return;
       abort.abort();
+      if (ticketed !== null) throwAway(ticketed.uploadId, ticketed.size);
       if (!isPicked) return;
       // The file made of a video is nobody's now; the web sends the picked one itself.
       void prepared.then(
@@ -144,11 +174,12 @@ function begin(source: AheadSource): Ahead {
 }
 
 export const sendAhead = {
-  /** Starts sending each file that is not on its way yet. */
-  start: (sources: readonly AheadSource[]): void => {
+  /** Starts sending each file of the post to be that is not on its way yet. */
+  start: (sources: readonly AheadSource[], postId: string): void => {
     for (const source of sources) {
-      if (going.has(source) || spared[source.kind] >= TO_SPARE[source.kind]) continue;
-      going.set(source, begin(source));
+      if (going.has(source)) continue;
+      if (spared[source.kind] >= TO_SPARE[source.kind] || spared.bytes >= BYTES_TO_SPARE) continue;
+      going.set(source, begin(source, postId));
     }
   },
   /** Hands a file on its way to the post that needs it; null when it was not sent ahead. */
@@ -157,7 +188,7 @@ export const sendAhead = {
     going.delete(source);
     return ahead;
   },
-  /** These files belong to no post any more. What the bucket took is swept there. */
+  /** These files belong to no post any more. */
   stop: (sources: readonly AheadSource[]): void => {
     for (const source of sources) {
       const ahead = going.get(source);
@@ -173,7 +204,7 @@ export const sendAhead = {
   },
   resetForTests: (): void => {
     sendAhead.stopAll();
-    spared = { photo: 0, video: 0 };
+    spared = { photo: 0, video: 0, bytes: 0 };
     free = AT_ONCE;
     waiting = [];
   },
