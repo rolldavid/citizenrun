@@ -224,6 +224,7 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.sources_few',
   'money.sources_no_count',
   'money.totals_conflict_small',
+  'money.earmarked_withheld',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -359,6 +360,8 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.earmarked': ['amountCents', 'recipientCommittee', 'count', 'committee', 'cycle'],
   'money.earmarked_no_count': ['amountCents', 'recipientCommittee', 'committee', 'cycle'],
   'money.earmarked_small': ['recipientCommittee', 'committee', 'cycle'],
+  // Its amount, taken from the named gifts, would leave what a few people gave.
+  'money.earmarked_withheld': ['recipientCommittee', 'committee', 'cycle'],
   'money.earmark_median_house': MEDIAN,
   'money.earmark_median_senate_year': [...MEDIAN, 'year'],
   'money.earmark_median_senate_later': MEDIAN,

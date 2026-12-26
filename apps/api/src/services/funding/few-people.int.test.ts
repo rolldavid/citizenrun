@@ -2,9 +2,11 @@ import type { Db } from '@citizenrun/db';
 import { moneySpendingLines, moneySpendingPayees } from '@citizenrun/db/records';
 import {
   insertDonorCategory,
+  insertDonorEntity,
   insertMoneyCategoryBreakdown,
   insertMoneyFiler,
   insertMoneyPersonCycle,
+  insertMoneyReceipt,
   insertMoneyScope,
   insertOffice,
   insertPerson,
@@ -627,6 +629,145 @@ describe('what two people gave after the summary', () => {
     const period = sourcesIn(answers);
     expect(period?.sources?.individuals).toMatchObject({ baseCents: null });
     expect(period?.sourceLines).not.toBeNull();
+  });
+
+  describe('what was passed on to the campaign', () => {
+    /** Two people's gifts straight to the campaign, beside a platform and a committee. */
+    const DIRECT = 910_007;
+    const PLATFORM = 30_000_077;
+    const EARMARKED = 4_000_129;
+
+    async function passedOn(
+      slug: string,
+      o: { direct: number; platform: number; earmarked: number; giftsLess?: number },
+    ) {
+      const itemised = o.direct + o.platform + o.earmarked;
+      const p = await funded(
+        // The gift figures may stand alone: then the summary is of far more.
+        {
+          itemised: itemised + (o.giftsLess ?? 0),
+          small: 9_000_007,
+          committees: 5_000_011,
+          few: false,
+        },
+        slug,
+      );
+      const platform = await insertDonorEntity(db, {
+        fecCommitteeId: `C9907710${String(nextPlatform)}`,
+        nameAsFiled: 'FIXTURE PAY',
+        displayName: 'Fixture Pay',
+        displayNameOn: '2026-10-01',
+        isPlatform: true,
+        platformBasis: 'recipient_count',
+      });
+      nextPlatform += 1;
+      const conduit = await insertGiver(db, {
+        fecId: `C9907720${String(nextPlatform)}`,
+        name: 'Fixture Pass PAC',
+        type: 'Q',
+      });
+      const totals = JSON.stringify([
+        { entity_key: platform.sourceKey, amount_cents: o.platform, contribution_count: 1_000 },
+      ]);
+      await db.execute(
+        sql`update money_person_cycles
+            set platform_totals = case when ${o.platform}::bigint = 0 then '[]'::jsonb
+                                       else ${totals}::jsonb end,
+                gift_donor_count = 60, gift_count = 100, gift_cents = ${itemised}::bigint,
+                gift_median_cents = 100000, gift_through = through
+            where person_id = ${p.person.id}::uuid`,
+      );
+      if (o.earmarked > 0) {
+        await insertMoneyReceipt(db, {
+          entity: {
+            id: conduit.id,
+            sourceKey: conduit.sourceKey,
+            fecCommitteeId: conduit.fecCommitteeId,
+          },
+          recipientCommitteeId: PRINCIPAL,
+          recipientKind: 'campaign',
+          cycle: WORKED_CYCLE,
+          channel: 'earmarked_through',
+          amountNetCents: o.earmarked,
+          grossCents: o.earmarked,
+          count: 40,
+          countKind: 'contributions',
+          builtFrom: 'raw_filing',
+          earmarkText: true,
+        });
+      }
+      const rows = await okBody(
+        await testApp.request.get(
+          `/v1/people/${p.person.id}/money/rows?cycle=${String(WORKED_CYCLE)}&channel=earmarked_through&recipientKind=campaign`,
+        ),
+      );
+      const answers = { ...(await answersOf(p)), rows };
+      const period = sourcesIn(answers);
+      return {
+        answers,
+        said: JSON.stringify(answers),
+        platforms: period?.platformTotals.length,
+        row: period?.groups.find((g) => g.group === 'earmarked')?.rows[0],
+        listed: (rows as { items: unknown[] }).items[0],
+      };
+    }
+    let nextPlatform = 1;
+
+    it('leaves the platform out where two people gave directly', async () => {
+      const { answers, said, platforms, row } = await passedOn('fixture-through-platform', {
+        direct: DIRECT,
+        platform: PLATFORM,
+        earmarked: EARMARKED,
+      });
+      expect(platforms).toBe(0);
+      expect(said).not.toContain(String(PLATFORM));
+      expect(said).not.toContain('platform_total');
+      // The committee's own row leaves the platform's gifts with the two people's.
+      expect(row?.amountCents).toBe(EARMARKED);
+      expectNothingToWorkOut(answers, { 'the direct gifts': DIRECT });
+    });
+
+    it('gives the platform and the committee where many people gave directly', async () => {
+      const { said, platforms, row, listed } = await passedOn('fixture-many-direct', {
+        direct: 40_000_003,
+        platform: PLATFORM,
+        earmarked: EARMARKED,
+      });
+      expect(platforms).toBe(1);
+      expect(said).toContain('money.platform_total_gifts');
+      expect(row?.amountCents).toBe(EARMARKED);
+      expect(listed).toEqual(row);
+    });
+
+    it('gives a passed-on row without its amount where that alone leaves the two', async () => {
+      const { answers, said, row, listed } = await passedOn('fixture-through-committee', {
+        direct: DIRECT,
+        platform: 0,
+        earmarked: 14_000_129,
+      });
+      expect(row).toMatchObject({
+        amountCents: null,
+        count: null,
+        smallGroup: false,
+        sideLine: null,
+        line: { template: 'money.earmarked_withheld' },
+      });
+      // The list of every row says no more than the period.
+      expect(listed).toEqual(row);
+      expect(said).not.toContain('14000129');
+      expectNothingToWorkOut(answers, { 'the direct gifts': DIRECT });
+    });
+
+    it('reads the sum behind the gift figures as well as the summary', async () => {
+      const { platforms, said } = await passedOn('fixture-gifts-alone', {
+        direct: DIRECT,
+        platform: PLATFORM,
+        earmarked: 0,
+        giftsLess: 90_000_000,
+      });
+      expect(said).toContain('averageCents');
+      expect(platforms).toBe(0);
+    });
   });
 
   it("is not between a person's page and the page of one of their two committees", async () => {

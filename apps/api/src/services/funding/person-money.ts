@@ -89,6 +89,7 @@ import {
 } from './outside.ts';
 import type { OutsideSpending, PeriodOutside } from './outside.ts';
 import { applyRaceRule } from './race.ts';
+import { shownPassedOn } from './passed-on.ts';
 import { buildPeriodRows, stateEntitiesFor } from './rows.ts';
 import type { FundingReadContext, PeriodPerson, PeriodReceipt, PeriodRow } from './rows.ts';
 import {
@@ -264,7 +265,7 @@ function platformEntriesOf(stored: unknown): StoredPlatformTotal[] {
  * The platforms named by the covered periods' platform_totals, by entity key: one statement for the
  * whole answer, none when no covered period has an entry (L-35; D-721).
  */
-async function platformEntities(
+export async function platformEntities(
   tx: Db | Tx,
   covered: readonly MoneyPersonCycleRow[],
 ): Promise<Map<string, DonorEntityRow>> {
@@ -279,7 +280,7 @@ async function platformEntities(
 }
 
 /** A covered period's platform totals as periodLines reads them, in stored order; a retired platform is left out and logged. */
-function platformTotalsOf(
+export function platformTotalsOf(
   ctx: FundingReadContext,
   personKey: string,
   pc: MoneyPersonCycleRow,
@@ -473,6 +474,11 @@ async function coveredPeriod(
     ctx.log,
     giftAmountsShown(pc, input.fewGivers),
   );
+  const passedOn = shownPassedOn(pc, input.fewGivers, {
+    rows: built.rows,
+    platforms: input.platformTotals,
+    sources: sourceRows,
+  });
   const ieKey = input.noneKeys.get(`${String(cycle)}|ie_none`) ?? null;
   const moneyKey = input.noneKeys.get(`${String(cycle)}|no_committee_money`) ?? null;
   const campaignCandidates = new Set(
@@ -500,7 +506,7 @@ async function coveredPeriod(
       ieLineHeld: ieKey !== null && noneLineHeld(ieKey, changes),
       committeeMoneyLineHeld: moneyKey !== null && noneLineHeld(moneyKey, changes),
       scope: FEDERAL,
-      platformTotals: input.platformTotals,
+      platformTotals: passedOn.platforms,
     },
     person.name,
   );
@@ -539,7 +545,7 @@ async function coveredPeriod(
     ...sourcesOf(sources, lines.individualsTotal === null ? null : pc.individualItemisedCents),
     ownMoney: ownMoneyOf(person.name, pc),
     summary: null,
-    groups: groupsOf(person.name, sorted(built.rows)),
+    groups: groupsOf(person.name, sorted(passedOn.rows)),
     ...periodSpendingOf(
       { name: person.name, cycle, scope: FEDERAL, committees: ownCommitteesOf(links) },
       input.spending,

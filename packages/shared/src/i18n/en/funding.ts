@@ -17,6 +17,8 @@ export const funding = {
       "Individuals gave {{amountCents, money}} to {{recipientCommittee}} earmarked for it through {{committee}}, {{cycle, cycle}}. {{committee}} passed them on. Federal rules count each one as the individual's contribution, not {{committee}}'s (11 CFR 110.6). Shown as passed on: refunds the campaign later made to individuals are not subtracted.",
     earmarked_small:
       'Individuals gave to {{recipientCommittee}} in fewer than 5 contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown for a group this small.',
+    earmarked_withheld:
+      'Individuals gave to {{recipientCommittee}} through {{committee}}, {{cycle, cycle}}. The amount is not shown, because it would show what a few people gave.',
     earmark_median_house:
       'Among {{cycle, cycle}} campaigns for the House that received {{floorCents, money}} or more in contributions earmarked through {{committee}}, the median was {{medianCents, money}}.',
     earmark_median_senate_year:

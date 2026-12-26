@@ -155,6 +155,7 @@ const OWN_FUNDING_VALUES: Record<string, string[]> = {
   'money.sources_few': [],
   'money.sources_no_count': [],
   'money.totals_conflict_small': ['name', 'agency', 'rowsCents', 'from', 'to'],
+  'money.earmarked_withheld': ['recipientCommittee', 'committee', 'cycle'],
 };
 // The ids of the gift figures, small-donor money, the outside totals and the reasons for no report.
 const GIFT_FUNDING_VALUES: Record<string, string[]> = {
@@ -389,8 +390,8 @@ const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'p
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(151);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(151);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(152);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(152);
     expect(FUNDING_TEMPLATE_IDS.slice(73, 91)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
     expect(FUNDING_TEMPLATE_IDS.slice(91, 104)).toEqual(Object.keys(DEPTH_FUNDING_VALUES));
     expect(FUNDING_TEMPLATE_IDS.slice(104, 139)).toEqual(Object.keys(GIFT_FUNDING_VALUES));
@@ -432,7 +433,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(218);
+    expect(ids).toHaveLength(219);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);

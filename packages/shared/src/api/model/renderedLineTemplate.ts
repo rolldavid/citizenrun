@@ -156,6 +156,7 @@ export const RenderedLineTemplate = {
   moneysources_few: 'money.sources_few',
   moneysources_no_count: 'money.sources_no_count',
   moneytotals_conflict_small: 'money.totals_conflict_small',
+  moneyearmarked_withheld: 'money.earmarked_withheld',
   recorddirection_line: 'record.direction_line',
   recordall_for: 'record.all_for',
   recordall_against: 'record.all_against',

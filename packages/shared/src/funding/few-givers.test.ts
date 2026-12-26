@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fewGiversOf, withoutFewGivers } from './few-givers.ts';
+import { fewGiversOf, passedOnShown, withoutFewGivers } from './few-givers.ts';
 import type { PeriodFigures } from './few-givers.ts';
 
 const PERIOD: PeriodFigures = {
@@ -118,6 +118,77 @@ describe('withoutFewGivers', () => {
       individualUnitemisedCents: null,
       candidateContributionsCents: null,
       candidateLoansCents: null,
+    });
+  });
+});
+
+describe('passedOnShown', () => {
+  /** Four people may give 350,000 for each of the two elections. */
+  const FEW = 2_800_000;
+  const NO_GIFTS = {
+    giftDonorCount: null,
+    giftCount: null,
+    giftCents: null,
+    giftMedianCents: null,
+    giftThrough: null,
+    itemisationThresholdCents: null,
+    through: '2026-06-30',
+  };
+  const at = (
+    itemised: number | null,
+    platformCents: number,
+    earmarkedCents: number,
+    more: { listedCents?: number; giversWithheld?: boolean; few?: 'itemised' | 'individuals' } = {},
+  ) =>
+    passedOnShown(
+      {
+        ...PERIOD,
+        ...NO_GIFTS,
+        electionsInCycle: 2,
+        totalReceiptsCents: null,
+        individualItemisedCents: itemised,
+      },
+      more.few ?? 'none',
+      {
+        platformCents,
+        earmarkedCents,
+        listedCents: more.listedCents ?? null,
+        giversWithheld: more.giversWithheld ?? false,
+      },
+    );
+  const BOTH = { platforms: true, earmarked: true };
+
+  it('gives both where more than a few people gave directly', () => {
+    expect(at(50_000_000 + FEW + 1, 40_000_000, 10_000_000)).toEqual(BOTH);
+  });
+
+  it('leaves the platforms out where the two leave what a few people gave', () => {
+    for (const direct of [1, 70_000, FEW, -70_000]) {
+      expect(at(50_000_000 + direct, 40_000_000, 10_000_000)).toEqual({
+        platforms: false,
+        earmarked: true,
+      });
+      expect(at(40_000_000 + direct, 40_000_000, 0).platforms).toBe(false);
+    }
+  });
+
+  it("leaves the committees' amounts out where they alone leave it", () => {
+    expect(at(10_070_000, 0, 10_000_000)).toEqual({ platforms: false, earmarked: false });
+  });
+
+  it('leaves nothing out where nothing lies between, or no sum stands beside them', () => {
+    expect(at(50_000_000, 40_000_000, 10_000_000)).toEqual(BOTH);
+    expect(at(null, 40_000_000, 10_000_000)).toEqual(BOTH);
+  });
+
+  it('reads the sum of the listed gifts too', () => {
+    expect(at(90_000_000, 40_000_000, 0, { listedCents: 40_070_000 }).platforms).toBe(false);
+  });
+
+  it('leaves both out where the named gifts are of a few people themselves', () => {
+    expect(at(null, 40_000_000, 10_000_000, { few: 'itemised', giversWithheld: true })).toEqual({
+      platforms: false,
+      earmarked: false,
     });
   });
 });

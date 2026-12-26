@@ -142,6 +142,40 @@ export function namedGiftsSumShown(
   );
 }
 
+/**
+ * Whether a period's answer may give what platforms and committees passed on to the campaign. Both are
+ * parts of the named gifts, from the same filings: the named gifts less them are what was given with
+ * nobody between, maybe by a few people. The platforms' sums go first; the committees' amounts go too
+ * where they alone would leave it, and where the named gifts are themselves a few people's.
+ */
+export function passedOnShown(
+  p: PeriodFigures & GiftFiguresInput,
+  few: FewGivers,
+  sums: {
+    platformCents: number;
+    earmarkedCents: number;
+    /** The sum of the listed gifts where the answer gives it. */
+    listedCents: number | null;
+    /** True where the source says the named gifts are of fewer than five people, or gives no count. */
+    giversWithheld: boolean;
+  },
+): { platforms: boolean; earmarked: boolean } {
+  const named = [
+    p.individualItemisedCents ?? leftForItemised(p),
+    giftFigures(p) === null ? null : p.giftCents,
+    sums.listedCents,
+  ];
+  const parts = (passedOnCents: number): boolean =>
+    passedOnCents > 0 &&
+    named.some((cents) => cents !== null && partFewGivers(p, cents, passedOnCents));
+  if (few !== 'none' && sums.giversWithheld) {
+    return { platforms: false, earmarked: false };
+  }
+  const platforms = sums.platformCents > 0 && !parts(sums.platformCents + sums.earmarkedCents);
+  // With the platforms' sums shown beside them, what the two leave was tested already.
+  return { platforms, earmarked: platforms || !parts(sums.earmarkedCents) };
+}
+
 const ITEMISED = [
   'individualItemisedCents',
   'giftDonorCount',
