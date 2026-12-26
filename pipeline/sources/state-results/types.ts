@@ -27,6 +27,10 @@ export type ContestTally = {
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
+  /** Official certified winner names (e.g. RCV final round or certified write-in) that beat the first-round count. */
+  readonly certifiedWinners?: readonly string[] | undefined;
+  /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
+  readonly holdWinner?: boolean | undefined;
 };
 
 export type StoredExport = {
