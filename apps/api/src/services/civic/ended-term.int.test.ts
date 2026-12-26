@@ -126,7 +126,8 @@ describe('a term that ended with no successor on file', () => {
       featuredOfficeholder: { name: NAME },
       featuredHolderTermEndedOn: null,
       holdersNotKnown: 0,
-      openSeat: 'not_running',
+      // The vote that fills the next term is over by then, on file or not.
+      openSeat: null,
     });
     expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
     expect(read.seat?.fieldMeta.termEndedOn).toBeUndefined();

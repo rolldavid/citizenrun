@@ -1,5 +1,6 @@
 import { choicesOf, openSeatOf } from '@citizenrun/shared';
 import type { OpenSeatHolder, OpenSeatOffice } from '@citizenrun/shared';
+import { OPEN_SEAT_CASES } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -70,44 +71,105 @@ async function world(db: Db): Promise<World> {
   const single = { seats: 1, seatsKnown: true, bodySize: null };
   const body = { seats: 1, seatsKnown: true, bodySize: 5, seatsUpNext: 2 };
 
-  await office('vacant', 'vacant', { ...body, vacantSeatsUpNext: 1 });
-  await office('no vacancy', null, { ...body, vacantSeatsUpNext: 0 });
+  // The vote that filled every seat, and the end of the term it filled them for.
+  const LAST = '2026-11-03';
+  const termEnd = '2028-12-31';
+  /** The office's vote was held, and someone left in the term it filled. */
+  const fellEmpty = async (officeId: string) => {
+    await insertElection(db, { officeId, electionDate: LAST });
+    await insertOfficeholder(db, { officeId, until: '2027-02-01' });
+  };
+
+  await fellEmpty(await office('vacant', 'vacant', { ...body, vacantSeatsUpNext: 1 }));
+  await fellEmpty(await office('no vacancy', null, { ...body, vacantSeatsUpNext: 0 }));
   await office('nothing known', null, single);
 
   const both = await office('vacant and limited', 'vacant', { ...body, vacantSeatsUpNext: 1 });
-  await insertOfficeholder(db, { officeId: both, seatUpNext: true, termLimited: true });
+  await fellEmpty(both);
+  await insertElection(db, { officeId: both, electionDate: '2028-11-07' });
+  await insertOfficeholder(db, { officeId: both, seatUpNext: true, termLimited: true, termEnd });
 
   const limited = await office('limited', 'term_limited', single);
-  await insertOfficeholder(db, { officeId: limited, termLimited: true, notRunning: true });
+  await insertOfficeholder(db, {
+    officeId: limited,
+    termLimited: true,
+    notRunning: true,
+    termEnd,
+  });
 
   const leaving = await office('leaving', 'not_running', single);
-  await insertOfficeholder(db, { officeId: leaving, termLimited: false, notRunning: true });
+  await insertOfficeholder(db, {
+    officeId: leaving,
+    termLimited: false,
+    notRunning: true,
+    termEnd,
+  });
 
   const lastDay = await office('last day of the term', 'term_limited', single);
-  await insertOfficeholder(db, { officeId: lastDay, termLimited: true, termEndedOn: TODAY });
+  await insertOfficeholder(db, {
+    officeId: lastDay,
+    termLimited: true,
+    termEndedOn: TODAY,
+    termEnd,
+  });
 
   const upNext = await office('one of two up next', 'not_running', body);
-  await insertOfficeholder(db, { officeId: upNext, seatUpNext: true, notRunning: false });
-  await insertOfficeholder(db, { officeId: upNext, seatUpNext: true, notRunning: true });
+  await insertOfficeholder(db, {
+    officeId: upNext,
+    seatUpNext: true,
+    notRunning: false,
+    termEnd,
+  });
+  await insertOfficeholder(db, {
+    officeId: upNext,
+    seatUpNext: true,
+    notRunning: true,
+    termEnd,
+  });
 
   const stays = await office('holder stays', null, single);
-  await insertOfficeholder(db, { officeId: stays, termLimited: false, notRunning: false });
+  await insertOfficeholder(db, {
+    officeId: stays,
+    termLimited: false,
+    notRunning: false,
+    termEnd,
+  });
 
   const left = await office('holder of before', null, single);
-  await insertOfficeholder(db, { officeId: left, termLimited: true, until: '2026-12-31' });
+  await insertOfficeholder(db, {
+    officeId: left,
+    termLimited: true,
+    until: '2026-12-31',
+    termEnd,
+  });
 
   const over = await office('term over', null, single);
-  await insertOfficeholder(db, { officeId: over, termLimited: true, termEndedOn: YESTERDAY });
+  await insertOfficeholder(db, {
+    officeId: over,
+    termLimited: true,
+    termEndedOn: YESTERDAY,
+    termEnd,
+  });
 
   const otherSeat = await office('a seat not up next', null, body);
-  await insertOfficeholder(db, { officeId: otherSeat, seatUpNext: false, termLimited: true });
+  await insertOfficeholder(db, {
+    officeId: otherSeat,
+    seatUpNext: false,
+    termLimited: true,
+    termEnd,
+  });
 
   const unknownSeats = await office('seats not known', null, { ...single, seatsKnown: false });
-  await insertOfficeholder(db, { officeId: unknownSeats, termLimited: true });
+  await insertOfficeholder(db, { officeId: unknownSeats, termLimited: true, termEnd });
 
   const hidden = await office('holder taken down', null, single);
   const person = await insertPerson(db);
-  await insertOfficeholder(db, { officeId: hidden, personId: person.id, termLimited: true });
+  await insertOfficeholder(db, {
+    officeId: hidden,
+    personId: person.id,
+    termLimited: true,
+    termEnd,
+  });
   await insertSuppression(db, {
     targetTable: 'people',
     targetKey: person.sourceKey,
@@ -115,7 +177,6 @@ async function world(db: Db): Promise<World> {
   });
 
   // Votes that chose who follows (the shared awaitsChoice).
-  const LAST = '2026-11-03';
   const NEXT = '2028-11-07';
   type Holder = Parameters<typeof insertOfficeholder>[1];
   const voted = async (
@@ -146,6 +207,8 @@ async function world(db: Db): Promise<World> {
   const held = { electionDate: LAST };
   const next = { electionDate: NEXT };
   const sat = { since: '2019-01-08' };
+  // In a term that goes on, only a vote held can have chosen who follows.
+  const serving = { ...sat, termEnd };
   await voted('sat through the vote', null, [held, next], sat);
   await voted('not running, sat through it', null, [held, next], {
     ...sat,
@@ -154,10 +217,12 @@ async function world(db: Db): Promise<World> {
   });
   await voted('sat through a vote of long ago', null, [{ electionDate: '2020-11-03' }, next], sat);
   await voted('first day not known', null, [held], {});
-  await voted('came after the vote', 'term_limited', [held, next], { since: '2026-11-04' });
+  await voted('came after the turnover', 'term_limited', [held, next], {
+    since: '2027-02-01',
+  });
   await voted('came on its day', null, [held, next], { since: LAST });
   await voted('returned by it', 'term_limited', [held, next], sat, ['TIM A FIXTURE']);
-  await voted('its result only, another won', null, [], sat, ['PAT FIXTURE']);
+  await voted('its result only, another won', null, [], serving, ['PAT FIXTURE']);
   await voted('another of the longer name won', null, [held], sat, ['TIM FIXTURETON']);
   await voted('a son won', null, [held], sat, ['Tim Fixture Jr.']);
   await voted('returned, with the mark', 'term_limited', [held], sat, ['TIM FIXTURE JR'], {
@@ -184,18 +249,18 @@ async function world(db: Db): Promise<World> {
     lastName: 'Other',
   });
   const day = new Date('2026-12-20T00:00:00.000Z');
-  await voted('dropped after its day', null, [{ ...held, retiredAt: day }], sat);
+  await voted('dropped after its day', null, [{ ...held, retiredAt: day }], serving);
   const before = new Date('2026-10-01T00:00:00.000Z');
-  await voted('withdrawn', 'term_limited', [{ ...held, retiredAt: before }], sat);
-  await voted('a primary names no holder', 'term_limited', [{ ...held, kind: 'primary' }], sat);
+  await voted('withdrawn', 'term_limited', [{ ...held, retiredAt: before }], serving);
+  await voted('a primary names no holder', 'term_limited', [{ ...held, kind: 'primary' }], serving);
   await voted(
     'a primary that elects outright',
     null,
     [{ ...held, kind: 'primary', electsOutright: true }],
-    sat,
+    serving,
   );
-  await voted('a vote on keeping them', 'term_limited', [{ ...held, kind: 'retention' }], sat);
-  await voted('the vote is today', 'term_limited', [{ electionDate: TODAY }], sat);
+  await voted('a vote on keeping them', 'term_limited', [{ ...held, kind: 'retention' }], serving);
+  await voted('the vote is today', 'term_limited', [{ electionDate: TODAY }], serving);
 
   const emptied = async (
     name: string,
@@ -218,11 +283,12 @@ async function world(db: Db): Promise<World> {
 
   // A government that ended has no seat to call open.
   const gone = await insertJurisdiction(db, { endedOn: YESTERDAY });
-  await office('government ended', null, {
+  const ended = await office('government ended', null, {
     ...body,
     jurisdictionId: gone.id,
     vacantSeatsUpNext: 1,
   });
+  await fellEmpty(ended);
   return { offices, districtId: district.id, state: jurisdiction.state };
 }
 
@@ -306,6 +372,48 @@ describe('the open-seat rule', () => {
     expect(offices.map(({ id, name }) => [name, said.get(id)])).toEqual(
       offices.map(({ name, reason }) => [name, reason]),
     );
+  });
+
+  it('is the shared rule case by case', async () => {
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db);
+    const said: [string, OpenSeatReason | null | undefined][] = [];
+    for (const { name, today, votes, vacant, leftOn, holder } of OPEN_SEAT_CASES) {
+      const { id: officeId } = await insertOffice(db, {
+        jurisdictionId: jurisdiction.id,
+        seats: 1,
+        seatsKnown: true,
+        bodySize: vacant ? 5 : null,
+        vacantSeatsUpNext: vacant ? 1 : null,
+      });
+      for (const vote of votes) await insertElection(db, { ...vote, officeId });
+      if (leftOn !== undefined) await insertOfficeholder(db, { officeId, until: leftOn });
+      if (holder !== undefined) {
+        const person = { name: 'Tim Fixture', firstName: 'Tim', lastName: 'Fixture' };
+        const { id: personId } = await insertPerson(db, person);
+        const { since, termEnd, says } = holder;
+        await insertOfficeholder(db, { officeId, personId, since, termEnd, [says]: true });
+        const [last] = votes;
+        if (holder.won && last !== undefined) {
+          const candidates = [{ name: 'TIM FIXTURE', party: null, votes: 60, winner: true }];
+          await insertResult(db, {
+            officeId,
+            kind: 'general',
+            electionDate: last.electionDate,
+            candidates,
+          });
+        }
+      }
+      const [row] = await officeSummaryRows(db, {
+        officeIds: [officeId],
+        viewerId: null,
+        singleIssueId: null,
+        todayPagoPago: today,
+        now: new Date(`${today}T18:00:00.000Z`),
+      });
+      said.push([name, row?.openSeat]);
+    }
+    expect(said).toEqual(OPEN_SEAT_CASES.map(({ name, reason }) => [name, reason]));
   });
 
   it('every read of the list holds the offices whose own answer says open, and no other', async () => {

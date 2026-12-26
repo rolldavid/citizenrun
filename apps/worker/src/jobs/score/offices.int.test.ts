@@ -779,8 +779,12 @@ describe('J-score.offices', () => {
         vacantSeatsUpNext: 1,
         fieldMeta: { vacant_seats_up_next: meta('vacancy') },
       },
-      elections: [{ date: days.daysAhead(400), turnoutClass: 'presidential_general' }],
+      elections: [
+        { date: days.daysAgo(300), turnoutClass: 'midterm_general' },
+        { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
+      ],
     });
+    await insertOfficeholder(db, { officeId, until: days.daysAgo(100) });
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
       value: 1,
@@ -790,7 +794,7 @@ describe('J-score.offices', () => {
     });
 
     await db.execute(sql`update offices set vacant_seats_up_next = 0 where id = ${officeId}::uuid`);
-    await insertOfficeholder(db, { officeId, termLimited: true });
+    await insertOfficeholder(db, { officeId, termLimited: true, termEnd: days.daysAhead(450) });
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
       value: 1,
@@ -811,7 +815,7 @@ describe('J-score.offices', () => {
       const { officeId } = await insertScoredOffice(db, {
         office: { vacantSeatsUpNext, fieldMeta: { vacant_seats_up_next: meta('vacancy') } },
         elections: [
-          { date: days.daysAgo(50), turnoutClass: 'midterm_general' },
+          { date: days.daysAgo(100), turnoutClass: 'midterm_general' },
           { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
         ],
       });
@@ -822,7 +826,8 @@ describe('J-score.offices', () => {
     const offices = {
       limited: await voted(0, { ...sat, termLimited: true }),
       leaving: await voted(0, { ...sat, notRunning: true }),
-      filled: await voted(1, { until: days.daysAgo(60) }),
+      filled: await voted(1, { until: days.daysAgo(110) }),
+      turnover: await voted(1, { until: days.daysAgo(40) }),
       came: await voted(0, { since: days.daysAgo(10), termLimited: true }),
       empty: await voted(1, { until: days.daysAgo(10) }),
     };
@@ -837,6 +842,7 @@ describe('J-score.offices', () => {
       ['limited', false, null, null],
       ['leaving', false, null, null],
       ['filled', false, null, null],
+      ['turnover', false, null, null],
       ['came', true, 1, null],
       ['empty', true, 1, 'https://example.test/fixture-vacancy'],
     ]);
@@ -855,6 +861,7 @@ describe('J-score.offices', () => {
       officeId,
       termLimited: false,
       notRunning: true,
+      termEnd: days.daysAhead(450),
       fieldMeta: {
         not_running: {
           source_url: 'https://example.test/fixture-candidate-list',

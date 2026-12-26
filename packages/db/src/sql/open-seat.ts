@@ -1,3 +1,4 @@
+import { TERM_BEGINS_WITHIN_DAYS } from '@citizenrun/shared';
 import type { OpenSeatReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -32,6 +33,10 @@ function lastChoiceSql(today: SQL): SQL {
      where r.office_id = o.id and r.election_date < ${today}
        and r.kind in ('general', 'general_runoff', 'special')))`;
 }
+
+/** Whether `day` is later than any term the vote of `choice` filled can have begun; null where either is. */
+const isAfterTurnoverSql = (day: SQL, choice: SQL): SQL =>
+  sql`${day} > ${choice} + ${TERM_BEGINS_WITHIN_DAYS}::int`;
 
 /** The elections of the office `o` still to come that put someone in it. */
 function choicesToComeSql(today: SQL): SQL {
@@ -75,8 +80,8 @@ export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
       when ${h}.term_end is not null then
         ${h}.term_end > ${today}
         and coalesce((select min(e.election_date) ${choicesToComeSql(today)}) <= ${h}.term_end,
-                     last.day is null)
-      else last.day is null or coalesce(${h}.since > last.day, false)
+                     last.day is null and ${isAfterTurnoverSql(sql`${h}.term_end`, today)})
+      else coalesce(${isAfterTurnoverSql(sql`${h}.since`, sql`last.day`)}, false)
            or ${wonSql(sql`${h}.person_id`, sql`last.day`)} end
     from (select ${lastChoiceSql(today)} as day offset 0) last)`;
 }
@@ -85,10 +90,10 @@ export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
 export function vacancyAwaitsChoiceSql(now: Date): SQL {
   const today = officeTodaySql(sql`j.timezone`, now);
   // index: officeholders_office
-  return sql`(select last.day is null
-      or coalesce((select e.kind = 'special' ${choicesToComeSql(today)}
+  return sql`(select coalesce((select e.kind = 'special' ${choicesToComeSql(today)}
                    order by e.election_date, (e.kind = 'special') desc limit 1), false)
-      or exists (select 1 from officeholders lh where lh.office_id = o.id and lh.until > last.day)
+      or exists (select 1 from officeholders lh
+                 where lh.office_id = o.id and ${isAfterTurnoverSql(sql`lh.until`, sql`last.day`)})
     from (select ${lastChoiceSql(today)} as day offset 0) last)`;
 }
 
