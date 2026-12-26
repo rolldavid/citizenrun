@@ -272,4 +272,32 @@ describe('discovery', () => {
       [at('/filing'), 'ok'],
     ]);
   });
+
+  it('drops sign-in hosts during link extraction and site discovery', async () => {
+    const page = htmlPage('Home', [
+      ['https://login.fixturecounty.test/clerk', 'Employee login'],
+      ['https://sso.fixturecounty.test/filing', 'SSO'],
+      ['https://auth.fixturecounty.test/salary', 'Auth'],
+      ['/clerk', 'Clerk'],
+    ]);
+    expect(extractLinks(page, SITE)).toEqual([{ url: at('/clerk'), anchor: 'Clerk' }]);
+
+    const h = harness(
+      {
+        [SITE]: html(page),
+        [at('/clerk')]: html(htmlPage('Clerk', [])),
+      },
+      CRAWL_NOW,
+    );
+    const found = await discoverSite(h.ctx, site, new Map());
+    expect(found.stopped).toBeNull();
+    expect(h.urls()).toEqual([SITE, at('/clerk')]);
+
+    const signInHome = await discoverSite(
+      h.ctx,
+      { ...site, website: 'https://login.fixturecounty.test/' },
+      new Map(),
+    );
+    expect(signInHome).toEqual({ pages: [], requests: 0, stopped: 'blocked' });
+  });
 });

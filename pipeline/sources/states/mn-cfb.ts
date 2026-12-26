@@ -81,6 +81,8 @@ export const MN_CSV_MAX_BYTES = 500_000_000;
  * past the fetcher's header timeout: a timeout before any answer is asked again once.
  */
 export const MN_TIMEOUT_RETRIES = 1;
+/** Extended pre-answer headers timeout for slow cfb.mn.gov CSV preparation. */
+export const MN_HEADERS_TIMEOUT_MS = 60_000;
 
 /** The recipient type of a candidate's principal campaign committee. */
 export const MN_CANDIDATE_RECIPIENT_TYPES: readonly string[] = ['PCC'];
@@ -866,20 +868,23 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
     let result: StreamResult | null = null;
     for (let attempt = 0; attempt <= MN_TIMEOUT_RETRIES; attempt += 1) {
       requests += 1;
-      result = await ctx.fetcher.stream({ url, class: 'dataset', maxBytes }, async (body, meta) => {
-        failure.answered = true;
-        if (meta.status < 200 || meta.status > 299) {
-          body.destroy();
-          failure.error = new MnFetchFailed(`status ${String(meta.status)}`);
-          return 'abort';
-        }
-        try {
-          failure.error = await consume(body, meta);
-        } catch (error) {
-          failure.error = error instanceof Error ? error : new MnFetchFailed('consumer');
-        }
-        return failure.error === null ? 'done' : 'abort';
-      });
+      result = await ctx.fetcher.stream(
+        { url, class: 'dataset', maxBytes, headersTimeoutMs: MN_HEADERS_TIMEOUT_MS },
+        async (body, meta) => {
+          failure.answered = true;
+          if (meta.status < 200 || meta.status > 299) {
+            body.destroy();
+            failure.error = new MnFetchFailed(`status ${String(meta.status)}`);
+            return 'abort';
+          }
+          try {
+            failure.error = await consume(body, meta);
+          } catch (error) {
+            failure.error = error instanceof Error ? error : new MnFetchFailed('consumer');
+          }
+          return failure.error === null ? 'done' : 'abort';
+        },
+      );
       if (failure.answered || result.kind !== 'error' || result.reason !== 'timeout') {
         break;
       }

@@ -76,7 +76,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

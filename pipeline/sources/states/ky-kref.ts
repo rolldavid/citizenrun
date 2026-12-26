@@ -77,6 +77,10 @@ export const KY_TIMEOUT_RETRIES = 2;
 export const KY_LIST_HEADERS_TIMEOUT_MS = 45_000;
 /** Extended pre-answer headers timeout for slow general-election CSV exports on secure.kentucky.gov. */
 export const KY_EXPORT_HEADERS_TIMEOUT_MS = 120_000;
+/** Closed 2019 elections whose KREF exports persistently answer 500/504 are not retried. */
+export function isClosedUnavailableKyElection(electionDate: string): boolean {
+  return electionDate.startsWith('2019-');
+}
 
 /** One covered office: its code in the filer id, and its chamber or statewide office type. */
 export type KyOffice = {
@@ -845,10 +849,11 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
     maxBytes: number,
     consume: (body: Readable) => Promise<void>,
     headersTimeoutMs?: number,
+    maxRetries = KY_TIMEOUT_RETRIES,
   ): Promise<void> => {
     const state = { answered: false };
     let result: Awaited<ReturnType<RunContext['fetcher']['stream']>> | null = null;
-    for (let attempt = 0; attempt <= KY_TIMEOUT_RETRIES; attempt += 1) {
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       requests += 1;
       result = await ctx.fetcher.stream(
         {
@@ -1058,6 +1063,7 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
                 await streamChunk(halves[1]);
               }
             };
+            const closedUnavailable = isClosedUnavailableKyElection(electionDate);
             exports += 1;
             try {
               await stream(
@@ -1066,8 +1072,25 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
                 KY_MAX_BYTES,
                 consumeExport,
                 KY_EXPORT_HEADERS_TIMEOUT_MS,
+                closedUnavailable ? 0 : KY_TIMEOUT_RETRIES,
               );
             } catch (error) {
+              if (
+                closedUnavailable &&
+                error instanceof KyExportFailed &&
+                !error.answered &&
+                (error.status === 500 || error.status === 504 || error.reason === 'timeout')
+              ) {
+                ctx.log.info('ky_kref.closed_export_skipped', {
+                  dataset: KY_DATASET_ID,
+                  election: electionDate,
+                  electionType,
+                  office,
+                  reason: error.reason,
+                  status: error.status ?? null,
+                });
+                continue;
+              }
               if (!isGatewayTimeout(error)) {
                 throw error;
               }

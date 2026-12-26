@@ -206,7 +206,7 @@ function exactOffice(row: StatutePayRow, office: DraftOfficeForPay, s: ServiceSc
     s.source_url ===
       'https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm' &&
     s.effective_from === '2025-07-01' &&
-    s.review_through === '2026-12-31' &&
+    s.review_through === '2027-12-31' &&
     s.base.kind === 'entitlement' &&
     s.base.amount_cents === 11_000 &&
     s.base.period === 'day' &&

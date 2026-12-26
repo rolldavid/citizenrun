@@ -550,6 +550,14 @@ describe('Maine statute pass, merged', () => {
     expect(start?.value).toEqual(JANUARY_FIRST_NEXT_YEAR);
     expect(start?.source_url).toBe(CONSTITUTION);
     expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-01-01');
+    const commissioners = r.template.template.government_types
+      .flatMap((g) => g.offices)
+      .filter((o) => o.key.includes('-commissioner-district-'));
+    expect(commissioners).toHaveLength(60);
+    for (const commissioner of commissioners) {
+      expect(commissioner.term_start?.value, commissioner.key).toEqual(JANUARY_FIRST_NEXT_YEAR);
+      expect(commissioner.term_start?.citation, commissioner.key).toBe('30-A M.R.S. §63');
+    }
   });
 
   it("municipal: a town's select board holds the municipal officers' powers", () => {

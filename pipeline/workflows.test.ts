@@ -3658,7 +3658,7 @@ describe('pipeline-ops.yml', () => {
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
-    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.['timeout-minutes']).toBe(60);
     expect(entry?.env).toEqual(ENV);
     const steps = entry?.steps ?? [];
     expect(steps.map((step) => step.uses ?? step.run)).toEqual([
@@ -4647,6 +4647,10 @@ function runLobbyingStep(
 }
 
 describe('the money workflow', () => {
+  it('gives own-spending a 180-minute timeout budget', () => {
+    expect(money.jobs['own-spending']?.['timeout-minutes']).toBe(180);
+  });
+
   it('the daily job runs money-lobbying --if-changed and builds the bundle only on changed=true', () => {
     expect(money.on.schedule.map((entry) => entry.cron)).toContain(LOBBYING_DAILY);
     const lobbying = money.jobs.lobbying;
