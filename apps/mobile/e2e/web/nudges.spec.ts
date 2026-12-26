@@ -232,7 +232,9 @@ test.describe('a member who acts', () => {
 
       // The row stays until the post is live; then the post and the prompt take its place.
       const own = page.getByTestId(feed.ownPost);
-      await expect(own.getByTestId(feed.itemMedia)).toBeVisible({ timeout: LIVE_WITHIN_MS });
+      await expect(own.getByTestId(feed.itemMedia).first()).toBeVisible({
+        timeout: LIVE_WITHIN_MS,
+      });
       const prompt = nudge(page, 'after_post');
       await expect(prompt).toBeVisible();
       await expect(page.getByTestId(feed.upload)).toHaveCount(0);
