@@ -9,12 +9,14 @@ import {
   fixtureJobs,
   fixtureVersion,
   getTestDb,
+  insertRemovalRequest,
   insertSuppression,
   loadFixture,
   resetDb,
   resetStorage,
   testDataBucketClient,
   testMediaStore,
+  writeFixtureBundle,
   zzBundle,
   zzGeometry,
 } from '../testing/index.ts';
@@ -25,6 +27,7 @@ import type { LoadResult } from './load.ts';
 import { matchFilings } from './match.ts';
 import { bucketReader, diskReader } from './reader.ts';
 import type { BundleReader } from './reader.ts';
+import { liftTakedown } from './takedown.ts';
 import { CALENDAR_FILES } from './unchanged-files.ts';
 
 // D-1135: a file whose checksum equals that of the live edition is not staged. Each case is about a
@@ -345,8 +348,21 @@ describe('a load that leaves out unchanged files', () => {
 });
 
 describe('a load reads every file', () => {
-  const skipped = async (at: string, rows: FixtureRows): Promise<string[]> =>
-    (await load(at, rows)).result.stats.skipped_files ?? [];
+  const skipped = async (at: string, rows: FixtureRows): Promise<string[]> => {
+    const { result } = await load(at, rows);
+    expect(result.status).toBe('loaded');
+    return result.stats.skipped_files ?? [];
+  };
+
+  /** An edition whose offices say where to file. */
+  const withPlaces = (): FixtureRows => {
+    const rows = edition();
+    const offices = rowsOf(rows, 'offices').map((row) => ({
+      ...row,
+      where_to_file: 'Fixture Clerk, 1 Fixture Street',
+    }));
+    return { ...rows, offices };
+  };
 
   it('on the first load of a day', { timeout: LOAD_TIMEOUT_MS }, async () => {
     const rows = edition(4);
@@ -378,13 +394,14 @@ describe('a load reads every file', () => {
     { timeout: LOAD_TIMEOUT_MS },
     async () => {
       const db = getTestDb();
-      const rows = edition(4);
+      const rows = withPlaces();
       const place = () =>
         one<{ where_to_file: string | null }>(
           sql`select where_to_file from offices where id = ${officeId(1)}::uuid`,
         );
       await load('2027-01-15T12:00:00Z', rows);
       const original = (await place()).where_to_file;
+      expect(original).not.toBeNull();
       await insertSuppression(db, {
         targetTable: 'offices',
         targetKey: seat(1),
@@ -403,6 +420,116 @@ describe('a load reads every file', () => {
       );
       expect(await skipped('2027-01-15T16:00:00Z', rows)).toEqual([]);
       expect(await skipped('2027-01-15T17:00:00Z', rows)).toContain('offices');
+    },
+  );
+
+  const placeOfFiling = async (): Promise<string | null> =>
+    (
+      await one<{ place: string | null }>(
+        sql`select where_to_file as place from offices where id = ${officeId(1)}::uuid`,
+      )
+    ).place;
+
+  /** Takes the place of filing of seat 1 down, as an upheld request does, and lifts that again. */
+  async function takeDownAndLift(): Promise<void> {
+    const db = getTestDb();
+    const request = await insertRemovalRequest(db, { kind: 'correction', status: 'upheld' });
+    await db.transaction(async (tx) => {
+      await insertSuppression(tx, {
+        targetTable: 'offices',
+        targetKey: seat(1),
+        field: 'where_to_file',
+        requestId: request.id,
+      });
+      await tx.execute(
+        sql`update offices set where_to_file = null,
+                   overrides = overrides || '{"where_to_file": {"value": null, "suppressed": true}}'::jsonb
+            where id = ${officeId(1)}::uuid`,
+      );
+    });
+    const lifted = await db.transaction((tx) => liftTakedown(tx, { requestId: request.id }));
+    expect(lifted).toHaveLength(1);
+  }
+
+  it(
+    'when a takedown was made and lifted since the live edition',
+    { timeout: LOAD_TIMEOUT_MS },
+    async () => {
+      const rows = withPlaces();
+      await load('2027-01-15T12:00:00Z', rows);
+      const original = await placeOfFiling();
+      expect(original).not.toBeNull();
+      await takeDownAndLift();
+      expect(await placeOfFiling()).toBeNull();
+      expect(await skipped('2027-01-15T13:00:00Z', rows)).toEqual([]);
+      expect(await placeOfFiling()).toBe(original);
+      expect(await skipped('2027-01-15T14:00:00Z', rows)).toContain('offices');
+    },
+  );
+
+  it(
+    'when a takedown was made and lifted while the live edition was loading',
+    { timeout: LOAD_TIMEOUT_MS },
+    async () => {
+      const db = getTestDb();
+      const rows = withPlaces();
+      await load('2027-01-15T12:00:00Z', rows);
+      const original = await placeOfFiling();
+      expect(original).not.toBeNull();
+      const version = fixtureVersion('2027-01-15T13:00:00Z', 'full');
+      const { manifestKey } = await writeFixtureBundle({
+        version,
+        files: rows,
+        geometry: { ...zzGeometry(), version: GEOMETRY },
+      });
+      const bundleId =
+        (await db.transaction((tx) => insertLoadingBundle(tx, { version, kind: 'full' }))) ?? '';
+      const inner = bucketReader(testDataBucketClient(), manifestKey);
+      let acted = false;
+      const during = await loadBundle(
+        db,
+        {
+          readManifest: (path) => inner.readManifest(path),
+          bytes: (path, expected) => inner.bytes(path, expected),
+          // The first file is read once the load has chosen what it leaves out.
+          async *lines(path, expected) {
+            if (!acted) {
+              acted = true;
+              await takeDownAndLift();
+            }
+            yield* inner.lines(path, expected);
+          },
+        },
+        'manifest.json',
+        {
+          bundleId,
+          approved: false,
+          now: new Date('2027-01-15T13:00:00Z'),
+          enqueue: await fixtureEnqueue(),
+          media: createMediaAssetWriter(testMediaStore()),
+        },
+      );
+      expect(acted).toBe(true);
+      expect(during.stats.skipped_files).toContain('offices');
+      expect(await placeOfFiling()).toBeNull();
+      expect(await skipped('2027-01-15T14:00:00Z', rows)).toEqual([]);
+      expect(await placeOfFiling()).toBe(original);
+    },
+  );
+
+  it(
+    'after a revert, also when the reverted edition was then loaded again and refused',
+    { timeout: LOAD_TIMEOUT_MS },
+    async () => {
+      const db = getTestDb();
+      const rows = edition(4);
+      await load('2027-01-15T12:00:00Z', rows);
+      const newer = await load('2027-01-15T13:00:00Z', rows);
+      await revertBundle(db, newer.bundleId, new Date('2027-01-15T13:30:00Z'));
+      await db.execute(
+        sql`update data_bundles set status = 'rejected' where id = ${newer.bundleId}::uuid`,
+      );
+      expect(await skipped('2027-01-15T14:00:00Z', rows)).toEqual([]);
     },
   );
 

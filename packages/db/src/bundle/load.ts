@@ -353,9 +353,11 @@ async function record(
     }
     // The upsert transaction wrote the deadline notices' count; an attempt that found nothing
     // new (a retry after the upsert committed) keeps it (PIPE-loader-change-events rule 3).
-    const [stored] = await tx.execute<{ n: number | null }>(
-      sql`select (stats -> 'notices' ->> 'deadline_changed')::int as n from data_bundles
-          where id = ${prepared.bundleId}::uuid`,
+    // Locked: a takedown lifted from here on waits, and then finds the state this writes.
+    const [stored] = await tx.execute<{ n: number | null; read_everything: boolean | null }>(
+      sql`select (stats -> 'notices' ->> 'deadline_changed')::int as n,
+                 (stats ->> 'read_everything_next')::boolean as read_everything
+          from data_bundles where id = ${prepared.bundleId}::uuid for update`,
       'objects',
     );
     const notices = prepared.stats.notices ?? { deadline_changed: 0, new_candidacies: 0 };
@@ -367,9 +369,9 @@ async function record(
         deadline_changed: Math.max(notices.deadline_changed, stored?.n ?? 0),
       },
       ...(pendingLinks === null ? {} : { pending_links: pendingLinks }),
-      ...(state === null
-        ? {}
-        : { source_files: checksumsOf(prepared.published), source_state: state }),
+      ...(state === null ? {} : { source_files: checksumsOf(prepared.published) }),
+      // Without the state the next load reads every file (readEverythingNext).
+      ...(state === null || stored?.read_everything === true ? {} : { source_state: state }),
     };
     await writeStats(tx, prepared.bundleId, 'loaded', stats, opts.now);
     const match = needsMatch(prepared.published);

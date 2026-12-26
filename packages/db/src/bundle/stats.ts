@@ -55,6 +55,8 @@ export const BundleStatsSchema = z.object({
   source_files: z.record(z.string(), z.string()).optional(),
   /** What the load read beside the bundle, as one hash (loaderState, D-1135). */
   source_state: z.string().optional(),
+  /** Set on an edition that is loading: it is not to record source_state (readEverythingNext, D-1135). */
+  read_everything_next: z.boolean().optional(),
   /** The files left out because the live edition had the same (D-1135); absent when none was. */
   skipped_files: z.array(z.string()).optional(),
 });
