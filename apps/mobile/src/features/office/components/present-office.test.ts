@@ -52,7 +52,11 @@ import type { Fact, OfficePageActions } from './present-office';
 import { presentHolderSources } from './present-holder-sources';
 import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
-import { presentResultPeople, presentResults } from './present-office-scores';
+import {
+  presentResultPeople,
+  presentResults,
+  presentTurnoutNotKnown,
+} from './present-office-scores';
 import {
   presentHolderRecord,
   presentPersonDepth,
@@ -660,6 +664,65 @@ describe('the board and filing', () => {
     expect(filing.deadline).toBeNull();
     expect(filing.steps).toBeNull();
     expect(filing.rows.some((row) => row.key === 'electionDate')).toBe(false);
+  });
+
+  it('where to file begins with a capital and says its first sentence, with the rest in the sheet', () => {
+    const { office, depth } = dataOf(fixtures.officeFilingInWords);
+    const page = pageActions();
+    const tileOf = (each: OfficeDetail, facts = depth) =>
+      presentFiling(each, t, ctx, page, facts).rows.find((row) => row.key === 'whereToFile');
+    const tile = tileOf(office);
+    expect(tile).toMatchObject({
+      value: { text: 'The county board of elections.' },
+      line: 'Read the rest',
+    });
+    const whole = `T${office.whereToFile?.slice(1) ?? ''}`;
+    tile?.onPress?.();
+    const [proof] = page.openProof.mock.calls.at(-1) ?? [];
+    expect(proof?.value).toBe(whole);
+    // The text of the source stays as it was read.
+    expect(proof?.sources[0]?.quote).toBe(office.whereToFile);
+    // With nothing to open that holds the rest, the tile has it all.
+    const bare = tileOf(office, { ...depth, proofs: {} });
+    expect(bare?.value.text).toBe(whole);
+    expect(bare?.line).toBeUndefined();
+    // So it does under a mark, which takes the place of the way to the rest.
+    const own = depth.proofs['whereToFile'];
+    if (own === undefined) {
+      throw new Error('the fixture has a proof');
+    }
+    const late = tileOf(office, {
+      ...depth,
+      proofs: { ...depth.proofs, whereToFile: { ...own, stale: true } },
+    });
+    expect(late?.mark?.kind).toBe('stale');
+    expect(late?.value.text).toBe(whole);
+    // One sentence is said whole, with no word of a rest.
+    const one = tileOf({ ...office, whereToFile: 'the county clerk' });
+    expect(one).toMatchObject({ value: { text: 'The county clerk' } });
+    expect(one?.line).toBeUndefined();
+  });
+
+  it('the way to where to vote stands once a vote is near, never without one', () => {
+    const wayOf = (over: Partial<OfficeDetail>) =>
+      presentFiling(officeWith(over), t, ctx, pageActions()).whereToVote;
+    const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
+    const near = officeWith({}).upcomingElections.map((each) => ({
+      ...each,
+      electionDate: '2027-03-15',
+    }));
+    expect(wayOf({ voterInfoUrl, upcomingElections: near })).toEqual({
+      label: 'Where to vote',
+      href: voterInfoUrl,
+    });
+    expect(wayOf({ voterInfoUrl: null, upcomingElections: near })).toBeNull();
+    // April 6 is 142 days away.
+    expect(wayOf({ voterInfoUrl })).toBeNull();
+    expect(wayOf({ voterInfoUrl, upcomingElections: [], nextElection: null })).toBeNull();
+    // An answer from before the field was sent.
+    const older: Partial<OfficeDetail> = officeWith({ upcomingElections: near });
+    delete older.voterInfoUrl;
+    expect(presentFiling(older as OfficeDetail, t, ctx, pageActions()).whereToVote).toBeNull();
   });
 
   it('the next vote stands on the page also once filing has closed', () => {
@@ -1410,14 +1473,126 @@ describe('the office in depth', () => {
       text: '31.0% of registered voters',
       testID: 'office.result-turnout',
     });
-    // An older result has no turnout sent: it is not known, never a zero.
-    expect(table?.rows[1]?.cells['turnout']).toEqual({ text: null, about: false });
+    // An older result has no turnout sent: its row leaves it out, and one line says so of them all.
+    expect(table?.rows[1]?.cells).toHaveProperty('turnout', null);
 
     const adults = dataOf(fixtures.officeTurnoutAdults);
     const ofAdults = presentResults(adults.office, t, ctx, pageActions(), adults.depth);
     expect(cellProps(ofAdults?.rows[0]?.cells['turnout'])).toMatchObject({
       text: '22.4% of adults',
     });
+  });
+
+  it('the turnout nobody knows is said once, by the years or by how many', () => {
+    const [first] = DEPTH.office.results;
+    if (first === undefined) {
+      throw new Error('the fixture has results');
+    }
+    const lineOf = (...dates: string[]) => {
+      const older = dates.map((electionDate, place) => ({
+        ...first,
+        id: `older-${String(place)}`,
+        electionDate,
+      }));
+      return presentTurnoutNotKnown({ ...DEPTH.office, results: [first, ...older] }, t, ctx, {
+        ...DEPTH.depth,
+        results: DEPTH.depth.results.slice(0, 1),
+      });
+    };
+    expect(lineOf()).toBeNull();
+    expect(lineOf('2022-11-08')).toBe('Turnout is not known yet for 2022.');
+    expect(lineOf('2022-11-08', '2020-11-03')).toBe('Turnout is not known yet for 2022 and 2020.');
+    // Two results of one year are told apart as their rows are.
+    expect(lineOf(first.electionDate, '2022-11-08')).toBe(
+      'Turnout is not known yet for 2024 general and 2022 general.',
+    );
+    expect(lineOf('2022-11-08', '2020-11-03', '2018-11-06', '2016-11-08')).toBe(
+      'Turnout is not known yet for 4 of these 5 results.',
+    );
+    // Where none is known the results have no turnout at all.
+    const none = { ...DEPTH.depth, results: [] };
+    expect(presentTurnoutNotKnown(DEPTH.office, t, ctx, none)).toBeNull();
+    const plain = presentResults(DEPTH.office, t, ctx, pageActions(), none);
+    expect(plain?.columns.some((column) => column.id === 'turnout')).toBe(false);
+  });
+
+  it('a vote to keep the holder is not named there while its turnout stands on the page', () => {
+    const [first] = DEPTH.office.results;
+    if (first === undefined) {
+      throw new Error('the fixture has results');
+    }
+    const kept = { ...first, id: 'kept', kind: 'retention' as const, electionDate: '2026-11-03' };
+    const lineOf = (rateBp: number | null) =>
+      presentTurnoutNotKnown(
+        {
+          ...DEPTH.office,
+          results: [kept, first],
+          winPath: {
+            ...DEPTH.office.winPath,
+            result: {
+              ...DEPTH.office.winPath.result,
+              retention: {
+                resultId: kept.id,
+                electionDate: kept.electionDate,
+                yesVotes: 4000,
+                noVotes: 2151,
+                yesPoints: 65,
+                certified: true,
+                retained: true,
+                proof: { sourceUrl: null, checkedAt: null },
+              },
+              turnout:
+                rateBp === null
+                  ? null
+                  : {
+                      ballots: 6151,
+                      base: 33000,
+                      baseKind: 'registered',
+                      rateBp,
+                      baseProof: { sourceUrl: null, checkedAt: null },
+                    },
+            },
+          },
+        },
+        t,
+        ctx,
+        { ...DEPTH.depth, results: DEPTH.depth.results.slice(0, 1) },
+      );
+    expect(lineOf(1864)).toBeNull();
+    expect(lineOf(null)).toBe('Turnout is not known yet for 2026.');
+  });
+
+  it('turnout with two counts of the voters says that the sources differ, and no exact share', () => {
+    const { office, depth } = dataOf(fixtures.officeTurnoutConflict);
+    const page = pageActions();
+    const table = presentResults(office, t, ctx, page, depth);
+    expect(cellProps(table?.rows[0]?.cells['turnout'])).toEqual({
+      text: 'About 31% of registered voters. Sources differ on how many there are.',
+      testID: 'office.result-turnout',
+    });
+    // Both counts are one tap away, each with its own source and its own day.
+    table?.rows[0]?.onPress?.();
+    const proof = vi.mocked(page.openProof).mock.calls[0]?.[0];
+    expect(proof?.sources.slice(1)).toEqual([
+      {
+        publisher: 'example.test',
+        url: 'https://example.test/fixture-registration-2024',
+        quote: null,
+        checked: 'As of Oct 15, 2024',
+        value: '111,300 registered voters',
+      },
+      {
+        publisher: 'example.test',
+        url: 'https://example.test/fixture-registration-second',
+        quote: null,
+        checked: 'As of Oct 18, 2024',
+        value: '118,240 registered voters',
+      },
+    ]);
+    // A result whose counts agree names the source of the result alone.
+    const plain = pageActions();
+    presentResults(DEPTH.office, t, ctx, plain, DEPTH.depth)?.rows[0]?.onPress?.();
+    expect(vi.mocked(plain.openProof).mock.calls[0]?.[0].sources).toHaveLength(1);
   });
 
   it('the winner of a partisan contest carries the party as a word', () => {
@@ -1877,6 +2052,7 @@ describe('the office in depth', () => {
     checkedAt: '2026-11-13T15:00:00.000Z',
     stale: false,
     derivedRule: null,
+    cadence: null,
     sourceWithheld: false,
     disputed: false,
   } as const;
@@ -2022,6 +2198,28 @@ describe('the office in depth', () => {
     expect(JSON.stringify(proof)).not.toMatch(/Last confirmed|Party or dates|law\.example/u);
   });
 
+  it('how often a source is checked is said only where it is true of every source in the sheet', () => {
+    const DAILY = { ...NAME, cadence: 'daily' } as const;
+    const since = (cadence: 'daily' | 'weekly') => ({
+      fieldMeta: { since: { ...STALE_META, stale: false, cadence } },
+    });
+    const said = (...changes: Partial<OfficeDetail['officeholders'][number]>[]) => {
+      const { own, shared, opened } = councilOf(changes);
+      return opened((shared[0] ?? own[0])?.onPress).cadence;
+    };
+    expect(said({ nameProof: DAILY })).toBe('Checked daily');
+    expect(said({ nameProof: DAILY, ...since('daily') })).toBe('Checked daily');
+    expect(said({ nameProof: DAILY, ...since('weekly') })).toBeNull();
+    expect(said({ nameProof: { ...DAILY, stale: true } })).toBeNull();
+    // The line of several people.
+    const all = { nameProof: DAILY };
+    expect(said(all, all, all)).toBe('Checked daily');
+    expect(said(all, all, { nameProof: NAME })).toBeNull();
+    // An answer from before it was sent.
+    const { cadence: _unsent, ...older } = NAME;
+    expect(said({ nameProof: older as typeof NAME })).toBeNull();
+  });
+
   it('a late date stands with its own source, not under a name that is fresh', () => {
     const { own, rows, opened } = councilOf([
       { fieldMeta: { since: { ...STALE_META, derived: { rule: 'term_count', inputCount: 1 } } } },
@@ -2109,6 +2307,7 @@ describe('the office in depth', () => {
           checkedAt: '2026-11-09T15:00:00.000Z',
           stale: false,
           derivedRule: null,
+          cadence: null,
           sourceWithheld: false,
           disputed: false,
         },

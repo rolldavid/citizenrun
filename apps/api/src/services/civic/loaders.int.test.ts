@@ -27,6 +27,7 @@ import {
 } from '@citizenrun/db/testing';
 import {
   CandidacyViewSchema,
+  EASE_INPUT_KEYS,
   ElectionViewSchema,
   OfficeDetailSchema,
   OfficeSummarySchema,
@@ -720,7 +721,11 @@ describe('loadOfficeSummaries', () => {
 
 describe('turnout on the last result', () => {
   /** An office of a fixture district with the given adults, and a 2024 general of `totalVotes`. */
-  async function officeWithTurnout(totalVotes: number | null, population18: number | null) {
+  async function officeWithTurnout(
+    totalVotes: number | null,
+    population18: number | null,
+    marginVotes: number | null = null,
+  ) {
     const db = testApp.deps.db;
     const district = await insertDistrict(db, {
       population18,
@@ -740,6 +745,7 @@ describe('turnout on the last result', () => {
       electionDate: '2024-11-05',
       certified: true,
       totalVotes,
+      marginVotes,
     });
     return { office, district };
   }
@@ -818,8 +824,11 @@ describe('turnout on the last result', () => {
       singleIssueId: null,
       now: NOW,
     });
-    expect(OfficeDetailSchema.parse(detail).lastResult).toMatchObject({
-      turnoutRate: 40,
+    const { lastResult, winLine } = OfficeDetailSchema.parse(detail);
+    // The one line of a card has no room for the doubt, so it states no turnout.
+    expect(winLine.turnout).toBeNull();
+    expect(lastResult).toMatchObject({
+      turnoutRate: null,
       turnoutDenominator: 31000,
       turnoutConflict: {
         registered: 32000,
@@ -828,6 +837,95 @@ describe('turnout on the last result', () => {
         sourceUrl: 'https://example.test/fixture-registration-eavs',
       },
     });
+  });
+
+  it('no exact share leaves in the answer or on the public page while two counts differ', async () => {
+    const db = testApp.deps.db;
+    const ease = (value: number) =>
+      EASE_INPUT_KEYS.map((key) => ({
+        key,
+        value: key === 'turnout' ? value : null,
+        known: key === 'turnout',
+        source_url: null,
+        checked_at: null,
+        contribution: 0,
+        ...(key === 'turnout' ? { note: 'turnout_registered' } : {}),
+      }));
+    // 7,700 of 31,000 is 24.84%; 6,151 of 33,000, a later vote to keep the holder, is 18.64%.
+    const exact = [24.8, 24.84, 2484, 18.6, 18.64, 1864];
+    const saysExact = (text: string): string[] =>
+      text.match(/(?<![\d.,-])(?:24\.84?|2484|18\.64?|1864)(?![\d.,-])/gu) ?? [];
+
+    /** Every number and every text of an answer that is an exact share, with where it stands. */
+    const exactIn = (value: unknown, path = ''): string[] => {
+      if (typeof value === 'number') {
+        return exact.includes(value) ? [path] : [];
+      }
+      if (typeof value === 'string') {
+        return saysExact(value).length > 0 ? [path] : [];
+      }
+      return typeof value === 'object' && value !== null
+        ? Object.entries(value).flatMap(([key, each]) => exactIn(each, `${path}.${key}`))
+        : [];
+    };
+
+    const read = async (withRetention: boolean, differ: boolean) => {
+      const { office, district } = await officeWithTurnout(7700, null, 900);
+      const add = (asOf: string, registered: number, second: number): Promise<unknown> =>
+        Promise.all([
+          insertRegistration(district.id, { asOf, registered, basis: 'state_statistics' }),
+          ...(differ
+            ? [insertRegistration(district.id, { asOf, registered: second, basis: 'eavs' })]
+            : []),
+        ]);
+      await add('2024-10-15', 31000, 48000);
+      if (withRetention) {
+        await insertResult(db, {
+          officeId: office.id,
+          electionDate: '2026-11-03',
+          kind: 'retention',
+          totalVotes: 6151,
+          yesVotes: 4000,
+          noVotes: 2151,
+          certified: true,
+        });
+        await add('2026-10-13', 33000, 40000);
+      }
+      await db
+        .update(offices)
+        .set({ easeInputs: ease(withRetention ? 1864 : 2484) })
+        .where(eq(offices.id, office.id));
+      const detail = OfficeDetailSchema.parse(
+        await loadOfficeDetail(testApp.deps, {
+          idOrSlug: office.slug,
+          viewerId: null,
+          singleIssueId: null,
+          now: NOW,
+        }),
+      );
+      const url = new URL(`/office/${office.slug}`, testApp.deps.env.PUBLIC_URL).toString();
+      const response = await testApp.app.request(url, { headers: { 'x-real-ip': '198.51.100.7' } });
+      expect(response.status).toBe(200);
+      return { detail, html: await response.text() };
+    };
+
+    for (const withRetention of [false, true]) {
+      // The sweep itself: with one count the exact share is there to find, in each of its places.
+      const agreed = await read(withRetention, false);
+      expect(exactIn(agreed.detail)).toEqual(
+        expect.arrayContaining(['.winLine.turnout.rateBp', '.winPath.result.turnout.rateBp']),
+      );
+      expect(saysExact(agreed.html)).not.toEqual([]);
+
+      const disputed = await read(withRetention, true);
+      expect(exactIn(disputed.detail)).toEqual([]);
+      expect(saysExact(disputed.html)).toEqual([]);
+      expect(disputed.detail.lastResult?.turnoutConflict?.registered).toBe(48000);
+      // The estimate of the votes to win may rest on an older result: a whole percent in any case.
+      for (const { detail } of [agreed, disputed]) {
+        expect(detail.rankInputs.turnout?.rateBp).toBe(withRetention ? 1900 : 2500);
+      }
+    }
   });
 
   it('total votes null gives a null rate; the denominator is still sent', async () => {

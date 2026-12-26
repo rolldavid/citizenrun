@@ -3,6 +3,7 @@ import { formatDate } from '../i18n/format/date.ts';
 import type { DateStyle } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { ElectionView } from '../schemas/civic.ts';
+import { daysUntil } from '../time/days-until.ts';
 
 type VoteFacts = Pick<
   ElectionView,
@@ -59,6 +60,24 @@ export function comingVotesOf<E extends VoteFacts>(
   return [...votes.values()].sort((a, b) =>
     order(a) === order(b) ? 0 : order(a) < order(b) ? -1 : 1,
   );
+}
+
+/** From this many days before a vote on, the page that says where to vote is worth a look. */
+export const WHERE_TO_VOTE_DAYS = 120; // L-voting-page
+
+/** The page of the state that says where to vote, while the next vote is near; else null. */
+export function whereToVoteUrl(
+  voterInfoUrl: string | null,
+  votes: readonly { election: Pick<ElectionView, 'electionDate'> }[],
+  /** The office's own zone; null reads as the fallback zone. */
+  zone: string | null,
+  now: Date,
+): string | null {
+  const [next] = votes;
+  return next !== undefined &&
+    daysUntil(next.election.electionDate, zone, now) <= WHERE_TO_VOTE_DAYS
+    ? voterInfoUrl
+    : null;
 }
 
 /** What voters do on the day, in words: "General election", "Retention vote". */

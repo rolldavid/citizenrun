@@ -230,6 +230,20 @@ export const office = {
     turnout: 'Turnout',
     turnoutRegistered: '{{rateBp, percent}} of registered voters',
     turnoutAdults: '{{rateBp, percent}} of adults',
+    // Said once under the results, for those of these years.
+    turnoutNotKnown: 'Turnout is not known yet for {{years}}.',
+    turnoutNotKnownMany: 'Turnout is not known yet for {{number}} of these {{total}} results.',
+    // Two official counts of the registered voters differ: no exact share is said.
+    turnoutAbout:
+      'About {{rateBp, share}} of registered voters. Sources differ on how many there are.',
+    turnoutUnder:
+      'Under {{rateBp, share}} of registered voters. Sources differ on how many there are.',
+    turnoutBetween:
+      'Between {{low, share}} and {{high, share}} of registered voters. Sources differ on how many there are.',
+    turnoutUpTo:
+      'Up to {{high, share}} of registered voters. Sources differ on how many there are.',
+    registeredVoters: '{{number}} registered voters',
+    asOf: 'As of {{date}}',
     winnerParty: '{{name}}, {{party}}',
     retentionVote: 'Yes or no vote',
     retained: 'Kept: {{yes}} yes, {{no}} no',
@@ -263,6 +277,26 @@ export const office = {
     ofTotalShort: 'of {{total}}',
     a11y: '{{count}} of {{total}} electoral votes win it.',
     jointTicket: 'Elected on one ticket with the President.',
+    states: {
+      show: 'State by state, {{year}}',
+      hide: 'Hide the states',
+      caption: 'State results of the {{year}} presidential election',
+      state: 'State',
+      votes: 'Electoral votes',
+      winner: 'Winner',
+      margin: 'Margin, in points',
+      statewide: '{{state}}, statewide',
+      district: '{{state}}, district {{number}}',
+      winnerUnofficial: '{{name}}, unofficial',
+      winnerDisputed: '{{name}}, sources differ',
+      // On a phone each state says its electoral votes, and the margin goes with the winner.
+      votesOf_one: '{{count, number}} electoral vote',
+      votesOf_other: '{{count, number}} electoral votes',
+      winnerBy: '{{name}}, by {{points}} points',
+      winnerNotKnown: 'Winner not known yet',
+      missing: 'No result on file yet for {{states}}.',
+      notKnown: 'State results are not known yet.',
+    },
   },
   lean: {
     primaryDecides: 'The primary decides this one.',
@@ -465,12 +499,15 @@ export const office = {
     stepsTitle: 'How to file',
     noTracks: 'The filing steps are not known yet.',
     costToRun: 'Cost to run',
+    // Under the first sentence of a longer text, on a tile that opens it whole.
+    readRest: 'Read the rest',
     runHint: 'Tap Run for a step-by-step plan with these dates.',
   },
   // The days on which voters decide on the office. A day worked out from past elections is expected.
   vote: {
     next: 'Next vote',
     coming: 'Coming votes',
+    where: 'Where to vote',
     kind: {
       primary: 'Primary',
       primaryRunoff: 'Primary runoff',
@@ -667,7 +704,7 @@ export const office = {
       turnoutRegistered: 'Turnout measured in past elections here, out of registered voters',
       turnoutAdults: 'Turnout measured in past elections here, out of adults who live here',
       turnoutTable: 'Turnout is the national average for this kind of election',
-      openSeatDerived: 'Worked out from the latest election results',
+      openSeatDerived: 'Worked out from the terms served or from who has filed',
       retentionOnly: 'Only retention votes are coming up, so there is no race to enter',
       benchmarkNational: 'Compared with winners of this office nationwide.',
     },
@@ -699,7 +736,8 @@ export const office = {
       deadlineUnknown: 'When filing closes',
       lean: 'How the district votes: {{lean}}.',
       leanUnknown: 'How the district votes',
-      turnout: 'Turnout used to estimate the votes to win: {{percent}}%.',
+      turnout: 'Turnout used to estimate the votes to win: about {{rateBp, share}}.',
+      turnoutUnder: 'Turnout used to estimate the votes to win: under {{rateBp, share}}.',
       turnoutUnknown: 'Turnout used to estimate the votes to win',
       cashAdvantage:
         "The holder's campaign cash is {{percent}}% of what winners here usually raise ({{amount}}).",

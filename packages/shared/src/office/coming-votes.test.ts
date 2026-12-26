@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { englishT } from '../i18n/format/english-t.fixtures.ts';
 import type { ElectionView } from '../schemas/civic.ts';
-import { comingVoteLine, comingVotesOf } from './coming-votes.ts';
+import { comingVoteLine, comingVotesOf, whereToVoteUrl } from './coming-votes.ts';
 import { nextVoteOf } from './next-vote.ts';
 
 const TODAY = '2027-03-05';
@@ -91,5 +91,29 @@ describe('comingVotesOf', () => {
       vote('2027-11-02', 'retention'),
     ];
     expect(comingVotesOf(elections, TODAY)[0]?.election).toBe(nextVoteOf(elections, TODAY));
+  });
+});
+
+describe('whereToVoteUrl', () => {
+  const URL = 'https://elections.example.test/where';
+  const now = new Date('2027-03-05T17:00:00.000Z');
+  const on = (...days: string[]) =>
+    whereToVoteUrl(
+      URL,
+      days.map((electionDate) => ({ election: { electionDate } })),
+      null,
+      now,
+    );
+
+  it('is the page from 120 days before the next vote on, the day of the vote included', () => {
+    expect(on(TODAY)).toBe(URL);
+    expect(on('2027-07-03')).toBe(URL);
+    expect(on('2027-07-04')).toBeNull();
+    expect(on('2027-07-04', '2027-11-02')).toBeNull();
+  });
+
+  it('is none without a coming vote, and none where no page is known', () => {
+    expect(on()).toBeNull();
+    expect(whereToVoteUrl(null, [{ election: { electionDate: TODAY } }], null, now)).toBeNull();
   });
 });

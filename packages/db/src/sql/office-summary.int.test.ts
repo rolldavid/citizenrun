@@ -1253,7 +1253,18 @@ describe('officeSummaryRows win line (step 8c)', () => {
       retentionTurnoutBasis: 'registered',
       retentionTurnoutDenominator: 118000,
       retentionTurnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      retentionTurnoutConflict: null,
       retentionTurnoutCheckedAt: '2025-01-10T08:00:00.000Z',
+    });
+    // A second count that differs is kept, so that no exact share of the first is stated.
+    await insertRegistration(db, district.id, {
+      asOf: plus(ELECTION, -22),
+      registered: 130000,
+      basis: 'eavs',
+    });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      retentionTurnoutDenominator: 118000,
+      retentionTurnoutConflict: { registered: 130000, basis: 'eavs' },
     });
   });
 

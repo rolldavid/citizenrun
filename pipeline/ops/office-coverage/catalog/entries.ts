@@ -345,6 +345,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'reference',
     note: 'The pages of the body, never of a person; no contact page is sent for a judge or a prosecutor.',
   }),
+  entry('office.voting-page', 'collected', ['OfficeDetail#voterInfoUrl'], {
+    owner: 'api/offices',
+    grain: 'office',
+    upstream: ['data:voting-pages'],
+    freshness: 'reference',
+    note: 'The page of the state on where to vote; none for the nation, where the body runs its own vote, or for a state whose page is not confirmed.',
+  }),
   entry('office.contact-points', 'collected', ['ContactPointView#**'], {
     owner: 'pipeline/s09-people',
     grain: 'office',
@@ -2694,6 +2701,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['formula:freshness-targets'],
     freshness: 'reference',
     missing: 'always_present',
+  }),
+  entry('proof.cadence', 'derived', ['FieldMeta#cadence'], {
+    owner: 'api/offices',
+    grain: 'response',
+    upstream: ['data:sources', 'formula:check-cadence'],
+    freshness: 'reference',
+    missing: 'absent_with_value',
+    note: 'Only for a source on the rhythm whose last check is inside it; a goal is never said as a fact.',
   }),
   entry('proof.derived', 'derived', ['FieldMeta#derived.**'], {
     owner: 'pipeline/s10-derive',

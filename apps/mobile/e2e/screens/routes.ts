@@ -8321,8 +8321,23 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-turnout-conflict',
+    path: '/dev/screens/office-slug/officeTurnoutConflict',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-filing-in-words',
+    path: '/dev/screens/office-slug/officeFilingInWords',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-president',
     path: '/dev/screens/office-slug/officePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-president-states-not-known',
+    path: '/dev/screens/office-slug/officePresidentStatesNotKnown',
     auth: 'none',
   },
   {

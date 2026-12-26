@@ -4,6 +4,8 @@ import type { DerivedRule } from '../bundle/common.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import { ERROR_CODES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
+import { CHECK_CADENCES } from '../freshness/check-cadences.ts';
+import type { CheckCadence } from '../freshness/check-cadences.ts';
 
 /** One field-level code of an `invalid_request` error (ErrorEnvelope). */
 export const FieldCodeSchema = z.enum(FIELD_CODES);
@@ -91,6 +93,11 @@ export type FieldMeta = {
   derived?: FieldMetaDerived | undefined;
   /** The value has a source, whose address is not sent because it holds personal data (D-084); absent otherwise. */
   sourceWithheld?: true | undefined;
+  /**
+   * How often the source is checked (PIPE-freshness): only for a source on that rhythm whose last check
+   * is inside it, never with `stale` or beside a second source; absent otherwise.
+   */
+  cadence?: CheckCadence | undefined;
 };
 
 /** How a derived value was worked out: its rule and how many sourced rows it read (D-942 O-A). */
@@ -142,6 +149,7 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
       })
       .optional(),
     sourceWithheld: z.literal(true).optional(),
+    cadence: z.enum(CHECK_CADENCES).optional(),
   })
   .superRefine((meta, ctx) => {
     if (meta.confidence === 'low') {
@@ -177,6 +185,8 @@ export const NameProofSchema = z.object({
   sourceWithheld: z.boolean(),
   /** Another source names somebody else. */
   disputed: z.boolean(),
+  /** As FieldMeta's; null where that has none. */
+  cadence: z.enum(CHECK_CADENCES).nullable(),
 });
 
 export type NameProof = z.infer<typeof NameProofSchema>;

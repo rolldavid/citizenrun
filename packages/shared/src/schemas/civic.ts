@@ -591,7 +591,10 @@ export const OfficeLastResultSchema = z
     certified: z.boolean(),
     sourceUrl: nullableText,
     checkedAt: InstantSchema.nullable(),
-    /** 100 x totalVotes / turnoutDenominator to one decimal (L-rounding); null when either is null or the denominator is 0. */
+    /**
+     * 100 x totalVotes / turnoutDenominator to one decimal (L-rounding); null when either is null, when
+     * the denominator is 0, and where turnoutConflict is not null: no exact share is stated then.
+     */
     turnoutRate: z.number().nullable(),
     /** registered: a district_registrations row; adults: districts.population_18 (D-942). */
     turnoutBasis: z.enum(['registered', 'adults']).nullable(),
@@ -1397,6 +1400,12 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * have none: a judge or a prosecutor (D-1110), or an office of a government that has ended (D-1111).
    */
   contactPoints: z.array(ContactPointViewSchema).nullable(),
+  /**
+   * The official page of the office's state that says where to vote (L-voting-page). Null for a
+   * national office, where the page does not tell of the office's vote, once the government has ended,
+   * and for a state whose page is not confirmed.
+   */
+  voterInfoUrl: nullableText,
   partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(

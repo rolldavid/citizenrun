@@ -5,10 +5,12 @@ import {
   assertNever,
   comingVoteDay,
   comingVoteKind,
+  capitalized,
   comingVoteLine,
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  firstSentence,
   formatCompact,
   formatDate,
   formatLocalTime,
@@ -24,6 +26,7 @@ import {
   termHasRun,
   termsSince,
   sentOrNull,
+  whereToVoteUrl,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -510,6 +513,29 @@ function footingOf(
       page.openProof(sheet);
     },
   };
+}
+
+/**
+ * A fact whose value is a source's own words, as a tile holds it: from a capital, and the first
+ * sentence alone where the footing it opens has them all. Beside a mark, which takes the caption's
+ * place, and with no footing to hold the rest, the words stand whole.
+ */
+function inBrief(row: Fact, t: TFunction): Fact {
+  const { text } = row.value;
+  if (text === null) {
+    return row;
+  }
+  const whole = capitalized(text);
+  const first = firstSentence(whole);
+  const cut = first !== whole && row.proof != null && row.mark == null;
+  return cut
+    ? { ...row, value: words(first), line: t('office:filing.readRest') }
+    : { ...row, value: words(whole) };
+}
+
+/** A source's own words with a capital at their start; null where there are none. */
+function wordsOfSource(text: string | null): DisplayValue {
+  return words(text === null ? null : capitalized(text));
 }
 
 /**
@@ -1579,7 +1605,8 @@ export function presentPay(
       own === undefined || proofFields.length !== 1
         ? null
         : footingOf(own, label, saidOf(value, t), depth.proofs[own], t, ctx, page, claim);
-    rows.push(fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing));
+    const row = fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing);
+    rows.push(field === 'payChangeNote' ? inBrief(row, t) : row);
   };
 
   // The pay is the one large figure: the most it can rise to is a plain tile.
@@ -1655,7 +1682,7 @@ export function presentPay(
       [pay.field, 'hoursPerWeek'],
     );
   }
-  add('payChangeNote', words(office.payChangeNote), ['payChangeNote']);
+  add('payChangeNote', wordsOfSource(office.payChangeNote), ['payChangeNote']);
   add(
     'termLimitTerms',
     toDisplayValue({ value: office.termLimitTerms, meta: meta.termLimitTerms ?? null }, (count) =>
@@ -2073,7 +2100,8 @@ function holderProof(
     sources: parts.flatMap((part) => part.sources),
     confidence: least?.confidence ?? null,
     ...(least?.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
-    cadence: firstOf((part) => part.cadence),
+    // Said of every source in the sheet, or of none.
+    cadence: parts.every((part) => part.cadence === first.cadence) ? first.cadence : null,
     derived: derived.length === 0 ? null : derived.join(' '),
     // The sheet prints the citation with its first source, so only that source's is kept.
     ruleCitation: first.ruleCitation,
@@ -2551,6 +2579,8 @@ export type FilingProps = {
   /** Null for a seat that is not filled by filing, and where no date is known. */
   deadline: DeadlineBlockProps | null;
   rows: Fact[];
+  /** The official page of the state on where to vote; null without one, and until a vote is near. */
+  whereToVote: { label: string; href: string } | null;
   sources: SourceLinkProps[];
   steps: { label: string; onPress: () => void; testID: string } | null;
 };
@@ -2747,7 +2777,7 @@ function whoCanRunFact(
     {
       key: 'eligibility',
       label,
-      value: words(said.charAt(0).toUpperCase() + said.slice(1)),
+      value: wordsOfSource(said),
       onPress: () => {
         page.openSources(label, sources);
       },
@@ -2813,6 +2843,13 @@ export function presentFiling(
     deadline = block.state === 'unknown' ? null : block;
   }
 
+  const nextVote = nextVoteFact(office, t, ctx, page);
+  const whereToVote = whereToVoteUrl(
+    sentOrNull(office.voterInfoUrl),
+    officeComingVotes(office, ctx.now),
+    office.jurisdiction.timezone,
+    ctx.now,
+  );
   const rows: Fact[] = [
     filed(
       'filingFeeCents',
@@ -2829,8 +2866,11 @@ export function presentFiling(
       depth.proofs['signaturesRequired'],
       claimAs(signatures),
     ),
-    filed('whereToFile', words(office.whereToFile), depth.proofs['whereToFile']),
-    ...nextVoteFact(office, t, ctx, page),
+    inBrief(
+      filed('whereToFile', wordsOfSource(office.whereToFile), depth.proofs['whereToFile']),
+      t,
+    ),
+    ...nextVote,
     // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
     {
       key: 'costToRunCents',
@@ -2866,6 +2906,7 @@ export function presentFiling(
       office.partySelection === 'primary_ballot' ? t('office:partySelection.primaryBallot') : null,
     deadline,
     rows: rows.filter(isKnown),
+    whereToVote: whereToVote === null ? null : { label: t('office:vote.where'), href: whereToVote },
     sources: sourceRows(others, 'filing', t, page).map((row, index) =>
       // A party seat's own source row is the section's first.
       partySeat?.source == null
@@ -2961,7 +3002,7 @@ function trackRows(track: FilingTrack, t: TFunction, ctx: CardContext): Fact[] {
     {
       key: 'whereToFile',
       label: t('office:trackField.whereToFile'),
-      value: words(track.whereToFile),
+      value: wordsOfSource(track.whereToFile),
     },
   ];
 }
@@ -3100,7 +3141,7 @@ function runStep(
     rows.push({
       key: 'whereToFile',
       label: t('office:trackField.whereToFile'),
-      value: words(step.place),
+      value: wordsOfSource(step.place),
     });
   }
   const host = sourceDomain(step.formUrl);

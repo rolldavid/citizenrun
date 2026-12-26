@@ -174,6 +174,13 @@ describe('the office facts', () => {
     );
   });
 
+  it('where to file begins with a capital, and its words are else as they were read', () => {
+    expect(fact('Where to file', { whereToFile: 'the county clerk. Use room 2.' })).toBe(
+      'The county clerk. Use room 2.',
+    );
+    expect(fact('Where to file', { whereToFile: null })).toBe('not known yet');
+  });
+
   it('names the next vote by its kind with a long date and its source, also after filing closed', () => {
     const next = (
       kind: ElectionView['kind'],
@@ -191,6 +198,21 @@ describe('the office facts', () => {
     expect(next('retention')).toBe(`Retention vote, November 2, 2027${source}`);
     expect(next('general_runoff', { candidatesCount: 0 })).toBe(
       `Runoff if one is needed, November 2, 2027${source}`,
+    );
+    // The state's own page on where to vote stands beside it, once, and only while the vote is near.
+    const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
+    const near = { electionDate: '2027-05-04' };
+    expect(next('general', near, { voterInfoUrl })).toBe(
+      `General election, May 4, 2027${source} <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
+    );
+    expect(next('general', near, { voterInfoUrl: null })).toBe(
+      `General election, May 4, 2027${source}`,
+    );
+    expect(next('general', {}, { voterInfoUrl })).toBe(
+      `General election, November 2, 2027${source}`,
+    );
+    expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe(
+      'No election scheduled yet.',
     );
     const workedOut = {
       ...fixtureProof('low'),

@@ -529,6 +529,8 @@ export function presentSeatSource(
         ? proof
         : {
             ...proof,
+            // Said of every source in the sheet, or of none.
+            cadence: proof.cadence === last.cadence ? proof.cadence : null,
             sources: [
               ...proof.sources,
               // The name's own words stand over it, so the last day keeps what is true of it alone.

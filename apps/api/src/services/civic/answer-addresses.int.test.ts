@@ -366,7 +366,8 @@ async function world(): Promise<World> {
   });
 
   // An office whose last vote has no result yet: the day of the vote and the people of its ballot.
-  const council = await insertOffice(db, { seats: 1 });
+  // It stands in a state whose page on where to vote is known.
+  const council = await insertOffice(db, { seats: 1, state: 'TX' });
   const held = await insertElection(db, {
     officeId: council.id,
     kind: 'general',
@@ -382,7 +383,8 @@ async function world(): Promise<World> {
     sourceUrl: `${SITE}/ballot-list`,
   });
 
-  // A judge kept in office, for a retention's own proof.
+  // A judge kept in office, for a retention's own proof, with one count of the voters: two that
+  // differ, as above, give no turnout to prove.
   const judge = await insertOffice(db, { officeTypeId: 'state-appellate-judge', seats: 1 });
   await insertResult(db, {
     officeId: judge.id,
@@ -393,6 +395,17 @@ async function world(): Promise<World> {
     yesVotes: 700,
     noVotes: 300,
     sourceUrl: `${SITE}/retention`,
+    checkedAt: CHECKED_AT,
+  });
+  const [bench] = await db.select().from(offices).where(eq(offices.id, judge.id));
+  await db.insert(districtRegistrations).values({
+    id: newId(),
+    sourceKey: 'fixture-registration-bench',
+    districtId: bench?.districtId ?? judge.id,
+    asOf: day(-31),
+    registered: 2_500,
+    basis: 'state_statistics',
+    sourceUrl: `${SITE}/registered-bench`,
     checkedAt: CHECKED_AT,
   });
   return {

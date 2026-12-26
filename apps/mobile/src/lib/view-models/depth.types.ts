@@ -14,7 +14,7 @@ export type DerivedRule = NonNullable<FieldMeta['derived']>['rule'];
 export type Proof = {
   meta: FieldMeta | null;
   derivedFrom: DerivedFrom | null;
-  /** How often the source is checked; null while the API does not send it. */
+  /** How often the source is checked; null where the API says nothing of it. */
   cadence: Cadence | null;
   conflict: readonly ConflictClaim[] | null;
   asOf: string | null;
@@ -80,14 +80,21 @@ export type HolderDepth = {
   retentionNext: string | null;
 };
 
+/** One official count of the registered voters. */
+export type VoterCount = { registered: number; asOf: string | null; sourceUrl: string | null };
+
 export type ResultDepth = {
   resultId: string;
-  turnout: {
-    rateBp: number;
-    basis: 'registered' | 'adults';
-    base: number;
-    baseYear: number | null;
-  } | null;
+  turnout:
+    | ({ basis: 'registered' | 'adults'; base: number; baseYear: number | null } & (
+        | { rateBp: number; disputed: null }
+        /** Two official counts of the registered voters differ: there is no exact share. */
+        | {
+            rateBp: null;
+            disputed: { ballots: number; counts: readonly [VoterCount, VoterCount] };
+          }
+      ))
+    | null;
   retention: { yes: number | null; no: number | null; retained: boolean | null } | null;
   winnerParty: string | null;
   proof: Proof | null;

@@ -300,6 +300,18 @@ describe('what Ease is worked out from', () => {
     }
   });
 
+  it('says of an open seat that was worked out only what is true of either way to it', () => {
+    // A count of the terms served, or the list of who filed; never the results of an election.
+    const noted = presentEaseInputs(
+      withEaseRow('open_seat', { note: 'open_seat_derived' }),
+      t,
+      ctx,
+    );
+    expect(noted.find((input) => input.id === 'open_seat-note')?.sentence).toBe(
+      'Worked out from the terms served or from who has filed',
+    );
+  });
+
   it('ease inputs', () => {
     const inputs = presentEaseInputs(OFFICE, t, ctx);
     expect(inputs.map((input) => input.id)).toEqual([
@@ -419,7 +431,7 @@ describe('what Ease is worked out from', () => {
         'cash_advantage',
         "The holder's campaign cash is 50% of what winners here usually raise ($100,000).",
       ],
-      ['turnout', 'Turnout used to estimate the votes to win: 18.4%.'],
+      ['turnout', 'Turnout used to estimate the votes to win: about 18%.'],
       ['turnout-note', t('office:ease.note.turnoutRegistered')],
     ]);
     // A national benchmark the win path does not hold leaves the sentence out, never a wrong amount.
@@ -462,19 +474,19 @@ describe('what Ease is worked out from', () => {
       ).map((input) => input.sentence);
     // The rate, then what it is a rate of: registered voters, adults, or the national table.
     expect(turnout('turnout_registered')).toEqual([
-      'Turnout used to estimate the votes to win: 31%.',
+      'Turnout used to estimate the votes to win: about 31%.',
       'Turnout measured in past elections here, out of registered voters',
     ]);
     expect(turnout('turnout_adults')).toEqual([
-      'Turnout used to estimate the votes to win: 31%.',
+      'Turnout used to estimate the votes to win: about 31%.',
       'Turnout measured in past elections here, out of adults who live here',
     ]);
     expect(turnout('turnout_table')).toEqual([
-      'Turnout used to estimate the votes to win: 31%.',
+      'Turnout used to estimate the votes to win: about 31%.',
       'Turnout is the national average for this kind of election',
     ]);
     // With no basis sent the rate stands alone, and both lines name the same source.
-    expect(turnout(null)).toEqual(['Turnout used to estimate the votes to win: 31%.']);
+    expect(turnout(null)).toEqual(['Turnout used to estimate the votes to win: about 31%.']);
     const sourced = presentEaseInputs(
       officeWith({
         easeInputs: [

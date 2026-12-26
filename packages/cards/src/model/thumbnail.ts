@@ -1,5 +1,6 @@
 import {
   assertNever,
+  daysUntil,
   formatDate,
   OFFICE_FAMILY_TINT,
   OFFICE_ILLUSTRATION_FAMILY,
@@ -372,7 +373,8 @@ function voteWords(vote: NextVote, date: string, t: TFunction, short: boolean): 
 
 /** The day of a vote, with its year where it is most of a year away. */
 function voteDay(vote: NextVote, ctx: CardContext): string {
-  const daysOff = (Date.parse(vote.electionDate) - ctx.now.getTime()) / 86_400_000;
+  // The threshold is months away, so the zone of the office does not matter to it.
+  const daysOff = daysUntil(vote.electionDate, null, ctx.now);
   return formatDate(vote.electionDate, ctx.locale, daysOff >= YEAR_FROM_DAYS ? 'medium' : 'short');
 }
 

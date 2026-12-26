@@ -285,6 +285,8 @@ export type OfficeSummaryRow = {
   retentionTurnoutBasis: 'registered' | 'adults' | null;
   retentionTurnoutDenominator: number | null;
   retentionTurnoutSourceUrl: string | null;
+  /** The second count, as lastResultTurnoutConflict: no exact share of either is stated. */
+  retentionTurnoutConflict: TurnoutRegistration | null;
   retentionTurnoutCheckedAt: string | null;
   /** The President and the Vice President only (D-943); null on every other office. The date of offices.next_election_id. */
   electoralElectionDate: string | null;
@@ -454,6 +456,7 @@ type OfficeSummaryDbRow = Omit<
   | 'retentionTurnoutBasis'
   | 'retentionTurnoutDenominator'
   | 'retentionTurnoutSourceUrl'
+  | 'retentionTurnoutConflict'
   | 'retentionTurnoutCheckedAt'
 > & {
   payAnnualCents: NumericText | null;
@@ -942,6 +945,7 @@ export async function officeSummaryRows(
       retentionTurnoutBasis: retention.lastResultTurnoutBasis,
       retentionTurnoutDenominator: retention.lastResultTurnoutDenominator,
       retentionTurnoutSourceUrl: retention.lastResultTurnoutSourceUrl,
+      retentionTurnoutConflict: retention.lastResultTurnoutConflict,
       retentionTurnoutCheckedAt: retention.lastResultTurnoutCheckedAt,
       featuredHolderCashOnHandCents,
       winLineHolder:

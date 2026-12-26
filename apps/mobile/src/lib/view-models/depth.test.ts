@@ -68,6 +68,11 @@ describe('proofOf', () => {
     expect(kindOf('term_count')).toBe('term_count');
   });
 
+  it('how often a source is checked is carried where it is sent', () => {
+    expect(proofOf({ ...PLAIN, cadence: 'weekly' })?.cadence).toBe('weekly');
+    expect(proofOf(PLAIN)?.cadence).toBeNull();
+  });
+
   it('an empty conflict list is no conflict', () => {
     expect(proofOf({ ...PLAIN, conflict: [] })?.conflict).toBeNull();
   });

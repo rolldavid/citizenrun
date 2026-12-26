@@ -4,10 +4,13 @@ import { View } from 'react-native';
 import { Icon } from '@/ui/components/icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
+import { Text } from '@/ui/components/text';
 
+import { UNDER } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
-import { presentResults } from './present-office-scores';
+import { OFFICE_TEST_IDS } from './office-test-ids';
+import { presentResults, presentTurnoutNotKnown } from './present-office-scores';
 import { useOfficeFrame } from './use-office-frame';
 
 /**
@@ -21,6 +24,7 @@ export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element |
   if (table === null) {
     return null;
   }
+  const turnoutNotKnown = presentTurnoutNotKnown(data.office, t, ctx, data.depth);
   return (
     <View>
       <SectionHeader label={t('office:section.results')} />
@@ -30,6 +34,13 @@ export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element |
         expectedWidth={columnsWidth}
         reflowIndicator={<Icon name="chevronRight" size="medium" tone="secondary" />}
       />
+      {turnoutNotKnown === null ? null : (
+        <View style={UNDER}>
+          <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.turnoutNotKnown}>
+            {turnoutNotKnown}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

@@ -204,6 +204,7 @@ export const fixtureRunOffice = {
   effectiveHourlyCents: null,
   bodyPageUrl: null,
   contactUrl: null,
+  voterInfoUrl: null,
   contactPoints: null,
   whereToFile: WHERE_TO_FILE,
   partySelection: null,

@@ -2,6 +2,7 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  capitalized,
   comingVoteLine,
   comingVotesOf,
   contactLinkLabel,
@@ -21,6 +22,7 @@ import {
   termRunOut,
   outcomeOnFile,
   wereOnBallot,
+  whereToVoteUrl,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -126,18 +128,24 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
 /** The next vote: its kind and day, the same rule and words as the app's page, with its source. */
 function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
-  const [vote] = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  const votes = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  const [vote] = votes;
   if (vote === undefined) {
     return escapeHtml(
       detail.filingStatus === 'no_election' ? t('common:ui.closing.none') : t('common:notKnownYet'),
     );
   }
-  const line = escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'));
+  const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const url = vote.election.electionDateMeta?.sourceUrl ?? null;
   const domain = url === null ? null : sourceDomain(url);
-  return url === null || domain === null
-    ? line
-    : `${line} ${heroLink(url, domain, 'os-hero__source')}`;
+  if (url !== null && domain !== null) {
+    parts.push(heroLink(url, domain, 'os-hero__source'));
+  }
+  const where = whereToVoteUrl(detail.voterInfoUrl, votes, detail.jurisdiction.timezone, now);
+  if (where !== null) {
+    parts.push(heroLink(where, t('office:vote.where'), 'os-hero__source'));
+  }
+  return parts.join(' ');
 }
 
 function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {
@@ -395,7 +403,9 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
     { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },
     {
       term: t('office:publicPage.factWhereToFile'),
-      definition: escapeHtml(detail.whereToFile ?? t('common:notKnownYet')),
+      definition: escapeHtml(
+        detail.whereToFile === null ? t('common:notKnownYet') : capitalized(detail.whereToFile),
+      ),
     },
     {
       term: t('office:publicPage.factHolders'),

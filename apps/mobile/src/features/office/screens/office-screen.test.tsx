@@ -2773,6 +2773,73 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.electoral')).toBeNull();
   });
 
+  it('a sentence on a tile stands in the type of running text, a short value in the large one', () => {
+    draw(fixtures.officeFilingInWords);
+    const sizeOf = (id: string, text: string) =>
+      within(screen.getByTestId(id)).getByText(text).style.fontSize;
+    const large = sizeOf('office.field-filingFeeCents', '$50');
+    const calm = sizeOf('office.field-eligibility', 'Age 18 or over, residence, and other rules');
+    expect(parseFloat(calm)).toBeLessThan(parseFloat(large));
+    expect(sizeOf('office.field-whereToFile', 'The county board of elections.')).toBe(large);
+    // A text whose rest sets a condition on its beginning stands whole.
+    const note = screen.getByTestId('office.field-payChangeNote');
+    expect(note.textContent).toContain('a treasurer in a first term');
+    expect(note.textContent).not.toContain('Read the rest');
+    expect(within(note).getByText(/^Effective Jan\. 1, 2099/u).style.fontSize).toBe(calm);
+    // Its results say once whose turnout is not known, and none of them has a line for it.
+    expect(screen.getByTestId('office.turnout-not-known').textContent).toMatch(
+      /^Turnout is not known yet for /u,
+    );
+  });
+
+  it('one link leads to the page of the state on where to vote, once the vote is near', () => {
+    draw(fixtures.officeFilingInWords);
+    const link = screen.getByTestId('office.where-to-vote');
+    expect(link.textContent).toBe('Where to vote');
+    expect(link.getAttribute('href')).toBe('https://example.test/fixture-where-to-vote');
+    expect(sectionOf(link)).toBe(sectionOf(screen.getByTestId('office.field-electionDate')));
+    for (const none of [fixtures.officeReady, fixtures.officePresident]) {
+      draw(none);
+      expect(screen.queryByTestId('office.where-to-vote')).toBeNull();
+    }
+  });
+
+  it('how each state voted is closed until it is asked for', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePresident);
+    expect(screen.queryByTestId('office.state-results')).toBeNull();
+    const open = screen.getByTestId('office.state-results-open');
+    expect(nameOf(open)).toBe('State by state, 2024');
+    fireEvent.click(open);
+    const list = screen.getByTestId('office.state-results');
+    expect(within(list).getByText('Nebraska, district 2')).toBeTruthy();
+    expect(within(list).getAllByRole('listitem')).toHaveLength(56);
+    expect(within(list).queryAllByRole('button')).toEqual([]);
+    expect(screen.getByTestId('office.state-results-source-0').getAttribute('href')).toBe(
+      'https://example.test/fixture-electoral-results',
+    );
+    // With room the same rows are a table, and at large text they stand in lines again.
+    for (const [textScale, role, count] of [
+      [1, 'row', 57],
+      [1.3, 'listitem', 56],
+    ] as const) {
+      setViewport(...EXPANDED);
+      draw(fixtures.officePresident, { textScale });
+      fireEvent.click(screen.getByTestId('office.state-results-open'));
+      expect(
+        within(screen.getByTestId('office.state-results')).getAllByRole(role),
+        String(textScale),
+      ).toHaveLength(count);
+    }
+
+    draw(fixtures.officePresidentStatesNotKnown);
+    expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(
+      'State results are not known yet.',
+    );
+    draw(fixtures.officeDepthReady);
+    expect(screen.queryByTestId('office.state-results-open')).toBeNull();
+  });
+
   it("the way to the ticket's other office is a line of words, and 44 to press", () => {
     const vice = fixtures.officeVicePresident;
     if (vice.status !== 'ready' || vice.data.depth.electoral === null) {

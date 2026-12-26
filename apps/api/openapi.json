@@ -4908,6 +4908,15 @@
             "enum": [
               true
             ]
+          },
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
           }
         },
         "required": [
@@ -11832,6 +11841,12 @@
               "$ref": "#/components/schemas/ContactPointView"
             }
           },
+          "voterInfoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "partySelection": {
             "$ref": "#/components/schemas/PartySelection"
           },
@@ -12484,6 +12499,19 @@
                     },
                     "disputed": {
                       "type": "boolean"
+                    },
+                    "cadence": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "daily",
+                        "weekly",
+                        "monthly",
+                        "yearly",
+                        null
+                      ]
                     }
                   },
                   "required": [
@@ -12493,7 +12521,8 @@
                     "stale",
                     "derivedRule",
                     "sourceWithheld",
-                    "disputed"
+                    "disputed",
+                    "cadence"
                   ]
                 },
                 "termEndedOn": {
@@ -12959,6 +12988,7 @@
           "bodyPageUrl",
           "contactUrl",
           "contactPoints",
+          "voterInfoUrl",
           "partySelection",
           "eligibility",
           "budget",
@@ -15004,6 +15034,19 @@
                     },
                     "disputed": {
                       "type": "boolean"
+                    },
+                    "cadence": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "daily",
+                        "weekly",
+                        "monthly",
+                        "yearly",
+                        null
+                      ]
                     }
                   },
                   "required": [
@@ -15013,7 +15056,8 @@
                     "stale",
                     "derivedRule",
                     "sourceWithheld",
-                    "disputed"
+                    "disputed",
+                    "cadence"
                   ]
                 },
                 "current": {

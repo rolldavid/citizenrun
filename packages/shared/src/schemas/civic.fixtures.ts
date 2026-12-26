@@ -872,6 +872,7 @@ const NAME_PROOF: NameProof = {
   checkedAt: '2027-01-15T10:00:00.000Z',
   stale: true,
   derivedRule: null,
+  cadence: null,
   sourceWithheld: false,
   disputed: false,
 };
@@ -1045,6 +1046,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   effectiveHourlyCents: null,
   bodyPageUrl: null,
   contactUrl: null,
+  voterInfoUrl: null,
   contactPoints: null,
   whereToFile: null,
   partySelection: null,

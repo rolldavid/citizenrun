@@ -89,6 +89,7 @@ describe("the proof of a holder's name", () => {
       checkedAt: '2027-01-04T09:00:00.000Z',
       stale: false,
       derivedRule: null,
+      cadence: null,
       sourceWithheld: false,
       disputed: false,
     };

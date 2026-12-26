@@ -103,6 +103,38 @@ function layOutTable(table: HTMLElement, box: number, rows: number): HTMLElement
 }
 
 describe('Table', () => {
+  it('leaves a value out where the page says beside the table that nobody knows it', () => {
+    const props = {
+      caption: 'Fixture results',
+      testID: 'fixture.left-out',
+      columns: [
+        { id: 'year', header: 'Year' },
+        { id: 'votes', header: 'Votes' },
+        { id: 'turnout', header: 'Turnout' },
+      ],
+      rows: [
+        { id: 'a', cells: { year: { text: '2024', about: false }, turnout: null } },
+        {
+          id: 'b',
+          cells: {
+            year: { text: '2022', about: false },
+            votes: { text: '9', about: false },
+            turnout: null,
+          },
+          onPress: () => undefined,
+        },
+      ],
+    };
+    // Stacked: the row has no line for it, and still says what nobody knows and the page does not.
+    const stacked = draw({ ...props, reflow: true, expectedWidth: space.x12 });
+    expect(within(stacked).queryByText('Turnout')).toBeNull();
+    expect(within(stacked).getAllByText(UNKNOWN)).toHaveLength(1);
+    // Side by side: its cell is empty, and the name of the row says nothing of it.
+    const beside = draw(props);
+    expect(within(beside).getAllByText(UNKNOWN)).toHaveLength(1);
+    expect(screen.getByTestId('fixture.left-out-b').getAttribute('aria-label')).toBe('2022, 9');
+  });
+
   it('renders every state', () => {
     setViewport(...COMPACT);
     const errors = vi.spyOn(console, 'error');
