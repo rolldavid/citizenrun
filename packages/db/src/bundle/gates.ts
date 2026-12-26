@@ -4,6 +4,8 @@ import {
   SHRINK_MIN_PERCENT,
   SHRINK_RETIRING,
   SHRINK_ALL_ROWS,
+  SHRINK_WARNS_ONLY,
+  RESULTS_SHORT_MIN_ROWS,
   FILE_FIRST_REVISION,
   LOADER_SCHEMA_REVISION,
 } from '@citizenrun/shared';
@@ -175,6 +177,46 @@ function liveCountQuery(table: ShrinkTable): SQL {
   return sql`select count(*)::int as n from ${name}`;
 }
 
+/**
+ * shrink:results: the states whose results the file is short of, as a warning in the detail. A load
+ * never removes a result (T-results), so the edition is taken. Both sides count the results of live
+ * offices alone: those of an office that is gone stay in the table and are in no file.
+ */
+async function resultsShortGate(db: Db, bundleId: string): Promise<GateResult> {
+  // index: bundle_rows_key; offices_source_key_key
+  const states = await db.execute<{ state: string; staged: number; live: number }>(
+    sql`with live as (
+          select j.state, count(*)::int as n
+          from results r
+          join offices o on o.id = r.office_id and o.retired_at is null
+          join jurisdictions j on j.id = o.jurisdiction_id
+          group by j.state
+        ), staged as (
+          select j.state, count(*)::int as n
+          from staging.bundle_rows r
+          join offices o on o.source_key = r.data ->> 'office_key' and o.retired_at is null
+          join jurisdictions j on j.id = o.jurisdiction_id
+          where r.bundle_id = ${bundleId}::uuid and r.file = 'results'
+          group by j.state
+        )
+        select live.state, coalesce(staged.n, 0) as staged, live.n as live
+        from live left join staged on staged.state = live.state
+        where live.n - coalesce(staged.n, 0) > ${RESULTS_SHORT_MIN_ROWS}
+          and coalesce(staged.n, 0) * 100 < live.n * ${SHRINK_MIN_PERCENT}
+        order by live.state`,
+    'objects',
+  );
+  // Every state is named: there are fewer of them than fill the detail.
+  const short = states.map(
+    ({ state, staged, live }) => `${state} rows ${String(staged)} of live ${String(live)}`,
+  );
+  return {
+    name: 'shrink:results',
+    passed: true,
+    detail: short.length === 0 ? null : `warning: ${short.join(', ')}`.slice(0, DETAIL_MAX_CHARS),
+  };
+}
+
 async function shrinkGates(
   db: Db,
   bundleId: string,
@@ -184,6 +226,10 @@ async function shrinkGates(
   for (const table of [...SHRINK_RETIRING, ...SHRINK_ALL_ROWS]) {
     if (!files.includes(table)) {
       continue; // an absent file leaves its table untouched
+    }
+    if (SHRINK_WARNS_ONLY.has(table)) {
+      results.push(await resultsShortGate(db, bundleId));
+      continue;
     }
     // index: bundle_rows_key
     const staged = await count(

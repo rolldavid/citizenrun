@@ -1538,20 +1538,22 @@ describe('loadBundle at schema revision 1', () => {
     expect(failedGates(result.stats)).toEqual(['references']);
   });
 
-  it('the results shrink gate', async () => {
+  it('a short results file loads with a warning for its state, and takes no result away', async () => {
     const db = getTestDb();
     // 20 offices with 50 results each: 1,000 live results.
     const files = zzBundle({ today: TODAY, results: 50 });
     expect(rowsOf(files, 'results')).toHaveLength(1000);
     await loadFixture(db, input(0, files), { now: NOW });
-    const rejected = await loadFixture(db, gateFault('shrink-results').build(input(1, files)), {
-      now: LATER,
+    const short = structuredClone(files);
+    short.results = rowsOf(files, 'results').slice(0, 949);
+    const warned = await loadFixture(db, input(1, short), { now: LATER });
+    expect(warned.result.status).toBe('loaded');
+    expect(warned.result.stats.gates).toContainEqual({
+      name: 'shrink:results',
+      passed: true,
+      detail: 'warning: ZZ rows 949 of live 1000',
     });
-    expect(rejected.result.status).toBe('rejected');
-    expect(failedGates(rejected.result.stats)).toEqual(['shrink:results']);
-    expect(rejected.result.stats.gates.find((gate) => gate.name === 'shrink:results')?.detail).toBe(
-      'rows 949 of live 1000',
-    );
+    expect(await count('results')).toBe(1000);
     const fewer = structuredClone(files);
     fewer.results = rowsOf(files, 'results').slice(0, 950);
     const passed = await loadFixture(db, input(2, fewer), { now: LATER });
@@ -1562,6 +1564,35 @@ describe('loadBundle at schema revision 1', () => {
       detail: null,
     });
     expect(await count('results')).toBe(1000);
+  });
+
+  it('a few missing results are no warning, and the results of an office that is gone are not missed', async () => {
+    const db = getTestDb();
+    // 20 offices with 10 results each: 25 of 200 is over 5% and not over 25 rows.
+    const files = zzBundle({ today: TODAY, results: 10 });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const detail = async (minute: number, missing: number) => {
+      const fewer = structuredClone(files);
+      fewer.results = rowsOf(files, 'results').slice(missing);
+      const { result } = await loadFixture(db, input(minute, fewer), { now: LATER });
+      expect(result.status).toBe('loaded');
+      return result.stats.gates.find((gate) => gate.name === 'shrink:results')?.detail;
+    };
+    expect(await detail(1, 25)).toBeNull();
+    expect(await detail(2, 26)).toBe('warning: ZZ rows 174 of live 200');
+    // The offices of the missing results are gone too: nobody expects them.
+    await db.execute(
+      sql`update offices set retired_at = ${NOW.toISOString()}::timestamptz
+          where source_key in (select jsonb_array_elements_text(${JSON.stringify(
+            rowsOf(files, 'results')
+              .slice(0, 26)
+              .map((result) => result.office_key),
+          )}::jsonb))`,
+    );
+    const fewer = structuredClone(files);
+    fewer.results = rowsOf(files, 'results').slice(30);
+    const { result } = await loadFixture(db, input(3, fewer), { now: LATER });
+    expect(result.stats.gates.find((gate) => gate.name === 'shrink:results')?.detail).toBeNull();
   });
 
   it('a candidate name shaped like an address rejects the bundle', async () => {

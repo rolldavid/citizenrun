@@ -18,6 +18,7 @@ import {
   insertOffice,
   insertUser,
   listTestKeys,
+  loadFixture,
   makeOfficePower,
   putTestObject,
   resetStorage,
@@ -404,6 +405,25 @@ describe('the gates', () => {
           detail: null,
         });
         expect(outcome.prepared.gates.every((result) => result.passed)).toBe(true);
+      }
+    });
+
+    it('rejects 6% fewer officeholders', async () => {
+      const db = getTestDb();
+      const large = {
+        version: VERSION,
+        files: zzBundle({ today: TODAY, offices: 200, electionsPerOffice: 1 }),
+        geometry: zzGeometry(),
+      };
+      await loadFixture(db, large, { now: new Date('2027-01-15T06:00:00Z') });
+      const next = { ...large, version: fixtureVersion('2027-01-15T07:00:00Z', 'full') };
+      const { outcome } = await prepare(fault('shrink-officeholders').build(next));
+      expect(outcome.ok).toBe(false);
+      if (!outcome.ok) {
+        const failed = outcome.stats.gates.filter((result) => !result.passed);
+        expect(failed).toEqual([
+          { name: 'shrink:officeholders', passed: false, detail: 'rows 188 of live 200' },
+        ]);
       }
     });
 

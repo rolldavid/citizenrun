@@ -39,6 +39,7 @@ import {
   filingTrackKey,
   newId,
   officeholderKey,
+  partBehindCheck,
   stateJurisdictionKey,
   tigerDistrictKey,
 } from '@citizenrun/shared';
@@ -210,7 +211,7 @@ async function expectGateRejects(fault: GateFault): Promise<void> {
   const db = getTestDb();
   let base: FixtureBundleInput;
   if (fault.needsPriorLoad) {
-    // The shrink gates compare with 1,000 live rows: office powers, and one result per office.
+    // The shrink gates compare with 1,000 live rows: office powers and officeholders.
     const files = zzBundle({ today: TODAY, offices: 1000, electionsPerOffice: 1, results: 1 });
     await loadFixture(db, input(0, files), { now: NOW });
     // The prior load's results queued its filings match; these cases are about the gates, so it is
@@ -636,6 +637,48 @@ describe('J-bundle.load', () => {
     expect(events('bundle.loaded')).toHaveLength(1);
     expect(await changesOf(bundleId)).toBe(changes);
     expect(await peekQueue('score.issues')).toHaveLength(scoring);
+  });
+
+  it('a loaded bundle that is short of results says so in the log and stops nothing', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 50 });
+    await loadFixture(db, input(0, files), { now: NOW });
+    await db.execute(
+      sql`update pgboss.job set state = 'completed'::pgboss.job_state where name = 'filings.match'`,
+    );
+    const short = structuredClone(files);
+    short.results = (files.results ?? []).slice(0, 949);
+    const bundleId = await publishLoading(input(1, short));
+    await load(bundleId, 'new', LATER);
+    expect(await statusOf(bundleId)).toBe('loaded');
+    expect(events('bundle.results_short')).toMatchObject([
+      { level: 'warn', bundleId, detail: 'warning: ZZ rows 949 of live 1000' },
+    ]);
+    expect(await alerts('bundle_rejected')).toEqual([]);
+    expect(await alerts('parts_behind')).toEqual([]);
+  });
+
+  it('tells the operators of the states and maps that come from an older bundle for days', async () => {
+    const part = { since: '2027-01-13', version: version(0) };
+    const base = input(1);
+    const bundleId = await loadThroughJob({
+      ...base,
+      manifest: {
+        ...base.manifest,
+        checks: [
+          partBehindCheck({ ...part, kind: 'map', name: 'NY-city', days: 4 }),
+          partBehindCheck({ ...part, kind: 'state', name: 'LA', days: 3 }),
+          { name: 'state_fallback:ZZ', passed: true, detail: 'fell back days=1' },
+        ],
+      },
+    });
+    expect((await row(bundleId)).stats?.parts_behind).toEqual({ LA: 3, 'NY-city': 4 });
+    expect(await alerts('parts_behind')).toEqual([
+      {
+        kind: 'parts_behind',
+        values: { bundleId, parts: 'LA (3 days), NY-city (4 days)' },
+      },
+    ]);
   });
 
   it('a loaded bundle logs its counts and ids only', async () => {

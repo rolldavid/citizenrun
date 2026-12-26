@@ -982,6 +982,7 @@ describe('the filings jobs', () => {
   it('the bundle order and withdrawal gate alert kinds', () => {
     for (const kind of [
       'bundle_blocked',
+      'parts_behind',
       'filings_missing',
       'filings_incomplete',
       'filings_withdrawal_gate',

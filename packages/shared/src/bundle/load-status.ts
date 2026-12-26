@@ -31,6 +31,13 @@ export const SHRINK_ALL_ROWS = [
   'results',
   'forms',
 ] as const; // forms are never retired: every live row counts
+/**
+ * The files whose shrink gate only warns, for each state (PIPE-loader-gates): a load adds and corrects
+ * their rows and never removes one, so a short file takes nothing away.
+ */
+export const SHRINK_WARNS_ONLY: ReadonlySet<string> = new Set(['results']);
+/** A state's results are short when the file lacks more rows than this, and more than 5% of them. */
+export const RESULTS_SHORT_MIN_ROWS = 25;
 
 // The poll worker owns this environment-local file. Never extend the strict loader.json
 // handshake with operational metadata. An unknown gate must never copy free text into a report.

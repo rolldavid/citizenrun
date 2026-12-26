@@ -247,6 +247,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] New {{lane}} data not live for {{hoursSince}} hours',
       body: 'A change to the {{lane}} data was published {{hoursSince}} hours ago and is not in the app. The newest edition with it is {{version}}: {{reason}}. The last good data stays loaded.',
     },
+    partsBehind: {
+      subject: '[{{appName}} {{env}}] Part of the data is not renewed: {{parts}}',
+      body: 'Bundle {{bundleId}} has loaded, and these states or precinct maps in it are from an older one, with the days since: {{parts}}. The reason is in the checks of its manifest. The older data stays in the app until a new edition has the part again.',
+    },
     filingsWithdrawalGate: {
       subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',
       body: "Too many filings of {{state}} are missing from bundle {{bundleId}}, and none was taken as withdrawn. Either more than 2% of the active candidacies would have been, and that state's filings were skipped, or a list has other rows than its manifest counts.",
