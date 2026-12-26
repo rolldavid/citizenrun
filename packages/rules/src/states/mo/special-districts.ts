@@ -95,6 +95,22 @@ const WITHDRAWAL = cite(
   FROM_2021,
 );
 const WITHDRAWAL_DAYS_BEFORE = 56;
+/** Fire protection district directors pay a filing fee equal to a county office candidate ($100). */
+const FIRE_DISTRICT_FEE_CENTS = 10_000;
+const FIRE_DISTRICT_QUOTE =
+  'Nominations and declarations of candidacy shall be filed at the headquarters of the fire protection district by paying a filing fee equal to the amount of a candidate for county office as set forth under section 115.357, and filing a statement under oath that such person possesses the required qualifications.';
+const FIRE_DISTRICT_FEE = cite(
+  'RSMo 321.130, 321.210, 115.357.1(2)',
+  `${SECTION}321.210`,
+  FIRE_DISTRICT_QUOTE,
+  FROM_2021,
+);
+const FIRE_DISTRICT_WHERE = cite(
+  'RSMo 321.130, 321.210',
+  `${SECTION}321.130`,
+  FIRE_DISTRICT_QUOTE,
+  FROM_2021,
+);
 
 /** 115.127.5 as amended in 2021 (A.L. 2021 H.B. 271) and in 2026 (A.L. 2026 H.B. 1871, 1940). */
 const WINDOWS: readonly Versioned<Window>[] = [
@@ -234,6 +250,13 @@ function pastHolidays(d: IsoDate, holidays: StateHolidays): IsoDate {
   return date;
 }
 
+function isFireProtectionDistrict(office: OfficeRef): boolean {
+  return (
+    office.officeTypeId === 'fire-district-board' ||
+    office.templateKey === 'fire-protection-district-board'
+  );
+}
+
 function aprilTracks(
   office: OfficeRef,
   contest: ContestRef,
@@ -249,6 +272,7 @@ function aprilTracks(
   const opens = daysBefore(contest.date, 7 * window.openTuesdays);
   const unrolled = daysBefore(contest.date, 7 * window.closeTuesdays);
   const closes = window.closeRollsPastHoliday ? pastHolidays(unrolled, holidays) : unrolled;
+  const fireDistrict = isFireProtectionDistrict(office);
   const where = WHERE_TO_FILE[office.trackSet] ?? null;
   return [
     {
@@ -258,12 +282,19 @@ function aprilTracks(
       closesTime: computed('17:00', window.closes),
       petitionOpens: null,
       petitionDue: null,
-      // No petition and no filing fee is required for these special-district declarations.
-      fee: computed({ kind: 'none' }, window.closes),
-      signatures: computed({ kind: 'none' }, window.closes),
+      // Fire protection district directors pay a $100 fee equal to a county candidate (RSMo 321.130,
+      // 321.210, 115.357.1(2)); other district declarations require no statutory fee or petition.
+      fee: fireDistrict
+        ? computed({ kind: 'fixed', cents: FIRE_DISTRICT_FEE_CENTS }, FIRE_DISTRICT_FEE)
+        : computed({ kind: 'none' }, window.closes),
+      signatures: computed({ kind: 'none' }, fireDistrict ? FIRE_DISTRICT_WHERE : window.closes),
       alternatives: [],
-      whereToFile:
-        where === null
+      whereToFile: fireDistrict
+        ? computed(
+            'the headquarters of the fire protection district (pay the $100 filing fee at the district office)',
+            FIRE_DISTRICT_WHERE,
+          )
+        : where === null
           ? computed(
               'the special district or election authority conducting the election',
               window.closes,
@@ -344,8 +375,18 @@ const PLANS: readonly Versioned<RunPlanTemplate>[] = WINDOWS.map((version) => ({
 const RUN_PLAN_TYPES = [
   'water-district-board',
   'hospital-district-board',
+  'fire-district-board',
   'special-district-other',
 ] as const;
+
+function withFireDistrictFeeNote(template: RunPlanTemplate): RunPlanTemplate {
+  return {
+    ...template,
+    steps: template.steps.map((s) =>
+      s.id === 'pay_filing_fee' ? { ...s, note: note(FIRE_DISTRICT_FEE) } : s,
+    ),
+  };
+}
 
 function runPlan(
   officeTypeId: string,
@@ -355,8 +396,12 @@ function runPlan(
   if (on < FROM_2021 || !(RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)) {
     return null;
   }
-  if (track === null) return selectVersion(PLANS, on);
-  return track === 'nonpartisan' ? localDeclarationPlan(selectVersion(PLANS, on), on) : null;
+  const base =
+    officeTypeId === 'fire-district-board'
+      ? withFireDistrictFeeNote(selectVersion(PLANS, on))
+      : selectVersion(PLANS, on);
+  if (track === null) return base;
+  return track === 'nonpartisan' ? localDeclarationPlan(base, on) : null;
 }
 
 export const moSpecialDistrictsPart: StateRulesPart = {
