@@ -1,4 +1,5 @@
 import {
+  insertDataBundle,
   insertDonorCategory,
   insertJurisdiction,
   insertMoneyPersonCycle,
@@ -11,6 +12,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { resetPeopleCounts } from './places.ts';
 import { earlyInMinute, okBody } from './testing/routes.ts';
 import { insertFederalScope, turnFundingOn } from './testing/worked-examples.ts';
 
@@ -21,6 +23,7 @@ import { insertFederalScope, turnFundingOn } from './testing/worked-examples.ts'
 let testApp: TestApp;
 
 beforeEach(async () => {
+  resetPeopleCounts();
   testApp = await createTestApp();
   earlyInMinute(testApp);
   await insertFederalScope(testApp.deps.db);
@@ -217,5 +220,38 @@ describe("the method page's places", () => {
     });
     await turnFundingOn(testApp);
     expect(placeIn(await methodOf(), 'NC')).toMatchObject({ status: 'loaded', cycles: [2024] });
+  });
+
+  it('the people of a place are counted once for each load, and again after an hour', async () => {
+    const { db, clock } = testApp.deps;
+    await turnFundingOn(testApp);
+    const load = (version: string, minutes: number) =>
+      insertDataBundle(db, {
+        kind: 'money',
+        version,
+        status: 'loaded',
+        loadedAt: new Date(clock.now().getTime() + minutes * 60_000),
+      });
+    const people = async (): Promise<number | null | undefined> =>
+      placeIn(await methodOf(), 'federal')?.people;
+    await load('zz-first', 0);
+    await insertMoneyPersonCycle(db);
+    expect(await people()).toBe(1);
+
+    // Without a load the count stands: the rows are not read for each reader.
+    await insertMoneyPersonCycle(db);
+    clock.advance(60_000);
+    expect(await people()).toBe(1);
+
+    // A load is seen by the first reader after it.
+    await load('zz-second', 1);
+    expect(await people()).toBe(2);
+
+    // Two people merged between two loads are seen within the hour.
+    await insertMoneyPersonCycle(db);
+    clock.advance(59 * 60_000);
+    expect(await people()).toBe(2);
+    clock.advance(60_000);
+    expect(await people()).toBe(3);
   });
 });

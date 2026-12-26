@@ -1,8 +1,8 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { moneyPlaces, stateNamesOf } from '@citizenrun/db/records';
+import { moneyPlaces, moneyScopePeople, stateNamesOf } from '@citizenrun/db/records';
 import type { MoneyPlaceRead } from '@citizenrun/db/records';
 import { SOURCE_CREDITS } from '@citizenrun/shared';
-import type { MoneyPlace } from '@citizenrun/shared';
+import type { MoneyMethod, MoneyPlace } from '@citizenrun/shared';
 import { stateAgencyName } from '@citizenrun/shared/funding';
 import type { SourceCredit } from '@citizenrun/shared/funding';
 import { STATE_MONEY_NOT_SHOWN, STATE_MONEY_SITES } from '@citizenrun/shared/kinds';
@@ -18,8 +18,52 @@ const FEDERAL = 'federal';
 const FEC_DATA_URL = 'https://www.fec.gov/data/';
 const LEVEL_ORDER: readonly MoneyPlace['level'][] = ['federal', 'state', 'local'];
 
+/** The money load in force, as the method page names it; null before the first. */
+type LoadInForce = MoneyMethod['loaded'];
+type PeopleCounts = ReadonlyMap<string, number>;
+
+type KeptCounts = { load: string; countedAt: number; counts: Promise<PeopleCounts> };
+
+/** A merge of two people between two loads is seen after this long. */
+const COUNTS_KEPT_MS = 3_600_000;
+let keptCounts = new WeakMap<Db | Tx, KeptCounts>();
+
+/**
+ * How many people each scope has, counted once for each money load: the count reads every
+ * person-cycle, and only a load or a merge of two people changes it. Readers at the same time share
+ * one count, and a failed one is not kept.
+ */
+function peopleCounts(
+  db: Db | Tx,
+  load: LoadInForce,
+  now: Date | undefined,
+): Promise<PeopleCounts> {
+  if (load === null || now === undefined) {
+    return moneyScopePeople(db);
+  }
+  const key = `${load.version}|${load.loadedAt}`;
+  const kept = keptCounts.get(db);
+  if (kept?.load === key && now.getTime() - kept.countedAt < COUNTS_KEPT_MS) {
+    return kept.counts;
+  }
+  const entry: KeptCounts = { load: key, countedAt: now.getTime(), counts: moneyScopePeople(db) };
+  keptCounts.set(db, entry);
+  entry.counts.catch(() => {
+    if (keptCounts.get(db) === entry) {
+      keptCounts.delete(db);
+    }
+  });
+  return entry.counts;
+}
+
+/** Empties the kept counts of people (tests). */
+export function resetPeopleCounts(): void {
+  keptCounts = new WeakMap<Db | Tx, KeptCounts>();
+}
+
 function loadedPlace(
   row: MoneyPlaceRead,
+  people: PeopleCounts,
   names: ReadonlyMap<string, string>,
   credits: readonly SourceCredit[],
 ): MoneyPlace {
@@ -34,7 +78,7 @@ function loadedPlace(
     cycles: row.cycles.map(Number).sort((a, b) => b - a),
     through: row.through,
     checkedAt: row.checkedAt,
-    people: row.people,
+    people: people.get(row.scope) ?? 0,
     siteUrl: row.scope === FEDERAL ? FEC_DATA_URL : row.siteUrl,
   };
 }
@@ -44,16 +88,19 @@ const sortWord = (place: MoneyPlace): string => place.name ?? place.scope;
 
 /**
  * Every place, each once: the federal level, the 50 states and DC by name, then the local scopes.
- * A scope whose Funding does not show stands as a state without one.
+ * A scope whose Funding does not show stands as a state without one. `load` is the money load in
+ * force, read before this is called.
  */
 export async function methodPlaces(
   tx: Db | Tx,
   ctx: RecordContext,
+  load: LoadInForce,
   credits: readonly SourceCredit[] = SOURCE_CREDITS,
 ): Promise<MoneyPlace[]> {
   const states = Object.entries(STATE_MONEY_SITES);
-  const [rows, names] = await Promise.all([
+  const [rows, people, names] = await Promise.all([
     moneyPlaces(tx),
+    peopleCounts(tx, load, ctx.now),
     stateNamesOf(
       tx,
       states.map(([state]) => state),
@@ -61,7 +108,7 @@ export async function methodPlaces(
   ]);
   const loaded = rows
     .filter((row) => fundingShown(ctx, row.scope))
-    .map((row) => loadedPlace(row, names, credits));
+    .map((row) => loadedPlace(row, people, names, credits));
   const held = new Set(loaded.map((place) => place.scope));
   const missing = states
     .filter(([state]) => !held.has(state))

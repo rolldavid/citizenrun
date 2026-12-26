@@ -26,9 +26,9 @@ import { donorCategoriesOf } from './sources.ts';
 import { methodTopics } from './topics.ts';
 
 // E-FND-04: the money part of /how-we-count: rule M, the thresholds, the places with and without
-// campaign money, the platforms, the committees
-// by status in every period, the committees not shown and, while the topic lists are published,
-// every topic's list with its aggregates. No per-committee figure by recipients' party exists.
+// campaign money, the platforms, the committees by status in every period, the committees not shown
+// and, while the topic lists are published, every topic's list with its aggregates. No
+// per-committee figure by recipients' party exists.
 
 const FEDERAL = 'federal';
 const LINES = ['line23', 'spending'] as const;
@@ -86,17 +86,17 @@ export async function buildMoneyMethod(
   if (!fundingShown(ctx, FEDERAL)) {
     return 'not_found';
   }
-  const [scope, platformRows, counts, loaded, topics, schemeRows, splits, places] =
-    await Promise.all([
-      federalScope(tx),
-      platforms(tx),
-      filerStatusCounts(tx),
-      newestMoneyBundle(tx),
-      methodTopics(tx, ctx),
-      donorCategoryScheme(tx),
-      categorySplits(tx),
-      methodPlaces(tx, ctx),
-    ]);
+  // Read before the places: what they keep for a load is worked out after that load is known.
+  const loaded = await newestMoneyBundle(tx);
+  const [scope, platformRows, counts, topics, schemeRows, splits, places] = await Promise.all([
+    federalScope(tx),
+    platforms(tx),
+    filerStatusCounts(tx),
+    methodTopics(tx, ctx),
+    donorCategoryScheme(tx),
+    categorySplits(tx),
+    methodPlaces(tx, ctx, loaded),
+  ]);
   const ruleM = scope === null ? null : ruleMOf(scope.ruleM, scope.cycles);
   if (ruleM === null) {
     return 'not_found';

@@ -434,29 +434,33 @@ export type MoneyPlaceRead = {
   checkedAt: string;
   officialHosts: string[] | null;
   siteUrl: string | null;
-  /** The people with a person-cycle in the scope. */
-  people: number;
 };
 
-/** Every loaded money scope with its periods, dates, site and count of people, by scope. */
+/** Every loaded money scope with its periods, dates and site, by scope. */
 export async function moneyPlaces(db: Db | Tx): Promise<MoneyPlaceRead[]> {
-  // One read of each table: no index leads with the scope, and a handful of scopes is every row.
+  // A few dozen rows, one per money scope: a full read is the plan.
   const rows = await db.execute<MoneyPlaceRead>(
     sql`select s.scope, s.cycles,
                coalesce(s.through::text, (
                  select max(p ->> 'summary_through') from jsonb_array_elements(s.periods) p
                )) as through,
                to_char(s.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
-               s.official_hosts as "officialHosts", s.state_site_url as "siteUrl",
-               coalesce(c.people, 0)::int as people
+               s.official_hosts as "officialHosts", s.state_site_url as "siteUrl"
         from money_scopes s
-        left join (
-          select scope, count(distinct person_id) as people from money_person_cycles group by scope
-        ) c on c.scope = s.scope
         order by s.scope collate "C"`,
     'objects',
   );
   return [...rows];
+}
+
+/** How many different people have a person-cycle in each money scope; a scope with none is absent. */
+export async function moneyScopePeople(db: Db | Tx): Promise<ReadonlyMap<string, number>> {
+  // Every row of the table: no index leads with the scope. A caller keeps the answer for a load.
+  const rows = await db.execute<{ scope: string; people: number }>(
+    sql`select scope, count(distinct person_id)::int as people from money_person_cycles group by scope`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.scope, Number(row.people)]));
 }
 
 /** The money scopes in which a person has a person-cycle, each once, in text order. */
