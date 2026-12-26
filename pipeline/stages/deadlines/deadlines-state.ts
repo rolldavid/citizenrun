@@ -125,6 +125,7 @@ export function draftDeadlines(input: DeadlinesInput): {
     municipal_review: 0,
     municipal_conflict: 0,
     municipal_write_in_only: 0,
+    municipal_nonpartisan: 0,
     municipal_confirmed: 0,
   };
   const certification: CertificationRow[] = [];
@@ -172,9 +173,9 @@ export function draftDeadlines(input: DeadlinesInput): {
       });
       if (result.municipalReview !== undefined) {
         const key = result.municipalReview;
-        if (key === 'review') municipal.municipal_review += 1;
-        else if (key === 'conflict') municipal.municipal_conflict += 1;
+        if (key === 'conflict') municipal.municipal_conflict += 1;
         else if (key === 'write_in_only') municipal.municipal_write_in_only += 1;
+        else if (key === 'nonpartisan_place') municipal.municipal_nonpartisan += 1;
         else municipal.municipal_confirmed += 1;
       }
       for (const track of result.kept) {

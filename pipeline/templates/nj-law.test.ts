@@ -25,6 +25,15 @@ describe('nj-law whole-code weekday route', () => {
         'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0',
       ),
     ).toBe(true);
+    expect(isNjStatuteGatewayUrl('https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip')).toBe(
+      true,
+    );
+    expect(isNjStatuteGatewayUrl('https://pub.njleg.state.nj.us/statutes/STATUTES-TEXT.zip')).toBe(
+      true,
+    );
+    expect(isNjStatuteGatewayUrl('https://pub.njleg.state.nj.us/Bills/2022/PL23/289_.HTM')).toBe(
+      false,
+    );
     expect(isNjStatuteGatewayUrl('http://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/2')).toBe(
       false,
     );

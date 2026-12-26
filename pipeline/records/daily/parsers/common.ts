@@ -51,9 +51,15 @@ export type AliasEntry = {
   readonly presiding?: boolean;
 };
 
-/** Optional roster profile for structured surname/given-name matching across chambers. */
+/**
+ * A legislator roster member (from Open States people, a dump profile, or an incoming member list
+ * before their first dump roll call) used by `NameIndex` for structured and cross-chamber matching.
+ */
 export type RosterMember = {
+  /** `ocd-person/<uuid>`. */
   readonly personId: string;
+  /** Optional chamber organization id (`ocd-organization/...`) for incoming/synthetic memberships. */
+  readonly orgId?: string | null;
   readonly name: string;
   readonly givenName?: string | null;
   readonly familyName?: string | null;
@@ -61,6 +67,8 @@ export type RosterMember = {
   readonly district?: string | null;
   readonly party?: string | null;
   readonly town?: string | null;
+  readonly start?: string | null;
+  readonly end?: string | null;
 };
 
 /** Optional qualifiers supplied alongside a printed voter name to break ties. */
@@ -177,7 +185,7 @@ function sameTokens(a: readonly string[], b: readonly string[]): boolean {
 
 function normalizeDistrict(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
-  const trimmed = value.trim().replace(/[A-Za-z]+$/u, '');
+  const trimmed = value.trim().replace(/(\d)[A-Za-z]+$/u, '$1');
   const digits = /^0*(\d+)$/u.exec(trimmed)?.[1];
   return digits ?? (trimmed === '' ? null : trimmed.toLowerCase());
 }
@@ -277,8 +285,8 @@ function givenMatches(member: IndexedMember, giv: readonly string[]): boolean {
 /**
  * Links a name on a chamber's roll call to one person serving on that chamber on the vote date.
  * Checks chamber/date-scoped aliases (including presiding-officer titles), exact dump links, and
- * structured surname + initial/given-name + qualifier matching across known member names. One
- * candidate links; none leaves the name unmatched; two or more leave it ambiguous.
+ * structured surname + initial/given-name + qualifier matching across known and incoming roster
+ * members. One candidate links; none leaves the name unmatched; two or more leave it ambiguous.
  */
 export class NameIndex {
   readonly #dump = new Map<string, Set<string>>();
@@ -291,7 +299,7 @@ export class NameIndex {
     readonly aliases: readonly AliasEntry[];
     /** Person id (`ocd-person/<uuid>`) to their memberships, as the dump extract gives them. */
     readonly memberships: ReadonlyMap<string, readonly RawMembership[]>;
-    /** Optional roster entries providing full, given, and family names plus qualifiers. */
+    /** Optional serving and incoming roster profiles providing names, qualifiers, and memberships. */
     readonly roster?: readonly RosterMember[];
   }) {
     const getOrCreate = (personId: string): IndexedMember => {
@@ -405,7 +413,17 @@ export class NameIndex {
         presiding: entry.presiding === true,
       });
     }
-    this.#memberships = input.memberships;
+    const mergedMemberships = new Map<string, RawMembership[]>();
+    for (const [personId, list] of input.memberships.entries()) {
+      mergedMemberships.set(personId, [...list]);
+    }
+    for (const member of input.roster ?? []) {
+      if (member.orgId === undefined || member.orgId === null || member.orgId === '') continue;
+      const list = mergedMemberships.get(member.personId) ?? [];
+      list.push({ orgId: member.orgId, start: member.start ?? null, end: member.end ?? null });
+      mergedMemberships.set(member.personId, list);
+    }
+    this.#memberships = mergedMemberships;
   }
 
   resolve(orgId: string, name: string, date: string, hint?: NameResolveHint): NameMatch {
@@ -620,7 +638,11 @@ export type ParsedRollCall = {
   readonly billIdentifier: string | null;
   /** Option to value, in the dump's options and order. */
   readonly counts: readonly (readonly [string, number])[];
-  readonly votes: readonly { readonly option: string; readonly name: string }[];
+  readonly votes: readonly {
+    readonly option: string;
+    readonly name: string;
+    readonly hint?: NameResolveHint;
+  }[];
   /** Each stated tally beside the number of names the page lists under it. */
   readonly tallies: readonly {
     readonly option: string;
@@ -709,7 +731,7 @@ export function assembleRows(
     });
     const people = new Set<string>();
     for (const vote of rc.votes) {
-      const match = ctx.names.resolve(orgId, vote.name, voteDate);
+      const match = ctx.names.resolve(orgId, vote.name, voteDate, vote.hint);
       if ('miss' in match) {
         bump(counts, match.miss === 'unmatched' ? 'members_unmatched' : 'members_ambiguous');
         continue;

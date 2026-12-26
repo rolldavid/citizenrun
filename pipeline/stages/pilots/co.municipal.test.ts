@@ -277,9 +277,13 @@ describe('CO municipal family', () => {
         '2029-11-06 general',
       ]);
     }
-    // A charter office has no contest without a cited cycle (D-923).
-    expect(dates(statutory, DENVER, 'Denver city Mayor')).toEqual([]);
-    expect(dates(statutory, BROOMFIELD, 'Broomfield city Mayor')).toEqual([]);
+    // Denver and Broomfield have verified home-rule cycles; Aurora is verified odd-year November.
+    expect(dates(statutory, DENVER, 'Denver city Mayor')).toEqual(['2027-04-06 general']);
+    expect(dates(statutory, BROOMFIELD, 'Broomfield city Mayor')).toEqual([
+      '2025-11-04 general',
+      '2027-11-02 general',
+      '2029-11-06 general',
+    ]);
     expect(dates(charter, AURORA, 'Aurora city Mayor')).toEqual([]);
   });
 

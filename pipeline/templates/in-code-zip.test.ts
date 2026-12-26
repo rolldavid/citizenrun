@@ -219,6 +219,20 @@ describe('in-code-zip: URL, citation, and entry parsing', () => {
       chapter: '2',
       section: '4.2',
     });
+    expect(parseIndianaCodeZipEntryName('36.html')).toEqual({
+      name: '36.html',
+      title: '36',
+      article: null,
+      chapter: null,
+      section: null,
+    });
+    expect(parseIndianaCodeZipEntryName('2026-Indiana-Code-html/03.html')).toEqual({
+      name: '2026-Indiana-Code-html/03.html',
+      title: '3',
+      article: null,
+      chapter: null,
+      section: null,
+    });
     expect(parseIndianaCodeZipEntryName('README.txt')).toBeNull();
   });
 
@@ -422,5 +436,62 @@ describe('in-code-zip: RunContext integration', () => {
       text_sha256: null,
       reason: 'refused',
     });
+  });
+
+  it('grounds quotes from single-title HTML entries and treats a titleless archive as a fetch error', async () => {
+    const singleTitleZip = storedZip([
+      {
+        name: '36.html',
+        data: Buffer.from(
+          `<!doctype html><html><body>
+            <h2>IC 36-3-3-2 Executive; term</h2>
+            <p>Sec. 2. (c) The term of office of an executive is four (4) years.</p>
+          </body></html>`,
+        ),
+      },
+    ]);
+    const singleTemp = await toTempFile(Readable.from([Buffer.from(singleTitleZip)]), '.zip');
+    try {
+      const marks = await groundIndianaCodeItemsFromZip(
+        singleTemp.path,
+        [
+          makeItem(
+            'mayor.term',
+            'https://iga.in.gov/laws/2026/ic/titles/36',
+            'IC 36-3-3-2(c)',
+            'The term of office of an executive is four (4) years.',
+          ),
+        ],
+        { checkedAt: CHECKED_AT },
+      );
+      expect(marks['mayor.term']).toMatchObject({ grounded: true, reason: 'grounded' });
+    } finally {
+      await singleTemp.remove();
+    }
+
+    const emptyTitleZip = storedZip([{ name: 'README.txt', data: Buffer.from('empty archive') }]);
+    const emptyTemp = await toTempFile(Readable.from([Buffer.from(emptyTitleZip)]), '.zip');
+    try {
+      const marks = await groundIndianaCodeItemsFromZip(
+        emptyTemp.path,
+        [
+          makeItem(
+            'mayor.term',
+            'https://iga.in.gov/laws/2026/ic/titles/36',
+            'IC 36-3-3-2(c)',
+            'The term of office of an executive is four (4) years.',
+          ),
+        ],
+        { checkedAt: CHECKED_AT },
+      );
+      expect(marks['mayor.term']).toEqual({
+        grounded: false,
+        checked_at: null,
+        text_sha256: null,
+        reason: 'fetch_error',
+      });
+    } finally {
+      await emptyTemp.remove();
+    }
   });
 });

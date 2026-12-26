@@ -15,6 +15,8 @@ export const NJ_STATUTES_ZIP_MAX_BYTES = 80_000_000;
 
 const NJ_GATEWAY_HOST = 'lis.njleg.state.nj.us';
 const NJ_GATEWAY_PREFIX = '/nxt/gateway.dll/statutes/';
+const NJ_ARCHIVE_HOST = 'pub.njleg.state.nj.us';
+const NJ_ARCHIVE_PATH = '/statutes/statutes-text.zip';
 
 export type NjStatutesPage =
   | { readonly kind: 'text'; readonly text: string }
@@ -26,7 +28,7 @@ export type NjStatutesFetch = {
   readonly editionLine: string | null;
 };
 
-/** True when `rawUrl` points at a New Jersey Legislature statute gateway page. */
+/** True when `rawUrl` points at a New Jersey statute gateway page or the whole-code ZIP archive. */
 export function isNjStatuteGatewayUrl(rawUrl: string): boolean {
   let url: URL;
   try {
@@ -34,10 +36,12 @@ export function isNjStatuteGatewayUrl(rawUrl: string): boolean {
   } catch {
     return false;
   }
+  if (url.protocol !== 'https:') return false;
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname.toLowerCase();
   return (
-    url.protocol === 'https:' &&
-    url.hostname.toLowerCase() === NJ_GATEWAY_HOST &&
-    url.pathname.toLowerCase().startsWith(NJ_GATEWAY_PREFIX)
+    (host === NJ_GATEWAY_HOST && path.startsWith(NJ_GATEWAY_PREFIX)) ||
+    (host === NJ_ARCHIVE_HOST && path === NJ_ARCHIVE_PATH)
   );
 }
 

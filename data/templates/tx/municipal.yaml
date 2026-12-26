@@ -36,15 +36,15 @@ government_types:
         stagger:
           - group: A
             seats: 1
-            every: 2
-            first: 2025
+            every: 4
+            first: 2027
         term_years:
           value: 4
           source_url: https://dallascityhall.com/departments/government-affairs/Charter-Review/DCH%20Documents/Dallas%20City%20Charter.pdf
           quote: member of council, Place 15, shall be elected for a term of four years
           citation: Dallas City Charter ch. III, § 1
         term_limit_terms: null
-        schedule: tx_uniform_may
+        schedule: tx_muni_charter_november
         track_set: tx_local
         partisan:
           value: false
@@ -140,7 +140,7 @@ government_types:
           quote: Members of council, Places 1 through 14, shall each be elected for a term of two years
           citation: Dallas City Charter ch. III, § 1
         term_limit_terms: null
-        schedule: tx_uniform_may
+        schedule: tx_muni_charter_november
         track_set: tx_local
         partisan:
           value: false

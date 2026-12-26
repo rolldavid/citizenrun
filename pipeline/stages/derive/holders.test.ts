@@ -1611,4 +1611,187 @@ describe('derived holders', () => {
       ['roster:zz:quinn-hart', 'republican'],
     ]);
   });
+
+  it('keeps seats empty instead of re-seating the prior election winner when dropped from a full roster or marked vacant', () => {
+    const congressStart: TermStartRule = {
+      month: 1,
+      day: 3,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const houseSeat = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      term_years: 2,
+    });
+    const councilSeat = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      term_years: 4,
+    });
+    const vacantSeat = office('zz-county-coroner', {
+      office_type_id: 'county-row-other',
+      term_years: 4,
+    });
+    const noRosterSeat = office('zz-small-town-mayor', {
+      office_type_id: 'mayor',
+      term_years: 4,
+    });
+
+    // Mid-term vacancy (>60 days after term start): full-roster and stated-vacant seats stay empty.
+    const midTerm = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [houseSeat, councilSeat, vacantSeat, noRosterSeat],
+        termStarts: new Map([
+          [houseSeat.slug, congressStart],
+          [councilSeat.slug, FIRST_MONDAY_OF_JANUARY],
+          [vacantSeat.slug, FIRST_MONDAY_OF_JANUARY],
+          [noRosterSeat.slug, FIRST_MONDAY_OF_JANUARY],
+        ]),
+        results: [
+          result(houseSeat.slug, '2024-11-05'),
+          result(councilSeat.slug, '2024-11-05'),
+          result(vacantSeat.slug, '2024-11-05'),
+          result(noRosterSeat.slug, '2024-11-05'),
+        ],
+        fullRosterOffices: new Set([houseSeat.slug, councilSeat.slug]),
+        vacantOffices: new Set([vacantSeat.slug]),
+      }),
+    );
+    expect(midTerm.officeholders.map((row) => row.office_key)).toEqual([noRosterSeat.slug]);
+    expect(midTerm.counts['seat_empty']).toBe(3);
+
+    // Within 60 days of term start, a new winner on a full-roster seat is still allowed to be seated.
+    const freshTerm = deriveHolders(
+      input({
+        today: '2025-02-15',
+        offices: [houseSeat],
+        termStarts: new Map([[houseSeat.slug, congressStart]]),
+        results: [result(houseSeat.slug, '2024-11-05')],
+        fullRosterOffices: new Set([houseSeat.slug]),
+      }),
+    );
+    expect(freshTerm.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
+    expect(freshTerm.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('keeps all 4 certified winners seated on a 5-district council >60 days after term start when 1 member has a sourced holder', () => {
+    const c1 = office('zz-metro-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c2 = office('zz-metro-city-council-district-2', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c3 = office('zz-metro-city-council-district-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c4 = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c5 = office('zz-metro-city-council-district-5', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const council = [c1, c2, c3, c4, c5];
+    const sourcedPerson = person('legistar:zz-metro:1', {
+      name: 'Morgan Ellis',
+      first_name: 'Morgan',
+      last_name: 'Ellis',
+    });
+    const sourcedHolder = holder(c1.slug, sourcedPerson.source_key);
+    const councilWinners: readonly (readonly [string, string])[] = [
+      [c2.slug, 'Alex Rivera'],
+      [c3.slug, 'Blair Chen'],
+      [c4.slug, 'Casey Diaz'],
+      [c5.slug, 'Dana Fox'],
+    ];
+    const termStarts = new Map(council.map((seat) => [seat.slug, FIRST_MONDAY_OF_JANUARY]));
+    const results = councilWinners.map(([slug, name]) =>
+      result(slug, '2024-11-05', {
+        candidates: [{ name, party: null, votes: 1200, winner: true }],
+      }),
+    );
+
+    const out = deriveHolders(
+      input({
+        today: '2026-06-15', // > 60 days after 2025-01-06 term start
+        offices: council,
+        termStarts,
+        results,
+        holders: [sourcedHolder],
+        people: peopleOf(sourcedPerson),
+        fullRosterOffices: new Set(),
+        vacantOffices: new Set(),
+      }),
+    );
+    expect(out.officeholders.map((row) => row.office_key)).toEqual([
+      c2.slug,
+      c3.slug,
+      c4.slug,
+      c5.slug,
+    ]);
+    expect(out.counts['derived_holders']).toBe(4);
+    expect(out.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('keeps January held winners on full-roster seats and never empties multi-seat boards on a single vacancy', () => {
+    const congressStart: TermStartRule = {
+      month: 1,
+      day: 3,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const houseSeat = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      term_years: 2,
+    });
+    const held = deriveHolders(
+      input({
+        today: '2027-01-05', // 2 days after term ended 2027-01-03 -> held cohort has newestClaim === null
+        offices: [houseSeat],
+        termStarts: new Map([[houseSeat.slug, congressStart]]),
+        results: [result(houseSeat.slug, '2024-11-05')],
+        fullRosterOffices: new Set([houseSeat.slug]),
+      }),
+    );
+    expect(held.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
+    expect(held.officeholders[0]?.term_ended_on).toBe('2027-01-03');
+    expect(held.counts['derived_held_turnover']).toBe(1);
+    expect(held.counts['seat_empty']).toBeUndefined();
+
+    // Even if vacantOffices names a multi-seat board, the active winners on the board are not dropped.
+    const board = office('zz-metro-school-board-at-large', {
+      office_type_id: 'school-board',
+      seats: 5,
+      term_years: 4,
+    });
+    const boardOut = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        termStarts: new Map([[board.slug, FIRST_MONDAY_OF_JANUARY]]),
+        results: [
+          result(board.slug, '2024-11-05', {
+            candidates: [
+              { name: 'Alex Rivera', party: null, votes: 2100, winner: true },
+              { name: 'Blair Chen', party: null, votes: 2000, winner: true },
+              { name: 'Casey Diaz', party: null, votes: 1900, winner: true },
+              { name: 'Dana Fox', party: null, votes: 1800, winner: true },
+            ],
+          }),
+        ],
+        vacantOffices: new Set([board.slug]),
+      }),
+    );
+    expect(boardOut.officeholders).toHaveLength(4);
+    expect(boardOut.counts['seat_empty']).toBeUndefined();
+  });
 });

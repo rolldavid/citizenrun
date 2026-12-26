@@ -1044,7 +1044,7 @@ describe('the bundle writer at revision 1', () => {
     expect(phrases).toHaveLength(41);
     for (const row of phrases) expect(row.source_key).toBe(row.power_id);
     const synonyms = await bundleRows(bucket, version, 'search_synonyms', BSearchSynonymSchema);
-    expect(synonyms).toHaveLength(36);
+    expect(synonyms).toHaveLength(49);
     for (const row of synonyms) expect(row.source_key).toBe(row.term);
     expect(await bundleRows(bucket, version, 'results', BResultSchema)).toHaveLength(2);
     expect(manifest.checks.every((check) => check.passed)).toBe(true);

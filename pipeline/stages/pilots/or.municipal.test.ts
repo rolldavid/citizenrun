@@ -176,11 +176,26 @@ describe('Oregon municipal family', () => {
         [2],
         true,
         'ORS 254.035(2)',
-        ['portland-mayor', 'portland-auditor', 'portland-city-council', 'city-council'],
+        [
+          'portland-mayor',
+          'portland-auditor',
+          'portland-city-council',
+          'eugene-mayor',
+          'salem-mayor',
+          'city-council',
+        ],
       ],
     ]);
     const [type] = municipalTypes();
-    const [mayor, auditor, council, placeholder] = type?.offices ?? [];
+    const [mayor, auditor, council, eugeneMayor, salemMayor, placeholder] = type?.offices ?? [];
+    expect([
+      eugeneMayor?.applies_to?.name_pattern,
+      eugeneMayor?.term_years?.value,
+      eugeneMayor?.partisan?.value,
+      salemMayor?.applies_to?.name_pattern,
+      salemMayor?.term_years?.value,
+      salemMayor?.partisan?.value,
+    ]).toEqual(['^Eugene city$', 4, false, '^Salem city$', 2, false]);
     // Charter 3-101: the Mayor elected in November 2024 for four years; the Auditor for an initial
     // two years, then four; those elected take office on the January 1 following the general.
     expect([

@@ -597,7 +597,7 @@ describe('Florida statute pass, statewide', () => {
       ['pension-investment', 2],
     ]);
     // The Governor's default is carried, now quoted from Art. III, s. 8(a).
-    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 3]]);
     // Both chambers carry their national defaults grounded in the constitutional vesting clause.
     expect(
       merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
@@ -612,7 +612,7 @@ describe('Florida statute pass, statewide', () => {
       ],
     ]);
     expect([...(defaults.get('state-house') ?? [])]).toEqual([
-      ['state-legislation', 2],
+      ['state-legislation', 3],
       ['state-health-law', 2],
     ]);
   });

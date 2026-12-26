@@ -1170,6 +1170,7 @@ export async function runBundle(
     bundleOfficeRefs,
     rows.people,
     opts.dryRun || opts.kind === 'geometry',
+    { offices: rows.offices, jurisdictions: rows.jurisdictions },
   );
   if (!slugs.passed) return stop('checks_failed', [slugs.name], [slugs]);
   checks.push(manifestCheck(slugs));

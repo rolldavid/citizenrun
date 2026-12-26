@@ -531,7 +531,7 @@ describe('Rhode Island statute pass, statewide', () => {
     // The chambers carry both national defaults, quoted from the vesting clause (art. VI, § 2).
     for (const type of ['state-senate', 'state-house'] as const) {
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
       expect(

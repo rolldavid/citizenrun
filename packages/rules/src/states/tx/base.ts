@@ -596,13 +596,6 @@ const COMMISSIONERS_2024 = cite(
   '2024-01-01',
 );
 
-const DALLAS_ELECTIONS = cite(
-  'Dallas City Charter ch. IV, § 3',
-  'https://dallascityhall.com/departments/government-affairs/Charter-Review/DCH%20Documents/Dallas%20City%20Charter.pdf',
-  'General elections for the purpose of electing members of the city council shall be held on the first authorized election date after March 1 of each odd-numbered year.',
-  '2005-11-08',
-);
-
 /** Austin: the districts on the 2026 ballot, and the other half two years on (charter art. III, § 2(A)). */
 const AUSTIN_2026 = cite(
   'City of Austin, City Clerk, November 2026 Election',
@@ -658,7 +651,6 @@ function keyCycles(
 const KEY_CYCLES: ReadonlyMap<string, KeyCycle> = new Map<string, KeyCycle>([
   ...keyCycles('county-commissioner-precinct', [2, 4], 2026, 4, COMMISSIONERS_2026),
   ...keyCycles('county-commissioner-precinct', [1, 3], 2024, 4, COMMISSIONERS_2024),
-  ['dallas-council', { first: 2025, every: 2, citation: DALLAS_ELECTIONS }],
   ...keyCycles('austin-council-district', [1, 3, 5, 8, 9], 2026, 4, AUSTIN_2026),
   ...keyCycles('austin-council-district', [2, 4, 6, 7, 10], 2028, 4, AUSTIN_STAGGER),
   ...keyCycles('el-paso-council-district', [1, 5, 6, 8], 2018, 4, EL_PASO_2018),

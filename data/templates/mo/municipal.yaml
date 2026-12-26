@@ -1626,6 +1626,11 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
             quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
             citation: 'RSMo 79.410'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=353.110'
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: 'RSMo 353.110.3'
         pay:
           local: true
         pay_range: null

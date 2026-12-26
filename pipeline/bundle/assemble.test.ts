@@ -1094,7 +1094,7 @@ describe('derived facts', () => {
       checked_at: finished,
       derived: { rule: 'no_filing_after_close' as const, inputs: [`${held}|2027-11-02|general|`] },
     };
-    const holderFact = (key: string, field: string, value: boolean) => ({
+    const holderFact = (key: string, field: string, value: boolean | string) => ({
       table: 'officeholders' as const,
       key,
       field,
@@ -1150,6 +1150,7 @@ describe('derived facts', () => {
         facts: [
           { ...holderFact(sourced.source_key, 'not_running', true), meta: derivedProof },
           { ...holderFact(sourced.source_key, 'term_limited', false), meta: derivedProof },
+          { ...holderFact(sourced.source_key, 'term_end', '2031-01-06'), meta: derivedProof },
           // Stage 8's incumbency fact on this holder wins over the derived one.
           { ...holderFact(listed.source_key, 'not_running', true), meta: derivedProof },
           {
@@ -1182,14 +1183,19 @@ describe('derived facts', () => {
     });
     expect(state?.origins.get(`people|${derivedKey}`)?.origin).toBe('s10-derive');
     expect(state?.counts['derived_holder_superseded']).toBe(1);
-    // A holder's not_running and term_limited are set with their derived proof.
+    // A holder's not_running, term_limited and computed term_end are set with their derived proof.
     const withFacts = state?.rows.officeholders.find(
       (row) => row.source_key === sourced.source_key,
     );
     expect(withFacts).toMatchObject({
       not_running: true,
       term_limited: false,
-      field_meta: { not_running: derivedProof, term_limited: derivedProof },
+      term_end: '2031-01-06',
+      field_meta: {
+        not_running: derivedProof,
+        term_limited: derivedProof,
+        term_end: derivedProof,
+      },
     });
     const untouched = state?.rows.officeholders.find((row) => row.source_key === listed.source_key);
     expect(untouched).toMatchObject({ not_running: null, field_meta: {} });

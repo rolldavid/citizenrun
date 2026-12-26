@@ -729,12 +729,6 @@ const TX_KEY_YEARS: readonly KeyGroup[] = [
     citation: 'Texas Secretary of State, Offices up for election in 2024',
   },
   {
-    keys: ['dallas-council'],
-    office: COUNCIL_MAY,
-    years: [2027, 2029, 2031],
-    citation: 'Dallas City Charter ch. IV, § 3',
-  },
-  {
     keys: [1, 3, 5, 8, 9].map((n) => `austin-council-district-${String(n)}`),
     office: COUNCIL_NOVEMBER,
     years: [2026, 2030],
@@ -845,13 +839,13 @@ describe('TX by-district offices by template key (D-894)', () => {
 
   it('a keyed office files on the same deadline as any other', async () => {
     await eachZone(() => {
-      const contest: ContestRef = { date: '2027-05-01', kind: 'general', party: null };
+      const contest: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
       expect(
         txRules.filingTracks({
-          office: office({ ...COUNCIL_MAY, templateKey: 'dallas-council' }),
+          office: office({ ...COUNCIL_NOVEMBER, templateKey: 'austin-council-district-1' }),
           contest,
         }),
-      ).toEqual(txRules.filingTracks({ office: office({ ...COUNCIL_MAY }), contest }));
+      ).toEqual(txRules.filingTracks({ office: office({ ...COUNCIL_NOVEMBER }), contest }));
     });
   });
 });
