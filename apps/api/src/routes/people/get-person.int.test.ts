@@ -362,6 +362,33 @@ describe('GET /v1/people/:idOrSlug', () => {
     });
   });
 
+  it('of two races on one day the one the person is on the ballot for comes first', async () => {
+    const { db } = testApp.deps;
+    // Both ways round, so that no order of the ids can stand in for the rule.
+    for (const statuses of [
+      ['withdrawn', 'on_ballot'],
+      ['on_ballot', 'withdrawn'],
+    ] as const) {
+      const person = await insertPerson(db);
+      const ids: Record<string, string> = {};
+      for (const status of statuses) {
+        const office = await insertOffice(db);
+        const election = await insertElection(db, {
+          officeId: office.id,
+          electionDate: '2027-11-02',
+        });
+        const race = await insertCandidacy(db, {
+          personId: person.id,
+          electionId: election.id,
+          status,
+        });
+        ids[status] = race.id;
+      }
+      const detail = await detailOf(person.slug);
+      expect(detail.candidacies.map((race) => race.id)).toEqual([ids.on_ballot, ids.withdrawn]);
+    }
+  });
+
   it('one follower of the person and of its claimed user counts once', async () => {
     const { db } = testApp.deps;
     const owner = await insertUser(db);

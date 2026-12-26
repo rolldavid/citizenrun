@@ -1,11 +1,5 @@
-import type {
-  CandidacyView,
-  MapMeta,
-  OfficeDetail,
-  PersonDetail,
-  UserProfile,
-} from '@citizenrun/shared';
-import { emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
+import type { MapMeta, OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
+import { currentRace, emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
@@ -44,24 +38,8 @@ export type BuildPersonInput = {
   viewerIssues?: readonly ViewerIssue[];
 };
 
-/** The statuses of someone who stands in a race that has not been decided. */
-const STANDS: ReadonlySet<string> = new Set(['filed', 'qualified', 'on_ballot', 'advanced']);
-
-/** From the start of an election's day, in UTC, to the end of it in the last place that votes. */
-const ELECTION_DAY_MS = 36 * 60 * 60 * 1000;
-
-/**
- * The race the person stands in now: the newest candidacy, filed and not over, whose election has
- * not passed. A committee registration is no filing, and nobody runs in an election that was held.
- */
-export function currentRace(person: PersonDetail, now: Date): CandidacyView | null {
-  const [newest] = person.candidacies;
-  return newest !== undefined &&
-    STANDS.has(newest.status) &&
-    now.getTime() < Date.parse(newest.electionDate) + ELECTION_DAY_MS
-    ? newest
-    : null;
-}
+/** The race the person stands in now, as their public page names it too. */
+export { currentRace };
 
 /** The office whose district the page maps: the one run for now, else the one held, else the last run for. */
 export function mapOfficeSlug(person: PersonDetail, now: Date): string | null {

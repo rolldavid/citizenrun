@@ -2,6 +2,7 @@ import type { PersonDetail } from '@citizenrun/shared';
 import { useCallback } from 'react';
 
 import type { ItemFocus } from '@/features/record';
+import { useNow } from '@/lib/now';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
 
@@ -35,6 +36,7 @@ export function usePersonFundingViewModel(input: {
   // Refresh the person's default scope alongside their profile.
   const moneyQuery = usePersonMoneyQuery(personId, shown, null);
   const share = useFundingLinkShare();
+  const now = useNow();
   const online = useIsOnline();
 
   const { onShare } = share;
@@ -67,6 +69,7 @@ export function usePersonFundingViewModel(input: {
   return buildPersonFunding({
     person,
     section,
+    now,
     bind: {
       share: onSharePage,
       shareMenu: share.menu,

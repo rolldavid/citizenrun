@@ -1,0 +1,552 @@
+import type { Db } from '@citizenrun/db';
+import { moneySpendingLines, moneySpendingPayees } from '@citizenrun/db/records';
+import { insertMoneyCategoryBreakdown } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { amountsInPage, waysToWorkOut } from '../../testing/few-people.ts';
+import { buildWinLineMoney, buildWinPathMoney } from '../offices/win-path-money.ts';
+import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
+import { insertM16FundingFixture } from './testing/m16-funding-fixture.ts';
+import { earlyInMinute, okBody } from './testing/routes.ts';
+import {
+  WORKED_CYCLE,
+  insertCampaignLink,
+  insertFundedPerson,
+  insertWorkedExamples,
+  turnFundingOn,
+} from './testing/worked-examples.ts';
+import { trackRecordFunding } from './track-record.ts';
+
+// INV-75 on whole answers: every money answer and page keeps to the five rule. Every name, id and
+// amount is a fixture value.
+
+const PRINCIPAL = 'C99077001';
+const AUTHORISED = 'C99077002';
+
+/** What fewer than five people were paid in one purpose, beside an organisation. */
+const FEW_PAID = 11_701;
+/** What fewer than five people gave as itemised gifts, and small-donor money of too few. */
+const FEW_GAVE = 1_234_567;
+const FEW_SMALL = 40_013;
+
+let testApp: TestApp;
+let db: Db;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+  earlyInMinute(testApp);
+  db = testApp.deps.db;
+});
+
+type Line = {
+  purpose: string;
+  cents: number;
+  payees?: ReadonlyArray<{ name: string; cents: number }>;
+  people?: number | 'few';
+};
+
+/** The stored spending lines and payees of one filer in the worked cycle. */
+async function insertSpent(
+  filer: { committee: string } | { state: string; filerId: string },
+  lines: readonly Line[],
+  summaryCents: number | null = null,
+): Promise<void> {
+  const federal = 'committee' in filer;
+  const scope = federal ? 'federal' : filer.state;
+  const id = federal ? filer.committee : filer.filerId;
+  const sourceUrl = federal
+    ? `https://www.fec.gov/data/disbursements/?committee_id=${id}`
+    : 'https://www.pdc.wa.gov/fixture-report';
+  const itemised = lines.reduce((sum, l) => sum + l.cents, 0);
+  const checkedAt = new Date('2026-10-01T00:00:00.000Z');
+  for (const l of lines) {
+    const lineKey = `${scope}:${String(WORKED_CYCLE)}:${id}:spend:${l.purpose}`;
+    await db.insert(moneySpendingLines).values({
+      id: newId(),
+      sourceKey: lineKey,
+      scope,
+      cycle: WORKED_CYCLE,
+      filerKind: federal ? 'fec_committee' : 'state_filer',
+      fecCommitteeId: federal ? id : null,
+      stateFilerId: federal ? null : id,
+      purpose: l.purpose,
+      basis: 'filed_code',
+      amountCents: l.cents,
+      count: 7,
+      filerItemisedCents: itemised,
+      secondSourceCents: summaryCents,
+      secondSourceUrl: summaryCents === null ? null : sourceUrl,
+      totalsAgreement: summaryCents === null ? 'no_second_source' : 'agrees',
+      builtFrom: federal ? 'bulk_oppexp' : 'state_file',
+      through: '2026-06-30',
+      sourceUrl,
+      sourceFiles: federal ? [] : null,
+      checkedAt,
+      individualPayeesCents: typeof l.people === 'number' ? l.people : null,
+      individualPayeesFew: l.people === 'few',
+    });
+    for (const payee of l.payees ?? []) {
+      await db.insert(moneySpendingPayees).values({
+        id: newId(),
+        sourceKey: `${lineKey}:payee:${payee.name}`,
+        lineSourceKey: lineKey,
+        scope,
+        cycle: WORKED_CYCLE,
+        purpose: l.purpose,
+        payeeName: payee.name,
+        payeeEntity: 'ORG',
+        amountCents: payee.cents,
+        count: 1,
+        latestDate: '2026-06-01',
+        sourceUrl,
+        checkedAt,
+      });
+    }
+  }
+}
+
+const TRAVEL: Line = {
+  purpose: 'travel',
+  cents: 50_003 + FEW_PAID,
+  payees: [{ name: 'Fixture Air Lines', cents: 50_003 }],
+  people: 'few',
+};
+const EVENTS: Line = {
+  purpose: 'events',
+  cents: 90_019,
+  payees: [{ name: 'Fixture Hall', cents: 20_021 }],
+  people: 69_998,
+};
+const STAFF: Line = {
+  purpose: 'administrative',
+  cents: 700_109,
+  payees: [{ name: 'Fixture Offices', cents: 100_207 }],
+  people: 599_902,
+};
+const MAIL: Line = {
+  purpose: 'materials',
+  cents: 149_333,
+  payees: [{ name: 'Fixture Print Shop', cents: 149_333 }],
+};
+
+type Funded = Awaited<ReturnType<typeof insertFundedPerson>>;
+
+/** A federal officeholder whose total is the sum of its parts, each part given or left out. */
+async function funded(
+  gave: { itemised: number; small: number; committees: number; few: boolean },
+  slug = 'fixture-funded',
+): Promise<Funded> {
+  const person = await insertFundedPerson(db, {
+    name: 'Fixture Funded',
+    slug,
+    campaign: {
+      fecId: PRINCIPAL,
+      name: 'FIXTURE FOR HOUSE',
+      candidateId: 'H9ZZ07701',
+      group: 'house',
+    },
+    cycle: {
+      totalReceiptsCents: gave.itemised + gave.small + gave.committees,
+      committeeMoneyCents: gave.committees,
+      typeBreakdown: [{ fec_kind: 'pac_corporation', cents: gave.committees }],
+      individualItemisedCents: gave.itemised,
+      individualUnitemisedCents: gave.small,
+      candidateContributionsCents: 0,
+      candidateLoansCents: 0,
+      candidateIds: ['H9ZZ07701'],
+    },
+  });
+  if (gave.few) {
+    await insertMoneyCategoryBreakdown(db, {
+      person: person.ref,
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+  }
+  return person;
+}
+
+/** Every answer and page that shows a federal officeholder's money, by name. */
+async function answersOf(p: Funded): Promise<Record<string, unknown>> {
+  const now = testApp.deps.clock.now();
+  resetRecordContextCache();
+  const ctx = await resolveRecordContext(testApp.deps, now);
+  const holder = {
+    personId: p.person.id,
+    slug: p.person.slug,
+    name: p.person.name,
+    cashOnHandCents: null,
+    cashAsOf: null,
+  };
+  const office = {
+    officeId: p.officeId,
+    state: 'ZZ',
+    officeTypeId: 'us-house',
+    level: 'federal' as const,
+    publicPage: false,
+    now,
+  };
+  const page = async (path: string) => {
+    const response = await testApp.request.get(path, { client: null });
+    expect(response.status, path).toBe(200);
+    return amountsInPage(await response.text());
+  };
+  const answers = {
+    person: await okBody(await testApp.request.get(`/v1/people/${p.person.id}/money`)),
+    office: await buildWinPathMoney(testApp.deps, { ...office, holdersUpNext: [holder] }),
+    officeList: [
+      ...(
+        await buildWinLineMoney(testApp.deps, {
+          offices: [{ ...office, group: 'us-house', holder }],
+          publicPage: false,
+          now,
+        } as unknown as Parameters<typeof buildWinLineMoney>[1])
+      ).values(),
+    ],
+    comparison: [...(await trackRecordFunding(db, ctx, [p.person.id])).values()],
+    fundingPage: await page(`/c/${p.person.slug}/funding`),
+    personPage: await page(`/c/${p.person.slug}`),
+  };
+  // Each shows the money at all: the test would pass on an answer that says nothing.
+  expect(JSON.stringify(answers.office)).toContain('"status":"known"');
+  expect(JSON.stringify(answers.officeList)).toContain('totalReceiptsCents');
+  expect(JSON.stringify(answers.comparison)).toContain('"status":"known"');
+  return answers;
+}
+
+function expectNothingToWorkOut(
+  answers: Record<string, unknown>,
+  secrets: Record<string, number>,
+): void {
+  for (const [name, answer] of Object.entries(answers)) {
+    expect(waysToWorkOut(answer, secrets), name).toEqual([]);
+  }
+  expect(waysToWorkOut(Object.values(answers), secrets), 'all answers together').toEqual([]);
+}
+
+describe('what fewer than five people were paid', () => {
+  beforeEach(async () => {
+    await insertWorkedExamples(db);
+    await turnFundingOn(testApp);
+  });
+
+  it("is in no federal answer, and money moved to the person's own committee is not spent", async () => {
+    const p = await funded({
+      itemised: 90_000_001,
+      small: 9_000_007,
+      committees: 7_000_003,
+      few: false,
+    });
+    await insertCampaignLink(db, p.ref, {
+      fecId: AUTHORISED,
+      name: 'Fixture Victory, Inc.',
+      candidateId: 'H9ZZ07701',
+      group: 'house',
+      designation: 'A',
+    });
+    await insertSpent(
+      { committee: PRINCIPAL },
+      [
+        TRAVEL,
+        EVENTS,
+        STAFF,
+        MAIL,
+        {
+          // Filed under the category of transfers: only one payee is a committee of the person.
+          purpose: 'transfers',
+          cents: 459_093,
+          payees: [
+            { name: 'FIXTURE VICTORY INC', cents: 300_029 },
+            { name: 'Fixture State Party', cents: 159_064 },
+          ],
+        },
+        {
+          // The paying committee names itself as the payee: the money left all the same.
+          purpose: 'donations',
+          cents: 37_143,
+          payees: [
+            { name: 'Fixture for House', cents: 7_101 },
+            { name: 'Fixture Food Bank', cents: 30_042 },
+          ],
+        },
+      ],
+      3_300_000,
+    );
+    const answers = await answersOf(p);
+    expectNothingToWorkOut(answers, { 'people paid for travel': FEW_PAID });
+
+    const [period] = (answers.person as { periods: unknown[] }).periods as Array<{
+      ownSpending: {
+        totalCents: number;
+        lines: Array<{ purpose: string; cents: number }>;
+        joined: { purposes: string[]; cents: number };
+        notItemised: { values: { cents: number } };
+      };
+      spending: {
+        purposes: Array<{ purpose: string }>;
+        people: { values: { amountCents: number } } | null;
+      };
+    }>;
+    const spent = TRAVEL.cents + EVENTS.cents + STAFF.cents + MAIL.cents + 159_064 + 37_143;
+    expect(period?.ownSpending.totalCents).toBe(spent);
+    expect(period?.ownSpending.lines.map((l) => [l.purpose, l.cents])).toEqual([
+      ['administrative', 700_109],
+      ['transfers', 159_064],
+      ['materials', 149_333],
+      ['donations', 37_143],
+    ]);
+    expect(period?.ownSpending.joined).toMatchObject({
+      purposes: ['events', 'travel'],
+      cents: TRAVEL.cents + EVENTS.cents,
+    });
+    // What the filer reports without an entry is as filed, moved money included.
+    expect(period?.ownSpending.notItemised.values.cents).toBe(3_300_000 - spent - 300_029);
+    // Everyone paid together: what the total leaves beside the organisations (D-1146).
+    expect(period?.spending.people?.values.amountCents).toBe(69_998 + 599_902 + FEW_PAID);
+    const paid = JSON.stringify(period?.spending);
+    expect(paid).not.toContain('VICTORY');
+    expect(paid).toContain('Fixture State Party');
+    expect(paid).toContain('Fixture for House');
+  });
+
+  it.each([
+    // 5,003 cents of the staff's line went to a payee the stored rows do not name.
+    ['a payee was left out', [TRAVEL, EVENTS, { ...STAFF, cents: STAFF.cents + 5_003 }]],
+    // The line with few people names no organisation: it may be one whose names were left out.
+    ['a line names nobody', [{ ...TRAVEL, payees: [] }, EVENTS, STAFF]],
+    [
+      'a payee is stored without its sum',
+      [
+        {
+          ...TRAVEL,
+          payees: [
+            { name: 'Fixture Air Lines', cents: 50_003 },
+            { name: 'Fixture Rail', cents: 0 },
+          ],
+        },
+        EVENTS,
+        STAFF,
+      ],
+    ],
+  ])('no sum of the people is given where %s', async (_case, lines) => {
+    const p = await funded({
+      itemised: 90_000_001,
+      small: 9_000_007,
+      committees: 7_000_003,
+      few: false,
+    });
+    await insertSpent({ committee: PRINCIPAL }, lines);
+    const { person } = await answersOf(p);
+    const [period] = (
+      person as { periods: Array<{ ownSpending: unknown; spending: { people: unknown } }> }
+    ).periods;
+    expect(period?.ownSpending).not.toBeNull();
+    expect(period?.spending.people).toBeNull();
+  });
+
+  it('is in no answer where no purpose paid five people', async () => {
+    const p = await funded({
+      itemised: 90_000_001,
+      small: 9_000_007,
+      committees: 7_000_003,
+      few: false,
+    });
+    await insertSpent({ committee: PRINCIPAL }, [TRAVEL, MAIL]);
+    const answers = await answersOf(p);
+    expectNothingToWorkOut(answers, { 'people paid for travel': FEW_PAID });
+    const [period] = (
+      answers.person as { periods: Array<{ ownSpending: unknown; spending: unknown }> }
+    ).periods;
+    expect(period?.ownSpending).toBeNull();
+    expect(JSON.stringify(period?.spending)).toContain('Fixture Air Lines');
+  });
+});
+
+describe('what fewer than five people gave', () => {
+  beforeEach(async () => {
+    await insertWorkedExamples(db);
+    await turnFundingOn(testApp);
+  });
+
+  it('is in no answer when it is the itemised gifts', async () => {
+    const p = await funded({
+      itemised: FEW_GAVE,
+      small: 2_222_333,
+      committees: 5_000_011,
+      few: true,
+    });
+    expectNothingToWorkOut(await answersOf(p), {
+      'itemised gifts': FEW_GAVE,
+    });
+  });
+
+  it("is not told apart when the small-donor money is a few people's too", async () => {
+    const p = await funded({
+      itemised: FEW_GAVE,
+      small: FEW_SMALL,
+      committees: 5_000_011,
+      few: true,
+    });
+    const answers = await answersOf(p);
+    expectNothingToWorkOut(answers, {
+      'itemised gifts': FEW_GAVE,
+      'small gifts': FEW_SMALL,
+    });
+    // The committees' money stays: the listed committees give the same (D-1146).
+    expect(JSON.stringify(answers.office)).toContain('5000011');
+  });
+
+  it('is in no answer beside a little interest', async () => {
+    const p = await funded({
+      itemised: FEW_GAVE,
+      small: 2_222_333,
+      committees: 5_000_011,
+      few: true,
+    });
+    await db.execute(
+      sql`update money_person_cycles set total_receipts_cents = total_receipts_cents + 1200
+          where person_id = ${p.person.id}::uuid`,
+    );
+    const answers = await answersOf(p);
+    // Not to the cent, and not to the $12 of interest either.
+    expectNothingToWorkOut(answers, {
+      'itemised gifts': FEW_GAVE,
+      'itemised gifts and the interest': FEW_GAVE + 1200,
+    });
+  });
+
+  it('is in no answer when it is the small-donor money alone', async () => {
+    const p = await funded({
+      itemised: 90_000_001,
+      small: FEW_SMALL,
+      committees: 5_000_011,
+      few: false,
+    });
+    expectNothingToWorkOut(await answersOf(p), { 'small gifts': FEW_SMALL });
+  });
+
+  it('is not between the same gifts summed to two days', async () => {
+    const p = await funded({
+      itemised: 5_000_107,
+      small: 2_222_333,
+      committees: 7_000_003,
+      few: false,
+    });
+    await db.execute(
+      sql`update money_person_cycles
+          set gift_donor_count = 10, gift_count = 10, gift_cents = ${5_000_100 - FEW_PAID * 10 + 7},
+              gift_median_cents = 300000, gift_through = '2026-06-30', through = '2026-09-30'
+          where person_id = ${p.person.id}::uuid`,
+    );
+    const answers = await answersOf(p);
+    const text = JSON.stringify(answers);
+    expect(text).toContain('5000107');
+    expect(text).not.toContain('averageCents');
+    expect(text).not.toContain('"averageGiftCents":4');
+  });
+});
+
+describe('a state campaign and a committee', () => {
+  it('a state period whose givers nobody counted keeps a small sum to itself', async () => {
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: m.waLegislator.id, sourceKey: m.waLegislator.key },
+      scope: 'WA',
+      cycle: WORKED_CYCLE,
+      withheld: 'no_count',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    const itemisedAt = async (cents: number, donors: number | null) => {
+      await db.execute(
+        sql`update money_person_cycles
+            set total_receipts_cents = 9000011 + ${cents}::bigint, committee_money_cents = 5000011,
+                individual_itemised_cents = ${cents}::bigint, individual_unitemised_cents = null,
+                small_donor_cents = null,
+                gift_donor_count = ${donors}::int, gift_count = ${donors}::int,
+                gift_cents = ${donors === null ? null : cents}::bigint,
+                gift_median_cents = ${donors === null ? null : 1000}::bigint,
+                gift_through = ${donors === null ? null : '2026-06-30'}::date
+            where person_id = ${m.waLegislator.id}::uuid and cycle = ${WORKED_CYCLE}`,
+      );
+      return JSON.stringify(
+        await okBody(await testApp.request.get(`/v1/people/${m.waLegislator.id}/money?scope=WA`)),
+      );
+    };
+    // A state answer gives the individuals' part of the total as a share.
+    const few = await itemisedAt(FEW_GAVE, null);
+    expect(few).toContain(String(9_000_011 + FEW_GAVE));
+    expect(few).not.toContain('individualsBp');
+    expect(few).not.toContain(String(FEW_GAVE));
+    expect(await itemisedAt(FEW_GAVE, 5)).toContain('individualsBp');
+    expect(await itemisedAt(2_800_001, null)).toContain('individualsBp');
+  });
+
+  it("a state answer gives nothing of a few people's away", async () => {
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    await insertSpent({ state: 'WA', filerId: 'FIXTURE-WA-1' }, [TRAVEL, EVENTS, STAFF, MAIL]);
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: m.waLegislator.id, sourceKey: m.waLegislator.key },
+      scope: 'WA',
+      cycle: WORKED_CYCLE,
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    await db.execute(
+      sql`update money_person_cycles
+          set total_receipts_cents = 5000011 + ${FEW_GAVE}::bigint, committee_money_cents = 5000011,
+              type_breakdown = '[{"fec_kind":"party","cents":1000003}]'::jsonb,
+              individual_itemised_cents = ${FEW_GAVE}::bigint
+          where person_id = ${m.waLegislator.id}::uuid and cycle = ${WORKED_CYCLE}`,
+    );
+    const money = await okBody(
+      await testApp.request.get(`/v1/people/${m.waLegislator.id}/money?scope=WA`),
+    );
+    expect(JSON.stringify(money)).toContain('"joined":{');
+    expect(
+      waysToWorkOut(money, { 'people paid for travel': FEW_PAID, 'itemised gifts': FEW_GAVE }),
+    ).toEqual([]);
+  });
+
+  it("a committee's page gives no share of a total that a few people's gifts are the rest of", async () => {
+    const w = await insertWorkedExamples(db);
+    await turnFundingOn(testApp);
+    const factOf = async () => {
+      const body = (await okBody(await testApp.request.get('/v1/committees/C99000003'))) as {
+        facts: Array<{ line: { template: string; values: Record<string, unknown> } }>;
+      };
+      return body.facts.map((f) => f.line).find((l) => l.template.startsWith('money.funded'));
+    };
+    expect((await factOf())?.values).toHaveProperty('shareBp');
+    // Fewer than five contributors are stored as no count and no amount.
+    const givers = (cents: number | null, count: number | null) =>
+      db.execute(
+        sql`update money_filers
+            set receipts_orgs_cents = 5000000000, receipts_individuals_cents = ${cents}::bigint,
+                receipts_individual_contributors = ${count}::int
+            where entity_id = ${w.committees.udp.id}::uuid`,
+      );
+    await givers(null, null);
+    const few = await factOf();
+    expect(few?.template).toBe('money.funded_amount');
+    expect(few?.values).not.toHaveProperty('shareBp');
+    const page = await testApp.request.get('/committees/C99000003', { client: null });
+    expect(page.status).toBe(200);
+    expect(await page.text()).not.toMatch(/of its receipts|shareBp/);
+    await givers(1_000_000_000, 5);
+    expect((await factOf())?.template).toBe('money.funded');
+  });
+});

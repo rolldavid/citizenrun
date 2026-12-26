@@ -131,7 +131,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
     expect(read.seat?.fieldMeta.termEndedOn).toBeUndefined();
     expect(read.featured).toBe(held.personId);
-    expect(personPreviewStatus(read.person).status).toBe('holds');
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('holds');
     expect(read.officePage).toContain(NAME);
     expect(read.officePage).not.toContain(MARK);
     expect(read.personPage).toContain('holds the office of');
@@ -166,7 +166,7 @@ describe('a term that ended with no successor on file', () => {
       fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url, quote: PROOF.quote } },
     });
     expect(read.featured).toBe(held.personId);
-    expect(personPreviewStatus(read.person).status).toBe('term_ended');
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('term_ended');
     expect(read.officePage).toContain(`${NAME} (${MARK})`);
     expect(read.personPage).not.toContain('holds the office of');
     expect(read.personPage).toContain('Term ended, successor not confirmed');
@@ -191,7 +191,7 @@ describe('a term that ended with no successor on file', () => {
       fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url } },
     });
     expect(read.featured).toBeNull();
-    expect(personPreviewStatus(read.person).status).toBe('none');
+    expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
     expect(read.officePage).toContain('Not known yet');
     expect(read.personPage).not.toContain('holds the office of');
@@ -421,7 +421,10 @@ describe('several holders, and several seats', () => {
       [ids[0], true, ENDED_ON],
       [ids[2], false, '2026-01-05'],
     ]);
-    expect(personPreviewStatus(detail)).toMatchObject({ status: 'holds', office: { id: ids[1] } });
+    expect(personPreviewStatus(detail, testApp.deps.clock.now())).toMatchObject({
+      status: 'holds',
+      office: { id: ids[1] },
+    });
     const found = JSON.parse(await text('/v1/search?q=Fixture%20Twoseats')) as {
       items: Array<{ kind: string; office?: { id: string } }>;
     };

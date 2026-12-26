@@ -25,4 +25,5 @@ export * from './outside-totals.ts';
 export * from './agreement.ts';
 export * from './vocab.ts';
 export * from './own-spending.ts';
+export * from './few-givers.ts';
 export * from './own-spending-agreement.ts';

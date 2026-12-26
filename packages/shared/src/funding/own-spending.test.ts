@@ -27,6 +27,10 @@ function lineOf(overrides: Partial<OwnSpendingLineInput>): OwnSpendingLineInput 
     totalsAgreement: 'agrees',
     through: '2026-09-30',
     sourceUrl: URL_A,
+    organisationCents: 0,
+    people: 'none',
+    movedCents: 0,
+    movedCount: 0,
     ...overrides,
   };
 }
@@ -245,5 +249,163 @@ describe('the spending vocabulary and the spending rule', () => {
   it('the own spending templates carry codes, not phrases', () => {
     expect(TEMPLATE_VALUES['money.own_spending_line']).toEqual(['purpose', 'cents', 'count']);
     expect(TEMPLATE_VALUES['money.spend_purpose_total']).toEqual(['purpose', 'amountCents']);
+  });
+});
+
+describe('no sum beside the organisations is what fewer than five people were paid', () => {
+  const filer = { filerItemisedCents: 1_000_003, secondSourceCents: 1_000_003 };
+  const few = lineOf({
+    ...filer,
+    purpose: 'travel',
+    amountCents: 60_701,
+    count: 3,
+    organisationCents: 50_000,
+    people: 'few',
+  });
+  const staff = lineOf({
+    ...filer,
+    purpose: 'administrative',
+    amountCents: 700_002,
+    count: 40,
+    organisationCents: 100_000,
+    people: 'five_or_more',
+  });
+  const events = lineOf({
+    ...filer,
+    purpose: 'events',
+    amountCents: 90_000,
+    count: 9,
+    organisationCents: 20_000,
+    people: 'five_or_more',
+  });
+  const mail = lineOf({
+    ...filer,
+    purpose: 'materials',
+    amountCents: 149_300,
+    count: 2,
+    organisationCents: 149_300,
+  });
+
+  it('joins the purpose with the smallest one that paid five people', () => {
+    const own = ownSpendingLines([few, staff, events, mail], CTX);
+    expect(OwnSpendingSchema.parse(own)).toEqual(own);
+    expect(own?.lines.map((l) => l.purpose)).toEqual(['administrative', 'materials']);
+    expect(own?.joined).toEqual({
+      purposes: ['events', 'travel'],
+      cents: 150_701,
+      count: 12,
+      line: { template: 'money.own_spending_joined', values: { cents: 150_701, count: 12 } },
+    });
+    expect(own?.totalCents).toBe(1_000_003);
+  });
+
+  it('joins every such purpose, not one alone', () => {
+    const other = { ...few, purpose: 'polling' as const, amountCents: 1_000, organisationCents: 0 };
+    expect(ownSpendingLines([few, other, staff], CTX)?.joined?.purposes).toEqual([
+      'administrative',
+      'travel',
+      'polling',
+    ]);
+  });
+
+  it('gives nothing, the total included, where no purpose paid five people', () => {
+    expect(ownSpendingLines([few, mail], CTX)).toBeNull();
+  });
+
+  it('a purpose whose second filer paid five people stands alone', () => {
+    const own = ownSpendingLines(
+      [few, { ...events, purpose: 'travel', filerId: 'C99999812' }],
+      CTX,
+    );
+    expect(own?.joined).toBeNull();
+    expect(own?.lines.map((l) => [l.purpose, l.cents])).toEqual([['travel', 150_701]]);
+  });
+
+  it('a line that is all organisations hides nobody', () => {
+    const own = ownSpendingLines([{ ...few, organisationCents: 60_701 }, mail], CTX);
+    expect(own?.joined).toBeNull();
+    expect(own?.lines).toHaveLength(2);
+  });
+
+  it('says the conflict of one filer of the whole period where its own sum may not stand', () => {
+    const own = (over: Partial<OwnSpendingLineInput>, second: number | null) =>
+      ownSpendingLines(
+        [
+          {
+            ...few,
+            totalsAgreement: 'conflict',
+            filerItemisedCents: 60_701,
+            secondSourceCents: 10_000,
+          },
+          {
+            ...staff,
+            filerId: 'C99999812',
+            filerItemisedCents: 700_002,
+            secondSourceCents: second,
+            ...over,
+          },
+        ],
+        CTX,
+      );
+    const whole = own({}, 700_002);
+    expect(whole?.agreement).toBe('conflict');
+    expect(whole?.conflict?.values).toEqual({ totalCents: 760_703, secondSourceCents: 710_002 });
+    // The other filer's summary holds more than its entries, so the period's two sums agree.
+    const covered = own({}, 900_000);
+    expect(covered).toMatchObject({ agreement: 'agrees', conflict: null });
+    expect(covered?.notItemised?.values.cents).toBe(149_297);
+    const unknown = own({ totalsAgreement: 'no_second_source' }, null);
+    expect(unknown).toMatchObject({
+      agreement: 'no_second_source',
+      secondSourceCents: null,
+      conflict: null,
+    });
+    // Each side covers five people: the line is of the conflicting filer alone.
+    const apart = ownSpendingLines(
+      [
+        {
+          ...staff,
+          totalsAgreement: 'conflict',
+          filerItemisedCents: 700_002,
+          secondSourceCents: 10,
+        },
+        { ...events, filerId: 'C99999812', filerItemisedCents: 90_000, secondSourceCents: 90_000 },
+      ],
+      CTX,
+    );
+    expect(apart?.conflict?.values).toEqual({ totalCents: 700_002, secondSourceCents: 10 });
+  });
+});
+
+describe("money moved to the person's own other committees", () => {
+  it('is in no purpose and not in the total, and the rest not itemised is as filed', () => {
+    const filer = { filerItemisedCents: 2_100_000, secondSourceCents: 2_150_000 };
+    const own = ownSpendingLines(
+      [
+        lineOf({
+          ...filer,
+          purpose: 'transfers',
+          amountCents: 1_900_000,
+          count: 4,
+          movedCents: 1_900_000,
+          movedCount: 4,
+        }),
+        lineOf({
+          ...filer,
+          purpose: 'donations',
+          amountCents: 200_000,
+          count: 5,
+          movedCents: 50_000,
+          movedCount: 1,
+        }),
+      ],
+      CTX,
+    );
+    expect(own?.totalCents).toBe(150_000);
+    expect(own?.heading.values.totalCents).toBe(150_000);
+    expect(own?.lines.map((l) => [l.purpose, l.cents, l.count])).toEqual([
+      ['donations', 150_000, 4],
+    ]);
+    expect(own?.notItemised?.values.cents).toBe(50_000);
   });
 });

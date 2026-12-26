@@ -82,7 +82,25 @@ function hostOf(url: string | null): string | null {
   }
 }
 
-function linkFact(link: EntityLinkFrom, name: string): RenderedLine | null {
+/**
+ * Whether what the committee's organisations leave of its receipts may be a few people's: only super
+ * PACs and hybrid PACs have the count of their individual contributors, and fewer than five are
+ * stored as no count.
+ */
+function fewIndividuals(filer: MoneyFilerRow | undefined, committeeType: string | null): boolean {
+  if (committeeType === null || !MIX_COMMITTEE_TYPES.has(committeeType)) {
+    return false;
+  }
+  const contributors = filer?.receiptsIndividualContributors ?? 0;
+  const orgsOnly = filer !== undefined && filer.receiptsCents === filer.receiptsOrgsCents;
+  return contributors < MIX_MIN_CONTRIBUTORS && !(orgsOnly && filer.receiptsCents !== null);
+}
+
+/**
+ * The fact of a link. A funder's share gives the committee's total, so it is left out where the rest
+ * of that total may be what fewer than five people gave (INV-75).
+ */
+function linkFact(link: EntityLinkFrom, name: string, few: boolean): RenderedLine | null {
   const other = link.toEntityName ?? link.toName ?? link.toCommitteeId;
   switch (link.linkType) {
     case 'affiliated_transfer':
@@ -96,13 +114,20 @@ function linkFact(link: EntityLinkFrom, name: string): RenderedLine | null {
       ) {
         return null;
       }
-      return line('money.funded', {
-        committee: name,
-        amountCents: link.amountCents,
-        funder: other,
-        cycle: link.cycle,
-        shareBp: link.shareBp,
-      });
+      return few
+        ? line('money.funded_amount', {
+            committee: name,
+            amountCents: link.amountCents,
+            funder: other,
+            cycle: link.cycle,
+          })
+        : line('money.funded', {
+            committee: name,
+            amountCents: link.amountCents,
+            funder: other,
+            cycle: link.cycle,
+            shareBp: link.shareBp,
+          });
     case 'own_words':
       if (other === null || link.quote === null) {
         return null;
@@ -284,7 +309,8 @@ export async function buildCommitteeDetail(
   const shownLinks = links.filter((l) => !factHidden(l.key, changes));
   const byPeriod = [...filers].sort((a, b) => b.cycle - a.cycle);
   const facts: CommitteeDetail['facts'] = shownLinks.flatMap((link) => {
-    const fact = linkFact(link, name);
+    const filer = filers.find((f) => f.cycle === link.cycle);
+    const fact = linkFact(link, name, fewIndividuals(filer, entity.fecCommitteeType));
     return fact === null
       ? []
       : [

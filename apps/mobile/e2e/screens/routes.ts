@@ -5293,6 +5293,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-notifications-notifications-money-votes-off',
+    path: '/dev/screens/settings-notifications/notificationsMoneyVotesOff',
+    auth: 'none',
+  },
+  {
     id: 'settings-notifications-notifications-not-registered',
     path: '/dev/screens/settings-notifications/notificationsNotRegistered',
     auth: 'none',

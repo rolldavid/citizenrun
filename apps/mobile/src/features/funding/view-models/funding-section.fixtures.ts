@@ -1053,6 +1053,11 @@ const GIFTS = giftFigures({
   giftMedianCents: 10_000,
   giftThrough: '2026-06-30',
   itemisationThresholdCents: 20_000,
+  individualItemisedCents: 184_220_000,
+  scope: 'federal',
+  through: '2026-06-30',
+  cycle: 2026,
+  electionsInCycle: 2,
 });
 if (GIFTS === null) {
   throw new RangeError('the fixture has five donors and more');

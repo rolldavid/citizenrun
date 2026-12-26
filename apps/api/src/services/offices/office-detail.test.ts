@@ -865,6 +865,7 @@ describe('buildOfficeDetail', () => {
         kind: 'phone',
         value: '(336) 555-2368',
         desk: 'main_office',
+        alsoElections: false,
         sourceUrl: 'https://city.example.test/contact',
         checkedOn: '2027-01-10',
       },
