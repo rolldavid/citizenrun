@@ -5,6 +5,7 @@ import {
   MATCH_DAY_PREFIX,
   MATCH_LEVEL_PREFIX,
   MATCH_OPEN_PREFIX,
+  MATCH_VOTE_PREFIX,
 } from './match-keys.ts';
 
 export type TileMetricKey = 'o' | 'e' | 'p' | 'd';
@@ -53,7 +54,13 @@ export const TILE_KEYS_READ: {
     'title',
   ],
   perIssue: ['n', 'd'],
-  filterPrefixes: [MATCH_COUNT_PREFIX, MATCH_LEVEL_PREFIX, MATCH_DAY_PREFIX, MATCH_OPEN_PREFIX],
+  filterPrefixes: [
+    MATCH_COUNT_PREFIX,
+    MATCH_LEVEL_PREFIX,
+    MATCH_DAY_PREFIX,
+    MATCH_OPEN_PREFIX,
+    MATCH_VOTE_PREFIX,
+  ],
 };
 
 /** Every concrete name the client may read for these issue ids: the plain names, then each family for each id; RangeError for a bad id. */

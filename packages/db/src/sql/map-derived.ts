@@ -2,6 +2,7 @@ import {
   MATCH_BANDS,
   MATCH_DAYS_AHEAD,
   MATCH_LEVEL_CODES,
+  MATCH_VOTE_DAYS_AHEAD,
   localDateTimeIn,
   type TileFilterKeys,
 } from '@citizenrun/shared';
@@ -331,7 +332,7 @@ export function matchToday(now: Date): string {
 
 /**
  * The live offices whose seat is known to be open at `now`, with the filter profile and the deadline day
- * their district_office_counts row has: rows (district_id, profile, deadline_day). `districts` yields
+ * their district_office_counts row has: rows (id, district_id, profile, deadline_day). `districts` yields
  * the ids they are kept to; null keeps every one. Read from the offices themselves: they are few, and
  * no job keeps them.
  */
@@ -340,7 +341,7 @@ export function openMatchesSql(
   districts: SQL | null,
 ): SQL {
   // index: offices_pkey, office_types_pkey, office_issues_pkey
-  return sql`select o.district_id, ${profileSql(sql`x.bits`)} as profile, ${deadlineDaySql(matchToday(p.now))} as deadline_day
+  return sql`select o.id, o.district_id, ${profileSql(sql`x.bits`)} as profile, ${deadlineDaySql(matchToday(p.now))} as deadline_day
   from (${openOfficeIdsSql(p.now)}) open_office
   join offices o on o.id = open_office.id and o.retired_at is null and o.state <> ${UNDRAWN_OFFICE_STATE}::char(2)
   join office_types t on t.id = o.office_type_id
@@ -348,6 +349,37 @@ export function openMatchesSql(
     with bit as (${issueBitsSql(p.issues)}) select ${OFFICE_ISSUE_BITS} as bits
   ) x
   ${districts === null ? sql`` : sql`where o.district_id in (${districts})`}`;
+}
+
+/**
+ * The live offices whose next vote is on one of the days the keys keep apart, at `now`, with their
+ * filter profile and deadline day: rows (district_id, vote_day, open, profile, deadline_day), `open` 1
+ * where the seat is one of the rows of openMatchesSql that `open` names, else 0. `districts` yields the
+ * ids they are kept to; null keeps every one.
+ */
+export function voteMatchesSql(
+  p: { issues: readonly string[]; now: Date },
+  open: SQL,
+  districts: SQL | null,
+): SQL {
+  const today = sql`${matchToday(p.now)}::date`;
+  // index: office_next_votes_day, office_next_votes_pkey, offices_pkey, offices_district, office_types_pkey, office_issues_pkey
+  return sql`select o.district_id, v.vote_on - date '1970-01-01' as vote_day,
+         (case when o.id in (select op.id from ${open} op) then 1 else 0 end) as open,
+         ${profileSql(sql`x.bits`)} as profile, ${deadlineDaySql(matchToday(p.now))} as deadline_day
+  from office_next_votes v
+  join offices o on o.id = v.office_id and o.retired_at is null and o.state <> ${UNDRAWN_OFFICE_STATE}::char(2)
+  join office_types t on t.id = o.office_type_id
+  cross join lateral (
+    with bit as (${issueBitsSql(p.issues)}) select ${OFFICE_ISSUE_BITS} as bits
+  ) x
+  where v.vote_on between ${today} - 1 and ${today} + ${MATCH_VOTE_DAYS_AHEAD}::int
+    ${districts === null ? sql`` : sql`and o.district_id in (${districts})`}`;
+}
+
+/** The text of a row of voteMatchesSql, the alias `v`, as a member of the keys. */
+export function voteKeySql(v: SQL): SQL {
+  return sql`${v}.vote_day || '.' || ${v}.open || '.' || ${v}.deadline_day || '.' || ${v}.profile`;
 }
 
 /**
@@ -405,10 +437,16 @@ export async function selectTileFilterKeys(
     sql`select profile, deadline_day as day from (${openMatchesSql(p, null)}) m group by 1, 2 order by 1, 2`,
     'objects',
   );
+  const votes = await db.execute<{ key: string }>(
+    sql`with op as materialized (${openMatchesSql(p, null)}), vo as materialized (${voteMatchesSql(p, sql`op`, null)})
+        select distinct ${voteKeySql(sql`vo`)} as key from vo order by 1`,
+    'objects',
+  );
   return {
     issues: [...p.issues],
     profiles: [...new Set(rows.map((row) => row.profile))],
     days: rows.filter((row) => row.day > 0).map((row) => `${String(row.day)}.${row.profile}`),
     open: open.map((row) => `${String(row.day)}.${row.profile}`),
+    votes: votes.map((row) => row.key),
   };
 }
