@@ -35,7 +35,7 @@ const TIER_1_AND_2: ReadonlySet<string> = new Set([...FTM_TIER_1_STATES, ...FTM_
 
 /** Remaining 40 states plus DC in deterministic alphabetical order. */
 export const FTM_TIER_3_STATES: readonly StateCode[] = Object.freeze(
-  PIPELINE_STATES.map((s) => s.code)
+  PIPELINE_STATES.map((s) => s.code as StateCode)
     .filter((code) => !TIER_1_AND_2.has(code))
     .sort(),
 );

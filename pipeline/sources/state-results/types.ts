@@ -26,7 +26,7 @@ export type ContestTally = {
   }[]; // summed over precincts and voting modes; writeIn true for a named write-in candidate
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
-  readonly retentionCandidate?: string | null;
+  readonly retentionCandidate?: string | null | undefined;
 };
 
 export type StoredExport = {

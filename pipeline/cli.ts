@@ -7115,11 +7115,15 @@ function moneyCommands(): Command[] {
           );
           return 1;
         }
+        const archiveStates =
+          args.states === null || args.states === 'all'
+            ? undefined
+            : (args.states as readonly StateCode[]);
         if (typeof outDir === 'string') {
           const result = await runFollowTheMoneyArchive({
             apiKey,
             store: createFsArchiveStore(outDir),
-            ...(args.states === null ? {} : { states: args.states }),
+            ...(archiveStates === undefined ? {} : { states: archiveStates }),
             years,
             ...(maxRequests === undefined ? {} : { maxRequests }),
           });
@@ -7140,10 +7144,14 @@ function moneyCommands(): Command[] {
                 .filter((n) => Number.isInteger(n) && n >= 1980 && n <= 2100);
         const maxReqRaw = args.flags.get('max-requests');
         const maxRequests = maxReqRaw === undefined ? undefined : Number(maxReqRaw);
+        const archiveStates =
+          args.states === null || args.states === 'all'
+            ? undefined
+            : (args.states as readonly StateCode[]);
         const result = await runFollowTheMoneyArchive({
           apiKey: readFollowTheMoneyApiKey(),
           store: createBucketArchiveStore(ctx.bucket, prefix),
-          ...(args.states === null ? {} : { states: args.states }),
+          ...(archiveStates === undefined ? {} : { states: archiveStates }),
           years,
           ...(maxRequests === undefined ? {} : { maxRequests }),
         });
