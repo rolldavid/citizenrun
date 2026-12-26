@@ -8,7 +8,7 @@ import type { PersonReadyData } from '@/features/profile/view-models/person.type
  * How long the page waits for the first page of posts before it opens on what it already knows. A
  * slower answer fills the posts' own tab and moves nobody.
  */
-export const POSTS_WAIT_MS = 1_000;
+export const OPENING_WAIT_MS = 1_000;
 
 export type PersonTabState = {
   /** The open tab; null while it is not known yet which one the page opens on. */
@@ -20,7 +20,8 @@ export type PersonTabState = {
 
 /**
  * The open tab of a person's page. It is chosen once a person, when their first posts have answered
- * or failed, or after a moment without either; from then on only the reader changes it. A tab whose
+ * or failed, or after a moment without either; from then on only the reader changes it. The filings
+ * wait as long for the office of the seat held, so their facts stand still once drawn. A tab whose
  * section is gone gives way to the one the page would open on now.
  */
 export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabState {
@@ -29,9 +30,12 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
   const [waited, setWaited] = useState<string | null>(null);
 
   const own = chosen !== null && chosen.of === id ? chosen.tab : null;
-  // With no connection the posts are not coming.
-  const known = data.posts !== null || data.onRetryPosts !== null || stale || waited === id;
   const opening = openingTab(data);
+  const answered =
+    (data.posts !== null || data.onRetryPosts !== null) &&
+    !(opening === 'filings' && data.seatPending);
+  // With no connection nothing more is coming.
+  const known = answered || stale || waited === id;
   if (own === null && known) {
     setChosen({ of: id, tab: opening });
   }
@@ -40,7 +44,7 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
     if (!waiting) return undefined;
     const timer = setTimeout(() => {
       setWaited(id);
-    }, POSTS_WAIT_MS);
+    }, OPENING_WAIT_MS);
     return () => {
       clearTimeout(timer);
     };

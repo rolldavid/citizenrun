@@ -11,7 +11,7 @@ import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
-import { POSTS_WAIT_MS } from '@/features/profile/components/use-person-tab';
+import { OPENING_WAIT_MS } from '@/features/profile/components/use-person-tab';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type {
   PersonClaim,
@@ -595,7 +595,7 @@ describe('PersonScreenView', () => {
     it('does not wait long for slow posts', () => {
       const next = open(waiting);
       act(() => {
-        vi.advanceTimersByTime(POSTS_WAIT_MS - 1);
+        vi.advanceTimersByTime(OPENING_WAIT_MS - 1);
       });
       expect(openTabs()).toEqual([]);
       act(() => {
@@ -603,6 +603,25 @@ describe('PersonScreenView', () => {
       });
       expect(openTabs()).toEqual(['Filings']);
       next(some);
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('waits as long for the office of the seat where it is the filings, whose facts it completes', () => {
+      const pending = withData(none, { seatPending: true });
+      open(pending)(none);
+      expect(openTabs()).toEqual(['Filings']);
+      const next = open(pending);
+      expect(openTabs()).toEqual([]);
+      act(() => {
+        vi.advanceTimersByTime(OPENING_WAIT_MS);
+      });
+      expect(openTabs()).toEqual(['Filings']);
+      // Posts that are there wait for nothing, and neither does a reader.
+      next(none);
+      open(withData(some, { seatPending: true }));
+      expect(openTabs()).toEqual(['Posts']);
+      open(pending);
+      openTab('filings');
       expect(openTabs()).toEqual(['Filings']);
     });
 
