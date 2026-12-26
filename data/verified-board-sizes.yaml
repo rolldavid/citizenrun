@@ -1128,6 +1128,17 @@ sources:
   - url: https://districtry.com/il/county-board/peoria.html
   - url: https://districtry.com/il/county-board/dupage.html
   - url: https://districtry.com/il/county-board/madison.html
+  - url: https://www.bendoregon.gov/government/city-council
+  - url: https://westjordan.utah.gov/citycouncil/overview/
+    quote: The seven-member Council includes four district representatives and three at-large members who serve the entire community.
+  - url: https://lakepoint.gov/city-council/
+    quote: One of these 5 Council members will be chosen as Chair by the Council each year, and another chosen as Vice Chair.
+  - url: https://erda.gov/city-council/
+    quote: The city council is made up of of 5 elected members.
+  - url: https://www.vineyardutah.gov/government/city_council2.php
+  - url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
+  - url: https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html
+    quote: 'the board of education of a school district with a student population of 50,000 or more students but fewer than 100,000 students: (A) except as provided in Subsection (1)(d)(i)(B), comprises seven members;'
 sizes:
   - state: AL
     unit_key: census:122559
@@ -25902,15 +25913,18 @@ sizes:
   - state: UT
     unit_key: census:251252
     office_type_id: city-council
-    seats: 4
-    basis: statute_fixed
-    source: 322
+    seats: 5
+    basis: charter_or_official_record
+    source: 785
+    arrangement: district
+    grade: A
   - state: UT
     unit_key: census:251613
     office_type_id: city-council
-    seats: 4
-    basis: statute_fixed
-    source: 322
+    seats: 5
+    basis: charter_or_official_record
+    source: 784
+    grade: A
   - state: VA
     unit_key: census:114505
     office_type_id: school-board
@@ -116811,11 +116825,11 @@ sizes:
   - state: OR
     unit_key: census:111601
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: charter_or_official_record
     source: 562
-    derived_from: 'own page, count: 7 term ends counted on the page; 1992 census agrees'
-    grade: B
+    derived_from: 'own page: six City Councilors plus a separately elected Mayor; previous count of 7 included the mayor'
+    grade: A
   - state: OR
     unit_key: census:133202
     office_type_id: city-council
@@ -116827,11 +116841,11 @@ sizes:
   - state: OR
     unit_key: census:133210
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: charter_or_official_record
     source: 564
-    derived_from: 'own page, count: 7 term ends counted on the page; 1992 census agrees'
-    grade: B
+    derived_from: 'own page: six Council Members plus a separately elected Mayor; previous count of 7 included the mayor'
+    grade: A
   - state: OR
     unit_key: census:133222
     office_type_id: city-council
@@ -116843,11 +116857,11 @@ sizes:
   - state: OR
     unit_key: census:133233
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: charter_or_official_record
     source: 565
-    derived_from: 'own page, count: 7 term ends counted on the page; 1992 census agrees'
-    grade: B
+    derived_from: 'own page, sentence: The council consists of the Mayor and 6 Councilors; previous count of 7 included the mayor'
+    grade: A
   - state: OR
     unit_key: census:139664
     office_type_id: city-council
@@ -116859,10 +116873,10 @@ sizes:
   - state: OR
     unit_key: census:173633
     office_type_id: city-council
-    seats: 5
+    seats: 4
     basis: charter_or_official_record
     source: 567
-    derived_from: 'own page, sentence: The Wilsonville City Council is composed of five members, including a Mayor and a Council President; 1992 census agrees'
+    derived_from: 'own page: five-member City Council includes a separately elected Mayor and four Councilors; Clackamas County November 2024 abstract agrees'
     grade: A
   - state: OR
     unit_key: census:173643
@@ -116884,19 +116898,20 @@ sizes:
   - state: OR
     unit_key: census:173712
     office_type_id: city-council
-    seats: 8
+    seats: 6
     basis: charter_or_official_record
     source: 570
-    derived_from: 'own page, count: 8 mail links counted on the page; 1992 census agrees'
-    grade: B
+    derived_from: 'own page: six City Councilors (Districts 1 to 6) plus a separately elected Mayor; previous count of 8 counted mail links'
+    arrangement: district
+    grade: A
   - state: OR
     unit_key: census:193960
     office_type_id: city-council
-    seats: 7
-    basis: official_source
-    source: 453
-    derived_from: 'ballots 2010 to 2021 plus a second count: two elections in a row: 2012:4 2014:3 2016:4 2020:4'
-    grade: B
+    seats: 6
+    basis: charter_or_official_record
+    source: 782
+    derived_from: 'own page and charter: six City Councilors (Positions 1 to 6) plus a separately elected Mayor (Position 7); previous count of 7 included the mayor'
+    grade: A
   - state: OR
     unit_key: census:205218
     office_type_id: city-council
@@ -120647,11 +120662,11 @@ sizes:
   - state: UT
     unit_key: census:114311
     office_type_id: city-council
-    seats: 4
-    basis: official_source
-    source: 453
-    derived_from: 'ballots 2010 to 2021 plus a second count: all seats at each election: 2011:4 2013:2 2015:4 2017:3 2019:5 2021:3'
-    grade: B
+    seats: 7
+    basis: charter_or_official_record
+    source: 783
+    arrangement: mixed
+    grade: A
   - state: UT
     unit_key: census:202706
     office_type_id: city-council
@@ -136164,6 +136179,208 @@ sizes:
     source: 476
     derived_from: 'league directory: a mayor and council; 1992 census: one other elected officer'
     arrangement: at_large
+    grade: A
+  - state: UT
+    unit_key: census:176519
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 786
+    derived_from: 'own page lists five Council Members and a separately elected Mayor; Utah 2023 and 2025 general election results agree (2 and 3 seats)'
+    grade: A
+  - state: UT
+    unit_key: census:176452
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
+    grade: B
+  - state: UT
+    unit_key: census:114288
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
+    grade: B
+  - state: UT
+    unit_key: census:205531
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
+    grade: B
+  - state: UT
+    unit_key: census:135820
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
+    grade: B
+  - state: UT
+    unit_key: census:176479
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): four town council seats plus mayor'
+    grade: B
+  - state: UT
+    unit_key: census:176493
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): seven city council seats (four districts and three at-large)'
+    arrangement: mixed
+    grade: B
+  - state: UT
+    unit_key: census:135828
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (Districts 1 to 5)'
+    arrangement: district
+    grade: A
+  - state: UT
+    unit_key: census:176494
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (Districts 1 to 5)'
+    arrangement: district
+    grade: B
+  - state: UT
+    unit_key: census:215764
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): four city council seats (Districts 1 to 4)'
+    arrangement: district
+    grade: B
+  - state: UT
+    unit_key: census:176495
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): six city council seats (four districts and two at-large)'
+    arrangement: mixed
+    grade: B
+  - state: UT
+    unit_key: census:135829
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): seven city council seats (five districts and two at-large)'
+    arrangement: mixed
+    grade: B
+  - state: UT
+    unit_key: census:176492
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): seven city council seats (Districts 1 to 7)'
+    arrangement: district
+    grade: A
+  - state: UT
+    unit_key: census:194158
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
+    grade: B
+  - state: UT
+    unit_key: census:176517
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): seven city council seats (five districts and two citywide)'
+    arrangement: mixed
+    grade: B
+  - state: UT
+    unit_key: census:176528
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): seven city council seats (four wards and three at-large)'
+    arrangement: mixed
+    grade: B
+  - state: UT
+    unit_key: census:114329
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): four town council seats plus mayor'
+    grade: B
+  - state: UT
+    unit_key: census:213292
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): five city council seats (Seats 1 to 5)'
+    grade: A
+  - state: UT
+    unit_key: census:176513
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 787
+    derived_from: 'Utah general election results (2023 and 2025): four town council seats plus mayor'
+    grade: B
+  - state: UT
+    unit_key: census:183191
+    office_type_id: school-board
+    seats: 7
+    basis: statute_fixed
+    source: 788
+    arrangement: district
+    grade: A
+  - state: UT
+    unit_key: census:187827
+    office_type_id: school-board
+    seats: 7
+    basis: statute_fixed
+    source: 788
+    arrangement: district
+    grade: A
+  - state: UT
+    unit_key: census:211615
+    office_type_id: school-board
+    seats: 7
+    basis: statute_fixed
+    source: 788
+    arrangement: district
+    grade: A
+  - state: UT
+    unit_key: census:203817
+    office_type_id: school-board
+    seats: 7
+    basis: statute_fixed
+    source: 788
+    arrangement: district
+    grade: A
+  - state: MI
+    unit_key: census:184180
+    office_type_id: county-commission
+    seats: 9
+    basis: official_source
+    source: 682
+    derived_from: 'state layer of commissioner districts: 9 districts in the state layer of 2021 county commissioner districts; gtcountymi.gov Board of Commissioners agrees (Districts 1 to 9)'
+    arrangement: district
     grade: A
 removals:
   - state: AL

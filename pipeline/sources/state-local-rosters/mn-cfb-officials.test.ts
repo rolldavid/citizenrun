@@ -7,6 +7,7 @@ import {
   MN_CFB_GRID_URL,
   MN_CFB_OFFICIALS,
   MN_CFB_VIEWER_URL,
+  MN_COURT_SEAT_CAPS,
   parseMnCfbOfficialsJson,
   readMnCfbOfficials,
 } from './mn-cfb-officials.ts';
@@ -252,5 +253,63 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-24T12:00:00Z') });
     const result = await readMnCfbOfficials(ctx);
     expect(result.kind).toBe('refused');
+  });
+
+  it('caps the ten trial courts at 296 seats and allows seven commissioners in Olmsted County', () => {
+    const districtCaps = [
+      MN_COURT_SEAT_CAPS['1st Judicial District'],
+      MN_COURT_SEAT_CAPS['2nd Judicial District'],
+      MN_COURT_SEAT_CAPS['3rd Judicial District'],
+      MN_COURT_SEAT_CAPS['4th Judicial District'],
+      MN_COURT_SEAT_CAPS['5th Judicial District'],
+      MN_COURT_SEAT_CAPS['6th Judicial District'],
+      MN_COURT_SEAT_CAPS['7th Judicial District'],
+      MN_COURT_SEAT_CAPS['8th Judicial District'],
+      MN_COURT_SEAT_CAPS['9th Judicial District'],
+      MN_COURT_SEAT_CAPS['10th Judicial District'],
+    ];
+    expect(districtCaps).toEqual([36, 29, 24, 63, 18, 16, 30, 11, 24, 45]);
+    expect(districtCaps.reduce<number>((sum, n) => sum + (n ?? 0), 0)).toBe(296);
+
+    const sevenOlmsted = {
+      data: [
+        'Alice Adams',
+        'Bob Baker',
+        'Carol Clark',
+        'Dan Davis',
+        'Eve Evans',
+        'Frank Foster',
+        'Grace Green',
+      ].map((name, i) => ({
+        agency_name: 'Olmsted County',
+        office_title: `County Commissioner District ${String(i + 1)}`,
+        official_name: name,
+      })),
+    };
+    const parsedSeven = parseMnCfbOfficialsJson(sevenOlmsted, {
+      sourceUrl: MN_CFB_VIEWER_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsedSeven).not.toBeNull();
+    expect(parsedSeven?.rows).toHaveLength(7);
+    expect(parsedSeven?.unread).toEqual([]);
+
+    const eightOlmsted = {
+      data: [
+        ...sevenOlmsted.data,
+        {
+          agency_name: 'Olmsted County',
+          office_title: 'County Commissioner District 8',
+          official_name: 'Henry Hill',
+        },
+      ],
+    };
+    const parsedEight = parseMnCfbOfficialsJson(eightOlmsted, {
+      sourceUrl: MN_CFB_VIEWER_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsedEight).not.toBeNull();
+    expect(parsedEight?.rows).toHaveLength(0);
+    expect(parsedEight?.unread.some((line) => line.includes('Olmsted'))).toBe(true);
   });
 });

@@ -340,8 +340,8 @@ describe('Minnesota, the merged template', () => {
   it('courts: the appellate courts statewide and district judges on their county unions', () => {
     const r = family('courts');
     const judges = rows(r, STATE).filter((row) => row[1].endsWith('-judge'));
-    // 480.01, subd. 1; the Court of Appeals' 19 judges; 2.722, subd. 1 (First 36, Fourth 60,
-    // Sixth 15): the capture holds one county of each of these three districts.
+    // 480.01, subd. 1; the Court of Appeals' 19 judges; 2.722, subds. 1 and 4a (First 36, Fourth
+    // 63, Sixth 16): the capture holds one county of each of these three districts.
     expect(judges.map((row) => [row[0], row[2], row[4]])).toEqual([
       ['Associate Justice of the Minnesota Supreme Court', 6, STATE_DISTRICT],
       ['Chief Justice of the Minnesota Supreme Court', 1, STATE_DISTRICT],
@@ -352,12 +352,12 @@ describe('Minnesota, the merged template', () => {
       ],
       [
         'Judge of the District Court, Fourth Judicial District',
-        60,
+        63,
         'county_union:MN:court-judicial-district-4',
       ],
       [
         'Judge of the District Court, Sixth Judicial District',
-        15,
+        16,
         'county_union:MN:court-judicial-district-6',
       ],
       ['Judge of the Minnesota Court of Appeals', 19, STATE_DISTRICT],

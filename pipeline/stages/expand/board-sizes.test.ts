@@ -732,4 +732,71 @@ describe('verified board sizes', () => {
     expect(councilRef?.seats).toBe(6);
     expect(councilRef?.body_size).toBe(6);
   });
+
+  it('holds verified January board sizes for WY, OR, UT, and MI and keeps Green River mayor', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const sizeOf = (state: string, unitKey: string, officeTypeId: string) =>
+      file.sizes.find(
+        (r) => r.state === state && r.unit_key === unitKey && r.office_type_id === officeTypeId,
+      )?.seats;
+
+    // Green River, WY keeps its elected mayor and six-seat council.
+    expect(sizeOf('WY', 'census:205729', 'city-council')).toBe(6);
+    expect(
+      file.removals.some(
+        (r) => r.state === 'WY' && r.unit_key === 'census:205729' && r.office_type_id === 'mayor',
+      ),
+    ).toBe(false);
+
+    // Grand Traverse County, MI board of commissioners has nine seats.
+    expect(sizeOf('MI', 'census:184180', 'county-commission')).toBe(9);
+
+    // Six corrected Oregon city councils.
+    for (const [unitKey, expected] of [
+      ['census:173712', 6], // Newberg
+      ['census:173633', 4], // Wilsonville
+      ['census:111601', 6], // Ashland
+      ['census:193960', 6], // Bend
+      ['census:133233', 6], // Stanfield
+      ['census:133210', 6], // Port Orford
+    ] as const) {
+      expect(sizeOf('OR', unitKey, 'city-council'), unitKey).toBe(expected);
+    }
+
+    // Four corrected and eighteen added Utah city councils plus four large school boards.
+    for (const [unitKey, expected] of [
+      ['census:114311', 7], // West Jordan
+      ['census:176519', 5], // Vineyard
+      ['census:251613', 5], // Lake Point
+      ['census:251252', 5], // Erda
+      ['census:176452', 5], // Tremonton
+      ['census:114288', 5], // Smithfield
+      ['census:205531', 5], // Logan
+      ['census:135820', 5], // Panguitch
+      ['census:176479', 4], // Tropic
+      ['census:176493', 7], // Sandy
+      ['census:135828', 5], // Murray
+      ['census:176494', 5], // Taylorsville
+      ['census:215764', 4], // Cottonwood Heights
+      ['census:176495', 6], // West Valley City
+      ['census:135829', 7], // South Salt Lake
+      ['census:176492', 7], // Salt Lake City
+      ['census:194158', 5], // Mount Pleasant
+      ['census:176517', 7], // Provo
+      ['census:176528', 7], // Ogden
+      ['census:114329', 4], // Huntsville
+      ['census:213292', 5], // Hooper
+      ['census:176513', 4], // Genola
+    ] as const) {
+      expect(sizeOf('UT', unitKey, 'city-council'), unitKey).toBe(expected);
+    }
+    for (const unitKey of [
+      'census:183191', // Davis
+      'census:187827', // Granite
+      'census:211615', // Jordan
+      'census:203817', // Alpine
+    ]) {
+      expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
+    }
+  });
 });
