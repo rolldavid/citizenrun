@@ -276,7 +276,10 @@ const LOOK_AGAIN_MS = 1000;
 type Live = {
   onStatus: (status: MapStatus) => void;
   onPress: ((hit: MapHit) => void) | undefined;
+  onMoveStart: (() => void) | undefined;
   onCameraIdle: ((camera: MapCamera) => void) | undefined;
+  /** Whether a gesture or an animated move is under way: no view is settled until it ends. */
+  moving: boolean;
   onSettled: (() => void) | undefined;
   /** Whether something changed since the view was last reported as settled. */
   unsettled: boolean;
@@ -321,7 +324,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   const live = useRef<Live>({
     onStatus,
     onPress: props.onPress,
+    onMoveStart: props.onMoveStart,
     onCameraIdle: props.onCameraIdle,
+    moving: false,
     onSettled: props.onSettled,
     unsettled: true,
     settling: null,
@@ -337,6 +342,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   useEffect(() => {
     live.current.onStatus = onStatus;
     live.current.onPress = props.onPress;
+    live.current.onMoveStart = props.onMoveStart;
     live.current.onCameraIdle = props.onCameraIdle;
     live.current.onSettled = props.onSettled;
     live.current.settleAgain = props.settleAgain ?? false;
@@ -481,6 +487,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
   // A press reports the interactive features under it, also none: an empty press clears the selection.
   const onMapPress = (event: NativeSyntheticEvent<PressEvent>): void => {
+    // iOS reports no end of a flight that a touch stopped. A press comes only from a map at rest.
+    live.current.moving = false;
     if (live.current.onPress === undefined) return;
     const point: ScreenPoint = { x: event.nativeEvent.point[0], y: event.nativeEvent.point[1] };
     const lngLat = lngLatOf(event.nativeEvent.lngLat);
@@ -495,8 +503,18 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     });
   };
 
+  const onRegionWillChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
+    const { animated, userInteraction } = event.nativeEvent;
+    // Neither: a jump or another size of the map, over at once. Android reports a drag twice.
+    if (live.current.moving || !(animated || userInteraction)) return;
+    live.current.moving = true;
+    stopSettling();
+    live.current.onMoveStart?.();
+  };
+
   const onRegionDidChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
     const { center, zoom, bounds } = event.nativeEvent;
+    live.current.moving = false;
     live.current.unsettled = true;
     if (live.current.lookingAgain) stopSettling();
     live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
@@ -516,7 +534,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   };
   const onWholeFrame = (): void => {
     const { current } = live;
-    if (current.settling !== null || !(current.unsettled || current.settleAgain)) return;
+    if (current.moving || current.settling !== null) return;
+    if (!current.unsettled && !current.settleAgain) return;
     current.lookingAgain = !current.unsettled;
     current.settling = setTimeout(
       () => {
@@ -578,6 +597,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         {...(quiet ? HIDDEN_FROM_READER : {})}
         {...(renderMode === 'composited' ? { androidView: 'texture' as const } : {})}
         onPress={onMapPress}
+        onRegionWillChange={onRegionWillChange}
         onRegionDidChange={onRegionDidChange}
         onDidFinishRenderingFrame={onPartFrame}
         onDidFinishRenderingFrameFully={onWholeFrame}
