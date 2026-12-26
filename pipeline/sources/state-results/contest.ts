@@ -73,6 +73,7 @@ import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
+import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
@@ -387,6 +388,11 @@ export function kindFromDate(state: ResultsState, electionDate: string): Electio
   if (state === 'FL') {
     // Fla. Stat. § 100.061: primary held 11 weeks (77 days) before the even-year general election.
     if (even && electionDate === addDaysIso(novDay, -77)) return 'primary';
+    return null;
+  }
+  if (state === 'OR') {
+    // ORS 255.335(1): regular district election on the third Tuesday in May of odd-numbered years.
+    if (!even && electionDate === nthWeekdayOfMonth(year, 5, 2, 3)) return 'general';
     return null;
   }
   return null;
@@ -729,6 +735,14 @@ export function resolveResultContest(
     inventory
   )
     return resolveCaCounty(tally, electionDate, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'OR' &&
+    source?.id === 'or-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;
