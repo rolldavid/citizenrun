@@ -247,7 +247,7 @@ describe('where a committee’s money comes from', () => {
     expect(sources?.periods[0]?.view.receipt?.url).toContain('fec.gov');
     // A committee can take money from companies: the reason never says "people".
     expect(sources?.periods[1]?.view.lines).toEqual([
-      'Too few donors can be grouped by industry to show this.',
+      'Too few donors in any one industry to show this.',
     ]);
     expect(sources?.periods[1]?.view.receipt).toBeNull();
   });

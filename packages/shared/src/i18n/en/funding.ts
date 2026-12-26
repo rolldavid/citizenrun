@@ -215,7 +215,7 @@ export const funding = {
     sources_method: 'Grouped by employer and occupation; some with an AI model.',
     sources_committees_method:
       'Grouped by the kind of committee each one registered as; some by a person who checked it.',
-    sources_few: 'Too few donors can be grouped by industry to show this.',
+    sources_few: 'Too few donors in any one industry to show this.',
     sources_no_count:
       'The reports do not say how many donors gave, so their industries are not shown.',
     own_money: "{{name}}'s own money in the campaign, as reported. A loan may be paid back later.",

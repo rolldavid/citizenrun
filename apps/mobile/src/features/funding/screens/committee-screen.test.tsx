@@ -237,7 +237,7 @@ describe('CommitteeScreenView', () => {
   it('gives the reason and no table where too few donors can be grouped, and no block without any', () => {
     draw(fixtures.committeeFewDonors);
     const block = screen.getByTestId('committee.sources');
-    expect(block.textContent).toContain('Too few donors can be grouped by industry to show this.');
+    expect(block.textContent).toContain('Too few donors in any one industry to show this.');
     expect(screen.queryByTestId('committee.sources-table')).toBeNull();
     expect(screen.queryByTestId('committee.sources-period')).toBeNull();
     draw(fixtures.committeeReady);
