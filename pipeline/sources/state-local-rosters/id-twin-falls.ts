@@ -217,6 +217,7 @@ export function twinFallsUnit(
   row: DirectoryHolder,
   units: readonly Pick<BJurisdiction, 'state' | 'kind' | 'source_key' | 'name'>[],
   day: string,
+  carried = false,
 ) {
   if (
     row.directory !== directory ||
@@ -236,10 +237,14 @@ export function twinFallsUnit(
     row.body_name ||
     row.body_size ||
     row.meeting_schedule ||
-    !twinFallsHoldPeriod(day) ||
+    !/^\d{4}-\d{2}-\d{2}$/u.test(day) ||
+    (!carried && !twinFallsHoldPeriod(day)) ||
     !twinFallsPeriod(row.read_on) ||
     row.read_on > day ||
-    (twinFallsPeriod(day) && !(Date.parse(day) - Date.parse(row.read_on) <= 7 * 86400000)) ||
+    !(
+      Date.parse(day) - Date.parse(row.read_on) <=
+      (carried || !twinFallsPeriod(day) ? 60 : 7) * 86400000
+    ) ||
     !twinFallsDistrict(row)
   )
     return null;

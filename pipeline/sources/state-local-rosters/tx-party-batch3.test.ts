@@ -194,7 +194,7 @@ describe('tx-party-batch3 parsers', () => {
     const holders = read.rows.map(directoryHolderOf).filter((h) => h !== null);
 
     const slug = 'tx-llano-rep-0108';
-    const placed = placeDirectoryRows({
+    const basePlacement = {
       rows: holders,
       units: [jurisdiction(unitKey, { state: 'TX', kind: 'party', name: unitName })],
       offices: [
@@ -238,13 +238,46 @@ describe('tx-party-batch3 parsers', () => {
       outcomes: { [TX_LLANO_GOP_CFG.key]: 'ok' },
       checkedAt: `${today}T12:00:00.000Z`,
       today,
-    });
+    };
+    const placed = placeDirectoryRows(basePlacement);
     expect(placed.holdings).toHaveLength(1);
     expect(placed.holdings[0]).toMatchObject({
       officeKey: slug,
       name: 'Alex Alpha',
       rosterParty: 'republican',
     });
+
+    // Non-carried rows expire on day 8; carried rows stay through day 60 and expire on day 61
+    expect(
+      placeDirectoryRows({
+        ...basePlacement,
+        today: '2026-12-30',
+        checkedAt: '2026-12-30T12:00:00.000Z',
+        attemptedAt: { [TX_LLANO_GOP_CFG.key]: `${today}T12:00:00.000Z` },
+      }).holdings,
+    ).toEqual([]);
+    for (const dayCheck of ['2026-12-30', '2027-02-20'] as const) {
+      const carried = placeDirectoryRows({
+        ...basePlacement,
+        today: dayCheck,
+        checkedAt: `${dayCheck}T12:00:00.000Z`,
+        attemptedAt: { [TX_LLANO_GOP_CFG.key]: `${dayCheck}T12:00:00.000Z` },
+        retainedChecks: { [TX_LLANO_GOP_CFG.key]: `${today}T12:00:00.000Z` },
+        outcomes: { [TX_LLANO_GOP_CFG.key]: 'fetch_error' },
+      });
+      expect(carried.holdings, dayCheck).toHaveLength(1);
+      expect(carried.holdings[0]?.carried, dayCheck).toBe(true);
+    }
+    expect(
+      placeDirectoryRows({
+        ...basePlacement,
+        today: '2027-02-21',
+        checkedAt: '2027-02-21T12:00:00.000Z',
+        attemptedAt: { [TX_LLANO_GOP_CFG.key]: '2027-02-21T12:00:00.000Z' },
+        retainedChecks: { [TX_LLANO_GOP_CFG.key]: `${today}T12:00:00.000Z` },
+        outcomes: { [TX_LLANO_GOP_CFG.key]: 'fetch_error' },
+      }).holdings,
+    ).toEqual([]);
 
     // Verify fallback yields to an existing incumbent
     const kept = txPartyBatch3Fallback(placed.holdings, [{ office_key: slug, until: null }], []);

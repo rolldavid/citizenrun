@@ -123,7 +123,11 @@ describe('Texas county chairs', () => {
     ]) {
       expect(texasChairUnit({ ...row, ...override }, [unit], day)).toBeNull();
     }
+    expect(texasChairUnit(row, [unit], '2026-12-24')).toBe(unit.source_key);
     expect(texasChairUnit(row, [unit], '2026-12-25')).toBeNull();
+    expect(texasChairUnit(row, [unit], '2026-12-25', true)).toBe(unit.source_key);
+    expect(texasChairUnit(row, [unit], '2027-02-15', true)).toBe(unit.source_key);
+    expect(texasChairUnit(row, [unit], '2027-02-16', true)).toBeNull();
     expect(texasChairUnit({ ...row, read_on: '2027-12-31' }, [unit], '2028-01-01')).toBeNull();
   });
   it('will not substitute a precinct, party, disputed listing or different role', () => {
@@ -183,6 +187,31 @@ it('keeps directory evidence on the exact single seat and expires cached rows', 
   };
   expect(placeDirectoryRows(input).holdings.map((h) => h.officeKey)).toEqual([office.slug]);
   expect(placeDirectoryRows({ ...input, today: '2027-01-01' }).holdings).toEqual([]);
+  for (const dayCheck of ['2026-12-25', '2027-02-15'] as const) {
+    const carried = placeDirectoryRows({
+      ...input,
+      today: dayCheck,
+      checkedAt: dayCheck + 'T00:00:00Z',
+      attemptedAt: { [key]: dayCheck + 'T00:00:00Z' },
+      retainedChecks: { [key]: day + 'T00:00:00Z' },
+      outcomes: { [key]: 'fetch_error' },
+    });
+    expect(
+      carried.holdings.map((h) => h.officeKey),
+      dayCheck,
+    ).toEqual([office.slug]);
+    expect(carried.holdings[0]?.carried, dayCheck).toBe(true);
+  }
+  expect(
+    placeDirectoryRows({
+      ...input,
+      today: '2027-02-16',
+      checkedAt: '2027-02-16T00:00:00Z',
+      attemptedAt: { [key]: '2027-02-16T00:00:00Z' },
+      retainedChecks: { [key]: day + 'T00:00:00Z' },
+      outcomes: { [key]: 'fetch_error' },
+    }).holdings,
+  ).toEqual([]);
   expect(
     placeDirectoryRows({ ...input, rows: [{ ...saved, source_url: saved.source_url + 'x' }] })
       .holdings,

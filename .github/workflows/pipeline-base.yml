@@ -424,8 +424,8 @@ jobs:
   # and units with none get a site the .gov registry or Wikidata names, when it validates and its
   # home page names the unit (D-320); every other stage 1 file is kept as it is.
   websites:
-    needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '13 4 1 * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'websites')) && needs.plan.outputs.states != '[]'
+    needs: [plan, budgets]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && (github.event.schedule == '13 4 1 * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'websites')) && needs.plan.outputs.states != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -451,8 +451,8 @@ jobs:
   # Monthly boundary check on free runners: compares fetched ward/district shapes against held
   # shapes, rebuilds only changed layers, holds unbalanced maps, and preserves last good shapes.
   wards-refresh:
-    needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '13 4 1 * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'wards-refresh')) && needs.plan.outputs.states != '[]'
+    needs: [plan, budgets, websites]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && (github.event.schedule == '13 4 1 * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'wards-refresh')) && needs.plan.outputs.states != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
