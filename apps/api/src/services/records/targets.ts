@@ -3,7 +3,9 @@ import {
   activeOverridesFor,
   claimsWithEvidence,
   moneyScopeRow,
+  readableTitleSql,
   recordBodies,
+  recordedVoteSql,
 } from '@citizenrun/db/records';
 import type { ActiveOverrideRow, TargetRef } from '@citizenrun/db/records';
 import { MONEY_TARGET_TYPES } from '@citizenrun/shared';
@@ -657,6 +659,8 @@ type MemberVoteDbRow = {
   measure_key: string | null;
   measure_slug: string | null;
   identifier: string | null;
+  titled: boolean;
+  named: boolean;
   person_id: string;
   person_slug: string;
   voted: boolean;
@@ -675,14 +679,15 @@ async function resolveMemberVote(
   // index: roll_calls_source_key_key, people_source_key_key, member_votes primary key
   const [row] = await tx.execute<MemberVoteDbRow>(
     sql`select rc.id as roll_call_id, rc.body_id, rc.vote_date::text as vote_date, rc.measure_id, m.source_key as measure_key,
-               m.slug as measure_slug, m.identifier, p.id as person_id, p.slug as person_slug,
-               exists (select 1 from member_votes mv
-                       where mv.roll_call_id = rc.id and mv.person_id = p.id) as voted,
+               m.slug as measure_slug, m.identifier,
+               coalesce(${readableTitleSql('m')}, false) as titled, p.id as person_id, p.slug as person_slug,
+               mv.person_id is not null as voted, ${recordedVoteSql('mv', 'rc')} as named,
                b.scope, b.stage, b.audit_status, b.official_hosts,
                b.retired_at is not null as retired
         from roll_calls rc
         join people p on p.source_key = ${parts.personKey}
         join record_bodies b on b.id = rc.body_id
+        left join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = p.id
         left join measures m on m.id = rc.measure_id
         where rc.source_key = ${parts.rollCallKey}`,
     'objects',
@@ -692,11 +697,13 @@ async function resolveMemberVote(
   }
   const labels = await labelsOf(tx, row.measure_id);
   const issueId = labels[0]?.issue_id ?? null;
-  const labelled = labels.some(
-    (label) => label.status !== 'withdrawn' && label.method !== 'title_only',
-  );
+  // A vote worked out from the result is under no topic (D-1138).
+  const labelled =
+    row.named &&
+    labels.some((label) => label.status !== 'withdrawn' && label.method !== 'title_only');
+  // A vote is listed under its topic, or with a readable title among all votes (E-REC-16).
   const section =
-    labelled && shownStage(ctx, { ...row, id: row.body_id }) !== 'off'
+    (labelled || row.titled) && shownStage(ctx, { ...row, id: row.body_id }) !== 'off'
       ? await sectionOf(tx, ctx, row.person_id)
       : undefined;
   const shows =
@@ -724,7 +731,8 @@ async function resolveMemberVote(
       targetKey,
       personSlug: row.person_slug,
       committeeFecId: null,
-      issueId,
+      // With no label that lists it under a topic, the vote stands on the page of all votes.
+      issueId: labelled ? issueId : null,
       measureSlug: null,
     }),
     issueId,

@@ -123,6 +123,7 @@ function explicitParameters(
     // The record fixture's officeholder, issue, measure and topic (records and topic lines on).
     getPersonRecord: [{ path: holder, query: {} }],
     listPersonRecordVotes: [{ path: { ...holder, issueId: record.issueId }, query: {} }],
+    listPersonVotes: [{ path: holder, query: {} }],
     getMeasure: [{ path: { idOrSlug: record.measureSlug }, query: {} }],
     getRubric: [{ query: {} }],
     getRecordCoverage: [{ query: {} }, { query: { scope: 'US' } }],
@@ -214,6 +215,7 @@ const MONEY_OPERATIONS: readonly string[] = [
 const RECORD_OPERATIONS: readonly string[] = [
   'getPersonRecord',
   'listPersonRecordVotes',
+  'listPersonVotes',
   'getMeasure',
   'getRubric',
   'getRecordCoverage',

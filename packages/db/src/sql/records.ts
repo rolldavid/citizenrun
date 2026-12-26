@@ -9,11 +9,12 @@ import type {
   RollCallKind,
   YesMeans,
 } from '@citizenrun/shared';
-import type { RollCallReadFrom } from '@citizenrun/shared/kinds';
+import type { RollCallReadFrom, VoteBasis } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { executiveNotWithdrawn } from './records-executive.ts';
+import { readableTitleSql, recordedVoteSql, tallyBasisSql, voteBasisSql } from './vote-facts.ts';
 
 // The holds and overrides in force, read on every request through their one-target indexes and
 // never cached (PC12C-01).
@@ -361,25 +362,49 @@ type BodyMemberDbRow = {
   votes_cast: number;
 };
 
-/** The memberships of the people in the bodies; no statement when either list is empty. */
+/** A person in a body. */
+export type PersonBody = { personId: string; bodyId: string };
+
+type BodyPairDbRow = {
+  person_id: string;
+  body_id: string;
+  member: boolean;
+  has_votes: boolean;
+} & Omit<BodyMemberDbRow, 'person_id' | 'body_id'>;
+
+/**
+ * The memberships of the given pairs, and in `withVotes` (each as `<person id>|<body id>`) the pairs
+ * without a membership that counts roll calls and yet with a vote the list of all votes shows: one on
+ * a measure with a readable title. One statement; none for no pairs.
+ */
 export async function bodyMembers(
   db: Db | Tx,
-  personIds: readonly string[],
-  bodyIds: readonly string[],
-): Promise<BodyMemberRow[]> {
-  if (personIds.length === 0 || bodyIds.length === 0) {
-    return [];
+  pairs: readonly PersonBody[],
+): Promise<{ members: BodyMemberRow[]; withVotes: Set<string> }> {
+  if (pairs.length === 0) {
+    return { members: [], withVotes: new Set() };
   }
-  // index: record_body_members_person
-  const rows = await db.execute<BodyMemberDbRow>(
-    sql`select body_id, person_id, first_day, last_day, is_current, roll_calls_in_service,
-               roll_calls_linked, complete, votes_cast
-        from record_body_members
-        where person_id = any(${sql.param([...personIds])}::uuid[])
-          and body_id = any(${sql.param([...bodyIds])}::uuid[])`,
+  // index: record_body_members_person, member_votes_person, roll_calls primary key, measures primary key
+  const rows = await db.execute<BodyPairDbRow>(
+    sql`select w.person_id, w.body_id, bm.person_id is not null as member, bm.first_day, bm.last_day,
+               bm.is_current, bm.roll_calls_in_service, bm.roll_calls_linked, bm.complete, bm.votes_cast,
+               case when coalesce(bm.roll_calls_in_service, 0) > 0 then false
+                    else exists (select 1 from member_votes mv
+                                 join roll_calls rc on rc.id = mv.roll_call_id
+                                 join measures m on m.id = rc.measure_id
+                                 where mv.person_id = w.person_id and rc.body_id = w.body_id
+                                   and ${readableTitleSql('m')}) end as has_votes
+        from unnest(${sql.param(pairs.map((pair) => pair.personId))}::uuid[],
+                    ${sql.param(pairs.map((pair) => pair.bodyId))}::uuid[]) as w(person_id, body_id)
+        left join record_body_members bm on bm.person_id = w.person_id and bm.body_id = w.body_id`,
     'objects',
   );
-  return rows.map(memberRowOf);
+  return {
+    members: rows.filter((row) => row.member).map(memberRowOf),
+    withVotes: new Set(
+      rows.filter((row) => row.has_votes).map((row) => `${row.person_id}|${row.body_id}`),
+    ),
+  };
 }
 
 function memberRowOf(row: BodyMemberDbRow): BodyMemberRow {
@@ -511,9 +536,13 @@ export async function priorMembershipsOf(
   }));
 }
 
-/** One roll call of a person with one label of its measure, as the statement returns it. */
-export type LabelledVoteRow = {
+/** One roll call of a person: the vote, the roll call and its measure. */
+export type RollCallVoteRow = {
   option: MemberVoteOption;
+  /** Whether the record names the vote or it is worked out from the result (`voteBasisSql`). */
+  voteBasis: VoteBasis;
+  /** Whether the counts are the record's or worked out, and then never shown (`tallyBasisSql`). */
+  tallyBasis: VoteBasis;
   rollCallId: string;
   rollCallKey: string;
   bodyId: string;
@@ -543,6 +572,10 @@ export type LabelledVoteRow = {
   identifier: string;
   title: string;
   measureUrl: string;
+};
+
+/** One roll call of a person with one label of its measure, as the statement returns it. */
+export type LabelledVoteRow = RollCallVoteRow & {
   labelId: string;
   labelVersionId: string;
   issueId: string;
@@ -561,7 +594,9 @@ export type LabelledVoteRow = {
   labelVersionCode: string;
 };
 
-type LabelledVoteDbRow = {
+type RollCallVoteDbRow = {
+  vote_basis: VoteBasis;
+  tally_basis: VoteBasis;
   option: MemberVoteOption;
   roll_call_id: string;
   roll_call_key: string;
@@ -569,9 +604,9 @@ type LabelledVoteDbRow = {
   vote_date: Date | string;
   motion_text: string;
   kind: RollCallKind;
-  yes_relation: LabelledVoteRow['yesRelation'];
+  yes_relation: RollCallVoteRow['yesRelation'];
   fast_track_statute: string | null;
-  contest: LabelledVoteRow['contest'];
+  contest: RollCallVoteRow['contest'];
   yes_count: number;
   no_count: number;
   present_count: number | null;
@@ -590,6 +625,9 @@ type LabelledVoteDbRow = {
   identifier: string;
   title: string;
   measure_url: string;
+};
+
+type LabelledVoteDbRow = RollCallVoteDbRow & {
   label_id: string;
   label_version_id: string;
   issue_id: string;
@@ -608,13 +646,24 @@ type LabelledVoteDbRow = {
   label_version_code: string;
 };
 
-type LabelledVotesQuery = { personId: string; bodyIds: readonly string[]; issueId: string | null };
+type LabelledVotesQuery = {
+  personId: string;
+  bodyIds: readonly string[];
+  issueId: string | null;
+  /** Only these roll calls; every one when left out. */
+  rollCallIds?: readonly string[];
+};
 
 /**
  * The rows both reads below share: a person's votes in the bodies, within an earlier membership's
- * days, on roll calls whose measure has a tagged or audited label that is not title-only.
+ * days, on roll calls whose measure has a tagged or audited label that is not title-only. A vote
+ * worked out from the result is in no topic (D-1138).
  */
 function labelledVotesFrom(q: LabelledVotesQuery): SQL {
+  const only =
+    q.rollCallIds === undefined
+      ? sql``
+      : sql`and mv.roll_call_id = any(${sql.param([...q.rollCallIds])}::uuid[])`;
   return sql`from member_votes mv
         join roll_calls rc on rc.id = mv.roll_call_id
         left join record_body_members prior on prior.body_id = rc.body_id
@@ -627,7 +676,228 @@ function labelledVotesFrom(q: LabelledVotesQuery): SQL {
         where mv.person_id = ${q.personId}
           and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
           and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
-          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`;
+          and ${recordedVoteSql('mv', 'rc')}
+          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text) ${only}`;
+}
+
+/** The columns of a roll call, its vote and its measure, for `rollCallVoteOf`. */
+const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, ${voteBasisSql('mv', 'rc')} as vote_basis,
+               ${tallyBasisSql('rc')} as tally_basis, rc.id as roll_call_id, rc.source_key as roll_call_key,
+               rc.body_id, rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation,
+               rc.fast_track_statute, rc.contest, rc.yes_count, rc.no_count, rc.present_count,
+               rc.not_voting_count, rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
+               rc.source_url as roll_call_url, rc.read_from, rc.source_quote,
+               rc.measure_version_id as voted_version_id,
+               m.id as measure_id, m.source_key as measure_key, m.slug as measure_slug,
+               m.identifier, m.title, m.source_url as measure_url`;
+
+function rollCallVoteOf(row: RollCallVoteDbRow): RollCallVoteRow {
+  return {
+    option: row.option,
+    voteBasis: row.vote_basis,
+    tallyBasis: row.tally_basis,
+    rollCallId: row.roll_call_id,
+    rollCallKey: row.roll_call_key,
+    bodyId: row.body_id,
+    voteDate: dateText(row.vote_date) ?? '',
+    motionText: row.motion_text,
+    kind: row.kind,
+    yesRelation: row.yes_relation,
+    fastTrackStatute: row.fast_track_statute,
+    contest: row.contest,
+    yesCount: row.yes_count,
+    noCount: row.no_count,
+    presentCount: row.present_count,
+    notVotingCount: row.not_voting_count,
+    partyTallies: row.party_tallies,
+    result: row.result,
+    passed: row.passed,
+    notCountedReason: row.not_counted_reason,
+    rollCallUrl: row.roll_call_url,
+    readFrom: row.read_from,
+    sourceQuote: row.source_quote,
+    votedVersionId: row.voted_version_id,
+    measureId: row.measure_id,
+    measureKey: row.measure_key,
+    measureSlug: row.measure_slug,
+    identifier: row.identifier,
+    title: row.title,
+    measureUrl: row.measure_url,
+  };
+}
+
+/** A place in the list of all votes: a roll call's date and key. */
+export type VotePlace = { date: string; key: string };
+
+/** Of the bodies' roll calls, one stretch: behind a place, from a place on, or from the newest. */
+type VoteStretch = {
+  personId: string;
+  bodyIds: readonly string[];
+  after?: VotePlace | null;
+  from?: VotePlace | null;
+  limit: number;
+};
+
+// A person with at most this many votes is read by those votes; one with more by the bodies' roll calls.
+const FEW_VOTES = 300;
+// The roll calls of one body such a walk looks at before the body is read by the person's votes.
+const WALK_ROLL_CALLS = 2_000;
+
+/** The part of a body's roll calls the stretch takes, for a `roll_calls` row `rc`. */
+function stretchSql(q: VoteStretch): SQL {
+  const place = q.after ?? q.from ?? null;
+  const compare = q.after ? sql`>` : sql`>=`;
+  return place === null
+    ? sql``
+    : sql`and rc.vote_date <= ${place.date}::date
+          and (rc.vote_date < ${place.date}::date
+            or rc.source_key collate "C" ${compare} ${place.key})`;
+}
+
+/** The bodies as `shown`, with the days of the person's ended membership in each as `prior`. */
+function shownBodiesSql(q: Pick<VoteStretch, 'personId' | 'bodyIds'>): SQL {
+  return sql`unnest(${sql.param([...q.bodyIds])}::uuid[]) as shown(body_id)
+        left join record_body_members prior on prior.body_id = shown.body_id
+          and prior.person_id = ${q.personId}::uuid and not prior.is_current`;
+}
+
+const WITHIN_MEMBERSHIP = sql`rc.vote_date >= coalesce(prior.first_day, '-infinity'::date)
+            and rc.vote_date <= coalesce(prior.last_day, 'infinity'::date)`;
+
+/** The stretch read from the person's votes: every vote's roll call is looked up, then sorted. */
+async function votesByPerson(db: Db | Tx, q: VoteStretch): Promise<RollCallVoteRow[]> {
+  // The votes are taken first: joined freely, the planner may walk a whole body instead.
+  // index: member_votes_person, roll_calls primary key, measures primary key, record_body_members_person
+  const rows = await db.execute<RollCallVoteDbRow>(
+    sql`with votes as materialized (
+          select v.roll_call_id, v.option, v.vote_basis from member_votes v
+          where v.person_id = ${q.personId}::uuid)
+        select ${ROLL_CALL_VOTE_COLUMNS}
+        from votes mv
+        join roll_calls rc on rc.id = mv.roll_call_id
+        join (${shownBodiesSql(q)}) on shown.body_id = rc.body_id
+        join measures m on m.id = rc.measure_id
+        where ${WITHIN_MEMBERSHIP} and ${readableTitleSql('m')} ${stretchSql(q)}
+        order by rc.vote_date desc, rc.source_key collate "C"
+        limit ${q.limit}`,
+    'objects',
+  );
+  return rows.map(rollCallVoteOf);
+}
+
+/**
+ * The stretch read from the bodies' newest roll calls, at most `limit` rows of each body: the
+ * person's vote is looked up on each roll call until the body's rows are full or
+ * WALK_ROLL_CALLS are read.
+ */
+async function votesByBody(db: Db | Tx, q: VoteStretch): Promise<RollCallVoteRow[]> {
+  // `offset 0` keeps the vote's lookup a step of the walk: joined freely, the planner reads every
+  // vote of the person and sorts them.
+  // index: roll_calls_body, member_votes_person, measures primary key, record_body_members_person
+  const rows = await db.execute<RollCallVoteDbRow>(
+    sql`select page.*
+        from ${shownBodiesSql(q)}
+        cross join lateral (
+          select ${ROLL_CALL_VOTE_COLUMNS}
+          from (select rc.* from roll_calls rc
+                where rc.body_id = shown.body_id and ${WITHIN_MEMBERSHIP} ${stretchSql(q)}
+                order by rc.vote_date desc, rc.source_key collate "C"
+                limit ${WALK_ROLL_CALLS}) rc
+          left join lateral (
+            select v.option, v.vote_basis from member_votes v
+            where v.roll_call_id = rc.id and v.person_id = ${q.personId}::uuid
+            offset 0) mv on true
+          join measures m on m.id = rc.measure_id
+          where mv.option is not null and ${readableTitleSql('m')}
+          order by rc.vote_date desc, rc.source_key collate "C"
+          limit ${q.limit}) page`,
+    'objects',
+  );
+  return rows.map(rollCallVoteOf);
+}
+
+/** Of the bodies, those with more roll calls in the stretch than one walk looks at. */
+async function bodiesPastWalk(db: Db | Tx, q: VoteStretch): Promise<Set<string>> {
+  // index: roll_calls_body, record_body_members_person
+  const rows = await db.execute<{ body_id: string }>(
+    sql`select shown.body_id
+        from ${shownBodiesSql(q)}
+        where exists (select 1 from roll_calls rc
+                      where rc.body_id = shown.body_id and ${WITHIN_MEMBERSHIP} ${stretchSql(q)}
+                      offset ${WALK_ROLL_CALLS} limit 1)`,
+    'objects',
+  );
+  return new Set(rows.map((row) => row.body_id));
+}
+
+/** Whether the person has cast more than FEW_VOTES votes, in any body. */
+async function castsMany(db: Db | Tx, personId: string): Promise<boolean> {
+  // index: member_votes_person
+  const [row] = await db.execute<{ many: boolean }>(
+    sql`select exists (select 1 from member_votes where person_id = ${personId}::uuid
+                       offset ${FEW_VOTES} limit 1) as many`,
+    'objects',
+  );
+  return row?.many === true;
+}
+
+/** The published order: vote date descending, then roll-call key ascending. */
+function byPublishedOrder(a: RollCallVoteRow, b: RollCallVoteRow): number {
+  if (a.voteDate !== b.voteDate) {
+    return a.voteDate < b.voteDate ? 1 : -1;
+  }
+  return a.rollCallKey === b.rollCallKey ? 0 : a.rollCallKey < b.rollCallKey ? -1 : 1;
+}
+
+/**
+ * One stretch of all of a person's votes in the bodies, with or without a label: one row per roll
+ * call whose measure has a readable title, by vote date descending, then roll-call key ascending.
+ * `after` starts behind a place, `from` at it. The cost follows the smaller side: a person with few
+ * votes is read by the votes, one with many by the newest roll calls of each body, and a body whose
+ * newest roll calls do not fill the page by the votes again. At most four statements.
+ */
+export async function personVotesPage(db: Db | Tx, q: VoteStretch): Promise<RollCallVoteRow[]> {
+  if (q.bodyIds.length === 0) {
+    return [];
+  }
+  if (!(await castsMany(db, q.personId))) {
+    return votesByPerson(db, q);
+  }
+  const walked = await votesByBody(db, q);
+  const short = q.bodyIds.filter(
+    (bodyId) => walked.filter((row) => row.bodyId === bodyId).length < q.limit,
+  );
+  const past =
+    short.length === 0 ? new Set<string>() : await bodiesPastWalk(db, { ...q, bodyIds: short });
+  const rows =
+    past.size === 0
+      ? walked
+      : [
+          ...walked.filter((row) => !past.has(row.bodyId)),
+          ...(await votesByPerson(db, { ...q, bodyIds: [...past] })),
+        ];
+  return rows.sort(byPublishedOrder).slice(0, q.limit);
+}
+
+/** The place of a roll call in the list `personVotesPage` reads; null when the list does not hold it. */
+export async function personVotePlace(
+  db: Db | Tx,
+  q: { personId: string; bodyIds: readonly string[]; rollCallKey: string },
+): Promise<VotePlace | null> {
+  if (q.bodyIds.length === 0) {
+    return null;
+  }
+  // index: roll_calls_source_key_key, member_votes primary key, measures primary key
+  const [row] = await db.execute<{ vote_date: Date | string }>(
+    sql`select rc.vote_date
+        from ${shownBodiesSql(q)}
+        join roll_calls rc on rc.body_id = shown.body_id and ${WITHIN_MEMBERSHIP}
+        join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = ${q.personId}::uuid
+        join measures m on m.id = rc.measure_id and ${readableTitleSql('m')}
+        where rc.source_key = ${q.rollCallKey}`,
+    'objects',
+  );
+  return row === undefined ? null : { date: dateText(row.vote_date) ?? '', key: q.rollCallKey };
 }
 
 /** How many roll calls personLabelledVotes lists for the person, each counted once. */
@@ -660,14 +930,7 @@ export async function personLabelledVotes(
   }
   // index: member_votes_person, roll_calls primary key, measure_labels_measure, record_body_members_body_person_key
   const rows = await db.execute<LabelledVoteDbRow>(
-    sql`select mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key, rc.body_id,
-               rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation, rc.fast_track_statute,
-               rc.contest, rc.yes_count, rc.no_count, rc.present_count, rc.not_voting_count,
-               rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
-               rc.source_url as roll_call_url, rc.read_from, rc.source_quote,
-               rc.measure_version_id as voted_version_id,
-               m.id as measure_id, m.source_key as measure_key, m.slug as measure_slug,
-               m.identifier, m.title, m.source_url as measure_url,
+    sql`select ${ROLL_CALL_VOTE_COLUMNS},
                ml.id as label_id, ml.measure_version_id as label_version_id, ml.issue_id,
                ml.family_id, f.source_key as family_key, f.sort as family_sort, ml.yes_means,
                ml.clean, ml.binding, ml.quote, ml.quote_source, ml.method, ml.status,
@@ -677,34 +940,7 @@ export async function personLabelledVotes(
     'objects',
   );
   return rows.map((row) => ({
-    option: row.option,
-    rollCallId: row.roll_call_id,
-    rollCallKey: row.roll_call_key,
-    bodyId: row.body_id,
-    voteDate: dateText(row.vote_date) ?? '',
-    motionText: row.motion_text,
-    kind: row.kind,
-    yesRelation: row.yes_relation,
-    fastTrackStatute: row.fast_track_statute,
-    contest: row.contest,
-    yesCount: row.yes_count,
-    noCount: row.no_count,
-    presentCount: row.present_count,
-    notVotingCount: row.not_voting_count,
-    partyTallies: row.party_tallies,
-    result: row.result,
-    passed: row.passed,
-    notCountedReason: row.not_counted_reason,
-    rollCallUrl: row.roll_call_url,
-    readFrom: row.read_from,
-    sourceQuote: row.source_quote,
-    votedVersionId: row.voted_version_id,
-    measureId: row.measure_id,
-    measureKey: row.measure_key,
-    measureSlug: row.measure_slug,
-    identifier: row.identifier,
-    title: row.title,
-    measureUrl: row.measure_url,
+    ...rollCallVoteOf(row),
     labelId: row.label_id,
     labelVersionId: row.label_version_id,
     issueId: row.issue_id,

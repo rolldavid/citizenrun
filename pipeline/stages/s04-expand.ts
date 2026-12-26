@@ -17,7 +17,14 @@ import type { BDistrict, BGeometry, BOffice, BOfficePayYear, BResult } from '@ci
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
-import { loadPrecinctRollout, loadSpecialElections } from '../lib/data-files.ts';
+import {
+  boundaryStateFips,
+  boundaryUnitGeoid,
+  loadBoundarySources,
+  loadPrecinctRollout,
+  loadSpecialElections,
+  loadWholeUnitDistricts,
+} from '../lib/data-files.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -864,6 +871,55 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         : null;
 
       const rules = deps.rulesFor(state);
+      const stateFips = stateDistrict.source_key.slice('tiger:state:'.length);
+      const [boundarySources, wholeUnitRows] = await Promise.all([
+        loadBoundarySources(),
+        loadWholeUnitDistricts(),
+      ]);
+      const wardOfficeTypes = new Map<string, Set<string>>();
+      const wholeUnitVoters = new Set<string>();
+      const addAllowedTypes = (unitGeoid: string, types: readonly string[]) => {
+        const set = wardOfficeTypes.get(unitGeoid) ?? new Set<string>();
+        for (const t of types) set.add(t);
+        wardOfficeTypes.set(unitGeoid, set);
+      };
+      for (const entry of boundarySources) {
+        if (boundaryStateFips(entry) !== stateFips) continue;
+        const unitGeoid = boundaryUnitGeoid(entry);
+        const targetGeoids =
+          unitGeoid !== null
+            ? [unitGeoid]
+            : entry.unit_map !== undefined
+              ? Object.values(entry.unit_map)
+              : entry.format === 'tiger_cousub' || entry.state_fips !== undefined
+                ? units
+                    .map((u) => (u.kind === 'county' ? u.countyGeoid : u.placeGeoid))
+                    .filter(
+                      (g): g is string => g !== null && !(entry.exclude_geoids ?? []).includes(g),
+                    )
+                : [];
+        if (entry.office_types !== undefined) {
+          for (const geoid of targetGeoids) {
+            addAllowedTypes(geoid, entry.office_types);
+          }
+        }
+        if (entry.voters === 'whole_unit' && entry.office_types !== undefined) {
+          for (const geoid of targetGeoids) {
+            for (const officeType of entry.office_types) {
+              wholeUnitVoters.add(`${geoid}|${officeType}`);
+            }
+          }
+        }
+      }
+      for (const row of wholeUnitRows) {
+        if (row.state !== state) continue;
+        if (row.unit_geoid !== undefined) {
+          wholeUnitVoters.add(`${row.unit_geoid}|${row.office_type}`);
+        }
+        if (row.jurisdiction_key !== undefined) {
+          wholeUnitVoters.add(`${row.jurisdiction_key}|${row.office_type}`);
+        }
+      }
       const output = await expandState({
         template,
         units,
@@ -871,7 +927,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         today: ctx.today,
         now: ctx.now,
         state,
-        stateFips: stateDistrict.source_key.slice('tiger:state:'.length),
+        stateFips,
         stateName: stateJurisdiction.name,
         districts,
         geometry: new Map(geometryRows.map((row) => [row.source_key, row])),
@@ -889,6 +945,8 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         pay,
         vtd,
         rollout,
+        ...(wardOfficeTypes.size > 0 ? { wardOfficeTypes } : {}),
+        ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
       }).catch((error: unknown) => {
         if (error instanceof EligibilityTooLongError) {
           return error;

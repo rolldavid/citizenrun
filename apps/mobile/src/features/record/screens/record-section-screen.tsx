@@ -19,6 +19,7 @@ import { reportControl } from '@/ui/present/present-report-sheet';
 import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
 import { space } from '@/ui/tokens';
 
+import { AllVotesBlock } from '../components/all-votes-block';
 import { QuoteHistorySheet } from '../components/quote-history-sheet';
 import { BodyDepth, DocumentsBlock, ExecutiveBlock } from '../components/record-depth';
 import { RecordLens } from '../components/record-lens';
@@ -61,7 +62,7 @@ function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void 
 /**
  * The section with its answer: every line as the server sent it, in its order. Under each body
  * stand its attendance and its committee seats; an office that takes executive actions has them as
- * a group of their own, and so do the filed documents; the lens keeps only the viewer's topics.
+ * a group of their own, and so do the filed documents and the newest of all their votes; the lens keeps only the viewer's topics.
  * While the answer is stale, every control that writes is shown and cannot be used. The history
  * sheet, the reply editor and the report sheet are each drawn once, and one of them is open at a
  * time.
@@ -145,6 +146,16 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
         documents={
           documents === null || documents.props === null ? null : (
             <DocumentsBlock {...documents.props} />
+          )
+        }
+        votes={
+          data.votes === null ? null : (
+            <AllVotesBlock
+              votes={data.votes}
+              report={data.report}
+              offline={stale}
+              onOpenLink={data.onOpenLink}
+            />
           )
         }
       />

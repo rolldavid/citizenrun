@@ -60,6 +60,7 @@ import {
   MeasureScreenView,
   PersonRecordScreenView,
   RecordActionsScreenView,
+  RecordVotesScreenView,
   RecordIssueScreenView,
   RecordSectionScreenView,
 } from '@/features/record';
@@ -67,6 +68,7 @@ import {
   measureFixtures,
   personRecordFixtures,
   recordActionsFixtures,
+  recordVotesFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
 } from '@/features/record/fixtures';
@@ -652,6 +654,11 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   }),
   // A person's executive actions: a pushed page, no navigation item lit.
   'c-slug-record-actions': defineScreen(RecordActionsScreenView, recordActionsFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // All of a person's votes: a pushed page, no navigation item lit.
+  'c-slug-record-votes': defineScreen(RecordVotesScreenView, recordVotesFixtures, {
     mode: 'app',
     active: null,
   }),

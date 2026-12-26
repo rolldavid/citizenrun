@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "89561ea6-8aae-4faa-a63c-95df2c884e3b",
+  "prevIds": [
+    "4740058a-9cc9-47b8-9e50-f07505aae889"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "data_bundles",
+        "published_at"
+      ],
+      "writes": [
+        "s|col|public.data_bundles.published_at",
+        "n|col|public.data_bundles.published_at",
+        "e|col|public.data_bundles.published_at"
+      ],
+      "reads": [
+        "n|tbl|public.data_bundles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "data_bundles",
+        "load_started_at"
+      ],
+      "writes": [
+        "s|col|public.data_bundles.load_started_at",
+        "n|col|public.data_bundles.load_started_at",
+        "e|col|public.data_bundles.load_started_at"
+      ],
+      "reads": [
+        "n|tbl|public.data_bundles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "data_bundles",
+        "lanes"
+      ],
+      "writes": [
+        "s|col|public.data_bundles.lanes",
+        "n|col|public.data_bundles.lanes",
+        "e|col|public.data_bundles.lanes"
+      ],
+      "reads": [
+        "n|tbl|public.data_bundles",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_bundles",
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_bundles",
+        "name": "load_started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_bundles",
+        "name": "lanes",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

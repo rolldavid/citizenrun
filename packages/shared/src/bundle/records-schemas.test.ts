@@ -503,9 +503,14 @@ describe('key sets equal the columns', () => {
         'checked_at',
         'read_from',
         'source_quote',
+        'vote_basis',
       ],
     ],
-    ['member_votes', BMemberVoteSchema, ['source_key', 'roll_call_key', 'person_key', 'option']],
+    [
+      'member_votes',
+      BMemberVoteSchema,
+      ['source_key', 'roll_call_key', 'person_key', 'option', 'vote_basis'],
+    ],
     [
       'record_body_members',
       BRecordBodyMemberSchema,
@@ -990,6 +995,17 @@ describe('the minutes source of a roll call', () => {
     expect(ROLL_CALL_SOURCE_REVISION).toBe(27);
     expect(ROLL_CALL_SOURCE_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     expect(BUNDLE_SCHEMA_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
+  });
+
+  it('distinguishes named roll-call votes from tally-derived votes on strict schemas', () => {
+    for (const basis of ['named', 'tally_derived'] as const) {
+      expect(messages(BRollCallSchema, { ...ROLL, vote_basis: basis })).toEqual([]);
+      expect(messages(BMemberVoteSchema, { ...MEMBER_VOTE, vote_basis: basis })).toEqual([]);
+    }
+    expect(BRollCallSchema.safeParse({ ...ROLL, vote_basis: 'inferred' }).success).toBe(false);
+    expect(BMemberVoteSchema.safeParse({ ...MEMBER_VOTE, vote_basis: 'voice' }).success).toBe(
+      false,
+    );
   });
 });
 

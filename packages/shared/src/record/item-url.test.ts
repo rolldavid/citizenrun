@@ -391,6 +391,22 @@ describe('the record targets', () => {
     expect(parseItemUrl(`${ORIGIN}/committees/C99999901?topic=not-an-issue`, ORIGIN)).toBeNull();
   });
 
+  it('a vote with no topic links to the page of all votes, and back', () => {
+    const vote = { ...PERSON, targetType: 'member_vote', targetKey: VOTE_KEY } as const;
+    const path = itemUrl({ ...vote, issueId: null });
+    expect(path).toBe(`/c/${PERSON.personSlug}/record/votes?vote=${encodeURIComponent(ROLL_CALL)}`);
+    const parsed = parseItemUrl(`${ORIGIN}${path}`, ORIGIN);
+    expect(parsed).toEqual({
+      ...parseItemUrl(`${ORIGIN}${itemUrl({ ...vote, issueId: ISSUE })}`, ORIGIN),
+      issueId: null,
+    });
+    // No other target stands on that page.
+    expect(
+      parseItemUrl(`${ORIGIN}/c/fixture-person-1/record/votes?topicLine=1`, ORIGIN),
+    ).toBeNull();
+    expect(parseItemUrl(`${ORIGIN}/c/fixture-person-1/record/votes`, ORIGIN)).toBeNull();
+  });
+
   it('a needed null slug, issue id, measure slug or committee id throws RangeError', () => {
     expect(() =>
       itemUrl({

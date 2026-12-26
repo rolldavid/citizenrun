@@ -1,4 +1,4 @@
-import { personTakenDown } from '@citizenrun/db';
+import { personTakenDown, readableTitleSql, recordedVoteSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -9,7 +9,8 @@ import { NOTIFY_BATCH_SIZE } from './batching.ts';
 // inserted. The one reader of the record tables on the notification path (INV-85): its statement
 // opens with the `alert-new-vote` marker and reads no money table. A held member vote, a held or
 // withdrawn label of the measure, a body shown `off` or a scope whose lists are off sends nothing
-// (L-record-hold, L-record-visibility).
+// (L-record-hold, L-record-visibility). Nor does a vote on a measure with no readable title, which no
+// list shows (D-1137).
 
 /** The marker the record statements of the vote alert open with. */
 export const ALERT_NEW_VOTE_MARKER = '/* alert-new-vote */';
@@ -67,7 +68,8 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 /**
  * The offices of the event's roll calls: for each roll call id in `stats.new_roll_calls[bodyKey]`
  * of the bundle, each current holder (`officeholders.until` null) of an office the body covers
- * (the office rule of T-record_bodies) who has a member vote on it. One statement.
+ * (the office rule of T-record_bodies) who has a member vote on it. A vote worked out from the result
+ * is on no issue (D-1138). One statement.
  */
 export async function readVoteOffices(
   db: Db | Tx,
@@ -88,13 +90,14 @@ export async function readVoteOffices(
         select o.id as office_id, mv.person_id, rc.id as roll_call_id,
                rc.vote_date::text as vote_date,
                (select array_agg(distinct l.issue_id) from measure_labels l
-                where l.measure_id = rc.measure_id and l.status in ('tagged', 'audited')) as issue_ids
+                where l.measure_id = rc.measure_id and l.status in ('tagged', 'audited')
+                  and ${recordedVoteSql('mv', 'rc')}) as issue_ids
         from ids
         join roll_calls rc on rc.id = ids.id
         join record_bodies b on b.id = rc.body_id and b.source_key = ${input.bodyKey}
                             and b.stage <> 'off' and b.retired_at is null
         join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
-        join measures m on m.id = rc.measure_id
+        join measures m on m.id = rc.measure_id and ${readableTitleSql('m')}
         join member_votes mv on mv.roll_call_id = rc.id
         join people p on p.id = mv.person_id
         join officeholders oh on oh.person_id = mv.person_id and oh.until is null

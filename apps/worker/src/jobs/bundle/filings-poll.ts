@@ -14,7 +14,10 @@ export const FILINGS_POINTER_KEY = 'bundles/index/filings.json';
 const INDEX_FILE_MAX_BYTES = 65_536; // as J-bundle.poll's index files
 const FILINGS_VERSION = /^\d{8}T\d{6}Z-filings$/;
 
-type Pointer = { kind: 'none' } | { kind: 'invalid' } | { kind: 'filings'; version: string };
+type Pointer =
+  | { kind: 'none' }
+  | { kind: 'invalid' }
+  | { kind: 'filings'; version: string; publishedAt: string };
 
 function invalidIndexFile(ctx: JobContext): Pointer {
   // The key only: the file's bytes are never logged.
@@ -55,11 +58,18 @@ async function readPointer(ctx: JobContext): Promise<Pointer> {
     ctx.log.warn('bundle.pointer_invalid', { objectKey: FILINGS_POINTER_KEY });
     return { kind: 'invalid' };
   }
-  return { kind: 'filings', version: pointer.data.version };
+  return {
+    kind: 'filings',
+    version: pointer.data.version,
+    publishedAt: pointer.data.published_at,
+  };
 }
 
 /** Inserts the `loading` row and sends its load when `version` is newer than every real filings bundle. */
-async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
+async function startNewer(
+  ctx: JobContext,
+  { version, publishedAt }: { version: string; publishedAt: string },
+): Promise<boolean> {
   // index: data_bundles_version_key. A sample- version sorts above every real one (D-458).
   const [newest] = await ctx.db.execute<{ v: string | null }>(
     sql`select max(version) as v from data_bundles
@@ -72,7 +82,7 @@ async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
     return false;
   }
   const bundleId = await ctx.db.transaction(async (tx) => {
-    const id = await insertLoadingBundle(tx, { version, kind: 'filings' });
+    const id = await insertLoadingBundle(tx, { version, kind: 'filings', publishedAt });
     if (id !== null) {
       await ctx.enqueue(
         'bundle.load',
@@ -95,7 +105,7 @@ export const filingsPoll: JobDefinition<'filings.poll'> = {
       ctx.log.info('filings.poll.done', { pointer: pointer.kind });
       return;
     }
-    const started = await startNewer(ctx, pointer.version);
+    const started = await startNewer(ctx, pointer);
     if (started) {
       ctx.log.info('filings.poll.done', { pointer: 'new', version: pointer.version });
     } else {

@@ -25,6 +25,8 @@ import { RecordIssueScreenView } from '@/features/record/screens/record-issue-sc
 import { recordIssueDirected } from '@/features/record/view-models/record-issue.fixtures';
 import { RecordActionsScreenView } from '@/features/record/screens/record-actions-screen';
 import { recordActionsReady } from '@/features/record/view-models/record-actions.fixtures';
+import { RecordVotesScreenView } from '@/features/record/screens/record-votes-screen';
+import { recordVotesReady } from '@/features/record/view-models/record-votes.fixtures';
 import { HowWeCountScreenView } from '@/features/method/screens/how-we-count-screen';
 import { howWeCountFull } from '@/features/method/view-models/how-we-count.fixtures';
 import { CreateScreenView } from '@/features/post/screens/create-screen';
@@ -114,6 +116,10 @@ vi.mock('@/features/record/components/record-actions-page', async () => {
   await fetching.arrive('actions');
   return { RecordActionsPage: StandIn };
 });
+vi.mock('@/features/record/components/record-votes-page', async () => {
+  await fetching.arrive('all-votes');
+  return { RecordVotesPage: StandIn };
+});
 vi.mock('@/features/method/components/method-page', async () => {
   await fetching.arrive('method');
   return { MethodPage: StandIn };
@@ -187,6 +193,11 @@ const SCREENS: readonly { name: string; draw: () => ReactElement; retry: string 
     name: 'actions',
     draw: () => <RecordActionsScreenView vm={recordActionsReady} />,
     retry: 'actions.retry',
+  },
+  {
+    name: 'all-votes',
+    draw: () => <RecordVotesScreenView vm={recordVotesReady} />,
+    retry: 'votes.retry',
   },
   {
     name: 'method',

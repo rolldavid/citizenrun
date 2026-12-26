@@ -517,5 +517,66 @@ describe('placement of the measured local contests', () => {
     expect(miPlace('Pontiac City Clerk')).toMatchObject({
       key: 'MI|census:166700|city-officer|all',
     });
+
+    const inUnits = units([
+      {
+        key: 'census:163419',
+        kind: 'county',
+        name: 'Adams County',
+        county_geoids: ['18001'],
+        active: true,
+      },
+    ]);
+    expect(
+      placeGroup(
+        group({
+          source: 'medsl',
+          office_text: 'ADAMS COUNTY COMMISSIONER',
+          district_text: '01',
+          jurisdiction_text: 'ADAMS',
+          county_fips: '18001',
+        }),
+        RULES,
+        inUnits,
+        'IN',
+      ),
+    ).toMatchObject({
+      key: 'IN|census:163419|county-executive|all',
+      label: null,
+    });
+
+    const nyUnits = units([
+      {
+        key: 'census:186680',
+        kind: 'township',
+        name: 'Adams town',
+        county_geoids: ['36045'],
+        active: true,
+      },
+    ]);
+    const nyJusticeRules = RULES.filter(
+      (r) => r.state === 'NY' && r.source === 'medsl' && r.title === 'Town Justice',
+    );
+    expect(nyJusticeRules).toHaveLength(2);
+    for (const rule of nyJusticeRules) {
+      expect(rule.office_type_id).toBe('trial-judge');
+      expect(rule.match_title).toBeUndefined();
+    }
+    expect(
+      placeGroup(
+        group({
+          source: 'medsl',
+          office_text: 'ADAMS TOWN JUSTICE',
+          district_text: null,
+          jurisdiction_text: 'JEFFERSON',
+          county_fips: '36045',
+        }),
+        RULES,
+        nyUnits,
+        'NY',
+      ),
+    ).toMatchObject({
+      key: 'NY|census:186680|trial-judge|all',
+    });
   });
 });

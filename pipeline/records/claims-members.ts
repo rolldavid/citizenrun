@@ -11,6 +11,7 @@ import { bodyMemberKey } from '@citizenrun/shared/record';
 import { byteOrder, maxDate, minDate } from './claims.ts';
 
 type MemberVoteRow = BMemberVote;
+type VoteBasis = NonNullable<MemberVoteRow['vote_basis']>;
 type MemberRow = BRecordBodyMember;
 
 export type ServiceWindow = {
@@ -26,12 +27,16 @@ export type MembersInput = {
     readonly key: string;
     readonly date: string;
     readonly hasMemberVotes: boolean;
+    /** `tally_derived` for a roll call worked out from its result; absent reads as named (D-1138). */
+    readonly voteBasis?: VoteBasis | undefined;
   }[];
   /** Linked rows of known people. */
   readonly votes: readonly {
     readonly rollCallKey: string;
     readonly personKey: string;
     readonly option: MemberVoteRow['option'];
+    /** The vote's own basis; absent reads as its roll call's. */
+    readonly voteBasis?: VoteBasis | undefined;
   }[];
   /** Adapter service dates (states, PC12B-39) or serviceFromVotes (Congress). */
   readonly service: readonly ServiceWindow[];
@@ -49,8 +54,20 @@ export type BodyMembersResult = {
   };
 };
 
-/** The options that are a recorded vote cast (the summary's T). */
+/** The options that are a vote cast (the summary's T). */
 const CAST: ReadonlySet<MemberVoteRow['option']> = new Set(['yes', 'no', 'present', 'abstain']);
+
+/**
+ * Whether a vote counts in `votes_cast`: a yes, no, present or abstain the record prints by name. A
+ * vote worked out from the result is linked and never a recorded vote cast (D-1138).
+ */
+export function isRecordedCast(
+  option: MemberVoteRow['option'],
+  voteBasis: VoteBasis | undefined,
+  rollCallBasis: VoteBasis | undefined,
+): boolean {
+  return CAST.has(option) && (voteBasis ?? rollCallBasis ?? 'named') === 'named';
+}
 
 /** First and last roll call with a linked row, per person, for a source with no service dates (Voteview). */
 export function serviceFromVotes(
@@ -92,13 +109,13 @@ export function buildBodyMembers(i: MembersInput): MemberRow[] {
 export function buildBodyMembersCounted(i: MembersInput): BodyMembersResult {
   const inWindow = i.chamberRollCalls.filter((rollCall) => rollCall.date >= i.body.windowFrom);
   const dateOf = new Map(inWindow.map((rollCall) => [rollCall.key, rollCall.date] as const));
-  const rowsOf = new Map<string, Map<string, MemberVoteRow['option']>>();
+  const rowsOf = new Map<string, Map<string, MembersInput['votes'][number]>>();
   for (const vote of i.votes) {
     if (!dateOf.has(vote.rollCallKey)) {
       continue;
     }
-    const rows = rowsOf.get(vote.personKey) ?? new Map<string, MemberVoteRow['option']>();
-    rows.set(vote.rollCallKey, vote.option);
+    const rows = rowsOf.get(vote.personKey) ?? new Map<string, MembersInput['votes'][number]>();
+    rows.set(vote.rollCallKey, vote);
     rowsOf.set(vote.personKey, rows);
   }
   const serviceOf = new Map(i.service.map((window) => [window.personKey, window] as const));
@@ -137,12 +154,12 @@ export function buildBodyMembersCounted(i: MembersInput): BodyMembersResult {
     let linked = 0;
     let cast = 0;
     for (const rollCall of served) {
-      const option = rows.get(rollCall.key);
-      if (option === undefined) {
+      const vote = rows.get(rollCall.key);
+      if (vote === undefined) {
         continue;
       }
       linked += 1;
-      if (CAST.has(option)) {
+      if (isRecordedCast(vote.option, vote.voteBasis, rollCall.voteBasis)) {
         cast += 1;
       }
     }

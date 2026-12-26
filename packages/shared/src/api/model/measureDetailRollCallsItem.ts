@@ -7,6 +7,7 @@ import type { MeasureDetailRollCallsItemPartyTalliesItem } from './measureDetail
 import type { MeasureDetailRollCallsItemPlainWords } from './measureDetailRollCallsItemPlainWords.ts';
 import type { MeasureDetailRollCallsItemReadFrom } from './measureDetailRollCallsItemReadFrom.ts';
 import type { MeasureDetailRollCallsItemTallies } from './measureDetailRollCallsItemTallies.ts';
+import type { MeasureDetailRollCallsItemTallyBasis } from './measureDetailRollCallsItemTallyBasis.ts';
 import type { NotCountedReason } from './notCountedReason.ts';
 import type { RollCallKind } from './rollCallKind.ts';
 
@@ -17,6 +18,7 @@ export type MeasureDetailRollCallsItem = {
   kind: RollCallKind;
   plainWords: MeasureDetailRollCallsItemPlainWords;
   contest: Contest;
+  tallyBasis: MeasureDetailRollCallsItemTallyBasis;
   tallies: MeasureDetailRollCallsItemTallies;
   /** @nullable */
   partyTallies: MeasureDetailRollCallsItemPartyTalliesItem[] | null;
