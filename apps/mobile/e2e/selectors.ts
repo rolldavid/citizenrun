@@ -148,6 +148,8 @@ export const SELECTORS = {
     keep: 'post.keep',
     // The post page, and its dialog form at expanded.
     card: 'post.card',
+    // The author's line of the card, which opens their profile.
+    cardHeader: derived<'header'>('post.card', () => 'post.card-header'),
     // The whole content of the post page.
     content: 'post.content',
     // The author row of the post page's side pane at expanded; its line under the name holds the age.
