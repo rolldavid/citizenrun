@@ -13,7 +13,7 @@ export type OfficeDetailPowersItem = {
   quote: string | null;
   /** @nullable */
   sourceUrl: string | null;
-  sourceWithheld?: true;
+  sourceWithheld: boolean;
   confidence: OfficeDetailPowersItemConfidence;
   /** @nullable */
   checkedAt: string | null;

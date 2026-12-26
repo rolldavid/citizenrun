@@ -1301,6 +1301,7 @@ describe('buildOfficeDetail rank inputs', () => {
     relevance: 3,
     quote,
     sourceUrl: null,
+    sourceWithheld: false,
     confidence,
     checkedAt: null,
     issueIds,

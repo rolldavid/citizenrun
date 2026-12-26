@@ -1377,8 +1377,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       relevance: Relevance,
       quote: nullableText,
       sourceUrl: nullableText,
-      /** The page is known and its address kept back; left out otherwise. */
-      sourceWithheld: z.literal(true).optional(),
+      /** The page is known and its address kept back. */
+      sourceWithheld: z.boolean(),
       confidence: ConfidenceSchema,
       checkedAt: InstantSchema.nullable(),
       issueIds: z.array(z.string()),

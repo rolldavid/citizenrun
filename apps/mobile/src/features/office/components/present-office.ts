@@ -1705,7 +1705,7 @@ export function presentControls(
         quote: power.quote,
         checkedAt: power.checkedAt,
         confidence: power.confidence,
-        sourceWithheld: power.sourceWithheld === true,
+        sourceWithheld: power.sourceWithheld,
       },
       t,
       ctx,

@@ -509,18 +509,18 @@ describe('what it controls, and the budget', () => {
     }
     const publisherOf = (
       confidence: 'high' | 'low',
-      withheld: { sourceWithheld?: true } = {},
+      sourceWithheld = false,
     ): string | undefined => {
       const page = pageActions();
       const office = officeWith({
-        powers: [{ ...first, sourceUrl: null, confidence, ...withheld }],
+        powers: [{ ...first, sourceUrl: null, confidence, sourceWithheld }],
       });
       presentControls(office, READY.issues, t, ctx, page)[0]?.onPress();
       return vi.mocked(page.openProof).mock.calls[0]?.[0].sources[0]?.publisher;
     };
     // The answer says which it is, however sure the power is.
     for (const confidence of ['high', 'low'] as const) {
-      expect(publisherOf(confidence, { sourceWithheld: true }), confidence).toBe(
+      expect(publisherOf(confidence, true), confidence).toBe(
         'Address not shown because it holds personal details',
       );
       expect(publisherOf(confidence), confidence).toBe('A default value with no source yet');

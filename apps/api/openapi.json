@@ -11659,10 +11659,7 @@
                   ]
                 },
                 "sourceWithheld": {
-                  "type": "boolean",
-                  "enum": [
-                    true
-                  ]
+                  "type": "boolean"
                 },
                 "confidence": {
                   "type": "string",
@@ -11693,6 +11690,7 @@
                 "relevance",
                 "quote",
                 "sourceUrl",
+                "sourceWithheld",
                 "confidence",
                 "checkedAt",
                 "issueIds"

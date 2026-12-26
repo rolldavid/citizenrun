@@ -194,7 +194,7 @@ function populationSourceOf(stored: unknown, ctx: CivicReadContext): string | nu
 
 async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['powers']> {
   // index: office_powers_pkey (office prefix), powers_pkey, issue_powers_power
-  const rows = await db.execute<OfficeDetail['powers'][number]>(
+  const rows = await db.execute<Omit<OfficeDetail['powers'][number], 'sourceWithheld'>>(
     sql`select op.power_id as "powerId",
                p.name,
                p.description,
@@ -213,7 +213,10 @@ async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['power
         order by op.relevance desc, p.name`,
     'objects',
   );
-  return rows.map((row) => ({ ...row, ...addressOf(row.sourceUrl) }));
+  return rows.map((row) => {
+    const { sourceUrl, sourceWithheld = false } = addressOf(row.sourceUrl);
+    return { ...row, sourceUrl, sourceWithheld };
+  });
 }
 
 async function readIssueRelevance(
