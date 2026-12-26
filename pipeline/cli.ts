@@ -16,7 +16,7 @@ import { createAiClient } from '@citizenrun/ai';
 import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
 import { BJurisdictionSchema, SafeUrlSchema, createLogger } from '@citizenrun/shared';
-import type { LogLevel, Logger } from '@citizenrun/shared';
+import type { LogLevel, Logger, StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
 import {
