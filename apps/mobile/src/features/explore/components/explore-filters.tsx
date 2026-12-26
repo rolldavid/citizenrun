@@ -33,6 +33,7 @@ import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
 import type { ExploreFilters as Filters, ExploreReadyData } from '../view-models/explore.types';
 
 import { ExploreControlButton } from './explore-control-button';
+import { useExploreMapParts } from './explore-map-loader';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { presentApplyLabel, presentFilterButtonLabel, presentKind } from './present-explore';
 import type { ExploreScope } from './present-explore';
@@ -472,7 +473,9 @@ export function ExploreFilters({
   const { t, locale } = useExploreT();
   const anchor = useRef<ViewInstance>(null);
   const { filters, filtersOpen, activeFilterCount } = data;
-  const levelOnMap = levelIsOnMap(data, useBreakpoint().breakpoint);
+  const onMap = levelIsOnMap(data, useBreakpoint().breakpoint);
+  // The buttons come with the map's code, which can still be on its way or fail to arrive.
+  const levelOnMap = useExploreMapParts(onMap) !== null && onMap;
   const compact = useKeptForm(filtersOpen);
   /** What the sheet's controls show until the foot's button applies it. */
   const [pending, setPending] = useState<Filters>(filters);

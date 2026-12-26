@@ -26,7 +26,7 @@ import type { LayoutChangeEvent, NativeSyntheticEvent, ViewProps } from 'react-n
 import { PlatformError } from '@/platform/shared';
 
 import { cameraForBounds, isJump } from './camera-ops';
-import { forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
+import { changesView, forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
 import type { PinnedTransitions } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import type {
@@ -226,8 +226,8 @@ function quietly(call: () => unknown): void {
 
 /**
  * Rendered features of the given layers, one query per id in the order given, so the joined list is topmost
- * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. Any failure
- * gives no features.
+ * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. null after
+ * any failure.
  */
 async function queryLayers(
   view: MapRef,
@@ -236,7 +236,7 @@ async function queryLayers(
   at: ScreenPoint | 'center' | 'viewport',
   layerIds: readonly string[],
   radius: number,
-): Promise<MapFeature[]> {
+): Promise<MapFeature[] | null> {
   const specs = new Map(forPhones(layers).map((spec) => [spec.id, spec]));
   const found: MapFeature[] = [];
   try {
@@ -263,7 +263,7 @@ async function queryLayers(
       for (const feature of features) found.push(toFeature(feature, spec));
     }
   } catch {
-    return [];
+    return null;
   }
   return found;
 }
@@ -387,7 +387,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       },
       async queryRenderedFeatures(at, layerIds, radius = 0) {
         const view = mapRef.current;
-        if (view === null) return [];
+        if (view === null) return null;
         return queryLayers(view, live.current.size, live.current.layers, at, layerIds, radius);
       },
       flyTo(target, opts) {
@@ -477,12 +477,12 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     const lngLat = lngLatOf(event.nativeEvent.lngLat);
     const view = mapRef.current;
     const layerIds = live.current.interactiveLayerIds;
-    const features: Promise<readonly MapFeature[]> =
+    const features: Promise<readonly MapFeature[] | null> =
       view === null || layerIds.length === 0
         ? Promise.resolve([])
         : queryLayers(view, live.current.size, live.current.layers, point, layerIds, 0);
     void features.then((found) => {
-      live.current.onPress?.({ point, lngLat, features: found });
+      live.current.onPress?.({ point, lngLat, features: found ?? [] });
     });
   };
 
@@ -512,8 +512,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       current.onSettled?.();
     }, SETTLE_MS);
   };
+  const drawnLayers = useRef(layers);
   useEffect(() => {
-    live.current.unsettled = true;
+    if (changesView(drawnLayers.current, layers)) live.current.unsettled = true;
+    drawnLayers.current = layers;
   }, [layers]);
   useEffect(() => stopSettling, []);
 
@@ -620,6 +622,7 @@ export const map: MapModule = {
   Surface,
   Marker,
   hoverSupported: false,
+  knowsEmptyViews: false,
   keyboardSupported: false,
   ownAttribution: true,
   preload: () => Promise.resolve(),

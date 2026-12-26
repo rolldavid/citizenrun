@@ -75,7 +75,7 @@ import { mapLevelTokens } from './level-tokens';
 import { useLevelPhrases } from './level-words';
 import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
-import { matchCountOf } from './match-count';
+import { matchCountOf, matchLevelsOf } from './match-count';
 import {
   PLACE_KINDS,
   buildNeighbourRing,
@@ -140,6 +140,8 @@ const TOP_LEFT: ViewStyle = { flexShrink: 1, alignItems: 'flex-start', gap: spac
 // No wider than the row, so on a narrow map the level switch gives up the room at its cells' sides
 // instead of running past the map's edge.
 const SWITCH_BOX: ViewStyle = { maxWidth: '100%' };
+// With the words under the icons the levels need the map's whole width: the right group wraps under them.
+const WHOLE_ROW: ViewStyle = { width: '100%' };
 const TOP_RIGHT: ViewStyle = {
   flexShrink: 0,
   marginLeft: 'auto',
@@ -210,7 +212,11 @@ function stringOf(feature: MapFeature, key: string): string | null {
  * MAP-hover: what the tooltip names. A pin or a bubble under the pointer wins over a name, and a
  * name over the district it stands in. Counts are the offices that pass the filters.
  */
-function hoverTargetOf(hit: MapHit, context: PinContext): HoverTarget | null {
+function hoverTargetOf(
+  hit: MapHit,
+  context: PinContext,
+  levelsOf: (properties: MapFeature['properties']) => readonly MapLevel[],
+): HoverTarget | null {
   for (const feature of hit.features) {
     if (feature.layerId === BUBBLE_HIT_LAYER) {
       const count = context.matchOf(feature.properties) ?? numberOf(feature, 'count');
@@ -218,14 +224,18 @@ function hoverTargetOf(hit: MapHit, context: PinContext): HoverTarget | null {
     }
     if (feature.layerId === PIN_HIT_LAYER) {
       const count = context.matchOf(feature.properties) ?? numberOf(feature, 'count');
-      return count === null
-        ? null
-        : {
-            kind: 'place',
-            title: stringOf(feature, 'title'),
-            count,
-            level: pinLevelOf(feature.properties, context.officeTypes, context.pins),
-          };
+      if (count === null) return null;
+      // Offices of several levels have no one level to name.
+      const [first, ...others] = levelsOf(feature.properties);
+      return {
+        kind: 'place',
+        title: stringOf(feature, 'title'),
+        count,
+        level:
+          others.length > 0
+            ? null
+            : (first ?? pinLevelOf(feature.properties, context.officeTypes, context.pins)),
+      };
     }
   }
   // Only a name that a press would open: the name of a place with no government says nothing more.
@@ -306,6 +316,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const seen = useRef(level);
   // How many camera moves have ended: a view read before a move ended is not put over that move's.
   const moves = useRef(0);
+  // How often the view has changed under what was read of it: an answer from before a change is not used.
+  const views = useRef(0);
   // MAP-states: the view-model hears of every mount, once.
   const announced = useRef(false);
 
@@ -521,7 +533,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     const inView = isLabelLayer(feature.layerId)
       ? []
       : await handle.queryRenderedFeatures('viewport', [layer]);
-    ring.current = buildNeighbourRing(feature, inView, next.kind);
+    ring.current = buildNeighbourRing(feature, inView ?? [], next.kind);
   };
 
   const press = (hit: MapHit, cause: SelectionCause): void => {
@@ -555,6 +567,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     const handle = surface.current;
     if (handle === null || size === null) return;
     const features = await handle.queryRenderedFeatures('center', interactive);
+    // A map that could not be read has not been pressed on nothing.
+    if (features === null) return;
     const view = await handle.getCamera();
     press(
       { point: { x: size.width / 2, y: size.height / 2 }, lngLat: view.center, features },
@@ -575,7 +589,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
     hovered.current = next;
     syncFeatureStates(false);
-    const target = hit === null ? null : hoverTargetOf(hit, pinContext);
+    const target =
+      hit === null
+        ? null
+        : hoverTargetOf(hit, pinContext, (properties) =>
+            matchLevelsOf(properties, filter, meta.filterKeys, today),
+          );
     core.hover(target, hit !== null && target !== null ? hit.point : null);
   };
 
@@ -628,7 +647,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     else firstOpen.flightStarted(start);
   };
 
+  /** What was read of the view no longer stands for it. */
+  const forgetView = (): void => {
+    views.current += 1;
+    setEmptyFor(null);
+  };
+
   const onStatus = (next: MapStatus): void => {
+    if (next.kind !== 'ready' || next.styleErrors > 0) forgetView();
     switch (next.kind) {
       case 'loading':
         setStatus({ kind: 'loading' });
@@ -664,6 +690,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
+    forgetView();
     // MAP-first-open-sequence: an idle before the flight, or the stale one of the opening camera,
     // is not a viewport.
     if (!firstOpen.idle(next)) return;
@@ -677,17 +704,23 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   /**
    * D-1142: whether the view holds an office of the chosen level: a pin, a bubble, or a district of
    * the level with one. Asked only once every tile of the view is drawn, and never where one failed
-   * to load: the map says "none" of what it has seen whole.
+   * to load or a failure is not known: the map says "none" of what it has seen whole.
    */
   const onSettled = async (): Promise<void> => {
     const handle = surface.current;
+    if (!map.knowsEmptyViews) return;
     if (level === null || handle === null || isOffline || !match.active) return;
     if (status.kind !== 'ready' || status.styleErrors > 0) return;
+    const view = views.current;
     const found = await handle.queryRenderedFeatures('viewport', [
       ...HIT_LAYERS,
       ...fillLayersOf(level),
     ]);
-    if (surface.current !== handle) return;
+    if (surface.current !== handle || views.current !== view) return;
+    if (found === null) {
+      forgetView();
+      return;
+    }
     const held = found.some(
       ({ properties }) => (matchCountOf(properties, filter, meta.filterKeys, today) ?? 0) > 0,
     );
@@ -1031,9 +1064,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         )}
       </View>
       <View style={TOP_ROW} pointerEvents="box-none">
-        <View style={TOP_LEFT} pointerEvents="box-none">
+        <View style={[TOP_LEFT, wordsBeside ? null : WHOLE_ROW]} pointerEvents="box-none">
           <View
-            style={SWITCH_BOX}
+            style={[SWITCH_BOX, wordsBeside ? null : WHOLE_ROW]}
             onLayout={(event) => {
               setTopRowHeight(event.nativeEvent.layout.height);
             }}

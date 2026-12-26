@@ -100,11 +100,12 @@ const calls: MapFakeCall[] = [];
 const markerOrder: symbol[] = [];
 const markerData = new Map<symbol, MapFakeMarker>();
 const state: {
-  features: readonly MapFeature[];
+  features: readonly MapFeature[] | null;
   camera: MapCamera;
   hover: boolean;
   keyboard: boolean;
   ownAttribution: boolean;
+  emptyViews: boolean;
   lastProps: MapFakeProps | null;
   lastSurfaceProps: MapFakeSurfaceProps | null;
   mounted: MapSurfaceProps | null;
@@ -115,6 +116,7 @@ const state: {
   hover: true,
   keyboard: true,
   ownAttribution: false,
+  emptyViews: true,
   lastProps: null,
   lastSurfaceProps: null,
   mounted: null,
@@ -243,6 +245,9 @@ export const map: MapModule = {
   get ownAttribution(): boolean {
     return state.ownAttribution;
   },
+  get knowsEmptyViews(): boolean {
+    return state.emptyViews;
+  },
   preload: (): Promise<void> => {
     calls.push({ op: 'preload' });
     return Promise.resolve();
@@ -290,8 +295,8 @@ export const mapFake = {
   emitKeyCommand: (command: 'select' | 'clear'): void => {
     state.mounted?.onKeyCommand?.(command);
   },
-  /** The answer of every queryRenderedFeatures call. */
-  scriptFeatures: (features: readonly MapFeature[]): void => {
+  /** The answer of every queryRenderedFeatures call; null: every read fails. */
+  scriptFeatures: (features: readonly MapFeature[] | null): void => {
     state.features = features;
   },
   /** The answer of every getCamera call. */
@@ -299,13 +304,19 @@ export const mapFake = {
     state.camera = camera;
   },
   /**
-   * The module's `hoverSupported`, `keyboardSupported` and `ownAttribution` (true, true and false by
-   * default: the web's values).
+   * The module's `hoverSupported`, `keyboardSupported`, `ownAttribution` and `knowsEmptyViews` (true,
+   * true, false and true by default: the web's values).
    */
-  setSupport: (support: { hover: boolean; keyboard: boolean; ownAttribution?: boolean }): void => {
+  setSupport: (support: {
+    hover: boolean;
+    keyboard: boolean;
+    ownAttribution?: boolean;
+    emptyViews?: boolean;
+  }): void => {
     state.hover = support.hover;
     state.keyboard = support.keyboard;
     state.ownAttribution = support.ownAttribution ?? false;
+    state.emptyViews = support.emptyViews ?? true;
   },
   reset: (): void => {
     calls.length = 0;
@@ -314,6 +325,7 @@ export const mapFake = {
     state.hover = true;
     state.keyboard = true;
     state.ownAttribution = false;
+    state.emptyViews = true;
     state.lastProps = null;
     state.lastSurfaceProps = null;
     state.mounted = null;

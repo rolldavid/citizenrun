@@ -74,7 +74,8 @@ export type HoverTarget =
       level: MapLevel | null;
       own: boolean;
     }
-  | { kind: 'place'; title: string | null; count: number; level: MapLevel }
+  // level: null where its offices are of more than one
+  | { kind: 'place'; title: string | null; count: number; level: MapLevel | null }
   | { kind: 'bubble'; count: number };
 
 export type ControllerInput = {

@@ -18,7 +18,7 @@ import { isJump } from './camera-ops';
 import { applyCameraLimits } from './camera-limits';
 import { hoverChanged, hoverKeyOf } from './hover-change';
 import { keyCommandFor } from './key-commands';
-import { diffLayers, toStyleLayer } from './layer-diff';
+import { changesView, diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import { attachPinchZoom } from './pinch-zoom';
@@ -298,7 +298,28 @@ type Track = {
   hoverKey: string | null;
   /** The tiles that will be asked for again; null before there is a map. */
   tileRetries: TileRetries | null;
+  /** Whether something changed since the view was last reported as settled. */
+  unsettled: boolean;
 };
+
+/** Something else may be in view from the next frame on, which is asked for in case nothing else does. */
+function markChanged(track: Track, map: GlMap): void {
+  track.unsettled = true;
+  try {
+    map.triggerRepaint();
+  } catch {
+    // Library errors stay inside the module (PM-map).
+  }
+}
+
+/** Whether the camera is at rest and every tile of the view has arrived or was refused. */
+function isWhole(map: GlMap): boolean {
+  try {
+    return !map.isMoving() && map.areTilesLoaded() && map.isStyleLoaded() === true;
+  } catch {
+    return false;
+  }
+}
 
 function Surface(props: MapSurfaceProps): JSX.Element {
   const {
@@ -333,6 +354,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     webStyleKey: null,
     hoverKey: null,
     tileRetries: null,
+    unsettled: false,
   });
   const [surface, setSurface] = useState<Attached | null>(null);
   // Counts the caller's sources and layers being added on `style.load`; the change effects run again after it.
@@ -486,6 +508,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       const tileRetries = createTileRetries((sourceId, tile) => {
         try {
           map.refreshTiles(sourceId, [tile]);
+          markChanged(t, map);
         } catch {
           // Library errors stay inside the module (PM-map).
         }
@@ -522,6 +545,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       });
 
       map.on('moveend', () => {
+        markChanged(t, map);
         try {
           latest.current.onCameraIdle?.(cameraOf(map));
         } catch {
@@ -529,9 +553,16 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         }
       });
 
+      // Read after a frame, when the sources know which tiles the view wants. Not at `idle`, which
+      // hardly ever comes while a layer fades without an end (MAP-pulse).
+      map.on('render', () => {
+        if (!t.ready || !t.unsettled || !isWhole(map)) return;
+        t.unsettled = false;
+        latest.current.onSettled?.();
+      });
+
       // The number of rendered interactive features, for the tests (TC-38).
       map.on('idle', () => {
-        if (t.ready) latest.current.onSettled?.();
         const root = nodeOf(rootRef);
         if (root === null) return;
         try {
@@ -576,6 +607,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         t.ready = true;
         t.styleErrors = 0;
         markLayers(map, current.layers);
+        markChanged(t, map);
         report({ kind: 'ready', styleErrors: 0 });
         if (!cancelled) setLoads((n) => n + 1);
       });
@@ -623,6 +655,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     const t = track.current;
     if (surface === null || !t.ready) return;
     const ops = diffLayers(t.applied, layers);
+    if (changesView(t.applied, layers)) markChanged(t, surface.map);
     t.applied = layers;
     for (const op of ops) {
       try {
@@ -747,7 +780,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       },
       queryRenderedFeatures(at, layerIds, radius = 0) {
         const t = track.current;
-        if (t.surface === null || !t.ready) return Promise.resolve([]);
+        if (t.surface === null || !t.ready) return Promise.resolve(null);
         const { map } = t.surface;
         try {
           const known = presentLayers(map, layerIds);
@@ -773,7 +806,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           }
           return Promise.resolve(found.map(toFeature));
         } catch {
-          return Promise.resolve([]);
+          return Promise.resolve(null);
         }
       },
       // Every move passes its padding: the library keeps the last one for later moves.
@@ -900,6 +933,7 @@ export const map: MapModule = {
   Surface,
   Marker,
   hoverSupported: true,
+  knowsEmptyViews: true,
   keyboardSupported: true,
   ownAttribution: false,
   // Never rejects: a failed load is the surface's to report.

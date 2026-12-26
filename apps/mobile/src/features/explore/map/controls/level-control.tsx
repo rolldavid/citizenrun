@@ -68,7 +68,7 @@ const CELL_UNDER: ViewStyle = {
   minWidth: size.target,
   minHeight: size.target,
   paddingVertical: space.pip,
-  paddingHorizontal: space.pip,
+  paddingHorizontal: space.x1,
 };
 const ALL_TILE: ViewStyle = {
   width: size.levelMark.row,

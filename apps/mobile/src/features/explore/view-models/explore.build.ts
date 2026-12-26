@@ -303,18 +303,19 @@ export function pagedStatusOf(q: {
 
 /**
  * D-1142: whether the buttons of the level stand on a map in view. There they are the one control of
- * the level; anywhere else Filters offers it. `form`: a phone shows the grid or the map, a tablet the
+ * the level; anywhere else Filters offers it. A map has them from its first drawing on, also while it
+ * loads and where it failed. `form`: a phone shows the grid or the map, a tablet the
  * map over the grid until search is open, a desktop always the map beside its list.
  */
 export function levelIsOnMap(
   data: {
     mode: 'grid' | 'map';
     search: { active: boolean };
-    map: { status: ExploreMap['status'] };
+    map: { status: ExploreMap['status']; props: object | null };
   },
   form: 'compact' | 'medium' | 'expanded',
 ): boolean {
-  if (data.map.status !== 'ready') return false;
+  if (data.map.props === null || data.map.status === 'unsupported') return false;
   if (form === 'expanded') return true;
   return !data.search.active && (form === 'medium' || data.mode === 'map');
 }

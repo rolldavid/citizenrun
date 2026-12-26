@@ -5,7 +5,7 @@ import {
   lngLatToMercator,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import type { JSX } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -721,7 +721,7 @@ describe('OfficeMap', () => {
       'cr-bubbles-hit',
       'cr-special-fill',
     ]);
-    expect(empty()?.textContent).toContain('No special district offices in this view.');
+    expect(empty()?.textContent).toContain('We have no special district offices in this view yet.');
     expect(empty()?.getAttribute('aria-live')).toBe('polite');
     expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
     fireEvent.click(screen.getByTestId('explore.map-empty-all'));
@@ -742,6 +742,65 @@ describe('OfficeMap', () => {
       mapFake.emitSettled();
     });
     expect(empty()?.textContent).toContain('No local offices in this view match your filters.');
+  });
+
+  it('takes the empty view back when the camera moves or a tile fails', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    const seen = async (features: readonly MapFeature[] | null): Promise<void> => {
+      mapFake.scriptFeatures(features);
+      await settle(() => {
+        mapFake.emitSettled();
+      });
+    };
+    await seen([]);
+    expect(empty()).toBeTruthy();
+    // The new view has not been read yet: nothing is said of it.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(empty()).toBeNull();
+    await seen([]);
+    expect(empty()).toBeTruthy();
+    // A tile that did not arrive may hold one.
+    ready(1);
+    expect(empty()).toBeNull();
+  });
+
+  it('says nothing of a view it could not read, or that moved on while it was read', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    mapFake.scriptFeatures(null);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    // The camera moved before the answer came back: the answer is of the view before.
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(empty()).toBeNull();
+  });
+
+  it('reads no view where the surface cannot know that it is empty', async () => {
+    mapFake.setSupport({ hover: false, keyboard: false, emptyViews: false });
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(screen.queryByTestId('explore.map-empty')).toBeNull();
+    expect(callsOf('queryRenderedFeatures')).toEqual([]);
   });
 
   it('claims no empty view with All, offline, or where part of the map failed', async () => {
@@ -984,6 +1043,64 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
   });
 
+  it('a pin with offices of more than one level is named with no level', () => {
+    vi.useFakeTimers();
+    try {
+      const drawn = draw({ filter: levelFilter(null) });
+      ready();
+      const several = pin(1031, -80);
+      const over = (properties: MapFeature['properties']): string | null => {
+        act(() => {
+          mapFake.emitHover(null);
+        });
+        act(() => {
+          mapFake.emitHover(
+            hitOn(
+              [{ ...several, properties: { ...several.properties, ...properties } }],
+              [-80, 35.5],
+            ),
+          );
+          vi.advanceTimersByTime(500);
+        });
+        return screen.getByTestId('explore.map-tooltip').textContent;
+      };
+      expect(over({ count: 5, 'l:l': 3, 'l:c': 2 })).toBe('5 offices');
+      expect(over({ count: 5, 'l:l': 5 })).toBe('Local · 5 offices');
+      // The filters leave offices of one level alone: the count is of that level.
+      const paid = { 'c:l2112.1': 2, 'l:l': 3, 'l:c': 2 };
+      drawn.redraw({ filter: { ...RENT_PAID, level: null } });
+      expect(over({ count: 5, ...paid })).toBe('Local · 2 offices');
+      // With a level chosen the pin stands for that level's offices.
+      drawn.redraw({ filter: levelFilter('county') });
+      expect(over({ count: 5, 'l:l': 3, 'l:c': 2 })).toBe('County · 2 offices');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('on a phone the levels take the whole width of the map, and Near me stands under them', () => {
+    const widthsOver = (): string[] => {
+      const widths: string[] = [];
+      const near = screen.getByTestId('explore.map-near-me');
+      for (
+        let box = screen.getByRole('radiogroup').parentElement;
+        box !== null && !box.contains(near);
+        box = box.parentElement
+      ) {
+        widths.push(box.style.width);
+      }
+      return widths;
+    };
+    for (const width of [360, 430]) {
+      draw({}, { size: [width, 600] });
+      // The bar, its box and the group at the left: the group at the right wraps to the next line.
+      expect(widthsOver(), String(width)).toEqual(['100%', '100%', '100%']);
+      cleanup();
+    }
+    draw({}, { size: [820, 1180] });
+    expect(widthsOver().filter((width) => width === '100%')).toEqual([]);
+  });
+
   it('a pin under a filter is named with the offices that pass it', () => {
     vi.useFakeTimers();
     try {
@@ -1218,7 +1335,7 @@ describe('OfficeMap', () => {
     ready();
     const prompt = (): string | null | undefined =>
       screen.queryByTestId('explore.map-prompt')?.textContent;
-    expect(prompt()).toBe('Choose a place to see every office in it.');
+    expect(prompt()).toBe('Choose a place to see its offices.');
     drawn.redraw({ filter: levelFilter('county') });
     expect(prompt()).toBe('Choose a county to see its offices.');
     drawn.redraw({ filter: levelFilter('state') });

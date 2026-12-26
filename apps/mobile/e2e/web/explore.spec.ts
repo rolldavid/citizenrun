@@ -62,6 +62,13 @@ const WHEEL_DELTA_Y = -400;
 /** The most presses a step makes to reach the map by Tab, or to clear the selection by Escape. */
 const MAX_TABS = 40;
 const MAX_ESCAPES = 5;
+/**
+ * How long the map's move by one of its own keys takes, and how many presses bring the view of the
+ * seeded ZIP code to the zoom of the pins and over the border of its state.
+ */
+const MAP_KEY_MS = 400;
+const PINS_KEYS = 4;
+const BORDER_KEYS = 10;
 
 /**
  * The seeded stack's facts this journey reads. `claimedPerson` is null only when the sample holds no
@@ -732,6 +739,53 @@ test.describe('with no account', () => {
       await page.getByTestId(explore.mapSheetClose.id('close')).click();
       await expect(sheet).toHaveCount(0);
       await expect(mapLocator(page)).toBeVisible();
+    });
+  });
+
+  // Every other journey asks for reduced motion, under which the map comes to rest. Here the rings
+  // of the pins go on fading, so the library hardly ever says that the map is idle.
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('the map says that a view has no office of the level, and takes it back', async ({
+      page,
+    }) => {
+      test.setTimeout(JOURNEY_TIMEOUT_MS);
+      await freezeClock(page);
+      await page.goto('/explore?view=map');
+      await waitForMapReady(page);
+      /** Presses one of the map's own keys, each once the move of the one before has ended. */
+      const press = async (
+        key: '=' | '-' | 'ArrowUp' | 'ArrowDown',
+        times: number,
+      ): Promise<void> => {
+        await mapLocator(page).locator('canvas').focus();
+        for (let time = 0; time < times; time += 1) {
+          await page.keyboard.press(key);
+          await page.waitForTimeout(MAP_KEY_MS);
+        }
+      };
+      const empty = page.getByTestId(explore.mapEmpty);
+      // The seed holds one state's shapes, so a ZIP code brings the map to them.
+      await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
+      await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
+      await page.getByTestId(explore.level.id('special')).click();
+      await press('=', PINS_KEYS);
+      await expect(empty, 'no special district is near').toBeVisible();
+
+      // The county the view lies in has offices of its own: nothing is said, and nothing comes later.
+      await page.getByTestId(explore.level.id('county')).click();
+      await expect(empty).toHaveCount(0);
+      await press('-', PINS_KEYS);
+      await expect(empty).toHaveCount(0);
+
+      // Over the border of the seeded state there is no county, until the way back shows one.
+      await press('ArrowUp', BORDER_KEYS);
+      await press('=', PINS_KEYS);
+      await expect(empty, 'no county of the seed is in view').toBeVisible();
+      await press('-', PINS_KEYS);
+      await press('ArrowDown', BORDER_KEYS);
+      await expect(empty, 'the counties are in view again').toHaveCount(0);
     });
   });
 });

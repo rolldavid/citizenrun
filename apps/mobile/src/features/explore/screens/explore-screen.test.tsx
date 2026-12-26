@@ -1306,6 +1306,28 @@ describe('ExploreScreenView', () => {
     expect(onSelectLevel).not.toHaveBeenCalled();
   });
 
+  it('a map that loads or failed holds the one control of the level, and no map gives it to Filters', () => {
+    const controls = (): boolean[] => [
+      screen.queryByTestId('explore.level-all') !== null,
+      screen.queryByTestId('explore.filter-level-all') !== null,
+    ];
+    for (const status of ['loading', 'error'] as const) {
+      draw(withMap(fixtures.exploreFiltersOpen, { status }), EXPANDED);
+      expect(controls(), status).toEqual([true, false]);
+      draw(withMap(fixtures.exploreFiltersOpen, { status, props: null }), EXPANDED);
+      expect(controls(), `${status}, with nothing to draw`).toEqual([false, true]);
+    }
+    // The map's code did not arrive: nothing draws its buttons.
+    vi.spyOn(mapLoader, 'useExploreMapLoad').mockReturnValue({
+      parts: null,
+      failed: true,
+      retry: () => undefined,
+    });
+    vi.spyOn(mapLoader, 'useExploreMapParts').mockReturnValue(null);
+    draw(fixtures.exploreFiltersOpen, EXPANDED);
+    expect(controls()).toEqual([false, true]);
+  });
+
   it('a level with no office says so and offers every level, in the list and in a place', () => {
     const onSelectLevel = vi.fn<ExploreReadyData['onSelectLevel']>();
     draw(withData(fixtures.exploreLevelEmpty, { onSelectLevel }), COMPACT);
@@ -1325,7 +1347,7 @@ describe('ExploreScreenView', () => {
       draw(withMap(ready, { sheet: { ...sheet, onShowAllLevels } }), viewport);
       if (viewport === COMPACT) layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
       const place = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
-      expect(place.textContent).toContain('No special district offices here.');
+      expect(place.textContent).toContain('We have no special district offices here yet.');
       fireEvent.click(within(place).getByRole('button', { name: 'Show all levels' }));
       expect(onShowAllLevels).toHaveBeenCalledTimes(1);
     }
@@ -1492,7 +1514,7 @@ describe('ExploreScreenView', () => {
       const panel = screen.getByTestId(EXPLORE_TEST_IDS.mapSidePanel);
       const place = within(panel).getByTestId(EXPLORE_TEST_IDS.mapSheet);
       expect(place.textContent).toContain('Fixture County');
-      expect(place.textContent).toContain('19 offices a resident can vote for or run for');
+      expect(place.textContent).toContain('19 offices cover some or all of this place');
       expect(place.textContent).toContain('Confirm with your election office.');
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);

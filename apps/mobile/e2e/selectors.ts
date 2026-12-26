@@ -372,6 +372,7 @@ export const SELECTORS = {
     mapSheet: 'explore.map-sheet',
     mapSheetClose: derived<'close'>('explore.map-sheet', () => 'explore.map-sheet-close'),
     mapCleared: 'explore.map-cleared',
+    mapEmpty: 'explore.map-empty',
     mapNearMe: 'explore.map-near-me',
     mapJump: 'explore.map-jump',
     mapZoomIn: 'explore.map-zoom-in',

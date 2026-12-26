@@ -128,8 +128,9 @@ export type MapSurfaceProps = {
   /** After any camera move ends: a gesture, a handle call, or a flight the person interrupted by touching the map. */
   onCameraIdle?: (camera: MapCamera) => void;
   /**
-   * Every tile of the view has arrived, or was refused, and is drawn, and nothing moves: what is then
-   * rendered is all there is. It may come more than once for one view.
+   * Every tile of the view has arrived, or was refused, and is drawn, and the camera is at rest: what
+   * is then rendered is all there is. Said once after each change: a new style, the end of a camera
+   * move, layers that draw something else. An opacity alone is no change.
    */
   onSettled?: () => void;
   /** Web only (keyboardSupported): Enter and Escape while the map has keyboard focus. */
@@ -143,12 +144,12 @@ export interface MapHandle {
   removeFeatureState(target: FeatureTarget, key?: string): void;
   /** Rendered features of these layers, topmost first (list `layerIds` topmost first): at a point or the
    *  centre (within `radius` points, default 0), or anywhere in the visible area ('viewport'; `radius` is then
-   *  ignored). */
+   *  ignored). null when the read failed: nothing is then known of what is there. */
   queryRenderedFeatures(
     at: ScreenPoint | 'center' | 'viewport',
     layerIds: readonly string[],
     radius?: number,
-  ): Promise<readonly MapFeature[]>;
+  ): Promise<readonly MapFeature[] | null>;
   // PM-map: camera moves
   /** durationMs 0 jumps (reduced motion, D-201). */
   flyTo(
@@ -183,6 +184,10 @@ export interface MapModule {
   /** True on phones: the library's attribution button cannot take a token color, so a map that shows the
    *  district ramp turns it off (`attributionButton`) and draws the credit itself (D-936). */
   readonly ownAttribution: boolean;
+  /** Whether an empty read of a settled view means that the view holds nothing. True on the web. False on
+   *  phones: their library reports no failed tile, and on Android a map that is paused or off the window
+   *  answers an empty list. */
+  readonly knowsEmptyViews: boolean;
   /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
   preload(): Promise<void>;
 }

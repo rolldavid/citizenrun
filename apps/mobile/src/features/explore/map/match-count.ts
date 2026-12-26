@@ -16,6 +16,8 @@ import type { Level, MatchProfile, TileFilterKeys } from '@citizenrun/shared';
 import type { StyleExpression } from '@/platform/map';
 
 import type { ExploreFilters } from '../view-models/explore.types';
+import { LEVEL_ORDER } from './layer-ids';
+import type { MapLevel } from './layer-ids';
 import { PULSE_WITHIN_DAYS } from './map-constants';
 
 /** What narrows the map. `issueId` is the chosen issue chip; with none ("My issues") every office counts. */
@@ -200,6 +202,21 @@ export function fadeUnmatched(
   whenNot: number,
 ): StyleExpression | number {
   return match.active ? ['case', ['>', match[of], 0], whenMatching, whenNot] : whenMatching;
+}
+
+/** The levels of the offices of one feature that pass the filters; none where the tiles do not tell. */
+export function matchLevelsOf(
+  properties: Readonly<Record<string, unknown>>,
+  filter: MapFilter,
+  keys: TileFilterKeys | undefined,
+  today: number,
+): readonly MapLevel[] {
+  if (keys === undefined) return [];
+  return LEVEL_ORDER.filter(
+    (level) =>
+      (filter.level === null || filter.level === level) &&
+      (matchCountOf(properties, { ...filter, level }, keys, today) ?? 0) > 0,
+  );
 }
 
 /** The matching count of one feature's properties, as the expressions count it: for a tooltip or a press. */

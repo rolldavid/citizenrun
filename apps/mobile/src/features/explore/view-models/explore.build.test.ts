@@ -472,7 +472,7 @@ describe('levelIsOnMap', () => {
   const on = {
     mode: 'map',
     search: { active: false },
-    map: { status: 'ready' },
+    map: { status: 'ready', props: {} },
   } as const;
 
   it('the buttons are the one control of the level wherever their map is in view', () => {
@@ -488,8 +488,18 @@ describe('levelIsOnMap', () => {
     expect(levelIsOnMap(searching, 'compact')).toBe(false);
     expect(levelIsOnMap(searching, 'medium')).toBe(false);
     expect(levelIsOnMap(searching, 'expanded')).toBe(true);
-    for (const status of ['loading', 'error', 'unsupported'] as const) {
-      expect(levelIsOnMap({ ...on, map: { status } }, 'expanded'), status).toBe(false);
+    expect(levelIsOnMap({ ...on, map: { status: 'unsupported', props: {} } }, 'expanded')).toBe(
+      false,
+    );
+    for (const status of ['loading', 'error'] as const) {
+      // Its resources have not come: no map is drawn.
+      expect(levelIsOnMap({ ...on, map: { status, props: null } }, 'expanded'), status).toBe(false);
+    }
+  });
+
+  it('a map that is still loading, or that failed, has its buttons', () => {
+    for (const status of ['loading', 'error'] as const) {
+      expect(levelIsOnMap({ ...on, map: { status, props: {} } }, 'expanded'), status).toBe(true);
     }
   });
 });

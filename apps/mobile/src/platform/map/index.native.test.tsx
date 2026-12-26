@@ -21,6 +21,8 @@ const lib = vi.hoisted(() => {
     views: new Map<string, Props>(),
     /** The features a query of one layer answers, by layer id. */
     answers: new Map<string, Feature[]>(),
+    /** Whether every query is refused, as by a view that is gone. */
+    refuses: false,
     queries: [] as { geometry: unknown; options: unknown }[],
     cameraCalls: [] as { method: string; options: unknown }[],
     viewState: {
@@ -40,6 +42,7 @@ vi.mock('@maplibre/maplibre-react-native', () => {
       () => ({
         queryRenderedFeatures: (geometry: unknown, options: { layers: string[] }) => {
           lib.queries.push({ geometry, options });
+          if (lib.refuses) return Promise.reject(new Error('no view'));
           return Promise.resolve(lib.answers.get(options.layers[0] ?? '') ?? []);
         },
         getCenter: () => Promise.resolve(lib.viewState.center),
@@ -210,6 +213,7 @@ beforeEach(() => {
   lib.views.clear();
   lib.answers.clear();
   lib.queries = [];
+  lib.refuses = false;
   lib.cameraCalls = [];
 });
 
@@ -436,6 +440,58 @@ describe('the phone map surface', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('a layer that fades in place is no change of the view, and another filter is', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const layersAt = (opacity: number, day: number): MapLayerSpec[] => [
+      layer('cr-ring-medium-line', {
+        type: 'circle',
+        filter: ['>', ['get', 'd'], day],
+        paint: { 'circle-stroke-opacity': opacity },
+      }),
+    ];
+    vi.useFakeTimers();
+    try {
+      const props = surfaceProps({ onSettled });
+      const drawn = render(<map.Surface {...props} layers={layersAt(1, 0)} />);
+      const rest = (): void => {
+        mapEvent('onDidFinishRenderingFrameFully')();
+        act(() => {
+          vi.advanceTimersByTime(1400);
+        });
+      };
+      rest();
+      expect(onSettled).toHaveBeenCalledTimes(1);
+      for (const opacity of [0.35, 1, 0.35]) {
+        drawn.rerender(<map.Surface {...props} layers={layersAt(opacity, 0)} />);
+        rest();
+      }
+      expect(onSettled).toHaveBeenCalledTimes(1);
+      drawn.rerender(<map.Surface {...props} layers={layersAt(0.35, 7)} />);
+      rest();
+      expect(onSettled).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a read that fails gives null, and an empty view is not known here', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    const drawn = render(<map.Surface {...surfaceProps({ handleRef })} />);
+    const handle = handleRef.current;
+    const read = (): Promise<unknown> | undefined =>
+      handle?.queryRenderedFeatures('viewport', ['cr-pins-hit']);
+    expect(await read()).toEqual([]);
+    lib.refuses = true;
+    expect(await read()).toBeNull();
+    lib.refuses = false;
+    drawn.unmount();
+    expect(await read(), 'after the map is gone').toBeNull();
+    // Failed tiles are not reported and Android answers an empty list while it is paused.
+    expect(map.knowsEmptyViews).toBe(false);
   });
 
   it('flyTo with no duration jumps, with one it flies', async () => {
