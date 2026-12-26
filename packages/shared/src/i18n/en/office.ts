@@ -119,10 +119,11 @@ export const office = {
     notKnownOne: 'Holder not known yet',
     // Known not to be in the next race for the seat: the limit, the holder's word, or the list of who filed.
     termLimited: 'Term limit reached: cannot run for the next term',
-    // Counted here from the days in the seat: a count, never a verdict.
+    // Counted here from the terms served: a count, never a verdict.
     termCounted: 'By our count, has served as many terms in a row as the law allows',
     termCount_one: 'In the seat since {{since}}: about {{count}} term of {{term}}.',
     termCount_other: 'In the seat since {{since}}: about {{count}} terms of {{term}} each.',
+    termCountSeats: 'Our count may include terms in an earlier seat.',
     limitLaw: 'The law',
     limitLawCited: 'The law: {{citation}}',
     notRunning: 'Is not running again',

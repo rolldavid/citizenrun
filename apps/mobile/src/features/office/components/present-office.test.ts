@@ -1600,6 +1600,17 @@ describe('the office in depth', () => {
         }),
       ],
     ]);
+    // The day says how long they hold this seat; the count may be of more seats than that.
+    const { office } = dataOf(fixtures.officeTermLimited);
+    const moved = dataOf(fixtures.officeTermLimited).officeholders.map((item) => ({
+      ...item,
+      holder: { ...item.holder, since: '2023-01-09' },
+    }));
+    const page = pageActions();
+    presentHolders(office, moved, t, ctx, page)[0]?.leaving?.onPress();
+    expect(page.openSources.mock.calls[0]?.[1][0]?.line).toBe(
+      'In the seat since January 9, 2023: about 1 term of 4 years. Our count may include terms in an earlier seat.',
+    );
     // What a source says itself is said flatly, over that source.
     const { derived: _counted, ...limitMeta } =
       dataOf(fixtures.officeTermLimited).office.officeholders[0]?.leaving?.meta ??

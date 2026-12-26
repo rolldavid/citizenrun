@@ -15,12 +15,14 @@ import {
   formatMoney,
   formatNumber,
   isAbout,
+  localDateTimeIn,
   officePlace,
   partyLabel,
   payMinimum,
   roundDiv,
   statesTermEnd,
   termHasRun,
+  termsSince,
   sentOrNull,
 } from '@citizenrun/shared';
 import type {
@@ -2262,6 +2264,7 @@ function holderParts(
 /**
  * How a count of ours was made, and the law it is held against, each with its own source. The day
  * the holder took the seat stands for the terms: the count's own file is no page a person can read.
+ * Where that is fewer terms than the law allows, the count may be of more seats than this one.
  */
 function termCountSources(
   office: OfficeDetail,
@@ -2280,6 +2283,17 @@ function termCountSources(
   );
   const law = office.fieldMeta.termLimitTerms;
   const citation = law?.ruleCitation ?? count.meta.ruleCitation;
+  let line: string | null = null;
+  if (since !== null && termYears !== null && termYears > 0 && termLimitTerms !== null) {
+    const { date: today } = localDateTimeIn(office.jurisdiction.timezone, ctx.now);
+    const terms = termsSince(since, termYears, today);
+    const inSeat = t('office:holder.termCount', {
+      count: terms,
+      since: formatDate(since, ctx.locale, 'long'),
+      term: t('office:pay.termValue', { count: termYears }),
+    });
+    line = terms < termLimitTerms ? `${inSeat} ${t('office:holder.termCountSeats')}` : inSeat;
+  }
   return [
     {
       id: 'term-count',
@@ -2289,14 +2303,7 @@ function termCountSources(
       ...taken,
       covers: count.said,
       confidence: count.meta.confidence,
-      line:
-        since === null || termYears === null || termLimitTerms === null
-          ? null
-          : t('office:holder.termCount', {
-              count: termLimitTerms,
-              since: formatDate(since, ctx.locale, 'long'),
-              term: t('office:pay.termValue', { count: termYears }),
-            }),
+      line,
     },
     ...presentSources(
       { termLimitTerms: law },
