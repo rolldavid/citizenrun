@@ -590,4 +590,168 @@ describe('tallyExtract', () => {
     expect(ia?.events.map((e) => e.voteDate)).toEqual(['2026-02-10']);
     expect(ia?.counts['vote_events_utc_date_shifted']).toBeUndefined();
   });
+
+  it('infers Kentucky chamber from named voter count (>= 60 House, < 60 Senate) and keeps 40-voter Senate calls in Senate', async () => {
+    const makePersonVotes = (eventId: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        vote_event_id: eventId,
+        option: 'yes',
+        voter_id: id('person', `k${String(i + 1)}`),
+        voter_name: `Voter ${String(i + 1)}`,
+      }));
+    const vHouseInSenate100 = 'ocd-vote/00000000-0000-4000-8000-000000000301';
+    const vHouseInSenate60 = 'ocd-vote/00000000-0000-4000-8000-000000000302';
+    const vSenate40InSenate = 'ocd-vote/00000000-0000-4000-8000-000000000303';
+    const vSenate40InHouse = 'ocd-vote/00000000-0000-4000-8000-000000000304';
+    const vTallyOnlyHouse = 'ocd-vote/00000000-0000-4000-8000-000000000305';
+
+    const rows = new Map<string, readonly Record<string, string | null>[]>([
+      [
+        'opencivicdata_jurisdiction',
+        [{ id: 'ocd-jurisdiction/country:us/state:ky/government', classification: 'state' }],
+      ],
+      [
+        'opencivicdata_legislativesession',
+        [
+          {
+            id: 'ky-2024',
+            identifier: '2024',
+            start_date: '2024-01-02',
+            end_date: '2024-04-15',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ky/government',
+          },
+        ],
+      ],
+      [
+        'opencivicdata_organization',
+        [
+          {
+            id: 'org-ky-house',
+            name: 'House',
+            classification: 'lower',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ky/government',
+          },
+          {
+            id: 'org-ky-senate',
+            name: 'Senate',
+            classification: 'upper',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ky/government',
+          },
+        ],
+      ],
+      [
+        'opencivicdata_voteevent',
+        [
+          {
+            id: vHouseInSenate100,
+            motion_text: 'Third Reading',
+            motion_classification: '{passage}',
+            start_date: '2024-03-01',
+            result: 'pass',
+            organization_id: 'org-ky-senate',
+            legislative_session_id: 'ky-2024',
+            bill_id: null,
+          },
+          {
+            id: vHouseInSenate60,
+            motion_text: 'Third Reading',
+            motion_classification: '{passage}',
+            start_date: '2024-03-02',
+            result: 'pass',
+            organization_id: 'org-ky-senate',
+            legislative_session_id: 'ky-2024',
+            bill_id: null,
+          },
+          {
+            id: vSenate40InSenate,
+            motion_text: 'Third Reading',
+            motion_classification: '{passage}',
+            start_date: '2024-03-03',
+            result: 'pass',
+            organization_id: 'org-ky-senate',
+            legislative_session_id: 'ky-2024',
+            bill_id: null,
+          },
+          {
+            id: vSenate40InHouse,
+            motion_text: 'Third Reading',
+            motion_classification: '{passage}',
+            start_date: '2024-03-04',
+            result: 'pass',
+            organization_id: 'org-ky-house',
+            legislative_session_id: 'ky-2024',
+            bill_id: null,
+          },
+          {
+            id: vTallyOnlyHouse,
+            motion_text: 'Third Reading',
+            motion_classification: '{passage}',
+            start_date: '2024-03-05',
+            result: 'pass',
+            organization_id: 'org-ky-house',
+            legislative_session_id: 'ky-2024',
+            bill_id: null,
+          },
+        ],
+      ],
+      [
+        'opencivicdata_personvote',
+        [
+          ...makePersonVotes(vHouseInSenate100, 100),
+          ...makePersonVotes(vHouseInSenate60, 60),
+          ...makePersonVotes(vSenate40InSenate, 40),
+          ...makePersonVotes(vSenate40InHouse, 40),
+        ],
+      ],
+    ]);
+    const fakeTables: DumpTables = {
+      transport: 'restore',
+      read(table, keep, onRow) {
+        const list = rows.get(table) ?? [];
+        for (const r of list) {
+          if (keep(r)) onRow(r);
+        }
+        return Promise.resolve({ rows: list.length, bytes: 0, sha256: null });
+      },
+    };
+    const kyInputs: readonly ExtractInput[] = [
+      {
+        state: 'KY',
+        bodies: [
+          { ...body('ky-house', '2023-01-01', 1), scope: 'KY', state: 'KY' },
+          { ...body('ky-senate', '2023-01-01', 2), scope: 'KY', state: 'KY' },
+        ],
+      },
+    ];
+
+    const extracted = await extractStates(fakeTables, kyInputs, quietLog());
+    const ky = extracted.states.get('KY');
+    const byId = new Map((ky?.events ?? []).map((e) => [e.id, e]));
+    expect(byId.get(vHouseInSenate100)?.bodyKey).toBe('ky-house');
+    expect(byId.get(vHouseInSenate100)?.orgId).toBe('org-ky-house');
+    expect(byId.get(vHouseInSenate60)?.bodyKey).toBe('ky-house');
+    expect(byId.get(vHouseInSenate60)?.orgId).toBe('org-ky-house');
+    expect(byId.get(vSenate40InSenate)?.bodyKey).toBe('ky-senate');
+    expect(byId.get(vSenate40InSenate)?.orgId).toBe('org-ky-senate');
+    expect(byId.get(vSenate40InHouse)?.bodyKey).toBe('ky-senate');
+    expect(byId.get(vSenate40InHouse)?.orgId).toBe('org-ky-senate');
+    expect(byId.get(vTallyOnlyHouse)?.bodyKey).toBe('ky-house');
+    expect(ky?.counts['ky_chamber_rehomed']).toBe(3);
+
+    const sessionEvents: RawEvent[] = [];
+    const streamed = await readStateSessions(
+      fakeTables,
+      kyInputs,
+      (session) => {
+        sessionEvents.push(...session.events);
+      },
+      { log: quietLog(), spoolDir },
+    );
+    const streamedById = new Map(sessionEvents.map((e) => [e.id, e]));
+    expect(streamedById.get(vHouseInSenate100)?.bodyKey).toBe('ky-house');
+    expect(streamedById.get(vSenate40InSenate)?.bodyKey).toBe('ky-senate');
+    expect(streamedById.get(vSenate40InHouse)?.bodyKey).toBe('ky-senate');
+    expect(streamedById.get(vTallyOnlyHouse)?.bodyKey).toBe('ky-house');
+    expect(streamed.states.get('KY')?.counts['ky_chamber_rehomed']).toBe(3);
+  });
 });

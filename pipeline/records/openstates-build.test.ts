@@ -4,6 +4,7 @@ import { classifyRollCalls, decideRollCalls } from './motion-rules.ts';
 import {
   UTC_ROLL_CALL_TIMEZONES,
   buildRollCall,
+  extractRollNumber,
   resolveRollCallVoteDate,
 } from './openstates-build.ts';
 import type { Counts, PartyLookup, RawBill, RawEvent, RawVote } from './openstates-build.ts';
@@ -197,6 +198,116 @@ describe('buildRollCall tally-overflow guard', () => {
     const built = build(event, counts);
     expect(built?.rollCall.held_back).toBeUndefined();
     expect(counts['roll_calls_held_back_tally_overflow']).toBeUndefined();
+  });
+
+  it('does not hold back a Wyoming/Iowa-style call where an unlinked name splits into two rows', () => {
+    const counts: Counts = {};
+    const event = makeEvent({
+      bodyKey: 'wy-house',
+      counts: new Map([
+        ['yes', 50],
+        ['no', 10],
+      ]),
+      votes: [
+        ...makeVotes('yes', 49, 1),
+        { option: 'yes', voterId: null, artefact: false },
+        { option: 'yes', voterId: null, artefact: false },
+        ...makeVotes('no', 10, 100),
+      ],
+    });
+
+    const built = build(event, counts);
+    expect(built).not.toBeNull();
+    expect(built?.rollCall.held_back).toBeUndefined();
+    expect(counts['roll_calls_held_back_tally_overflow']).toBeUndefined();
+  });
+
+  it('holds back a merged roll call where named rows exceed stated total and a linked member has conflicting choices', () => {
+    const counts: Counts = {};
+    const conflictVoters = [1, 2, 3, 4, 5].flatMap((n): RawVote[] => [
+      { option: 'yes', voterId: person(n), artefact: false },
+      { option: 'no', voterId: person(n), artefact: false },
+    ]);
+    const event = makeEvent({
+      bodyKey: 'ny-senate',
+      counts: new Map([
+        ['yes', 30],
+        ['no', 20],
+      ]),
+      votes: [
+        ...makeVotes('yes', 25, 10),
+        ...makeVotes('yes', 25, 10),
+        ...makeVotes('no', 20, 100),
+        ...makeVotes('no', 20, 100),
+        ...conflictVoters,
+      ],
+    });
+
+    const built = build(event, counts);
+    expect(built).not.toBeNull();
+    expect(built?.rollCall.held_back).toBe(true);
+    expect(built?.rollCall.held_back_reason).toBe('tally_mismatch');
+    expect(counts['roll_calls_held_back_tally_overflow']).toBe(1);
+    expect(counts['conflicting_member_votes']).toBe(5);
+  });
+});
+
+describe('extractRollNumber intra-day ordering across UTC midnight', () => {
+  it('sorts an evening UTC vote (01:30Z next UTC day) after an afternoon vote (19:30Z) on the same local day', () => {
+    const afternoonRaw = '2026-03-18T19:30:00+00:00';
+    const eveningRaw = '2026-03-19T01:30:00+00:00';
+    const afternoonDate = resolveRollCallVoteDate('OH', afternoonRaw).date;
+    const eveningDate = resolveRollCallVoteDate('OH', eveningRaw).date;
+    expect(afternoonDate).toBe('2026-03-18');
+    expect(eveningDate).toBe('2026-03-18');
+
+    const afternoonEvent = makeEvent({
+      id: 'ocd-vote/00000000-0000-4000-8000-ffffffff0001',
+      bodyKey: 'oh-house',
+      voteDate: afternoonDate ?? '2026-03-18',
+      startDateRaw: afternoonRaw,
+      result: 'fail',
+      counts: new Map([
+        ['yes', 40],
+        ['no', 55],
+      ]),
+      votes: [...makeVotes('yes', 40, 1), ...makeVotes('no', 55, 100)],
+    });
+    const eveningEvent = makeEvent({
+      id: 'ocd-vote/00000000-0000-4000-8000-000000000002',
+      bodyKey: 'oh-house',
+      voteDate: eveningDate ?? '2026-03-18',
+      startDateRaw: eveningRaw,
+      result: 'pass',
+      counts: new Map([
+        ['yes', 55],
+        ['no', 40],
+      ]),
+      votes: [...makeVotes('yes', 55, 1), ...makeVotes('no', 40, 100)],
+    });
+
+    const afternoonKey = extractRollNumber(afternoonEvent);
+    const eveningKey = extractRollNumber(eveningEvent);
+    expect(afternoonKey < eveningKey).toBe(true);
+
+    const afternoonBuilt = build(afternoonEvent);
+    const eveningBuilt = build(eveningEvent);
+    if (afternoonBuilt === null || eveningBuilt === null) {
+      throw new Error('expected built roll calls');
+    }
+    const classified = [afternoonBuilt.rollCall, eveningBuilt.rollCall].map((row) => ({
+      ...row,
+      kind: 'passage' as const,
+      yes_relation: 'for_measure' as const,
+      fast_track_statute: null,
+      rule_id: 'passage',
+      contest: 'contested' as const,
+    }));
+    const decided = decideRollCalls(classified, []);
+    const byKey = new Map(decided.map((row) => [row.source_key, row]));
+    expect(byKey.get(afternoonBuilt.rollCall.source_key)?.not_counted_reason).toBe('not_deciding');
+    expect(byKey.get(eveningBuilt.rollCall.source_key)?.not_counted_reason).toBe('no_version');
+    expect(byKey.get(eveningBuilt.rollCall.source_key)?.passed).toBe(true);
   });
 });
 

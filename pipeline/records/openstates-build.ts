@@ -582,7 +582,9 @@ const ISO_TIME_WITH_CLOCK =
  * 1. Explicit monotonic source sequence number (RI votereport.asp id, VT loadBillRollCallDetails,
  *    PA RC#/rcNum, or pure numeric dedupe_key/identifier such as NE) so `compareRollNumbers`
  *    compares them numerically.
- * 2. Normalized UTC time-of-day when `start_date` carries an explicit clock (OR, WY, PA, etc.).
+ * 2. Normalized UTC instant when `start_date` carries an explicit clock (OR, WY, PA, etc.) so
+ *    an evening UTC vote that crossed midnight UTC sorts after an afternoon vote on the same
+ *    local calendar day.
  * 3. Fallback to the vote event id's last 12 characters.
  */
 export function extractRollNumber(
@@ -609,8 +611,7 @@ export function extractRollNumber(
     const ms = Date.parse(rawDate);
     if (Number.isFinite(ms)) {
       const iso = new Date(ms).toISOString();
-      const time = iso.slice(11, 19);
-      return `${time}Z|${event.id.slice(-8)}`;
+      return `${iso.slice(0, 19)}Z|${event.id.slice(-8)}`;
     }
   }
   return event.id.slice(-12);
@@ -729,12 +730,35 @@ export function buildRollCall(
     ({ yes, no, present, notVoting } = fallback);
   }
 
-  // Hold back any roll call where distinct named yes/no votes exceed the stated official tally
-  // (e.g. states that record absent members as no). Fewer named votes than stated is allowed
-  // (unlinked names), and an omitted stated count is not checked.
-  const tallyOverflow =
-    (statedYes !== null && fallback.yes > statedYes) ||
-    (statedNo !== null && fallback.no > statedNo);
+  // Hold back any roll call where named votes disagree with the stated official tally:
+  // - If named rows exceed the stated total (or raw yes/no rows exceed stated yes/no) AND any
+  //   linked member has two conflicting vote choices (e.g. merged roll calls), hold back.
+  // - Otherwise compare distinct linked voters only, so an unlinked name split across two rows
+  //   does not hold back a valid call while states that record absent linked members as `no`
+  //   stay held. Fewer named votes than stated is allowed, and omitted stated counts are skipped.
+  let linkedYes = 0;
+  let linkedNo = 0;
+  for (const option of linked.values()) {
+    if (option === 'yes') linkedYes += 1;
+    else if (option === 'no') linkedNo += 1;
+  }
+  let rawYes = 0;
+  let rawNo = 0;
+  for (const { artefact, option } of event.votes) {
+    if (artefact) continue;
+    const choice = memberOption(option);
+    if (choice === 'yes') rawYes += 1;
+    else if (choice === 'no') rawNo += 1;
+  }
+  const namedRows = event.votes.length - artefacts;
+  const statedTotal = yes + no + (present ?? 0) + (notVoting ?? 0);
+  const rowsExceedStated =
+    (statedYes !== null && rawYes > statedYes) ||
+    (statedNo !== null && rawNo > statedNo) ||
+    (statedYes !== null && statedNo !== null && namedRows > statedTotal);
+  const linkedExceedsStated =
+    (statedYes !== null && linkedYes > statedYes) || (statedNo !== null && linkedNo > statedNo);
+  const tallyOverflow = (rowsExceedStated && conflicts > 0) || linkedExceedsStated;
   if (tallyOverflow) {
     bump(counts, 'roll_calls_held_back_tally_overflow');
   }

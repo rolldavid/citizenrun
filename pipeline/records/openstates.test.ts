@@ -1737,7 +1737,7 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'pipeline-state/records/version-map/tx-senate.ndjson.gz':
     '5a87c4588db9f836691468aeb4d4758b10f25cd21e594df22b6f66095e825d83',
   'stage-out/s13-records-openstates/NC/_meta.json':
-    '01bf6636563e1601488638d9e0d5b47eeee6f056d69aa0a53b5beeacacccd974',
+    '92df921fe83d1369388f99746785a1b322031b0384004df3b4e6305a0e73269e',
   'stage-out/s13-records-openstates/NC/measure_sponsors.ndjson.gz':
     'e7e02395d7e946623f6a74e3d83c1e56dee720e9b7b95d0fdc101c1d618e2b84',
   'stage-out/s13-records-openstates/NC/measure_versions.ndjson.gz':
@@ -1751,7 +1751,7 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'stage-out/s13-records-openstates/NC/report.json':
     '2611eb671cef740af7f6bfec4da986e7ad260e00cc30e41c2d3dfe0ce03d3cb7',
   'stage-out/s13-records-openstates/NC/roll_calls.ndjson.gz':
-    '3f230d12a26adeacb12f05c8e6532d3a3f4aba377523128fe00db6e2d2018994',
+    '878efb581311aece6f315e583df471fa9b53830e5af7be49e1cfa3d8d060557b',
   'stage-out/s13-records-openstates/NC/selection.ndjson.gz':
     'e5272b58e834affdcf49178322d45dacc3862831d9be744066e095e3896e4094',
   'stage-out/s13-records-openstates/TX/_meta.json':
