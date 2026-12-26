@@ -201,7 +201,10 @@ describe('closeFromResults', () => {
       officeId: zz.officeId,
       electionId: zz.electionId,
     });
-    const noElection = await insertDeclaration(db, { officeId: zz.officeId });
+    const noElection = await insertDeclaration(db, {
+      officeId: zz.officeId,
+      createdAt: new Date('2026-06-01T12:00:00Z'),
+    });
     const otherOffice = await zzElection(db, {
       today: TODAY,
       electionDate: ELECTION_DATE,
@@ -264,6 +267,44 @@ describe('closeFromResults', () => {
       'objects',
     );
     expect(afterPrimary.every((d) => !d.ended)).toBe(true);
+  });
+
+  it('a changed result ends no declaration with no election made after the day of its vote', async () => {
+    // The place keeps the time of Honolulu, where the day of the vote ends at 10:00 UTC.
+    await db.execute(
+      sql`update jurisdictions set timezone = 'Pacific/Honolulu' where id = ${zz.jurisdictionId}::uuid`,
+    );
+    const madeAt = async (at: string): Promise<string> =>
+      (await insertDeclaration(db, { officeId: zz.officeId, createdAt: new Date(at) })).id;
+    await madeAt('2026-06-01T12:00:00Z');
+    await madeAt('2026-11-04T09:59:00Z');
+    const nextDay = await madeAt('2026-11-04T10:00:00Z');
+    const later = await madeAt('2026-12-20T12:00:00Z');
+    const open = async (): Promise<string[]> =>
+      (
+        await db.execute<{ id: string }>(
+          sql`select id from declarations where ended_at is null order by created_at`,
+          'objects',
+        )
+      ).map(({ id }) => id);
+    const { bundleId, sourceKey } = await resultBundle([]);
+    await closeFromResults(db, bundleId, { now: NOW, today: TODAY });
+    expect(await open()).toEqual([nextDay, later]);
+
+    // The next edition corrects the same certified result.
+    const again = (await insertDataBundle(db)).id;
+    const id = civicId('results', sourceKey);
+    await stageResult(db, again, 99, id, { source_key: sourceKey, office_key: zz.officeSlug });
+    await insertBundleChange(db, {
+      bundleId: again,
+      tableName: 'results',
+      rowKey: { id },
+      op: 'update',
+      before: { total_votes: 1 },
+    });
+    await closeFromResults(db, again, { now: NOW, today: TODAY });
+    expect(await open()).toEqual([nextDay, later]);
+    expect(await changeCount(again, 'declarations')).toBe(0);
   });
 
   it('a result not inserted or changed by this bundle is not read', async () => {
