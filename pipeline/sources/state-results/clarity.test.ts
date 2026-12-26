@@ -488,6 +488,15 @@ describe('the Clarity sources', () => {
     const list = await loadClarityElections();
     expect(list.length).toBeGreaterThan(0);
     expect(list.some((e) => e.state === 'CO' && e.county_fips === null)).toBe(true);
+    expect(
+      list.some(
+        (e) =>
+          e.state === 'TX' &&
+          e.county_fips === '48141' &&
+          e.election_date === '2026-12-12' &&
+          e.site_url === 'https://results.enr.clarityelections.com/TX/El_Paso/127876/',
+      ),
+    ).toBe(true);
     const today = new Date().toISOString().slice(0, 10);
     expect(list.every((e) => e.found_on_read <= today)).toBe(true);
     // The file lists Enhanced Voting sites beside Clarity's.

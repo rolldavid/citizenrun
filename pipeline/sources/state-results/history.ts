@@ -23,6 +23,7 @@ import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { electionWindow } from '../../stages/shared/contests.ts';
 import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
+import type { StaggerScheduleGroup } from './aggregate.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
@@ -128,21 +129,40 @@ async function labelSeen(
   }
 }
 
-const OfficeSeatsFields = z.object({ slug: z.string(), seats_up_next: z.int().nullable() });
+const OfficeSeatsFields = z.object({
+  slug: z.string(),
+  seats_up_next: z.int().nullable(),
+  seats_known: z.boolean().optional(),
+  seat_count_known: z.boolean().optional(),
+});
+const OfficeRefScheduleFields = z.object({
+  slug: z.string(),
+  stagger: z
+    .array(
+      z.object({
+        seats: z.int().min(1),
+        every: z.int().min(1),
+        first: z.int(),
+      }),
+    )
+    .optional(),
+  seat_count_known: z.boolean().optional(),
+});
 const ElectionClassFields = z.object({ source_key: z.string(), turnout_class: TurnoutClassSchema });
 
-/** Rows of one s04-expand file of the state, or none when its output is absent or incomplete. */
-async function expandRows<T>(
+/** Rows of one stage file of the state, or none when its output is absent or incomplete. */
+async function stageRows<T>(
   ctx: RunContext,
+  stage: 's02-known' | 's04-expand',
   state: string,
   name: string,
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   try {
-    const meta = await readStageMeta(ctx.bucket, 's04-expand', state);
+    const meta = await readStageMeta(ctx.bucket, stage, state);
     if (meta === null || !meta.files.some((file) => file.name === name)) return [];
     const rows: T[] = [];
-    for await (const row of readStageRows(ctx.bucket, 's04-expand', state, name, schema)) {
+    for await (const row of readStageRows(ctx.bucket, stage, state, name, schema)) {
       rows.push(row);
     }
     return rows;
@@ -208,6 +228,8 @@ function historyRows(input: {
   readonly parse: ParseContext;
   readonly inventory: InventoryResolveContext | null;
   readonly seatsUpNext: ReadonlyMap<string, number | null>;
+  readonly stagger: ReadonlyMap<string, readonly StaggerScheduleGroup[]>;
+  readonly seatCountKnown: ReadonlyMap<string, boolean>;
   readonly turnout: ReadonlyMap<string, TurnoutClass>;
   readonly certified: (electionKey: string | null, stored: StoredExport) => boolean;
   readonly counts: Counts;
@@ -253,6 +275,10 @@ function historyRows(input: {
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      electionDate: date,
+      stagger: input.stagger.get(contest.officeSlug),
+      seatCountKnown: input.seatCountKnown.get(contest.officeSlug),
+      officePlaceholder: office?.placeholder,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);
@@ -276,6 +302,7 @@ function historyRows(input: {
     const built = tallyToResult({
       tally,
       officeSlug: contest.officeSlug,
+      officeTypeId: office?.officeTypeId ?? null,
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
@@ -483,17 +510,31 @@ export async function runHistory(
     }
   }
   const labelled = labelledExports.size > 0;
-  const seatsUpNext = new Map(
-    (await expandRows(ctx, source.state, 'offices', OfficeSeatsFields)).map((row) => [
-      row.slug,
-      row.seats_up_next,
-    ]),
-  );
+  const officeRows = await stageRows(ctx, 's04-expand', source.state, 'offices', OfficeSeatsFields);
+  const seatsUpNext = new Map(officeRows.map((row) => [row.slug, row.seats_up_next]));
+  const refRows = [
+    ...(await stageRows(ctx, 's02-known', source.state, 'office_refs', OfficeRefScheduleFields)),
+    ...(await stageRows(ctx, 's04-expand', source.state, 'office_refs', OfficeRefScheduleFields)),
+  ];
+  const stagger = new Map<string, readonly StaggerScheduleGroup[]>();
+  const seatCountKnown = new Map<string, boolean>();
+  for (const row of officeRows) {
+    if (row.seats_known === false || row.seat_count_known === false) {
+      seatCountKnown.set(row.slug, false);
+    }
+  }
+  for (const ref of refRows) {
+    if (ref.stagger !== undefined && ref.stagger.length > 0) {
+      stagger.set(ref.slug, ref.stagger);
+    }
+    if (ref.seat_count_known === false) {
+      seatCountKnown.set(ref.slug, false);
+    }
+  }
   const turnout = new Map(
-    (await expandRows(ctx, source.state, 'elections', ElectionClassFields)).map((row) => [
-      row.source_key,
-      row.turnout_class,
-    ]),
+    (await stageRows(ctx, 's04-expand', source.state, 'elections', ElectionClassFields)).map(
+      (row) => [row.source_key, row.turnout_class],
+    ),
   );
   const rows = historyRows({
     ctx,
@@ -503,6 +544,8 @@ export async function runHistory(
     parse: parseContext,
     inventory: options.inventory ?? null,
     seatsUpNext,
+    stagger,
+    seatCountKnown,
     turnout,
     certified: (electionKey, item) => {
       const certifiedOn =

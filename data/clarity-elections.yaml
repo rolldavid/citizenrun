@@ -2782,6 +2782,13 @@
   found_on: https://epcountyvotestx.gov/election-archives
   found_on_read: 2026-12-14
 - state: TX
+  county_fips: '48141'
+  election_date: 2026-12-12
+  kind: 'City of El Paso Runoff Election'
+  site_url: https://results.enr.clarityelections.com/TX/El_Paso/127876/
+  found_on: https://epcountyvotestx.gov/election-archives
+  found_on_read: 2026-12-26
+- state: TX
   county_fips: '48157'
   election_date: 2018-11-06
   kind: 'General and Special Election'
