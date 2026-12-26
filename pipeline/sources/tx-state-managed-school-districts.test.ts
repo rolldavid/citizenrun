@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BJurisdictionSchema, BOfficeSchema } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   TX_EXCLUDED_DISTRICT_NAMES,
@@ -11,6 +12,7 @@ import {
   normalizeTxSchoolDistrictName,
 } from './tx-state-managed-school-districts.ts';
 import { schoolBoardOffice } from '../stages/local/school-boards.ts';
+import { OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 
 function txSchoolFixture(name: string): {
@@ -18,27 +20,25 @@ function txSchoolFixture(name: string): {
   office: BOffice;
   ref: OfficeRefRow;
 } {
-  const unit: BJurisdiction = {
+  const unit: BJurisdiction = BJurisdictionSchema.parse({
     source_key: 'census:481234',
-    slug: 'tx-fixture-isd',
     state: 'TX',
     kind: 'school_district',
     name,
     parent_key: null,
     census_id: '481234',
     census_active: true,
+    timezone: 'America/Chicago',
     website: 'https://fixture-isd.example.org/',
     population: null,
-    population_year: null,
     budget_cents: null,
     budget_year: null,
-    budget_source_url: null,
-    label_point: null,
+    label_lng: -97.0,
+    label_lat: 30.0,
     field_meta: {},
-    origin: { created_by: 'bundle', key: 'census:481234', datasets: ['census-gus'] },
-  };
+  });
   const slug = 'tx-fixture-isd-board-of-trustees';
-  const office: BOffice = {
+  const office: BOffice = BOfficeSchema.parse({
     source_key: slug,
     slug,
     title: `${name} Board of Trustees`,
@@ -47,36 +47,55 @@ function txSchoolFixture(name: string): {
     district_key: 'tiger:unsd:4819700',
     seats: 7,
     body_size: 7,
+    seats_up_next: null,
+    vacant_seats_up_next: null,
     term_years: 4,
-    term_limit_years: null,
+    term_limit_terms: null,
     partisan: false,
+    party_selection: null,
+    electorate: null,
     pay_annual_cents: null,
-    pay_note: null,
-    filing_fee_cents: null,
-    filing_signature_count: null,
-    filing_url: null,
-    filing_url_label: null,
-    body_page_url: null,
+    pay_kind: null,
+    pay_amount_cents: null,
+    pay_period: null,
+    pay_change_note: null,
+    benefits: null,
+    hours_per_week: null,
+    full_time: null,
     meeting_times: null,
+    fits_day_job: null,
+    filing_fee_cents: null,
+    signatures_required: null,
+    where_to_file: null,
+    eligibility: null,
     placeholder: false,
     field_meta: {},
-    origin: { created_by: 'bundle', key: slug, datasets: ['templates'] },
-  };
-  const ref: OfficeRefRow = {
+  });
+  const ref: OfficeRefRow = OfficeRefRowSchema.parse({
     slug,
+    identity: `${unit.source_key}|tx-isd-board|tiger:unsd:4819700`,
     jurisdiction_key: unit.source_key,
     jurisdiction_kind: 'school_district',
     office_type_id: 'school-board',
     district_key: 'tiger:unsd:4819700',
+    county_geoid: '48001',
     seats: 7,
     body_size: 7,
     template_seats: 7,
     template_key: 'tx-isd-board',
     origin: 's04-expand',
     party: null,
+    party_selection: null,
+    partisan: false,
+    stagger: [],
     stagger_group: null,
     schedule: null,
-  };
+    track_set: null,
+    term_years: 4,
+    pay_annual_cents: null,
+    pay_range: null,
+    population: null,
+  });
   return { unit, office, ref };
 }
 

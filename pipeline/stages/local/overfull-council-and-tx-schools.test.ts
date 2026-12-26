@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { BJurisdictionSchema } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import type { BodyOffice } from './bodies.ts';
-import {
-  directoryHolderOf,
-  mergeRosterHolders,
-  placeDirectoryRows,
-  type DirectoryOfficeRecord,
-} from '../s09-local.ts';
+import { directoryHolderOf, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import { directoryRow, holderName } from '../../sources/state-local-rosters/types.ts';
 
 function unitFixture(
@@ -15,26 +11,33 @@ function unitFixture(
   kind: BJurisdiction['kind'],
   name: string,
 ): BJurisdiction {
-  return {
+  return BJurisdictionSchema.parse({
     source_key: sourceKey,
-    slug: `${state.toLowerCase()}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
     state,
     kind,
     name,
     parent_key: null,
     census_id: sourceKey.startsWith('census:') ? sourceKey.slice(7) : null,
     census_active: true,
+    timezone: 'America/Chicago',
     website: 'https://fixture.example.gov/',
     population: null,
-    population_year: null,
     budget_cents: null,
     budget_year: null,
-    budget_source_url: null,
-    label_point: null,
+    label_lng: -97.0,
+    label_lat: 30.0,
     field_meta: {},
-    origin: { created_by: 'bundle', key: sourceKey, datasets: ['census-gus'] },
-  };
+  });
 }
+
+type DirectoryOfficeRecord = Pick<BOffice, 'title' | 'placeholder'> & {
+  readonly slug: string;
+  readonly office_type_id: BOffice['office_type_id'];
+  readonly district_key: string;
+  readonly seats: number;
+  readonly body_size: number;
+  readonly partisan: boolean;
+};
 
 function officeRecord(
   slug: string,

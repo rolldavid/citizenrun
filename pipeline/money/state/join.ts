@@ -930,6 +930,7 @@ export function recoverChangedPersonLinks(input: {
       filer,
       chamber: input.profile.chamberOf(filer.officeText),
       officeType: input.profile.statewideOfficeOf?.(filer.officeText) ?? null,
+      officeSubKey: input.profile.statewideOfficeKeyOf?.(filer.officeText) ?? null,
       local:
         local === null
           ? null

@@ -5308,7 +5308,7 @@ export function placeDirectoryRows(input: {
       unit?.kind === 'school_district' &&
       isTxStateManagedSchoolDistrict({ state: unit.state, unitName: unit.name })
     ) {
-      noteDrop(row, 'state_managed_school_board');
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const unitOffices = officesByUnit.get(unitKey) ?? [];

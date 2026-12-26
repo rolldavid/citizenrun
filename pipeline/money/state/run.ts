@@ -625,7 +625,7 @@ async function buildState(
     entries: ready.links,
     filers: filerById,
     today: ctx.today,
-    autoLink: scopeEntry.auto_link,
+    autoLink: scopeEntry.auto_link === true,
   });
   const personByKey = new Map<string, StatePerson>(persons.map((p) => [p.personKey, p]));
   const noLinkPairs = new Set(

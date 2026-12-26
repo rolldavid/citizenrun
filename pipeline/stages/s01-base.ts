@@ -1246,7 +1246,7 @@ export async function runState(
       const webAddress = unit.row.web_address;
       // A school unit the listing gives no address takes its NCES agency's directory website.
       const site = ncesSiteOf(
-        { kind: unit.kind, webAddress },
+        { kind: unit.kind },
         schoolIds.ids.get(unit.row.pid6),
         nces.leas,
         checkedAt,
@@ -2036,7 +2036,7 @@ export async function refreshWebsites(
       schools === null
         ? null
         : ncesSiteOf(
-            { kind: row.kind, webAddress },
+            { kind: row.kind },
             schools.leaidOf(row.source_key, row.census_id),
             schools.leas,
             checkedAt,
