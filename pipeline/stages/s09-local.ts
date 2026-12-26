@@ -13,6 +13,7 @@ import { directoryCheck, directoryDetail, directorySchedule } from './local/dire
 import {
   CARRIED_DIRECTORY_OUTCOMES,
   isRosterReadKept,
+  isSourceDeferredByEditionDate,
   shouldKeepPreviousDirectoryRows,
 } from './local/roster-retention.ts';
 import {
@@ -1967,6 +1968,10 @@ import { CO_SPECIAL_DISTRICT_BOARD_READERS } from '../sources/state-local-roster
 import { MN_BATCH23_READERS } from '../sources/state-local-rosters/mn-townships-batch23.ts';
 import { ND_BATCH23_READERS } from '../sources/state-local-rosters/nd-townships-batch23.ts';
 import { NY_BATCH23_READERS } from '../sources/state-local-rosters/ny-officials-batch23.ts';
+import {
+  NY_FIRE_DISTRICT_WINNERS_2026,
+  readNyFireDistrictWinners2026,
+} from '../sources/state-local-rosters/ny-fire-district-winners.ts';
 import { OH_BATCH23_READERS } from '../sources/state-local-rosters/oh-officials-batch23.ts';
 import {
   IL_BATCH23_READERS,
@@ -8776,7 +8781,9 @@ async function runRosters(
             tracksRegistered &&
             registered.some(
               ([key]) =>
-                !GATED_DIRECTORY_READERS.has(key) && stored?.payload.outcomes[key] === undefined,
+                !GATED_DIRECTORY_READERS.has(key) &&
+                !isSourceDeferredByEditionDate(key, ctx.today) &&
+                stored?.payload.outcomes[key] === undefined,
             )
           );
         })()
@@ -10763,6 +10770,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       NY_PUTNAM_COUNTY_COMMITTEE.key,
       (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee'),
     ],
+    [NY_FIRE_DISTRICT_WINNERS_2026.key, (ctx) => readNyFireDistrictWinners2026(ctx)],
     [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
   ],
   NJ: [
@@ -11546,7 +11554,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     const browser = browsers.get(ctx) ?? null;
     const sourceHosts = await directoryHostsMap();
     const dueReaders = (DIRECTORY_READERS[state] ?? []).filter(
-      ([directory]) => !skip.has(directory),
+      ([directory]) => !skip.has(directory) && !isSourceDeferredByEditionDate(directory, ctx.today),
     );
     const reads: DirectoryRead[] = await runHostPool(dueReaders, {
       maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,

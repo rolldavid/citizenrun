@@ -64041,3 +64041,30 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ny-fire-district-winners-2026
+  kind: crawl_host
+  name: 'New York Fire District Annual Election Winners (December 8, 2026)'
+  publisher: 'New York fire districts and host town clerks'
+  url: https://www.townofguilderland.gov/326/Fire-Districts-Information
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official election certificates and notices published by New York fire districts and host town clerks under N.Y. Town Law § 175 for the December 8, 2026 annual fire district elections; public official names and statutory term dates only, with all personal contact details excluded.'
+  licence_spdx: null
+  attribution: 'New York Fire Districts and Host Town Clerks'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  hosts: [www.townofguilderland.gov]
+  fetch_class: adapter
+  notes: 'Verified seed of December 8, 2026 New York fire commissioner election winners across 37 fire districts (42 winners taking office January 1, 2027 under N.Y. Public Officers Law § 4(1), plus 4 continuing commissioners named on the Mayfield Fire District 2 notice). Undated results for West Crescent, Le Roy, and Brewster-Southeast are held pending election-year verification.'
+  cadence: on_publication
+  publication:
+    {
+      name: 'Annual New York fire district commissioner election results (second Tuesday in December, Town Law § 175)',
+      every_days: 370,
+    }
+  schedule:
+    {
+      by_hand: 'Saved from official district and host town clerk election notices and certificates on 2026-12-26; loaded by ny-fire-district-winners-2026.',
+    }

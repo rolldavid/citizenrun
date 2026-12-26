@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   CARRIED_DIRECTORY_OUTCOMES,
+  DEFERRED_EDITION_EFFECTIVE_DATES,
   ROSTER_UNCONFIRMED_DAYS,
+  evaluateSpecialDistrictSeatRetention,
+  isDeferredNyCountyEdition,
   isRosterAgeUnconfirmed,
   isRosterReadKept,
+  isSourceDeferredByEditionDate,
+  isStaleRosterHeading,
+  parseRosterHeadingEndYear,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
+  resolveSpecialDistrictChangeDay,
   shouldKeepPreviousDirectoryRows,
 } from './roster-retention.ts';
 import { mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
@@ -289,5 +296,197 @@ describe('roster retention helpers', () => {
       holdings: sevenCarried,
     });
     expect(withUnlabeledVacancy.officeholders).toHaveLength(6);
+  });
+
+  it('defers 2027 New York Clinton and Warren county lists until January 1, 2027', () => {
+    expect(DEFERRED_EDITION_EFFECTIVE_DATES['ny-clinton-officials']).toBe('2027-01-01');
+    expect(DEFERRED_EDITION_EFFECTIVE_DATES['ny-warren-officials']).toBe('2027-01-01');
+
+    expect(isSourceDeferredByEditionDate('ny-clinton-officials', '2026-12-26')).toBe(true);
+    expect(isSourceDeferredByEditionDate('ny-warren-officials', '2026-12-31')).toBe(true);
+    expect(isSourceDeferredByEditionDate('ny-clinton-officials', '2027-01-01')).toBe(false);
+    expect(isSourceDeferredByEditionDate('ny-warren-officials', '2027-01-01')).toBe(false);
+    expect(isSourceDeferredByEditionDate('ny-chautauqua-officials', '2026-12-26')).toBe(false);
+
+    expect(isDeferredNyCountyEdition('Clinton County', '2026-12-31')).toBe(true);
+    expect(isDeferredNyCountyEdition('Warren', '2026-12-31')).toBe(true);
+    expect(isDeferredNyCountyEdition('Clinton', '2027-01-01')).toBe(false);
+    expect(isDeferredNyCountyEdition('Warren County', '2027-01-01')).toBe(false);
+    expect(isDeferredNyCountyEdition('Albany', '2026-12-26')).toBe(false);
+  });
+
+  it('resolves per-state and per-district special-district change days without blanket NJ or VT dates', () => {
+    // NY: January 1 under Public Officers Law § 4(1) across December, July, November, and Belfast schedules.
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NY', schedule: 'ny_district_fire' }, 2027),
+    ).toMatchObject({
+      date: '2027-01-01',
+      precision: 'day',
+    });
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NY', schedule: 'ny_district_fire_july' }, 2027),
+    ).toMatchObject({
+      date: '2027-01-01',
+      precision: 'day',
+    });
+
+    // NJ: February-election districts hand over at noon on the first Tuesday in March (2027-03-02).
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NJ', schedule: 'nj_district_fire_february' }, 2027),
+    ).toMatchObject({ date: '2027-03-02', precision: 'day' });
+    // NJ November-election districts (e.g., Hopewell FD 1, Lambertville FD 1) NEVER inherit March 2.
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NJ', schedule: 'nj_district_fire_november' }, 2027),
+    ).toMatchObject({ date: null, precision: null });
+    expect(
+      resolveSpecialDistrictChangeDay(
+        {
+          state: 'NJ',
+          schedule: 'nj_district_fire_november',
+          printedChangeDate: '2027-01-01',
+        },
+        2027,
+      ),
+    ).toMatchObject({ date: '2027-01-01', precision: 'day' });
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NJ', schedule: 'nj_district_fire_unknown' }, 2027),
+    ).toMatchObject({ date: null, precision: null });
+
+    // VT: Printed meeting month/date overrides statutory second Monday in January (2027-01-11).
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'VT', schedule: 'vt_district_fire_meeting' }, 2027),
+    ).toMatchObject({ date: '2027-01-11', precision: 'day' });
+    expect(
+      resolveSpecialDistrictChangeDay(
+        { state: 'VT', schedule: 'vt_district_fire_meeting', printedChangeDate: '2027-05' },
+        2027,
+      ),
+    ).toMatchObject({ date: '2027-05', precision: 'month' });
+    expect(
+      resolveSpecialDistrictChangeDay(
+        { state: 'VT', schedule: 'vt_district_fire_meeting', printedChangeDate: '2027-07' },
+        2027,
+      ),
+    ).toMatchObject({ date: '2027-07', precision: 'month' });
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'VT', schedule: 'vt_district_efud_meeting' }, 2027),
+    ).toMatchObject({ date: '2027-05-12', precision: 'day' });
+
+    // ME and NH have no single statewide handover day; only printed district dates apply.
+    expect(resolveSpecialDistrictChangeDay({ state: 'ME' }, 2027).date).toBeNull();
+    expect(resolveSpecialDistrictChangeDay({ state: 'NH' }, 2027).date).toBeNull();
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NH', printedChangeDate: '2027-03-16' }, 2027),
+    ).toMatchObject({ date: '2027-03-16', precision: 'day' });
+  });
+
+  it('refuses stale roster heading years and guards seats across NY, NJ, VT, ME, and NH change days', () => {
+    expect(parseRosterHeadingEndYear('Commissioners 2025')).toBe(2025);
+    expect(parseRosterHeadingEndYear('2025/2026 Board of Fire Commissioners')).toBe(2026);
+    expect(parseRosterHeadingEndYear('Board of Fire Commissioners')).toBeNull();
+
+    expect(isStaleRosterHeading('Commissioners 2025', '2026-12-26')).toBe(true);
+    expect(isStaleRosterHeading('2025/2026 Board', '2026-12-26', '2026-03-03')).toBe(true);
+    expect(isStaleRosterHeading('2026 Board', '2026-12-26')).toBe(false);
+
+    // Stale page heading is refused rather than loaded.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NJ',
+        schedule: 'nj_district_fire_february',
+        readOn: '2026-12-26',
+        today: '2026-12-26',
+        pageHeading: 'Commissioners 2025',
+      }),
+    ).toEqual({ action: 'refuse', reason: 'stale_heading_year' });
+
+    // NY Dec 8 winner is deferred before Jan 1 and current on Jan 1.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2026-12-31',
+        termStart: '2027-01-01',
+        termEnd: '2031-12-31',
+      }),
+    ).toEqual({ action: 'defer_until_start', termStart: '2027-01-01' });
+
+    // NY seat with printed term_end 2026-12-31 and no Dec 8 winner yet is HELD (neither emptied nor unflagged).
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2027-01-05',
+        termEnd: '2026-12-31',
+        hasPrintedWinner: false,
+      }),
+    ).toEqual({ action: 'hold_term_ended', termEndedOn: '2026-12-31' });
+    // Once a printed winner is available for that seat, the ended prior holder expires cleanly.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2027-01-05',
+        termEnd: '2026-12-31',
+        hasPrintedWinner: true,
+      }),
+    ).toEqual({ action: 'expire', termEndedOn: '2026-12-31' });
+
+    // NY undated board read Dec 26 is kept with its read date pending reread after Jan 1 (not emptied blindly).
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2027-01-05',
+      }),
+    ).toMatchObject({
+      action: 'keep_pending_reread',
+      readOn: '2026-12-26',
+      changeDay: '2027-01-01',
+    });
+    // After a post-Jan-1 reread, it is current again.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2027-01-12',
+        today: '2027-01-12',
+      }),
+    ).toEqual({ action: 'keep_current', readOn: '2027-01-12' });
+
+    // VT Dorset FD 1 (meets in May) is NOT flagged on Jan 11; flagged only once May arrives.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'VT',
+        schedule: 'vt_district_fire_meeting',
+        printedChangeDate: '2027-05',
+        readOn: '2026-12-26',
+        today: '2027-01-15',
+      }),
+    ).toEqual({ action: 'keep_current', readOn: '2026-12-26' });
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'VT',
+        schedule: 'vt_district_fire_meeting',
+        printedChangeDate: '2027-05',
+        readOn: '2026-12-26',
+        today: '2027-05-01',
+      }),
+    ).toMatchObject({ action: 'keep_pending_reread', changeDay: '2027-05' });
+
+    // NJ November-election fire district (Lambertville FD 1, starts Jan 1) is NOT affected by March 2.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NJ',
+        schedule: 'nj_district_fire_november',
+        printedChangeDate: '2027-01-01',
+        readOn: '2027-01-10',
+        today: '2027-03-03',
+      }),
+    ).toEqual({ action: 'keep_current', readOn: '2027-01-10' });
   });
 });
