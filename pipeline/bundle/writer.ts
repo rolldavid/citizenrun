@@ -886,6 +886,11 @@ export async function runBundle(
       ctx.log.warn('bundle.row_held', { file, state, source_key, rule });
     }
   };
+  const logCleared = (rows: readonly HeldRow[]) => {
+    for (const { file, state, source_key, rule } of rows) {
+      ctx.log.warn('bundle.value_cleared', { file, state, source_key, rule });
+    }
+  };
   // The people more than one state has a row of.
   const peopleSeen = new Set<string>();
   const shared = new Set<string>();
@@ -941,6 +946,7 @@ export async function runBundle(
       state.state === inputs.nation?.state ? {} : { otherPeople: assembled.nationPeople, shared },
     );
     logHeld(validated.heldRows);
+    logCleared(validated.clearedRows);
     if (validated.heldRows.length > 0) {
       counts['rows_held'] = (counts['rows_held'] ?? 0) + validated.heldRows.length;
     }
@@ -1005,6 +1011,7 @@ export async function runBundle(
     }
     const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows);
     logHeld(accepted.heldRows);
+    logCleared(accepted.clearedRows);
     addCuts(cuts, accepted.cuts);
     if (accepted.failures.length > 0) {
       const reasons = accepted.failures.map(({ reason }) => reason);

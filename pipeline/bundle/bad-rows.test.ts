@@ -340,6 +340,40 @@ describe('a state that falls back to its last accepted edition', () => {
     }
   }, 60_000);
 
+  it('has each row that lost a value named in the log, of the fresh rows and of the older ones', async () => {
+    const { bucket, deps } = await setup();
+    const secret = 'https://example.test/call/919-555-0100';
+    let key = '';
+    const undated = (rows: Rows) =>
+      rows.map((row) => {
+        key ||= String(row['source_key']);
+        return row['source_key'] === key ? { ...row, since: NO_DAY } : row;
+      });
+    const logOf = async (at: string, by: BundleDeps) => {
+      const { lines, log } = captureLogger();
+      const ctx = { ...(await context(bucket, at)), log };
+      for (const stage of ['s02-known', 's09-people'] as const) {
+        await rewriteStageOutput(ctx, stage, 'ZZ', { officeholders: undated });
+      }
+      expect(await runBundle(ctx, RUN, by)).toMatchObject({ status: 'published' });
+      const raw = lines.map((line) => line.raw);
+      expect(raw.join('\n')).not.toContain('919-555');
+      return raw.filter((line) => line.includes('bundle.value_cleared'));
+    };
+    const fresh = await logOf(FIRST, deps);
+    expect(fresh).toHaveLength(1);
+    // The logger masks a long office slug; the holder's part of the key stays.
+    expect(fresh[0]).toContain(key.slice(key.indexOf('|')));
+    expect(fresh[0]).toContain('day that does not exist');
+    await changeEdition(bucket, FIRST_EDITION, {
+      people: (rows) =>
+        rows.map((row) => (row['source_key'] === SENATOR ? { ...row, website: secret } : row)),
+    });
+    const both = await logOf(NEXT, await fallingBack(bucket, deps, FIRST_EDITION));
+    expect(both).toHaveLength(2);
+    expect(both[1]).toContain('website with personal data');
+  }, 60_000);
+
   it('writes its older filings as no complete list, and lets the next filings run publish the newer', async () => {
     const { bucket, deps } = await setup(['Fixture Alpha One']);
     await runBundle(await context(bucket, FIRST), RUN, deps);

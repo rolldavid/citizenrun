@@ -373,6 +373,7 @@ export function soundAcceptedRows(
 ): {
   readonly rows: AssembledRows;
   readonly heldRows: readonly HeldRow[];
+  readonly clearedRows: readonly HeldRow[];
   readonly dropped: readonly DroppedKeys[];
   readonly cuts: RowCuts;
   readonly failures: ReturnType<typeof settleScopes>['failures'];
@@ -385,7 +386,8 @@ export function soundAcceptedRows(
       (before as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
     }
     const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
-    return { state, before, ...held };
+    // There are no older rows to take, so a value taken out of these is logged and fails nothing.
+    return { state, before, ...held, cleared: new Map() };
   });
   const settled = settleScopes(scopes);
   const cuts: RowCuts = new Map();
@@ -402,6 +404,7 @@ export function soundAcceptedRows(
   return {
     rows,
     heldRows: scopes.flatMap((scope) => scope.heldRows),
+    clearedRows: scopes.flatMap((scope) => scope.clearedRows),
     dropped: scopes.map((scope) => scope.dropped),
     cuts,
     failures: settled.failures,

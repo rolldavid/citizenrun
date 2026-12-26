@@ -10,6 +10,9 @@ type Row = Readonly<Record<string, unknown>>;
 /** The rule of a row left out for its personal data. */
 export const PERSONAL_DATA_RULE = 'personal_data';
 
+/** What is counted of a quote taken out. */
+export const QUOTE_CUT = 'quote with personal data';
+
 /** What the writer took out, as counts by `<file> <what>`: never a value or a key. */
 export type RowCuts = Map<string, number>;
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import { personalDataCheck } from './checks.ts';
+import { soundAcceptedRows } from './fallback.ts';
 import {
   ROW_HOLD_MAX_COUNT,
   ROW_HOLD_MAX_RATIO,
@@ -502,6 +503,108 @@ describe('a unit with a wrong value', () => {
     const before = rowsWith({ jurisdictions: [{ ...unit, population: 900 }] });
     const input = rowsWith({ jurisdictions: [{ ...unit, population: -1 }] });
     expect(holdInvalidStateRows('ZZ', input, before).rows).toEqual(before);
+  });
+});
+
+describe('the values taken out of rows that stay', () => {
+  const secret = 'https://example.test/call/919-555-0100';
+  const units = (count: number, extra: (at: number) => Record<string, unknown>) =>
+    Array.from({ length: count }, (_, at) => ({
+      ...jurisdiction(`census:99${String(at).padStart(4, '0')}`),
+      ...extra(at),
+    }));
+  /** One office and its holders, each with `extra`, their people with `own`. */
+  const seated = (
+    count: number,
+    extra: Record<string, unknown>,
+    own: Record<string, unknown> = {},
+  ) => {
+    const keys = Array.from(
+      { length: count },
+      (_, at) => `fixture:p${String(at).padStart(2, '0')}`,
+    );
+    return rowsWith({
+      offices: [office('zz-a')],
+      people: keys.map((key) => ({ ...person(key), ...own })),
+      officeholders: keys.map((key) => ({ ...holder('zz-a', key), ...extra })),
+    });
+  };
+
+  it('are named by row and rule, with no value', () => {
+    const input = {
+      ...seated(1, { since: NO_DAY }, { website: secret }),
+      jurisdictions: units(2, (at) =>
+        at === 0 ? { website: 'http://919-555-0100.example.test', population: -1 } : {},
+      ),
+    };
+    const { clearedRows, heldRows } = holdInvalidStateRows('ZZ', input, input);
+    expect(heldRows).toEqual([]);
+    expect(clearedRows).toEqual([
+      {
+        file: 'jurisdictions',
+        state: 'ZZ',
+        source_key: 'census:990000',
+        rule: expect.stringMatching(/^without population, website: \S/) as string,
+      },
+      {
+        file: 'people',
+        state: 'ZZ',
+        source_key: 'fixture:p00',
+        rule: 'website with personal data',
+      },
+      {
+        file: 'officeholders',
+        state: 'ZZ',
+        source_key: input.officeholders[0]?.source_key,
+        rule: 'day that does not exist',
+      },
+    ]);
+    expect(JSON.stringify(clearedRows)).not.toContain('919');
+  });
+
+  it('count toward the limit of the file, with the rows that are gone', () => {
+    const failures = (rows: AssembledRows) => settleScopes([heldScope('ZZ', rows)]).failures;
+    const exceeded = (file: string) => [{ state: 'ZZ', reason: `rows_held_exceeded:${file}:ZZ` }];
+    const ofUnits = (count: number, extra: (at: number) => Record<string, unknown>) =>
+      failures(rowsWith({ jurisdictions: units(count, extra) }));
+    const website = 'http://example.test';
+    expect(ofUnits(21, () => ({ website }))).toEqual(exceeded('jurisdictions'));
+    expect(ofUnits(20, () => ({ website }))).toEqual([]);
+    expect(ofUnits(21, (at) => (at < 10 ? ended : { population: -1 }))).toEqual(
+      exceeded('jurisdictions'),
+    );
+    expect(failures(seated(21, {}, { website: secret }))).toEqual(exceeded('people'));
+    expect(failures(seated(20, {}, { website: secret }))).toEqual([]);
+    expect(failures(seated(21, { since: NO_DAY }))).toEqual(exceeded('officeholders'));
+    expect(failures(seated(20, { since: NO_DAY }))).toEqual([]);
+    // A proof that loses its quote takes no value with it.
+    const quoted = { field_meta: { person: { ...proof(), quote: 'Call 919-555-0100' } } };
+    const { cuts } = heldScope('ZZ', seated(21, quoted));
+    expect(Object.fromEntries(cuts)).toEqual({ 'officeholders quote with personal data': 21 });
+    expect(failures(seated(21, quoted))).toEqual([]);
+  });
+
+  it('fail nothing in the last good edition, for which there is no older one', () => {
+    const accepted = rowsWith({
+      jurisdictions: units(21, () => ({ website: 'http://example.test' })),
+    });
+    const read = soundAcceptedRows(accepted, new Set(['ZZ']), rowsWith({}));
+    expect(read.failures).toEqual([]);
+    expect(read.clearedRows).toHaveLength(21);
+    expect(read.rows.jurisdictions.map((row) => row.website)).toEqual(Array(21).fill(null));
+  });
+
+  it('count once in a row that goes with another', () => {
+    const bad = { ...jurisdiction('census:990001'), ...ended };
+    const input = unitWithOffices(bad.source_key, 15, { jurisdictions: [bad] });
+    const people = [person('fixture:a')];
+    const officeholders = input.offices.map((row) => ({
+      ...holder(row.source_key, 'fixture:a'),
+      since: NO_DAY,
+    }));
+    const { failures, rows } = settleScopes([heldScope('ZZ', { ...input, people, officeholders })]);
+    expect(rows[0]?.officeholders).toHaveLength(5);
+    expect(failures).toEqual([]);
   });
 });
 

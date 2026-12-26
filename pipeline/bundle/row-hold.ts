@@ -26,7 +26,13 @@ import {
 import type { z } from 'zod';
 import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import type { AssembledRows } from './assemble.ts';
-import { PERSONAL_DATA_RULE, addCut, addCuts, withoutPersonalData } from './row-repair.ts';
+import {
+  PERSONAL_DATA_RULE,
+  QUOTE_CUT,
+  addCut,
+  addCuts,
+  withoutPersonalData,
+} from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
 import { NO_SUCH_DAY_RULE, withRealValues } from './row-values.ts';
 
@@ -85,6 +91,8 @@ export type HeldScope = {
   readonly dropped: DroppedKeys;
   /** How many rows of each file were left out themselves; the others went with one. */
   readonly left: ReadonlyMap<string, number>;
+  /** The keys of the rows that stay without a value they had, a quote aside: they count as gone ones. */
+  readonly cleared?: DroppedKeys;
   /** True when the unit of the state or the nation, or its own district, was left out. */
   readonly ownUnitLeft: boolean;
 };
@@ -191,19 +199,25 @@ function withoutGroup(row: unknown, group: readonly string[]): Record<string, un
   };
 }
 
-/** The unit without the values its schema refuses, where that says nothing false; else null. */
-function withoutWrongValues(row: unknown): KeyedRow | null {
+/**
+ * The unit without the values its schema refuses, and their names, where that says nothing false; else
+ * null.
+ */
+function withoutWrongValues(
+  row: unknown,
+): { readonly row: KeyedRow; readonly fields: readonly string[] } | null {
   let next = row;
+  const fields: string[] = [];
   for (;;) {
     const parsed = BJurisdictionSchema.safeParse(next);
-    if (parsed.success) return parsed.data;
+    if (parsed.success) return { row: parsed.data, fields };
     const { issues } = parsed.error;
     const wrong = new Set(issues.map(({ path }) => (path[0] === 'field_meta' ? path[1] : path[0])));
     const group =
-      CLEARABLE.find((fields) => fields.some((field) => wrong.has(field))) ??
+      CLEARABLE.find((names) => names.some((name) => wrong.has(name))) ??
       // The first of them that leaves fewer rules broken: a sound value is not cleared for another.
-      CLEARABLE_TOGETHER.find((fields) => {
-        const without = BJurisdictionSchema.safeParse(withoutGroup(next, fields));
+      CLEARABLE_TOGETHER.find((names) => {
+        const without = BJurisdictionSchema.safeParse(withoutGroup(next, names));
         return without.success || without.error.issues.length < issues.length;
       });
     if (group === undefined) return null;
@@ -211,6 +225,7 @@ function withoutWrongValues(row: unknown): KeyedRow | null {
     // Clearing it did not help: something else is wrong with it.
     if (JSON.stringify(without) === JSON.stringify(next)) return null;
     next = without;
+    fields.push(...group);
   }
 }
 
@@ -223,20 +238,35 @@ function rowKey(row: unknown): string {
 
 /** One row as it may be written, or the rule that refuses it. */
 type ReadRow =
-  | { readonly row: KeyedRow; readonly cut: boolean; readonly rule: null }
+  | {
+      readonly row: KeyedRow;
+      readonly cut: boolean;
+      readonly rule: null;
+      /** What was taken out of it, a quote aside: a proof without one says the same of the value. */
+      readonly cleared: readonly string[];
+    }
   | { readonly row: null; readonly rule: string };
 
-function readRow(table: StateTable, schema: z.ZodType, row: unknown, cuts: RowCuts): ReadRow {
+function readRow(table: StateTable, schema: z.ZodType, row: unknown, all: RowCuts): ReadRow {
+  const cuts: RowCuts = new Map();
   const parsed = schema.safeParse(row);
   if (!parsed.success) return { row: null, rule: schemaRule(parsed.error) };
   const read = parsed.data as KeyedRow;
   const real = withRealValues(table, read, cuts);
   if (real === null) return { row: null, rule: NO_SUCH_DAY_RULE };
   const scanned = withoutPersonalData(table, real, cuts);
+  addCuts(all, cuts);
   // What was taken out may leave a row its schema refuses.
   return scanned === null || (scanned !== read && !schema.safeParse(scanned).success)
     ? { row: null, rule: PERSONAL_DATA_RULE }
-    : { row: scanned, cut: scanned !== read, rule: null };
+    : {
+        row: scanned,
+        cut: scanned !== read,
+        rule: null,
+        cleared: [...cuts.keys()]
+          .map((name) => name.slice(table.length + 1))
+          .filter((what) => what !== QUOTE_CUT),
+      };
 }
 
 /**
@@ -257,9 +287,12 @@ export function holdInvalidStateRows(
 ): {
   readonly rows: AssembledRows;
   readonly heldRows: HeldRow[];
+  /** The rows that stay without a value they had, and why: the key and the rule, never the value. */
+  readonly clearedRows: HeldRow[];
   readonly exceededFiles: string[];
   readonly cuts: RowCuts;
-} & Pick<HeldScope, 'dropped' | 'left' | 'ownUnitLeft'> {
+} & Pick<HeldScope, 'dropped' | 'left' | 'ownUnitLeft'> &
+  Required<Pick<HeldScope, 'cleared'>> {
   const cuts: RowCuts = new Map();
   const heldRows: HeldRow[] = [...preHeld];
   const heldByFile = new Map<string, number>();
@@ -273,6 +306,19 @@ export function holdInvalidStateRows(
   const undated = new Set<unknown>();
   const left = new Map<string, number>();
   let ownUnitLeft = false;
+  const cleared = new Map<StateTable, Set<string>>();
+  const clearedRows: HeldRow[] = [];
+  const noteCleared = (table: StateTable, row: KeyedRow, rules: readonly string[]) => {
+    if (rules.length === 0) return;
+    const { source_key: key } = row;
+    cleared.set(table, (cleared.get(table) ?? new Set<string>()).add(key));
+    clearedRows.push({
+      file: table,
+      state,
+      source_key: looksPersonal(key) ? NO_KEY : key,
+      rule: rules.join('; '),
+    });
+  };
 
   for (const [table, schema] of STATE_TABLE_SCHEMAS) {
     const list = (current[table] ?? []) as readonly KeyedRow[];
@@ -285,6 +331,7 @@ export function holdInvalidStateRows(
       const read = readRow(table, schema, row, cuts);
       if (read.row !== null) {
         kept.push(read.row);
+        noteCleared(table, read.row, read.cleared);
         changed ||= read.cut;
         continue;
       }
@@ -296,14 +343,18 @@ export function holdInvalidStateRows(
       }
       const restored = [priorMap.get(key), table === 'people' ? otherPeople?.get(key) : undefined]
         .filter((prior) => prior !== undefined && !reopens(table, row, prior))
-        .map((prior) => readRow(table, schema, prior, cuts).row)
-        .find((prior) => prior !== null);
-      const cleared =
+        .map((prior) => readRow(table, schema, prior, cuts))
+        .find((prior) => prior.row !== null);
+      const without =
         restored === undefined && table === 'jurisdictions' ? withoutWrongValues(row) : null;
-      const sound = cleared === null ? null : readRow(table, schema, cleared, cuts).row;
-      if (sound !== null) {
+      const sound = without === null ? null : readRow(table, schema, without.row, cuts);
+      if (without !== null && sound !== null && sound.row !== null) {
         addCut(cuts, table, 'wrong value');
-        kept.push(sound);
+        kept.push(sound.row);
+        noteCleared(table, sound.row, [
+          `without ${without.fields.join(', ')}: ${read.rule}`,
+          ...sound.cleared,
+        ]);
         continue;
       }
       if (read.rule === PERSONAL_DATA_RULE) addCut(cuts, table, 'row with personal data');
@@ -316,7 +367,8 @@ export function holdInvalidStateRows(
       });
       heldByFile.set(table, (heldByFile.get(table) ?? 0) + 1);
       if (restored !== undefined) {
-        kept.push(restored);
+        kept.push(restored.row);
+        noteCleared(table, restored.row, restored.cleared);
         continue;
       }
       left.set(table, (left.get(table) ?? 0) + 1);
@@ -359,9 +411,11 @@ export function holdInvalidStateRows(
     rows: settled.rows,
     dropped: new Map<StateTable, ReadonlySet<string>>([...settled.dropped, ['people', people]]),
     heldRows,
+    clearedRows,
     exceededFiles,
     cuts,
     left,
+    cleared,
     ownUnitLeft,
   };
 }
@@ -549,9 +603,15 @@ export function goneWith(
   return cuts;
 }
 
-/** The files of which `after` lacks more rows of `before` than a scope may lose. */
-function filesOverLimit(before: AssembledRows, after: AssembledRows): string[] {
-  return [...lostRows(before, after)]
+/** The files of which `after` lacks more rows, or values of rows, of the scope than it may lose. */
+function filesOverLimit({ before, cleared }: HeldScope, after: AssembledRows): string[] {
+  const lost = lostRows(before, after);
+  for (const [table, keys] of cleared ?? []) {
+    const rows = (after[table] ?? []) as readonly KeyedRow[];
+    const count = rows.filter((row) => keys.has(row.source_key)).length;
+    if (count > 0) lost.set(table, (lost.get(table) ?? 0) + count);
+  }
+  return [...lost]
     .filter(([table, count]) => exceedsRowHoldThreshold(count, before[table as 'offices'].length))
     .map(([table]) => table)
     .sort();
@@ -560,7 +620,7 @@ function filesOverLimit(before: AssembledRows, after: AssembledRows): string[] {
 /**
  * The scopes of an edition without what refers to a row left out in any of them, and the scopes that
  * lose too much by it: the unit of the state or the nation or its own district, or more rows of a file
- * than the limit, those that went with another counted too. A failed scope (`failed`, those of before)
+ * than the limit, those that went with another and those that lost a value counted too. A failed scope (`failed`, those of before)
  * has its rows as they were, for the ones of its last good edition take their place, and nothing it left
  * out is followed into the others.
  */
@@ -584,7 +644,7 @@ export function settleScopes(
       scope,
       scope.ownUnitLeft
         ? [`own_unit_left_out:${scope.state}`]
-        : filesOverLimit(scope.before, scope.rows).map(
+        : filesOverLimit(scope, scope.rows).map(
             (file) => `rows_held_exceeded:${file}:${scope.state}`,
           ),
     );
@@ -600,7 +660,7 @@ export function settleScopes(
       const over = scopes.flatMap((scope, at) =>
         out.has(scope.state)
           ? []
-          : filesOverLimit(scope.before, rows[at] ?? scope.rows).map((file) => ({
+          : filesOverLimit(scope, rows[at] ?? scope.rows).map((file) => ({
               scope,
               at,
               file,
