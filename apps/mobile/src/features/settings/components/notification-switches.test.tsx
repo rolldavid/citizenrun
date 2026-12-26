@@ -33,6 +33,7 @@ const PUSH_IDS = [
   'settings.notify-tags-help',
   'settings.notify-messages',
   'settings.notify-offices',
+  'settings.notify-money-votes',
   'settings.notify-deadline-reminder',
   'settings.notify-deadline-changed',
   'settings.notify-account',
@@ -47,7 +48,8 @@ const SWITCHES: readonly (readonly [string, string])[] = [
   ['settings.notify-social', 'Likes, comments, replies, reposts and new followers'],
   ['settings.notify-tags-help', 'Tags and offers of help'],
   ['settings.notify-messages', 'Messages'],
-  ['settings.notify-offices', "New filings and people who say they're running"],
+  ['settings.notify-offices', "New filings, registrations and people who say they're running"],
+  ['settings.notify-money-votes', 'New money and votes'],
   ['settings.notify-deadline-reminder', 'Filing deadline reminders'],
   [
     'settings.notify-email-deadline-reminder',
@@ -97,6 +99,12 @@ describe('NotificationSwitches', () => {
     expect(within(root).getByRole('heading', { level: 2 }).textContent).toBe('Push and email');
 
     // What a switch covers is said under it where the label alone does not.
+    expect(screen.getByTestId('settings.notify-offices').textContent).toContain(
+      'For offices you follow or run for.',
+    );
+    expect(screen.getByTestId('settings.notify-money-votes').textContent).toContain(
+      'What the people in or running for offices you follow raised, and how they voted.',
+    );
     expect(screen.getByTestId('settings.notify-deadline-reminder').textContent).toContain(
       'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     );
@@ -135,6 +143,9 @@ describe('NotificationSwitches', () => {
       }),
     );
     expect(isOn('settings.notify-social')).toBe(false);
+    expect(isOn('settings.notify-offices')).toBe(true);
+    draw(fixtures.notificationsMoneyVotesOff.data);
+    expect(isOn('settings.notify-money-votes')).toBe(false);
     expect(isOn('settings.notify-offices')).toBe(true);
   });
 
@@ -180,7 +191,7 @@ describe('NotificationSwitches', () => {
     const others = within(root)
       .getAllByRole('switch')
       .filter((item) => item !== saving);
-    expect(others).toHaveLength(10);
+    expect(others).toHaveLength(11);
     for (const item of others) {
       const name = item.getAttribute('data-testid') ?? '';
       expect(isDisabled(item), name).toBe(true);
@@ -246,7 +257,7 @@ describe('NotificationSwitches', () => {
     const onSetPush = vi.fn<NotificationsData['onSetPush']>();
     const root = draw(withData(fixtures.notificationsDefault, { onSetPush }), true);
     const switches = within(root).getAllByRole('switch');
-    expect(switches).toHaveLength(11);
+    expect(switches).toHaveLength(12);
     for (const item of switches) {
       expect(isDisabled(item), item.getAttribute('data-testid') ?? '').toBe(true);
       fireEvent.click(item);
