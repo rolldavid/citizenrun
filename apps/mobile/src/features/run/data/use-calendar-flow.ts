@@ -4,6 +4,7 @@ import { calendar } from '@/platform/calendar';
 import type { CalendarEventInput } from '@/platform/calendar';
 import { session } from '@/platform/session';
 
+import { calendarEventKey } from './calendar-events';
 import type { RunCalendarEvent } from './calendar-events';
 import type { RunCalendarFlow, RunCalendarStatus, RunCalendarTexts } from './run-flows.types';
 
@@ -52,11 +53,12 @@ export function useCalendarFlow(input: {
         const url = officePageUrl(officeSlug);
         const inputs: CalendarEventInput[] = [];
         for (const event of events) {
-          const text = texts.byKind[event.kind];
+          const kind = calendarEventKey(event);
+          const text = texts.byKey[kind];
           if (text !== undefined) {
             inputs.push({
               declarationId,
-              kind: event.kind,
+              kind,
               date: event.date,
               title: text.title,
               notes: text.notes,

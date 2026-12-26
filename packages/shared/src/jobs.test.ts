@@ -884,6 +884,7 @@ describe('the job list', () => {
       { event: 'new_registration', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID },
       { event: 'new_votes', bundleId: SAMPLE_ID, bodyKey: 'us-house' },
       { event: 'new_money', bundleId: SAMPLE_ID, scope: 'federal' },
+      { event: 'office_news', bundleId: SAMPLE_ID },
       {
         event: 'government_ends',
         declarationId: SAMPLE_ID,
@@ -1119,6 +1120,8 @@ describe('the notification vocabularies', () => {
       'new_registration',
       'new_vote',
       'new_money',
+      'result_certified',
+      'holder_changed',
     ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
@@ -1245,6 +1248,7 @@ describe('the notification vocabularies', () => {
       'new_votes',
       'new_money',
       'government_ends',
+      'office_news',
     ]);
   });
 
@@ -1264,7 +1268,15 @@ describe('the notification vocabularies', () => {
     };
     expect(NotifyPushSchema.safeParse(group).success).toBe(true);
     expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(true);
-    for (const type of ['repost', 'help_offer', 'new_registration', 'new_vote', 'new_money']) {
+    for (const type of [
+      'repost',
+      'help_offer',
+      'new_registration',
+      'new_vote',
+      'new_money',
+      'result_certified',
+      'holder_changed',
+    ]) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(true);
     }
     // A single type is never batched.

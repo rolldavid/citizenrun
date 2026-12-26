@@ -24,6 +24,8 @@ const ROW_IDS: readonly NotificationRowId[] = [
   'messages',
   'offices',
   'money_votes',
+  'results',
+  'holders',
   'deadline_reminder',
   'deadline_changed',
   'account',
@@ -45,11 +47,13 @@ describe('the notification rows', () => {
     const covered = NOTIFICATION_ROWS.flatMap((row) => row.types);
     expect(new Set(covered).size).toBe(covered.length);
     expect([...covered].sort()).toEqual([...SettableNotificationTypeSchema.options].sort());
-    expect(covered).toHaveLength(19);
+    expect(covered).toHaveLength(21);
   });
 
   it('the rows of news of offices are the types whose switch keeps the notice itself back', () => {
-    const news = NOTIFICATION_ROWS.filter((row) => ['offices', 'money_votes'].includes(row.id));
+    const news = NOTIFICATION_ROWS.filter((row) =>
+      ['offices', 'money_votes', 'results', 'holders'].includes(row.id),
+    );
     // "Is this you?" asks the person: it is in the row for its push alone.
     expect(news.flatMap((row) => row.types).sort()).toEqual(
       [...OFFICE_NEWS_TYPES, 'claim_prompt'].sort(),
@@ -59,6 +63,13 @@ describe('the notification rows', () => {
         { type: 'new_money', push: false },
         { type: 'new_vote', push: false },
       ],
+    });
+    // Results and new holders have a switch each, and neither moves the other.
+    expect(pushUpdate('results', false)).toEqual({
+      items: [{ type: 'result_certified', push: false }],
+    });
+    expect(pushUpdate('holders', false)).toEqual({
+      items: [{ type: 'holder_changed', push: false }],
     });
   });
 

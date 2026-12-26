@@ -343,6 +343,16 @@ export const FinanceReportViewSchema = z
 
 export type FinanceReportView = z.infer<typeof FinanceReportViewSchema>;
 
+/**
+ * A report of a run plan. `key` names the report within its plan and stays the same when its due
+ * date moves, so a calendar entry made from it is moved and never added twice.
+ */
+export const RunFinanceReportViewSchema = FinanceReportViewSchema.extend({
+  key: z.string().regex(/^[a-z0-9_-]{1,120}$/),
+}).meta({ id: 'RunFinanceReportView' });
+
+export type RunFinanceReportView = z.infer<typeof RunFinanceReportViewSchema>;
+
 /** One candidacy on the filing timeline (D-325). */
 export const CandidacyViewSchema = z
   .object({
@@ -1871,7 +1881,7 @@ export const RunPlanSchema = z
     noticeKey: z.literal('common:confirmBeforeFiling'),
     filed: z.boolean(),
     /** The selected election's reports and the calendar reports due before its next general. */
-    financeReports: z.array(FinanceReportViewSchema),
+    financeReports: z.array(RunFinanceReportViewSchema),
   })
   .meta({ id: 'RunPlan' });
 

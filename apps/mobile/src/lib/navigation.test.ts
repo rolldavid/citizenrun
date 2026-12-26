@@ -32,7 +32,9 @@ import {
   searchParamOf,
   shellModeFor,
   signInHref,
+  asksForFollowing,
   clearExploreOfficeParam,
+  clearProfileListParam,
   exploreMapHref,
   mapOfficeSlug,
   tabRootFor,
@@ -548,6 +550,21 @@ describe('district links', () => {
     const set = vi.spyOn(routerModule.router, 'setParams');
     clearExploreOfficeParam();
     expect(set).toHaveBeenCalledWith({ office: undefined });
+    expect(routerCalls).toEqual([]);
+    set.mockRestore();
+  });
+});
+
+describe('the Following list by its address', () => {
+  it('is asked for by its one value and cleared without adding history', () => {
+    expect(asksForFollowing('following')).toBe(true);
+    expect(asksForFollowing(['following', 'x'])).toBe(true);
+    for (const other of [undefined, '', 'followers']) {
+      expect(asksForFollowing(other)).toBe(false);
+    }
+    const set = vi.spyOn(routerModule.router, 'setParams');
+    clearProfileListParam();
+    expect(set).toHaveBeenCalledWith({ list: undefined });
     expect(routerCalls).toEqual([]);
     set.mockRestore();
   });

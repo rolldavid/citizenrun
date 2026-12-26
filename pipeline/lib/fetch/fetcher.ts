@@ -1645,6 +1645,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         case 'body': {
           if (!authenticatedTransport) await liftIfBlocked(host, outcome.status);
           const contentType = outcome.headers.get('content-type');
+          const contentLength = nonNegativeInt(outcome.headers.get('content-length'));
           const stored = await storeRawBody(bucket, outcome.body, contentType);
           trace.bytes = outcome.body.byteLength;
           trace.cached = stored.cached;
@@ -1655,6 +1656,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             contentType,
             etag: outcome.headers.get('etag'),
             lastModified: outcome.headers.get('last-modified'),
+            ...(contentLength === null ? {} : { contentLength }),
             sha256: stored.sha256,
             bytes: outcome.body.byteLength,
             cacheKey: stored.key,

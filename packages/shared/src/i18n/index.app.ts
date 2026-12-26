@@ -29,7 +29,8 @@ import type * as RecordCatalogs from './record-catalogs.ts';
 // record, funding and method ones, which only the money screens, the office page's funding lines and
 // the About screen's two rows read: those three load on demand through loadRecordCatalogs(), so no
 // route that draws none of them carries them (D-448). The full root (index.ts) holds all of them
-// from the start, for the API, the worker and the tests.
+// from the start, for the API, the worker and the tests, and joins the words only the server writes
+// (`en/server/`: emails, pushes, alerts and its own pages), which the app never holds.
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';

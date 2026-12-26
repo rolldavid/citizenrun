@@ -358,4 +358,46 @@ export type NotificationView =
       /** @nullable */
       timezone: string | null;
       sourceUrl: string;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'result_certified';
+      office: ActivityOfficeRef;
+      electionDate: string;
+      /** @minimum 1 */
+      officeCount: number;
+      /** @nullable */
+      sourceUrl: string | null;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'holder_changed';
+      office: ActivityOfficeRef;
+      person: PersonSummary | null;
+      /** @nullable */
+      since: string | null;
+      /** @minimum 0 */
+      moreCount: number;
+      /** @minimum 1 */
+      officeCount: number;
+      /** @nullable */
+      sourceUrl: string | null;
     };

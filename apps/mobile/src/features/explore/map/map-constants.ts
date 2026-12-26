@@ -3,6 +3,8 @@
 
 export const MIN_ZOOM = 3; // D-201
 export const MAX_ZOOM = 16; // D-201
+/** The still map of one district: the whole nation has to fit in a phone's card. */
+export const DISTRICT_MIN_ZOOM = 0;
 export const AUTO_MAX_ZOOM = 12; // MAP-privacy: automatic cameras stop here
 export const SELECT_MAX_ZOOM = 14; // MAP-selection
 export const NEAR_ME_ZOOM = 11; // MAP-camera

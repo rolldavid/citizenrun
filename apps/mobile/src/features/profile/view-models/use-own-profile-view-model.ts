@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
-import { useScreenFocused } from '@/lib/navigation';
+import { clearProfileListParam, useScreenFocused } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { rememberRecipient } from '@/lib/share-handoff';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -32,7 +32,9 @@ type ReadyData = Extract<OwnProfileViewModel, { status: 'ready' }>['data'];
 const PRIVATE_TABS: readonly OwnProfileTab[] = ['running', 'bookmarks'];
 
 // SCR-profile
-export function useOwnProfileViewModel(): OwnProfileViewModel {
+export function useOwnProfileViewModel(
+  input: { openFollowing: boolean } = { openFollowing: false },
+): OwnProfileViewModel {
   const me = useMe();
   // E-USR-01 and E-USR-02 hide suspended users even from themselves. Settings and
   // the viewer's private lists remain available through the session.
@@ -75,6 +77,13 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
 
   const lists = useFollowList({ handle, isSelf: true, signedIn: me.me !== null });
+  // The parameter that asked for the list goes at once, so a reload does not open it again.
+  const openAsked = input.openFollowing ? lists.onOpenFollowing : null;
+  useEffect(() => {
+    if (openAsked === null) return;
+    clearProfileListParam();
+    openAsked();
+  }, [openAsked]);
 
   // "People who offered to help": E-HELP-03's first page, once Me has loaded.
   const supportersPage = useSupportersPage(me.me !== null);

@@ -1,7 +1,7 @@
 import { electionStandsSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
-import type { ElectionKind, FinanceReportView } from '@citizenrun/shared';
+import type { ElectionKind, RunFinanceReportView } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { FINANCE_REPORT_COLUMNS, toFinanceReportView } from '../civic/loaders.ts';
 import type { CivicReadContext, FinanceReportDbRow } from '../civic/loaders.ts';
@@ -12,6 +12,34 @@ import type { CivicReadContext, FinanceReportDbRow } from '../civic/loaders.ts';
 
 /** The selected election of a plan: its date and kind. */
 export type FinanceReportElection = { electionDate: string; kind: ElectionKind };
+
+/** A report of a run plan, and the ISO instant a row of its rule last gave way; null when none did. */
+export type RunFinanceReport = { view: RunFinanceReportView; changedAt: string | null };
+
+type RunReportDbRow = FinanceReportDbRow & {
+  ruleId: string;
+  electionKind: string | null;
+  /** The year of the election, or of the end of a calendar report's period. */
+  year: number;
+  changedAt: string | null;
+};
+
+/**
+ * The name of a report within its plan: its rule, and the election's kind and year or the year of
+ * the period. The due date is no part of it, so a moved date keeps the key. A rule due twice for
+ * one election or year numbers the later ones.
+ */
+function reportKeys(rows: readonly RunReportDbRow[]): string[] {
+  const seen = new Map<string, number>();
+  return rows.map((row) => {
+    const base = [row.ruleId, row.electionKind, String(row.year)]
+      .filter((part) => part !== null)
+      .join('-');
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}-${String(n)}`;
+  });
+}
 
 /**
  * The report deadlines of a run plan: the live rows of the office's state, its type's level and its
@@ -28,14 +56,15 @@ export async function loadRunPlanFinanceReports(
     now: Date;
     ctx: CivicReadContext;
   },
-): Promise<FinanceReportView[]> {
+): Promise<RunFinanceReport[]> {
   const { election } = input;
   if (election === null) {
     return [];
   }
   // index: offices_pkey, office_types_pkey, jurisdictions_pkey, elections_contest_key,
   // finance_report_deadlines_state_due
-  const rows = await db.execute<FinanceReportDbRow>(
+  // A moved due date is a new row beside the retired one, so the retirement is the change.
+  const rows = await db.execute<RunReportDbRow>(
     sql`with o as (
           select o.id, o.state::text as state, o.office_type_id, ot.level,
                  (${input.now.toISOString()}::timestamptz
@@ -53,7 +82,15 @@ export async function loadRunPlanFinanceReports(
           join jurisdictions j on j.id = o.jurisdiction_id
           where o.id = ${input.officeId}::uuid
         )
-        select ${FINANCE_REPORT_COLUMNS}
+        select ${FINANCE_REPORT_COLUMNS},
+               f.rule_id as "ruleId",
+               f.election_kind as "electionKind",
+               extract(year from coalesce(f.election_date, f.period_end, f.due_on))::int as year,
+               to_char((
+                 select max(was.retired_at)
+                 from finance_report_deadlines was
+                 where was.state = f.state and was.level = f.level and was.rule_id = f.rule_id
+               ) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "changedAt"
         from o
         join finance_report_deadlines f
           on f.state = o.state and f.level = o.level
@@ -63,8 +100,12 @@ export async function loadRunPlanFinanceReports(
           and ((f.election_date = ${election.electionDate}::date
                 and f.election_kind = ${election.kind})
                or (f.election_date is null and f.due_on < o.bound))
-        order by f.due_on, f.name`,
+        order by f.due_on, f.name, f.rule_id`,
     'objects',
   );
-  return rows.map((row) => toFinanceReportView(row, input.ctx));
+  const keys = reportKeys(rows);
+  return rows.map((row, i) => ({
+    view: { ...toFinanceReportView(row, input.ctx), key: keys[i] ?? row.ruleId },
+    changedAt: row.changedAt,
+  }));
 }

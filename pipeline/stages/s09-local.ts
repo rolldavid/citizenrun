@@ -6464,16 +6464,6 @@ export type RosterMergeInput = {
    * `placeholderBodies` when omitted.
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
-  /**
-   * Separate directly-elected presiding offices (mayor, vice mayor, or council president) that
-   * have their own ballot line in the same jurisdiction as a council office, keyed by council
-   * office slug. Only an officer with a separate ballot line here may be held back when a single
-   * council list has `seats + 1` names.
-   */
-  readonly separatePresidingOffices?: ReadonlyMap<
-    string,
-    ReadonlySet<'mayor' | 'vice_mayor' | 'council_president'>
-  >;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
 };
@@ -7306,6 +7296,50 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
+      // Presiding-officer holdback: the lists together name `seats + 1` people, and one of them is
+      // the mayor (else the only vice mayor or council president). The officer is held back unless a
+      // list of exactly `seats` names counts the officer as a member; then the two-list rule decides.
+      const liveRows = currentOn(office);
+      const lists = [...(officeLists.get(office)?.values() ?? [])];
+      if (liveRows.length === seats + 1) {
+        const ofKind = (mayor: boolean): BOfficeholder[] =>
+          liveRows.filter((row) => {
+            const kind = presidingKindByRow.get(row.source_key);
+            return kind !== undefined && (kind === 'mayor') === mayor;
+          });
+        const mayors = ofKind(true);
+        const candidates = mayors.length > 0 ? mayors : ofKind(false);
+        const extra = candidates.length === 1 ? candidates[0] : undefined;
+        const extraName = extra === undefined ? null : keyOf(extra.person_key);
+        const namedByListOf = (size: number): boolean =>
+          extraName !== null &&
+          lists.some((list) => list.members.size === size && list.members.has(extraName));
+        // That rule has no answer when two lists agree on more names than there are seats.
+        const agreed = liveRows.filter((row) => {
+          const nk = keyOf(row.person_key);
+          return nk !== null && lists.filter((list) => list.members.has(nk)).length >= 2;
+        }).length;
+        if (
+          extra !== undefined &&
+          extraName !== null &&
+          (!namedByListOf(seats) || agreed > seats)
+        ) {
+          rejected = false;
+          keepOnlyNameKeys = new Set(
+            liveRows
+              .filter((row) => row.source_key !== extra.source_key)
+              .map((row) => keyOf(row.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
+          if (!keys.has(extra.source_key)) {
+            rows.delete(extra.source_key);
+            current.get(office)?.delete(extra.source_key);
+            bump('roster_over_seats');
+          }
+        }
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats >= 2) {
       // Two-list conflict resolution on a sized multi-seat board: keep the corroborated intersection
       // (holders present in >=2 independent lists) first, then fill remaining slots up to `seats`
       // from the single winning list ranked by newer evidence date, higher source authority, then
@@ -7470,50 +7504,6 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
               bump('roster_over_seats');
             }
             continue;
-          }
-        }
-      }
-    }
-    if (rejected && !isPlaceholderBody && seats >= 2) {
-      // Single-list presiding-officer holdback: only when ONE list supplies `seats + 1` names and
-      // the extra officer holds a separately-elected ballot office in this jurisdiction (e.g., an
-      // elected mayor or directly-elected vice mayor). Never hold back a mayor pro tem or council
-      // member whose presiding title has no separate ballot line, and never override a two-list
-      // conflict resolution.
-      const lists = [...(officeLists.get(office)?.values() ?? [])];
-      const ownBallotKinds = input.separatePresidingOffices?.get(office);
-      if (lists.length === 1 && ownBallotKinds !== undefined && ownBallotKinds.size > 0) {
-        const liveRows = currentOn(office);
-        if (liveRows.length === seats + 1) {
-          const matchingExtras = liveRows.filter((row) => {
-            const kind = presidingKindByRow.get(row.source_key);
-            return kind !== undefined && ownBallotKinds.has(kind);
-          });
-          const plainMayors = matchingExtras.filter(
-            (row) => presidingKindByRow.get(row.source_key) === 'mayor',
-          );
-          const otherPresiding = matchingExtras.filter(
-            (row) => presidingKindByRow.get(row.source_key) !== 'mayor',
-          );
-          const extraPresiding =
-            plainMayors.length === 1
-              ? (plainMayors[0] ?? null)
-              : plainMayors.length === 0 && otherPresiding.length === 1
-                ? (otherPresiding[0] ?? null)
-                : null;
-          if (extraPresiding !== null) {
-            rejected = false;
-            keepOnlyNameKeys = new Set(
-              liveRows
-                .filter((row) => row.source_key !== extraPresiding.source_key)
-                .map((row) => keyOf(row.person_key))
-                .filter((nk): nk is string => nk !== null),
-            );
-            if (!keys.has(extraPresiding.source_key)) {
-              rows.delete(extraPresiding.source_key);
-              current.get(office)?.delete(extraPresiding.source_key);
-              bump('roster_over_seats');
-            }
           }
         }
       }
@@ -9892,45 +9882,6 @@ async function runRosters(
     }
   }
 
-  const separatePresidingByUnit = new Map<
-    string,
-    Set<'mayor' | 'vice_mayor' | 'council_president'>
-  >();
-  for (const row of input.officeRows) {
-    let kind: 'mayor' | 'vice_mayor' | 'council_president' | null = null;
-    if (row.office_type_id === 'mayor') {
-      kind = 'mayor';
-    } else if (
-      row.office_type_id !== 'city-council' &&
-      /\b(?:vice|deputy)[-\s]+mayor\b/iu.test(row.title)
-    ) {
-      kind = 'vice_mayor';
-    } else if (
-      row.office_type_id !== 'city-council' &&
-      row.seats === 1 &&
-      /\b(?:council\s+president|president\s+of\s+(?:the\s+)?(?:(?:city|town|village|metro(?:politan)?)\s+)?council)\b/iu.test(
-        row.title,
-      )
-    ) {
-      kind = 'council_president';
-    }
-    if (kind === null) continue;
-    const set = separatePresidingByUnit.get(row.jurisdiction_key) ?? new Set();
-    set.add(kind);
-    separatePresidingByUnit.set(row.jurisdiction_key, set);
-  }
-  const separatePresidingOffices = new Map<
-    string,
-    ReadonlySet<'mayor' | 'vice_mayor' | 'council_president'>
-  >();
-  for (const row of input.officeRows) {
-    if (row.office_type_id !== 'city-council') continue;
-    const kinds = separatePresidingByUnit.get(row.jurisdiction_key);
-    if (kinds !== undefined && kinds.size > 0) {
-      separatePresidingOffices.set(row.slug, kinds);
-    }
-  }
-
   const merged = mergeRosterHolders({
     people,
     officeholders,
@@ -9938,7 +9889,6 @@ async function runRosters(
     seats,
     placeholderBodies,
     placeholderPageBodies,
-    separatePresidingOffices,
     derived,
     vacancies: input.vacancies,
   });

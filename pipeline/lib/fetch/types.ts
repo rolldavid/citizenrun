@@ -47,6 +47,8 @@ export type FetchResult =
       readonly contentType: string | null;
       readonly etag: string | null;
       readonly lastModified: string | null;
+      /** Response `Content-Length` header when present and valid (needed for HEAD requests whose `bytes` is 0). */
+      readonly contentLength?: number | null;
       readonly sha256: string;
       readonly bytes: number;
       readonly cacheKey: string; // cache/raw/<sha256>.<ext>
