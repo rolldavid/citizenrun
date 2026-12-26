@@ -32,6 +32,10 @@ const PARKED_HOST_SUFFIXES: readonly string[] = [
   'domainnameshop.com',
   'brandbucket.com',
   'squadhelp.com',
+  'unstoppabledomains.com',
+  'mediaoptions.com',
+  'spotcow.com',
+  'citydirect.com',
 ];
 
 /** Exact IPv4 addresses known to serve domain-for-sale / parking landers. */
@@ -111,7 +115,7 @@ const NON_US_OR_SPAM_TLDS: ReadonlySet<string> = new Set([
 
 /** Gambling, online casino, sportsbook, and numbered betting mirror patterns in hostnames. */
 const GAMBLING_HOST_RE =
-  /(?:^|[.-])(?:casino|poker|sportsbook|sbobet|slot(?:s|gacor\d*|\d+)|gacor\d*|togel\d*|judi\d*|maxwin\d*|jackpot|roulette|baccarat|betting|wager|1xbet|betpipo\d*|bet\d+|bet[a-z]{2,12}\d+|[a-z]{2,12}bet\d+)(?:$|[.-])/iu;
+  /(?:^|[.-])(?:casino|poker|sportsbook|sbobet|slot(?:s|gacor\d*|\d+)|[a-z0-9]*demoslot[a-z0-9]*|gacor\d*|[a-z0-9]*togel\d*|judi\d*|maxwin\d*|jackpot|roulette|baccarat|betting|wager|1xbet|betpipo\d*|bet\d+|bet[a-z]{2,12}\d+|[a-z]{2,12}bet\d+)(?:$|[.-])/iu;
 
 /** Hijacked Indonesian/foreign-agency spam hostname prefixes seen on expired US district domains. */
 const FOREIGN_SPAM_HOST_RE =
@@ -145,7 +149,67 @@ const FOREIGN_SPAM_LANGS: ReadonlySet<string> = new Set([
 const CIVIC_MARKER_RE =
   /\b(?:district|county|city|town|village|township|borough|board\s+of\s+(?:directors|trustees|supervisors|commissioners|education)|fire\s+(?:protection|department|rescue)|water\s+(?:and\s+sanitation|district)|hospital\s+district|health\s+service\s+district|public\s+schools|school\s+district|municipality|government|agendas?|minutes|ordinances?)\b/iu;
 
+/** Government-specific terms expected on a moved or redirected official local government landing page. */
+const GOVERNMENT_WORD_RE =
+  /\b(?:government|municipality|municipal|city\s+(?:of|hall|council|clerk|government|manager)|town\s+(?:of|hall|clerk|board|council|meeting|selectmen|government)|village\s+(?:of|hall|clerk|board|council|trustees|government)|borough\s+(?:of|hall|council|clerk|government)|township\s+(?:of|hall|clerk|board|supervisors|trustees|government)|county\s+(?:of|government|commissioners|board|clerk|courthouse|council|supervisors)|parish\s+(?:of|government|council)|school\s+district|public\s+schools|fire\s+(?:district|protection|department|rescue)|water\s+(?:district|and\s+sanitation|authority)|sanitary\s+district|sewer\s+district|park\s+district|library\s+district|hospital\s+district|health\s+(?:service\s+)?district|conservation\s+district|special\s+district|utility\s+district|transit\s+authority|housing\s+authority|board\s+of\s+(?:directors|trustees|supervisors|commissioners|education|selectmen|aldermen)|selectboard|city\s+council|town\s+council|village\s+board|mayor|town\s+meeting|ordinances?|bylaws?|agendas?|minutes|public\s+(?:works|notices?|records?)|official\s+(?:website|site))\b/iu;
+
+const META_REFRESH_RE =
+  /<meta[^>]+http-equiv\s*=\s*['"]?refresh['"]?[^>]+content\s*=\s*['"][^'"]*?url\s*=\s*([^'"\s;>]+)/giu;
+const JS_LOCATION_REDIRECT_RE =
+  /\b(?:window\.)?location(?:\.(?:href|replace|assign))?\s*(?:=\s*|\(\s*)['"]([^'"\s]+)['"]/giu;
+const LANDER_PATH_RE = /^\/lander(?:[/?#]|$)/iu;
+
 const NON_LATIN_SCRIPT_RE = /[\u0400-\u04FF\u0600-\u06FF\u0E00-\u0E7F\u4E00-\u9FFF\u3040-\u30FF]/gu;
+
+/** True when `hostOrUrl` ends with an official US public-sector TLD (`.gov`, `.mil`, `.us`, `.edu`). */
+export function isUsPublicTld(hostOrUrl: string): boolean {
+  const host = extractHostname(hostOrUrl);
+  return host !== null && US_PUBLIC_TLD.test(host);
+}
+
+/** Extracts target URLs from HTML meta-refresh and inline JavaScript location redirects. */
+export function extractClientRedirectTargets(html: string): readonly string[] {
+  const targets: string[] = [];
+  for (const pattern of [META_REFRESH_RE, JS_LOCATION_REDIRECT_RE]) {
+    pattern.lastIndex = 0;
+    let match = pattern.exec(html);
+    while (match !== null) {
+      const target = (match[1] ?? '').trim();
+      if (target !== '') targets.push(target);
+      match = pattern.exec(html);
+    }
+  }
+  return targets;
+}
+
+function isLanderTarget(target: string): boolean {
+  if (LANDER_PATH_RE.test(target)) return true;
+  if (target.includes('://')) {
+    try {
+      return LANDER_PATH_RE.test(new URL(target).pathname);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/** True when an HTML document contains at least one government-specific word in title, headings, or body. */
+export function hasGovernmentWord(html: string): boolean {
+  if (html.trim() === '') return false;
+  const $ = load(html);
+  const title = $('title').first().text().replace(/\s+/gu, ' ').trim();
+  const headings = $('h1, h2')
+    .map((_, el) => $(el).text().replace(/\s+/gu, ' ').trim())
+    .get()
+    .join(' ');
+  const metaDesc = ($('meta[name="description"]').attr('content') ?? '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  const bodySample = $('body').text().replace(/\s+/gu, ' ').trim().slice(0, 8000);
+  const combined = `${title} ${headings} ${metaDesc} ${bodySample}`.trim();
+  return GOVERNMENT_WORD_RE.test(combined);
+}
 
 function extractHostname(hostOrUrl: string): string | null {
   const trimmed = hostOrUrl.trim().toLowerCase();
@@ -204,6 +268,19 @@ export function isSuspiciousDomain(hostOrUrl: string): boolean {
  */
 export function classifySuspiciousPage(html: string): SuspiciousVerdict | null {
   if (html.trim() === '') return null;
+  for (const target of extractClientRedirectTargets(html)) {
+    if (isLanderTarget(target)) {
+      return {
+        suspicious: true,
+        reason: 'parked_domain',
+        detail: 'redirect to domain parking lander',
+      };
+    }
+    if (target.includes('://')) {
+      const targetVerdict = classifySuspiciousDomain(target);
+      if (targetVerdict !== null) return targetVerdict;
+    }
+  }
   const $ = load(html);
   const lang = ($('html').attr('lang') ?? '').trim().toLowerCase();
   const title = $('title').first().text().replace(/\s+/gu, ' ').trim();

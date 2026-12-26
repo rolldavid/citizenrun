@@ -2,9 +2,17 @@
 // through the fetcher; a valid site is an https page that answers 200 with HTML.
 import { SOURCE_URL_MAX, SafeUrlSchema, parseSafeUrl } from '@citizenrun/shared';
 import { BucketKeyError, bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { ForbiddenHostError } from '../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
-import { isSuspiciousDomain } from './domain-guard.ts';
+import {
+  extractClientRedirectTargets,
+  hasGovernmentWord,
+  isSuspiciousDomain,
+  isSuspiciousPage,
+  isUsPublicTld,
+} from './domain-guard.ts';
+import { decodeHtml } from './text-decode.ts';
 import { isKnownParkedHost, resolveWebsiteHygiene } from './website-hygiene.ts';
 import type { WebsiteHygieneLookup } from './website-hygiene.ts';
 
@@ -66,25 +74,65 @@ export function websiteRequestUrl(webAddress: string): string | null {
   }
 }
 
+export type ValidateWebsiteOptions = {
+  /** Cache bucket holding the fetched body so parked stubs and non-government moves can be refused. */
+  readonly bucket?: DataBucket;
+  /** Require a government word on the landing page (used for verified moved-address targets). */
+  readonly requireGovernmentWord?: boolean;
+};
+
+function bareHost(hostname: string): string {
+  return hostname
+    .toLowerCase()
+    .replace(/\.+$/u, '')
+    .replace(/^www\./u, '');
+}
+
+function isSameSiteHost(fromHost: string, toHost: string): boolean {
+  const a = bareHost(fromHost);
+  const b = bareHost(toHost);
+  if (a === b) return true;
+  return a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
+}
+
+function redirectAllowed(target: string): boolean {
+  try {
+    const parsed = new URL(target);
+    return !isSuspiciousDomain(parsed.hostname) && !isKnownParkedHost(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Requests the unit's site. Valid when the answer is 200 with an HTML type and the final URL passes
  * the safe-link check (https only); the website is the final URL's origin plus path. A refusal by
  * the crawl policy (the daily cap, a blocked or forbidden host) or a
  * challenge is no verdict. An address whose host the fetch layer cannot name is invalid without a
  * request, and so is a site that redirects to such a host: one unit's address never fails the state.
+ * When `options.bucket` is supplied, parked/gambling/foreign-spam bodies (including `/lander`
+ * forwarding stubs) are rejected, and a moved or cross-domain-redirected landing page on a
+ * non-public TLD is held unless the page carries a government word.
  */
 export async function validateWebsite(
   fetcher: Fetcher,
   webAddress: string,
   state: string,
+  options?: ValidateWebsiteOptions,
 ): Promise<WebsiteVerdict> {
   const url = websiteRequestUrl(webAddress);
   if (url === null) {
     return { kind: 'invalid' };
   }
+  const requestedHost = new URL(url).hostname;
   let result;
   try {
-    result = await fetcher.fetch({ url, class: 'crawl', state });
+    result = await fetcher.fetch({
+      url,
+      class: 'crawl',
+      state,
+      followRedirect: redirectAllowed,
+    });
   } catch (error) {
     if (error instanceof ForbiddenHostError) {
       return { kind: 'unchecked', reason: 'forbidden_host' };
@@ -114,6 +162,26 @@ export async function validateWebsite(
       const final = new URL(result.finalUrl);
       if (isSuspiciousDomain(final.hostname) || isKnownParkedHost(final.hostname)) {
         return { kind: 'invalid' };
+      }
+      if (options?.bucket !== undefined) {
+        const bytes = await options.bucket.getBytes(result.cacheKey);
+        if (bytes !== null) {
+          const html = decodeHtml(bytes, result.contentType);
+          if (isSuspiciousPage(html)) {
+            return { kind: 'invalid' };
+          }
+          for (const target of extractClientRedirectTargets(html)) {
+            if (target.includes('://') && isKnownParkedHost(target)) {
+              return { kind: 'invalid' };
+            }
+          }
+          const crossDomainMove =
+            options.requireGovernmentWord === true ||
+            !isSameSiteHost(requestedHost, final.hostname);
+          if (crossDomainMove && !isUsPublicTld(final.hostname) && !hasGovernmentWord(html)) {
+            return { kind: 'invalid' };
+          }
+        }
       }
       const website = `${final.origin}${final.pathname}`;
       return SafeUrlSchema.safeParse(website).success
@@ -163,13 +231,19 @@ export async function validateWebsiteWithHygiene(
   fetcher: Fetcher,
   input: WebsiteHygieneLookup,
   state: string,
+  options?: ValidateWebsiteOptions,
 ): Promise<WebsiteHygieneVerdict> {
   const resolution = resolveWebsiteHygiene({ ...input, state: input.state ?? state });
   if (resolution.action === 'clear_parked') {
     return { kind: 'invalid', needsDiscovery: true, hygieneAction: 'clear_parked' };
   }
   const targetUrl = resolution.url;
-  const verdict = await validateWebsite(fetcher, targetUrl, state);
+  const verdict = await validateWebsite(
+    fetcher,
+    targetUrl,
+    state,
+    resolution.action === 'replace_moved' ? { ...options, requireGovernmentWord: true } : options,
+  );
   if (resolution.action === 'keep') return verdict;
   return { ...verdict, hygieneAction: resolution.action };
 }

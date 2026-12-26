@@ -229,11 +229,17 @@ export function caucusWindow(electionYear: number): CaucusWindow {
   };
 }
 
+const TOWN_VILLAGE_WHERE_TO_FILE = computed(
+  'the municipal clerk (or town/village caucus between January 2 and January 21, date set by the board)',
+  WHERE_TO_FILE,
+);
+
 function papersTrack(
   office: OfficeRef,
   contest: ContestRef,
   holidays: StateHolidays,
   papersCitation: Citation = PAPERS,
+  whereToFile: Computed<string> = computed('the municipal clerk', WHERE_TO_FILE),
 ): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const due = computed(papersDeadline(year, holidays), papersCitation);
@@ -247,7 +253,7 @@ function papersTrack(
     fee: computed({ kind: 'none' }, papersCitation),
     signatures: signaturesOf(office),
     alternatives: [],
-    whereToFile: computed('the municipal clerk', WHERE_TO_FILE),
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
@@ -264,7 +270,13 @@ export function townVillageFilingRoutes(
   const year = Number(contest.date.slice(0, 4));
   return {
     caucus: caucusWindow(year),
-    nominationPapers: papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS),
+    nominationPapers: papersTrack(
+      office,
+      contest,
+      holidays,
+      TOWN_VILLAGE_PAPERS,
+      TOWN_VILLAGE_WHERE_TO_FILE,
+    ),
   };
 }
 
@@ -280,10 +292,10 @@ function filingTracks(
       // Towns and villages nominate either by caucus (January 2 to 21, 8.05(1)(a)) or by
       // nomination papers when adopted under 8.05(3)(a) or (4)(a), due at 5 p.m. on the first
       // Tuesday in January (8.10(2)(a)). Expose the nomination-papers deadline track so candidates
-      // do not miss the earlier filing cutoff; the caucus window is exposed in caucusWindow,
-      // townVillageFilingRoutes, and the run plan.
+      // do not miss the earlier filing cutoff; the caucus window is documented in whereToFile,
+      // caucusWindow, townVillageFilingRoutes, and the run plan.
       return contest.kind === 'general'
-        ? [papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS)]
+        ? [papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS, TOWN_VILLAGE_WHERE_TO_FILE)]
         : [];
     default:
       throw new RangeError(`wi municipal: unknown track set ${office.trackSet}`);

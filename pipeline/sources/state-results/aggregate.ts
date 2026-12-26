@@ -268,12 +268,18 @@ export function tallyToResult(input: {
     return 0;
   });
 
-  const last = ranked[magnitude - 1];
-  const next = ranked[magnitude];
+  // In Minnesota nonpartisan primaries (Minn. Stat. 205.065, subd. 5; 205A.03, subd. 4; 204D.10,
+  // subd. 3), twice the number of seats advance to the November general election.
+  const isMnNonpartisanPrimary =
+    input.officeSlug.startsWith('mn-') && input.kind === 'primary' && party === null;
+  const winnerLimit = isMnNonpartisanPrimary ? magnitude * 2 : magnitude;
+
+  const last = ranked[winnerLimit - 1];
+  const next = ranked[winnerLimit];
   if (last !== undefined && next !== undefined && last.votes === next.votes) {
     return { skipped: 'tie' };
   }
-  const topSlice = ranked.slice(0, magnitude);
+  const topSlice = ranked.slice(0, winnerLimit);
   const winningIndices = new Set<number>();
   let writeInWonSeat = false;
   for (const entry of topSlice) {
@@ -308,7 +314,7 @@ export function tallyToResult(input: {
       lowestNamedWinner === undefined || next === undefined || writeInWonSeat
         ? null
         : lowestNamedWinner.votes - next.votes,
-    contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
+    contested: order.filter((candidate) => !candidate.writeIn).length > winnerLimit,
     candidates: listed.map((candidate) => ({
       name: candidate.name,
       party: candidate.party,

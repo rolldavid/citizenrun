@@ -250,16 +250,17 @@ const MN_QUESTION_CHOICES: ReadonlySet<string> = new Set(['YES', 'NO']);
 
 /**
  * Extracts a positive seat count from a Minnesota contest title: `(Elect N)`, `(Elect up to N)`,
- * or standard vote-for/seat-count wording via `parseSeatCountFromTitle`. Returns null for
- * single-seat contests that state no explicit count (and never mistakes district or ward numbers).
+ * or standard vote-for/seat-count wording via `parseSeatCountFromTitle`. Minnesota SOS media
+ * files mark multi-seat contests with `(Elect N)` and omit the suffix on single-seat contests,
+ * so a contest title with no explicit count returns `1` (never mistaking district or ward numbers).
  */
-export function extractMnMagnitude(officeName: string): number | null {
+export function extractMnMagnitude(officeName: string): number {
   const direct = ELECT_COUNT.exec(officeName);
   if (direct?.[1] !== undefined) {
     const count = Number(direct[1]);
-    return Number.isInteger(count) && count >= 1 ? count : null;
+    if (Number.isInteger(count) && count >= 1) return count;
   }
-  return parseSeatCountFromTitle(officeName);
+  return parseSeatCountFromTitle(officeName) ?? 1;
 }
 
 /**
@@ -826,12 +827,46 @@ export function parseMnText(
   );
 }
 
+/** Official Minnesota November general and August primary/special election dates (2022–2026). */
+export const MN_ELECTION_DATES: readonly string[] = Object.freeze([
+  '2022-08-09',
+  '2022-11-08',
+  '2023-08-08',
+  '2023-11-07',
+  '2024-08-13',
+  '2024-11-05',
+  '2025-08-12',
+  '2025-11-04',
+  '2026-08-11',
+  '2026-11-03',
+]);
+
+/**
+ * Static media files to download for one Minnesota election date.
+ * Even-year `allracesbycounty.txt` already includes every county race, so `cntyRaces.txt` is only
+ * needed on odd-year dates that publish no `allracesbycounty.txt`.
+ */
+export function mnExportFilesForDate(date: string): readonly string[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
+    throw new ResultsFormatError(SOURCE_ID, 'election date must be YYYY-MM-DD');
+  }
+  const year = Number(date.slice(0, 4));
+  return year % 2 === 0
+    ? ['allracesbycounty.txt', 'local.txt', 'SDRace.txt']
+    : ['local.txt', 'cntyRaces.txt', 'SDRace.txt'];
+}
+
 function fileKindFromStored(stored: StoredExport): MnResultsFileKind | undefined {
-  const name = (stored.objectKey.split('/').at(-1) ?? '').toLowerCase();
-  if (name.endsWith('local.txt')) return 'local';
-  if (name.endsWith('cntyraces.txt')) return 'cntyRaces';
-  if (name.endsWith('sdrace.txt')) return 'SDRace';
-  if (name.endsWith('allracesbycounty.txt')) return 'allracesbycounty';
+  const candidates = [
+    (stored.objectKey.split('/').at(-1) ?? '').toLowerCase(),
+    (stored.url.split('/').at(-1) ?? '').toLowerCase(),
+  ];
+  for (const name of candidates) {
+    if (name.endsWith('local.txt')) return 'local';
+    if (name.endsWith('cntyraces.txt')) return 'cntyRaces';
+    if (name.endsWith('sdrace.txt')) return 'SDRace';
+    if (name.endsWith('allracesbycounty.txt')) return 'allracesbycounty';
+  }
   return undefined;
 }
 
@@ -842,16 +877,17 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: null,
   severalPerDate: true,
-  parserVersion: 4,
+  backfillListedDates: true,
+  parserVersion: 5,
+
+  listDates(ctx: RunContext): Promise<readonly string[] | null> {
+    return Promise.resolve(MN_ELECTION_DATES.filter((date) => date <= ctx.today));
+  },
 
   expectedExportUrls(date: string): readonly string[] {
     if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) return [];
     const folder = date.replaceAll('-', '');
-    return MN_RESULT_FILES.map(({ fileName }) => `${MN_FILES_BASE_URL}/${folder}/${fileName}`);
-  },
-
-  listDates(): Promise<readonly string[] | null> {
-    return Promise.resolve(null);
+    return mnExportFilesForDate(date).map((file) => `${MN_FILES_BASE_URL}/${folder}/${file}`);
   },
 
   async fetchDate(
@@ -862,13 +898,14 @@ export const SOURCE: StateResultsSource = {
     if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) return null;
     const folder = date.replaceAll('-', '');
     let first: StoredExport | null = null;
-    for (const { fileName } of MN_RESULT_FILES) {
+    for (const fileName of mnExportFilesForDate(date)) {
       const url = `${MN_FILES_BASE_URL}/${folder}/${fileName}`;
       const stored = await downloadExport(ctx, SOURCE, {
         date,
         url,
         fileName,
-        previous,
+        previous: previous?.url === url ? previous : null,
+        notPublished: [403, 404],
       });
       first ??= stored;
     }
@@ -879,6 +916,11 @@ export const SOURCE: StateResultsSource = {
     const fileKind = fileKindFromStored(stored);
     return Promise.resolve().then(() => {
       const text = decodeText(raw);
+      const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
+      const firstLine = stripped.split(/\r?\n/u).find((line) => line.trim() !== '');
+      if (fileKind !== undefined && firstLine !== undefined && isMnMediaRow(firstLine.split(';'))) {
+        return parseMnMediaFile(text, { date: stored.date, fileKind });
+      }
       return fileKind === undefined
         ? parseMnText(text, MN_RESULTS_LAYOUTS, stored.date)
         : parseMnMediaFile(text, { date: stored.date, fileKind });
