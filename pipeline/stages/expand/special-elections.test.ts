@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections', () => {
-  it('loads all 50 verified 2027 special elections from data/special-elections.yaml', async () => {
+  it('loads all 53 verified 2027 special elections from data/special-elections.yaml', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(50);
+    expect(entries).toHaveLength(53);
 
     const byState = new Map<string, number>();
     for (const entry of entries) {
@@ -28,7 +28,10 @@ describe('verified 2027 special elections', () => {
       DC: 2,
       FL: 4,
       LA: 7,
+      ME: 1,
+      MS: 1,
       SC: 19,
+      TX: 1,
       VA: 17,
     });
   });

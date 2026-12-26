@@ -229,6 +229,41 @@ describe('Texas municipal family', () => {
     ).toEqual([[], [], [], [], [['2029-11-06', 'general', null]], [], []]);
   });
 
+  it("Dallas's mayor and council districts vote on the odd-year November date beginning November 2, 2027", () => {
+    const dallasCouncil = office({
+      templateKey: 'dallas-council',
+      countyGeoid: '48113',
+      termYears: 2,
+    });
+    const dallasMayor = office({
+      templateKey: 'dallas-mayor',
+      officeTypeId: 'mayor',
+      countyGeoid: '48113',
+      termYears: 4,
+    });
+    expect([2026, 2027, 2028, 2029, 2031].map((y) => contestsOf(rules, dallasCouncil, y))).toEqual([
+      [],
+      [['2027-11-02', 'general', null]],
+      [],
+      [['2029-11-06', 'general', null]],
+      [['2031-11-04', 'general', null]],
+    ]);
+    expect([2026, 2027, 2028, 2029, 2031].map((y) => contestsOf(rules, dallasMayor, y))).toEqual([
+      [],
+      [['2027-11-02', 'general', null]],
+      [],
+      [],
+      [['2031-11-04', 'general', null]],
+    ]);
+    const [track] = withBase.filingTracks({ office: dallasCouncil, contest: NOVEMBER_2027 });
+    expect([
+      track?.track,
+      track?.opensOn?.value,
+      track?.closesOn.value,
+      track?.closesTime?.value,
+    ]).toEqual(['nonpartisan', '2027-07-17', '2027-08-16', '17:00']);
+  });
+
   it('a key no table names is elected only in its derived cycle (D-923, D-942)', () => {
     const other = office({ templateKey: 'fort-worth-council-district' });
     expect(contestsOf(rules, other, 2027)).toEqual([]);
@@ -249,7 +284,12 @@ describe('Texas municipal family', () => {
       [['2027-11-02', 'general', null]],
     ]);
     expect(rules.contests({ office: derived, year: 2027 })[0]?.dateCitation).toBe(derivedCitation);
-    expect(TX_MUNI_CITY_YEARS.map((c) => c.prefix)).toEqual(['houston-', 'san-antonio-']);
+    expect(TX_MUNI_CITY_YEARS.map((c) => c.prefix)).toEqual([
+      'houston-',
+      'san-antonio-',
+      'dallas-council',
+      'dallas-mayor',
+    ]);
   });
 
   it('filing follows the base rule for city offices', () => {

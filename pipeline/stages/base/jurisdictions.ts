@@ -8,7 +8,8 @@ import type { ParsedListingRow } from '../../sources/census-gus.ts';
 import { LISTING_URL } from '../../sources/census-gus.ts';
 import { titleCaseUnitName } from './listing.ts';
 import type { UnitKind } from './listing.ts';
-import { listingPopulation } from './population.ts';
+import { jurisdictionPopulation } from './population.ts';
+import type { JurisdictionPopulation } from './population.ts';
 
 export const unitKey = (pid6: string): string => `census:${pid6}`;
 export const stateKey = (state: string): string => `state:${state}`;
@@ -66,14 +67,20 @@ export type UnitRowInput = {
     readonly meta: FieldMetaRow;
   } | null;
   readonly label: readonly [number, number] | null;
+  /** Optional 1-to-1 TIGER school-district population backfill when the listing carries none. */
+  readonly districtPopulation?: JurisdictionPopulation | null;
   readonly checkedAt: string;
 };
 
-/** One unit's row, with the population of a general-purpose unit, its website, zone and budget. */
+/** One unit's row, with its listing or 1-to-1 TIGER school-district population, website, zone and budget. */
 export function unitJurisdictionRow(input: UnitRowInput): BJurisdiction {
   const { listed } = input;
   const fieldMeta: FieldMetaMap = {};
-  const population = listingPopulation(listed, input.checkedAt);
+  const population = jurisdictionPopulation(
+    listed,
+    input.checkedAt,
+    input.districtPopulation ?? null,
+  );
   if (population !== null) fieldMeta['population'] = population.meta;
   if (input.website !== null) fieldMeta['website'] = input.website.meta;
   const timezone = unitTimezone(input.register, input.state, {

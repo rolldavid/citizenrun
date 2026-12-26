@@ -381,7 +381,7 @@ describe('Utah statute pass, statewide', () => {
         ['state-health-law', 2],
       ]);
       expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
     }

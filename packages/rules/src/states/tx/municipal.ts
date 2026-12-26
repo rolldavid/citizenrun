@@ -78,6 +78,17 @@ const SAN_ANTONIO_NEXT_GENERAL = cite(
   'The Next General Election will be held November 6, 2029.',
   '2026-12-09',
 );
+/**
+ * Dallas: City Council Resolution 25-1776 (November 12, 2025) moved general elections for the
+ * Mayor (4-year term) and all 14 City Council districts (2-year terms) to the November uniform
+ * election date in odd-numbered years, beginning November 2, 2027.
+ */
+const DALLAS_NOVEMBER_ELECTIONS = cite(
+  'City of Dallas, City Secretary, Resolution 25-1776 (Nov. 12, 2025)',
+  'https://dallascityhall.com/government/citysecretary/elections/Pages/elections.aspx',
+  'Dallas City Council Resolution 25-1776 moved general elections for the Mayor and 14 City Council districts to the November uniform election date in odd-numbered years, beginning November 2, 2027.',
+  '2025-11-12',
+);
 
 export const TX_MUNI_CITY_YEARS: readonly CityYears[] = [
   {
@@ -88,6 +99,20 @@ export const TX_MUNI_CITY_YEARS: readonly CityYears[] = [
     citation: HOUSTON_EVERY_FOUR_YEARS,
   },
   { prefix: 'san-antonio-', kind: 'years', years: [2029], citation: SAN_ANTONIO_NEXT_GENERAL },
+  {
+    prefix: 'dallas-council',
+    kind: 'cycle',
+    first: 2027,
+    every: 2,
+    citation: DALLAS_NOVEMBER_ELECTIONS,
+  },
+  {
+    prefix: 'dallas-mayor',
+    kind: 'cycle',
+    first: 2027,
+    every: 4,
+    citation: DALLAS_NOVEMBER_ELECTIONS,
+  },
 ];
 
 function yearOf(d: IsoDate): number {

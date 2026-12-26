@@ -127,11 +127,11 @@ describe('Alabama municipal family', () => {
     // Phenix City's notice of election names a mayor at large, a member at large and Districts One
     // to Three; its own entries apply, so the council's placeholder does not.
     expect(rows(PHENIX_CITY)).toEqual([
-      ['Phenix City city Council Member at Large', 'city-council', 1, false],
-      ['Phenix City city Council Member, District 1', 'city-council', 1, false],
-      ['Phenix City city Council Member, District 2', 'city-council', 1, false],
-      ['Phenix City city Council Member, District 3', 'city-council', 1, false],
-      ['Phenix City city Mayor', 'mayor', 1, false],
+      ['Phenix City Council Member at Large', 'city-council', 1, false],
+      ['Phenix City Council Member, District 1', 'city-council', 1, false],
+      ['Phenix City Council Member, District 2', 'city-council', 1, false],
+      ['Phenix City Council Member, District 3', 'city-council', 1, false],
+      ['Phenix City Mayor', 'mayor', 1, false],
     ]);
     // Tallassee (4,715) elects its council from seven wards by its own notice, in place of the
     // five aldermen at large that 11-43-2(b) and (d) give a town under 12,000 by default.
@@ -333,8 +333,8 @@ describe('Alabama statute pass, municipal', () => {
       ),
     );
     for (const [unit, title] of [
-      [PHENIX_CITY, 'Phenix City city Council Member at Large'],
-      [PHENIX_CITY, 'Phenix City city Council Member, District 2'],
+      [PHENIX_CITY, 'Phenix City Council Member at Large'],
+      [PHENIX_CITY, 'Phenix City Council Member, District 2'],
       [TALLASSEE, 'Tallassee city Council Member, Ward 7'],
     ] as const) {
       expect(powerRows(unit, title), title).toEqual(eclectic);
@@ -348,7 +348,7 @@ describe('Alabama statute pass, municipal', () => {
     // defaults (rent rules; employees' pay is the council's under 11-43-7).
     for (const [unit, title] of [
       [ECLECTIC, 'Eclectic town Mayor'],
-      [PHENIX_CITY, 'Phenix City city Mayor'],
+      [PHENIX_CITY, 'Phenix City Mayor'],
       [TALLASSEE, 'Tallassee city Mayor'],
       [MILLBROOK, 'Millbrook city Mayor'],
     ] as const) {

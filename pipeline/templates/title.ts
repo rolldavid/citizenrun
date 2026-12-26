@@ -3,15 +3,35 @@
 const TITLE_MAX = 200;
 const TOKEN = /\{([^{}]*)\}/g;
 
+/**
+ * Redundant lowercase Census place-kind suffixes immediately following the same capitalized word
+ * inside an official place name (e.g. `Oklahoma City city` -> `Oklahoma City`, `New Town town`
+ * -> `New Town`). Intentional official names like `Kansas City` and capitalized office nouns like
+ * `Fixture City City Council` are preserved untouched.
+ */
+const DOUBLED_PLACE_KIND = /\b(City|Town|Village|Borough|County)\s+([a-z]+)\b/gu;
+
+/**
+ * Collapses a redundant lowercase place-kind suffix that repeats the immediately preceding
+ * capitalized place-kind word (`City city`, `Town town`, `Village village`, `Borough borough`,
+ * `County county`), preserving official names such as `Oklahoma City` and `Kansas City`.
+ */
+export function deduplicatePlaceKind(text: string): string {
+  return text.replace(DOUBLED_PLACE_KIND, (match, head: string, tail: string) =>
+    head.toLowerCase() === tail ? head : match,
+  );
+}
+
 /** A pattern with an unknown token, a token whose value is not given, or an unusable result. */
 export class TitleError extends Error {
   override readonly name = 'TitleError';
 }
 
 /**
- * Fills `{jurisdiction}`, `{label}` and `{position}` in a title pattern, collapses whitespace and
- * trims. Throws TitleError on another token, a token whose value is not given, an empty result or
- * one longer than 200 characters.
+ * Fills `{jurisdiction}`, `{label}` and `{position}` in a title pattern, collapses whitespace,
+ * deduplicates redundant lowercase place-kind suffixes (`City city`, `Town town`, `Village village`,
+ * `Borough borough`, `County county`), and trims. Throws TitleError on another token, a token whose
+ * value is not given, an empty result or one longer than 200 characters.
  */
 export function fillTitle(
   pattern: string,
@@ -27,7 +47,7 @@ export function fillTitle(
     }
     return value;
   });
-  const title = filled.replace(/\s+/g, ' ').trim();
+  const title = deduplicatePlaceKind(filled.replace(/\s+/g, ' ').trim());
   if (title === '' || title.length > TITLE_MAX) {
     throw new TitleError('the title is empty or longer than 200 characters');
   }

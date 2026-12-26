@@ -15,6 +15,7 @@ import type {
 import type { StateRules } from '@citizenrun/rules';
 import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
@@ -50,9 +51,7 @@ export type ExpandInput = {
   /** loadRelevanceDefaults(repoRoot()) of the stage frame. */
   readonly relevanceDefaults: RelevanceDefaults;
   readonly newestRetrievedOn: string | null;
-  readonly assignSlugs: (
-    requests: readonly { identity: string; base: string }[],
-  ) => ReadonlyMap<string, string>;
+  readonly assignSlugs: (requests: readonly OfficeSlugRequest[]) => ReadonlyMap<string, string>;
   readonly geometryFns: {
     readonly fallbackRow: (key: string, via: readonly BGeometry[]) => Promise<BGeometry>;
     readonly unionRow: (
@@ -307,6 +306,10 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     drafts.map((d) => ({
       identity: d.identity,
       base: officeSlugBase(input.state, d.jurisdictionName, d.office.title),
+      officeTypeId: d.office.office_type_id,
+      jurisdictionKey: d.office.jurisdiction_key,
+      jurisdictionKind: d.ref.jurisdiction_kind,
+      districtKey: d.office.district_key,
     })),
   );
   const unassigned: string[] = [];

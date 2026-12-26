@@ -588,7 +588,7 @@ describe('Kansas statute pass, statewide', () => {
       ],
     ]);
     expect([...(defaults.get('state-house') ?? [])]).toEqual([
-      ['state-legislation', 2],
+      ['state-legislation', 3],
       ['state-health-law', 2],
     ]);
   });

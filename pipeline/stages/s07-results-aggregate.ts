@@ -44,6 +44,35 @@ export const NON_CANDIDATE_NAMES: ReadonlySet<string> = new Set([
   'FEDERAL',
   'SPECIAL VOTES',
   'MANUALLY COUNTED EMERGENCY',
+  'NONE OF THE ABOVE',
+  'NO VOTE',
+  'NO VOTES',
+  'NO PREFERENCE',
+  'NO NOMINATION',
+  'NO CANDIDATES',
+  'NO CANDIDATE FILED',
+  'NO CANDIDATES FILED',
+  'NO VALID PETITIONS FILED',
+  'NO OTHER VALID CANDIDATES FILED',
+  'UNCOMMITTED',
+  'WITHDRAWN',
+  'DISQUALIFIED',
+  'UNKNOWN CANDIDATE',
+  'UNRESOLVED',
+  'POLLING PLACE TOTAL',
+  'MACHINE/POLLING PLACE TOTAL',
+  'TOTAL',
+  'TOTALS',
+  'SAME DAY REGISTRATION',
+  'SAME DAY REGISTRATION (SDR)',
+  'REJECTED WRITE-IN',
+  'REJECTED WRITE-INS',
+  'INVALID WRITE-IN',
+  'INVALID WRITE-INS',
+  'UNQUALIFIED WRITE-IN',
+  'UNQUALIFIED WRITE-INS',
+  'UNCERTIFIED WRITE-IN',
+  'UNCERTIFIED WRITE-INS',
 ]);
 
 /**
@@ -60,7 +89,39 @@ export const AGGREGATE_WRITEIN_NAMES: ReadonlySet<string> = new Set([
   'OTHERS',
   'ALL OTHERS',
   'MISC',
+  'SCATTER',
+  'SCATTERED',
+  'SCATTERINGS',
+  'MISCELLANEOUS',
+  'OTHER',
+  'WRITE-IN VOTES',
+  'WRITE-IN TOTALS',
+  'TOTAL WRITE-INS',
+  'UNASSIGNED WRITE-IN',
+  'UNASSIGNED WRITE-INS',
+  'UNRESOLVED WRITE-IN',
+  'UNRESOLVED WRITE-INS',
 ]);
+
+/**
+ * Whole-label write-in vote lines (never loose substring matches so real surnames are unaffected).
+ * Qualified/unassigned/aggregate write-in lines map to `aggregate_writein`; rejected, invalid,
+ * unqualified, uncertified, blank, nonsense, and "no write-in" lines map to `non_vote`.
+ */
+const WRITEIN_VOTE_LABEL =
+  /^[\W_]*(?:(?:no|other|all|total|rejected|unassigned|unresolved|unqualified|qualified|certified|uncertified|invalid|official|misc\.?|miscellaneous|named|unnamed)[ -]+)*(?:write[ -]?ins?)(?:[\W_]*(?:totals?|votes?|candidates?|names?|lines?|scatter(?:ed|ing)?|blank|rejected|unqualified|uncertified|invalid(?:\/fict?i[ct]ious)?|nonsense|not assigned|(?:non)?partisan|winner|w|\d{1,2}))*[\W_]*$/iu;
+
+/** Disqualifying tokens inside a matched write-in vote line that count for nobody. */
+const NON_VOTE_WRITEIN_TOKEN =
+  /\b(?:rejected|invalid(?:\/fict?i[ct]ious)?|nonsense|blank|unqualified|uncertified)\b|^[\W_]*no[ -]+/iu;
+
+/** Whole-label non-vote tally/status lines (blanks, over/undervotes, spoiled/void, totals, no-candidate notices). */
+const NON_VOTE_OTHER_LABEL =
+  /^[\W_]*(?:(?:over|under)[ -]?votes?|blanks?(?: votes?| ballots?)?|none of (?:the|these) (?:above|candidates)|no (?:vote|preference|nomination|candidate)s?(?: filed)?|no (?:other )?(?:valid )?(?:petitions?|candidates?|filings?)(?: filed)?|(?:not )?(?:in)?valid ?\d?|not qualified ?\d*|not assigned|uncommitted|withdrawn|disqualified|(?:unknown )?candidate|unresolved|spoiled|void|(?:machine\/)?polling place total|total(?:s| votes?(?: cast)?)?|same day registration(?: \(sdr\))?)[\W_]*$/iu;
+
+/** Whole-label scattering/miscellaneous/other aggregate buckets. */
+const AGGREGATE_OTHER_VOTE_LABEL =
+  /^[\W_]*(?:scatter(?:ed|ings?)?|misc\.?|miscellaneous|all others?|others?)[\W_]*$/iu;
 
 /** Words no person's name holds and every count line does: a name with one is a marker the lists miss. */
 const MARKER_WORDS: ReadonlySet<string> = new Set([
@@ -110,12 +171,25 @@ export function medslKind(stage: string, special: boolean): ElectionKind | null 
 
 /** How a candidate name is treated: a candidate, a non-vote marker, or an aggregate write-in total. */
 export function nameRole(name: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
-  const upper = name.trim().replace(/\s+/g, ' ').toUpperCase();
+  const normalized = name.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  const upper = normalized.toUpperCase();
   // A row with no name (Utah's 2024 file writes some) names nobody, so its votes are no one's.
   if (upper === '' || NON_CANDIDATE_NAMES.has(upper)) {
     return 'non_vote';
   }
-  return AGGREGATE_WRITEIN_NAMES.has(upper) ? 'aggregate_writein' : 'candidate';
+  if (AGGREGATE_WRITEIN_NAMES.has(upper)) {
+    return 'aggregate_writein';
+  }
+  if (WRITEIN_VOTE_LABEL.test(normalized)) {
+    return NON_VOTE_WRITEIN_TOKEN.test(normalized) ? 'non_vote' : 'aggregate_writein';
+  }
+  if (NON_VOTE_OTHER_LABEL.test(normalized)) {
+    return 'non_vote';
+  }
+  if (AGGREGATE_OTHER_VOTE_LABEL.test(normalized)) {
+    return 'aggregate_writein';
+  }
+  return 'candidate';
 }
 
 export type ContestInput = {

@@ -6,7 +6,6 @@ import { IsoDateSchema, nameKey, looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
-import { texasBoards } from '../tx-school-boards.ts';
 import { holderName, words, officialUrl } from './types.ts';
 
 export const SCHOOL_URL = 'https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile.aspx';
@@ -19,7 +18,11 @@ const roles = [
   'BOARD TREASURER',
   'BOARD MEMBER',
 ];
-type Board = (typeof texasBoards)[number];
+type DistrictInfo = {
+  readonly id: string;
+  readonly county: string;
+  readonly countyId: string;
+};
 
 function downloadForm(html: string, url: string) {
   const $ = load(html);
@@ -159,18 +162,24 @@ function current(r: Fields, day: string) {
   return start && end && start < on && end > on ? { start, end } : null;
 }
 
-// Exact identification of the two independently verified at-large boards only.
-// A shorter term may be reported. Never infer a full term or a particular day.
-function trustee(r: Fields, b: Board, day: string) {
+function validUniformTerm(term: { readonly start: string; readonly end: string }): boolean {
+  const startMonth = term.start.slice(5);
+  const endMonth = term.end.slice(5);
+  if ((startMonth !== '05' && startMonth !== '11') || startMonth !== endMonth) return false;
+  const years = Number(term.end.slice(0, 4)) - Number(term.start.slice(0, 4));
+  return years >= 1 && years <= 4;
+}
+
+// Validate each sitting trustee record for any verified independent school district.
+// A shorter unexpired term may be reported. Never infer a full term or a particular day.
+function trustee(r: Fields, district: DistrictInfo, day: string) {
   const term = current(r, day),
     role = r['Role'] ?? '',
     name = r['Full Name'] ?? '';
   const person = holderName(name);
   if (
     !term ||
-    !term.start.endsWith('-05') ||
-    !term.end.endsWith('-05') ||
-    Number(term.end.slice(0, 4)) - Number(term.start.slice(0, 4)) > 3 ||
+    !validUniformTerm(term) ||
     !person ||
     person.full !== name ||
     !person.first ||
@@ -189,9 +198,9 @@ function trustee(r: Fields, b: Board, day: string) {
     r[begin],
     r[expires],
     r['District Name'],
-    b.district,
-    b.countyName,
-    b.county,
+    district.id,
+    district.county,
+    district.countyId,
   ].join(' … ');
   return looksPersonal(quote)
     ? null
@@ -299,20 +308,15 @@ export function parseAskTed(trustees: string, districts: string, day: string) {
       }),
       Number(day.slice(0, 4)) + (day.slice(5) >= '11-01' ? 1 : 0),
     );
-    const b = texasBoards.find(
-      (t) =>
-        t.district === id &&
-        t.name.toUpperCase() + ' ISD' === name &&
-        t.county === code.slice(1) &&
-        t.countyName === county &&
-        verified !== null &&
-        t.tiger === 'tiger:unsd:' + verified,
-    );
+    const districtInfo: DistrictInfo = { id, county, countyId: code.slice(1) };
     const candidates =
-      b && rows.length === 7 ? rows.map((t) => trustee(t, b, day)).filter((t) => t !== null) : [];
+      verified !== null
+        ? rows.map((t) => trustee(t, districtInfo, day)).filter((t) => t !== null)
+        : [];
     const names = new Set(candidates.map((t) => t.key));
     const pending =
-      names.size === 7 &&
+      candidates.length > 0 &&
+      names.size === candidates.length &&
       !names.has(null) &&
       candidates.filter((t) => t.role === 'BOARD PRESIDENT').length === 1
         ? candidates
