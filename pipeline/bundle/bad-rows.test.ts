@@ -3,7 +3,10 @@ import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
+  BElectorContestSchema,
   BFilingSchema,
+  BJurisdictionSchema,
+  BOfficeSchema,
   BOfficeholderSchema,
   BPersonSchema,
   BUNDLE_LOAD_STATUS_KEY,
@@ -230,12 +233,8 @@ async function changeEdition(
   );
 }
 
-/** The writer's options with which ZZ fails and falls back to the edition `version`. */
-async function fallingBack(
-  bucket: DataBucket,
-  deps: BundleDeps,
-  version: string,
-): Promise<BundleDeps> {
+/** Says that the loader holds the edition `version`. */
+async function accept(bucket: DataBucket, version: string): Promise<string> {
   const checked = '2026-11-26T16:30:00.000Z';
   await bucket.putJson(
     BUNDLE_LOAD_STATUS_KEY,
@@ -253,6 +252,16 @@ async function fallingBack(
     },
     BundleLoadStatusSchema,
   );
+  return checked;
+}
+
+/** The writer's options with which ZZ fails and falls back to the edition `version`. */
+async function fallingBack(
+  bucket: DataBucket,
+  deps: BundleDeps,
+  version: string,
+): Promise<BundleDeps> {
+  const checked = await accept(bucket, version);
   // Another file hash with the same rows makes the calendar stale, and its recovery fails.
   await rewriteStageOutput(await context(bucket, NEXT), 's02-known', 'ZZ', {
     office_refs: (rows) => rows.reverse(),
@@ -351,6 +360,86 @@ describe('a state that falls back to its last accepted edition', () => {
       rows: 2,
       rows_sha256: rowsSha256(older),
     });
+  }, 60_000);
+});
+
+describe('a unit that ended on a day that does not exist', () => {
+  /** Gives the unit of a scope such an end, in the stage's rows or an edition's. */
+  const ending = (key: string) => (rows: Rows) =>
+    rows.map((row) =>
+      row['source_key'] === key
+        ? {
+            ...row,
+            ended_on: NO_DAY,
+            field_meta: {
+              ended_on: {
+                source_url: 'https://example.test/order',
+                quote: 'Fixture order',
+                confidence: 'medium',
+                checked_at: '2026-11-20T00:00:00.000Z',
+              },
+            },
+          }
+        : row,
+    );
+
+  it('takes the last good edition of a state or the nation whose own unit it is', async () => {
+    for (const [state, key] of [
+      ['ZZ', 'state:ZZ'],
+      ['US', 'nation:US'],
+    ] as const) {
+      const { bucket, deps } = await setup();
+      await runBundle(await context(bucket, FIRST), RUN, deps);
+      const checked = await accept(bucket, FIRST_EDITION);
+      const ctx = await context(bucket, NEXT);
+      await rewriteStageOutput(ctx, 's01-base', state, { jurisdictions: ending(key) });
+      const result = await runBundle(ctx, RUN, { ...deps, clock: () => new Date(checked) });
+      expect(result, state).toMatchObject({ status: 'published', fullVersion: NEXT_EDITION });
+      const { checks } = await manifestOf(bucket, NEXT_EDITION);
+      const own = checks.find((check) => check.name === `state_fallback:${state}`);
+      expect(own?.detail).toContain(`own_unit_left_out:${state}`);
+      for (const [name, schema] of [
+        ['offices', BOfficeSchema],
+        ['officeholders', BOfficeholderSchema],
+        ['elector_contests', BElectorContestSchema],
+      ] as const) {
+        const keys = async (version: string) =>
+          (await rowsOf<{ source_key: string }>(bucket, version, name, schema)).map(
+            (row) => row.source_key,
+          );
+        expect(await keys(NEXT_EDITION), `${state} ${name}`).toEqual(await keys(FIRST_EDITION));
+      }
+    }
+  }, 90_000);
+
+  it('writes no edition when the last good one has it too', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    await changeEdition(bucket, FIRST_EDITION, { jurisdictions: ending('state:ZZ') });
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    const result = await runBundle(await context(bucket, NEXT), RUN, failing);
+    expect(result).toMatchObject({ status: 'stopped' });
+    expect(JSON.stringify(result)).toContain('own_unit_left_out:ZZ');
+  }, 60_000);
+
+  it('leaves out a county within the limit, and says how much went with it', async () => {
+    const { bucket, deps } = await setup();
+    const ctx = await context(bucket, FIRST);
+    await runBundle(ctx, RUN, deps);
+    const units = await rowsOf(bucket, FIRST_EDITION, 'jurisdictions', BJurisdictionSchema);
+    const offices = await rowsOf(bucket, FIRST_EDITION, 'offices', BOfficeSchema);
+    const countOf = (key: string) => offices.filter((row) => row.jurisdiction_key === key).length;
+    const unit = units.find((row) => row.kind !== 'state' && countOf(row.source_key) > 0);
+    if (unit === undefined) expect.fail('no unit with an office');
+    const next = await context(bucket, NEXT);
+    await rewriteStageOutput(next, 's01-base', 'ZZ', { jurisdictions: ending(unit.source_key) });
+    expect(await runBundle(next, RUN, deps)).toMatchObject({ status: 'published' });
+    const kept = await rowsOf(bucket, NEXT_EDITION, 'offices', BOfficeSchema);
+    expect(kept).toHaveLength(offices.length - countOf(unit.source_key));
+    const { checks } = await manifestOf(bucket, NEXT_EDITION);
+    expect(checks.find((check) => check.name === 'rows_cut')?.detail).toContain(
+      `offices row gone with another: ${String(countOf(unit.source_key))}`,
+    );
   }, 60_000);
 });
 

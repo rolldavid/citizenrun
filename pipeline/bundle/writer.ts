@@ -149,7 +149,7 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows, settleDropped } from './row-hold.ts';
+import { goneWith, holdInvalidStateRows, settleDropped, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
 import { addCuts, rowCutsCheck } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
@@ -886,7 +886,13 @@ export async function runBundle(
       ctx.log.warn('bundle.row_held', { file, state, source_key, rule });
     }
   };
-  const dropped: DroppedKeys[] = [];
+  // The people more than one state has a row of.
+  const peopleSeen = new Set<string>();
+  const shared = new Set<string>();
+  for (const { rows: own } of assembled.states) {
+    for (const { source_key: key } of own.people)
+      (peopleSeen.has(key) ? shared : peopleSeen).add(key);
+  }
   const held = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
@@ -932,9 +938,8 @@ export async function runBundle(
       candidateRows,
       state.rows,
       noticed.heldRows,
-      state.state === inputs.nation?.state ? undefined : assembled.nationPeople,
+      state.state === inputs.nation?.state ? {} : { otherPeople: assembled.nationPeople, shared },
     );
-    dropped.push(validated.dropped);
     logHeld(validated.heldRows);
     if (validated.heldRows.length > 0) {
       counts['rows_held'] = (counts['rows_held'] ?? 0) + validated.heldRows.length;
@@ -943,24 +948,18 @@ export async function runBundle(
     for (const file of validated.exceededFiles) {
       addStateFailure(state.state, `rows_held_exceeded:${file}:${state.state}`);
     }
-    return { state: state.state, rows: validated.rows, counts };
+    return { ...validated, state: state.state, before: candidateRows, counts };
   });
-  // What one of them left out, another may still name.
-  const settled = settleDropped(
-    held.map((state) => state.rows),
-    dropped,
-  );
-  const states = held.map((state, at) => ({ ...state, rows: settled[at] ?? state.rows }));
-  // The nation's elector contests, kept against its offices and elections after step 4.
-  const nationState = states.find((state) => state.state === inputs.nation?.state);
-  const electorContests = keepElectorContests(
-    soundRows('elector_contests', assembled.electorContests, cuts),
-    nationState?.rows ?? { offices: [], elections: [] },
-  );
-  if (nationState !== undefined) {
-    nationState.counts['elector_contests_without_office'] = electorContests.dropped;
-    nationState.counts['elector_contests'] = electorContests.contests.length;
-  }
+  // What one of them left out, another may still name; one that loses too much by it falls back.
+  const settled = settleScopes(held, new Set(stateFailures.keys()));
+  for (const { state, reason } of settled.failures) addStateFailure(state, reason);
+  addCuts(cuts, settled.cuts);
+  const dropped: DroppedKeys[] = held.map((state) => state.dropped);
+  const states = held.map(({ state, rows: own, counts }, at) => ({
+    state,
+    rows: settled.rows[at] ?? own,
+    counts,
+  }));
   let rows = combineRows(states, assembled.givenNameAliases, {
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
@@ -1007,11 +1006,17 @@ export async function runBundle(
     const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows);
     logHeld(accepted.heldRows);
     addCuts(cuts, accepted.cuts);
-    const [spliced] = settleDropped(
-      [applyStateFallbacks(rows, accepted.rows, failedSet)],
-      accepted.dropped,
-    );
-    rows = spliced ?? rows;
+    if (accepted.failures.length > 0) {
+      const reasons = accepted.failures.map(({ reason }) => reason);
+      ctx.log.error('bundle.state_fallback_unavailable', {
+        failedStates: [...failedSet].sort(byteOrder),
+        acceptedVersion: acceptedVer,
+        reason: reasons.join(','),
+      });
+      return stop('checks_failed', [...flattenStateFailures(), ...reasons]);
+    }
+    dropped.push(...accepted.dropped);
+    rows = applyStateFallbacks(rows, accepted.rows, failedSet);
     for (const state of failedSet) {
       const geom = loaded.edition.geometry.get(state);
       if (geom !== undefined) geometryByState.set(state, geom);
@@ -1082,6 +1087,21 @@ export async function runBundle(
         });
       }
     }
+  }
+  // What a state that fell back left out may still be named by the others.
+  const [whole = rows] = settleDropped([rows], dropped);
+  addCuts(cuts, goneWith(rows, whole));
+  rows = whole;
+  // The nation's elector contests, kept against its offices and elections after step 4
+  // and a fallback.
+  const nationState = states.find((state) => state.state === inputs.nation?.state);
+  const electorContests = keepElectorContests(
+    soundRows('elector_contests', assembled.electorContests, cuts),
+    rows,
+  );
+  if (nationState !== undefined) {
+    nationState.counts['elector_contests_without_office'] = electorContests.dropped;
+    nationState.counts['elector_contests'] = electorContests.contests.length;
   }
   if (opts.kind === 'full') {
     const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });

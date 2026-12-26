@@ -9,6 +9,7 @@ import {
   exceedsRowHoldThreshold,
   holdInvalidStateRows,
   settleDropped,
+  settleScopes,
 } from './row-hold.ts';
 import {
   alias,
@@ -296,5 +297,192 @@ describe('row-level holdback', () => {
       holder('zz-near', 'fixture:here').source_key,
     ]);
     expect(last?.filing_tracks).toEqual([]);
+  });
+});
+
+const NO_DAY = '2027-02-31';
+const ended = { ended_on: NO_DAY, field_meta: { ended_on: proof() } };
+
+/** `count` offices of a unit, each with one election, and 5 offices of the state. */
+function unitWithOffices(unit: string, count: number, extra: Partial<AssembledRows> = {}) {
+  const own = Array.from({ length: count }, (_, at) =>
+    office(`zz-unit-${String(at)}`, { jurisdiction_key: unit }),
+  );
+  const others = Array.from({ length: 5 }, (_, at) => office(`zz-state-${String(at)}`));
+  return rowsWith({
+    offices: [...own, ...others],
+    elections: [...own, ...others].map((row) => election(row.source_key, '2027-11-02')),
+    ...extra,
+  });
+}
+
+/** The scope as the writer holds it: its rows before, after and what was left out. */
+function heldScope(state: string, before: AssembledRows) {
+  return { state, before, ...holdInvalidStateRows(state, before, before) };
+}
+
+describe('the rows that go with a row left out', () => {
+  const unit = 'census:990001';
+
+  it('count toward the limit of each file as rows left out do', () => {
+    const bad = { ...jurisdiction(unit), ...ended };
+    const over = heldScope('ZZ', unitWithOffices(unit, 21, { jurisdictions: [bad] }));
+    expect(over.exceededFiles).toEqual([]);
+    // The other state has no part in it.
+    const innocent = heldScope('ZY', rowsWith({ people: [person('fixture:in-zy')] }));
+    expect(settleScopes([innocent, over]).failures).toEqual([
+      { state: 'ZZ', reason: 'rows_held_exceeded:elections:ZZ' },
+      { state: 'ZZ', reason: 'rows_held_exceeded:offices:ZZ' },
+    ]);
+    const within = settleScopes([
+      heldScope('ZZ', unitWithOffices(unit, 20, { jurisdictions: [bad] })),
+    ]);
+    expect(within.failures).toEqual([]);
+    expect(within.rows[0]?.offices).toHaveLength(5);
+    expect(Object.fromEntries(within.cuts)).toEqual({
+      'offices row gone with another': 20,
+      'elections row gone with another': 20,
+    });
+  });
+
+  it('count when they stand in another scope, against the scope that left the row out', () => {
+    const gone = 'fixture:gone';
+    const state = heldScope('ZZ', rowsWith({ people: [person(gone, { name: 'PO Box 12' })] }));
+    const aliases = Array.from({ length: 21 }, (_, at) => alias(gone, `Fixture ${String(at)}`));
+    const other = heldScope('ZY', rowsWith({ people: [person('fixture:in-zy')] }));
+    const nation = heldScope('US', rowsWith({ person_aliases: aliases }));
+    const { failures, rows, cuts } = settleScopes([state, other, nation]);
+    expect(failures).toEqual([{ state: 'ZZ', reason: 'rows_held_exceeded:person_aliases:US' }]);
+    // The rows of the scopes that stand are as they were: the failed one gets its older rows.
+    expect(rows[2]?.person_aliases).toHaveLength(21);
+    expect(cuts.size).toBe(0);
+  });
+
+  it('are counted for filing tracks with the election that lost one', () => {
+    const own = election('zz-board', '2027-11-02');
+    const tracks = [
+      track(own.source_key, { source_key: `${own.source_key}|a`, closes_on: NO_DAY }),
+      track(own.source_key, { source_key: `${own.source_key}|b` }),
+      track(own.source_key, { source_key: `${own.source_key}|c` }),
+    ];
+    const settled = settleScopes([
+      heldScope(
+        'ZZ',
+        rowsWith({ offices: [office('zz-board')], elections: [own], filing_tracks: tracks }),
+      ),
+    ]);
+    expect(settled.rows[0]?.filing_tracks).toEqual([]);
+    expect(Object.fromEntries(settled.cuts)).toEqual({ 'filing_tracks row gone with another': 2 });
+  });
+});
+
+describe('the unit of a state or the nation, and its own district', () => {
+  it('fails its scope when it is left out, however few rows go with it', () => {
+    for (const [state, kind, key, districtKey] of [
+      ['ZZ', 'state', 'state:ZZ', 'tiger:state:99'],
+      ['US', 'nation', 'nation:US', 'nation:US'],
+    ] as const) {
+      const whole = jurisdiction(key, { kind, name: 'Fixture', state });
+      const own = district(districtKey, { jurisdiction_key: key });
+      const reason = `own_unit_left_out:${state}`;
+      expect(
+        settleScopes([
+          heldScope(state, rowsWith({ jurisdictions: [{ ...whole, ...ended }], districts: [own] })),
+        ]).failures,
+      ).toEqual([{ state, reason }]);
+      expect(
+        settleScopes([
+          heldScope(state, rowsWith({ jurisdictions: [whole], districts: [{ ...own, name: '' }] })),
+        ]).failures,
+      ).toEqual([{ state, reason }]);
+    }
+    // Any other district goes by the limit.
+    const ward = district('tiger:sldl:99001', { jurisdiction_key: 'state:ZZ', name: '' });
+    expect(settleScopes([heldScope('ZZ', rowsWith({ districts: [ward] }))]).failures).toEqual([]);
+  });
+});
+
+describe('a unit with a wrong value', () => {
+  const unit = jurisdiction('census:990001');
+  const kept = (extra: Record<string, unknown>) => {
+    const input = rowsWith({ jurisdictions: [{ ...unit, ...extra }] });
+    const { rows, heldRows, cuts } = holdInvalidStateRows('ZZ', input, input);
+    return { row: rows.jurisdictions[0], heldRows, cuts: Object.fromEntries(cuts) };
+  };
+
+  it('stays without the value where an empty one says only that it is not known', () => {
+    for (const [wrong, without] of [
+      [{ population: -1 }, { population: null }],
+      [{ website: 'http://example.test/' }, { website: null }],
+      [
+        { budget_cents: 5, budget_year: 12 },
+        { budget_cents: null, budget_year: null },
+      ],
+      [
+        { label_lng: 400, label_lat: 10 },
+        { label_lng: null, label_lat: null },
+      ],
+      [{ county_gov_site: 'https://example.test/' }, { county_gov_site: null }],
+      [{ government_employees_fte: 5 }, { government_employees_fte: null }],
+      [
+        { population: 5, field_meta: { population: { ...proof(), quote: '' } } },
+        { population: null, field_meta: {} },
+      ],
+    ] as const) {
+      const { row, heldRows, cuts } = kept(wrong);
+      expect(row, JSON.stringify(wrong)).toEqual({ ...unit, ...without });
+      expect(heldRows).toEqual([]);
+      expect(cuts).toEqual({ 'jurisdictions wrong value': 1 });
+    }
+  });
+
+  it('goes where an empty value would say something else', () => {
+    for (const wrong of [
+      { ended_on: NO_DAY, field_meta: { ended_on: proof() } },
+      { ended_on: '2025-01-31' },
+      { ended_on: 'January 2025', field_meta: { ended_on: proof() } },
+      { timezone: '' },
+      { census_active: 'yes' },
+      { name: '' },
+    ]) {
+      expect(kept(wrong).row, JSON.stringify(wrong)).toBeUndefined();
+    }
+  });
+
+  it('takes its sound row from before the merge first', () => {
+    const before = rowsWith({ jurisdictions: [{ ...unit, population: 900 }] });
+    const input = rowsWith({ jurisdictions: [{ ...unit, population: -1 }] });
+    expect(holdInvalidStateRows('ZZ', input, before).rows).toEqual(before);
+  });
+});
+
+describe('a person two states have a row of', () => {
+  const key = 'fixture:shared';
+  const seats = [holder('zz-near', key), holder('zy-near', key)];
+  const scopes = (first: string, second: string) => {
+    const shared = new Set([key]);
+    return [
+      ['ZZ', 'zz-near', first],
+      ['ZY', 'zy-near', second],
+    ].map(([state = '', slug = '', name = '']) => {
+      const before = rowsWith({
+        offices: [office(slug)],
+        people: [person(key, { name })],
+        officeholders: seats.filter((row) => row.office_key === slug),
+      });
+      return { state, before, ...holdInvalidStateRows(state, before, before, [], { shared }) };
+    });
+  };
+
+  it('keeps both seats by the sound row of the other state, with one row of the person', () => {
+    const { rows, failures } = settleScopes(scopes('PO Box 12', 'Fixture Shared'));
+    expect(failures).toEqual([]);
+    expect(rows.flatMap((row) => row.people.map((each) => each.name))).toEqual(['Fixture Shared']);
+    expect(rows.flatMap((row) => row.officeholders)).toEqual(seats);
+  });
+
+  it('loses both when neither row is sound', () => {
+    const { rows } = settleScopes(scopes('PO Box 12', 'PO Box 13'));
+    expect(rows.flatMap((row) => [...row.people, ...row.officeholders])).toEqual([]);
   });
 });
