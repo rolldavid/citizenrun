@@ -45,6 +45,8 @@ const RESTORE_KEY = '/explore#grid';
 
 const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
 const LIST_END: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
+/** A phone's grid runs to the screen's edges; a sentence in its place does not. */
+const NOTHING: ViewStyle = { paddingHorizontal: space.x4 };
 const LIST_END_BUTTON: ViewStyle = { paddingTop: space.x2 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
@@ -294,7 +296,9 @@ export function ExploreGrid({
       empty={
         <View>
           {header}
-          <NothingHere data={data} />
+          <View style={NOTHING}>
+            <NothingHere data={data} />
+          </View>
         </View>
       }
       {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}
