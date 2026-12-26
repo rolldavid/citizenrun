@@ -27,8 +27,10 @@ export const caCountySources = [
     template: 'county-sheriff',
     type: 'sheriff',
     earliest: '2026-10-30',
-    stop: '2027-03-01',
-    termEnd: '2027-02-28',
+    // Cal. Elec. Code § 1300(a),(d): sheriffs elected in 2022 serve a six-year term
+    // (next election 2028); successors take office the first Monday after Jan 1, 2029 (Cal. Gov. Code § 24200).
+    stop: '2029-01-08',
+    termEnd: '2029-01-07',
   },
   {
     key: 'ca-boe-assessors',

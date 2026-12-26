@@ -424,6 +424,7 @@ import {
 import { MN_SOS, readMinnesotaSos } from '../sources/state-local-rosters/mn.ts';
 import {
   MO_MANUAL,
+  inManualHoldPeriod,
   inManualPeriod,
   manualOfficeTitle,
   manualRoleStop,
@@ -856,6 +857,7 @@ import {
 } from '../sources/state-local-rosters/tn.ts';
 import {
   SD_MANUAL,
+  inSouthDakotaManualHoldPeriod,
   inSouthDakotaManualPeriod,
   readSouthDakotaManual,
   southDakotaOfficeTitle,
@@ -5282,13 +5284,12 @@ export function placeDirectoryRows(input: {
           : evaluateLocalTermHold(manualStop, input.today);
       const manualActiveOrHeld =
         inManualPeriod(input.today, row.office_title ?? '', row.unit_name) ||
-        (manualHold.status === 'held' &&
-          inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name));
+        manualHold.status === 'held';
       if (
         unit?.state !== 'MO' ||
         unit.kind !== 'county' ||
         !manualActiveOrHeld ||
-        !inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name) ||
+        !inManualHoldPeriod(row.read_on, row.office_title ?? '', row.unit_name) ||
         row.read_on > input.today ||
         (row.saved_at !== undefined &&
           (row.saved_at.slice(0, 10) !== row.read_on ||
@@ -5324,15 +5325,14 @@ export function placeDirectoryRows(input: {
       const sdStop = southDakotaRoleStop(sdRole);
       const sdHold = evaluateLocalTermHold(sdStop, input.today);
       const sdActiveOrHeld =
-        inSouthDakotaManualPeriod(input.today, sdRole) ||
-        (sdHold.status === 'held' && inSouthDakotaManualPeriod(row.read_on, sdRole));
+        inSouthDakotaManualPeriod(input.today, sdRole) || sdHold.status === 'held';
       if (
         unit?.state !== 'SD' ||
         unit.kind !== 'county' ||
         row.unit_kind !== 'county' ||
         row.seat !== null ||
         !sdActiveOrHeld ||
-        !inSouthDakotaManualPeriod(row.read_on, sdRole) ||
+        !inSouthDakotaManualHoldPeriod(row.read_on, sdRole) ||
         row.read_on > input.today ||
         !row.source_url.startsWith(SD_MANUAL.url + '#page=') ||
         !/^(?:32[5-9]|33[0-3])$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6))

@@ -25,21 +25,23 @@ export const OH_COURTS = {
 // Statutory judicial election cycles and term starts matching data/templates/oh/courts.yaml:
 // - County courts (CC): 2022/2028 and 2024/2030 cycles (R.C. 1907.13(C)), next turnover 2029-01-01.
 // - Municipal courts (MC): odd-year elections only (R.C. 1901.07(A), 1901.08), next turnover 2028-01-01.
-// - Courts of Appeals (CA, R.C. 2501.02(B)) and Probate Divisions (P1, R.C. 2101.02): terms start February 9.
-// - Other Common Pleas divisions (CP1-CP5, DR1, J1, R.C. 2301.02/.03): seats up in 2026 start January 1, 2027.
+// - Probate divisions (P1, R.C. 2101.02): 2026 cycle statewide, terms start February 9, 2027.
+// - Courts of Appeals (CA, R.C. 2501.02(B)) and other Common Pleas divisions (CP1-CP5, DR1, J1,
+//   R.C. 2301.02/.03): election cycles and term-start dates vary by office (many are mid-term or
+//   mixed across staggered seats), so the directory stays open through 2028-12-31 and per-office
+//   2027 handovers are evaluated during placement.
 function ohCodeStop(code: string): string | null {
   if (code === 'CC') return '2029-01-01';
   if (code === 'MC') return '2028-01-01';
-  if (code === 'CA' || code === 'P1') return '2027-02-09';
-  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) return '2027-01-01';
+  if (code === 'P1') return '2027-02-09';
+  if (/^(?:CA|CP[1-5]|DR1|J1)$/.test(code)) return '2029-01-01';
   return null;
 }
 
 export function ohCodeTermEnd(code: string): string | null {
   if (code === 'CC') return '2028-12-31';
   if (code === 'MC') return '2027-12-31';
-  if (code === 'CA' || code === 'P1') return '2027-02-08';
-  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) return '2026-12-31';
+  if (code === 'P1') return '2027-02-08';
   return null;
 }
 
@@ -54,8 +56,9 @@ export function ohCourtPeriod(day: string, code?: string): boolean {
 export function ohCourtHoldPeriod(day: string, code?: string, holdDays = 60): boolean {
   if (ohCourtPeriod(day, code)) return true;
   if (day < '2026-12-21') return false;
-  const termEnd = code === undefined ? '2028-12-31' : ohCodeTermEnd(code);
-  if (termEnd === null) return false;
+  const stop = code === undefined ? '2029-01-01' : ohCodeStop(code);
+  if (stop === null) return false;
+  const termEnd = code === undefined ? '2028-12-31' : (ohCodeTermEnd(code) ?? '2028-12-31');
   const elapsed =
     (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
   return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;

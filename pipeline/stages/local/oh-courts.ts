@@ -1,3 +1,5 @@
+import { addDays } from '@citizenrun/rules';
+import { OH_COMMON_PLEAS_CYCLE_YEARS } from '@citizenrun/rules/states/oh/cycle-data';
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
 import { evaluateLocalTermHold, resolveDirectoryCheck } from './roster-retention.ts';
 import {
@@ -6,6 +8,7 @@ import {
   ohCourtHoldPeriod,
   ohJudge,
 } from '../../sources/state-local-rosters/oh-courts.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
@@ -167,6 +170,58 @@ function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
   return null;
 }
 
+/**
+ * Resolves the statutory term-end date (`YYYY-MM-DD`, the day before the successor's
+ * term begins) for a matched Ohio judicial office, or `null` when the office is
+ * mid-term or mixes staggered cycles so it must stay seated without a blanket 2027 hold.
+ */
+export function ohOfficeTermEnd(r: OfficeRefRow, code: string): string | null {
+  if (code === 'CC') return '2028-12-31';
+  if (code === 'MC') return '2027-12-31';
+
+  const templateKey = r.template_key ?? '';
+  const termEndFor2026 = (fallback: string): string => {
+    if (r.term_start !== null && r.term_start !== undefined) {
+      return addDays(termStartDate(r.term_start, 2026, { electionDate: '2026-11-03' }), -1);
+    }
+    return fallback;
+  };
+
+  if (code === 'P1') {
+    if (r.stagger.length > 0 && !r.stagger.every((g) => (2026 - g.first) % g.every === 0)) {
+      return null;
+    }
+    return termEndFor2026('2027-02-08');
+  }
+
+  if (code === 'CA') {
+    if (r.stagger.length > 0 && r.stagger.every((g) => (2026 - g.first) % g.every === 0)) {
+      return termEndFor2026('2027-02-08');
+    }
+    return null;
+  }
+
+  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) {
+    const baseKey = templateKey.replace(
+      /-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d+.*$/,
+      '',
+    );
+    const years =
+      OH_COMMON_PLEAS_CYCLE_YEARS.get(`${r.jurisdiction_key}|${templateKey}`) ??
+      OH_COMMON_PLEAS_CYCLE_YEARS.get(`${r.jurisdiction_key}|${baseKey}`);
+    if (years === undefined || years.length === 0 || !years.every((y) => (2026 - y) % 6 === 0)) {
+      return null;
+    }
+    const defaultEnd =
+      baseKey === 'common-pleas-judge-1c' || /(?:^|-)feb9(?:-feb9)?$/u.test(templateKey)
+        ? '2027-02-08'
+        : '2026-12-31';
+    return termEndFor2026(defaultEnd);
+  }
+
+  return null;
+}
+
 export function ohSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
@@ -206,8 +261,9 @@ export function ohSeats(input: Input): RosterHolding[] {
     bad = new Set<string>();
   for (const row of payload.rows) {
     if (row.directory !== key || !row.office_title) continue;
-    const termEnd = ohCodeTermEnd(row.role ?? '');
-    if (termEnd === null || evaluateLocalTermHold(termEnd, today).status === 'expired') continue;
+    const codeTermEnd = ohCodeTermEnd(row.role ?? '');
+    if (codeTermEnd !== null && evaluateLocalTermHold(codeTermEnd, today).status === 'expired')
+      continue;
     const id = verified(row, day);
     if (!id) bad.add(row.office_title);
     else if (seen.has(id)) return [];
@@ -232,6 +288,9 @@ export function ohSeats(input: Input): RosterHolding[] {
       !group.every((row) => t.code.test(row.role ?? '') && t.counties.includes(row.unit_name))
     )
       continue;
+    const termEnd = ohOfficeTermEnd(r, group[0]?.role ?? '');
+    const hold = evaluateLocalTermHold(termEnd, today);
+    if (hold.status === 'expired') continue;
     for (const row of group) {
       if (!row.name) continue;
       const proof = {
@@ -240,7 +299,6 @@ export function ohSeats(input: Input): RosterHolding[] {
         confidence: 'medium' as const,
         checked_at: at,
       };
-      const hold = evaluateLocalTermHold(ohCodeTermEnd(row.role ?? ''), today);
       out.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),

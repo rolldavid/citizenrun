@@ -52,6 +52,16 @@ export function inSouthDakotaManualPeriod(day: string, role?: string): boolean {
   return day <= (role === undefined ? SD_MANUAL_MAX_STOP : southDakotaRoleStop(role));
 }
 
+/** Active term window plus the 60-day post-term-end hold window for saved or re-read rows. */
+export function inSouthDakotaManualHoldPeriod(day: string, role?: string, holdDays = 60): boolean {
+  if (inSouthDakotaManualPeriod(day, role)) return true;
+  if (day < '2025-12-02') return false;
+  const stop = role === undefined ? SD_MANUAL_MAX_STOP : southDakotaRoleStop(role);
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
+
 const titles = new Map([
   ['Auditor', 'Auditor'],
   ['Treasurer', 'Treasurer'],
@@ -172,7 +182,7 @@ export function readSouthDakotaPages(
     const rows = [...offices.values()];
     for (const [role, row] of offices) {
       if (
-        !inSouthDakotaManualPeriod(today, role) ||
+        !inSouthDakotaManualHoldPeriod(today, role) ||
         !southDakotaOfficeTitle(county, role) ||
         rows.some((other) => other !== row && other.holder?.full === row.holder?.full)
       ) {

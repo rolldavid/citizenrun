@@ -303,20 +303,39 @@ describe('California single county offices', () => {
     ).toEqual([]);
 
     const sheriffFixture = fixture(sheriff);
-    const heldMar1 = placeDirectoryRows({
+    expect(sheriff.stop).toBe('2029-01-08');
+    // Sheriffs elected in 2022 serve a six-year term (next election 2028); stay seated cleanly in 2027-2028.
+    for (const midTermDay of ['2027-03-01', '2027-04-30', '2029-01-07']) {
+      const seated = placeDirectoryRows({
+        ...sheriffFixture.input,
+        today: midTermDay,
+      }).holdings;
+      expect(seated).toHaveLength(1);
+      expect(seated[0]?.termEndedOn).toBeUndefined();
+    }
+    const heldJan8 = placeDirectoryRows({
       ...sheriffFixture.input,
-      today: '2027-03-01',
-      checkedAt: '2027-03-01T11:00:00.000Z',
+      today: '2029-01-08',
+      checkedAt: '2029-01-08T11:00:00.000Z',
       outcomes: { [sheriff.key]: 'not_found' },
       retainedChecks: { [sheriff.key]: checkedAt },
     }).holdings;
-    expect(heldMar1).toHaveLength(1);
-    expect(heldMar1[0]?.termEndedOn).toBe('2027-02-28');
+    expect(heldJan8).toHaveLength(1);
+    expect(heldJan8[0]?.termEndedOn).toBe('2029-01-07');
     expect(
       placeDirectoryRows({
         ...sheriffFixture.input,
-        today: '2027-04-30',
-        checkedAt: '2027-04-30T11:00:00.000Z',
+        today: '2029-03-08',
+        checkedAt: '2029-03-08T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: checkedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2029-01-07');
+    expect(
+      placeDirectoryRows({
+        ...sheriffFixture.input,
+        today: '2029-03-09',
+        checkedAt: '2029-03-09T11:00:00.000Z',
         outcomes: { [sheriff.key]: 'not_found' },
         retainedChecks: { [sheriff.key]: checkedAt },
       }).holdings,

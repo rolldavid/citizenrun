@@ -96,14 +96,29 @@ describe('Missouri county directory', () => {
       'Commissioner, First District',
       'Auditor',
     ]);
+    // Reading during the 60-day post-term-end hold preserves recently-ended offices so placement can hold them.
     const jan2 = readManualPages(pages(), '2027-01-02');
     expect(jan2.kind === 'ok' && jan2.rows.map((r) => r.officeTitle)).toEqual([
       'Sheriff',
+      'Recorder of Deeds',
       'Commissioner, First District',
       'Auditor',
     ]);
     const jan4 = readManualPages(pages(), '2027-01-04');
     expect(jan4.kind === 'ok' && jan4.rows.map((r) => r.officeTitle)).toEqual([
+      'Sheriff',
+      'Recorder of Deeds',
+      'Commissioner, First District',
+      'Auditor',
+    ]);
+    const mar2 = readManualPages(pages(), '2027-03-02');
+    expect(mar2.kind === 'ok' && mar2.rows.map((r) => r.officeTitle)).toEqual([
+      'Sheriff',
+      'Commissioner, First District',
+      'Auditor',
+    ]);
+    const mar5 = readManualPages(pages(), '2027-03-05');
+    expect(mar5.kind === 'ok' && mar5.rows.map((r) => r.officeTitle)).toEqual([
       'Sheriff',
       'Commissioner, First District',
     ]);
@@ -211,14 +226,30 @@ describe('Missouri county directory', () => {
         checkedAt: '2026-12-31T12:00:00.000Z',
       }).holdings.map((h) => h.officeKey),
     ).toEqual([office.slug, recorder.slug]);
-    // Within the 60-day local turnover hold, Recorder stays held with term_ended_on = 2026-12-31;
-    // after day 60 (2027-03-02), only Sheriff (2028 term) remains.
+    // Within the 60-day local turnover hold, Recorder stays held with term_ended_on = 2026-12-31
+    // whether read before or during the hold window; after day 60 (2027-03-02), only Sheriff (2028 term) remains.
     const jan2Placed = placeDirectoryRows({
       ...both,
       today: '2027-01-02',
       checkedAt: '2027-01-02T12:00:00.000Z',
     });
     expect(jan2Placed.holdings.map((h) => [h.officeKey, h.termEndedOn ?? null])).toEqual([
+      [office.slug, null],
+      [recorder.slug, '2026-12-31'],
+    ]);
+    const jan2Read = readManualPages(pages(), '2027-01-02');
+    if (jan2Read.kind !== 'ok') throw Error('Expected ok manual read on 2027-01-02');
+    const jan2FreshRows = jan2Read.rows
+      .map(directoryHolderOf)
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+    expect(jan2FreshRows).toHaveLength(rows.length);
+    const jan2FreshPlaced = placeDirectoryRows({
+      ...both,
+      rows: jan2FreshRows,
+      today: '2027-01-02',
+      checkedAt: '2027-01-02T12:00:00.000Z',
+    });
+    expect(jan2FreshPlaced.holdings.map((h) => [h.officeKey, h.termEndedOn ?? null])).toEqual([
       [office.slug, null],
       [recorder.slug, '2026-12-31'],
     ]);
