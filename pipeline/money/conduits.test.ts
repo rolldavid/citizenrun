@@ -503,7 +503,7 @@ describe('money-conduits closed-cycle reuse', () => {
             'content-type': 'application/zip',
             'content-length': String(zip24.byteLength),
           },
-          body: req.method === 'HEAD' ? undefined : zip24,
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
         };
       }
       if (url.href === URL_26) {
@@ -513,7 +513,7 @@ describe('money-conduits closed-cycle reuse', () => {
             'content-type': 'application/zip',
             'content-length': String(zip26.byteLength),
           },
-          body: req.method === 'HEAD' ? undefined : zip26,
+          ...(req.method === 'HEAD' ? {} : { body: zip26 }),
         };
       }
       return { status: 404 };
@@ -545,7 +545,7 @@ describe('money-conduits closed-cycle reuse', () => {
             'content-type': 'application/zip',
             'content-length': String(zip26.byteLength),
           },
-          body: req.method === 'HEAD' ? undefined : zip26,
+          ...(req.method === 'HEAD' ? {} : { body: zip26 }),
         };
       }
       return { status: 404 };
@@ -644,7 +644,7 @@ describe('money-conduits closed-cycle reuse', () => {
         return {
           status: 200,
           headers: { 'content-length': String(zip24.byteLength) },
-          body: req.method === 'HEAD' ? undefined : zip24,
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
         };
       }
       return { status: 404 };
@@ -659,7 +659,7 @@ describe('money-conduits closed-cycle reuse', () => {
         return {
           status: 200,
           headers: { 'content-length': String(zip24.byteLength) },
-          body: req.method === 'HEAD' ? undefined : zip24,
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
         };
       }
       if (url.href === URL_24_INSERT) return { status: 200, headers: { 'content-length': '256' } };
@@ -682,12 +682,14 @@ describe('money-conduits closed-cycle reuse', () => {
       platforms: [
         {
           entity: 'fec:C99999801',
-          name: 'Fixture Platform',
-          basis: {
-            url: 'https://www.fec.gov/data/committee/C99999801/',
-            quote: 'Fixture payment platform committee registration.',
-            read_on: '2026-12-04',
-          },
+          basis: 'own_words',
+          cycle: null,
+          recipient_count: null,
+          quote: 'Fixture payment platform committee registration.',
+          quote_url: 'https://www.fec.gov/data/committee/C99999801/',
+          read_on: '2026-12-04',
+          saved_copy_sha256: null,
+          decided_on: '2026-12-04',
         },
       ],
     };
@@ -696,7 +698,7 @@ describe('money-conduits closed-cycle reuse', () => {
         return {
           status: 200,
           headers: { 'content-length': String(zip24.byteLength) },
-          body: req.method === 'HEAD' ? undefined : zip24,
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
         };
       }
       if (url.href === URL_24_INSERT || url.href === URL_24_DELETE) {

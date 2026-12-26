@@ -283,9 +283,9 @@ export async function fixtureRun(
             return Promise.resolve(
               ok(
                 req.url,
-                custom.lastModified ?? null,
+                'lastModified' in custom ? (custom.lastModified ?? null) : null,
                 'cache/raw/fixture-head',
-                custom.contentLength,
+                'contentLength' in custom ? custom.contentLength : undefined,
               ),
             );
           }
