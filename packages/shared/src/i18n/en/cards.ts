@@ -201,6 +201,9 @@ export const cards = {
     law: 'State law',
     filings: 'Filings: {{publisher}}, {{date}}.',
     filingsBare: 'Public filings, {{date}}.',
+    // Where no source states a day.
+    filingsNoDay: 'Filings: {{publisher}}.',
+    filingsBareNoDay: 'Public filings.',
     story: 'Election offices, checked {{date}}.',
   },
   header: {
