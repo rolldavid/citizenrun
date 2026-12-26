@@ -108,8 +108,8 @@ jobs:
             if [ "$matrix" = "[]" ]; then run_results=false; run_history=false; fi
           fi
           # The planned states whose results readers press their exports in a browser session
-          # (North Dakota's WebForms export): the browser-exports job reads their state part.
-          browser_matrix=$(jq -c '[.[] | select(.state == "ND")]' <<<"$matrix")
+          # (Arkansas's ENR export and North Dakota's exports): the browser-exports job reads their state part.
+          browser_matrix=$(jq -c '[.[] | select(.state == "ND" or .state == "AR")]' <<<"$matrix")
           {
             echo "run_results=$run_results"
             echo "run_money=$run_money"

@@ -20,7 +20,7 @@ import { ndArea, ndElectionLabel } from './nd.ts';
 import { ContestAccumulator, decodeText, sortTallies } from './read.ts';
 import { ExportSidecarSchema, exportKey, storedFileName } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
-import type { ContestTally, ResultsSourceId, StoredExport } from './types.ts';
+import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['nd-enr-results'] as const;
 
@@ -60,79 +60,100 @@ export function ndEnrPageUrl(date: string): string | null {
   return `https://${SITE_HOST}/#election=${ND_ENR_ELECTIONS[date] ?? ''}`;
 }
 
-type JsonChoice = { readonly name: string; readonly partyId: string; readonly votes: number };
-type JsonContest = {
+export type TallyEnrChoice = {
+  readonly name: string;
+  readonly partyId: string;
+  readonly votes: number;
+};
+
+export type TallyEnrContest = {
   readonly id: string;
   readonly name: string;
   readonly districtId: string;
-  readonly choices: readonly JsonChoice[];
+  readonly choices: readonly TallyEnrChoice[];
   readonly counties: readonly string[];
+};
+
+export type TallyEnrExport = {
+  readonly electionId: string;
+  readonly isOfficial: boolean;
+  readonly contests: readonly TallyEnrContest[];
 };
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function text(value: unknown, what: string): string {
+function text(sourceId: ResultsSourceId, value: unknown, what: string): string {
   if (typeof value !== 'string') {
-    throw new ResultsFormatError(SOURCE_ID, `${what} is not text`);
+    throw new ResultsFormatError(sourceId, `${what} is not text`);
   }
   return value.replace(/\s+/gu, ' ').trim();
 }
 
 /** A vote count: a whole number of at least 0; absent is 0 (the file leaves it off a choice with no votes). */
-function votesOf(value: unknown): number {
+function votesOf(sourceId: ResultsSourceId, value: unknown): number {
   if (value === undefined) return 0;
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-    throw new ResultsFormatError(SOURCE_ID, 'a vote count is not a whole number');
+    throw new ResultsFormatError(sourceId, 'a vote count is not a whole number');
   }
   return value;
 }
 
-/** The election id and the contests of an export; a body of another shape is a ResultsFormatError. */
-export function readNdEnrJson(raw: Uint8Array): {
-  readonly electionId: string;
-  readonly contests: readonly JsonContest[];
-} {
+/**
+ * Parses one Tally election-night reporting JSON export (`ElectionData` + `ContestData`);
+ * a body of another shape throws a `ResultsFormatError` tagged with `sourceId`.
+ */
+export function readTallyEnrJson(raw: Uint8Array, sourceId: ResultsSourceId): TallyEnrExport {
   let body: unknown;
   try {
     body = JSON.parse(decodeText(raw));
   } catch {
-    throw new ResultsFormatError(SOURCE_ID, 'the export is not JSON');
+    throw new ResultsFormatError(sourceId, 'the export is not JSON');
   }
   if (!isRecord(body) || !isRecord(body['ElectionData']) || !Array.isArray(body['ContestData'])) {
-    throw new ResultsFormatError(SOURCE_ID, 'the export has a shape the reader does not know');
+    throw new ResultsFormatError(sourceId, 'the export has a shape the reader does not know');
   }
   const election = body['ElectionData'];
-  const contests = body['ContestData'].map((entry: unknown): JsonContest => {
+  const contests = body['ContestData'].map((entry: unknown): TallyEnrContest => {
     if (!isRecord(entry) || !Array.isArray(entry['Choices']) || !isRecord(entry['Locations'])) {
-      throw new ResultsFormatError(SOURCE_ID, 'a contest has a shape the reader does not know');
+      throw new ResultsFormatError(sourceId, 'a contest has a shape the reader does not know');
     }
-    const choices = entry['Choices'].map((choice: unknown): JsonChoice => {
+    const choices = entry['Choices'].map((choice: unknown): TallyEnrChoice => {
       if (!isRecord(choice)) {
-        throw new ResultsFormatError(SOURCE_ID, 'a choice has a shape the reader does not know');
+        throw new ResultsFormatError(sourceId, 'a choice has a shape the reader does not know');
       }
       return {
-        name: text(choice['Name'], 'a choice name'),
-        partyId: text(choice['PartyID'] ?? '', 'a party code'),
-        votes: votesOf(choice['TotalVotes']),
+        name: text(sourceId, choice['Name'], 'a choice name'),
+        partyId: text(sourceId, choice['PartyID'] ?? '', 'a party code'),
+        votes: votesOf(sourceId, choice['TotalVotes']),
       };
     });
     const counties = Object.values(entry['Locations']).map((location: unknown) =>
-      isRecord(location) ? text(location['LocationName'] ?? '', 'a location name') : '',
+      isRecord(location) ? text(sourceId, location['LocationName'] ?? '', 'a location name') : '',
     );
     return {
-      id: text(entry['ContestID'], 'a contest id'),
-      name: text(entry['ContestName'], 'a contest name'),
-      districtId: text(entry['DistrictID'] ?? '', 'a district id'),
+      id: text(sourceId, entry['ContestID'], 'a contest id'),
+      name: text(sourceId, entry['ContestName'], 'a contest name'),
+      districtId: text(sourceId, entry['DistrictID'] ?? '', 'a district id'),
       choices,
       counties: counties.filter((county) => county !== ''),
     };
   });
   return {
-    electionId: text(election['ElectionID'], 'the election id'),
+    electionId: text(sourceId, election['ElectionID'], 'the election id'),
+    isOfficial: election['IsOfficial'] === true,
     contests,
   };
+}
+
+/** The election id and the contests of a North Dakota export; a body of another shape is a ResultsFormatError. */
+export function readNdEnrJson(raw: Uint8Array): {
+  readonly electionId: string;
+  readonly contests: readonly TallyEnrContest[];
+} {
+  const parsed = readTallyEnrJson(raw, SOURCE_ID);
+  return { electionId: parsed.electionId, contests: parsed.contests };
 }
 
 /**
@@ -262,50 +283,137 @@ function pipelineFetcher(fetcher: Fetcher): PipelineFetcher | null {
     : null;
 }
 
-export const ND_ENR_LIVE_DEPS: NdEnrDeps = {
-  // The results workflow's browser job runs with it (PIPELINE_BROWSER, D-1005); the other jobs read
-  // what that job stored.
-  hasBrowser: (ctx) => ctx.env.PIPELINE_BROWSER === true,
-  async openSession(ctx) {
-    const fetcher = pipelineFetcher(ctx.fetcher);
-    if (fetcher === null) {
-      throw new ResultsFetchError(SOURCE_ID, 'no_pipeline_fetcher');
-    }
-    return openBrowserSession(fetcher, ctx.log, { hosts: [SITE_HOST, DATA_HOST] });
-  },
-};
+/** Builds live browser-session dependencies restricted to the site's allowed hosts. */
+export function createTallyEnrLiveDeps(
+  sourceId: ResultsSourceId,
+  hosts: readonly string[],
+): NdEnrDeps {
+  return {
+    hasBrowser: (ctx) => ctx.env.PIPELINE_BROWSER === true,
+    async openSession(ctx) {
+      const fetcher = pipelineFetcher(ctx.fetcher);
+      if (fetcher === null) {
+        throw new ResultsFetchError(sourceId, 'no_pipeline_fetcher');
+      }
+      return openBrowserSession(fetcher, ctx.log, { hosts: [...hosts] });
+    },
+  };
+}
+
+export const ND_ENR_LIVE_DEPS: NdEnrDeps = createTallyEnrLiveDeps(SOURCE_ID, [
+  SITE_HOST,
+  DATA_HOST,
+]);
 
 function sha256Of(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
 /** The export pressed in the session; a refusal or a failed press is a ResultsFetchError. */
-async function pressExport(ctx: RunContext, deps: NdEnrDeps, pageUrl: string): Promise<Uint8Array> {
+async function pressExport(
+  ctx: RunContext,
+  source: Pick<StateResultsSource, 'id' | 'state'>,
+  deps: NdEnrDeps,
+  pageUrl: string,
+  presses: readonly string[],
+): Promise<Uint8Array> {
   let session: NdEnrSession;
   try {
     session = await deps.openSession(ctx);
   } catch (error) {
-    // A refused host is the source's refusal (the window path counts it, D-331), not a failure.
     if (error instanceof ResultsFetchError || error instanceof ForbiddenHostError) throw error;
-    throw new ResultsFetchError(SOURCE_ID, 'browser_unavailable');
+    throw new ResultsFetchError(source.id, 'browser_unavailable');
   }
   try {
     const result = await session.exportAfterChoices({
       pageUrl,
-      state: 'ND',
+      state: source.state,
       choices: [],
-      presses: [ND_ENR_DECLINE_COOKIES, ND_ENR_MENU, ND_ENR_FULL_ELECTION],
+      presses,
       buttonText: ND_ENR_JSON_CONTROL,
     });
     return result.bytes;
   } catch (error) {
     if (error instanceof BrowserExportError) {
-      throw new ResultsFetchError(SOURCE_ID, `${error.result}:${error.reason}`);
+      throw new ResultsFetchError(source.id, `${error.result}:${error.reason}`);
     }
     throw error;
   } finally {
     await session.close();
   }
+}
+
+/**
+ * Fetches one Tally ENR full-election JSON export inside a browser session, verifies that the
+ * downloaded payload belongs to `input.electionId`, and stores it if changed. Returns null when
+ * the run has no browser or when the bytes match `input.previous`.
+ */
+export async function fetchTallyEnrExport(
+  ctx: RunContext,
+  source: Pick<StateResultsSource, 'id' | 'state'>,
+  deps: NdEnrDeps,
+  input: {
+    readonly date: string;
+    readonly electionId: string;
+    readonly pageUrl: string;
+    readonly previous: StoredExport | null;
+    readonly presses?: readonly string[];
+  },
+): Promise<StoredExport | null> {
+  if (!deps.hasBrowser(ctx)) return null;
+  const presses = input.presses ?? [ND_ENR_DECLINE_COOKIES, ND_ENR_MENU, ND_ENR_FULL_ELECTION];
+  const bytes = await pressExport(ctx, source, deps, input.pageUrl, presses);
+  // The site shows its default election for an id it does not know: the file must be the one asked for.
+  let electionId: string;
+  try {
+    electionId = readTallyEnrJson(bytes, source.id).electionId;
+  } catch (error) {
+    if (error instanceof ResultsFormatError) {
+      throw new ResultsFetchError(source.id, 'not_an_export');
+    }
+    throw error;
+  }
+  if (electionId !== input.electionId) {
+    throw new ResultsFetchError(source.id, 'election_not_on_page');
+  }
+  const sha256 = sha256Of(bytes);
+  // A download has no validators: an unchanged answer is not stored again.
+  if (
+    input.previous !== null &&
+    input.previous.sha256 === sha256 &&
+    input.previous.url === input.pageUrl
+  ) {
+    return null;
+  }
+  const key = exportKey(
+    source,
+    input.date,
+    ctx.today,
+    storedFileName(`full-election-${input.date}.json`),
+  );
+  const written = await ctx.bucket.putBytes(key, bytes, 'application/json');
+  const fetchedAt = ctx.now.toISOString();
+  await ctx.bucket.putJson(
+    `${key}.json`,
+    {
+      url: input.pageUrl,
+      fetched_at: fetchedAt,
+      sha256: written.sha256,
+      etag: null,
+      last_modified: null,
+      bytes: written.bytes,
+    },
+    ExportSidecarSchema,
+  );
+  return {
+    date: input.date,
+    objectKey: key,
+    url: input.pageUrl,
+    sha256: written.sha256,
+    etag: null,
+    lastModified: null,
+    fetchedAt,
+  };
 }
 
 /** The North Dakota site reader with its own browser session dependency. */
@@ -328,51 +436,9 @@ export function createNdEnrResults(deps: NdEnrDeps): HistorySource {
       previous: StoredExport | null,
     ): Promise<StoredExport | null> {
       const pageUrl = ndEnrPageUrl(date);
-      if (pageUrl === null) return null;
-      // The export comes back only in a browser session: a run with none asks for nothing, and the
-      // date's stored export, if any, is read.
-      if (!deps.hasBrowser(ctx)) return null;
-      const bytes = await pressExport(ctx, deps, pageUrl);
-      // The site shows its default election for an id it does not know: the file must be the one asked for.
-      let electionId: string;
-      try {
-        electionId = readNdEnrJson(bytes).electionId;
-      } catch (error) {
-        if (error instanceof ResultsFormatError) {
-          throw new ResultsFetchError(SOURCE_ID, 'not_an_export');
-        }
-        throw error;
-      }
-      if (electionId !== ND_ENR_ELECTIONS[date]) {
-        throw new ResultsFetchError(SOURCE_ID, 'election_not_on_page');
-      }
-      const sha256 = sha256Of(bytes);
-      // A download has no validators: an unchanged answer is not stored again.
-      if (previous !== null && previous.sha256 === sha256 && previous.url === pageUrl) return null;
-      const key = exportKey(source, date, ctx.today, storedFileName(`full-election-${date}.json`));
-      const written = await ctx.bucket.putBytes(key, bytes, 'application/json');
-      const fetchedAt = ctx.now.toISOString();
-      await ctx.bucket.putJson(
-        `${key}.json`,
-        {
-          url: pageUrl,
-          fetched_at: fetchedAt,
-          sha256: written.sha256,
-          etag: null,
-          last_modified: null,
-          bytes: written.bytes,
-        },
-        ExportSidecarSchema,
-      );
-      return {
-        date,
-        objectKey: key,
-        url: pageUrl,
-        sha256: written.sha256,
-        etag: null,
-        lastModified: null,
-        fetchedAt,
-      };
+      const electionId = ND_ENR_ELECTIONS[date];
+      if (pageUrl === null || electionId === undefined) return null;
+      return fetchTallyEnrExport(ctx, source, deps, { date, electionId, pageUrl, previous });
     },
 
     parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

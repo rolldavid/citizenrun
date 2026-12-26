@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   choiceRole,
   parseContestTermFromTitle,
+  requiresMajorityWinner,
   resolveContestMagnitude,
   tallyToResult,
 } from './aggregate.ts';
@@ -604,5 +605,112 @@ describe('parseContestTermFromTitle', () => {
     });
     expect(parseContestTermFromTitle('City Tax Levy for a 5 year term')).toBeNull();
     expect(parseContestTermFromTitle('MAYOR')).toBeNull();
+  });
+});
+
+describe('majority winner requirement (runoff hold)', () => {
+  it('marks a winner only above 50% and holds contests needing a runoff without marking a winner', () => {
+    const runoffRow = row(
+      build(
+        tally([
+          ['Alpha Candidate', 481],
+          ['Beta Candidate', 251],
+          ['Gamma Candidate', 237],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(runoffRow.total_votes).toBe(969);
+    expect(runoffRow.winner_votes).toBeNull();
+    expect(runoffRow.margin_votes).toBeNull();
+    expect(runoffRow.contested).toBe(true);
+    expect(runoffRow.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Exact 50% (500 of 1000) is NOT a strict majority (>50%): hold with no winner.
+    const exactHalf = row(
+      build(
+        tally([
+          ['Alpha Candidate', 500],
+          ['Beta Candidate', 400],
+          ['Gamma Candidate', 100],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(exactHalf.winner_votes).toBeNull();
+    expect(exactHalf.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Strict majority (501 of 1000): winner is marked.
+    const majority = row(
+      build(
+        tally([
+          ['Alpha Candidate', 501],
+          ['Beta Candidate', 400],
+          ['Gamma Candidate', 99],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(majority.winner_votes).toBe(501);
+    expect(majority.margin_votes).toBe(101);
+    expect(majority.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alpha Candidate', true],
+      ['Beta Candidate', false],
+      ['Gamma Candidate', false],
+    ]);
+
+    // Unopposed single candidate with votes > 0 has 100% (>50%): winner is marked.
+    const unopposed = row(build(tally([['Solo Candidate', 3108]]), 1, { requireMajority: true }));
+    expect(unopposed.winner_votes).toBe(3108);
+    expect(unopposed.candidates).toEqual([
+      { name: 'Solo Candidate', party: null, votes: 3108, winner: true },
+    ]);
+
+    // Write-in votes included in total_votes prevent a <50% leader from being marked winner.
+    const writeInHold = row(
+      build(
+        tally(
+          [
+            ['Alpha Candidate', 49],
+            ['Beta Candidate', 45],
+          ],
+          6,
+        ),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(writeInHold.total_votes).toBe(100);
+    expect(writeInHold.winner_votes).toBeNull();
+    expect(writeInHold.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Exact two-way tie still skips as a tie.
+    expect(
+      build(
+        tally([
+          ['Alpha Candidate', 106],
+          ['Beta Candidate', 106],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    ).toEqual({ skipped: 'tie' });
+  });
+
+  it('requires majority on Arkansas local November general offices and not statewide or non-AR offices', () => {
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'city-council')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'mayor')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'county-commission')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'county-executive')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'sheriff')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'state-house')).toBe(false);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'us-senate')).toBe(false);
+    expect(requiresMajorityWinner('AR', '2026-12-01', 'general_runoff', 'city-council')).toBe(
+      false,
+    );
+    expect(requiresMajorityWinner('ND', '2026-11-03', 'general', 'city-council')).toBe(false);
   });
 });

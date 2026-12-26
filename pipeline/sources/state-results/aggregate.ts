@@ -7,7 +7,42 @@ import { filingParty } from '../../filings/status-map.ts';
 import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
 import { parseSeatCountFromTitle } from './read.ts';
 import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
-import type { ContestTally } from './types.ts';
+import type { ContestTally, ResultsState } from './types.ts';
+
+/** Arkansas local office types that require a strict majority (>50%) in a November general election or go to a December runoff (Ark. Code § 7-5-106). */
+const AR_LOCAL_MAJORITY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-executive',
+  'sheriff',
+  'county-clerk',
+  'county-assessor',
+  'county-treasurer',
+  'county-commission',
+  'county-row-other',
+  'township-officer',
+  'mayor',
+  'city-council',
+  'city-officer',
+]);
+
+/**
+ * True when a contest requires a strict majority (>50% of votes cast) to name an outright winner
+ * rather than advancing to a runoff. Currently covers Arkansas county, township, and municipal
+ * November general elections (Ark. Code § 7-5-106).
+ */
+export function requiresMajorityWinner(
+  state: ResultsState,
+  electionDate: string,
+  kind: ElectionKind,
+  officeTypeId: string | undefined,
+): boolean {
+  return (
+    state === 'AR' &&
+    kind === 'general' &&
+    electionDate.slice(5, 7) === '11' &&
+    officeTypeId !== undefined &&
+    AR_LOCAL_MAJORITY_OFFICE_TYPES.has(officeTypeId)
+  );
+}
 
 /** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
 const EXPORT_NON_VOTE_LINE = /^(?:rejected|invalid) write[- ]?ins?$/iu;
@@ -182,6 +217,8 @@ export function tallyToResult(input: {
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
+  /** When true on a single-seat contest, a winner must exceed 50% of total votes cast; otherwise no winner is marked. */
+  readonly requireMajority?: boolean;
 }): BResult | { readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' } {
   let effectiveTally = input.tally;
   if (isJointGovernorTicketContest(input.tally.contestName)) {
@@ -274,13 +311,19 @@ export function tallyToResult(input: {
     return { skipped: 'tie' };
   }
   const topSlice = ranked.slice(0, magnitude);
+  const needsMajority = input.requireMajority === true && magnitude === 1;
+  const topEntry = topSlice[0];
+  const lacksMajority =
+    needsMajority && (topEntry === undefined || total <= 0 || topEntry.votes * 2 <= total);
   const winningIndices = new Set<number>();
   let writeInWonSeat = false;
-  for (const entry of topSlice) {
-    if (entry.kind === 'aggregate_writein') {
-      writeInWonSeat = true;
-    } else if (entry.votes > 0) {
-      winningIndices.add(entry.index);
+  if (!lacksMajority) {
+    for (const entry of topSlice) {
+      if (entry.kind === 'aggregate_writein') {
+        writeInWonSeat = true;
+      } else if (entry.votes > 0) {
+        winningIndices.add(entry.index);
+      }
     }
   }
   const listed = order
@@ -289,10 +332,12 @@ export function tallyToResult(input: {
   if (listed.length > MAX_CANDIDATES) {
     return { skipped: 'too_many_candidates' };
   }
-  const namedWinners = topSlice.filter(
-    (entry): entry is Extract<RankedEntry, { kind: 'candidate' }> =>
-      entry.kind === 'candidate' && entry.votes > 0,
-  );
+  const namedWinners = lacksMajority
+    ? []
+    : topSlice.filter(
+        (entry): entry is Extract<RankedEntry, { kind: 'candidate' }> =>
+          entry.kind === 'candidate' && entry.votes > 0,
+      );
   const lowestNamedWinner = namedWinners[namedWinners.length - 1];
   return BResultSchema.parse({
     source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
