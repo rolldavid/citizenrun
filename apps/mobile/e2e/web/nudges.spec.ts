@@ -242,7 +242,9 @@ test.describe('a member who acts', () => {
       const newest = await boxOf(own);
       expect(place.y + place.height).toBeLessThanOrEqual(newest.y);
       // The new post is the feed's first item. The list's cells stand in no order in the document.
-      await expect(own.getByTestId(feed.item)).toHaveCount(1);
+      await expect(own).toHaveCount(1);
+      // The card is the group; its row of buttons carries the same id.
+      await expect(own.getByTestId(feed.item).and(page.getByRole('group'))).toHaveCount(1);
       for (const item of await page.getByTestId(feed.item).filter({ visible: true }).all()) {
         expect((await boxOf(item)).y).toBeGreaterThanOrEqual(newest.y);
       }
