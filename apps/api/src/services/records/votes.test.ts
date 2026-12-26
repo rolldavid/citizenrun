@@ -175,7 +175,7 @@ describe('chooseOneRow', () => {
 });
 
 describe('localLineOf', () => {
-  const unanimous = { contest: 'unanimous', yesCount: 9, noCount: 0 } as const;
+  const unanimous = { kind: 'passage', contest: 'unanimous', yesCount: 9, noCount: 0 } as const;
 
   it('a local unanimous item that passed reads approved', () => {
     expect(localLineOf({ tier: 'local', passed: true, ...unanimous })).toEqual({
@@ -184,18 +184,46 @@ describe('localLineOf', () => {
     });
   });
 
+  it('a passed motion that is no passage has none, nor has an empty tally', () => {
+    for (const kind of ['killing', 'procedure', 'amendment', 'unknown'] as const) {
+      expect(localLineOf({ tier: 'local', passed: true, ...unanimous, kind })).toBeNull();
+    }
+    expect(localLineOf({ tier: 'local', passed: true, ...unanimous, yesCount: 0 })).toBeNull();
+  });
+
   it('a local item with dissent has none', () => {
     expect(
-      localLineOf({ tier: 'local', contest: 'contested', passed: true, yesCount: 5, noCount: 4 }),
+      localLineOf({
+        tier: 'local',
+        kind: 'passage',
+        contest: 'contested',
+        passed: true,
+        yesCount: 5,
+        noCount: 4,
+      }),
     ).toBeNull();
     expect(
-      localLineOf({ tier: 'local', contest: 'lopsided', passed: true, yesCount: 10, noCount: 1 }),
+      localLineOf({
+        tier: 'local',
+        kind: 'passage',
+        contest: 'lopsided',
+        passed: true,
+        yesCount: 10,
+        noCount: 1,
+      }),
     ).toBeNull();
   });
 
   it('a local unanimous item that failed or has no result has none', () => {
     expect(
-      localLineOf({ tier: 'local', contest: 'unanimous', passed: false, yesCount: 0, noCount: 9 }),
+      localLineOf({
+        tier: 'local',
+        kind: 'passage',
+        contest: 'unanimous',
+        passed: false,
+        yesCount: 0,
+        noCount: 9,
+      }),
     ).toBeNull();
     expect(localLineOf({ tier: 'local', passed: null, ...unanimous })).toBeNull();
   });

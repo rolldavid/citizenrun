@@ -144,6 +144,7 @@ describe('GET /v1/people/:id/record/votes', () => {
     const person = await councilMemberWithoutTopics();
     const approved = await plainVote(COUNCIL(), person, {
       rollCall: {
+        kind: 'passage',
         contest: 'unanimous',
         yesCount: 7,
         noCount: 0,
@@ -179,6 +180,23 @@ describe('GET /v1/people/:id/record/votes', () => {
       itemUrl: `/c/${person.slug}/record/votes?vote=${encodeURIComponent(approved.rollCall.sourceKey)}`,
     });
     expect(items[1]).toMatchObject({ option: 'no', topic: null, localLine: null });
+
+    // A motion to deny that passed unanimously approves nothing.
+    const denied = await plainVote(COUNCIL(), person, {
+      rollCall: {
+        kind: 'killing',
+        yesRelation: 'stopped_measure',
+        contest: 'unanimous',
+        yesCount: 7,
+        noCount: 0,
+        passed: true,
+        notCountedReason: 'motion_kind',
+      },
+    });
+    expect(rowOf((await page(person.id)).items, denied.rollCall.sourceKey)).toMatchObject({
+      contest: 'unanimous',
+      localLine: null,
+    });
 
     // The person has a record section, with the body and no topic.
     const body = await record(person.id);
@@ -325,6 +343,32 @@ describe('GET /v1/people/:id/record/votes', () => {
     expect((await page(m.member.id, others)).items[0]?.rollCallKey).toBe(newest);
   });
 
+  it('ends a statement that takes too long as unavailable', { timeout: 30_000 }, async () => {
+    await on();
+    await page(m.member.id);
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let locked = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      locked = resolve;
+    });
+    const lock = db.transaction(async (tx) => {
+      await tx.execute(sql`lock table member_votes in access exclusive mode`);
+      locked();
+      await held;
+    });
+    await ready;
+    try {
+      await expectEnvelope(await get(m.member.id), 'unavailable');
+    } finally {
+      release();
+      await lock;
+    }
+    await page(m.member.id);
+  });
+
   it('rejects invalid input and is 404 while records is off', async () => {
     await expectEnvelope(await get(m.member.id), 'not_found');
     await on();
@@ -332,6 +376,22 @@ describe('GET /v1/people/:id/record/votes', () => {
     expect(await invalidFields(await get(m.member.id, '?limit=51'))).toContain('limit');
     await expectEnvelope(await get(m.member.id, '?cursor=nonsense'), 'invalid_cursor');
     await expectEnvelope(await get('00000000-0000-7000-8000-00000000ffff'), 'not_found');
+
+    // Parts the database refuses: a NUL character, and a date before its calendar's first year.
+    expect(await invalidFields(await get(m.member.id, '?vote=house%00x'))).toContain('vote');
+    for (const forged of [
+      { d: '0000-01-01', k: 'house:119:1:1' },
+      { d: '2025-02-30', k: 'house:119:1:1' },
+      { d: '2025-01-01', k: 'house\u0000x' },
+    ]) {
+      const cursor = Buffer.from(JSON.stringify(forged)).toString('base64url');
+      for (const path of ['record/votes', `record/${m.issueId}/votes`]) {
+        await expectEnvelope(
+          await testApp.request.get(`/v1/people/${m.member.id}/${path}?cursor=${cursor}`),
+          'invalid_cursor',
+        );
+      }
+    }
   });
 });
 

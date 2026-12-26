@@ -85,6 +85,20 @@ describe('memberCoverageOf', () => {
       ['incomplete', 'incomplete'],
       ['incomplete', 'incomplete'],
     ]);
+    // With no measure that has a title the list is empty, so nothing is said to be incomplete.
+    const titles = await db.execute<{ id: string; title: string }>(
+      sql`select id, title from measures`,
+      'objects',
+    );
+    await db.execute(sql`update measures set title = identifier`);
+    expect(await coverages()).toEqual([
+      ['no_votes_yet', 'no_votes_yet'],
+      ['no_votes_yet', 'no_votes_yet'],
+    ]);
+    for (const { id, title } of titles) {
+      await db.execute(sql`update measures set title = ${title} where id = ${id}::uuid`);
+    }
+    expect((await coverages())[0]).toEqual(['incomplete', 'incomplete']);
     await db.execute(sql`delete from position_claim_evidence`);
     await db.execute(sql`delete from member_votes`);
     expect(await coverages()).toEqual([

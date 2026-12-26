@@ -989,7 +989,12 @@ export type PersonRecordVotesQuery = z.infer<typeof PersonRecordVotesQuerySchema
  * page starts at that vote when the list holds it.
  */
 export const PersonVotesQuerySchema = z.object({
-  vote: z.string().min(1).max(200).optional(),
+  vote: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine((key) => !key.includes('\u0000'), 'no NUL character')
+    .optional(),
   cursor: z.string().max(512).optional(),
   limit: RecordLimitSchema,
 });

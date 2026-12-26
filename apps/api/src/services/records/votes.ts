@@ -2,8 +2,8 @@ import type { Db, Tx } from '@citizenrun/db';
 import {
   issueFamilies,
   personLabelledVotes,
+  personVotePlace,
   personVotesPage,
-  rollCallPlace,
 } from '@citizenrun/db/records';
 import type {
   FamilyRow,
@@ -11,6 +11,7 @@ import type {
   RecordBodyRow,
   RollCallVoteRow,
 } from '@citizenrun/db/records';
+import { IsoDateSchema } from '@citizenrun/shared';
 import type {
   NotCountedReason,
   Page,
@@ -28,9 +29,15 @@ import {
   rowEffect,
   rowPlainWords,
 } from '@citizenrun/shared/record';
-import type { Contest, RecordContext, RollCallNotCountedReason } from '@citizenrun/shared/record';
+import type {
+  Contest,
+  RecordContext,
+  RollCallKind,
+  RollCallNotCountedReason,
+} from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { isCalendarDate } from '../../lib/calendar-date.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { loadShownClaims } from './claims.ts';
 import { loadRecordChanges } from './read-changes.ts';
@@ -170,16 +177,22 @@ export function familyIndex(families: readonly FamilyRow[]): Map<string, FamilyR
 
 /**
  * The one local-specific line of a row (D-584 item 9, D-1137): a local body's unanimous vote that
- * passed reads "Approved yes-no", whatever its matter and with or without a label. Null otherwise.
+ * passed an item (kind `passage`, at least one yes) reads "Approved yes-no", whatever its matter and
+ * with or without a label. Null otherwise: a passed motion to deny or refer approves nothing.
  */
 export function localLineOf(row: {
   tier: RecordTier;
+  kind: RollCallKind;
   contest: Contest;
   passed: boolean | null;
   yesCount: number;
   noCount: number;
 }): RenderedLine | null {
-  return row.tier === 'local' && row.contest === 'unanimous' && row.passed === true
+  return row.tier === 'local' &&
+    row.kind === 'passage' &&
+    row.contest === 'unanimous' &&
+    row.passed === true &&
+    row.yesCount > 0
     ? line('record.approved_unanimous', { yes: row.yesCount, no: row.noCount })
     : null;
 }
@@ -362,6 +375,7 @@ export function voteRowOut(
     textChanged: storedReason === 'text_changed',
     localLine: localLineOf({
       tier: body.tier,
+      kind: row.kind,
       contest: row.contest,
       passed: row.passed,
       yesCount: row.yesCount,
@@ -393,7 +407,15 @@ export function voteRowOut(
 }
 
 /** The cursor of E-REC-02: the last row's date and roll-call key. */
-const VotesCursorSchema = z.strictObject({ d: z.iso.date(), k: z.string().min(1).max(200) });
+const VotesCursorSchema = z.strictObject({
+  // Each part is one the query's comparison can take: a date the database casts and a key with no NUL.
+  d: IsoDateSchema.refine(isCalendarDate),
+  k: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine((key) => !key.includes('\u0000')),
+});
 
 type CountedRollCalls = ReadonlyMap<string, ReadonlySet<string>>;
 const NONE_COUNTED: CountedRollCalls = new Map();
@@ -538,6 +560,9 @@ export function chooseOneRow(lines: readonly LabelledVoteRow[]): Map<string, Sho
   return chosen;
 }
 
+/** The longest one statement of E-REC-16 runs, in milliseconds. */
+export const PERSON_VOTES_TIMEOUT_MS = 5_000;
+
 export type PersonVotesInput = {
   id: string;
   /** A roll-call key: the first page starts at this vote when the list holds it. */
@@ -549,10 +574,28 @@ export type PersonVotesInput = {
 /**
  * E-REC-16: one page of all of a person's votes in the bodies the section shows, one row per roll
  * call, or `not_found` when the section does not show. A label is read for the page's rows alone
- * and never decides whether a vote is listed. Writes nothing; a fixed number of statements.
+ * and never decides whether a vote is listed. Writes nothing; its number of statements does not
+ * grow with the person's votes. Read in one transaction, each statement of at most
+ * PERSON_VOTES_TIMEOUT_MS: a slower one ends as `unavailable`.
  */
 export async function buildPersonVotesPage(
-  tx: Db | Tx,
+  db: Db,
+  ctx: RecordContext,
+  input: PersonVotesInput,
+): Promise<Page<PersonVoteRow> | 'not_found'> {
+  return db.transaction(
+    async (tx) => {
+      await tx.execute(
+        sql`select set_config('statement_timeout', ${String(PERSON_VOTES_TIMEOUT_MS)}, true)`,
+      );
+      return readPersonVotesPage(tx, ctx, input);
+    },
+    { accessMode: 'read only' },
+  );
+}
+
+async function readPersonVotesPage(
+  tx: Tx,
   ctx: RecordContext,
   input: PersonVotesInput,
 ): Promise<Page<PersonVoteRow> | 'not_found'> {
@@ -568,18 +611,18 @@ export async function buildPersonVotesPage(
   const personId = section.person.id;
   const bodyIds = [...shownBodies.keys()];
   // One row more than the page says whether another page follows.
-  const read = (place: Pick<Parameters<typeof personVotesPage>[1], 'after' | 'from'>) =>
-    personVotesPage(tx, { personId, bodyIds, ...place, limit: input.limit + 1 });
-  let rows: RollCallVoteRow[];
-  if (after !== null) {
-    rows = await read({ after: { date: after.d, key: after.k } });
-  } else {
-    const from = input.vote === null ? null : await rollCallPlace(tx, input.vote);
-    rows = await read({ from });
-    if (from !== null && rows[0]?.rollCallKey !== from.key) {
-      rows = await read({}); // the list does not hold the vote: it starts at the newest
-    }
-  }
+  // A vote the list does not hold has no place: the page then starts at the newest.
+  const from =
+    after === null && input.vote !== null
+      ? await personVotePlace(tx, { personId, bodyIds, rollCallKey: input.vote })
+      : null;
+  const rows = await personVotesPage(tx, {
+    personId,
+    bodyIds,
+    after: after === null ? null : { date: after.d, key: after.k },
+    from,
+    limit: input.limit + 1,
+  });
   const page = rows.slice(0, input.limit);
   if (page.length === 0) {
     return { items: [], nextCursor: null };
