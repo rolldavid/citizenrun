@@ -772,6 +772,39 @@ describe('PersonScreenView', () => {
       vi.unstubAllGlobals();
     });
 
+    it('is the filings in their own panel, once the office of the seat has come', async () => {
+      vi.useRealTimers();
+      await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+      configureTestApiClient();
+      installApiStub([
+        { method: 'GET', path: sectionPath('record'), reply: apiError(500, 'internal') },
+      ]);
+      cleanup();
+      queryClientFake.reset();
+      const page = (seatPending: boolean): JSX.Element => (
+        <WithTestClient>
+          <PersonScreenView vm={withData(withSection('record'), { seatPending })} />
+        </WithTestClient>
+      );
+      const view = renderWithProviders(page(true));
+      const panel = screen.getByRole('tabpanel');
+      await waitFor(() => {
+        expect(openTabs()).toEqual([]);
+      });
+      view.rerender(page(false));
+      expect(openTabs()).toEqual(['Filings']);
+      expect(screen.getByRole('tabpanel')).not.toBe(panel);
+
+      // With the office there it is one step, and still no panel that moves.
+      drawSection('record');
+      const own = screen.getByRole('tabpanel');
+      await waitFor(() => {
+        expect(openTabs()).toEqual(['Filings']);
+      });
+      expect(screen.getByRole('tabpanel')).not.toBe(own);
+      vi.unstubAllGlobals();
+    });
+
     it('says how many posts there are on their tab, and nothing where there are none', () => {
       const next = open(waiting);
       expect(tabWords()).toEqual(['Posts', 'Filings']);

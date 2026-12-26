@@ -35,10 +35,12 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
   const { id } = data.person;
   const [chosen, setChosen] = useState<Choice | null>(null);
   const [waited, setWaited] = useState<string | null>(null);
+  const [nothing, setNothing] = useState<string | null>(null);
 
   const choice = chosen !== null && chosen.of === id ? chosen : null;
   const own = choice?.tab ?? null;
-  const opening = openingTab(data);
+  // The filings are in the page's own answer, so nothing of theirs can fail.
+  const opening = nothing === id ? 'filings' : openingTab(data);
   const answered =
     (data.posts !== null || data.onRetryPosts !== null) &&
     !(opening === 'filings' && data.seatPending);
@@ -59,10 +61,9 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
   }, [waiting, id]);
 
   const onNothing = useCallback(() => {
-    // The filings are in the page's own answer, so nothing of theirs can fail.
-    setChosen((now) =>
-      now !== null && now.of === id && !now.pressed ? { ...now, tab: 'filings' } : now,
-    );
+    setNothing(id);
+    // Chosen again, and by the same rule: the filings wait for the office of the seat here too.
+    setChosen((now) => (now !== null && now.of === id && !now.pressed ? null : now));
   }, [id]);
 
   const tab = waiting ? null : own !== null && personTabsOf(data).includes(own) ? own : opening;

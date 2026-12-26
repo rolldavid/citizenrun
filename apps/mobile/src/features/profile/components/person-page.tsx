@@ -360,7 +360,8 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   );
   const section = (label: string, content: ReactNode): JSX.Element =>
     under(
-      <View role="tabpanel" aria-label={label}>
+      // Each section has a panel of its own: one that was kept would move as the section changes.
+      <View key={label} role="tabpanel" aria-label={label}>
         {content}
       </View>,
       expanded || onItsWay ? null : aside,
