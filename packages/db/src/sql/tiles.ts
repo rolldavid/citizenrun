@@ -7,13 +7,14 @@ import {
   MATCH_DAY_PREFIX,
   MATCH_LEVEL_PREFIX,
   MATCH_OPEN_PREFIX,
+  MATCH_VOTE_PREFIX,
   WEB_MERCATOR_HALF_M,
   WEB_MERCATOR_WORLD_M,
   TILE_CLUSTER_CELLS,
 } from '@citizenrun/shared';
 import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
-import { districtKindSql, openMatchesSql } from './map-derived.ts';
+import { districtKindSql, openMatchesSql, voteKeySql, voteMatchesSql } from './map-derived.ts';
 import {
   districtLayer,
   STATE_CHAMBERS_MIN_ZOOM,
@@ -167,8 +168,9 @@ const DRAWN_OFFICE = sql`o.state <> ${UNDRAWN_OFFICE_STATE}::char(2)`;
 
 /**
  * The filter counts of each group as `mk (gid, st, match)`: `match` holds one key per filter profile,
- * one per level, one per deadline day and profile, and one per deadline day and profile of the offices
- * whose seat is known to be open (match-keys), which ST_AsMVT writes as plain properties. `members`
+ * one per level, one per deadline day and profile, one per deadline day and profile of the offices
+ * whose seat is known to be open, and one per key of the offices with a next vote (match-keys), which
+ * ST_AsMVT writes as plain properties. `members`
  * yields (gid, district_id); a district in it twice would count twice.
  */
 function filterCountCtes(members: SQL, p: TileCountParams): SQL {
@@ -176,6 +178,8 @@ function filterCountCtes(members: SQL, p: TileCountParams): SQL {
   ${members}
 ), op as materialized (
   ${openMatchesSql(p, sql`select mb.district_id from mb`)}
+), vo as materialized (
+  ${voteMatchesSql(p, sql`op`, sql`select mb.district_id from mb`)}
 ), dc as materialized (
   -- index: district_office_counts_pkey
   -- offset 0: one index lookup a district. The planner expects far more districts than a tile has and
@@ -195,6 +199,10 @@ function filterCountCtes(members: SQL, p: TileCountParams): SQL {
     union all
     select mb.gid, ${MATCH_OPEN_PREFIX}::text || op.deadline_day || '.' || op.profile, count(*)::int
     from op join mb on mb.district_id = op.district_id group by mb.gid, op.deadline_day, op.profile
+    union all
+    select mb.gid, ${MATCH_VOTE_PREFIX}::text || ${voteKeySql(sql`vo`)}, count(*)::int
+    from vo join mb on mb.district_id = vo.district_id
+    group by mb.gid, vo.vote_day, vo.open, vo.deadline_day, vo.profile
   ) k
   group by k.gid
 )`;

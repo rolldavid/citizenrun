@@ -9,6 +9,7 @@ import {
   insertDistrictFallback,
   insertJurisdiction,
   insertElection,
+  insertNextVote,
   insertOffice,
   insertOfficeholder,
   insertUser,
@@ -170,6 +171,24 @@ describe('GET /v1/map/places/{districtId}', () => {
       ['sheriff', 'term_limited'],
     ]);
     expect((await placeOf(ids.county, { openSeat: 'false' })).total).toBe(7);
+  });
+
+  it('counts the offices that vote within the days, the same as the list of the place', async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    const votes = await db.execute<{ officeId: string; voteOn: string }>(
+      sql`select id as "officeId",
+                 case office_type_id when 'sheriff' then '2027-03-20' when 'city-council' then '2027-03-01' else '2027-09-01' end as "voteOn"
+          from offices where office_type_id in ('sheriff', 'city-council', 'mayor')`,
+      'objects',
+    );
+    for (const vote of votes) {
+      await insertNextVote(db, vote);
+    }
+    const place = await placeOf(ids.county, { voteWithin: '30' });
+    expect(countsOf(place)).toEqual([0, 0, 1, 0, 0]);
+    const listed = await listOf({ place: ids.county, voteWithin: '30' });
+    expect(listed.items.map((item) => item.officeTypeId)).toEqual(['sheriff']);
   });
 
   it('answers a city and a state the same way', async () => {

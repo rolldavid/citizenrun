@@ -17,6 +17,7 @@ import type { OfficeSummaryFieldMeta } from './officeSummaryFieldMeta.ts';
 import type { OfficeSummaryImpactMode } from './officeSummaryImpactMode.ts';
 import type { OfficeSummaryIssuesItem } from './officeSummaryIssuesItem.ts';
 import type { OfficeSummaryNextElection } from './officeSummaryNextElection.ts';
+import type { OfficeSummaryNextVote } from './officeSummaryNextVote.ts';
 import type { OfficeSummaryOpenSeat } from './officeSummaryOpenSeat.ts';
 import type { OfficeSummaryOutline } from './officeSummaryOutline.ts';
 import type { OfficeSummaryViewer } from './officeSummaryViewer.ts';
@@ -105,6 +106,8 @@ export interface OfficeSummary {
   votesEstimated: boolean | null;
   /** @nullable */
   nextElection: OfficeSummaryNextElection;
+  /** @nullable */
+  nextVote: OfficeSummaryNextVote;
   filingDeadline: LocalDeadline | null;
   filingStatus: FilingStatus;
   /** @nullable */

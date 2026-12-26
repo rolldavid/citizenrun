@@ -68,11 +68,15 @@ describe('RaceOutside', () => {
     expect(root.textContent).toContain(STATES.short.unnamed);
   });
 
-  it('a race nothing is known of is one line', () => {
+  it('a race nothing is known of is one line, and the way to the places that are covered', () => {
     const root = draw(STATES.notKnown);
     expect(root.textContent).toBe(
-      'Outside spendingOutside spending in this race is not known yet.',
+      'Outside spendingOutside spending in this race is not known yet.Where campaign money is covered',
     );
+    // A page of the app: it opens in place, not in a new tab.
+    const link = screen.getByTestId(STATES.notKnown.coverageLink.testID);
+    expect(link.getAttribute('href')).toBe('/how-we-count#places');
+    expect(link.getAttribute('target')).toBeNull();
     expect(within(root).queryByRole('list')).toBeNull();
   });
 });

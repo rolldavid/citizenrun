@@ -30,6 +30,8 @@ export type ExploreFilters = {
   deadlineWithin: 30 | 90 | null;
   /** Only offices whose seat is known to be open. False asks nothing: a seat nobody knows of may be open. */
   openSeat: boolean;
+  /** Only offices whose next vote is known and within this many days. */
+  voteWithin: 30 | 90 | 180 | null;
   minImpact: 25 | 51 | null;
   minEase: 34 | 67 | null;
   /** Only offices of this level; null for all. */
@@ -51,6 +53,7 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   maxHours: null,
   deadlineWithin: null,
   openSeat: false,
+  voteWithin: null,
   minImpact: null,
   minEase: null,
   level: null,
@@ -125,6 +128,8 @@ export type ExploreMapSheet = {
   filtered: boolean;
   /** The order the sheet lists them in. */
   sort: ExploreSort;
+  /** The sheet lists votes to come: each row says the day of its vote. */
+  byVote: boolean;
   /** The one level the sheet lists; null for every level. */
   level: Level | null;
   /** Every level again, with the place still selected. */

@@ -1231,6 +1231,29 @@ describe('OfficeMap', () => {
     );
     drawn.redraw({ filter: levelFilter('local'), meta: older });
     expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
+
+    // The same for the next vote, which came to the tiles later, and one sentence for both.
+    const byVote = { ...levelFilter('local'), voteWithin: 90 };
+    drawn.redraw({ filter: byVote, meta: older });
+    expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
+      'The map does not use the Next vote filter yet. The list does.',
+    );
+    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: older });
+    expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
+      'The map does not use the Likely open and Next vote filters yet. The list does.',
+    );
+    const open = { ...FIXTURE_MAP_META, filterKeys: { ...older.filterKeys, open: [] } };
+    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open });
+    expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
+      'The map does not use the Next vote filter yet. The list does.',
+    );
+    // With a place chosen it stands alone in the corner.
+    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open, selection: DISTRICT });
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    expect(screen.getByTestId('explore.map-open-note')).toBeTruthy();
+    // The first tiles that tell end it.
+    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: FIXTURE_MAP_META });
+    expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
   });
 
   it('a pin with offices of more than one level is named with no level', () => {

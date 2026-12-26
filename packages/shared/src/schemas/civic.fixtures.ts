@@ -499,6 +499,7 @@ export const officeSummaryFixture: OfficeSummary = {
   votesHigh: null,
   votesEstimated: null,
   nextElection: null,
+  nextVote: null,
   filingDeadline: null,
   filingStatus: 'no_election',
   headlineIssueId: null,

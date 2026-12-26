@@ -13,6 +13,7 @@ import {
   buildMatchCount,
   fadeUnmatched,
   mapFilterOf,
+  mapKnowsNextVotes,
   mapKnowsOpenSeats,
   matchCountOf,
   matchKeysOf,
@@ -28,6 +29,13 @@ const KEYS: TileFilterKeys = {
   days: ['20799.l2132.3', '20800.l2132.3', '20830.c1000.1', '20831.x0011.2'],
   // Day 0: no deadline is known.
   open: ['0.c1000.1', '20800.l2132.3', '20831.x0011.2'],
+  // Yesterday, today, the thirtieth day and the one after it.
+  votes: [
+    '20799.1.0.c1000.1',
+    '20800.0.0.c1000.1',
+    '20830.1.20800.l2132.3',
+    '20831.0.20831.x0011.2',
+  ],
 };
 // Ten offices: four, three, two and one of the profiles above.
 const DISTRICT = {
@@ -48,6 +56,10 @@ const DISTRICT = {
   'u:0.c1000.1': 2,
   'u:20800.l2132.3': 1,
   'u:20831.x0011.2': 1,
+  'v:20799.1.0.c1000.1': 1,
+  'v:20800.0.0.c1000.1': 2,
+  'v:20830.1.20800.l2132.3': 1,
+  'v:20831.0.20831.x0011.2': 1,
 };
 
 function filterOf(change: Partial<ExploreFilters>, issueId: string | null = null) {
@@ -78,6 +90,16 @@ describe('the matching count', () => {
     ['an open seat and a deadline', filterOf({ openSeat: true, deadlineWithin: 30 }), 1],
     ['an open seat and pay', filterOf({ openSeat: true, minPayCents: 1_000_000 }), 3],
     ['an open seat, an issue and ease', filterOf({ openSeat: true, minEase: 34 }, 'climate'), 2],
+    ['a next vote, today and the last day in, yesterday out', filterOf({ voteWithin: 30 }), 3],
+    ['a next vote further off', filterOf({ voteWithin: 90 }), 4],
+    ['a next vote and an open seat', filterOf({ voteWithin: 90, openSeat: true }), 1],
+    ['a next vote and a deadline', filterOf({ voteWithin: 90, deadlineWithin: 30 }), 1],
+    [
+      'a next vote, a level and pay',
+      filterOf({ voteWithin: 30, level: 'county', minPayCents: 1_000_000 }),
+      2,
+    ],
+    ['a next vote and an issue', filterOf({ voteWithin: 90 }, 'climate'), 2],
     ['every filter with no office left', filterOf({ minPayCents: 8_000_000 }), 0],
   ])('counts %s', (_name, filter, expected) => {
     const match = buildMatchCount(filter, KEYS, TODAY);
@@ -119,6 +141,21 @@ describe('the matching count', () => {
     // A version with no open seat at all does tell: none.
     const none = { ...KEYS, open: [] };
     expect(matchCountOf(DISTRICT, filterOf({ openSeat: true }), none, TODAY)).toBe(0);
+  });
+
+  it('draws by the other filters where the tiles do not tell the next votes, and knows that', () => {
+    const { votes, ...older } = KEYS;
+    expect(votes).toHaveLength(4);
+    expect(mapKnowsNextVotes(KEYS)).toBe(true);
+    expect(mapKnowsNextVotes(older)).toBe(false);
+    expect(mapKnowsNextVotes(undefined)).toBe(false);
+    expect(buildMatchCount(filterOf({ voteWithin: 90 }), older, TODAY).active).toBe(false);
+    // The open seats are still answered by the tiles that tell them.
+    const both = filterOf({ voteWithin: 90, openSeat: true });
+    expect(evaluated(buildMatchCount(both, older, TODAY).office, DISTRICT)).toBe(4);
+    // A version with no vote in sight does tell: none.
+    const none = { ...KEYS, votes: [] };
+    expect(matchCountOf(DISTRICT, filterOf({ voteWithin: 90 }), none, TODAY)).toBe(0);
   });
 
   it('counts the level alone where a value of another filter has no key', () => {

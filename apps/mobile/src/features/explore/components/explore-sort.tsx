@@ -18,7 +18,12 @@ import type { ExploreReadyData, ExploreSort as Sort } from '../view-models/explo
 
 import { ExploreControlButton } from './explore-control-button';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
-import { presentSortGroup, presentSortHelp, presentSortOption } from './present-explore';
+import {
+  presentSortGroup,
+  presentSortHelp,
+  presentSortOption,
+  presentSortShort,
+} from './present-explore';
 import { useExploreT } from './use-explore-t';
 
 const ROW: ViewStyle = {
@@ -192,6 +197,7 @@ export function ExploreSort({
         form={form}
         open={open}
         chevron={true}
+        word={presentSortShort(sort, t)}
         anchor={anchor}
         testID={EXPLORE_TEST_IDS.sortOpen}
         onPress={() => {

@@ -43,4 +43,9 @@ export type GetMapPlaceParams = {
    */
   minEase?: number | null;
   openSeat?: GetMapPlaceOpenSeat;
+  /**
+   * @minimum 1
+   * @maximum 365
+   */
+  voteWithin?: number;
 };

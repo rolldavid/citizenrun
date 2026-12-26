@@ -98,6 +98,16 @@ describe('ListOfficesQuery', () => {
     expect(MapPlaceQuerySchema.parse({ openSeat: 'true' })).toEqual({ openSeat: 'true' });
   });
 
+  it('voteWithin is a number of days in a query and in a body', () => {
+    expect(parsed({ voteWithin: '180' }).voteWithin).toBe(180);
+    expect(parsed({})).not.toHaveProperty('voteWithin');
+    expect(issuesAt({ voteWithin: '0' }, 'voteWithin')).toHaveLength(1);
+    expect(issuesAt({ voteWithin: '366' }, 'voteWithin')).toHaveLength(1);
+    const body = QueryOfficesBodySchema.parse({ voteWithin: 30 });
+    expect(officeListQueryOfBody(body).query.voteWithin).toBe(30);
+    expect(MapPlaceQuerySchema.parse({ voteWithin: '90' })).toEqual({ voteWithin: 90 });
+  });
+
   it('minImpact and minEase parse as integers 0 to 100', () => {
     expect(parsed({ minImpact: '40' }).minImpact).toBe(40);
     expect(parsed({ minImpact: '0', minEase: '100' })).toMatchObject({

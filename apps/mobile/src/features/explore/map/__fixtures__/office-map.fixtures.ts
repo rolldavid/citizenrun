@@ -122,6 +122,7 @@ export const FIXTURE_MAP_META: MapMeta = {
     profiles: [...FIXTURE_FILTER_KEYS.profiles],
     days: [...FIXTURE_FILTER_KEYS.days],
     open: [...FIXTURE_FILTER_KEYS.open],
+    votes: [...FIXTURE_FILTER_KEYS.votes],
   },
 };
 

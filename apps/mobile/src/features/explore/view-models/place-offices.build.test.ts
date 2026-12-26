@@ -74,6 +74,9 @@ describe('the offices of a place', () => {
     expect(placeFilterParams({ ...DEFAULT_EXPLORE_FILTERS, openSeat: true }, null)).toEqual({
       openSeat: 'true',
     });
+    expect(placeFilterParams({ ...DEFAULT_EXPLORE_FILTERS, voteWithin: 30 }, null)).toEqual({
+      voteWithin: 30,
+    });
   });
 
   it('counts the one level chosen, and each group asks for its own', () => {

@@ -19,6 +19,7 @@ import {
   isElectoralOfficeType,
   isNearDeadline,
   localDateTimeIn,
+  nextVoteOf,
   roundDiv,
   roundHalfAwayFromZero,
   sendableAddress,
@@ -498,6 +499,18 @@ function toOfficeSummary(
     },
     input.now,
   );
+  const nextVote = nextVoteOf(
+    row.comingElections.map(({ electionDate, kind, proof }) => ({
+      electionDate,
+      kind,
+      electionDateMeta: storedProof(input.ctx, proof, 'election_date', {
+        family: fieldFamily('elections', 'election_date'),
+        now: input.now,
+      }),
+    })),
+    localDateTimeIn(zone, input.now).date,
+    row.endedOn,
+  );
   // The office of a government that ended has no election to file for (D-1111).
   const filingStatus = row.endedOn === null ? status : 'no_election';
   // An open filing window shortens the target of the registrations family (PIPE-freshness).
@@ -642,6 +655,14 @@ function toOfficeSummary(
       next === null
         ? null
         : { id: next.id, electionDate: next.electionDate, kind: next.kind, party: next.party },
+    nextVote:
+      nextVote === null
+        ? null
+        : {
+            electionDate: nextVote.electionDate,
+            kind: nextVote.kind,
+            expected: nextVote.electionDateMeta?.derived !== undefined,
+          },
     filingDeadline,
     filingStatus,
     headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,

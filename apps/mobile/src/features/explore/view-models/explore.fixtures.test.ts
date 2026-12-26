@@ -76,6 +76,8 @@ describe('the Explore fixtures', () => {
         'exploreSortPayHourly',
         'exploreOpenSeats',
         'exploreFiltersOpenSeat',
+        'exploreNextVotes',
+        'exploreFiltersNextVote',
         'exploreGridCounted',
         'exploreFiltersSet',
         'exploreRateLimited',

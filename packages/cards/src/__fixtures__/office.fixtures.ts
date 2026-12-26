@@ -162,6 +162,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
     kind: 'general',
     party: null,
   },
+  nextVote: null,
   filingDeadline: { date: '2026-11-27', time: null, timezone: 'America/Los_Angeles' },
   filingStatus: 'open',
   headlineIssueId: 'property-taxes',
@@ -270,6 +271,7 @@ export const RUN_AGAINST_FIXTURES: Readonly<
   datesNotKnown: dataFor({
     ...FIXTURE_OFFICE,
     nextElection: null,
+    nextVote: null,
     filingDeadline: null,
     filingStatus: 'dates_not_known',
     fieldMeta: { payAnnualCents: PAY_PROOF },
@@ -497,6 +499,7 @@ export const FEED_RUN_AGAINST_FIXTURES: Readonly<
     dataFor({
       ...FIXTURE_OFFICE,
       nextElection: null,
+      nextVote: null,
       filingDeadline: null,
       filingStatus: 'closed',
       fieldMeta: { payAnnualCents: PAY_PROOF, hoursPerWeek: LOW_PROOF },
@@ -507,6 +510,7 @@ export const FEED_RUN_AGAINST_FIXTURES: Readonly<
     dataFor({
       ...FIXTURE_OFFICE,
       nextElection: null,
+      nextVote: null,
       filingDeadline: null,
       filingStatus: 'no_election',
       fieldMeta: { payAnnualCents: PAY_PROOF, hoursPerWeek: LOW_PROOF },
@@ -706,6 +710,7 @@ export const runAgainstPresident: RunAgainstData = dataFor({
     kind: 'general',
     party: null,
   },
+  nextVote: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   headlineIssueId: null,

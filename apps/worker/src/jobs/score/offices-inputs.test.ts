@@ -69,6 +69,7 @@ function electionRow(
     id,
     office_id: OFFICE_ID,
     election_date: date,
+    election_date_meta: null,
     kind,
     party: null,
     filing_opens: null,

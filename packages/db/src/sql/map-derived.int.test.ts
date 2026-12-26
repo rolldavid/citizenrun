@@ -10,6 +10,7 @@ import {
   insertDistrictFallback,
   insertJurisdiction,
   insertElection,
+  insertNextVote,
   insertOffice,
   insertOfficeholder,
   setOfficeIssues,
@@ -500,7 +501,15 @@ describe('the special shapes and the filter counts', () => {
       days: [],
       // The sheriff has gone; the fire board's day is past the ones kept apart.
       open: ['0.x0000.2'],
+      // No vote day is stored at all: the keys say nothing of votes, which is not that none is near.
     });
+    expect(keys).not.toHaveProperty('votes');
+    const [office] = await db().execute<{ id: string }>(
+      sql`select id from offices where retired_at is null limit 1`,
+      'objects',
+    );
+    await insertNextVote(db(), { officeId: office?.id ?? '', voteOn: '2029-11-06' });
+    expect((await selectTileFilterKeys(db(), { issues, now: NOW })).votes).toEqual([]);
   });
 
   it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
@@ -531,6 +540,57 @@ describe('the special shapes and the filter counts', () => {
     await db().execute(sql`update officeholders set term_ended_on = '2027-06-30'`);
     const [after] = await propsOf(officeTileFeatures({ ...base, now: later, legend: MAP_LEGEND }));
     expect(openOf(after)).toEqual({ 'u:0.x0000.2': 1 });
+  });
+
+  it('counts the offices by the day of their next vote, with the seat, the deadline day and the profile', async () => {
+    const { issues } = await world();
+    const votesOf = (props: Record<string, unknown> | undefined): Record<string, unknown> =>
+      Object.fromEntries(
+        Object.entries((props?.['match'] ?? {}) as Record<string, unknown>).filter(([key]) =>
+          key.startsWith('v:'),
+        ),
+      );
+    const vote = async (officeTypeId: string, days: number) => {
+      const [row] = await db().execute<{ officeId: string; voteOn: string }>(
+        sql`select id as "officeId", (${TODAY}::date + ${days}::int)::text as "voteOn"
+            from offices where office_type_id = ${officeTypeId}`,
+        'objects',
+      );
+      return insertNextVote(db(), row ?? { officeId: '', voteOn: '' });
+    };
+    await vote('sheriff', 30);
+    const clerks = await vote('county-clerk', 210);
+    await vote('fire-district-board', -1);
+    await vote('water-district-board', 211);
+    await vote('party-precinct-committee', -2);
+    const z = 12;
+    const base = { z, ...tileAt(INSIDE, z), issues, now: NOW };
+    const inCounty = {
+      // The sheriff's seat is known to be open and files; the clerk's has neither.
+      [`v:${String(DAY + 30)}.1.${String(DAY + 15)}.c3001.1`]: 1,
+      [`v:${String(DAY + 210)}.0.0.c1132.2`]: 1,
+    };
+    const [county] = await propsOf(
+      districtTileFeatures({ ...base, level: 'county', band: 3, legend: MAP_LEGEND }),
+    );
+    expect(votesOf(county)).toEqual(inCounty);
+    // A day the keys do not keep apart is on no feature.
+    const [water] = await propsOf(specialTileFeatures({ ...base, precinct: false }));
+    expect(votesOf(water)).toEqual({});
+    // The vote of yesterday has filled the fire board's seat, so it is no longer open.
+    const inCell = { ...inCounty, [`v:${String(DAY - 1)}.0.0.x0000.2`]: 1 };
+    const [cell] = await propsOf(officeTileFeatures({ ...base, legend: MAP_LEGEND }));
+    expect(votesOf(cell)).toEqual(inCell);
+    const keys = await selectTileFilterKeys(db(), { issues, now: NOW });
+    expect(keys.votes?.map((key) => `v:${key}`).sort()).toEqual(Object.keys(inCell).sort());
+    // A vote that a load has withdrawn is on no feature and in no key, before the next scoring run too.
+    await db().execute(sql`update elections set retired_at = now() where id = ${clerks.id}::uuid`);
+    const [left] = await propsOf(officeTileFeatures({ ...base, legend: MAP_LEGEND }));
+    const gone = `v:${String(DAY + 210)}.0.0.c1132.2`;
+    expect(votesOf(left)).toEqual(
+      Object.fromEntries(Object.entries(inCell).filter(([key]) => key !== gone)),
+    );
+    expect((await selectTileFilterKeys(db(), { issues, now: NOW })).votes).toHaveLength(2);
   });
 
   it('puts the counts, the kind and the state on each feature', async () => {

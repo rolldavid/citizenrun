@@ -223,6 +223,8 @@ describe('officeListParams', () => {
       limit: 20,
     });
     expect(officeListParams(D, null, [], 20)).not.toHaveProperty('openSeat');
+    expect(officeListParams({ ...D, voteWithin: 90 }, null, [], 20).voteWithin).toBe(90);
+    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('voteWithin');
     expect(officeListParams({ ...D, fitsDayJob: false }, null, [], 20)).not.toHaveProperty(
       'fitsDayJob',
     );
@@ -832,6 +834,9 @@ describe("a visitor's Explore", () => {
     expect(activeFilterCount(open)).toBe(1);
     expect(listsOfficesOnly(open)).toBe(true);
     expect(gridSourceOf(open)).toBe('offices');
+    const votes = { ...open, voteWithin: 180 } as const;
+    expect(activeFilterCount(votes)).toBe(2);
+    expect(gridSourceOf({ ...votes, openSeat: false })).toBe('offices');
   });
 
   it('a person is named to the sign-up prompt with their photo, or none', () => {

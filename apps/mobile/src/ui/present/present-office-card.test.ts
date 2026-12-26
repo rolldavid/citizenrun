@@ -114,6 +114,7 @@ const OFFICE: OfficeSummary = {
     kind: 'general',
     party: null,
   },
+  nextVote: null,
   filingDeadline: { date: '2026-11-27', time: '17:00', timezone: 'America/New_York' },
   filingStatus: 'open',
   headlineIssueId: 'public-money',

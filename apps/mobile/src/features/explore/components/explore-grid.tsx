@@ -185,7 +185,9 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       />
     );
   }
-  const { level, openSeat } = data.filters;
+  const { level, voteWithin } = data.filters;
+  // Among the votes to come, no office found says nothing of the open seats.
+  const openSeat = data.filters.openSeat && voteWithin === null;
   if (level !== null) {
     return (
       <EmptyState
@@ -251,8 +253,12 @@ export function ExploreGrid({
     [theme],
   );
   // One presenter for a language, a day, a theme and an order: it keeps each office's cell (D-178).
-  const { sort } = data.filters;
-  const present = useMemo(() => exploreCellPresenter(t, ctx, colors, sort), [t, ctx, colors, sort]);
+  const { sort, voteWithin } = data.filters;
+  const byVote = voteWithin !== null;
+  const present = useMemo(
+    () => exploreCellPresenter(t, ctx, colors, sort, byVote),
+    [t, ctx, colors, sort, byVote],
+  );
   // And one that keeps each candidate's cell.
   const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
   const cells = useMemo(() => {
