@@ -61969,21 +61969,28 @@
 
 - id: il-regional-enr
   kind: crawl_host
-  name: 'Illinois Regional Election Results Portals (Liberty, GBS, Platinum)'
+  name: 'Illinois Regional Election Results Portals (PollResults, Liberty, GBS, Platinum, County)'
   publisher: 'Illinois County Clerks and Election Commissions'
   url: https://results.gbsvote.com/manifest.json
   terms_url: null
   terms_read_on: null
-  basis: 'Public official election summary reports published by Illinois county election authorities on Liberty Systems, GBS Vote, and Platinum Technology Resource portals.'
+  basis: 'Public official election summary reports published by Illinois county election authorities on PollResults, Liberty Systems, GBS Vote, Platinum Technology Resource, and county election portals.'
   licence_spdx: null
   attribution: 'Illinois County Clerks and Election Commissions'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: IL
-  hosts: [accessliberty.com, results.gbsvote.com, platinumelectionresults.com]
+  hosts:
+    [
+      accessliberty.com,
+      pollresults.net,
+      results.gbsvote.com,
+      platinumelectionresults.com,
+      iroquoiscountyil.gov,
+    ]
   results_host: true
   fetch_class: adapter
-  notes: 'Parses official/certified Illinois regional election summaries across accessliberty.com, results.gbsvote.com, and platinumelectionresults.com.'
+  notes: 'Parses official and post-canvass Illinois county election summaries across 80 counties (33 pollresults.net Home/ElectionData JSON feeds, 13 GBS Vote, 9 Platinum Technology Resource, Hart cumulative reports, Calhoun EL45A printer streams, and county summary pages/PDFs), strictly pinning election dates and skipping refusing hosts.'
   cadence: on_publication
   publication: { name: 'Illinois certified county election results', every_days: 730 }
   schedule: { none: 'Read by the Illinois regional ENR results adapters.' }

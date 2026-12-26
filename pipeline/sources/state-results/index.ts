@@ -66,6 +66,7 @@ import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
+import { ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
@@ -169,7 +170,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
-  IL: [ilSbeResults],
+  IL: [ilSbeResults, ilRegionalEnrResults],
   IN: [inResults],
   KS: [ksSosResults],
   KY: [kySbeResults],
