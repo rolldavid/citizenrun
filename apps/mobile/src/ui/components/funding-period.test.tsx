@@ -694,7 +694,7 @@ describe('FundingPeriod', () => {
     const people = within(partly).getByTestId(
       'gallery.funding-period-type-breakdown-from-individuals',
     );
-    expect(people.textContent).toMatch(/From individuals\s*not known yet/);
+    expect(people.textContent).toMatch(/Named gifts\s*not known yet/);
     // Nothing sent: no figure and no empty tile.
     const none = draw({ ...STATES.covered, figures: null });
     expect(within(none).queryByText('Raised, 2025-26')).toBeNull();

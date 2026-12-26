@@ -8,6 +8,16 @@ import { color, size } from '@/ui/tokens';
 import { MoneySources } from './money-sources';
 import type { MoneySourcesProps } from './money-sources';
 
+// react-native-svg names its CommonJS build as `main`. The test resolver picks that build, and it
+// loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
 // https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
@@ -25,7 +35,7 @@ const READY: MoneySourcesProps = {
   title: 'Where the money comes from',
   lines: [
     '72.0% of itemized receipts could be classified.',
-    'Individuals gave $1,842,200 in total.',
+    'Named gifts to this committee: $1,842,200.',
   ],
   columns: { group: 'Group', share: 'Share' },
   groups: [
@@ -54,7 +64,7 @@ const STATES = {
     ...READY,
     lines: [
       '18.0% of itemized receipts could be classified.',
-      'Individuals gave $1,842,200 in total.',
+      'Named gifts to this committee: $1,842,200.',
     ],
     groups: [
       { id: 'agriculture', name: 'Agriculture', share: '11.0%' },

@@ -2,14 +2,16 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Disclosure } from '@/ui/components/disclosure';
 import { Link } from '@/ui/components/link';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
-import type { MoneySourcesView } from '@/ui/present/present-funding';
+import type { MoneySourcesView, PeriodSourcesView } from '@/ui/present/present-funding';
 import { size, space } from '@/ui/tokens';
 
-export type MoneySourcesProps = MoneySourcesView;
+/** `committees`: the same of the committees that gave, behind a control; nothing without it. */
+export type MoneySourcesProps = MoneySourcesView & Partial<Pick<PeriodSourcesView, 'committees'>>;
 
 const BLOCK: ViewStyle = { gap: space.x3 };
 // A name may run to several lines: it keeps room over and under it inside its row.
@@ -28,7 +30,7 @@ const SHARE_WIDTH = size.target * 2 + space.x4;
  * page. Under it the line that says how the groups were made, with the way to the published rule,
  * and the filing the figures were read from. A table and nothing else: no bar, no chart and no
  * color for a group, and every row is drawn the same. No share is added or compared here, and no
- * individual is named.
+ * individual is named. The committees that gave stand behind a control, as a block of their own.
  */
 export function MoneySources({
   title,
@@ -37,6 +39,7 @@ export function MoneySources({
   groups,
   method,
   receipt,
+  committees = null,
   testID,
 }: MoneySourcesProps): JSX.Element {
   return (
@@ -94,6 +97,11 @@ export function MoneySources({
           </Link>
         )}
       </View>
+      {committees === null ? null : (
+        <Disclosure labels={committees.labels} icon="layers" testID={`${testID}-committees`}>
+          <MoneySources {...committees.view} />
+        </Disclosure>
+      )}
     </View>
   );
 }

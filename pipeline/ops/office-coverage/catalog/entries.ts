@@ -2086,6 +2086,21 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['funding'],
     note: 'Itemised gifts of one period, null when fewer than five different people gave; a share names the money it is of.',
   }),
+  entry('funding.own-money', 'derived', ['OwnMoney#**'], {
+    ...MONEY,
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What the person gave and lent their own campaign in a federal period, never added together; null for a state, whose files keep it in the total only.',
+  }),
+  entry('funding.cash', 'collected', ['CampaignCash#**'], {
+    ...MONEY,
+    grain: 'person',
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What the campaign of a current officeholder had left on a day, for the scope of the office held; null for anyone else.',
+  }),
   entry('funding.outside-totals', 'derived', ['MoneyOutsideTotal#**'], {
     ...MONEY,
     upstream: ['money:rows'],

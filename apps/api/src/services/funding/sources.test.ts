@@ -6,6 +6,7 @@ import {
   donorCategoriesOf,
   schemeOf,
   sourceLinesOf,
+  sourcesWithheldLine,
   toMoneySources,
 } from './sources.ts';
 
@@ -325,7 +326,7 @@ describe('sourceLinesOf', () => {
       SCHEME,
       log,
     );
-    const lines = sourceLinesOf(sources);
+    const lines = sourceLinesOf(sources, 'individuals');
     expect(lines).toEqual({
       lines: [
         {
@@ -374,7 +375,7 @@ describe('sourceLinesOf', () => {
       SCHEME,
       log,
     );
-    const codes = sourceLinesOf(sources)?.groups.map((g) => g.code);
+    const codes = sourceLinesOf(sources, 'individuals')?.groups.map((g) => g.code);
     expect(codes).toContain('smaller');
     expect(codes).not.toContain('not_classified');
   });
@@ -388,13 +389,50 @@ describe('sourceLinesOf', () => {
       smallerCents: null,
       notClassifiedCents: null,
     });
-    expect(sourceLinesOf(toMoneySources([withheld], SCHEME, log))).toBeNull();
-    expect(sourceLinesOf(null)).toBeNull();
+    expect(sourceLinesOf(toMoneySources([withheld], SCHEME, log), 'individuals')).toBeNull();
+    expect(sourceLinesOf(null, 'individuals')).toBeNull();
+  });
+
+  it('says why the gifts of individuals are not grouped, and nothing where they are', () => {
+    const { log } = capture();
+    const withheldFor = (withheld: string | null) =>
+      sourcesWithheldLine(
+        toMoneySources([row(withheld === null ? {} : { withheld, baseCents: null })], SCHEME, log),
+      );
+    expect(withheldFor('few_contributors')?.template).toBe('money.sources_few');
+    expect(withheldFor('no_count')?.template).toBe('money.sources_no_count');
+    expect(withheldFor(null)).toBeNull();
+    expect(sourcesWithheldLine(null)).toBeNull();
+  });
+
+  it('gives the other amount of the report summaries only where the two differ', () => {
+    const { log } = capture();
+    const linesFor = (agreement: string, secondSourceCents: number | null) =>
+      sourceLinesOf(
+        toMoneySources([row({ agreement, secondSourceCents })], SCHEME, log),
+        'individuals',
+      )?.lines.map((each) => each.template);
+    expect(linesFor('conflict', 12_345)).toContain('money.sources_as_reported');
+    expect(linesFor('agrees', 10_000)).not.toContain('money.sources_as_reported');
+    expect(linesFor('conflict', null)).not.toContain('money.sources_as_reported');
+  });
+
+  it('words the committees that gave the same way, under their own total and method', () => {
+    const { log } = capture();
+    const sources = toMoneySources([row(), row({ givers: 'committees' })], SCHEME, log);
+    const lines = sourceLinesOf(sources, 'committees');
+    expect(lines?.lines.at(-1)).toEqual({
+      template: 'money.sources_committees',
+      values: { amountCents: 10_000 },
+    });
+    expect(lines?.method.template).toBe('money.sources_committees_method');
+    expect(lines?.groups).toEqual(sourceLinesOf(sources, 'individuals')?.groups);
+    expect(sourceLinesOf(toMoneySources([row()], SCHEME, log), 'committees')).toBeNull();
   });
 
   it('no line names a person or carries a count of contributors', () => {
     const { log } = capture();
-    const lines = sourceLinesOf(toMoneySources([row()], SCHEME, log));
+    const lines = sourceLinesOf(toMoneySources([row()], SCHEME, log), 'individuals');
     const keys = keysOf(lines);
     expect(keys.has('count')).toBe(false);
     expect(keys.has('name')).toBe(false);

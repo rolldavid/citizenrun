@@ -1377,6 +1377,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-campaign-money',
+    path: '/dev/gallery?only=campaign-money',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-gift-figures',
     path: '/dev/gallery?only=gift-figures',
     auth: 'none',
@@ -2473,6 +2479,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-funding-footer-x130',
     path: '/dev/gallery?only=funding-footer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-campaign-money-x130',
+    path: '/dev/gallery?only=campaign-money&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -7255,6 +7267,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'funding-section-funding-depth',
     path: '/dev/screens/funding-section/fundingDepth',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-campaign-money',
+    path: '/dev/screens/funding-section/fundingCampaignMoney',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-few-givers',
+    path: '/dev/screens/funding-section/fundingFewGivers',
     auth: 'none',
   },
   {

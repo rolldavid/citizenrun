@@ -10,6 +10,7 @@ import type {
 } from '@citizenrun/shared';
 import { shareBp } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
+import type { RenderedLine } from '@citizenrun/shared/record';
 
 // Where the money comes from (D-946): the stored category breakdowns of a person's period or a
 // committee's cycle as `MoneySources`, and the published scheme for the method page. Lines keep
@@ -244,43 +245,73 @@ export function donorCategoriesOf(
 }
 
 /**
- * `MoneyPeriod.sourceLines` (D-946, D-948): the individuals' breakdown as sent lines, the server's
- * order: the classified share and the individuals' total, one line per published category by share
- * descending then code, the smaller categories, the not-classified share, and the method line. Null
- * when no individuals' breakdown is sent (withheld under five contributors, or none stored). Shares
- * are computed by code from the stored amounts; no individual is named.
+ * One giver kind's breakdown as sent lines (D-946, D-948), the server's order: the classified share
+ * and the total, with the other amount the filers' summaries give for the same where the two differ;
+ * one line per published category by share descending then code, the smaller categories, the
+ * not-classified share, and the method line. Null when that breakdown is not sent (withheld under
+ * five contributors, or none stored). Shares are computed by code from the stored amounts; no
+ * individual is named.
  */
-export function sourceLinesOf(sources: MoneySources | null): MoneySourceLines | null {
-  const individuals = sources?.individuals ?? null;
-  if (individuals === null || individuals.baseCents <= 0) {
+export function sourceLinesOf(
+  sources: MoneySources | null,
+  givers: MoneySourceBreakdown['givers'],
+): MoneySourceLines | null {
+  const breakdown = sources?.[givers] ?? null;
+  if (breakdown === null || breakdown.baseCents <= 0) {
     return null;
   }
-  const base = individuals.baseCents;
+  const base = breakdown.baseCents;
   const lines = [];
-  if (individuals.classifiedShareBp !== null) {
-    lines.push(line('money.sources_classified', { classifiedBp: individuals.classifiedShareBp }));
+  if (breakdown.classifiedShareBp !== null) {
+    lines.push(line('money.sources_classified', { classifiedBp: breakdown.classifiedShareBp }));
   }
-  lines.push(line('money.sources_individuals', { amountCents: base }));
-  const groups = [...individuals.lines]
+  lines.push(
+    line(givers === 'individuals' ? 'money.sources_individuals' : 'money.sources_committees', {
+      amountCents: base,
+    }),
+  );
+  if (breakdown.agreement === 'conflict' && breakdown.secondSourceCents !== null) {
+    lines.push(line('money.sources_as_reported', { amountCents: breakdown.secondSourceCents }));
+  }
+  const groups = [...breakdown.lines]
     .sort((a, b) => b.shareBp - a.shareBp || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
     .map((entry) => ({
       code: entry.code,
       line: line('money.sources_group', { group: entry.name, shareBp: entry.shareBp }),
     }));
-  if (individuals.smallerCents !== null && individuals.smallerCents > 0) {
+  if (breakdown.smallerCents !== null && breakdown.smallerCents > 0) {
     groups.push({
       code: 'smaller',
-      line: line('money.sources_smaller', { shareBp: shareBp(individuals.smallerCents, base) }),
+      line: line('money.sources_smaller', { shareBp: shareBp(breakdown.smallerCents, base) }),
     });
   }
   // When the smaller line already holds the not-classified amount, it is not split out again.
-  if (individuals.notClassifiedCents !== null && !individuals.smallerIncludesNotClassified) {
+  if (breakdown.notClassifiedCents !== null && !breakdown.smallerIncludesNotClassified) {
     groups.push({
       code: 'not_classified',
       line: line('money.sources_unclassified', {
-        shareBp: shareBp(individuals.notClassifiedCents, base),
+        shareBp: shareBp(breakdown.notClassifiedCents, base),
       }),
     });
   }
-  return { lines, groups, method: line('money.sources_method', {}) };
+  return {
+    lines,
+    groups,
+    method: line(
+      givers === 'individuals' ? 'money.sources_method' : 'money.sources_committees_method',
+      {},
+    ),
+  };
+}
+
+/** Why no category of the individuals' gifts is given; null where they are, and with no such row. */
+export function sourcesWithheldLine(sources: MoneySources | null): RenderedLine | null {
+  switch (sources?.individualsWithheld ?? null) {
+    case 'few_contributors':
+      return line('money.sources_few', {});
+    case 'no_count':
+      return line('money.sources_no_count', {});
+    case null:
+      return null;
+  }
 }

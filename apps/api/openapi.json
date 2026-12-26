@@ -496,6 +496,37 @@
           "enabled"
         ]
       },
+      "CampaignCash": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "cents",
+          "asOf",
+          "sourceUrl",
+          "line"
+        ]
+      },
       "CampaignLinkView": {
         "type": "object",
         "properties": {
@@ -8701,6 +8732,38 @@
           "sourceLines": {
             "$ref": "#/components/schemas/MoneySourceLines"
           },
+          "committeeSourceLines": {
+            "$ref": "#/components/schemas/MoneySourceLines"
+          },
+          "sourcesWithheld": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "ownMoney": {
+            "$ref": "#/components/schemas/OwnMoney"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -14297,6 +14360,34 @@
         "type": "object",
         "additionalProperties": {}
       },
+      "OwnMoney": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "givenCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lentCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "givenCents",
+          "lentCents",
+          "line"
+        ]
+      },
       "OwnSpending": {
         "type": [
           "object",
@@ -15584,6 +15675,9 @@
                 ]
               }
             ]
+          },
+          "cash": {
+            "$ref": "#/components/schemas/CampaignCash"
           },
           "asFiled": {
             "type": "boolean"
@@ -18518,6 +18612,14 @@
               "money.race_outside_state_oppose_year",
               "money.own_spending_joined",
               "money.funded_amount",
+              "money.own_money",
+              "money.own_money_none",
+              "money.cash_on_hand",
+              "money.sources_committees",
+              "money.sources_as_reported",
+              "money.sources_committees_method",
+              "money.sources_few",
+              "money.sources_no_count",
               "record.direction_line",
               "record.all_for",
               "record.all_against",

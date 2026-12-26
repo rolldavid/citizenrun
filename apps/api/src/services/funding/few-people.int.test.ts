@@ -141,9 +141,18 @@ const MAIL: Line = {
 
 type Funded = Awaited<ReturnType<typeof insertFundedPerson>>;
 
+/** What the officeholder gave and lent the campaign. */
+const OWN = { given: 3_000_017, lent: 1_100_033 };
+
 /** A federal officeholder whose total is the sum of its parts, each part given or left out. */
 async function funded(
-  gave: { itemised: number; small: number; committees: number; few: boolean },
+  gave: {
+    itemised: number;
+    small: number;
+    committees: number;
+    few: boolean;
+    own?: typeof OWN;
+  },
   slug = 'fixture-funded',
 ): Promise<Funded> {
   const person = await insertFundedPerson(db, {
@@ -156,13 +165,18 @@ async function funded(
       group: 'house',
     },
     cycle: {
-      totalReceiptsCents: gave.itemised + gave.small + gave.committees,
+      totalReceiptsCents:
+        gave.itemised +
+        gave.small +
+        gave.committees +
+        (gave.own?.given ?? 0) +
+        (gave.own?.lent ?? 0),
       committeeMoneyCents: gave.committees,
       typeBreakdown: [{ fec_kind: 'pac_corporation', cents: gave.committees }],
       individualItemisedCents: gave.itemised,
       individualUnitemisedCents: gave.small,
-      candidateContributionsCents: 0,
-      candidateLoansCents: 0,
+      candidateContributionsCents: gave.own?.given ?? 0,
+      candidateLoansCents: gave.own?.lent ?? 0,
       candidateIds: ['H9ZZ07701'],
     },
   });
@@ -408,6 +422,32 @@ describe('what fewer than five people gave', () => {
     });
     // The committees' money stays: the listed committees give the same (D-1146).
     expect(JSON.stringify(answers.office)).toContain('5000011');
+  });
+
+  it("is in no answer beside the person's own money and the campaign's cash", async () => {
+    // With small donors enough to be five people, the two together stand and neither alone.
+    for (const [small, ownShown] of [
+      [2_222_333, true],
+      [FEW_SMALL, false],
+    ] as const) {
+      const p = await funded(
+        { itemised: FEW_GAVE, small, committees: 5_000_011, few: true, own: OWN },
+        `fixture-own-${String(small)}`,
+      );
+      await db.execute(
+        sql`update officeholders set cash_on_hand_cents = 4400057, cash_as_of = '2026-06-30',
+              cash_source_url = 'https://www.fec.gov/data/candidate/H9ZZ07701/'
+            where person_id = ${p.person.id}::uuid`,
+      );
+      const answers = await answersOf(p);
+      const said = JSON.stringify(answers.person);
+      expect(said).toContain('"cents":4400057');
+      expect(said.includes(`"givenCents":${String(OWN.given)}`)).toBe(ownShown);
+      expectNothingToWorkOut(answers, {
+        'itemised gifts': FEW_GAVE,
+        ...(ownShown ? {} : { 'small gifts': FEW_SMALL }),
+      });
+    }
   });
 
   it('is in no answer beside a little interest', async () => {

@@ -1870,7 +1870,7 @@ describe('the money in depth', () => {
     expect(props?.title).toBe('Where the money comes from');
     expect(props?.lines).toEqual([
       '72.0% of itemized receipts could be classified.',
-      'Individuals gave $1,842,200 in total.',
+      'Named gifts to this committee: $1,842,200.',
     ]);
     // One row per sent line in the order sent, the share that ends each sentence in its own
     // column exactly as the sentence words it; the not-classified share stands last as sent.

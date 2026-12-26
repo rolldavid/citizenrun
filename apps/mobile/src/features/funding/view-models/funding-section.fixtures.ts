@@ -1170,6 +1170,121 @@ export const fundingDepth: FundingSectionModel = sectionReady(
   personMoney({ periods: [DEEP_PERIOD], history: HISTORY }),
 );
 
+const COMMITTEE_SOURCES = {
+  lines: [
+    line('money.sources_classified', { classifiedBp: 9100 }),
+    line('money.sources_committees', { amountCents: 96_400_000 }),
+  ],
+  groups: [
+    { name: 'Labor unions', shareBp: 3400 },
+    { name: 'Finance and insurance', shareBp: 2900 },
+    { name: 'Health care', shareBp: 2800 },
+  ].map(({ name, shareBp }, index) => ({
+    code: `committee-${String(index)}`,
+    line: line('money.sources_group', { group: name, shareBp }),
+  })),
+  method: line('money.sources_committees_method', {}),
+};
+const OWN_SPENDING = {
+  heading: line('money.own_spending_heading', {
+    name: NAME,
+    cycle: CYCLE,
+    totalCents: 188_751_000,
+  }),
+  totalCents: 188_751_000,
+  secondSourceCents: 197_163_000,
+  agreement: 'agrees' as const,
+  notItemised: line('money.own_spending_not_itemised', { cents: 8_412_000 }),
+  conflict: null,
+  lines: (
+    [
+      ['advertising', 120_450_000, 62, 'filed_code'],
+      ['administrative', 64_021_000, 310, 'purpose_map'],
+    ] as const
+  ).map(([purpose, cents, count, basis]) => ({
+    purpose,
+    cents,
+    count,
+    basis,
+    line: line(
+      basis === 'purpose_map' ? 'money.own_spending_line_mapped' : 'money.own_spending_line',
+      { purpose, cents, count },
+    ),
+  })),
+  joined: {
+    purposes: ['events' as const, 'travel' as const],
+    cents: 4_280_000,
+    count: 18,
+    line: line('money.own_spending_joined', { cents: 4_280_000, count: 18 }),
+  },
+  through: FIXTURE_THROUGH,
+  links: [
+    {
+      label: line('money.link_own_spending', {}),
+      url: 'https://www.fec.gov/data/disbursements/?committee_id=C00000009',
+      host: 'www.fec.gov',
+    },
+  ],
+};
+
+/** What the campaign spent and had left, the person's own money, and both kinds of givers. */
+export const fundingCampaignMoney: FundingSectionModel = sectionReady(
+  personMoney({
+    periods: [
+      {
+        ...DEEP_PERIOD,
+        ...SOURCES,
+        sourceLines: {
+          ...SOURCES.sourceLines,
+          lines: [
+            ...SOURCES.sourceLines.lines,
+            line('money.sources_as_reported', { amountCents: 190_005_000 }),
+          ],
+        },
+        committeeSourceLines: COMMITTEE_SOURCES,
+        sourcesWithheld: null,
+        ownSpending: OWN_SPENDING,
+        ownMoney: {
+          givenCents: 2_500_000,
+          lentCents: 15_000_000,
+          line: line('money.own_money', { name: NAME }),
+        },
+      },
+    ],
+    cash: {
+      cents: 51_230_000,
+      asOf: FIXTURE_THROUGH,
+      sourceUrl: FEC_PAGE,
+      line: line('money.cash_on_hand', {
+        name: NAME,
+        amountCents: 51_230_000,
+        asOf: FIXTURE_THROUGH,
+      }),
+    },
+    history: HISTORY,
+  }),
+);
+
+/** Too few people gave for their industries to be shown, and the person put nothing in. */
+export const fundingFewGivers: FundingSectionModel = sectionReady(
+  personMoney({
+    periods: [
+      {
+        ...readyPeriod(),
+        sources: { ...SOURCES.sources, individuals: null, individualsWithheld: 'few_contributors' },
+        sourceLines: null,
+        committeeSourceLines: COMMITTEE_SOURCES,
+        sourcesWithheld: line('money.sources_few', {}),
+        ownMoney: {
+          givenCents: 0,
+          lentCents: 0,
+          line: line('money.own_money_none', { name: NAME }),
+        },
+      },
+    ],
+  }),
+);
+
 /** Each form a period on record takes, with a period drawn over them that says little. */
 export const fundingHistory: FundingSectionModel = sectionReady(
   personMoney({
@@ -1253,13 +1368,18 @@ function statePeriods(
         outside: [outsideTotal('state_ie', 'support', 8_120_000, NAME, spent, cycle)],
         sourceUrl: `https://${LA.host}/candidates/F-2001`,
         totalsCheck: {
-          agreement: statedCents === undefined ? 'no_second_source' : 'conflict',
+          agreement:
+            statedCents === undefined
+              ? 'no_second_source'
+              : statedCents === raisedCents
+                ? 'agrees'
+                : 'conflict',
           rowsCents: raisedCents,
           secondSourceCents: statedCents ?? null,
           secondSourceUrl:
             statedCents === undefined ? null : `https://${LA.host}/candidates/F-2001/summary`,
           line:
-            statedCents === undefined
+            statedCents === undefined || statedCents === raisedCents
               ? null
               : line('money.totals_conflict', {
                   name: NAME,
@@ -1323,7 +1443,7 @@ function statePeriods(
         to,
         through: soFar ? FIXTURE_THROUGH : to,
         raisedCents,
-        totalsConflict: statedCents !== undefined,
+        totalsConflict: statedCents !== undefined && statedCents !== raisedCents,
         outside: [{ channel: 'state_ie', position: 'support', cents: 8_120_000 }],
         sourceUrl: `https://${LA.host}/candidates/F-2001`,
       }),
@@ -1337,6 +1457,39 @@ export const fundingFourYears: FundingSectionModel = sectionReady(
     { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
     { cycle: 2020, from: '2017-01-01', to: '2020-12-31', raisedCents: 9_870_000 },
   ]),
+);
+
+/** An earlier period of a state is chosen: its own sentence, and a total the reports state too. */
+export const fundingEarlierAgrees: FundingSectionModel = sectionReady(
+  (() => {
+    const money = statePeriods('LA', [
+      { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
+      {
+        cycle: 2020,
+        from: '2017-01-01',
+        to: '2020-12-31',
+        raisedCents: 9_870_000,
+        statedCents: 9_870_000,
+      },
+    ]);
+    return {
+      ...money,
+      periods: money.periods.map((period) => ({
+        ...period,
+        summary:
+          period.cycle === 2024
+            ? money.stateSummary
+            : line('money.state_total', {
+                from: '2017-01-01',
+                to: '2020-12-31',
+                name: NAME,
+                totalCents: 9_870_000,
+                agency: 'the Fixture Ethics Board',
+              }),
+      })),
+    };
+  })(),
+  { selectedCycle: 2020 },
 );
 
 /** An earlier period of a state is chosen, and its reports state two totals. */

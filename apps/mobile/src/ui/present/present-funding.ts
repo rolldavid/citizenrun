@@ -8,6 +8,8 @@ import type { FundingSectionProps } from '@/ui/components/funding-section';
 import type { MoneyRowProps } from '@/ui/components/money-row';
 import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
 
+import { presentCampaignMoney } from './present-campaign-money';
+import type { CampaignMoneyShape, CashShape } from './present-campaign-money';
 import { presentLine, presentLines } from './present-line';
 import {
   periodName,
@@ -117,6 +119,8 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   totalsCheck?: {
     agreement: string;
     rowsCents: number | null;
+    /** The page of the total the same reports state. */
+    secondSourceUrl?: string | null;
     line: RenderedLine | null;
   } | null;
   raised: RenderedLine | null;
@@ -132,7 +136,10 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   sourceLines?: Pick<MoneySourcesShape, 'lines'> | null;
   /** How the campaign spent in the period, as filed; null or absent with nothing sent. */
   spending?: MoneySpendingShape | null;
-} & GiftsShape;
+  /** A state period's own sentence of its total; an older answer sends the default period's only. */
+  summary?: RenderedLine | null | undefined;
+} & GiftsShape &
+  CampaignMoneyShape;
 
 /** What these presenters read of a link a filed row carries. */
 export type FiledLinkShape = { label: RenderedLine; url: string; host: string };
@@ -169,7 +176,8 @@ export type LobbyingLineShape = {
 export type MoneySourcesShape = {
   lines: readonly RenderedLine[];
   groups: readonly { code: string; line: RenderedLine }[];
-  method: RenderedLine;
+  /** How the groups were made; null where there are none. */
+  method: RenderedLine | null;
 };
 
 /**
@@ -228,6 +236,8 @@ const GIFTS_ID = 'funding.gifts';
 const NO_REPORT = 'money.no_report_';
 const OUTSIDE_ID = 'funding.outside';
 const SOURCE_ID = 'funding.period-source';
+const AGREES_ID = 'funding.period-agrees';
+const CAMPAIGN_ID = 'funding.campaign-money';
 export const COVERAGE_LINK_ID = 'funding.coverage-link';
 
 /** The bases of the ids a period derives for its groups, their rows and controls, and its breakdown. */
@@ -470,6 +480,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     days: { from: string | null; to: string | null } | null;
     defaultCycle: number | null;
     stateSummary: RenderedLine | null;
+    /** What the campaign of the officeholder had left, which stands under the default period. */
+    cash?: CashShape | null;
     asFiled: boolean;
     stateSiteUrl: string | null;
     focusedRowKey: string | null;
@@ -522,7 +534,11 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     sourceUrl: period.sourceUrl,
     testID: OUTSIDE_ID,
   });
-  dropped += gifts.dropped + outside.dropped;
+  const isDefault = period.cycle === bind.defaultCycle;
+  const campaign = covered
+    ? presentCampaignMoney(period, isDefault ? (bind.cash ?? null) : null, t, ctx, CAMPAIGN_ID)
+    : { props: null, dropped: 0 };
+  dropped += gifts.dropped + outside.dropped + campaign.dropped;
 
   const totals: Total[] = [];
   const total = (id: Total['id'], rendered: string | null, over: Partial<Total> = {}): void => {
@@ -540,7 +556,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       });
     }
   };
-  const summaryLine = covered && period.cycle === bind.defaultCycle ? bind.stateSummary : null;
+  const summaryLine = covered ? (period.summary ?? (isDefault ? bind.stateSummary : null)) : null;
   const summary = text(summaryLine);
   const raised = summary === null ? text(period.raised) : null;
   const check = covered ? (period.totalsCheck ?? null) : null;
@@ -782,6 +798,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     groups.length === 0 &&
     gifts.props === null &&
     outside.props === null &&
+    campaign.props === null &&
     dropped === 0;
   const unknown: FundingPeriodProps['figures'] = {
     total: {
@@ -808,7 +825,13 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         : presentCoverageLink(period.coverageLine, period.coverageUrl, t, COVERAGE_LINK_ID),
       gifts: gifts.props,
       outside: outside.props,
+      campaign: campaign.props,
       source: covered ? presentSourceLine(period.sourceUrl, t, SOURCE_ID) : null,
+      // Said only beside the total it is of.
+      agrees:
+        leads && check?.agreement === 'agrees'
+          ? presentSourceLine(check.secondSourceUrl, t, AGREES_ID, 'agrees')
+          : null,
       groups: covered ? groups.filter((group) => group.id !== OTHERS) : [],
       outsideGroups: groups.filter((group) => group.id === OTHERS),
       testID: bind.testID,
@@ -821,7 +844,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
 /** A line with the text it is drawn as. */
 type Worded = { line: RenderedLine; text: string };
 
-/** The amount individuals gave in total, where the server sends one that its other lines agree with. */
+/** The named gifts of individuals, where the server sends an amount its other lines agree with. */
 function individualsCents(
   period: Pick<MoneyPeriodShape<MoneyRowShape, string>, 'individualsTotal' | 'sourceLines'>,
 ): number | null {
@@ -879,7 +902,7 @@ function figuresOf<Row extends MoneyRowShape, Name extends string>(
     if (individuals !== null || period.individualsTotal === null) {
       parts.push({
         id: 'individuals',
-        label: t('funding:ui.lead.fromIndividuals'),
+        label: t('funding:ui.lead.namedGifts'),
         value: individuals === null ? null : money(individuals),
         lines: [],
         testID: 'funding.from-individuals',
@@ -1266,6 +1289,8 @@ export function presentMoneySources(
   t: FundingT,
   ctx: PresentCtx,
   bind: {
+    /** What the block is called: where the money comes from, unless said otherwise. */
+    title?: string;
     /** Where the page says how donors are grouped. */
     methodHref: string;
     /** The filing the breakdown was read from and when; null when none is sent. */
@@ -1292,8 +1317,8 @@ export function presentMoneySources(
         : { id: group.code, name, share },
     );
   }
-  const method = presentLine(sources.method, t);
-  if (method === null) {
+  const method = sources.method === null ? null : presentLine(sources.method, t);
+  if (sources.method !== null && method === null) {
     dropped += 1;
   }
   if (lines.texts.length === 0 && groups.length === 0) {
@@ -1305,13 +1330,77 @@ export function presentMoneySources(
       : checkedLine(bind.receipt.sourceUrl, bind.receipt.checkedAt, t, ctx);
   return {
     props: {
-      title: t('funding:ui.sources.title'),
+      title: bind.title ?? t('funding:ui.sources.title'),
       lines: lines.texts,
       columns: { group: t('funding:ui.sources.group'), share: t('funding:ui.sources.share') },
       groups,
       method: { text: method, label: t('funding:ui.sources.method'), href: bind.methodHref },
       receipt: receipt === null ? null : { text: receipt.text, url: bind.receipt?.sourceUrl ?? '' },
       testID: bind.testID,
+    },
+    dropped,
+  };
+}
+
+/** The block that says where the money comes from, with the committees that gave behind a control. */
+export type PeriodSourcesView = MoneySourcesView & {
+  committees: { labels: { open: string; close: string }; view: MoneySourcesView } | null;
+};
+
+/**
+ * Where a period's money comes from: the named gifts by industry, or why they are not grouped, and
+ * the committees that gave behind a control. Where only the committees are sent they are the block
+ * itself, so a control never stands alone. Null when nothing of it is sent.
+ */
+export function presentPeriodSources(
+  sent: {
+    individuals: MoneySourcesShape | null;
+    /** Why the individuals' gifts are not grouped. */
+    withheld: RenderedLine | null;
+    committees: MoneySourcesShape | null;
+  },
+  t: FundingT,
+  ctx: PresentCtx,
+  bind: Omit<Parameters<typeof presentMoneySources>[3], 'title'>,
+): { props: PeriodSourcesView | null; dropped: number } {
+  const gifts = presentMoneySources(
+    sent.individuals ??
+      (sent.withheld === null ? null : { lines: [sent.withheld], groups: [], method: null }),
+    t,
+    ctx,
+    bind,
+  );
+  const committees = presentMoneySources(sent.committees, t, ctx, {
+    methodHref: bind.methodHref,
+    // The one filing stands under the first block.
+    receipt: gifts.props === null ? bind.receipt : null,
+    ...(gifts.props === null
+      ? { testID: bind.testID }
+      : {
+          title: t('funding:ui.sources.committeesTitle'),
+          testID: `${bind.testID}-of-committees`,
+        }),
+  });
+  const dropped = gifts.dropped + committees.dropped;
+  if (gifts.props === null) {
+    return {
+      props: committees.props === null ? null : { ...committees.props, committees: null },
+      dropped,
+    };
+  }
+  return {
+    props: {
+      ...gifts.props,
+      committees:
+        committees.props === null
+          ? null
+          : {
+              labels: {
+                open: t('funding:ui.sources.committeesOpen'),
+                close: t('funding:ui.sources.committeesClose'),
+              },
+              view: committees.props,
+            },
     },
     dropped,
   };

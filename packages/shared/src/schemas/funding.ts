@@ -298,6 +298,30 @@ export const MoneySmallDonorsSchema = z
   .meta({ id: 'MoneySmallDonors' });
 export type MoneySmallDonors = z.infer<typeof MoneySmallDonorsSchema>;
 
+/**
+ * What the person themselves put into the campaign in a federal period, given and lent, never added
+ * to each other: a loan may be paid back. Null, never in part, when neither is known.
+ */
+export const OwnMoneySchema = z
+  .object({
+    givenCents: CentsSchema.nullable(),
+    lentCents: CentsSchema.nullable(),
+    line: RenderedLineSchema,
+  })
+  .meta({ id: 'OwnMoney' });
+export type OwnMoney = z.infer<typeof OwnMoneySchema>;
+
+/** What the person's campaign had left on a day, with the page it was read from. */
+export const CampaignCashSchema = z
+  .object({
+    cents: z.number().int().min(0),
+    asOf: DateSchema,
+    sourceUrl: HttpsUrlSchema.nullable(),
+    line: RenderedLineSchema,
+  })
+  .meta({ id: 'CampaignCash' });
+export type CampaignCash = z.infer<typeof CampaignCashSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -334,6 +358,14 @@ export const MoneyPeriodSchema = z
     sources: MoneySourcesSchema.nullable(),
     // D-948: `sources`' individuals as sent lines; null when no individuals' breakdown is sent.
     sourceLines: MoneySourceLinesSchema.nullable(),
+    // The next four are always sent; only the answer of an older API has no such key.
+    // `sources`' committees as sent lines; null when no committees' breakdown is sent.
+    committeeSourceLines: MoneySourceLinesSchema.nullable().optional(),
+    // Why `sourceLines` is null: too few people gave, or nobody counted them; else null.
+    sourcesWithheld: RenderedLineSchema.nullable().optional(),
+    ownMoney: OwnMoneySchema.nullable().optional(),
+    // The sentence `stateSummary` is for the default period, for each covered period of a state.
+    summary: RenderedLineSchema.nullable().optional(),
     groups: z.array(MoneyGroupSchema),
     // D-942 O-O: what the person's own campaign filers spent in the period; null with no line.
     ownSpending: OwnSpendingSchema.nullable(),
@@ -483,6 +515,8 @@ export const PersonMoneySchema = z
     history: z.array(MoneyHistoryEntrySchema),
     notShown: RenderedLineSchema.nullable(),
     stateSummary: RenderedLineSchema.nullable(),
+    /** The holder's cash; null when not known. Only the answer of an older API has no such key. */
+    cash: CampaignCashSchema.nullable().optional(),
     asFiled: z.boolean(),
     stateSiteUrl: z.url().startsWith('https://').nullable(),
     lobbying: z.array(StateLobbyingLineSchema),

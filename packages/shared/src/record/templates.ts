@@ -214,6 +214,14 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.race_outside_state_oppose_year',
   'money.own_spending_joined',
   'money.funded_amount',
+  'money.own_money',
+  'money.own_money_none',
+  'money.cash_on_hand',
+  'money.sources_committees',
+  'money.sources_as_reported',
+  'money.sources_committees_method',
+  'money.sources_few',
+  'money.sources_no_count',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -479,6 +487,16 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.sources_smaller': SHARE_ONLY,
   'money.sources_unclassified': SHARE_ONLY,
   'money.sources_method': NONE,
+  'money.sources_committees': ['amountCents'],
+  // What the filers' own summaries give for the same gifts, where it is another amount.
+  'money.sources_as_reported': ['amountCents'],
+  'money.sources_committees_method': NONE,
+  // Why no category of the gifts from individuals is given.
+  'money.sources_few': NONE,
+  'money.sources_no_count': NONE,
+  'money.own_money': NAME_ONLY,
+  'money.own_money_none': NAME_ONLY,
+  'money.cash_on_hand': ['name', 'amountCents', 'asOf'],
   // D-1117: the gift figures, small-donor money and the outside totals, one per kind and side.
   'money.gifts_donors': ['donorCount', 'giftCount', 'through'],
   'money.gifts_average': ['averageCents', 'medianCents'],

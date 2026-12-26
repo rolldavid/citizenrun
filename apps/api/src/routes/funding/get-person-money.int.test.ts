@@ -590,6 +590,7 @@ describe('GET /v1/people/:id/money', () => {
       history: [],
       notShown: null,
       stateSummary: null,
+      cash: null,
       asFiled: false,
       stateSiteUrl: null,
       lobbying: [],

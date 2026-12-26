@@ -96,7 +96,7 @@ function partsOf(
     },
     {
       id: 'individuals',
-      label: 'From individuals',
+      label: 'Named gifts',
       value: individuals,
       lines: [],
       testID: idOf(state, 'from-individuals'),

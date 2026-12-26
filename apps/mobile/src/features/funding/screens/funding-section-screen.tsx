@@ -18,7 +18,7 @@ import {
   presentLobbyingGroup,
   presentLobbyingRowDetail,
   presentMoneyRowDetail,
-  presentMoneySources,
+  presentPeriodSources,
   presentSpendingRowDetail,
 } from '@/ui/present/present-funding';
 import type {
@@ -226,11 +226,20 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   const sources =
     period === null || period.coverageLine !== null
       ? { props: null, dropped: 0 }
-      : presentMoneySources(sentOrNull(period.sourceLines), funding, ctx, {
-          methodHref: SOURCES_METHOD_HREF,
-          receipt: period.sources,
-          testID: FUNDING_DEPTH_TEST_IDS.sources,
-        });
+      : presentPeriodSources(
+          {
+            individuals: sentOrNull(period.sourceLines),
+            withheld: sentOrNull(period.sourcesWithheld),
+            committees: sentOrNull(period.committeeSourceLines),
+          },
+          funding,
+          ctx,
+          {
+            methodHref: SOURCES_METHOD_HREF,
+            receipt: period.sources,
+            testID: FUNDING_DEPTH_TEST_IDS.sources,
+          },
+        );
   // The reports filed with the state about the person belong to the scope, not to a period.
   const lobbying = presentLobbyingGroup(money.lobbying, funding, ctx, {
     onOpenRow: (key) => {
@@ -275,6 +284,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       days: daysOf(cycle),
       defaultCycle: money.defaultCycle,
       stateSummary: money.stateSummary,
+      cash: sentOrNull(money.cash),
       asFiled: money.asFiled,
       stateSiteUrl: money.stateSiteUrl,
       focusedRowKey: landingKey ?? firstTopicRowKey,

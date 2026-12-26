@@ -132,7 +132,7 @@ export function presentSourceLine(
   url: string | null | undefined,
   t: FundingT,
   testID: string,
-  words: 'source' | 'rule' = 'source',
+  words: 'source' | 'rule' | 'cash' | 'agrees' = 'source',
 ): SourceLineProps | null {
   if (url === null || url === undefined) {
     return null;
@@ -142,12 +142,13 @@ export function presentSourceLine(
     return null;
   }
   const host = parsed.domain;
-  return {
-    text:
-      words === 'rule' ? t('funding:ui.gifts.rule', { host }) : t('funding:ui.source', { host }),
-    url,
-    testID,
-  };
+  const text = {
+    source: () => t('funding:ui.source', { host }),
+    rule: () => t('funding:ui.gifts.rule', { host }),
+    cash: () => t('funding:ui.campaign.cashSource', { host }),
+    agrees: () => t('funding:ui.agrees', { host }),
+  }[words]();
+  return { text, url, testID };
 }
 
 const COVERED_HREF = '/how-we-count#places';
