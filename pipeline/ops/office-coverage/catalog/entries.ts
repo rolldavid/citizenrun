@@ -911,6 +911,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['run'],
     note: 'A post-filing obligation, kept apart from the route.',
   }),
+  entry('finance.reports.key', 'internal', ['RunFinanceReportView#key'], {
+    owner: 'pipeline/s05-finance-reports',
+    grain: 'filing_period',
+    upstream: ['rules:finance-report-deadlines'],
+    applies: 'post_filing',
+    dimensions: ['run'],
+    note: 'Names a report within its run plan, so its calendar entry moves with its due date.',
+  }),
 
   // Results and electors
   entry('result.keys', 'internal', ['ResultView#id', 'OfficeLastResult#resultId'], {

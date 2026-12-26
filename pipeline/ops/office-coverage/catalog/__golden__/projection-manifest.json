@@ -1599,6 +1599,7 @@
     "RunPlan.financeReports[].confidence enum finance.reports",
     "RunPlan.financeReports[].dueOn string finance.reports",
     "RunPlan.financeReports[].filedWith enum finance.reports",
+    "RunPlan.financeReports[].key string finance.reports.key",
     "RunPlan.financeReports[].name string finance.reports",
     "RunPlan.financeReports[].periodEnd~ string finance.reports",
     "RunPlan.financeReports[].periodStart~ string finance.reports",
