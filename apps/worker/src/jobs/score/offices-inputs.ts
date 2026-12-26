@@ -17,6 +17,7 @@ import {
   fieldFamily,
   isElectoralOfficeType,
   localDateTimeIn,
+  officeBenchmarkScope,
   roundDiv,
   targetElection,
   toFieldMeta,
@@ -78,6 +79,7 @@ const OfficeRowSchema = z.strictObject({
   timezone: z.string().nullable(),
   jurisdiction_state: StateCode,
   electorate_kind: z.enum(['public', 'members', 'party']),
+  level: z.string(),
   state: StateCode,
   pay_annual_cents: z.number().nullable(),
   pay_kind: z.string().nullable(),
@@ -362,16 +364,14 @@ export function measuredTurnoutOf(
   return null;
 }
 
-/** The office types whose money scope is `federal` (D-949); every other office's scope is its state. */
-const FEDERAL_OFFICE_TYPES: ReadonlySet<string> = new Set(['us-house', 'us-senate']);
-
-/** The win benchmark group of an office (D-949): its money scope, its type and its state. */
+/** The win benchmark group of an office (D-949): its benchmark scope, its type and its state. */
 export function benchmarkGroupOf(office: {
   office_type_id: string;
+  level: string;
   state: string;
 }): ScoreBenchmarkGroup {
   return {
-    scope: FEDERAL_OFFICE_TYPES.has(office.office_type_id) ? 'federal' : office.state,
+    scope: officeBenchmarkScope(office),
     officeTypeId: office.office_type_id,
     state: office.state,
   };
@@ -438,7 +438,7 @@ async function readOffices(tx: Tx, afterId: string | null, limit: number): Promi
                d.field_meta -> 'population_18' as population18_meta,
                j.population as jurisdiction_population, j.timezone,
                j.state as jurisdiction_state,
-               t.electorate as electorate_kind,
+               t.electorate as electorate_kind, t.level,
                o.state::text as state,
                o.pay_annual_cents::float8 as pay_annual_cents, o.pay_kind,
                o.pay_max_annual_cents::float8 as pay_max_annual_cents,

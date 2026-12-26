@@ -43,6 +43,7 @@ function officeRow(overrides: Record<string, unknown> = {}): Record<string, unkn
     timezone: 'America/Los_Angeles',
     jurisdiction_state: 'CA',
     electorate_kind: 'public',
+    level: 'local',
     state: 'CA',
     pay_annual_cents: null,
     pay_kind: null,

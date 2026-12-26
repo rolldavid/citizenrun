@@ -456,13 +456,22 @@ describe('loadScoringBatch', () => {
 
 describe('benchmarkGroupOf', () => {
   it('the federal scope for the two federal legislative types, else the state', () => {
-    expect(benchmarkGroupOf({ office_type_id: 'us-house', state: 'ZZ' })).toEqual({
-      scope: 'federal',
-      officeTypeId: 'us-house',
-      state: 'ZZ',
-    });
-    expect(benchmarkGroupOf({ office_type_id: 'us-senate', state: 'ZZ' }).scope).toBe('federal');
-    expect(benchmarkGroupOf({ office_type_id: 'city-council', state: 'ZZ' }).scope).toBe('ZZ');
+    expect(benchmarkGroupOf({ office_type_id: 'us-house', level: 'federal', state: 'ZZ' })).toEqual(
+      {
+        scope: 'federal',
+        officeTypeId: 'us-house',
+        state: 'ZZ',
+      },
+    );
+    expect(
+      benchmarkGroupOf({ office_type_id: 'us-senate', level: 'federal', state: 'ZZ' }).scope,
+    ).toBe('federal');
+    expect(
+      benchmarkGroupOf({ office_type_id: 'us-president', level: 'federal', state: 'ZZ' }).scope,
+    ).toBe('federal');
+    expect(
+      benchmarkGroupOf({ office_type_id: 'city-council', level: 'local', state: 'ZZ' }).scope,
+    ).toBe('ZZ');
   });
 });
 

@@ -409,6 +409,13 @@ describe('winPathSentences money', () => {
         line.startsWith('Largest sources'),
       ),
     ).toBe(false);
+    // The answer's own names need no list beside them.
+    const named = JSON.parse(
+      JSON.stringify(path).replace('"code":"naics-52"', '"code":"naics-52","name":"Fixture trade"'),
+    ) as typeof path;
+    expect(winPathSentences(named, ONE_SEAT, t, LOCALE).money).toContain(
+      'Largest sources by industry or group: Fixture trade 24.0% (72.0% of itemised money classified).',
+    );
   });
 
   it('own money with loans, every outside channel on its own and cash on hand', () => {

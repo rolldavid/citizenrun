@@ -14,7 +14,12 @@ import type {
   WinPathPersonCycleRow,
   WinPathSpendingRow,
 } from '@citizenrun/db/records';
-import { FEC_CANDIDATES_URL, WIN_MONEY_HOLDERS, WIN_MONEY_INDUSTRIES } from '@citizenrun/shared';
+import {
+  FEC_CANDIDATES_URL,
+  officeBenchmarkScope,
+  WIN_MONEY_HOLDERS,
+  WIN_MONEY_INDUSTRIES,
+} from '@citizenrun/shared';
 import type {
   Level,
   OfficeWinLine,
@@ -40,6 +45,7 @@ import { loadMoneyChanges } from '../funding/changes.ts';
 import { loadDisputedPeriods, withShownFigures } from '../funding/disputed.ts';
 import type { DisputedPeriods } from '../funding/disputed.ts';
 import { coverageOf, httpsOrNull, periodSourceUrl } from '../funding/figures.ts';
+import { officeMoneyScopes } from '../funding/office-scope.ts';
 import { applyRaceRule } from '../funding/race.ts';
 import { resolveRecordContext } from '../records/context.ts';
 
@@ -62,6 +68,8 @@ export type WinPathMoneyInput = {
   state: string;
   officeTypeId: string;
   level: Level;
+  /** The scope the office's money is read in (officeMoneyScopes). */
+  moneyScope: string;
   holdersUpNext: readonly HolderUpNextRef[];
   publicPage: boolean;
   now: Date;
@@ -73,6 +81,7 @@ export type WinLineMoneyInput = {
     officeId: string;
     state: string;
     officeTypeId: string;
+    level: Level;
     holder: HolderUpNextRef | null;
   }[];
   publicPage: boolean;
@@ -97,8 +106,6 @@ export type BuildWinLineMoney = (
 ) => Promise<Map<string, OfficeWinLine['money']>>;
 
 const FEDERAL = 'federal';
-/** The office types whose money is in the federal scope; every other office reads its state's. */
-const FEDERAL_OFFICE_TYPES: ReadonlySet<string> = new Set(['us-house', 'us-senate']);
 /** The type breakdown's party kind; a state scope's one entry uses it too. */
 const PARTY_KIND = 'party';
 
@@ -112,15 +119,14 @@ const NOT_SHOWN: WinMoneyPart = {
   checkUrl: null,
 };
 
-/** The money scope of an office: `federal` for the two federal legislative types, else its state. */
-export function moneyScopeOfOffice(office: { officeTypeId: string; state: string }): string {
-  return FEDERAL_OFFICE_TYPES.has(office.officeTypeId) ? FEDERAL : office.state;
-}
-
 /** The benchmark group of an office (PIPE-money-win-benchmarks), read state first, then national. */
-function benchmarkGroupOf(office: { officeTypeId: string; state: string }): WinBenchmarkGroup {
+function benchmarkGroupOf(office: {
+  officeTypeId: string;
+  level: Level;
+  state: string;
+}): WinBenchmarkGroup {
   return {
-    scope: moneyScopeOfOffice(office),
+    scope: officeBenchmarkScope(office),
     officeTypeId: office.officeTypeId,
     state: office.state,
   };
@@ -213,7 +219,14 @@ export function industriesOf(rows: readonly WinIndustryRow[]): WinMoneyKinds['in
     .flatMap((line): IndustryEntry[] => {
       const kind = industryKindOf(line.kind);
       return kind !== null && isCents(line.cents) && line.cents <= base
-        ? [{ code: line.code, kind, shareBp: shareBp(line.cents, base) }]
+        ? [
+            {
+              code: line.code,
+              kind,
+              ...(line.name === null ? {} : { name: line.name }),
+              shareBp: shareBp(line.cents, base),
+            },
+          ]
         : [];
     })
     .sort((a, b) => b.shareBp - a.shareBp || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
@@ -355,7 +368,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
   const { db } = deps;
   // A public page is built exactly as the logged-out read: money depends on no viewer (D-949).
   const ctx = await resolveRecordContext(deps, input.now);
-  const scope = moneyScopeOfOffice(input);
+  const scope = input.moneyScope;
   const visibility = visibilityOf(ctx, scope);
   if (visibility === 'off') {
     return NOT_SHOWN;
@@ -470,8 +483,13 @@ export const buildWinLineMoney: BuildWinLineMoney = async (deps, input) => {
     return items;
   }
   const ctx = await resolveRecordContext(deps, input.now);
+  const scopes = await officeMoneyScopes(
+    db,
+    ctx,
+    offices.map(({ officeId, level, state }) => ({ id: officeId, level, state })),
+  );
   const shown = offices.flatMap((office) => {
-    const scope = moneyScopeOfOffice(office);
+    const scope = scopes.get(office.officeId) ?? office.state;
     const visibility = visibilityOf(ctx, scope);
     if (visibility === 'off') {
       return [];

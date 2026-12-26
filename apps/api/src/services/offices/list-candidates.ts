@@ -20,6 +20,7 @@ import { officeRowPositions } from '../people/positions.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
+import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
@@ -284,9 +285,12 @@ export async function listOfficeCandidates(
     people.then(({ context, listed, standings }) =>
       loadTrackRecords(deps.db, context, { people: listed, standings }),
     ),
-    // A federal office's pointer reads the federal scope, any other office's its state's scope.
-    recordCtx.then((context) =>
-      officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
+    recordCtx.then(async (context) =>
+      officeFundingPointer(deps.db, context, {
+        id: office.id,
+        moneyScope: await officeMoneyScopeOf(deps.db, context, office),
+        today,
+      }),
     ),
     // Every person on the page gets positions, in one batch.
     people.then(({ listed, sections }) =>

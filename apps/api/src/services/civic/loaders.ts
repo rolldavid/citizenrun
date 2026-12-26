@@ -767,7 +767,11 @@ export async function loadOfficeSummaryEntries(
 
 /** The money and record items of a page of win lines: one call of each builder (D-948); none without the dependencies. */
 async function winLineItems(
-  built: ReadonlyArray<{ row: OfficeSummaryRow; holder: HolderUpNextRef | null }>,
+  built: ReadonlyArray<{
+    row: OfficeSummaryRow;
+    summary: Pick<OfficeSummary, 'level'>;
+    holder: HolderUpNextRef | null;
+  }>,
   input: OfficeSummaryReadInput,
 ): Promise<{
   money: ReadonlyMap<string, OfficeWinLine['money']>;
@@ -780,10 +784,11 @@ async function winLineItems(
   const publicPage = input.publicPage ?? false;
   // The viewer's issues come with the summary statement (step 8c); a public page has no viewer.
   const viewerIssueIds = publicPage ? [] : (built[0]?.row.viewerIssueIds ?? []);
-  const offices = built.map(({ row, holder }) => ({
+  const offices = built.map(({ row, summary, holder }) => ({
     officeId: row.id,
     state: row.state,
     officeTypeId: row.officeTypeId,
+    level: summary.level,
     holder,
   }));
   const [money, record] = await Promise.all([

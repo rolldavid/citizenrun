@@ -196,6 +196,7 @@ async function answersOf(p: Funded): Promise<Record<string, unknown>> {
     state: 'ZZ',
     officeTypeId: 'us-house',
     level: 'federal' as const,
+    moneyScope: 'federal',
     publicPage: false,
     now,
   };
@@ -477,6 +478,7 @@ describe("what a list says of a person's money", () => {
       state: 'ZZ',
       officeTypeId: 'us-house',
       level: 'federal',
+      moneyScope: 'federal',
       publicPage: false,
       now,
       holdersUpNext: [{ personId, slug, name: 'Fixture', cashOnHandCents: null, cashAsOf: null }],

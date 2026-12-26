@@ -22093,6 +22093,9 @@
                         "interest_group"
                       ]
                     },
+                    "name": {
+                      "type": "string"
+                    },
                     "shareBp": {
                       "type": "integer"
                     }

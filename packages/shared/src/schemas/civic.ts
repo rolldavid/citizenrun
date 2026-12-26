@@ -1108,6 +1108,8 @@ export const WinMoneyKindsSchema = z
           z.object({
             code: z.string(),
             kind: z.enum(['industry', 'interest_group']),
+            /** The category's name; absent where the scheme no longer holds the code. */
+            name: z.string().optional(),
             shareBp: z.number().int(),
           }),
         ),
@@ -1125,7 +1127,7 @@ export const WinMoneyHolderSchema = z
   .object({
     personId: z.uuid(),
     name: z.string(),
-    /** 'federal' or a state code. */
+    /** 'federal', a state code or a local scope of a state. */
     scope: z.string(),
     cycle: z.number().int(),
     through: nullableDate,

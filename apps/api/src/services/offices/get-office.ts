@@ -63,6 +63,7 @@ import {
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
+import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -565,6 +566,10 @@ export async function loadOfficeDetail(
   const officeId = office.id;
   // The record context is resolved once for the request; both pointers read it.
   const recordCtx = resolveRecordContext(deps, now);
+  // The scope of the office's money is worked out once: the win path, the race and the pointers read it.
+  const moneyScopeRead = recordCtx.then((context) =>
+    officeMoneyScopeOf(db, context, { id: officeId, level: summary.level, state: summary.state }),
+  );
   const people = Promise.all([
     readOfficeholders(db, { officeId, viewerId, now, ctx }),
     readCandidates(db, { officeId, today, viewerId, now, ctx }),
@@ -572,28 +577,31 @@ export async function loadOfficeDetail(
   const viewerIssuesRead = readViewerIssues(db, viewerId);
   const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
-  const winParts = Promise.all([people, viewerIssuesRead]).then(([[holderList], issues]) => {
-    const holders = winHoldersUpNext(holderList.officeholders, summary);
-    return Promise.all([
-      buildWinPathMoney(deps, {
-        officeId,
-        state: summary.state,
-        officeTypeId: summary.officeTypeId,
-        level: summary.level,
-        holdersUpNext: holders,
-        publicPage,
-        now,
-      }),
-      buildWinPathRecord(deps, {
-        officeId,
-        officeTypeId: summary.officeTypeId,
-        holdersUpNext: holders,
-        viewerIssueIds: winIssueIds(summary, issues),
-        publicPage,
-        now,
-      }),
-    ]);
-  });
+  const winParts = Promise.all([people, viewerIssuesRead, moneyScopeRead]).then(
+    ([[holderList], issues, moneyScope]) => {
+      const holders = winHoldersUpNext(holderList.officeholders, summary);
+      return Promise.all([
+        buildWinPathMoney(deps, {
+          officeId,
+          state: summary.state,
+          officeTypeId: summary.officeTypeId,
+          level: summary.level,
+          moneyScope,
+          holdersUpNext: holders,
+          publicPage,
+          now,
+        }),
+        buildWinPathRecord(deps, {
+          officeId,
+          officeTypeId: summary.officeTypeId,
+          holdersUpNext: holders,
+          viewerIssueIds: winIssueIds(summary, issues),
+          publicPage,
+          now,
+        }),
+      ]);
+    },
+  );
   // The Record sections of every person listed, read once for the pointers, the positions and the
   // track records.
   const listedRead = Promise.all([people, recordCtx]).then(
@@ -661,8 +669,8 @@ export async function loadOfficeDetail(
       loadTrackRecords(db, context, { people: listed, standings }),
     ),
     // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
-    recordCtx.then((context) =>
-      officeRaceOutside(db, context, { office: { ...summary, id: officeId }, today }),
+    Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
+      officeRaceOutside(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
@@ -675,9 +683,8 @@ export async function loadOfficeDetail(
     }),
     countDeclaredRunners(db, { officeId, viewerId, now }),
     loadElectorContests(db, { ids: [officeId], now, ctx }),
-    // A federal office's pointer reads the federal scope, any other office's its state's scope.
-    recordCtx.then((context) =>
-      officeFundingPointer(db, context, { id: officeId, level: office.level, today }),
+    Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
+      officeFundingPointer(db, context, { id: officeId, moneyScope, today }),
     ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     loadContactPoints(db, summary),
