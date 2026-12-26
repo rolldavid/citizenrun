@@ -2,6 +2,7 @@ import { FieldMetaRowSchema } from '../bundle/common.ts';
 import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily, FreshnessTable } from '../freshness/targets.ts';
 import type { FieldMeta } from './common.ts';
+import { sendableAddress } from './source-address.ts';
 
 // The one mapper from a stored field_meta entry to the wire FieldMeta (D-439): no other code
 // reads the jsonb keys. `asOf` and `stale` are computed at read time and never stored (D-945).
@@ -48,28 +49,32 @@ export function freshnessOf(
   };
 }
 
-/** FieldMeta from one stored field_meta entry; null when it does not parse as FieldMetaRow. */
+/**
+ * FieldMeta from one stored field_meta entry; null when it does not parse as FieldMetaRow. An address
+ * that holds personal data is not sent, and a value left without one is not sure (D-439, D-1140).
+ */
 export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | null {
   const parsed = FieldMetaRowSchema.safeParse(row);
   if (!parsed.success) {
     return null;
   }
   const stored = parsed.data;
+  const sourceUrl = sendableAddress(stored.source_url);
   // population_source and population_year are not sent (D-439); a conflict's quote is not sent (D-944).
   return {
-    sourceUrl: stored.source_url,
+    sourceUrl,
     quote: stored.quote,
-    confidence: stored.confidence,
+    confidence: sourceUrl === null ? 'low' : stored.confidence,
     checkedAt: stored.checked_at,
     ruleCitation: stored.rule_citation ?? null, // an absent optional key is a citation not stated
     ...freshnessOf(stored.checked_at, opts),
-    secondSourceUrl: stored.second_source_url ?? null,
+    secondSourceUrl: sendableAddress(stored.second_source_url ?? null),
     conflict:
       stored.conflict === undefined || stored.conflict.length === 0
         ? null
         : stored.conflict.map((item) => ({
             value: item.value,
-            sourceUrl: item.source_url,
+            sourceUrl: sendableAddress(item.source_url),
             checkedAt: item.checked_at,
           })),
     // The rule and the number of its inputs; the key is absent when the stored row has no mark (D-942 O-A).

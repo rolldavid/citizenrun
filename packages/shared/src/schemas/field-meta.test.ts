@@ -56,6 +56,46 @@ describe('toFieldMeta', () => {
     expect(FieldMetaSchema.parse(toFieldMeta(ROW, PAGES))).toEqual(META);
   });
 
+  it('the address of a source goes out only where it holds no personal data, escaped or not', () => {
+    const page = 'https://example.test/fixture-page';
+    const withheld = [
+      `${page}?by=jane@fixture.example`,
+      `${page}?by=jane%40fixture.example`,
+      `${page}?by=jane%2540fixture.example`,
+      `${page}?by=jane%252540fixture.example`,
+      `${page}?call=(555)%20555-0100`,
+      `${page}?at=12+Fixture+Lane`,
+    ];
+    for (const address of withheld) {
+      const meta = toFieldMeta(
+        {
+          ...ROW,
+          source_url: address,
+          second_source_url: address,
+          conflict: [{ value: 'b', source_url: address, quote: 'b', checked_at: ROW.checked_at }],
+        },
+        PAGES,
+      );
+      // A value with no address to show is not sure on the wire (D-439).
+      expect(FieldMetaSchema.parse(meta), address).toMatchObject({
+        sourceUrl: null,
+        confidence: 'low',
+        secondSourceUrl: null,
+        conflict: [{ value: 'b', sourceUrl: null }],
+      });
+    }
+    for (const address of [
+      `${page}?a=1%202&b=50%25`,
+      `${page}/%E2%80%93/%zz`,
+      `${page}/@council`,
+    ]) {
+      expect(toFieldMeta({ ...ROW, source_url: address }, PAGES)).toMatchObject({
+        sourceUrl: address,
+        confidence: 'high',
+      });
+    }
+  });
+
   it('an offset instant does not parse', () => {
     const offset = { ...ROW, checked_at: '2027-03-05T17:00:00+00:00' };
     expect(toFieldMeta(offset, PAGES)).toBeNull();
