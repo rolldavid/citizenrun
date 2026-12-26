@@ -52,8 +52,10 @@ const ROW_WIDE: ViewStyle = {
 
 /** One half; `room` is its least width, and null where the halves stand one under another. */
 function Half({ half, room }: { half: TrackRecordHalf; room: number | null }): JSX.Element {
+  // One element for a phone's screen reader. Two halves side by side are otherwise read across: both
+  // labels, then both figures.
   return (
-    <View style={room === null ? null : [HALF, { minWidth: room }]}>
+    <View style={room === null ? null : [HALF, { minWidth: room }]} accessible={true}>
       <Text role="caption" tone="secondary">
         {half.label}
       </Text>

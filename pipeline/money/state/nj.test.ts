@@ -634,6 +634,14 @@ describe('nj-elec adapter end-to-end on synthetic fixtures', () => {
       ),
     ).rejects.toThrow(NjFieldsChanged);
 
+    await expect(
+      collect(
+        makeNjElecAdapter({ sources: () => Promise.resolve([clearedSource()]) }).filers(
+          runCtx(makeFetcher(defaultHandler(Buffer.alloc(0)))),
+        ),
+      ),
+    ).rejects.toThrow(NjFieldsChanged);
+
     const errFetcher = makeFetcher(() => ({ kind: 'error', status: null, reason: 'timeout' }));
     await expect(
       collect(

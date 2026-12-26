@@ -185,4 +185,13 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0', url: 'https://opendataworks.org/' },
   { name: 'U.S. Department of Housing and Urban Development', url: 'https://services.arcgis.com/' },
   { name: 'Institute of Museum and Library Services', url: 'https://www.imls.gov/' },
+  { name: 'Federal Voting Assistance Program, U.S. Department of Defense', url: 'https://www.fvap.gov/' },
+  { name: 'Texas Comptroller of Public Accounts', url: 'https://data.texas.gov/' },
+  { name: 'Washington State Auditor\'s Office', url: 'https://portal.sao.wa.gov/' },
+  { name: 'New York State Division of Homeland Security and Emergency Services', url: 'https://data.ny.gov/' },
+  { name: 'Missouri Division of Fire Safety', url: 'https://data.mo.gov/' },
+  { name: 'New Jersey Department of Community Affairs', url: 'https://data.nj.gov/' },
+  { name: 'State of Vermont', url: 'https://data.vermont.gov/' },
+  { name: 'Maine Secretary of State', url: 'https://www.maine.gov/' },
+  { name: 'Michigan Department of State, Bureau of Elections', url: 'https://mi-boe.entellitrak.com/' },
 ] as const;

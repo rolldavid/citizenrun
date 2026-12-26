@@ -246,3 +246,72 @@ describe('SettingsLayout', () => {
     expect(screen.getByTestId(DIALOG)).toBeTruthy();
   });
 });
+
+describe('a window that changes its width', () => {
+  const TURNS = [
+    [PHONE, TABLET, PHONE, WIDE],
+    [WIDE, PHONE, NARROW, TABLET],
+  ] as const;
+
+  function typeName(): HTMLInputElement {
+    const field = screen.getByTestId<HTMLInputElement>('settings.profile-name');
+    fireEvent.change(field, { target: { value: 'Typed by the person' } });
+    field.focus();
+    return field;
+  }
+
+  it('keeps a page with what was typed in it, and the focus in the field', () => {
+    for (const [first, ...rest] of TURNS) {
+      draw(profile, first);
+      const field = typeName();
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(screen.getByTestId('settings.profile-name'), String(width)).toBe(field);
+        expect(field.value).toBe('Typed by the person');
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
+
+  it('keeps the picks of the issues page', () => {
+    for (const [first, ...rest] of TURNS) {
+      draw(<SettingsIssuesScreenView vm={issuesFixtures.settingsIssuesFive} />, first);
+      const grid = screen.getByTestId('onboarding.issue');
+      const [chip] = within(grid).getAllByRole('checkbox');
+      const before = chip?.getAttribute('aria-checked');
+      act(() => {
+        chip?.click();
+      });
+      const after = chip?.getAttribute('aria-checked');
+      expect(after).not.toBe(before);
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(screen.getByTestId('onboarding.issue'), String(width)).toBe(grid);
+        expect(chip?.getAttribute('aria-checked')).toBe(after);
+      }
+    }
+  });
+
+  it('at the address of the list, keeps the first page while it holds a change', () => {
+    setRoute('/settings');
+    draw(<SettingsScreen />, TABLET);
+    const field = typeName();
+    setViewport(...PHONE);
+    expect(screen.getByTestId('settings.profile-name')).toBe(field);
+    expect(field.value).toBe('Typed by the person');
+    setViewport(...TABLET);
+    expect(screen.getByTestId('settings.profile-name')).toBe(field);
+
+    // Back goes to the list, as it does from the page's own address.
+    setViewport(...PHONE);
+    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    expect(screen.queryByTestId('settings.profile')).toBeNull();
+    expect(screen.getByTestId('settings.row-about')).toBeTruthy();
+
+    // A page with nothing typed gives its place to the list at once.
+    draw(<SettingsScreen />, TABLET);
+    setViewport(...PHONE);
+    expect(screen.queryByTestId('settings.profile')).toBeNull();
+    expect(screen.getByTestId('settings.row-about')).toBeTruthy();
+  });
+});

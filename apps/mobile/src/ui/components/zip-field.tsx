@@ -31,6 +31,9 @@ export type ZipFieldProps = {
   error?: string | null;
   /** Default 'page'. 'hero': the field stands on a gradient, where its ring and its error are drawn in the hero's colors. */
   ground?: 'page' | 'hero';
+  /** The field takes the focus as it is drawn. */
+  autoFocus?: boolean;
+  onFocusChange?: (focused: boolean) => void;
   testID: string;
 };
 
@@ -68,6 +71,8 @@ export function ZipField({
   busy = false,
   error = null,
   ground = 'page',
+  autoFocus = false,
+  onFocusChange,
   testID,
 }: ZipFieldProps): JSX.Element {
   const theme = useTheme();
@@ -128,6 +133,7 @@ export function ZipField({
         <Icon name="pin" size="medium" tone="secondary" />
         <TextInput
           ref={input}
+          autoFocus={autoFocus}
           style={[text, INPUT]}
           value={value}
           onChangeText={onChangeText}
@@ -146,9 +152,11 @@ export function ZipField({
           onSubmitEditing={busy ? undefined : submitFromField}
           onFocus={() => {
             setFocused(true);
+            onFocusChange?.(true);
           }}
           onBlur={() => {
             setFocused(false);
+            onFocusChange?.(false);
           }}
           testID={testID}
         />

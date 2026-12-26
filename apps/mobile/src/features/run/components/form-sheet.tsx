@@ -11,7 +11,7 @@ import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { size, space } from '@/ui/tokens';
 
 import {
@@ -35,6 +35,8 @@ type Held = {
   remember: boolean;
   /** Whether the remembered details have been read into the fields. */
   readRemembered: boolean;
+  /** Whether the sheet opened in a wide window. */
+  openedWide: boolean;
 };
 type OutputAction = 'preview' | 'share' | 'print' | 'download';
 
@@ -71,8 +73,8 @@ const OUTCOME_ROOM = size.listRowMin * 3;
  */
 export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
   const { fill } = data;
-  const { breakpoint } = useBreakpoint();
-  const scroller = useSheetScroll(OUTCOME_ROOM);
+  const isSheet = useKeptForm(fill !== null);
+  const scroller = useSheetScroll(fill !== null, OUTCOME_ROOM);
   // The form the sheet shows stays while the sheet closes over it; what was typed does not.
   const [shown, setShown] = useState<RunPlanFill | null>(fill);
   const [held, setHeld] = useState<Held | null>(null);
@@ -91,6 +93,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
       text: formInitialValues({ fields, data, remembered: fill.remembered }, t, ctx),
       remember: fill.remembered !== null,
       readRemembered: fill.remembered !== null,
+      openedWide: !isSheet,
     });
   } else if (fill.remembered !== null && !held.readRemembered) {
     // The device's remembered details arrived after the sheet opened: they fill the name and the
@@ -116,11 +119,12 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
 
   const text = held?.text ?? null;
 
-  // A wide window's sheet has no handle, so its first field takes the focus once the sheet stands.
+  // A sheet that opened in a wide window has no handle, so its first field takes the focus once the
+  // sheet stands; one that is open as the window grows leaves the focus where it is.
   // It asks for it here and not as it mounts, so the sheet has first noted what opened it, and
   // gives the focus back there when it closes.
   const firstField = useRef<TextInputInstance>(null);
-  const startsInField = fill !== null && text !== null && breakpoint !== 'compact';
+  const startsInField = fill !== null && held?.openedWide === true;
   useEffect(() => {
     if (startsInField) {
       firstField.current?.focus();
@@ -237,7 +241,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
       testID="run.fill-sheet"
     >
       {view === null ? null : (
-        <View style={breakpoint === 'compact' ? FILLS : null}>
+        <View style={isSheet ? FILLS : null}>
           <ScrollView
             style={scroller}
             contentContainerStyle={SHEET_SCROLL_CONTENT}

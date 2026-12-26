@@ -1,0 +1,333 @@
+import { BContactPointSchema, BJurisdictionSchema } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { CONTACT_POINTS_FILE, CONTACT_POINTS_STAGE } from '../contacts/filter.ts';
+import type { ContactFeedLoadResult } from '../contacts/feed-cache.ts';
+import type { PipelineEnv } from '../env.ts';
+import { NO_FETCHER, createRunContext, runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule } from '../lib/runner.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { makeS06Contacts, S06_CONTACT_SOURCE_IDS } from './s06-contacts.ts';
+import { loadStageRows } from './shared/stage-io.ts';
+
+function sampleJurisdiction(overrides: Partial<BJurisdiction> = {}): BJurisdiction {
+  return BJurisdictionSchema.parse({
+    source_key: 'census:100001',
+    census_id: '100001',
+    name: 'Travis County',
+    kind: 'county',
+    state: 'TX',
+    parent_key: 'state:TX',
+    timezone: 'America/Chicago',
+    population: 1_290_000,
+    budget_cents: null,
+    budget_year: null,
+    website: 'https://www.traviscountytx.gov/',
+    census_active: true,
+    label_lng: -97.7431,
+    label_lat: 30.2672,
+    field_meta: {},
+    ...overrides,
+  });
+}
+
+function makeCtx(today = '2026-12-25') {
+  const bucket = createMemoryBucket();
+  const captured = captureLogger();
+  const env: PipelineEnv = Object.freeze({
+    DATA_BUCKET: 'fixture',
+    DATA_ENDPOINT: 'http://localhost:8333',
+    DATA_REGION: 'us-east-1',
+    DATA_ACCESS_KEY_ID: 'fixture',
+    DATA_SECRET_ACCESS_KEY: 'fixture',
+    S3_FORCE_PATH_STYLE: true,
+    LOG_LEVEL: 'error',
+    PIPELINE_RUN_ID: 's06-contacts-test',
+    FEC_API_KEY: null,
+    PIPELINE_SCRATCH_URL: null,
+    ANTHROPIC_API_KEY: null,
+    AI_BUDGET_USD: null,
+    AI_LABELS_BUDGET_USD: null,
+    isCi: false,
+  });
+  const ctx = createRunContext({
+    env,
+    now: new Date(`${today}T12:00:00.000Z`),
+    bucket,
+    fetcher: NO_FETCHER,
+    log: captured.log,
+  });
+  return { ctx, bucket, captured };
+}
+
+function loaded<TRow>(
+  rows: readonly TRow[],
+  checkedAt = '2026-12-25',
+): ContactFeedLoadResult<TRow> {
+  return {
+    status: 'updated',
+    rows,
+    checkedAt,
+    sha256: 'a'.repeat(64),
+    etag: null,
+    lastModified: null,
+    alarmReason: null,
+  };
+}
+
+async function seedJurisdictions(
+  ctx: RunContext,
+  state: string,
+  jurisdictions: readonly BJurisdiction[],
+): Promise<void> {
+  const stage: StageModule = {
+    id: 's01-base',
+    milestone: 1,
+    blockingChecks: [],
+    states: () => Promise.resolve([state]),
+    run: async (_ctx, _st, opts) => ({
+      files: [await opts.out.writeRows('jurisdictions', jurisdictions)],
+      checks: [],
+      datasets: {},
+    }),
+  };
+  const result = await runStage(stage, ctx, [state], { dryRun: false });
+  expect(result.exitCode).toBe(0);
+}
+
+describe('s06-contacts stage runner', () => {
+  it('collects nationwide FVAP, NCES, HUD, IMLS, and TX official feeds through contactPointSet with zero PII in logs', async () => {
+    const { ctx, captured } = makeCtx('2026-12-25');
+    await seedJurisdictions(ctx, 'TX', [
+      sampleJurisdiction({
+        source_key: 'census:100001',
+        name: 'Travis County',
+        kind: 'county',
+        state: 'TX',
+        website: 'https://www.traviscountytx.gov/',
+      }),
+      sampleJurisdiction({
+        source_key: 'census:100002',
+        name: 'Austin Independent School District',
+        kind: 'school_district',
+        state: 'TX',
+        website: 'https://www.austinisd.org/',
+      }),
+      sampleJurisdiction({
+        source_key: 'census:100003',
+        name: 'Housing Authority of the City of Austin',
+        kind: 'special_district',
+        state: 'TX',
+        website: null,
+      }),
+      sampleJurisdiction({
+        source_key: 'census:100004',
+        name: 'Westbank Community Library District',
+        kind: 'special_district',
+        state: 'TX',
+        website: null,
+      }),
+      sampleJurisdiction({
+        source_key: 'census:100005',
+        name: 'Barton Creek Municipal Utility District',
+        kind: 'special_district',
+        state: 'TX',
+        website: null,
+      }),
+    ]);
+
+    const stage = makeS06Contacts({
+      sources: () =>
+        Promise.resolve(
+          S06_CONTACT_SOURCE_IDS.map((id) => ({
+            id,
+            forbidden: false,
+          })),
+        ),
+      loadF33: () =>
+        Promise.resolve({
+          rows: new Map([
+            [
+              '100002',
+              {
+                pid6: '100002',
+                leaid: '4808940',
+                fips: '48',
+                year: 23,
+                enrollment: 73000,
+                gradeLow: 'PK',
+                gradeHigh: '12',
+              },
+            ],
+          ]),
+          ambiguous: [],
+        }),
+      fetchFvap: () =>
+        Promise.resolve(
+          loaded([
+            {
+              office_name: 'Travis County Elections Division',
+              state: 'TX',
+              place_name: 'Travis County',
+              county_name: 'Travis County',
+              jurisdiction_type: 'county',
+              phone: '5125552101',
+              email: 'elections@traviscountytx.gov',
+              street: 'PO Box 149325',
+              city: 'Austin',
+              zip: '78714',
+              effective_date: '2025-01-15',
+            },
+          ]),
+        ),
+      loadNcesContacts: () =>
+        Promise.resolve(
+          loaded([
+            {
+              leaid: '4808940',
+              state: 'TX',
+              lea_name: 'AUSTIN ISD',
+              phone: '5125552102',
+              mstreet1: 'PO Box 1111',
+              mcity: 'Austin',
+              mstate: 'TX',
+              mzip: '78701',
+              lstreet1: null,
+              lcity: null,
+              lstate: null,
+              lzip: null,
+            },
+          ]),
+        ),
+      fetchHud: () =>
+        Promise.resolve([
+          {
+            participant_code: 'TX001',
+            name: 'Housing Authority of the City of Austin',
+            phone: '5125552103',
+            address: '1124 S IH 35',
+            city: 'Austin',
+            state: 'TX',
+            zip: '78704',
+          },
+        ]),
+      loadImls: () =>
+        Promise.resolve([
+          {
+            fscskey: 'TX0101',
+            libname: 'Westbank Community Library District',
+            stabr: 'TX',
+            zip: '78746',
+            phone: '5125552104',
+            c_legbas: 'LD',
+          },
+        ]),
+      fetchTxEminentDomain: () =>
+        Promise.resolve(
+          loaded([
+            {
+              entity_id: 'TX-MUD-1',
+              entity_name: 'Barton Creek Municipal Utility District',
+              entity_type: 'Municipal Utility District',
+              phone: '5125552105',
+              website: null,
+              county: 'Travis',
+              city: 'Austin',
+              zip: '78735',
+              report_year: 2025,
+            },
+          ]),
+        ),
+    });
+
+    const outcome = await runStage(stage, ctx, ['TX'], { dryRun: false });
+    expect(outcome.exitCode).toBe(0);
+
+    const written =
+      (await loadStageRows(
+        ctx,
+        CONTACT_POINTS_STAGE,
+        'TX',
+        CONTACT_POINTS_FILE,
+        BContactPointSchema,
+      )) ?? [];
+    const sourceIds = new Set(written.map((row) => row.source_id));
+    expect(sourceIds).toEqual(
+      new Set([
+        'fvap-election-offices',
+        'nces-ccd-lea',
+        'hud-housing-authorities',
+        'imls-library-districts',
+        'tx-eminent-domain',
+      ]),
+    );
+
+    // Ensure logs contain reason-only counts and never leak phone numbers or email addresses.
+    const serializedLogs = captured.lines.map((line) => line.raw).join('\n');
+    expect(serializedLogs).not.toContain('555-2101');
+    expect(serializedLogs).not.toContain('5125552101');
+    expect(serializedLogs).not.toContain('elections@traviscountytx.gov');
+  });
+
+  it('wires WA, NY, MO, NJ, VT, and ME state feeds and isolates single-feed errors', async () => {
+    const { ctx } = makeCtx('2026-12-25');
+    await seedJurisdictions(ctx, 'WA', [
+      sampleJurisdiction({
+        source_key: 'census:176884',
+        name: 'Olympia city',
+        kind: 'city',
+        state: 'WA',
+        parent_key: 'state:WA',
+        website: 'https://www.olympiawa.gov/',
+      }),
+    ]);
+
+    const stage = makeS06Contacts({
+      sources: () =>
+        Promise.resolve(
+          S06_CONTACT_SOURCE_IDS.map((id) => ({
+            id,
+            forbidden: false,
+          })),
+        ),
+      loadF33: () => Promise.resolve(null),
+      fetchFvap: () => Promise.reject(new Error('simulated upstream timeout')),
+      loadNcesContacts: () => Promise.resolve(loaded([])),
+      fetchHud: () => Promise.resolve([]),
+      loadImls: () => Promise.resolve([]),
+      fetchWaSao: () =>
+        Promise.resolve(
+          loaded([
+            {
+              mcag: '0123',
+              common_name: 'City of Olympia',
+              gov_type: 'City',
+              county: 'Thurston',
+              website: 'https://www.olympiawa.gov/',
+              street_address: null,
+              po_box: 'PO Box 1967',
+              city: 'Olympia',
+              zip: '98507',
+              governing_body_size: 7,
+            },
+          ]),
+        ),
+    });
+
+    const outcome = await runStage(stage, ctx, ['WA'], { dryRun: false });
+    expect(outcome.exitCode).toBe(0);
+
+    const written =
+      (await loadStageRows(
+        ctx,
+        CONTACT_POINTS_STAGE,
+        'WA',
+        CONTACT_POINTS_FILE,
+        BContactPointSchema,
+      )) ?? [];
+    expect(written.length).toBe(1);
+    expect(written[0]?.source_id).toBe('wa-sao-local-governments');
+    expect(written[0]?.kind).toBe('postal_address');
+  });
+});

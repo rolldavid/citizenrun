@@ -413,7 +413,7 @@ export async function fetchSenateTieBreaker(
   return { kind: 'ok', tieBreaker };
 }
 
-/** The tie-breakers of several roll calls, or `refused` at the first refusal. */
+/** The tie-breakers of several roll calls, or `refused` at the first refusal (keeping prior answers). */
 export type SenateTieBreakersRead =
   | {
       readonly status: 'ok';
@@ -421,11 +421,18 @@ export type SenateTieBreakersRead =
       /** Roll calls whose file did not answer, or failed to parse. */
       readonly unavailable: number;
     }
-  | { readonly status: 'refused' };
+  | {
+      readonly status: 'refused';
+      /** Answers already read before the refusal. */
+      readonly tieBreakers?: readonly SenateTieBreaker[];
+      /** Roll calls before the refusal whose file did not answer, or failed to parse. */
+      readonly unavailable?: number;
+    };
 
 /**
- * The tie-breakers of `keys` (Senate roll-call keys), one request each in key order. The first
- * refusal stops the host for the run and the read is `refused` (PIPE-records-congress).
+ * The tie-breakers of `keys` (Senate roll-call keys), one request each in the given order. The
+ * first refusal stops the host for the run and returns `refused` along with every answer already
+ * read before it.
  */
 export async function readSenateTieBreakers(
   ctx: RunContext,
@@ -433,7 +440,7 @@ export async function readSenateTieBreakers(
 ): Promise<SenateTieBreakersRead> {
   const tieBreakers: SenateTieBreaker[] = [];
   let unavailable = 0;
-  for (const key of [...new Set(keys)].sort()) {
+  for (const key of new Set(keys)) {
     let got: SenateTieBreakerFetch;
     try {
       got = await fetchSenateTieBreaker(ctx, key);
@@ -443,7 +450,7 @@ export async function readSenateTieBreakers(
       continue;
     }
     if (got.kind === 'refused') {
-      return { status: 'refused' };
+      return { status: 'refused', tieBreakers, unavailable };
     }
     if (got.kind === 'unavailable') {
       unavailable += 1;

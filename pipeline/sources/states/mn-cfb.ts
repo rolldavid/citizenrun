@@ -771,7 +771,7 @@ export async function readMnCsv(
     }
     onRecord(record);
   }
-  return null;
+  return width < 0 ? onHeader([]) : null;
 }
 
 function refusal(result: Exclude<StreamResult, { kind: 'streamed' }>): Error {

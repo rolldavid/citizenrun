@@ -1,4 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
+import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -16,6 +19,19 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('an interface icon loads no asset');
   },
 }));
+
+const views = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactNative>();
+  return {
+    ...actual,
+    View: (props: ReactNative.ViewProps): ReactElement => {
+      views.props.push({ ...props });
+      return createElement(actual.View, props);
+    },
+  };
+});
 
 const ALL: Readonly<Record<string, TrackRecordProps>> = STATES;
 
@@ -54,6 +70,18 @@ describe('TrackRecord', () => {
     const none = draw(STATES.notKnown).textContent;
     expect(none.match(/not known yet/gu)).toHaveLength(2);
     expect(none).not.toMatch(/\d/u);
+  });
+
+  it('each half is one element for a phone, read as its label and then its figure', () => {
+    for (const props of [STATES.row, STATES.card, STATES.notKnown]) {
+      views.props = [];
+      const root = draw(props);
+      expect(views.props.filter((view) => view['accessible'] === true)).toHaveLength(2);
+      for (const half of [props.votes, props.money]) {
+        const figure = half.figure ?? 'not known yet';
+        expect(root.textContent).toContain(`${half.label} ${figure}`);
+      }
+    }
   });
 
   it('gives each figure the room it needs, so a long one takes a row of its own', () => {

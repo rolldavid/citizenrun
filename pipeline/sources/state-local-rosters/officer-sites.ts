@@ -11,13 +11,35 @@ for (const site of allSites) {
 export const sitesFor = (state: string): readonly ReviewedSite[] => states.get(state) ?? [];
 export const isSiteKey = (key: string) => /^(?:mi-township|nj-borough)-/u.test(key);
 
-// The NJ borough offices turn over on January 1 (N.J.S.A. 40A:9-156).
-// MI township offices have a four-year cycle, December 1 after the election
-// (MCL 168.358 and 168.362). Hold the transition day itself for the noon handoff.
+/**
+ * Compares an individual officer row's reported term end against `day`.
+ * Returns true when the row carries no printed term end or its term ends on or after `day`.
+ */
+export function currentOfficerRowTerm(termEnd: string | null, day: string): boolean {
+  if (termEnd === null) return true;
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) return termEnd >= day;
+  const ym = /^(\d{4})-(\d{2})$/u.exec(termEnd);
+  if (ym !== null) {
+    const year = Number(ym[1]);
+    const month = Number(ym[2]);
+    if (month >= 1 && month <= 12) {
+      const lastDay = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+      return lastDay >= day;
+    }
+    return false;
+  }
+  if (/^\d{4}$/u.test(termEnd)) return `${termEnd}-12-31` >= day;
+  return false;
+}
+
+// NJ borough officers serve staggered multi-year terms (four-year mayor, three-year council,
+// N.J.S.A. 40A:60-2 and 40A:60-3), so individual row terms are checked against `day` instead of
+// stopping the whole site on January 1. MI township offices turn over together on a four-year
+// cycle, December 1 after the election (MCL 168.358 and 168.362); hold that handoff day.
 export function currentSite(site: OfficerSite, day: string) {
   if (day < site.leadDate || (site.holdFrom && day >= site.holdFrom)) return false;
+  if (site.state === 'NJ') return true;
   const year = Number(day.slice(0, 4));
-  if (site.state === 'NJ') return site.leadDate > String(year) + '-01-01';
   const cycle = year - (year % 4);
   if (day === String(cycle) + '-12-01') return false;
   const latest = day > String(cycle) + '-12-01' ? cycle : cycle - 4;

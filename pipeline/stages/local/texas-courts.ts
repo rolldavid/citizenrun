@@ -3,6 +3,7 @@ import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   TX_COURTS,
   txCitation,
+  txCourtHoldPeriod,
   txCourtName,
   txCourtPeriod,
   txCourtQuote,
@@ -29,7 +30,7 @@ export function texasCourtSeats(input: {
   readonly today: string;
 }) {
   const result = new Map<DirectoryHolder, Target>();
-  if (!input.refs || !input.records || !txCourtPeriod(input.today)) return result;
+  if (!input.refs || !input.records || !txCourtHoldPeriod(input.today)) return result;
   const units = new Map<string, string | null>();
   for (const u of input.units) {
     if (

@@ -215,7 +215,10 @@ it('requires the active county, matching FIPS boundary, title, source and capaci
   expect(placeDirectoryRows({ ...m, rows: [...m.rows, ...m.rows] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, refs: [] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(3);
-  expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toEqual([]);
+  const heldJan1 = placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings;
+  expect(heldJan1).toHaveLength(3);
+  expect(heldJan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+  expect(placeDirectoryRows({ ...m, today: '2027-03-02' }).holdings).toEqual([]);
 });
 it('streams the reviewed edition only and gives district and statutory courts their own stop dates', async () => {
   expect(txCourtPeriod('2026-12-31')).toBe(true);

@@ -6,8 +6,11 @@ import { NO_FETCHER } from '../../lib/runner.ts';
 import type { PdfItem } from './va.ts';
 import {
   WI_COUNTY_OFFICERS,
+  parseWiBlueBookBoardSizes,
+  parseWiBlueBookExecutives,
   parseWiCountyMembers,
   readWisconsinCountyOfficers,
+  wiCountyExecutivePeriod,
   wiCountyTitle,
 } from './wi-county.ts';
 
@@ -62,12 +65,22 @@ describe('Three-source Wisconsin county officers', () => {
     const { html, treasury, pages } = sample();
     const read = parseWiCountyMembers(html, treasury, pages, today);
     if (read.kind !== 'ok') throw Error('bad fixture');
-    expect(read.rows).toHaveLength(6);
+    // 2 County Clerks + 2 Registers of Deeds (Blue Book verified) + 72 Treasurers (member + treasury agreed)
+    expect(read.rows).toHaveLength(76);
     expect(read.rows.map((r) => r.officeTitle).slice(0, 3)).toEqual([
       'County Clerk',
       'Treasurer',
       'Register of Deeds',
     ]);
+    // Counties without a matching Blue Book entry keep Treasurer with party=null (never carry over a predecessor's party)
+    const nonBlueBookTreasurer = read.rows.find(
+      (r) => r.unit.name === 'SampleAC County' && r.officeTitle === 'Treasurer',
+    );
+    expect(nonBlueBookTreasurer).toMatchObject({
+      holder: { full: 'Taylor Example' },
+      party: null,
+    });
+    expect(wiCountyTitle('Monroe County', 'Treasurer')).toBeNull();
     expect(read.rows[0]).toMatchObject({
       quote: 'Adams County … County Clerk Casey Sample (I)',
       party: 'I',
@@ -127,7 +140,13 @@ describe('Three-source Wisconsin county officers', () => {
       pages,
       today,
     );
-    expect(disagreement.kind === 'ok' && disagreement.rows.length).toBe(5);
+    expect(disagreement.kind === 'ok' && disagreement.rows.length).toBe(75);
+    expect(
+      disagreement.kind === 'ok' &&
+        disagreement.rows.some(
+          (r) => r.unit.name === 'Adams County' && r.officeTitle === 'Treasurer',
+        ),
+    ).toBe(false);
     for (const [main, extra] of [
       [html.replace('Member Contacts', 'Historical Members'), treasury],
       [html.replace('adams-county', 'unknown'), treasury],
@@ -222,5 +241,70 @@ describe('Three-source Wisconsin county officers', () => {
     });
     expect((await readWisconsinCountyOfficers(ctx)).kind).toBe('refused');
     expect(requests).toBe(1);
+  });
+
+  it('extracts elected County Executives (CE only) and board sizes from Blue Book pages 19-20 while rejecting hired administrators', () => {
+    const pages = Array.from({ length: 21 }, (): PdfItem[] => []);
+    // Page 19 (index 18): Racine (CE), Outagamie (CE), Adams (CA - hired, must skip), Dane (AC - hired, must skip)
+    pages[18]?.push(
+      { str: 'Racine', x: 45, y: 400, width: 35 },
+      { str: 'Thomas Kramer (21)', x: 100, y: 400, width: 65 },
+      { str: 'JONATHAN DELAGRAVE (CE)', x: 180, y: 400, width: 80 },
+      { str: 'Outagamie', x: 45, y: 380, width: 45 },
+      { str: 'Dan Gabrielson (36)', x: 100, y: 380, width: 65 },
+      { str: 'THOMAS NELSON (CE)', x: 180, y: 380, width: 75 },
+      { str: 'Adams', x: 45, y: 360, width: 30 },
+      { str: 'John West (20)', x: 100, y: 360, width: 55 },
+      { str: 'Alex Manager (CA)', x: 180, y: 360, width: 75 },
+      { str: 'Ashland', x: 45, y: 340, width: 35 },
+      { str: 'Richard Pufall (21)', x: 100, y: 340, width: 65 },
+      { str: 'Morgan Coord (AC)', x: 180, y: 340, width: 75 },
+    );
+    // Page 20 (index 19): Winnebago (CE)
+    pages[19]?.push(
+      { str: 'Winnebago', x: 54, y: 420, width: 45 },
+      { str: 'Thomas Egan (36)', x: 110, y: 420, width: 65 },
+      { str: 'JON DOEMEL (CE)', x: 190, y: 420, width: 70 },
+    );
+
+    const execs = parseWiBlueBookExecutives(pages, '2026-12-25');
+    expect(execs.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.party])).toEqual([
+      ['Racine County', 'County Executive', 'Jonathan Delagrave', null],
+      ['Outagamie County', 'County Executive', 'Thomas Nelson', null],
+      ['Winnebago County', 'County Executive', 'Jon Doemel', null],
+    ]);
+    expect(wiCountyTitle('Racine County', 'County Executive')).toBe('Racine County Executive');
+    expect(wiCountyExecutivePeriod('2027-04-06')).toBe(false);
+    expect(parseWiBlueBookExecutives(pages, '2027-04-06')).toEqual([]);
+
+    const boards = parseWiBlueBookBoardSizes(pages);
+    expect(boards.map((b) => [b.county, b.supervisorCount])).toEqual([
+      ['Racine County', 21],
+      ['Outagamie County', 36],
+      ['Adams County', 20],
+      ['Ashland County', 21],
+      ['Winnebago County', 36],
+    ]);
+  });
+
+  it('never carries over a predecessor party when the sitting treasurer changed since the Blue Book', () => {
+    const { html, treasury, pages } = sample();
+    const updatedHtml = html.replace(
+      'County Clerk Casey Sample <a>excluded</a> Treasurer Taylor Example',
+      'County Clerk Casey Sample <a>excluded</a> Treasurer Jordan Newcomer',
+    );
+    const updatedTreasury = treasury.replace(
+      '<h3 class="gdlr-core-personnel-list-title">Adams</h3><div class="gdlr-core-personnel-list-position">Taylor Example</div>',
+      '<h3 class="gdlr-core-personnel-list-title">Adams</h3><div class="gdlr-core-personnel-list-position">JORDAN NEWCOMER</div>',
+    );
+    const read = parseWiCountyMembers(updatedHtml, updatedTreasury, pages, today);
+    if (read.kind !== 'ok') throw Error('bad fixture');
+    const adamsTreasurer = read.rows.find(
+      (r) => r.unit.name === 'Adams County' && r.officeTitle === 'Treasurer',
+    );
+    expect(adamsTreasurer).toMatchObject({
+      holder: { full: 'Jordan Newcomer' },
+      party: null,
+    });
   });
 });

@@ -668,6 +668,33 @@ describe('bundle row schemas', () => {
     });
   });
 
+  it('a result carries the first day of its winners only with the basis that gives one', () => {
+    const passesWith = (on: unknown, basis: unknown): boolean =>
+      passes('results', {
+        ...ROW_FIXTURES.results,
+        takes_office_on: on,
+        takes_office_basis: basis,
+      });
+    expect(passesWith('2027-01-05', 'cited_term_start')).toBe(true);
+    expect(passesWith(null, 'window_start')).toBe(true);
+    expect(passesWith(null, 'unknown_start')).toBe(true);
+    expect(passesWith(null, null)).toBe(true);
+    expect(passesWith(null, 'cited_term_start')).toBe(false);
+    expect(passesWith('2027-01-05', 'window_start')).toBe(false);
+    expect(passesWith('2027-01-05', null)).toBe(false);
+    expect(passesWith('January 5, 2027', 'cited_term_start')).toBe(false);
+    expect(passesWith(null, 'guessed')).toBe(false);
+    expect(passesWith(ROW_FIXTURES.results.election_date, 'cited_term_start')).toBe(true);
+    expect(passesWith('2000-01-01', 'cited_term_start')).toBe(false);
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.results };
+    delete earlier.takes_office_on;
+    delete earlier.takes_office_basis;
+    expect(BResultSchema.parse(earlier)).toMatchObject({
+      takes_office_on: null,
+      takes_office_basis: null,
+    });
+  });
+
   it('a field proof carries an agreeing second source and at most five conflicts', () => {
     const conflict = {
       value: '2027-12-01',
@@ -700,9 +727,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 35 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(35);
-    expect(LOADER_SCHEMA_REVISION).toBe(35);
+  it('the schema revision is 36 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(36);
+    expect(LOADER_SCHEMA_REVISION).toBe(36);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {

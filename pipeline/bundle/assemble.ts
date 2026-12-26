@@ -1,6 +1,6 @@
 // Step 2 of the bundle writer: each bundle file's rows from the stages that own them, and the
 // parties file's rows from the party keys those rows name (B-parties, D-944).
-import { BPartySchema, IsoDateSchema } from '@citizenrun/shared';
+import { BPartySchema, IsoDateSchema, nameKey } from '@citizenrun/shared';
 import type {
   BCampaignLink,
   BCommitteeMembership,
@@ -469,7 +469,30 @@ function assembleState(
       derivedByOffice.set(holder.office_key, list);
     }
     const effectiveToday = today ?? derive.meta?.finished_at.slice(0, 10) ?? null;
-    const replacedOffices = new Set<string>();
+    const sourcedPeopleByKey = new Map(rows.people.map((p) => [p.source_key, p]));
+    const derivedPeopleByKey = new Map(derive.people.map((p) => [p.source_key, p]));
+    const personNormName = (person: BPerson | undefined): string | null => {
+      if (person === undefined) return null;
+      const trimmed = person.name.trim().replace(/\s+/gu, ' ').toLowerCase();
+      if (
+        person.first_name !== null &&
+        person.last_name !== null &&
+        trimmed.includes(person.last_name.trim().toLowerCase())
+      ) {
+        return nameKey(person.first_name, person.last_name);
+      }
+      return trimmed === '' ? null : trimmed;
+    };
+    const samePerson = (sourced: BOfficeholder, derived: BOfficeholder): boolean => {
+      if (sourced.person_key === derived.person_key) return true;
+      const a = personNormName(sourcedPeopleByKey.get(sourced.person_key));
+      const b = personNormName(derivedPeopleByKey.get(derived.person_key));
+      return a !== null && b !== null && a === b;
+    };
+
+    const replacedSourcedKeys = new Set<string>();
+    const retainedReelected = new Map<string, BOfficeholder>();
+    const appliedDerivedKeys = new Set<string>();
     for (const [officeKey, derivedCohort] of derivedByOffice) {
       const sourcedCohort = currentSourcedByOffice.get(officeKey);
       if (sourcedCohort === undefined || sourcedCohort.length === 0) continue;
@@ -483,6 +506,10 @@ function assembleState(
       if (claimFrom === null || derivedCohort.some((h) => h.since === null)) continue;
       if (effectiveToday === null || effectiveToday < claimFrom) continue;
       const allSourcedStale = sourcedCohort.every((holder) => {
+        const heldEnded = holder.term_ended_on ?? null;
+        if (heldEnded !== null && heldEnded <= effectiveToday) {
+          return true;
+        }
         const termEnded =
           (holder.term_end !== null && holder.term_end <= claimFrom) ||
           ((holder.since === null || holder.since < claimFrom) &&
@@ -491,30 +518,81 @@ function assembleState(
         const checkedAt = holder.field_meta['person']?.checked_at ?? null;
         return checkedAt !== null && checkedAt.slice(0, 10) < claimFrom;
       });
-      if (allSourcedStale) {
-        replacedOffices.add(officeKey);
+      if (!allSourcedStale) continue;
+      const partial = office.seats > 1 && uniqueDerived < sourcedCohort.length;
+      const matchedDerived = new Set<string>();
+      for (const sourced of sourcedCohort) {
+        const match = derivedCohort.find(
+          (derived) => !matchedDerived.has(derived.source_key) && samePerson(sourced, derived),
+        );
+        if (match !== undefined) {
+          matchedDerived.add(match.source_key);
+          appliedDerivedKeys.add(match.source_key);
+          const nextMeta = { ...sourced.field_meta };
+          delete nextMeta['term_ended_on'];
+          let nextTermEnd = sourced.term_end;
+          if (match.term_end !== null && (nextTermEnd === null || match.term_end > nextTermEnd)) {
+            nextTermEnd = match.term_end;
+            if (match.field_meta['term_end'] !== undefined) {
+              nextMeta['term_end'] = match.field_meta['term_end'];
+            }
+          }
+          const nextSince = sourced.since ?? match.since;
+          if (sourced.since === null && match.field_meta['since'] !== undefined) {
+            nextMeta['since'] = match.field_meta['since'];
+          }
+          const nextHolder: BOfficeholder = {
+            ...sourced,
+            since: nextSince,
+            term_end: nextTermEnd,
+            field_meta: nextMeta,
+          };
+          delete nextHolder.term_ended_on;
+          retainedReelected.set(sourced.source_key, nextHolder);
+        } else if (!partial) {
+          replacedSourcedKeys.add(sourced.source_key);
+        }
       }
     }
-    if (replacedOffices.size > 0) {
+    if (replacedSourcedKeys.size > 0 || retainedReelected.size > 0) {
       const removed: BOfficeholder[] = [];
-      rows.officeholders = rows.officeholders.filter((holder) => {
-        if (holder.until === null && replacedOffices.has(holder.office_key)) {
+      rows.officeholders = rows.officeholders.flatMap((holder) => {
+        if (holder.until === null && replacedSourcedKeys.has(holder.source_key)) {
           removed.push(holder);
-          return false;
+          return [];
         }
-        return true;
+        const reelected = retainedReelected.get(holder.source_key);
+        if (reelected !== undefined) {
+          return [reelected];
+        }
+        return [holder];
       });
       derivedReplacedSourced = removed.length;
       for (const holder of removed) origins.delete(`officeholders|${holder.source_key}`);
     }
-    const held = new Set(
-      rows.officeholders.filter((holder) => holder.until === null).map((h) => h.office_key),
+    const heldOfficesWithUnreplacedSourced = new Set<string>();
+    for (const holder of rows.officeholders) {
+      if (holder.until !== null) continue;
+      if (!retainedReelected.has(holder.source_key)) {
+        heldOfficesWithUnreplacedSourced.add(holder.office_key);
+      }
+    }
+    const candidates = inBundle.filter(
+      (holder) =>
+        !appliedDerivedKeys.has(holder.source_key) &&
+        !heldOfficesWithUnreplacedSourced.has(holder.office_key),
     );
-    const candidates = inBundle.filter((holder) => !held.has(holder.office_key));
-    derivedSuperseded = inBundle.length - candidates.length;
+    derivedSuperseded = inBundle.length - candidates.length - appliedDerivedKeys.size;
     // A cached result may describe more winners than the latest office has
     // seats. Keep the election result intact and withhold the entire cohort.
     const byOffice = new Map<string, Set<string>>();
+    for (const h of rows.officeholders) {
+      if (h.until === null && retainedReelected.has(h.source_key)) {
+        const names = byOffice.get(h.office_key) ?? new Set<string>();
+        names.add(h.person_key);
+        byOffice.set(h.office_key, names);
+      }
+    }
     for (const h of candidates) {
       const names = byOffice.get(h.office_key) ?? new Set<string>();
       names.add(h.person_key);

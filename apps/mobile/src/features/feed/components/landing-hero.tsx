@@ -204,38 +204,40 @@ export function LandingHero({
             />
           </View>
         </OnGradientSurface>
-        {beside ? (
+        {/* The same views at every width: a window that is turned keeps the ZIP code being typed. */}
+        <View
+          style={
+            beside
+              ? {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: layout.gap,
+                  paddingTop: space.x3,
+                  paddingHorizontal: layout.side,
+                }
+              : { paddingTop: space.x2 }
+          }
+        >
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: layout.gap,
-              paddingTop: space.x3,
-              paddingHorizontal: layout.side,
-            }}
+            style={
+              beside
+                ? { flex: 1 }
+                : {
+                    paddingHorizontal: layout.side,
+                    paddingBottom: hasCard ? space.x6 : space.x12,
+                    // With no card the words stand in the middle of the hero.
+                    alignItems: hasCard || layout.form === 'compact' ? 'flex-start' : 'center',
+                    paddingTop: hasCard ? 0 : space.x8,
+                  }
+            }
           >
-            <View style={{ flex: 1 }}>
-              <OnGradientSurface>{words}</OnGradientSurface>
-            </View>
-            {card}
+            <OnGradientSurface>{words}</OnGradientSurface>
           </View>
-        ) : (
-          <View style={{ paddingTop: space.x2 }}>
-            <View
-              style={{
-                paddingHorizontal: layout.side,
-                paddingBottom: hasCard ? space.x6 : space.x12,
-                // With no card the words stand in the middle of the hero.
-                alignItems: hasCard || layout.form === 'compact' ? 'flex-start' : 'center',
-                paddingTop: hasCard ? 0 : space.x8,
-              }}
-            >
-              <OnGradientSurface>{words}</OnGradientSurface>
-            </View>
-            {card === null ? null : <View style={{ alignItems: 'center' }}>{card}</View>}
-          </View>
-        )}
+          {card === null ? null : (
+            <View style={beside ? null : { alignItems: 'center' }}>{card}</View>
+          )}
+        </View>
       </View>
     </View>
   );

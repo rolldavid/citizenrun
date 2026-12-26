@@ -6,7 +6,6 @@ export const head: HeadModule = {
   ThemeColor: () => null,
   Title: () => null,
   CoveredView: () => null,
-  HiddenLayer: () => null,
   ModalLayer: () => null,
   pageLines: false,
 };

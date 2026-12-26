@@ -1053,6 +1053,26 @@ describe('the ia-ecdb exports and the source', () => {
     }
     for (const column of IA_CONTRIBUTION_COLUMNS) expect(CONTRIBUTIONS.header).toContain(column);
     for (const column of IA_COMMITTEE_COLUMNS) expect(COMMITTEES.header).toContain(column);
+    await expect(
+      run({
+        session: fakeSession({
+          contributions: storedZip([{ name: 'empty.csv', bytes: Buffer.alloc(0) }]),
+        }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'IaFieldsChanged',
+      datasetId: IA_DATASET_ID,
+    });
+    await expect(
+      run({
+        session: fakeSession({
+          committees: storedZip([{ name: 'empty.csv', bytes: Buffer.alloc(0) }]),
+        }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'IaFieldsChanged',
+      datasetId: IA_COMMITTEES_DATASET_ID,
+    });
   });
 
   it('an unrecorded column or absent field list fails closed before opening a session', async () => {

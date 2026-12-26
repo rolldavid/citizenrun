@@ -38,6 +38,8 @@ const result: BResult = {
   yes_votes: null,
   no_votes: null,
   retained: null,
+  takes_office_on: null,
+  takes_office_basis: null,
   total_votes: 100,
   winner_votes: 60,
   margin_votes: 20,

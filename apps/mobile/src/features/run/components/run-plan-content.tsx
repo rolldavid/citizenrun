@@ -14,7 +14,7 @@ import { space } from '@/ui/tokens';
 
 import { AlertsBlock, showsAlerts } from './alerts-block';
 import { BallotLineBlock } from './ballot-line-block';
-import { CalendarBlock } from './calendar-block';
+import { CalendarBlock, useCalendarAddedToast } from './calendar-block';
 import { ClosingBlocks } from './closing-blocks';
 import { CostBlock } from './cost-block';
 import { EligibilityBlock } from './eligibility-block';
@@ -106,6 +106,7 @@ export function RunPlanContent({
   useFailureToast(
     data.errorCode === null || PLACED.has(data.errorCode) ? null : errorSentence(data.errorCode, t),
   );
+  useCalendarAddedToast({ data, t });
   const block = { data, t, ctx };
   const write = {
     stale,

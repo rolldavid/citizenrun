@@ -36,5 +36,6 @@ export {
 export { OnboardingRevealScreenView } from './screens/onboarding-reveal-screen';
 export { LocationControlsView } from './screens/location-controls-view';
 export type { LocationControlsViewProps } from './screens/location-controls-view';
+export { StepFooter } from './components/step-footer';
 export { IssuesStepView } from './screens/issues-step-view';
 export type { IssuesStepViewProps, IssuesStepVm } from './screens/issues-step-view';

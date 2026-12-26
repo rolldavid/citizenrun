@@ -329,13 +329,18 @@ export function buildConfig(input: BuildInput): ExpoConfig {
           strings,
           'NSCalendarsWriteOnlyAccessUsageDescription',
         ),
-        ...(isDevelopment ? { NSAppTransportSecurity: { NSAllowsLocalNetworking: true } } : {}),
+        // Written for every variant: Expo's own Info.plist allows plain connections on a local network.
+        NSAppTransportSecurity: isDevelopment
+          ? { NSAllowsLocalNetworking: true }
+          : { NSAllowsArbitraryLoads: false },
       },
     },
     android: {
       package: v.androidPackage,
       // Unsent drafts are on the phone. A restore key is no part of this backup (D-1078).
       allowBackup: false,
+      // Expo's own manifest asks to draw over other apps, for React Native's development screens.
+      ...(isDevelopment ? {} : { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'] }),
       adaptiveIcon: icons.adaptive,
       ...(linkHost === null
         ? {}
@@ -373,7 +378,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     },
     plugins: [
       'expo-router',
-      ['expo-dev-client', { launchMode: 'most-recent' }],
+      // The second link scheme only opens a development server, so only development has it.
+      ['expo-dev-client', { launchMode: 'most-recent', addGeneratedScheme: isDevelopment }],
       [
         'expo-build-properties',
         {
@@ -422,13 +428,21 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         'expo-location',
         {
           locationWhenInUsePermission: nativeText(strings, 'NSLocationWhenInUseUsageDescription'),
+          // Left out, or the library writes a text of its own for each: the app never asks for these.
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          locationFullAccuracyPermission: false,
+          motionUsagePermission: false,
           isIosBackgroundLocationEnabled: false,
           isAndroidBackgroundLocationEnabled: false,
         },
       ],
       [
         'expo-calendar',
-        { calendarPermission: nativeText(strings, 'NSCalendarsFullAccessUsageDescription') },
+        {
+          calendarPermission: nativeText(strings, 'NSCalendarsFullAccessUsageDescription'),
+          remindersPermission: false,
+        },
       ],
       [
         'expo-image-picker',
@@ -447,6 +461,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       'react-native-compressor',
       './newest-link.config.ts',
       './backup-off.config.ts',
+      './optional-features.config.ts',
     ],
   };
 }

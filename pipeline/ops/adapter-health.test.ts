@@ -8,6 +8,7 @@ import {
   classifyAdapterHealth,
   comparisonFromMoneyStageMeta,
   comparisonsFromCrawlReports,
+  comparisonsFromPayObservations,
   comparisonsFromResultRoutes,
   comparisonsFromStoredDirectories,
   parseAdapterHealthInput,
@@ -504,5 +505,66 @@ describe('adapter drift and failure auto-classifier', () => {
     expect(fromSnapshots.thresholds.rowDropRatioThreshold).toBe(0.2);
 
     expect(() => parseAdapterHealthInput({ invalid: true })).toThrow();
+  });
+
+  it('detects unseated_title_drift for unmodeled upstream office titles and bridges pay observations', () => {
+    const comparisons: AdapterComparison[] = [
+      {
+        current: {
+          sourceKey: 'fl-fac-counties',
+          state: 'FL',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 20,
+          collectedRows: 50,
+          placedRows: 20,
+          unseatedTitleCount: 30,
+          unseatedTitles: ['Property Appraiser', 'Supervisor of Elections', 'Tax Collector'],
+        },
+        previous: {
+          sourceKey: 'fl-fac-counties',
+          state: 'FL',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 48,
+          collectedRows: 50,
+          placedRows: 48,
+          unseatedTitleCount: 2,
+        },
+      },
+      ...comparisonsFromPayObservations([
+        {
+          register: 'wa-filing-fee',
+          state: 'WA',
+          observedOn: TODAY,
+          matchedUnits: 80,
+          previousMatchedUnits: 120,
+          unmatchedUnits: 5,
+          ambiguousUnits: 0,
+          unmappedPositions: 9,
+          failed: false,
+          preservedPrevious: false,
+          editionDownloadedOn: '2026-12-20',
+        },
+      ]),
+    ];
+
+    const report = classifyAdapterHealth(comparisons);
+    expect(report.summary.byCategory.unseated_title_drift).toBe(2);
+    expect(report.summary.byLane.pay).toBeGreaterThanOrEqual(2);
+
+    const flIssue = report.issues.find(
+      (i) => i.sourceKey === 'fl-fac-counties' && i.category === 'unseated_title_drift',
+    );
+    expect(flIssue).toMatchObject({
+      severity: 'critical',
+      remediation: 'update-title-map',
+      lostRows: 30,
+    });
+    expect(flIssue?.evidence['unseatedTitles']).toBe(
+      'property_appraiser,supervisor_of_elections,tax_collector',
+    );
   });
 });

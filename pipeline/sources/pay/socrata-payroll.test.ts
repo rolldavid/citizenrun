@@ -570,4 +570,32 @@ describe('a dataset in the pay stage', () => {
     expect(texts.length).toBeGreaterThan(0);
     expect(texts.some((text) => text.includes('Fixture Person Epsilon'))).toBe(false);
   });
+
+  it('rounds fractional dollar cents when round_to_dollar is enabled so near-identical rates unify', () => {
+    const roundedDataset: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      year_column: null,
+      year_values: null,
+      round_to_dollar: true,
+    };
+    const parsed = parsePayrollAnswer(
+      roundedDataset,
+      [
+        { job_title: 'Council Member', annual_rate: '25000.00' },
+        { job_title: 'Council Member', annual_rate: '25000.08' },
+      ],
+      2026,
+    );
+    expect(parsed.map((r) => r.rate?.amount_cents)).toEqual([2_500_000, 2_500_000]);
+  });
+
+  it('registers Chicago, Cincinnati, and Norfolk in data/pay/socrata-payroll.yaml', async () => {
+    const file = await loadSocrataPayroll();
+    const ids = file.datasets.map((d) => d.id);
+    expect(ids).toContain('socrata-pay-datacityofchicagoorg-xzkq-xp2w');
+    expect(ids).toContain('socrata-pay-datacincinnati-ohgov-wmj4-ygbf');
+    expect(ids).toContain('socrata-pay-datanorfolkgov-4fsk-z8s8');
+    const norfolk = await realDataset('socrata-pay-datanorfolkgov-4fsk-z8s8');
+    expect(norfolk.round_to_dollar).toBe(true);
+  });
 });

@@ -584,6 +584,8 @@ describe('coverageStats', () => {
       yes_votes: null,
       no_votes: null,
       retained: null,
+      takes_office_on: null,
+      takes_office_basis: null,
     });
     const base = input(bundleInputs([zz()]));
     const withResults = (slugs: readonly string[]): CoverageInput => ({
@@ -1004,6 +1006,8 @@ describe('coverageStats: results', () => {
       yes_votes: null,
       no_votes: null,
       retained: null,
+      takes_office_on: null,
+      takes_office_basis: null,
     };
   }
 

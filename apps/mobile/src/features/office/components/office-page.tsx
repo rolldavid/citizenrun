@@ -369,6 +369,7 @@ export function OfficePage({
               </Block>
             )}
             {data.officeholders.length === 0 &&
+            sentOrNull(office.incomingWinners) === null &&
             (sentOrNull(office.endedOn) !== null ||
               ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
                 !seatsNotKnown(office))) ? null : (

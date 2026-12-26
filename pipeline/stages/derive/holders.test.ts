@@ -1861,4 +1861,234 @@ describe('derived holders', () => {
     expect(exact.counts['derived_holders']).toBe(2);
     expect(exact.counts['fallback_holdover_seated']).toBe(1);
   });
+
+  it('fills party on already-seated partisan holders from uncertified, unmarked-winner, primary, unexpired, 6-year judicial, nickname, fusion, and losing ballot lines without seating from them', () => {
+    const PA_AUDITOR = 'pa-lancaster-county-auditor';
+    const VT_CLERK = 'vt-chittenden-county-clerk';
+    const JUDGE_SEAT = 'tx-travis-district-judge-1';
+    const PRIMARY_ONLY = 'mi-oakland-township-clerk';
+    const NICK_SEAT = 'in-hamilton-county-sheriff';
+    const FUSION_SEAT = 'ny-albany-county-treasurer';
+    const APPOINTED_SEAT = 'mo-boone-county-collector';
+    const SUFFIX_SEAT = 'oh-franklin-county-recorder';
+
+    const offices = [
+      office(PA_AUDITOR, { term_years: 4, partisan: true }),
+      office(VT_CLERK, { term_years: 4, partisan: true }),
+      office(JUDGE_SEAT, { office_type_id: 'trial-judge', term_years: null, partisan: true }),
+      office(PRIMARY_ONLY, { term_years: 4, partisan: true }),
+      office(NICK_SEAT, { term_years: 4, partisan: true }),
+      office(FUSION_SEAT, { term_years: 4, partisan: true }),
+      office(APPOINTED_SEAT, { term_years: 4, partisan: true }),
+      office(SUFFIX_SEAT, { term_years: 4, partisan: true }),
+    ];
+
+    const holders = [
+      holder(PA_AUDITOR, 'roster:pa:claire-stone', { since: null }),
+      holder(VT_CLERK, 'roster:vt:devon-price', { since: null }),
+      holder(JUDGE_SEAT, 'roster:tx:elena-soto', { since: null }),
+      holder(PRIMARY_ONLY, 'roster:mi:gavin-cole', { since: null }),
+      holder(NICK_SEAT, 'roster:in:bill-harper', { since: null }),
+      holder(FUSION_SEAT, 'roster:ny:hannah-quinn', { since: null }),
+      holder(APPOINTED_SEAT, 'roster:mo:victor-shaw', { since: '2025-07-01' }),
+      holder(SUFFIX_SEAT, 'roster:oh:robert-grant-jr', { since: null }),
+    ];
+
+    const people = peopleOf(
+      person('roster:pa:claire-stone', {
+        name: 'Claire Stone',
+        first_name: 'Claire',
+        last_name: 'Stone',
+        party: null,
+      }),
+      person('roster:vt:devon-price', {
+        name: 'Devon Price',
+        first_name: 'Devon',
+        last_name: 'Price',
+        party: null,
+      }),
+      person('roster:tx:elena-soto', {
+        name: 'Elena Soto',
+        first_name: 'Elena',
+        last_name: 'Soto',
+        party: null,
+      }),
+      person('roster:mi:gavin-cole', {
+        name: 'Gavin Cole',
+        first_name: 'Gavin',
+        last_name: 'Cole',
+        party: null,
+      }),
+      person('roster:in:bill-harper', {
+        name: 'Bill Harper',
+        first_name: 'Bill',
+        last_name: 'Harper',
+        party: null,
+      }),
+      person('roster:ny:hannah-quinn', {
+        name: 'Hannah Quinn',
+        first_name: 'Hannah',
+        last_name: 'Quinn',
+        party: null,
+      }),
+      person('roster:mo:victor-shaw', {
+        name: 'Victor Shaw',
+        first_name: 'Victor',
+        last_name: 'Shaw',
+        party: null,
+      }),
+      person('roster:oh:robert-grant-jr', {
+        name: 'Robert Grant, Jr.',
+        first_name: 'Robert',
+        last_name: 'Grant',
+        suffix: 'jr',
+        party: null,
+      }),
+    );
+
+    const results = [
+      // Uncertified official result (e.g. PA county upload without certified flag)
+      result(PA_AUDITOR, '2025-11-04', {
+        certified: false,
+        candidates: [{ name: 'Claire Stone', party: 'republican', votes: 14200, winner: true }],
+      }),
+      // Certified contest with no winner mark because seat count was unknown
+      result(VT_CLERK, '2024-11-05', {
+        certified: true,
+        candidates: [{ name: 'Devon Price', party: 'democratic', votes: 8900, winner: false }],
+      }),
+      // Six-year trial judge elected in 2021 with empty `term_years` on office
+      result(JUDGE_SEAT, '2021-11-02', {
+        certified: true,
+        candidates: [{ name: 'Elena Soto', party: 'democratic', votes: 54000, winner: true }],
+      }),
+      // Partisan primary only (party on result row)
+      result(PRIMARY_ONLY, '2024-08-06', {
+        kind: 'primary',
+        party: 'republican',
+        certified: true,
+        candidates: [{ name: 'Gavin Cole', party: null, votes: 2100, winner: true }],
+      }),
+      // Nickname on roster ("Bill") matching unique full name ("William") on ballot
+      result(NICK_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [{ name: 'William Harper', party: 'republican', votes: 31000, winner: true }],
+      }),
+      // Fusion ballot with two lines for the same candidate in one contest
+      result(FUSION_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [
+          { name: 'Hannah Quinn', party: 'democratic', votes: 25000, winner: true },
+          { name: 'Hannah Quinn', party: 'working_families', votes: 4200, winner: true },
+        ],
+      }),
+      // Appointed in 2025 after losing on a partisan ballot line in November 2024
+      result(APPOINTED_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [
+          { name: 'Other Winner', party: 'democratic', votes: 19000, winner: true },
+          { name: 'Victor Shaw', party: 'republican', votes: 17500, winner: false },
+        ],
+      }),
+      // Conflicting generational suffix (Sr. on ballot vs Jr. on roster) -> must refuse!
+      result(SUFFIX_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [
+          { name: 'Robert Grant, Sr.', party: 'democratic', votes: 40000, winner: true },
+        ],
+      }),
+    ];
+
+    const out = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices,
+        results,
+        holders,
+        people,
+      }),
+    );
+
+    // Seating remains strictly unchanged (no derived holders from uncertified/primary/non-winner rows)
+    expect(out.officeholders).toEqual([]);
+    expect(out.partyFacts.map((f) => [f.key, f.value])).toEqual([
+      ['roster:in:bill-harper', 'republican'],
+      ['roster:mi:gavin-cole', 'republican'],
+      ['roster:mo:victor-shaw', 'republican'],
+      ['roster:ny:hannah-quinn', 'democratic'],
+      ['roster:pa:claire-stone', 'republican'],
+      ['roster:tx:elena-soto', 'democratic'],
+      ['roster:vt:devon-price', 'democratic'],
+    ]);
+    // Fusion lines preserved in file order and verbatim in proof quote
+    expect(out.partyFusionLines.get('roster:ny:hannah-quinn')).toEqual([
+      'democratic',
+      'working_families',
+    ]);
+    const fusionFact = out.partyFacts.find((f) => f.key === 'roster:ny:hannah-quinn');
+    expect(fusionFact?.meta.quote).toContain('democratic / working_families');
+    // Uncertified / primary / losing lines carry "ran as" provenance
+    const primaryFact = out.partyFacts.find((f) => f.key === 'roster:mi:gavin-cole');
+    expect(primaryFact?.meta.quote).toContain('ran as republican, 2024');
+    const appointedFact = out.partyFacts.find((f) => f.key === 'roster:mo:victor-shaw');
+    expect(appointedFact?.meta.quote).toContain('ran as republican, 2024');
+    // Suffix conflict refused
+    expect(out.partyFacts.some((f) => f.key === 'roster:oh:robert-grant-jr')).toBe(false);
+  });
+
+  it('fills remaining empty holder parties from officialPartyRows via canonical office-type join', () => {
+    const MI_CLERK = 'mi-kent-township-clerk';
+    const out = deriveHolders(
+      input({
+        today: '2026-12-20',
+        state: 'MI',
+        offices: [
+          office(MI_CLERK, {
+            jurisdiction_key: 'census:mi-kent-ada-twp',
+            office_type_id: 'township-officer',
+            title: 'Ada Township Clerk',
+            partisan: true,
+          }),
+        ],
+        results: [],
+        holders: [holder(MI_CLERK, 'roster:mi:nina-brooks', { since: null })],
+        people: peopleOf(
+          person('roster:mi:nina-brooks', {
+            name: 'Nina Brooks',
+            first_name: 'Nina',
+            last_name: 'Brooks',
+            party: null,
+          }),
+        ),
+        jurisdictionInfo: new Map([
+          ['census:mi-kent-ada-twp', { county: 'Kent County', place: 'Ada Township' }],
+        ]),
+        officialPartyRows: [
+          {
+            state: 'MI',
+            county: 'Kent County',
+            place: 'Ada Township',
+            office: 'Township Clerk',
+            officeType: 'township-officer',
+            seat: null,
+            fullName: 'Nina Brooks',
+            partyPrinted: 'R',
+            partyKey: 'republican',
+            statementKind: 'ballot_line',
+            electionDate: '2024-11-05',
+            sourceUrl: 'https://www.accesskent.com/Elections/2024-11-05-official.pdf',
+            quote: 'Ada Township Clerk — Nina Brooks (R)',
+            checkedAt: '2026-12-20T12:00:00.000Z',
+          },
+        ],
+      }),
+    );
+
+    expect(out.counts['official_party_table_filled']).toBe(1);
+    expect(out.partyFacts).toHaveLength(1);
+    expect(out.partyFacts[0]).toMatchObject({
+      key: 'roster:mi:nina-brooks',
+      value: 'republican',
+    });
+  });
 });
