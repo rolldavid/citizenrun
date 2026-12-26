@@ -508,3 +508,22 @@ describe('RecordReportSheet', () => {
     }
   });
 });
+
+describe('a window that changes its width', () => {
+  it('keeps the open report, and the focus in the field', () => {
+    for (const [from, to] of [
+      [COMPACT, EXPANDED],
+      [EXPANDED, COMPACT],
+    ] as const) {
+      setViewport(from[0], from[1]);
+      const sheet = draw(ALL.idle);
+      const field = screen.getByTestId(`${ALL.idle.testID}-source`);
+      field.focus();
+      for (const [width, height] of [to, from]) {
+        setViewport(width, height);
+        expect(screen.getByTestId(ALL.idle.testID), String(width)).toBe(sheet);
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
+});

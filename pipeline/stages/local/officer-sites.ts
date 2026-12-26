@@ -3,6 +3,7 @@ import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   siteByKey,
   currentSite,
+  currentOfficerRowTerm,
   officerReference,
 } from '../../sources/state-local-rosters/officer-sites.ts';
 import { officerCard } from '../../sources/state-local-rosters/site-officers.ts';
@@ -76,7 +77,7 @@ export function directOfficerSeats(input: {
         r.source_url !== s.url ||
         r.read_on !== day ||
         r.term_start !== null ||
-        r.term_end !== null ||
+        r.term_end !== card.termEnd ||
         r.seat !== null ||
         r.role !== null ||
         r.as_of !== undefined ||
@@ -88,17 +89,29 @@ export function directOfficerSeats(input: {
       group.push(r);
       groups.set(card.role, group);
     }
+    const njDatedOnly =
+      s.state === 'NJ' &&
+      rows.length > 0 &&
+      rows.every((r) => r.term_end !== null) &&
+      (groups.get('Mayor')?.length ?? 0) <= 1;
     if (
       keys.size !== rows.length ||
-      (s.state === 'MI' ? ['Clerk', 'Supervisor', 'Treasurer'] : ['Mayor']).some(
-        (role) => groups.get(role)?.length !== 1,
-      )
+      (!njDatedOnly &&
+        (s.state === 'MI' ? ['Clerk', 'Supervisor', 'Treasurer'] : ['Mayor']).some(
+          (role) => groups.get(role)?.length !== 1,
+        ))
     )
       continue;
     const refs = byUnit.get(s.unit) ?? [];
     for (const [role, group] of groups) {
       const ref = officerReference(s, role, refs);
-      if (!ref || group.length !== ref.seats) continue;
+      if (!ref) continue;
+      const allDated = group.every((r) => r.term_end !== null);
+      const seatCountValid =
+        s.state === 'NJ' && allDated
+          ? group.length >= 1 && group.length <= ref.seats
+          : group.length === ref.seats;
+      if (!seatCountValid) continue;
       const office = input.records.get(ref.slug);
       if (
         !office ||
@@ -107,7 +120,12 @@ export function directOfficerSeats(input: {
         office.district_key !== s.district
       )
         continue;
-      for (const row of group) out.set(row, { unit: s.unit, slug: ref.slug });
+      const hasExpired = group.some((row) => !currentOfficerRowTerm(row.term_end, input.today));
+      for (const row of group) {
+        if (!currentOfficerRowTerm(row.term_end, input.today)) continue;
+        if (hasExpired && row.term_end === null) continue;
+        out.set(row, { unit: s.unit, slug: ref.slug });
+      }
     }
   }
   return out;

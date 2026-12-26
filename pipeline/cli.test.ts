@@ -262,6 +262,7 @@ describe('the command line', () => {
         'expand',
         'deadlines',
         'finance-reports',
+        'contacts',
         'campaign-links',
         'people',
         'local-bodies',
@@ -4348,23 +4349,29 @@ describe('daily-plan and adapter-health commands', () => {
     expect(await main(['snapshot-rosters', '--state', 'US'], deps)).toBe(2);
     expect(await main(['snapshot-rosters', '--bogus', '1'], deps)).toBe(2);
 
-    // Explicit --period 2026-12-31 snapshots across all 51 states and reports states without a copy.
+    // Explicit --period 2026-12-24 snapshots across all 51 states and reports states without a copy.
     printed.length = 0;
-    expect(await main(['snapshot-rosters', '--period', '2026-12-31'], deps)).toBe(0);
+    expect(await main(['snapshot-rosters', '--period', '2026-12-24'], deps)).toBe(0);
     expect(printed.join('\n')).toContain(
-      'snapshot-rosters period=2026-12-31 states=51 copied=2 skipped=0',
+      'snapshot-rosters period=2026-12-24 states=51 copied=2 skipped=0',
     );
     expect(printed.join('\n')).toContain('states_without_copy=');
-    expect(await preset.head(rosterSnapshotKey('2026-12-31', 'PA', 'judges'))).not.toBeNull();
-    expect(await preset.head(rosterSnapshotKey('2026-12-31', 'OH', 'judges'))).not.toBeNull();
+    expect(await preset.head(rosterSnapshotKey('2026-12-24', 'PA', 'judges'))).not.toBeNull();
+    expect(await preset.head(rosterSnapshotKey('2026-12-24', 'OH', 'judges'))).not.toBeNull();
+
+    // Future periods are refused without writing any snapshot.
+    errLines.length = 0;
+    expect(await main(['snapshot-rosters', '--period', '2099-12-31'], deps)).toBe(1);
+    expect(errLines.join('\n')).toContain('period 2099-12-31 is in the future');
+    expect(await preset.head(rosterSnapshotKey('2099-12-31', 'PA', 'judges'))).toBeNull();
 
     // Second run for the same explicit period skips already-copied snapshots.
     printed.length = 0;
     expect(
-      await main(['snapshot-rosters', '--period', '2026-12-31', '--state', 'PA,OH'], deps),
+      await main(['snapshot-rosters', '--period', '2026-12-24', '--state', 'PA,OH'], deps),
     ).toBe(0);
     expect(printed.join('\n')).toContain(
-      'snapshot-rosters period=2026-12-31 states=2 copied=0 skipped=2',
+      'snapshot-rosters period=2026-12-24 states=2 copied=0 skipped=2',
     );
     expect(printed.join('\n')).toContain('states_without_copy=none');
 
@@ -4376,13 +4383,20 @@ describe('daily-plan and adapter-health commands', () => {
     );
     expect(await preset.head(rosterSnapshotKey(today, 'PA', 'judges'))).not.toBeNull();
 
-    // A stored file read AFTER the requested period is refused with exit 1 and writes no snapshot.
+    // One stored file read AFTER the requested period is refused while other states still copy.
     await seedRead('TX', '2027-01-01');
+    await seedRead('VA', '2026-12-20');
     errLines.length = 0;
-    expect(await main(['snapshot-rosters', '--period', '2026-12-31', '--state', 'TX'], deps)).toBe(
-      1,
-    );
+    printed.length = 0;
+    expect(
+      await main(['snapshot-rosters', '--period', '2026-12-23', '--state', 'TX,VA'], deps),
+    ).toBe(1);
     expect(errLines.join('\n')).toContain('TX/judges (read_on=2027-01-01)');
-    expect(await preset.head(rosterSnapshotKey('2026-12-31', 'TX', 'judges'))).toBeNull();
+    expect(await preset.head(rosterSnapshotKey('2026-12-23', 'TX', 'judges'))).toBeNull();
+    expect(await preset.head(rosterSnapshotKey('2026-12-23', 'VA', 'judges'))).not.toBeNull();
+    expect(printed.join('\n')).toContain(
+      'snapshot-rosters period=2026-12-23 states=2 copied=1 skipped=0',
+    );
+    expect(printed.join('\n')).toContain('refused=1');
   });
 });

@@ -11,6 +11,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
+import { indexCitationPages } from '../collect/citation-pages.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { storedZip } from '../lib/zip.fixtures.ts';
 import { AL_GRAPHQL_URL } from './al-law.ts';
@@ -498,7 +499,7 @@ describe('groundCited', () => {
     const ga2016 =
       'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
     const { bucket, fetcher } = setup({
-      [ga2016]: { body: html, contentType: 'text/html; charset=utf-8' },
+      [ga2016]: { body: pdf, contentType: 'application/pdf' },
     });
     const { log, lines } = captureLogger();
     const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
@@ -779,6 +780,163 @@ describe('staleEditionWarnings', () => {
       checked_at: null,
       text_sha256: null,
       reason: 'challenge',
+    });
+  });
+
+  it('honors allowSavedCitation generically across states for verified HTML and PDF captures', async () => {
+    const bucket = createMemoryBucket();
+    const htmlUrl = 'https://elections.example.ca.gov/2026/supervisors';
+    const pdfUrl = 'https://elections.example.tx.gov/2026/commissioners.pdf';
+    const savedAt = '2026-11-19T10:00:00.000Z';
+    const htmlBytes = new TextEncoder().encode(
+      '<html><body><p>County Supervisor, 2nd District elected in 2024.</p></body></html>',
+    );
+    const htmlSha = createHash('sha256').update(htmlBytes).digest('hex');
+    const htmlKey = bucketKeys.rawCache(htmlSha, 'html');
+    await bucket.putBytes(htmlKey, htmlBytes, 'text/html');
+
+    const pdfSha = createHash('sha256').update(pdf).digest('hex');
+    const pdfKey = bucketKeys.rawCache(pdfSha, 'pdf');
+    await bucket.putBytes(pdfKey, pdf, 'application/pdf');
+
+    await indexCitationPages(bucket, [
+      {
+        run_id: 'local-1',
+        source_id: null,
+        url: htmlUrl,
+        final_url: htmlUrl,
+        via: 'browser_local',
+        user_agent: 'FixtureBrowser/0.0.0',
+        status: 200,
+        content_type: 'text/html',
+        bytes: htmlBytes.byteLength,
+        sha256: htmlSha,
+        key: htmlKey,
+        capture: null,
+        fetched_at: savedAt,
+      },
+      {
+        run_id: 'local-1',
+        source_id: null,
+        url: pdfUrl,
+        final_url: pdfUrl,
+        via: 'browser_local',
+        user_agent: 'FixtureBrowser/0.0.0',
+        status: 200,
+        content_type: 'application/pdf',
+        bytes: pdf.byteLength,
+        sha256: pdfSha,
+        key: pdfKey,
+        capture: null,
+        fetched_at: savedAt,
+      },
+    ]);
+
+    const fetcher = fakeFetcher(bucket, {
+      [htmlUrl]: { kind: 'disallowed', reason: 'local_only', localBrowser: true },
+      [pdfUrl]: { kind: 'challenge', status: 403 },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+
+    // Without allowSavedCitation, generic non-NV saved citations are not substituted.
+    const withoutOpt = await groundCited(
+      ctx,
+      [item('ca.d2', 'County Supervisor, 2nd District', htmlUrl)],
+      { state: 'CA', previous: null },
+    );
+    expect(withoutOpt['ca.d2']?.grounded).toBe(false);
+
+    // With allowSavedCitation, verified saved HTML and PDF captures ground at their original savedAt.
+    const caMarks = await groundCited(
+      ctx,
+      [item('ca.d2', 'County Supervisor, 2nd District', htmlUrl)],
+      { state: 'CA', previous: null, allowSavedCitation: true },
+    );
+    expect(caMarks['ca.d2']).toMatchObject({
+      grounded: true,
+      checked_at: savedAt,
+      reason: 'grounded',
+    });
+
+    const txMarks = await groundCited(ctx, [item('tx.pdf', CODE_QUOTE, pdfUrl)], {
+      state: 'TX',
+      previous: null,
+      allowSavedCitation: true,
+    });
+    expect(txMarks['tx.pdf']).toMatchObject({
+      grounded: true,
+      checked_at: savedAt,
+      reason: 'grounded',
+    });
+    expect(fetcher.requests.some((req) => req.url === htmlUrl && req.checkCitation === true)).toBe(
+      true,
+    );
+  });
+
+  it('treats an HTML response at a PDF URL as a refusal and preserves prior verified proof', async () => {
+    const payPdfUrl = 'https://example.test/nm/official-pay-table.pdf';
+    const blockHtml =
+      '<!DOCTYPE html><html><head><title>Access Denied</title></head><body><p>Request blocked by security policy.</p></body></html>';
+    const priorPdfMark: PreviousMarks = {
+      'statewide.0.pay': {
+        grounded: true,
+        checked_at: '2026-10-15T12:00:00.000Z',
+        text_sha256: 'c'.repeat(64),
+        reason: 'grounded',
+        source_url: payPdfUrl,
+        quote: CODE_QUOTE,
+      },
+    };
+
+    // Case 1: HTTP 200 text/html at a .pdf URL carries the prior verified proof and its date.
+    const htmlHeader = setup({
+      [payPdfUrl]: { body: blockHtml, contentType: 'text/html; charset=utf-8' },
+    });
+    const carried = await groundCited(
+      htmlHeader.ctx,
+      [item('statewide.0.pay', CODE_QUOTE, payPdfUrl)],
+      {
+        state: 'ZZ',
+        previous: priorPdfMark,
+      },
+    );
+    expect(carried['statewide.0.pay']).toEqual({
+      grounded: true,
+      checked_at: '2026-10-15T12:00:00.000Z',
+      text_sha256: 'c'.repeat(64),
+      reason: 'carried',
+    });
+
+    // Without prior proof, it is marked refused rather than not_found.
+    const noPrior = await groundCited(
+      htmlHeader.ctx,
+      [item('statewide.0.pay', CODE_QUOTE, payPdfUrl)],
+      {
+        state: 'ZZ',
+        previous: null,
+      },
+    );
+    expect(noPrior['statewide.0.pay']).toEqual({
+      grounded: false,
+      checked_at: null,
+      text_sha256: null,
+      reason: 'refused',
+    });
+
+    // Case 2: HTTP 200 claiming application/pdf but sending an HTML block body also preserves prior proof.
+    const spoofedHeader = setup({
+      [payPdfUrl]: { body: blockHtml, contentType: 'application/pdf' },
+    });
+    const carriedSpoofed = await groundCited(
+      spoofedHeader.ctx,
+      [item('statewide.0.pay', CODE_QUOTE, payPdfUrl)],
+      { state: 'ZZ', previous: priorPdfMark },
+    );
+    expect(carriedSpoofed['statewide.0.pay']).toEqual({
+      grounded: true,
+      checked_at: '2026-10-15T12:00:00.000Z',
+      text_sha256: 'c'.repeat(64),
+      reason: 'carried',
     });
   });
 });

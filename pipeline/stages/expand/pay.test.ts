@@ -694,10 +694,10 @@ describe('statuteApplies', () => {
  * updated G.S. 7A-61 quotes.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 80, 'fa1894c8f9baf81bdcda200cbfcec7bd3c2ffa7aec6c0ac5176756006a87eec8'],
+  la: [laRules, 87, '68a2b3555f334a323cbe05648099e8eb945c10c0492ad3a13fa5adac90280c1f'],
   va: [vaRules, 45, 'fe4605151073a06611d7a9f610c794cb4e62c271d43aa026de20994381bc3925'],
   nc: [ncRules, 38, '9b876adef0668a7ced715aa01c757899a3157920db8ab9c1715d0742df125194'],
-  tx: [txRules, 329, '210c00a03f48308a3f34dbfe4553289548a3730d9cd9825c3a4b7d76037ee16f'],
+  tx: [txRules, 331, 'b2668bb92bd3dcd9d4ac4839381aafcc8f4b14c7a92ce2d27c2634fa4a1e31db'],
   wa: [waRules, 150, '139a4f71351b26f3ea50d7960d5f049df424e459eadc2783b19531950748ec48'],
 };
 

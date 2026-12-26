@@ -1054,3 +1054,19 @@ describe('The claimed state and the people who offered to help', () => {
     expect(screen.queryByTestId('profile.supporters')).toBeNull();
   });
 });
+
+describe('a window that changes its width', () => {
+  it('keeps the open list of followers', () => {
+    for (const [first, ...rest] of [
+      [COMPACT, MEDIUM, COMPACT],
+      [EXPANDED, COMPACT, EXPANDED],
+    ] as const) {
+      draw(fixtures.ownProfileFollowers, first);
+      const list = screen.getByTestId('profile.follow-list');
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(screen.getByTestId('profile.follow-list'), String(width)).toBe(list);
+      }
+    }
+  });
+});

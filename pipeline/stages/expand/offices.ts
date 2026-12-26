@@ -24,7 +24,7 @@ import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
-import { fillLabel, fillTitle } from '../../templates/title.ts';
+import { deduplicatePlaceKind, fillLabel, fillTitle } from '../../templates/title.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -579,7 +579,7 @@ export function entryOffices(
     }
     drafts.push({
       identity,
-      jurisdictionName: target.jurisdictionName,
+      jurisdictionName: deduplicatePlaceKind(target.jurisdictionName),
       office: {
         jurisdiction_key: target.jurisdictionKey,
         district_key: variant.districtKey,
@@ -680,14 +680,15 @@ export function entryOffices(
 export function placeholderOffice(unit: ExpandUnit): DraftOffice {
   const officeType = PLACEHOLDER_TYPE[unit.kind];
   const identity = officeIdentity(unit.key, 'placeholder', unit.ownDistrictKey);
+  const displayName = deduplicatePlaceKind(unit.name);
   return {
     identity,
-    jurisdictionName: unit.name,
+    jurisdictionName: displayName,
     office: {
       jurisdiction_key: unit.key,
       district_key: unit.ownDistrictKey,
       office_type_id: officeType,
-      title: unit.name,
+      title: displayName,
       placeholder: true,
       seats: 1,
       body_size: null,
@@ -753,7 +754,7 @@ export function placeholderEntryOffice(
   }
   return {
     identity,
-    jurisdictionName: unit.name,
+    jurisdictionName: deduplicatePlaceKind(unit.name),
     office: {
       jurisdiction_key: unit.key,
       district_key: unit.ownDistrictKey,
@@ -910,12 +911,19 @@ export function unitOffices(
     }
     if (entry.seat_count_known === false) {
       // Skip the unsized statutory entry when a more specific sized entry applies for the same type.
+      // For generic multi-office bucket types (county-row-other, city-officer, township-officer),
+      // distinct officers share one office_type, so only a sized entry with the same title supersedes it.
+      const isBucketOfficerType =
+        entry.office_type === 'county-row-other' ||
+        entry.office_type === 'city-officer' ||
+        entry.office_type === 'township-officer';
       const servedBySized = applying.some(
         (other) =>
           other.entry !== entry &&
           other.entry.office_type === entry.office_type &&
           other.entry.placeholder !== true &&
-          other.entry.seat_count_known !== false,
+          other.entry.seat_count_known !== false &&
+          (!isBucketOfficerType || other.entry.title === entry.title),
       );
       if (servedBySized) {
         continue;

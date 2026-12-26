@@ -1187,6 +1187,38 @@ describe('expandState', () => {
     );
     expect(check(taken, 'slug_unique')?.passed).toBe(true);
     expect(taken.offices.some((o) => o.slug === 'zz-fixture-county-sheriff-2')).toBe(true);
+
+    // Renaming a template key for the same unit, district and office preserves its registered slug.
+    const renamedKey = await expandState(
+      await input({
+        assignSlugs: registrySlugAssigner(
+          new Map([
+            ['census:990001|county-sheriff-old|tiger:county:99001', 'zz-fixture-county-sheriff'],
+          ]),
+        ),
+      }),
+    );
+    expect(check(renamedKey, 'slug_unique')?.passed).toBe(true);
+    expect(renamedKey.offices.some((o) => o.slug === 'zz-fixture-county-sheriff')).toBe(true);
+    expect(renamedKey.offices.some((o) => o.slug === 'zz-fixture-county-sheriff-2')).toBe(false);
+
+    // Replacing a unit placeholder with a single real board on the same land preserves its slug.
+    const graduatedBlank = await expandState(
+      await input({
+        assignSlugs: registrySlugAssigner(
+          new Map([
+            ['census:990003|placeholder|county_approx:census:990003', 'zz-fixture-fire-district'],
+          ]),
+        ),
+      }),
+    );
+    expect(check(graduatedBlank, 'slug_unique')?.passed).toBe(true);
+    expect(graduatedBlank.offices.some((o) => o.slug === 'zz-fixture-fire-district')).toBe(true);
+    expect(
+      graduatedBlank.offices.some(
+        (o) => o.slug === 'zz-fixture-fire-district-board-of-commissioners',
+      ),
+    ).toBe(false);
   });
 
   it('a pattern that does not compile fails template_pattern', async () => {

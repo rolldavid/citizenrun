@@ -1,5 +1,5 @@
-import { act, cleanup, screen, within } from '@testing-library/react';
-import { cloneElement, createElement, useImperativeHandle } from 'react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cloneElement, createElement, useCallback, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { resetRouterMock, setRoute } from '@/test/router-mock';
 
 import type { InboxRouteInput, InboxViewModel } from '../view-models/inbox.types';
 
+import { InboxScreen } from './inbox-screen';
 import { MessagesLayout } from './messages-layout';
 import { loadInboxReady } from '../components/inbox-ready-loader';
 
@@ -94,6 +95,7 @@ const seen = vi.hoisted(() => {
 });
 vi.mock('../view-models/use-inbox-view-model', async () => {
   const fixtures = await import('../view-models/inbox.fixtures');
+  const { usePickerHold } = await import('../view-models/picker-hold');
   return {
     useInboxViewModel: (input: InboxRouteInput): InboxViewModel => {
       seen.inputs.push(input);
@@ -101,7 +103,26 @@ vi.mock('../view-models/use-inbox-view-model', async () => {
       if (ready.status !== 'ready') {
         throw new Error('the fixture is not a ready state');
       }
-      return { ...ready, data: { ...ready.data, box: input.box, selectedId: input.selectedId } };
+      const hold = usePickerHold(input.box);
+      const { setPicker } = hold;
+      const onNewMessage = useCallback((): void => {
+        setPicker({ open: true, sharing: null });
+      }, [setPicker]);
+      return {
+        ...ready,
+        data: {
+          ...ready.data,
+          box: input.box,
+          selectedId: input.selectedId,
+          onNewMessage,
+          picker: {
+            ...ready.data.picker,
+            open: hold.picker.open,
+            text: hold.text,
+            onQueryChange: hold.setText,
+          },
+        },
+      };
     },
   };
 });
@@ -235,5 +256,31 @@ describe('MessagesLayout', () => {
     setRoute('/messages', { share: '1' });
     draw(EXPANDED);
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: true });
+  });
+});
+
+describe('a window that changes its width', () => {
+  it('keeps the picker of a new message open, with what was typed in it', () => {
+    for (const [first, ...rest] of [
+      [COMPACT, MEDIUM, COMPACT],
+      [EXPANDED, NARROW, EXPANDED],
+    ] as const) {
+      cleanup();
+      setRoute('/messages');
+      setViewport(first[0], first[1]);
+      renderWithProviders(
+        <MessagesLayout>
+          <InboxScreen box="inbox" />
+        </MessagesLayout>,
+      );
+      fireEvent.click(screen.getAllByTestId('messages.new')[0] ?? document.body);
+      const field = (): HTMLInputElement => screen.getByTestId('messages.picker-search');
+      fireEvent.change(field(), { target: { value: 'jordan' } });
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(field().value, String(width)).toBe('jordan');
+        expect(screen.getByTestId('messages.picker').contains(document.activeElement)).toBe(true);
+      }
+    }
   });
 });

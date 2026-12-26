@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
 import { useNow } from '@/lib/now';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, size, space } from '@/ui/tokens';
 
@@ -79,9 +80,9 @@ const LEAST_HEIGHT = size.listRowMin * 3;
  * window's height less the frame's padding, its title, its footer and the room kept clear round it,
  * and less `reserve`: the height of what the sheet holds under the area.
  */
-export function useSheetScroll(reserve = 0): ViewStyle {
+export function useSheetScroll(open: boolean, reserve = 0): ViewStyle {
   const layout = useBreakpoint();
-  if (layout.breakpoint === 'compact') {
+  if (useKeptForm(open)) {
     return SHRINKS;
   }
   const chrome = layout.gutter * 2 + space.x6 * 2 + space.x4 + space.x12 * 2 + reserve;

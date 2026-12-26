@@ -179,6 +179,21 @@ describe('useCreateViewModel', () => {
     expect(hook.result.current.failure).toBeNull();
   });
 
+  it('a camera that cannot open says so and leaves the library', async () => {
+    const hook = mount();
+    uploadFake.scriptCapture({ kind: 'failed', code: 'upload.picker_failed' });
+    act(() => {
+      hook.result.current.onCapture('photo');
+    });
+    await advance(0);
+    expect(ops('capture')).toHaveLength(1);
+    expect(hook.result.current.stage).toBe('pick');
+    expect(hook.result.current.failure).toBe('camera_failed');
+    // A file of the library that could not be read keeps its own sentence.
+    await choose(hook, { kind: 'failed', code: 'upload.picker_failed' });
+    expect(hook.result.current.failure).toBe('prepare_failed');
+  });
+
   it('the camera asks permission first and explains a refusal', async () => {
     const hook = mount();
     uploadFake.scriptCameraPermission('undetermined', 'denied');

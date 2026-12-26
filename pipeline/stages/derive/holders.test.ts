@@ -1611,4 +1611,417 @@ describe('derived holders', () => {
       ['roster:zz:quinn-hart', 'republican'],
     ]);
   });
+
+  it('keeps seats empty instead of re-seating the prior election winner when dropped from a full roster or marked vacant', () => {
+    const congressStart: TermStartRule = {
+      month: 1,
+      day: 3,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const houseSeat = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      term_years: 2,
+    });
+    const councilSeat = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      term_years: 4,
+    });
+    const vacantSeat = office('zz-county-coroner', {
+      office_type_id: 'county-row-other',
+      term_years: 4,
+    });
+    const noRosterSeat = office('zz-small-town-mayor', {
+      office_type_id: 'mayor',
+      term_years: 4,
+    });
+
+    // Mid-term vacancy (>60 days after term start): full-roster and stated-vacant seats stay empty.
+    const midTerm = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [houseSeat, councilSeat, vacantSeat, noRosterSeat],
+        termStarts: new Map([
+          [houseSeat.slug, congressStart],
+          [councilSeat.slug, FIRST_MONDAY_OF_JANUARY],
+          [vacantSeat.slug, FIRST_MONDAY_OF_JANUARY],
+          [noRosterSeat.slug, FIRST_MONDAY_OF_JANUARY],
+        ]),
+        results: [
+          result(houseSeat.slug, '2024-11-05'),
+          result(councilSeat.slug, '2024-11-05'),
+          result(vacantSeat.slug, '2024-11-05'),
+          result(noRosterSeat.slug, '2024-11-05'),
+        ],
+        fullRosterOffices: new Set([houseSeat.slug, councilSeat.slug]),
+        vacantOffices: new Set([vacantSeat.slug]),
+      }),
+    );
+    expect(midTerm.officeholders.map((row) => row.office_key)).toEqual([noRosterSeat.slug]);
+    expect(midTerm.counts['seat_empty']).toBe(3);
+
+    // Within 60 days of term start, a new winner on a full-roster seat is still allowed to be seated.
+    const freshTerm = deriveHolders(
+      input({
+        today: '2025-02-15',
+        offices: [houseSeat],
+        termStarts: new Map([[houseSeat.slug, congressStart]]),
+        results: [result(houseSeat.slug, '2024-11-05')],
+        fullRosterOffices: new Set([houseSeat.slug]),
+      }),
+    );
+    expect(freshTerm.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
+    expect(freshTerm.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('keeps all 4 certified winners seated on a 5-district council >60 days after term start when 1 member has a sourced holder', () => {
+    const c1 = office('zz-metro-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c2 = office('zz-metro-city-council-district-2', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c3 = office('zz-metro-city-council-district-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c4 = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c5 = office('zz-metro-city-council-district-5', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const council = [c1, c2, c3, c4, c5];
+    const sourcedPerson = person('legistar:zz-metro:1', {
+      name: 'Morgan Ellis',
+      first_name: 'Morgan',
+      last_name: 'Ellis',
+    });
+    const sourcedHolder = holder(c1.slug, sourcedPerson.source_key);
+    const councilWinners: readonly (readonly [string, string])[] = [
+      [c2.slug, 'Alex Rivera'],
+      [c3.slug, 'Blair Chen'],
+      [c4.slug, 'Casey Diaz'],
+      [c5.slug, 'Dana Fox'],
+    ];
+    const termStarts = new Map(council.map((seat) => [seat.slug, FIRST_MONDAY_OF_JANUARY]));
+    const results = councilWinners.map(([slug, name]) =>
+      result(slug, '2024-11-05', {
+        candidates: [{ name, party: null, votes: 1200, winner: true }],
+      }),
+    );
+
+    const out = deriveHolders(
+      input({
+        today: '2026-06-15', // > 60 days after 2025-01-06 term start
+        offices: council,
+        termStarts,
+        results,
+        holders: [sourcedHolder],
+        people: peopleOf(sourcedPerson),
+        fullRosterOffices: new Set(),
+        vacantOffices: new Set(),
+      }),
+    );
+    expect(out.officeholders.map((row) => row.office_key)).toEqual([
+      c2.slug,
+      c3.slug,
+      c4.slug,
+      c5.slug,
+    ]);
+    expect(out.counts['derived_holders']).toBe(4);
+    expect(out.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('keeps January held winners on full-roster seats and never empties multi-seat boards on a single vacancy', () => {
+    const congressStart: TermStartRule = {
+      month: 1,
+      day: 3,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const houseSeat = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      term_years: 2,
+    });
+    const held = deriveHolders(
+      input({
+        today: '2027-01-05', // 2 days after term ended 2027-01-03 -> held cohort has newestClaim === null
+        offices: [houseSeat],
+        termStarts: new Map([[houseSeat.slug, congressStart]]),
+        results: [result(houseSeat.slug, '2024-11-05')],
+        fullRosterOffices: new Set([houseSeat.slug]),
+      }),
+    );
+    expect(held.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
+    expect(held.officeholders[0]?.term_ended_on).toBe('2027-01-03');
+    expect(held.counts['derived_held_turnover']).toBe(1);
+    expect(held.counts['seat_empty']).toBeUndefined();
+
+    // Even if vacantOffices names a multi-seat board, the active winners on the board are not dropped.
+    const board = office('zz-metro-school-board-at-large', {
+      office_type_id: 'school-board',
+      seats: 5,
+      term_years: 4,
+    });
+    const boardOut = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        termStarts: new Map([[board.slug, FIRST_MONDAY_OF_JANUARY]]),
+        results: [
+          result(board.slug, '2024-11-05', {
+            candidates: [
+              { name: 'Alex Rivera', party: null, votes: 2100, winner: true },
+              { name: 'Blair Chen', party: null, votes: 2000, winner: true },
+              { name: 'Casey Diaz', party: null, votes: 1900, winner: true },
+              { name: 'Dana Fox', party: null, votes: 1800, winner: true },
+            ],
+          }),
+        ],
+        vacantOffices: new Set([board.slug]),
+      }),
+    );
+    expect(boardOut.officeholders).toHaveLength(4);
+    expect(boardOut.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('fills party on already-seated partisan holders from uncertified, unmarked-winner, primary, unexpired, 6-year judicial, nickname, fusion, and losing ballot lines without seating from them', () => {
+    const PA_AUDITOR = 'pa-lancaster-county-auditor';
+    const VT_CLERK = 'vt-chittenden-county-clerk';
+    const JUDGE_SEAT = 'tx-travis-district-judge-1';
+    const PRIMARY_ONLY = 'mi-oakland-township-clerk';
+    const NICK_SEAT = 'in-hamilton-county-sheriff';
+    const FUSION_SEAT = 'ny-albany-county-treasurer';
+    const APPOINTED_SEAT = 'mo-boone-county-collector';
+    const SUFFIX_SEAT = 'oh-franklin-county-recorder';
+
+    const offices = [
+      office(PA_AUDITOR, { term_years: 4, partisan: true }),
+      office(VT_CLERK, { term_years: 4, partisan: true }),
+      office(JUDGE_SEAT, { office_type_id: 'trial-judge', term_years: null, partisan: true }),
+      office(PRIMARY_ONLY, { term_years: 4, partisan: true }),
+      office(NICK_SEAT, { term_years: 4, partisan: true }),
+      office(FUSION_SEAT, { term_years: 4, partisan: true }),
+      office(APPOINTED_SEAT, { term_years: 4, partisan: true }),
+      office(SUFFIX_SEAT, { term_years: 4, partisan: true }),
+    ];
+
+    const holders = [
+      holder(PA_AUDITOR, 'roster:pa:claire-stone', { since: null }),
+      holder(VT_CLERK, 'roster:vt:devon-price', { since: null }),
+      holder(JUDGE_SEAT, 'roster:tx:elena-soto', { since: null }),
+      holder(PRIMARY_ONLY, 'roster:mi:gavin-cole', { since: null }),
+      holder(NICK_SEAT, 'roster:in:bill-harper', { since: null }),
+      holder(FUSION_SEAT, 'roster:ny:hannah-quinn', { since: null }),
+      holder(APPOINTED_SEAT, 'roster:mo:victor-shaw', { since: '2025-07-01' }),
+      holder(SUFFIX_SEAT, 'roster:oh:robert-grant-jr', { since: null }),
+    ];
+
+    const people = peopleOf(
+      person('roster:pa:claire-stone', {
+        name: 'Claire Stone',
+        first_name: 'Claire',
+        last_name: 'Stone',
+        party: null,
+      }),
+      person('roster:vt:devon-price', {
+        name: 'Devon Price',
+        first_name: 'Devon',
+        last_name: 'Price',
+        party: null,
+      }),
+      person('roster:tx:elena-soto', {
+        name: 'Elena Soto',
+        first_name: 'Elena',
+        last_name: 'Soto',
+        party: null,
+      }),
+      person('roster:mi:gavin-cole', {
+        name: 'Gavin Cole',
+        first_name: 'Gavin',
+        last_name: 'Cole',
+        party: null,
+      }),
+      person('roster:in:bill-harper', {
+        name: 'Bill Harper',
+        first_name: 'Bill',
+        last_name: 'Harper',
+        party: null,
+      }),
+      person('roster:ny:hannah-quinn', {
+        name: 'Hannah Quinn',
+        first_name: 'Hannah',
+        last_name: 'Quinn',
+        party: null,
+      }),
+      person('roster:mo:victor-shaw', {
+        name: 'Victor Shaw',
+        first_name: 'Victor',
+        last_name: 'Shaw',
+        party: null,
+      }),
+      person('roster:oh:robert-grant-jr', {
+        name: 'Robert Grant, Jr.',
+        first_name: 'Robert',
+        last_name: 'Grant',
+        suffix: 'jr',
+        party: null,
+      }),
+    );
+
+    const results = [
+      // Uncertified official result (e.g. PA county upload without certified flag)
+      result(PA_AUDITOR, '2025-11-04', {
+        certified: false,
+        candidates: [{ name: 'Claire Stone', party: 'republican', votes: 14200, winner: true }],
+      }),
+      // Certified contest with no winner mark because seat count was unknown
+      result(VT_CLERK, '2024-11-05', {
+        certified: true,
+        candidates: [{ name: 'Devon Price', party: 'democratic', votes: 8900, winner: false }],
+      }),
+      // Six-year trial judge elected in 2021 with empty `term_years` on office
+      result(JUDGE_SEAT, '2021-11-02', {
+        certified: true,
+        candidates: [{ name: 'Elena Soto', party: 'democratic', votes: 54000, winner: true }],
+      }),
+      // Partisan primary only (party on result row)
+      result(PRIMARY_ONLY, '2024-08-06', {
+        kind: 'primary',
+        party: 'republican',
+        certified: true,
+        candidates: [{ name: 'Gavin Cole', party: null, votes: 2100, winner: true }],
+      }),
+      // Nickname on roster ("Bill") matching unique full name ("William") on ballot
+      result(NICK_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [{ name: 'William Harper', party: 'republican', votes: 31000, winner: true }],
+      }),
+      // Fusion ballot with two lines for the same candidate in one contest
+      result(FUSION_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [
+          { name: 'Hannah Quinn', party: 'democratic', votes: 25000, winner: true },
+          { name: 'Hannah Quinn', party: 'working_families', votes: 4200, winner: true },
+        ],
+      }),
+      // Appointed in 2025 after losing on a partisan ballot line in November 2024
+      result(APPOINTED_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [
+          { name: 'Other Winner', party: 'democratic', votes: 19000, winner: true },
+          { name: 'Victor Shaw', party: 'republican', votes: 17500, winner: false },
+        ],
+      }),
+      // Conflicting generational suffix (Sr. on ballot vs Jr. on roster) -> must refuse!
+      result(SUFFIX_SEAT, '2024-11-05', {
+        certified: true,
+        candidates: [
+          { name: 'Robert Grant, Sr.', party: 'democratic', votes: 40000, winner: true },
+        ],
+      }),
+    ];
+
+    const out = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices,
+        results,
+        holders,
+        people,
+      }),
+    );
+
+    // Seating remains strictly unchanged (no derived holders from uncertified/primary/non-winner rows)
+    expect(out.officeholders).toEqual([]);
+    expect(out.partyFacts.map((f) => [f.key, f.value])).toEqual([
+      ['roster:in:bill-harper', 'republican'],
+      ['roster:mi:gavin-cole', 'republican'],
+      ['roster:mo:victor-shaw', 'republican'],
+      ['roster:ny:hannah-quinn', 'democratic'],
+      ['roster:pa:claire-stone', 'republican'],
+      ['roster:tx:elena-soto', 'democratic'],
+      ['roster:vt:devon-price', 'democratic'],
+    ]);
+    // Fusion lines preserved in file order and verbatim in proof quote
+    expect(out.partyFusionLines.get('roster:ny:hannah-quinn')).toEqual([
+      'democratic',
+      'working_families',
+    ]);
+    const fusionFact = out.partyFacts.find((f) => f.key === 'roster:ny:hannah-quinn');
+    expect(fusionFact?.meta.quote).toContain('democratic / working_families');
+    // Uncertified / primary / losing lines carry "ran as" provenance
+    const primaryFact = out.partyFacts.find((f) => f.key === 'roster:mi:gavin-cole');
+    expect(primaryFact?.meta.quote).toContain('ran as republican, 2024');
+    const appointedFact = out.partyFacts.find((f) => f.key === 'roster:mo:victor-shaw');
+    expect(appointedFact?.meta.quote).toContain('ran as republican, 2024');
+    // Suffix conflict refused
+    expect(out.partyFacts.some((f) => f.key === 'roster:oh:robert-grant-jr')).toBe(false);
+  });
+
+  it('fills remaining empty holder parties from officialPartyRows via canonical office-type join', () => {
+    const MI_CLERK = 'mi-kent-township-clerk';
+    const out = deriveHolders(
+      input({
+        today: '2026-12-20',
+        state: 'MI',
+        offices: [
+          office(MI_CLERK, {
+            jurisdiction_key: 'census:mi-kent-ada-twp',
+            office_type_id: 'township-officer',
+            title: 'Ada Township Clerk',
+            partisan: true,
+          }),
+        ],
+        results: [],
+        holders: [holder(MI_CLERK, 'roster:mi:nina-brooks', { since: null })],
+        people: peopleOf(
+          person('roster:mi:nina-brooks', {
+            name: 'Nina Brooks',
+            first_name: 'Nina',
+            last_name: 'Brooks',
+            party: null,
+          }),
+        ),
+        jurisdictionInfo: new Map([
+          ['census:mi-kent-ada-twp', { county: 'Kent County', place: 'Ada Township' }],
+        ]),
+        officialPartyRows: [
+          {
+            state: 'MI',
+            county: 'Kent County',
+            place: 'Ada Township',
+            office: 'Township Clerk',
+            officeType: 'township-officer',
+            seat: null,
+            fullName: 'Nina Brooks',
+            partyPrinted: 'R',
+            partyKey: 'republican',
+            statementKind: 'ballot_line',
+            electionDate: '2024-11-05',
+            sourceUrl: 'https://www.accesskent.com/Elections/2024-11-05-official.pdf',
+            quote: 'Ada Township Clerk — Nina Brooks (R)',
+            checkedAt: '2026-12-20T12:00:00.000Z',
+          },
+        ],
+      }),
+    );
+
+    expect(out.counts['official_party_table_filled']).toBe(1);
+    expect(out.partyFacts).toHaveLength(1);
+    expect(out.partyFacts[0]).toMatchObject({
+      key: 'roster:mi:nina-brooks',
+      value: 'republican',
+    });
+  });
 });

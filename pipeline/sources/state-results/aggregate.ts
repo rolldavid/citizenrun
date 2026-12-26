@@ -8,19 +8,30 @@ import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts'
 import { parseSeatCountFromTitle } from './read.ts';
 import type { ContestTally } from './types.ts';
 
-/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`. */
-const EXPORT_WRITEIN_LINE = /^(?:write-in \(.*\)|miscellaneous \(write-in\))$/iu;
+/** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
+const EXPORT_NON_VOTE_LINE = /^(?:rejected|invalid) write[- ]?ins?$/iu;
+
+/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`, `Unassigned write-ins`, `Write-in Votes`. */
+const EXPORT_WRITEIN_LINE =
+  /^(?:write-in \(.*\)|miscellaneous \(write-in\)|unassigned write[- ]?ins?|write[- ]?in votes?)$/iu;
 
 /**
  * How a choice of an export is counted: a non-vote marker (never counted), an aggregated write-in
  * line (counted in the total only, never a candidate), or a candidate.
  */
 export function choiceRole(choice: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
-  const trimmed = choice.trim().replace(/\s+/gu, ' ');
+  const trimmed = choice.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  if (EXPORT_NON_VOTE_LINE.test(trimmed)) {
+    return 'non_vote';
+  }
+  const base = nameRole(trimmed);
+  if (base !== 'candidate') {
+    return base;
+  }
   if (EXPORT_WRITEIN_LINE.test(trimmed)) {
     return 'aggregate_writein';
   }
-  return nameRole(trimmed);
+  return 'candidate';
 }
 
 function byteOrder(a: string, b: string): number {
@@ -213,19 +224,58 @@ export function tallyToResult(input: {
       checked_at: input.checkedAt,
     });
   }
-  const last = order[magnitude - 1];
-  const next = order[magnitude];
+  type RankedEntry =
+    | {
+        readonly kind: 'candidate';
+        readonly votes: number;
+        readonly index: number;
+        readonly name: string;
+      }
+    | { readonly kind: 'aggregate_writein'; readonly votes: number };
+
+  const ranked: RankedEntry[] = order.map((candidate, index) => ({
+    kind: 'candidate',
+    votes: candidate.votes,
+    index,
+    name: candidate.name,
+  }));
+  if (input.tally.writeInTotal > 0) {
+    ranked.push({ kind: 'aggregate_writein', votes: input.tally.writeInTotal });
+  }
+  ranked.sort((a, b) => {
+    if (b.votes !== a.votes) return b.votes - a.votes;
+    if (a.kind === 'aggregate_writein' && b.kind !== 'aggregate_writein') return -1;
+    if (b.kind === 'aggregate_writein' && a.kind !== 'aggregate_writein') return 1;
+    if (a.kind === 'candidate' && b.kind === 'candidate') return byteOrder(a.name, b.name);
+    return 0;
+  });
+
+  const last = ranked[magnitude - 1];
+  const next = ranked[magnitude];
   if (last !== undefined && next !== undefined && last.votes === next.votes) {
     return { skipped: 'tie' };
   }
+  const topSlice = ranked.slice(0, magnitude);
+  const winningIndices = new Set<number>();
+  let writeInWonSeat = false;
+  for (const entry of topSlice) {
+    if (entry.kind === 'aggregate_writein') {
+      writeInWonSeat = true;
+    } else if (entry.votes > 0) {
+      winningIndices.add(entry.index);
+    }
+  }
   const listed = order
-    .map((candidate, i) => ({ ...candidate, winner: i < magnitude }))
+    .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
     .filter((candidate) => !candidate.writeIn || candidate.winner);
   if (listed.length > MAX_CANDIDATES) {
     return { skipped: 'too_many_candidates' };
   }
-  const winners = order.slice(0, magnitude);
-  const lowestWinner = winners[winners.length - 1];
+  const namedWinners = topSlice.filter(
+    (entry): entry is Extract<RankedEntry, { kind: 'candidate' }> =>
+      entry.kind === 'candidate' && entry.votes > 0,
+  );
+  const lowestNamedWinner = namedWinners[namedWinners.length - 1];
   return BResultSchema.parse({
     source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
     office_key: input.officeSlug,
@@ -235,9 +285,11 @@ export function tallyToResult(input: {
     party,
     turnout_class: input.turnoutClass,
     total_votes: total,
-    winner_votes: lowestWinner?.votes ?? null,
+    winner_votes: lowestNamedWinner?.votes ?? null,
     margin_votes:
-      lowestWinner === undefined || next === undefined ? null : lowestWinner.votes - next.votes,
+      lowestNamedWinner === undefined || next === undefined || writeInWonSeat
+        ? null
+        : lowestNamedWinner.votes - next.votes,
     contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
     candidates: listed.map((candidate) => ({
       name: candidate.name,

@@ -304,10 +304,14 @@ describe('North Dakota municipal fragment', () => {
     expect(officeByTitle(MINOT, 'Minot city Council').seats_up_next).toBe(3);
     // A commission elected in part states no split: its seats up are not known.
     expect(officeByTitle(FARGO, 'Fargo city Board of City Commissioners').seats_up_next).toBeNull();
-    // A mayor on the default entry is elected every fourth year, but no source gives which: its
-    // years are not known (D-923), so it has no election.
-    expect(electionDates(BISMARCK, 'Bismarck city Mayor')).toEqual([]);
-    expect(electionDates(MAPLETON, 'Mapleton city Mayor')).toEqual([]);
+    // Bismarck and Mapleton mayor cycles are resolved from saved citations.
+    expect(electionDates(BISMARCK, 'Bismarck city Mayor')).toEqual([
+      ['2026-06-09', 'general', null],
+      ['2030-06-11', 'general', null],
+    ]);
+    expect(electionDates(MAPLETON, 'Mapleton city Mayor')).toEqual([
+      ['2028-06-13', 'general', null],
+    ]);
   });
 
   it('township officers are elected at the annual meeting in March with no papers filed', () => {

@@ -302,6 +302,7 @@ describe('the register files', () => {
       'mn-sos-results',
       'mo-sos-results',
       'mp-cec',
+      'mt-county-results',
       'mt-results',
       'nc-enrs',
       'nd-enr-results',
@@ -311,9 +312,11 @@ describe('the register files', () => {
       'nh-sos-results',
       'nj-dos-results',
       'nm-sos-results',
+      'nv-clark-results',
       'nv-sos-results',
       'ny-nyc-boe-results',
       'ny-sboe-results',
+      'oh-boe-county-pdfs',
       'oh-sos-results',
       'ok-sos-results',
       'or-sos-results',
@@ -330,6 +333,7 @@ describe('the register files', () => {
       'va-results',
       'vt-sos-results',
       'wa-results',
+      'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
       'wy-sos-results',
@@ -712,6 +716,7 @@ describe('sourceHostRules', () => {
       'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
+      'api.danecounty.gov',
       'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
@@ -730,6 +735,7 @@ describe('sourceHostRules', () => {
       'electionresults.sos.mn.gov',
       'electionresults.utah.gov',
       'elections.cdn.sos.ca.gov',
+      'elections.clarkcountynv.gov',
       'elections.delaware.gov',
       'elections.hawaii.gov',
       'elections.il.gov',
@@ -779,6 +785,7 @@ describe('sourceHostRules', () => {
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
+      'www.boe.ohio.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
@@ -1614,13 +1621,38 @@ describe('data/power-phrases.yaml', () => {
     }
   });
 
-  it('holds 30 phrases per power in the drafter format', async () => {
+  it('holds 30 to 40 phrases per power in the drafter format', async () => {
     const rows = await loadPowerPhrases();
     for (const row of rows) {
-      expect(row.phrases, row.power_id).toHaveLength(30);
+      expect(row.phrases.length, row.power_id).toBeGreaterThanOrEqual(30);
+      expect(row.phrases.length, row.power_id).toBeLessThanOrEqual(40);
     }
     expect(await readFile(join(dataDir(), 'power-phrases.yaml'), 'utf8')).toBe(
       renderPhrasesYaml(rows),
+    );
+  });
+
+  it('covers cannabis, firearms, reproductive health, and immigration phrases under existing powers', async () => {
+    const byId = new Map((await loadPowerPhrases()).map((row) => [row.power_id, row.phrases]));
+    expect(byId.get('state-legislation')).toEqual(
+      expect.arrayContaining([
+        'who decides marijuana legalization in my state',
+        'who passes gun laws in my state',
+        'who votes on abortion bans or protections in my state',
+        'who passes state laws on immigration enforcement',
+      ]),
+    );
+    expect(byId.get('state-health-law')).toEqual(
+      expect.arrayContaining([
+        'who decides abortion laws in my state',
+        'who sets reproductive health care rules in my state',
+      ]),
+    );
+    expect(byId.get('federal-legislation')).toEqual(
+      expect.arrayContaining([
+        'who votes on federal gun laws',
+        'who decides federal immigration and border policy',
+      ]),
     );
   });
 
@@ -1753,11 +1785,24 @@ const STARTING_SYNONYMS: readonly SearchSynonymRow[] = [
   { term: 'datacenter', expands_to: ['data center', 'large load'] },
   { term: 'bike lanes', expands_to: ['street', 'transportation'] },
   { term: 'potholes', expands_to: ['street', 'transportation'] },
+  { term: 'marijuana', expands_to: ['cannabis', 'drug'] },
+  { term: 'weed', expands_to: ['marijuana', 'cannabis'] },
+  { term: 'cannabis', expands_to: ['marijuana', 'dispensary'] },
+  { term: 'guns', expands_to: ['gun', 'firearm'] },
+  { term: 'gun control', expands_to: ['gun', 'firearm'] },
+  { term: 'firearms', expands_to: ['gun', 'firearm'] },
+  { term: 'abortion', expands_to: ['reproductive', 'health care'] },
+  { term: 'reproductive rights', expands_to: ['abortion', 'reproductive'] },
+  { term: 'birth control', expands_to: ['reproductive', 'health care'] },
+  { term: 'ice', expands_to: ['immigration', 'jail'] },
+  { term: 'border', expands_to: ['immigration'] },
+  { term: 'deportation', expands_to: ['immigration', 'jail'] },
+  { term: 'immigrants', expands_to: ['immigration'] },
 ];
 
 describe('data/search-synonyms.yaml', () => {
-  it('search-synonyms.yaml holds exactly the 36 starting terms', async () => {
-    expect(STARTING_SYNONYMS).toHaveLength(36);
+  it('search-synonyms.yaml holds all curated synonym terms', async () => {
+    expect(STARTING_SYNONYMS).toHaveLength(49);
     expect(await loadSearchSynonyms()).toEqual(STARTING_SYNONYMS);
   });
 
@@ -2011,6 +2056,17 @@ describe('data/office-types.yaml and data/relevance-defaults.yaml', () => {
     });
     expect(Object.fromEntries(relevance.get('us-vice-president') ?? [])).toEqual({
       'federal-legislation': 1,
+    });
+    expect(Object.fromEntries(relevance.get('governor') ?? [])).toEqual({
+      'state-legislation': 3,
+    });
+    expect(Object.fromEntries(relevance.get('state-senate') ?? [])).toEqual({
+      'state-legislation': 3,
+      'state-health-law': 2,
+    });
+    expect(Object.fromEntries(relevance.get('state-house') ?? [])).toEqual({
+      'state-legislation': 3,
+      'state-health-law': 2,
     });
   });
 });
@@ -2498,11 +2554,13 @@ describe('the state, local and lobbying reference files', () => {
       'KY',
       'MA',
       'MD',
+      'MI',
       'MN',
       'ND',
       'NJ',
       'NY',
       'PA',
+      'SC',
       'UT',
       'VT',
       'WI',
@@ -2512,6 +2570,7 @@ describe('the state, local and lobbying reference files', () => {
       'CA-SF',
       'NY-NYC',
       'TX-AUS',
+      'TX-DAL',
     ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);
@@ -3397,7 +3456,7 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(50);
+    expect(entries).toHaveLength(53);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
   });

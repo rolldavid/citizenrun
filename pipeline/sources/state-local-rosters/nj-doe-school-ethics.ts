@@ -125,6 +125,7 @@ export type NjSchoolFilingRecord = {
   readonly filingYear: number;
   readonly position: string;
   readonly fullName: string;
+  readonly termEnd?: string | null;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -294,6 +295,123 @@ function buildFilerName(rec: Record<string, unknown>): string | null {
   return words([first, middle, last, suffix].filter((p): p is string => p !== null).join(' '));
 }
 
+const MONTH_NAMES: Readonly<Record<string, number>> = Object.freeze({
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+});
+
+function lastDayOfMonth(year: number, month: number): string {
+  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+}
+
+/**
+ * Normalizes a reported NJ school board term end into a full ISO date (`YYYY-MM-DD`).
+ * Bare years default to December 31 and month-year values resolve to the last day of that month.
+ */
+export function normalizeNjTermEnd(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  const cleaned = words(raw);
+  if (cleaned === '') return null;
+  if (IsoDateSchema.safeParse(cleaned).success) return cleaned;
+  const isoPrefix = /^(\d{4}-\d{2}-\d{2})T/u.exec(cleaned);
+  if (isoPrefix?.[1] && IsoDateSchema.safeParse(isoPrefix[1]).success) return isoPrefix[1];
+  const slash = /^(\d{1,2})\/(\d{1,2})\/(20\d{2})$/u.exec(cleaned);
+  if (slash?.[1] && slash[2] && slash[3]) {
+    const candidate = `${slash[3]}-${slash[1].padStart(2, '0')}-${slash[2].padStart(2, '0')}`;
+    return IsoDateSchema.safeParse(candidate).data ?? null;
+  }
+  const ym = /^(20\d{2})-(\d{2})$/u.exec(cleaned);
+  if (ym?.[1] && ym[2]) {
+    const month = Number(ym[2]);
+    if (month >= 1 && month <= 12) return lastDayOfMonth(Number(ym[1]), month);
+    return null;
+  }
+  const slashYm = /^(\d{1,2})\/(20\d{2})$/u.exec(cleaned);
+  if (slashYm?.[1] && slashYm[2]) {
+    const month = Number(slashYm[1]);
+    if (month >= 1 && month <= 12) return lastDayOfMonth(Number(slashYm[2]), month);
+    return null;
+  }
+  const monthWord = /^([A-Za-z]+)\.?\s+(20\d{2})$/u.exec(cleaned);
+  if (monthWord?.[1] && monthWord[2]) {
+    const month = MONTH_NAMES[monthWord[1].toLowerCase()];
+    if (month !== undefined) return lastDayOfMonth(Number(monthWord[2]), month);
+    return null;
+  }
+  if (/^20\d{2}$/u.test(cleaned)) return `${cleaned}-12-31`;
+  return null;
+}
+
+/** Minimum fraction of the prior year's board size required before advancing to a newer filing year. */
+const MIN_NEW_YEAR_COMPLETENESS_RATIO = 0.75;
+
+/**
+ * Selects the filing year to read for a district. Advances to a newer year only once its distinct
+ * valid Board Member count is comparably complete to the immediately preceding year (at least 75%),
+ * preventing a handful of early new-year filings from truncating a sitting board.
+ */
+export function selectNjFilingYear(
+  filings: readonly NjSchoolFilingRecord[],
+  readYear: number,
+): number {
+  const membersByYear = new Map<number, Set<string>>();
+  let highestAnyYear = 0;
+  for (const filing of filings) {
+    if (filing.filingYear < 2000 || filing.filingYear > readYear + 1) continue;
+    if (filing.filingYear > highestAnyYear) highestAnyYear = filing.filingYear;
+    if (words(filing.position).toLowerCase() !== 'board member') continue;
+    if (BLOCKED_NAME_RE.test(filing.fullName)) continue;
+    const holder = holderName(filing.fullName);
+    if (
+      holder === null ||
+      holder.first === null ||
+      holder.last === null ||
+      hasUnsafeComma(filing.fullName, holder)
+    ) {
+      continue;
+    }
+    const personId = nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
+    const set = membersByYear.get(filing.filingYear) ?? new Set<string>();
+    set.add(personId);
+    membersByYear.set(filing.filingYear, set);
+  }
+  const years = [...membersByYear.keys()].sort((a, b) => b - a);
+  const newest = years[0];
+  if (newest === undefined) return highestAnyYear;
+  const prior = newest - 1;
+  const priorSet = membersByYear.get(prior);
+  if (priorSet !== undefined && prior >= readYear - 1) {
+    const newestCount = membersByYear.get(newest)?.size ?? 0;
+    const required = Math.ceil(priorSet.size * MIN_NEW_YEAR_COMPLETENESS_RATIO);
+    if (newestCount < required) {
+      return prior;
+    }
+  }
+  return newest;
+}
+
 /** Parses raw filing JSON records from `/schoolethics/filings?districtCode=<dddd>` strictly in memory. */
 export function parseNjDistrictFilingsJson(
   payload: unknown,
@@ -326,16 +444,43 @@ export function parseNjDistrictFilingsJson(
     ]);
     const fullName = buildFilerName(rec);
     if (filingYear === null || position === null || fullName === null) continue;
-    records.push({ filingYear, position, fullName });
+    const rawTermEnd = firstString(rec, [
+      'termEnd',
+      'TermEnd',
+      'term_end',
+      'termEndDate',
+      'TermEndDate',
+      'term_end_date',
+      'termExpiration',
+      'TermExpiration',
+      'term_expiration',
+      'termExpires',
+      'TermExpires',
+      'term_expires',
+      'expirationDate',
+      'ExpirationDate',
+      'endDate',
+      'EndDate',
+      'termEndYear',
+      'TermEndYear',
+    ]);
+    const termEnd = normalizeNjTermEnd(rawTermEnd);
+    records.push({
+      filingYear,
+      position,
+      fullName,
+      ...(termEnd !== null ? { termEnd } : {}),
+    });
   }
   return records;
 }
 
 /**
  * Converts one district's parsed School Ethics filings into sitting `DirectoryRow` records.
- * Retains only the newest filing year (no older than `readOn` year minus 1) and exact
- * `"Board Member"` positions, deduplicates by normalized person name, and holds the entire
- * board if distinct members exceed `NJ_MAX_ELECTED_SCHOOL_BOARD_SIZE` (9).
+ * Retains the newest comparably complete filing year (no older than `readOn` year minus 1) and
+ * exact `"Board Member"` positions, skips members whose reported term ended before `readOn`,
+ * deduplicates by normalized person name, and holds the entire board if distinct members exceed
+ * `NJ_MAX_ELECTED_SCHOOL_BOARD_SIZE` (9).
  */
 export function parseNjDistrictBoardRows(
   district: NjSchoolDistrictEntry,
@@ -354,16 +499,7 @@ export function parseNjDistrictBoardRows(
   }
 
   const readYear = Number(opts.readOn.slice(0, 4));
-  let newestYear = 0;
-  for (const filing of filings) {
-    if (
-      filing.filingYear >= 2000 &&
-      filing.filingYear <= readYear + 1 &&
-      filing.filingYear > newestYear
-    ) {
-      newestYear = filing.filingYear;
-    }
-  }
+  const newestYear = selectNjFilingYear(filings, readYear);
   if (newestYear === 0 || newestYear < readYear - 1) {
     return {
       rows: [],
@@ -398,8 +534,22 @@ export function parseNjDistrictBoardRows(
       continue;
     }
 
+    const termEnd = normalizeNjTermEnd(filing.termEnd);
+    if (termEnd !== null && termEnd < opts.readOn) {
+      unread.push(`NJ ${district.districtCode} ${unitName}: skipped ended term (${termEnd})`);
+      continue;
+    }
+
     const personId = nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
     if (byPerson.has(personId)) continue;
+
+    const quoteParts = [
+      `${unitName} (${district.county} County)`,
+      'Board Member',
+      holder.full,
+      String(newestYear),
+      ...(termEnd !== null ? [`Term ends ${termEnd}`] : []),
+    ];
 
     byPerson.set(personId, {
       name: holder.full,
@@ -414,11 +564,10 @@ export function parseNjDistrictBoardRows(
         officeTitle: 'Board of Education Member',
         bodyName: 'Board of Education',
         holder,
+        termEnd,
         selection: 'elected',
         sourceUrl: opts.sourceUrl,
-        quote: words(
-          `${unitName} (${district.county} County) | Board Member | ${holder.full} | ${String(newestYear)}`,
-        ),
+        quote: words(quoteParts.join(' | ')),
         readOn: opts.readOn,
         asOf,
       }),

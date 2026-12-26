@@ -500,15 +500,17 @@ describe('North Dakota, the merged template', () => {
     ]);
 
     // Municipal: half of each governing body at each June city election (40-09-04, 40-08-06);
-    // Fargo's mayor in 2026; a default mayor's years are not known; township supervisors
-    // at the annual March township meeting (58-04-01, month precision).
+    // Fargo's mayor in 2026; Mapleton's mayor from the place-keyed municipal schedule (2028);
+    // township supervisors at the annual March township meeting (58-04-01, month precision).
     const municipal = capture('municipal');
     expect(datesOf(municipal, FARGO, 'Fargo city Mayor')).toEqual([
       '2026-06-09 general null',
       '2030-06-11 general null',
     ]);
     expect(datesOf(municipal, MAPLETON, 'Mapleton city Governing Body')).toEqual(CITY_DAYS);
-    expect(datesOf(municipal, MAPLETON, 'Mapleton city Mayor')).toEqual([]);
+    expect(datesOf(municipal, MAPLETON, 'Mapleton city Mayor')).toEqual([
+      '2028-06-13 general null',
+    ]);
     expect(datesOf(municipal, MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual([
       '2026-03-01 general null',
       '2027-03-01 general null',

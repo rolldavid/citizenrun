@@ -2,6 +2,24 @@
 schema_version: 1
 state: 'NJ'
 government_types:
+  # Type I school districts whose boards of education are appointed by the mayor (N.J.S.A. 18A:12-7),
+  # verified against their 2025 NJ DOE Annual Comprehensive Financial Reports: East Orange (Essex),
+  # Harrison Town (Hudson; distinct from elected Harrison Township in Gloucester), and Union City (Hudson).
+  - key: 'type-i-appointed-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '02 - SECONDARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '06 - NON-OPERATING'
+    name_pattern: '^(?:East Orange(?: City)?|Harrison Town|Union City)\b'
+    elected:
+      value: false
+      source_url: 'https://www.nj.gov/education/finance/fp/acfr/search/'
+      quote: 'The boards of education shall be appointed by the mayor or other chief executive officer of the municipality constituting the district.'
+      citation: 'N.J.S.A. 18A:12-7; 2025 NJ DOE ACFRs (East Orange, Harrison Town, Union City)'
+    offices: []
   # Local and regional school districts of the listing's levels 01, 02, 03 and 06. The listing's
   # unit type code is read for general purpose units only, so school districts are told apart by
   # level. Levels 04 (county colleges) and 05 (county vocational and special services districts)

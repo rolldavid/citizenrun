@@ -150,9 +150,17 @@ describe('TX school and education boards', () => {
         o.seats,
         o.placeholder,
         o.seat_count_known,
+        o.partisan,
       ]),
     ).toEqual([
-      ['school-board', 'Austin Independent School District Board of Trustees', 1, false, false],
+      [
+        'school-board',
+        'Austin Independent School District Board of Trustees',
+        1,
+        false,
+        false,
+        false,
+      ],
     ]);
     expect(
       officesOf(run, AUSTIN_CC).map((o) => [

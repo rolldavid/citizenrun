@@ -13,7 +13,7 @@ import {
   BOfficeSchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice, BOfficePayYear, BResult } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -23,8 +23,19 @@ import { FactSchema } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
-import { assignSlugs, loadSlugRegistry } from '../lib/slug.ts';
-import type { SlugRegistry } from '../lib/slug.ts';
+import {
+  applyOfficeSlugTransfers,
+  assignSlugs,
+  loadPublishedOffices,
+  loadSlugRegistry,
+  planOfficeSlugTransfers,
+} from '../lib/slug.ts';
+import type {
+  OfficeSlugRequest,
+  OfficeSlugTransferOptions,
+  PriorOfficeMeta,
+  SlugRegistry,
+} from '../lib/slug.ts';
 import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
@@ -50,6 +61,7 @@ import {
   applyCharterOffices,
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
+import { coDolaInactiveUnits } from './expand/co-dola-inactive.ts';
 import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
@@ -73,6 +85,7 @@ import {
 } from './expand/expand-state.ts';
 import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
+import { attachGraduatedPowers } from './expand/graduated-powers.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
 import { inventoryPowers } from './expand/inventory-powers.ts';
@@ -143,20 +156,39 @@ export class ExpandInputMissing extends Error {
 export type S04Deps = { readonly rulesFor: (state: string) => StateRules | null };
 
 /**
- * The slug assigner of a run: the registry's assignment (PIPE-slugs), leaving out any identity whose
- * slug the registry holds for another identity, so that office fails `slug_unique`.
+ * The slug assigner of a run: carries a retired office's slug forward across strictly 1-to-1
+ * same-land replacements, then applies the registry's assignment (PIPE-slugs), leaving out any
+ * identity whose slug the registry holds for another identity, so that office fails `slug_unique`.
  */
 export function registrySlugAssigner(
   registry: SlugRegistry,
-): (requests: readonly { identity: string; base: string }[]) => ReadonlyMap<string, string> {
-  const holders = new Map<string, Set<string>>();
-  for (const [identity, slug] of registry) {
-    const set = holders.get(slug) ?? new Set<string>();
-    set.add(identity);
-    holders.set(slug, set);
-  }
-  return (requests) => {
-    const { assigned } = assignSlugs(registry, requests);
+  options: OfficeSlugTransferOptions & { readonly disableTransfers?: boolean } = {},
+): (
+  requests: readonly OfficeSlugRequest[],
+  callOptions?: Pick<
+    OfficeSlugTransferOptions,
+    'activeIdentities' | 'activeSlugs' | 'retiredIdentities'
+  >,
+) => ReadonlyMap<string, string> {
+  return (requests, callOptions) => {
+    const effective =
+      options.disableTransfers === true
+        ? registry
+        : applyOfficeSlugTransfers(
+            registry,
+            planOfficeSlugTransfers(
+              registry,
+              requests,
+              callOptions === undefined ? options : { ...options, ...callOptions },
+            ),
+          );
+    const holders = new Map<string, Set<string>>();
+    for (const [identity, slug] of effective) {
+      const set = holders.get(slug) ?? new Set<string>();
+      set.add(identity);
+      holders.set(slug, set);
+    }
+    const { assigned } = assignSlugs(effective, requests);
     const kept = new Map<string, string>();
     for (const [identity, slug] of assigned) {
       const held = holders.get(slug);
@@ -327,6 +359,7 @@ async function applyInventory(
     readonly geometry: readonly BGeometry[];
     readonly knownRefs: readonly OfficeRefRow[];
     readonly registry: SlugRegistry;
+    readonly priorOffices: ReadonlyMap<string, PriorOfficeMeta> | null;
     readonly pay: PayInputs;
     readonly now: Date;
   },
@@ -335,6 +368,7 @@ async function applyInventory(
   readonly counts: Readonly<Record<(typeof INVENTORY_COUNTS)[number], number>>;
   readonly payCounts: Readonly<Record<string, number>>;
   readonly checks: readonly ExpandCheck[];
+  readonly electedMayorUnits: ReadonlySet<string>;
 }> {
   const counts = {
     inventory_offices: 0,
@@ -344,7 +378,7 @@ async function applyInventory(
   };
   // A template whose patterns failed gives no office for the inventory to stand beside.
   if (output.checks.some((check) => check.name === TEMPLATE_PATTERN && !check.passed)) {
-    return { output, counts, payCounts: {}, checks: [] };
+    return { output, counts, payCounts: {}, checks: [], electedMayorUnits: new Set() };
   }
   const meta = await readStageMeta(ctx.bucket, 's03-contests', state);
   const rows =
@@ -359,8 +393,11 @@ async function applyInventory(
         );
   if (meta === null || rows === null) {
     counts.inventory_absent = 1;
-    return { output, counts, payCounts: {}, checks: [] };
+    return { output, counts, payCounts: {}, checks: [], electedMayorUnits: new Set() };
   }
+  const electedMayorUnits = new Set(
+    rows.filter((row) => row.office_type_id === 'mayor').map((row) => row.jurisdiction_key),
+  );
 
   const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
   const unitOffices = new Map<string, InventoryUnitOffice[]>();
@@ -372,6 +409,7 @@ async function applyInventory(
       placeholder: office.placeholder,
       fromPlaceholderEntry: office.placeholder && (ref?.template_key ?? null) !== null,
       slug: office.slug,
+      ...(ref?.identity === undefined ? {} : { identity: ref.identity }),
       templateKey: ref?.template_key ?? null,
       termYears: office.term_years,
       termLimitTerms: office.term_limit_terms,
@@ -386,13 +424,36 @@ async function applyInventory(
     });
     unitOffices.set(office.jurisdiction_key, list);
   }
-  // Every slug steps 2 and 3 and stage 2 gave is taken, so an inventory office never shares one.
-  const taken = new Map(frame.registry);
-  for (const ref of [...output.officeRefs, ...frame.knownRefs]) {
-    if (!taken.has(ref.identity)) {
-      taken.set(ref.identity, ref.slug);
+  // Every non-replaced slug steps 2 and 3 and stage 2 gave is active and reserved; a registered
+  // placeholder replaced 1-for-1 on the same land can carry its slug to the replacement office.
+  const allActiveRefs = [...output.officeRefs, ...frame.knownRefs];
+  const assignInventorySlugs = (
+    requests: readonly OfficeSlugRequest[],
+    callOptions?: { readonly retiredIdentities?: ReadonlySet<string> },
+  ): ReadonlyMap<string, string> => {
+    const retired = callOptions?.retiredIdentities ?? new Set<string>();
+    const activeIdentities = new Set<string>();
+    const activeSlugs = new Set<string>();
+    for (const ref of allActiveRefs) {
+      if (retired.has(ref.identity)) continue;
+      activeIdentities.add(ref.identity);
+      activeSlugs.add(ref.slug);
     }
-  }
+    const transfers = planOfficeSlugTransfers(frame.registry, requests, {
+      activeIdentities,
+      activeSlugs,
+      retiredIdentities: retired,
+      priorOffices: frame.priorOffices,
+    });
+    const taken = new Map(applyOfficeSlugTransfers(frame.registry, transfers));
+    for (const ref of allActiveRefs) {
+      if (retired.has(ref.identity)) continue;
+      if (!taken.has(ref.identity)) {
+        taken.set(ref.identity, ref.slug);
+      }
+    }
+    return registrySlugAssigner(taken, { disableTransfers: true })(requests);
+  };
   const units = new Map(frame.units.map((unit) => [unit.key, unit]));
   const plan = inventoryOffices({
     state,
@@ -403,7 +464,7 @@ async function applyInventory(
     wards: new Set(
       frame.districts.map((d) => d.source_key).filter((key) => key.startsWith('ward:')),
     ),
-    assignSlugs: registrySlugAssigner(taken),
+    assignSlugs: assignInventorySlugs,
   });
 
   const replaced = new Set(plan.replacedPlaceholders);
@@ -479,6 +540,7 @@ async function applyInventory(
         detail: `unassigned=${String(plan.unassigned.length)} duplicate=${String(duplicates)}`,
       },
     ],
+    electedMayorUnits,
   };
 }
 
@@ -591,6 +653,7 @@ async function applyDerivedCycles(
     readonly knownRefs: readonly OfficeRefRow[];
     readonly rules: StateRules | null;
     readonly newestRetrievedOn: string | null;
+    readonly results?: readonly BResult[] | null;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -604,13 +667,10 @@ async function applyDerivedCycles(
     derived_cycle_date_unknown: 0,
     results_absent: 0,
   };
-  const results = await loadStageRows(
-    ctx,
-    's07-results',
-    state,
-    S07_RESULTS_FILES.results,
-    BResultSchema,
-  );
+  const results =
+    frame.results !== undefined
+      ? frame.results
+      : await loadStageRows(ctx, 's07-results', state, S07_RESULTS_FILES.results, BResultSchema);
   if (results === null) {
     counts.results_absent = 1;
   }
@@ -764,16 +824,24 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         listing,
       );
       const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
-      const units = water?.size
-        ? planned.map((u) => {
-            const match = water.get(u.key);
-            return match ? { ...u, txWater: match } : u;
-          })
-        : planned;
+      const coInactive = state === 'CO' ? await coDolaInactiveUnits(ctx, planned) : null;
+      const units =
+        water?.size || coInactive?.size
+          ? planned.map((u) => {
+              const match = water?.get(u.key);
+              const inactive = coInactive?.has(u.key) === true;
+              if (match) return { ...u, txWater: match };
+              if (inactive) return { ...u, censusActive: false };
+              return u;
+            })
+          : planned;
       const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
-      const registry = await loadSlugRegistry(ctx.bucket, 'offices');
+      const [registry, priorOffices] = await Promise.all([
+        loadSlugRegistry(ctx.bucket, 'offices'),
+        loadPublishedOffices(ctx.bucket, state),
+      ]);
       const root = repoRoot();
       const [fixtures, zones, relevanceDefaults] = await Promise.all([
         rulesFixtureInfo(root, state),
@@ -809,7 +877,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         knownRefs,
         relevanceDefaults,
         newestRetrievedOn: fixtures.newestRetrievedOn,
-        assignSlugs: registrySlugAssigner(registry),
+        assignSlugs: registrySlugAssigner(registry, {
+          activeIdentities: new Set(knownRefs.map((ref) => ref.identity)),
+          activeSlugs: new Set(knownRefs.map((ref) => ref.slug)),
+          priorOffices,
+        }),
         geometryFns: { fallbackRow, unionRow },
         blockSums,
         countyZone: (geoid) => zoneForCounty(zones, state, geoid),
@@ -838,11 +910,37 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         geometry: geometryRows,
         knownRefs,
         registry,
+        priorOffices,
         pay,
         now: ctx.now,
       });
       // Graduate placeholders and enrich offices from hydrated charters and body-page facts.
       const chartered = await applyCharters(ctx, state, inventory.output, units);
+      // Load certified election results once to guard mayor removals and derive election cycles.
+      const stateResults = await loadStageRows(
+        ctx,
+        's07-results',
+        state,
+        S07_RESULTS_FILES.results,
+        BResultSchema,
+      );
+      const mayorUnitByOfficeKey = new Map<string, string>();
+      const electedMayorUnits = new Set<string>(inventory.electedMayorUnits);
+      for (const office of chartered.output.offices) {
+        if (office.office_type_id !== 'mayor') continue;
+        mayorUnitByOfficeKey.set(office.slug, office.jurisdiction_key);
+        mayorUnitByOfficeKey.set(office.source_key, office.jurisdiction_key);
+      }
+      for (const ref of chartered.output.officeRefs) {
+        if (ref.office_type_id !== 'mayor') continue;
+        mayorUnitByOfficeKey.set(ref.slug, ref.jurisdiction_key);
+      }
+      for (const result of stateResults ?? []) {
+        const unitKey = mayorUnitByOfficeKey.get(result.office_key);
+        if (unitKey !== undefined) {
+          electedMayorUnits.add(unitKey);
+        }
+      }
       // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
       const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
       const boardSized = applyVerifiedBoardSizes({
@@ -851,6 +949,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         officeRefs: chartered.output.officeRefs,
         officePowers: chartered.output.officePowers,
         checkedAt: ctx.now.toISOString(),
+        electedMayorUnits,
       });
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.removed === 0
@@ -880,11 +979,24 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
+      const graduatedPowers = attachGraduatedPowers({
+        state,
+        template,
+        offices: afterBoardSizes.offices,
+        officeRefs: afterBoardSizes.officeRefs,
+        officePowers: afterBoardSizes.officePowers,
+        relevanceDefaults,
+      });
+      const withGraduatedPowers: ExpandOutput =
+        graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
+          ? afterBoardSizes
+          : { ...afterBoardSizes, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
-      const derived = await applyDerivedCycles(ctx, state, afterBoardSizes, {
+      const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
+        results: stateResults,
       });
       const specialEntries = await loadSpecialElections();
       const specials = buildSpecialElections({

@@ -14,9 +14,9 @@ import { OfficeRow } from '@/ui/components/office-row';
 import { PersonRow } from '@/ui/components/person-row';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { presentOfficeRow } from '@/ui/present/present-office-row';
 import { presentPersonRow } from '@/ui/present/present-person-row';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, size, space } from '@/ui/tokens';
 
 import type { FollowListEntry, FollowListViewModel } from '../view-models/user-profile.types';
@@ -128,7 +128,7 @@ function rowOf(item: FollowListEntry, t: TFunction, ctx: CardContext): ReactElem
  * says so after its last row. It is no route: closing it leaves the profile as it was.
  */
 export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Element | null {
-  const layout = useBreakpoint();
+  const isSheet = useKeptForm(list !== null);
   // The list last open stays drawn while its sheet leaves.
   const [last, setLast] = useState(list);
   if (list !== null && list !== last) {
@@ -173,7 +173,7 @@ export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Ele
       testID={`${SHEET_ID}-rows`}
     />
   );
-  if (layout.breakpoint === 'compact') {
+  if (isSheet) {
     return (
       <Sheet open={open} onClose={shown.onClose} title={title} detents={FULL} testID={SHEET_ID}>
         <View style={SHEET_LIST}>{rows}</View>

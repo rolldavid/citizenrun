@@ -112,6 +112,7 @@ const ADDED_COUNTY_KEYS = [
   'cook-board-of-review-1',
   'cook-board-of-review-2',
   'cook-board-of-review-3',
+  'coroner',
 ];
 const MOVED_TOWNSHIP_KEYS = ['township-assessor'];
 
@@ -330,6 +331,7 @@ describe('Illinois counties fragment', () => {
       ['DeKalb County Board', 'county-commission', 1, true],
       ['DeKalb County Clerk', 'county-clerk', 1, false],
       ['DeKalb County Clerk of the Circuit Court', 'county-row-other', 1, false],
+      ['DeKalb County Coroner', 'county-row-other', 1, false],
       ['DeKalb County Sheriff', 'sheriff', 1, false],
       ["DeKalb County State's Attorney", 'district-attorney', 1, false],
       ['DeKalb County Treasurer', 'county-treasurer', 1, false],
@@ -363,9 +365,10 @@ describe('Illinois counties fragment', () => {
     ]) {
       expect(electionDates(COOK_COUNTY, title), title).toEqual([...ELECTED_2026, ...elected2030]);
     }
-    // 1980 and every 4 years (2A-15, 2A-21): 2028.
+    // 1980 and every 4 years (2A-15, 2A-18, 2A-21): 2028.
     for (const title of [
       'DeKalb County Clerk of the Circuit Court',
+      'DeKalb County Coroner',
       "DeKalb County State's Attorney",
     ]) {
       expect(electionDates(DEKALB_COUNTY, title), title).toEqual(ELECTED_2028);

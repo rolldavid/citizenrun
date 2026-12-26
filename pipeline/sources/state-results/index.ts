@@ -76,7 +76,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
-import { SOURCE as mtResults } from './mt.ts';
+import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
@@ -85,6 +85,7 @@ import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
+import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
@@ -114,6 +115,7 @@ import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
@@ -177,14 +179,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults],
   MN: [mnSosResults],
   MO: [moSosResults],
-  MT: [mtResults],
+  MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],
-  NV: [nvSosResults],
+  NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
@@ -199,7 +201,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
-  WI: [wiWecResults],
+  WI: [wiWecResults, wiDaneCountyResults],
   WV: [wvSosResults],
   WY: [wySosResults],
 };
@@ -317,6 +319,10 @@ export type StateResultsOutcome = {
   /** One `results_export:<ST>:<YYYY>` check per year read, its counts as YearCounts JSON. */
   readonly yearChecks?: readonly Check[];
   readonly coverage: Coverage;
+  /** Export rows withheld by the suspicious-winner guard in this run. */
+  readonly refusedByGuard?: number;
+  /** Source keys of export rows withheld by the suspicious-winner guard in this run. */
+  readonly refusedByGuardKeys?: readonly string[];
 };
 
 /** A source's election-night reading (data/sources.yaml `election_night_reads`, D-945): its poll-closing hour, or null. */
@@ -510,6 +516,8 @@ type Counts = {
   unmapped: number;
   tooMany: number;
   tie: number;
+  refusedByGuard: number;
+  refusedByGuardKeys: Set<string>;
 };
 
 /** One year's counts of a state's results exports (A1, history mode). */
@@ -866,6 +874,7 @@ function rowsOfDate(input: {
   }
   const rows: BResult[] = [];
   let refusedSuspicious = 0;
+  const refusedDetails = new Map<string, { reason: string; label: string; count: number }>();
   for (const entries of byFile.values()) {
     const repeatedByScope = repeatedScopedWinners(
       entries.map((entry) => ({
@@ -876,16 +885,31 @@ function rowsOfDate(input: {
     );
     for (const { row, scopeKey, winners } of entries) {
       const repeatedInScope = repeatedByScope.get(normalizeWinnerScope(scopeKey));
-      const bad = winners.some(
-        (name) =>
-          suspiciousWinnerReason(name) !== null ||
-          repeatedInScope?.has(normalizeWinnerKey(name)) === true,
-      );
-      if (bad) {
+      const badEntries: { readonly reason: string; readonly label: string }[] = [];
+      for (const name of winners) {
+        const suspicious = suspiciousWinnerReason(name);
+        if (suspicious !== null) {
+          badEntries.push({ reason: suspicious, label: name });
+        } else if (repeatedInScope?.has(normalizeWinnerKey(name)) === true) {
+          badEntries.push({ reason: 'repeated_winner', label: name });
+        }
+      }
+      if (badEntries.length > 0) {
         refusedSuspicious += 1;
+        counts.refusedByGuard += 1;
+        counts.refusedByGuardKeys.add(row.source_key);
         counts.mapped -= 1;
         counts.unplaced.unresolved += 1;
         counts.unmapped += 1;
+        for (const entry of badEntries) {
+          const key = `${entry.reason}|${entry.label}`;
+          const existing = refusedDetails.get(key);
+          if (existing !== undefined) {
+            existing.count += 1;
+          } else if (refusedDetails.size < 25) {
+            refusedDetails.set(key, { reason: entry.reason, label: entry.label, count: 1 });
+          }
+        }
         continue;
       }
       rows.push(row);
@@ -896,6 +920,7 @@ function rowsOfDate(input: {
       state,
       source: input.source.id,
       refused: refusedSuspicious,
+      reasons: [...refusedDetails.values()],
     });
   }
   return rows;
@@ -998,6 +1023,8 @@ async function runSource(
     unmapped: 0,
     tooMany: 0,
     tie: 0,
+    refusedByGuard: 0,
+    refusedByGuardKeys: new Set<string>(),
   };
   const years = new Map<string, YearTally>();
   const done = (
@@ -1401,6 +1428,12 @@ export async function runStateResults(
     ctx.log.info('results_export.year', { state, year, ...counts });
   }
   const total = checkOf(`results_export:${state}`, runs);
+  const refusedByGuard = runs.reduce((sum, run) => sum + run.counts.refusedByGuard, 0);
+  const refusedByGuardKeys = [
+    ...new Set(
+      runs.flatMap((run) => [...run.counts.refusedByGuardKeys]).filter((key) => !rows.has(key)),
+    ),
+  ].sort(byteOrder);
   return {
     rows: sorted,
     datasets,
@@ -1415,5 +1448,7 @@ export async function runStateResults(
       detail: JSON.stringify(counts),
     })),
     coverage: total.coverage,
+    refusedByGuard,
+    refusedByGuardKeys,
   };
 }

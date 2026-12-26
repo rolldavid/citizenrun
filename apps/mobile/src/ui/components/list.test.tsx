@@ -1401,6 +1401,29 @@ describe('List', () => {
     );
   });
 
+  it('its scroller has the same place-keeping setting in every frame, so a phone never rebuilds its views', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    // What reaches the scroller: the library's own setting, none where that is off, under the list's.
+    const settings = (): unknown[] =>
+      (flash.props as FlashListProps<Row>[]).map((props) => {
+        const own = props.maintainVisibleContentPosition;
+        const over: unknown = props.overrideProps?.maintainVisibleContentPosition;
+        return over ?? (own?.disabled === true ? undefined : { ...own, minIndexForVisible: 0 });
+      });
+    draw(<List<Row> {...STATES.ready} restoreKey="/offices#views" />);
+    scrollTo(24);
+    scrollTo(0);
+    scrollTo(640);
+    expect(settings().length).toBeGreaterThan(3);
+    expect(settings()).toEqual(settings().map(() => ({ minIndexForVisible: 0 })));
+    // It goes by the header at the top, which has a height even while it is empty.
+    expect(handed<Row>().ListHeaderComponentStyle).toEqual({ minHeight: rule.hairline });
+    // A thread's own setting reaches the scroller as it is.
+    draw(<List<Row> {...STATES.anchoredBottom} />);
+    expect(handed<Row>().overrideProps?.maintainVisibleContentPosition).toBeUndefined();
+  });
+
   it('takes its offset back when it is shown again after being hidden', () => {
     setViewport(...COMPACT);
     flash.standIn = true;

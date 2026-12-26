@@ -1,4 +1,5 @@
 import { rulesFor } from '@citizenrun/rules';
+import { OHIO_PARTISAN_PLACES } from '@citizenrun/rules/states/oh/municipal-ballot';
 import type { BElection } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
@@ -23,6 +24,7 @@ const city: OfficeRefRow = {
   schedule: 'oh_municipal_primary',
   track_set: 'oh_partisan',
 };
+
 function run(
   patch: Partial<OfficeRefRow>,
   general = false,
@@ -50,8 +52,9 @@ function run(
   });
 }
 
-describe('Ohio 2027 municipal schedule review', () => {
-  it('requires exact municipal IDs and supports the at-large and ward routes on the board schedule', () => {
+describe('Ohio municipal ballot type and Franklin County primary schedule', () => {
+  it('keeps the 41 verified partisan Ohio places on the party route across all years', () => {
+    expect(OHIO_PARTISAN_PLACES.size).toBe(41);
     const reynoldsburg = { jurisdiction_key: 'census:172406', seats: 1 };
     const formerWardTemplate = 'city-council-7-wards';
     const ward = {
@@ -85,6 +88,7 @@ describe('Ohio 2027 municipal schedule review', () => {
         closes_on: '2027-05-03',
       });
     }
+    // Mismatched Hilliard / Reynoldsburg seats remain withheld.
     for (const patch of [
       { ...ward, district_key: 'parent_fallback:census:172406:ward-5' },
       { ...ward, district_key: 'parent_fallback:census:209051:ward-1' },
@@ -92,64 +96,177 @@ describe('Ohio 2027 municipal schedule review', () => {
       { ...ward, jurisdiction_key: 'census:209051' },
       { ...city, district_key: 'tiger:place:3966390' },
       { ...city, partisan: false },
-    ])
+    ]) {
       expect(run(patch).tracks).toEqual([]);
-  });
-  it('withholds contradicted partisan tracks and their headlines without blocking the stage', () => {
-    for (const general of [false, true]) {
-      const result = run(
-        { jurisdiction_key: 'census:110737', district_key: 'tiger:place:3922694' },
-        general,
-      );
-      expect(result.counts).toMatchObject({ municipal_conflict: 1, rule_implausible: 0 });
-      expect(result.tracks).toEqual([]);
-      expect(result.facts).toEqual([]);
-      expect(result.checks.every((c) => c.passed)).toBe(true);
+    }
+    // Other verified partisan places (e.g. Parma, Canton, Lorain) keep party primary and
+    // independent routes in both 2027 and 2029.
+    for (const [unitKey, primaryDate, generalDate] of [
+      ['census:194867', '2027-05-04', '2027-11-02'], // Parma
+      ['census:172618', '2029-05-08', '2029-11-06'], // Canton
+      ['census:209074', '2027-05-04', '2027-11-02'], // Lorain
+    ] as const) {
+      const primary = run({ jurisdiction_key: unitKey }, false, primaryDate);
+      expect(
+        primary.tracks.some((t) => t.track === 'party_primary'),
+        unitKey,
+      ).toBe(true);
+      const general = run({ jurisdiction_key: unitKey }, true, generalDate);
+      expect(
+        general.tracks.some((t) => t.track === 'independent'),
+        unitKey,
+      ).toBe(true);
     }
   });
-  it('preserves only the Whitehall general write-in for the at-large seats and president', () => {
+
+  it('replaces party routes with the nonpartisan filing window for nonpartisan and unverified places across all years and offices', () => {
+    const places: readonly [string, Partial<OfficeRefRow>][] = [
+      [
+        'Dublin council',
+        { jurisdiction_key: 'census:110737', district_key: 'tiger:place:3922694' },
+      ],
+      [
+        'Dayton council',
+        { jurisdiction_key: 'census:172543', district_key: 'tiger:place:3921000' },
+      ],
+      [
+        'North Canton mayor',
+        {
+          jurisdiction_key: 'census:132526',
+          template_key: 'city-mayor',
+          office_type_id: 'mayor',
+        },
+      ],
+      ['Unverified city', { jurisdiction_key: 'census:990001' }],
+    ];
+    for (const [label, patch] of places) {
+      for (const [primaryDate, generalDate, expectedCloses] of [
+        ['2027-05-04', '2027-11-02', '2027-08-04'],
+        ['2029-05-08', '2029-11-06', '2029-08-08'],
+      ] as const) {
+        const primary = run(patch, false, primaryDate);
+        expect(primary.counts, `${label} ${primaryDate}`).toMatchObject({
+          municipal_conflict: 1,
+          rule_implausible: 0,
+        });
+        expect(primary.tracks, `${label} ${primaryDate}`).toEqual([]);
+
+        const general = run(patch, true, generalDate);
+        expect(general.counts, `${label} ${generalDate}`).toMatchObject({
+          municipal_nonpartisan: 1,
+          rule_implausible: 0,
+        });
+        expect(
+          general.tracks.map((t) => t.track),
+          `${label} ${generalDate}`,
+        ).toEqual(['nonpartisan', 'write_in']);
+        const nonpartisan = general.tracks.find((t) => t.track === 'nonpartisan');
+        expect(nonpartisan, `${label} ${generalDate}`).toMatchObject({
+          closes_on: expectedCloses,
+          closes_time: '16:00',
+          fee_cents: null,
+          signatures: null,
+        });
+        expect(nonpartisan?.where_to_file).toContain('county board of elections');
+        expect(nonpartisan?.where_to_file).toContain('3 February');
+        expect(nonpartisan?.where_to_file).toContain('4 August');
+        expect(general.checks.every((c) => c.passed)).toBe(true);
+      }
+    }
+  });
+
+  it('sets Columbus City School District to close 3 February 2027 at 16:00 with 300-900 signatures', () => {
+    const columbusSchools: Partial<OfficeRefRow> = {
+      slug: 'oh-columbus-city-school-district-board-of-education',
+      jurisdiction_kind: 'school_district',
+      jurisdiction_key: 'census:172844',
+      district_key: 'tiger:unsd:3904380',
+      county_geoid: '39049',
+      template_key: 'city-board-of-education',
+      office_type_id: 'school-board',
+      partisan: false,
+      seats: 7,
+      population: 500_000,
+      schedule: 'oh_school',
+      track_set: 'oh_nonpartisan',
+    };
+    const result = run(columbusSchools, true, '2027-11-02');
+    expect(result.counts).toMatchObject({ municipal_confirmed: 1, rule_implausible: 0 });
+    expect(result.tracks.map((t) => t.track)).toEqual(['nonpartisan', 'write_in']);
+    const filing = result.tracks.find((t) => t.track === 'nonpartisan');
+    expect(filing).toMatchObject({
+      closes_on: '2027-02-03',
+      closes_time: '16:00',
+      petition_due: '2027-02-03',
+      signatures: 300,
+      fee_cents: 3000,
+      where_to_file: 'Franklin County Board of Elections',
+    });
+    expect(filing?.quote).toContain('300 to 900');
+    expect(filing?.source_url).toContain('franklincountyohio.gov/');
+    expect(result.tracks.find((t) => t.track === 'write_in')?.closes_on).toBe('2027-08-23');
+  });
+
+  it('applies the 3 February 2027 Franklin County primary schedule to Brice and Whitehall seats', () => {
+    const briceBase: Partial<OfficeRefRow> = {
+      jurisdiction_key: 'census:172409',
+      district_key: 'tiger:place:3908532',
+      population: 140,
+      partisan: false,
+      schedule: 'oh_municipal_general',
+      track_set: 'oh_nonpartisan',
+    };
     for (const patch of [
-      {},
+      { template_key: 'village-council', office_type_id: 'city-council' },
+      { template_key: 'village-mayor', office_type_id: 'mayor' },
+    ]) {
+      const result = run({ ...briceBase, ...patch }, true, '2027-11-02');
+      expect(result.counts).toMatchObject({ municipal_confirmed: 1, rule_implausible: 0 });
+      expect(result.tracks.find((t) => t.track === 'nonpartisan')).toMatchObject({
+        closes_on: '2027-02-03',
+        closes_time: '16:00',
+        signatures: 10,
+        fee_cents: 3000,
+        where_to_file: 'Franklin County Board of Elections',
+      });
+      expect(result.tracks.find((t) => t.track === 'write_in')?.closes_on).toBe('2027-08-23');
+    }
+    // Other villages under 2,000 keep the statutory August deadline.
+    expect(
+      run(
+        {
+          ...briceBase,
+          jurisdiction_key: 'census:110738',
+          district_key: 'tiger:place:3933740',
+          template_key: 'village-council',
+          office_type_id: 'city-council',
+        },
+        true,
+        '2027-11-02',
+      ).tracks.find((t) => t.track === 'nonpartisan'),
+    ).toMatchObject({ closes_on: '2027-08-04', fee_cents: 3000 });
+
+    // Whitehall (6 seats across mayor, director of law, president of council, at-large council).
+    for (const patch of [
+      { template_key: 'city-council-at-large', office_type_id: 'city-council', seats: 3 },
       { template_key: 'city-council-president', office_type_id: 'city-officer', seats: 1 },
+      { template_key: 'city-mayor', office_type_id: 'mayor', seats: 1 },
+      { template_key: 'city-director-of-law', office_type_id: 'city-officer', seats: 1 },
     ]) {
       const office = {
         ...patch,
         jurisdiction_key: 'census:209054',
         district_key: 'tiger:place:3984742',
       };
-      expect(run(office).tracks).toEqual([]);
-      expect(run(office, true).tracks.map((t) => t.track)).toEqual(['write_in']);
+      expect(run(office, false, '2027-05-04').tracks).toEqual([]);
+      const general = run(office, true, '2027-11-02');
+      expect(general.tracks.find((t) => t.track === 'nonpartisan')).toMatchObject({
+        closes_on: '2027-02-03',
+        closes_time: '16:00',
+        signatures: 30,
+        where_to_file: 'Franklin County Board of Elections',
+      });
+      expect(general.tracks.find((t) => t.track === 'write_in')?.closes_on).toBe('2027-08-23');
     }
-  });
-
-  it('retains the Brice general write-in and withholds the default August petition', () => {
-    const brice = {
-      jurisdiction_key: 'census:172409',
-      district_key: 'tiger:place:3908532',
-      template_key: 'village-council',
-      population: 140,
-      partisan: false,
-      schedule: 'oh_municipal_general',
-      track_set: 'oh_nonpartisan',
-    };
-    const result = run(brice, true);
-    expect(result.counts).toMatchObject({ municipal_write_in_only: 1 });
-    expect(result.tracks.map((t) => [t.track, t.closes_on, t.fee_cents])).toEqual([
-      ['write_in', '2027-08-23', null],
-    ]);
-    expect(
-      run(
-        { ...brice, jurisdiction_key: 'census:110738', district_key: 'tiger:place:3933740' },
-        true,
-      ).tracks.find((t) => t.track === 'nonpartisan')?.fee_cents,
-    ).toBe(3000);
-  });
-  it('flags other default routes without confirming them and leaves other years unchanged', () => {
-    const other = run({ jurisdiction_key: 'census:990001' });
-    expect(other.counts).toMatchObject({ municipal_review: 1, municipal_confirmed: 0 });
-    expect(other.tracks.find((t) => t.track === 'party_primary')?.fee_cents).toBeNull();
-    const later = run({ jurisdiction_key: 'census:110737' }, false, '2029-05-08');
-    expect(later.counts).not.toHaveProperty('municipal_review');
-    expect(later.tracks.some((t) => t.track === 'party_primary')).toBe(true);
   });
 });

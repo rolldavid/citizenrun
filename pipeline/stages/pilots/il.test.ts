@@ -154,6 +154,7 @@ describe('Illinois pilot expansion', () => {
       ['DeKalb County Board', 'county-commission', 1, true],
       ['DeKalb County Clerk', 'county-clerk', 1, false],
       ['DeKalb County Clerk of the Circuit Court', 'county-row-other', 1, false],
+      ['DeKalb County Coroner', 'county-row-other', 1, false],
       ['DeKalb County Sheriff', 'sheriff', 1, false],
       ["DeKalb County State's Attorney", 'district-attorney', 1, false],
       ['DeKalb County Treasurer', 'county-treasurer', 1, false],

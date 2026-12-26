@@ -1319,6 +1319,51 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: san-francisco-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^San Francisco city$
+          population_min: null
+          population_max: null
+        title: Mayor of San Francisco
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_charter/0-0-0-377
+            quote: The Mayor shall be the chief executive officer and the official representative of the City and County, and shall serve full time in that capacity.
+            citation: San Francisco Charter § 3.100
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_charter/0-0-0-377
+          quote: The Mayor shall serve a four-year term. No person may serve as Mayor for more than two successive four-year terms.
+          citation: San Francisco Charter § 3.101
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_charter/0-0-0-377
+          quote: The Mayor shall serve a four-year term. No person may serve as Mayor for more than two successive four-year terms.
+          citation: San Francisco Charter § 3.101
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: san-francisco-supervisor
         office_type: city-council
         applies_to:

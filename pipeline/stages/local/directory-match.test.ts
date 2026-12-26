@@ -678,6 +678,87 @@ describe('governing-body role classification and canonical row-officer matching'
         records,
       }),
     ).toBeNull();
+
+    // Unsized precinct row officers (e.g. Texas Constable) preserve their precinct seat label;
+    // Illinois Coroner, Illinois Circuit Clerk, and Louisiana Chief of Police / Marshal match cleanly.
+    const expandedOffices: BodyOffice[] = [
+      {
+        slug: 'tx-travis-constable',
+        jurisdictionKey: 'county:48453',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'il-dekalb-coroner',
+        jurisdictionKey: 'county:17037',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'il-dekalb-circuit-clerk',
+        jurisdictionKey: 'county:17037',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'la-central-police-chief',
+        jurisdictionKey: 'census:2213965',
+        officeTypeId: 'city-officer',
+        seats: 1,
+        label: null,
+      },
+    ];
+    const expandedRecords = new Map<string, DirectoryOfficeRecord>([
+      [
+        'tx-travis-constable',
+        { title: 'Travis County Constable', placeholder: false, seat_count_known: false },
+      ],
+      ['il-dekalb-coroner', { title: 'DeKalb County Coroner', placeholder: false }],
+      [
+        'il-dekalb-circuit-clerk',
+        { title: 'DeKalb County Clerk of the Circuit Court', placeholder: false },
+      ],
+      ['la-central-police-chief', { title: 'Central city Chief of Police', placeholder: false }],
+    ]);
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Constable',
+        seat: 'Precinct 3',
+        unitName: 'Travis County',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'tx-travis-constable', seat: 'Precinct 3' });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Coroner',
+        seat: null,
+        unitName: 'DeKalb County',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'il-dekalb-coroner', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Circuit Clerk',
+        seat: null,
+        unitName: 'DeKalb County',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'il-dekalb-circuit-clerk', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Marshal',
+        seat: null,
+        unitName: 'Central city',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'la-central-police-chief', seat: null });
   });
 
   it('matches Connecticut multi-seat Board of Assessment Appeals, Board of Finance, Constables, and Registrars without routing them to Selectmen', () => {
@@ -3773,5 +3854,23 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(placeMember({ role: 'executive', seat: null }, [laParishBody], [laParishBody])).toEqual({
       listed: 'no_office',
     });
+  });
+
+  it('expands Texas CISD abbreviations to Consolidated Independent School District', () => {
+    const txUnits = [
+      {
+        source_key: 'census:480001',
+        kind: 'school_district' as const,
+        name: 'Lamar Consolidated Independent School District',
+        state: 'TX',
+        county: 'Fort Bend County',
+      },
+    ];
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Lamar CISD', unit_kind: 'school_district', unit_county: 'Fort Bend County' },
+        txUnits,
+      ),
+    ).toBe('census:480001');
   });
 });

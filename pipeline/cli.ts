@@ -209,6 +209,7 @@ import { checkLocalCycles, readLocalCycles } from './stages/expand/local-cycles.
 import type { LocalCycleRow } from './stages/expand/local-cycles.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import { s05FinanceReports } from './stages/s05-finance-reports.ts';
+import { s06Contacts } from './stages/s06-contacts.ts';
 import { s08CampaignLinks } from './campaign/stage.ts';
 import { DERIVE_CHECK } from './stages/derive/output.ts';
 import { s10Derive } from './stages/s10-derive.ts';
@@ -446,6 +447,7 @@ export type StageCommandName =
   | 'expand'
   | 'deadlines'
   | 'finance-reports'
+  | 'contacts'
   | 'campaign-links'
   | 'people'
   | 'local-bodies'
@@ -3847,9 +3849,16 @@ const snapshotRostersCommand: Command = {
   },
   async run(ctx, args) {
     const period = args.flags.get('period') ?? ctx.today;
+    if (period > ctx.today) {
+      console.error(
+        `snapshot-rosters refused: period ${period} is in the future (today=${ctx.today})`,
+      );
+      return 1;
+    }
     const states =
       args.states === null || args.states === 'all' ? sortedStateCodes() : [...args.states];
     const readAfterPeriod: string[] = [];
+    const refusedSources = new Set<string>();
     const statesWithLiveOrExisting = new Set<string>();
 
     for (const state of states) {
@@ -3862,14 +3871,19 @@ const snapshotRostersCommand: Command = {
         }
         const bytes = await ctx.bucket.getBytes(rosterStateKey(state, source));
         if (bytes === null) continue;
-        statesWithLiveOrExisting.add(state);
+        let refused = false;
         try {
           const parsed = JSON.parse(new TextDecoder().decode(bytes)) as { read_on?: unknown };
           if (typeof parsed.read_on === 'string' && parsed.read_on > period) {
             readAfterPeriod.push(`${state}/${source} (read_on=${parsed.read_on})`);
+            refusedSources.add(`${state}/${source}`);
+            refused = true;
           }
         } catch {
           // Non-JSON payloads are still copied verbatim by snapshotAllRosterStates.
+        }
+        if (!refused) {
+          statesWithLiveOrExisting.add(state);
         }
       }
     }
@@ -3878,17 +3892,21 @@ const snapshotRostersCommand: Command = {
       console.error(
         `snapshot-rosters refused: stored roster reads dated after ${period}: ${readAfterPeriod.join(', ')}`,
       );
-      return 1;
     }
 
-    const counts = await snapshotAllRosterStates(ctx, states, period);
+    const counts = await snapshotAllRosterStates(ctx, states, period, {
+      skipSources: refusedSources,
+    });
     const statesWithoutCopy = states.filter((state) => !statesWithLiveOrExisting.has(state));
+    const refusedSegment =
+      readAfterPeriod.length > 0 ? ` refused=${String(readAfterPeriod.length)}` : '';
     const line =
       `snapshot-rosters period=${period} states=${String(states.length)} ` +
-      `copied=${String(counts.copied)} skipped=${String(counts.skipped)} missing=${String(counts.missing)} ` +
+      `copied=${String(counts.copied)} skipped=${String(counts.skipped)} missing=${String(counts.missing)}` +
+      `${refusedSegment} ` +
       `states_without_copy=${statesWithoutCopy.length > 0 ? statesWithoutCopy.join(',') : 'none'}`;
     console.log(args.dryRun ? `dry run ${line}` : line);
-    return 0;
+    return readAfterPeriod.length > 0 ? 1 : 0;
   },
 };
 
@@ -4086,6 +4104,7 @@ function recordsCongressCommand(deps: CliDeps): Command {
           dryRun: args.dryRun,
         });
         console.log(`changed=${String(outcome.changed)}`);
+        console.log(`alarm=${String(outcome.alarm === true)}`);
         console.log(
           `house=${String(outcome.house)} senate=${outcome.senate === 'refused' ? 'refused' : String(outcome.senate)}`,
         );
@@ -6404,6 +6423,12 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       module: stages['finance-reports'],
     }),
     stageCommand({
+      name: 'contacts',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages.contacts,
+    }),
+    stageCommand({
       name: 'campaign-links',
       states: 'ST,ST|all',
       needsFetcher: true,
@@ -7479,6 +7504,7 @@ export function defaultCliDeps(): CliDeps {
       expand: s04Expand,
       deadlines: s05Deadlines,
       'finance-reports': s05FinanceReports,
+      contacts: s06Contacts,
       'campaign-links': s08CampaignLinks,
       people: s09People,
       'local-bodies': s09Local,

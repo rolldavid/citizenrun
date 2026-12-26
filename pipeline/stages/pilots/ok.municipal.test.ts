@@ -152,8 +152,8 @@ describe('Oklahoma municipal family', () => {
     // Oklahoma City: the mayor and eight ward seats; Tulsa: the mayor, nine district seats and
     // the city auditor. Both are on their own dates.
     expect(rows(OKLAHOMA_CITY)).toEqual([
-      ...wards('Oklahoma City city Council', 'Ward', 8),
-      ['Oklahoma City city Mayor', 'mayor', 1, false],
+      ...wards('Oklahoma City Council', 'Ward', 8),
+      ['Oklahoma City Mayor', 'mayor', 1, false],
     ]);
     expect(rows(TULSA)).toEqual(
       [
@@ -163,9 +163,7 @@ describe('Oklahoma municipal family', () => {
       ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
     );
     // A city no source of the fragment describes: the council's placeholder.
-    expect(rows(MIDWEST_CITY)).toEqual([
-      ['Midwest City city City Council', 'city-council', 1, false],
-    ]);
+    expect(rows(MIDWEST_CITY)).toEqual([['Midwest City City Council', 'city-council', 1, false]]);
     for (const [key, name] of [
       [JONES, 'Jones town'],
       [LUTHER, 'Luther town'],
@@ -180,7 +178,7 @@ describe('Oklahoma municipal family', () => {
   });
 
   it('the cited city values reach the offices', () => {
-    const okcWard = officeTitled(OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 3');
+    const okcWard = officeTitled(OKLAHOMA_CITY, 'Oklahoma City Council, Ward 3');
     expect([okcWard?.term_years, okcWard?.body_size, okcWard?.partisan]).toEqual([4, 9, null]);
     const tulsaDistrict = officeTitled(TULSA, 'Tulsa city Council, District 5');
     expect([tulsaDistrict?.term_years, tulsaDistrict?.body_size, tulsaDistrict?.partisan]).toEqual([
@@ -388,9 +386,9 @@ describe('Oklahoma statute pass, municipal', () => {
 
     // Each office of the saved units carries its entry's rows, quote and page.
     for (const [unit, title, key] of [
-      [OKLAHOMA_CITY, 'Oklahoma City city Mayor', 'okc-mayor'],
-      [OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 1', 'okc-council'],
-      [OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 8', 'okc-council'],
+      [OKLAHOMA_CITY, 'Oklahoma City Mayor', 'okc-mayor'],
+      [OKLAHOMA_CITY, 'Oklahoma City Council, Ward 1', 'okc-council'],
+      [OKLAHOMA_CITY, 'Oklahoma City Council, Ward 8', 'okc-council'],
       [TULSA, 'Tulsa city Mayor', 'tulsa-mayor'],
       [TULSA, 'Tulsa city Council, District 9', 'tulsa-council'],
     ] as const) {
@@ -411,7 +409,7 @@ describe('Oklahoma statute pass, municipal', () => {
     ]);
     // A placeholder office takes no power row until its count is read (PIPE-expand step 2): the
     // council of a city no source describes and every town's board of trustees.
-    expect(powerRows(MIDWEST_CITY, 'Midwest City city City Council').length).toBeGreaterThan(0);
+    expect(powerRows(MIDWEST_CITY, 'Midwest City City Council').length).toBeGreaterThan(0);
     for (const [unit, name] of [
       [JONES, 'Jones town'],
       [LUTHER, 'Luther town'],
@@ -424,7 +422,7 @@ describe('Oklahoma statute pass, municipal', () => {
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     const ids = (unit: string, title: string) => powerRows(unit, title).map((r) => r[0]);
-    const ward = ids(OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 3');
+    const ward = ids(OKLAHOMA_CITY, 'Oklahoma City Council, Ward 3');
     // Not carried: rent rules, which no municipal governing body may enact (11 O.S. § 14-101.1);
     // the property tax, which the county excise board levies for the city's sinking fund
     // (§ 17-209(D)); regulated utilities' rates, abatements, wage standards, the police budget by
@@ -442,7 +440,7 @@ describe('Oklahoma statute pass, municipal', () => {
       expect(ward, dropped).not.toContain(dropped);
     }
     expect(defaults.get('mayor')?.has('rent-tenant-rules')).toBe(true);
-    expect(ids(OKLAHOMA_CITY, 'Oklahoma City city Mayor')).not.toContain('rent-tenant-rules');
+    expect(ids(OKLAHOMA_CITY, 'Oklahoma City Mayor')).not.toContain('rent-tenant-rules');
     expect(ids(TULSA, 'Tulsa city Mayor')).not.toContain('rent-tenant-rules');
     // Added beyond the council's defaults: the water charges the governing body fixes.
     expect(defaults.get('city-council')?.has('water-supply-rates')).toBe(false);

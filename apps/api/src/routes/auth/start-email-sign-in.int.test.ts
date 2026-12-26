@@ -49,7 +49,10 @@ beforeEach(async () => {
   testApp = await createTestApp();
   // A fixed instant a few minutes into an hour, so no case crosses an hour or a day window.
   const now = testApp.deps.clock.now();
-  testApp.deps.clock.set(new Date(Math.floor(now.getTime() / HOUR_MS) * HOUR_MS + 5 * 60_000));
+  const hour = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS;
+  // An hour earlier in the last hour of the day: some tests go an hour on and stay in the same day.
+  const start = now.getUTCHours() === 23 ? hour - HOUR_MS : hour;
+  testApp.deps.clock.set(new Date(start + 5 * 60_000));
 });
 
 function start(

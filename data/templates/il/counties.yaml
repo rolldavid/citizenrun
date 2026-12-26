@@ -1071,6 +1071,79 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: coroner
+        office_type: county-row-other
+        applies_to:
+          name_pattern: ^(?!Cook County$).*$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-18.htm
+            quote: In each county which elects a Coroner, the Coroner shall be elected at the general election in 1980 and at the general election every 4 years thereafter.
+            citation: 10 ILCS 5/2A-18
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-18.htm
+          quote: In each county which elects a Coroner, the Coroner shall be elected at the general election in 1980 and at the general election every 4 years thereafter.
+          citation: 10 ILCS 5/2A-18
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-18.htm
+          quote: In each county which elects a Coroner, the Coroner shall be elected at the general election in 1980 and at the general election every 4 years thereafter.
+          citation: 10 ILCS 5/2A-18
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf
+          quote: 'Term begins: December 1, 2024'
+          citation: Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-3002)
+        schedule: il_general
+        track_set: il_established_party
+        partisan:
+          value: true
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm
+          quote: (1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.
+          citation: 10 ILCS 5/2A-1.2(b)(1)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: At least 18. US citizen.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1KkltZQkwJa54D4CiKwOsZMiLQhJpagLKShorQO5xpHNXgA%3d%3d
+            quote: 18 years of age - licensed
+            citation: 10 ILCS 5/7-10, 10-5, as given in the 2024 Candidate's Guide, State Board of Elections, p. 49
+          - kind: residency
+            value: Resident of the county for 30 days.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1KkltZQkwJa54D4CiKwOsZMiLQhJpagLKShorQO5xpHNXgA%3d%3d
+            quote: Resident of the county for 30
+            citation: 10 ILCS 5/7-10, 10-5, as given in the 2024 Candidate's Guide, State Board of Elections, p. 49
+          - kind: registered_voter
+            value: Registered voter in the county.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1KkltZQkwJa54D4CiKwOsZMiLQhJpagLKShorQO5xpHNXgA%3d%3d
+            quote: Registered voter in county or
+            citation: 10 ILCS 5/7-10, 10-5, as given in the 2024 Candidate's Guide, State Board of Elections, p. 49
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: township
     offices:
       - key: township-assessor
@@ -1192,7 +1265,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Legal voter of the township.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1Kkl5u8jIdz1cbvnNn5t4aFBwM7a2YEBidlh7x%2brz9OeSWw%3d%3d
+            quote: Legal voter of the township and one-year residency in the township. (60 ILCS 1/55-5)
+            citation: 60 ILCS 1/55-5, as given in the 2025 Candidate's Guide, State Board of Elections, p. 39
+          - kind: residency
+            value: Resident of the township for one year.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1Kkl5u8jIdz1cbvnNn5t4aFBwM7a2YEBidlh7x%2brz9OeSWw%3d%3d
+            quote: Legal voter of the township and one-year residency in the township. (60 ILCS 1/55-5)
+            citation: 60 ILCS 1/55-5, as given in the 2025 Candidate's Guide, State Board of Elections, p. 39
         job_restrictions: []
         district: null
         wikidata_position: null

@@ -318,6 +318,135 @@ export function parseWaFilingFeeHtml(
   return parseWaFilingFeeRows(rows, opts);
 }
 
+export const WA_SCHEDULED_RACES_YEARS = [2026, 2027, 2028, 2029, 2030] as const;
+
+/** Builds the VoteWA Scheduled Races URL for a specific election year. */
+export function waScheduledRacesUrl(year?: number): string {
+  return year === undefined
+    ? WA_SCHEDULED_RACES_URL
+    : `${WA_SCHEDULED_RACES_URL}?y=${String(year)}`;
+}
+
+/** Normalized office classification for VoteWA Scheduled Races rows. */
+export type WaClassifiedOffice = {
+  readonly canonicalPosition: string;
+  readonly unitName: string;
+  readonly unitKind: UnitKind;
+};
+
+const WA_SKIP_OFFICE_RE =
+  /\b(?:judge|justice|court|senator|representative|governor|charter\s+review|precinct\s+committee)\b/iu;
+
+const WA_SPECIAL_DISTRICT_RE =
+  /\b(?:district|dist|pud|port|public\s+utility|hospital|fire|water|sewer|cemetery|park|library|transit)\b/iu;
+
+const WA_COUNTY_LABEL_RE =
+  /^county$|\bcounty$|^county\s+|commissioner\s+district|electoral\s+district/iu;
+
+const WA_EXACT_RULES: readonly (readonly [RegExp, string, UnitKind])[] = [
+  [/^mayor\b/iu, 'Mayor', 'city'],
+  [/\bcouncil/iu, 'Councilmember', 'city'],
+  [/\bassessor\b/iu, 'County Assessor', 'county'],
+  [/\bauditor\b/iu, 'County Auditor', 'county'],
+  [/\bclerk\b/iu, 'County Clerk', 'county'],
+  [/\b(?:coroner|medical\s+examiner)\b/iu, 'County Coroner', 'county'],
+  [/prosecut/iu, 'Prosecuting Attorney', 'county'],
+  [/\bsheriff\b/iu, 'Sheriff', 'county'],
+  [/\btreasurer\b/iu, 'County Treasurer', 'county'],
+  [/\bcounty\s+executive\b/iu, 'County Executive', 'county'],
+];
+
+/**
+ * Classifies a VoteWA Scheduled Races record into a canonical position and normalized Census
+ * unit name + kind. Handles county offices whose District column reads only `"COUNTY"` (using
+ * Lead County), strips trailing ward/council suffixes from city names, and routes special
+ * district commissioners (PUD, port, fire, hospital, water/sewer). Returns null for judicial,
+ * legislative, or charter-review offices that do not map to local pay register units.
+ */
+export function classifyWaFilingFeeOffice(
+  record: Pick<
+    WaFilingFeeRecord,
+    'jurisdiction' | 'jurisdictionKind' | 'county' | 'leadCounty' | 'office'
+  >,
+): WaClassifiedOffice | null {
+  const officeLower = record.office.toLowerCase();
+  const district = record.jurisdiction;
+  const combined = `${officeLower} ${district.toLowerCase()}`;
+  if (WA_SKIP_OFFICE_RE.test(combined)) return null;
+
+  const countyName = record.leadCounty ?? record.county;
+  const isCountyLabel = WA_COUNTY_LABEL_RE.test(district);
+  const isSpecialLabel = WA_SPECIAL_DISTRICT_RE.test(district);
+
+  if (/\bcouncil/iu.test(officeLower) && isCountyLabel && countyName !== null) {
+    return {
+      canonicalPosition: 'County Councilmember',
+      unitName: countyName,
+      unitKind: 'county',
+    };
+  }
+
+  for (const [pattern, canonicalPosition, forcedKind] of WA_EXACT_RULES) {
+    if (!pattern.test(officeLower)) continue;
+    if (forcedKind === 'county') {
+      if (countyName === null) return null;
+      return { canonicalPosition, unitName: countyName, unitKind: 'county' };
+    }
+    const cleanCity = district.replace(/[, ]+(?:mayor|council.*|ward.*)$/iu, '').trim();
+    return {
+      canonicalPosition,
+      unitName: cleanCity === '' ? district : cleanCity,
+      unitKind: 'city',
+    };
+  }
+
+  if (
+    /\bcommissioner\b/iu.test(officeLower) &&
+    (isCountyLabel || /\bcounty\b/iu.test(officeLower)) &&
+    !/\b(?:port|utility|pud|fire|hosp)\b/iu.test(combined) &&
+    countyName !== null
+  ) {
+    return {
+      canonicalPosition: 'County Commissioner',
+      unitName: countyName,
+      unitKind: 'county',
+    };
+  }
+
+  if (/\b(?:pud|public\s+utility|utility\s+dist)\b/iu.test(combined)) {
+    return {
+      canonicalPosition: 'PUD Commissioner',
+      unitName: district,
+      unitKind: 'special_district',
+    };
+  }
+
+  if (/\bport\b/iu.test(combined)) {
+    return {
+      canonicalPosition: 'Port Commissioner',
+      unitName: district,
+      unitKind: 'special_district',
+    };
+  }
+
+  if (isSpecialLabel) {
+    const canonicalPosition = /\bfire\b/iu.test(district)
+      ? 'Fire Commissioner'
+      : /\bhospital\b/iu.test(district)
+        ? 'Hospital Commissioner'
+        : /\b(?:water|sewer)\b/iu.test(district)
+          ? 'Water-Sewer Commissioner'
+          : 'Special District Commissioner';
+    return {
+      canonicalPosition,
+      unitName: district,
+      unitKind: 'special_district',
+    };
+  }
+
+  return null;
+}
+
 /** Converts parsed WA filing-fee salary entries into pipeline `RegisterRecord` entries. */
 export function toWaRegisterRecords(
   records: readonly WaFilingFeeRecord[],
@@ -325,15 +454,17 @@ export function toWaRegisterRecords(
 ): RegisterRecord[] {
   const out: RegisterRecord[] = [];
   for (const record of records) {
-    if (record.county === null) continue;
+    const county = record.county ?? record.leadCounty;
+    if (county === null) continue;
+    const classified = classifyWaFilingFeeOffice(record);
     out.push({
       year,
       unit: {
-        name: record.jurisdiction,
-        county: record.county,
-        kind: record.jurisdictionKind,
+        name: classified?.unitName ?? record.jurisdiction,
+        county,
+        kind: classified?.unitKind ?? record.jurisdictionKind,
       },
-      position: record.office,
+      position: classified?.canonicalPosition ?? record.office,
       annual_observed: true,
       rate: {
         kind: 'salary',
@@ -360,7 +491,7 @@ const WA_FILING_FEE_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
   { position: 'Sheriff', office_type_id: 'sheriff', title_contains: null },
   { position: 'County Assessor', office_type_id: 'county-assessor', title_contains: null },
   { position: 'County Auditor', office_type_id: 'county-clerk', title_contains: null },
-  { position: 'County Clerk', office_type_id: 'county-clerk', title_contains: null },
+  { position: 'County Clerk', office_type_id: 'county-row-other', title_contains: 'Clerk' },
   { position: 'County Coroner', office_type_id: 'county-row-other', title_contains: 'Coroner' },
   { position: 'Prosecuting Attorney', office_type_id: 'district-attorney', title_contains: null },
   { position: 'County Treasurer', office_type_id: 'county-treasurer', title_contains: null },
@@ -368,7 +499,22 @@ const WA_FILING_FEE_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
   { position: 'District Court Judge', office_type_id: 'trial-judge', title_contains: null },
   { position: 'School Director', office_type_id: 'school-board', title_contains: null },
   { position: 'Fire Commissioner', office_type_id: 'fire-district-board', title_contains: null },
+  {
+    position: 'Hospital Commissioner',
+    office_type_id: 'hospital-district-board',
+    title_contains: null,
+  },
+  {
+    position: 'Water-Sewer Commissioner',
+    office_type_id: 'water-district-board',
+    title_contains: null,
+  },
   { position: 'Port Commissioner', office_type_id: 'special-district-other', title_contains: null },
+  {
+    position: 'Special District Commissioner',
+    office_type_id: 'special-district-other',
+    title_contains: null,
+  },
   { position: 'PUD Commissioner', office_type_id: 'public-power-board', title_contains: null },
 ]);
 
@@ -405,20 +551,25 @@ export const waFilingFeeRegister: PayRegister = {
   id: WA_FILING_FEE_DATASET,
   states: ['WA'],
   async fetch(ctx): Promise<RegisterEdition | null> {
-    const edition = ctx.today.slice(0, 4);
-    const result = await ensureDatasetFile(ctx, {
-      dataset: WA_FILING_FEE_DATASET,
-      edition,
-      url: WA_SCHEDULED_RACES_URL,
-      file: `scheduled-races-${edition}.html`,
-    });
-    if (!('key' in result)) return null;
-    const use = datasetEntry(ctx, WA_FILING_FEE_DATASET, edition);
-    return {
-      edition: use.edition,
-      downloaded_on: use.downloaded_on,
-      source_url: use.source_url,
-    };
+    let newest: RegisterEdition | null = null;
+    for (const year of WA_SCHEDULED_RACES_YEARS) {
+      const edition = String(year);
+      const url = waScheduledRacesUrl(year);
+      const result = await ensureDatasetFile(ctx, {
+        dataset: WA_FILING_FEE_DATASET,
+        edition,
+        url,
+        file: `scheduled-races-${edition}.html`,
+      });
+      if (!('key' in result)) continue;
+      const use = datasetEntry(ctx, WA_FILING_FEE_DATASET, edition);
+      newest = {
+        edition: use.edition,
+        downloaded_on: use.downloaded_on,
+        source_url: use.source_url,
+      };
+    }
+    return newest;
   },
   rows: (ctx, state) => waFilingFeeRows(ctx, state),
   titleMap: () => Promise.resolve(WA_FILING_FEE_TITLE_MAP),

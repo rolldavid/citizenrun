@@ -12,6 +12,7 @@ import {
   fetchClerkRollCall,
   isClerkErrorBody,
   normaliseLegisNum,
+  parseClerkFile,
   parseClerkRollCall,
 } from './house-clerk.ts';
 
@@ -175,5 +176,66 @@ describe('House Clerk roll calls', () => {
     expect(normaliseLegisNum('H. CON. RES. 64')).toBe('HCONRES64');
     expect(normaliseLegisNum('QUORUM')).toBeNull();
     expect(normaliseLegisNum('')).toBeNull();
+  });
+
+  it('parses a Speaker election-by-name file with totals-by-candidate', async () => {
+    const speakerXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rollcall-vote>
+  <vote-metadata>
+    <majority>R</majority>
+    <congress>119</congress>
+    <session>1st</session>
+    <chamber>U.S. House of Representatives</chamber>
+    <rollcall-num>2</rollcall-num>
+    <legis-num></legis-num>
+    <vote-question>Election of the Speaker</vote-question>
+    <vote-type>YEA-AND-NAY</vote-type>
+    <vote-result>Johnson (LA)</vote-result>
+    <action-date>3-Jan-2025</action-date>
+    <vote-desc>Election of the Speaker</vote-desc>
+    <vote-totals>
+      <totals-by-candidate>
+        <candidate>Johnson (LA)</candidate>
+        <candidate-total>2</candidate-total>
+      </totals-by-candidate>
+      <totals-by-candidate>
+        <candidate>Jeffries</candidate>
+        <candidate-total>1</candidate-total>
+      </totals-by-candidate>
+    </vote-totals>
+  </vote-metadata>
+  <vote-data>
+    <recorded-vote><legislator name-id="A000001">Member A</legislator><vote>Johnson (LA)</vote></recorded-vote>
+    <recorded-vote><legislator name-id="B000002">Member B</legislator><vote>Johnson (LA)</vote></recorded-vote>
+    <recorded-vote><legislator name-id="C000003">Member C</legislator><vote>Jeffries</vote></recorded-vote>
+    <recorded-vote><legislator name-id="D000004">Member D</legislator><vote>Present</vote></recorded-vote>
+  </vote-data>
+</rollcall-vote>`;
+    const parsed = parseClerkFile(speakerXml);
+    expect(parsed.kind).toBe('candidate_election');
+    if (parsed.kind === 'candidate_election') {
+      expect(parsed.election.congress).toBe(119);
+      expect(parsed.election.session).toBe(1);
+      expect(parsed.election.rollNumber).toBe(2);
+      expect(parsed.election.actionDate).toBe('2025-01-03');
+      expect(parsed.election.candidateTotals).toEqual([
+        { candidate: 'Johnson (LA)', total: 2 },
+        { candidate: 'Jeffries', total: 1 },
+      ]);
+      expect(parsed.election.votes).toHaveLength(4);
+    }
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [clerkUrl(119, 1, 2)]: { body: speakerXml, contentType: 'text/xml' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const fetched = await fetchClerkRollCall(ctx, { congress: 119, session: 1, rollNumber: 2 });
+    expect(fetched.kind).toBe('candidate_election');
+    // A truncated candidate election file still fails to parse.
+    const damaged = speakerXml.replace(
+      '<candidate-total>2</candidate-total>',
+      '<candidate-total>3</candidate-total>',
+    );
+    expect(thrown(() => parseClerkFile(damaged))).toBeInstanceOf(ClerkParseError);
   });
 });

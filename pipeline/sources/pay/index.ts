@@ -15,6 +15,10 @@ import {
 } from './in-gateway-budgets.ts';
 import { SOURCE_IDS as TRANSPARENT_UTAH_IDS, transparentUtahRegister } from './transparent-utah.ts';
 import { SOURCE_IDS as WA_FILING_FEE_IDS, waFilingFeeRegister } from './wa-filing-fee.ts';
+import { SOURCE_IDS as SC_MASC_IDS, scMascRegister } from './sc-masc.ts';
+import { SOURCE_IDS as GA_OPEN_PAY_IDS, gaOpenPayRegister } from './ga-open-pay.ts';
+import { SOURCE_IDS as PHL_EARNINGS_IDS, phlEarningsRegister } from './phl-earnings.ts';
+import { SOURCE_IDS as WPRDC_ALLEGHENY_IDS, wprdcAlleghenyRegister } from './wprdc-allegheny.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
 
@@ -30,6 +34,10 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   { register: inGatewayBudgetsRegister, sourceIds: IN_GATEWAY_BUDGETS_IDS },
   { register: transparentUtahRegister, sourceIds: TRANSPARENT_UTAH_IDS },
   { register: waFilingFeeRegister, sourceIds: WA_FILING_FEE_IDS },
+  { register: scMascRegister, sourceIds: SC_MASC_IDS },
+  { register: gaOpenPayRegister, sourceIds: GA_OPEN_PAY_IDS },
+  { register: phlEarningsRegister, sourceIds: PHL_EARNINGS_IDS },
+  { register: wprdcAlleghenyRegister, sourceIds: WPRDC_ALLEGHENY_IDS },
   // One register per payroll dataset, each mapped by its own positions.
   ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },

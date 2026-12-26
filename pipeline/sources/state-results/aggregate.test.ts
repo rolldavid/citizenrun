@@ -127,8 +127,26 @@ describe('tallyToResult', () => {
     expect(result.winner_votes).toBe(50);
   });
 
-  it('write-ins count only in the total', () => {
-    const result = row(
+  it('write-ins count in the total and occupy a winning rank when they outpoll named candidates', () => {
+    const trailing = row(
+      build(
+        tally(
+          [
+            ['A', 50],
+            ['B', 40],
+          ],
+          5,
+        ),
+      ),
+    );
+    expect(trailing.total_votes).toBe(95);
+    expect(trailing.candidates?.map((c) => c.name)).toEqual(['A', 'B']);
+    expect(trailing.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['A']);
+    expect(trailing.winner_votes).toBe(50);
+    expect(trailing.margin_votes).toBe(10);
+
+    // Aggregate write-in leads a 1-seat race: no named candidate is marked winner, votes preserved.
+    const writeInLed = row(
       build(
         tally(
           [
@@ -139,9 +157,50 @@ describe('tallyToResult', () => {
         ),
       ),
     );
-    expect(result.total_votes).toBe(595);
-    expect(result.candidates?.map((c) => c.name)).toEqual(['A', 'B']);
-    expect(result.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['A']);
+    expect(writeInLed.total_votes).toBe(595);
+    expect(writeInLed.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', false],
+      ['B', false],
+    ]);
+    expect(writeInLed.winner_votes).toBeNull();
+    expect(writeInLed.margin_votes).toBeNull();
+
+    // Multi-seat race where aggregate write-in ranks second: first-place named candidate wins,
+    // trailing named candidate is not falsely promoted into the write-in seat.
+    const multiSeat = row(
+      build(
+        tally(
+          [
+            ['A', 500],
+            ['B', 40],
+          ],
+          300,
+        ),
+        2,
+      ),
+    );
+    expect(multiSeat.total_votes).toBe(840);
+    expect(multiSeat.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', true],
+      ['B', false],
+    ]);
+    expect(multiSeat.winner_votes).toBe(500);
+    expect(multiSeat.margin_votes).toBeNull();
+
+    // Underfilled multi-seat race (fewer named candidates than seats) with smaller write-in line:
+    // named candidate still ranks inside the seats and wins cleanly.
+    const underfilled = row(build(tally([['A', 50]], 10), 2));
+    expect(underfilled.candidates).toEqual([{ name: 'A', party: null, votes: 50, winner: true }]);
+    expect(underfilled.winner_votes).toBe(50);
+    expect(underfilled.margin_votes).toBeNull();
+
+    // Exact tie between candidate and aggregate write-in at the seat cutoff skips the contest.
+    expect(build(tally([['A', 50]], 50), 1)).toEqual({ skipped: 'tie' });
+
+    // Zero-vote contest marks no winner.
+    const zeroVotes = row(build(tally([['A', 0]], 0), 1));
+    expect(zeroVotes.candidates).toEqual([{ name: 'A', party: null, votes: 0, winner: false }]);
+    expect(zeroVotes.winner_votes).toBeNull();
   });
 
   it('a named write-in who wins is listed and one who loses is not', () => {
@@ -369,15 +428,135 @@ describe('resolveContestMagnitude', () => {
 });
 
 describe('choiceRole', () => {
-  it('knows the exports’ write-in lines and count lines', () => {
-    expect(choiceRole('Write-In (Miscellaneous)')).toBe('aggregate_writein');
-    expect(choiceRole('Miscellaneous (Write-In)')).toBe('aggregate_writein');
-    expect(choiceRole('WRITE-IN')).toBe('aggregate_writein');
-    expect(choiceRole('Write-in')).toBe('aggregate_writein');
-    expect(choiceRole('Write-Ins')).toBe('aggregate_writein');
-    expect(choiceRole('Total Votes Cast')).toBe('non_vote');
-    expect(choiceRole('Total Ballots Cast')).toBe('non_vote');
-    expect(choiceRole('Vi Lyles')).toBe('candidate');
+  it('knows the exports’ write-in lines, non-vote lines, and count lines without touching real names', () => {
+    // Aggregate write-in lines (excluded from candidates, counted in writeInTotal / total_votes)
+    for (const label of [
+      'Write-In (Miscellaneous)',
+      'Miscellaneous (Write-In)',
+      'Unassigned write-ins',
+      'Unassigned Write-In',
+      'Unresolved Write-In',
+      'Unresolved Write-Ins',
+      'WRITE-IN',
+      'Write-in',
+      'Write-Ins',
+      'Write-in Votes',
+      'Write-In Vote',
+      'Total Write-Ins',
+      'Write-In Totals',
+      'Other Write-Ins',
+      'All Write-Ins',
+      'Qualified Write-Ins',
+      'Certified Write-Ins',
+      'Official Write-In',
+      'Write-In Candidates',
+      'Write-In Names',
+      'Write-In Lines',
+      'Write-In Scattered',
+      'Write-In Not Assigned',
+      'Write-In Nonpartisan',
+      'Write-In 1',
+      'Write-In W',
+      '*Write-In*',
+      'Scatter',
+      'Scattered',
+      'Scattering',
+      'Scatterings',
+      'Misc.',
+      'Miscellaneous',
+      'Other',
+      'Others',
+      'All Others',
+    ]) {
+      expect(choiceRole(label), label).toBe('aggregate_writein');
+    }
+
+    // Non-vote lines (excluded from winner selection AND excluded from vote totals)
+    for (const label of [
+      'Rejected write-ins',
+      'Rejected Write-In',
+      'Invalid write-ins',
+      'Invalid Write-In',
+      'Write-In Invalid',
+      'Write-in Invalid/Fictitious',
+      'Write-In Invalid/Ficticious',
+      'Write-In Nonsense',
+      'Write-In Blank',
+      'Write-In (Invalid)',
+      'Write-In (Rejected)',
+      'Unqualified Write-In',
+      'Unqualified Write-Ins',
+      'Uncertified Write-In',
+      'Uncertified Write-Ins',
+      'No Write-In',
+      'No Write-Ins',
+      'Overvote',
+      'Overvotes',
+      'Over-Votes',
+      'Undervote',
+      'Undervotes',
+      'Under Votes',
+      'Blank',
+      'Blanks',
+      'Blank Votes',
+      'Blank Ballots',
+      'Spoiled',
+      'Void',
+      'None of the Above',
+      'None of These Candidates',
+      'No Vote',
+      'No Votes',
+      'No Preference',
+      'No Nomination',
+      'No Candidate',
+      'No Candidates Filed',
+      'No Valid Petitions Filed',
+      'No Other Valid Candidates Filed',
+      'Invalid',
+      'Invalid 1',
+      'Not Valid',
+      'Not Qualified',
+      'Not Qualified 2',
+      'Not Assigned',
+      'Uncommitted',
+      'Withdrawn',
+      'Disqualified',
+      'Candidate',
+      'Unknown Candidate',
+      'Unresolved',
+      'Polling Place Total',
+      'Machine/Polling Place Total',
+      'Total',
+      'Totals',
+      'Total Votes',
+      'Total Votes Cast',
+      'Total Ballots Cast',
+      'Same Day Registration',
+      'Same Day Registration (SDR)',
+      'Contest Total',
+      'Affidavit',
+      'Public Counter',
+    ]) {
+      expect(choiceRole(label), label).toBe('non_vote');
+    }
+
+    // Real person names (including surname traps and named write-ins) stay candidates
+    for (const name of [
+      'Vi Lyles',
+      'Jane Doe (Write-in)',
+      'Write-In: Jane Doe',
+      'John Blank',
+      'Rebecca Blanks',
+      'Sarah Early',
+      'David Levy',
+      'James Bond',
+      'Una Smith',
+      'Totalia Perez',
+      'Mary Other',
+      'Robert Void',
+    ]) {
+      expect(choiceRole(name), name).toBe('candidate');
+    }
   });
 });
 

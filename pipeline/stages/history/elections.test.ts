@@ -25,6 +25,8 @@ function result(date: string, extra: Partial<BResult> = {}): BResult {
     yes_votes: null,
     no_votes: null,
     retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
     candidates: null,
     certified: true,
     source_url: URL_A,
