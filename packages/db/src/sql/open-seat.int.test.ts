@@ -295,7 +295,7 @@ describe('the open-seat rule', () => {
     const said = new Map(
       rows.map((row) => {
         const choices = choicesOf(row.votes, TODAY);
-        const names = row.winners?.day === choices.lastChoice ? (row.winners?.names ?? []) : [];
+        const names = row.winners?.day === choices.lastChoice ? row.winners.names : [];
         const holders = row.holders.map(({ name, mark, ...holder }) => ({
           ...holder,
           wonLastChoice: names.map(plain).includes(plain(mark === null ? name : `${name} ${mark}`)),
