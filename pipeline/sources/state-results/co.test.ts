@@ -536,7 +536,7 @@ describe('co contest map', () => {
         '2022-11-08',
         URL_OF,
         PARSE,
-        { ...SOURCE, severalPerDate: true },
+        { ...SOURCE, id: 'clarity-enr', severalPerDate: true },
         inventory,
       ),
     ).toBeNull();

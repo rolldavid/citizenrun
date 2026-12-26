@@ -73,6 +73,10 @@ export type ExpandInput = {
   readonly vtd?: PrecinctInput | null;
   /** Whether the state is in data/precinct-rollout.yaml; absent: not. */
   readonly rollout?: boolean;
+  /** Optional allowed office types per ward unit GEOID (absent unit allows any office type). */
+  readonly wardOfficeTypes?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Optional `${unitGeoid}|${officeType}` or `${jurisdictionKey}|${officeType}` pairs elected by the whole unit. */
+  readonly wholeUnitVoters?: ReadonlySet<string>;
 };
 
 /** One county's voting districts in stage 1's `vtd_counties` file: actual and pseudo. */
@@ -251,6 +255,8 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     relevanceDefaults: input.relevanceDefaults,
     newestRetrievedOn: input.newestRetrievedOn,
     districtKeys: new Set(input.districts.map((d) => d.source_key)),
+    ...(input.wardOfficeTypes === undefined ? {} : { wardOfficeTypes: input.wardOfficeTypes }),
+    ...(input.wholeUnitVoters === undefined ? {} : { wholeUnitVoters: input.wholeUnitVoters }),
     unionPopulations: new Map(unions.districts.map((d) => [d.source_key, d.population])),
     ...(input.pay === undefined ? {} : { pay: input.pay }),
   };
