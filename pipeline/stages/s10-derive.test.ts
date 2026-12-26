@@ -112,7 +112,7 @@ describe('s10-derive', () => {
     });
   });
 
-  it('a stage 8 incumbency fact keeps the derived value out', async () => {
+  it('a list that flags no incumbent gives a value of its own, with its derived proof', async () => {
     const bucket = createMemoryBucket();
     const key = `${COUNCIL_2}|legistar:zz-city:201|2025-01-01`;
     await seedDeriveInputs(bucket, {
@@ -126,7 +126,7 @@ describe('s10-derive', () => {
             kind: 'dataset',
             value: true,
             source_url: 'https://example.test/zz/candidates',
-            quote: `${COUNCIL_2}; no candidate flagged incumbent`,
+            quote: null,
             rule_citation: null,
             checked_at: '2027-03-15T09:29:00.000Z',
           },
@@ -138,8 +138,19 @@ describe('s10-derive', () => {
     expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
     const facts = await rows(bucket, 'facts', DerivedFactSchema);
     expect(facts.filter((fact) => fact.key === key).map((fact) => fact.field)).toEqual([
+      'not_running',
       'term_limited',
     ]);
+    expect(facts.find((fact) => fact.key === key && fact.field === 'not_running')).toMatchObject({
+      value: true,
+      meta: {
+        source_url: 'https://example.test/zz/candidates',
+        quote: null,
+        confidence: 'low',
+        checked_at: '2027-03-15T09:29:00.000Z',
+        derived: { rule: 'no_filing_after_close' },
+      },
+    });
   });
 
   it('holds 2026 winners in elects until term start using office_refs term_start rules', async () => {

@@ -500,10 +500,13 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       // Step 2: not running, over every current holder.
       const allPeople = new Map(people);
       for (const person of holders.people) allPeople.set(person.source_key, person);
-      const stage8 = new Set(
+      const unflagged = new Map(
         filings.facts
           .filter((fact) => fact.table === 'officeholders' && fact.field === 'not_running')
-          .map((fact) => fact.key),
+          .map(({ key, evidence }) => [
+            key,
+            { url: evidence.source_url, checkedAt: evidence.checked_at },
+          ]),
       );
       const running = notRunning({
         today: ctx.today,
@@ -514,7 +517,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         holders: [...sourced, ...holders.officeholders],
         people: allPeople,
         sources: filingSources(state, filings, nationFailures, deps.filingAdapters),
-        stage8,
+        unflagged,
       });
 
       // Step 3: term-limited, from the histories the holders' keys name.
