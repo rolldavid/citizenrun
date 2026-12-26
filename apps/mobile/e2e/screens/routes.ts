@@ -8196,6 +8196,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreFiltersOpenSeat',
     auth: 'none',
   },
+  {
+    id: 'explore-explore-next-votes',
+    path: '/dev/screens/explore/exploreNextVotes',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-next-vote',
+    path: '/dev/screens/explore/exploreFiltersNextVote',
+    auth: 'none',
+  },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },
   {
     id: 'activity-activity-follow-back',

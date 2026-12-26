@@ -1334,7 +1334,7 @@ describe('GET /v1/offices voteWithin', () => {
       },
     });
     const office = async (
-      ...votes: { on: string; kind: 'primary' | 'general' | 'retention'; meta?: object }[]
+      ...votes: { on: string; kind: 'primary' | 'general' | 'retention'; meta?: Record<string, unknown> }[]
     ): Promise<string> => {
       const { id } = await insertOffice(db, { districtId: district.id });
       for (const { on, kind, meta: fieldMeta = meta() } of votes) {

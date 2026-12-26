@@ -1172,7 +1172,7 @@ describe('J-score.offices', () => {
         ...more,
       },
     });
-    type Vote = { on: string; kind: 'primary' | 'general' | 'retention'; meta?: object };
+    type Vote = { on: string; kind: 'primary' | 'general' | 'retention'; meta?: Record<string, unknown> };
     const office = async (...votes: Vote[]): Promise<string> => {
       const { officeId } = await insertScoredOffice(db, {});
       for (const { on, kind, meta = proof() } of votes) {
