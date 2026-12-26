@@ -200,6 +200,7 @@ type TermStartEntry = {
 };
 
 export type TermStartTemplate = {
+  readonly state?: string;
   readonly government_types: readonly { readonly offices: readonly TermStartEntry[] }[];
   readonly statewide: readonly TermStartEntry[];
   readonly special_districts: readonly { readonly offices: readonly TermStartEntry[] }[];
@@ -209,6 +210,64 @@ export type TermStartTemplate = {
     readonly term_start: { readonly value: TermStartRule } | null;
   }[];
 };
+
+/** N.C.G.S. §§ 153A-26, 161-2: county officers qualify on the first Monday in December. */
+const NC_COUNTY_TERM_START: TermStartRule = {
+  month: 12,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 0,
+};
+
+/** N.C.G.S. § 160A-68: municipal officers qualify not later than the first regular meeting in December. */
+const NC_MUNICIPAL_TERM_START: TermStartRule = {
+  kind: 'window',
+  not_before: { kind: 'days_after_election', days: 0 },
+  not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+};
+
+/** N.C.G.S. § 115C-37(d): county boards of education qualify at a meeting in December. */
+const NC_SCHOOL_TERM_START: TermStartRule = {
+  kind: 'window',
+  not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+  not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+};
+
+const NC_COUNTY_TERM_START_TYPES: ReadonlySet<string> = new Set([
+  'county-commission',
+  'sheriff',
+  'county-row-other',
+  'county-clerk',
+  'county-treasurer',
+  'county-assessor',
+  'county-coroner',
+  'county-executive',
+]);
+
+const NC_MUNICIPAL_TERM_START_TYPES: ReadonlySet<string> = new Set([
+  'city-council',
+  'mayor',
+  'city-officer',
+]);
+
+function ncStatutoryTermStart(
+  office: BOffice,
+  ref: OfficeRefRow | undefined,
+): TermStartRule | null {
+  if (
+    ref?.jurisdiction_kind === 'county' ||
+    NC_COUNTY_TERM_START_TYPES.has(office.office_type_id)
+  ) {
+    return NC_COUNTY_TERM_START;
+  }
+  if (office.office_type_id === 'school-board') {
+    return NC_SCHOOL_TERM_START;
+  }
+  if (NC_MUNICIPAL_TERM_START_TYPES.has(office.office_type_id)) {
+    return NC_MUNICIPAL_TERM_START;
+  }
+  return null;
+}
 
 /**
  * Resolves each office's cited term-start rule from its office reference row, federal
@@ -265,7 +324,16 @@ export function resolveTermStarts(
     }
     if (ref?.template_key !== null && ref?.template_key !== undefined) {
       const entryRule = byTemplateKey.get(ref.template_key);
-      if (entryRule !== undefined) termStarts.set(office.slug, entryRule);
+      if (entryRule !== undefined) {
+        termStarts.set(office.slug, entryRule);
+        continue;
+      }
+    }
+    const isNc =
+      template?.state === 'NC' || (template?.state === undefined && office.slug.startsWith('nc-'));
+    if (isNc) {
+      const fallback = ncStatutoryTermStart(office, ref);
+      if (fallback !== null) termStarts.set(office.slug, fallback);
     }
   }
   return termStarts;
