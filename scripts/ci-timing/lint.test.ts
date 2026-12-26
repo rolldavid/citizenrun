@@ -315,8 +315,9 @@ describe('cached parallel lint runner', () => {
 
     it('runs the wide root bucket solo after parallel buckets finish', async () => {
       const steps = parseLintScript(
-        'eslint apps/mobile --max-warnings 0 && eslint packages --max-warnings 0 && eslint . --ignore-pattern apps/mobile/** --max-warnings 0 && prettier --check .',
+        "eslint apps/mobile --max-warnings 0 && eslint packages --max-warnings 0 && eslint . --ignore-pattern 'apps/mobile/**' --max-warnings 0 && prettier --check .",
       );
+      expect(steps).not.toBeNull();
       let active = 0;
       let rootActiveAtStart = 0;
       const finished: string[] = [];
