@@ -215,7 +215,7 @@ function openOfficeInputs(meter: string, panel: string): (page: Page) => Promise
   };
 }
 
-/** Opens an office's pay by year and waits for the first of its tables, which is loaded then. */
+/** Opens an office's pay by year and waits for its table, which is loaded then. */
 async function openPayYears(page: Page): Promise<void> {
   await page.getByTestId('office.pay-years').click();
   await page.getByTestId('office.pay-years-table').waitFor();

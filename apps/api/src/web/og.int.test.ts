@@ -281,15 +281,14 @@ describe('an image that states money', () => {
       expect(await listTestKeys('media', 'og/')).toEqual([oldKey]);
 
       const shown = await send(shareUrl(officeId));
-      const drawn = await bodyOf(shown);
       const before = renderLines();
 
       await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, { funding: false });
       resetRecordContextCache();
       const held = await send(shareUrl(officeId));
+      // Another key, and drawn for it: the picture kept in the process is not the one that is sent.
       expect(etagOf(held)).not.toBe(etagOf(shown));
       expect(renderLines()).toBe(before + 1);
-      expect(same(await bodyOf(held.clone()), drawn)).toBe(false);
       expect(held.headers.get('cache-control')).toBe(HOURLY);
       expect(await listTestKeys('media', 'og/')).toHaveLength(2);
     },

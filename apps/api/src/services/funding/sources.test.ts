@@ -233,7 +233,7 @@ describe('toMoneySources', () => {
       log,
       ALL,
     );
-    expect(sources?.individuals?.givers).toBe('individuals', OF_CAMPAIGN);
+    expect(sources?.individuals?.givers).toBe('individuals');
     expect(sources?.committees).toMatchObject({
       givers: 'committees',
       agreement: 'conflict',

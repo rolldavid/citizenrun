@@ -677,7 +677,7 @@ describe('what two people gave after the summary', () => {
       type: 'O',
     });
     await insertMoneyFiler(db, {
-      entity: { id: entity.id, sourceKey: entity.sourceKey },
+      entity: { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: 'C99077009' },
       receiptsCents: 40_000_037,
       receiptsIndividualsCents: ITEMISED,
       receiptsOrgsCents: 28_000_018,
