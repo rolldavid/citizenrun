@@ -63536,6 +63536,30 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'Clark County Election Department summary results report', every_days: 365 }
 
+- id: or-county-results
+  kind: adapter
+  name: Oregon county odd-year May special district and school board election results
+  publisher: Oregon County Clerks and Elections Divisions
+  url: https://www.co.marion.or.us/CO/elections/VoterPamphlet/Documents/Cumulative%20Results-6-8-2023%2009-46-36%20AM.pdf
+  terms_url: https://www.co.marion.or.us/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-26
+  basis: Official public election records published by Oregon county clerks under Oregon public records law and ORS 255.335 for odd-year May regular district elections.
+  licence_spdx: null
+  attribution: Oregon County Clerks and Elections Divisions
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  results_host: true
+  state: OR
+  notes: 'Reads certified May 2023 (2023-05-16) and May 2025 (2025-05-20) county election result PDFs across 15 Oregon counties (Baker, Benton, Clackamas, Columbia, Coos, Gilliam, Grant, Josephine, Marion, Multnomah, Sherman, Union, Wasco, Washington, Yamhill) with county-scoped district guards and arithmetic verification; excludes Mount Angel Rural Fire Protection District (dissolving December 31, 2026) and dissolved Wasco County Columbia Rural Fire Protection District.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Certified Oregon county odd-year May special district and school board election results',
+      every_days: 730,
+    }
+
 - id: ny-boe-uncontested
   kind: adapter
   name: New York county boards of elections uncontested primary designations
