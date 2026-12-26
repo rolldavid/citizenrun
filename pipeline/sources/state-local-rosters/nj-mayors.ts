@@ -1,79 +1,53 @@
-// NJ Department of Community Affairs. The directory also covers council-selected
-// mayors and inconsistent or missing terms. Only the reviewed four-year borough
-// cohort is eligible. CivicPatch/open-data a13ede51a10ab86340e12235b244a8d2e16a7fa0
-// corroborated the exact jurisdiction, sole mayor and six council seats, first
-// and last name and any dates present there. It supplies no published facts.
-import { createHash } from 'node:crypto';
+// NJ Department of Community Affairs Mayors Directory (`gkt3-i954`).
+//
+// Reads only public municipal office columns in memory (never contact columns) and validates each
+// four-year borough mayor row individually rather than pinning a static cohort or snapshot digest.
+// Because the state directory carries stale placeholder term-end dates (such as 2026-12-31) on
+// many boroughs whose last regular election was in 2023-2025, term ends are corroborated against
+// the NJ ELEC state finance register: when the register shows a single regular mayor contest in
+// the active four-year window, the register governs and mismatches are logged; when the register
+// is unavailable, ambiguous, or held, term_end is left null ("term end not known yet") so no
+// sitting mayor is ever ended on the state list's printed date alone.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  NJ_COUNCIL_SELECTED_MAYOR_BOROUGHS,
+  NJ_COUNTIES,
+  readNjElecCycles,
+  readStoredNjElecCycles,
+  resolveNjMayorTermFromRegister,
+  writeStoredNjElecCycles,
+} from './nj-elec-cycles.ts';
+import type { NjElecCycleRegister, NjRegularElectionType } from './nj-elec-cycles.ts';
 import {
   countsOf,
   directoryRow,
   failureOf,
+  hasUnsafeComma,
   holderName,
   readFailure,
   rowCarriesContact,
+  words,
   type DirectoryRead,
   type DirectoryRow,
   type FetchFailure,
 } from './types.ts';
+
 export const NJ_DCA = 'nj-dca-mayors';
 export const NJ_URL = 'https://data.nj.gov/Government-Finance/NJ-Mayors-Directory/gkt3-i954';
 export const NJ_AS_OF = '2026-07-21';
+
 const metadata = 'https://data.nj.gov/api/views/gkt3-i954.json';
 const exportUrl =
-  'https://data.nj.gov/resource/gkt3-i954.json?$select=dlgs_muni_code,muni_name,county,state,mayor_name,term_start,term_end,form';
-const reviewed = new Set([
-  '209',
-  '218',
-  '237',
-  '258',
-  '432',
-  '715',
-  '1013',
-  '1104',
-  '1105',
-  '1207',
-  '1312',
-  '1329',
-  '1335',
-  '1347',
-  '1403',
-  '1439',
-  '1519',
-  '1528',
-  '1601',
-  '1815',
-  '1821',
-  '1916',
-]);
-const digest = '5fb0d39483874d9b3a465fab00d519c0051d5d7bf1bbe0dfbb03813e868470ab';
-const counties = [
-  'Atlantic',
-  'Bergen',
-  'Burlington',
-  'Camden',
-  'Cape May',
-  'Cumberland',
-  'Essex',
-  'Gloucester',
-  'Hudson',
-  'Hunterdon',
-  'Mercer',
-  'Middlesex',
-  'Monmouth',
-  'Morris',
-  'Ocean',
-  'Passaic',
-  'Salem',
-  'Somerset',
-  'Sussex',
-  'Union',
-  'Warren',
-];
-// Individual mayors expire on their own printed term_end (checked in boroughFact);
-// keep the reviewed four-year cohort live through the 2029 term end.
+  'https://data.nj.gov/resource/gkt3-i954.json?$select=dlgs_muni_code,muni_name,county,state,mayor_name,term_start,term_end,form&$limit=1000';
+
+const MIN_MUNICIPALITIES = 500;
+const MIN_EDITION_DAY = NJ_AS_OF;
+
+const ELEC_QUOTE_TAG = /^ELEC (20\d\d) (GENERAL|MUNICIPAL - MAY)$/u;
+
 export const njPeriod = (today: string) => today >= '2026-12-20' && today < '2030-01-01';
+
 const fields = z.strictObject({
   dlgs_muni_code: z.string().regex(/^\d{3,4}$/u),
   muni_name: z.string(),
@@ -81,41 +55,141 @@ const fields = z.strictObject({
   state: z.string(),
   mayor_name: z.string().optional(),
   term_start: z.string().optional(),
-  term_end: z.string(),
+  term_end: z.string().optional(),
   form: z.string().optional(),
 });
-export function boroughFact(parts: readonly string[], day: string) {
-  const [code, municipality, county, name, start, end] = parts;
-  if (
-    parts.length !== 6 ||
-    !code ||
-    !municipality ||
-    !county ||
-    !name ||
-    !start ||
-    !end ||
-    !njPeriod(day)
-  )
-    return null;
+
+export type NjMayorTermOverride = {
+  readonly code: string;
+  readonly municipality: string;
+  readonly county: string;
+  readonly dcaTermEnd: string;
+  readonly registerTermEnd: string;
+  readonly electionYear: number;
+  readonly electionType: NjRegularElectionType;
+};
+
+export type BoroughFactOptions = {
+  readonly asOf?: string;
+  readonly register?: NjElecCycleRegister | null;
+  readonly onTermOverride?: (event: NjMayorTermOverride) => void;
+};
+
+/**
+ * True when an NJ DCA mayor quote carries the NJ ELEC register corroboration segment, meaning
+ * `term_end` was verified against the finance register rather than taken from DCA alone.
+ */
+export function isNjDcaTermCorroborated(quote: string): boolean {
+  const parts = quote.split(' … ');
+  return parts.length === 7 && ELEC_QUOTE_TAG.test(parts[6] ?? '');
+}
+
+/**
+ * Computes the expected term-end date from an ELEC corroboration tag (`ELEC <YEAR> <TYPE>`)
+ * relative to the directory snapshot date `asOf`.
+ */
+export function corroboratedNjMayorTermEnd(
+  tag: string,
+  asOf: string,
+  termYears = 4,
+): string | null {
+  const match = ELEC_QUOTE_TAG.exec(tag);
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  const electionYear = Number(match[1]);
+  const electionType = match[2] as NjRegularElectionType;
+  if (electionType === 'MUNICIPAL - MAY') {
+    const marker = `${String(electionYear)}-05-01`;
+    return asOf < marker
+      ? `${String(electionYear)}-06-30`
+      : `${String(electionYear + termYears)}-06-30`;
+  }
+  const marker = `${String(electionYear)}-11-01`;
+  return asOf < marker
+    ? `${String(electionYear)}-12-31`
+    : `${String(electionYear + termYears)}-12-31`;
+}
+
+function normalizeMayorName(raw: string): string {
+  // Insert missing space after a middle initial period (`Robert H.Conley` -> `Robert H. Conley`).
+  return words(raw).replace(/(?<=\b[A-Z]\.)(?=[A-Z])/gu, ' ');
+}
+
+export function boroughFact(
+  parts: readonly string[],
+  day: string,
+  options: BoroughFactOptions = {},
+) {
+  if ((parts.length !== 6 && parts.length !== 7) || !njPeriod(day)) return null;
+  const [code, municipality, county, rawName, start, printedEnd, elecTag] = parts;
+  if (!code || !municipality || !county || !rawName || !start || !printedEnd) return null;
+  if (parts.length === 7 && (!elecTag || !ELEC_QUOTE_TAG.test(elecTag))) return null;
+
+  const asOf = options.asOf ?? NJ_AS_OF;
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(asOf) || asOf < MIN_EDITION_DAY || asOf > day) return null;
+
   const index = Math.floor(Number(code) / 100);
   if (
-    !reviewed.has(code) ||
-    counties[index - 1] !== county ||
+    !/^\d{3,4}$/u.test(code) ||
+    NJ_COUNTIES[index - 1] !== county ||
     !/^[\p{L}.'’ -]+ Borough$/u.test(municipality) ||
-    !/^[\p{L}.'’ -]+$/u.test(name) ||
-    /\b(?:vacant|acting|elect|deputy|interim|former|mayor|vacancy|unknown)\b/iu.test(name)
-  )
+    NJ_COUNCIL_SELECTED_MAYOR_BOROUGHS.has(municipality.toLowerCase()) ||
+    /\b(?:vacant|acting|elect|deputy|interim|former|mayor|vacancy|unknown)\b/iu.test(rawName)
+  ) {
     return null;
+  }
+
   if (
     !/^20\d\d-01-01$/u.test(start) ||
-    !/^20\d\d-12-31$/u.test(end) ||
-    Number(end.slice(0, 4)) - Number(start.slice(0, 4)) !== 3 ||
-    start > NJ_AS_OF ||
-    end < day
-  )
+    !/^20\d\d-12-31$/u.test(printedEnd) ||
+    Number(printedEnd.slice(0, 4)) - Number(start.slice(0, 4)) !== 3 ||
+    start > asOf
+  ) {
     return null;
-  const holder = holderName(name);
-  if (!holder?.first || !holder.last || holder.full !== name) return null;
+  }
+
+  const normalizedName = normalizeMayorName(rawName);
+  const holder = holderName(normalizedName);
+  if (!holder?.first || !holder.last || hasUnsafeComma(normalizedName, holder)) return null;
+
+  const baseParts = [code, municipality, county, rawName, start, printedEnd];
+  let end: string | null = null;
+  let termEndCorroborated = false;
+  let quote = baseParts.join(' … ');
+
+  if (elecTag !== undefined) {
+    const corroboratedEnd = corroboratedNjMayorTermEnd(elecTag, asOf, 4);
+    if (corroboratedEnd === null) return null;
+    end = corroboratedEnd;
+    termEndCorroborated = true;
+    quote = [...baseParts, elecTag].join(' … ');
+  } else if (options.register !== undefined && options.register !== null) {
+    const resolved = resolveNjMayorTermFromRegister({
+      municipality,
+      dcaTermEnd: printedEnd,
+      asOf,
+      register: options.register,
+      termYears: 4,
+    });
+    if (resolved.kind === 'dated') {
+      end = resolved.termEnd;
+      termEndCorroborated = true;
+      quote = [...baseParts, `ELEC ${String(resolved.electionYear)} ${resolved.electionType}`].join(
+        ' … ',
+      );
+      if (!resolved.matchesDca) {
+        options.onTermOverride?.({
+          code,
+          municipality,
+          county,
+          dcaTermEnd: printedEnd,
+          registerTermEnd: resolved.termEnd,
+          electionYear: resolved.electionYear,
+          electionType: resolved.electionType,
+        });
+      }
+    }
+  }
+
   return {
     county,
     geoid: String(34000 + 2 * index - 1),
@@ -123,40 +197,52 @@ export function boroughFact(parts: readonly string[], day: string) {
     holder,
     start,
     end,
-    quote: parts.join(' … '),
+    printedEnd,
+    termEndCorroborated,
+    quote,
   };
 }
-export function reviewedBoroughs(parts: readonly string[][]) {
-  return (
-    parts.length === reviewed.size &&
-    new Set(parts.map((r) => r[0])).size === reviewed.size &&
-    createHash('sha256')
-      .update(JSON.stringify([...parts].sort((a, b) => Number(a[0]) - Number(b[0]))))
-      .digest('hex') === digest
-  );
-}
-export function boroughRows(raw: unknown, day: string): DirectoryRow[] | null {
-  const parsed = z.array(fields).length(564).safeParse(raw);
+
+export type BoroughRowsOptions = BoroughFactOptions;
+
+/**
+ * Parses NJ DCA mayors JSON into individually validated four-year borough mayor rows.
+ * Rejects structurally corrupt or duplicate datasets while allowing per-row validation so one
+ * changed or malformed municipality never drops the rest of the state.
+ */
+export function boroughRows(
+  raw: unknown,
+  day: string,
+  options: BoroughRowsOptions = {},
+): DirectoryRow[] | null {
+  const parsed = z.array(fields).min(MIN_MUNICIPALITIES).max(600).safeParse(raw);
   if (!parsed.success || !njPeriod(day)) return null;
-  const unique = new Set<string>(),
-    codes = new Set<string>();
-  const rows: DirectoryRow[] = [],
-    parts: string[][] = [];
+
+  const asOf = options.asOf ?? NJ_AS_OF;
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(asOf) || asOf < MIN_EDITION_DAY || asOf > day) return null;
+
+  const unique = new Set<string>();
+  const codes = new Set<string>();
+  const rows: DirectoryRow[] = [];
+
   for (const r of parsed.data) {
-    const code = r.dlgs_muni_code,
-      key = r.county.toLowerCase() + '|' + r.muni_name.toLowerCase();
+    if (r.state.toUpperCase() !== 'NJ') return null;
+    const code = r.dlgs_muni_code;
+    const key = r.county.toLowerCase() + '|' + r.muni_name.toLowerCase();
     if (unique.has(key) || codes.has(code)) return null;
     unique.add(key);
     codes.add(code);
-    if (!reviewed.has(code)) continue;
+
     if (
-      r.state !== 'NJ' ||
       (r.form !== undefined && r.form !== 'Borough') ||
+      !r.muni_name.endsWith(' Borough') ||
       !r.mayor_name ||
       !r.term_start?.endsWith('T00:00:00.000') ||
-      !r.term_end.endsWith('T00:00:00.000')
-    )
-      return null;
+      !r.term_end?.endsWith('T00:00:00.000')
+    ) {
+      continue;
+    }
+
     const cells = [
       code,
       r.muni_name,
@@ -165,10 +251,15 @@ export function boroughRows(raw: unknown, day: string): DirectoryRow[] | null {
       r.term_start.slice(0, 10),
       r.term_end.slice(0, 10),
     ];
-    // Validate structurally against the reviewed snapshot date so all 22 reviewed boroughs
-    // participate in the snapshot digest; individual expired terms are withheld at seat placement.
-    const fact = boroughFact(cells, day < '2026-12-31' ? day : '2026-12-20');
-    if (!fact) return null;
+    const fact = boroughFact(cells, day, { ...options, asOf });
+    if (!fact) continue;
+
+    // Wait for a newer state file before admitting newly-discovered rows whose corroborated term
+    // has already expired on `day` (while keeping existing ongoing/uncorroborated rows live).
+    if (fact.termEndCorroborated && fact.end !== null && fact.end < day) {
+      continue;
+    }
+
     const row = directoryRow({
       directory: NJ_DCA,
       unit: { kind: 'city', name: fact.unit, county: fact.county, state: 'NJ' },
@@ -179,13 +270,13 @@ export function boroughRows(raw: unknown, day: string): DirectoryRow[] | null {
       quote: fact.quote,
       sourceUrl: NJ_URL,
       readOn: day,
-      asOf: NJ_AS_OF,
+      asOf,
     });
-    if (rowCarriesContact(row)) return null;
+    if (rowCarriesContact(row)) continue;
     rows.push(row);
-    parts.push(cells);
   }
-  return reviewedBoroughs(parts) ? rows : null;
+
+  return rows.length > 0 ? rows : null;
 }
 
 async function stream(ctx: RunContext, url: string): Promise<string | FetchFailure> {
@@ -211,30 +302,67 @@ async function stream(ctx: RunContext, url: string): Promise<string | FetchFailu
   if (r.status !== 200 || r.finalUrl !== url || r.aborted) return { kind: 'fetch_error', url };
   return Buffer.concat(chunks).toString('utf8');
 }
+
 export async function readNjMayors(ctx: RunContext): Promise<DirectoryRead> {
-  const directory = NJ_DCA,
-    url = NJ_URL;
+  const directory = NJ_DCA;
+  const url = NJ_URL;
   if (!njPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const format = { kind: 'format', directory, url } as const;
+
   const meta = await stream(ctx, metadata);
   if (typeof meta !== 'string') return readFailure(directory, meta);
+
+  let asOf: string;
   try {
     const stamp = z
       .object({
         id: z.literal('gkt3-i954'),
         attribution: z.literal('NJ Department of Community Affairs'),
-        rowsUpdatedAt: z.number().int(),
+        rowsUpdatedAt: z.number().int().positive(),
       })
       .parse(JSON.parse(meta));
-    if (new Date(stamp.rowsUpdatedAt * 1000).toISOString() !== '2026-07-21T16:06:25.000Z')
-      return format;
+    const updatedDay = new Date(stamp.rowsUpdatedAt * 1000).toISOString().slice(0, 10);
+    if (updatedDay < MIN_EDITION_DAY || updatedDay > ctx.today) return format;
+    asOf = updatedDay;
   } catch {
     return format;
   }
+
   const data = await stream(ctx, exportUrl);
   if (typeof data !== 'string') return readFailure(directory, data);
+
+  // Corroborate printed term ends against the NJ ELEC finance register; fall back to the last
+  // stored register or leave term ends unknown if the register cannot be fetched.
+  let register = await readNjElecCycles(ctx, ctx.today);
+  if (register !== null) {
+    try {
+      await writeStoredNjElecCycles(ctx, register);
+    } catch {
+      ctx.log.warn('nj_mayors.elec_cycles_store_failed', {});
+    }
+  } else {
+    register = await readStoredNjElecCycles(ctx);
+    if (register === null) {
+      ctx.log.warn('nj_mayors.elec_register_unavailable', { today: ctx.today });
+    }
+  }
+
   try {
-    const rows = boroughRows(JSON.parse(data), ctx.today);
+    const rows = boroughRows(JSON.parse(data), ctx.today, {
+      asOf,
+      register,
+      onTermOverride(event) {
+        ctx.log.info('nj_mayors.term_end_overridden', {
+          dlgs_muni_code: event.code,
+          municipality: event.municipality,
+          county: event.county,
+          dca_term_end: event.dcaTermEnd,
+          register_term_end: event.registerTermEnd,
+          election_year: event.electionYear,
+          election_type: event.electionType,
+        });
+      },
+    });
     if (!rows) return format;
     return {
       kind: 'ok',

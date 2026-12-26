@@ -109,11 +109,15 @@ import { calendarInput } from './shared/calendar-input.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
 import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
-import type { OfficeRefRow } from './shared/office-ref.ts';
+import type { DerivedCycleRow, OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import {
+  njElecDerivedCycles,
+  readStoredNjElecCycles,
+} from '../sources/state-local-rosters/nj-elec-cycles.ts';
 import { readRosterState } from './local/state.ts';
 import { VTD_COUNTIES_FILE, VtdCountyRowSchema } from './s01-base.ts';
 import { S03_CONTESTS_FILES } from './s03-contests.ts';
@@ -719,10 +723,28 @@ async function applyDerivedCycles(
     rows: localRows,
     checks: localRows.length === 0 ? null : await readLocalCycleChecks(ctx, state),
   });
+  let pageOrRegisterCycles: ReadonlyMap<string, DerivedCycleRow> = pages.cycles;
+  if (state === 'NJ') {
+    const njRegister = await readStoredNjElecCycles(ctx);
+    if (njRegister !== null) {
+      const registerCycles = njElecDerivedCycles({
+        refs: allRefs,
+        units: output.jurisdictions,
+        register: njRegister,
+      });
+      if (registerCycles.size > 0) {
+        const combined = new Map(registerCycles);
+        for (const [slug, cycle] of pages.cycles) {
+          combined.set(slug, cycle);
+        }
+        pageOrRegisterCycles = combined;
+      }
+    }
+  }
   const merged = mergeCycles({
     refs: allRefs,
     results: resultCycles,
-    pages: pages.cycles,
+    pages: pageOrRegisterCycles,
     now: ctx.now,
   });
   const cycles = merged.cycles;
