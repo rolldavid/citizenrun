@@ -26,6 +26,7 @@ import {
   fullSource,
   noticeEnqueue,
   noticeJobs,
+  readNow,
   stageFilings,
   zzElection,
 } from './match.fixtures.ts';
@@ -88,10 +89,11 @@ async function run(
   rows: readonly BFiling[],
   options: { sources?: readonly FilingSourceEntry[]; approved?: boolean; now?: Date } = {},
 ): Promise<{ bundleId: string; result: MatchResult }> {
-  const bundleId = await bundleWith(rows, options.sources ?? []);
+  const now = options.now ?? NOW;
+  const bundleId = await bundleWith(rows, options.sources ?? readNow(rows, now));
   const result = await matchFilings(db, bundleId, {
     approved: options.approved ?? true,
-    now: options.now ?? NOW,
+    now,
     enqueue: enqueue(),
   });
   return { bundleId, result };
@@ -377,7 +379,7 @@ describe('matchFilings', () => {
   });
 
   it('a missing source sets nothing gone, and neither does a source marked none', async () => {
-    await bulkCandidacies(5);
+    await bulkCandidacies(2);
     await run([], { sources: [fullSource('zz-other', 'ZZ', 0)] });
     await run([], {
       sources: [{ source: 'zz-list', state: 'ZZ', snapshot: 'none', fetched_at: null, rows: 0 }],
@@ -390,7 +392,7 @@ describe('matchFilings', () => {
       sources: [fullSource('zz-list', 'ZZ', 0, NEXT_READ)],
       now: LATER,
     });
-    expect(result.match.gone).toBe(5);
+    expect(result.match.gone).toBe(2);
   });
 
   it('a filing of a past election is never marked gone', async () => {
@@ -659,7 +661,8 @@ describe('matchFilings', () => {
     /** A run at `now`, whose candidacies the database would otherwise date by its own clock. */
     async function runAt(now: Date, rows: readonly BFiling[], approved = false) {
       const before = await db.execute<{ id: string }>(sql`select id from candidacies`, 'objects');
-      const ran = await run(rows, { approved, now });
+      // Each run brings new filings only, so its list is not one that was read in full.
+      const ran = await run(rows, { approved, now, sources: [] });
       await db.execute(
         sql`update candidacies set created_at = ${now.toISOString()}::timestamptz
             where id <> all(${sql.param(before.map(({ id }) => id))}::uuid[])`,

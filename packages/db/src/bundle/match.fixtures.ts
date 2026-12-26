@@ -92,6 +92,17 @@ export function fullSource(
   return { source, state, snapshot: 'full', fetched_at: fetchedAt, rows };
 }
 
+/** The entries of a manifest whose lists were all read in full at `now`: one per source and state. */
+export function readNow(rows: readonly BFiling[], now: Date): FilingSourceEntry[] {
+  const counts = new Map<string, FilingSourceEntry>();
+  for (const { source, state } of rows) {
+    const key = `${source}|${state}`;
+    const rowsSoFar = counts.get(key)?.rows ?? 0;
+    counts.set(key, fullSource(source, state, rowsSoFar + 1, now.toISOString()));
+  }
+  return [...counts.values()];
+}
+
 export type FixtureFilingOverrides = {
   state?: string;
   source?: string;

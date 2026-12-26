@@ -130,12 +130,8 @@ async function matchUnderLock(
     await ctx.enqueue(
       'ops.alert',
       { kind: 'filings_withdrawal_gate', values: { bundleId: row.id, state } },
-      {
-        throttle: {
-          seconds: WITHDRAWAL_ALERT_SECONDS,
-          key: `withdrawal:${row.id}:${state}`,
-        },
-      },
+      // Of the state, not of the edition: the same list fails in every edition that carries it.
+      { throttle: { seconds: WITHDRAWAL_ALERT_SECONDS, key: `withdrawal:${state}` } },
     );
   }
   if (result.status === 'held') {

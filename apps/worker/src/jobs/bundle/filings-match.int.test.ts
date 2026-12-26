@@ -621,6 +621,75 @@ describe('J-filings.match', () => {
     },
   );
 
+  it('one alert a day tells of a state that is stopped, whatever the number of editions', async () => {
+    const office = await seat();
+    const rows = Array.from({ length: 2 }, (_, i) => filing(office, `Seen${String(i)}`));
+    await loadAndMatch((await publish(rows)).id);
+    // An edition whose rows are not those its entry counts.
+    for (let i = 0; i < 2; i += 1) {
+      const next = await publish(rows.slice(1), [fixtureFilingSource('zz-list', 1)]);
+      await runJob(bundleLoad, { bundleId: next.id, mode: 'new' }, { clock: clock() });
+      await db.execute(
+        sql`update staging.bundle_rows set data = data || '{"rows": 2}'::jsonb
+            where bundle_id = ${next.id}::uuid and file = 'filing_sources'`,
+      );
+      const done = await match({ bundleId: next.id, approved: false });
+      expect(done.outcome, String(done.error)).toBe('completed');
+      expect((await statsOf(next.id)).gates).toContainEqual({
+        name: 'withdrawal:ZZ',
+        passed: false,
+        detail: null,
+      });
+    }
+    expect(await alerts('filings_withdrawal_gate')).toHaveLength(1);
+  });
+
+  it('a shrunken list holds one edition with one alert, and an approval ends it', async () => {
+    const office = await seat();
+    const rows = crowd(office).slice(0, 5);
+    await loadAndMatch((await publish(rows)).id);
+    const shrunk = async (day: typeof DAY_2) => {
+      const source = fixtureFilingSource('zz-list', 2, { fetchedAt: day.read });
+      const bundle = await publish(rows.slice(0, 2), [source]);
+      await loadAndMatch(bundle.id, 'new', day.load);
+      return bundle;
+    };
+    const held = await shrunk(DAY_2);
+    expect(await statusOf(held.id)).toBe('held');
+    expect((await statsOf(held.id)).holds).toEqual(['missing_filings:zz-list:ZZ']);
+    const next = await shrunk(DAY_3);
+    expect(await statusOf(next.id)).toBe('loaded');
+    expect(await alerts('bundle_held')).toEqual([
+      { kind: 'bundle_held', values: { bundleId: held.id, version: held.version } },
+    ]);
+    expect(await alerts('filings_withdrawal_gate')).toEqual([]);
+    const left = rows[4]?.filing_key ?? '';
+    expect(await candidacyStatus(left)).toBe('filed');
+
+    // E-ADM-04 on the held edition, which a newer one has replaced by now.
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${held.id}::uuid`);
+    await db.execute(
+      sql`insert into admin_actions (id, admin_id, action, target, created_at)
+          values (gen_random_uuid(), gen_random_uuid(), 'bundle.approve',
+                  ${JSON.stringify({ type: 'data_bundle', id: held.id, holds: ['missing_filings:zz-list:ZZ'] })}::jsonb,
+                  ${DAY_3.load.toISOString()}::timestamptz)`,
+    );
+    await runJob(
+      bundleLoad,
+      { bundleId: held.id, mode: 'approved' },
+      { clock: new FakeClock(DAY_3.load) },
+    );
+    expect(await statusOf(held.id)).toBe('rejected');
+    expect(await candidacyStatus(left)).toBe('filed');
+    const last = await shrunk({
+      read: '2027-01-18T05:00:00.000Z',
+      load: new Date('2027-01-18T18:00:00Z'),
+    });
+    expect(await statusOf(last.id)).toBe('loaded');
+    expect((await statsOf(last.id)).match).toMatchObject({ gone: 3 });
+    expect(await candidacyStatus(left)).toBe('withdrawn');
+  });
+
   it('a source marked none or absent sets nothing gone', async () => {
     const office = await seat();
     const stays = filing(office, 'Stays');

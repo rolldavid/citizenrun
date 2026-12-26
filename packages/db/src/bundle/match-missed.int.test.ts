@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
-import { getTestDb, insertDataBundle } from '../testing/index.ts';
+import { getTestDb, insertDataBundle, insertElection } from '../testing/index.ts';
 import { revertBundle } from './load.ts';
 import { matchFilings } from './match.ts';
 import type { MatchResult } from './match.ts';
@@ -131,6 +131,22 @@ describe('a filing the list no longer has', () => {
     expect(await stored(bo)).toEqual(FILED);
   });
 
+  it('is missed by the next read, however late the read that had it was loaded', async () => {
+    const carl = person('Umberland');
+    await listed([ana, bo, carl], read(16, 9), load(16, 12));
+    await listed([ana, bo], read(16, 10), load(16, 13));
+    expect(await stored(carl)).toEqual({ ...FILED, missed_at: read(16, 10) });
+  });
+
+  it('is not withdrawn by two reads less than twelve hours apart, on whichever days', async () => {
+    // The day of the rule turns at 11:00 UTC, so these two are on two days.
+    await listed([ana], read(16, 10), load(16, 10));
+    await listed([ana], read(16, 21), load(16, 22));
+    expect(await stored(bo)).toEqual({ ...FILED, missed_at: read(16, 10) });
+    await listed([ana], read(16, 22), load(16, 23));
+    expect((await stored(bo))?.status).toBe('withdrawn');
+  });
+
   it('starts again when the code before the column saw it', async () => {
     await listed([ana], read(16), load(16));
     // What that code writes for a filing it sees: everything but missed_at.
@@ -187,7 +203,130 @@ describe('a filing the list no longer has', () => {
   });
 });
 
-describe('a read that is cut short', () => {
+describe('the rows of a source that was not read in full', () => {
+  /** Rows of an earlier edition beside the entry of a later read of their list. */
+  const carried = (rows: readonly BFiling[], at: string, now: Date) =>
+    edition(rows, [{ ...fullSource(LIST, 'ZZ', rows.length, at), snapshot: 'none' }], now);
+
+  beforeEach(async () => {
+    await listed([ana, bo], read(15), load(15));
+  });
+
+  it('bring nobody back', async () => {
+    await listed([ana], read(16), load(16));
+    await listed([ana], read(17), load(17));
+    await carried([ana, bo], read(18), load(18));
+    expect(await stored(bo)).toEqual({ status: 'withdrawn', gone: true, missed_at: read(16) });
+  });
+
+  it('are no sight of a filing that is missed', async () => {
+    await listed([ana], read(16), load(16));
+    await carried([ana, bo], read(17), load(17));
+    expect(await stored(bo)).toEqual({ ...FILED, missed_at: read(16) });
+    await listed([ana], read(18), load(18));
+    expect((await stored(bo))?.status).toBe('withdrawn');
+  });
+
+  it('are no miss of a filing they lack', async () => {
+    await carried([ana], read(16), load(16));
+    await carried([ana], read(17), load(17));
+    expect(await stored(bo)).toEqual(FILED);
+  });
+
+  it('do not take a status back to what it was', async () => {
+    const qualified = person('Quillfeather', { raw: { status: 'qualified' } });
+    await listed([ana, qualified], read(16), load(16));
+    await carried([ana, bo], read(17), load(17));
+    expect((await stored(bo))?.status).toBe('qualified');
+  });
+
+  it('still take off a candidate they print as withdrawn, and only take off', async () => {
+    const withdrew = person('Quillfeather', { raw: { status: 'withdrawn' } });
+    await carried([ana, withdrew], read(16), load(16));
+    expect(await stored(bo)).toEqual({ status: 'withdrawn', gone: false, missed_at: null });
+    await carried([ana, bo], read(17), load(17));
+    expect((await stored(bo))?.status).toBe('withdrawn');
+    await listed([ana, bo], read(18), load(18));
+    expect(await stored(bo)).toEqual(FILED);
+  });
+
+  it('bring nobody back either when they are not the rows the entry counts', async () => {
+    await listed([ana], read(16), load(16));
+    await listed([ana], read(17), load(17));
+    await edition([ana, bo], [fullSource(LIST, 'ZZ', 1, read(18))], load(18));
+    expect((await stored(bo))?.status).toBe('withdrawn');
+  });
+
+  it('are taken for a filing never seen before', async () => {
+    const carl = person('Umberland');
+    await carried([ana, bo, carl], read(16), load(16));
+    expect(await stored(carl)).toEqual(FILED);
+  });
+});
+
+describe('a corrected name', () => {
+  const candidates = async () =>
+    db.execute<{ name: string; status: string }>(
+      sql`select p.name, c.status from candidacies c join people p on p.id = c.person_id order by 1`,
+      'objects',
+    );
+
+  /** What an admin's rejection of a queued filing writes. */
+  const reject = (row: BFiling) =>
+    db.execute(
+      sql`update unmatched_filings set resolution = 'rejected', resolved_at = now()
+          where filing_key = ${row.filing_key}`,
+    );
+  const both = (status: string) => [
+    { name: 'Fixture Abernathy', status: 'filed' },
+    { name: 'Fixture Quillfeather', status },
+  ];
+
+  it('that the matcher takes for the same person is one candidate from the first read on', async () => {
+    await listed([ana, bo], read(15), load(15));
+    const corrected = person('Quillfeather', {
+      raw: { name: 'Fixture M. Quillfeather', middle_name: 'M.' },
+    });
+    expect(corrected.filing_key).not.toBe(bo.filing_key);
+    for (const day of [16, 17]) {
+      await listed([ana, corrected], read(day), load(day));
+      expect(await candidates()).toEqual(both('filed'));
+    }
+    expect((await stored(bo))?.gone).toBe(true);
+  });
+
+  it('that it cannot tell keeps the candidate as shown until an admin has answered', async () => {
+    await listed([ana, bo], read(15), load(15));
+    const unsure = person('Quilfeather');
+    for (const day of [16, 17, 18]) {
+      await listed([ana, unsure], read(day), load(day));
+      expect(await candidates()).toEqual(both('filed'));
+    }
+    await reject(unsure);
+    await listed([ana, unsure], read(19), load(19));
+    expect(await candidates()).toEqual(both('withdrawn'));
+  });
+
+  it('that is no longer listed itself keeps nobody', async () => {
+    await listed([ana, bo], read(15), load(15));
+    await listed([ana, person('Quilfeather')], read(16), load(16));
+    await listed([ana], read(17), load(17));
+    expect(await candidates()).toEqual(both('withdrawn'));
+  });
+
+  it('that it takes for someone else is a second candidate for the two days', async () => {
+    await listed([ana, bo], read(15), load(15));
+    const other = person('Umberland', { raw: { first_name: 'Fay', name: 'Fay Umberland' } });
+    const added = { name: 'Fay Umberland', status: 'filed' };
+    await listed([ana, other], read(16), load(16));
+    expect(await candidates()).toEqual([added, ...both('filed')]);
+    await listed([ana, other], read(17), load(17));
+    expect(await candidates()).toEqual([added, ...both('withdrawn')]);
+  });
+});
+
+describe('a list that lacks many of the filings it had', () => {
+  const HOLD = `missing_filings:${LIST}:ZZ`;
   const crowd = Array.from({ length: 24 }, (_, i) =>
     person('Zorn', {
       source: LIST,
@@ -236,20 +375,121 @@ describe('a read that is cut short', () => {
     expect(await counts()).toEqual({ missed: 0, withdrawn: 0 });
   });
 
-  it('without more than half of a long list is no miss, on any number of days', async () => {
-    for (const day of [16, 17, 18]) {
-      const { result } = await listed(crowd.slice(0, 11), read(day), load(day));
-      expect(result.failedGates).toEqual(['withdrawal:ZZ']);
+  /** Leaves the first `n` of the crowd known. */
+  const only = (n: number) =>
+    db.execute(
+      sql`delete from candidacy_filings
+          where not filing_key = any(${sql.param(crowd.slice(0, n).map((row) => row.filing_key))}::text[])`,
+    );
+
+  /** The log's row of an admin's action on a bundle (E-ADM-04, E-ADM-05). */
+  const adminAction = (action: string, at: Date, holds?: readonly string[]) =>
+    db.execute(
+      sql`insert into admin_actions (id, admin_id, action, target, created_at)
+          values (gen_random_uuid(), gen_random_uuid(), ${action},
+                  ${JSON.stringify({ type: 'data_bundle', id: 'fixture', ...(holds === undefined ? {} : { holds }) })}::jsonb,
+                  ${at.toISOString()}::timestamptz)`,
+    );
+  const approve = (at: Date, holds: readonly string[] = [HOLD]) =>
+    adminAction('bundle.approve', at, holds);
+  /** The time the loader stored the edition's rows, which the test's clock is not. */
+  const loadedAt = (id: string, at: Date) =>
+    db.execute(
+      sql`update data_bundles set loaded_at = ${at.toISOString()}::timestamptz where id = ${id}::uuid`,
+    );
+
+  it('more than half counts for nothing on any number of days, and holds one edition a week', async () => {
+    for (const day of [16, 17, 22, 24]) {
+      const { id, result } = await listed(crowd.slice(0, 11), read(day), load(day));
+      await loadedAt(id, load(day));
+      expect(result.failedGates).toEqual([]);
+      const holds = day === 16 || day === 24;
+      expect(result.holds, String(day)).toEqual(holds ? [HOLD] : []);
+      expect(result.status).toBe(holds ? 'held' : 'matched');
       // The filings it does have are taken.
       expect(result.match).toMatchObject({ known: 11, gone: 0 });
     }
     expect(await counts()).toEqual({ missed: 0, withdrawn: 0 });
   });
 
-  it('without half of it counts', async () => {
-    const { result } = await listed(crowd.slice(0, 12), read(16), load(16));
-    expect(result.failedGates).toEqual([]);
-    expect(await counts()).toEqual({ missed: 12, withdrawn: 0 });
+  it.each([
+    // known, listed, shrunk
+    [24, 12, false],
+    [11, 5, true],
+    [11, 1, true],
+    [6, 3, false],
+    [5, 2, true],
+    [5, 3, false],
+    [4, 1, true],
+    [4, 2, false],
+    [3, 0, true],
+    [3, 1, false],
+    [2, 0, false],
+  ])('of %i filings, %i listed: shrunk %s', async (known, listing, shrunk) => {
+    await only(known);
+    for (const day of [16, 17]) {
+      await listed(crowd.slice(0, listing), read(day), load(day));
+    }
+    const missing = known - listing;
+    // More than ten withdrawals of one state at once are D-328's gate, not this rule.
+    const withdrawn = shrunk || missing > 10 ? 0 : missing;
+    expect(await counts()).toEqual({ missed: shrunk ? 0 : missing, withdrawn });
+  });
+
+  it('is accepted by an admin: the next edition with the list withdraws what it lacks at once', async () => {
+    const held = await listed(crowd.slice(0, 3), read(16), load(16));
+    expect(held.result.holds).toEqual([HOLD]);
+    await approve(load(16, 20));
+    // More than ten at once, and D-328's gate does not stop what an admin has approved.
+    const next = await listed(crowd.slice(0, 3), read(17), load(17));
+    expect(next.result).toMatchObject({ holds: [], failedGates: [], match: { gone: 21 } });
+    expect(await counts()).toEqual({ missed: 21, withdrawn: 21 });
+    const after = await listed(crowd.slice(0, 3), read(18), load(18));
+    expect(after.result).toMatchObject({ status: 'matched', holds: [], match: { gone: 0 } });
+  });
+
+  it('an approval counts once, for its own list, for two days, and until a revert', async () => {
+    const shrunk = (day: number) => listed(crowd.slice(0, 3), read(day), load(day));
+    await approve(load(16), [`missing_filings:zz-other:ZZ`, 'new_candidacies:ZZ']);
+    await shrunk(16);
+    expect((await counts()).withdrawn).toBe(0);
+    await approve(load(14));
+    await shrunk(17);
+    expect((await counts()).withdrawn).toBe(0);
+    await approve(load(17, 19));
+    await adminAction('bundle.revert', load(17, 20));
+    await shrunk(18);
+    expect((await counts()).withdrawn).toBe(0);
+    await approve(load(18, 19));
+    await shrunk(19);
+    expect((await counts()).withdrawn).toBe(21);
+    // Everyone is listed again, and the next bad read is not covered by the approval before it.
+    await listed(crowd, read(19, 20), load(19, 21));
+    expect((await counts()).withdrawn).toBe(0);
+    await shrunk(20);
+    expect((await counts()).withdrawn).toBe(0);
+  });
+
+  it('a list that moved to a new election withdraws nobody of the one that was held', async () => {
+    const [seat] = await db.execute<{ office_id: string }>(
+      sql`select office_id from elections limit 1`,
+      'objects',
+    );
+    await db.execute(
+      sql`update elections set election_date = '2027-01-15', filing_opens = null, filing_deadline = null`,
+    );
+    await insertElection(db, {
+      officeId: seat?.office_id ?? '',
+      kind: 'general',
+      electionDate: '2029-11-06',
+    });
+    const next = person('Umberland', { raw: { election_date: '2029-11-06' } });
+    for (const day of [16, 17]) {
+      const { result } = await listed([next], read(day), load(day));
+      expect(result).toMatchObject({ status: 'matched', failedGates: [], match: { gone: 0 } });
+    }
+    expect(await counts()).toEqual({ missed: 0, withdrawn: 0 });
+    expect(await stored(next)).toEqual(FILED);
   });
 
   it('without the time of the read is no miss', async () => {

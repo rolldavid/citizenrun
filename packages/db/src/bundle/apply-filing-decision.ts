@@ -244,7 +244,7 @@ export async function applyFilingDecision(
       personId,
       electionId: decision.electionId,
       matchConfidence: ADMIN_MATCH_CONFIDENCE,
-      now,
+      seenAt: now,
       today,
       record,
     });
