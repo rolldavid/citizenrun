@@ -67,6 +67,9 @@ import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
+import { ilCountyPdfResults } from './il-county-pdfs.ts';
+import { ilElectionStatsResults } from './il-electionstats.ts';
+import { ilPlatinumResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
@@ -170,7 +173,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
-  IL: [ilSbeResults],
+  IL: [ilSbeResults, ilElectionStatsResults, ilCountyPdfResults, ilPlatinumResults],
   IN: [inResults],
   KS: [ksSosResults],
   KY: [kySbeResults],
@@ -630,8 +633,19 @@ type PendingCountySlice = {
   readonly tally: ReadExport['tallies'][number];
   readonly contest: ResolvedResultContest;
   readonly certified: boolean;
+  readonly allowOfficeSizeFallback: boolean;
   readonly top: ReturnType<typeof concurrentTopOffice>;
 };
+
+function allowsOfficeSizeFallback(
+  source: Pick<StateResultsSource, 'allowOfficeSizeFallback'>,
+  tally: ReadExport['tallies'][number],
+): boolean {
+  if (typeof source.allowOfficeSizeFallback === 'function') {
+    return source.allowOfficeSizeFallback(tally);
+  }
+  return source.allowOfficeSizeFallback === true;
+}
 
 // Count the resolved contests before ties, unknown magnitudes and turnout checks.
 // Otherwise one half of a split return could be published as a complete result.
@@ -771,6 +785,7 @@ function rowsOfDate(input: {
           tally: e.tally,
           contest: e.contest,
           certified: canCertifyItem(e.item, e.contest),
+          allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, e.tally),
           top,
         })),
       });
@@ -801,6 +816,7 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, tally),
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
@@ -1487,6 +1503,7 @@ export async function runStateResults(
         tally: group.tally,
         seatsUpNext: shared.facts.seatsUpNext.get(group.contest.officeSlug),
         officeSeats: office?.seats,
+        allowOfficeSizeFallback: group.entries.some((e) => e.allowOfficeSizeFallback),
       });
       let turnoutClass: TurnoutClass | null =
         group.contest.electionKey === null

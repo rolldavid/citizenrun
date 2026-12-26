@@ -264,10 +264,15 @@ function historyRows(input: {
     sourceUrl: string,
   ): void => {
     const office = offices.get(contest.officeSlug);
+    const allowOfficeSizeFallback =
+      typeof source.allowOfficeSizeFallback === 'function'
+        ? source.allowOfficeSizeFallback(tally)
+        : source.allowOfficeSizeFallback === true;
     const magnitude = resolveContestMagnitude({
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      allowOfficeSizeFallback,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);

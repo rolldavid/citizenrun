@@ -800,7 +800,7 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?:members? of the |member of the )?(?:board of education|school board|board of trustees)(?: (?:of|for)(?: the)?)? (?<school2>[a-z0-9 #.\/'-]+)|(?<school1>[a-z0-9 #.\/'-]+?) (?:board of education|board of trustees|school board|community college(?: district)?(?: board of trustees| trustees?)?|board(?: member| members)?|trustees?)|(?:board of education|board of trustees|school board|community college(?: district)?(?: board of trustees)?)(?: members?)?)`,
+      String.raw`(?:(?:members? of the |member of the )?(?:board of education|school board|board of trustees)(?: members?)?(?: (?:of|for)(?: the)?)? (?<school2>[a-z0-9 #.\/'-]+)|(?<school1>[a-z0-9 #.\/'-]+?) (?:(?:board of education|board of trustees|school board)(?: members?)?|community college(?: district)?(?: board of trustees| trustees?)?|board(?: member| members)?|trustees?)|(?:board of education|board of trustees|school board|community college(?: district)?(?: board of trustees)?)(?: members?)?)`,
     ),
     resolve: (m, row, parse) => {
       const school = ilSchoolDistrict(

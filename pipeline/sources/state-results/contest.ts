@@ -627,6 +627,43 @@ function officeOf(
             ? found.officeSlug
             : null;
         }
+        // Illinois county-scoped local sources (ElectionStats CSV, county canvass PDFs, Platinum)
+        // can also resolve local municipal, township, school, and special-district contests
+        // through the Illinois contest map when the matched office is non-statewide and its unit
+        // includes the reporting county. Multi-county districts are then held until every listed
+        // county reports.
+        if (
+          state === 'IL' &&
+          county !== null &&
+          (source.id === 'il-county-results' ||
+            source.id === 'il-electionstats-results' ||
+            source.id === 'il-platinum-results')
+        ) {
+          // First resolve with the reporting county for namesake disambiguation (e.g., Washington
+          // Township). If null, retry without county narrowing so a unique multi-county district
+          // reported from a non-primary county (e.g., St. Clair reporting Collinsville CUSD 10)
+          // still matches, then strictly verify county membership against `inventory.units`.
+          const placed =
+            resolveIl(contestRow(state, tally, electionDate, sourceUrl), parse) ??
+            resolveIl(
+              contestRow(state, { ...tally, jurisdictionText: null }, electionDate, sourceUrl),
+              parse,
+            );
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:IL') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return office.slug;
+              }
+            }
+          }
+        }
       } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
         return null;
       }
