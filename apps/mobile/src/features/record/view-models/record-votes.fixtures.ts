@@ -12,7 +12,7 @@ import {
   NEWER_VOTE,
   SENATOR_VOTES,
   WORKED_OUT_VOTES,
-} from './record-vote-rows.fixtures';
+} from './__fixtures__/vote-rows';
 import type { RecordVotesReadyData, RecordVotesViewModel } from './record-votes.types';
 import { reportIdleSignedIn, reportLoggedOut } from './report-flow-states';
 

@@ -1,8 +1,8 @@
 import type { PersonVoteRow } from '@citizenrun/shared';
 
-import { HOUSE, LEE, NEWER_LINE, TOPIC_B, line } from './record-fixture-builders';
-import type { FixtureBody } from './record-fixture-builders';
-import { dayBefore, votedOnTopic, votedWithNoTopic } from './vote-fixture-builders';
+import { HOUSE, LEE, NEWER_LINE, TOPIC_B, line } from '../record-fixture-builders';
+import type { FixtureBody } from '../record-fixture-builders';
+import { dayBefore, votedOnTopic, votedWithNoTopic } from '../vote-fixture-builders';
 
 // Rows of all of a person's votes, shared by the Record section's fixtures and the list's own. Every
 // person, body and measure is invented.

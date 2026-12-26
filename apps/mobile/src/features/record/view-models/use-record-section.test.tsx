@@ -43,7 +43,7 @@ import {
   personService,
 } from './depth-fixture-builders';
 import type { RecordSectionData, RecordSectionModel } from './record-section.types';
-import { SENATOR_VOTES } from './record-vote-rows.fixtures';
+import { SENATOR_VOTES } from './__fixtures__/vote-rows';
 import { useRecordSection } from './use-record-section';
 
 vi.mock('expo-constants', () => ({

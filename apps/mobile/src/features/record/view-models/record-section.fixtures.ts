@@ -54,7 +54,7 @@ import type {
   ReplyEditorState,
 } from './record-section.types';
 import { reportIdleSignedIn, reportOpenClaim } from './report-flow-states';
-import { COUNCIL, COUNCIL_VOTES, SENATOR_VOTES } from './record-vote-rows.fixtures';
+import { COUNCIL, COUNCIL_VOTES, SENATOR_VOTES } from './__fixtures__/vote-rows';
 import type { SectionState } from './shared.types';
 
 // The Record section's states (RecordSectionModel). Every person, body, topic, measure and committee

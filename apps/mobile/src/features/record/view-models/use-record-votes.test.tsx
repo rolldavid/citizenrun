@@ -9,7 +9,7 @@ import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
 import { DANA, personDetail } from './record-fixture-builders';
-import { SENATOR_VOTES } from './record-vote-rows.fixtures';
+import { SENATOR_VOTES } from './__fixtures__/vote-rows';
 import type { RecordVotesReadyData, RecordVotesViewModel } from './record-votes.types';
 import { useRecordVotes } from './use-record-votes';
 
