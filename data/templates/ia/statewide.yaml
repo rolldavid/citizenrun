@@ -437,6 +437,16 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, auditor of state, treasurer of state, secretary of agriculture, and attorney general shall be elected for a term of four years at the general election held in the year 1974 and every four years thereafter.'
       citation: 'Iowa Code 39.9'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'roll'
+        month: 1
+        day: 1
+        skip: 'sunday_or_holiday'
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/code/39.8.pdf'
+      quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday , except when otherwise provided by the Constitution or by statute'
+      citation: 'Iowa Code 39.8'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
     partisan:
@@ -493,6 +503,16 @@ statewide:
       quote: 'The general assembly shall provide, by law, for the election of an attorney general by the people, whose term of office shall be four years, and until his successor is elected and qualifies.'
       citation: 'Iowa Const. art. V, sec. 12'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'roll'
+        month: 1
+        day: 1
+        skip: 'sunday_or_holiday'
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/code/39.8.pdf'
+      quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday , except when otherwise provided by the Constitution or by statute'
+      citation: 'Iowa Code 39.8'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
     partisan:

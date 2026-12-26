@@ -525,7 +525,14 @@ legislature:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'No person may be elected or appointed as a Senator who has served in that Office, or at the expiration of his current term if he is so serving will have served, 12 years or more, from any district of this State.'
       citation: 'Nev. Const. art. 4, § 4(2)'
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://www.leg.state.nv.us/const/nvconst.html'
+      quote: 'their term of Office shall be four years from the day next after their election.'
+      citation: 'Nev. Const. art. 4, sec. 4'
     partisan:
       value: true
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
@@ -596,7 +603,14 @@ legislature:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'No person may be elected or appointed as a member of the Assembly who has served in that Office, or at the expiration of his current term if he is so serving will have served, 12 years or more, from any district of this State.'
       citation: 'Nev. Const. art. 4, § 3(2)'
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://www.leg.state.nv.us/const/nvconst.html'
+      quote: 'their term of Office shall be two years from the day next after their election.'
+      citation: 'Nev. Const. art. 4, sec. 3'
     partisan:
       value: true
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'

@@ -1042,9 +1042,14 @@ describe('Ohio statute pass, court', () => {
     expect(franklinStart && 'kind' in franklinStart ? franklinStart.kind : null).toBe('per_seat');
     expect(franklinStart && 'seats' in franklinStart ? franklinStart.seats.length : 0).toBe(17);
 
+    // R.C. 2503.03: Supreme Court associate justices begin on January 1 or January 2.
+    expect(mergedEntry('justice-of-the-supreme-court').term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 1, day: 1, year_offset: 1 },
+      not_after: { kind: 'fixed', month: 1, day: 2, year_offset: 1 },
+    });
     // Entries whose multi-seat or multi-division start dates remain unmapped still carry null.
     for (const key of [
-      'justice-of-the-supreme-court',
       'tenth-district-court-of-appeals-judge',
       'common-pleas-juvenile-court-judge-cuyahoga',
       'municipal-court-judge-franklin',

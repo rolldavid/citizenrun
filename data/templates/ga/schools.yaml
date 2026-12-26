@@ -221,8 +221,23 @@ statewide:
       quote: 'The Governor, Lieutenant Governor, Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, Commissioner of Labor, members of Congress, district attorneys, members of the General Assembly, and county officers not elected pursuant to Code Section 21-2-139 shall be elected in the November election next preceding the expiration of the term of office.'
       citation: 'O.C.G.A. § 21-2-9(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://law.onecle.com/georgia/title-20/20-2-30.html'
+      quote: 'for the same term as the Governor is elected'
+      citation: 'O.C.G.A. 20-2-30'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'State school superintendent'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_school_superintendent'
     track_set: 'ga_school_partisan'
     partisan:

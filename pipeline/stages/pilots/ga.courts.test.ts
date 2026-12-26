@@ -716,8 +716,8 @@ describe('Georgia statute pass, court', () => {
         'Ga. Const. Art. VI, Sec. VII, Para. I(a)',
       ]);
     }
-    // No section read fixes the day a probate judge's or a district attorney's term begins.
-    expect(startOf('probate-judge')).toEqual([null, null]);
+    // O.C.G.A. 15-9-1: probate judges begin on January 1; district attorneys stay unset here.
+    expect(startOf('probate-judge')).toEqual([JANUARY_1_AFTER, 'O.C.G.A. 15-9-1']);
     expect(startOf('district-attorney-atlanta')).toEqual([null, null]);
   });
 

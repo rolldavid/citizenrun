@@ -945,6 +945,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1001,6 +1010,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1052,6 +1070,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1108,6 +1135,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1159,6 +1195,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1210,6 +1255,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1271,6 +1325,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null

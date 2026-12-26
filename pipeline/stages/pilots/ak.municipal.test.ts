@@ -580,13 +580,25 @@ describe('Alaska statute pass, municipal', () => {
   });
 
   it('terms start as the law says', () => {
-    // A municipal term begins "on the first Monday following certification of the election"
-    // unless a charter or ordinance says otherwise (AS 29.20.150(c), 29.20.230(a)), and Ketchikan's
-    // "no later than the second Monday after their election" (Charter § 10-2): a day counted from
-    // the canvass or the election, which a fixed month with a day or a weekday cannot state, so no
-    // municipal entry has a term start and each term end reads "not known yet".
+    // A municipal term begins on the first Monday following certification of the election
+    // (AS 29.20.150(c), 29.20.230(a)), expressed as a 7-to-45-day post-election window; the
+    // small second-class council entries and fallback governing-body entry remain unset here.
+    const akWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 7 },
+      not_after: { kind: 'days_after_election', days: 45 },
+    };
+    const unset = new Set([
+      'second-class-city-council-small-a-k',
+      'second-class-city-council-small-l-z',
+      'city-governing-body',
+    ]);
     for (const entry of municipalOffices()) {
-      expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
+      if (unset.has(entry.key)) {
+        expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
+      } else {
+        expect(mergedEntry(entry.key).term_start?.value, entry.key).toEqual(akWindow);
+      }
     }
   });
 });

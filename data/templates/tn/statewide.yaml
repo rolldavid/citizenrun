@@ -119,6 +119,14 @@ legislature:
       quote: 'Representatives shall hold office for two years and senators for four years from the day of the general election'
       citation: 'Tenn. Const. art. II, § 3'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Representatives shall hold office for two years and sena - tors for four years from the day of the general election'
+      citation: 'Tenn. Const. art. II, sec. 3'
     partisan:
       value: true
       source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'
@@ -199,6 +207,14 @@ legislature:
       quote: 'Representatives shall hold office for two years'
       citation: 'Tenn. Const. art. II, § 3'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Representatives shall hold office for two years and sena - tors for four years from the day of the general election'
+      citation: 'Tenn. Const. art. II, sec. 3'
     partisan:
       value: true
       source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'

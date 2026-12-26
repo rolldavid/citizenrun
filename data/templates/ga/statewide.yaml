@@ -47,11 +47,11 @@ statewide:
         day: null
         nth_weekday:
           n: 2
-          weekday: 'mon'
+          weekday: 'tue'
         year_offset: 1
-      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
-      quote: 'The ceremony of inauguration shall take place during the first week of the first session of the General Assembly after the election and on such day of that week as the General Assembly, by joint resolution, shall appoint.'
-      citation: 'O.C.G.A. § 45-12-2; Ga. Const. art. III, § IV, ¶ I(a)'
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -128,6 +128,17 @@ statewide:
       quote: 'There shall be a Lieutenant Governor, who shall be elected at the same time, for the same term, and in the same manner as the Governor.'
       citation: 'Ga. Const. art. V, § I, ¶ III'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -199,6 +210,17 @@ statewide:
       quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
       citation: 'Ga. Const. art. V, § III, ¶ I'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -270,6 +292,17 @@ statewide:
       quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
       citation: 'Ga. Const. art. V, § III, ¶ I'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -346,6 +379,17 @@ statewide:
       quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
       citation: 'Ga. Const. art. V, § III, ¶ I'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -417,6 +461,17 @@ statewide:
       quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
       citation: 'Ga. Const. art. V, § III, ¶ I'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -488,6 +543,17 @@ statewide:
       quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
       citation: 'Ga. Const. art. V, § III, ¶ I'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://georgia.gov/georgias-2027-government-transition'
+      quote: 'The lieutenant governor-elect and other statewide constitutional officers are scheduled to participate in the January 12, 2027, inauguration ceremony.'
+      citation: 'State of Georgia transition page (read 26 December 2026)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:

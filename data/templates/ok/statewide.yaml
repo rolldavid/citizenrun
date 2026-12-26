@@ -848,6 +848,14 @@ legislature:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
       quote: 'Any member of the Legislature who is elected to office after the effective date of this amendment shall be eligible to serve no more than 12 years in the Oklahoma State Legislature.'
       citation: 'Okla. Const. art. V, § 17A'
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 15
+        nth_weekday: null
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'State Senate (48) th Even-numbered districts 4 2026 15 day after General November 18, 2026'
+      citation: 'State Election Board, Terms of Office (2024)'
     partisan:
       value: true
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
@@ -943,6 +951,14 @@ legislature:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
       quote: 'Any member of the Legislature who is elected to office after the effective date of this amendment shall be eligible to serve no more than 12 years in the Oklahoma State Legislature.'
       citation: 'Okla. Const. art. V, § 17A'
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 15
+        nth_weekday: null
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf'
+      quote: 'State House of Representatives (101) 2 2024 15 day after General November 20, 2024'
+      citation: 'State Election Board, Terms of Office (2024)'
     partisan:
       value: true
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'

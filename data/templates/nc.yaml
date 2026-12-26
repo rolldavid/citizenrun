@@ -2262,6 +2262,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2354,6 +2363,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2446,6 +2464,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2538,6 +2565,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2630,6 +2666,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2722,6 +2767,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2814,6 +2868,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2906,6 +2969,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -2998,6 +3070,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3090,6 +3171,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3182,6 +3272,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3274,6 +3373,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3366,6 +3474,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3458,6 +3575,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3550,6 +3676,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3642,6 +3777,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3734,6 +3878,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3826,6 +3979,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -3918,6 +4080,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4010,6 +4181,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4102,6 +4282,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4194,6 +4383,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4286,6 +4484,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4378,6 +4585,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4470,6 +4686,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4562,6 +4787,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4654,6 +4888,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4746,6 +4989,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4838,6 +5090,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -4930,6 +5191,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5022,6 +5292,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5114,6 +5393,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5206,6 +5494,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5298,6 +5595,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5390,6 +5696,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5482,6 +5797,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5574,6 +5898,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5666,6 +5999,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5758,6 +6100,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5850,6 +6201,15 @@ statewide:
       quote: 'Justices of the Supreme Court, Judges of the Court of Appeals, and regular Judges of the Superior Court shall be elected by the qualified voters and shall hold office for terms of eight years and until their successors are elected and qualified.'
       citation: N.C. Const. art. IV, sec. 16
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html'
+      quote: 'Judges of the Superior At the regular election Eight years, from superior courts Court District for members of the General first day of January Assembly immediately after next election'
+      citation: 'G.S. 163-1(a), table'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -5942,6 +6302,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6039,6 +6408,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6136,6 +6514,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6233,6 +6620,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6330,6 +6726,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6427,6 +6832,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6524,6 +6938,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6621,6 +7044,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6718,6 +7150,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6815,6 +7256,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -6912,6 +7362,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7009,6 +7468,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7106,6 +7574,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7203,6 +7680,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7300,6 +7786,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7397,6 +7892,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7497,6 +8001,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7594,6 +8107,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7691,6 +8213,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7788,6 +8319,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7885,6 +8425,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -7982,6 +8531,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8079,6 +8637,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8176,6 +8743,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8273,6 +8849,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8370,6 +8955,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8467,6 +9061,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8564,6 +9167,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8661,6 +9273,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8758,6 +9379,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8855,6 +9485,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -8952,6 +9591,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9049,6 +9697,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9146,6 +9803,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9243,6 +9909,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9340,6 +10015,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9437,6 +10121,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9534,6 +10227,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -9631,6 +10333,15 @@ statewide:
       quote: 'District Judges shall be elected for each district for a term of four years, in a manner prescribed by law.'
       citation: N.C. Const. art. IV, sec. 10
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-140.html'
+      quote: 'shall serve a term of four years, beginning on the first day in January next after election.'
+      citation: 'G.S. 7A-140'
     schedule: nc_trial_court
     track_set: nc_partisan
     partisan:
@@ -14360,6 +15071,22 @@ special_districts:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-50.html'
+          quote: 'so that they will expire on the first Monday in December following the 1992 general election.'
+          citation: 'G.S. 130A-50(b2)'
         schedule: nc_soil_water
         track_set: nc_soil_water
         partisan: null

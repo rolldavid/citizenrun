@@ -693,6 +693,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:
@@ -809,6 +818,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:
@@ -925,6 +943,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:
@@ -1037,6 +1064,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:
@@ -1153,6 +1189,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:
@@ -1269,6 +1314,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:
@@ -1385,6 +1439,15 @@ statewide:
       quote: 'Eight-year term of office Amendment 80, §16'
       citation: 'Ark. Const. amend. 80, § 16 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.onecle.com/arkansas/title-21/21-1-102.html'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers'
+      citation: 'Ark. Code 21-1-102(a)(1)'
     schedule: 'ar_court_judicial'
     track_set: 'ar_court_judicial'
     partisan:

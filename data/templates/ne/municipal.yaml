@@ -409,6 +409,22 @@ government_types:
           quote: '(2) All elected officers in a city of the first class shall serve for terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-534(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=16-302.01'
+          quote: 'The terms of office of all such members shall commence on the first regular meeting of the city council in December following their election.'
+          citation: 'Neb. Rev. Stat. 16-302.01'
         schedule: ne_muni_city
         track_set: ne_muni_city_filing
         partisan:
@@ -589,6 +605,22 @@ government_types:
           quote: 'All elected officers in a city of the second class shall serve for terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-533'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=17-104'
+          quote: 'The term of office shall begin on the first regular meeting of the city council in December following the statewide general election.'
+          citation: 'Neb. Rev. Stat. 17-104'
         schedule: ne_muni_city
         track_set: ne_muni_city_filing
         partisan:
@@ -666,8 +698,28 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-532'
+          quote: 'the term of each board member shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-532'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=17-202'
+          quote: 'The terms shall begin on the first regular meeting of the board in December following the statewide general election.'
+          citation: 'Neb. Rev. Stat. 17-202'
         schedule: ne_muni_village
         track_set: ne_muni_general_filing
         partisan:
