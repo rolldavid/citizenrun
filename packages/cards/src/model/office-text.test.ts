@@ -129,15 +129,17 @@ describe('office text', () => {
 
   it('holder lines', () => {
     expect(holderModel(dataOf(officeWith({ openSeat: 'term_limited' })), t, FIXTURE_CTX)).toEqual({
-      line1: 'Open seat',
+      line1: 'Likely open seat',
       line2: 'term limit, by our count',
     });
-    expect(
-      holderModel(dataOf(officeWith({ openSeat: 'not_running' })), t, FIXTURE_CTX)?.line2,
-    ).toBe('holder not listed to run');
-    expect(holderModel(dataOf(officeWith({ openSeat: 'vacant' })), t, FIXTURE_CTX)?.line2).toBe(
-      'seat is vacant',
-    );
+    expect(holderModel(dataOf(officeWith({ openSeat: 'not_running' })), t, FIXTURE_CTX)).toEqual({
+      line1: 'Likely open seat',
+      line2: 'holder not on the list',
+    });
+    expect(holderModel(dataOf(officeWith({ openSeat: 'vacant' })), t, FIXTURE_CTX)).toEqual({
+      line1: 'Open seat',
+      line2: 'seat is vacant',
+    });
     expect(holderModel(dataOf(FIXTURE_OFFICE), t, FIXTURE_CTX)).toEqual({
       line1: 'Carol Wynn',
       line2: 'holder since 2019',

@@ -231,7 +231,7 @@ describe('thumbnail checks', () => {
   it('the pill of an open seat stands on the picture and covers none of it', () => {
     const PILL_TOP = 600;
     for (const [name, words] of [
-      ['openDrawing', 'Open: holder not listed'],
+      ['openDrawing', 'Likely open: not on the list'],
       ['openDistrict', 'Open: seat is vacant'],
     ] as const) {
       const root = canvasOf(modelOf(THUMBNAIL_FIXTURES[name]));

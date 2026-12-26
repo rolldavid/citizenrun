@@ -135,6 +135,7 @@ describe('fit problems', () => {
       top: { ...known.top, sticker },
     });
     expect(runAgainstFitProblems(withSticker('Open seat'))).toEqual([]);
+    expect(runAgainstFitProblems(withSticker('Likely open seat'))).toEqual([]);
     expect(runAgainstFitProblems(withSticker('Nobody ran in 2022'))).toEqual([]);
     expect(runAgainstFitProblems(withSticker('Nobody ran in 2022.'))).toEqual([
       'sticker "NOBODY RAN IN 2022." is over 18 characters',

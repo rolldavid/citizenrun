@@ -140,7 +140,7 @@ describe('buildRunAgainstModel', () => {
     });
     const open = modelOf(RUN_AGAINST_FIXTURES.openSeatNoHolder).top;
     expect(open.kicker).toEqual({ issueId: 'property-taxes', label: 'Property taxes' });
-    expect(open.holder).toEqual({ line1: 'Open seat', line2: 'term limit, by our count' });
+    expect(open.holder).toEqual({ line1: 'Likely open seat', line2: 'term limit, by our count' });
     // An open seat with no lead issue keeps the level label.
     expect(
       modelOf(dataOf(officeWith({ openSeat: 'vacant', headlineIssueId: null, issues: [] }))).top
@@ -345,10 +345,10 @@ describe('altText', () => {
       altTextSentences(dataOf(officeWith({ openSeat })), t, FIXTURE_CTX)[1];
     expect(openSentence('vacant')).toBe('Open seat: it is vacant.');
     expect(openSentence('term_limited')).toBe(
-      'Open seat: by our count, the holder has reached the term limit.',
+      'Likely open seat: by our count, the holder has reached the term limit.',
     );
     expect(openSentence('not_running')).toBe(
-      'Open seat: the holder is not on the list of candidates.',
+      'Likely open seat: the holder is not on the list of candidates.',
     );
     expect(
       altTextSentences(

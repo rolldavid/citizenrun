@@ -1227,7 +1227,7 @@ describe('OfficeMap', () => {
     const older = { ...FIXTURE_MAP_META, filterKeys: { issues, profiles, days } };
     drawn.redraw({ filter, meta: older });
     expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
-      'The map does not use the Open seat filter yet. The list does.',
+      'The map does not use the Likely open filter yet. The list does.',
     );
     drawn.redraw({ filter: levelFilter('local'), meta: older });
     expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
@@ -1240,7 +1240,7 @@ describe('OfficeMap', () => {
     );
     drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: older });
     expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
-      'The map does not use the Open seat and Next vote filters yet. The list does.',
+      'The map does not use the Likely open and Next vote filters yet. The list does.',
     );
     const open = { ...FIXTURE_MAP_META, filterKeys: { ...older.filterKeys, open: [] } };
     drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open });

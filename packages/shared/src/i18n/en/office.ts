@@ -680,6 +680,7 @@ export const office = {
       uncontestedBoth: 'Nobody else ran in either of the last two elections.',
       uncontestedUnknown: 'Who ran in the last two elections',
       openSeatYes: 'A seat up next is open.',
+      openSeatLikely: 'A seat up next is likely open.',
       openSeatNo: 'No seat up next is known to be open.',
       openSeatUnknown: 'Whether a seat is open',
       marginPct: 'The last winning margin was {{value}}% of the votes cast.',

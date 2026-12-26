@@ -88,7 +88,7 @@ export const explore = {
     voteNote: 'Offices with no known vote day are left out.',
     openSeat: 'Open seat',
     openSeatNote:
-      'The seat is vacant, its holder has reached the term limit by our count, or its holder is not on the list of candidates. Other seats may be open too: these are the ones known.',
+      'The seat is vacant, its holder has reached the term limit by our count, or its holder is not on the list of candidates. Other seats may be open too.',
     level: 'Level',
     levelOnMap: 'Level: {{level}}. The buttons on the map change it.',
     show: 'Show',
@@ -111,11 +111,11 @@ export const explore = {
     whereNation: 'Nationwide',
     any: 'Any',
     anyTime: 'Any time',
-    openSeatKnown: 'Known to be open',
+    openSeatLikely: 'Likely open',
   },
   empty: {
     title: 'No offices match.',
-    openSeat: 'No seat here is known to be open.',
+    openSeat: 'No likely open seat found here.',
     body: 'Try fewer filters or a wider area.',
     clear: 'Clear filters',
   },
@@ -182,10 +182,10 @@ export const explore = {
     wideOff: 'Show the list',
     wideEscHint: 'Esc',
     impactNotOnMap: 'The map does not use the Impact filter. The list does.',
-    openSeatNotOnMap: 'The map does not use the Open seat filter yet. The list does.',
+    openSeatNotOnMap: 'The map does not use the Likely open filter yet. The list does.',
     voteNotOnMap: 'The map does not use the Next vote filter yet. The list does.',
     openSeatVoteNotOnMap:
-      'The map does not use the Open seat and Next vote filters yet. The list does.',
+      'The map does not use the Likely open and Next vote filters yet. The list does.',
     myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
     myIssuesImpactNotOnMap:
       'The map shows offices for every issue and does not use the Impact filter. The list does both.',

@@ -277,9 +277,9 @@ describe('presentExploreCell', () => {
       colors,
       'deadline',
     );
-    expect(cell.row.lines[2]).toBe('Open, by our term count');
+    expect(cell.row.lines[2]).toBe('Likely open: term limit');
     expect(cell.altText).toContain(
-      'Open seat: by our count, the holder has reached the term limit.',
+      'Likely open seat: by our count, the holder has reached the term limit.',
     );
   });
 

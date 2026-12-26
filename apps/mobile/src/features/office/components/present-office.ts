@@ -1,4 +1,4 @@
-import { buildOfficeHeroModel, illustrationFor } from '@citizenrun/cards';
+import { buildOfficeHeroModel, illustrationFor, openSeatLines } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
@@ -897,10 +897,11 @@ export function presentHero(
 
   let holder: HeroProps['holder'] = null;
   if (office.openSeat !== null) {
+    const { line1, line2 } = openSeatLines(office.openSeat, t, 'hero');
     holder = {
       kind: 'words',
-      title: model.holder?.line1 ?? t('cards:holder.openSeat'),
-      line: model.holder?.line2 ?? null,
+      title: line1,
+      line: line2,
       testID: OFFICE_TEST_IDS.heroHolder,
     };
   } else if (featured !== null) {

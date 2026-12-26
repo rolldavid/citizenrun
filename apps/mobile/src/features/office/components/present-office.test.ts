@@ -1555,6 +1555,21 @@ describe('the office in depth', () => {
     expect(tile(null)).toBeUndefined();
   });
 
+  it('the hero says that a seat is open, or likely so, and the whole reason', () => {
+    const { office } = READY;
+    const cardOf = (openSeat: OfficeReadyData['office']['openSeat']) =>
+      presentHero({ ...READY, office: { ...office, openSeat } }, t, ctx, pageActions()).holder;
+    expect(cardOf('vacant')).toMatchObject({ title: 'Open seat', line: 'seat is vacant' });
+    expect(cardOf('term_limited')).toMatchObject({
+      title: 'Likely open seat',
+      line: 'holder at the term limit, by our count',
+    });
+    expect(cardOf('not_running')).toMatchObject({
+      title: 'Likely open seat',
+      line: 'holder not on the list of candidates',
+    });
+  });
+
   it('a holder who is not in the next race says so in one line over its source', () => {
     const leavingOf = (
       vm: OfficeViewModel,

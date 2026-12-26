@@ -355,8 +355,13 @@ describe('GET /v1/people/:idOrSlug', () => {
     const detail = await detailOf(person.slug);
     expect(detail.candidacies.map((candidacy) => candidacy.id)).toEqual([next.id, past.id]);
     expect(detail.candidacies[0]?.statusHistory).toEqual([
-      { status: 'committee_registered', on: '2027-01-05', sourceUrl: null },
-      { status: 'qualified', on: '2027-03-01', sourceUrl: 'https://example.test/fixture-list' },
+      { status: 'committee_registered', on: '2027-01-05', dayKnown: false, sourceUrl: null },
+      {
+        status: 'qualified',
+        on: '2027-03-01',
+        dayKnown: false,
+        sourceUrl: 'https://example.test/fixture-list',
+      },
     ]);
     expect(detail.candidacies[0]).toMatchObject({
       electionDate: '2027-11-02',
