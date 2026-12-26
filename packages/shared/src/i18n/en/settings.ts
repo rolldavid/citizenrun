@@ -78,11 +78,10 @@ export const settings = {
     tagsHelp: 'Tags and offers of help',
     messages: 'Messages',
     offices: "New filings, registrations and people who say they're running",
-    officesHelper:
-      'For offices you follow or run for, and the alert that asks if a filing is yours.',
+    officesHelper: 'For offices you follow or run for. Also asks if a filing is\u00a0yours.',
     moneyVotes: 'New money and votes',
     moneyVotesHelper:
-      'How people in the offices you follow vote, and what they and the candidates raise.',
+      'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',
     deadlineReminder: 'Filing deadline reminders',
     deadlineReminderHelper: 'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     deadlineChanged: 'A deadline or requirement changed',
