@@ -122,12 +122,16 @@ import {
   applyStateFallbacks,
   evaluateFallbackPolicy,
   hasFallbacks,
+  MAX_CONSECUTIVE_FALLBACK_DAYS,
+  partAges,
   readAcceptedEdition,
   readFallbackHistory,
   soundAcceptedRows,
   writeFallbackHistory,
 } from './fallback.ts';
-import type { StateFallbackHistory } from './fallback.ts';
+import type { AcceptedEdition, StateFallbackHistory } from './fallback.ts';
+import { isOfMap, restoreHeldMaps } from './held-maps.ts';
+import type { HeldPrecinctMap } from './held-maps.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
@@ -137,7 +141,7 @@ import { incompleteSources } from './incomplete-sources.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
-import type { BundleInputs, StateInputs } from './inputs.ts';
+import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -700,6 +704,23 @@ function withoutDropped(
   return whole;
 }
 
+/** The assets with the photos of people whose rows, and so their photos, are the accepted edition's. */
+function withAcceptedPhotos(
+  assets: readonly AssetRow[],
+  people: AssembledRows['people'],
+  accepted: AcceptedEdition['photoAssets'],
+): AssetRow[] {
+  const byPath = new Map(assets.map((asset) => [asset.path, asset]));
+  for (const person of people) {
+    const assetRel = person.photo?.asset;
+    if (assetRel === undefined) continue;
+    const path = assetRel.startsWith('../../') ? assetRel.slice('../../'.length) : assetRel;
+    const asset = byPath.has(path) ? undefined : accepted.get(path);
+    if (asset !== undefined) byPath.set(path, asset);
+  }
+  return [...byPath.values()].sort((a, b) => byteOrder(a.path, b.path));
+}
+
 /** Runs stage 10; see PIPE-bundle-writer for the order of its steps. */
 export async function runBundle(
   ctx: RunContext,
@@ -1006,7 +1027,10 @@ export async function runBundle(
     assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
+    undefined,
+    { holdFailedMaps: opts.kind === 'full' },
   );
+  const heldMaps = ramped.heldMaps;
   let assembled: ReturnType<typeof assemble> | null = ramped.assembled;
   const rampCheck = precinctRampCheck(ramped.ramp);
   ctx.log.info('bundle.precinct_ramp', {
@@ -1128,20 +1152,106 @@ export async function runBundle(
   // Only `states` holds the rows of each state from here on.
   held.length = 0;
   settled.rows.length = 0;
+  const geometryByState = new Map<string, readonly BGeometry[]>(assembled.geometry);
+  // A precinct map that failed its check comes back alone from the accepted edition (step 5b); when it
+  // cannot, its state falls back whole.
+  let acceptedEdition: AcceptedEdition | null = null;
+  const restoredMaps: HeldPrecinctMap[] = [];
+  const mapsBack = heldMaps.filter((held) => held.restore && !stateFailures.has(held.state));
+  if (mapsBack.length > 0) {
+    const version = acceptedFullVersion(acceptedLoads);
+    const mapStates = new Set(mapsBack.map((held) => held.state));
+    const loaded =
+      version === null
+        ? null
+        : await readAcceptedEdition(ctx, version, new Set([...mapStates, ...stateFailures.keys()]));
+    const people = new Set(states.flatMap((state) => state.rows.people.map((p) => p.source_key)));
+    for (const state of [...mapStates].sort(byteOrder)) {
+      const own = mapsBack.filter((held) => held.state === state);
+      const at = states.findIndex((entry) => entry.state === state);
+      const entry = states[at];
+      if (entry === undefined) continue;
+      const back =
+        loaded?.ok === true
+          ? restoreHeldMaps(
+              { rows: entry.rows, geometry: geometryByState.get(state) ?? [] },
+              loaded.edition,
+              own.map((held) => held.map),
+              people,
+              ctx.today,
+            )
+          : null;
+      if (back?.ok !== true) {
+        const reason = back?.reason ?? (loaded?.ok === false ? loaded.reason : 'no_accepted_full');
+        ctx.log.warn('bundle.precinct_map_not_restored', { state, reason });
+        for (const held of own) addStateFailure(state, `precinct_map_held:${held.map.name}`);
+        continue;
+      }
+      logHeld(back.heldRows);
+      logCleared(back.clearedRows);
+      addCuts(cuts, back.cuts);
+      dropped.push(...back.dropped);
+      states[at] = { ...entry, rows: back.rows };
+      for (const person of back.rows.people) people.add(person.source_key);
+      geometryByState.set(state, back.geometry);
+      restoredMaps.push(...own);
+    }
+    if (loaded?.ok === true) acceptedEdition = loaded.edition;
+  }
   let rows = combineRows(states, assembled.givenNameAliases, {
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
-  const geometryByState = new Map<string, readonly BGeometry[]>(assembled.geometry);
   let bundleAssets = [...assembled.assets];
-  let bundleOfficeRefs = new Map(assembled.officeRefs);
+  let bundleOfficeRefs = new Map(
+    [...assembled.officeRefs].filter(
+      ([, ref]) => !restoredMaps.some((held) => isOfMap(held.map, ref)),
+    ),
+  );
   const fallenBackStates = new Set<string>();
   // A state this edition does not carry keeps the first day of its fallback.
   const carriedStates = new Set(states.map(({ state }) => state));
   const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today, (state) =>
     carriedStates.has(state),
   );
-  const nextFallbackHistory: StateFallbackHistory = policy.nextHistory;
+  // The maps of a state that falls back whole are as they were.
+  const maps = partAges(
+    fallbackHistory.maps ?? {},
+    new Map(
+      heldMaps
+        .filter((held) => !stateFailures.has(held.state))
+        .map((held) => [held.map.name, [held.rule]]),
+    ),
+    ctx.today,
+    (name) => {
+      const state = name.slice(0, 2);
+      return carriedStates.has(state) && !stateFailures.has(state);
+    },
+  );
+  const nextFallbackHistory: StateFallbackHistory = {
+    ...policy.nextHistory,
+    ...(Object.keys(maps.entries).length === 0 ? {} : { maps: maps.entries }),
+  };
+  for (const { map, rule, state } of heldMaps) {
+    const days = maps.days.get(map.name);
+    if (days === undefined) continue; // its state falls back whole
+    const back = restoredMaps.some((held) => held.map === map);
+    const version = (back ? acceptedEdition?.version : null) ?? 'none';
+    ctx.log.warn('bundle.precinct_map_held', { state, map: map.name, rule, version, days });
+    checks.push({
+      name: `precinct_map_held:${map.name}`,
+      passed: true,
+      detail: `version=${version} days=${String(days)} rule=${rule}`.slice(0, 2000),
+    });
+    if (back && days >= MAX_CONSECUTIVE_FALLBACK_DAYS) {
+      const since = maps.entries[map.name]?.first_day ?? ctx.today;
+      ctx.log.warn('bundle.precinct_map_alarm', { state, map: map.name, days });
+      checks.push(partBehindCheck({ kind: 'map', name: map.name, since, days, version }));
+    }
+  }
+  if (acceptedEdition !== null) {
+    bundleAssets = withAcceptedPhotos(bundleAssets, rows.people, acceptedEdition.photoAssets);
+  }
   if (opts.kind === 'full' && stateFailures.size > 0) {
     if (!policy.allowed) {
       ctx.log.error('bundle.state_fallback_refused', {
@@ -1166,7 +1276,10 @@ export async function runBundle(
       });
     }
     const failedSet = new Set(stateFailures.keys());
-    const loaded = await readAcceptedEdition(ctx, acceptedVer, failedSet);
+    const loaded =
+      acceptedEdition === null
+        ? await readAcceptedEdition(ctx, acceptedVer, failedSet)
+        : { ok: true as const, edition: acceptedEdition };
     if (!loaded.ok) {
       ctx.log.error('bundle.state_fallback_unavailable', {
         failedStates: [...failedSet].sort(byteOrder),
@@ -1204,18 +1317,7 @@ export async function runBundle(
         ),
       ];
     }
-    // Keep photo asset metadata for fallback people whose photos came from the accepted edition.
-    const assetMap = new Map(bundleAssets.map((asset) => [asset.path, asset]));
-    for (const person of rows.people) {
-      const assetRel = person.photo?.asset;
-      if (assetRel === undefined) continue;
-      const path = assetRel.startsWith('../../') ? assetRel.slice('../../'.length) : assetRel;
-      if (!assetMap.has(path)) {
-        const fromAccepted = loaded.edition.photoAssets.get(path);
-        if (fromAccepted !== undefined) assetMap.set(path, fromAccepted);
-      }
-    }
-    bundleAssets = [...assetMap.values()].sort((a, b) => byteOrder(a.path, b.path));
+    bundleAssets = withAcceptedPhotos(bundleAssets, rows.people, loaded.edition.photoAssets);
     // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
     const failedJurisdictions = new Set(
       inputs.states
@@ -1264,6 +1366,7 @@ export async function runBundle(
       }
     }
   }
+  acceptedEdition = null;
   // What a state that fell back left out may still be named by the others.
   rows = withoutDropped(rows, dropped, cuts);
   // The nation's elector contests, kept against its offices and elections after step 4

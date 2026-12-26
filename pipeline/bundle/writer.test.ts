@@ -1,9 +1,7 @@
 import { readFile, rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
-  BDistrictSchema,
   BElectionSchema,
-  BJurisdictionSchema,
   BOfficeSchema,
   BResultSchema,
   BUNDLE_LOAD_STATUS_KEY,
@@ -13,7 +11,6 @@ import {
 import type { BFiling, BOffice, BResult } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
-import { box, exactGeometry } from '../__fixtures__/s04/zz-units.ts';
 import { runFilings } from '../filings/run.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -27,6 +24,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { WithholdableFile } from './load-status.ts';
+import { writeMinimalState } from './testing/editions.ts';
 import {
   ZZ_TEMPLATE_FIXTURE,
   fixtureStage,
@@ -285,142 +283,6 @@ async function readNdjsonRows<T>(bucket: DataBucket, key: string): Promise<T[]> 
     .split('\n')
     .filter((line) => line !== '')
     .map((line) => JSON.parse(line) as T);
-}
-
-async function writeMinimalState(
-  bucket: DataBucket,
-  state: string,
-  fips: string,
-  title: string,
-  at: string,
-): Promise<void> {
-  const tag = at.replace(/[^A-Za-z0-9]/gu, '');
-  const ctx = await zzContext(bucket, new Date(at), `setup-${state}-${tag}`);
-  const jurKey = `state:${state}`;
-  const distKey = `tiger:state:${fips}`;
-  const geom = exactGeometry(distKey, box(-90, 30, -89, 31));
-  const passed = (name: string) => ({ name, passed: true, detail: 'passed' });
-  const jur = BJurisdictionSchema.parse({
-    source_key: jurKey,
-    kind: 'state',
-    name: `Fixture ${state}`,
-    state,
-    census_id: null,
-    parent_key: null,
-    population: 1000,
-    website: null,
-    timezone: null,
-    budget_cents: null,
-    budget_year: null,
-    census_active: null,
-    label_lng: geom.label_point?.[0] ?? null,
-    label_lat: geom.label_point?.[1] ?? null,
-    field_meta: {},
-  });
-  const dist = BDistrictSchema.parse({
-    source_key: distKey,
-    jurisdiction_key: jurKey,
-    name: `Fixture ${state} Statewide`,
-    level: 'state',
-    geometry_quality: 'exact',
-    geom_hash: geom.geom_hash,
-    population: 1000,
-    population_18: 800,
-    lean: null,
-    lean_basis: null,
-    field_meta: {},
-  });
-  const office = BOfficeSchema.parse({
-    source_key: `${state.toLowerCase()}-governor`,
-    slug: `${state.toLowerCase()}-governor`,
-    office_type_id: 'governor',
-    jurisdiction_key: jurKey,
-    district_key: distKey,
-    title,
-    placeholder: false,
-    seats: 1,
-    body_size: null,
-    seats_up_next: null,
-    vacant_seats_up_next: null,
-    term_years: 4,
-    term_limit_terms: null,
-    partisan: true,
-    party_selection: null,
-    electorate: null,
-    pay_annual_cents: null,
-    pay_kind: null,
-    pay_amount_cents: null,
-    pay_period: null,
-    pay_change_note: null,
-    benefits: null,
-    hours_per_week: null,
-    full_time: null,
-    meeting_times: null,
-    fits_day_job: null,
-    filing_fee_cents: null,
-    signatures_required: null,
-    where_to_file: null,
-    eligibility: null,
-    field_meta: {},
-  });
-  await runStage(
-    fixtureStage(
-      's01-base',
-      state,
-      {
-        jurisdictions: [jur],
-        districts: [dist],
-        district_fallbacks: [],
-        geometry: [geom],
-        coverage: [],
-      },
-      {
-        checks: [
-          passed('listing_header'),
-          passed('unit_counts'),
-          passed('join_rate'),
-          passed(`geometry_valid:${state}`),
-        ],
-      },
-    ),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
-  await runStage(
-    fixtureStage('s02-known', state, {
-      offices: [office],
-      office_powers: [],
-      people: [],
-      officeholders: [],
-      office_refs: [],
-      elections: [],
-    }),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
-  await runStage(
-    fixtureStage('s04-expand', state, {
-      offices: [],
-      office_powers: [],
-      elections: [],
-      jurisdictions: [],
-      districts: [],
-      district_fallbacks: [],
-      geometry: [],
-      office_refs: [],
-    }),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
-  await runStage(
-    fixtureStage('s05-deadlines', state, { filing_tracks: [], facts: [] }),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
 }
 
 describe('bundle writer per-state resilience', () => {

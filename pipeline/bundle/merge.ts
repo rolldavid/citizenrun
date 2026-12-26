@@ -16,6 +16,15 @@ import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '
 import { z } from 'zod';
 import { precinctDistrictKey } from '../sources/precinct-keys.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
+import {
+  NEW_YORK_CITY,
+  PRECINCT_OFFICE_TYPE,
+  TEXAS,
+  WASHINGTON,
+  isOfMap,
+  oregonCounty,
+} from './held-maps.ts';
+import type { HeldPrecinctMap, PrecinctMap } from './held-maps.ts';
 import { checkCityMap } from './nyc-precincts.ts';
 import { washingtonPrecinct } from '../sources/wa-precincts.ts';
 import { checkTexasMap } from './tx-precincts.ts';
@@ -846,7 +855,6 @@ export function applyPlausibility(
 /** A bundle's precinct offices may stand at most this many above the previous full bundle's. */
 export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
 
-const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
 const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
@@ -946,17 +954,15 @@ export async function previousPrecincts(
   };
 }
 
-/** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
+/** One state's rows without the given offices (with their dependants) and the districts `dropDistrict` names. */
 function withoutForm(
   state: AssembledState,
   offices: ReadonlySet<string>,
-  dropDistricts: boolean,
+  dropDistrict: (key: string) => boolean,
 ): AssembledState {
   const { rows } = state;
   const districts = new Set(
-    dropDistricts
-      ? rows.districts.filter((d) => precinctDistrictKey(d.source_key)).map((d) => d.source_key)
-      : [],
+    rows.districts.filter((d) => dropDistrict(d.source_key)).map((d) => d.source_key),
   );
   if (offices.size === 0 && districts.size === 0) return state;
   const elections = new Set(
@@ -985,6 +991,13 @@ function withoutForm(
       ...rows,
       districts: rows.districts.filter((d) => !districts.has(d.source_key)),
       district_fallbacks: rows.district_fallbacks.filter((d) => !districts.has(d.district_key)),
+      ...(rows.district_registrations === undefined
+        ? {}
+        : {
+            district_registrations: rows.district_registrations.filter(
+              (row) => !districts.has(row.district_key),
+            ),
+          }),
       offices: rows.offices.filter((o) => !offices.has(o.source_key)),
       office_pay_years: rows.office_pay_years.filter((row) => !offices.has(row.office_key)),
       office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
@@ -1013,19 +1026,73 @@ function withoutForm(
  * refused every later one waits too. A state whose precinct form is kept loses its county form (the
  * offices marked `county`); every other state keeps its county form and loses its precinct form, so
  * the two forms of one county never reach one bundle. The marker itself stays in the refs.
+ *
+ * With `holdFailedMaps` a map that fails its check is held alone (`heldMaps`) and stops nothing. Where
+ * the previous bundle carried it, none of its rows are kept, for the older ones to come back
+ * (`restoreHeldMaps`), and no further state is taken in; elsewhere its seats stay in their county form.
  */
 export function applyPrecinctRamp(
   assembled: Assembled,
   rollout: readonly string[],
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
-): { assembled: Assembled; ramp: PrecinctRamp; droppedOffices: ReadonlySet<string> } {
-  checkCityMap(assembled, previous.nycMap === true);
-  checkWashingtonMap(assembled, previous.washingtonMap === true);
-  const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
-  const oregonReady = checkedOregonCounties(
-    assembled,
-    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+  opts: { readonly holdFailedMaps?: boolean } = {},
+): {
+  assembled: Assembled;
+  ramp: PrecinctRamp;
+  droppedOffices: ReadonlySet<string>;
+  heldMaps: readonly HeldPrecinctMap[];
+} {
+  const heldMaps: HeldPrecinctMap[] = [];
+  const runMapCheck = <T>(map: PrecinctMap, carried: boolean, check: () => T, fallback: T): T => {
+    if (opts.holdFailedMaps !== true) {
+      return check();
+    }
+    try {
+      return check();
+    } catch (error) {
+      heldMaps.push({
+        state: map.state,
+        rule:
+          error instanceof Error && error.message !== '' ? error.message : 'precinct_map_invalid',
+        map,
+        restore: carried,
+      });
+      return fallback;
+    }
+  };
+  runMapCheck(
+    NEW_YORK_CITY,
+    previous.states.has('NY'),
+    () => {
+      checkCityMap(assembled, previous.nycMap === true);
+    },
+    undefined,
+  );
+  runMapCheck(
+    WASHINGTON,
+    previous.states.has('WA'),
+    () => {
+      checkWashingtonMap(assembled, previous.washingtonMap === true);
+    },
+    undefined,
+  );
+  const texasReady = runMapCheck(
+    TEXAS,
+    previous.states.has('TX'),
+    () => checkTexasMap(assembled, previous.states.has('TX')),
+    false,
+  );
+  const oregonBefore =
+    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []);
+  const oregonReady = checkedOregonCounties(assembled, oregonBefore, (county, check) =>
+    runMapCheck(oregonCounty(county), oregonBefore.has(county), check, false),
+  );
+  const mapGoesBack = heldMaps.some((held) => held.restore);
+  const waiting = heldMaps.filter((held) => !held.restore);
+  // Oregon's maps wait one by one; another map waits with the precinct seats of its state.
+  const waitingStates = new Set(
+    waiting.map(({ state }) => state).filter((state) => state !== 'OR'),
   );
   const retainMap = (key: string) => {
     const local = oregonPrecinct(key);
@@ -1050,13 +1117,15 @@ export function applyPrecinctRamp(
   for (const state of rollout) {
     if (
       admitted.has(state) ||
+      waitingStates.has(state) ||
       !precinctCount.has(state) ||
       (state === 'TX' && !texasReady) ||
       (state === 'OR' && oregonReady.size === 0)
     )
       continue;
     const n = precinctCount.get(state) ?? 0;
-    if (held.length === 0 && total + n <= limit) {
+    // How many offices a map that goes back has is not known here.
+    if (held.length === 0 && !mapGoesBack && total + n <= limit) {
       admitted.add(state);
       total += n;
     } else {
@@ -1068,20 +1137,26 @@ export function applyPrecinctRamp(
   const states = assembled.states.map((state) => {
     const keep = admitted.has(state.state);
     const drop: 'precinct' | 'county' = keep ? 'county' : 'precinct';
-    const offices = new Set(
-      state.rows.offices.filter((o) => formOf(o) === drop).map((o) => o.source_key),
-    );
+    const own = heldMaps.filter((held) => held.state === state.state);
+    const isDropped = (office: BOffice) => {
+      const map = own.find((held) => isOfMap(held.map, office));
+      if (map?.restore === true) return true;
+      return formOf(office) === (map === undefined ? drop : 'precinct');
+    };
+    const offices = new Set(state.rows.offices.filter(isDropped).map((o) => o.source_key));
     for (const officeKey of offices) droppedOffices.add(officeKey);
-    if (!keep) {
+    const dropDistrict = (key: string) =>
+      (!keep && precinctDistrictKey(key)) || own.some((held) => held.map.district(key));
+    if (!keep || own.length > 0) {
       const rows = geometry.get(state.state);
       if (rows !== undefined) {
         geometry.set(
           state.state,
-          rows.filter((row) => !precinctDistrictKey(row.source_key)),
+          rows.filter((row) => !dropDistrict(row.source_key)),
         );
       }
     }
-    const result = withoutForm(state, offices, !keep);
+    const result = withoutForm(state, offices, dropDistrict);
     // S01 may contain a newly reviewed county while S04 still carries county offices.
     if (keep && state.state === 'OR') {
       const shapes = geometry.get('OR');
@@ -1109,6 +1184,7 @@ export function applyPrecinctRamp(
       held,
     },
     droppedOffices,
+    heldMaps,
   };
 }
 

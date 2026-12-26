@@ -89,6 +89,8 @@ export const StateFallbackEntrySchema = z.strictObject({
 
 export const StateFallbackHistorySchema = z.strictObject({
   states: z.record(StateCodeSchema, StateFallbackEntrySchema),
+  /** The precinct maps that failed their check, by name. */
+  maps: z.record(z.string().min(2).max(40), StateFallbackEntrySchema).optional(),
 });
 export type StateFallbackHistory = z.infer<typeof StateFallbackHistorySchema>;
 
@@ -110,9 +112,9 @@ export async function readFallbackHistory(bucket: DataBucket): Promise<StateFall
   }
 }
 
-/** True when a state is on record as fallen back. */
-export function hasFallbacks({ states }: StateFallbackHistory): boolean {
-  return Object.keys(states).length > 0;
+/** True when a state or a precinct map is on record. */
+export function hasFallbacks({ states, maps = {} }: StateFallbackHistory): boolean {
+  return Object.keys(states).length + Object.keys(maps).length > 0;
 }
 
 /** Stores since when each state that falls back does so. */
@@ -185,7 +187,7 @@ export function evaluateFallbackPolicy(
       .filter(([, count]) => count >= MAX_CONSECUTIVE_FALLBACK_DAYS)
       .map(([state]) => state),
     streaks: days,
-    nextHistory: { ...history, states: entries },
+    nextHistory: { states: entries },
   };
 }
 

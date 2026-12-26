@@ -1,5 +1,4 @@
 // The writer from end to end, on rows that would each have stopped the edition for the country.
-import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -9,8 +8,6 @@ import {
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonSchema,
-  BUNDLE_LOAD_STATUS_KEY,
-  BundleLoadStatusSchema,
   BundleManifestSchema,
   filingsReadOf,
   partsBehindOf,
@@ -22,12 +19,12 @@ import { runFilings } from '../filings/run.ts';
 import { readPublished, rowsSha256 } from '../filings/state-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readFallbackHistory } from './fallback.ts';
+import { accept, changeEdition } from './testing/editions.ts';
 import {
   rewriteStageOutput,
   writeZzNationOutputs,
@@ -211,58 +208,6 @@ describe('a person of a state who also holds a national office', () => {
     expect(seats.length).toBeGreaterThan(0);
   }, 60_000);
 });
-
-/** Changes rows of a published edition, with its manifest, as an edition of an older writer has them. */
-async function changeEdition(
-  bucket: DataBucket,
-  version: string,
-  changes: Readonly<Record<string, (rows: Rows) => Rows>>,
-): Promise<void> {
-  const manifest = await manifestOf(bucket, version);
-  const files = [...manifest.files];
-  for (const [name, change] of Object.entries(changes)) {
-    const at = files.findIndex((file) => file.name === name);
-    const file = files[at];
-    if (file === undefined) expect.fail(`no file ${name}`);
-    const key = bucketKeys.bundleFile(version, file.path);
-    const lines = gunzipSync((await bucket.getBytes(key)) ?? new Uint8Array())
-      .toString('utf8')
-      .split('\n')
-      .filter((line) => line !== '');
-    const rows = change(lines.map((line) => JSON.parse(line) as Record<string, unknown>));
-    const body = encodeNdjsonGz(rows);
-    await bucket.putBytes(key, body, 'application/gzip');
-    const sha256 = createHash('sha256').update(body).digest('hex');
-    files[at] = { ...file, sha256, bytes: body.byteLength, rows: rows.length };
-  }
-  await bucket.putJson(
-    bucketKeys.bundleFile(version, 'manifest.json'),
-    { ...manifest, files },
-    BundleManifestSchema,
-  );
-}
-
-/** Says that the loader holds the edition `version`. */
-async function accept(bucket: DataBucket, version: string): Promise<string> {
-  const checked = '2026-11-26T16:30:00.000Z';
-  await bucket.putJson(
-    BUNDLE_LOAD_STATUS_KEY,
-    {
-      checked_at: checked,
-      loads: [
-        {
-          kind: 'full',
-          latest: version,
-          status: 'loaded',
-          failed_gate: null,
-          active: { version, loaded_at: checked, rows: {} },
-        },
-      ],
-    },
-    BundleLoadStatusSchema,
-  );
-  return checked;
-}
 
 /** The writer's options with which ZZ fails and falls back to the edition `version`. */
 async function fallingBack(
