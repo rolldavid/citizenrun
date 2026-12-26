@@ -104,7 +104,7 @@ export const settings = {
       'The calendar service you subscribe with can read these dates and see which offices they are for.',
     create: 'Create my calendar link',
     once: 'This link is shown once. If you lose it, make a new one.',
-    on: 'Your calendar link is on.',
+    on: 'Your calendar link is on. It holds the dates of your own campaign and the next election days of up to {{count, number}} offices you follow.',
     rotate: 'Make a new link',
     rotateTitle: 'Make a new calendar link?',
     rotateBody:

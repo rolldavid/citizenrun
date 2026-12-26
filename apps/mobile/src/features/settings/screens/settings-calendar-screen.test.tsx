@@ -182,7 +182,9 @@ describe('SettingsCalendarScreenView', () => {
     const onRotate = vi.fn<() => void>();
     const onDisable = vi.fn<() => void>();
     const root = draw(withData(fixtures.calendarOn, { onRotate, onDisable }));
-    expect(root.textContent).toContain('Your calendar link is on.');
+    expect(root.textContent).toContain(
+      'Your calendar link is on. It holds the dates of your own campaign and the next election days of up to 200 offices you follow.',
+    );
     // Someone who turned the link on earlier reads who can see its dates here too.
     expect(root.textContent).toContain(
       'The calendar service you subscribe with can read these dates and see which offices they are for.',
