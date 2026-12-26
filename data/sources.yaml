@@ -64041,3 +64041,47 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ca-la-county-elections
+  kind: crawl_host
+  name: 'Los Angeles County RR/CC — 2024 & 2026 Unopposed Filers and Certified Winners'
+  publisher: 'Los Angeles County Registrar-Recorder/County Clerk'
+  url: https://www.lavote.gov/Apps/CandidateList/Index?id=4348
+  terms_url: https://lacounty.gov/disclaimer/
+  terms_read_on: 2026-12-05
+  basis: 'Public election records published by the Los Angeles County Registrar-Recorder/County Clerk. The county disclaimer on lacounty.gov sets no condition on copying public records; candidate filing lists are streamed transiently in memory and all contact fields are discarded at parse time.'
+  licence_spdx: null
+  attribution: 'Los Angeles County Registrar-Recorder/County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  hosts: [www.lavote.gov, content.lavote.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lavote.gov/Apps/CandidateList/Index?id=4348',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.lavote.gov/Apps/CandidateList/Index?id=4324',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://content.lavote.gov/docs/rrcc/svc/4348_scv_excelv2.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://content.lavote.gov/docs/rrcc/svc/4324_final_svc_excel_v2.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified live 2026-12-26: www.lavote.gov/robots.txt returns 404 (absent) and content.lavote.gov/robots.txt returns 400 from S3/CloudFront (absent). Joins November 2026 (4348) and November 2024 (4324) candidate filing lists with certified BIFF5 .xls Statement of Votes Cast zips under one directory key while discarding all candidate addresses, phones, emails and occupations.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

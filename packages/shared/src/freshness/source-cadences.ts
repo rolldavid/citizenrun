@@ -1739,6 +1739,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.laramiecountywy.gov/files/sharedassets/public/v/1/clerk/documents/election-results/2026-primary/republican-precinct-committee-people.pdf',
     'https://www.larimer.gov/sites/default/files/2022electioncalendar.pdf',
     'https://www.lasvegasnevada.gov/Government/Mayor-City-Council',
+    'https://www.lavote.gov/Apps/CandidateList/Index?id=4348',
     'https://www.ldaa.org/find-your-prosecutor',
     'https://www.lebanoncountypa.gov/getmedia/cbb56397-88fb-4c88-bab7-505c66bd32f8/Precinct_Summary_Report_5.pdf',
     'https://www.legis.ga.gov/legislation/all',
