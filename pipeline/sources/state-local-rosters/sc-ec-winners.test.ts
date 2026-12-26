@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -258,20 +259,14 @@ describe('sc-ec-winners', () => {
         const bodyStr = Buffer.from(request.body as Uint8Array).toString('utf8');
         postedBodies.push(bodyStr);
         const bytes = Buffer.from(sampleHtml, 'utf8');
-        await consumer(
-          (async function* () {
-            await Promise.resolve();
-            yield bytes;
-          })(),
-          {
-            status: 200,
-            contentType: 'text/html',
-            etag: null,
-            lastModified: null,
-            contentRange: null,
-            contentLength: bytes.length,
-          },
-        );
+        await consumer(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
         return {
           kind: 'streamed',
           finalUrl: request.url,

@@ -436,8 +436,16 @@ export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
   }
 
   if (answers.length === 0) {
+    if (refused.length > 0) {
+      return {
+        kind: 'refused',
+        directory,
+        url: SC_EC_SEARCH_URL,
+        status: null,
+      };
+    }
     return {
-      kind: refused.length > 0 ? 'refused' : 'fetch_error',
+      kind: 'fetch_error',
       directory,
       url: SC_EC_SEARCH_URL,
     };

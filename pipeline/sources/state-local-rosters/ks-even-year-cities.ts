@@ -38,7 +38,6 @@ export const KS_EVEN_YEAR_CITIES_SOURCE: DirectorySource = {
   key: 'ks-even-year-cities',
   state: 'KS',
   url: KS_LAB_2024_URL,
-  periodDays: 30,
 };
 
 /** Statutory handover date (second Monday in January 2027, K.S.A. 25-2120 & 25-313(b)). */
@@ -636,7 +635,7 @@ export function parseKsLab2024Html(
         asOf: '2024-11-05',
       });
       if (rowCarriesContact(row)) continue;
-      const key = `${parsedHeading.city.censusUnit}|${parsedHeading.role}|${parsedHeading.district ?? ''}|${nameKey(holder.full) ?? ''}`;
+      const key = `${parsedHeading.city.censusUnit}|${parsedHeading.role}|${parsedHeading.district ?? ''}|${nameKey(holder.first, holder.last) ?? ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
       rows.push(row);
@@ -760,7 +759,7 @@ function talliesToKs2026Rows(
         asOf: '2026-11-03',
       });
       if (rowCarriesContact(row)) continue;
-      const key = `${matched.city.censusUnit}|${matched.role}|${matched.district ?? ''}|${nameKey(holder.full) ?? ''}`;
+      const key = `${matched.city.censusUnit}|${matched.role}|${matched.district ?? ''}|${nameKey(holder.first, holder.last) ?? ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
       rows.push(row);
@@ -835,7 +834,7 @@ export function mergeKsEvenYearCityHolders(
   const seen = new Set<string>();
 
   for (const row of winners2026) {
-    const key = `${cohortKey(row)}|${nameKey(row.holder?.full ?? '') ?? ''}`;
+    const key = `${cohortKey(row)}|${nameKey(row.holder?.first ?? null, row.holder?.last ?? null) ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(row);
@@ -849,7 +848,7 @@ export function mergeKsEvenYearCityHolders(
     if (has2026Replacement && (!termStillRunning || isMayor)) {
       continue;
     }
-    const key = `${cKey}|${nameKey(row.holder?.full ?? '') ?? ''}`;
+    const key = `${cKey}|${nameKey(row.holder?.first ?? null, row.holder?.last ?? null) ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(row);
@@ -872,7 +871,7 @@ export async function readKsEvenYearCities(
   let unread = 0;
 
   const labBody = await fetchBody(ctx, KS_LAB_2024_URL, {
-    class: 'directory_roster',
+    class: 'adapter',
     maxBytes: MAX_LAB_HTML_BYTES,
     state: 'KS',
   });
@@ -888,7 +887,7 @@ export async function readKsEvenYearCities(
 
   for (const feed of feeds) {
     const pdfBody = await fetchBody(ctx, feed.url, {
-      class: 'directory_roster',
+      class: 'adapter',
       maxBytes: MAX_CANVASS_PDF_BYTES,
       state: 'KS',
     });
@@ -925,6 +924,8 @@ export async function readKsEvenYearCities(
     directory: KS_EVEN_YEAR_CITIES_SOURCE.key,
     rows: merged,
     counts: countsOf(merged, documents, 0, unread),
-    transientStream: true,
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }
