@@ -12,10 +12,12 @@ import {
   followRow,
   governmentEndsRow,
   helpOfferRow,
+  holderChangedRow,
   insertNotificationRows,
   likeRow,
   newFilingRow,
   notifications,
+  officeholders,
   offices,
   people,
   posts,
@@ -23,6 +25,8 @@ import {
   replyRow,
   reportOutcomeRow,
   repostRow,
+  resultCertifiedRow,
+  results as resultsTable,
   tagRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
@@ -34,11 +38,13 @@ import {
   insertElection,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertPost,
   insertPostMedia,
   insertRateCounter,
   insertRepost,
+  insertResult,
   insertUser,
 } from '@citizenrun/db/testing';
 import {
@@ -548,6 +554,80 @@ describe('GET /v1/notifications', () => {
       const later = await page(viewer.auth);
       expect(ofType([...later.pinned, ...later.items], 'government_ends')).toEqual([]);
     }
+  });
+
+  it('results and a new holder carry their day and source, and go with what they rest on', async () => {
+    const viewer = await user();
+    const seat = await office({ title: 'Fixture Clerk' });
+    const result = await insertResult(db(), {
+      officeId: seat.id,
+      electionDate: '2027-01-12',
+      certified: true,
+      totalVotes: 1234,
+      sourceUrl: 'https://results.example.test/2027',
+    });
+    const before = await insertPerson(db(), { name: 'Fixture Before' });
+    const after = await insertPerson(db(), { name: 'Fixture After' });
+    const proof = { source_url: 'https://council.example.test/members' };
+    const since = utcDate(dayAt(6));
+    const held = await insertOfficeholder(db(), {
+      officeId: seat.id,
+      personId: after.id,
+      since,
+      fieldMeta: { since: proof },
+    });
+    await write(
+      viewer.id,
+      resultCertifiedRow({ officeId: seat.id, electionDate: '2027-01-12', bundleId: newId() }),
+      dayAt(2),
+    );
+    await write(
+      viewer.id,
+      holderChangedRow({
+        officeId: seat.id,
+        personId: before.id,
+        since,
+        moreCount: 2,
+        bundleId: newId(),
+      }),
+      dayAt(1),
+    );
+    const shown = async () => (await page(viewer.auth)).items;
+    const unread = async () => {
+      const me = await testApp.request.get('/v1/me', { auth: viewer.auth });
+      return MeSchema.parse(await me.json()).unreadNotifications;
+    };
+    // Nobody of that name holds the office: the row of the person before is not listed.
+    const [results, ...none] = await shown();
+    expect(none).toEqual([]);
+    expect(results).toMatchObject({
+      type: 'result_certified',
+      office: { id: seat.id, title: 'Fixture Clerk' },
+      electionDate: '2027-01-12',
+      sourceUrl: 'https://results.example.test/2027',
+    });
+    expect(JSON.stringify(results)).not.toContain('1234');
+    expect(await unread()).toBe(1);
+    // Merged into the one who holds it: listed under that person, with the day as it stands now.
+    await db().update(people).set({ mergedInto: after.id }).where(eq(people.id, before.id));
+    expect((await shown())[0]).toMatchObject({
+      type: 'holder_changed',
+      person: { id: after.id },
+      since,
+      moreCount: 2,
+      sourceUrl: proof.source_url,
+    });
+    expect(await unread()).toBe(2);
+    // A first day corrected to years ago: there was no new holder.
+    await db()
+      .update(officeholders)
+      .set({ since: '2020-01-01' })
+      .where(eq(officeholders.id, held.id));
+    expect((await shown()).map((view) => view.type)).toEqual(['result_certified']);
+    // The result taken back.
+    await db().update(resultsTable).set({ certified: false }).where(eq(resultsTable.id, result.id));
+    expect(await shown()).toEqual([]);
+    expect(await unread()).toBe(0);
   });
 
   it('the export notice', async () => {
