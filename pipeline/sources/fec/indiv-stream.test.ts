@@ -2,12 +2,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import { TestClock, makeFetcher, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
+import type { Handler } from '../../lib/fetch/test-fakes.ts';
 import { repoRoot } from '../../lib/paths.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  EMPTY_CHANGE_ZIP_MAX_BYTES,
   IndivFieldCountError,
+  checkClosedCycleIndivUnchanged,
   finishIndivState,
   foldIndivLine,
   foldIndivLines,
+  indivChangeUrls,
   indivSource,
   newIndivState,
 } from './indiv-stream.ts';
@@ -377,5 +386,176 @@ describe('the contributor classifier hook (PIPE-money-categories)', () => {
     const { index } = await indivSource();
     await foldIndivLines(withHook, Readable.from([Buffer.from(SYNTHETIC, 'utf8')]), index);
     expect(finishIndivState(withHook)).toEqual(await fold(SYNTHETIC));
+  });
+});
+
+const TEST_ENV: PipelineEnv = Object.freeze({
+  DATA_BUCKET: 'fixture',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'fixture',
+  DATA_SECRET_ACCESS_KEY: 'fixture',
+  S3_FORCE_PATH_STYLE: true,
+  LOG_LEVEL: 'error',
+  PIPELINE_RUN_ID: 'test-run',
+  FEC_API_KEY: null,
+  PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
+  isCi: false,
+});
+
+async function checkContext(handler: Handler) {
+  const bucket = createMemoryBucket();
+  const { log } = captureLogger();
+  const made = await makeFetcher({
+    bucket,
+    log,
+    clock: new TestClock('2026-12-15T13:07:00.000Z'),
+    handler: (req, url) => {
+      if (url.pathname === '/robots.txt') return robotsAnswer(url);
+      return handler(req, url);
+    },
+  });
+  const ctx = createRunContext({
+    env: TEST_ENV,
+    now: new Date('2026-12-15T13:07:00.000Z'),
+    bucket,
+    fetcher: made.fetcher,
+    log,
+  });
+  return { ctx, requests: () => made.transport.pages().map((req) => `${req.method} ${req.url}`) };
+}
+
+describe('closed-cycle FEC change detection helper', () => {
+  it('derives insert and delete change zip URLs beside indiv<yy>.zip', () => {
+    expect(
+      indivChangeUrls('https://www.fec.gov/files/bulk-downloads/<yyyy>/indiv<yy>.zip', 2024),
+    ).toEqual({
+      insert: 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_insert.zip',
+      delete: 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_delete.zip',
+    });
+  });
+
+  it('skips when both change zips exist with Content-Length <= 192 and main zip size matches', async () => {
+    const { ctx, requests } = await checkContext((_req, url) => {
+      if (url.pathname.endsWith('/indiv24.zip')) {
+        return { status: 200, headers: { 'content-length': '999000' } };
+      }
+      if (url.pathname.endsWith('/indiv24_insert.zip')) {
+        return { status: 200, headers: { 'content-length': String(EMPTY_CHANGE_ZIP_MAX_BYTES) } };
+      }
+      if (url.pathname.endsWith('/indiv24_delete.zip')) {
+        return { status: 200, headers: { 'content-length': '120' } };
+      }
+      return { status: 404 };
+    });
+    const res = await checkClosedCycleIndivUnchanged(ctx, {
+      cycle: 2024,
+      currentCycle: 2026,
+      hasPriorOutput: true,
+      storedContentLength: 999_000,
+      storedRuleVersion: 'v1',
+      currentRuleVersion: 'v1',
+    });
+    expect(res).toEqual({
+      unchanged: true,
+      reason: 'empty_change_files',
+      contentLength: 999_000,
+      lastModified: null,
+    });
+    expect(requests()).toEqual([
+      'HEAD https://www.fec.gov/files/bulk-downloads/2024/indiv24.zip',
+      'HEAD https://www.fec.gov/files/bulk-downloads/2024/indiv24_insert.zip',
+      'HEAD https://www.fec.gov/files/bulk-downloads/2024/indiv24_delete.zip',
+    ]);
+  });
+
+  it('returns false immediately for open cycles, missing prior output, or rule version mismatch without HTTP calls', async () => {
+    const { ctx, requests } = await checkContext(() => ({ status: 500 }));
+    expect(
+      (
+        await checkClosedCycleIndivUnchanged(ctx, {
+          cycle: 2026,
+          currentCycle: 2026,
+          hasPriorOutput: true,
+          storedContentLength: 100,
+          storedRuleVersion: 'v1',
+          currentRuleVersion: 'v1',
+        })
+      ).reason,
+    ).toBe('open_cycle');
+    expect(
+      (
+        await checkClosedCycleIndivUnchanged(ctx, {
+          cycle: 2024,
+          currentCycle: 2026,
+          hasPriorOutput: false,
+          storedContentLength: 100,
+          storedRuleVersion: 'v1',
+          currentRuleVersion: 'v1',
+        })
+      ).reason,
+    ).toBe('no_prior_output');
+    expect(
+      (
+        await checkClosedCycleIndivUnchanged(ctx, {
+          cycle: 2024,
+          currentCycle: 2026,
+          hasPriorOutput: true,
+          storedContentLength: 100,
+          storedRuleVersion: 'v1',
+          currentRuleVersion: 'v2',
+        })
+      ).reason,
+    ).toBe('rule_version_changed');
+    expect(requests()).toEqual([]);
+  });
+
+  it('handles 404 change files via Content-Length comparison and falls back on network error', async () => {
+    const ok2022 = await checkContext((_req, url) => {
+      if (url.pathname.endsWith('/indiv22.zip')) {
+        return { status: 200, headers: { 'content-length': '42000' } };
+      }
+      return { status: 404 };
+    });
+    expect(
+      await checkClosedCycleIndivUnchanged(ok2022.ctx, {
+        cycle: 2022,
+        currentCycle: 2026,
+        hasPriorOutput: true,
+        storedContentLength: 42_000,
+        storedRuleVersion: 'v1',
+        currentRuleVersion: 'v1',
+      }),
+    ).toEqual({
+      unchanged: true,
+      reason: 'content_length_unchanged',
+      contentLength: 42_000,
+      lastModified: null,
+    });
+
+    const err2024 = await checkContext((_req, url) => {
+      if (url.pathname.endsWith('/indiv24.zip')) {
+        return { status: 200, headers: { 'content-length': '42000' } };
+      }
+      return 'network_error';
+    });
+    expect(
+      await checkClosedCycleIndivUnchanged(err2024.ctx, {
+        cycle: 2024,
+        currentCycle: 2026,
+        hasPriorOutput: true,
+        storedContentLength: 42_000,
+        storedRuleVersion: 'v1',
+        currentRuleVersion: 'v1',
+      }),
+    ).toEqual({
+      unchanged: false,
+      reason: 'head_error',
+      contentLength: 42_000,
+      lastModified: null,
+    });
   });
 });

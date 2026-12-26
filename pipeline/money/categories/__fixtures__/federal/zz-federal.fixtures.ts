@@ -19,6 +19,8 @@ import type { FecMapping } from '../../../../sources/fec-raw/mapping.ts';
 export const FIXTURE_NOW = new Date('2026-12-15T13:07:00.000Z');
 export const FIXTURE_ZIP = '00000';
 export const FIXTURE_STATE = 'ZZ';
+export const INDIV_URL_2022 = 'https://www.fec.gov/files/bulk-downloads/2022/indiv22.zip';
+export const INDIV_URL_2024 = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24.zip';
 export const INDIV_URL_2026 = 'https://www.fec.gov/files/bulk-downloads/2026/indiv26.zip';
 export const LAST_MODIFIED = 'Mon, 14 Dec 2026 06:00:00 GMT';
 
@@ -204,9 +206,29 @@ export function rssFeed(items: readonly FeedItem[]): string {
 
 const RSS_CACHE_KEY = 'cache/raw/fixture-rss.xml';
 
+export type FixtureHeadAnswer =
+  | {
+      readonly status: 200;
+      readonly contentLength?: number | null;
+      readonly lastModified?: string | null;
+    }
+  | {
+      readonly status: number | null;
+      readonly reason?: 'http_status' | 'network' | 'timeout';
+    };
+
 export type FixtureServer = {
-  /** `indiv` text and Last-Modified by cycle URL. */
-  readonly indiv?: ReadonlyMap<string, { readonly text: string; readonly lastModified: string }>;
+  /** `indiv` text, Last-Modified and optional Content-Length by cycle URL. */
+  readonly indiv?: ReadonlyMap<
+    string,
+    {
+      readonly text: string;
+      readonly lastModified: string;
+      readonly contentLength?: number | null;
+    }
+  >;
+  /** Optional HEAD responses for arbitrary URLs (such as change zips). */
+  readonly head?: ReadonlyMap<string, FixtureHeadAnswer>;
   readonly rss?: string;
   /** Posted `.fec` text by file number. */
   readonly posted?: ReadonlyMap<number, string>;
@@ -218,7 +240,12 @@ export type FixtureRun = {
   readonly requests: string[];
 };
 
-function ok(url: string, lastModified: string | null, cacheKey: string): FetchResult {
+function ok(
+  url: string,
+  lastModified: string | null,
+  cacheKey: string,
+  contentLength?: number | null,
+): FetchResult {
   return {
     kind: 'ok',
     finalUrl: url,
@@ -226,6 +253,7 @@ function ok(url: string, lastModified: string | null, cacheKey: string): FetchRe
     contentType: null,
     etag: null,
     lastModified,
+    ...(contentLength === undefined || contentLength === null ? {} : { contentLength }),
     sha256: '0'.repeat(64),
     bytes: 0,
     cacheKey,
@@ -248,9 +276,33 @@ export async function fixtureRun(
     fetch(req) {
       const method = req.method ?? 'GET';
       requests.push(`${method} ${req.url}`);
-      const indiv = server.indiv?.get(req.url);
-      if (method === 'HEAD' && indiv !== undefined) {
-        return Promise.resolve(ok(req.url, indiv.lastModified, 'cache/raw/fixture-head'));
+      if (method === 'HEAD') {
+        const custom = server.head?.get(req.url);
+        if (custom !== undefined) {
+          if (custom.status === 200 && !('reason' in custom)) {
+            return Promise.resolve(
+              ok(
+                req.url,
+                custom.lastModified ?? null,
+                'cache/raw/fixture-head',
+                custom.contentLength,
+              ),
+            );
+          }
+          return Promise.resolve({
+            kind: 'error',
+            status: custom.status,
+            reason: ('reason' in custom ? custom.reason : undefined) ?? 'http_status',
+          });
+        }
+        const indiv = server.indiv?.get(req.url);
+        if (indiv !== undefined) {
+          const length =
+            indiv.contentLength !== undefined
+              ? indiv.contentLength
+              : storedZip([{ name: 'itcont.txt', data: Buffer.from(indiv.text, 'utf8') }]).length;
+          return Promise.resolve(ok(req.url, indiv.lastModified, 'cache/raw/fixture-head', length));
+        }
       }
       if (method === 'GET' && req.url === RSS_ALL_URL && server.rss !== undefined) {
         return Promise.resolve(ok(req.url, null, RSS_CACHE_KEY));

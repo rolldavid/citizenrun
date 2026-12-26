@@ -5,6 +5,8 @@ import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  INDIV_URL_2022,
+  INDIV_URL_2024,
   INDIV_URL_2026,
   LAST_MODIFIED,
   MARKERS,
@@ -14,16 +16,22 @@ import {
   fixtureRun,
   indivText,
 } from './__fixtures__/federal/zz-federal.fixtures.ts';
-import type { IndivRow } from './__fixtures__/federal/zz-federal.fixtures.ts';
+import type { FixtureHeadAnswer, IndivRow } from './__fixtures__/federal/zz-federal.fixtures.ts';
 import {
   CATEGORY_CURSOR_KEY,
   categoryPartialsKey,
   readCategoryCursor,
   readPartials,
+  writeCategoryCursor,
   writePartials,
 } from './partials.ts';
 import type { PartialLine } from './partials.ts';
-import { IndivHeadError, UnknownTransactionTypesError, runBulkPass } from './stream.ts';
+import {
+  IndivHeadError,
+  UnknownTransactionTypesError,
+  categoryRuleVersion,
+  runBulkPass,
+} from './stream.ts';
 
 const CAMPAIGN = 'C99999101';
 const PAC = 'C99999201';
@@ -152,6 +160,8 @@ describe('the bulk pass', () => {
       edition: '2026-12-14',
       streamed_at: '2026-12-15T13:07:00.000Z',
       file_numbers: [FILE],
+      content_length: expect.any(Number),
+      rule_version: categoryRuleVersion(files),
     });
   });
 
@@ -268,5 +278,286 @@ describe('the bulk pass', () => {
     await expect(
       runBulkPass(run.ctx, { cycle: 2026, ifChanged: true, dryRun: false, files }),
     ).rejects.toBeInstanceOf(IndivHeadError);
+  });
+});
+
+const INDIV_24_INSERT = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_insert.zip';
+const INDIV_24_DELETE = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_delete.zip';
+const INDIV_22_INSERT = 'https://www.fec.gov/files/bulk-downloads/2022/indiv22_insert.zip';
+const INDIV_22_DELETE = 'https://www.fec.gov/files/bulk-downloads/2022/indiv22_delete.zip';
+const NEXT_LAST_MODIFIED = 'Tue, 15 Dec 2026 06:00:00 GMT';
+
+async function runCycle(
+  bucket: MemoryBucket,
+  opts: {
+    cycle: number;
+    url: string;
+    rows: readonly IndivRow[];
+    ifChanged?: boolean;
+    lastModified?: string;
+    contentLength?: number | null;
+    head?: ReadonlyMap<string, FixtureHeadAnswer>;
+    categoryFiles?: CategoryFiles;
+  },
+) {
+  const run = await fixtureRun(bucket, {
+    indiv: new Map([
+      [
+        opts.url,
+        {
+          text: indivText(opts.rows),
+          lastModified: opts.lastModified ?? LAST_MODIFIED,
+          ...(opts.contentLength === undefined ? {} : { contentLength: opts.contentLength }),
+        },
+      ],
+    ]),
+    ...(opts.head === undefined ? {} : { head: opts.head }),
+  });
+  const report = await runBulkPass(run.ctx, {
+    cycle: opts.cycle,
+    ifChanged: opts.ifChanged ?? true,
+    dryRun: false,
+    files: opts.categoryFiles ?? files,
+  });
+  return { report, requests: run.requests };
+}
+
+describe('closed-cycle FEC change detection in runBulkPass', () => {
+  it('skips streaming a closed cycle when Last-Modified restamps but insert and delete zips are <= 192 bytes', async () => {
+    const bucket = createMemoryBucket();
+    const initial = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: false,
+    });
+    expect(initial.report.changed).toBe(true);
+
+    const skipped = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 200, contentLength: 128 }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 192 }],
+      ]),
+    });
+    expect(skipped.report.changed).toBe(false);
+    expect(skipped.requests).toEqual([
+      `HEAD ${INDIV_URL_2024}`,
+      `HEAD ${INDIV_24_INSERT}`,
+      `HEAD ${INDIV_24_DELETE}`,
+    ]);
+  });
+
+  it('skips a closed cycle when stored content_length was not recorded yet and both change zips are <= 192 bytes', async () => {
+    const bucket = createMemoryBucket();
+    await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: false,
+    });
+    const cursor = await readCategoryCursor(bucket);
+    const held = cursor.indiv['2024'];
+    if (held === undefined) throw new Error('expected 2024 cursor');
+    await writeCategoryCursor(bucket, {
+      ...cursor,
+      indiv: {
+        ...cursor.indiv,
+        '2024': { ...held, content_length: null },
+      },
+    });
+
+    const skipped = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 200, contentLength: 160 }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 160 }],
+      ]),
+    });
+    expect(skipped.report.changed).toBe(false);
+    expect(skipped.requests).toEqual([
+      `HEAD ${INDIV_URL_2024}`,
+      `HEAD ${INDIV_24_INSERT}`,
+      `HEAD ${INDIV_24_DELETE}`,
+    ]);
+  });
+
+  it('streams a closed cycle when either insert or delete change zip exceeds 192 bytes', async () => {
+    const bucket = createMemoryBucket();
+    await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: false,
+    });
+
+    const onInsert = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 200, contentLength: 193 }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 128 }],
+      ]),
+    });
+    expect(onInsert.report.changed).toBe(true);
+    expect(onInsert.requests).toEqual([
+      `HEAD ${INDIV_URL_2024}`,
+      `HEAD ${INDIV_24_INSERT}`,
+      `HEAD ${INDIV_24_DELETE}`,
+      `GET ${INDIV_URL_2024}`,
+    ]);
+
+    const onDelete = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: 'Wed, 16 Dec 2026 06:00:00 GMT',
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 200, contentLength: 128 }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 512 }],
+      ]),
+    });
+    expect(onDelete.report.changed).toBe(true);
+    expect(onDelete.requests).toEqual([
+      `HEAD ${INDIV_URL_2024}`,
+      `HEAD ${INDIV_24_INSERT}`,
+      `HEAD ${INDIV_24_DELETE}`,
+      `GET ${INDIV_URL_2024}`,
+    ]);
+  });
+
+  it('uses Content-Length comparison when change zips return 404 (e.g. 2022)', async () => {
+    const bucket = createMemoryBucket();
+    await runCycle(bucket, {
+      cycle: 2022,
+      url: INDIV_URL_2022,
+      rows: [row(1)],
+      ifChanged: false,
+      contentLength: 500_000,
+    });
+
+    // Change files return 404, indiv22.zip Content-Length unchanged -> skip.
+    const unchanged = await runCycle(bucket, {
+      cycle: 2022,
+      url: INDIV_URL_2022,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      contentLength: 500_000,
+    });
+    expect(unchanged.report.changed).toBe(false);
+    expect(unchanged.requests).toEqual([
+      `HEAD ${INDIV_URL_2022}`,
+      `HEAD ${INDIV_22_INSERT}`,
+      `HEAD ${INDIV_22_DELETE}`,
+    ]);
+
+    // indiv22.zip Content-Length grew -> stream full archive.
+    const grown = await runCycle(bucket, {
+      cycle: 2022,
+      url: INDIV_URL_2022,
+      rows: [row(1), row(2)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      contentLength: 505_000,
+    });
+    expect(grown.report.changed).toBe(true);
+    expect(grown.requests).toEqual([`HEAD ${INDIV_URL_2022}`, `GET ${INDIV_URL_2022}`]);
+  });
+
+  it('forces a full re-read on rule/category version change even when change zips are empty', async () => {
+    const bucket = createMemoryBucket();
+    await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: false,
+    });
+
+    const updatedFiles: CategoryFiles = {
+      ...files,
+      rules: {
+        ...files.rules,
+        uninformative: [...files.rules.uninformative, 'FIXTURE EXTRA TOKEN'],
+      },
+    };
+    const rerun = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 200, contentLength: 128 }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 128 }],
+      ]),
+      categoryFiles: updatedFiles,
+    });
+    expect(rerun.report.changed).toBe(true);
+    expect(rerun.requests).toEqual([`HEAD ${INDIV_URL_2024}`, `GET ${INDIV_URL_2024}`]);
+    expect((await readCategoryCursor(bucket)).indiv['2024']?.rule_version).toBe(
+      categoryRuleVersion(updatedFiles),
+    );
+  });
+
+  it('falls back to streaming on a HEAD error for change zips', async () => {
+    const bucket = createMemoryBucket();
+    await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: false,
+    });
+
+    const fallback = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 503, reason: 'http_status' }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 128 }],
+      ]),
+    });
+    expect(fallback.report.changed).toBe(true);
+    expect(fallback.requests).toEqual([
+      `HEAD ${INDIV_URL_2024}`,
+      `HEAD ${INDIV_24_INSERT}`,
+      `HEAD ${INDIV_24_DELETE}`,
+      `GET ${INDIV_URL_2024}`,
+    ]);
+  });
+
+  it('uses normal Last-Modified behavior on the current (open) cycle without checking change zips', async () => {
+    const bucket = createMemoryBucket();
+    await runCycle(bucket, {
+      cycle: 2026,
+      url: INDIV_URL_2026,
+      rows: [row(1)],
+      ifChanged: false,
+    });
+
+    const rerun = await runCycle(bucket, {
+      cycle: 2026,
+      url: INDIV_URL_2026,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+    });
+    expect(rerun.report.changed).toBe(true);
+    expect(rerun.requests).toEqual([`HEAD ${INDIV_URL_2026}`, `GET ${INDIV_URL_2026}`]);
   });
 });

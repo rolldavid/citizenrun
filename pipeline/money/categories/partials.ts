@@ -349,6 +349,10 @@ const IndivEditionSchema = z.strictObject({
   streamed_at: IsoInstantSchema,
   /** The file numbers the edition's rows carry, sorted. */
   file_numbers: z.array(FileNumSchema).max(2_000_000),
+  /** The `Content-Length` of `indiv<yy>.zip` in bytes when streamed, if known. */
+  content_length: z.int().min(0).nullable().optional(),
+  /** Deterministic fingerprint of the category scheme, rules and employers used for this pass. */
+  rule_version: z.string().min(1).max(64).optional(),
 });
 export type IndivEdition = z.infer<typeof IndivEditionSchema>;
 

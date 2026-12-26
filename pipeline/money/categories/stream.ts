@@ -5,11 +5,18 @@
 // contributors are added up in memory. The per-committee partials and the cursor's edition are
 // written at the end. With `--if-changed` one HEAD request decides whether the FEC rebuilt the file
 // since the edition the partials hold. Logs and reports carry counts only.
+import { createHash } from 'node:crypto';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { indivSource, indivUrl, streamIndiv } from '../../sources/fec/indiv-stream.ts';
+import {
+  checkClosedCycleIndivUnchanged,
+  indivSource,
+  indivUrl,
+  streamIndiv,
+} from '../../sources/fec/indiv-stream.ts';
 import type { IndivLine } from '../../sources/fec/indiv-stream.ts';
+import { cycleOfDate, isClosedCycle } from '../period.ts';
 import { openClassifier } from './classify.ts';
 import type { ClassifierPassReport, OpenClassifierOptions } from './classify.ts';
 import { FederalGiftFiguresAccumulator } from './gift-figures.ts';
@@ -101,15 +108,52 @@ export function editionOf(lastModified: string | null): string | null {
   return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
 }
 
+/** Deterministic key-sorted JSON serialization for rule-version hashing. */
+function stableJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableJson(item)).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(',')}}`;
+}
+
 /**
- * Checks the `Last-Modified` header of the cycle's `indiv` file. A 404 on a future cycle not yet
- * published by the FEC (`cycle > currentYear`) returns `not_published` instead of throwing.
+ * Deterministic fingerprint of the category scheme, rules and employers that drive the bulk
+ * individual classifier. Any change invalidates closed-cycle skip and forces a full re-read.
+ */
+export function categoryRuleVersion(files: CategoryFiles): string {
+  return createHash('sha256')
+    .update(
+      stableJson({
+        scheme: files.scheme,
+        rules: files.rules,
+        employers: files.employers,
+      }),
+    )
+    .digest('hex')
+    .slice(0, 16);
+}
+
+/**
+ * Checks the `Last-Modified` and `Content-Length` headers of the cycle's `indiv` file. A 404 on a
+ * future cycle not yet published by the FEC (`cycle > currentYear`) returns `not_published` instead
+ * of throwing.
  */
 async function indivHead(
   ctx: RunContext,
   cycle: number,
 ): Promise<
-  { readonly kind: 'ok'; readonly lastModified: string | null } | { readonly kind: 'not_published' }
+  | {
+      readonly kind: 'ok';
+      readonly lastModified: string | null;
+      readonly contentLength: number | null;
+    }
+  | { readonly kind: 'not_published' }
 > {
   const source = await indivSource();
   const head = await ctx.fetcher.fetch({
@@ -126,7 +170,11 @@ async function indivHead(
       head.kind === 'disallowed' || head.kind === 'error' ? head.reason : head.kind,
     );
   }
-  return { kind: 'ok', lastModified: head.lastModified };
+  return {
+    kind: 'ok',
+    lastModified: head.lastModified,
+    contentLength: head.contentLength ?? null,
+  };
 }
 
 /** The `Last-Modified` of the cycle's `indiv` file, by one HEAD request through the fetcher. */
@@ -285,21 +333,55 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     };
   }
   const lastModified = head.lastModified;
-  if (opts.ifChanged && held !== undefined && lastModified === held.last_modified) {
-    ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
-    return {
-      cycle,
-      changed: false,
-      edition: held.edition,
-      dryRun: opts.dryRun,
-      counts: null,
-      committees: 0,
-      files: 0,
-      classifier: null,
-    };
+  const files = opts.files ?? (await loadCategoryFiles());
+  const ruleVersion = categoryRuleVersion(files);
+  const currentCycle = cycleOfDate(ctx.today);
+  if (opts.ifChanged && held !== undefined) {
+    const ruleMatches = held.rule_version === ruleVersion;
+    if (lastModified === held.last_modified && ruleMatches) {
+      ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
+      return {
+        cycle,
+        changed: false,
+        edition: held.edition,
+        dryRun: opts.dryRun,
+        counts: null,
+        committees: 0,
+        files: 0,
+        classifier: null,
+      };
+    }
+    if (isClosedCycle(cycle, currentCycle)) {
+      const hasPartials = (await listPartialCommittees(ctx.bucket, cycle)).length > 0;
+      const check = await checkClosedCycleIndivUnchanged(ctx, {
+        cycle,
+        currentCycle,
+        hasPriorOutput: hasPartials,
+        storedContentLength: held.content_length ?? null,
+        storedRuleVersion: held.rule_version ?? null,
+        currentRuleVersion: ruleVersion,
+        indivHead: { lastModified, contentLength: head.contentLength },
+      });
+      if (check.unchanged) {
+        ctx.log.info('categories.bulk_unchanged', {
+          cycle,
+          edition: held.edition,
+          reason: check.reason,
+        });
+        return {
+          cycle,
+          changed: false,
+          edition: held.edition,
+          dryRun: opts.dryRun,
+          counts: null,
+          committees: 0,
+          files: 0,
+          classifier: null,
+        };
+      }
+    }
   }
   const edition = editionOf(lastModified) ?? ctx.today;
-  const files = opts.files ?? (await loadCategoryFiles());
   const classifier = await openClassifier(
     ctx,
     { id: `bulk-${String(cycle)}-${edition}` },
@@ -310,7 +392,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     opts.supersededFiles === undefined ? {} : { supersededFiles: opts.supersededFiles },
   );
   const fold = new BulkFold(files, cells, classifier, gifts, opts.campaignKeyOf);
-  await streamIndiv(ctx, cycle, {
+  const streamed = await streamIndiv(ctx, cycle, {
     superPacIds: new Set(),
     listedOrRuleMIds: new Set(),
     onIndividual: (line) => {
@@ -348,6 +430,8 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
           edition,
           streamed_at: ctx.now.toISOString(),
           file_numbers: [...covered].sort((a, b) => a - b),
+          content_length: head.contentLength ?? streamed.contentLength ?? null,
+          rule_version: ruleVersion,
         },
       },
     });

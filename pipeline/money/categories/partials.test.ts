@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  CATEGORY_CURSOR_KEY,
+  CategoryCursorSchema,
   PassCells,
   categoryPartialsKey,
   listPartialCommittees,
   mergePartials,
+  readCategoryCursor,
   readPartials,
   supersededFiles,
   writePartials,
@@ -195,5 +198,42 @@ describe('PassCells and the stored partials', () => {
     expect(categoryPartialsKey(2026, CMTE)).toBe(
       'funding-private/categories/partials/2026/C99999001.ndjson.gz',
     );
+  });
+
+  it('CategoryCursorSchema accepts both legacy cursors and cursors with content_length and rule_version', async () => {
+    const bucket = createMemoryBucket();
+    const legacy = {
+      version: 1 as const,
+      rss: { last_file_number: null, read_at: null },
+      pending: [],
+      indiv: {
+        '2024': {
+          last_modified: 'Mon, 14 Dec 2026 06:00:00 GMT',
+          edition: '2026-12-14',
+          streamed_at: '2026-12-15T13:07:00.000Z',
+          file_numbers: [1001],
+        },
+      },
+    };
+    await bucket.putJson(CATEGORY_CURSOR_KEY, legacy, CategoryCursorSchema);
+    expect(await readCategoryCursor(bucket)).toEqual(legacy);
+
+    const upgraded = {
+      ...legacy,
+      indiv: {
+        '2024': {
+          ...legacy.indiv['2024'],
+          content_length: 2_500_000_000,
+          rule_version: '0123456789abcdef',
+        },
+        '2022': {
+          ...legacy.indiv['2024'],
+          content_length: null,
+          rule_version: '0123456789abcdef',
+        },
+      },
+    };
+    await bucket.putJson(CATEGORY_CURSOR_KEY, upgraded, CategoryCursorSchema);
+    expect(await readCategoryCursor(bucket)).toEqual(upgraded);
   });
 });

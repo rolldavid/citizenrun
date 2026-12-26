@@ -4712,6 +4712,23 @@ describe('the money workflow', () => {
       });
     }
   });
+
+  it('the daily categories job runs on its cron with a 240-minute timeout safety net', () => {
+    const CATEGORIES_DAILY = '07 13 * * *';
+    expect(money.on.schedule.map((entry) => entry.cron)).toContain(CATEGORIES_DAILY);
+    const categories = money.jobs.categories;
+    if (categories === undefined) throw new Error('no categories job');
+    expect(categories['timeout-minutes']).toBe(240);
+    const daily = { schedule: CATEGORIES_DAILY, name: 'schedule', command: '' };
+    expect(holds(categories.if, daily)).toBe(true);
+    expect(holds(categories.if, { ...daily, schedule: LOBBYING_DAILY })).toBe(false);
+    expect(holds(categories.if, { schedule: '', name: 'workflow_dispatch', command: '' })).toBe(
+      false,
+    );
+    const commands = runs(money as unknown as Workflow, 'categories');
+    expect(commands).toContain('pnpm run pipeline money-categories --increments');
+    expect(commands).toContain('pnpm run pipeline money-categories --bulk --if-changed');
+  });
 });
 
 /**
