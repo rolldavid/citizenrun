@@ -81,10 +81,61 @@
 
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Councilor Position 2","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|city-council|all"},
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Mayor","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|mayor|all"},
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"}
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"},
+
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Superintendent of Schools","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|school-superintendent|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"3rd District Supervisor","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-commission|3"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Judge of the Superior Court, Office No. 3","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|trial-judge|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Assessor","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-assessor|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Auditor-Controller","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Treasurer-Tax Collector","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-treasurer|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Tax Collector","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Clerk-Recorder","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-clerk|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Recorder","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Sheriff","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|sheriff|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Coroner","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Public Administrator","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"District Attorney","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|district-attorney|all"},
+
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Superintendent of Schools","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|school-superintendent|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"3rd District Supervisor","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-commission|3"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Judge of the Superior Court, Office No. 5","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|trial-judge|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Assessor","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-assessor|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Auditor-Controller","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Treasurer-Tax Collector","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-treasurer|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Tax Collector","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Clerk","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-clerk|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Recorder","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Sheriff-Coroner","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|sheriff|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Coroner","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Public Administrator","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"District Attorney","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|district-attorney|all"},
+
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Superintendent of Schools","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|school-superintendent|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Supervisor, District 3","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-commission|3"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"3rd District Supervisor","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-commission|3"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Judge of the Superior Court, Office 1","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|trial-judge|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Assessor-Recorder-County Clerk","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-assessor|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Auditor-Controller","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Treasurer-Tax Collector","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-treasurer|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Tax Collector","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Clerk","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-clerk|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Recorder","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Sheriff-Coroner","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|sheriff|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Coroner","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Public Administrator","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"District Attorney","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|district-attorney|all"}
   ],
   "unplaced": [
-    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"}
+    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Treasurer","district_text":null,"jurisdiction_text":"Sacramento County"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"TREASURER","district_text":null,"jurisdiction_text":"Sacramento County"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Controller","district_text":null,"jurisdiction_text":"Sacramento County"},
+    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Attorney General","district_text":null,"jurisdiction_text":"Sacramento County"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"TREASURER","district_text":null,"jurisdiction_text":"Alameda County"},
+    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"State Superintendent of Public Instruction","district_text":null,"jurisdiction_text":"Alameda County"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"TREASURER","district_text":null,"jurisdiction_text":"Marin County"},
+    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Soil Conservation District Supervisor, District 2","district_text":null,"jurisdiction_text":"Marin County"}
   ],
   "units": [
     {"key":"census:940001","kind":"city","name":"Asheville city","county_geoids":["37021"],"active":true},
@@ -133,6 +184,8 @@
     {"key":"census:940100","kind":"school_district","name":"Baldwin County School District","county_geoids":["01003"],"active":true},
 
     {"key":"census:940110","kind":"city","name":"Las Cruces city","county_geoids":["35013"],"active":true},
-    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true}
+    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true},
+
+    {"key":"census:940120","kind":"county","name":"Marin County","county_geoids":["06041"],"active":true}
   ]
 }

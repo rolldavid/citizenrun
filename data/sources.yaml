@@ -6612,6 +6612,40 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ca-county-files
+  kind: crawl_host
+  name: 'California county certified primary and general election files (2026)'
+  publisher: 'California county registrars of voters and county clerks'
+  url: https://www.stanvote.gov/pdf/past-results/06-02-2026-sov.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official certified June 2, 2026 primary and November 3, 2026 general runoff election files published by California county registrars and clerks (direct county sites and county copies in openelections-sources-ca, keeping each county as publisher). Rejects any unofficial or preliminary report and applies California Elections Code section 8140 majority rules and San Diego County Charter section 401.3.'
+  licence_spdx: null
+  attribution: 'California county registrars of voters and county clerks'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  hosts:
+    [
+      votemadera.com,
+      votescount.santacruzcountyca.gov,
+      www.alpinecountyca.gov,
+      www.buttevotes.ca.gov,
+      www.contracostavote.gov,
+      www.countyofcolusaca.gov,
+      www.countyofmodoc.gov,
+      www.monocounty.ca.gov,
+      www.stanvote.gov,
+      www.tehama.gov,
+    ]
+  results_host: true
+  fetch_class: adapter
+  notes: 'URL pattern: per California county certified June 2 and November 3, 2026 election results file on county websites and pinned county archive copies in openelections-sources-ca (keeping the county as publisher). Covers 55 of 58 counties for June (skipping Del Norte, Lassen, and Plumas until published, and excluding San Diego June winners under Charter section 401.3) plus all 58 counties for November runoffs. Rejects unofficial/preliminary files such as Orange and Sierra June cumulative drafts. Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Certified California county primary and general election files', every_days: 365 }
+
 - id: dc-boe-certified-results
   kind: adapter
   name: District of Columbia certified election results
@@ -61940,11 +61974,20 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: US
+  hosts:
+    [
+      pastresults.contracostavote.gov,
+      electionstats.sjgov.org,
+      electionstats.elections.yolocounty.gov,
+      pastelections.marincounty.gov,
+      humboldtca.elstats.civera.com,
+    ]
+  results_host: true
   fetch_class: adapter
-  notes: 'URL pattern: per public ElectionStats archive host. Supports v2 CSV downloads and v1 HTML search pages while rejecting staging hosts and non-candidate summary rows.'
+  notes: 'URL pattern: per public ElectionStats archive host (Contra Costa, San Joaquin, Yolo, Marin, and Humboldt counties in CA). Supports v2 CSV downloads and v1 HTML search pages while rejecting staging hosts and non-candidate summary rows. Respects a 1 request/day per-host rate limit because Contra Costa and Marin answer HTTP 429 on second downloads. Election-night reading: none is allowed.'
   cadence: on_publication
-  publication: { name: 'Certified ElectionStats archive update', every_days: 730 }
-  schedule: { none: 'Shared ElectionStats/Civera reader invoked by archive adapters.' }
+  publication: { name: 'Certified ElectionStats archive update', every_days: 365 }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: smartresults
   kind: crawl_host

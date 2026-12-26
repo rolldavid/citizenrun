@@ -23,7 +23,8 @@ import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { electionWindow } from '../../stages/shared/contests.ts';
 import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
-import { resolveResultContest } from './contest.ts';
+import { CA_NONPARTISAN_COUNTY_OFFICE_TYPES } from './ca-county.ts';
+import { resolveResultContests } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
@@ -227,8 +228,7 @@ function historyRows(input: {
       counts.unmapped += expanded.refused;
     }
     for (const tally of expanded.tallies) {
-      counts.contests += 1;
-      const contest = resolveResultContest(
+      const contests = resolveResultContests(
         state,
         tally,
         date,
@@ -237,12 +237,16 @@ function historyRows(input: {
         source,
         input.inventory,
       );
-      if (contest === null) {
+      if (contests.length === 0) {
+        counts.contests += 1;
         counts.unmapped += 1;
         continue;
       }
-      resolved.push({ stored, tally, contest });
-      noteOffice(seen, offices.get(contest.officeSlug), state);
+      for (const contest of contests) {
+        counts.contests += 1;
+        resolved.push({ stored, tally, contest });
+        noteOffice(seen, offices.get(contest.officeSlug), state);
+      }
     }
   }
   const top = concurrentTopOffice(seen);
@@ -273,6 +277,13 @@ function historyRows(input: {
       counts.unmapped += 1;
       continue;
     }
+    const requireMajority =
+      state === 'CA' &&
+      contest.kind === 'primary' &&
+      contest.party === null &&
+      office !== undefined &&
+      office.jurisdictionKey !== 'state:CA' &&
+      CA_NONPARTISAN_COUNTY_OFFICE_TYPES.has(office.officeTypeId);
     const built = tallyToResult({
       tally,
       officeSlug: contest.officeSlug,
@@ -287,6 +298,7 @@ function historyRows(input: {
         input.certified(contest.electionKey, stored),
       sourceUrl: stored.url,
       checkedAt: input.ctx.now.toISOString(),
+      requireMajority,
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
