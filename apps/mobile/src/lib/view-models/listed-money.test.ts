@@ -75,19 +75,32 @@ describe('the track record of a listed person', () => {
     const { votes, funding } = TRACK_KNOWN;
     const none = NOT_KNOWN_TRACK_RECORD;
     expect(knownTrackRecordOf({ trackRecord: none })).toBeNull();
-    expect(trackRecordGaps({ trackRecord: none })).toEqual({ votes: true, money: true });
+    expect(trackRecordGaps({ trackRecord: none })).toEqual({
+      votes: true,
+      incomplete: false,
+      money: true,
+    });
     expect(knownTrackRecordOf({ trackRecord: { votes, funding: none.funding } })).toEqual({
       votes,
       funding: null,
     });
     expect(trackRecordGaps({ trackRecord: { votes, funding: none.funding } })).toEqual({
       votes: false,
+      incomplete: false,
       money: true,
     });
-    expect(trackRecordGaps({ trackRecord: TRACK_KNOWN })).toEqual({ votes: false, money: false });
+    expect(trackRecordGaps({ trackRecord: TRACK_KNOWN })).toEqual({
+      votes: false,
+      incomplete: false,
+      money: false,
+    });
     // A half that is off, or was not sent, is not missing.
-    expect(trackRecordGaps({ trackRecord: { funding } })).toEqual({ votes: false, money: false });
-    expect(trackRecordGaps({})).toEqual({ votes: false, money: false });
+    expect(trackRecordGaps({ trackRecord: { funding } })).toEqual({
+      votes: false,
+      incomplete: false,
+      money: false,
+    });
+    expect(trackRecordGaps({})).toEqual({ votes: false, incomplete: false, money: false });
   });
 
   it('a body with its votes counted leads one without, and no count at all is not known', () => {
@@ -99,6 +112,18 @@ describe('the track record of a listed person', () => {
     });
     expect(knownTrackRecordOf(of([uncounted, first]))?.votes?.bodies).toEqual([first, uncounted]);
     expect(knownTrackRecordOf(of([uncounted]))).toBeNull();
-    expect(trackRecordGaps(of([uncounted]))).toEqual({ votes: true, money: false });
+    expect(trackRecordGaps(of([uncounted]))).toEqual({
+      votes: true,
+      incomplete: false,
+      money: false,
+    });
+    // Some of the votes are on file: they are not complete, which is another thing.
+    const partly = { ...uncounted, incomplete: true };
+    expect(trackRecordGaps(of([partly]))).toEqual({ votes: false, incomplete: true, money: false });
+    expect(trackRecordGaps(of([partly, first]))).toEqual({
+      votes: false,
+      incomplete: false,
+      money: false,
+    });
   });
 });

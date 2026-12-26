@@ -1209,6 +1209,7 @@ describe('buildOfficeDetail track record', () => {
             relation: 'prior_office',
             years: { from: 2019, to: 2022 },
             votesCast: 812,
+            incomplete: false,
           },
         ],
       },

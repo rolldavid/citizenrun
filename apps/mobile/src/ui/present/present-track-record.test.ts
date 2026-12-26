@@ -8,6 +8,7 @@ import {
   TRACK_NOT_KNOWN,
   TRACK_ODD_YEAR,
   TRACK_STATE,
+  VOTES_NOW,
 } from '@/lib/view-models/__fixtures__/track-record';
 
 import { presentTrackRecord } from './present-track-record';
@@ -63,11 +64,20 @@ describe('a track record', () => {
       votes: { figure: null, lines: [] },
       money: { label: 'Campaign money', figure: null, lines: [] },
     });
-    // A body whose count is not complete is named without a number.
-    expect(present(TRACK_STATE)?.votes).toMatchObject({
+    expect(present(TRACK_NOT_KNOWN)?.votes).not.toHaveProperty('missing');
+  });
+
+  it('votes on file in part are not complete, on the lead and on another body', () => {
+    expect(present(TRACK_STATE)?.votes).toEqual({
+      label: 'Recorded votes',
       figure: null,
+      missing: 'not complete',
       lines: ['Earlier office: Fixture House of Representatives, 2015 to 2018'],
     });
+    const bodies = [...VOTES_NOW.bodies, ...TRACK_STATE.votes.bodies];
+    expect(present({ votes: { bodies }, funding: null })?.votes?.lines[1]).toBe(
+      'Earlier office: Fixture House of Representatives, 2015 to 2018 · not complete',
+    );
   });
 
   it('a half that is switched off for everyone is not drawn, nor a record with neither', () => {

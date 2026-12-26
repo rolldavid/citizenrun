@@ -9,9 +9,32 @@ export type HolderFigures = MaybeTrackRecord & { readonly cashOnHandCents?: numb
 /**
  * The one line under the holders that says whose votes and money are not known (INV-76): of how many
  * where some of them are, plainly where nobody's are, and null where nothing is missing. A half that
- * is shown for no one is not missing, nor is the money of a holder whose campaign cash is printed.
+ * is not shown is not missing, nor is the money of a holder whose campaign cash is printed. Votes
+ * that are on file in part are not complete, which is said after it. Of an office whose government
+ * `ended` nothing more is looked for, so nothing is said (D-1111).
  */
-export function presentHolderGaps(holders: readonly HolderFigures[], t: TFunction): string | null {
+export function presentHolderGaps(
+  holders: readonly HolderFigures[],
+  ended: boolean,
+  t: TFunction,
+): string | null {
+  if (ended) {
+    return null;
+  }
+  const count = holders.filter((holder) => trackRecordGaps(holder).incomplete).length;
+  const notComplete =
+    count === 0
+      ? null
+      : count === holders.length
+        ? t('office:holder.votesNotComplete')
+        : t('office:holder.votesNotCompleteOf', { count });
+  const notKnown = notKnownLine(holders, t);
+  return notKnown === null || notComplete === null
+    ? (notKnown ?? notComplete)
+    : t('office:holder.gaps', { notKnown, notComplete });
+}
+
+function notKnownLine(holders: readonly HolderFigures[], t: TFunction): string | null {
   const gaps = holders.map((holder) => {
     const { votes, money } = trackRecordGaps(holder);
     return { votes, money: money && (holder.cashOnHandCents ?? null) === null };

@@ -11,4 +11,5 @@ export interface TrackRecordBody {
   years: TrackRecordBodyYears;
   /** @nullable */
   votesCast: number | null;
+  incomplete: boolean;
 }

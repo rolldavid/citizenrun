@@ -521,6 +521,8 @@ export type DisputedPeriodRow = {
   cycle: number;
   /** True when it is a link outside spending is found through: a candidate's or a state filer's. */
   outside: boolean;
+  /** True when one of the links is under a hold; false when each is only withdrawn or replaced. */
+  held: boolean;
 };
 
 /**
@@ -538,7 +540,10 @@ export async function disputedMoneyPeriods(
   // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target
   return db.execute<DisputedPeriodRow>(
     sql`select l.person_id as "personId", l.scope, l.cycle,
-               bool_or(l.filer_kind <> 'fec_committee') as outside
+               bool_or(l.filer_kind <> 'fec_committee') as outside,
+               bool_or(exists (select 1 from record_holds h
+                               where h.status = 'active' and h.target_type = 'finance_link'
+                                 and h.target_key = l.source_key)) as held
         from finance_filer_links l
         where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
           and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])

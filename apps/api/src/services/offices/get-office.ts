@@ -24,7 +24,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
-import { recordSectionsOf } from '../records/section-gate.ts';
+import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
 import {
   civicReadContextOf,
@@ -576,8 +576,8 @@ export async function loadOfficeDetail(
         rosterOnly: person.rosterOnly,
       }));
       const personIds = [...new Set(listed.map((person) => person.personId))];
-      const sections = await recordSectionsOf(db, context, personIds);
-      return { context, listed, personIds, sections };
+      const standings = await recordStandingsOf(db, context, personIds);
+      return { context, listed, personIds, standings, sections: standings.sections };
     },
   );
   // Every person listed gets positions on the viewer's issues, in one batch (D-949 item 4).
@@ -624,8 +624,8 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, personIds, sections }) =>
       officeRecordPointers(db, context, { personIds, viewerId, sections }),
     ),
-    listedRead.then(({ context, listed, sections }) =>
-      loadTrackRecords(db, context, { people: listed, sections }),
+    listedRead.then(({ context, listed, standings }) =>
+      loadTrackRecords(db, context, { people: listed, standings }),
     ),
     // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
     recordCtx.then((context) =>

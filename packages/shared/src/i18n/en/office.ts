@@ -123,6 +123,11 @@ export const office = {
     votesNotKnown: 'Recorded votes not known yet',
     votesNotKnownOf_one: 'Recorded votes of {{count}} holder not known yet',
     votesNotKnownOf_other: 'Recorded votes of {{count}} holders not known yet',
+    // Some of the votes are on file, not all of them.
+    votesNotComplete: 'Recorded votes not complete',
+    votesNotCompleteOf_one: 'Recorded votes of {{count}} holder not complete',
+    votesNotCompleteOf_other: 'Recorded votes of {{count}} holders not complete',
+    gaps: '{{notKnown}} · {{notComplete}}',
     moneyNotKnown: 'Campaign money not known yet',
     moneyNotKnownOf_one: 'Campaign money of {{count}} holder not known yet',
     moneyNotKnownOf_other: 'Campaign money of {{count}} holders not known yet',

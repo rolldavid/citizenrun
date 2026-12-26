@@ -66,12 +66,23 @@ export function knownTrackRecordOf(row: MaybeTrackRecord): TrackRecordHalves | n
   return votes === null && funding === null ? null : { votes, funding };
 }
 
-/** Which halves of a person's track record are shown to everyone and not known of this person. */
-export function trackRecordGaps(row: MaybeTrackRecord): { votes: boolean; money: boolean } {
+/**
+ * Which halves of a person's track record are missing: not known, or for the votes `incomplete`,
+ * where some of them are on file and there is no count to give.
+ */
+export function trackRecordGaps(row: MaybeTrackRecord): {
+  votes: boolean;
+  incomplete: boolean;
+  money: boolean;
+} {
   const halves = trackRecordOf(row);
   const known = knownTrackRecordOf(row);
+  const votes = halves?.votes ?? null;
+  const uncounted = votes !== null && (known?.votes ?? null) === null;
+  const incomplete = uncounted && votes.bodies.some((body) => body.incomplete);
   return {
-    votes: halves !== null && halves.votes !== null && (known?.votes ?? null) === null,
+    votes: uncounted && !incomplete,
+    incomplete,
     money: halves !== null && halves.funding !== null && (known?.funding ?? null) === null,
   };
 }

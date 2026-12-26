@@ -488,13 +488,16 @@ export const TrackRecordBodySchema = z
     years: z.object({ from: z.number().int(), to: z.number().int() }),
     /** Every recorded vote cast, not only those counted under the rules; null when the member's vote data is not complete. */
     votesCast: nullableInt,
+    /** True where some of the votes are on file and not all, so `votesCast` is null. */
+    incomplete: z.boolean(),
   })
   .meta({ id: 'TrackRecordBody' });
 
 /**
- * A person's track record, the same shape for every person listed and never null (INV-76). `off` is
- * the app-wide switch, so every person of a list has it or none does; whatever else is missing is
- * `not_known`. The bodies: the current one first, then earlier offices, newest first.
+ * A person's track record, the same shape for every person listed and never null (INV-76). `off`
+ * says nothing of the person: the app-wide switch is off, votes or money are on file and not shown,
+ * or the person's every office casts no recorded votes. What nothing is on file for is `not_known`.
+ * The bodies: the current one first, then earlier offices, newest first.
  */
 export const TrackRecordSchema = z
   .object({
@@ -507,7 +510,7 @@ export const TrackRecordSchema = z
         path: ['bodies'],
         message: 'Known votes name a body, and no other status does.',
       }),
-    /** The campaign money of the newest period reported on; `off` is the app-wide switch here too. */
+    /** The campaign money of the newest period reported on; `off` by the same rule. */
     funding: TrackRecordFundingSchema,
   })
   .meta({ id: 'TrackRecord' });

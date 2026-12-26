@@ -59,6 +59,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const sources = presentHolderSources(holders, t, ctx, page.openProof);
   const gaps = presentHolderGaps(
     data.officeholders.map(({ holder }) => holder),
+    ended,
     t,
   );
   const incoming = presentIncoming(data.office, t, ctx, page);

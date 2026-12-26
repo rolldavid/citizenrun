@@ -20783,6 +20783,9 @@
               "integer",
               "null"
             ]
+          },
+          "incomplete": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -20790,7 +20793,8 @@
           "name",
           "relation",
           "years",
-          "votesCast"
+          "votesCast",
+          "incomplete"
         ]
       },
       "TrackRecordFunding": {

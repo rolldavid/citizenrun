@@ -32,7 +32,7 @@ import {
   partyLabelInOffice,
 } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
-import { recordSectionsOf } from '../records/section-gate.ts';
+import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
@@ -458,10 +458,10 @@ export async function loadPersonDetail(
     return null;
   }
   // The record context and the person's sections are read once for the request.
-  const recordRead = resolveRecordContext(deps, now).then(async (context) => ({
-    context,
-    sections: await recordSectionsOf(db, context, [summary.id]),
-  }));
+  const recordRead = resolveRecordContext(deps, now).then(async (context) => {
+    const standings = await recordStandingsOf(db, context, [summary.id]);
+    return { context, standings, sections: standings.sections };
+  });
   const [detail, seats, candidacies, links, record, trackRecords, funding, positions] =
     await Promise.all([
       readDetail(db, summary.id),
@@ -471,10 +471,10 @@ export async function loadPersonDetail(
       recordRead.then(({ context, sections }) =>
         personRecordKey(db, context, summary.id, sections),
       ),
-      recordRead.then(({ context, sections }) =>
+      recordRead.then(({ context, standings }) =>
         loadTrackRecords(db, context, {
           people: [{ personId: summary.id, rosterOnly: false }],
-          sections,
+          standings,
         }),
       ),
       recordRead.then(({ context }) => personFunding(db, context, summary.id)),

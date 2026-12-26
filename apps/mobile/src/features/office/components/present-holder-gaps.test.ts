@@ -2,7 +2,7 @@ import { NOT_KNOWN_TRACK_RECORD, createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { TRACK_KNOWN } from '@/lib/view-models/__fixtures__/track-record';
+import { TRACK_KNOWN, TRACK_STATE } from '@/lib/view-models/__fixtures__/track-record';
 
 import { presentHolderGaps } from './present-holder-gaps';
 import type { HolderFigures } from './present-holder-gaps';
@@ -23,7 +23,10 @@ const OFF: HolderFigures = {
     funding: { status: 'off', period: null },
   },
 };
-const said = (...holders: HolderFigures[]): string | null => presentHolderGaps(holders, t);
+const PARTLY: HolderFigures = {
+  trackRecord: { ...TRACK_STATE, funding: TRACK_KNOWN.funding },
+};
+const said = (...holders: HolderFigures[]): string | null => presentHolderGaps(holders, false, t);
 
 describe('presentHolderGaps', () => {
   it('says once of how many the votes and the money are not known', () => {
@@ -56,6 +59,18 @@ describe('presentHolderGaps', () => {
     expect(said({ ...NONE, cashOnHandCents: null })).toBe(
       'Recorded votes and campaign money not known yet',
     );
+  });
+
+  it('votes on file in part are not complete, never not known', () => {
+    expect(said(PARTLY)).toBe('Recorded votes not complete');
+    expect(said(ALL, PARTLY, PARTLY)).toBe('Recorded votes of 2 holders not complete');
+    expect(said(ALL, MONEY, PARTLY)).toBe(
+      'Recorded votes of 1 holder not known yet · Recorded votes of 1 holder not complete',
+    );
+  });
+
+  it('says nothing of an office whose government ended', () => {
+    expect(presentHolderGaps([NONE, PARTLY], true, t)).toBeNull();
   });
 
   it('says nothing where nothing is missing, or the figures are shown for no one', () => {
