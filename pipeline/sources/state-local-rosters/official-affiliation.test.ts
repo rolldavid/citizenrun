@@ -189,12 +189,83 @@ describe('party of a local official in a serving roster', () => {
       { ...row, quote: row.quote.replace('Cities', 'Counties') },
       { ...row, quote: row.quote.replace('Republican', 'Democrat') },
       { ...row, as_of: '2024-02-20' },
+      { ...row, as_of: '2026-01-04' },
       { ...row, as_of: '2026-12-21' },
       { ...row, office_title: 'Appointed Mayor' },
       { ...row, source_url: manual },
     ]) {
       expect(csv(changed)).toBeNull();
     }
+  });
+
+  it('retains Pennsylvania DCED parties edited in the current cycle past 365 days and rejects prior-cycle rows', () => {
+    const checkDay = '2027-03-01';
+    const checkAt = checkDay + 'T12:00:00.000Z';
+    const csvRow = { ...sample('PA'), as_of: '2026-01-20', read_on: checkDay };
+    // Edited in January 2026 (first Monday of 2026 cycle is 2026-01-05): retained on 2027-03-01 and 2027-12-20.
+    expect(verifiedOfficialParty(csvRow, 'PA', checkDay, checkAt, 7)).toBe('republican');
+    expect(
+      verifiedOfficialParty(
+        { ...csvRow, read_on: '2027-12-20' },
+        'PA',
+        '2027-12-20',
+        '2027-12-20T12:00:00.000Z',
+        7,
+      ),
+    ).toBe('republican');
+    // Boundary: edited on the exact first Monday of the cycle (2026-01-05) passes; day before fails.
+    expect(
+      verifiedOfficialParty({ ...csvRow, as_of: '2026-01-05' }, 'PA', checkDay, checkAt, 7),
+    ).toBe('republican');
+    expect(
+      verifiedOfficialParty({ ...csvRow, as_of: '2026-01-04' }, 'PA', checkDay, checkAt, 7),
+    ).toBeNull();
+    expect(
+      verifiedOfficialParty({ ...csvRow, as_of: '2025-12-31' }, 'PA', checkDay, checkAt, 7),
+    ).toBeNull();
+    // Once the next municipal cycle starts in January 2028, 2026 edits are rejected.
+    expect(
+      verifiedOfficialParty(
+        {
+          ...csvRow,
+          read_on: '2028-01-10',
+          term_end: '2030',
+          quote: csvRow.quote.replace('2028', '2030'),
+        },
+        'PA',
+        '2028-01-10',
+        '2028-01-10T12:00:00.000Z',
+        7,
+      ),
+    ).toBeNull();
+    // Statewide workbook row edited in January 2026 also retains its party past 365 days in 2027.
+    const wbQuote =
+      'ALPHA … 010015 … SAMPLE TWP … Second Class Townships … 20 … Tax Collector … Alex Example … Republican … 2030 … 2026-01-20';
+    const wbRow = directoryHolderOf(
+      directoryRow({
+        directory: PA_DCED_OFFICIALS.key,
+        unit: { name: 'SAMPLE', kind: 'township', state: 'PA', county: 'ALPHA' },
+        officeTitle: 'Tax Collector',
+        holder: holderName('Alex Example'),
+        party: 'Republican',
+        termEnd: '2030',
+        asOf: '2026-01-20',
+        sourceUrl: PA_DCED_OFFICIALS.url,
+        quote: wbQuote,
+        readOn: checkDay,
+      }),
+    );
+    if (!wbRow) throw new Error('expected wbRow');
+    expect(verifiedOfficialParty(wbRow, 'PA', checkDay, checkAt, 7)).toBe('republican');
+    expect(
+      verifiedOfficialParty(
+        { ...wbRow, read_on: '2028-01-10' },
+        'PA',
+        '2028-01-10',
+        '2028-01-10T12:00:00.000Z',
+        7,
+      ),
+    ).toBeNull();
   });
 
   it('passes public-office directory parties through the unified gate and blocks nonpartisan offices', () => {

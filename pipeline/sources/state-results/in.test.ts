@@ -447,4 +447,62 @@ describe('Indiana ENR results parser', () => {
     };
     expect(() => validateInSettings(uncertified2026, '2026-11-03')).toThrow(ResultsFormatError);
   });
+
+  it('qualifies bare Indiana township titles using OFFICE_CATEGORY_NAME so trustee and board stay distinct', () => {
+    const settings = validateInSettings(IN_2024_GENERAL_SETTINGS, '2024-11-05');
+    const trusteeCat: InEnrCategoryDoc = {
+      Root: {
+        StatewideSummary: {
+          Race: {
+            OFFICEID: '3101',
+            OFFICE_TITLE: 'Union Township',
+            NumofSeats: '1',
+            Candidates: {
+              Candidate: { NAME_ON_BALLOT: 'Alex Example', PARTY: 'R', TOTAL: 412 },
+            },
+          },
+        },
+        OfficeCategory: {
+          OFFICECATEGORYID: '1040',
+          OFFICE_CATEGORY_NAME: 'Township Trustee',
+          Regions: {
+            Region: {
+              MAP_JURISDICTION_TYPE: 'Locality',
+              MAP_JURISDICTION_NAME: 'Porter',
+              Races: { Race: { OFFICEID: '3101' } },
+            },
+          },
+        },
+      },
+    };
+    const boardCat: InEnrCategoryDoc = {
+      Root: {
+        StatewideSummary: {
+          Race: {
+            OFFICEID: '3102',
+            OFFICE_TITLE: 'Union Township',
+            NumofSeats: '3',
+            Candidates: {
+              Candidate: { NAME_ON_BALLOT: 'Blair Sample', PARTY: 'R', TOTAL: 390 },
+            },
+          },
+        },
+        OfficeCategory: {
+          OFFICECATEGORYID: '1041',
+          OFFICE_CATEGORY_NAME: 'Township Board',
+          Regions: {
+            Region: {
+              MAP_JURISDICTION_TYPE: 'Locality',
+              MAP_JURISDICTION_NAME: 'Porter',
+              Races: { Race: { OFFICEID: '3102' } },
+            },
+          },
+        },
+      },
+    };
+    const trusteeTallies = parseInCategoryJson(trusteeCat, settings);
+    const boardTallies = parseInCategoryJson(boardCat, settings);
+    expect(trusteeTallies[0]?.contestName).toBe('Union Township Trustee');
+    expect(boardTallies[0]?.contestName).toBe('Union Township Board');
+  });
 });

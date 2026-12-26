@@ -4,25 +4,34 @@
 // fixture city's action-table cases. Fixture names, keys and hosts only; no request is made.
 import { describe, expect, it } from 'vitest';
 import type { LoadedRecordsFiles } from '../lib/data-files.ts';
+import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { runRecordsBuild } from './build.ts';
 import { LOCAL_OUTPUT_MAX_AGE_DAYS, buildLocalBodies } from './build-local.ts';
 import type { LocalBuild } from './build-local.ts';
+import { separateByVoteBasis, voteBasisOf } from './build-rows.ts';
 import { readScopeOutput } from './bundle-rows.ts';
 import { readLabelQueue, writeLabelQueue } from './label-queue.ts';
 import type { LocalOutput } from './local.ts';
-import { localTagJobs } from './local.ts';
+import { LOCAL_STAGE, localTagJobs } from './local.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import { reviewedPriorOffice } from './prior-office.ts';
 import { buildContext } from './build-testing.ts';
 import { buildMinutesBodies } from './build-minutes.ts';
-import { readMinutesOutput } from './minutes.ts';
-import { publishLocalPeople } from './__fixtures__/local/zz-local-stage.ts';
+import { MINUTES_FILES, MINUTES_STAGE, readMinutesOutput } from './minutes.ts';
+import { buildMinutesBodyRows } from './minutes-rows.ts';
+import { RECORDS_INGEST_FILES } from './rows.ts';
+import { publishLocalPeople, person } from './__fixtures__/local/zz-local-stage.ts';
 import {
   MINUTES_BODY,
+  MINUTES_HOST,
   MINUTES_NOW,
   TAG_QUOTE,
+  VOTES_QUOTE,
+  meetingItem,
+  meetingSha,
   minutesAudits,
+  statusRow,
   writeMinutesBodies,
   writeMinutesOutput,
 } from './__fixtures__/minutes-bundle/zz-minutes-bundle.ts';
@@ -245,27 +254,32 @@ describe('buildLocalBodies', () => {
     expect((await build(ctx, root, files)).recallPool).toEqual([]);
   });
 
-  it('only measures with a tag go out', async () => {
+  it('sends topicless local votes with readable titles across the full window without selecting them for labelling', async () => {
     const { root, files } = await cityRoot('pass');
     const { ctx, output } = await cityLocalRun(files);
     const tag = job(output);
+    // Before any tag findings exist, readable-title votes still go out across the body's whole window.
     const untagged = await build(ctx, root, files);
-    expect(untagged.rows.roll_calls).toEqual([]);
-    expect(untagged.rows.member_votes).toEqual([]);
-    expect(untagged.rows.measures).toEqual([]);
+    expect(untagged.rows.roll_calls?.length).toBeGreaterThan(0);
+    expect(untagged.rows.member_votes?.length).toBeGreaterThan(0);
+    expect(untagged.rows.measures?.length).toBeGreaterThan(0);
+    expect(untagged.rows.measure_labels).toEqual([]);
     expect(untagged.rows.record_body_members?.length).toBeGreaterThan(0);
+    // Cost guard: unselected votes stay selected=false and trigger zero extra tag_only label jobs.
+    expect(output.selection.some((row) => !row.selected)).toBe(true);
+    expect(untagged.tagJobs).toHaveLength(1);
+    expect(untagged.tagJobs[0]?.versionKey).toBe(tag.versionKey);
+    // Once tag findings exist for matter 500, its label attaches while untagged readable votes still appear.
     await putTagFindings(ctx.bucket, {
       versionKey: tag.versionKey,
       textSha256: tag.textSha256,
       tags: [{ issue: 'rent-housing', quote: RENT_QUOTE }],
     });
     const tagged = await build(ctx, root, files);
-    const measures = tagged.rows.measures?.map((row) => row.source_key);
-    expect(measures).toEqual(['legistar:fixture-city:500']);
+    expect(tagged.rows.measures?.map((row) => row.source_key)).toContain(
+      'legistar:fixture-city:500',
+    );
     expect(tagged.rows.roll_calls?.length).toBeGreaterThan(0);
-    for (const rollCall of tagged.rows.roll_calls ?? []) {
-      expect(rollCall.measure_key).toBe('legistar:fixture-city:500');
-    }
     expect(tagged.rows.measure_labels).toHaveLength(1);
     expect(tagged.rows.measure_labels?.[0]).toMatchObject({
       method: 'tag_only',
@@ -279,6 +293,182 @@ describe('buildLocalBodies', () => {
     for (const vote of tagged.rows.member_votes ?? [])
       expect(sent.has(vote.roll_call_key)).toBe(true);
     expect(tagged.rows.measure_versions?.map((row) => row.source_key)).toEqual([tag.versionKey]);
+  });
+
+  it('holds and counts local votes with bare-number, file-name, or consent-agenda titles and keeps named vs tally-derived votes separate', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx, output } = await cityLocalRun(files);
+    const baseMeasure = output.measures[0];
+    const baseRoll = output.rollCalls[0];
+    if (baseMeasure === undefined || baseRoll === undefined) {
+      throw new Error('missing fixture local rows');
+    }
+    // Rewrite the local output with:
+    //  - 1 readable older-than-30-days topicless named vote (must publish across full window!)
+    //  - 1 readable tally-derived vote (must stay distinct from named votes)
+    //  - 3 unreadable-title votes: bare number, file name, consent agenda (must be held & counted!)
+    const extraMeasures = [
+      {
+        ...baseMeasure,
+        source_key: `${CITY}:701`,
+        identifier: 'Ord. 2024-11',
+        title: 'Park trail resurfacing contract for Oak Ridge Park',
+      },
+      {
+        ...baseMeasure,
+        source_key: `${CITY}:702`,
+        identifier: 'Res. 2025-02',
+        title: 'Water main replacement bond authorization',
+      },
+      {
+        ...baseMeasure,
+        source_key: `${CITY}:703`,
+        identifier: '2025-03',
+        title: '2025-03',
+      },
+      {
+        ...baseMeasure,
+        source_key: `${CITY}:704`,
+        identifier: 'Attach 4',
+        title: 'council_agenda_2025_04.pdf',
+      },
+      {
+        ...baseMeasure,
+        source_key: `${CITY}:705`,
+        identifier: 'Consent',
+        title: 'Consent Agenda',
+      },
+    ];
+    const extraRolls = [
+      {
+        ...baseRoll,
+        source_key: `${CITY}:9701`,
+        measure_key: `${CITY}:701`,
+        measure_title: extraMeasures[0]?.title ?? null,
+        vote_date: '2025-01-15',
+        version_key: null,
+        not_counted_reason: 'not_contested' as const,
+        yes_count: 4,
+        no_count: 0,
+        contest: 'unanimous' as const,
+      },
+      {
+        ...baseRoll,
+        source_key: `${CITY}:9702`,
+        measure_key: `${CITY}:702`,
+        measure_title: extraMeasures[1]?.title ?? null,
+        vote_date: '2025-03-10',
+        version_key: null,
+        not_counted_reason: 'not_contested' as const,
+        yes_count: 4,
+        no_count: 0,
+        contest: 'unanimous' as const,
+        vote_basis: 'tally_derived' as const,
+      },
+      {
+        ...baseRoll,
+        source_key: `${CITY}:9703`,
+        measure_key: `${CITY}:703`,
+        measure_title: '2025-03',
+        vote_date: '2025-04-01',
+        version_key: null,
+        not_counted_reason: 'not_contested' as const,
+        yes_count: 4,
+        no_count: 0,
+        contest: 'unanimous' as const,
+      },
+      {
+        ...baseRoll,
+        source_key: `${CITY}:9704`,
+        measure_key: `${CITY}:704`,
+        measure_title: 'council_agenda_2025_04.pdf',
+        vote_date: '2025-04-02',
+        version_key: null,
+        not_counted_reason: 'not_contested' as const,
+        yes_count: 4,
+        no_count: 0,
+        contest: 'unanimous' as const,
+      },
+      {
+        ...baseRoll,
+        source_key: `${CITY}:9705`,
+        measure_key: `${CITY}:705`,
+        measure_title: 'Consent Agenda',
+        vote_date: '2025-04-03',
+        version_key: null,
+        not_counted_reason: 'not_contested' as const,
+        yes_count: 4,
+        no_count: 0,
+        contest: 'unanimous' as const,
+      },
+    ];
+    const extraVotes = extraRolls.map((rc) => ({
+      source_key: `${rc.source_key}|${person(1)}`,
+      roll_call_key: rc.source_key,
+      person_key: person(1),
+      option: 'yes' as const,
+    }));
+    const extraSelection = extraMeasures.map((m) => ({
+      body_key: CITY,
+      measure_key: m.source_key,
+      selected: false,
+      basis: null,
+      lopsided_only: false,
+      screen: null,
+    }));
+    const f = RECORDS_INGEST_FILES;
+    await runStage(
+      {
+        id: LOCAL_STAGE,
+        milestone: 15,
+        blockingChecks: [],
+        states: () => Promise.resolve(['ZZ']),
+        async run(_ctx, _state, out) {
+          const filesToWrite: [string, readonly unknown[]][] = [
+            [f.rollCalls, extraRolls],
+            [f.memberVotes, extraVotes],
+            [f.members, output.service],
+            [f.measures, extraMeasures],
+            [f.versions, []],
+            [f.selection, extraSelection],
+            [f.bodyStatus, output.bodyStatus],
+            [f.personMatches, output.personMatches],
+          ];
+          const written = [];
+          for (const [name, list] of filesToWrite) {
+            written.push(
+              await out.out.writeRows(name, list as readonly Readonly<Record<string, unknown>>[]),
+            );
+          }
+          return { files: written, checks: [], datasets: {} };
+        },
+      },
+      ctx,
+      ['ZZ'],
+      { dryRun: false },
+    );
+    const out = await build(ctx, root, files);
+    const bodyCount = out.bodies[0];
+    expect(bodyCount?.unreadable_title_held).toBe(3);
+    expect(bodyCount?.roll_calls_out).toBe(2);
+    expect(bodyCount?.named_roll_calls_out).toBe(1);
+    expect(bodyCount?.tally_derived_roll_calls_out).toBe(1);
+    expect(bodyCount?.selected).toBe(0);
+    expect(out.tagJobs).toEqual([]);
+    // Only the two readable-title measures go out (including the 2024 vote far older than 30 days).
+    expect(out.rows.roll_calls?.map((rc) => rc.source_key).sort()).toEqual([
+      `${CITY}:9701`,
+      `${CITY}:9702`,
+    ]);
+    const separated = separateByVoteBasis(out.rows.roll_calls ?? []);
+    expect(separated.named.map((rc) => rc.source_key)).toEqual([`${CITY}:9701`]);
+    expect(separated.tallyDerived.map((rc) => rc.source_key)).toEqual([`${CITY}:9702`]);
+    // Member votes inherit tally_derived separation strictly from their roll call.
+    const votes = out.rows.member_votes ?? [];
+    const namedVote = votes.find((v) => v.roll_call_key === `${CITY}:9701`);
+    const derivedVote = votes.find((v) => v.roll_call_key === `${CITY}:9702`);
+    expect(voteBasisOf(namedVote ?? {})).toBe('named');
+    expect(voteBasisOf(derivedVote ?? {})).toBe('tally_derived');
   });
 
   it('local claims are always empty', async () => {
@@ -373,7 +563,7 @@ describe('buildMinutesBodies', () => {
     );
   });
 
-  it('a failed minutes body is no_vote_data adapter_failed, and a body with no tag sends no roll call', async () => {
+  it('a failed minutes body is no_vote_data adapter_failed, while an untagged body still sends readable-title votes', async () => {
     const failed = await minutesWorld({ failed: true });
     const out = await buildMinutesBodies(failed.ctx, 'ZZ', {
       people: failed.people,
@@ -391,8 +581,11 @@ describe('buildMinutesBodies', () => {
       minutesAudits: new Map(),
     });
     expect(quiet.rows.record_bodies?.[0]).toMatchObject({ coverage: 'votes', stage: 'off' });
-    expect(quiet.rows.roll_calls).toEqual([]);
-    // Each selected item's tag document is queued for tag_only.
+    // Readable-title minutes roll calls go out even before tags arrive, with no measure labels.
+    expect(quiet.rows.roll_calls).toHaveLength(2);
+    expect(quiet.rows.measure_labels).toEqual([]);
+    expect(quiet.bodies[0]?.unreadable_title_held).toBe(0);
+    // Each selected item's tag document is still queued strictly by the selection rule.
     expect(quiet.tagJobs.map((entry) => entry.body)).toEqual([MINUTES_BODY, MINUTES_BODY]);
     expect(quiet.checks.find((line) => line.name === `motion_rules:${MINUTES_BODY}`)?.detail).toBe(
       'stage=off; reason=minutes_audit',
@@ -406,5 +599,129 @@ describe('buildMinutesBodies', () => {
         })
       ).bodies,
     ).toEqual([]);
+  });
+
+  it('minutes bodies include unselected topicless votes across the window, hold unreadable titles, and separate tally-derived votes', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = buildContext(bucket, { now: MINUTES_NOW });
+    await publishLocalPeople(bucket);
+    await writeMinutesBodies(bucket);
+    const readableTopicless = {
+      ...meetingItem(1),
+      ordinal: 1,
+      title: 'Authorize municipal playground fence replacement',
+      titleWhole: 'Authorize municipal playground fence replacement',
+      unanimous: true,
+      voteBasis: 'tally_derived' as const,
+      meetingDate: '2024-05-15',
+      votes: [
+        { name: 'Fixture Member 1', option: 'yes' as const, voteBasis: 'tally_derived' as const },
+        { name: 'Fixture Member 2', option: 'yes' as const, voteBasis: 'tally_derived' as const },
+        { name: 'Fixture Member 3', option: 'yes' as const, voteBasis: 'tally_derived' as const },
+        { name: 'Fixture Member 4', option: 'abstain' as const, voteBasis: 'named' as const },
+      ],
+      sourceQuote: VOTES_QUOTE,
+    };
+    const unreadableConsent = {
+      ...meetingItem(2),
+      ordinal: 2,
+      title: 'Consent Agenda',
+      titleWhole: 'Consent Agenda',
+      unanimous: true,
+      voteBasis: 'named' as const,
+      meetingDate: '2025-12-06',
+      votes: [
+        { name: 'Fixture Member 1', option: 'yes' as const, voteBasis: 'named' as const },
+        { name: 'Fixture Member 2', option: 'yes' as const, voteBasis: 'named' as const },
+      ],
+    };
+    const unreadableFile = {
+      ...meetingItem(2),
+      ordinal: 3,
+      title: '2025_12_06_packet.pdf',
+      titleWhole: '2025_12_06_packet.pdf',
+      unanimous: true,
+      voteBasis: 'named' as const,
+      meetingDate: '2025-12-06',
+      votes: [{ name: 'Fixture Member 1', option: 'yes' as const, voteBasis: 'named' as const }],
+    };
+    const rows = buildMinutesBodyRows({
+      bodyKey: MINUTES_BODY,
+      scope: 'ZZ',
+      units: [
+        {
+          textSha256: meetingSha(10),
+          documentUrl: `https://${MINUTES_HOST}/minutes/2024-05-15.html`,
+          items: [readableTopicless, unreadableConsent, unreadableFile],
+        },
+      ],
+      holders: [1, 2, 3, 4].map((n) => ({
+        person: person(n),
+        office: `fixture-city-council-${String(n)}`,
+        name: `Fixture Member ${String(n)}`,
+        lastName: 'Member',
+        since: '2024-01-02',
+      })),
+      aliases: [1, 2, 3, 4].map((n) => ({
+        source_name: `Fixture Member ${String(n)}`,
+        person: person(n),
+      })),
+      salience: [],
+      checkedAt: MINUTES_NOW,
+      today: MINUTES_NOW.slice(0, 10),
+    });
+    // Cost guard: none of the unanimous non-salient items is selected for paid tagging.
+    expect(rows.selection.every((s) => !s.selected)).toBe(true);
+    expect(rows.versions).toEqual([]);
+    const f = MINUTES_FILES;
+    await runStage(
+      {
+        id: MINUTES_STAGE,
+        milestone: 16,
+        blockingChecks: [],
+        states: () => Promise.resolve(['ZZ']),
+        async run(_ctx, _state, out) {
+          const filesToWrite: [string, readonly unknown[]][] = [
+            [f.rollCalls, rows.rollCalls],
+            [f.memberVotes, rows.memberVotes],
+            [f.measures, rows.measures],
+            [f.versions, rows.versions],
+            [f.selection, rows.selection],
+            [f.bodyStatus, [statusRow({ meetingsAgreed: 2 })]],
+            [f.personLinks, rows.personLinks],
+            [f.personMatches, rows.personMatches],
+          ];
+          const written = [];
+          for (const [name, list] of filesToWrite) {
+            written.push(
+              await out.out.writeRows(name, list as readonly Readonly<Record<string, unknown>>[]),
+            );
+          }
+          return { files: written, checks: [], datasets: {} };
+        },
+      },
+      ctx,
+      ['ZZ'],
+      { dryRun: false },
+    );
+    const people = await readPeopleFacts(ctx);
+    const built = await buildMinutesBodies(ctx, 'ZZ', {
+      people,
+      minutesAudits: new Map([['ZZ', minutesAudits('2025-12-10')]]),
+    });
+    expect(built.tagJobs).toEqual([]);
+    expect(built.bodies[0]).toMatchObject({
+      selected: 0,
+      roll_calls_out: 1,
+      unreadable_title_held: 2,
+      named_roll_calls_out: 0,
+      tally_derived_roll_calls_out: 1,
+    });
+    expect(built.rows.roll_calls).toHaveLength(1);
+    expect(built.rows.roll_calls?.[0]?.vote_basis).toBe('tally_derived');
+    const abstainer = built.rows.member_votes?.find((v) => v.person_key === person(4));
+    const derivedYes = built.rows.member_votes?.find((v) => v.person_key === person(1));
+    expect(abstainer?.vote_basis).toBe('named');
+    expect(derivedYes?.vote_basis).toBe('tally_derived');
   });
 });

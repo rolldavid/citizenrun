@@ -136,9 +136,14 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
   };
 }
 
+/** District qualifier in a contest title indicating a single-member district seat. */
+const DISTRICT_SEAT_TITLE = /\b(?:district|dist\.?)\s*\d+\b/iu;
+
 /**
  * Resolves how many seats a contest fills, without guessing on multi-seat boards:
- * 1. Positive `tally.magnitude` read from the export's vote-for field
+ * 1. Positive `tally.magnitude` read from the export's vote-for field (except Indiana non-staggered
+ *    3-seat at-large township board generals where ENR erroneously emits `NumofSeats=1` while the
+ *    office has all 3 seats up at once)
  * 2. Seat count embedded in the contest title
  * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`)
  * 4. `seatsUpNext` from expanded schedule metadata
@@ -149,8 +154,24 @@ export function resolveContestMagnitude(input: {
   readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'>;
   readonly seatsUpNext: number | null | undefined;
   readonly officeSeats: number | null | undefined;
+  readonly state?: string;
+  readonly officeTypeId?: string;
+  readonly kind?: ElectionKind;
 }): number | null {
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
+    const isInAtLargeTownshipBoard =
+      input.state === 'IN' &&
+      input.officeTypeId === 'township-board' &&
+      (input.kind === undefined || input.kind === 'general') &&
+      input.tally.magnitude === 1 &&
+      input.officeSeats === 3 &&
+      input.seatsUpNext === 3 &&
+      !SINGLE_SEAT_CONTEST_TITLE.test(input.tally.contestName) &&
+      !SHORT_TERM_RE.test(input.tally.contestName) &&
+      !DISTRICT_SEAT_TITLE.test(input.tally.contestName);
+    if (isInAtLargeTownshipBoard) {
+      return 3;
+    }
     return input.tally.magnitude;
   }
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);

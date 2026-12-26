@@ -93,6 +93,11 @@ function firstMonday(year: number) {
   return String(year) + '-01-0' + String(1 + ((8 - first.getUTCDay()) % 7));
 }
 
+/** First Monday of January of the current even-year municipal term cycle. */
+export function paCycleStart(day: string): string {
+  return firstMonday(cycle(day));
+}
+
 // A nightly workbook has independent last-edit dates for staggered seats.
 // A continuing entry may establish the structure of a three-member group,
 // but cannot establish a holder or affiliation after this cycle's turnover.

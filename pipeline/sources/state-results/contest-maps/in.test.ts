@@ -642,4 +642,32 @@ describe('IN results contest map', () => {
       'in-allen-coroner',
     );
   });
+
+  it('resolves Indiana township Advisory Board, Twp abbreviation, and bare <name> Trustee titles without matching non-township trustees', () => {
+    expect(resolveOffice(row('Abington Twp Board, Wayne County'), PARSE)).toBe('in-abington-board');
+    expect(resolveOffice(row('Abington Twp. Board Member, Wayne County'), PARSE)).toBe(
+      'in-abington-board',
+    );
+    expect(resolveOffice(row('Abington Township Advisory Board, Wayne County'), PARSE)).toBe(
+      'in-abington-board',
+    );
+    expect(resolveOffice(row('Abington Advisory Board, Wayne County'), PARSE)).toBe(
+      'in-abington-board',
+    );
+    expect(resolveOffice(row('Township Advisory Board, Abington Twp, Wayne County'), PARSE)).toBe(
+      'in-abington-board',
+    );
+    expect(resolveOffice(row('Jackson Twp Trustee, Allen County'), PARSE)).toBe(
+      'in-jackson-allen-trustee',
+    );
+    expect(resolveOffice(row('Center Trustee'), PARSE)).toBe('in-center-trustee');
+    expect(resolveOffice(row('Jackson Trustee, Allen County'), PARSE)).toBe(
+      'in-jackson-allen-trustee',
+    );
+    // Bare township title without role stays null until qualified by category.
+    expect(resolveOffice(row('Abington Township, Wayne County'), PARSE)).toBeNull();
+    // Non-township trustees must never map to a township trustee.
+    expect(resolveOffice(row('Center School Trustee'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Center Library Trustee'), PARSE)).toBeNull();
+  });
 });

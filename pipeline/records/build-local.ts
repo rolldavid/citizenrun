@@ -46,7 +46,16 @@ import {
   formerMemberships,
   serviceWindows,
 } from './build-prior-office.ts';
-import { bodyOutput, bundleMeasure, bundleRollCall, bundleVersion } from './build-rows.ts';
+import {
+  bodyOutput,
+  bundleMeasure,
+  bundleRollCall,
+  bundleVersion,
+  separateByVoteBasis,
+  voteBasisOf,
+  withRecentRollCalls,
+} from './build-rows.ts';
+import { unreadableLocalTitleReason } from './local-title.ts';
 import type { CheckLine, PersonMatchQueue, ScopeRows } from './bundle-rows.ts';
 import { buildVoteClaims } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
@@ -129,6 +138,9 @@ export type LocalBodyCounts = {
   readonly person_matches: number;
   readonly prior_office_moved: number;
   readonly roll_calls_out: number;
+  readonly unreadable_title_held: number;
+  readonly named_roll_calls_out: number;
+  readonly tally_derived_roll_calls_out: number;
 };
 
 export type LocalBuild = {
@@ -335,6 +347,9 @@ export async function buildLocalBodies(
         person_matches: queue.proposals.length,
         prior_office_moved: 0,
         roll_calls_out: 0,
+        unreadable_title_held: 0,
+        named_roll_calls_out: 0,
+        tally_derived_roll_calls_out: 0,
       });
     };
     // 2.1 Status: a missing output, a failed body, or a body that is not `votes`.
@@ -517,13 +532,48 @@ export async function buildLocalBodies(
         detail: String(claims.length),
       });
     }
-    // 2.12 What goes out: roll calls only on measures with a tag, inside the window.
-    const sent = bodyOutput({
-      rollCalls: rollCallsB.filter((rollCall) => measuresB.has(rollCall.measure_key)),
-      memberVotes: keptVotes,
-      labels: labels.filter((label) => measuresB.has(label.measure_key)),
+    // 2.12 What goes out: every roll call in the body's window whose measure has a readable title,
+    // including votes without a topic label (selection stays strict so no extra label jobs are queued).
+    let unreadableTitleHeld = 0;
+    const readableMeasureKeys = new Set<string>();
+    for (const [key, measure] of measuresB) {
+      if (unreadableLocalTitleReason(measure.title) === null) {
+        readableMeasureKeys.add(key);
+      }
+    }
+    const readableRollCalls: BRollCall[] = [];
+    for (const rollCall of rollCallsB) {
+      if (!measuresB.has(rollCall.measure_key)) continue;
+      if (!readableMeasureKeys.has(rollCall.measure_key)) {
+        unreadableTitleHeld += 1;
+        continue;
+      }
+      readableRollCalls.push(rollCall);
+    }
+    const rollCallBasis = new Map(
+      readableRollCalls.map((rollCall) => [rollCall.source_key, voteBasisOf(rollCall)]),
+    );
+    const taggedVotes: BMemberVote[] = keptVotes.map((vote) => {
+      if (vote.vote_basis !== undefined) return vote;
+      return rollCallBasis.get(vote.roll_call_key) === 'tally_derived'
+        ? { ...vote, vote_basis: 'tally_derived' as const }
+        : vote;
+    });
+    const base = bodyOutput({
+      rollCalls: readableRollCalls,
+      memberVotes: taggedVotes,
+      labels: labels.filter((label) => readableMeasureKeys.has(label.measure_key)),
       sponsors: [],
     });
+    const sent = withRecentRollCalls(base, {
+      from: windowFrom ?? earliest ?? '0000-01-01',
+      rollCalls: readableRollCalls,
+      memberVotes: taggedVotes,
+      sponsors: [],
+      measureSent: (key) => readableMeasureKeys.has(key),
+      versionKnown: (key) => versionsByKey.has(key),
+    });
+    const byBasis = separateByVoteBasis(sent.rollCalls);
     out.record_bodies.push(row);
     appendAll(out.roll_calls, sent.rollCalls);
     appendAll(out.member_votes, sent.memberVotes);
@@ -568,6 +618,9 @@ export async function buildLocalBodies(
       person_matches: queue.proposals.length,
       prior_office_moved: applied.counts.moved,
       roll_calls_out: sent.rollCalls.length,
+      unreadable_title_held: unreadableTitleHeld,
+      named_roll_calls_out: byBasis.named.length,
+      tally_derived_roll_calls_out: byBasis.tallyDerived.length,
     });
   }
   return {

@@ -9,6 +9,7 @@ import type {
   BMeasureVersion,
   BMemberVote,
   BRollCall,
+  VoteBasis,
 } from '@citizenrun/shared/kinds';
 import { measureSlug } from '@citizenrun/shared/record';
 import type { RecordsMeasureRow, RecordsRollCallRow } from './rows.ts';
@@ -38,6 +39,7 @@ export function bundleRollCall(row: RollCallSourceRow): BRollCall | null {
   }
   const minutes =
     'read_from' in row ? { read_from: row.read_from, source_quote: row.source_quote } : {};
+  const voteBasis = row.vote_basis === undefined ? {} : { vote_basis: row.vote_basis };
   return {
     source_key: row.source_key,
     body_key: row.body_key,
@@ -62,6 +64,7 @@ export function bundleRollCall(row: RollCallSourceRow): BRollCall | null {
     source_url: row.source_url,
     checked_at: row.checked_at,
     ...minutes,
+    ...voteBasis,
   };
 }
 
@@ -109,6 +112,93 @@ export function bundleVersion(row: VersionRow): BMeasureVersion {
 
 /** The kinds of roll call never sent out, whatever their measure (T-roll_calls). */
 const NOT_SENT: ReadonlySet<BRollCall['kind']> = new Set(['committee', 'nomination']);
+
+/**
+ * A roll call voted within this many days before the run is sent out with its member votes whether
+ * or not its measure has a label (D-945); it is in no claim until a label passes the gates.
+ */
+export const RECENT_VOTE_DAYS = 30;
+
+/** The first day of the recent window: `today` less RECENT_VOTE_DAYS days. */
+export function recentFrom(today: string): string {
+  const day = Date.parse(`${today}T00:00:00.000Z`) - RECENT_VOTE_DAYS * 86_400_000;
+  return new Date(day).toISOString().slice(0, 10);
+}
+
+/**
+ * A body's output extended with unlabelled roll calls from `i.from` onward (or explicitly
+ * retained): each eligible call (no committee or nomination vote) is added with its kept member
+ * votes, its measure, its version and the measure's sponsors, when the measure goes out (it has an
+ * https source and passes any caller guard) and its version is known. No label, claim or evidence
+ * row is added.
+ */
+export function withRecentRollCalls(
+  sent: BodyOutput,
+  i: {
+    readonly from: string;
+    readonly retained?: ReadonlySet<string>;
+    readonly rollCalls: readonly BRollCall[];
+    readonly memberVotes: readonly BMemberVote[];
+    readonly sponsors: readonly BMeasureSponsor[];
+    readonly measureSent: (key: string) => boolean;
+    readonly versionKnown: (key: string) => boolean;
+  },
+): BodyOutput {
+  const already = new Set(sent.rollCalls.map((row) => row.source_key));
+  const recent = i.rollCalls.filter(
+    (row) =>
+      (row.vote_date >= i.from || i.retained?.has(row.source_key) === true) &&
+      !already.has(row.source_key) &&
+      !NOT_SENT.has(row.kind) &&
+      i.measureSent(row.measure_key) &&
+      (row.version_key === null || i.versionKnown(row.version_key)),
+  );
+  if (recent.length === 0) return sent;
+  const keys = new Set(recent.map((row) => row.source_key));
+  const measureKeys = new Set(sent.measureKeys);
+  const versionKeys = new Set(sent.versionKeys);
+  const newMeasures = new Set<string>();
+  for (const row of recent) {
+    if (!measureKeys.has(row.measure_key)) newMeasures.add(row.measure_key);
+    measureKeys.add(row.measure_key);
+    if (row.version_key !== null) versionKeys.add(row.version_key);
+  }
+  return {
+    rollCalls: [...sent.rollCalls, ...recent],
+    memberVotes: [
+      ...sent.memberVotes,
+      ...i.memberVotes.filter((vote) => keys.has(vote.roll_call_key)),
+    ],
+    measureKeys,
+    versionKeys,
+    labels: sent.labels,
+    sponsors: [
+      ...sent.sponsors,
+      ...i.sponsors.filter((sponsor) => newMeasures.has(sponsor.measure_key)),
+    ],
+  };
+}
+
+/** Effective vote basis for a roll call or member vote (omitted reads as `named`). */
+export function voteBasisOf(row: { readonly vote_basis?: VoteBasis | undefined }): VoteBasis {
+  return row.vote_basis ?? 'named';
+}
+
+/** Strictly separates rows recorded by member name from rows worked out from a tally. */
+export function separateByVoteBasis<T extends { readonly vote_basis?: VoteBasis | undefined }>(
+  rows: readonly T[],
+): { readonly named: T[]; readonly tallyDerived: T[] } {
+  const named: T[] = [];
+  const tallyDerived: T[] = [];
+  for (const row of rows) {
+    if (voteBasisOf(row) === 'tally_derived') {
+      tallyDerived.push(row);
+    } else {
+      named.push(row);
+    }
+  }
+  return { named, tallyDerived };
+}
 
 export type BodyOutput = {
   readonly rollCalls: BRollCall[];

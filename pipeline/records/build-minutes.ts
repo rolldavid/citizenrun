@@ -39,7 +39,16 @@ import {
 } from './build-local.ts';
 import type { HeldReason, LocalBodyCounts, LocalBuild } from './build-local.ts';
 import { currentOfficesOf } from './build-prior-office.ts';
-import { bodyOutput, bundleMeasure, bundleRollCall, bundleVersion } from './build-rows.ts';
+import {
+  bodyOutput,
+  bundleMeasure,
+  bundleRollCall,
+  bundleVersion,
+  separateByVoteBasis,
+  voteBasisOf,
+  withRecentRollCalls,
+} from './build-rows.ts';
+import { unreadableLocalTitleReason } from './local-title.ts';
 import type { CheckLine, PersonMatchQueue } from './bundle-rows.ts';
 import { completeShare } from './claims-members.ts';
 import { assembleTags, readTagFindings } from './label-collect.ts';
@@ -102,6 +111,9 @@ function emptyCounts(
     person_matches: personMatches,
     prior_office_moved: 0,
     roll_calls_out: 0,
+    unreadable_title_held: 0,
+    named_roll_calls_out: 0,
+    tally_derived_roll_calls_out: 0,
   };
 }
 
@@ -288,7 +300,9 @@ export async function buildMinutesBodies(
       asOf: bodyAsOf(bodyRollCalls.map((rollCall) => rollCall.vote_date)),
       previous: null,
     });
-    // 2.6 What goes out: roll calls only on measures with a tag, each with its minutes sentence.
+    // 2.6 What goes out: every minutes roll call in the body's window whose measure has a readable
+    // title, including votes without a topic label; selection stays strict so no extra label jobs
+    // are queued, and tally-derived votes stay distinct from named roll-call votes.
     const rollCallsB = bodyRollCalls.flatMap((rollCall) => {
       const converted = bundleRollCall(rollCall);
       return converted === null ? [] : [converted];
@@ -300,12 +314,46 @@ export async function buildMinutesBodies(
       if (converted !== null) measuresB.set(converted.source_key, converted);
     }
     const versionsByKey = new Map(versions.map((version) => [version.source_key, version]));
-    const sent = bodyOutput({
-      rollCalls: rollCallsB.filter((rollCall) => measuresB.has(rollCall.measure_key)),
-      memberVotes: keptVotes,
-      labels: labels.filter((label) => measuresB.has(label.measure_key)),
+    let unreadableTitleHeld = 0;
+    const readableMeasureKeys = new Set<string>();
+    for (const [key, measure] of measuresB) {
+      if (unreadableLocalTitleReason(measure.title) === null) {
+        readableMeasureKeys.add(key);
+      }
+    }
+    const readableRollCalls: BRollCall[] = [];
+    for (const rollCall of rollCallsB) {
+      if (!measuresB.has(rollCall.measure_key)) continue;
+      if (!readableMeasureKeys.has(rollCall.measure_key)) {
+        unreadableTitleHeld += 1;
+        continue;
+      }
+      readableRollCalls.push(rollCall);
+    }
+    const rollCallBasis = new Map(
+      readableRollCalls.map((rollCall) => [rollCall.source_key, voteBasisOf(rollCall)]),
+    );
+    const taggedVotes: BMemberVote[] = keptVotes.map((vote) => {
+      if (vote.vote_basis !== undefined) return vote;
+      return rollCallBasis.get(vote.roll_call_key) === 'tally_derived'
+        ? { ...vote, vote_basis: 'tally_derived' as const }
+        : vote;
+    });
+    const base = bodyOutput({
+      rollCalls: readableRollCalls,
+      memberVotes: taggedVotes,
+      labels: labels.filter((label) => readableMeasureKeys.has(label.measure_key)),
       sponsors: [],
     });
+    const sent = withRecentRollCalls(base, {
+      from: earliest ?? '0000-01-01',
+      rollCalls: readableRollCalls,
+      memberVotes: taggedVotes,
+      sponsors: [],
+      measureSent: (key) => readableMeasureKeys.has(key),
+      versionKnown: (key) => versionsByKey.has(key),
+    });
+    const byBasis = separateByVoteBasis(sent.rollCalls);
     out.record_bodies.push(row);
     appendAll(out.roll_calls, sent.rollCalls);
     appendAll(out.member_votes, sent.memberVotes);
@@ -339,6 +387,9 @@ export async function buildMinutesBodies(
       person_matches: queue.proposals.length,
       prior_office_moved: 0,
       roll_calls_out: sent.rollCalls.length,
+      unreadable_title_held: unreadableTitleHeld,
+      named_roll_calls_out: byBasis.named.length,
+      tally_derived_roll_calls_out: byBasis.tallyDerived.length,
     });
   }
   return result(state);
