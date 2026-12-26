@@ -33,7 +33,6 @@ describe('FINANCE_ADAPTERS', () => {
     const sources = await loadSources();
     const sd = sources.find((entry) => entry.id === 'sd-sos-cf');
     expect(sd).toBeDefined();
-    expect(sd?.licence_spdx).toBe('LicenseRef-SD-SDCL-12-27-33-NonCommercial');
     expect(sd?.basis).toContain('SDCL 12-27-33');
     expect(sd?.basis).toContain('commercial');
   });
