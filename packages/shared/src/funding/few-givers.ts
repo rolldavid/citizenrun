@@ -161,11 +161,7 @@ export function passedOnShown(
   },
 ): { platforms: boolean; earmarked: boolean } {
   const itemised = p.individualItemisedCents ?? leftForItemised(p);
-  const named = [
-    itemised,
-    giftFigures(p) === null ? null : p.giftCents,
-    sums.listedCents,
-  ];
+  const named = [itemised, giftFigures(p) === null ? null : p.giftCents, sums.listedCents];
   const parts = (passedOnCents: number): boolean =>
     passedOnCents > 0 &&
     (named.some((cents) => cents !== null && partFewGivers(p, cents, passedOnCents)) ||
