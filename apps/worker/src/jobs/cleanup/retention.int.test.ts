@@ -1253,6 +1253,10 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N7']).toBe(1);
   });
 
+  /** A change that a bundle wrote two days ago: N8 leaves those of the current day alone. */
+  const changeOfBefore = (bundleId: string) =>
+    insertBundleChange(getTestDb(), { bundleId, createdAt: new Date(Date.now() - 2 * DAY_MS) });
+
   it(RULE_CASES.N8, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -1264,17 +1268,17 @@ describe('J-cleanup.retention', () => {
         loadedAt: shift(now, -(8 - index) * DAY_MS),
       });
       loaded.push(bundle.id);
-      await insertBundleChange(getTestDb(), { bundleId: bundle.id });
-      await insertBundleChange(getTestDb(), { bundleId: bundle.id });
+      await changeOfBefore(bundle.id);
+      await changeOfBefore(bundle.id);
     }
     const reverted = await insertDataBundle(getTestDb(), {
       status: 'reverted',
       loadedAt: shift(now, -HOUR_MS),
     });
-    await insertBundleChange(getTestDb(), { bundleId: reverted.id });
+    await changeOfBefore(reverted.id);
     // A load whose upsert committed and whose geometry is pending, older than the seven.
     const loading = await insertDataBundle(getTestDb(), { status: 'loading', loadedAt: null });
-    await insertBundleChange(getTestDb(), { bundleId: loading.id });
+    await changeOfBefore(loading.id);
     await runScope('nightly', clock);
 
     const [oldest, ...newest] = loaded;
@@ -1298,7 +1302,7 @@ describe('J-cleanup.retention', () => {
     const notInPlace = await insertDataBundle(db, { status: 'rejected', loadedAt: null });
     const reverted = await insertDataBundle(db, { status: 'reverted', loadedAt: null });
     for (const { id } of [inPlace, loadedLong, notInPlace, reverted]) {
-      await insertBundleChange(db, { bundleId: id });
+      await changeOfBefore(id);
     }
     const purged = async () =>
       (
@@ -1337,13 +1341,13 @@ describe('J-cleanup.retention', () => {
         loadedAt: shift(now, -(7 - index) * DAY_MS),
       });
       loaded.push(bundle.id);
-      await insertBundleChange(db, { bundleId: bundle.id });
+      await changeOfBefore(bundle.id);
     }
     const heldAt = shift(now, -30 * DAY_MS);
     const approved = await insertDataBundle(db, { status: 'held', loadedAt: heldAt });
     const rejected = await insertDataBundle(db, { status: 'held', loadedAt: heldAt });
-    await insertBundleChange(db, { bundleId: approved.id });
-    await insertBundleChange(db, { bundleId: rejected.id });
+    await changeOfBefore(approved.id);
+    await changeOfBefore(rejected.id);
     await runScope('nightly', clock);
     for (const id of [approved.id, rejected.id, ...loaded]) {
       expect((await bundleChangeIds(id)).length, id).toBe(1);
@@ -1361,6 +1365,39 @@ describe('J-cleanup.retention', () => {
     }
     expect(await bundleChangeIds(oldest ?? '')).toEqual([]);
     expect(await bundleChangeIds(rejected.id)).toEqual([]);
+  });
+
+  it('N8 keeps the changes of a bundle that wrote one in the current day of the loads', async () => {
+    const db = getTestDb();
+    // Midnight in Pago Pago is 11:00 UTC.
+    const clock = new FakeClock('2027-01-15T10:30:00Z');
+    const bundles: string[] = [];
+    // Nine filings loads; the changes of the oldest two are past use but for their day.
+    for (let index = 0; index < 9; index += 1) {
+      const { id } = await insertDataBundle(db, {
+        kind: 'filings',
+        status: 'loaded',
+        loadedAt: new Date(Date.UTC(2027, 0, 14, 10, 50 + index)),
+      });
+      bundles.push(id);
+    }
+    const [yesterday = '', today = ''] = bundles;
+    const reverted = (await insertDataBundle(db, { status: 'reverted', loadedAt: null })).id;
+    const before = new Date('2027-01-14T10:59:59Z');
+    const after = new Date('2027-01-14T11:00:00Z');
+    await insertBundleChange(db, { bundleId: yesterday, createdAt: before });
+    await insertBundleChange(db, { bundleId: today, createdAt: before });
+    await insertBundleChange(db, { bundleId: today, createdAt: after });
+    await insertBundleChange(db, { bundleId: reverted, createdAt: after });
+    await runScope('nightly', clock);
+    expect(await bundleChangeIds(yesterday)).toEqual([]);
+    expect(await bundleChangeIds(today)).toHaveLength(2);
+    expect(await bundleChangeIds(reverted)).toHaveLength(1);
+
+    clock.set('2027-01-15T11:00:00Z');
+    await runScope('nightly', clock);
+    expect(await bundleChangeIds(today)).toEqual([]);
+    expect(await bundleChangeIds(reverted)).toEqual([]);
   });
 
   it(RULE_CASES.N9, async () => {
@@ -2671,7 +2708,10 @@ describe('J-cleanup.retention', () => {
       period: isoDay(monthStart(now, 0)),
     });
     const reverted = await insertDataBundle(getTestDb(), { status: 'reverted', loadedAt: now });
-    await insertBundleChange(getTestDb(), { bundleId: reverted.id });
+    await insertBundleChange(getTestDb(), {
+      bundleId: reverted.id,
+      createdAt: shift(now, -2 * DAY_MS),
+    });
     const kept = await insertDataBundle(getTestDb(), { status: 'loaded', loadedAt: now });
     await insertBundleChange(getTestDb(), { bundleId: kept.id });
     await putBundleFolder(versionAt(shift(now, -40 * DAY_MS), 'full'), null);
