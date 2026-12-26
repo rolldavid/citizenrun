@@ -1769,7 +1769,7 @@ describe('the money in depth', () => {
     });
     expect(dropped).toBe(1);
     expect(drawn?.heading).toEqual({
-      text: 'Reported by lobbyists to Washington',
+      text: 'Reported by lobbyists to Washington State',
       sentence: false,
     });
     // The heading names the one state, so no row says it again.
@@ -1802,7 +1802,7 @@ describe('the money in depth', () => {
     expect(detail).toMatchObject({
       title: 'Fixture Growers Council',
       line: 'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
-      filerAsOf: 'Reported to Washington.',
+      filerAsOf: 'Reported to Washington State.',
       through: 'disclosure.example.org. Checked Oct 30.',
       nameAsFiled: null,
       committee: null,
@@ -1814,7 +1814,7 @@ describe('the money in depth', () => {
     ]);
     // Every word of the group and of the detail is the organisation's, the official's or the app's.
     const said = JSON.stringify([drawn, detail]);
-    expect(said).not.toMatch(/lobbyist(?!s to Washington)/u);
+    expect(said).not.toMatch(/lobbyist(?!s to Washington State)/u);
   });
 
   it('lobbying reports name their state', () => {

@@ -366,6 +366,7 @@ export const funding = {
     whereCovered: 'Where campaign money is covered',
     lobbyingTo: 'Reported to {{state}}.',
     district: 'the District of Columbia',
+    washington: 'Washington State',
     gifts: {
       smallDonors: 'From small donors',
       ofIndividuals: '{{share}} of the money from individuals',

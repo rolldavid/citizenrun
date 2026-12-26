@@ -390,7 +390,7 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingLobbying);
     const lobbying = screen.getByTestId('funding.group-lobbying');
     expect(within(lobbying).getByRole('heading', { level: 3 }).textContent).toBe(
-      'Reported by lobbyists to Washington',
+      'Reported by lobbyists to Washington State',
     );
     expect(screen.getByTestId('funding.group-state').compareDocumentPosition(lobbying)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -430,6 +430,11 @@ describe('FundingSectionScreenView', () => {
     // The coverage line that opens the section is the same with the reports and without them.
     expect(said.slice(0, 60)).toBe(alone.slice(0, 60));
     expect(screen.queryByTestId('funding.group-lobbying')).toBeNull();
+    // Under it stands the way to the places that are covered, a page of the app.
+    const link = screen.getByTestId('funding.coverage-link');
+    expect(link.textContent).toBe('Where campaign money is covered');
+    expect(link.getAttribute('href')).toBe('/how-we-count#places');
+    expect(link.getAttribute('target')).toBeNull();
   });
 
   it('where the money comes from', () => {

@@ -1043,17 +1043,24 @@ export function presentSpendingGroup(
   };
 }
 
-/** A state by its name inside a sentence; its code where this build has no name for it. */
+/**
+ * A state by its name inside a sentence; its code where this build has no name for it. Washington
+ * says that it is the state, or a report to it would read as one to the capital.
+ */
 function stateNamed(code: string, t: FundingT): string {
-  return code === 'DC'
-    ? t('funding:ui.district')
+  if (code === 'DC') {
+    return t('funding:ui.district');
+  }
+  return code === 'WA'
+    ? t('funding:ui.washington')
     : t(`common:state.${code.toLowerCase()}`, { defaultValue: code });
 }
 
 /**
  * The group of the reports organisations filed with a state about the official, in the order sent.
- * Its heading names the state; where the reports of several stand together, each row does. A row is its sent sentence, which names the organisation and never a lobbyist; its receipt
- * opens the filing. Null with no line to draw: an empty list never reads as "none".
+ * Its heading names the state; where the reports of several stand together, each row does. A row is
+ * its sent sentence, which names the organisation and never a lobbyist; its receipt opens the row's
+ * detail. An empty list is no group, never a "none".
  */
 export function presentLobbyingGroup(
   lines: readonly LobbyingLineShape[],
