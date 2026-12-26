@@ -15,8 +15,12 @@ export type PersonTabState = {
   tab: PersonTab | null;
   /** The open tab, or the one the page opens on unless posts come: what stands round the tabs is its. */
   frame: PersonTab;
+  /** The page opened on this tab by itself: the reader has pressed none. */
+  opened: boolean;
   onChange: (tab: PersonTab) => void;
 };
+
+type Choice = { of: string; tab: PersonTab; pressed: boolean };
 
 /**
  * The open tab of a person's page. It is chosen once a person, when their first posts have answered
@@ -26,10 +30,11 @@ export type PersonTabState = {
  */
 export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabState {
   const { id } = data.person;
-  const [chosen, setChosen] = useState<{ of: string; tab: PersonTab } | null>(null);
+  const [chosen, setChosen] = useState<Choice | null>(null);
   const [waited, setWaited] = useState<string | null>(null);
 
-  const own = chosen !== null && chosen.of === id ? chosen.tab : null;
+  const choice = chosen !== null && chosen.of === id ? chosen : null;
+  const own = choice?.tab ?? null;
   const opening = openingTab(data);
   const answered =
     (data.posts !== null || data.onRetryPosts !== null) &&
@@ -37,7 +42,7 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
   // With no connection nothing more is coming.
   const known = answered || stale || waited === id;
   if (own === null && known) {
-    setChosen({ of: id, tab: opening });
+    setChosen({ of: id, tab: opening, pressed: false });
   }
   const waiting = own === null && !known;
   useEffect(() => {
@@ -54,8 +59,9 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
   return {
     tab,
     frame: tab ?? opening,
+    opened: choice?.pressed !== true,
     onChange: (next) => {
-      setChosen({ of: id, tab: next });
+      setChosen({ of: id, tab: next, pressed: true });
     },
   };
 }

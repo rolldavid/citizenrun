@@ -19,9 +19,12 @@ import type {
   PersonViewModel,
 } from '@/features/profile/view-models/person.types';
 import { getI18n } from '@/lib/i18n';
+import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import { headFake } from '@/test/platform/head';
+import { queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
@@ -647,6 +650,71 @@ describe('PersonScreenView', () => {
       gridAt(PHONE_GRID);
       expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
     });
+
+    it.each(['record', 'funding'] as const)(
+      'holds what stands under the %s until it has answered, and never once the reader chose',
+      async (tab) => {
+        vi.useRealTimers();
+        await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+        configureTestApiClient();
+        let answer = (): void => undefined;
+        const ready = new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+        const { person } = dataOf(none);
+        const path = `/v1/people/${person.id}/${tab === 'record' ? 'record' : 'money'}`;
+        installApiStub([
+          {
+            method: 'GET',
+            path,
+            reply: { kind: 'held', ready, reply: apiError(404, 'not_found') },
+          },
+        ]);
+        const own = { personId: person.id, slug: person.slug, personName: person.name };
+        const page = withData(none, {
+          person: {
+            ...person,
+            ...(tab === 'record'
+              ? { record: { coverage: 'covered', countedVotes: null, topicsWithCounts: null } }
+              : { funding: { cycle: 2026 } }),
+          },
+          ...(tab === 'record'
+            ? {
+                record: {
+                  href: '/c/carol-wynn/record',
+                  section: { person: { ...own, isOwner: false } },
+                },
+              }
+            : {
+                funding: { href: '/c/carol-wynn/funding', section: { personId: person.id } },
+              }),
+        });
+        const drawPage = (): void => {
+          cleanup();
+          queryClientFake.reset();
+          renderWithProviders(
+            <WithTestClient>
+              <PersonScreenView vm={page} />
+            </WithTestClient>,
+          );
+        };
+        drawPage();
+        expect(openTabs()).toEqual([tab === 'record' ? 'Record' : 'Funding']);
+        expect(screen.queryByTestId('person.aside')).toBeNull();
+        openTab('filings');
+        expect(screen.getByTestId('person.aside')).toBeTruthy();
+        openTab(tab);
+        expect(screen.getByTestId('person.aside')).toBeTruthy();
+
+        drawPage();
+        expect(screen.queryByTestId('person.aside')).toBeNull();
+        answer();
+        await waitFor(() => {
+          expect(screen.getByTestId('person.aside')).toBeTruthy();
+        });
+        vi.unstubAllGlobals();
+      },
+    );
 
     it('gives way where the section it showed is gone', () => {
       const next = open(sections.personFundingInline);

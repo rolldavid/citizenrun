@@ -462,7 +462,18 @@ export function FundingSectionScreenView({ vm }: { vm: FundingSectionModel }): J
  * A person's own Funding section inside their page: it reads the section and draws it. The person's
  * page loads it, with the funding catalog, on demand, so the page's first load carries none of it.
  */
-export function FundingSectionForPerson({ personId }: { personId: string }): JSX.Element | null {
+export function FundingSectionForPerson({
+  personId,
+  onAnswered,
+}: {
+  personId: string;
+  /** Called once the section is no longer on its way, whatever came of it. */
+  onAnswered?: () => void;
+}): JSX.Element | null {
   const model = useFundingSection({ personId, shown: true, focus: null, cycle: null });
+  const answered = model?.status !== 'loading';
+  useEffect(() => {
+    if (answered) onAnswered?.();
+  }, [answered, onAnswered]);
   return <FundingSectionBlock model={model} />;
 }

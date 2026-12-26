@@ -1,5 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
+import { useEffect } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -218,9 +219,16 @@ export function RecordSectionScreenView({ vm }: { vm: RecordSectionModel }): JSX
  */
 export function RecordSectionForPerson({
   person,
+  onAnswered,
 }: {
   person: RecordSectionPerson;
+  /** Called once the section is no longer on its way, whatever came of it. */
+  onAnswered?: () => void;
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
+  const answered = model?.status !== 'loading';
+  useEffect(() => {
+    if (answered) onAnswered?.();
+  }, [answered, onAnswered]);
   return <RecordSectionBlock model={model} />;
 }

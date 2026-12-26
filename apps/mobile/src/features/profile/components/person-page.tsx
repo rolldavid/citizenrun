@@ -76,6 +76,11 @@ function nothing(): void {
   // No control calls it.
 }
 
+/** Whether a section is drawn from what the page already holds, and so asks for nothing. */
+function comesWithPage(section: object | null | undefined): boolean {
+  return section != null && 'model' in section;
+}
+
 /** The posts until their first page answers: a grid that waits, and asks for nothing. */
 const POSTS_WAITING: Paged<PostCell> = {
   items: [],
@@ -85,6 +90,12 @@ const POSTS_WAITING: Paged<PostCell> = {
 };
 /** The posts when their first page failed: none to draw, and the way to try again in their place. */
 const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
+
+type SectionProps = {
+  data: PersonReadyData;
+  /** Called once the section has its answer, whatever it is. */
+  onAnswered: () => void;
+};
 
 /** The rows of a section whose code and words are on their way. */
 function SectionLoading(): JSX.Element {
@@ -100,7 +111,7 @@ function SectionLoading(): JSX.Element {
  * The Record in its tab, in the form its own screen draws. The tab stands only where the section
  * does: a page that asks for help for the person links to the section's own screen instead.
  */
-function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
+function PersonRecord({ data, onAnswered }: SectionProps): JSX.Element | null {
   const section = data.record?.section ?? null;
   const parts = useRecordParts(section !== null);
   if (section === null) {
@@ -112,12 +123,12 @@ function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
   return 'model' in section ? (
     <parts.RecordSectionBlock model={section.model} />
   ) : (
-    <parts.RecordSectionForPerson person={section.person} />
+    <parts.RecordSectionForPerson person={section.person} onAnswered={onAnswered} />
   );
 }
 
 /** Funding in its tab, by the same rule. */
-function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null {
+function PersonFunding({ data, onAnswered }: SectionProps): JSX.Element | null {
   const section = data.funding?.section ?? null;
   const parts = useFundingParts(section !== null);
   if (section === null) {
@@ -129,7 +140,7 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
   return 'model' in section ? (
     <parts.FundingSectionBlock model={section.model} />
   ) : (
-    <parts.FundingSectionForPerson personId={section.personId} />
+    <parts.FundingSectionForPerson personId={section.personId} onAnswered={onAnswered} />
   );
 }
 
@@ -167,7 +178,18 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const { person, claim, owner } = data;
   const linksSheet = useLinksSheet(owner);
 
-  const { tab, frame, onChange } = usePersonTab(data, stale);
+  const { tab, frame, opened, onChange } = usePersonTab(data, stale);
+  // Where the page opened on a section that is still on its way, what stands under it comes with it:
+  // drawn at once it would be pushed down before the reader's eyes.
+  const [answeredFor, setAnsweredFor] = useState<string | null>(null);
+  const onAnswered = useCallback(() => {
+    setAnsweredFor(person.id);
+  }, [person.id]);
+  const onItsWay =
+    opened &&
+    answeredFor !== person.id &&
+    ((tab === 'record' && !comesWithPage(data.record?.section)) ||
+      (tab === 'funding' && !comesWithPage(data.funding?.section)));
   const besideMoney = frame === 'record' || frame === 'funding';
   const failed = data.posts === null && data.onRetryPosts !== null;
   const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
@@ -295,16 +317,22 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       <View role="tabpanel" aria-label={label}>
         {content}
       </View>,
-      expanded ? null : aside,
+      expanded || onItsWay ? null : aside,
     );
   const body = (): JSX.Element => {
     switch (tab) {
       case null:
         return under(<PostGridLoading testID={PERSON_TEST_IDS.postGrid} />, null);
       case 'record':
-        return section(t('profile:person.tabRecord'), <PersonRecord data={data} />);
+        return section(
+          t('profile:person.tabRecord'),
+          <PersonRecord data={data} onAnswered={onAnswered} />,
+        );
       case 'funding':
-        return section(t('profile:person.tabFunding'), <PersonFunding data={data} />);
+        return section(
+          t('profile:person.tabFunding'),
+          <PersonFunding data={data} onAnswered={onAnswered} />,
+        );
       case 'filings':
         return section(
           t('profile:person.tabFilings'),
