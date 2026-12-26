@@ -51,6 +51,8 @@ const ROW_UNDER: ViewStyle = { ...ROW, minWidth: '100%', columnGap: 0 };
 const SCROLL_REPORT_MS = 16;
 const SCROLLER: ViewStyle = { flexGrow: 0 };
 const FADE_WIDTH = space.x8;
+/** The room beside the first and the last word: with no more than this out of sight, no word is cut. */
+const WORD_ROOM = space.x2;
 const FADE: ViewStyle = { position: 'absolute', top: 0, bottom: 0, width: FADE_WIDTH };
 const FADE_BEFORE: ViewStyle = { ...FADE, left: 0 };
 const FADE_AFTER: ViewStyle = { ...FADE, right: 0 };
@@ -129,12 +131,12 @@ export function LevelControl({
   const choices: readonly MapPicture[] = ['all', ...levels];
   const stop = Math.max(choices.indexOf(chosenId), 0);
 
-  /** Takes what a layout or a scroll says, and which ends then hold more than a point out of sight. */
+  /** Takes what a layout or a scroll says, and at which ends a word is then out of sight or cut. */
   const place = (change: Partial<typeof row.current>): void => {
     Object.assign(row.current, change);
     const { offset, room, content } = row.current;
     const most = room === 0 ? 0 : Math.max(0, content - room);
-    const next = { before: most > 1 && offset > 1, after: most - offset > 1 };
+    const next = { before: Math.min(offset, most) > WORD_ROOM, after: most - offset > WORD_ROOM };
     setBeyond(most);
     setHidden((was) => (was.before === next.before && was.after === next.after ? was : next));
   };

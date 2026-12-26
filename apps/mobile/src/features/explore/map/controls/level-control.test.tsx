@@ -245,6 +245,11 @@ describe('LevelControl', () => {
       draw({ beside: false, level: null });
       layOut(50);
       expect(fades()).toEqual([]);
+      // Nor where only the room beside a word is out of sight: a fade would cover the word itself.
+      layOut(50, 50 * CHOICES.length + 2 * space.x1 - space.x2);
+      expect(fades()).toEqual([]);
+      layOut(50, 50 * CHOICES.length + 2 * space.x1 - space.x2 - 1);
+      expect(fades()).toEqual(['after']);
       // Larger text, or a narrower map, brings it.
       layOut(CELL);
       expect(fades()).toEqual(['after']);
