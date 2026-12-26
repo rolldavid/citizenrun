@@ -635,6 +635,28 @@ describe('the candidate page', () => {
     }
   });
 
+  it('the timeline says a day only where a source states it', async () => {
+    const db = testApp.deps.db;
+    const office = await countyOffice();
+    const held = day(-50);
+    const election = await insertElection(db, { officeId: office.id, electionDate: held }, ctx());
+    const person = await insertPerson(db);
+    await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status: 'won',
+      // The list was read after the vote and names no day for its candidates.
+      statusHistory: [
+        { status: 'qualified', on: day(-3), source_url: null },
+        { status: 'won', on: held, source_url: null },
+      ],
+    });
+    const hero = heroOf((await page(`/c/${person.slug}`)).html);
+    expect(hero).toContain(
+      `<ol class="os-hero__timeline"><li>Qualified</li><li>Won, ${formatDate(held, 'en', 'medium')}</li></ol>`,
+    );
+  });
+
   it('a credited photo shows in the hero, not the preview', async () => {
     const { person } = await candidateOf('filed', {
       photoKey: 'people/fixture-photo.jpg',

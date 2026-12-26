@@ -6,6 +6,7 @@ import {
   termHasRun,
   termRunOut,
   sentOrNull,
+  shownStatusDay,
 } from '@citizenrun/shared';
 import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -330,7 +331,7 @@ export function presentPersonOrigin(data: PersonReadyData, t: TFunction): string
 /**
  * One candidacy of the filing timeline: its office, its election, the statuses it has reached in
  * the order they were reached, and where the list is published. Only what the list states is
- * drawn: no step is added and no date is worked out.
+ * drawn: no step is added, no date is worked out, and a status whose day no source states has none.
  */
 export function presentCandidacy(
   candidacy: PersonCandidacyView,
@@ -356,12 +357,15 @@ export function presentCandidacy(
             label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
           }
         : null,
-    steps: candidacy.statusHistory.map((entry) => ({
-      status: entry.status,
-      label: timelineStatusLabel(entry.status, t),
-      date: t('common:date', { date: entry.on }),
-      reached: true,
-    })),
+    steps: candidacy.statusHistory.map((entry) => {
+      const day = shownStatusDay(entry);
+      return {
+        status: entry.status,
+        label: timelineStatusLabel(entry.status, t),
+        date: day === null ? null : t('common:date', { date: day }),
+        reached: true,
+      };
+    }),
     source: source === null ? null : { href: source.url, domain: source.domain },
   };
 }

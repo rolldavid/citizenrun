@@ -1,5 +1,5 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
-import { formatDate, personPageMeta, personStanding } from '@citizenrun/shared';
+import { formatDate, personPageMeta, personStanding, shownStatusDay } from '@citizenrun/shared';
 import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -179,7 +179,10 @@ export async function personPage(
     race === null
       ? ''
       : `<ol class="os-hero__timeline">${race.statusHistory
-          .map((entry) => `<li>${escapeHtml(timelineLine(entry.status, entry.on, t))}</li>`)
+          .map(
+            (entry) =>
+              `<li>${escapeHtml(timelineLine(entry.status, shownStatusDay(entry), t))}</li>`,
+          )
           .join('')}</ol>`;
   const domain = detail.website === null ? null : sourceDomain(detail.website);
   const link =
