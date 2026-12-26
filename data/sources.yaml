@@ -6295,9 +6295,10 @@
   attribution: null
   robots_checked_on: 2026-12-14
   ci_status: unknown
-  hosts: [elections.delaware.gov]
+  hosts: [elections.delaware.gov, data.delaware.gov]
   results_host: true
   state: DE
+  certified_label: Official Results
   robots_decisions:
     - {
         url: 'https://elections.delaware.gov/elections/election_archive.html',
@@ -6305,8 +6306,14 @@
         rule: null,
         checked_on: 2026-12-14,
       }
+    - {
+        url: 'https://data.delaware.gov/resource/4hbv-7brf.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
   fetch_class: adapter
-  notes: "Robots, elections.delaware.gov: /robots.txt disallows only /Z_TEST_Z/. The election archive page links each election's CSV report (/reports/<code>.csv or /results/enr/<code>.csv) from 2020; the 2018 results (HTML and text) and the special elections published only as PDFs are not read, and school board rows inside a cumulative CSV are not listed as elections of their own. Election-night reading: none is allowed."
+  notes: 'Robots, elections.delaware.gov: /robots.txt disallows only /Z_TEST_Z/. Robots, data.delaware.gov: /robots.txt allows /resource/. The election archive page links general and primary reports (/reports/<code>.html, /results/enr/<code>.html) backed by static CSVs or the Delaware Open Data table (4hbv-7brf.csv, queried with a high row limit), as well as special election HTML and PDF reports under /elections/special/. Official certification status is checked from the Official Results heading on the report or certificate page. Election-night reading: none is allowed.'
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -6327,6 +6334,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   robots_decisions:
     - {
         url: 'https://elections.maryland.gov/elections/archive/2022/election_data/index.html',
@@ -6335,7 +6343,7 @@
         checked_on: 2026-12-14,
       }
   fetch_class: adapter
-  notes: "Robots, elections.maryland.gov: /robots.txt disallows /elections/results_data/, /search/ and a few other folders; no line matches the election data pages (/elections/archive/<year>/election_data/index.html and /elections/<year>/election_data/index.html) or the precinct CSVs they link. One of four Maryland results sources, one file per date: the general's statewide precinct file, from the 2020 general (the 2018 precinct files hold election-night votes only). Three header layouts: the 2022 and 2024 generals sum five channel columns, the 2020 general reads Total Votes. A retention vote is left out. Contests are merged across counties by candidate signature. Election-night reading: none is allowed."
+  notes: "Robots, elections.maryland.gov: /robots.txt disallows /elections/results_data/, /search/ and a few other folders; no line matches the election data pages (/elections/archive/<year>/election_data/index.html and /elections/<year>/election_data/index.html), the precinct CSVs they link, or the official results summary pages (/elections/<year>/general_results/index.html and primary_results/index.html). One of four Maryland results sources, one file per date: the general's statewide precinct file, from the 2020 general (the 2018 precinct files hold election-night votes only). Reads the Winner column to mark winning candidates and count the seats filled by each contest. A retention vote is left out. Contests are merged across counties by candidate signature. Election-night reading: none is allowed."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -6356,6 +6364,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   fetch_class: adapter
   notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the Democratic primary ballots of each gubernatorial and presidential primary the election data pages link, from 2022 (the 2020 primaries have no statewide precinct file). Election-night reading: none is allowed.'
   cadence: on_publication
@@ -6378,6 +6387,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   fetch_class: adapter
   notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the Republican primary ballots of each gubernatorial and presidential primary the election data pages link, from 2022 (the 2020 primaries have no statewide precinct file). Election-night reading: none is allowed.'
   cadence: on_publication
@@ -6400,6 +6410,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   fetch_class: adapter
   notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the non-partisan primary ballots (the school board contests) of each primary the election data pages link, from 2022. Election-night reading: none is allowed.'
   cadence: on_publication
@@ -6894,9 +6905,10 @@
   attribution: Office of the Lieutenant Governor of Utah
   robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [electionresults.utah.gov]
+  hosts: [electionresults.utah.gov, vote.utah.gov]
   results_host: true
   state: UT
+  certified_label: Official Canvass
   robots_decisions:
     - {
         url: 'https://electionresults.utah.gov/results/public/api/jurisdictions/Utah',
@@ -6910,7 +6922,13 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists official elections from 2023 on; each election /data JSON returns contests, candidate parties, write-ins, and isOfficialResults (verified live on general11052024 with 145 contests and 303 candidates, primary06252024 with 34 contests, and General11032026 with 135 contests). Election-night reading: none is allowed.'
+    - {
+        url: 'https://vote.utah.gov/county-canvass-certifications-and-results-2025-municipal-general-election/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Robots, vote.utah.gov: /robots.txt has an empty Disallow, so every path is allowed. The jurisdiction endpoint lists elections from 2023 on; each election /data JSON links the full CDN export containing statewide and county localResults contests. Official certification status comes from the state canvass certification pages on vote.utah.gov rather than the vendor export flag. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }

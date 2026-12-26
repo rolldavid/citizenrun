@@ -55,6 +55,7 @@ const ContestTallySchema = z.strictObject({
       partyText: z.string().min(1).max(100).nullable(),
       votes: z.int().min(0),
       writeIn: z.boolean(),
+      isWinner: z.boolean().optional(),
     }),
   ),
   writeInTotal: z.int().min(0),
