@@ -601,11 +601,12 @@ const HTML = /^text\/html\b/i;
 export async function ensureTxTecEdition(ctx: RunContext): Promise<TxTecEdition | null> {
   const { url, file } = await zipOfSource();
   const newest = await newestEdition(ctx, file);
-  if (newest !== null && newest.record.seeded && newest.edition >= ctx.today) {
+  const listed = newest?.record.files.find((entry) => entry.name === newest.file) ?? null;
+  const hasValidator = listed !== null && (listed.etag !== null || listed.last_modified !== null);
+  if (newest !== null && newest.record.seeded && !hasValidator && newest.edition >= ctx.today) {
     ctx.log.info('tx_tec.edition', { edition: newest.edition, outcome: 'kept', answer: 'seeded' });
     return asEdition(newest);
   }
-  const listed = newest?.record.files.find((entry) => entry.name === newest.file) ?? null;
   const partKey = bucketKeys.dataset(TX_TEC_DATASET, ctx.today, `${file}.part-${ctx.runId}`);
   let result;
   try {
