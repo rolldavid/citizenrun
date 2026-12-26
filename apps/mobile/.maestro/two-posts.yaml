@@ -32,7 +32,7 @@ onFlowComplete:
 - assertVisible:
     id: 'post.caption-field'
     text: 'Discarded caption\.'
-- hideKeyboard
+- runFlow: subflows/close-caption-keyboard.yaml
 # Android's own Back is Create's while a post is made; an iPhone has none.
 - runFlow:
     when:
@@ -79,7 +79,7 @@ onFlowComplete:
 - assertVisible:
     id: 'post.caption-field'
     text: 'First caption\.'
-- hideKeyboard
+- runFlow: subflows/close-caption-keyboard.yaml
 - tapOn:
     id: 'post.submit'
     waitToSettleTimeoutMs: 200
@@ -106,7 +106,7 @@ onFlowComplete:
 - assertVisible:
     id: 'post.caption-field'
     text: 'Second caption\.'
-- hideKeyboard
+- runFlow: subflows/close-caption-keyboard.yaml
 - tapOn:
     id: 'post.submit'
     waitToSettleTimeoutMs: 200
