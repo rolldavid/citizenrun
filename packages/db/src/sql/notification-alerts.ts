@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { FlagReader } from '../flags.ts';
 import { targetSchemaFor } from '../notifications/storage.ts';
+import { readableTitleSql } from './vote-facts.ts';
 import { periodLinkWithdrawnSql } from './withdrawn-links.ts';
 
 // What a `new_vote` and a `new_money` row may show now (D-948): the one read of the Activity list,
@@ -53,7 +54,8 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 
 /**
  * Each headline vote still shown, by alertVoteKey: `records_on`, the body not `off`, its scope's
- * lists on, and neither the vote nor its measure's label held or withdrawn (D-414 rule 11).
+ * lists on, a readable title, and neither the vote nor its measure's label held or withdrawn
+ * (D-414 rule 11, D-1137).
  */
 export async function readAlertVotes(
   db: Db | Tx,
@@ -79,7 +81,7 @@ export async function readAlertVotes(
         join roll_calls rc on rc.id = w.rc
         join record_bodies b on b.id = rc.body_id and b.stage <> 'off' and b.retired_at is null
         join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
-        join measures m on m.id = rc.measure_id
+        join measures m on m.id = rc.measure_id and ${readableTitleSql('m')}
         join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
         join people p on p.id = mv.person_id
         where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}

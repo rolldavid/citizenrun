@@ -168,6 +168,7 @@ export {
   type AlertVote,
   type AlertVoteRef,
 } from './sql/notification-alerts.ts';
+export { readableTitleSql } from './sql/vote-facts.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {
   rankedScanRound,

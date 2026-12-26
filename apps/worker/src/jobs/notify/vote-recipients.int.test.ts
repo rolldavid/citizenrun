@@ -58,9 +58,17 @@ async function holderOf(officeId: string, name: string): Promise<Ref> {
 }
 
 /** A roll call of the body on a new measure, labelled on `issueId` when given. */
-async function rollCallOf(body: Ref, voteDate: string, issueId: string | null = null) {
+async function rollCallOf(
+  body: Ref,
+  voteDate: string,
+  issueId: string | null = null,
+  titled = true,
+) {
   const db = getTestDb();
-  const measure = await insertMeasure(db, { bodyId: body.id });
+  const measure = await insertMeasure(db, {
+    bodyId: body.id,
+    ...(titled ? {} : { identifier: 'H.R. 77', title: 'H.R. 77' }),
+  });
   const measureRef = { id: measure.id, sourceKey: measure.sourceKey };
   const version = await insertMeasureVersion(db, { measure: measureRef });
   if (issueId !== null) {
@@ -177,7 +185,7 @@ describe('voteRecipients', () => {
     ]);
   });
 
-  it('a held member vote, a held label and a body shown off are left out', async () => {
+  it('a held member vote, a held label, a measure with no title and a body shown off are left out', async () => {
     const db = getTestDb();
     const body = await houseBody();
     const office = await houseOffice();
@@ -185,7 +193,9 @@ describe('voteRecipients', () => {
     const heldVote = await rollCallOf(body, '2027-03-01');
     const heldLabel = await rollCallOf(body, '2027-03-02', ISSUE_A);
     const shown = await rollCallOf(body, '2027-02-27');
-    for (const roll of [heldVote, heldLabel, shown]) {
+    // The title only repeats the number, so no list shows the vote.
+    const untitled = await rollCallOf(body, '2027-03-03', null, false);
+    for (const roll of [heldVote, heldLabel, shown, untitled]) {
       await votes(holder, roll);
     }
     await insertRecordHold(db, {
@@ -205,6 +215,7 @@ describe('voteRecipients', () => {
       heldVote.rollCall.id,
       heldLabel.rollCall.id,
       shown.rollCall.id,
+      untitled.rollCall.id,
     ]);
     expect(await readVoteOffices(db, { bundleId, bodyKey: 'us-house' })).toEqual([
       {
