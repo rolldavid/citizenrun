@@ -568,7 +568,16 @@ describe('South Dakota statute pass, statewide', () => {
     expect(entry('public-utilities-commissioner').term_start).toBeNull();
     expect(entry('sdrs-elected-trustees').term_start).toBeNull();
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'tue' },
+        year_offset: 1,
+      });
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2026) : null,
+        chamber.office_type,
+      ).toBe('2027-01-12');
     }
   });
 });

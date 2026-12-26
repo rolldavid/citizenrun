@@ -1016,6 +1016,16 @@ legislature:
       source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
       quote: 'The Senate shall consist of members chosen every four years by the qualified electors of the several districts.'
       citation: 'Miss. Const. art. 4, sec. 35'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 2
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'The Legislature shall meet at the seat of government in regular session on the Tuesday after the first Monday of January of the year A.D., 1970, and annually thereafter,'
+      citation: 'Miss. Const. art. 4, sec. 36'
     term_limit_terms: null
     partisan:
       value: true
@@ -1077,6 +1087,16 @@ legislature:
       source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
       quote: 'The House of Representatives shall consist of members chosen every four years by the qualified electors of the several counties and Representative districts.'
       citation: 'Miss. Const. art. 4, sec. 34'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 2
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'The Legislature shall meet at the seat of government in regular session on the Tuesday after the first Monday of January of the year A.D., 1970, and annually thereafter,'
+      citation: 'Miss. Const. art. 4, sec. 36'
     term_limit_terms: null
     partisan:
       value: true

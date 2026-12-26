@@ -530,6 +530,18 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.cga.ct.gov/hr/legislators/salary.asp',
     { from: '2027-01-06', through: '2029-01-02', series: 'ct-legislature' },
   ],
+  // Conn. Gen. Stat. §§ 3-2, 3-11, 3-77, 3-111, and 3-124 tie the six statewide
+  // constitutional officers' salaries to § 51-47 judicial rates at the start of
+  // each four-year term (2023–2027 term ends January 5, 2027; 2027–2031 term
+  // begins January 6, 2027 under the 2026 Supplement).
+  [
+    'https://www.cga.ct.gov/current/pub/chap_872.htm',
+    { from: '2023-01-04', through: '2027-01-05', series: 'ct-statewide' },
+  ],
+  [
+    'https://www.cga.ct.gov/2026/sup/chap_872.htm',
+    { from: '2027-01-06', through: '2031-01-07', series: 'ct-statewide' },
+  ],
 ]);
 
 // Daily salaries do not establish an annual amount or a fee basis. Match

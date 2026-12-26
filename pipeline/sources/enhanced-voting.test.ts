@@ -300,6 +300,83 @@ describe('the Enhanced Voting reader', () => {
     expect(read.tallies.every((t) => t.jurisdictionText === null)).toBe(true);
   });
 
+  it('splits joint Governor / Lieutenant Governor ticket options including line breaks and refuses malformed tickets', () => {
+    const texts = (text: string) => [{ languageId: 'en', text }];
+    const payload = {
+      jurisdiction: { name: texts('Fixture State') },
+      election: {
+        name: texts('2026 General Election'),
+        electionDate: '2026-11-03T00:00:00',
+        isOfficialResults: true,
+      },
+      ballotItems: [
+        {
+          name: texts('Governor / Lieutenant Governor'),
+          voteFor: texts('Vote for 1'),
+          contestType: null,
+          partyName: null,
+          summaryResults: {
+            ballotOptions: [
+              {
+                name: texts('Jared Polis / Dianne Primavera'),
+                voteCount: 15000,
+                party: { abbreviation: 'DEM' },
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+              {
+                name: texts('Heidi Ganahl\nDanny Moore'),
+                voteCount: 11000,
+                party: { abbreviation: 'REP' },
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+              {
+                name: texts('Kevin Ruskusky<br/>Michele Poague'),
+                voteCount: 500,
+                party: { abbreviation: 'LIB' },
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+            ],
+          },
+        },
+        {
+          name: texts('Governor and Lt. Governor (Malformed)'),
+          voteFor: texts('Vote for 1'),
+          contestType: null,
+          partyName: null,
+          summaryResults: {
+            ballotOptions: [
+              {
+                name: texts('Smith / Jones'),
+                voteCount: 900,
+                party: { abbreviation: 'DEM' },
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const read = parseEnhancedVotingData(Buffer.from(JSON.stringify(payload)), 'statewide');
+    expect(read.tallies.map((t) => t.contestName)).toEqual([
+      'Governor / Lieutenant Governor',
+      'Lieutenant Governor',
+    ]);
+    expect(read.tallies[0]?.candidates.map((c) => [c.name, c.votes, c.partyText])).toEqual([
+      ['Heidi Ganahl', 11000, 'REP'],
+      ['Jared Polis', 15000, 'DEM'],
+      ['Kevin Ruskusky', 500, 'LIB'],
+    ]);
+    expect(read.tallies[1]?.candidates.map((c) => [c.name, c.votes, c.partyText])).toEqual([
+      ['Danny Moore', 11000, 'REP'],
+      ['Dianne Primavera', 15000, 'DEM'],
+      ['Michele Poague', 500, 'LIB'],
+    ]);
+  });
+
   it('reads the election answer alone', () => {
     expect(
       parseEnhancedVotingElection(

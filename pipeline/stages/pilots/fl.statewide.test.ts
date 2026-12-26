@@ -713,9 +713,16 @@ describe('Florida statute pass, statewide', () => {
     expect(gov.roster_url).toBe('https://www.flgov.com/');
     for (const own of fragment.template.statewide) {
       const entry = mergedEntry(own.key);
-      if (own.key !== 'governor') {
-        expect(entry.term_start, own.key).toBeNull();
-      }
+      expect(entry.term_start?.value, own.key).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 2,
+        weekday: 'tue',
+        year_offset: 1,
+      });
+      expect(entry.term_start ? termStartDate(entry.term_start.value, 2026) : null, own.key).toBe(
+        '2027-01-05',
+      );
       expect(entry.term_years?.quote, own.key).toContain(
         'beginning on the first Tuesday after the first Monday in January of the succeeding year',
       );

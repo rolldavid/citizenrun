@@ -726,6 +726,17 @@ legislature:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
       quote: 'The terms of office of the members of the Legislature shall be two years;'
       citation: 'S.D. Const. art. III, § 6'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-7.html'
+      quote: 'The Legislature shall meet at the seat of government on the second Tuesday of January at 12 o''clock m. and at no other time except as provided by this Constitution.'
+      citation: 'S.D. Const. art. III, § 7'
     term_limit_terms:
       value: 4
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
@@ -829,6 +840,17 @@ legislature:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
       quote: 'The terms of office of the members of the Legislature shall be two years;'
       citation: 'S.D. Const. art. III, § 6'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-7.html'
+      quote: 'The Legislature shall meet at the seat of government on the second Tuesday of January at 12 o''clock m. and at no other time except as provided by this Constitution.'
+      citation: 'S.D. Const. art. III, § 7'
     term_limit_terms:
       value: 4
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'

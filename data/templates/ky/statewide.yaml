@@ -47,6 +47,16 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=79'
       quote: 'The Governor shall be ineligible for the succeeding four years after the expiration of any second consecutive term for which he shall have been elected.'
       citation: 'Ky. Const. § 71'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 12
+        from_day: 7
+        weekday: 'tue'
+        year_offset: 0
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=81'
+      quote: 'The Governor and the Lieutenant Governor shall commence the execution of the duties of their offices on the fifth Tuesday succeeding their election, and shall continue in the execution thereof until a successor shall have qualified.'
+      citation: 'Ky. Const. § 73'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan:
@@ -136,6 +146,16 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=90'
       quote: 'The Lieutenant Governor shall be ineligible to the office of Lieutenant Governor for the succeeding four (4) years after the expiration of any second consecutive term for which he shall have been elected.'
       citation: 'Ky. Const. § 82'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 12
+        from_day: 7
+        weekday: 'tue'
+        year_offset: 0
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=81'
+      quote: 'The Governor and the Lieutenant Governor shall commence the execution of the duties of their offices on the fifth Tuesday succeeding their election, and shall continue in the execution thereof until a successor shall have qualified.'
+      citation: 'Ky. Const. § 73'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan: null

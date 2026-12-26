@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -450,7 +451,17 @@ describe('Mississippi statute pass, statewide', () => {
     // no nth weekday of January states either, so no chamber or statewide entry carries a term
     // start.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 2,
+        weekday: 'tue',
+        year_offset: 1,
+      });
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2027) : null,
+        chamber.office_type,
+      ).toBe('2028-01-04');
     }
     for (const key of [
       'governor',

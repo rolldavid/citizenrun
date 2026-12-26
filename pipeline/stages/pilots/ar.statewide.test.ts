@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -589,7 +590,16 @@ describe('Arkansas statute pass, statewide', () => {
 
   it('term starts follow the constitution for constitutional officers and stay unset otherwise', () => {
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2026) : null,
+        chamber.office_type,
+      ).toBe('2027-01-11');
     }
     expect(ownKeys).toHaveLength(10);
     const constitutionalExecutives = new Set([

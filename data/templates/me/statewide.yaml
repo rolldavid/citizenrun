@@ -166,6 +166,16 @@ legislature:
       source_url: 'https://legislature.maine.gov/doc/10674'
       quote: 'The Senate shall consist of an odd number of Senators, not less than 31 nor more than 35, elected at the same time and for the same term as Representatives'
       citation: 'Me. Const. art. IV, pt. 2, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 11
+        from_day: 30
+        weekday: 'tue'
+        year_offset: 0
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The House of Representatives shall consist of 151 members, to be elected by the qualified electors, and hold their office 2 years from the day next preceding the first Wednesday in December following the general election.'
+      citation: 'Me. Const. art. IV, pt. 1, § 2; art. IV, pt. 2, § 1'
     term_limit_terms:
       value: 4
       source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec553.html'
@@ -258,6 +268,16 @@ legislature:
         first: 2022
     term_years:
       value: 2
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The House of Representatives shall consist of 151 members, to be elected by the qualified electors, and hold their office 2 years from the day next preceding the first Wednesday in December following the general election.'
+      citation: 'Me. Const. art. IV, pt. 1, § 2'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 11
+        from_day: 30
+        weekday: 'tue'
+        year_offset: 0
       source_url: 'https://legislature.maine.gov/doc/10674'
       quote: 'The House of Representatives shall consist of 151 members, to be elected by the qualified electors, and hold their office 2 years from the day next preceding the first Wednesday in December following the general election.'
       citation: 'Me. Const. art. IV, pt. 1, § 2'

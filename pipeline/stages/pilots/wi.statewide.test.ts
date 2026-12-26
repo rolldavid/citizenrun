@@ -668,10 +668,18 @@ describe('Wisconsin statute pass, statewide', () => {
     const governor = mergedEntry('governor').term_start?.value;
     expect(governor === undefined ? null : termStartDate(governor, 2026)).toBe('2027-01-04');
     expect(governor === undefined ? null : termStartDate(governor, 2030)).toBe('2031-01-06');
-    // No section read states when a legislator's term begins: 13.02 (1) fixes the day the
-    // legislature convenes, not a term. The retirement boards' terms expire on May 1 (15.07 (1)
-    // (c)), but no statute sets their election dates, so no start is written.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Wis. Stat. § 13.02(1): first Monday of January, or January 3 when that Monday falls on Jan 1 or 2.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value.kind, chamber.office_type).toBe('dates');
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2026) : null,
+        chamber.office_type,
+      ).toBe('2027-01-04');
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2028) : null,
+        chamber.office_type,
+      ).toBe('2029-01-03');
+    }
     for (const key of [...ETF_KEYS, ...TRB_KEYS]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }

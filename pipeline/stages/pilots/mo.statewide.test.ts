@@ -600,7 +600,19 @@ describe('Missouri statute pass, statewide', () => {
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
-    // Article III and chapter 21 state no day a legislator's term begins.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Mo. Const. art. III, sec. 20: first Wednesday after the first Monday in January (2027-01-06).
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 3,
+        weekday: 'wed',
+        year_offset: 1,
+      });
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2026) : null,
+        chamber.office_type,
+      ).toBe('2027-01-06');
+    }
   });
 });

@@ -220,6 +220,19 @@ function evaluateSingleRule(
       }
       return { kind: 'window', earliest, latest };
     }
+    case 'dates': {
+      const explicit = rule.dates[String(electionYear)];
+      if (explicit !== undefined) {
+        toDayNumber(explicit);
+        return { kind: 'exact', date: explicit };
+      }
+      if (rule.fallback !== null) {
+        return evaluateSingleRule(rule.fallback, electionYear, ctx);
+      }
+      throw new RangeError(
+        `dates term-start rule has no date for election year ${String(electionYear)}`,
+      );
+    }
   }
 }
 
@@ -350,6 +363,10 @@ export function formatTermStartRule(rule: TermStartRule): string {
       return 'After election';
     case 'window':
       return `Between ${formatBound(rule.not_before)} and ${formatBound(rule.not_after)}`;
+    case 'dates':
+      return rule.fallback !== null
+        ? `${formatTermStartRule(rule.fallback)} (scheduled dates)`
+        : 'Scheduled session start dates';
     case 'per_seat':
       return `Per seat (${String(rule.seats.length)} seats)`;
   }

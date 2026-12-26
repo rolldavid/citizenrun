@@ -206,7 +206,7 @@ describe('executive since and term end', () => {
     expect(out.counts).toMatchObject({ holders_term_end_agree: 1, holders_term_end_conflict: 0 });
   });
 
-  it('a disagreeing term end is kept with a conflicts row and no name', async () => {
+  it('a disagreeing term end prefers the grounded statutory rule and records the archive conflict', async () => {
     const out = buildHolders(
       input({
         template: withGroundedTermStart(await zzTemplateOutput()),
@@ -215,17 +215,20 @@ describe('executive since and term end', () => {
       }),
     );
     const row = out.officeholders.find((h) => h.office_key === 'zz-governor');
-    expect(row?.term_end).toBe('2029-01-01');
+    expect(row?.term_end).toBe('2029-01-08');
     expect(row?.field_meta['term_end']).toMatchObject({
       confidence: 'medium',
-      conflict: [{ value: '2029-01-08', source_url: 'https://example.test/zz/code' }],
+      source_url: 'https://example.test/zz/code',
+      rule_citation: 'ZZ Fixture Code 25',
+      conflict: [{ value: '2029-01-01', source_url: EXECUTIVE_TREE }],
     });
     expect(out.conflicts).toHaveLength(1);
     expect(ConflictRowSchema.parse(out.conflicts[0])).toMatchObject({
       table: 'officeholders',
       row_key: row?.source_key,
       field: 'term_end',
-      chosen: { value: '2029-01-01', source_url: EXECUTIVE_TREE },
+      chosen: { value: '2029-01-08', source_url: 'https://example.test/zz/code' },
+      others: [expect.objectContaining({ value: '2029-01-01', source_url: EXECUTIVE_TREE })],
     });
     for (const name of [GOVERNOR.name, 'Person']) {
       expect(JSON.stringify(out.conflicts)).not.toContain(name);
@@ -1267,5 +1270,63 @@ describe('past service admission', () => {
     expect(
       afterTermEnd.officeholders.find((h) => h.office_key === 'oh-attorney-general')?.person_key,
     ).toBe(`openstates:${incomingArchiveAg.id}`);
+  });
+
+  it('prefers statutory term_end over a wrong-cycle archive date and skips South Dakota 20-day window rules', async () => {
+    const flOut0 = structuredClone(await zzTemplateOutput());
+    const govEntry = flOut0.template.statewide.find((e) => e.office_type === 'governor');
+    if (govEntry === undefined) throw new Error('missing governor');
+    govEntry.stagger = [{ group: 'A', seats: 1, every: 4, first: 2022 }];
+    govEntry.term_start = {
+      value: { kind: 'on_or_after', month: 1, from_day: 2, weekday: 'tue', year_offset: 1 },
+      source_url: 'https://example.test/fl/const-art-4-s-5',
+      quote:
+        'The governor shall take office on the first Tuesday after the first Monday in January.',
+      citation: 'Fla. Const. art. IV, s. 5(a)',
+    };
+    const groundedFl = withGroundedTermStart(flOut0);
+
+    const wrongCycleExec: ExecutivePerson = {
+      ...GOVERNOR,
+      roles: [{ type: 'governor', startDate: '2023-01-03', endDate: '2029-01-02' }],
+    };
+    const flOut = buildHolders(
+      input({
+        today: '2026-12-25',
+        template: groundedFl,
+        rules: ZZ_RULES,
+        officeRefs: [
+          { ...governorRef2028(), stagger: [{ group: 'A', seats: 1, every: 4, first: 2022 }] },
+        ],
+        executives: [wrongCycleExec],
+      }),
+    );
+    const flRow = flOut.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(flRow?.term_end).toBe('2027-01-05');
+    expect(flRow?.field_meta['term_end']).toMatchObject({
+      source_url: 'https://example.test/fl/const-art-4-s-5',
+      rule_citation: 'Fla. Const. art. IV, s. 5(a)',
+      conflict: [expect.objectContaining({ value: '2029-01-02' })],
+    });
+
+    // South Dakota SDCL 3-1-2 (20-day qualification window) must NOT override the archive date.
+    const sdOut0 = structuredClone(await zzTemplateOutput());
+    const sdGov = sdOut0.template.statewide.find((e) => e.office_type === 'governor');
+    if (sdGov === undefined) throw new Error('missing governor');
+    sdGov.term_start = {
+      value: { kind: 'on_or_after', month: 1, from_day: 2, weekday: 'tue', year_offset: 1 },
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html',
+      quote: 'Officers shall qualify within twenty days after the first Tuesday.',
+      citation: 'SDCL 3-1-2',
+    };
+    const sdOut = buildHolders(
+      input({
+        template: withGroundedTermStart(sdOut0),
+        rules: ZZ_RULES,
+        officeRefs: [governorRef2028()],
+      }),
+    );
+    const sdRow = sdOut.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(sdRow?.term_end).toBe('2029-01-01');
   });
 });

@@ -211,8 +211,14 @@ export function contestRow(
 /** A North Carolina contest of a runoff: `... RUNOFF` or `SECOND PRIMARY`. */
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
-/** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE = /\b(?:unexpired|partial\s+term|special\s+election\s+for)\b/iu;
+/** A contest title that marks a short, partial, unexpired, or vacancy-filling special term. */
+const SPECIAL_CONTEST_TITLE =
+  /\b(?:unexp\w*|partial\s+term|short\s+term|vacancy\s+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy|remainder\s+of(?:\s+(?:an?|the))?\s+term|balance\s+of(?:\s+(?:an?|the))?\s+term|special\s+election\s+for)\b|\bUTE\b/iu;
+
+/** True when a contest title explicitly names an unexpired, partial, short, or vacancy term. */
+export function isShortOrVacancyContestTitle(title: string): boolean {
+  return SPECIAL_CONTEST_TITLE.test(title);
+}
 
 /** Runoff phrasing including hyphenated and spaced forms (`Runoff`, `Run-Off`, `Run Off`, `Second Primary`). */
 const RUNOFF_LABEL = /\b(?:run[\s-]?off|second\s+primary)\b/iu;
@@ -727,6 +733,19 @@ export function resolveResultContest(
       if (elections.length > 0 && compatible.length !== 1) return null;
       return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
     }
+  }
+  if (isShortOrVacancyContestTitle(tally.contestName)) {
+    const specialElections = elections.filter((election) => election.kind === 'special');
+    const chosenSpecial =
+      specialElections.length === 1
+        ? specialElections[0]
+        : specialElections.find((election) => election.party === party);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: chosenSpecial?.key ?? null,
+    };
   }
   const [only] = elections;
   const chosen =

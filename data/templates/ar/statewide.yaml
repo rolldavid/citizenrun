@@ -895,6 +895,17 @@ legislature:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Generally, a four-year term of office; after redistricting following the census, some members serve a two-year term Article 5, §3'
       citation: 'Ark. Const. art. 5, § 3'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet in regular session on the second Monday in January of each odd-numbered year to consider any bill or resolution.'
+      citation: 'Ark. Const. art. 5, § 5'
     term_limit_terms: null
     partisan:
       value: true
@@ -971,6 +982,17 @@ legislature:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Two-year term of office Article 5, §2'
       citation: 'Ark. Const. art. 5, § 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet in regular session on the second Monday in January of each odd-numbered year to consider any bill or resolution.'
+      citation: 'Ark. Const. art. 5, § 5'
     term_limit_terms: null
     partisan:
       value: true

@@ -1,6 +1,7 @@
 // PIPE-template-schema: the shape of data/templates/<st>.yaml. Frozen once released; later changes
 // are additive.
 import {
+  IsoDateSchema,
   LocalSetBySchema,
   PartySchema,
   RefIdSchema,
@@ -154,12 +155,28 @@ export const WindowTermStartRuleSchema = z.strictObject({
   not_after: TermStartWindowBoundSchema,
 });
 
+const BaseSingleTermStartRuleSchema = z.union([
+  FixedOrNthTermStartRuleSchema,
+  OnOrAfterTermStartRuleSchema,
+  RollTermStartRuleSchema,
+  DaysAfterElectionTermStartRuleSchema,
+  WindowTermStartRuleSchema,
+]);
+
+/** Explicit statutory or resolution start dates keyed by election year, with an optional fallback rule. */
+export const DatesTermStartRuleSchema = z.strictObject({
+  kind: z.literal('dates'),
+  dates: z.record(z.string().regex(/^\d{4}$/), IsoDateSchema),
+  fallback: BaseSingleTermStartRuleSchema.nullable().default(null),
+});
+
 export const SingleTermStartRuleSchema = z.union([
   FixedOrNthTermStartRuleSchema,
   OnOrAfterTermStartRuleSchema,
   RollTermStartRuleSchema,
   DaysAfterElectionTermStartRuleSchema,
   WindowTermStartRuleSchema,
+  DatesTermStartRuleSchema,
 ]);
 
 /** Per-seat statutory term starts for multi-seat bodies or courts whose seats begin on distinct dates. */
@@ -183,6 +200,7 @@ export const TermStartRuleSchema = z.union([
   RollTermStartRuleSchema,
   DaysAfterElectionTermStartRuleSchema,
   WindowTermStartRuleSchema,
+  DatesTermStartRuleSchema,
   PerSeatTermStartRuleSchema,
 ]);
 
@@ -461,6 +479,7 @@ export type RollTermStartRule = z.infer<typeof RollTermStartRuleSchema>;
 export type DaysAfterElectionTermStartRule = z.infer<typeof DaysAfterElectionTermStartRuleSchema>;
 export type TermStartWindowBound = z.infer<typeof TermStartWindowBoundSchema>;
 export type WindowTermStartRule = z.infer<typeof WindowTermStartRuleSchema>;
+export type DatesTermStartRule = z.infer<typeof DatesTermStartRuleSchema>;
 export type SingleTermStartRule = z.infer<typeof SingleTermStartRuleSchema>;
 export type PerSeatTermStartRule = z.infer<typeof PerSeatTermStartRuleSchema>;
 export type TermStartRule = z.infer<typeof TermStartRuleSchema>;

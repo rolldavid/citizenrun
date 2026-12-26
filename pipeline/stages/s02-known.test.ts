@@ -1527,4 +1527,104 @@ describe('the US step', () => {
     await runStage(base(['US']), ctx, ['US'], { dryRun: false });
     expect(await stage.states(ctx)).toEqual(['AK', 'WY', 'US']);
   });
+
+  it('keeps an ended legislator as ended on and after term start instead of renewing them to the next cycle', async () => {
+    const termStartRule = {
+      value: {
+        kind: 'dates' as const,
+        dates: { '2024': '2025-01-08', '2026': '2027-01-11', '2028': '2029-01-10' },
+        fallback: null,
+      },
+      source_url: 'https://example.test/zz/const',
+      quote: 'Members take office when the regular session convenes.',
+      citation: 'ZZ Const. art. V, sec. 7',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: termStartRule }));
+    const defeated = fixtureLegislator('h-old', 'lower', '1');
+    const reelected = fixtureLegislator('h-new', 'lower', '2');
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2027-01-13T00:00:00.000Z',
+      rows: new Map([
+        [
+          defeated.id,
+          {
+            id: defeated.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2025-01-08', endDate: null }],
+          },
+        ],
+        [
+          reelected.id,
+          {
+            id: reelected.id,
+            state: 'ZZ',
+            roles: [
+              { type: 'lower', district: '2', startDate: '2025-01-08', endDate: '2027-01-11' },
+              { type: 'lower', district: '2', startDate: '2027-01-11', endDate: null },
+            ],
+          },
+        ],
+      ]),
+    };
+
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-13',
+        now: new Date('2027-01-13T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [defeated, reelected],
+        legislature,
+      }),
+    );
+
+    const defeatedRow = out.officeholders.find((h) => h.person_key === `openstates:${defeated.id}`);
+    expect(defeatedRow).toMatchObject({
+      since: '2025-01-08',
+      term_end: '2027-01-11',
+      term_ended_on: '2027-01-11',
+    });
+    expect(defeatedRow?.field_meta['term_ended_on']).toMatchObject({
+      source_url: 'https://example.test/zz/const',
+      rule_citation: 'ZZ Const. art. V, sec. 7',
+    });
+
+    const reelectedRow = out.officeholders.find(
+      (h) => h.person_key === `openstates:${reelected.id}`,
+    );
+    expect(reelectedRow).toMatchObject({
+      since: '2025-01-08',
+      term_end: '2029-01-10',
+    });
+    expect(reelectedRow?.term_ended_on).toBeUndefined();
+  });
+
+  it('evaluates days_after_election legislative term starts using the election date', async () => {
+    const daysAfterRule = {
+      value: {
+        kind: 'days_after_election' as const,
+        days: 1,
+        nth_weekday: null,
+      },
+      source_url: 'https://example.test/zz/const-days',
+      quote: 'Terms commence on the day after the general election.',
+      citation: 'ZZ Const. art. IV, sec. 3',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: daysAfterRule }));
+    const member = fixtureLegislator('h-al', 'lower', '1');
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2026-06-15',
+        now: new Date('2026-06-15T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [member],
+      }),
+    );
+    const row = out.officeholders.find((h) => h.person_key === `openstates:${member.id}`);
+    expect(row?.term_end).toBe('2026-11-04');
+    expect(row?.term_ended_on).toBeUndefined();
+  });
 });

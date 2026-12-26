@@ -13,6 +13,7 @@ import { neStatewidePart } from '@citizenrun/rules/states/ne/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -390,7 +391,17 @@ describe('Nebraska statute pass, statewide', () => {
 
   it('governor term start follows art. XVII sec. 5 and other unstated entries stay unset', () => {
     const { template } = merged.template;
-    expect(template.legislature.map((c) => c.term_start)).toEqual([null]);
+    expect(template.legislature.map((c) => c.term_start?.value)).toEqual([
+      {
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 3,
+        weekday: 'wed',
+        year_offset: 1,
+      },
+    ]);
+    const legStart = template.legislature[0]?.term_start;
+    expect(legStart ? termStartDate(legStart.value, 2026) : null).toBe('2027-01-06');
     for (const [title] of EXECUTIVES) {
       const entry = template.statewide.find((e) => e.title === title);
       if (entry?.key === 'governor') {

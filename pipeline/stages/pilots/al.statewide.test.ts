@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -642,7 +643,17 @@ describe('Alabama statute pass, statewide', () => {
 
   it('term starts follow the constitution where statable and stay unset otherwise', () => {
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        kind: 'days_after_election',
+        days: 1,
+        nth_weekday: null,
+      });
+      expect(
+        chamber.term_start
+          ? termStartDate(chamber.term_start.value, 2026, { electionDate: '2026-11-03' })
+          : null,
+        chamber.office_type,
+      ).toBe('2026-11-04');
     }
     expect(ownKeys).toHaveLength(21);
     const constitutionalExecutives = new Set([

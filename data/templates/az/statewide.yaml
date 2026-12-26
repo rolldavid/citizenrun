@@ -653,6 +653,17 @@ legislature:
       source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
       quote: 'The terms of office of the members of succeeding legislatures shall be two years.'
       citation: 'Ariz. Const. art. 4, pt. 2, sec. 21'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/41/01101.htm'
+      quote: 'The legislature shall assemble at the seat of government at twelve o''clock noon on the second Monday of January each year.'
+      citation: 'A.R.S. § 41-1101(A)'
     term_limit_terms:
       value: 4
       source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
@@ -730,6 +741,17 @@ legislature:
       source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
       quote: 'The terms of office of the members of succeeding legislatures shall be two years.'
       citation: 'Ariz. Const. art. 4, pt. 2, sec. 21'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/41/01101.htm'
+      quote: 'The legislature shall assemble at the seat of government at twelve o''clock noon on the second Monday of January each year.'
+      citation: 'A.R.S. § 41-1101(A)'
     term_limit_terms:
       value: 4
       source_url: 'https://www.azleg.gov/const/4/21.p2.htm'

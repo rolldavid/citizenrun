@@ -378,6 +378,59 @@ describe('the Clarity detail XML', () => {
     ]);
   });
 
+  it('splits joint Governor / Lieutenant Governor tickets cleanly in detail XML and summary JSON and refuses malformed cells', () => {
+    const xml = zzCountyXml(
+      [
+        '<Contest key="1" text="Governor and Lieutenant Governor" voteFor="1">',
+        '  <Choice key="1" text="Jared Polis / Dianne Primavera" party="DEM" totalVotes="1200" />',
+        '  <Choice key="2" text="Heidi Ganahl&#10;Danny Moore" party="REP" totalVotes="800" />',
+        '</Contest>',
+        '<Contest key="2" text="Governor / Lieutenant Governor (Bad)" voteFor="1">',
+        '  <Choice key="1" text="Polis / Primavera" party="DEM" totalVotes="1200" />',
+        '</Contest>',
+      ].join(''),
+    );
+    const xmlTallies = parseClarityDetailXml(xml, 'county');
+    expect(xmlTallies.map((t) => t.contestName)).toEqual([
+      'Governor and Lieutenant Governor',
+      'Lieutenant Governor',
+    ]);
+    expect(xmlTallies[0]?.candidates.map((c) => [c.name, c.votes, c.partyText])).toEqual([
+      ['Heidi Ganahl', 800, 'REP'],
+      ['Jared Polis', 1200, 'DEM'],
+    ]);
+    expect(xmlTallies[1]?.candidates.map((c) => [c.name, c.votes, c.partyText])).toEqual([
+      ['Danny Moore', 800, 'REP'],
+      ['Dianne Primavera', 1200, 'DEM'],
+    ]);
+
+    const summary = Buffer.from(
+      JSON.stringify([
+        {
+          C: 'Governor / Lt. Governor',
+          VF: 1,
+          CH: ['Josh Shapiro & Austin Davis', 'Doug Mastriano and Carrie DelRosso'],
+          P: ['DEM', 'REP'],
+          V: [1500, 1000],
+        },
+      ]),
+      'utf8',
+    );
+    const jsonTallies = parseClaritySummaryJson(summary, 'clarity', null, 'Allegheny');
+    expect(jsonTallies.map((t) => t.contestName)).toEqual([
+      'Governor / Lt. Governor',
+      'Lieutenant Governor',
+    ]);
+    expect(jsonTallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Doug Mastriano', 1000],
+      ['Josh Shapiro', 1500],
+    ]);
+    expect(jsonTallies[1]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Carrie DelRosso', 1000],
+      ['Austin Davis', 1500],
+    ]);
+  });
+
   it('a file that is not a detail XML, or of the other scope, is refused', async () => {
     expect(() => parseClarityDetailXml(Buffer.from('<Other />', 'utf8'))).toThrow(
       ResultsFormatError,

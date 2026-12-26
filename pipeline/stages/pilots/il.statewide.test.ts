@@ -611,8 +611,18 @@ describe('Illinois statute pass, statewide', () => {
       'ifpif-participant-trustees': null,
       'ifpif-beneficiary-trustee': null,
     });
-    // Article IV states when the General Assembly convenes (sec. 5(a)), not when a member's term
-    // begins, and no statute read fixes it: neither chamber has a term start.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Ill. Const. art. IV, sec. 5(a): the General Assembly convenes on the second Wednesday of January.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'wed' },
+        year_offset: 1,
+      });
+      expect(
+        chamber.term_start ? termStartDate(chamber.term_start.value, 2026) : null,
+        chamber.office_type,
+      ).toBe('2027-01-13');
+    }
   });
 });

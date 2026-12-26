@@ -527,6 +527,16 @@ statewide:
       quote: 'The terms of the councillors shall begin at noon on the Thursday next following the first Wednesday in January succeeding their election and shall end at noon on the Thursday next following the first Wednesday in January in the third year following their election.'
       citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 2
+        weekday: 'thu'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the councillors shall begin at noon on the Thursday next following the first Wednesday in January succeeding their election and shall end at noon on the Thursday next following the first Wednesday in January in the third year following their election.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
     partisan:

@@ -8,6 +8,7 @@ import {
   SafeUrlSchema,
   SlugSchema,
   SourceKeySchema,
+  TakesOfficeBasisSchema,
 } from '@citizenrun/shared';
 import type { FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -23,6 +24,7 @@ export const S10_DERIVE_FILES = {
   personAliases: 'person_aliases',
   officeholders: 'officeholders',
   elects: 'elects',
+  resultStarts: 'result_starts',
   facts: 'facts',
 } as const;
 
@@ -65,6 +67,22 @@ export const ElectRowSchema = z.strictObject({
   checked_at: IsoInstantSchema,
 });
 export type ElectRow = z.infer<typeof ElectRowSchema>;
+
+/**
+ * One line of the stage's `result_starts` file: the incoming term-start date and basis stamped
+ * onto a certified general or general-runoff result row during bundle assembly.
+ */
+export const ResultStartRowSchema = z
+  .strictObject({
+    result_key: SourceKeySchema,
+    takes_office_on: IsoDateSchema.nullable(),
+    takes_office_basis: TakesOfficeBasisSchema,
+  })
+  .refine(
+    (row) => (row.takes_office_on !== null) === (row.takes_office_basis === 'cited_term_start'),
+    'takes_office_on must be set if and only if takes_office_basis is cited_term_start',
+  );
+export type ResultStartRow = z.infer<typeof ResultStartRowSchema>;
 
 export type Counts = Record<string, number>;
 

@@ -765,6 +765,16 @@ legislature:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-508'
       quote: 'The members of the Legislature from the even-numbered districts shall be elected for terms of four years at the statewide general election in 1994 and each four years thereafter.'
       citation: 'Neb. Rev. Stat. 32-508'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-10'
+      quote: 'Beginning with the year 1975, regular sessions of the Legislature shall be held annually, commencing at 10 a.m. on the first Wednesday after the first Monday in January of each year.'
+      citation: 'Neb. Const. art. III, sec. 10'
     term_limit_terms:
       value: 2
       source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-12'

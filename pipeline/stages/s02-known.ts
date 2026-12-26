@@ -728,7 +728,10 @@ export type HolderDateSource = {
 };
 
 /** The cited term-start rule a term end is checked against, and the election of the successor. */
-export type HolderDateRule = TermStartNode & { readonly electionYear: number };
+export type HolderDateRule = TermStartNode & {
+  readonly electionYear: number;
+  readonly electionDate?: string | null;
+};
 
 export type HolderDates = {
   readonly since: string | null;
@@ -747,7 +750,9 @@ function ruleEvidence(rule: HolderDateRule | null): Evidence | null {
   }
   let value: string;
   try {
-    value = termEndFor(rule.node.value, rule.electionYear);
+    value = termEndFor(rule.node.value, rule.electionYear, {
+      electionDate: rule.electionDate ?? null,
+    });
   } catch (error) {
     if (error instanceof RangeError) {
       return null;
@@ -836,6 +841,106 @@ export function holderDates(
   };
 }
 
+type ContestHandover = {
+  readonly electionYear: number;
+  readonly electionDate: string;
+  readonly handoverDate: string;
+};
+
+function regularContestsByYearAsc(contests: readonly WindowContest[]): readonly {
+  readonly electionYear: number;
+  readonly electionDate: string;
+}[] {
+  const byYear = new Map<number, string>();
+  const ordered = contests
+    .filter((contest) => contest.kind === 'general' || contest.electsOutright)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (const contest of ordered) {
+    const year = Number(contest.date.slice(0, 4));
+    if (!byYear.has(year)) {
+      byYear.set(year, contest.date);
+    }
+  }
+  return [...byYear.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([electionYear, electionDate]) => ({ electionYear, electionDate }));
+}
+
+function successorContestOf(
+  contests: readonly WindowContest[],
+  rule: TermStartRule,
+  today: string,
+): ContestHandover | null {
+  for (const { electionYear, electionDate } of regularContestsByYearAsc(contests)) {
+    try {
+      const handoverDate = termEndFor(rule, electionYear, { electionDate });
+      if (handoverDate > today) {
+        return { electionYear, electionDate, handoverDate };
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+    }
+  }
+  return null;
+}
+
+function latestHandoverOnOrBefore(
+  contests: readonly WindowContest[],
+  rule: TermStartRule,
+  today: string,
+): ContestHandover | null {
+  let latest: ContestHandover | null = null;
+  for (const { electionYear, electionDate } of regularContestsByYearAsc(contests)) {
+    try {
+      const handoverDate = termEndFor(rule, electionYear, { electionDate });
+      if (handoverDate <= today && (latest === null || handoverDate > latest.handoverDate)) {
+        latest = { electionYear, electionDate, handoverDate };
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+    }
+  }
+  return latest;
+}
+
+/**
+ * True when the legislator's Open States archive already records a role in the new term that began
+ * on `handoverDate` (either a `start_date >= handoverDate` or an `end_date` more than a year after
+ * `handoverDate`).
+ */
+function legislatorHasNewTermProof(
+  person: LegislatorRoles | undefined,
+  state: string,
+  chamber: OpenStatesChamber,
+  district: string,
+  handoverDate: string,
+): boolean {
+  if (person === undefined || person.state !== state) {
+    return false;
+  }
+  const handoverDay = isoDayNumber(handoverDate);
+  return person.roles.some((role) => {
+    if (
+      !isLegislativeRole(role.type) ||
+      archiveChamber(role.type) !== chamber ||
+      role.district !== district
+    ) {
+      return false;
+    }
+    if (role.startDate !== null && role.startDate >= handoverDate) {
+      return true;
+    }
+    if (role.endDate !== null && isoDayNumber(role.endDate) - handoverDay > 365) {
+      return true;
+    }
+    return false;
+  });
+}
+
 /**
  * The year of the general (or outright-electing contest) that elects the successor of the seat's
  * current holder: the first such year among `contests` whose term under `rule` has not begun by
@@ -846,25 +951,7 @@ export function successorYearOf(
   rule: TermStartRule,
   today: string,
 ): number | null {
-  const years = [
-    ...new Set(
-      contests
-        .filter((contest) => contest.kind === 'general' || contest.electsOutright)
-        .map((contest) => Number(contest.date.slice(0, 4))),
-    ),
-  ].sort((a, b) => a - b);
-  for (const year of years) {
-    try {
-      if (termEndFor(rule, year) > today) {
-        return year;
-      }
-    } catch (error) {
-      if (!(error instanceof RangeError)) {
-        throw error;
-      }
-    }
-  }
-  return null;
+  return successorContestOf(contests, rule, today)?.electionYear ?? null;
 }
 
 const OPENSTATES_PEOPLE_TREE = 'https://github.com/openstates/people/tree/main/data';
@@ -1611,14 +1698,27 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           : [];
     // The successor's election, for the check of each holder's term end (O-D).
     const termStart = draft.termStart;
-    const electionYear =
+    const successor =
       termStart === null
         ? null
         : congressional !== null
-          ? successorElectionYear(congressional, termStart.node.value, input.today)
-          : successorYearOf(contests, termStart.node.value, input.today);
+          ? {
+              electionYear: successorElectionYear(congressional, termStart.node.value, input.today),
+              electionDate: null,
+            }
+          : successorContestOf(contests, termStart.node.value, input.today);
     const rule: HolderDateRule | null =
-      termStart === null || electionYear === null ? null : { ...termStart, electionYear };
+      termStart === null || successor === null
+        ? null
+        : {
+            ...termStart,
+            electionYear: successor.electionYear,
+            electionDate: successor.electionDate,
+          };
+    const lastHandover =
+      congressional === null && termStart !== null
+        ? latestHandoverOnOrBefore(contests, termStart.node.value, input.today)
+        : null;
     if (federal !== null) {
       federalPending.push({ ref, contests });
     }
@@ -1698,29 +1798,91 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       // The officeholder key keeps its empty third part when `since` is known (02 1.3).
       const sourceKey = `${slug}|${personKey}|`;
       const holding = holdings.get(personKey);
-      const dates = holderDates(sourceKey, datasetDates(holding, input), rule, input.now);
+      const archiveEndedOn =
+        holding !== undefined && holding.kind === 'openstates'
+          ? (holding.termEndedOn ?? null)
+          : null;
+      const daysSinceHandover =
+        lastHandover === null
+          ? null
+          : isoDayNumber(input.today) - isoDayNumber(lastHandover.handoverDate);
+      const statutoryTurnoverHold =
+        holding !== undefined &&
+        holding.kind === 'openstates' &&
+        archiveEndedOn === null &&
+        lastHandover !== null &&
+        termStart !== null &&
+        daysSinceHandover !== null &&
+        daysSinceHandover >= 0 &&
+        daysSinceHandover <= LEGISLATOR_HOLD_DAYS &&
+        !legislatorHasNewTermProof(
+          input.legislature?.rows.get(holding.id),
+          state,
+          holding.chamber,
+          holding.district,
+          lastHandover.handoverDate,
+        )
+          ? { handover: lastHandover, termStart }
+          : null;
+      // Never renew an ended legislator to the next cycle on or after their seat's term-start day
+      // until the archive or a certified result confirms them in the new term.
+      let holderRule: HolderDateRule | null = rule;
+      if (archiveEndedOn !== null) {
+        holderRule =
+          lastHandover !== null &&
+          termStart !== null &&
+          lastHandover.handoverDate === archiveEndedOn
+            ? {
+                ...termStart,
+                electionYear: lastHandover.electionYear,
+                electionDate: lastHandover.electionDate,
+              }
+            : null;
+      } else if (statutoryTurnoverHold !== null) {
+        holderRule = {
+          ...statutoryTurnoverHold.termStart,
+          electionYear: statutoryTurnoverHold.handover.electionYear,
+          electionDate: statutoryTurnoverHold.handover.electionDate,
+        };
+      }
+      const dates = holderDates(sourceKey, datasetDates(holding, input), holderRule, input.now);
+      let termEndValue = dates.term_end;
+      const termEndedOn = archiveEndedOn ?? statutoryTurnoverHold?.handover.handoverDate ?? null;
+      let termEndedMeta: FieldMetaRow | null = null;
+      if (archiveEndedOn !== null && holding !== undefined && holding.kind === 'openstates') {
+        termEndedMeta = {
+          source_url: `${OPENSTATES_PEOPLE_TREE}/${state.toLowerCase()}/legislature`,
+          quote: `${holding.id}, end_date ${archiveEndedOn}`,
+          confidence: 'medium',
+          checked_at: input.legislature?.checkedAt ?? input.now.toISOString(),
+        };
+      } else if (statutoryTurnoverHold !== null) {
+        counts.legislator_held_past_term_end += 1;
+        termEndedMeta = {
+          source_url: statutoryTurnoverHold.termStart.node.source_url,
+          quote: statutoryTurnoverHold.termStart.node.quote,
+          confidence: statutoryTurnoverHold.termStart.mark?.grounded === true ? 'medium' : 'low',
+          checked_at: statutoryTurnoverHold.termStart.mark?.checked_at ?? input.now.toISOString(),
+          rule_citation: statutoryTurnoverHold.termStart.node.citation,
+        };
+        if (termEndValue === null) {
+          termEndValue = statutoryTurnoverHold.handover.handoverDate;
+        }
+      }
       if (dates.since !== null) counts.holders_since_known += 1;
-      if (dates.term_end !== null) counts.holders_term_end_known += 1;
+      if (termEndValue !== null) counts.holders_term_end_known += 1;
       if (dates.agree) counts.holders_term_end_agree += 1;
       if (dates.conflict !== null) {
         counts.holders_term_end_conflict += 1;
         conflicts.push(dates.conflict);
       }
-      const termEndedOn =
-        holding !== undefined && holding.kind === 'openstates'
-          ? (holding.termEndedOn ?? null)
-          : null;
-      const termEndedMeta: FieldMetaRow | null =
-        termEndedOn !== null && holding !== undefined && holding.kind === 'openstates'
-          ? {
-              source_url: `${OPENSTATES_PEOPLE_TREE}/${state.toLowerCase()}/legislature`,
-              quote: `${holding.id}, end_date ${termEndedOn}`,
-              confidence: 'medium',
-              checked_at: input.legislature?.checkedAt ?? input.now.toISOString(),
-            }
-          : null;
       const fieldMeta: FieldMetaMap = {
         ...dates.field_meta,
+        ...(termEndValue !== null &&
+        dates.field_meta['term_end'] === undefined &&
+        termEndedMeta !== null
+          ? { term_end: termEndedMeta }
+          : {}),
         ...(rosterProof ? { person: rosterProof } : {}),
         ...(termEndedMeta !== null ? { term_ended_on: termEndedMeta } : {}),
       };
@@ -1732,7 +1894,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           seat_label: null,
           since: dates.since,
           until: null,
-          term_end: dates.term_end,
+          term_end: termEndValue,
           ...(termEndedOn !== null && termEndedMeta !== null ? { term_ended_on: termEndedOn } : {}),
           seat_up_next: next === null ? null : true,
           term_limited: null,

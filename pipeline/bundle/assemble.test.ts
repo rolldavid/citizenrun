@@ -1478,6 +1478,148 @@ describe('derived facts', () => {
       true,
     );
   });
+
+  it('replaces only outgoing seats on a staggered board and uses the newest member start day', () => {
+    const slug = 'zz-staggered-board';
+    const oldProof = {
+      person: {
+        source_url: 'https://example.test/board',
+        quote: 'Board member',
+        confidence: 'medium' as const,
+        checked_at: '2026-10-01T00:00:00.000Z',
+      },
+    };
+    const sourcedPeople = [
+      person('roster:zz:out-1', { name: 'Outgoing One', first_name: 'Outgoing', last_name: 'One' }),
+      person('roster:zz:out-2', { name: 'Outgoing Two', first_name: 'Outgoing', last_name: 'Two' }),
+      person('roster:zz:stay-1', {
+        name: 'Continuing Appointee',
+        first_name: 'Continuing',
+        last_name: 'Appointee',
+      }),
+    ];
+    const sourcedHolders = [
+      holder(slug, 'roster:zz:out-1', {
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        seat_up_next: true,
+        field_meta: oldProof,
+      }),
+      holder(slug, 'roster:zz:out-2', {
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        seat_up_next: true,
+        field_meta: oldProof,
+      }),
+      holder(slug, 'roster:zz:stay-1', {
+        since: '2025-07-01',
+        term_end: '2029-01-01',
+        seat_up_next: false,
+        field_meta: oldProof,
+      }),
+    ];
+    // Include an alphabetically-first older cohort row (`since: '2025-01-06'`) alongside two 2026
+    // winners (`since: '2027-01-04'`) to confirm `claimFrom` uses the newest start day (`2027-01-04`).
+    const derivedPeople = [
+      person('result:zz:aaron-old', { name: 'Aaron Old', first_name: 'Aaron', last_name: 'Old' }),
+      person('result:zz:zoe-one', { name: 'Zoe One', first_name: 'Zoe', last_name: 'One' }),
+      person('result:zz:zoe-two', { name: 'Zoe Two', first_name: 'Zoe', last_name: 'Two' }),
+    ];
+    const derivedHolders = [
+      holder(slug, 'result:zz:aaron-old', { since: '2025-01-06', term_end: '2029-01-01' }),
+      holder(slug, 'result:zz:zoe-one', { since: '2027-01-04', term_end: '2031-01-06' }),
+      holder(slug, 'result:zz:zoe-two', { since: '2027-01-04', term_end: '2031-01-06' }),
+    ];
+    const runAt = (today: string) =>
+      assemble(
+        inputs({
+          ...stateInputs({ expand: { offices: [office(slug, { seats: 5 })] } }),
+          local: {
+            meta: stageMeta('s09-local'),
+            people: sourcedPeople,
+            person_aliases: [],
+            officeholders: sourcedHolders,
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'ZZ', { finished_at: `${today}T06:00:00.000Z` }),
+            people: derivedPeople,
+            person_aliases: [],
+            officeholders: derivedHolders,
+            facts: [],
+          },
+        }),
+        today,
+      ).states[0];
+
+    // Before 2027-01-04: does NOT trigger early using Aaron Old's 2025-01-06 start day.
+    const before = runAt('2026-12-20');
+    expect(before?.rows.officeholders.map((h) => h.person_key).sort()).toEqual([
+      'roster:zz:out-1',
+      'roster:zz:out-2',
+      'roster:zz:stay-1',
+    ]);
+
+    // On 2027-01-04: replaces only the two outgoing seats, keeps the continuing appointee, and skips Aaron Old.
+    const onHandover = runAt('2027-01-04');
+    expect(onHandover?.rows.officeholders.map((h) => h.person_key).sort()).toEqual([
+      'result:zz:zoe-one',
+      'result:zz:zoe-two',
+      'roster:zz:stay-1',
+    ]);
+    expect(onHandover?.counts['derived_replaced_sourced']).toBe(2);
+  });
+
+  it('stamps takes_office_on and takes_office_basis from derive.result_starts onto results', () => {
+    const slug = 'zz-clerk';
+    const resultKey = `${slug}|2026-11-03|general|`;
+    const baseResult = {
+      source_key: resultKey,
+      office_key: slug,
+      election_key: null,
+      election_date: '2026-11-03',
+      kind: 'general' as const,
+      party: null,
+      certified: true,
+      total_votes: 1000,
+      turnout_pct: null,
+      candidates: [{ name: 'Dana Winner', party: null, votes: 600, pct: 60, winner: true }],
+      source_url: 'https://example.test/results',
+      field_meta: {},
+    };
+    const out = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug)] } }),
+        results: {
+          meta: stageMeta('s07-results'),
+          results: [baseResult],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2026-12-20T06:00:00.000Z' }),
+          people: [],
+          person_aliases: [],
+          officeholders: [],
+          facts: [],
+          result_starts: [
+            {
+              result_key: resultKey,
+              takes_office_on: '2027-01-04',
+              takes_office_basis: 'cited_term_start',
+            },
+          ],
+        },
+      }),
+      '2026-12-20',
+    ).states[0];
+    expect(out?.rows.results).toEqual([
+      expect.objectContaining({
+        source_key: resultKey,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      }),
+    ]);
+  });
 });
 
 describe('finance report deadlines and campaign links', () => {

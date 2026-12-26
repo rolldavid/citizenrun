@@ -455,7 +455,9 @@ describe('derived holders', () => {
     expect(onStartStale.conflicts).toEqual([]);
     expect(onStartStale.counts).toEqual({ derived_holders: 1, derived_replaced_sourced: 1 });
 
-    // On term start with fresh sourced evidence (checked_at >= handover): keeps sourced holder and reports conflict.
+    // On term start with fresh sourced evidence (checked_at >= handover): keeps sourced holder,
+    // reports conflict, and keeps the incoming certified winner visible in elects and resultStarts
+    // until confirmed as holder or 100 days have passed.
     const freshSourced: BOfficeholder = {
       ...sourced,
       field_meta: { person: proof({ checked_at: '2027-01-04T12:00:00.000Z' }) },
@@ -471,9 +473,23 @@ describe('derived holders', () => {
       }),
     );
     expect(onStartFresh.officeholders).toEqual([]);
-    expect(onStartFresh.elects).toEqual([]);
+    expect(onStartFresh.elects).toEqual([
+      expect.objectContaining({
+        office_key: SHERIFF,
+        name: 'Dana Fox',
+        takes_office_on: '2027-01-04',
+        basis: 'cited_term_start',
+      }),
+    ]);
+    expect(onStartFresh.resultStarts).toEqual([
+      expect.objectContaining({
+        result_key: win2026.source_key,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      }),
+    ]);
     expect(onStartFresh.conflicts).toHaveLength(1);
-    expect(onStartFresh.counts).toEqual({ holder_conflict: 1 });
+    expect(onStartFresh.counts).toMatchObject({ holder_conflict: 1, derived_elected: 1 });
   });
 
   it('holds back a recent winner when the office has no cited term-start rule', () => {
@@ -2023,5 +2039,292 @@ describe('derived holders', () => {
       key: 'roster:mi:nina-brooks',
       value: 'republican',
     });
+  });
+
+  it('replaces only the outgoing seats on a partial staggered board handover without resurrecting older cohorts', () => {
+    const BOARD = 'zz-county-board';
+    const termStarts = new Map([
+      [
+        BOARD,
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' as const }, year_offset: 1 },
+      ],
+    ]);
+    const win2024 = result(BOARD, '2024-11-05', {
+      candidates: [
+        { name: 'Resigned Prior', party: null, votes: 2000, winner: true },
+        { name: 'Sitting Continuing', party: null, votes: 1900, winner: true },
+      ],
+      checked_at: '2024-12-01T00:00:00.000Z',
+    });
+    const win2026 = result(BOARD, '2026-11-03', {
+      candidates: [
+        { name: 'Incoming One', party: null, votes: 2500, winner: true },
+        { name: 'Incoming Two', party: null, votes: 2400, winner: true },
+      ],
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const sourcedHolders: BOfficeholder[] = [
+      holder(BOARD, 'roster:zz:old-1', {
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        seat_up_next: true,
+        field_meta: { person: proof({ checked_at: '2026-10-01T00:00:00.000Z' }) },
+      }),
+      holder(BOARD, 'roster:zz:old-2', {
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        seat_up_next: true,
+        field_meta: { person: proof({ checked_at: '2026-10-01T00:00:00.000Z' }) },
+      }),
+      holder(BOARD, 'roster:zz:mid-appointee', {
+        since: '2025-07-01',
+        term_end: '2029-01-01',
+        seat_up_next: false,
+        field_meta: { person: proof({ checked_at: '2026-10-01T00:00:00.000Z' }) },
+      }),
+    ];
+    const people = peopleOf(
+      person('roster:zz:old-1', { name: 'Outgoing One', first_name: 'Outgoing', last_name: 'One' }),
+      person('roster:zz:old-2', { name: 'Outgoing Two', first_name: 'Outgoing', last_name: 'Two' }),
+      person('roster:zz:mid-appointee', {
+        name: 'Appointed Member',
+        first_name: 'Appointed',
+        last_name: 'Member',
+      }),
+    );
+
+    const out = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(BOARD, { seats: 5, term_years: 4 })],
+        termStarts,
+        results: [win2024, win2026],
+        holders: sourcedHolders,
+        people,
+      }),
+    );
+    expect(out.people.map((p) => p.name)).toEqual(['Incoming One', 'Incoming Two']);
+    expect(out.officeholders.every((h) => h.since === '2027-01-04')).toBe(true);
+    expect(out.counts['derived_replaced_sourced']).toBe(2);
+  });
+
+  it('writes resultStarts with takes_office_on and enforces majority, short-term, departed, and 100-day guards', () => {
+    const OFFICE_A = 'zz-clerk';
+    const exactStart = new Map([
+      [
+        OFFICE_A,
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' as const }, year_offset: 1 },
+      ],
+    ]);
+    const windowStart = new Map([
+      [
+        OFFICE_A,
+        {
+          kind: 'window' as const,
+          not_before: { kind: 'fixed' as const, month: 1, day: 1, year_offset: 1 },
+          not_after: { kind: 'fixed' as const, month: 1, day: 20, year_offset: 1 },
+        },
+      ],
+    ]);
+    const cleanWin = result(OFFICE_A, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Winner', party: null, votes: 6000, winner: true },
+        { name: 'Pat Runner', party: null, votes: 4000, winner: false },
+      ],
+      total_votes: 10000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+
+    // 1. Exact cited term start: before handover, on day 100 after handover, and expired on day 101.
+    const before = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(before.resultStarts).toEqual([
+      {
+        result_key: cleanWin.source_key,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      },
+    ]);
+    expect(before.elects).toHaveLength(1);
+
+    // Day 100 after 2027-01-04 is 2027-04-14: resultStarts still carries the date; winner is now seated so elects is empty.
+    const day100 = deriveHolders(
+      input({
+        today: '2027-04-14',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(day100.resultStarts).toEqual([
+      {
+        result_key: cleanWin.source_key,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      },
+    ]);
+    expect(day100.elects).toEqual([]);
+
+    // Day 101 after 2027-01-04 is 2027-04-15: outside the 100-day window.
+    const day101 = deriveHolders(
+      input({
+        today: '2027-04-15',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(day101.resultStarts).toEqual([]);
+
+    // 2. Window start rule emits takes_office_on: null with takes_office_basis: 'window_start'.
+    const windowed = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: windowStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(windowed.resultStarts).toEqual([
+      {
+        result_key: cleanWin.source_key,
+        takes_office_on: null,
+        takes_office_basis: 'window_start',
+      },
+    ]);
+
+    // 3. Guard (a): majority-required state (GA) plurality winner without majority stays null.
+    const pluralityWin = result(OFFICE_A, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Winner', party: null, votes: 4800, winner: true },
+        { name: 'Pat Runner', party: null, votes: 4200, winner: false },
+        { name: 'Third Party', party: null, votes: 1000, winner: false },
+      ],
+      total_votes: 10000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const gaRunoffDue = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [pluralityWin],
+      }),
+    );
+    expect(gaRunoffDue.resultStarts).toEqual([]);
+    expect(gaRunoffDue.elects).toEqual([]);
+
+    // Guard (a2): razor-thin 50.2% margin in majority-required state when total_votes omits write-ins stays null.
+    const thinMajority = result(OFFICE_A, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Winner', party: null, votes: 5020, winner: true },
+        { name: 'Pat Runner', party: null, votes: 4980, winner: false },
+      ],
+      total_votes: 10000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const gaThin = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [thinMajority],
+      }),
+    );
+    expect(gaThin.resultStarts).toEqual([]);
+    expect(gaThin.elects).toEqual([]);
+
+    // 4. Guard (b): unexpired / short-term contest stays null.
+    const unexpired = result(OFFICE_A, '2026-11-03', {
+      source_key: `${OFFICE_A}|2026-11-03|general||unexpired`,
+      candidates: [{ name: 'Dana Winner', party: null, votes: 6000, winner: true }],
+      total_votes: 6000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const shortTerm = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [unexpired],
+      }),
+    );
+    expect(shortTerm.resultStarts).toEqual([]);
+    expect(shortTerm.elects).toEqual([]);
+
+    // 5. Guard (c): departed/replaced winner (winner has until !== null or fresh vacancy after handover) stays null.
+    const departedHolder = holder(OFFICE_A, 'roster:zz:dana-winner', {
+      since: '2027-01-04',
+      until: '2027-01-20',
+      field_meta: { person: proof({ checked_at: '2027-01-21T00:00:00.000Z' }) },
+    });
+    const departed = deriveHolders(
+      input({
+        today: '2027-01-25',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+        holders: [departedHolder],
+        people: peopleOf(
+          person('roster:zz:dana-winner', {
+            name: 'Dana Winner',
+            first_name: 'Dana',
+            last_name: 'Winner',
+          }),
+        ),
+      }),
+    );
+    expect(departed.resultStarts).toEqual([]);
+    expect(departed.elects).toEqual([]);
+  });
+
+  it('computes term_end from the next regular election when term_years is null', () => {
+    const IL_SENATE = 'il-state-senator-district-1';
+    const termStarts = new Map([
+      [
+        IL_SENATE,
+        { month: 1, day: null, nth_weekday: { n: 2, weekday: 'wed' as const }, year_offset: 1 },
+      ],
+    ]);
+    const win2026 = result(IL_SENATE, '2026-11-03', {
+      candidates: [{ name: 'Elena Senator', party: 'democratic', votes: 18000, winner: true }],
+      total_votes: 18000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const nextGeneral = {
+      source_key: `${IL_SENATE}|2028-11-07|general|`,
+      office_key: IL_SENATE,
+      election_date: '2028-11-07',
+      kind: 'general' as const,
+      party: null,
+      deadline_conflict: null,
+      field_meta: {},
+    };
+    const out = deriveHolders(
+      input({
+        state: 'IL',
+        today: '2027-01-13',
+        offices: [office(IL_SENATE, { office_type_id: 'state-senate', term_years: null })],
+        elections: [nextGeneral],
+        termStarts,
+        results: [win2026],
+      }),
+    );
+    expect(out.people.map((p) => p.name)).toEqual(['Elena Senator']);
+    expect(out.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: IL_SENATE,
+        since: '2027-01-13',
+        term_end: '2029-01-10',
+      }),
+    ]);
   });
 });

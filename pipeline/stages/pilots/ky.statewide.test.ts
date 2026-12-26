@@ -579,16 +579,22 @@ describe('Kentucky statute pass, statewide', () => {
       'KRS 161.260',
     ]);
     expect(trs == null ? null : termStartDate(trs.value, 2027)).toBe('2027-07-01');
-    // Ky. Const. § 73 starts the Governor's and Lieutenant Governor's terms "on the fifth Tuesday
-    // succeeding their election": 7 December 2027 (the first Tuesday) after 2 November 2027, but
-    // 9 December 2031 (the second) after 4 November 2031, which no month-and-day or nth-weekday
-    // rule states. KRS 61.645 and 78.782 state no start for their trustees.
-    for (const key of [
-      'governor',
-      'lieutenant-governor',
-      'krs-elected-trustees',
-      'cers-elected-trustees',
-    ]) {
+    // Ky. Const. § 73 starts the Governor's and Lieutenant Governor's terms on the fifth Tuesday
+    // succeeding their election: Tuesday on or after December 7 (7 Dec 2027 after 2 Nov 2027;
+    // 9 Dec 2031 after 4 Nov 2031). KRS 61.645 and 78.782 state no start for their trustees.
+    for (const key of ['governor', 'lieutenant-governor']) {
+      const start = mergedEntry(key).term_start;
+      expect(start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 12,
+        from_day: 7,
+        weekday: 'tue',
+        year_offset: 0,
+      });
+      expect(start ? termStartDate(start.value, 2027) : null, key).toBe('2027-12-07');
+      expect(start ? termStartDate(start.value, 2031) : null, key).toBe('2031-12-09');
+    }
+    for (const key of ['krs-elected-trustees', 'cers-elected-trustees']) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });

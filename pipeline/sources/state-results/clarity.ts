@@ -35,6 +35,18 @@ import {
 } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+import { expandJointGovernorTallies, isJointGovernorTicketContest } from './ticket-split.ts';
+
+function normalizeJointTicketChoice(raw: string): string {
+  const lines = raw
+    .replace(/&#(?:10|13|x0?[ad]);|<br\s*\/?>/giu, '\n')
+    .split(/\r?\n+/u)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  if (lines.length <= 1) return lines[0] ?? '';
+  const joined = lines.join(' ');
+  return /(?:\/|&|\s+\band\b\s+)/iu.test(joined) ? joined : lines.join(' / ');
+}
 
 export const SOURCE_IDS = ['clarity-enr'] as const;
 
@@ -356,9 +368,11 @@ export function parseClarityDetailXml(
       partyText: trailingParty ?? leadingParty,
       electionLabel,
     });
+    const isJointGov = isJointGovernorTicketContest(contestName);
     const countyVotes = new Map<string, number>();
     for (const choice of nodes(contest['Choice'])) {
-      const text = attr(choice, 'text') ?? '';
+      const rawText = attr(choice, 'text') ?? '';
+      const text = isJointGov ? normalizeJointTicketChoice(rawText) : rawText;
       const votes = countCell(source, attr(choice, 'totalVotes'));
       if (votes === null) {
         throw new ResultsFormatError(source, 'a choice has no total');
@@ -392,7 +406,7 @@ export function parseClarityDetailXml(
   if (skippedEmpty > 0) {
     options?.onSkippedEmpty?.(skippedEmpty);
   }
-  return sortTallies(tallies);
+  return sortTallies(expandJointGovernorTallies(tallies).tallies);
 }
 
 const ClaritySummaryContestSchema = z.object({
@@ -474,8 +488,10 @@ export function parseClaritySummaryJson(
       partyText: trailingParty ?? leadingParty,
       electionLabel,
     });
+    const isJointGov = isJointGovernorTicketContest(contestName);
     for (let i = 0; i < contest.CH.length; i += 1) {
-      const choiceText = contest.CH[i] ?? '';
+      const rawChoiceText = contest.CH[i] ?? '';
+      const choiceText = isJointGov ? normalizeJointTicketChoice(rawChoiceText) : rawChoiceText;
       const rawVotes = contest.V[i];
       const votes = countCell(source, rawVotes === undefined ? undefined : String(rawVotes));
       if (votes === null) {
@@ -496,7 +512,7 @@ export function parseClaritySummaryJson(
   if (skippedEmpty > 0) {
     options?.onSkippedEmpty?.(skippedEmpty);
   }
-  return sortTallies(tallies);
+  return sortTallies(expandJointGovernorTallies(tallies).tallies);
 }
 
 /** True when the export's `detail.xml` carries the source's certified label as written (A4 rule 3); never without a label. */

@@ -24,6 +24,7 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { statewideOffices } from '../expand/statewide.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
@@ -223,8 +224,8 @@ describe('CT statewide family', () => {
       ],
       ['Treasurer of Connecticut', 'state-treasurer', STATE_DISTRICT, 1],
     ]);
-    // CGS § 3-2(a) & § 51-47(a)(1)(A): Governor receives the Chief Justice rate in effect Jan. 4, 2023.
-    expect(stateOffice('Governor of Connecticut').pay_annual_cents).toBe(22671100);
+    // Officers with scheduled next_pay require grounded pay marks before emitting annual salary.
+    expect(stateOffice('Governor of Connecticut').pay_annual_cents).toBeNull();
     // Stage 2's offices: one per SLDU and SLDL district, five House seats and two Senate seats.
     const count = (type: string) =>
       units.knownRefs.filter((ref) => ref.office_type_id === type).length;
@@ -409,6 +410,61 @@ describe('CT statewide family', () => {
           .filter((r) => r.office_type_id.startsWith('state-'))
           .every((r) => r.pay_annual_cents === null),
       ).toBe(true);
+    }
+  });
+
+  it('switches statewide executive salaries on January 6, 2027 when grounded', () => {
+    const current = 'https://www.cga.ct.gov/current/pub/chap_872.htm';
+    const future = 'https://www.cga.ct.gov/2026/sup/chap_872.htm';
+    const verified = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    const officerIndices = run.template.template.statewide
+      .map((entry, idx) => (OFFICERS.includes(entry.title) ? idx : -1))
+      .filter((idx) => idx >= 0);
+    expect(officerIndices).toHaveLength(6);
+    for (const [today, mark, govCents, otherCents, url] of [
+      ['2026-12-15', 'pay', 22_671_100, 18_948_300, current],
+      ['2027-01-05', 'pay', 22_671_100, 18_948_300, current],
+      ['2027-01-06', 'next_pay', 24_893_600, 20_805_900, future],
+      ['2031-01-07', 'next_pay', 24_893_600, 20_805_900, future],
+      ['2027-01-06', 'pay', null, null, undefined],
+      ['2027-01-05', 'next_pay', null, null, undefined],
+      ['2031-01-08', 'next_pay', null, null, undefined],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (const idx of officerIndices) {
+        grounded[`statewide.${String(idx)}.${mark}`] = verified;
+      }
+      const template = { ...run.template, grounded };
+      const { drafts } = statewideOffices({
+        stateFips: '09',
+        stateName: 'Connecticut',
+        statePopulation: null,
+        template: run.template.template,
+        ctx: {
+          out: template,
+          rules,
+          state: 'CT',
+          today,
+          now: new Date(today),
+          newestRetrievedOn: null,
+          relevanceDefaults: new Map(),
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      for (const title of OFFICERS) {
+        const draft = drafts.find((d) => d.office.title === title);
+        const expected = title === 'Governor of Connecticut' ? govCents : otherCents;
+        expect(draft?.office.pay_annual_cents, `${title} ${today}`).toBe(expected);
+        expect(draft?.office.field_meta['pay_annual_cents']?.source_url, `${title} ${today}`).toBe(
+          url,
+        );
+      }
     }
   });
 

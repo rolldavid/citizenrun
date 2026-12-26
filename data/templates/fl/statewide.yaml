@@ -199,7 +199,16 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Constitution'
       quote: 'No person may appear on the ballot for re-election to any of the following offices: (1) Florida representative, (2) Florida senator, (3) Florida Lieutenant governor, (4) any office of the Florida cabinet, (5) U.S. Representative from Florida, or (6) U.S. Senator from Florida if, by the end of the current term of office, the person will have served (or, but for resignation, would have served) in that office for eight consecutive years.'
       citation: 'Art. VI, s. 4(c), Fla. Const.'
-    term_start: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     schedule: fl_cabinet
     track_set: fl_state
     partisan:
@@ -305,7 +314,16 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Constitution'
       quote: 'No person may appear on the ballot for re-election to any of the following offices: (1) Florida representative, (2) Florida senator, (3) Florida Lieutenant governor, (4) any office of the Florida cabinet, (5) U.S. Representative from Florida, or (6) U.S. Senator from Florida if, by the end of the current term of office, the person will have served (or, but for resignation, would have served) in that office for eight consecutive years.'
       citation: 'Art. VI, s. 4(c), Fla. Const.'
-    term_start: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     schedule: fl_cabinet
     track_set: fl_state
     partisan:
@@ -446,7 +464,16 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Constitution'
       quote: 'No person may appear on the ballot for re-election to any of the following offices: (1) Florida representative, (2) Florida senator, (3) Florida Lieutenant governor, (4) any office of the Florida cabinet, (5) U.S. Representative from Florida, or (6) U.S. Senator from Florida if, by the end of the current term of office, the person will have served (or, but for resignation, would have served) in that office for eight consecutive years.'
       citation: 'Art. VI, s. 4(c), Fla. Const.'
-    term_start: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     schedule: fl_cabinet
     track_set: fl_state
     partisan:
@@ -572,7 +599,16 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Constitution'
       quote: 'No person may appear on the ballot for re-election to any of the following offices: (1) Florida representative, (2) Florida senator, (3) Florida Lieutenant governor, (4) any office of the Florida cabinet, (5) U.S. Representative from Florida, or (6) U.S. Senator from Florida if, by the end of the current term of office, the person will have served (or, but for resignation, would have served) in that office for eight consecutive years.'
       citation: 'Art. VI, s. 4(c), Fla. Const.'
-    term_start: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     schedule: fl_cabinet
     track_set: fl_state
     partisan:

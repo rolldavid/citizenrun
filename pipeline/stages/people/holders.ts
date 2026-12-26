@@ -63,7 +63,7 @@ import type { WikidataHolder, WikidataPersonMedia } from '../../sources/wikidata
 import { wikipediaTitle } from '../../sources/wikimedia.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
-import { termEndFor } from '../../templates/term-start.ts';
+import { evaluateTermStart } from '../../templates/term-start.ts';
 import { holderDates, successorYearOf } from '../s02-known.ts';
 import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known.ts';
 import { contestsInWindow } from '../shared/contests.ts';
@@ -173,6 +173,17 @@ function dayNumber(date: string): number {
 /** Maximum days between an archive role end date and a cited statutory term start to treat them as the same handover. */
 const CITED_HANDOVER_TOLERANCE_DAYS = 35;
 
+/**
+ * South Dakota SDCL 3-1-2 allows officers to qualify on the first Monday in January or within
+ * twenty days thereafter (and the Saturday before the second Tuesday), so a single fixed day
+ * cannot override the archive's date.
+ */
+function isStatutoryTermEndOverrideEligible(entry: OfficeEntry): boolean {
+  if (entry.term_start === null) return false;
+  if (entry.term_start.citation === 'SDCL 3-1-2') return false;
+  return true;
+}
+
 type CitedHandover = {
   readonly date: string;
   readonly meta: FieldMetaRow;
@@ -187,23 +198,40 @@ function citedHandoverForEnd(
   entry: OfficeEntry,
   archiveEndDate: string | null,
 ): CitedHandover | null {
-  if (archiveEndDate === null || entry.term_start === null || input.template === null) {
+  if (
+    archiveEndDate === null ||
+    entry.term_start === null ||
+    input.template === null ||
+    !isStatutoryTermEndOverrideEligible(entry)
+  ) {
     return null;
   }
   const index = input.template.template.statewide.indexOf(entry);
   const mark =
     index >= 0 ? input.template.grounded[`statewide.${String(index)}.term_start`] : undefined;
   const endYear = Number(archiveEndDate.slice(0, 4));
+  const singleStagger = entry.stagger.length === 1 ? entry.stagger[0] : undefined;
   let bestDate: string | null = null;
   let bestDelta = Infinity;
   for (const electionYear of [endYear - 1, endYear]) {
-    let candidate: string;
+    if (
+      singleStagger !== undefined &&
+      singleStagger.every > 1 &&
+      (((electionYear - singleStagger.first) % singleStagger.every) + singleStagger.every) %
+        singleStagger.every !==
+        0
+    ) {
+      continue;
+    }
+    let evaluated: ReturnType<typeof evaluateTermStart>;
     try {
-      candidate = termEndFor(entry.term_start.value, electionYear);
+      evaluated = evaluateTermStart(entry.term_start.value, electionYear);
     } catch (error) {
       if (error instanceof RangeError) continue;
       throw error;
     }
+    if (evaluated.kind !== 'exact') continue;
+    const candidate = evaluated.date;
     const delta = Math.abs(dayNumber(candidate) - dayNumber(archiveEndDate));
     if (delta <= CITED_HANDOVER_TOLERANCE_DAYS && delta < bestDelta) {
       bestDate = candidate;
@@ -329,6 +357,119 @@ function statewideRule(
     return null;
   }
   return { node, mark: template.grounded[`statewide.${String(index)}.term_start`], electionYear };
+}
+
+/**
+ * When a statewide executive's archive end date disagrees with a grounded exact statutory term
+ * start, prefers the statutory day with the law's source URL, quote, and citation while keeping
+ * the archive's date recorded in the conflict list and conflicts report.
+ */
+function preferStatutoryExecutiveTermEnd(input: {
+  readonly rowKey: string;
+  readonly dates: HolderDates;
+  readonly source: HolderDateSource;
+  readonly entry: OfficeEntry;
+  readonly rule: HolderDateRule | null;
+  readonly termEnded: { readonly date: string; readonly meta: FieldMetaRow } | null;
+}): HolderDates {
+  if (!isStatutoryTermEndOverrideEligible(input.entry)) {
+    return input.dates;
+  }
+  // Held executive past handover: use the cited statutory handover date with its own law proof
+  // instead of attributing the statutory day to the Open States archive file.
+  if (
+    input.termEnded !== null &&
+    input.entry.term_start !== null &&
+    input.termEnded.meta.source_url === input.entry.term_start.source_url
+  ) {
+    const statutory = input.termEnded.date;
+    const archiveEnd = input.source.termEnd;
+    if (archiveEnd === null || archiveEnd === statutory) {
+      return input.dates;
+    }
+    const archiveConflict = {
+      value: archiveEnd,
+      source_url: input.source.sourceUrl,
+      quote: input.source.termEndQuote,
+      checked_at: input.source.checkedAt,
+    };
+    return {
+      ...input.dates,
+      term_end: statutory,
+      field_meta: {
+        ...input.dates.field_meta,
+        term_end: {
+          ...input.termEnded.meta,
+          conflict: [archiveConflict],
+        },
+      },
+      conflict: {
+        table: 'officeholders',
+        row_key: input.rowKey,
+        field: 'term_end',
+        chosen: {
+          value: statutory,
+          source_url: input.termEnded.meta.source_url,
+          checked_at: input.termEnded.meta.checked_at,
+        },
+        others: [archiveConflict],
+      },
+      agree: false,
+    };
+  }
+  const { rule } = input;
+  if (
+    rule === null ||
+    rule.mark?.grounded !== true ||
+    rule.mark.checked_at === null ||
+    input.source.termEnd === null
+  ) {
+    return input.dates;
+  }
+  let evaluated: ReturnType<typeof evaluateTermStart>;
+  try {
+    evaluated = evaluateTermStart(rule.node.value, rule.electionYear);
+  } catch (error) {
+    if (error instanceof RangeError) return input.dates;
+    throw error;
+  }
+  if (evaluated.kind !== 'exact' || evaluated.date === input.source.termEnd) {
+    return input.dates;
+  }
+  const statutory = evaluated.date;
+  const archiveConflict = {
+    value: input.source.termEnd,
+    source_url: input.source.sourceUrl,
+    quote: input.source.termEndQuote,
+    checked_at: input.source.checkedAt,
+  };
+  return {
+    ...input.dates,
+    term_end: statutory,
+    field_meta: {
+      ...input.dates.field_meta,
+      term_end: {
+        source_url: rule.node.source_url,
+        quote: rule.node.quote,
+        confidence: 'medium',
+        checked_at: rule.mark.checked_at,
+        rule_citation: rule.node.citation,
+        conflict: [archiveConflict],
+      },
+    },
+    conflict: {
+      table: 'officeholders',
+      row_key: input.rowKey,
+      field: 'term_end',
+      chosen: {
+        value: statutory,
+        source_url: rule.node.source_url,
+        checked_at: rule.mark.checked_at,
+      },
+      others: [archiveConflict],
+    },
+    agree: false,
+  };
 }
 
 /** Cited correction for a statewide executive seat whose archive record lags a mid-term handover. */
@@ -1056,7 +1197,6 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           return left < right ? -1 : left > right ? 1 : 0;
         });
         let currentAt = -1;
-        let currentEffectiveEnd: string | null = null;
         let holdAt = -1;
         let holdEndDate: string | null = null;
         let holdMeta: FieldMetaRow | null = null;
@@ -1074,11 +1214,6 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
             (cited !== null ? input.today < effectiveEnd : effectiveEnd >= input.today)
           ) {
             currentAt = i;
-            // Preserve the archive end_date on current rows so holderDates still checks
-            // disagreements against the rule for future terms, while overriding only when
-            // the cited handover kept an already-past archive date current.
-            currentEffectiveEnd =
-              r.endDate !== null && r.endDate < input.today ? effectiveEnd : r.endDate;
           } else if (
             effectiveEnd === input.today ||
             isWithinRoleHold(r, input.today, EXECUTIVE_HOLD_DAYS, effectiveEnd)
@@ -1099,7 +1234,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           return {
             kind: 'current' as const,
             person,
-            terms: executiveRunAt(ordered, currentAt, role, currentEffectiveEnd),
+            terms: executiveRunAt(ordered, currentAt, role),
             termEnded: null,
           };
         }
@@ -1107,7 +1242,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           return {
             kind: 'held' as const,
             person,
-            terms: executiveRunAt(ordered, holdAt, role, holdEndDate),
+            terms: executiveRunAt(ordered, holdAt, role),
             termEnded: { date: holdEndDate, meta: holdMeta },
           };
         }
@@ -1193,10 +1328,22 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         people.set(person.source_key, person);
       }
       addCandidateTitles(person.source_key, titles, commonsFiles);
-      const dates =
+      const rowKey = `${ref.slug}|${person.source_key}|`;
+      const rawDates =
         source === null
           ? null
-          : holderDates(`${ref.slug}|${person.source_key}|`, source, rule, input.now);
+          : holderDates(rowKey, source, termEnded === null ? rule : null, input.now);
+      const dates =
+        rawDates === null || source === null
+          ? rawDates
+          : preferStatutoryExecutiveTermEnd({
+              rowKey,
+              dates: rawDates,
+              source,
+              entry,
+              rule: termEnded === null ? rule : null,
+              termEnded,
+            });
       const row = officeholder(ref, person.source_key, dates, termEnded);
       if (!officeholders.has(row.source_key)) {
         if (dates !== null) {

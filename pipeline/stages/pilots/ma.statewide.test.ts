@@ -702,7 +702,7 @@ describe('Massachusetts statute pass, statewide', () => {
     const secretary = statewideEntry('secretary-of-the-commonwealth').term_start;
     expect(secretary?.citation).toBe('Mass. Const. amend. art. LXXXII (art. LXIV, § 1)');
     expect(secretary ? termStartDate(secretary.value, 2026) : null).toBe('2027-01-20');
-    for (const key of ['governor', 'lieutenant-governor']) {
+    for (const key of ['governor', 'lieutenant-governor', 'governors-council']) {
       const start = statewideEntry(key).term_start;
       expect(start?.value, key).toEqual({
         kind: 'on_or_after',
@@ -716,6 +716,5 @@ describe('Massachusetts statute pass, statewide', () => {
     expect(statewideEntry('governor').roster_url).toBe(
       'https://www.mass.gov/orgs/office-of-the-governor',
     );
-    expect(statewideEntry('governors-council').term_start, 'governors-council').toBeNull();
   });
 });

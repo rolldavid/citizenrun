@@ -13,6 +13,7 @@ import { inStatewidePart } from '@citizenrun/rules/states/in/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -409,7 +410,17 @@ describe('Indiana statute pass, statewide', () => {
       expect(entry(key).term_start, key).toBeNull();
     }
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        kind: 'days_after_election',
+        days: 1,
+        nth_weekday: null,
+      });
+      expect(
+        chamber.term_start
+          ? termStartDate(chamber.term_start.value, 2026, { electionDate: '2026-11-03' })
+          : null,
+        chamber.office_type,
+      ).toBe('2026-11-04');
     }
   });
 });

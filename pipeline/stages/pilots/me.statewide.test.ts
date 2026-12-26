@@ -15,6 +15,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -506,7 +507,16 @@ describe('Maine statute pass, statewide', () => {
       year_offset: 1,
     });
     expect(governor?.roster_url).toBe('https://www.maine.gov/governor/');
-    expect(chamber('state-senate').term_start).toBeNull();
-    expect(chamber('state-house').term_start).toBeNull();
+    for (const type of ['state-senate', 'state-house'] as const) {
+      const start = chamber(type).term_start;
+      expect(start?.value, type).toEqual({
+        kind: 'on_or_after',
+        month: 11,
+        from_day: 30,
+        weekday: 'tue',
+        year_offset: 0,
+      });
+      expect(start ? termStartDate(start.value, 2026) : null, type).toBe('2026-12-01');
+    }
   });
 });

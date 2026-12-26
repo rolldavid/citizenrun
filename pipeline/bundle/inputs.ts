@@ -88,8 +88,12 @@ import { S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { StageFileInvalid, loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
-import { DerivedFactSchema, S10_DERIVE_FILES } from '../stages/derive/output.ts';
-import type { DerivedFact } from '../stages/derive/output.ts';
+import {
+  DerivedFactSchema,
+  ResultStartRowSchema,
+  S10_DERIVE_FILES,
+} from '../stages/derive/output.ts';
+import type { DerivedFact, ResultStartRow } from '../stages/derive/output.ts';
 import { QuoteRowSchema, S03_FILES, TemplateOutputSchema } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
@@ -221,6 +225,7 @@ export type StateInputs = {
     readonly people: readonly BPerson[];
     readonly person_aliases: readonly BPersonAlias[];
     readonly officeholders: readonly BOfficeholder[];
+    readonly result_starts?: readonly ResultStartRow[];
     readonly facts: readonly DerivedFact[];
   };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
@@ -556,6 +561,7 @@ async function readState(
       people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
       person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
       officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
+      result_starts: await derive.rows(S10_DERIVE_FILES.resultStarts, ResultStartRowSchema),
       facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
     },
     blockedHosts: [...hosts].sort(byteOrder),

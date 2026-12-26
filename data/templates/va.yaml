@@ -4178,6 +4178,16 @@ statewide:
       source_url: 'https://law.lis.virginia.gov/constitution/article5/section1/'
       quote: 'He shall be ineligible to the same office for the term next succeeding that for which he was elected'
       citation: 'Va. Const. art. V, § 1'
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 11
+        weekday: sat
+        year_offset: 1
+      source_url: https://law.lis.virginia.gov/constitution/article5/section1/
+      quote: He shall hold office for a term commencing upon his inauguration on the Saturday after the second Wednesday in January, next succeeding his election, and ending in the fourth year thereafter immediately upon the inauguration of his successor.
+      citation: Va. Const. art. V, § 1
     schedule: va_june_primary
     track_set: va_partisan
     partisan:
@@ -4246,6 +4256,16 @@ statewide:
       quote: The four-year term runs concurrently with that of the Governor and Lieutenant Governor and no restriction is placed on successive terms.
       citation: Senate of Virginia, Virginia Government in Brief, Attorney General
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 11
+        weekday: sat
+        year_offset: 1
+      source_url: https://law.lis.virginia.gov/constitution/article5/section1/
+      quote: He shall hold office for a term commencing upon his inauguration on the Saturday after the second Wednesday in January, next succeeding his election, and ending in the fourth year thereafter immediately upon the inauguration of his successor.
+      citation: Va. Const. art. V, §§ 1, 13, 15
     schedule: va_june_primary
     track_set: va_partisan
     partisan:
@@ -4319,6 +4339,16 @@ statewide:
       quote: The four-year term runs concurrently with that of the Governor and Lieutenant Governor and no restriction is placed on successive terms.
       citation: Senate of Virginia, Virginia Government in Brief, Attorney General
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 11
+        weekday: sat
+        year_offset: 1
+      source_url: https://law.lis.virginia.gov/constitution/article5/section1/
+      quote: He shall hold office for a term commencing upon his inauguration on the Saturday after the second Wednesday in January, next succeeding his election, and ending in the fourth year thereafter immediately upon the inauguration of his successor.
+      citation: Va. Const. art. V, §§ 1, 13, 15
     schedule: va_june_primary
     track_set: va_partisan
     partisan:

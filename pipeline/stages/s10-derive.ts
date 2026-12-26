@@ -578,6 +578,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         await opts.out.writeRows(S10_DERIVE_FILES.personAliases, holders.aliases),
         await opts.out.writeRows(S10_DERIVE_FILES.officeholders, holders.officeholders),
         await opts.out.writeRows(S10_DERIVE_FILES.elects, holders.elects),
+        await opts.out.writeRows(S10_DERIVE_FILES.resultStarts, holders.resultStarts),
         await opts.out.writeRows(S10_DERIVE_FILES.facts, facts),
       ];
       return {

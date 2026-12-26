@@ -6,7 +6,7 @@ import { filingParty } from '../../filings/status-map.ts';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
-import { contestRow, kindFromLabel } from './contest.ts';
+import { contestRow, isShortOrVacancyContestTitle, kindFromLabel } from './contest.ts';
 import type {
   InventoryResolveContext,
   ResolvedResultContest,
@@ -418,6 +418,17 @@ function resolveWhollyContainedCountyContest(
     tally.partyText !== null && !/^nonpartisan$/iu.test(tally.partyText)
       ? filingParty(tally.partyText)
       : null;
+  if (isShortOrVacancyContestTitle(tally.contestName)) {
+    const specialMatches = parse.elections.filter(
+      (e) => e.officeSlug === officeSlug && e.date === electionDate && e.kind === 'special',
+    );
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+    };
+  }
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === officeSlug && e.date === electionDate,
   );
@@ -483,6 +494,17 @@ export function resolveEnhancedCounty(
       tally.partyText !== null && !/^nonpartisan$/iu.test(tally.partyText)
         ? filingParty(tally.partyText)
         : null;
+    if (isShortOrVacancyContestTitle(tally.contestName)) {
+      const specialMatches = parse.elections.filter(
+        (e) => e.officeSlug === officeSlug && e.date === electionDate && e.kind === 'special',
+      );
+      return {
+        officeSlug,
+        kind: 'special',
+        party: null,
+        electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+      };
+    }
     const calendar = parse.elections.filter(
       (e) => e.officeSlug === officeSlug && e.date === electionDate,
     );
@@ -546,6 +568,21 @@ export function resolveEnhancedCounty(
     }
     const localSlug = idCountyLocal(tally, electionDate, fips, parse, inventory);
     if (localSlug === null) return undefined;
+    if (isShortOrVacancyContestTitle(tally.contestName)) {
+      const specialMatches = parse.elections.filter(
+        (e) =>
+          e.officeSlug === localSlug &&
+          e.date === electionDate &&
+          e.kind === 'special' &&
+          e.party === null,
+      );
+      return {
+        officeSlug: localSlug,
+        kind: 'special',
+        party: null,
+        electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+      };
+    }
     const calendar = parse.elections.filter(
       (e) => e.officeSlug === localSlug && e.date === electionDate && e.party === null,
     );

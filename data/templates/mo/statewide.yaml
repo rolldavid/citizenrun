@@ -1058,6 +1058,16 @@ legislature:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%205&bid=36210&constit=y'
       quote: 'The senate shall consist of thirty-four members elected by the qualified voters of the senatorial districts for a term of four years.'
       citation: 'Mo. Const. art. III, sec. 5'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%2020&constit=y'
+      quote: 'The general assembly shall meet on the first Wednesday after the first Monday in January following each general election.'
+      citation: 'Mo. Const. art. III, sec. 20'
     term_limit_terms:
       value: 2
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%208&bid=31746&constit=y'
@@ -1133,6 +1143,16 @@ legislature:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%203&bid=48869&constit=y'
       quote: 'The house of representatives shall consist of one hundred sixty-three members elected at each general election and redistricted as provided in this section.'
       citation: 'Mo. Const. art. III, sec. 3(a)'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%2020&constit=y'
+      quote: 'The general assembly shall meet on the first Wednesday after the first Monday in January following each general election.'
+      citation: 'Mo. Const. art. III, sec. 20'
     term_limit_terms:
       value: 4
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%208&bid=31746&constit=y'

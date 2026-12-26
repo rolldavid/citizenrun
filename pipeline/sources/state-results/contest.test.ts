@@ -8,6 +8,7 @@ import {
   CONTEST_MAPS,
   contestRow,
   inventoryGroup,
+  isShortOrVacancyContestTitle,
   kindFromDate,
   kindFromLabel,
   kindFromSource,
@@ -736,5 +737,42 @@ describe('resolveResultContest through the contest inventory', () => {
     expect(siteCountyFips('Northstar', countyUnits)).toBe('02090');
     expect(siteCountyFips('County of Pine', countyUnits)).toBe('42003');
     expect(siteCountyFips('Unknown County', countyUnits)).toBeNull();
+  });
+
+  it('classifies short, unexpired, partial, and vacancy contest titles as special and never borrows a general election key', () => {
+    expect(isShortOrVacancyContestTitle('State Senator District 5 (Unexpired Term)')).toBe(true);
+    expect(isShortOrVacancyContestTitle('County Commissioner - Short Term')).toBe(true);
+    expect(isShortOrVacancyContestTitle('School Board (To Fill Vacancy)')).toBe(true);
+    expect(isShortOrVacancyContestTitle('City Council Partial Term')).toBe(true);
+    expect(isShortOrVacancyContestTitle('County Clerk (Remainder of Term)')).toBe(true);
+    expect(isShortOrVacancyContestTitle('County Treasurer UTE')).toBe(true);
+    expect(isShortOrVacancyContestTitle('County Commissioner District 5')).toBe(false);
+
+    const baseParse: ParseContext = {
+      state: 'ZZ',
+      offices: [],
+      districts: new Map(),
+      jurisdictions: new Map(),
+      elections: new Map(),
+    };
+    const tally = (contestName: string): ContestTally => ({
+      contestName,
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 1,
+      candidates: [{ name: 'Dana Winner', partyText: null, votes: 100, writeIn: false }],
+      writeInTotal: 0,
+    });
+    expect(
+      kindFromSource('OH', tally('County Commissioner - Short Term'), '2026-11-03', baseParse),
+    ).toBe('special');
+    expect(
+      kindFromSource('OH', tally('County Clerk (To Fill Vacancy)'), '2026-11-03', baseParse),
+    ).toBe('special');
+    expect(kindFromSource('OH', tally('County Treasurer (UTE)'), '2026-11-03', baseParse)).toBe(
+      'special',
+    );
   });
 });

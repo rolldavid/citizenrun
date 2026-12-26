@@ -504,6 +504,14 @@ legislature:
       source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
       quote: 'Indiana Senators serve four-year terms without term limits.'
       citation: 'Ind. Const. art. 4, sec. 3'
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-4-legislative'
+      quote: 'Senators shall be elected for the term of four years, and Representatives for the term of two years, from the day next after their general election.'
+      citation: 'Ind. Const. art. 4, sec. 3'
     term_limit_terms: null
     partisan:
       value: true
@@ -569,6 +577,14 @@ legislature:
       value: 2
       source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
       quote: 'Members are elected to two-year terms without term limits.'
+      citation: 'Ind. Const. art. 4, sec. 3'
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-4-legislative'
+      quote: 'Senators shall be elected for the term of four years, and Representatives for the term of two years, from the day next after their general election.'
       citation: 'Ind. Const. art. 4, sec. 3'
     term_limit_terms: null
     partisan:

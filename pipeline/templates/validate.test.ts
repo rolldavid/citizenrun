@@ -1007,5 +1007,37 @@ describe('validateTemplateText', () => {
         zzContext(),
       ),
     ).toContain('statewide.0.term_start.value.seats.1.seat_label');
+
+    // Valid dates rule and rejected empty/invalid calendar date entries.
+    expect(
+      errorsOf(
+        setTermStart({
+          kind: 'dates',
+          dates: { '2026': '2027-01-11' },
+          fallback: null,
+        }),
+        zzContext(),
+      ),
+    ).toEqual([]);
+    expect(
+      paths(
+        setTermStart({
+          kind: 'dates',
+          dates: {},
+          fallback: null,
+        }),
+        zzContext(),
+      ),
+    ).toContain('statewide.0.term_start.value.dates');
+    expect(
+      paths(
+        setTermStart({
+          kind: 'dates',
+          dates: { '2026': '2027-02-30' },
+          fallback: null,
+        }),
+        zzContext(),
+      ),
+    ).toContain('statewide.0.term_start.value.dates.2026');
   });
 });

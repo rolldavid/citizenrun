@@ -277,4 +277,30 @@ describe('annual state pay columns on reused templates and bundles', () => {
       'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf';
     expect(payInForce(ri2026, '2027-01-05', undefined, { allowCarryForward: true })).toBe(false);
   });
+
+  it('switches Connecticut statewide salaries cleanly on January 6, 2027', async () => {
+    const { template } = await fragmentTemplateForTest(
+      join(import.meta.dirname, '../../data/templates', 'ct', 'statewide.yaml'),
+    );
+    const currentUrl = 'https://www.cga.ct.gov/current/pub/chap_872.htm';
+    const nextUrl = 'https://www.cga.ct.gov/2026/sup/chap_872.htm';
+    expect(followsPaySchedule(currentUrl, nextUrl)).toBe(true);
+
+    const officers = template.statewide.filter((entry) => entry.next_pay !== undefined);
+    expect(officers).toHaveLength(6);
+    for (const entry of officers) {
+      const pay = entry.pay;
+      const next = entry.next_pay;
+      expect(pay && 'kind' in pay ? pay.source_url : null).toBe(currentUrl);
+      expect(next?.source_url).toBe(nextUrl);
+      expect(next?.amount_cents).toBe(entry.key === 'governor' ? 24_893_600 : 20_805_900);
+      expect(payInForce(currentUrl, '2027-01-05')).toBe(true);
+      expect(payInForce(currentUrl, '2027-01-06')).toBe(false);
+      expect(payInForce(currentUrl, '2027-01-06', undefined, { allowCarryForward: true })).toBe(
+        false,
+      );
+      expect(payInForce(nextUrl, '2027-01-05')).toBe(false);
+      expect(payInForce(nextUrl, '2027-01-06')).toBe(true);
+    }
+  });
 });

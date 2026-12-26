@@ -900,6 +900,18 @@ legislature:
       source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
       quote: 'Senators shall be elected for the term of four years and representatives for the term of two years.'
       citation: 'Colo. Const. art. V, sec. 3(1)'
+    term_start:
+      value:
+        kind: 'dates'
+        dates:
+          '2020': '2021-01-13'
+          '2022': '2023-01-09'
+          '2024': '2025-01-08'
+          '2026': '2027-01-11'
+        fallback: null
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The term of service of the members of the general assembly shall begin on the convening of the first regular session of the general assembly next after their election.'
+      citation: 'Colo. Const. art. V, sec. 7; HJR26-1031'
     term_limit_terms:
       value: 2
       source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
@@ -976,6 +988,18 @@ legislature:
       source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
       quote: 'Senators shall be elected for the term of four years and representatives for the term of two years.'
       citation: 'Colo. Const. art. V, sec. 3(1)'
+    term_start:
+      value:
+        kind: 'dates'
+        dates:
+          '2020': '2021-01-13'
+          '2022': '2023-01-09'
+          '2024': '2025-01-08'
+          '2026': '2027-01-11'
+        fallback: null
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The term of service of the members of the general assembly shall begin on the convening of the first regular session of the general assembly next after their election.'
+      citation: 'Colo. Const. art. V, sec. 7; HJR26-1031'
     term_limit_terms:
       value: 4
       source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
