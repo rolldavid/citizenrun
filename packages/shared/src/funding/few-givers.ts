@@ -160,14 +160,19 @@ export function passedOnShown(
     giversWithheld: boolean;
   },
 ): { platforms: boolean; earmarked: boolean } {
+  const itemised = p.individualItemisedCents ?? leftForItemised(p);
   const named = [
-    p.individualItemisedCents ?? leftForItemised(p),
+    itemised,
     giftFigures(p) === null ? null : p.giftCents,
     sums.listedCents,
   ];
   const parts = (passedOnCents: number): boolean =>
     passedOnCents > 0 &&
-    named.some((cents) => cents !== null && partFewGivers(p, cents, passedOnCents));
+    (named.some((cents) => cents !== null && partFewGivers(p, cents, passedOnCents)) ||
+      // More than the itemised gifts: small gifts were passed on too, so what is left of both counts.
+      (itemised !== null &&
+        passedOnCents > itemised &&
+        partFewGivers(p, itemised + (p.individualUnitemisedCents ?? 0), passedOnCents)));
   if (few !== 'none' && sums.giversWithheld) {
     return { platforms: false, earmarked: false };
   }

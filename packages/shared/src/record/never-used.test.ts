@@ -128,7 +128,14 @@ describe('the lists', () => {
       ['control', 'everywhere'],
       [
         'causal',
-        { except: ['money.basis_name', 'money.basis_own_statement', 'money.basis_connected_org'] },
+        {
+          except: [
+            'money.basis_name',
+            'money.basis_own_statement',
+            'money.basis_connected_org',
+            'money.earmarked_withheld',
+          ],
+        },
       ],
       ['forecast', 'everywhere'],
       ['identity', 'everywhere'],

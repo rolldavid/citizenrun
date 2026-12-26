@@ -210,6 +210,26 @@ describe('passedOnShown', () => {
     expect(at(null, 40_000_000, 10_000_000)).toEqual(BOTH);
   });
 
+  it('reads the itemized gifts and the small-donor money together too', () => {
+    const period = {
+      ...PERIOD,
+      ...NO_GIFTS,
+      totalReceiptsCents: null,
+      individualItemisedCents: 10_000_000,
+    };
+    const shown = (individualUnitemisedCents: number, platformCents: number, earmarkedCents = 0) =>
+      passedOnShown({ ...period, individualUnitemisedCents }, 'none', {
+        platformCents,
+        earmarkedCents,
+        listedCents: null,
+        giversWithheld: false,
+      });
+    // $100,000 and $60,000, less $155,000 passed on, leave $5,000.
+    expect(shown(6_000_000, 15_500_000).platforms).toBe(false);
+    expect(shown(6_000_000, 0, 15_500_000).earmarked).toBe(false);
+    expect(shown(9_000_000, 15_500_000)).toEqual(BOTH);
+  });
+
   it('reads the sum of the listed gifts too', () => {
     expect(at(90_000_000, 40_000_000, 0, { listedCents: 40_070_000 }).platforms).toBe(false);
   });

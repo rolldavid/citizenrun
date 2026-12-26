@@ -18,7 +18,7 @@ export const funding = {
     earmarked_small:
       'Individuals gave to {{recipientCommittee}} in fewer than 5 contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown for a group this small.',
     earmarked_withheld:
-      'Individuals gave to {{recipientCommittee}} in contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown: with it, what a few people gave directly could be worked out.',
+      'Individuals gave to {{recipientCommittee}} in contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown, because it could give away what only a few people gave.',
     earmark_median_house:
       'Among {{cycle, cycle}} campaigns for the House that received {{floorCents, money}} or more in contributions earmarked through {{committee}}, the median was {{medianCents, money}}.',
     earmark_median_senate_year:
