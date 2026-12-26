@@ -1518,6 +1518,10 @@ describe('the opening order (L-office-list)', () => {
     for (const { id } of nation.slice(0, 30)) {
       await setOfficeIssues(db, id, [{ issueId, relevance: 3 }]);
     }
+    await writeNextVotes(
+      db,
+      nation.slice(0, 40).map(({ id }) => ({ officeId: id, voteOn: plus(TODAY, 60) })),
+    );
     const state = nation[0]?.state ?? '';
     const lists = async () => [
       await allPages(withIssue.auth, { limit: '24' }),
@@ -1533,6 +1537,8 @@ describe('the opening order (L-office-list)', () => {
           { level: 'local', q: 'fixture seat' },
           { level: 'local', sort: 'ease' },
           { level: 'local', state },
+          { level: 'local', voteWithin: '180' },
+          { voteWithin: '180' },
           { officeType: 'trial-judge' },
           { q: 'fixture seat' },
           { sort: 'impact' },

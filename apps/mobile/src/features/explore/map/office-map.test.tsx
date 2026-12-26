@@ -1247,6 +1247,10 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
       'The map does not use the Next vote filter yet. The list does.',
     );
+    // With a place chosen it stands alone in the corner.
+    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open, selection: DISTRICT });
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    expect(screen.getByTestId('explore.map-open-note')).toBeTruthy();
     // The first tiles that tell end it.
     drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: FIXTURE_MAP_META });
     expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
