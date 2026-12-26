@@ -47,7 +47,7 @@ export type RawEvent = {
   readonly sessionId: string;
   readonly motionText: string | null;
   readonly motionClassification: string | null;
-  /** The first 10 characters of `start_date`. */
+  /** The resolved vote date (`YYYY-MM-DD`), converted to local capital date for UTC-emitting states. */
   readonly voteDate: string;
   /** Full `start_date` from the dump when available, used for same-day chronological tie-breaking. */
   readonly startDateRaw?: string | null;
@@ -145,6 +145,65 @@ export function fullDate(value: string | null): string | null {
   if (match === null) return null;
   const date = match[0];
   return validDay(Number(match[1]), Number(match[2]), Number(match[3])) ? date : null;
+}
+
+/**
+ * State-capital IANA time zones for the 10 states where Open States emits UTC (`+00:00` / `Z`)
+ * roll-call timestamps. Other states (such as IA, whose `05:00+00:00` timestamps already carry the
+ * intended calendar date, and states carrying local offsets) are left untouched.
+ */
+export const UTC_ROLL_CALL_TIMEZONES: Readonly<Record<string, string>> = {
+  OH: 'America/New_York',
+  RI: 'America/New_York',
+  PA: 'America/New_York',
+  WY: 'America/Denver',
+  MT: 'America/Denver',
+  ND: 'America/Chicago',
+  OR: 'America/Los_Angeles',
+  CA: 'America/Los_Angeles',
+  UT: 'America/Denver',
+  AR: 'America/Chicago',
+};
+
+const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|\+00:00)$/;
+const localDateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatDateInTimeZone(ms: number, timeZone: string): string {
+  let formatter = localDateFormatters.get(timeZone);
+  if (formatter === undefined) {
+    formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    localDateFormatters.set(timeZone, formatter);
+  }
+  return formatter.format(new Date(ms));
+}
+
+/**
+ * Resolve a roll call's `YYYY-MM-DD` vote date from `start_date`. Converts full UTC timestamps
+ * (`T\d{2}:\d{2}...+00:00` or `...Z`) to the state capital's local calendar date only for states in
+ * `UTC_ROLL_CALL_TIMEZONES`. Bare dates, non-UTC local offsets, and all other states keep their
+ * leading calendar date unchanged.
+ */
+export function resolveRollCallVoteDate(
+  state: string,
+  startDateRaw: string | null,
+): { readonly date: string | null; readonly shifted: boolean } {
+  const trimmed = (startDateRaw ?? '').trim();
+  const rawDate = fullDate(trimmed.slice(0, 10));
+  if (rawDate === null) return { date: null, shifted: false };
+  const timeZone = UTC_ROLL_CALL_TIMEZONES[state];
+  if (timeZone === undefined || !UTC_TIMESTAMP.test(trimmed)) {
+    return { date: rawDate, shifted: false };
+  }
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms)) return { date: rawDate, shifted: false };
+  const localDate = fullDate(formatDateInTimeZone(ms, timeZone));
+  if (localDate === null) return { date: rawDate, shifted: false };
+  return { date: localDate, shifted: localDate !== rawDate };
 }
 
 /** A membership start: `YYYY` reads as its first day, `YYYY-MM` as the month's; empty is null. */
@@ -529,7 +588,9 @@ const ISO_TIME_WITH_CLOCK =
  * 1. Explicit monotonic source sequence number (RI votereport.asp id, VT loadBillRollCallDetails,
  *    PA RC#/rcNum, or pure numeric dedupe_key/identifier such as NE) so `compareRollNumbers`
  *    compares them numerically.
- * 2. Normalized UTC time-of-day when `start_date` carries an explicit clock (OR, WY, PA, etc.).
+ * 2. Normalized UTC instant when `start_date` carries an explicit clock (OR, WY, PA, etc.) so
+ *    an evening UTC vote that crossed midnight UTC sorts after an afternoon vote on the same
+ *    local calendar day.
  * 3. Fallback to the vote event id's last 12 characters.
  */
 export function extractRollNumber(
@@ -556,8 +617,7 @@ export function extractRollNumber(
     const ms = Date.parse(rawDate);
     if (Number.isFinite(ms)) {
       const iso = new Date(ms).toISOString();
-      const time = iso.slice(11, 19);
-      return `${time}Z|${event.id.slice(-8)}`;
+      return `${iso.slice(0, 19)}Z|${event.id.slice(-8)}`;
     }
   }
   return event.id.slice(-12);
@@ -662,6 +722,8 @@ export function buildRollCall(
   let present: number | null;
   let notVoting: number | null;
   const c = event.counts;
+  const statedYes = c.get('yes') ?? null;
+  const statedNo = c.get('no') ?? null;
   if (c.has('yes') || c.has('no')) {
     const sum = (keys: readonly string[]): number | null =>
       keys.some((key) => c.has(key)) ? keys.reduce((s, key) => s + (c.get(key) ?? 0), 0) : null;
@@ -672,6 +734,39 @@ export function buildRollCall(
   } else {
     bump(counts, 'counts_from_member_rows');
     ({ yes, no, present, notVoting } = fallback);
+  }
+
+  // Hold back any roll call where named votes disagree with the stated official tally:
+  // - If named rows exceed the stated total (or raw yes/no rows exceed stated yes/no) AND any
+  //   linked member has two conflicting vote choices (e.g. merged roll calls), hold back.
+  // - Otherwise compare distinct linked voters only, so an unlinked name split across two rows
+  //   does not hold back a valid call while states that record absent linked members as `no`
+  //   stay held. Fewer named votes than stated is allowed, and omitted stated counts are skipped.
+  let linkedYes = 0;
+  let linkedNo = 0;
+  for (const option of linked.values()) {
+    if (option === 'yes') linkedYes += 1;
+    else if (option === 'no') linkedNo += 1;
+  }
+  let rawYes = 0;
+  let rawNo = 0;
+  for (const { artefact, option } of event.votes) {
+    if (artefact) continue;
+    const choice = memberOption(option);
+    if (choice === 'yes') rawYes += 1;
+    else if (choice === 'no') rawNo += 1;
+  }
+  const namedRows = event.votes.length - artefacts;
+  const statedTotal = yes + no + (present ?? 0) + (notVoting ?? 0);
+  const rowsExceedStated =
+    (statedYes !== null && rawYes > statedYes) ||
+    (statedNo !== null && rawNo > statedNo) ||
+    (statedYes !== null && statedNo !== null && namedRows > statedTotal);
+  const linkedExceedsStated =
+    (statedYes !== null && linkedYes > statedYes) || (statedNo !== null && linkedNo > statedNo);
+  const tallyOverflow = (rowsExceedStated && conflicts > 0) || linkedExceedsStated;
+  if (tallyOverflow) {
+    bump(counts, 'roll_calls_held_back_tally_overflow');
   }
 
   const tallyOnly = event.votes.length === 0;
@@ -732,6 +827,7 @@ export function buildRollCall(
     source_url: link.url,
     cross_check: 'openstates',
     checked_at: ctx.checkedAt,
+    ...(tallyOverflow ? { held_back: true, held_back_reason: 'tally_mismatch' as const } : {}),
   };
   const memberVotes: MemberVoteRow[] = [...linked].map(([voterId, option]) => {
     const personKey = `openstates:${voterId}`;

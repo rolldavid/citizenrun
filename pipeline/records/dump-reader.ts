@@ -30,19 +30,29 @@ export function aliasDigest(
 }
 
 const readerRevisions = {
-  CA: 2,
+  AR: 1,
+  CA: 3,
   CO: 1,
   FL: 1,
   GA: 1,
   IA: 1,
+  KY: 1,
   MA: 2,
   MD: 2,
   MS: 1,
+  MT: 1,
+  ND: 1,
   NH: 1,
   NM: 1,
+  OH: 1,
   OK: 1,
+  OR: 1,
+  PA: 1,
+  RI: 1,
+  UT: 1,
   VA: 1,
   VT: 1,
+  WY: 1,
 } as const;
 export type ReaderScope = keyof typeof readerRevisions;
 export function isReaderScope(scope: string | undefined): scope is ReaderScope {

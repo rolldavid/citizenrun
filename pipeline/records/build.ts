@@ -623,7 +623,12 @@ async function buildScope(
       inWindowKeys.has(vote.roll_call_key),
     );
     const chamberRollCalls = rollCalls
-      .filter((row) => row.kind !== 'committee' && !identifiedCommittees.has(row.source_key))
+      .filter(
+        (row) =>
+          row.kind !== 'committee' &&
+          !identifiedCommittees.has(row.source_key) &&
+          row.held_back !== true,
+      )
       .map((row) => ({
         key: row.source_key,
         date: row.vote_date,
@@ -687,7 +692,7 @@ async function buildScope(
     const latest =
       entry.tier === 'state'
         ? latestMemberRoll(
-            rollCalls.filter((m) => !excludedFromFloor.has(m.source_key)),
+            rollCalls.filter((m) => !excludedFromFloor.has(m.source_key) && m.held_back !== true),
             ctx.today,
           )
         : null;
@@ -738,7 +743,9 @@ async function buildScope(
     bodies: works.map((work) => ({ entry: work.entry, members: work.members })),
     ingest: {
       ...ingest,
-      rollCalls: ingest.rollCalls.filter((row) => !excludedFromFloor.has(row.source_key)),
+      rollCalls: ingest.rollCalls.filter(
+        (row) => !excludedFromFloor.has(row.source_key) && row.held_back !== true,
+      ),
     },
     currentOffices: (body) => people.currentOffices(body),
   });
@@ -805,7 +812,9 @@ async function buildScope(
     const bodyLabels = (work.labelWork?.labels ?? []).map(
       (label) => promoted.get(label.source_key) ?? label,
     );
-    const publishable = work.rollCalls.filter((row) => !excludedFromFloor.has(row.source_key));
+    const publishable = work.rollCalls.filter(
+      (row) => !excludedFromFloor.has(row.source_key) && row.held_back !== true,
+    );
     const rollCallsB = publishable.flatMap((row) => {
       const converted = bundleRollCall(row);
       return converted === null ? [] : [converted];
