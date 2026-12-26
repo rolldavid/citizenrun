@@ -17,6 +17,7 @@ import {
   SECOND_PASS_PROMPT_VERSION,
   UsageLimitError,
   dayState,
+  isAiPool,
   monthState,
   reservationMicroUsd,
   reservedOutputTokens,
@@ -52,6 +53,7 @@ import {
   writeStopped,
 } from './ledger.ts';
 import type { StopReason } from './ledger.ts';
+import { PipelinePoolContext, keyBudgetsFromEnv } from './pool-state.ts';
 import { fileGroups } from './parallel-files.ts';
 import { PassANothingKept, TextMissing, customIdFor, requestForEntry } from './prompts.ts';
 import {
@@ -319,16 +321,51 @@ export function selectUrgent(
 export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<SubmitReport> {
   const { bucket, log } = ctx;
   const month = ledgerMonth(ctx.now);
-  const alreadyStopped = await readStopped(bucket, month);
-  if (alreadyStopped !== null) {
-    log.info('ai_submit.stopped', { reason: alreadyStopped.reason });
-    return {
-      reserved: 0,
-      batches: [],
-      droppedTooLarge: 0,
-      stopped: alreadyStopped.reason,
-      exitCode: 0,
-    };
+  const capMicroUsd = shareMicroUsd(deps.budgetUsd);
+  const workflow = deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit';
+  const keyConfig = keyBudgetsFromEnv(ctx.env, deps.ai);
+  const maybeTwoKey =
+    isAiPool(deps.ai) &&
+    (deps.ai.keyCount > 1 ||
+      keyConfig.key1BudgetMicroUsd !== null ||
+      keyConfig.key2BudgetMicroUsd !== null);
+
+  let initialObjects: Awaited<ReturnType<typeof readLedgerObjects>> | null = null;
+  let poolCtx: PipelinePoolContext | null = null;
+  if (maybeTwoKey) {
+    initialObjects = await readLedgerObjects(bucket, month);
+    poolCtx = await PipelinePoolContext.open({
+      ctx,
+      ai: deps.ai,
+      month,
+      totalCapMicroUsd: capMicroUsd,
+      ledgerObjects: initialObjects,
+      workflow,
+      runIdPrefix: ctx.runId,
+    });
+    const startStopped = await poolCtx.checkStoppedOnStart();
+    if (startStopped !== null) {
+      log.info('ai_submit.stopped', { reason: startStopped });
+      return {
+        reserved: 0,
+        batches: [],
+        droppedTooLarge: 0,
+        stopped: startStopped,
+        exitCode: 0,
+      };
+    }
+  } else {
+    const alreadyStopped = await readStopped(bucket, month);
+    if (alreadyStopped !== null) {
+      log.info('ai_submit.stopped', { reason: alreadyStopped.reason });
+      return {
+        reserved: 0,
+        batches: [],
+        droppedTooLarge: 0,
+        stopped: alreadyStopped.reason,
+        exitCode: 0,
+      };
+    }
   }
 
   const clock = deps.clock ?? Date.now;
@@ -365,8 +402,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   }
   const queue = new Map(queueEntries.map((entry) => [queueKey(entry), entry]));
 
-  const objects = await readLedgerObjects(bucket, month);
-  const capMicroUsd = shareMicroUsd(deps.budgetUsd);
+  const objects = initialObjects ?? (await readLedgerObjects(bucket, month));
   let currentState = monthState(objects);
   const labelsState = monthState(objects, 'labels');
   const escalationOn = deps.escalationOn ?? ESCALATION_ON;
@@ -378,7 +414,6 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   );
   let escalationMonthState = monthState(objects, 'escalation');
   let escalationDayState = dayState(objects, ctx.today, 'escalation');
-  const workflow = deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit';
 
   const candidates = urgent
     ? selectUrgent(queueEntries, await crawlPageKinds(bucket, queueEntries))
@@ -396,6 +431,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   let exitCode: 0 | 1 = 0;
   let batchSeq = 0;
   let ledgerSeq = 0;
+  let unplacedMinMicroUsd = 1;
 
   for (let offset = 0; offset < candidates.length; offset += chunkSize) {
     if (deadline !== null && clock() >= deadline) {
@@ -534,22 +570,42 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       stopped = 'share_exhausted';
     }
 
-    const groups = groupBatchesByModel(chunkReserved);
+    const rawGroups = groupBatchesByModel(chunkReserved);
+    let groups: PreparedItem[][] = rawGroups;
+    if (poolCtx !== null && poolCtx.isTwoKeyMode) {
+      groups = [];
+      for (const rawGroup of rawGroups) {
+        const split = poolCtx.splitGroupForKeys(rawGroup);
+        appendAll(groups, split.groups);
+        if (split.exhausted) {
+          const placed = split.groups.reduce((n, g) => n + g.length, 0);
+          const unplaced = rawGroup[placed];
+          if (unplaced !== undefined) {
+            unplacedMinMicroUsd = Math.max(unplacedMinMicroUsd, unplaced.microUsd);
+          }
+          stopped = poolCtx.exhaustedReason();
+          break;
+        }
+      }
+    }
     if (dryRun) {
+      const keptDry = groups.flat();
+      const dryMicroUsd = sum(keptDry);
+      const dryEscalationMicroUsd = sum(keptDry.filter((item) => item.line === 'escalation'));
       dryRunBatches += groups.length;
-      appendAll(kept, chunkReserved);
+      appendAll(kept, keptDry);
       currentState = {
         settledMicroUsd: currentState.settledMicroUsd,
-        reservedMicroUsd: currentState.reservedMicroUsd + chunkReservedMicroUsd,
+        reservedMicroUsd: currentState.reservedMicroUsd + dryMicroUsd,
       };
-      if (chunkEscalationReservedMicroUsd > 0) {
+      if (dryEscalationMicroUsd > 0) {
         escalationMonthState = {
           settledMicroUsd: escalationMonthState.settledMicroUsd,
-          reservedMicroUsd: escalationMonthState.reservedMicroUsd + chunkEscalationReservedMicroUsd,
+          reservedMicroUsd: escalationMonthState.reservedMicroUsd + dryEscalationMicroUsd,
         };
         escalationDayState = {
           settledMicroUsd: escalationDayState.settledMicroUsd,
-          reservedMicroUsd: escalationDayState.reservedMicroUsd + chunkEscalationReservedMicroUsd,
+          reservedMicroUsd: escalationDayState.reservedMicroUsd + dryEscalationMicroUsd,
         };
       }
       if (stopped !== null) {
@@ -574,42 +630,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       if (first === undefined) continue;
       const groupModel = first.model;
       const groupLine = first.line;
-      const batchSession = new LedgerSession({
-        runId: ledgerRunId(ctx.runId, ledgerSeq + 1),
-        workflow,
-        now: ctx.now,
-        capMicroUsd,
-        state: currentState,
-        labelsCapMicroUsd: null,
-        labelsState,
-        escalationCapMicroUsd: escalationMonthlyCapMicroUsd,
-        escalationState: escalationMonthState,
-        escalationDailyCapMicroUsd: escalationDailyCapMicroUsd,
-        escalationDailyState: escalationDayState,
-        newId,
-      });
-      const reservationIds: string[] = [];
-      let groupMicroUsd = 0;
-      for (const item of group) {
-        const reservation = batchSession.reserve(
-          item.customId,
-          item.microUsd,
-          item.line,
-          item.model,
-        );
-        if (!reservation.ok) {
-          if (reservation.reason === 'share_exhausted') {
-            stopped = 'share_exhausted';
-          }
-          aborted = true;
-          break;
-        }
-        reservationIds.push(reservation.reservationId);
-        groupMicroUsd += item.microUsd;
-      }
-      if (aborted) {
-        break;
-      }
+      const groupMicroUsd = sum(group);
       const items: AiBatchItem[] = group.map((item) => ({
         customId: item.customId,
         request: item.request,
@@ -635,6 +656,117 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       };
       batchSeq += 1;
       const pendingKey = bucketKeys.aiBatchPendingManifest(ctx.runId, batchSeq);
+
+      if (poolCtx !== null && poolCtx.isTwoKeyMode) {
+        const result = await poolCtx.submitBatch({
+          items,
+          entries: group.map((item) => ({
+            customId: item.customId,
+            microUsd: item.microUsd,
+            line: item.line,
+            model: item.model,
+          })),
+          writePending: () => writeManifest(bucket, pendingKey, manifest),
+          deletePending: () => bucket.delete([pendingKey]),
+        });
+        if (!result.ok) {
+          if (result.kind === 'exhausted') {
+            stopped = result.reason;
+            if (result.reason === 'workspace_limit') {
+              log.warn('ai_submit.workspace_limit', { scope: 'all_keys' });
+            }
+            aborted = true;
+            break;
+          }
+          if (result.kind === 'rejected') {
+            log.error('ai_submit.batch_rejected', {
+              status: result.error.status,
+              errorType: result.error.errorType,
+              key: result.key,
+            });
+            exitCode = 1;
+            aborted = true;
+            break;
+          }
+          log.error('ai_submit.batch_unknown', {
+            status: result.error.status,
+            errorType: result.error.errorType,
+            key: result.key,
+          });
+          exitCode = 1;
+          aborted = true;
+          break;
+        }
+        const { batchId } = result;
+        await writeManifest(bucket, bucketKeys.aiBatchManifest(batchId), {
+          ...manifest,
+          batch_id: batchId,
+        });
+        await writeOpenMarker(bucket, {
+          batch_id: batchId,
+          created_at: ctx.now.toISOString(),
+          purpose: deps.purpose,
+          items: group.length,
+        });
+        await bucket.delete([pendingKey]);
+        for (const item of group) {
+          queue.delete(queueKey(item.entry));
+        }
+        await writeQueue(bucket, [...queue.values()]);
+        await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
+        currentState = {
+          settledMicroUsd: currentState.settledMicroUsd,
+          reservedMicroUsd: currentState.reservedMicroUsd + groupMicroUsd,
+        };
+        if (groupLine === 'escalation') {
+          escalationMonthState = {
+            settledMicroUsd: escalationMonthState.settledMicroUsd,
+            reservedMicroUsd: escalationMonthState.reservedMicroUsd + groupMicroUsd,
+          };
+          escalationDayState = {
+            settledMicroUsd: escalationDayState.settledMicroUsd,
+            reservedMicroUsd: escalationDayState.reservedMicroUsd + groupMicroUsd,
+          };
+        }
+        batches.push(batchId);
+        appendAll(kept, group);
+        continue;
+      }
+
+      const batchSession = new LedgerSession({
+        runId: ledgerRunId(ctx.runId, ledgerSeq + 1),
+        workflow,
+        now: ctx.now,
+        capMicroUsd,
+        state: currentState,
+        labelsCapMicroUsd: null,
+        labelsState,
+        escalationCapMicroUsd: escalationMonthlyCapMicroUsd,
+        escalationState: escalationMonthState,
+        escalationDailyCapMicroUsd: escalationDailyCapMicroUsd,
+        escalationDailyState: escalationDayState,
+        newId,
+      });
+      const reservationIds: string[] = [];
+      for (const item of group) {
+        const reservation = batchSession.reserve(
+          item.customId,
+          item.microUsd,
+          item.line,
+          item.model,
+        );
+        if (!reservation.ok) {
+          if (reservation.reason === 'share_exhausted') {
+            stopped = 'share_exhausted';
+          }
+          aborted = true;
+          break;
+        }
+        reservationIds.push(reservation.reservationId);
+      }
+      if (aborted) {
+        break;
+      }
       // Manifest exists before the batch is created so a crash never loses track of it.
       await writeManifest(bucket, pendingKey, manifest);
       let batchId: string;
@@ -732,7 +864,11 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     stopped = null;
   }
   if (stopped === 'share_exhausted') {
-    await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    if (poolCtx !== null && poolCtx.isTwoKeyMode) {
+      await poolCtx.recordStoppedIfNoRoom('share_exhausted', unplacedMinMicroUsd);
+    } else {
+      await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    }
   }
   addRunCounts({
     urgent: urgent ? 1 : 0,

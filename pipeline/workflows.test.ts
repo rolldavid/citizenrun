@@ -1513,6 +1513,9 @@ const DATA_ENV = {
 const AI_ENV = {
   ...DATA_ENV,
   ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}',
+  ANTHROPIC_API_KEY_2: '${{ secrets.ANTHROPIC_API_KEY_2 }}',
+  AI_KEY_1_BUDGET_USD: '${{ vars.AI_KEY_1_BUDGET_USD }}',
+  AI_KEY_2_BUDGET_USD: '${{ vars.AI_KEY_2_BUDGET_USD }}',
   AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
   AI_LABELS_BUDGET_USD: '${{ vars.AI_LABELS_BUDGET_USD }}',
 };
@@ -2220,7 +2223,9 @@ describe('the stage 6 workflows', () => {
         .filter((row) => !row.trim().startsWith('#') && /secret|token|password|key/i.test(row));
       expect(lines.length, file).toBeGreaterThan(0);
       for (const line of lines) {
-        expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}/);
+        expect(line, file).toMatch(
+          /\$\{\{ (?:secrets\.[A-Z0-9_]+|vars\.AI_KEY_[12]_BUDGET_USD) \}\}/,
+        );
       }
     }
   });
