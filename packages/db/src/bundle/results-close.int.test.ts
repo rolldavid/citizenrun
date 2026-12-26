@@ -124,6 +124,36 @@ describe('closeFromResults', () => {
     expect(await changeCount(bundleId, 'candidacies')).toBe(2);
   });
 
+  it('a result of someone the lists had lost takes that withdrawal out of their history', async () => {
+    const step = (status: string, more = {}) => ({
+      status,
+      on: '2026-08-01',
+      source_url: null,
+      ...more,
+    });
+    const absent = await candidate('Jane Winner');
+    const withdrew = await candidate('John Loser');
+    const set = (id: string, history: readonly unknown[]) =>
+      db.execute(
+        sql`update candidacies set status = 'withdrawn', status_history = ${JSON.stringify(history)}::jsonb
+            where id = ${id}::uuid`,
+      );
+    await set(absent, [step('filed'), step('withdrawn', { absent: true })]);
+    await set(withdrew, [step('filed'), step('withdrawn')]);
+    const { bundleId } = await resultBundle([
+      { name: 'Jane Winner', party: null, votes: 900, winner: true },
+      { name: 'John Loser', party: null, votes: 4, winner: false },
+    ]);
+    expect(await closeFromResults(db, bundleId, { now: NOW, today: TODAY })).toBe(2);
+    const result = (status: string) => ({ status, on: ELECTION_DATE, source_url: RESULTS_URL });
+    expect((await statusOf(absent))?.status_history).toEqual([step('filed'), result('won')]);
+    expect((await statusOf(withdrew))?.status_history).toEqual([
+      step('filed'),
+      step('withdrawn'),
+      result('lost'),
+    ]);
+  });
+
   it('an unofficial result changes nothing', async () => {
     const winner = await candidate('Jane Winner');
     const { bundleId } = await resultBundle(

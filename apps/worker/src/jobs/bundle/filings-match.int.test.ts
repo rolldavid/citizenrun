@@ -690,6 +690,69 @@ describe('J-filings.match', () => {
     expect(await candidacyStatus(left)).toBe('withdrawn');
   });
 
+  it('an approval given to the newest edition covers only what that lacked, also after it loads again', async () => {
+    const office = await seat();
+    const rows = crowd(office).slice(0, 8);
+    await loadAndMatch((await publish(rows)).id);
+    const edition = async (listed: number, day: { read: string; load: Date }) => {
+      const source = fixtureFilingSource('zz-list', listed, { fetchedAt: day.read });
+      const bundle = await publish(rows.slice(0, listed), [source]);
+      await loadAndMatch(bundle.id, 'new', day.load);
+      return bundle;
+    };
+    const held = await edition(5, DAY_2);
+    expect(await statusOf(held.id)).toBe('held');
+    const { lists_lacking: lacking } = await statsOf(held.id);
+    expect(lacking?.['missing_filings:zz-list:ZZ']?.filings).toHaveLength(3);
+    await db.execute(
+      sql`insert into admin_actions (id, admin_id, action, target, created_at)
+          values (gen_random_uuid(), gen_random_uuid(), 'bundle.approve',
+                  ${JSON.stringify({ type: 'data_bundle', id: held.id, holds: ['missing_filings:zz-list:ZZ'] })}::jsonb,
+                  ${DAY_2.load.toISOString()}::timestamptz)`,
+    );
+    for (const mode of ['approved', 'reload'] as const) {
+      await db.execute(sql`update data_bundles set status = 'loading' where id = ${held.id}::uuid`);
+      await loadAndMatch(held.id, mode, new Date(DAY_2.load.getTime() + 60_000));
+      expect(await statusOf(held.id)).toBe('loaded');
+      expect((await statsOf(held.id)).lists_lacking).toEqual(lacking);
+      expect(await candidacyStatus(rows[7]?.filing_key ?? '')).toBe('withdrawn');
+      expect(await candidacyStatus(rows[4]?.filing_key ?? '')).toBe('filed');
+    }
+    // Everyone is back, and the same list again is a new question.
+    await edition(8, DAY_3);
+    expect(await candidacyStatus(rows[7]?.filing_key ?? '')).toBe('filed');
+    const again = await edition(5, {
+      read: '2027-01-18T05:00:00.000Z',
+      load: new Date('2027-01-18T18:00:00Z'),
+    });
+    expect(await statusOf(again.id)).toBe('held');
+    expect(await candidacyStatus(rows[7]?.filing_key ?? '')).toBe('filed');
+  });
+
+  it('a list that lacks a tenth of its filings is told of once and not held', async () => {
+    const office = await seat();
+    const rows = crowd(office).slice(0, 12);
+    await loadAndMatch((await publish(rows)).id);
+    for (const day of [DAY_2, DAY_3]) {
+      const source = fixtureFilingSource('zz-list', 9, { fetchedAt: day.read });
+      const bundle = await publish(rows.slice(0, 9), [source]);
+      await loadAndMatch(bundle.id, 'new', day.load);
+      expect(await statusOf(bundle.id)).toBe('loaded');
+    }
+    expect(await alerts('filings_missing')).toEqual([
+      expect.objectContaining({
+        kind: 'filings_missing',
+        values: expect.objectContaining({
+          source: 'zz-list',
+          state: 'ZZ',
+          missing: 3,
+          known: 12,
+        }) as unknown,
+      }),
+    ]);
+    expect(await candidacyStatus(rows[11]?.filing_key ?? '')).toBe('withdrawn');
+  });
+
   it('a source marked none or absent sets nothing gone', async () => {
     const office = await seat();
     const stays = filing(office, 'Stays');

@@ -374,7 +374,7 @@ describe('matchFilings', () => {
       'objects',
     );
     expect(history?.status_history).toEqual([
-      { status: 'withdrawn', on: '2027-01-16', source_url: LIST_URL },
+      { status: 'withdrawn', on: '2027-01-16', source_url: LIST_URL, absent: true },
     ]);
   });
 
@@ -382,7 +382,16 @@ describe('matchFilings', () => {
     await bulkCandidacies(2);
     await run([], { sources: [fullSource('zz-other', 'ZZ', 0)] });
     await run([], {
-      sources: [{ source: 'zz-list', state: 'ZZ', snapshot: 'none', fetched_at: null, rows: 0 }],
+      sources: [
+        {
+          source: 'zz-list',
+          state: 'ZZ',
+          snapshot: 'none',
+          fetched_at: null,
+          rows: 0,
+          complete: false,
+        },
+      ],
     });
     expect(
       await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
@@ -745,13 +754,13 @@ describe('matchFilings', () => {
     });
 
     it('the stop on removals is as it was in a quiet state', async () => {
-      await bulkCandidacies(40);
-      await run(runners(1, 20), {
-        sources: [fullSource('zz-list', 'ZZ', 20)],
+      await bulkCandidacies(80);
+      await run(runners(1, 60), {
+        sources: [fullSource('zz-list', 'ZZ', 60)],
         approved: false,
       });
-      const { result } = await run(runners(1, 20), {
-        sources: [fullSource('zz-list', 'ZZ', 20, NEXT_READ)],
+      const { result } = await run(runners(1, 60), {
+        sources: [fullSource('zz-list', 'ZZ', 60, NEXT_READ)],
         approved: false,
         now: LATER,
       });
@@ -838,7 +847,10 @@ describe('matchFilings', () => {
       sql`select filing_key, resolution, decided_by, resolved_at::text, features from unmatched_filings order by filing_key`,
       'objects',
     );
-    const first = await run([open, rejected, resolved]);
+    const READ = '2027-01-15T05:00:00.000Z';
+    const first = await run([open, rejected, resolved], {
+      sources: [fullSource('zz-list', 'ZZ', 3, READ)],
+    });
     expect(first.result.match).toEqual({
       known: 3,
       matched: 0,
@@ -850,6 +862,12 @@ describe('matchFilings', () => {
     });
     const candidacy = await candidacyOf(resolved.filing_key);
     expect(candidacy).toMatchObject({ person_id: person, match_confidence: '1' });
+    // The list was read before it was loaded, and that read is the last sight of the filing.
+    expect(
+      await count(sql`select count(*)::int as n from candidacy_filings
+                      where filing_key = ${resolved.filing_key}
+                        and last_seen_at = ${READ}::timestamptz`),
+    ).toBe(1);
     expect(await candidacyOf(open.filing_key)).toBeUndefined();
     expect(await candidacyOf(rejected.filing_key)).toBeUndefined();
     expect(

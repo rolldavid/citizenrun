@@ -2,6 +2,7 @@ import {
   BGeometrySchema,
   civicId,
   filingRowLooksPersonal,
+  filingsReadCheck,
   looksPersonal,
 } from '@citizenrun/shared';
 import type { BFiling, BGeometry, BundleManifest } from '@citizenrun/shared';
@@ -352,14 +353,22 @@ async function checkDeferredRows(
 /**
  * PIPE-loader step 2: one staged row per entry of the manifest's filing_sources,
  * `file` 'filing_sources', `line` its index, `id` null, `source_key` `<source>|<state>`, `data` the
- * entry, so J-filings.match reads from staging which sources are `full`. Returns the rows staged.
+ * entry with `complete`, whether the manifest's checks say that its read proves who is not on the list
+ * (filingsReadCheck), so J-filings.match reads from staging which sources are `full`. Returns the rows
+ * staged.
  */
 export async function stageFilingSources(
   db: Db,
   bundleId: string,
   manifest: BundleManifest,
 ): Promise<number> {
-  const entries = manifest.filing_sources;
+  const passed = new Set(
+    manifest.checks.filter((check) => check.passed).map((check) => check.name),
+  );
+  const entries = manifest.filing_sources.map((entry) => ({
+    ...entry,
+    complete: passed.has(filingsReadCheck(entry.source, entry.state)),
+  }));
   for (let start = 0; start < entries.length; start += STAGE_BATCH_ROWS) {
     const batch = entries.slice(start, start + STAGE_BATCH_ROWS);
     await db.execute(

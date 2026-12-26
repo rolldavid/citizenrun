@@ -326,7 +326,11 @@ export const notifications = {
     },
     filingsWithdrawalGate: {
       subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',
-      body: "Too many filings of {{state}} are missing from bundle {{bundleId}}, and none was taken as withdrawn. Either more than 2% of the active candidacies would have been, and that state's filings were skipped, or one list lacks more than half of its filings.",
+      body: "Too many filings of {{state}} are missing from bundle {{bundleId}}, and none was taken as withdrawn. Either more than 2% of the active candidacies would have been, and that state's filings were skipped, or a list has other rows than its manifest counts.",
+    },
+    filingsMissing: {
+      subject: '[{{appName}} {{env}}] {{missing}} filings missing from {{source}}',
+      body: 'The {{source}} list of {{state}} in bundle {{bundleId}} lacks {{missing}} of the {{known}} filings it had. Nothing is held: those still missing at a complete read on a later day are shown as withdrawn. A list that lacks more than a quarter waits for an approval instead.',
     },
     modelRejected: {
       subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',

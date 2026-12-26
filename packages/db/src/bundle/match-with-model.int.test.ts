@@ -122,7 +122,7 @@ async function placeAll(rows: readonly NamePairFixture[]): Promise<Placed[]> {
 
 /** A source not read this time, so no missing key means gone. */
 function noneSource(source = 'zz-list'): FilingSourceEntry {
-  return { source, state: 'ZZ', snapshot: 'none', fetched_at: null, rows: 0 };
+  return { source, state: 'ZZ', snapshot: 'none', fetched_at: null, rows: 0, complete: false };
 }
 
 async function emptyBundle(): Promise<string> {

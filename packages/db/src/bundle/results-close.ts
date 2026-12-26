@@ -13,6 +13,7 @@ import type { Db, Tx } from '../client.ts';
 import { changeRecorderFor } from './match-changes.ts';
 import type { ChangeRecorder } from './match-changes.ts';
 import { asSuffix, loadNicknamePairs } from './match-person.ts';
+import { historyWith } from './match-status.ts';
 
 // PIPE-loader-results-close: certified results this bundle inserted or changed close
 // the election's candidacies and end the office's declarations. No person is created and no
@@ -189,10 +190,14 @@ async function closeOne(
   if (target.status === status) {
     return 0;
   }
-  const history = [{ status, on: result.election_date, source_url: result.source_url }];
+  const history = historyWith(target.status_history, {
+    status,
+    on: result.election_date,
+    source_url: result.source_url,
+  });
   await tx.execute(
     sql`update candidacies
-        set status = ${status}, status_history = status_history || ${JSON.stringify(history)}::jsonb
+        set status = ${status}, status_history = ${JSON.stringify(history)}::jsonb
         where id = ${target.candidacy_id}::uuid`,
   );
   await record({

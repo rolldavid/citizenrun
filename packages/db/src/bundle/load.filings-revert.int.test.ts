@@ -65,7 +65,9 @@ function stray(): BFiling {
 /** A loaded bundle with the rows staged as the loader stages them, matched by the core. */
 async function matchedBundle(rows: readonly BFiling[], withResult = false): Promise<string> {
   const bundle = await insertDataBundle(db, { kind: 'filings', status: 'loaded' });
-  await stageFilings(db, bundle.id, rows, [fixtureFilingSource('zz-list', rows.length)]);
+  await stageFilings(db, bundle.id, rows, [
+    { ...fixtureFilingSource('zz-list', rows.length), complete: true },
+  ]);
   if (withResult) {
     const result = await insertResult(db, {
       officeId: zz.officeId,

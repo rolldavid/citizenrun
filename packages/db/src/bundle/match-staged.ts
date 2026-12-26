@@ -1,6 +1,7 @@
 import { BFilingSchema, BundleManifestSchema } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { z } from 'zod';
 import type { Db, Tx } from '../client.ts';
 
 // PIPE-filing-match: the bundle's staged filings rows, and the manifest's filing sources,
@@ -13,9 +14,14 @@ export type FilingSourceEntry = {
   snapshot: 'full' | 'none';
   fetched_at: string | null;
   rows: number;
+  /** Whether the read proves who is not on the list. */
+  complete: boolean;
 };
 
-const FilingSourceEntrySchema = BundleManifestSchema.shape.filing_sources.element;
+const FilingSourceEntrySchema = BundleManifestSchema.shape.filing_sources.element.extend({
+  // Absent from a row the code before this one staged.
+  complete: z.boolean().default(false),
+});
 
 /** The bundle's staged filings rows and its manifest's filing sources, as the loader staged them. */
 export async function readStagedFilings(

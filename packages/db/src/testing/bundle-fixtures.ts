@@ -12,6 +12,7 @@ import {
   electionKey,
   filingKey,
   filingTrackKey,
+  filingsReadCheck,
   givenNameAliasKey,
   officeholderKey,
   officePowerKey,
@@ -292,6 +293,16 @@ export async function writeFixtureBundle(
     files,
     assets,
     filing_sources: [...(input.filingSources ?? [])],
+    checks: [
+      ...FIXTURE_CHECKS,
+      ...(input.filingSources ?? [])
+        .filter((read) => read.snapshot === 'full')
+        .map((read) => ({
+          name: filingsReadCheck(read.source, read.state),
+          passed: true,
+          detail: 'complete',
+        })),
+    ],
     ...input.manifest,
   };
   const checked = BundleManifestSchema.safeParse(built);

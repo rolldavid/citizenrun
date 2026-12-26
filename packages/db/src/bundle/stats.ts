@@ -44,8 +44,13 @@ export const BundleStatsSchema = z.object({
     .nullable(),
   /** Whether an admin approved the match, so that its new candidacies count towards no hold (D-1135). */
   match_approved: z.boolean().optional(),
-  /** The shrunken lists the match took because an admin had approved them, by hold name, and when (D-1140). */
-  lists_accepted: z.record(z.string(), z.string()).optional(),
+  /**
+   * By the name of its hold, a shrunken list the edition was held for: when the list was read and the
+   * filings it lacked, as hashes (match.ts). An approval covers these and no other (D-1145).
+   */
+  lists_lacking: z
+    .record(z.string(), z.object({ at: z.string(), filings: z.array(z.string()) }))
+    .optional(),
   /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
   pending_links: z.number().int().optional(),
   /**

@@ -89,7 +89,7 @@ export function fullSource(
   rows = 0,
   fetchedAt = '2027-01-15T05:00:00.000Z',
 ): FilingSourceEntry {
-  return { source, state, snapshot: 'full', fetched_at: fetchedAt, rows };
+  return { source, state, snapshot: 'full', fetched_at: fetchedAt, rows, complete: true };
 }
 
 /** The entries of a manifest whose lists were all read in full at `now`: one per source and state. */

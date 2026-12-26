@@ -16,6 +16,7 @@ const result: MatchResult = {
   status: 'matched',
   holds: [],
   failedGates: [],
+  lacking: [],
   match,
   matcher: { status: 'none', version: null, reason: null },
 };
