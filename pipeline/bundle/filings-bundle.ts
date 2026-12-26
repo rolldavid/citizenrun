@@ -23,6 +23,7 @@ import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 export type FilingsBundleSource = {
   readonly source: string;
   readonly state: string;
+  readonly snapshot?: 'full' | 'none';
   readonly fetchedAt: string;
   readonly rows: readonly BFiling[];
   /**
@@ -175,7 +176,7 @@ export async function publishFilingsBundle(
     filing_sources: ordered.map((source) => ({
       source: source.source,
       state: source.state,
-      snapshot: 'full',
+      snapshot: source.snapshot ?? 'full',
       fetched_at: source.fetchedAt,
       rows: source.rows.length,
     })),

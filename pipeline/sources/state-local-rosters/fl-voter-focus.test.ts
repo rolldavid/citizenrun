@@ -4,6 +4,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   FL_VOTER_FOCUS_COUNTIES,
   FL_VOTER_FOCUS_KEY,
+  expandFlSpecialDistrictName,
   findFlVoterFocusCounty,
   flVoterFocusCountyUrl,
   parseFlVoterFocusHtml,
@@ -238,6 +239,145 @@ describe('Florida Voter Focus HTML parser', () => {
       ['school_district', 'Kevin Lind'],
     ]);
     expectNoContactLeak(parsed.rows);
+  });
+
+  it('routes municipal councils, commissioners, and abbreviated special districts without falling back to county seats', () => {
+    const html = `
+<!doctype html><html><body>
+<table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">Board of County Commissioner District 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Marcus Bennett</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 1</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Fort White Town Council Seat 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Elena Ortiz</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+  <tr id="ResultRow_3">
+    <td class="OfficeName">Fort White Commissioner Seat 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Devon Brooks</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 2</td>
+  </tr>
+  <tr id="ResultRow_4">
+    <td class="OfficeName">Lake City Council District 10</td>
+    <td class="OfficeHolder"><span class="Value Holder">Hannah Patel</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 10</td>
+  </tr>
+  <tr id="ResultRow_5">
+    <td class="OfficeName">Town of CallahanCouncil Member</td>
+    <td class="OfficeHolder"><span class="Value Holder">Gavin Mercer</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 3</td>
+  </tr>
+  <tr id="ResultRow_6">
+    <td class="OfficeName">West Melbourne Councilmember</td>
+    <td class="OfficeHolder"><span class="Value Holder">Priya Nair</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">At-Large</td>
+  </tr>
+  <tr id="ResultRow_7">
+    <td class="OfficeName">Melbourne Village Commissioner</td>
+    <td class="OfficeHolder"><span class="Value Holder">Owen Gallagher</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">At-Large</td>
+  </tr>
+  <tr id="ResultRow_8">
+    <td class="OfficeName">Baytree CDD Seat 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Tessa Alvarez</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 2</td>
+  </tr>
+  <tr id="ResultRow_9">
+    <td class="OfficeName">Columbia SWCD Seat 4</td>
+    <td class="OfficeHolder"><span class="Value Holder">Caleb Foster</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 4</td>
+  </tr>
+  <tr id="ResultRow_10">
+    <td class="OfficeName">Barefoot Bay Trustee</td>
+    <td class="OfficeHolder"><span class="Value Holder">Nora Caldwell</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+  <tr id="ResultRow_11">
+    <td class="OfficeName">City Council Member</td>
+    <td class="OfficeHolder"><span class="Value Holder">Liam Rhodes</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">City of Alachua</td>
+  </tr>
+  <tr id="ResultRow_12">
+    <td class="OfficeName">City Council Member</td>
+    <td class="OfficeHolder"><span class="Value Holder">Ambiguous Member</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 2</td>
+  </tr>
+</table>
+</body></html>
+`;
+    const parsed = parseFlVoterFocusHtml(html, {
+      county: 'columbia',
+      sourceUrl: flVoterFocusCountyUrl('columbia'),
+      readOn: '2026-12-24',
+    });
+
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.unit.county, r.bodyName, r.holder?.full]),
+    ).toEqual([
+      ['county', 'Columbia County', 'Columbia', 'Board of County Commissioners', 'Marcus Bennett'],
+      ['town', 'Fort White', 'Columbia', 'Fort White Town Council', 'Elena Ortiz'],
+      ['city', 'Fort White', 'Columbia', 'Fort White City Commission', 'Devon Brooks'],
+      ['city', 'Lake City', 'Columbia', 'Lake City Council', 'Hannah Patel'],
+      ['town', 'Callahan', 'Columbia', 'Callahan Town Council', 'Gavin Mercer'],
+      ['city', 'West Melbourne', 'Columbia', 'West Melbourne City Council', 'Priya Nair'],
+      [
+        'village',
+        'Melbourne Village',
+        'Columbia',
+        'Melbourne Village Commission',
+        'Owen Gallagher',
+      ],
+      [
+        'special_district',
+        'Baytree Community Development District',
+        'Columbia',
+        'Baytree Community Development District',
+        'Tessa Alvarez',
+      ],
+      [
+        'special_district',
+        'Columbia Soil and Water Conservation District',
+        'Columbia',
+        'Columbia Soil and Water Conservation District',
+        'Caleb Foster',
+      ],
+      ['special_district', 'Barefoot Bay', 'Columbia', 'Barefoot Bay', 'Nora Caldwell'],
+      ['city', 'Alachua', 'Columbia', 'Alachua City Council', 'Liam Rhodes'],
+    ]);
+    // Generic municipal title with no city name in OfficeName or District is held as unread,
+    // never misrouted onto Columbia County or another city.
+    expect(parsed.unread).toContain('City Council Member');
+    expect(expandFlSpecialDistrictName('K.L. Wastewater Bd.')).toBe('K.L. Wastewater Board');
+    expect(expandFlSpecialDistrictName('Wildwood Utility Dependant Dist.')).toBe(
+      'Wildwood Utility Dependent District',
+    );
   });
 });
 

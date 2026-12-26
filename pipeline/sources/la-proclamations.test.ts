@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   LA_2026_SPECIAL_PROCLAMATIONS,
   laProclamationsToSpecialEntries,
+  mergeLaSpecialEntries,
   parseLaProclamationSeats,
   parseLaProclamationText,
 } from './la-proclamations.ts';
@@ -90,5 +91,17 @@ describe('Louisiana gubernatorial special-election proclamations', () => {
     const entries = laProclamationsToSpecialEntries();
     expect(entries).toHaveLength(27);
     expect(new Set(entries.map((e) => e.id)).size).toBe(27);
+    // Primary comes first in Louisiana's open-primary system (17 April, not 29 May).
+    const order13Entry = entries.find((e) => e.id === 'la-2027-proclamation-13-jml-2026');
+    expect(order13Entry?.election_date).toBe('2027-04-17');
+    expect(order13Entry?.primary_date).toBeNull();
+    const order12Entry = entries.find((e) => e.id === 'la-2027-proclamation-12-jml-2026');
+    expect(order12Entry?.election_date).toBe('2027-10-09');
+    expect(order12Entry?.primary_date).toBeNull();
+
+    // Joining adds all 27 orders for LA without duplicating existing ids and skips other states.
+    expect(mergeLaSpecialEntries([], 'TX')).toEqual([]);
+    expect(mergeLaSpecialEntries([], 'LA')).toHaveLength(27);
+    expect(mergeLaSpecialEntries(order13Entry ? [order13Entry] : [], 'LA')).toHaveLength(27);
   });
 });
