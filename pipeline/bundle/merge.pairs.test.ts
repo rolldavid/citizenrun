@@ -6,7 +6,7 @@ import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { OFFICE_COLUMN } from '../extract/canonical.ts';
 import type { Fact } from '../lib/facts.ts';
-import type { NoticeRow } from '../stages/s06-extract.ts';
+import type { NoticeRow } from '../extract/stage6-files.ts';
 import { emptyRows } from './assemble.ts';
 import type { Assembled, AssembledRows, OriginIndex } from './assemble.ts';
 import { applyPlausibility, applyPrecinctRamp, mergeFacts } from './merge.ts';
@@ -29,7 +29,7 @@ const PROOF_URL_2 = 'https://council.example.gov/board';
 type FactCandidate = {
   readonly label: string;
   readonly field: string;
-  readonly value: unknown;
+  readonly value: Fact['value'];
   readonly origin?: Fact['origin'];
   readonly kind?: Fact['evidence']['kind'];
   readonly url?: string;
@@ -76,7 +76,7 @@ const COLUMN_FACT_SAMPLES: Readonly<Record<string, readonly FactCandidate[]>> = 
       field: 'seats',
       value: 3,
       origin: 's08-filings',
-      kind: 'filing_list',
+      kind: 'dataset',
     },
   ],
   body_size: [
@@ -137,6 +137,7 @@ function makeFact(officeKey: string, candidate: FactCandidate, index: number): F
       kind: candidate.kind ?? 'page',
       source_url: candidate.url ?? (index === 0 ? PROOF_URL : PROOF_URL_2),
       quote: `Official page states ${candidate.label}.`,
+      rule_citation: null,
       checked_at: '2026-12-25T10:00:00.000Z',
     },
   };

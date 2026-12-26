@@ -52,6 +52,9 @@ function makeStubFetcher(
     fetch() {
       return Promise.reject(new Error('unexpected fetch'));
     },
+    stream() {
+      return Promise.reject(new Error('unexpected stream'));
+    },
     async download(req, destKey) {
       const reply = handler(req.url);
       if (reply.kind !== 'ok') return reply;
@@ -121,12 +124,11 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     });
 
     const ctx1 = createRunContext({
-      env: TEST_ENV,
+      env: { ...TEST_ENV, PIPELINE_RUN_ID: 'run-1' },
       bucket,
       fetcher,
       log,
       now: new Date('2026-12-26T06:13:00.000Z'),
-      runId: 'run-1',
     });
     const out1 = await runYearEndSaves(ctx1, [entry], { states: 'all' });
     // 2 index URLs + 1 followed PDF (max_follow=1)
@@ -157,12 +159,11 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
 
     // Second run skips eo-1.pdf (already in saved index), advances to eo-2.pdf, and marks unchanged index pages unchanged.
     const ctx2 = createRunContext({
-      env: TEST_ENV,
+      env: { ...TEST_ENV, PIPELINE_RUN_ID: 'run-2' },
       bucket,
       fetcher,
       log,
       now: new Date('2026-12-27T06:13:00.000Z'),
-      runId: 'run-2',
     });
     const out2 = await runYearEndSaves(ctx2, [entry], { states: 'all' });
     expect(out2.map((o) => o.result)).toEqual(['unchanged', 'unchanged', 'saved']);
@@ -192,18 +193,17 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     const fetcher = makeStubFetcher(bucket, (url) => {
       fetched.push(url);
       if (url.includes('refusing.example.gov')) {
-        return { kind: 'challenge', status: 403, marker: 'waf' };
+        return { kind: 'challenge', status: 403, marker: 'cloudflare' };
       }
       return { kind: 'ok', body: '%PDF-1.4 ok', contentType: 'application/pdf' };
     });
 
     const ctx = createRunContext({
-      env: TEST_ENV,
+      env: { ...TEST_ENV, PIPELINE_RUN_ID: 'run-3' },
       bucket,
       fetcher,
       log,
       now: new Date('2026-12-26T06:13:00.000Z'),
-      runId: 'run-3',
     });
     const outcomes = await runYearEndSaves(ctx, entries, { states: 'all' });
     expect(outcomes.map((o) => o.result)).toEqual(['challenge', 'refused', 'saved']);

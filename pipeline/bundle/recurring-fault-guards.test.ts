@@ -69,16 +69,17 @@ describe('recurring fault CI guards', () => {
       field_meta: {},
     });
     const filingSeatFact: Fact = {
-      entity: 'office',
+      table: 'offices',
       key: unsized.source_key,
       field: 'seats',
       value: 3,
       origin: 's08-filings',
       evidence: {
-        kind: 'filing_list',
-        url: 'https://example.test/zz/filings.csv',
+        kind: 'dataset',
+        value: 3,
+        source_url: 'https://example.test/zz/filings.csv',
         quote: 'Vote for 3',
-        confidence: 'high',
+        rule_citation: null,
         checked_at: CHECKED,
       },
     };
