@@ -189,11 +189,22 @@ describe('the money checks over many receipts', { timeout: 60_000 }, () => {
         .length;
     }
     expect(given).toBeGreaterThan(5000);
+    // The counts of house and Senate campaigns that hold one of theirs: a giver's, in both cycles.
+    const waiting = new Set<string>();
+    for (let n = 0; n < GIVERS; n += 1) {
+      for (let gift = 0; gift < GIFTS; gift += 1) {
+        const person = (n * 7 + gift) % PEOPLE;
+        if (person < pending.length) {
+          waiting.add(`${String(n)}|${groupOf(person)}`);
+        }
+      }
+    }
     const skipped = await timed(() =>
       skipPendingRows(c.db, c.bundleId, new Set(pending.map(personKey))),
     );
-    // Beside the receipts: two links and one person cycle of each person and cycle.
-    expect(skipped).toBe(given + 100 * CYCLES.length * 3);
+    // Beside the receipts and the comparisons: two links and one person cycle of each person and cycle.
+    expect(skipped).toBe(given + (waiting.size + 100 * 3) * CYCLES.length);
+    expect(await moneyGate13(c)).toMatchObject({ passed: true, detail: null });
     expect(await linesOf('money_receipts', { recipient_committee_id: committee(8, 0) })).toEqual(
       [],
     );

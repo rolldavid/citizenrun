@@ -32,6 +32,7 @@ import {
   baseMoneyRows,
   buildMoneyFixture,
   campaignLink,
+  comparisonRow,
   directReceipt,
   earmarkedReceipt,
   personCycle,
@@ -281,6 +282,50 @@ describe('loadMoneyBundle', () => {
       sql`select person_id from money_person_cycles where source_key like 'filing:%'`,
     );
     expect(cycle.person_id).toBe(candidacy.person_id);
+  });
+
+  it('a comparison that counts a campaign of a pending filing waits with it, and no other', async () => {
+    const filingKey = `ZZ|fixture-src|${FIXTURE_ELECTION_DATE}|fixture office|Fixture Person`;
+    const direct = (cycle: number, campaigns: number) =>
+      comparisonRow(fec(FIXTURE_GIVER), cycle, 'direct', 'house', { campaigns_count: campaigns });
+    const rows = (...comparisons: Record<string, unknown>[]) =>
+      withChange(world, (r) => {
+        const personKey = `filing:${filingKey}`;
+        r.finance_filer_links.push(campaignLink(personKey, 'C99999830', 2026));
+        r.money_person_cycles.push(personCycle(personKey, 2026, { linked_committees: [] }));
+        r.money_receipts.push(directReceipt(FIXTURE_GIVER, 'C99999830', 2026, 90000001));
+        r.money_comparisons.push(...comparisons);
+      });
+    const counts = async (): Promise<number[]> =>
+      (
+        await db.execute<{ n: number }>(
+          sql`select campaigns_count as n from money_comparisons
+              where channel = 'direct' order by cycle`,
+          'objects',
+        )
+      ).map(({ n }) => n);
+    await loaded(withChange(world, (r) => r.money_comparisons.push(direct(2026, 1))));
+    expect(await counts()).toEqual([1]);
+
+    // The campaign of 2026 is counted and is not known yet: no count of before stays either.
+    const waiting = await loaded(rows(direct(2024, 1), direct(2026, 2)));
+    expect(waiting.stats.pending_filings).toBe(4);
+    expect(await counts()).toEqual([1]);
+    expect(await countRows('money_comparisons')).toBe(2);
+    // One that never counted it is right as it stands.
+    expect((await loaded(rows(direct(2026, 1)))).stats.pending_filings).toBe(3);
+    expect(await counts()).toEqual([1]);
+    // Wrong with the campaign and without it, or in a period with nothing pending.
+    for (const wrong of [direct(2026, 3), direct(2024, 2)]) {
+      const { result } = await load(rows(wrong));
+      expect(result.status).toBe('rejected');
+      expect(firstFailedGate(result)).toBe('money_gate_13');
+    }
+
+    await insertCandidacyFiling(db, { filingKey });
+    const known = await loaded(rows(direct(2024, 1), direct(2026, 2)));
+    expect(known.stats.pending_filings).toBe(0);
+    expect(await counts()).toEqual([1, 2]);
   });
 
   it('a merged person resolves to the survivor', async () => {
