@@ -35,7 +35,12 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
+import {
+  parseContestTermFromTitle,
+  resolveContestMagnitude,
+  resultSourceKey,
+  tallyToResult,
+} from './aggregate.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
@@ -642,6 +647,7 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
       date,
       r.kind,
       r.kind === 'primary' || r.kind === 'primary_runoff' ? r.party : null,
+      r.seatKey,
     );
   for (const { contest } of rows) {
     const k = key(contest);
@@ -649,6 +655,65 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
     seen.add(k);
   }
   return (contest: ResolvedResultContest) => repeated.has(key(contest));
+}
+
+/**
+ * When multiple contests on the same office and election date share a key and print different
+ * term lengths (e.g. `(4 Year Term)` beside `(2 Year Term)`), marks the strictly shorter term(s)
+ * with `short-term` so the regular and short-term contests do not collide. A bare 2- or 3-year
+ * term standing alone is never marked short because many local boards use 2- or 3-year full terms.
+ */
+function disambiguateComparativeShortTerms(
+  date: string,
+  entries: {
+    item: ReadExport;
+    tally: ReadExport['tallies'][number];
+    contest: ResolvedResultContest;
+  }[],
+): void {
+  const byKey = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const party =
+      entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
+        ? entry.contest.party
+        : null;
+    const k = resultSourceKey(
+      entry.contest.officeSlug,
+      date,
+      entry.contest.kind,
+      party,
+      entry.contest.seatKey,
+    );
+    const list = byKey.get(k) ?? [];
+    list.push(entry);
+    byKey.set(k, list);
+  }
+  for (const group of byKey.values()) {
+    if (group.length < 2) continue;
+    const parsed = group.map((entry) => ({
+      entry,
+      term: parseContestTermFromTitle(entry.tally.contestName),
+    }));
+    let maxYears = 0;
+    for (const { term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years > maxYears) {
+        maxYears = term.years;
+      }
+    }
+    if (maxYears <= 0) continue;
+    for (const { entry, term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years < maxYears) {
+        const prev = entry.contest.seatKey ?? null;
+        const nextSeatKey =
+          prev !== null && prev !== ''
+            ? prev.endsWith('short-term')
+              ? prev
+              : `${prev}-short-term`
+            : 'short-term';
+        entry.contest = { ...entry.contest, seatKey: nextSeatKey };
+      }
+    }
+  }
 }
 
 function isMnExportFile(stored: StoredExport, fileName: string): boolean {
@@ -726,6 +791,7 @@ function rowsOfDate(input: {
       noteOffice(seen, input.offices.get(contest.officeSlug), state);
     }
   }
+  disambiguateComparativeShortTerms(date, resolved);
   const top = concurrentTopOffice(seen);
   const unitCountyGeoids = new Map<string, readonly string[]>(
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
@@ -771,6 +837,7 @@ function rowsOfDate(input: {
         entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
           ? entry.contest.party
           : null,
+        entry.contest.seatKey,
       );
       let group = sharedGroups.get(k);
       if (group === undefined) {
@@ -807,6 +874,7 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      seatKey: contest.seatKey,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
@@ -832,7 +900,13 @@ function rowsOfDate(input: {
     if (yesNo !== null) {
       const judgeName = tally.retentionCandidate?.trim() ?? '';
       if (yesNo.hasYes && yesNo.hasNo && (judgeName !== '' || contest.kind === 'retention')) {
-        const retentionKey = resultSourceKey(contest.officeSlug, date, 'retention', null);
+        const retentionKey = resultSourceKey(
+          contest.officeSlug,
+          date,
+          'retention',
+          null,
+          contest.seatKey,
+        );
         const retentionElectionKey =
           parse.elections.find((e) => e.key === retentionKey)?.key ??
           (contest.kind === 'retention' ? contest.electionKey : null);
@@ -875,6 +949,7 @@ function rowsOfDate(input: {
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
+      seatKey: contest.seatKey,
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,

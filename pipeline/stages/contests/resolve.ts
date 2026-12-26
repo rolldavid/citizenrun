@@ -34,7 +34,11 @@ export type PlaceableGroup = Pick<
 export type InventoryOfficeRef = Pick<
   OfficeRefRow,
   'slug' | 'identity' | 'jurisdiction_key' | 'office_type_id' | 'district_key'
-> & { readonly title?: string | null };
+> & {
+  readonly title?: string | null;
+  readonly seats?: number;
+  readonly seat_count_known?: boolean;
+};
 
 export type PlacedContest = {
   readonly key: string;
@@ -919,20 +923,35 @@ function officeLabel(office: InventoryOfficeRef): string {
 /** The placing rule's office title, and whether a template office must carry it (`match_title`). */
 export type RuleTitle = { readonly text: string; readonly required: boolean };
 
-/**
- * The office slug an inventory key resolves to in a state's offices: the stage 4 office made for
- * the key (identity contest:<key>), else the one template office of the same unit, type and seat
- * label (its district's label, or its title's label part). When several share them (a township's
- * clerk and treasurer, both township officers), or when the rule requires it, only an office whose
- * title ends with the placing rule's `title` (`Clerk`) counts; null when there is none or several.
- */
-export function inventoryOfficeSlug(
+const WHOLE_DISTRICT_MARKERS =
+  /^(?:AT[- ]LARGE|CITY[- ]?WIDE|COUNTY[- ]?WIDE|TOWN[- ]?WIDE|BOROUGH[- ]?WIDE|VILLAGE[- ]?WIDE|DISTRICT[- ]?WIDE|PARISH[- ]?WIDE|STATE[- ]?WIDE|ALL)$/iu;
+const AT_LARGE_TEXT = /\bat[- ]large\b/iu;
+
+function isWholeUnitBoard(office: InventoryOfficeRef): boolean {
+  if (office.identity.split('|')[1] === 'placeholder') return false;
+  if (officeLabel(office) !== 'all') return false;
+  return (office.seats !== undefined && office.seats > 1) || office.seat_count_known === false;
+}
+
+function titleMatchesRule(office: InventoryOfficeRef, ruleTitle: RuleTitle): boolean {
+  const wanted = foldTokens(ruleTitle.text);
+  if (wanted.length === 0) return false;
+  const title = office.title ?? '';
+  const tokens = foldTokens(title);
+  if (tokens.length >= wanted.length && endsWithTokens(tokens, wanted)) return true;
+  const comma = title.indexOf(',');
+  if (comma === -1) return false;
+  const prefix = foldTokens(title.slice(0, comma));
+  return prefix.length === wanted.length && startsWithTokens(prefix, wanted);
+}
+
+function inventoryOfficeMatch(
   key: string,
   offices: readonly InventoryOfficeRef[],
   ruleTitle: RuleTitle | null = null,
-): string | null {
+): { readonly office: InventoryOfficeRef; readonly boardFallback: boolean } | null {
   const own = offices.find((office) => office.identity === `contest:${key}`);
-  if (own !== undefined) return own.slug;
+  if (own !== undefined) return { office: own, boardFallback: false };
   const parts = parseInventoryKey(key);
   if (parts === null) return null;
   const seat = seatToken(parts.label);
@@ -952,7 +971,9 @@ export function inventoryOfficeSlug(
       return queryBare || isBareSeatLabelKey(officeKey.label);
     });
     const [onlyJoined] = joinedContest;
-    if (onlyJoined !== undefined && joinedContest.length === 1) return onlyJoined.slug;
+    if (onlyJoined !== undefined && joinedContest.length === 1) {
+      return { office: onlyJoined, boardFallback: false };
+    }
   }
   const matches = offices.filter(
     (office) =>
@@ -962,22 +983,105 @@ export function inventoryOfficeSlug(
       office.identity.split('|')[1] !== 'placeholder' &&
       seatToken(officeLabel(office)) === seat,
   );
+  if (matches.length === 0 && parts.label !== 'all') {
+    const sameUnitAndType = offices.filter(
+      (office) =>
+        office.jurisdiction_key === parts.unitKey &&
+        office.office_type_id === parts.officeTypeId &&
+        office.identity.split('|')[1] !== 'placeholder',
+    );
+    const hasPerSeatOffices = sameUnitAndType.some((office) => officeLabel(office) !== 'all');
+    if (!hasPerSeatOffices) {
+      const boards = sameUnitAndType.filter((office) => isWholeUnitBoard(office));
+      const [onlyBoard] = boards;
+      if (
+        onlyBoard !== undefined &&
+        boards.length === 1 &&
+        (ruleTitle?.required !== true || titleMatchesRule(onlyBoard, ruleTitle))
+      ) {
+        return { office: onlyBoard, boardFallback: true };
+      }
+    }
+    return null;
+  }
   const [only] = matches;
-  if (only !== undefined && matches.length === 1 && ruleTitle?.required !== true) return only.slug;
+  if (only !== undefined && matches.length === 1 && ruleTitle?.required !== true) {
+    return { office: only, boardFallback: false };
+  }
   if (ruleTitle === null || matches.length === 0) return null;
-  const wanted = foldTokens(ruleTitle.text);
-  if (wanted.length === 0) return null;
-  const titled = matches.filter((office) => {
-    const title = office.title ?? '';
-    const tokens = foldTokens(title);
-    if (tokens.length >= wanted.length && endsWithTokens(tokens, wanted)) return true;
-    const comma = title.indexOf(',');
-    if (comma === -1) return false;
-    const prefix = foldTokens(title.slice(0, comma));
-    return prefix.length === wanted.length && startsWithTokens(prefix, wanted);
-  });
+  const titled = matches.filter((office) => titleMatchesRule(office, ruleTitle));
   const [one] = titled;
-  return one !== undefined && titled.length === 1 ? one.slug : null;
+  return one !== undefined && titled.length === 1 ? { office: one, boardFallback: false } : null;
+}
+
+/**
+ * The office slug an inventory key resolves to in a state's offices: the stage 4 office made for
+ * the key (identity contest:<key>), else the one template office of the same unit, type and seat
+ * label (its district's label, or its title's label part), else when a labelled contest has no
+ * matching seat office and the unit has a single whole-unit board of that office type, that board.
+ * When several share them (a township's clerk and treasurer, both township officers), or when the
+ * rule requires it, only an office whose title ends with the placing rule's `title` (`Clerk`)
+ * counts; null when there is none or several.
+ */
+export function inventoryOfficeSlug(
+  key: string,
+  offices: readonly InventoryOfficeRef[],
+  ruleTitle: RuleTitle | null = null,
+): string | null {
+  return inventoryOfficeMatch(key, offices, ruleTitle)?.office.slug ?? null;
+}
+
+/**
+ * Seat discriminator for a contest resolved onto a whole-unit board: a named sub-district from
+ * `districtText` when the rule ignored districts (`district_from: none`, e.g. Virginia magisterial
+ * districts like Chancellor or Courtland), or `at-large` when an at-large contest lands on a
+ * whole-unit board whose slug and title do not already name `at-large`.
+ */
+function boardSeatLabelOf(
+  group: PlaceableGroup,
+  placed: PlacedContest,
+  matchedOffice: InventoryOfficeRef,
+  units: readonly UnitIndexEntry[],
+): string | null {
+  if (!isWholeUnitBoard(matchedOffice)) return null;
+  const rawDistrict = collapse(group.districtText);
+  if (
+    placed.rule.unit_from !== 'district' &&
+    placed.rule.district_from === 'none' &&
+    rawDistrict !== null &&
+    /[a-z]/iu.test(rawDistrict) &&
+    !WHOLE_DISTRICT_MARKERS.test(rawDistrict)
+  ) {
+    const unit = units.find((u) => u.key === placed.unitKey);
+    const strip = placed.rule.strip_words;
+    const foldedDistrict = foldUnitName(rawDistrict, strip);
+    const foldedDistrictRaw = foldUnitName(rawDistrict, []);
+    const foldedUnit = unit === undefined ? '' : foldUnitName(unit.name, strip);
+    const foldedJurisdiction =
+      group.jurisdictionText === null ? '' : foldUnitName(group.jurisdictionText, strip);
+    if (
+      foldedDistrict !== '' &&
+      foldedDistrict !== foldedUnit &&
+      foldedDistrictRaw !== (unit?.folded ?? '') &&
+      foldedDistrict !== foldedJurisdiction
+    ) {
+      const slugged = kebab(rawDistrict);
+      if (slugged !== '') return slugged;
+    }
+  }
+  const officeNamesAtLarge =
+    matchedOffice.slug.includes('at-large') ||
+    (matchedOffice.title !== undefined &&
+      matchedOffice.title !== null &&
+      AT_LARGE_TEXT.test(matchedOffice.title));
+  if (
+    !officeNamesAtLarge &&
+    ((rawDistrict !== null && /^at[- ]large$/iu.test(rawDistrict)) ||
+      AT_LARGE_TEXT.test(group.officeText))
+  ) {
+    return 'at-large';
+  }
+  return null;
 }
 
 /** A contest of a results source to its inventory key and office slug, or why it has none. */
@@ -990,24 +1094,25 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     readonly state: string;
   },
 ):
-  | { readonly officeSlug: string; readonly key: string }
+  | { readonly officeSlug: string; readonly key: string; readonly seatLabel?: string }
   | Unplaced<G>
   | { readonly reason: 'no_office' } {
   const placed = placeGroup(group, ctx.rules, ctx.units, ctx.state);
   if ('reason' in placed) return placed;
-  const officeSlug = inventoryOfficeSlug(placed.key, ctx.offices, {
+  const match = inventoryOfficeMatch(placed.key, ctx.offices, {
     text: placed.rule.title,
     required: placed.rule.match_title === true,
   });
+  if (match === null) return { reason: 'no_office' };
+  const officeSlug = match.office.slug;
   if (
     placed.rule.state === 'IN' &&
     group.source === 'medsl' &&
     placed.rule.unit_kind === 'township'
   ) {
-    const ref = ctx.offices.find((o) => o.slug === officeSlug);
+    const ref = match.office;
     const title = group.officeText.split(',')[0];
     if (
-      !ref ||
       ref.title?.toUpperCase() !== title ||
       ref.identity !== [placed.unitKey, 'township-trustee', ref.district_key].join('|') ||
       !ref.district_key.startsWith('tiger:cousub:' + (group.countyFips ?? '')) ||
@@ -1015,5 +1120,13 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     )
       return { reason: 'no_office' };
   }
-  return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
+  const seatLabel =
+    match.boardFallback && placed.label !== null
+      ? labelKey(placed.label)
+      : placed.label === null
+        ? boardSeatLabelOf(group, placed, match.office, ctx.units)
+        : null;
+  return seatLabel === null
+    ? { officeSlug, key: placed.key }
+    : { officeSlug, key: placed.key, seatLabel };
 }

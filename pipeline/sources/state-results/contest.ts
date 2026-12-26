@@ -89,6 +89,7 @@ export type ResolvedResultContest = {
   readonly kind: ElectionKind;
   readonly party: string | null;
   readonly electionKey: string | null;
+  readonly seatKey?: string | null;
 };
 
 /** What the inventory resolver reads: the state's placing rules, units and offices (stage 2 and stage 4 refs). */
@@ -231,8 +232,35 @@ export function contestRow(
 /** A North Carolina contest of a runoff: `... RUNOFF` or `SECOND PRIMARY`. */
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
-/** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE = /\b(?:unexpired|partial\s+term|special\s+election\s+for)\b/iu;
+/**
+ * Explicit contest-title markers for an unexpired, partial, short-term, or vacancy seat.
+ * Bare year counts like "(2 Year Term)" are not marked short on their own because some boards
+ * have 2- or 3-year full terms; comparative shorter terms on the same board and date are
+ * distinguished in `index.ts`. Case-sensitive `\bUTE\b` avoids place names such as "Ute".
+ */
+const SHORT_OR_VACANCY_TITLE =
+  /\b(?:unexp(?:ired|\.?)|partial\s+term|short\s+term|special\s+election\s+for|(?:to\s+)?fill\s+(?:a\s+|the\s+)?vacancy|(?:remainder|balance)\s+of\s+(?:an?\s+|the\s+)?term|(?:unexpired\s+|partial\s+)?term\s+(?:ending|expir\w*)\s*(?:on\s*)?\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b/iu;
+const UTE_MARKER = /\bUTE\b/u;
+
+/** True when a contest title explicitly names an unexpired, partial, short, or vacancy term. */
+export function isShortOrVacancyContestTitle(title: string): boolean {
+  return SHORT_OR_VACANCY_TITLE.test(title) || UTE_MARKER.test(title);
+}
+
+/** Combines an optional seat label with a short-term/unexpired flag into a result seat key. */
+export function combineSeatKey(seatLabel: string | null, shortTerm: boolean): string | null {
+  if (seatLabel !== null && seatLabel !== '') {
+    return shortTerm && !seatLabel.endsWith('short-term') ? `${seatLabel}-short-term` : seatLabel;
+  }
+  return shortTerm ? 'short-term' : null;
+}
+
+function withSeatKey(
+  contest: Omit<ResolvedResultContest, 'seatKey'>,
+  seatKey: string | null,
+): ResolvedResultContest {
+  return seatKey === null || seatKey === '' ? contest : { ...contest, seatKey };
+}
 
 /** Runoff phrasing including hyphenated and spaced forms (`Runoff`, `Run-Off`, `Run Off`, `Second Primary`). */
 const RUNOFF_LABEL = /\b(?:run[\s-]?off|second\s+primary)\b/iu;
@@ -428,9 +456,9 @@ function laStatutoryKind(electionDate: string, hasParty: boolean): ElectionKind 
 
 /**
  * The kind the source gives a contest whose date has no election in the stage outputs; null when it
- * gives none. Resolved in order: contest title (unexpired/partial term/special), source id
- * (Maryland per-ballot exports), a clear single-kind election label, then the state's statutory
- * date calendar (never applied to Louisiana, which keeps its own open-primary rules).
+ * gives none. Calendar, source id, and election label are consulted BEFORE an unexpired/vacancy
+ * contest title flips a contest to `special`, so primaries for unexpired terms remain primaries
+ * and keep their party.
  */
 export function kindFromSource(
   state: ResultsState,
@@ -453,50 +481,55 @@ export function kindFromSource(
   ) {
     return 'primary';
   }
-  // 1. Contest title: an unexpired/partial term or explicit special election title beats the ballot date.
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
-    return 'special';
-  }
+  let baseKind: ElectionKind | null = null;
   // Washington's and Alaska's exports name no election: the August date is the state's top-two or
   // top-four primary, the November date its general, and any other date a special election.
   if (state === 'WA' || state === 'AK') {
     const month = electionDate.slice(5, 7);
-    if (month === '08') return 'primary';
-    if (month === '11') return 'general';
+    baseKind = month === '08' ? 'primary' : month === '11' ? 'general' : 'special';
+  } else if (state === 'LA') {
+    const labelled = kindFromLabel(tally.electionLabel);
+    if (labelled !== null || tally.electionLabel !== null) {
+      baseKind = labelled;
+    } else {
+      const [year, month, day] = electionDate.split('-');
+      const resolved = resolveLaElection(
+        `${month ?? ''}/${day ?? ''}/${year ?? ''}`,
+        null,
+        null,
+        parse,
+      );
+      baseKind = resolved?.kind ?? laStatutoryKind(electionDate, tally.partyText !== null);
+    }
+  } else if (state === 'HI') {
+    const labelled = kindFromLabel(tally.electionLabel);
+    baseKind =
+      labelled !== null || tally.electionLabel !== null ? labelled : hiElectionOf(electionDate);
+  } else if (state === 'CT' && electionDate === '2023-02-28') {
+    // Connecticut's 2023-02-28 event holds special state House elections labeled `General` in the archive.
+    baseKind = 'special';
+  } else {
+    // Maryland publishes general and party primary ballots as separate exports, and
+    // legislature-moved primary dates (such as 2024-05-14) make the source id authoritative over date.
+    const ballot = sourceId === undefined ? undefined : MARYLAND_BALLOTS.get(sourceId);
+    if (ballot !== undefined) {
+      baseKind = ballot.kind;
+    } else {
+      // Single clear election label (`Special Election` stays special regardless of date),
+      // then statutory date calendar when the label is empty, mixed, or states no kind.
+      baseKind = kindFromLabel(tally.electionLabel) ?? kindFromDate(state, electionDate);
+    }
+  }
+  // A primary (or primary runoff) for an unexpired term stays a primary so its party is kept.
+  if (baseKind === 'primary' || baseKind === 'primary_runoff') {
+    return baseKind;
+  }
+  // On a general ballot (or when the date/label gives no kind), an unexpired/partial/vacancy or
+  // explicit special-election contest title marks a special election.
+  if (isShortOrVacancyContestTitle(tally.contestName)) {
     return 'special';
   }
-  if (state === 'LA') {
-    const labelled = kindFromLabel(tally.electionLabel);
-    if (labelled !== null || tally.electionLabel !== null) return labelled;
-    const [year, month, day] = electionDate.split('-');
-    const resolved = resolveLaElection(
-      `${month ?? ''}/${day ?? ''}/${year ?? ''}`,
-      null,
-      null,
-      parse,
-    );
-    return resolved?.kind ?? laStatutoryKind(electionDate, tally.partyText !== null);
-  }
-  if (state === 'HI') {
-    const labelled = kindFromLabel(tally.electionLabel);
-    if (labelled !== null || tally.electionLabel !== null) return labelled;
-    return hiElectionOf(electionDate);
-  }
-  // Connecticut's 2023-02-28 event holds special state House elections labeled `General` in the archive.
-  if (state === 'CT' && electionDate === '2023-02-28') {
-    return 'special';
-  }
-  // 2. Source id: Maryland publishes general and party primary ballots as separate exports, and
-  // legislature-moved primary dates (such as 2024-05-14) make the source id authoritative over date.
-  if (sourceId !== undefined) {
-    const ballot = MARYLAND_BALLOTS.get(sourceId);
-    if (ballot !== undefined) return ballot.kind;
-  }
-  // 3. Single clear election label (`Special Election` stays special regardless of date).
-  const labelled = kindFromLabel(tally.electionLabel);
-  if (labelled !== null) return labelled;
-  // 4. Statutory date calendar when the label is empty, mixed, or states no kind.
-  return kindFromDate(state, electionDate);
+  return baseKind;
 }
 
 /**
@@ -570,7 +603,7 @@ function inCounty(key: string, county: string, units: InventoryResolveContext['u
   return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
 }
 
-/** The office slug of a tally through the source's resolver; null when it places none. */
+/** The office slug (and optional board seat label) of a tally through the source's resolver; null when it places none. */
 function officeOf(
   state: ResultsState,
   tally: ContestTally,
@@ -579,23 +612,29 @@ function officeOf(
   parse: ParseContext,
   source: ResultContestSource | undefined,
   inventory: InventoryResolveContext | null,
-): string | null {
+): { readonly officeSlug: string; readonly seatLabel: string | null } | null {
   // A sole reporting county is not the jurisdiction of a legislative district.
   // These two state files have their own district and seat grammar.
   if (source?.id === 'mi-sos-results' || source?.id === 'ok-sos-results') {
     if (source.severalPerDate === true || parse.state !== state) return null;
     const row = contestRow(state, tally, electionDate, sourceUrl);
-    if (state === 'MI' && source.id === 'mi-sos-results') return resolveMi(row, parse);
-    if (state === 'OK' && source.id === 'ok-sos-results') return resolveOk(row, parse);
+    if (state === 'MI' && source.id === 'mi-sos-results') {
+      const slug = resolveMi(row, parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
+    }
+    if (state === 'OK' && source.id === 'ok-sos-results') {
+      const slug = resolveOk(row, parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
+    }
     return null;
   }
   const resolver = source?.resolver ?? 'filing_map';
   switch (resolver) {
     case 'filing_map': {
       const map = CONTEST_MAPS[state];
-      return map === undefined
-        ? null
-        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      const slug =
+        map === undefined ? null : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
     }
     case 'inventory': {
       if (source === undefined) return null;
@@ -604,15 +643,21 @@ function officeOf(
           source.severalPerDate === true
             ? siteCountyFips(tally.jurisdictionText, inventory.units)
             : null;
+        const officesWithSeats = inventory.offices.map((ref) => {
+          if (ref.seats !== undefined) return ref;
+          const parsedOffice = parse.offices.find((o) => o.slug === ref.slug);
+          return parsedOffice === undefined ? ref : { ...ref, seats: parsedOffice.seats };
+        });
         const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
           ...inventory,
+          offices: officesWithSeats,
           state,
         });
         if ('officeSlug' in found) {
           // A county site holds only its county's votes: a unit the Census lists in another county
           // (a city or school district reaching over the county line) gets no partial result.
           return county === null || inCounty(found.key, county, inventory.units)
-            ? found.officeSlug
+            ? { officeSlug: found.officeSlug, seatLabel: found.seatLabel ?? null }
             : null;
         }
       } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
@@ -632,9 +677,9 @@ function officeOf(
         return null;
       }
       const map = CONTEST_MAPS[state];
-      return map === undefined
-        ? null
-        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      const slug =
+        map === undefined ? null : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
     }
     default:
       return assertNever(resolver);
@@ -704,7 +749,9 @@ export function resolveResultContest(
         : resolveRiGeneral(tally, electionDate, parse);
     if (resolved) return resolved;
   }
-  const officeSlug = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
+  const resolvedOffice = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
+  const officeSlug = resolvedOffice?.officeSlug ?? null;
+  const seatLabel = resolvedOffice?.seatLabel ?? null;
   if (
     officeSlug === null &&
     state === 'NC' &&
@@ -734,6 +781,7 @@ export function resolveResultContest(
     return null;
   }
   const party = contestPartyOf(state, tally.partyText);
+  const shortOrVacancy = isShortOrVacancyContestTitle(tally.contestName);
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
@@ -751,7 +799,10 @@ export function resolveResultContest(
     const kind = partial ? 'special' : 'general';
     const compatible = elections.filter((e) => e.kind === kind && e.party === null);
     if ((partial || elections.length > 0) && compatible.length !== 1) return null;
-    return { officeSlug, kind, party: null, electionKey: compatible[0]?.key ?? null };
+    return withSeatKey(
+      { officeSlug, kind, party: null, electionKey: compatible[0]?.key ?? null },
+      combineSeatKey(seatLabel, partial),
+    );
   }
   // Maryland publishes the general election and each primary ballot as separate
   // exports. Older returns predate the calendar window. The ballot still identifies
@@ -764,14 +815,35 @@ export function resolveResultContest(
         (e) => e.kind === ballot.kind && e.party === ballot.party,
       );
       if (elections.length > 0 && compatible.length !== 1) return null;
-      return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
+      return withSeatKey(
+        { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null },
+        combineSeatKey(seatLabel, shortOrVacancy),
+      );
     }
   }
+  // Check the calendar BEFORE an unexpired/vacancy contest title flips a contest to `special`,
+  // so primaries for unexpired terms keep their primary kind and party.
   const [only] = elections;
   const chosen =
     elections.length === 1 ? only : elections.find((election) => election.party === party);
   if (chosen !== undefined) {
-    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+    if (chosen.kind === 'primary' || chosen.kind === 'primary_runoff') {
+      return withSeatKey(
+        { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
+        combineSeatKey(seatLabel, shortOrVacancy),
+      );
+    }
+    if (shortOrVacancy && chosen.kind === 'general') {
+      const special = elections.find((election) => election.kind === 'special');
+      return withSeatKey(
+        { officeSlug, kind: 'special', party: null, electionKey: special?.key ?? null },
+        combineSeatKey(seatLabel, true),
+      );
+    }
+    return withSeatKey(
+      { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
+      seatLabel,
+    );
   }
   // A date outside the expand window, or a special election: the source says what it was.
   const kind = kindFromSource(state, tally, electionDate, parse, source?.id);
@@ -779,10 +851,13 @@ export function resolveResultContest(
     return null;
   }
   const partyKind = kind === 'primary' || kind === 'primary_runoff';
-  return {
-    officeSlug,
-    kind,
-    party: partyKind && state !== 'WA' ? party : null,
-    electionKey: null,
-  };
+  return withSeatKey(
+    {
+      officeSlug,
+      kind,
+      party: partyKind && state !== 'WA' ? party : null,
+      electionKey: null,
+    },
+    combineSeatKey(seatLabel, shortOrVacancy),
+  );
 }

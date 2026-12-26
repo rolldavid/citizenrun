@@ -1384,4 +1384,157 @@ describe('published local-contests.yaml rules for WA county sites, Otsego NY, AL
       ),
     ).toMatchObject({ key: 'TX|census:480101|city-council|place-5' });
   });
+
+  it('attaches labelled seat contests to the unit’s single whole-unit board and passes seatLabel through', () => {
+    const board = office({
+      slug: 'zz-fixtureville-council',
+      title: 'Fixtureville City Council',
+      seats: 7,
+    });
+    const unknownSizeBoard = office({
+      slug: 'zz-fixtureville-council-unknown',
+      title: 'Fixtureville City Council',
+      seat_count_known: false,
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [board])).toBe(
+      'zz-fixtureville-council',
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [unknownSizeBoard])).toBe(
+      'zz-fixtureville-council-unknown',
+    );
+    // Labelled contest returns seatLabel when falling back to a single whole-unit board.
+    expect(
+      resolveInventoryContest(group({ districtText: 'WARD 4' }), {
+        rules: RULES,
+        units: UNITS,
+        offices: [board],
+        state: 'ZZ',
+      }),
+    ).toEqual({
+      officeSlug: 'zz-fixtureville-council',
+      key: 'ZZ|census:900010|city-council|ward-4',
+      seatLabel: 'ward-4',
+    });
+    // At-large contest in a ward city stays attached to the board with seatLabel 'at-large'.
+    expect(
+      resolveInventoryContest(group({ districtText: 'AT-LARGE' }), {
+        rules: RULES,
+        units: UNITS,
+        offices: [board],
+        state: 'ZZ',
+      }),
+    ).toEqual({
+      officeSlug: 'zz-fixtureville-council',
+      key: 'ZZ|census:900010|city-council|all',
+      seatLabel: 'at-large',
+    });
+    // Never falls back onto a single-seat office, two competing boards, or a unit that already has per-seat offices.
+    const singleSeat = office({ slug: 'zz-fixtureville-single', seats: 1 });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [singleSeat])).toBeNull();
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [
+        board,
+        office({
+          slug: 'zz-fixtureville-council-b',
+          identity: 'census:900010|council-b|x',
+          seats: 3,
+        }),
+      ]),
+    ).toBeNull();
+    const ward1 = office({
+      slug: 'zz-fixtureville-council-ward-1',
+      district_key: 'parent_fallback:census:900010:ward-1',
+      seats: 1,
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|ward-9', [ward1, board])).toBeNull();
+    // Yet an at-large contest in a city with per-ward offices still attaches to the at-large board.
+    expect(
+      resolveInventoryContest(group({ districtText: 'AT-LARGE' }), {
+        rules: RULES,
+        units: UNITS,
+        offices: [ward1, board],
+        state: 'ZZ',
+      }),
+    ).toEqual({
+      officeSlug: 'zz-fixtureville-council',
+      key: 'ZZ|census:900010|city-council|all',
+      seatLabel: 'at-large',
+    });
+  });
+
+  it('places Spotsylvania County, Virginia November 2023 district contests onto the county board with distinct seat labels', async () => {
+    const rules = await loadLocalContestRules();
+    const vaUnits = unitIndex(
+      [
+        { ...jurisdiction('114530', 'county', 'Spotsylvania County'), state: 'VA' },
+        { ...jurisdiction('114531', 'county', 'Essex County'), state: 'VA' },
+      ],
+      new Map([
+        ['114530', { fips_state: '51', fips_county: '177' }],
+        ['114531', { fips_state: '51', fips_county: '057' }],
+      ]),
+    );
+    const vaOffices: readonly InventoryOfficeRef[] = [
+      {
+        slug: 'va-spotsylvania-county-board-of-supervisors',
+        identity: 'census:114530|board-of-supervisors|tiger:county:51177',
+        jurisdiction_key: 'census:114530',
+        office_type_id: 'county-commission',
+        district_key: 'tiger:county:51177',
+        title: 'Spotsylvania County Board of Supervisors',
+        seats: 7,
+      },
+      {
+        slug: 'va-essex-county-board-of-supervisors',
+        identity: 'census:114531|board-of-supervisors|tiger:county:51057',
+        jurisdiction_key: 'census:114531',
+        office_type_id: 'county-commission',
+        district_key: 'tiger:county:51057',
+        title: 'Essex County Board of Supervisors',
+        seats: 5,
+      },
+    ];
+    for (const [districtText, expectedSeat] of [
+      ['Chancellor', 'chancellor'],
+      ['Courtland', 'courtland'],
+      ['Livingston', 'livingston'],
+      ['Salem', 'salem'],
+    ] as const) {
+      expect(
+        resolveInventoryContest(
+          group({
+            source: 'va-results',
+            electionDate: '2023-11-07',
+            officeText: 'Board of Supervisors',
+            districtText,
+            jurisdictionText: 'Spotsylvania County',
+            countyFips: null,
+          }),
+          { state: 'VA', rules, units: vaUnits, offices: vaOffices },
+        ),
+        districtText,
+      ).toEqual({
+        officeSlug: 'va-spotsylvania-county-board-of-supervisors',
+        key: 'VA|census:114530|county-commission|all',
+        seatLabel: expectedSeat,
+      });
+    }
+    // A whole-county contest whose districtText repeats the county name carries no sub-district label.
+    expect(
+      resolveInventoryContest(
+        group({
+          source: 'va-results',
+          electionDate: '2023-11-07',
+          officeText: 'Board of Supervisors',
+          districtText: 'Essex County',
+          jurisdictionText: 'Essex County',
+          countyFips: null,
+        }),
+        { state: 'VA', rules, units: vaUnits, offices: vaOffices },
+      ),
+    ).toEqual({
+      officeSlug: 'va-essex-county-board-of-supervisors',
+      key: 'VA|census:114531|county-commission|all',
+    });
+  });
 });
