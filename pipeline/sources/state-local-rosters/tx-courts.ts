@@ -28,8 +28,20 @@ const digests = new Map([
   [txPersonnelUrl, '8f80776f739106ead36130fde28d05038519ad7ec09be08a5f2b9ef3f2df4858'],
   [clerks, '2d2e19573aa1c55065315743053f4c54ba53e7fe8efca8f71bbb33dfe4fef449'],
 ]);
+/** Constitutional county judge, county clerk, and district clerk 2023-2026 term end. */
+export const TX_COURT_TERM_END = '2026-12-31';
+
 export function txCourtPeriod(day: string) {
-  return day >= '2026-12-20' && day < '2027-01-01';
+  return day >= '2026-12-20' && day <= TX_COURT_TERM_END;
+}
+/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+export function txCourtHoldPeriod(day: string, holdDays = 60): boolean {
+  if (txCourtPeriod(day)) return true;
+  if (day < '2026-12-20') return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${TX_COURT_TERM_END}T00:00:00.000Z`)) /
+    86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 export function txDistrictCourtPeriod(day: string) {
   return day >= '2026-12-20' && day < '2028-11-07';

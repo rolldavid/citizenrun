@@ -189,4 +189,128 @@ describe('New Jersey School Ethics Commission directory reader', () => {
     });
     expect(seenUrls).toEqual([countyUrl]);
   });
+
+  it('keeps the prior year when early new-year filings are partial, and advances once comparably complete', () => {
+    const districts = parseNjCountyDistrictsJson(
+      [{ districtCode: '5730', districtName: 'Westfield' }],
+      '39',
+    );
+    const westfield = districts?.[0];
+    if (!westfield) throw new Error('missing parsed district');
+
+    const priorSeven = [
+      'Avery Adams',
+      'Blake Bennett',
+      'Casey Clark',
+      'Devon Diaz',
+      'Elena Evans',
+      'Frank Foster',
+      'Grace Grant',
+    ].map((fullName) => ({ filingYear: 2026, position: 'Board Member', fullName }));
+
+    const earlyPartial2027 = [
+      ...priorSeven,
+      { filingYear: 2027, position: 'Board Member', fullName: 'Avery Adams' },
+      { filingYear: 2027, position: 'Board Member', fullName: 'Blake Bennett' },
+      { filingYear: 2027, position: 'Superintendent', fullName: 'Morgan Taylor' },
+    ];
+
+    const kept2026 = parseNjDistrictBoardRows(westfield, earlyPartial2027, {
+      sourceUrl: `${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5730`,
+      readOn: '2027-02-01',
+    });
+    expect(kept2026.rows).toHaveLength(7);
+    expect(kept2026.rows.every((r) => r.asOf === '2026-04-30')).toBe(true);
+
+    // Once 6 of 7 members have filed for 2027 (>= 75% of 7), advance to 2027.
+    const complete2027 = [
+      ...priorSeven,
+      ...[
+        'Avery Adams',
+        'Blake Bennett',
+        'Casey Clark',
+        'Devon Diaz',
+        'Elena Evans',
+        'Harper Hayes',
+      ].map((fullName) => ({ filingYear: 2027, position: 'Board Member', fullName })),
+    ];
+    const advanced2027 = parseNjDistrictBoardRows(westfield, complete2027, {
+      sourceUrl: `${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5730`,
+      readOn: '2027-04-15',
+    });
+    expect(advanced2027.rows).toHaveLength(6);
+    expect(advanced2027.rows.every((r) => r.asOf === '2027-04-30')).toBe(true);
+    expect(advanced2027.rows.map((r) => r.holder?.full)).toContain('Harper Hayes');
+  });
+
+  it('hides members whose reported term ended December 31 starting January 1 while keeping continuing terms', () => {
+    const districts = parseNjCountyDistrictsJson(
+      [{ districtCode: '5730', districtName: 'Westfield' }],
+      '39',
+    );
+    const westfield = districts?.[0];
+    if (!westfield) throw new Error('missing parsed district');
+
+    const filings = parseNjDistrictFilingsJson([
+      {
+        filingYear: 2026,
+        position: 'Board Member',
+        fullName: 'Avery Adams',
+        termEnd: '12/31/2026',
+      },
+      {
+        filingYear: 2026,
+        position: 'Board Member',
+        fullName: 'Blake Bennett',
+        termExpiration: '2026',
+      },
+      {
+        filingYear: 2026,
+        position: 'Board Member',
+        fullName: 'Casey Clark',
+        termEndDate: 'December 2027',
+      },
+      {
+        filingYear: 2026,
+        position: 'Board Member',
+        fullName: 'Devon Diaz',
+        termEnd: '2028-12-31',
+      },
+      {
+        filingYear: 2026,
+        position: 'Board Member',
+        fullName: 'Elena Evans',
+      },
+    ]);
+    expect(filings).toHaveLength(5);
+
+    // On December 31, 2026, all five members are still active.
+    const dec31 = parseNjDistrictBoardRows(westfield, filings ?? [], {
+      sourceUrl: `${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5730`,
+      readOn: '2026-12-31',
+    });
+    expect(dec31.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Avery Adams', '2026-12-31'],
+      ['Blake Bennett', '2026-12-31'],
+      ['Casey Clark', '2027-12-31'],
+      ['Devon Diaz', '2028-12-31'],
+      ['Elena Evans', null],
+    ]);
+
+    // On January 1, 2027, members whose reported terms ended 2026-12-31 are hidden cleanly.
+    const jan1 = parseNjDistrictBoardRows(westfield, filings ?? [], {
+      sourceUrl: `${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5730`,
+      readOn: '2027-01-01',
+    });
+    expect(jan1.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Casey Clark', '2027-12-31'],
+      ['Devon Diaz', '2028-12-31'],
+      ['Elena Evans', null],
+    ]);
+    expect(jan1.unread.filter((u) => u.includes('skipped ended term (2026-12-31)'))).toHaveLength(
+      2,
+    );
+    expect(JSON.stringify(jan1.unread)).not.toContain('Avery Adams');
+    expect(JSON.stringify(jan1.unread)).not.toContain('Blake Bennett');
+  });
 });

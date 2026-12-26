@@ -64,7 +64,7 @@ import {
   withCategorySplit,
   withGiftFigures,
 } from './bundle-categories.ts';
-import type { CategoriesOutput, CategoryRows } from './bundle-categories.ts';
+import type { CategoriesOutput, CategoryRows, CellsByCommittee } from './bundle-categories.ts';
 import { changeCauses, labelChanges } from './bundle-labels.ts';
 import { applyMoneyOverrides, applyTopicOverrides, recountListed } from './bundle-overrides.ts';
 import { loadPartyOf } from './bundle-party.ts';
@@ -93,6 +93,7 @@ import {
   readLobbyingMetas,
   readLobbyingOutputs,
   readPreviousBundle,
+  readPreviousLooseFile,
   readRawChecks,
   readTopicOutput,
 } from './bundle-rows.ts';
@@ -111,7 +112,7 @@ import {
   withStateTotalsCheck,
   withStateRows,
 } from './bundle-state.ts';
-import type { StateInput } from './bundle-state.ts';
+import type { StateInput, StateRows } from './bundle-state.ts';
 import { MONEY_STATE_SCOPE_SOURCE } from './state/local.ts';
 import { gate18, spendingFiles, withoutWithdrawnFilers } from './bundle-spending.ts';
 import type { SpendingFiles } from './bundle-spending.ts';
@@ -647,6 +648,9 @@ async function prepare(
   lobbying: readonly unknown[],
   acceptedPeople: ReadonlySet<string> | null,
   recomputeHolders: boolean,
+  resolvePartyOf: (
+    personKeys: ReadonlySet<string>,
+  ) => Promise<(personKey: string) => string | null>,
 ): Promise<Prepared> {
   const now = ctx.now.toISOString();
   const build: MoneyRows = {
@@ -702,8 +706,7 @@ async function prepare(
     recountListed(build.issue_money_lists, rows.entity_topic_links),
     topicFiles.issueIds,
   );
-  const partyOf = await loadPartyOf(
-    ctx,
+  const partyOf = await resolvePartyOf(
     new Set(rows.finance_filer_links.map((link) => link.person_key)),
   );
   const equalTreatment: EqualTreatmentInput = {
@@ -981,6 +984,67 @@ export async function runMoneyBundle(
     readonly failed: GateResult[];
   };
 
+  type CategoryResources = {
+    readonly files: () => Promise<CategoryFiles>;
+    readonly sources: () => Promise<readonly SourceEntry[]>;
+    readonly cellsOf: () => Promise<(cycle: number) => Promise<CellsByCommittee>>;
+  };
+  let loadedCategoryFiles: CategoryFiles | null = null;
+  let loadedSources: readonly SourceEntry[] | null = null;
+  let cachedPartialsCells: ((cycle: number) => Promise<CellsByCommittee>) | null = null;
+  const categoryResources: CategoryResources = {
+    files: async () => {
+      loadedCategoryFiles ??= opts.categoryFiles ?? (await loadCategoryFiles());
+      return loadedCategoryFiles;
+    },
+    sources: async () => {
+      loadedSources ??= opts.sources ?? (await loadSources());
+      return loadedSources;
+    },
+    cellsOf: async () => {
+      if (cachedPartialsCells === null) {
+        cachedPartialsCells = partialsCells(ctx, await categoryResources.files());
+      }
+      return cachedPartialsCells;
+    },
+  };
+
+  // Cache person party lookups across scope evaluations so per-state holdback checks do not
+  // re-scan earlier stage files for every candidate state.
+  const cachedParties = new Map<string, string | null>();
+  let partyBaseLoaded = false;
+  const resolvePartyOf = async (
+    personKeys: ReadonlySet<string>,
+  ): Promise<(personKey: string) => string | null> => {
+    if (!partyBaseLoaded) {
+      const initialKeys = new Set<string>(personKeys);
+      for (const link of federalWithSplit.finance_filer_links) {
+        if (typeof link.person_key === 'string') initialKeys.add(link.person_key);
+      }
+      for (const state of states) {
+        for (const link of state.rows.finance_filer_links) {
+          if (typeof link.person_key === 'string') initialKeys.add(link.person_key);
+        }
+      }
+      const lookup = await loadPartyOf(ctx, initialKeys);
+      for (const key of initialKeys) {
+        cachedParties.set(key, lookup(key));
+      }
+      partyBaseLoaded = true;
+    }
+    const missing = new Set<string>();
+    for (const key of personKeys) {
+      if (!cachedParties.has(key)) missing.add(key);
+    }
+    if (missing.size > 0) {
+      const extra = await loadPartyOf(ctx, missing);
+      for (const key of missing) {
+        cachedParties.set(key, extra(key));
+      }
+    }
+    return (personKey) => cachedParties.get(personKey) ?? null;
+  };
+
   const evaluateScopes = async (
     candidateStates: readonly StateInput[],
   ): Promise<ScopeEvaluation> => {
@@ -999,6 +1063,7 @@ export async function runMoneyBundle(
       lobbyingRows,
       accepted?.people ?? null,
       accepted?.federalHolders !== null && accepted?.federalHolders !== undefined,
+      resolvePartyOf,
     );
     const preAcceptedBenchmarks =
       accepted === null
@@ -1058,7 +1123,7 @@ export async function runMoneyBundle(
         failed: cheapFailed,
       };
     }
-    const category = await categoryChecks(ctx, opts, {
+    const category = await categoryChecks(ctx, categoryResources, {
       output: categories,
       states: candidateStates,
       previous,
@@ -1102,29 +1167,66 @@ export async function runMoneyBundle(
   });
 
   // Per-scope holdback: if one or more state scopes fail a gate while the federal scope passes,
-  // hold back only the failing state scopes and publish federal with the remaining clean scopes.
+  // hold back only the failing state scopes, carry forward their last-good rows from the previous
+  // published bundle when available, and publish federal with the remaining clean scopes.
+  const holdbackChecks: GateResult[] = [];
   if (evaluation.failed.length > 0 && states.length > 0) {
     const federalOnly = await evaluateScopes([]);
     if (federalOnly.failed.length === 0) {
       const keptStates: StateInput[] = [];
-      const heldBack: { state: string; gates: string[] }[] = [];
+      const heldBack: { state: StateInput; gates: string[]; carriedFrom: string | null }[] = [];
       for (const state of states) {
         const single = await evaluateScopes([state]);
         if (single.failed.length === 0) {
           keptStates.push(state);
         } else {
-          heldBack.push({ state: state.state, gates: single.failed.map((check) => check.name) });
+          heldBack.push({
+            state,
+            gates: single.failed.map((check) => check.name),
+            carriedFrom: null,
+          });
         }
       }
       if (heldBack.length > 0) {
+        if (previous !== null) {
+          const previousStates = await extractPreviousStateInputs(
+            ctx,
+            previous,
+            heldBack.map((item) => item.state),
+          );
+          for (const item of heldBack) {
+            const carried = previousStates.get(item.state.state);
+            if (carried === undefined) continue;
+            const singleCarried = await evaluateScopes([carried]);
+            if (singleCarried.failed.length === 0) {
+              keptStates.push(carried);
+              item.carriedFrom = previous.version;
+            }
+          }
+          keptStates.sort((a, b) => (a.state < b.state ? -1 : a.state > b.state ? 1 : 0));
+        }
         const narrowed = keptStates.length === 0 ? federalOnly : await evaluateScopes(keptStates);
         if (narrowed.failed.length === 0) {
           for (const item of heldBack) {
             ctx.log.warn('money.state_scope_held_back', {
-              state: item.state,
+              state: item.state.state,
               gates: item.gates,
+              ...(item.carriedFrom !== null ? { carriedFrom: item.carriedFrom } : {}),
             });
           }
+          holdbackChecks.push({
+            name: 'state_scope_held_back',
+            passed: true,
+            detail: clipDetail(
+              heldBack
+                .map((item) =>
+                  item.carriedFrom !== null
+                    ? `${item.state.state} (${item.gates.join(', ')}; kept ${item.carriedFrom})`
+                    : `${item.state.state} (${item.gates.join(', ')})`,
+                )
+                .join('; '),
+            ),
+          });
           activeStates = keptStates;
           evaluation = narrowed;
         }
@@ -1175,7 +1277,7 @@ export async function runMoneyBundle(
       ),
     });
   }
-  const checks = [...evaluation.checks, ...acceptedChecks];
+  const checks = [...evaluation.checks, ...holdbackChecks, ...acceptedChecks];
   if (failed.length > 0) {
     ctx.log.warn('money.bundle_refused', {
       reason: 'gates',
@@ -1327,13 +1429,97 @@ export async function runMoneyBundle(
 }
 
 /**
+ * Extracts last-good per-state rows from the previous published money bundle for any held-back
+ * state scope that was present in that bundle, so a failing state keeps its last-good rows instead
+ * of being deleted by the loader.
+ */
+async function extractPreviousStateInputs(
+  ctx: RunContext,
+  previous: PreviousBundle,
+  heldStates: readonly StateInput[],
+): Promise<Map<string, StateInput>> {
+  const out = new Map<string, StateInput>();
+  const previousScopes = new Set(previous.manifest.scopes);
+  const eligible = heldStates.filter((state) => previousScopes.has(state.state));
+  if (eligible.length === 0) {
+    return out;
+  }
+  const [
+    prevEntityNames,
+    prevLinks,
+    prevPersonCycles,
+    prevScopes,
+    prevBreakdowns,
+    prevSpendingLines,
+    prevSpendingPayees,
+  ] = await Promise.all([
+    readPreviousLooseFile(ctx, previous.manifest, 'donor_entity_names'),
+    readPreviousLooseFile(ctx, previous.manifest, 'finance_filer_links'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_person_cycles'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_scopes'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_category_breakdowns'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_spending_lines'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_spending_payees'),
+  ]);
+  for (const state of eligible) {
+    const scope = state.state;
+    const scopeRows = prevScopes.filter((row) => row['scope'] === scope);
+    if (scopeRows.length !== 1) continue;
+    const entities = previous.rows.donor_entities.filter((row) => row.scope === scope);
+    const entityKeys = new Set(entities.map((row) => row.source_key));
+    const names = prevEntityNames.filter(
+      (row) => typeof row['entity_key'] === 'string' && entityKeys.has(row['entity_key']),
+    );
+    const links = prevLinks.filter((row) => row['scope'] === scope);
+    const receipts = previous.rows.money_receipts.filter((row) => row.scope === scope);
+    const personCycles = prevPersonCycles.filter((row) => row['scope'] === scope);
+    const breakdowns = prevBreakdowns.filter((row) => row['scope'] === scope);
+    const spendingLines = prevSpendingLines.filter((row) => row['scope'] === scope);
+    const lineKeys = new Set(
+      spendingLines
+        .map((row) => row['source_key'])
+        .filter((key): key is string => typeof key === 'string'),
+    );
+    const spendingPayees = prevSpendingPayees.filter(
+      (row) => typeof row['line_source_key'] === 'string' && lineKeys.has(row['line_source_key']),
+    );
+    const datasets: StageMeta['datasets'] = {};
+    for (const [key, fallback] of Object.entries(state.meta.datasets)) {
+      const prev = previous.manifest.datasets[key];
+      datasets[key] = prev === undefined ? fallback : { ...prev };
+    }
+    const rows: StateRows = {
+      donor_entities: entities,
+      donor_entity_names: names as unknown as StateRows['donor_entity_names'],
+      finance_filer_links: links as unknown as StateRows['finance_filer_links'],
+      money_receipts: receipts,
+      money_person_cycles: personCycles as unknown as StateRows['money_person_cycles'],
+      money_scopes: scopeRows as unknown as StateRows['money_scopes'],
+    };
+    out.set(scope, {
+      ...state,
+      meta: { ...state.meta, datasets },
+      rows,
+      breakdowns,
+      spendingLines,
+      spendingPayees,
+    });
+  }
+  return out;
+}
+
+/**
  * The bundle's category rows and their two checks, money_gate_16 and the five rule (none when the
  * bundle lists no category file). A person row whose person cycle an override withdrew is left out
  * with it and counted in the gate's detail.
  */
 async function categoryChecks(
   ctx: RunContext,
-  opts: MoneyBundleOptions,
+  resources: {
+    readonly files: () => Promise<CategoryFiles>;
+    readonly sources: () => Promise<readonly SourceEntry[]>;
+    readonly cellsOf: () => Promise<(cycle: number) => Promise<CellsByCommittee>>;
+  },
   input: {
     readonly output: CategoriesOutput | null;
     readonly states: readonly StateInput[];
@@ -1350,12 +1536,10 @@ async function categoryChecks(
   if (input.output === null && stateBreakdowns.length === 0 && !previousListed) {
     return { rows: null, checks: [], leftOutByAccepted: 0 };
   }
-  const files = opts.categoryFiles ?? (await loadCategoryFiles());
+  const files = await resources.files();
   // The repository's scheme, for a bundle whose categories output does not exist yet.
   const scheme =
-    input.output === null
-      ? donorCategoryRows(files, opts.sources ?? (await loadSources())).rows
-      : [];
+    input.output === null ? donorCategoryRows(files, await resources.sources()).rows : [];
   const assembled = assembleCategoryRows({
     output: input.output,
     stateBreakdowns,
@@ -1379,7 +1563,7 @@ async function categoryChecks(
     breakdowns: rows.money_category_breakdowns,
     personCycles: input.rows.money_person_cycles,
     entities: input.rows.donor_entities,
-    cellsOf: partialsCells(ctx, files),
+    cellsOf: await resources.cellsOf(),
   });
   if (assembled.leftOut > 0) {
     ctx.log.info('money.category_rows_left_out', { rows: assembled.leftOut });

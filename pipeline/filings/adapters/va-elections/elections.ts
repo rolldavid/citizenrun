@@ -33,6 +33,8 @@ const MONTHS: Readonly<Record<string, number>> = {
 const NUMERIC_DATE = /(?<!\d)(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/;
 const WRITTEN_DATE =
   /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})(?!\d)/i;
+const YEAR_FIRST_WRITTEN_DATE =
+  /(?<!\d)(\d{4})[\s_-]+(january|february|march|april|may|june|july|august|september|october|november|december)[\s_-]+(\d{1,2})(?:st|nd|rd|th)?\b(?!\d)/i;
 const MONTH_WORD =
   /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
 const YEAR = /(?<!\d)(\d{4})(?!\d)/;
@@ -51,7 +53,7 @@ function isoDate(year: number, month: number, day: number): string | null {
   return date.toISOString().slice(0, 10);
 }
 
-/** The date written in a label (`M/D/YYYY` or `Month D, YYYY`), or null. */
+/** The date written in a label (`M/D/YYYY`, `Month D, YYYY`, or `YYYY Month D`), or null. */
 function dateInLabel(label: string): string | null {
   const numeric = NUMERIC_DATE.exec(label);
   if (numeric !== null) {
@@ -61,6 +63,11 @@ function dateInLabel(label: string): string | null {
   if (written !== null) {
     const month = MONTHS[(written[1] ?? '').toLowerCase()];
     return month === undefined ? null : isoDate(Number(written[3]), month, Number(written[2]));
+  }
+  const yearFirst = YEAR_FIRST_WRITTEN_DATE.exec(label);
+  if (yearFirst !== null) {
+    const month = MONTHS[(yearFirst[2] ?? '').toLowerCase()];
+    return month === undefined ? null : isoDate(Number(yearFirst[1]), month, Number(yearFirst[3]));
   }
   return null;
 }
@@ -80,20 +87,21 @@ function kindInLabel(label: string): ElectionKind | null {
 
 /** Pure: what a page label states; null when it names no year. */
 export function parseVaLabel(label: string): VaElectionLabel | null {
-  const date = dateInLabel(label);
-  const yearText = date === null ? YEAR.exec(label)?.[1] : date.slice(0, 4);
+  const normalized = label.replaceAll('_', ' ');
+  const date = dateInLabel(normalized);
+  const yearText = date === null ? YEAR.exec(normalized)?.[1] : date.slice(0, 4);
   if (yearText === undefined) {
     return null;
   }
-  const monthWord = MONTH_WORD.exec(label)?.[1];
+  const monthWord = MONTH_WORD.exec(normalized)?.[1];
   const month =
     date === null
       ? monthWord === undefined
         ? null
         : (MONTHS[monthWord.toLowerCase()] ?? null)
       : Number(date.slice(5, 7));
-  const kind = kindInLabel(label);
-  const partyWord = kind === 'primary' ? PARTY_PRIMARY.exec(label)?.[1] : undefined;
+  const kind = kindInLabel(normalized);
+  const partyWord = kind === 'primary' ? PARTY_PRIMARY.exec(normalized)?.[1] : undefined;
   return {
     year: Number(yearText),
     month,

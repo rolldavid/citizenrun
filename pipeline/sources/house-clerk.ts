@@ -44,8 +44,40 @@ export type ClerkRollCall = {
   readonly votes: readonly { readonly bioguide: string; readonly option: ClerkOption }[];
 };
 
+/** One candidate's total in an election-by-name roll call (such as election of the Speaker). */
+export type ClerkCandidateTotal = {
+  readonly candidate: string;
+  readonly total: number;
+};
+
+/** One member's recorded choice in an election-by-name roll call. */
+export type ClerkCandidateVote = {
+  readonly bioguide: string;
+  readonly candidate: string;
+};
+
+/** A House election-by-name roll call (for example, election of the Speaker). */
+export type ClerkCandidateElection = {
+  readonly congress: number;
+  readonly session: 1 | 2;
+  readonly rollNumber: number;
+  readonly question: string;
+  readonly description: string;
+  readonly voteType: string;
+  readonly result: string;
+  /** `action-date` as YYYY-MM-DD. */
+  readonly actionDate: string;
+  readonly candidateTotals: readonly ClerkCandidateTotal[];
+  readonly votes: readonly ClerkCandidateVote[];
+};
+
+export type ClerkParsedFile =
+  | { readonly kind: 'roll_call'; readonly rollCall: ClerkRollCall }
+  | { readonly kind: 'candidate_election'; readonly election: ClerkCandidateElection };
+
 export type ClerkFetch =
   | { kind: 'ok'; rollCall: ClerkRollCall; xmlSha256: string }
+  | { kind: 'candidate_election'; election: ClerkCandidateElection; xmlSha256: string }
   | { kind: 'not_yet' }
   | { kind: 'deferred' }
   | { kind: 'refused'; status: number | null }
@@ -78,7 +110,7 @@ const parser = new XMLParser({
   parseAttributeValue: false,
   processEntities: true,
   htmlEntities: true,
-  isArray: (name) => ['recorded-vote', 'totals-by-party'].includes(name),
+  isArray: (name) => ['recorded-vote', 'totals-by-party', 'totals-by-candidate'].includes(name),
 });
 
 type Node = Record<string, unknown>;
@@ -151,10 +183,12 @@ const OPTIONS: Readonly<Record<string, ClerkOption>> = {
 };
 
 /**
- * Parses one Clerk roll-call file; throws ClerkParseError for anything it cannot read. A file
- * whose recorded votes do not add up to its totals by vote (a cut or damaged file) is not read.
+ * Parses one Clerk roll-call file, returning either a standard yes/no roll call or an
+ * election-by-name roll call (such as election of the Speaker, which carries
+ * `<totals-by-candidate>` instead of `<totals-by-vote>`). Throws ClerkParseError for any damaged
+ * or unreadable file.
  */
-export function parseClerkRollCall(xml: string): ClerkRollCall {
+export function parseClerkFile(xml: string): ClerkParsedFile {
   if (isClerkErrorBody(xml) || !/<\/rollcall-vote>\s*$/.test(xml)) {
     throw new ClerkParseError('not a whole roll-call file');
   }
@@ -180,6 +214,86 @@ export function parseClerkRollCall(xml: string): ClerkRollCall {
     throw new ClerkParseError('no roll number');
   }
   const totals = node(meta, 'vote-totals');
+  const data = isNode(root['vote-data']) ? root['vote-data'] : {};
+
+  // Speaker elections and similar elections by name report `<totals-by-candidate>` instead of
+  // `<totals-by-vote>`. Parse member choices by name and verify counts against the candidate totals.
+  const rawCandidateTotals = totals['totals-by-candidate'];
+  if (!isNode(totals['totals-by-vote']) && Array.isArray(rawCandidateTotals)) {
+    const candidateTotals: ClerkCandidateTotal[] = [];
+    for (const row of rawCandidateTotals) {
+      if (!isNode(row)) {
+        throw new ClerkParseError('a candidate total without its elements');
+      }
+      const candidate = textOf(row['candidate']);
+      if (candidate === '') {
+        throw new ClerkParseError('a candidate total without a name');
+      }
+      candidateTotals.push({ candidate, total: count(row, 'candidate-total') });
+    }
+    if (candidateTotals.length === 0) {
+      throw new ClerkParseError('no totals-by-candidate entries');
+    }
+    const votes: ClerkCandidateVote[] = [];
+    for (const row of (data['recorded-vote'] as unknown[] | undefined) ?? []) {
+      if (!isNode(row)) {
+        throw new ClerkParseError('a recorded vote without its elements');
+      }
+      const legislator = row['legislator'];
+      const id = isNode(legislator) ? legislator['@_name-id'] : undefined;
+      if (typeof id !== 'string' || id.trim() === '') {
+        throw new ClerkParseError('a recorded vote without name-id');
+      }
+      const candidate = textOf(row['vote']);
+      if (candidate === '') {
+        throw new ClerkParseError('a recorded vote without a choice');
+      }
+      votes.push({ bioguide: id.trim(), candidate });
+    }
+    const recordedByCandidate = new Map<string, number>();
+    for (const vote of votes) {
+      recordedByCandidate.set(vote.candidate, (recordedByCandidate.get(vote.candidate) ?? 0) + 1);
+    }
+    const expectedByCandidate = new Map<string, number>();
+    for (const entry of candidateTotals) {
+      expectedByCandidate.set(
+        entry.candidate,
+        (expectedByCandidate.get(entry.candidate) ?? 0) + entry.total,
+      );
+    }
+    // Every declared candidate total must match the recorded votes for that name.
+    for (const [candidate, expected] of expectedByCandidate) {
+      if ((recordedByCandidate.get(candidate) ?? 0) !== expected) {
+        throw new ClerkParseError('the recorded votes do not add up to the candidate totals');
+      }
+    }
+    for (const [candidate, observed] of recordedByCandidate) {
+      if (
+        !expectedByCandidate.has(candidate) &&
+        candidate !== 'Present' &&
+        candidate !== 'Not Voting' &&
+        observed > 0
+      ) {
+        throw new ClerkParseError('a recorded vote names an unlisted candidate');
+      }
+    }
+    return {
+      kind: 'candidate_election',
+      election: {
+        congress,
+        session,
+        rollNumber,
+        question: textOf(meta['vote-question']),
+        description: textOf(meta['vote-desc']),
+        voteType: textOf(meta['vote-type']),
+        result: textOf(meta['vote-result']),
+        actionDate: clerkDate(textOf(meta['action-date'])),
+        candidateTotals,
+        votes,
+      },
+    };
+  }
+
   const byVote = node(totals, 'totals-by-vote');
   const partyTotals: ClerkPartyTotals[] = [];
   for (const row of (totals['totals-by-party'] as unknown[] | undefined) ?? []) {
@@ -192,7 +306,6 @@ export function parseClerkRollCall(xml: string): ClerkRollCall {
       notVoting: count(row, 'not-voting-total'),
     });
   }
-  const data = isNode(root['vote-data']) ? root['vote-data'] : {};
   const votes: { bioguide: string; option: ClerkOption }[] = [];
   for (const row of (data['recorded-vote'] as unknown[] | undefined) ?? []) {
     if (!isNode(row)) {
@@ -229,19 +342,34 @@ export function parseClerkRollCall(xml: string): ClerkRollCall {
     throw new ClerkParseError('the recorded votes do not add up to the totals');
   }
   return {
-    congress,
-    session,
-    rollNumber,
-    legisNum: normaliseLegisNum(textOf(meta['legis-num'])),
-    question: textOf(meta['vote-question']),
-    description: textOf(meta['vote-desc']),
-    voteType: textOf(meta['vote-type']),
-    result: textOf(meta['vote-result']),
-    actionDate: clerkDate(textOf(meta['action-date'])),
-    totals: totalsByVote,
-    partyTotals,
-    votes,
+    kind: 'roll_call',
+    rollCall: {
+      congress,
+      session,
+      rollNumber,
+      legisNum: normaliseLegisNum(textOf(meta['legis-num'])),
+      question: textOf(meta['vote-question']),
+      description: textOf(meta['vote-desc']),
+      voteType: textOf(meta['vote-type']),
+      result: textOf(meta['vote-result']),
+      actionDate: clerkDate(textOf(meta['action-date'])),
+      totals: totalsByVote,
+      partyTotals,
+      votes,
+    },
   };
+}
+
+/**
+ * Parses one Clerk yes/no roll-call file; throws ClerkParseError for anything it cannot read
+ * (including election-by-name files — use `parseClerkFile` to handle both).
+ */
+export function parseClerkRollCall(xml: string): ClerkRollCall {
+  const parsed = parseClerkFile(xml);
+  if (parsed.kind !== 'roll_call') {
+    throw new ClerkParseError('no totals-by-vote element');
+  }
+  return parsed.rollCall;
 }
 
 /** The roll-call key a parsed file is for. */
@@ -276,7 +404,19 @@ export async function fetchClerkRollCall(
     if (isClerkErrorBody(body)) {
       return { kind: 'not_yet' };
     }
-    const rollCall = parseClerkRollCall(body);
+    const parsed = parseClerkFile(body);
+    if (parsed.kind === 'candidate_election') {
+      const { election } = parsed;
+      if (
+        election.congress !== key.congress ||
+        election.session !== key.session ||
+        election.rollNumber !== key.rollNumber
+      ) {
+        throw new ClerkParseError('the file is for another roll call');
+      }
+      return { kind: 'candidate_election', election, xmlSha256: result.sha256 };
+    }
+    const { rollCall } = parsed;
     if (
       rollCall.congress !== key.congress ||
       rollCall.session !== key.session ||

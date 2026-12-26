@@ -13,7 +13,7 @@ import { registrableDomain } from '../crawlers/discover.ts';
 import type { FetchedPage } from '../crawlers/discover.ts';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { PdfUnreadable, extractPdfText, isHtmlAtPdfUrl } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -403,6 +403,9 @@ export async function mainText(
   url: string,
   body: Uint8Array,
 ): Promise<string | null> {
+  if (isHtmlAtPdfUrl(url, contentType, body)) {
+    return null;
+  }
   const type = contentType?.trim() ?? '';
   const pdf =
     PDF_TYPE.test(type) || (type === '' && new URL(url).pathname.toLowerCase().endsWith('.pdf'));
@@ -1112,6 +1115,15 @@ class ShardRun {
       }
       this.stopOn(entry.host, refusal);
       this.refuse(entry, refusal);
+      return;
+    }
+    if (
+      answer.result.kind === 'ok' &&
+      (isHtmlAtPdfUrl(entry.url, answer.result.contentType, answer.body) ||
+        isHtmlAtPdfUrl(answer.result.finalUrl, answer.result.contentType, answer.body))
+    ) {
+      // A PDF URL answering HTTP 200 with HTML is a block/refusal page; keep the last verified row.
+      this.refuse(entry, 'challenge');
       return;
     }
     if (!retry && retryable(answer.result)) {
