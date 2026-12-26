@@ -340,26 +340,28 @@ describe('Bundle Revision 34 money output wiring', () => {
       created_at: NOW,
       report_id: null,
     };
-    const after = applyMoneyOverrides(
-      emptyMoneyRows({
-        money_scopes: scopeRow === null ? [] : [scopeRow],
-        money_person_cycles: personCycles,
-        finance_filer_links: links,
-      }),
-      [
-        {
-          override: withdrawOverride,
-          resolution: {
-            source_key: 'ov-1',
-            override_id: 'ov-1',
-            target_type: 'finance_link',
-            target_key: links[0]?.source_key ?? '',
-            source: 'bucket',
+    const withdrawn = (cycles: MoneyRows['money_person_cycles']) =>
+      applyMoneyOverrides(
+        emptyMoneyRows({
+          money_scopes: scopeRow === null ? [] : [scopeRow],
+          money_person_cycles: cycles,
+          finance_filer_links: links,
+        }),
+        [
+          {
+            override: withdrawOverride,
+            resolution: {
+              source_key: 'ov-1',
+              override_id: 'ov-1',
+              target_type: 'finance_link',
+              target_key: links[0]?.source_key ?? '',
+              source: 'bucket',
+            },
           },
-        },
-      ],
-      EMPTY_FUNDING_FILES,
-    );
+        ],
+        EMPTY_FUNDING_FILES,
+      );
+    const after = withdrawn(personCycles);
     const afterA = BMoneyPersonCycleSchema.parse(
       after.rows.money_person_cycles.find((r) => r.person_key === candA.personKey),
     );
@@ -377,6 +379,26 @@ describe('Bundle Revision 34 money output wiring', () => {
     expect(afterB.no_report_reason).toBeNull();
     expect(afterB.no_report_threshold_cents).toBeNull();
     expect(afterB.no_report_url).toBeNull();
+
+    // The place shares go with the gift figures they are a part of; a row without them gets no field.
+    const place = {
+      place_base_cents: 100_000,
+      home_state_cents: 80_000,
+      home_district_cents: 40_000,
+      district_unsure_cents: 10_000,
+      place_gift_count: 120,
+      place_min_donors: 10,
+    };
+    const ofA = (rows: MoneyRows['money_person_cycles']) =>
+      rows.find((r) => r.person_key === candA.personKey);
+    const shares = withdrawn(
+      personCycles.map((r) => (r === ofA(personCycles) ? { ...r, ...place } : r)),
+    );
+    const sharesA = BMoneyPersonCycleSchema.parse(ofA(shares.rows.money_person_cycles));
+    for (const field of Object.keys(place)) {
+      expect(sharesA, field).toHaveProperty(field, null);
+      expect(ofA(after.rows.money_person_cycles), field).not.toHaveProperty(field);
+    }
   });
 
   it('wires federal itemisation_rule_url, itemisation_threshold_cents, and withGiftFigures cleanly', () => {

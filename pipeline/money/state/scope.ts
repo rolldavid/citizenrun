@@ -8,7 +8,11 @@ import {
   personCycleKey,
 } from '@citizenrun/shared/funding';
 import type { TotalsAgreement } from '@citizenrun/shared/funding';
-import { CLEARED_GIFT_FIGURE_FIELDS, CLEARED_NO_REPORT_FIELDS } from '../bundle-overrides.ts';
+import {
+  CLEARED_GIFT_FIGURE_FIELDS,
+  CLEARED_NO_REPORT_FIELDS,
+  clearedGiftFigures,
+} from '../bundle-overrides.ts';
 import { EMPTY_GIFT_FIGURES, GiftFiguresSchema } from '../categories/gift-figures.ts';
 import { cycleOfYear } from '../period.ts';
 import type { BFinanceFilerLink, BMoneyPersonCycle, BMoneyScope } from '../types.ts';
@@ -502,7 +506,7 @@ export function buildStatePersonCycles(input: {
         cycles.set(sourceKey, {
           ...existing,
           ...CLEARED_NO_REPORT_FIELDS,
-          ...CLEARED_GIFT_FIGURE_FIELDS,
+          ...clearedGiftFigures(existing),
           individual_unitemised_cents: null,
           coverage: 'race_pending',
         });

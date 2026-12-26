@@ -172,6 +172,31 @@ export const CLEARED_GIFT_FIGURE_FIELDS = Object.freeze({
   small_donor_cents: null,
 });
 
+/** The figures of where the gifts came from, a part of the gift figures. */
+const PLACE_FIGURE_FIELDS = [
+  'place_base_cents',
+  'home_state_cents',
+  'home_district_cents',
+  'district_unsure_cents',
+  'place_gift_count',
+  'place_min_donors',
+] as const satisfies readonly (keyof BMoneyPersonCycle)[];
+
+/**
+ * Null values for a person cycle whose gift figures are withdrawn: CLEARED_GIFT_FIGURE_FIELDS and the
+ * place shares the row holds. A row without them is given none: a loader of an earlier revision
+ * refuses a field it does not know.
+ */
+export function clearedGiftFigures(
+  cycle: BMoneyPersonCycle,
+): typeof CLEARED_GIFT_FIGURE_FIELDS & Partial<Record<(typeof PLACE_FIGURE_FIELDS)[number], null>> {
+  const place = PLACE_FIGURE_FIELDS.filter((field) => field in cycle);
+  return {
+    ...CLEARED_GIFT_FIGURE_FIELDS,
+    ...Object.fromEntries(place.map((field) => [field, null])),
+  };
+}
+
 function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMoneyPersonCycle[] {
   const own = (p: BMoneyPersonCycle) =>
     p.person_key === link.person_key && p.scope === link.scope && p.cycle === link.cycle;
@@ -194,7 +219,7 @@ function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMon
             linked_committees: p.linked_committees.filter(
               (c) => !('filer_id' in c) || c.filer_id !== link.state_filer_id,
             ),
-            ...CLEARED_GIFT_FIGURE_FIELDS,
+            ...clearedGiftFigures(p),
           }
         : p,
     );
@@ -218,7 +243,7 @@ function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMon
         second_source_cents: null,
         second_source_url: null,
         totals_agreement: 'no_second_source',
-        ...CLEARED_GIFT_FIGURE_FIELDS,
+        ...clearedGiftFigures(p),
         ...CLEARED_NO_REPORT_FIELDS,
         coverage: 'race_pending',
         through: null,
@@ -371,7 +396,7 @@ export function applyMoneyOverrides(
             linked_committees: p.linked_committees.filter(
               (c) => !('committee_id' in c) || c.committee_id !== link.fec_committee_id,
             ),
-            ...CLEARED_GIFT_FIGURE_FIELDS,
+            ...clearedGiftFigures(p),
             ...(nextCoverage !== p.coverage ? CLEARED_NO_REPORT_FIELDS : {}),
             coverage: nextCoverage,
           };
