@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { termsAtLimit, termsSince } from './term-count.ts';
+import { isPastTermLimit, termsSince } from './term-count.ts';
 
 const TODAY = '2026-12-26';
 
@@ -12,24 +12,21 @@ describe('termsSince', () => {
   });
 });
 
-describe('termsAtLimit', () => {
-  const at = (since: string | null, termYears: number | null, termLimitTerms: number | null) =>
-    termsAtLimit({ since, termYears, termLimitTerms }, TODAY);
+describe('isPastTermLimit', () => {
+  const past = (since: string | null, termYears: number | null, termLimitTerms: number | null) =>
+    isPastTermLimit({ since }, { termYears, termLimitTerms }, TODAY);
 
-  it('is the number of terms where the count is the limit itself', () => {
-    expect(at('2019-01-09', 2, 4)).toBe(4);
-    expect(at('2019-01-09', 4, 2)).toBe(2);
+  it('is so once the time in the seat is more terms than the law allows', () => {
+    expect(past('2011-01-03', 2, 4)).toBe(true);
+    expect(past('2017-01-10', 2, 4)).toBe(true);
+    expect(past('2019-01-09', 2, 4)).toBe(false);
+    expect(past('2024-12-03', 4, 2)).toBe(false);
   });
 
-  it('is nothing past the limit: voters returned them, so the count is wrong', () => {
-    expect(at('2011-01-03', 2, 4)).toBeNull();
-    expect(at('2017-01-10', 2, 4)).toBeNull();
-  });
-
-  it('is nothing under the limit, or where a part of the count is not known', () => {
-    expect(at('2024-12-03', 4, 2)).toBeNull();
-    expect(at(null, 2, 4)).toBeNull();
-    expect(at('2019-01-09', null, 4)).toBeNull();
-    expect(at('2019-01-09', 2, null)).toBeNull();
+  it('is not known to be so where a part of the count is not known', () => {
+    expect(past(null, 2, 4)).toBe(false);
+    expect(past('2011-01-03', null, 4)).toBe(false);
+    expect(past('2011-01-03', 0, 4)).toBe(false);
+    expect(past('2011-01-03', 2, null)).toBe(false);
   });
 });

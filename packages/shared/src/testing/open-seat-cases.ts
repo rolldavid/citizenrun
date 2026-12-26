@@ -23,6 +23,8 @@ export type OpenSeatCase = {
     /** The result of the last vote names them as a winner. */
     won?: true;
     says: 'termLimited' | 'notRunning';
+    /** The term limit is a count of our own: what the law allows, and how long a term is. */
+    counted?: { termYears: number; termLimitTerms: number };
   };
   reason: OpenSeatReason | null;
 };
@@ -234,6 +236,45 @@ export const OPEN_SEAT_CASES: readonly OpenSeatCase[] = [
     votes: [VOTE, NEXT],
     holder: { since: '2019-01-07', termEnd: null, won: true, says: 'termLimited' },
     reason: 'term_limited',
+  },
+  {
+    name: 'limited by our count, in the last term the law allows',
+    today: DAY,
+    votes: [VOTE, NEXT],
+    holder: {
+      since: '2019-01-07',
+      termEnd: null,
+      won: true,
+      says: 'termLimited',
+      counted: { termYears: 4, termLimitTerms: 2 },
+    },
+    reason: 'term_limited',
+  },
+  {
+    name: 'limited by our count, part of it in another seat',
+    today: DAY,
+    votes: [VOTE, NEXT],
+    holder: {
+      since: '2023-01-09',
+      termEnd: null,
+      won: true,
+      says: 'termLimited',
+      counted: { termYears: 2, termLimitTerms: 4 },
+    },
+    reason: 'term_limited',
+  },
+  {
+    name: 'limited by our count, longer in the seat than the law allows: the count is wrong',
+    today: DAY,
+    votes: [VOTE, NEXT],
+    holder: {
+      since: '2011-01-03',
+      termEnd: '2028-12-31',
+      won: true,
+      says: 'termLimited',
+      counted: { termYears: 2, termLimitTerms: 4 },
+    },
+    reason: null,
   },
   {
     name: 'came for the rest of a term that the vote had already filled',

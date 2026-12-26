@@ -194,8 +194,9 @@ async function world(db: Db): Promise<World> {
     holder: Holder,
     winners: string[] | null = null,
     of: Parameters<typeof insertPerson>[1] = {},
+    columns: Parameters<typeof insertOffice>[1] = {},
   ) => {
-    const id = await office(name, reason, single);
+    const id = await office(name, reason, { ...single, ...columns });
     for (const vote of votes) await insertElection(db, { ...vote, officeId: id });
     const { id: personId } = await insertPerson(db, {
       name: 'Tim Fixture',
@@ -212,6 +213,7 @@ async function world(db: Db): Promise<World> {
       await insertResult(db, { ...cited, officeId: id, candidates });
     }
   };
+  const limit = { termYears: '2', termLimitTerms: 4 };
   const held = { electionDate: LAST };
   const next = { electionDate: NEXT };
   const sat = { since: '2019-01-08' };
@@ -230,6 +232,17 @@ async function world(db: Db): Promise<World> {
   await voted('came then, the turnover not known', null, [held, next], late);
   await voted('came on its day', null, [held, next], { since: LAST });
   await voted('returned by it', 'term_limited', [held, next], sat, ['TIM A FIXTURE']);
+  const long = { since: '2011-01-03', termEnd, fieldMeta: { term_limited: COUNTED } };
+  await voted('past the limit by our count', null, [next], long, null, {}, limit);
+  await voted(
+    'past it on the word of a source',
+    'term_limited',
+    [next],
+    { ...long, fieldMeta: {} },
+    null,
+    {},
+    limit,
+  );
   await voted('its result only, another won', null, [], serving, ['PAT FIXTURE']);
   await voted('another of the longer name won', null, [held], sat, ['TIM FIXTURETON']);
   await voted('a son won', null, [held], sat, ['Tim Fixture Jr.']);
@@ -303,6 +316,15 @@ async function world(db: Db): Promise<World> {
   return { offices, districtId: district.id, state: jurisdiction.state };
 }
 
+/** The proof of a term limit that is a count of our own. */
+const COUNTED = {
+  source_url: 'https://example.test/terms',
+  quote: null,
+  confidence: 'low',
+  checked_at: '2026-12-05T00:00:00.000Z',
+  derived: { rule: 'term_count', inputs: ['fixture-office'] },
+} as const;
+
 const byId = (ids: readonly string[]): string[] => [...ids].sort();
 
 describe('the open-seat rule', () => {
@@ -336,6 +358,7 @@ describe('the open-seat rule', () => {
       select o.id,
              json_build_object('seats', o.seats, 'seatsKnown', o.seats_known, 'bodySize', o.body_size,
                                'vacantSeatsUpNext', o.vacant_seats_up_next, 'endedOn', j.ended_on,
+                               'termYears', o.term_years::float8, 'termLimitTerms', o.term_limit_terms,
                                'leftOn', (select max(l.until) from officeholders l
                                           where l.office_id = o.id)) as office,
              coalesce((select json_agg(v.v) from (
@@ -358,6 +381,7 @@ describe('the open-seat rule', () => {
                                 'until', h.until, 'termEndedOn', h.term_ended_on,
                                 'since', h.since, 'termEnd', h.term_end,
                                 'seatUpNext', h.seat_up_next, 'termLimited', h.term_limited,
+                                'termCounted', coalesce(h.field_meta #> '{term_limited,derived}' is not null, false),
                                 'notRunning', h.not_running))
                        from officeholders h join people p on p.id = h.person_id
                        where h.office_id = o.id
@@ -398,6 +422,8 @@ describe('the open-seat rule', () => {
         seatsKnown: true,
         bodySize: vacant ? 5 : null,
         vacantSeatsUpNext: vacant ? 1 : null,
+        termYears: holder?.counted === undefined ? null : String(holder.counted.termYears),
+        termLimitTerms: holder?.counted?.termLimitTerms ?? null,
       });
       for (const { takesOfficeOn, ...vote } of votes) {
         await insertElection(db, { ...vote, officeId });
@@ -415,8 +441,15 @@ describe('the open-seat rule', () => {
       if (holder !== undefined) {
         const person = { name: 'Tim Fixture', firstName: 'Tim', lastName: 'Fixture' };
         const { id: personId } = await insertPerson(db, person);
-        const { since, termEnd, says } = holder;
-        await insertOfficeholder(db, { officeId, personId, since, termEnd, [says]: true });
+        const { since, termEnd, says, counted } = holder;
+        await insertOfficeholder(db, {
+          officeId,
+          personId,
+          since,
+          termEnd,
+          [says]: true,
+          fieldMeta: counted === undefined ? {} : { term_limited: COUNTED },
+        });
       }
       const [row] = await officeSummaryRows(db, {
         officeIds: [officeId],

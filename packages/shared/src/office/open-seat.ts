@@ -1,5 +1,6 @@
 import { dayNumber } from '../map/day-number.ts';
-import type { ElectionView, OfficeSummary } from '../schemas/civic.ts';
+import type { ElectionView, OfficeDetail, OfficeSummary } from '../schemas/civic.ts';
+import { isPastTermLimit } from './term-count.ts';
 
 // The meaning of an open seat, in one place for every reader (L-office-summary step 8). The database
 // says the same in one expression, which a test holds to this.
@@ -29,7 +30,8 @@ export type OpenSeatOffice = {
   endedOn: string | null;
   /** When someone last left a seat of the office; null when not known. */
   leftOn: string | null;
-} & Choices;
+} & Pick<OfficeDetail, 'termYears' | 'termLimitTerms'> &
+  Choices;
 
 /** The votes that put someone in the office, around today. */
 export type Choices = {
@@ -54,6 +56,8 @@ export type OpenSeatHolder = {
   wonLastChoice: boolean;
   seatUpNext: boolean | null;
   termLimited: boolean | null;
+  /** The term limit is a count of our own, which no source states. */
+  termCounted: boolean;
   notRunning: boolean | null;
 };
 
@@ -160,8 +164,9 @@ export function holdsSeatUpNext(
 
 /**
  * Why the seat up next is open on `today`: it is vacant, else its holder has reached the term limit,
- * else its holder is known not to run, and in each case voters have not yet chosen who follows. Null where nothing says so, which is never "not open": it is
- * not known. A government that ended has no seat to call open.
+ * else its holder is known not to run, and in each case voters have not yet chosen who follows. A
+ * limit of our own count is not one for a holder who is past it. Null where nothing says so, which is
+ * never "not open": it is not known. A government that ended has no seat to call open.
  */
 export function openSeatOf(
   office: OpenSeatOffice,
@@ -179,6 +184,11 @@ export function openSeatOf(
   const upNext = holders.filter(
     (holder) => holdsSeatUpNext(office, holder, today) && awaitsChoice(office, holder, today),
   );
-  if (upNext.some((holder) => holder.termLimited === true)) return 'term_limited';
+  const limited = upNext.some(
+    (holder) =>
+      holder.termLimited === true &&
+      !(holder.termCounted && isPastTermLimit(holder, office, today)),
+  );
+  if (limited) return 'term_limited';
   return upNext.some((holder) => holder.notRunning === true) ? 'not_running' : null;
 }

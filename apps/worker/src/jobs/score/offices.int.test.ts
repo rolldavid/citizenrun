@@ -811,9 +811,17 @@ describe('J-score.offices', () => {
     const voted = async (
       vacantSeatsUpNext: number,
       holder: Parameters<typeof insertOfficeholder>[1],
+      limit: Pick<
+        NonNullable<Parameters<typeof insertOffice>[1]>,
+        'termYears' | 'termLimitTerms'
+      > = {},
     ) => {
       const { officeId } = await insertScoredOffice(db, {
-        office: { vacantSeatsUpNext, fieldMeta: { vacant_seats_up_next: meta('vacancy') } },
+        office: {
+          vacantSeatsUpNext,
+          fieldMeta: { vacant_seats_up_next: meta('vacancy') },
+          ...limit,
+        },
         elections: [
           { date: days.daysAgo(100), turnoutClass: 'midterm_general' },
           { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
@@ -830,6 +838,13 @@ describe('J-score.offices', () => {
       return officeId;
     };
     const sat = { since: days.daysAgo(3000) };
+    const counted = {
+      termEnd: days.daysAhead(450),
+      termLimited: true,
+      fieldMeta: {
+        term_limited: { ...meta('count'), derived: { rule: 'term_count', inputs: ['fixture'] } },
+      },
+    };
     const offices = {
       limited: await voted(0, { ...sat, termLimited: true }),
       leaving: await voted(0, { ...sat, notRunning: true }),
@@ -837,6 +852,8 @@ describe('J-score.offices', () => {
       turnover: await voted(1, { until: days.daysAgo(40) }),
       came: await voted(0, { since: days.daysAgo(10), termLimited: true }),
       empty: await voted(1, { until: days.daysAgo(10) }),
+      reached: await voted(0, { ...sat, ...counted }, { termYears: '4', termLimitTerms: 2 }),
+      past: await voted(0, { ...sat, ...counted }, { termYears: '4', termLimitTerms: 1 }),
     };
     await runJob(scoreOffices, NIGHTLY, { clock });
     const said = await Promise.all(
@@ -852,6 +869,8 @@ describe('J-score.offices', () => {
       ['turnover', false, null, null],
       ['came', true, 1, null],
       ['empty', true, 1, 'https://example.test/fixture-vacancy'],
+      ['reached', true, 1, 'https://example.test/fixture-count'],
+      ['past', false, null, null],
     ]);
   });
 

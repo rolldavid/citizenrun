@@ -2,6 +2,7 @@ import {
   electionStandsAloneSql,
   endedTermSql,
   holderAwaitsChoiceSql,
+  termLimitStandsSql,
   officeTodaySql,
   personTakenDown,
   vacancyAwaitsChoiceSql,
@@ -527,7 +528,8 @@ async function readResults(tx: Tx, ids: readonly string[]): Promise<ResultRow[]>
  * The offices' holders. From the day after a term ended with no successor on file, the holder's
  * facts are read as not known: they are the last holder's, not those of whoever holds the seat now
  * (D-1114). The row itself stays, so no rule over every holder reads the seat as settled or open.
- * A term limit, or that they are not running, is read only until voters choose who follows.
+ * A term limit, or that they are not running, is read only until voters choose who follows, and a
+ * limit of our own count only while the holder is not past it.
  */
 async function readHolders(
   tx: Tx,
@@ -541,12 +543,12 @@ async function readHolders(
                case when k.known then to_char(h.since, 'YYYY-MM-DD') end as since,
                to_char(h.until, 'YYYY-MM-DD') as until,
                h.seat_up_next,
-               case when k.speaks then h.term_limited end as term_limited,
+               case when k.speaks and k.stands then h.term_limited end as term_limited,
                case when k.speaks then h.not_running end as not_running,
                case when k.known then h.cash_on_hand_cents::float8 end as cash_on_hand_cents,
                case when k.known then to_char(h.cash_as_of, 'YYYY-MM-DD') end as cash_as_of,
                case when k.known then h.cash_source_url end as cash_source_url,
-               case when k.speaks then h.field_meta -> 'term_limited' end as term_limited_meta,
+               case when k.speaks and k.stands then h.field_meta -> 'term_limited' end as term_limited_meta,
                case when k.speaks then h.field_meta -> 'not_running' end as not_running_meta
         from officeholders h
         join offices o on o.id = h.office_id
@@ -554,7 +556,8 @@ async function readHolders(
         cross join lateral (
           select ${inTerm} as known,
                  ${inTerm} and (not (coalesce(h.term_limited, false) or coalesce(h.not_running, false))
-                                  or h.until is not null or ${holderAwaitsChoiceSql('h', now)}) as speaks) k
+                                  or h.until is not null or ${holderAwaitsChoiceSql('h', now)}) as speaks,
+                 ${termLimitStandsSql('h', now)} as stands) k
         where h.office_id = any(${sql.param([...ids])}::uuid[])
           and not ${personTakenDown(sql`h.person_id`)}
         order by h.office_id, h.id`,

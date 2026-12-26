@@ -9,6 +9,7 @@ import {
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
+import { OPEN_SEAT_CASES } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -69,22 +70,23 @@ async function holder(values: HolderValues = {}): Promise<void> {
     officeId,
     personId: person.id,
     since: '2019-01-07',
-    termEnd: null,
+    // Far enough off that the vote for the next term is still to come, with none on file.
+    termEnd: '2028-12-31',
     termLimited: true,
     fieldMeta: { term_limited: LIMIT_PROOF, not_running: WORDS_PROOF },
     ...values,
   });
 }
 
-async function holders(): Promise<OfficeDetail['officeholders']> {
-  const response = await testApp.request.get(`/v1/offices/${officeId}`);
+async function office(id: string): Promise<OfficeDetail> {
+  const response = await testApp.request.get(`/v1/offices/${id}`);
   const body = await response.text();
   expect(response.status, body.slice(0, 300)).toBe(200);
-  return OfficeDetailSchema.parse(JSON.parse(body)).officeholders;
+  return OfficeDetailSchema.parse(JSON.parse(body));
 }
 
 async function leaving(): Promise<OfficeDetail['officeholders'][number]['leaving']> {
-  const [first] = await holders();
+  const [first] = (await office(officeId)).officeholders;
   if (first === undefined) {
     throw new Error('the office has a holder');
   }
@@ -127,20 +129,22 @@ describe('a holder who is not in the next race', () => {
   });
 
   it('is said nothing of once voters have chosen who follows', async () => {
-    await holder();
+    await holder({ termEnd: null });
     await vote(LAST_VOTE);
     await vote('2028-11-07');
     expect(await leaving()).toBeNull();
   });
 
-  it('is said nothing of after a vote the files dropped later, or one known by its result alone', async () => {
-    await holder();
+  it('is said nothing of after a vote the files dropped later', async () => {
+    await holder({ since: '2024-03-04', termEnd: null });
+    await vote('2022-11-08');
+    expect(await leaving()).toMatchObject({ reason: 'term_limited' });
     await vote(LAST_VOTE, { retiredAt: new Date('2026-12-01T00:00:00.000Z') });
     expect(await leaving()).toBeNull();
   });
 
   it('speaks again where the last vote returned them', async () => {
-    await holder();
+    await holder({ termEnd: null });
     await insertResult(testApp.deps.db, {
       officeId,
       electionDate: LAST_VOTE,
@@ -154,7 +158,7 @@ describe('a holder who is not in the next race', () => {
   });
 
   it('is said nothing of where the last vote chose another', async () => {
-    await holder();
+    await holder({ termEnd: null });
     await insertResult(testApp.deps.db, {
       officeId,
       electionDate: LAST_VOTE,
@@ -164,14 +168,11 @@ describe('a holder who is not in the next race', () => {
     expect(await leaving()).toBeNull();
   });
 
-  it('is said nothing of by a count of ours that is past the limit, or that the days do not bear out', async () => {
+  it('is said nothing of by a count of ours that is past the limit', async () => {
     await holder({ since: '2011-01-03' });
     expect(await leaving()).toBeNull();
-    await testApp.deps.db.execute(sql`update officeholders set since = '2025-01-06'`);
-    expect(await leaving()).toBeNull();
-    await testApp.deps.db.execute(sql`update officeholders set since = null`);
-    expect(await leaving()).toBeNull();
-    await testApp.deps.db.execute(sql`update officeholders set since = '2019-01-07'`);
+    // Part of the count may be of another seat, so fewer terms in this one say nothing against it.
+    await testApp.deps.db.execute(sql`update officeholders set since = '2023-01-09'`);
     expect(await leaving()).toMatchObject({ reason: 'term_limited' });
   });
 
@@ -188,56 +189,66 @@ describe('a holder who is not in the next race', () => {
     expect(await leaving()).toMatchObject({ reason: 'not_running' });
   });
 
-  it('is said nothing of by a count over years in which they won another office', async () => {
-    await holder();
-    const other = await insertOffice(testApp.deps.db, { state: 'ZZ' });
-    const win = (values: Partial<Parameters<typeof insertResult>[1]> = {}) =>
-      insertResult(testApp.deps.db, {
-        officeId: other.id,
-        electionDate: '2022-11-08',
-        kind: 'general',
-        candidates: [
-          { name: 'WREN TATE', party: null, votes: 10, winner: false },
-          { name: 'ALMA B. REYES', party: null, votes: 90, winner: true },
-        ],
-        ...values,
-      });
-    // Lost there, only nominated there, or won it before they took this seat: the count stands.
-    await win({ candidates: [{ name: 'ALMA B. REYES', party: null, votes: 1, winner: false }] });
-    await win({ electionDate: '2022-08-02', kind: 'primary' });
-    await win({ electionDate: '2018-11-06' });
+  it('speaks of one who came after the cited turnover of the last vote, and not of one who came with it', async () => {
+    await holder({ since: '2026-03-02', termEnd: null });
+    const vote = { officeId, electionDate: '2025-11-04', kind: 'general' as const };
+    const result = await insertResult(testApp.deps.db, {
+      ...vote,
+      candidates: [{ name: 'WREN TATE', party: null, votes: 90, winner: true }],
+      takesOfficeOn: '2026-01-05',
+      takesOfficeBasis: 'cited_term_start',
+    });
     expect(await leaving()).toMatchObject({ reason: 'term_limited' });
-    await win({ electionDate: '2024-11-05' });
+    await testApp.deps.db.execute(sql`update officeholders set since = '2026-01-05'`);
+    expect(await leaving()).toBeNull();
+    // With no first day on file, nobody knows for a year whom the vote chose.
+    await testApp.deps.db.execute(sql`update officeholders set since = '2026-03-02'`);
+    await testApp.deps.db.execute(
+      sql`update results set takes_office_on = null, takes_office_basis = 'unknown_start'
+          where id = ${result.id}::uuid`,
+    );
     expect(await leaving()).toBeNull();
   });
 
-  it('holds each count against the wins of its own years', async () => {
-    // Both count to the limit; the win is older than the later one's time in the seat.
-    await holder({ since: '2018-06-01' });
-    const later = await insertPerson(testApp.deps.db, {
-      name: 'Wren Tate',
-      firstName: 'Wren',
-      lastName: 'Tate',
-    });
-    await insertOfficeholder(testApp.deps.db, {
-      officeId,
-      personId: later.id,
-      since: '2020-06-01',
-      termEnd: null,
-      termLimited: true,
-      fieldMeta: { term_limited: LIMIT_PROOF },
-    });
-    const other = await insertOffice(testApp.deps.db, { state: 'ZZ' });
-    await insertResult(testApp.deps.db, {
-      officeId: other.id,
-      electionDate: '2019-11-05',
-      kind: 'general',
-      candidates: [{ name: 'WREN TATE', party: null, votes: 90, winner: true }],
-    });
-    expect((await holders()).map((each) => each.leaving?.reason)).toEqual([
-      'term_limited',
-      'term_limited',
-    ]);
+  it('is said beside the holder wherever the office is called open for it, and nowhere else', async () => {
+    const said: unknown[] = [];
+    const cases = OPEN_SEAT_CASES.flatMap(({ holder: held, ...each }) =>
+      held === undefined ? [] : [{ ...each, held }],
+    );
+    for (const { name, today, votes, held } of cases) {
+      const { id } = await insertOffice(testApp.deps.db, {
+        seats: 1,
+        bodySize: 1,
+        termYears: held.counted === undefined ? null : String(held.counted.termYears),
+        termLimitTerms: held.counted?.termLimitTerms ?? null,
+      });
+      for (const { takesOfficeOn, ...each } of votes) {
+        await insertElection(testApp.deps.db, { ...each, officeId: id });
+        if (takesOfficeOn === undefined) continue;
+        await insertResult(testApp.deps.db, {
+          ...each,
+          officeId: id,
+          candidates: [{ name: 'ALMA REYES', party: null, votes: 60, winner: held.won === true }],
+          takesOfficeOn,
+          takesOfficeBasis: takesOfficeOn === null ? 'unknown_start' : 'cited_term_start',
+        });
+      }
+      await holder({
+        officeId: id,
+        since: held.since,
+        termEnd: held.termEnd,
+        termLimited: null,
+        [held.says]: true,
+        fieldMeta: {
+          term_limited: held.counted === undefined ? WORDS_PROOF : LIMIT_PROOF,
+          not_running: WORDS_PROOF,
+        },
+      });
+      testApp.deps.clock.set(new Date(`${today}T18:00:00.000Z`));
+      const { openSeat, officeholders } = await office(id);
+      said.push([name, openSeat, officeholders[0]?.leaving?.reason ?? null]);
+    }
+    expect(said).toEqual(cases.map(({ name, reason }) => [name, reason, reason]));
   });
 
   it('costs one statement for the office, and none where no row says either', async () => {
@@ -249,9 +260,6 @@ describe('a holder who is not in the next race', () => {
     expect(await votesRead()).toBe(0);
     await holder({ since: '2020-01-06' });
     expect(await votesRead()).toBe(1);
-    // No count of ours is left to hold against another office, so none is read.
-    await testApp.deps.db.execute(sql`update officeholders set since = '2011-01-03'`);
-    expect(await votesRead()).toBe(0);
   });
 });
 

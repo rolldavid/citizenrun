@@ -1,5 +1,6 @@
 import {
   ANY_TERM_BEGINS_WITHIN_DAYS,
+  DAYS_PER_YEAR,
   TERM_BEGINS_WITHIN_DAYS,
   TURNOVER_SLACK_DAYS,
 } from '@citizenrun/shared';
@@ -105,7 +106,20 @@ export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
     from ${lastSql(today)})`;
 }
 
-/** The same of the vacant seat of the office `o`: the shared vacancyAwaitsChoice. */
+/**
+ * Whether what the row `holder` of the office `o` says of a term limit stands on `now`: the word of a
+ * source does, and a count of our own unless the holder is past the limit (the shared
+ * isPastTermLimit). Every reader of a holder's term limit asks this too.
+ */
+export function termLimitStandsSql(holder: string, now: Date): SQL {
+  const h = sql.identifier(holder);
+  const today = officeTodaySql(sql`j.timezone`, now);
+  return sql`(${h}.field_meta #> '{term_limited,derived}' is null
+    or coalesce(greatest(1, round((${today} - ${h}.since) / (nullif(o.term_years, 0) * ${DAYS_PER_YEAR}::numeric)))
+                <= o.term_limit_terms, true))`;
+}
+
+/** Whether voters have not chosen yet who fills the vacant seat of the office `o`: the shared vacancyAwaitsChoice. */
 export function vacancyAwaitsChoiceSql(now: Date): SQL {
   const today = officeTodaySql(sql`j.timezone`, now);
   // index: officeholders_office
@@ -140,7 +154,7 @@ export function openSeatSql(now: Date): SQL {
     sql`exists (select 1 from officeholders oh where ${says} and ${holderUpNext(now)})`;
   return sql`(case when (${ended}) is not null then null
                    when coalesce(o.vacant_seats_up_next, 0) >= 1 and ${vacancyAwaitsChoiceSql(now)} then 'vacant'
-                   when ${holder(sql`oh.term_limited`)} then 'term_limited'
+                   when ${holder(sql`oh.term_limited and ${termLimitStandsSql('oh', now)}`)} then 'term_limited'
                    when ${holder(sql`oh.not_running`)} then 'not_running' end)`;
 }
 

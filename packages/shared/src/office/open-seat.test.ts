@@ -15,6 +15,8 @@ const SINGLE: OpenSeatOffice = {
   termsBegan: null,
   nextChoice: null,
   leftOn: null,
+  termYears: null,
+  termLimitTerms: null,
 };
 const BODY: OpenSeatOffice = { ...SINGLE, bodySize: 5 };
 const HOLDER: OpenSeatHolder = {
@@ -25,6 +27,7 @@ const HOLDER: OpenSeatHolder = {
   wonLastChoice: false,
   seatUpNext: null,
   termLimited: null,
+  termCounted: false,
   notRunning: null,
 };
 const TERM_END = '2028-12-31';
@@ -52,6 +55,16 @@ describe('openSeatOf', () => {
     expect(openSeatOf(SINGLE, [], TODAY)).toBeNull();
     expect(openSeatOf({ ...VACANT, vacantSeatsUpNext: 0 }, [HOLDER], TODAY)).toBeNull();
     expect(openSeatOf(SINGLE, [{ ...LIMITED, termLimited: false }], TODAY)).toBeNull();
+  });
+
+  it('takes the word of a source on a term limit, however long the holder has served', () => {
+    const office = { ...SINGLE, termYears: 2, termLimitTerms: 4 };
+    const holder = { ...LIMITED, since: '2011-01-03' };
+    expect(openSeatOf(office, [holder], TODAY)).toBe('term_limited');
+    const counted = { ...holder, termCounted: true };
+    expect(openSeatOf(office, [counted], TODAY)).toBeNull();
+    // What else is known of them still opens the seat.
+    expect(openSeatOf(office, [{ ...counted, notRunning: true }], TODAY)).toBe('not_running');
   });
 
   it('a government that ended has no open seat, from its last day on', () => {
@@ -130,6 +143,7 @@ describe('case by case', () => {
       ...choices,
       vacantSeatsUpNext: vacant ? 1 : null,
       leftOn: leftOn ?? null,
+      ...holder?.counted,
     };
     const holders = holder
       ? [
@@ -138,6 +152,7 @@ describe('case by case', () => {
             since: holder.since,
             termEnd: holder.termEnd,
             wonLastChoice: holder.won === true,
+            termCounted: holder.counted !== undefined,
             [holder.says]: true,
           },
         ]
