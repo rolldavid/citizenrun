@@ -33,7 +33,7 @@ import type {
 import { parseTxElectionLabel } from '../tx-common/election-label.ts';
 import { resolveOffice } from './contest-map.ts';
 import { TX_SOS_SOURCE_ID, TX_STATE } from './export.ts';
-import { isTxDeceased, txSosParty, txSosStatus } from './status-map.ts';
+import { txSosParty, txSosStatus } from './status-map.ts';
 
 /** The application's page, the list each row cites. */
 export const TX_SOS_LIST_URL =
@@ -211,21 +211,16 @@ type Read = {
   readonly row: AllowedFilingRow;
   readonly electionKind: ElectionKind;
   readonly officeHint: string | null;
-  /** Why the row is `withdrawn`, for `standing` alone. */
-  readonly deceased: boolean;
   readonly candidateId: number;
 };
 
 const ENDED: ReadonlySet<string> = new Set(['withdrawn', 'disqualified']);
 
 /**
- * The one of two records of a person for one office and date that says how they stand: one that says they
- * died, then one that still stands (a refused second filing takes nobody off), then the one filed later.
+ * The one of two records of a name for one office and date that says how they stand: one that still
+ * stands, whatever the other says (D-1147), then the one filed later.
  */
 function standing(a: Read, b: Read): Read {
-  if (a.deceased !== b.deceased) {
-    return a.deceased ? a : b;
-  }
   const [aEnded, bEnded] = [ENDED.has(a.row.status), ENDED.has(b.row.status)];
   if (aEnded !== bEnded) {
     return aEnded ? b : a;
@@ -286,7 +281,6 @@ function readLine(
   const id = candidate['idCandidate'];
   return {
     row: draft,
-    deceased: isTxDeceased(filing, declaration),
     candidateId: typeof id === 'number' ? id : -1,
     electionKind: label.kind,
     officeHint:

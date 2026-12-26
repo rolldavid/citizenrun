@@ -228,12 +228,18 @@ describe('the Texas candidate-information interface', () => {
       ).toBe(1);
     });
 
-    it('says of a deceased candidate that they run no more, whichever record is the later one', () => {
+    it('says of a deceased candidate that they run no more, unless a record of the name still stands', () => {
       const died = { ...accepted, idCandidate: 3, cdDeclarationStatus: 'D' };
+      const alone = read(died);
+      expect(alone.errors).toBe(0);
+      expect(alone.rows.map((filing) => filing.row.status)).toEqual(['withdrawn']);
       for (const dtFiled of ['2025-11-01', '2025-12-03']) {
-        const result = read(accepted, { ...died, dtFiled });
-        expect(result.errors).toBe(0);
-        expect(result.rows.map((filing) => filing.row.status)).toEqual(['withdrawn']);
+        for (const list of [
+          [accepted, { ...died, dtFiled }],
+          [{ ...died, dtFiled }, accepted],
+        ]) {
+          expect(read(...list).rows.map((filing) => filing.row.status)).toEqual(['on_ballot']);
+        }
       }
       // A code the tables lack is still an error.
       expect(read({ ...accepted, cdFilingStatus: 'XX' })).toMatchObject({ rows: [], errors: 1 });

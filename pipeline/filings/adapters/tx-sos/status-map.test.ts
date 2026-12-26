@@ -5,7 +5,6 @@ import {
   TX_SOS_PARTY_ALIASES,
   TX_SOS_PRESENCE_STATUS,
   TX_SOS_STATUS,
-  isTxDeceased,
   txSosParty,
   txSosStatus,
 } from './status-map.ts';
@@ -45,7 +44,6 @@ describe('the Texas status and party maps', () => {
   it('someone who has died runs no more, by either code', () => {
     expect(txSosStatus('D', null, 'general')).toBe('withdrawn');
     expect(txSosStatus('CG', 'D', 'general')).toBe('withdrawn');
-    expect([isTxDeceased(null, ' d '), isTxDeceased('W', 'WDE')]).toEqual([true, false]);
   });
 
   it('a party cell reads through its alias, then filingParty', () => {

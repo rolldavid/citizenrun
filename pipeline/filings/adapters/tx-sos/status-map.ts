@@ -59,11 +59,6 @@ export const TX_SOS_DECLARATION_STATUS: ReadonlyMap<string, CandidacyStatusFromF
     ['d', 'withdrawn'],
   ]);
 
-/** True when either code says that the candidate has died. The row says no more than `withdrawn`. */
-export function isTxDeceased(filing: string | null, declaration: string | null): boolean {
-  return [filing, declaration].some((code) => code?.trim().toLowerCase() === 'd');
-}
-
 /** A row's status when the list has no status column: presence on the state list is `filed`. */
 export const TX_SOS_PRESENCE_STATUS: CandidacyStatusFromFiling = PRESENCE_STATUS.TX;
 
