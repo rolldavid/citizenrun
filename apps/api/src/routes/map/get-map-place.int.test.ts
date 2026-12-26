@@ -8,7 +8,9 @@ import {
   insertDistrict,
   insertDistrictFallback,
   insertJurisdiction,
+  insertElection,
   insertOffice,
+  insertOfficeholder,
   insertUser,
   setOfficeIssues,
   setUserIssues,
@@ -116,7 +118,7 @@ function countsOf(place: MapPlace): number[] {
 }
 
 describe('GET /v1/map/places/{districtId}', () => {
-  it('counts what a county resident can vote for, by level', async () => {
+  it('counts the offices that cover some or all of a county, by level', async () => {
     await workOverlaps();
     const place = await placeOf(ids.county);
     expect(place).toMatchObject({ kind: 'county', state: 'ZZ', complete: true, total: 7 });
@@ -134,6 +136,40 @@ describe('GET /v1/map/places/{districtId}', () => {
       approximate: 1,
       types: [{ officeTypeId: 'water-district-board', count: 1, approximate: 1 }],
     });
+  });
+
+  it('counts the seats known to be open, the same as the list of the place', async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    await db.execute(
+      sql`update offices set vacant_seats_up_next = 1 where office_type_id = 'city-council'`,
+    );
+    const idOf = async (type: string): Promise<string> => {
+      const [row] = await db.execute<{ id: string }>(
+        sql`select id from offices where office_type_id = ${type}`,
+        'objects',
+      );
+      return row?.id ?? '';
+    };
+    // The council seat fell empty in the term the last vote filled.
+    const council = await idOf('city-council');
+    await insertElection(db, { officeId: council, electionDate: '2025-11-04' });
+    await insertOfficeholder(db, { officeId: council, until: '2027-02-01' });
+    await insertOfficeholder(db, {
+      officeId: await idOf('sheriff'),
+      termLimited: true,
+      termEnd: '2028-12-31',
+    });
+    const place = await placeOf(ids.county, { openSeat: 'true' });
+    expect(place.total).toBe(2);
+    // Federal, state, county, local and special.
+    expect(countsOf(place)).toEqual([0, 0, 1, 1, 0]);
+    const listed = await listOf({ place: ids.county, openSeat: 'true' });
+    expect(listed.items.map((item) => [item.officeTypeId, item.openSeat]).sort()).toEqual([
+      ['city-council', 'vacant'],
+      ['sheriff', 'term_limited'],
+    ]);
+    expect((await placeOf(ids.county, { openSeat: 'false' })).total).toBe(7);
   });
 
   it('answers a city and a state the same way', async () => {

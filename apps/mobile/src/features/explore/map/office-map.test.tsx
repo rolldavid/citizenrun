@@ -5,7 +5,7 @@ import {
   lngLatToMercator,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import type { JSX } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,10 +18,12 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 import { ReducedMotionOverride } from '@/ui/motion';
 
-import { NO_FILTER, RENT_PAID } from './__fixtures__/layer-states.fixtures';
+import { RENT_PAID } from './__fixtures__/layer-states.fixtures';
 import {
   FIXTURE_COVERAGE_TWO,
+  FIXTURE_MAP_META,
   FIXTURE_MAP_META_OLD,
+  levelFilter,
   officeMapProps,
 } from './__fixtures__/office-map.fixtures';
 import { regionMaxBounds } from './camera';
@@ -90,7 +92,7 @@ function district(id: number, name: string): MapFeature {
     layerId: 'cr-federal-fill',
     sourceId: 'cr-districts-federal',
     id,
-    properties: { district_id: `d_fixture_district_${String(id)}`, name, n: 4 },
+    properties: { district_id: `d_fixture_district_${String(id)}`, name, n: 4, 'l:f': 4 },
     point: null,
     bounds: [-80.5, 35.2, -79.5, 35.8],
   };
@@ -100,6 +102,9 @@ function hitOn(features: readonly MapFeature[], lngLat: readonly [number, number
   return { point: { x: 120, y: 300 }, lngLat, features };
 }
 
+/** The map with the federal level chosen, whose districts `district` makes. */
+const FEDERAL: Partial<OfficeMapProps> = { filter: levelFilter('federal') };
+
 const PLACE: MapSelection = {
   kind: 'place',
   districtId: 'd_fixture_place_1030',
@@ -108,7 +113,7 @@ const PLACE: MapSelection = {
   officeCount: 1,
   matchCount: null,
   officeSlug: 'fixture-office-1030',
-  topType: 'city-council',
+  glyphType: 'city-council',
   level: 'local',
   sizeBucket: 'medium',
 };
@@ -164,9 +169,9 @@ function draw(
   };
 }
 
-function ready(styleErrors = 0): void {
+function ready(styleErrors = 0, missing = styleErrors): void {
   act(() => {
-    mapFake.emitStatus({ kind: 'ready', styleErrors });
+    mapFake.emitStatus({ kind: 'ready', styleErrors, missing });
   });
 }
 
@@ -245,7 +250,7 @@ describe('OfficeMap', () => {
     ]);
     expect(Object.keys(props.geojson)).toEqual(['cr-overlay']);
     expect(props.layerIds).toEqual(dataLayerIds(true));
-    expect(props.interactiveLayerIds).toEqual(interactiveLayerIds('federal'));
+    expect(props.interactiveLayerIds).toEqual(interactiveLayerIds(null));
     expect(props.maxBounds).toEqual(regionMaxBounds('lower48', PHONE[1]));
     expect(props.initialBounds).toEqual(REGIONS.lower48.fit);
     expect(props.minZoom).toBe(3);
@@ -350,7 +355,7 @@ describe('OfficeMap', () => {
         point: [-80, 35.5],
         officeCount: 1,
         officeSlug: 'fixture-office-1030',
-        topType: 'city-council',
+        glyphType: 'city-council',
       }),
       'press',
     );
@@ -400,7 +405,7 @@ describe('OfficeMap', () => {
 
   it('a press on a district fits it and sets its name where the camera went', async () => {
     const onSelectionChange = vi.fn();
-    const drawn = draw({ onSelectionChange });
+    const drawn = draw({ ...FEDERAL, onSelectionChange });
     ready();
     mapFake.scriptCamera(CAMERA);
     await settle(() => {
@@ -435,7 +440,7 @@ describe('OfficeMap', () => {
 
   it('keyboard', async () => {
     const onSelectionChange = vi.fn();
-    const drawn = draw({ onSelectionChange });
+    const drawn = draw({ ...FEDERAL, onSelectionChange });
     ready();
     expect(screen.queryByTestId('explore.map-centre')).toBeNull();
 
@@ -477,7 +482,7 @@ describe('OfficeMap', () => {
     vi.useFakeTimers();
     try {
       const onHoverDistrict = vi.fn();
-      const drawn = draw({ onHoverDistrict });
+      const drawn = draw({ ...FEDERAL, onHoverDistrict });
       ready();
       const target = (id: number): object => ({
         sourceId: 'cr-districts-federal',
@@ -539,7 +544,7 @@ describe('OfficeMap', () => {
   it('a place whose panel lists more counts its own offices as its own, clear of the foot of the map', () => {
     vi.useFakeTimers();
     try {
-      draw({ level: 'county' });
+      draw({ filter: levelFilter('county') });
       ready();
       const county: MapFeature = {
         ...district(9, 'Fixture County'),
@@ -549,7 +554,8 @@ describe('OfficeMap', () => {
           district_id: 'd_fixture_district_9',
           name: 'Fixture County',
           kind: 'county',
-          n: 4,
+          n: 6,
+          'l:c': 4,
         },
       };
       act(() => {
@@ -606,7 +612,6 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-loading')).not.toBeNull();
     expect(disabled('explore.map-near-me')).toBe('true');
     expect(disabled('explore.map-jump')).toBe('true');
-    expect(disabled('explore.map-key')).toBe('true');
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
 
     ready();
@@ -614,7 +619,6 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-loading')).toBeNull();
     expect(disabled('explore.map-near-me')).not.toBe('true');
     expect(disabled('explore.map-jump')).not.toBe('true');
-    expect(disabled('explore.map-key')).not.toBe('true');
 
     act(() => {
       mapFake.emitStatus({ kind: 'error', code: 'map.style_failed' });
@@ -648,51 +652,348 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
   });
 
-  it('asks for a closer view below the level’s first zoom', async () => {
+  it('a level whose borders start closer in says so in one line, and is chosen all the same', async () => {
     mapFake.scriptCamera({ ...CAMERA, zoom: 9 });
-    draw({ level: 'local' });
+    const drawn = draw({ filter: levelFilter('local') });
     await settle(ready);
-    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    const line = (): string | null | undefined =>
+      screen.queryByTestId('explore.map-borders')?.textContent;
+    expect(line()).toBeUndefined();
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 4 });
     });
-    expect(screen.getByTestId('explore.map-notice').getAttribute('aria-label')).toBe(
-      'Zoom to offices',
-    );
-    mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
-    await settle(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Zoom to offices' }));
-    });
-    expect(callsOf('flyTo').at(-1)?.target).toEqual({ center: CAMERA.center, zoom: 8 });
+    expect(line()).toBe('Zoom in to see city and town borders.');
+    // The pins and the bubbles are of the level already.
+    const pins = lastProps().layers.find((layer) => layer.id === 'cr-bubbles-hit');
+    expect(JSON.stringify(pins?.filter)).toContain('l:l');
+    // One line stands there, never two, and nothing interrupts.
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    drawn.redraw({ filter: levelFilter('special') });
+    expect(line()).toBe('Zoom in to see special districts.');
+    drawn.redraw({ filter: levelFilter('county') });
+    expect(line()).toBe('Zoom in to see county borders.');
+    drawn.redraw({ filter: levelFilter('federal') });
+    expect(line()).toBeUndefined();
+    // With All there is nothing to wait for: the map draws what fits its zoom.
+    drawn.redraw({ filter: levelFilter(null) });
+    expect(line()).toBeUndefined();
+    drawn.redraw({ filter: levelFilter('local') });
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 8 });
     });
-    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    expect(line()).toBeUndefined();
   });
 
-  it('asks for a closer view of the view it opened on, before any move', async () => {
+  it('says it of the view it opened on, before any move', async () => {
     // The surface reports its camera only when a move ends: the opening view is read once.
     mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
-    draw({ level: 'local' });
-    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    draw({ filter: levelFilter('local') });
+    expect(screen.queryByTestId('explore.map-borders')).toBeNull();
     await settle(ready);
-    expect(screen.getByTestId('explore.map-notice').getAttribute('aria-label')).toBe(
-      'Zoom to offices',
+    expect(screen.getByTestId('explore.map-borders').textContent).toBe(
+      'Zoom in to see city and town borders.',
     );
-    act(() => {
-      mapFake.emitCameraIdle({ ...CAMERA, zoom: 8 });
-    });
-    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
   });
 
   it('keeps the zoom of a move that ended while the opening view was being read', async () => {
     mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
-    draw({ level: 'local' });
+    draw({ filter: levelFilter('local') });
     await settle(() => {
-      mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 9 });
     });
-    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    expect(screen.queryByTestId('explore.map-borders')).toBeNull();
+  });
+
+  it('a level with no office in the settled view says so and offers every level', async () => {
+    const onLevelChange = vi.fn();
+    const drawn = draw({ onLevelChange, filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    expect(empty()).toBeNull();
+
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual([
+      'cr-pins-hit',
+      'cr-bubbles-hit',
+      'cr-special-fill',
+    ]);
+    expect(empty()?.textContent).toContain('We have no special district offices in this view yet.');
+    expect(empty()?.getAttribute('aria-live')).toBe('polite');
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.map-empty-all'));
+    expect(onLevelChange).toHaveBeenCalledWith(null);
+
+    // It is of that choice alone: another level is asked again.
+    drawn.redraw({ filter: levelFilter('county') });
+    expect(empty()).toBeNull();
+    // A district with offices of the level is in view: nothing to say.
+    mapFake.scriptFeatures([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:c': 2 } }]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    // Another filter took them away: the sentence names both.
+    drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()?.textContent).toContain('No local offices in this view match your filters.');
+  });
+
+  it('takes the empty view back when the camera moves or a tile fails', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    const seen = async (features: readonly MapFeature[] | null): Promise<void> => {
+      mapFake.scriptFeatures(features);
+      await settle(() => {
+        mapFake.emitSettled();
+      });
+    };
+    await seen([]);
+    expect(empty()).toBeTruthy();
+    // The new view has not been read yet: nothing is said of it.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(empty()).toBeNull();
+    await seen([]);
+    expect(empty()).toBeTruthy();
+    // A tile that did not arrive may hold one.
+    ready(1);
+    expect(empty()).toBeNull();
+  });
+
+  it.each([
+    ['the web', true],
+    ['a phone', false],
+  ])('on %s, takes the empty view back as soon as a move starts', async (_where, emptyViews) => {
+    mapFake.setSupport({ hover: emptyViews, keyboard: emptyViews, emptyViews });
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    act(() => {
+      mapFake.emitMoveStart();
+    });
+    expect(empty()).toBeNull();
+    // An answer that was on its way when the move started is of the view before it.
+    await settle(() => {
+      mapFake.emitSettled();
+      mapFake.emitMoveStart();
+    });
+    expect(empty()).toBeNull();
+    // The map came to rest where it was: read again, it says so again.
+    await settle(() => {
+      mapFake.emitCameraIdle(CAMERA);
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+  });
+
+  it('keeps the empty view through a move that leaves the view as it was', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    const [west, south, east, north] = CAMERA.bounds;
+    const pixel = (east - west) / 360;
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitCameraIdle(CAMERA);
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // The box grew by a pixel: the surface reports the end of a move, and nothing else is in view.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, bounds: [west, south, east + pixel, north] });
+    });
+    expect(empty()).toBeTruthy();
+    // The view is read again all the same, and what it then holds counts.
+    mapFake.scriptFeatures([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:x': 2 } }]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // A box a third wider shows another view.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, bounds: [west, south, east + 120 * pixel, north] });
+    });
+    expect(empty()).toBeNull();
+  });
+
+  it('says it again once the failed tile has come, and keeps it when only the base map fails', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    ready(1);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    // The surface says both in one frame, before anything is drawn again in between.
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 1, missing: 0 });
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // An error that took nothing of ours away leaves the note where it is.
+    ready(2, 0);
+    expect(empty()).toBeTruthy();
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // And the other way round: a tile that fails in the frame of the read is not read past.
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 3, missing: 1 });
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+  });
+
+  it('says nothing of a view it could not read, or that moved on while it was read', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    mapFake.scriptFeatures(null);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    // The camera moved before the answer came back: the answer is of the view before.
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(empty()).toBeNull();
+  });
+
+  it('a key on a map that could not be read presses nothing', async () => {
+    const onSelectionChange = vi.fn();
+    draw({ ...FEDERAL, selection: DISTRICT, onSelectionChange });
+    await settle(ready);
+    // An empty answer is a press on nothing, which clears the place.
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitKeyCommand('select');
+    });
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    mapFake.scriptFeatures(null);
+    await settle(() => {
+      mapFake.emitKeyCommand('select');
+    });
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('where an empty view is not proof, says only that none is showing, in place of the prompt', async () => {
+    mapFake.setSupport({ hover: false, keyboard: false, emptyViews: false });
+    mapFake.scriptCamera({ ...CAMERA, zoom: 10 });
+    const onLevelChange = vi.fn();
+    const drawn = draw({ onLevelChange, filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    const seen = async (features: readonly MapFeature[] | null): Promise<void> => {
+      mapFake.scriptFeatures(features);
+      await settle(() => {
+        mapFake.emitSettled();
+      });
+    };
+    expect(screen.getByTestId('explore.map-prompt').textContent).toBe(
+      'Choose a district to see its offices.',
+    );
+    await seen([]);
+    // True also where a tile failed: it speaks of the map, not of what we have.
+    expect(empty()?.textContent).toContain('No special district offices are showing here.');
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.map-empty-all'));
+    expect(onLevelChange).toHaveBeenCalledWith(null);
+
+    // It goes with the camera, and the prompt is back until the new view was read.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(empty()).toBeNull();
+    expect(screen.getByTestId('explore.map-prompt')).toBeTruthy();
+    // A read that failed says nothing.
+    await seen(null);
+    expect(empty()).toBeNull();
+    await seen([]);
+    expect(empty()).toBeTruthy();
+    await seen([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:x': 2 } }]);
+    expect(empty()).toBeNull();
+    // With another filter set it is the same sentence.
+    drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
+    await seen([]);
+    expect(empty()?.textContent).toContain('No local offices are showing here.');
+  });
+
+  it('goes on reading a view it called empty, and no other', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    expect(mapFake.lastSurfaceProps()?.settleAgain).toBe(false);
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(mapFake.lastSurfaceProps()?.settleAgain).toBe(true);
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(mapFake.lastSurfaceProps()?.settleAgain).toBe(false);
+  });
+
+  it('an empty view stands in place of the line on borders too', async () => {
+    mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    expect(screen.getByTestId('explore.map-borders')).toBeTruthy();
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(screen.getByTestId('explore.map-empty')).toBeTruthy();
+    expect(screen.queryByTestId('explore.map-borders')).toBeNull();
+  });
+
+  it('claims no empty view with All, offline, or where part of the map failed', async () => {
+    mapFake.scriptFeatures([]);
+    const drawn = draw({ filter: levelFilter(null) });
+    await settle(ready);
+    const quiet = async (): Promise<void> => {
+      await settle(() => {
+        mapFake.emitSettled();
+      });
+      expect(screen.queryByTestId('explore.map-empty')).toBeNull();
+    };
+    await quiet();
+    drawn.redraw({ filter: levelFilter('county'), isOffline: true });
+    await quiet();
+    drawn.redraw({ filter: levelFilter('county'), isOffline: false });
+    await settle(() => {
+      ready(1);
+    });
+    await quiet();
   });
 
   it('reports the viewport at camera idle, at most once every 250 ms', () => {
@@ -820,9 +1121,9 @@ describe('OfficeMap', () => {
 
   it('draws the selected place it is given, whatever its level, and changes no selection itself', () => {
     const onSelectionChange = vi.fn();
-    const drawn = draw({ onSelectionChange, selection: DISTRICT });
+    const drawn = draw({ ...FEDERAL, onSelectionChange, selection: DISTRICT });
     ready();
-    drawn.redraw({ onSelectionChange, selection: DISTRICT, level: 'state' });
+    drawn.redraw({ onSelectionChange, selection: DISTRICT, filter: levelFilter('state') });
     expect(onSelectionChange).not.toHaveBeenCalled();
     expect(lastProps().interactiveLayerIds).toEqual(interactiveLayerIds('state'));
     // The district is still drawn as selected, from its own level's tiles.
@@ -836,7 +1137,7 @@ describe('OfficeMap', () => {
     ready();
     drawn.redraw({
       onSelectionChange,
-      level: 'state',
+      filter: levelFilter('state'),
       selection: { ...DISTRICT, level: 'state' },
     });
     expect(onSelectionChange).not.toHaveBeenCalled();
@@ -868,7 +1169,7 @@ describe('OfficeMap', () => {
 
   it("marks nothing as the viewer's: no tag, no outline and no person", () => {
     draw({
-      level: 'local',
+      filter: levelFilter('local'),
       homeBounds: mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_890_000, 4_245_000]),
     });
     ready();
@@ -879,7 +1180,7 @@ describe('OfficeMap', () => {
   });
 
   it('draws only what passes the filters, and says when one cannot be drawn', () => {
-    const drawn = draw({ level: 'local' });
+    const drawn = draw({ filter: levelFilter('local') });
     ready();
     const layer = (id: string): MapLayerSpec => {
       const found = lastProps().layers.find((each) => each.id === id);
@@ -887,38 +1188,113 @@ describe('OfficeMap', () => {
       return found;
     };
     const fill = layer('cr-local-fill').paint['fill-color'];
-    expect(JSON.stringify(layer('cr-pins-hit').filter)).not.toContain('c:');
+    expect(JSON.stringify(layer('cr-pins-hit').filter)).not.toContain('c:l2112.1');
     expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
 
-    drawn.redraw({ level: 'local', filter: RENT_PAID });
+    drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     expect(JSON.stringify(layer('cr-pins-hit').filter)).toContain('c:l2112.1');
     expect(JSON.stringify(layer('cr-bubbles-0-disc').filter)).toContain('c:l2112.1');
     expect(Array.isArray(layer('cr-local-fill').paint['fill-opacity'])).toBe(true);
     // Nothing is recolored: the fill is the level's own.
     expect(layer('cr-local-fill').paint['fill-color']).toEqual(fill);
 
-    drawn.redraw({ level: 'local', filter: NO_FILTER, impactFilterSet: true });
+    drawn.redraw({ filter: levelFilter('local'), impactFilterSet: true });
     expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
       'The map does not use the Impact filter. The list does.',
     );
     // "My issues" narrows the list and not the map: the map says that too, alone or with Impact.
-    drawn.redraw({ level: 'local', filter: NO_FILTER, myIssuesSet: true });
+    drawn.redraw({ filter: levelFilter('local'), myIssuesSet: true });
     expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
       'The map shows offices for every issue. The list shows My issues.',
     );
-    drawn.redraw({ level: 'local', filter: NO_FILTER, myIssuesSet: true, impactFilterSet: true });
+    drawn.redraw({ filter: levelFilter('local'), myIssuesSet: true, impactFilterSet: true });
     expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
       'The map shows offices for every issue and does not use the Impact filter. The list does both.',
     );
     // An issue chip narrows both: nothing to say.
-    drawn.redraw({ level: 'local', filter: RENT_PAID });
+    drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
+  });
+
+  it('says that it does not use the open-seat filter where its tiles do not tell the open seats', () => {
+    const filter = { ...levelFilter('local'), openSeat: true };
+    const drawn = draw({ filter });
+    ready();
+    expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
+    const { filterKeys } = FIXTURE_MAP_META;
+    if (filterKeys === undefined) throw new Error('the fixture has no filter keys');
+    const { issues, profiles, days } = filterKeys;
+    const older = { ...FIXTURE_MAP_META, filterKeys: { issues, profiles, days } };
+    drawn.redraw({ filter, meta: older });
+    expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
+      'The map does not use the Likely open filter yet. The list does.',
+    );
+    drawn.redraw({ filter: levelFilter('local'), meta: older });
+    expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
+  });
+
+  it('a pin with offices of more than one level is named with no level', () => {
+    vi.useFakeTimers();
+    try {
+      const drawn = draw({ filter: levelFilter(null) });
+      ready();
+      const several = pin(1031, -80);
+      const over = (properties: MapFeature['properties']): string | null => {
+        act(() => {
+          mapFake.emitHover(null);
+        });
+        act(() => {
+          mapFake.emitHover(
+            hitOn(
+              [{ ...several, properties: { ...several.properties, ...properties } }],
+              [-80, 35.5],
+            ),
+          );
+          vi.advanceTimersByTime(500);
+        });
+        return screen.getByTestId('explore.map-tooltip').textContent;
+      };
+      expect(over({ count: 5, 'l:l': 3, 'l:c': 2 })).toBe('5 offices');
+      expect(over({ count: 5, 'l:l': 5 })).toBe('Local · 5 offices');
+      // The filters leave offices of one level alone: the count is of that level.
+      const paid = { 'c:l2112.1': 2, 'l:l': 3, 'l:c': 2 };
+      drawn.redraw({ filter: { ...RENT_PAID, level: null } });
+      expect(over({ count: 5, ...paid })).toBe('Local · 2 offices');
+      // With a level chosen the pin stands for that level's offices.
+      drawn.redraw({ filter: levelFilter('county') });
+      expect(over({ count: 5, 'l:l': 3, 'l:c': 2 })).toBe('County · 2 offices');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('on a phone the levels take the whole width of the map, and Near me stands under them', () => {
+    const widthsOver = (): string[] => {
+      const widths: string[] = [];
+      const near = screen.getByTestId('explore.map-near-me');
+      for (
+        let box = screen.getByRole('radiogroup').parentElement;
+        box !== null && !box.contains(near);
+        box = box.parentElement
+      ) {
+        widths.push(box.style.width);
+      }
+      return widths;
+    };
+    for (const width of [360, 430]) {
+      draw({}, { size: [width, 600] });
+      // The bar, its box and the group at the left: the group at the right wraps to the next line.
+      expect(widthsOver(), String(width)).toEqual(['100%', '100%', '100%']);
+      cleanup();
+    }
+    draw({}, { size: [820, 1180] });
+    expect(widthsOver().filter((width) => width === '100%')).toEqual([]);
   });
 
   it('a pin under a filter is named with the offices that pass it', () => {
     vi.useFakeTimers();
     try {
-      draw({ level: 'local', filter: RENT_PAID });
+      draw({ filter: { ...RENT_PAID, level: 'local' } });
       ready();
       const several = pin(1031, -80);
       act(() => {
@@ -938,7 +1314,7 @@ describe('OfficeMap', () => {
 
   it('a name on the map is pressed like its district', async () => {
     const onSelectionChange = vi.fn();
-    draw({ onSelectionChange, level: 'local' });
+    draw({ onSelectionChange, filter: levelFilter('local') });
     ready();
     mapFake.scriptCamera(CAMERA);
     const name: MapFeature = {
@@ -977,7 +1353,7 @@ describe('OfficeMap', () => {
     vi.useFakeTimers();
     try {
       const onSelectionChange = vi.fn();
-      draw({ onSelectionChange });
+      draw({ ...FEDERAL, onSelectionChange });
       ready();
       mapFake.scriptCamera(CAMERA);
       // Such a name has no id, no district and no level.
@@ -1015,13 +1391,14 @@ describe('OfficeMap', () => {
     }
   });
 
-  it('the level control is the key: five levels, each with its word, glyph and line', () => {
+  it('six choices, All first, each with its word and its glyph', () => {
     const onLevelChange = vi.fn();
-    draw({ onLevelChange, level: 'county' }, { size: DESKTOP });
+    draw({ onLevelChange, filter: levelFilter('county') }, { size: DESKTOP });
     ready();
     const group = screen.getByTestId('explore.level');
     const radios = [...group.querySelectorAll('[role="radio"]')];
     expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual([
+      'All',
       'Federal',
       'State',
       'County',
@@ -1031,17 +1408,16 @@ describe('OfficeMap', () => {
     expect(radios.map((radio) => radio.getAttribute('aria-checked'))).toEqual([
       'false',
       'false',
+      'false',
       'true',
       'false',
       'false',
     ]);
-    // With room every cell says its word; each has its glyph and a sample of its line.
+    // A glyph and a word, and no sample of a line.
     for (const radio of radios) {
-      expect(radio.querySelectorAll('svg').length, radio.getAttribute('aria-label') ?? '').toBe(2);
+      expect(radio.querySelectorAll('svg').length, radio.getAttribute('aria-label') ?? '').toBe(1);
     }
-    expect(group.textContent).toBe('FederalStateCountyLocalSpecial');
-    // No second key where the control says the words.
-    expect(screen.queryByTestId('explore.map-key')).toBeNull();
+    expect(group.textContent).toBe('AllFederalStateCountyLocalSpecial');
     // Only one cell is a tab stop, and the arrow keys move the choice.
     expect(radios.filter((radio) => radio.getAttribute('tabindex') === '0')).toHaveLength(1);
     fireEvent.keyDown(group, { key: 'ArrowRight' });
@@ -1050,52 +1426,54 @@ describe('OfficeMap', () => {
     expect(onLevelChange).toHaveBeenLastCalledWith('state');
     fireEvent.click(screen.getByTestId('explore.level-special'));
     expect(onLevelChange).toHaveBeenLastCalledWith('special');
+    fireEvent.click(screen.getByTestId('explore.level-all'));
+    expect(onLevelChange).toHaveBeenLastCalledWith(null);
   });
 
-  it('on a narrow map only the chosen level says its word, and a key lists the rest', () => {
-    draw({ level: 'county' });
+  it('opens on All, and says every word on a phone too', () => {
+    draw();
     ready();
-    expect(screen.getByTestId('explore.level').textContent).toBe('County');
-    expect(screen.queryByTestId('explore.map-key-list')).toBeNull();
-    fireEvent.click(screen.getByTestId('explore.map-key'));
-    const list = screen.getByTestId('explore.map-key-list');
-    expect(list.getAttribute('role')).toBe('list');
-    expect([...list.querySelectorAll('[role="listitem"]')].map((row) => row.textContent)).toEqual([
-      'Federal',
-      'State',
-      'County',
-      'Local',
-      'Special',
-    ]);
-    fireEvent.keyDown(list, { key: 'Escape' });
-    expect(screen.queryByTestId('explore.map-key-list')).toBeNull();
+    expect(screen.getByTestId('explore.level-all').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.level').textContent).toBe(
+      'AllFederalStateCountyLocalSpecial',
+    );
+    expect(screen.queryByTestId('explore.map-key')).toBeNull();
   });
 
-  it('a level whose districts start closer says so, in the control and the key', () => {
-    mapFake.scriptCamera({ ...CAMERA, zoom: 6 });
-    draw({ level: 'county' });
+  it('with All a press opens the smallest place drawn, and a row of any level is outlined', async () => {
+    const onSelectionChange = vi.fn();
+    const onHoverDistrict = vi.fn();
+    const drawn = draw({ onSelectionChange, onHoverDistrict });
     ready();
-    act(() => {
-      mapFake.emitCameraIdle({ ...CAMERA, zoom: 6 });
+    mapFake.scriptCamera(CAMERA);
+    const place = (level: 'state' | 'county' | 'local', id: number): MapFeature => ({
+      ...district(id, `Fixture ${level}`),
+      layerId: `cr-${level}-fill`,
+      sourceId: `cr-districts-${level}`,
     });
-    expect(screen.getByTestId('explore.level-local').getAttribute('aria-label')).toBe(
-      'Local, zoom in to see it',
-    );
-    expect(screen.getByTestId('explore.level-special').getAttribute('aria-label')).toBe(
-      'Special, zoom in to see it',
-    );
-    expect(screen.getByTestId('explore.level-county').getAttribute('aria-label')).toBe('County');
-    fireEvent.click(screen.getByTestId('explore.map-key'));
-    const rows = [
-      ...screen.getByTestId('explore.map-key-list').querySelectorAll('[role="listitem"]'),
-    ];
-    expect(rows.map((row) => row.textContent)).toEqual([
-      'Federal',
-      'State',
-      'County',
-      'Localzoom in',
-      'Specialzoom in',
+    const under = [place('state', 1), place('county', 2), place('local', 3)];
+    act(() => {
+      mapFake.emitHover(hitOn(under, [-80, 35.5]));
+    });
+    expect(callsOf('setFeatureState').map((call) => call.target)).toEqual([
+      { sourceId: 'cr-districts-local', sourceLayer: 'districts', id: 3 },
     ]);
+    expect(onHoverDistrict).toHaveBeenLastCalledWith({ tileId: 3, level: 'local' });
+    await settle(() => {
+      mapFake.emitPress(hitOn(under, [-80, 35.5]));
+    });
+    expect(onSelectionChange).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'district', tileId: 3, level: 'local' }),
+      'press',
+    );
+    // Its neighbours are the places of its own size.
+    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual(['cr-local-fill']);
+    drawn.redraw({ highlight: { tileId: 21, level: 'special' } });
+    expect(callsOf('setFeatureState').at(-1)?.target).toEqual({
+      sourceId: 'cr-districts-special',
+      sourceLayer: 'districts',
+      id: 21,
+    });
   });
 
   it('the wide map button says what it does in words, and names the key that brings the list back', () => {
@@ -1143,19 +1521,21 @@ describe('OfficeMap', () => {
   });
 
   it('says what choosing a place gives until one is chosen', () => {
-    const drawn = draw({ level: 'county' });
+    const drawn = draw({ filter: levelFilter(null) });
     ready();
     const prompt = (): string | null | undefined =>
       screen.queryByTestId('explore.map-prompt')?.textContent;
-    expect(prompt()).toBe('Choose a county to see every office in it.');
-    drawn.redraw({ level: 'state' });
-    expect(prompt()).toBe('Choose a state to see every office in it.');
-    drawn.redraw({ level: 'special' });
+    expect(prompt()).toBe('Choose a place to see its offices.');
+    drawn.redraw({ filter: levelFilter('county') });
+    expect(prompt()).toBe('Choose a county to see its offices.');
+    drawn.redraw({ filter: levelFilter('state') });
+    expect(prompt()).toBe('Choose a state to see its offices.');
+    drawn.redraw({ filter: levelFilter('special') });
     expect(prompt()).toBe('Choose a district to see its offices.');
     // Once a place has been chosen it is not said again, chosen or cleared.
-    drawn.redraw({ level: 'federal', selection: DISTRICT });
+    drawn.redraw({ filter: levelFilter('federal'), selection: DISTRICT });
     expect(prompt()).toBeUndefined();
-    drawn.redraw({ level: 'federal', selection: null });
+    drawn.redraw({ filter: levelFilter('federal'), selection: null });
     expect(prompt()).toBeUndefined();
   });
 
@@ -1210,13 +1590,14 @@ describe('OfficeMap', () => {
       const element = screen.getByTestId(testID);
       return [element.getAttribute('role'), element.getAttribute('aria-label')];
     };
-    expect(named('explore.level')).toEqual(['radiogroup', 'District level']);
+    expect(named('explore.level')).toEqual(['radiogroup', 'Level of government']);
+    expect(named('explore.level-all')).toEqual(['radio', 'All']);
     expect(named('explore.level-local')).toEqual(['radio', 'Local']);
     expect(named('explore.level-county')).toEqual(['radio', 'County']);
     expect(named('explore.level-state')).toEqual(['radio', 'State']);
     expect(named('explore.level-federal')).toEqual(['radio', 'Federal']);
     expect(named('explore.level-special')).toEqual(['radio', 'Special']);
-    expect(screen.getByTestId('explore.level-federal').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.level-all').getAttribute('aria-checked')).toBe('true');
     expect(named('explore.map-near-me')).toEqual(['button', 'Near me']);
     expect(named('explore.map-jump')).toEqual(['button', 'Jump to a region']);
     expect(named('explore.map-zoom-in')).toEqual(['button', 'Zoom in']);
@@ -1359,7 +1740,7 @@ describe('OfficeMap, the first open', () => {
 
   function firstOpen(overrides: Partial<OfficeMapProps> = {}): Partial<OfficeMapProps> {
     return {
-      level: 'local',
+      filter: levelFilter(null),
       homeBounds: HOME,
       firstOpenSequence: true,
       ...overrides,
@@ -1416,9 +1797,9 @@ describe('OfficeMap, the first open', () => {
   it('first open creates the surface on the region’s fit box with nothing drawn', () => {
     draw(firstOpen());
     expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
-    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
-    expect(layerOf('cr-local-fill').layout['visibility']).toBe('visible');
-    expect(layerOf('cr-local-line').paint['line-opacity']).toBe(0);
+    expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(0);
+    expect(layerOf('cr-places-local-line').layout['visibility']).toBe('visible');
+    expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(0);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
     expect(layerOf('cr-bubbles-0-disc').paint['circle-opacity']).toBe(0);
     expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
@@ -1451,14 +1832,14 @@ describe('OfficeMap, the first open', () => {
       await settle(ready);
       // The opening camera's own idle, arriving late, draws nothing.
       idle(C0);
-      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
-      // The lines that frame the level wait with it.
-      expect(layerOf('cr-county-line').paint['line-opacity']).toBe(0);
+      expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(0);
+      // The larger places' lines wait with them.
+      expect(layerOf('cr-places-county-line').paint['line-opacity']).toBe(0);
 
       idle(C1);
-      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
-      expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
-      expect(layerOf('cr-county-line').paint['line-opacity']).toBe(1);
+      expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(1);
+      expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(1);
+      expect(layerOf('cr-places-county-line').paint['line-opacity']).toBe(1);
       expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
 
@@ -1475,9 +1856,9 @@ describe('OfficeMap, the first open', () => {
       draw(firstOpen());
       await settle(ready);
       pass(1499);
-      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
+      expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(0);
       pass(1);
-      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
+      expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(1);
       pass(300);
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     });
@@ -1526,7 +1907,7 @@ describe('OfficeMap, the first open', () => {
       mapFake.calls.filter((call) => call.op === 'fitBounds' || call.op === 'flyTo'),
     ).toHaveLength(2);
     idle(C0);
-    expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
+    expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(1);
   });
 
   it('hover waits for the districts', async () => {
@@ -1566,15 +1947,26 @@ describe('OfficeMap, the first open', () => {
     ]);
   });
 
-  it('asks for no closer view before the districts are drawn', async () => {
-    draw(firstOpen());
+  it('says nothing of closer borders before the districts are drawn', async () => {
+    draw(firstOpen({ filter: levelFilter('local') }));
     // The whole region is below the local level's first zoom.
     await settle(ready);
-    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    expect(screen.queryByTestId('explore.map-borders')).toBeNull();
     idle({ ...C1, zoom: 4 });
-    expect(screen.getByTestId('explore.map-notice').getAttribute('aria-label')).toBe(
-      'Zoom to offices',
+    expect(screen.getByTestId('explore.map-borders').textContent).toBe(
+      'Zoom in to see city and town borders.',
     );
+  });
+
+  it('first open with a level chosen fades its districts in, framed by the larger ones', async () => {
+    draw(firstOpen({ filter: levelFilter('local') }));
+    await settle(ready);
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
+    expect(layerOf('cr-county-line').paint['line-opacity']).toBe(0);
+    idle(C1);
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).not.toBe(0);
+    expect(layerOf('cr-county-line').paint['line-opacity']).toBe(1);
+    expect(layerOf('cr-places-county-line').layout['visibility']).toBe('none');
   });
 
   it('the map reports loading when it mounts', () => {
@@ -1613,7 +2005,7 @@ describe('OfficeMap, the first open', () => {
     expect(again.center[1]).toBeCloseTo(C1.center[1], 2);
     expect(lastProps().initialBounds).not.toEqual(REGIONS.lower48.fit);
     // The sequence is over: everything is drawn, and the new surface gets no flight.
-    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     await settle(ready);
     expect(callsOf('fitBounds')).toHaveLength(1);
@@ -1638,7 +2030,7 @@ describe('OfficeMap, the first open', () => {
     expect(lastProps().initialBounds).toEqual(
       boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
     );
-    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
 
     await settle(ready);
@@ -1656,8 +2048,8 @@ describe('OfficeMap, the first open', () => {
     expect(lastProps().initialBounds).toEqual(
       boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
     );
-    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
-    expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
+    expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(1);
+    expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     await settle(ready);
     expect(callsOf('fitBounds')).toEqual([]);
@@ -1670,7 +2062,7 @@ describe('OfficeMap, the first open', () => {
     expect(lastProps().initialBounds).toEqual(
       boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
     );
-    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     await settle(ready);
     expect(callsOf('fitBounds')).toEqual([]);

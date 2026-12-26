@@ -183,6 +183,8 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     payMinPeriod: null,
     payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
+    termPayCents: null,
+    effectiveHourlyCents: null,
     hoursPerWeek: 20,
     fitsDayJob: null,
     fullTime: false,
@@ -800,8 +802,8 @@ export const fixtureWinPathAllKnown: WinPath = {
           outside: [],
           industries: {
             top: [
-              { code: 'zz-fixture-real-estate', kind: 'industry', shareBp: 1800 },
-              { code: 'zz-fixture-public-employees', kind: 'interest_group', shareBp: 900 },
+              { code: 'zz-fixture-real-estate', kind: 'industry', name: 'Real estate', shareBp: 1800 },
+              { code: 'zz-fixture-public-employees', kind: 'interest_group', name: 'Public employees', shareBp: 900 },
             ],
             classifiedShareBp: 6200,
             proof: winProof(MONEY_SOURCE),

@@ -23,7 +23,7 @@ export type Proof = {
 
 /** How a derived value was worked out (D-942 O-A): the rule as sent, and the kind it reads as. */
 export type DerivedFrom = {
-  kind: 'result' | 'term_length' | 'candidate_list';
+  kind: 'result' | 'term_count' | 'candidate_list';
   rule: DerivedRule;
   /** The year of the result or candidate list it was read from; null when the API does not say. */
   year: number | null;
@@ -40,7 +40,13 @@ export type Cadence =
   | 'yearly';
 
 /** What one disagreeing source says (D-944). A source sent with no link has a null `sourceUrl`. */
-export type ConflictClaim = { value: string | null; sourceUrl: string | null; checkedAt: string };
+export type ConflictClaim = {
+  value: string | null;
+  sourceUrl: string | null;
+  checkedAt: string;
+  /** The source has an address that is not sent. */
+  sourceWithheld?: true | undefined;
+};
 
 export type Fact<T> = { value: T | null; proof: Proof | null };
 
@@ -58,8 +64,13 @@ export type PartyFacts = {
   sourceUrl: string | null;
 };
 
+/** The proof of a holder's name. `disputed`: another source names somebody else, who is not sent. */
+export type HeldName = Proof & { disputed: boolean };
+
 export type HolderDepth = {
   personId: string;
+  /** Where the holder's name was read; null where no proof of it is sent (D-1140). */
+  name: HeldName | null;
   party: PartyFacts;
   since: Fact<string>;
   termEndsOn: Fact<string>;
@@ -110,6 +121,8 @@ export type PersonDepth = {
   party: PartyFacts;
   seats: readonly {
     officeId: string;
+    /** As a holder's, for a seat held now; null for every other seat. */
+    name: HeldName | null;
     since: Fact<string>;
     termEndsOn: Fact<string>;
     /** The last day of a term that ended with no successor on file; null for every other seat. */

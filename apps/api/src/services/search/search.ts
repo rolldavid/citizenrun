@@ -8,6 +8,7 @@ import {
   powerHitsForOffices,
   powerNames,
   powerOfficesOfBodies,
+  raceStoodInSql,
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
@@ -123,10 +124,11 @@ async function searchPeople(
 }
 
 /**
- * For each person, the OfficeRef of the office of their newest candidacy (latest election date,
- * then candidacy id), else of a current seat (`until` null, and the person still named as its holder,
- * D-1111; one still in term first, D-1114, then by `since`, then id); a person with neither is absent.
- * One statement for every person of the page.
+ * For each person, the OfficeRef they are named by, as their page names them: of the race they stand
+ * in now (the next one), else of a current seat (`until` null, and the person still named as its
+ * holder, D-1111; one still in term first, D-1114, then by `since`, then id), else of their newest
+ * candidacy (latest election date, then candidacy id); a person with none is absent. One statement
+ * for every person of the page.
  */
 async function personOffices(
   db: Db,
@@ -152,7 +154,8 @@ async function personOffices(
              from candidacies c
              join elections e on e.id = c.election_id
              where c.person_id = pe.id and ${electionStandsAloneSql('e')}
-             order by e.election_date desc, c.id
+               and ${raceStoodInSql('c', 'e', now)}
+             order by e.election_date, c.id
              limit 1)
             union all
             (select oh.office_id, 1 as tier
@@ -162,6 +165,13 @@ async function personOffices(
              where oh.person_id = pe.id and oh.until is null and ${shown}
                and (${governmentEndedOnSql('hj', officeTodaySql(sql`hj.timezone`, now))}) is null
              order by ${inTerm} desc, oh.since asc nulls last, oh.id
+             limit 1)
+            union all
+            (select e.office_id, 2 as tier
+             from candidacies c
+             join elections e on e.id = c.election_id
+             where c.person_id = pe.id and ${electionStandsAloneSql('e')}
+             order by e.election_date desc, c.id
              limit 1)
           ) pick
           order by pick.tier

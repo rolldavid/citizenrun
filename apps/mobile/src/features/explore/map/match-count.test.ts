@@ -13,8 +13,10 @@ import {
   buildMatchCount,
   fadeUnmatched,
   mapFilterOf,
+  mapKnowsOpenSeats,
   matchCountOf,
   matchKeysOf,
+  matchLevelsOf,
   unmappedFilters,
 } from './match-count';
 
@@ -24,6 +26,8 @@ const KEYS: TileFilterKeys = {
   issues: ['rent-housing', 'climate'],
   profiles: ['c1000.1', 'l2132.3', 'l0000.0', 'x0011.2'],
   days: ['20799.l2132.3', '20800.l2132.3', '20830.c1000.1', '20831.x0011.2'],
+  // Day 0: no deadline is known.
+  open: ['0.c1000.1', '20800.l2132.3', '20831.x0011.2'],
 };
 // Ten offices: four, three, two and one of the profiles above.
 const DISTRICT = {
@@ -41,10 +45,13 @@ const DISTRICT = {
   't:20799.l2132.3': 1,
   't:20830.c1000.1': 1,
   't:20831.x0011.2': 1,
+  'u:0.c1000.1': 2,
+  'u:20800.l2132.3': 1,
+  'u:20831.x0011.2': 1,
 };
 
 function filterOf(change: Partial<ExploreFilters>, issueId: string | null = null) {
-  return mapFilterOf({ ...DEFAULT_EXPLORE_FILTERS, ...change }, issueId, null);
+  return mapFilterOf({ ...DEFAULT_EXPLORE_FILTERS, ...change }, issueId);
 }
 
 /** The value MapLibre gives the expression for the feature. */
@@ -67,6 +74,10 @@ describe('the matching count', () => {
     ['an issue and ease', filterOf({ minEase: 34 }, 'rent-housing'), 3],
     ['a deadline, today and the last day in, yesterday out', filterOf({ deadlineWithin: 30 }), 3],
     ['a deadline and an issue', filterOf({ deadlineWithin: 30 }, 'climate'), 2],
+    ['an open seat, with a known deadline or none', filterOf({ openSeat: true }), 4],
+    ['an open seat and a deadline', filterOf({ openSeat: true, deadlineWithin: 30 }), 1],
+    ['an open seat and pay', filterOf({ openSeat: true, minPayCents: 1_000_000 }), 3],
+    ['an open seat, an issue and ease', filterOf({ openSeat: true, minEase: 34 }, 'climate'), 2],
     ['every filter with no office left', filterOf({ minPayCents: 8_000_000 }), 0],
   ])('counts %s', (_name, filter, expected) => {
     const match = buildMatchCount(filter, KEYS, TODAY);
@@ -81,6 +92,57 @@ describe('the matching count', () => {
     expect(evaluated(buildMatchCount(level, KEYS, TODAY).office, DISTRICT)).toBe(5);
     const both = { ...filterOf({ fitsDayJob: true }), level: 'county' as const };
     expect(evaluated(buildMatchCount(both, KEYS, TODAY).office, DISTRICT)).toBe(0);
+  });
+
+  it('counts the open seats of one level, and never the level as if all of it were open', () => {
+    const local = filterOf({ openSeat: true, level: 'local' });
+    expect(evaluated(buildMatchCount(local, KEYS, TODAY).office, DISTRICT)).toBe(1);
+    const state = filterOf({ openSeat: true, level: 'state' });
+    expect(evaluated(buildMatchCount(state, KEYS, TODAY).office, DISTRICT)).toBe(0);
+    expect(matchLevelsOf(DISTRICT, filterOf({ openSeat: true }), KEYS, TODAY)).toEqual(
+      expect.arrayContaining(['county', 'local', 'special']),
+    );
+  });
+
+  it('draws by the other filters where the tiles do not tell the open seats, and knows that', () => {
+    const { open, ...older } = KEYS;
+    expect(open).toHaveLength(3);
+    expect(mapKnowsOpenSeats(KEYS)).toBe(true);
+    expect(mapKnowsOpenSeats(older)).toBe(false);
+    expect(mapKnowsOpenSeats(undefined)).toBe(false);
+    // Alone it fades nothing: every office counts.
+    const alone = buildMatchCount(filterOf({ openSeat: true }), older, TODAY);
+    expect(alone.active).toBe(false);
+    expect(matchCountOf(DISTRICT, filterOf({ openSeat: true }), older, TODAY)).toBe(10);
+    const both = filterOf({ openSeat: true, minPayCents: 1_000_000 });
+    expect(evaluated(buildMatchCount(both, older, TODAY).office, DISTRICT)).toBe(7);
+    // A version with no open seat at all does tell: none.
+    const none = { ...KEYS, open: [] };
+    expect(matchCountOf(DISTRICT, filterOf({ openSeat: true }), none, TODAY)).toBe(0);
+  });
+
+  it('counts the level alone where a value of another filter has no key', () => {
+    const filter = filterOf({ level: 'county' }, 'an-issue-of-a-later-build');
+    const match = buildMatchCount(filter, KEYS, TODAY);
+    expect(match.active).toBe(true);
+    expect(evaluated(match.office, DISTRICT)).toBe(4);
+    // Which of them pass is not known, so no deadline of theirs is claimed.
+    expect(match.soon).toBeNull();
+  });
+
+  it('counts the matching offices that file within the ring days', () => {
+    const local = buildMatchCount(filterOf({ level: 'local' }), KEYS, TODAY).soon;
+    const county = buildMatchCount(filterOf({ level: 'county' }), KEYS, TODAY).soon;
+    if (local === null || county === null) throw new Error('Expected a count.');
+    // Today is in, yesterday is out; the county's day is thirty days away.
+    expect(evaluated(local, DISTRICT)).toBe(2);
+    expect(evaluated(county, DISTRICT)).toBe(0);
+    expect(buildMatchCount(filterOf({}), KEYS, TODAY).soon).toBeNull();
+  });
+
+  it('takes the level from the filters', () => {
+    expect(filterOf({ level: 'special' }).level).toBe('special');
+    expect(filterOf({}).level).toBeNull();
   });
 
   it('reads one property for an issue alone', () => {

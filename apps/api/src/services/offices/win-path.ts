@@ -11,7 +11,7 @@ import type {
   WinResultPart,
   WinVotesPart,
 } from '@citizenrun/shared';
-import { roundHalfAwayFromZero } from '@citizenrun/shared';
+import { roundHalfAwayFromZero, sendableAddress } from '@citizenrun/shared';
 
 // "What it takes to win" (D-943): the last result, votes to win and Ease, and getting on the ballot
 // are built here from the rows the office read already holds; the money and record parts come as
@@ -185,7 +185,10 @@ export function resultPart(input: {
           yesPoints: newer.yesPoints,
           certified: newer.certified,
           retained: newer.retained,
-          proof: { sourceUrl: row.retentionSourceUrl, checkedAt: row.retentionCheckedAt },
+          proof: {
+            sourceUrl: sendableAddress(row.retentionSourceUrl),
+            checkedAt: row.retentionCheckedAt,
+          },
         };
   let turnout: WinResultPart['turnout'] = null;
   if (newer !== null) {
@@ -204,7 +207,7 @@ export function resultPart(input: {
         baseKind: row.retentionTurnoutBasis,
         rateBp,
         baseProof: {
-          sourceUrl: row.retentionTurnoutSourceUrl,
+          sourceUrl: sendableAddress(row.retentionTurnoutSourceUrl),
           checkedAt: row.retentionTurnoutCheckedAt,
         },
       };

@@ -72,6 +72,8 @@ function office(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     fitsDayJob: null,
     fullTime: null,
     signaturesRequired: null,
+    termPayCents: null,
+    effectiveHourlyCents: null,
     filingFeeCents: null,
     costToRunCents: null,
     ease: null,
@@ -201,6 +203,23 @@ describe('officeSourceLines', () => {
     expect(lines).toEqual([
       { field: 'pay', line: 'Pay: low confidence, Nov 9.' },
       { field: 'filing', line: 'Filing: low confidence, Nov 9.' },
+    ]);
+  });
+
+  it('a sure value whose address is kept back says the day it was checked, not that it is unsure', () => {
+    const kept = proof({ sourceUrl: null, sourceWithheld: true });
+    const lines = officeSourceLines(
+      office({
+        payAnnualCents: 5290000,
+        filingDeadline: DEADLINE,
+        fieldMeta: { payAnnualCents: kept, filingDeadline: kept },
+      }),
+      t,
+      ctx,
+    );
+    expect(lines).toEqual([
+      { field: 'pay', line: 'Pay: checked Nov 9.' },
+      { field: 'filing', line: 'Filing: checked Nov 9.' },
     ]);
   });
 

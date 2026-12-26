@@ -16,6 +16,7 @@ import {
   FieldMetaSchema,
   InstantSchema,
   MediaSchema,
+  NameProofSchema,
   pageSchema,
   sourcedSchema,
 } from './common.ts';
@@ -330,7 +331,8 @@ export const FinanceReportViewSchema = z
     filedWith: z.enum(['fec', 'state_agency', 'local_filing_officer']),
     agencyName: nullableText,
     citation: z.string(),
-    sourceUrl: z.string(),
+    /** null: the address holds personal data (D-084). */
+    sourceUrl: nullableText,
     quote: nullableText,
     calendarSourceUrl: nullableText,
     calendarAgrees: z.boolean().nullable(),
@@ -356,7 +358,13 @@ export const CandidacyViewSchema = z
     partyLabel: PartyLabelSchema,
     status: CandidacyStatusSchema,
     statusHistory: z.array(
-      z.object({ status: CandidacyStatusSchema, on: IsoDateSchema, sourceUrl: nullableText }),
+      z.object({
+        status: CandidacyStatusSchema,
+        on: IsoDateSchema,
+        /** False where no source states the day: `on` is then the day the list was read, and is never shown as the day of the status. */
+        dayKnown: z.boolean(),
+        sourceUrl: nullableText,
+      }),
     ),
     filedOn: nullableDate,
     sourceUrl: nullableText,
@@ -366,6 +374,14 @@ export const CandidacyViewSchema = z
   .meta({ id: 'CandidacyView' });
 
 export type CandidacyView = z.infer<typeof CandidacyViewSchema>;
+
+/** A race on its person's own page. */
+export const PersonCandidacyViewSchema = CandidacyViewSchema.extend({
+  /** The results of the race's office list the result of this contest, by its day, kind and party. */
+  resultOnFile: z.boolean(),
+}).meta({ id: 'PersonCandidacyView' });
+
+export type PersonCandidacyView = z.infer<typeof PersonCandidacyViewSchema>;
 
 /**
  * The one Funding pointer of a person listed on an office page, and a person's own Funding key:
@@ -487,13 +503,16 @@ export const TrackRecordBodySchema = z
     years: z.object({ from: z.number().int(), to: z.number().int() }),
     /** Every recorded vote cast, not only those counted under the rules; null when the member's vote data is not complete. */
     votesCast: nullableInt,
+    /** True where some of the votes are on file and not all, so `votesCast` is null. */
+    incomplete: z.boolean(),
   })
   .meta({ id: 'TrackRecordBody' });
 
 /**
- * A person's track record, the same shape for every person listed and never null (INV-76). `off` is
- * the app-wide switch, so every person of a list has it or none does; whatever else is missing is
- * `not_known`. The bodies: the current one first, then earlier offices, newest first.
+ * A person's track record, the same shape for every person listed and never null (INV-76). `off`
+ * says nothing of the person: the app-wide switch is off, votes or money are on file and not shown,
+ * or the person's every office casts no recorded votes. What nothing is on file for is `not_known`.
+ * The bodies: the current one first, then earlier offices, newest first.
  */
 export const TrackRecordSchema = z
   .object({
@@ -506,7 +525,7 @@ export const TrackRecordSchema = z
         path: ['bodies'],
         message: 'Known votes name a body, and no other status does.',
       }),
-    /** The campaign money of the newest period reported on; `off` is the app-wide switch here too. */
+    /** The campaign money of the newest period reported on; `off` by the same rule. */
     funding: TrackRecordFundingSchema,
   })
   .meta({ id: 'TrackRecord' });
@@ -579,7 +598,8 @@ export const OfficeLastResultSchema = z
         registered: z.number().int(),
         basis: z.enum(['state_statistics', 'eavs']),
         asOf: IsoDateSchema,
-        sourceUrl: z.string(),
+        /** null: the address holds personal data (D-084). */
+        sourceUrl: nullableText,
       })
       .nullable(),
   })
@@ -772,6 +792,13 @@ export const OfficeSummarySchema = z
     payMinAnnualCents: nullableInt,
     /** offices.pay_sort_cents and pay_sort_basis: what the pay sorts and the combined rank read (L-pay-rank). */
     paySort: PaySortSchema,
+    /** Annual pay times the term, what `pay_term` sorts by; null unless both are known. */
+    termPayCents: nullableInt,
+    /**
+     * Annual pay by the hours a week, what `pay_hourly` sorts by; null unless both are known. The
+     * hours are an estimate, so it is always shown with "about".
+     */
+    effectiveHourlyCents: nullableInt,
     hoursPerWeek: z.number().nullable(),
     fitsDayJob: FitsDayJobSchema.nullable(),
     fullTime: z.boolean().nullable(),
@@ -827,6 +854,8 @@ export const OfficeSummarySchema = z
       /** The law's page, with its words as the quote. */
       payMinCents: FieldMetaSchema.optional(),
       hoursPerWeek: FieldMetaSchema.optional(),
+      /** The proof of the term that `termPayCents` counts. */
+      termYears: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
       featuredHolderSince: FieldMetaSchema.optional(),
@@ -1102,6 +1131,8 @@ export const WinMoneyKindsSchema = z
           z.object({
             code: z.string(),
             kind: z.enum(['industry', 'interest_group']),
+            /** The category's name; null where the scheme no longer holds the code. */
+            name: nullableText,
             shareBp: z.number().int(),
           }),
         ),
@@ -1119,7 +1150,7 @@ export const WinMoneyHolderSchema = z
   .object({
     personId: z.uuid(),
     name: z.string(),
-    /** 'federal' or a state code. */
+    /** 'federal', a state code or a local scope of a state. */
     scope: z.string(),
     cycle: z.number().int(),
     through: nullableDate,
@@ -1284,6 +1315,8 @@ export const ContactPointViewSchema = z
     value: z.string(),
     /** The desk, a code of CONTACT_DESKS; a client that does not know it shows a plain word. */
     desk: z.string(),
+    /** True when the elections office is reached here too, so that the entry names both. */
+    alsoElections: z.boolean(),
     sourceUrl: z.string(),
     checkedOn: IsoDateSchema,
   })
@@ -1328,8 +1361,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   benefits: z.array(BenefitSchema).nullable(),
   meetingTimes: z.array(MeetingTimeSchema).nullable(),
   payChangeNote: nullableText,
-  termPayCents: nullableInt,
-  effectiveHourlyCents: nullableInt,
   whereToFile: nullableText,
   /** The official page of the governing body, with its proof in `fieldMeta`; null without one (D-1110). */
   bodyPageUrl: nullableText,
@@ -1369,6 +1400,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       relevance: Relevance,
       quote: nullableText,
       sourceUrl: nullableText,
+      /** The page is known and its address kept back. */
+      sourceWithheld: z.boolean(),
       confidence: ConfidenceSchema,
       checkedAt: InstantSchema.nullable(),
       issueIds: z.array(z.string()),
@@ -1478,6 +1511,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         termEnd: FieldMetaSchema.optional(),
         termEndedOn: FieldMetaSchema.optional(),
       }),
+      /** Where the name was read and when; null when no proof of it is stored (D-1140). */
+      nameProof: NameProofSchema.nullable(),
       /** As OfficeSummary.featuredHolderTermEndedOn, for this holder. */
       termEndedOn: nullableDate,
       /** The day this holder's government ended, for one who held the office on that day; else null (D-1111). */
@@ -1485,6 +1520,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
+      /**
+       * Why this holder is not in the next race for their seat, with its proof. Null where nothing says
+       * so, and once voters have chosen who follows: never "they run".
+       */
+      leaving: z
+        .object({ reason: z.enum(['term_limited', 'not_running']), meta: FieldMetaSchema })
+        .nullable(),
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,
@@ -1494,7 +1536,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       trackRecord: TrackRecordSchema,
     }),
   ),
-  /** The seats whose last holder's term ended more than 90 days ago with no successor on file: who holds them is not known (D-1111). */
+  /**
+   * How many seats have a holder nobody can name. Where the office is the whole body and its size is
+   * known: its seats less the holders listed and the vacancies a source states (D-1140). Else the
+   * seats whose last holder's term ended more than 90 days ago with no successor on file (D-1111).
+   */
   holdersNotKnown: z.number().int().min(0),
   /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,
@@ -1508,6 +1554,32 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       electionDate: IsoDateSchema,
       sourceUrl: nullableText,
       checkedAt: InstantSchema.nullable(),
+    })
+    .nullable(),
+  /**
+   * The people of the office's newest past ballot while no result of it is on file, by party and name;
+   * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is
+   * no result and is never worded as one here.
+   */
+  lastBallot: z
+    .object({
+      electionDate: IsoDateSchema,
+      electionDateMeta: FieldMetaSchema,
+      /** At most 60. */
+      people: z.array(
+        z.object({
+          candidacyId: z.uuid(),
+          person: PersonSummarySchema,
+          party: nullableText,
+          partyLabel: PartyLabelSchema,
+          /** The party whose primary it was; null for any other election. */
+          electionParty: nullableText,
+          status: CandidacyStatusSchema,
+          sourceUrl: nullableText,
+          checkedAt: InstantSchema.nullable(),
+        }),
+      ),
+      peopleCount: z.number().int().min(1),
     })
     .nullable(),
   boardControl: z
@@ -1883,6 +1955,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
   seats: z.array(
     z.object({
       office: OfficeRefSchema,
+      /** What kind of body the seat's office belongs to: a cooperative and a party are no government. */
+      jurisdictionKind: JurisdictionKindSchema,
       seatLabel: nullableText,
       since: nullableDate,
       until: nullableDate,
@@ -1907,12 +1981,14 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
         termEndedOn: FieldMetaSchema.optional(),
         governmentEndedOn: FieldMetaSchema.optional(),
       }),
+      /** As an office's holder has it; null for a seat that is not `current` (D-1140). */
+      nameProof: NameProofSchema.nullable(),
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */
       partyLabel: PartyLabelSchema,
     }),
   ),
-  candidacies: z.array(CandidacyViewSchema),
+  candidacies: z.array(PersonCandidacyViewSchema),
   /** The person's live campaign links; donate and volunteer only where candidate tools are on (D-095). */
   campaignLinks: z.array(CampaignLinkViewSchema),
   /**
@@ -2065,6 +2141,8 @@ export const MapMetaSchema = z
         issues: z.array(z.string()).max(31),
         profiles: z.array(z.string()).max(5000),
         days: z.array(z.string()).max(20_000),
+        /** The keys of the offices whose seat is known to be open; absent with a version whose tiles do not tell. */
+        open: z.array(z.string()).max(20_000).optional(),
       })
       .optional(),
     /** Six, or nine with a version whose tiles hold the special districts, precincts and labels. */
@@ -2104,7 +2182,7 @@ export const MapPlaceParamsSchema = z.object({ districtId: z.uuid() });
 
 export type MapPlaceParams = z.infer<typeof MapPlaceParamsSchema>;
 
-/** Every office a resident of a place can vote for, counted by level under the caller's filters (D-1087). */
+/** Every office whose district covers some or all of a place, counted by level under the caller's filters (D-1087). */
 export const MapPlaceSchema = z
   .object({
     district: DistrictRefSchema,

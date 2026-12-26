@@ -3,6 +3,7 @@
  */
 import type { OwnSpendingAgreement } from './ownSpendingAgreement.ts';
 import type { OwnSpendingConflict } from './ownSpendingConflict.ts';
+import type { OwnSpendingJoined } from './ownSpendingJoined.ts';
 import type { OwnSpendingLine } from './ownSpendingLine.ts';
 import type { OwnSpendingNotItemised } from './ownSpendingNotItemised.ts';
 import type { ReceiptLink } from './receiptLink.ts';
@@ -20,6 +21,7 @@ export type OwnSpending = {
   notItemised: OwnSpendingNotItemised;
   conflict: OwnSpendingConflict;
   lines: OwnSpendingLine[];
+  joined?: OwnSpendingJoined | null;
   /** @nullable */
   through: string | null;
   links: ReceiptLink[];

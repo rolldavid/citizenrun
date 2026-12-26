@@ -1,7 +1,7 @@
 import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { ErrorCode, MoneyGroupName, MoneyRow } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -462,7 +462,19 @@ export function FundingSectionScreenView({ vm }: { vm: FundingSectionModel }): J
  * A person's own Funding section inside their page: it reads the section and draws it. The person's
  * page loads it, with the funding catalog, on demand, so the page's first load carries none of it.
  */
-export function FundingSectionForPerson({ personId }: { personId: string }): JSX.Element | null {
+export function FundingSectionForPerson({
+  personId,
+  onAnswered,
+}: {
+  personId: string;
+  /** Called before the answer is seen: whether the section has come, or failed or is not sent. */
+  onAnswered?: (came: boolean) => void;
+}): JSX.Element | null {
   const model = useFundingSection({ personId, shown: true, focus: null, cycle: null });
+  const answered = model?.status !== 'loading';
+  const came = model?.status === 'ready';
+  useLayoutEffect(() => {
+    if (answered) onAnswered?.(came);
+  }, [answered, came, onAnswered]);
   return <FundingSectionBlock model={model} />;
 }

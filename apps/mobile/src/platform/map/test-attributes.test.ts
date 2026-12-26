@@ -30,11 +30,11 @@ describe('statusAttributes', () => {
   });
 
   it('ready carries its count', () => {
-    expect(statusAttributes({ kind: 'ready', styleErrors: 0 })).toEqual({
+    expect(statusAttributes({ kind: 'ready', styleErrors: 0, missing: 0 })).toEqual({
       state: 'ready',
       styleErrors: '0',
     });
-    expect(statusAttributes({ kind: 'ready', styleErrors: 3 })).toEqual({
+    expect(statusAttributes({ kind: 'ready', styleErrors: 3, missing: 0 })).toEqual({
       state: 'ready',
       styleErrors: '3',
     });

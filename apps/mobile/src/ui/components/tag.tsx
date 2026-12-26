@@ -30,13 +30,15 @@ const BOX: ViewStyle = {
  * C-Tag: the state of a person or a filing, and "not known yet". An eyebrow in a soft filled pill
  * with no edge: neutral on the well, or on the blue tint for a verified filing. Only a value
  * nobody knows keeps an outline, dashed, so that state has a cue that is not color. It is never a
- * target, never tilted and never in Run red or coral. It is one line; with larger text,
- * words wider than the room they have wrap in the pill, so none is cut.
+ * target, never tilted and never in Run red or coral. It is one line; with larger text, and always
+ * where it says that a value is not known, words wider than the room they have wrap in the pill, so
+ * none is cut.
  */
 export function Tag({ label, variant }: TagProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
-  const oneLine = useLargerText() ? {} : { numberOfLines: 1 };
+  const wraps = useLargerText() || variant === 'unknown';
+  const oneLine = wraps ? {} : { numberOfLines: 1 };
   const words = label ?? (variant === 'unknown' ? t('notKnownYet') : '');
   if (__DEV__ && words.toLowerCase().includes(BRAND.displayName.toLowerCase())) {
     throw new Error('A tag never carries the product name.');

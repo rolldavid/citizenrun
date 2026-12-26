@@ -2,6 +2,7 @@
 import { illustrationFor } from '@citizenrun/cards';
 import type {
   ExploreItem,
+  Level,
   LngLatBounds,
   OfficeSummary,
   PersonSummary,
@@ -19,14 +20,15 @@ import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { ExploreListParams } from '../data/use-zip-explore';
-import type { MapLevel } from '../map/layers';
 import type { MapCameraRequest, MapSelection, OfficeMapProps } from '../map/office-map.types';
+import { PLACE_KINDS } from '../map/selection';
 
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
   ExploreCell,
   ExploreFilters,
   ExploreKind,
+  ExploreMap,
   ExploreMapSheet,
   ExploreSearch,
   ExploreSort,
@@ -39,6 +41,7 @@ const OFFICE_FILTERS = [
   'fitsDayJob',
   'maxHours',
   'deadlineWithin',
+  'openSeat',
   'minImpact',
   'minEase',
   'level',
@@ -80,14 +83,27 @@ export function settledFilters(filters: ExploreFilters): ExploreFilters {
     : filters;
 }
 
+/** The groups the orders are offered in: what fits the person, what an office pays, and its dates. */
+export type SortGroup = 'match' | 'pay' | 'dates';
+
+const SORT_GROUPS: readonly { id: SortGroup; sorts: readonly ExploreSort[] }[] = [
+  { id: 'match', sorts: ['opportunity', 'overall', 'ease', 'impact'] },
+  { id: 'pay', sorts: ['pay', 'pay_term', 'pay_hourly'] },
+  { id: 'dates', sorts: ['deadline'] },
+];
+
 /**
- * The orders a person is offered. "Most impact" weighs an office by the person's own issues, so a
- * visitor, who has none, is not offered it.
+ * The orders a person is offered, in their groups. "Most impact" and "Best overall" weigh an office by
+ * the person's own issues, so they are offered to a person who has some, which a visitor never does:
+ * for anyone else a tile would have no number of theirs to show. The order in force is always listed.
  */
-export function sortsFor(isVisitor: boolean): readonly ExploreSort[] {
-  return isVisitor
-    ? ['opportunity', 'ease', 'pay', 'deadline']
-    : ['opportunity', 'ease', 'impact', 'pay', 'deadline'];
+export function sortsFor(viewer: {
+  hasIssues: boolean;
+  chosen: ExploreSort;
+}): readonly { id: SortGroup; sorts: readonly ExploreSort[] }[] {
+  const isOffered = (sort: ExploreSort): boolean =>
+    sort === viewer.chosen || viewer.hasIssues || (sort !== 'impact' && sort !== 'overall');
+  return SORT_GROUPS.map(({ id, sorts }) => ({ id, sorts: sorts.filter(isOffered) }));
 }
 
 /** The tiles wanted on screen before the mixed grid stops looking for more of a chosen kind. */
@@ -139,6 +155,7 @@ export function officeListParams(
   if (filters.fitsDayJob) params.fitsDayJob = 'true';
   if (filters.maxHours !== null) params.maxHours = filters.maxHours;
   if (filters.deadlineWithin !== null) params.deadlineWithin = filters.deadlineWithin;
+  if (filters.openSeat) params.openSeat = 'true';
   if (filters.minImpact !== null) params.minImpact = filters.minImpact;
   if (filters.minEase !== null) params.minEase = filters.minEase;
   if (filters.level !== null) params.level = filters.level;
@@ -299,9 +316,37 @@ export function pagedStatusOf(q: {
   return 'ready';
 }
 
-/** The first level of a visit: local with a home area, federal without (PC7B-13). */
-export function initialLevel(home: LngLatBounds | null): MapLevel {
-  return home === null ? 'federal' : 'local';
+/**
+ * D-1142: whether the buttons of the level stand on a map in view. There they are the one control of
+ * the level; anywhere else Filters offers it. A map has them from its first drawing on, also while it
+ * loads and where it failed. `form`: a phone shows the grid or the map, a tablet the
+ * map over the grid until search is open, a desktop always the map beside its list.
+ */
+export function levelIsOnMap(
+  data: {
+    mode: 'grid' | 'map';
+    search: { active: boolean };
+    map: { status: ExploreMap['status']; props: object | null };
+  },
+  form: 'compact' | 'medium' | 'expanded',
+): boolean {
+  if (data.map.props === null || data.map.status === 'unsupported') return false;
+  if (form === 'expanded') return true;
+  return !data.search.active && (form === 'medium' || data.mode === 'map');
+}
+
+/**
+ * D-1142: whether what is selected stays when the level changes. A state, a county, a city or a
+ * township has offices of every level, so its list narrows with the map. A pin, and a district of
+ * one level, goes with a level that is not its own.
+ */
+export function staysSelected(selection: MapSelection | null, level: Level | null): boolean {
+  if (selection?.kind !== 'district') return false;
+  return (
+    level === null ||
+    selection.level === level ||
+    (selection.districtKind !== null && PLACE_KINDS.includes(selection.districtKind))
+  );
 }
 
 /**
@@ -406,7 +451,7 @@ export function personSubjectOf(person: PersonSummary): SignUpSubject {
  */
 export function filtersForVisitor(filters: ExploreFilters, hasZip: boolean): ExploreFilters {
   const homeless = !hasZip && (filters.scope === 'mine' || filters.scope === 'state');
-  const personal = filters.sort === 'impact';
+  const personal = filters.sort === 'impact' || filters.sort === 'overall';
   if (!homeless && !personal) return filters;
   return {
     ...filters,

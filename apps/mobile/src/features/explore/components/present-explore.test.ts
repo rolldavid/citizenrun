@@ -1,8 +1,9 @@
 import { canvasColorsFrom, runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { color, issue } from '@/ui/tokens';
 
 import {
@@ -34,6 +35,7 @@ import {
   presentKind,
   presentResultsHead,
   presentSheet,
+  presentSortHelp,
   presentSortOption,
 } from './present-explore';
 
@@ -147,15 +149,32 @@ describe('presentResultsHead', () => {
 
 describe('presentSortOption', () => {
   it('words the impact order for a person with no issues', () => {
-    const sorts = ['opportunity', 'ease', 'impact', 'pay', 'deadline'] as const;
+    const sorts = [
+      'opportunity',
+      'overall',
+      'ease',
+      'impact',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ] as const;
     expect(sorts.map((sort) => presentSortOption(sort, true, t))).toEqual([
       'Opportunity',
+      'Best overall',
       'Easiest to win',
       'Most impact on my issues',
-      'Most pay',
+      'Most pay a year',
+      'Most pay over the term',
+      'Most pay per hour',
       'Filing closes soonest',
     ]);
     expect(presentSortOption('impact', false, t)).toBe('Most impact');
+  });
+
+  it('says that the pay per hour is an estimate before it is chosen', () => {
+    expect(presentSortHelp('pay_hourly', t)).toBe('An estimate, from the hours a week');
+    expect(presentSortHelp('deadline', t)).toBeNull();
   });
 });
 
@@ -222,6 +241,46 @@ describe('presentExploreCell', () => {
     );
     const cell = presentExploreCell(entry, t, ctx, colors);
     expect(cell.altText).toContain('Pay not known yet.');
+  });
+
+  it('shows the value of the order in both forms and in its name, and says "about" an hour', () => {
+    const base = entryOf(0);
+    const entryWith = (change: Partial<OfficeSummary>): OfficeEntry => ({
+      ...base,
+      office: { ...base.office, openSeat: null, ...change },
+    });
+    const hourly = entryWith({ effectiveHourlyCents: 2543 });
+    const plain = presentExploreCell(hourly, t, ctx, colors);
+    expect(plain.row.lines).toHaveLength(2);
+    const cell = presentExploreCell(hourly, t, ctx, colors, 'pay_hourly');
+    expect(cell.row.lines).toEqual([...plain.row.lines, 'about $25 an hour']);
+    expect(cell.altText).toBe(`${plain.altText} In this order: about $25 an hour.`);
+    expect(JSON.stringify(cell.canvas.props)).toContain('an hour');
+    const unknown = presentExploreCell(
+      entryWith({ effectiveHourlyCents: null }),
+      t,
+      ctx,
+      colors,
+      'pay_hourly',
+    );
+    expect(unknown.row.lines[2]).toBe('Hourly pay not known yet');
+    // A row says the pay a year on its first line already.
+    expect(presentExploreCell(hourly, t, ctx, colors, 'pay').row.lines).toHaveLength(2);
+  });
+
+  it('says why a seat is open, whatever the order', () => {
+    const entry = entryOf(0);
+    const cell = presentExploreCell(
+      { ...entry, office: { ...entry.office, openSeat: 'term_limited' } },
+      t,
+      ctx,
+      colors,
+      'deadline',
+    );
+    expect(cell.row.lines[2]).toBe('Likely open: term limit');
+    expect(cell.altText).toContain(
+      'Likely open seat: by our count, the holder has reached the term limit.',
+    );
   });
 
   it('keeps the cell of an office it has seen', () => {
@@ -292,6 +351,33 @@ describe('presentSheet', () => {
     });
   });
 
+  it('a row says why its seat is open and the value of the order in force, in both lists', () => {
+    const [first] = flat.offices.items;
+    if (first === undefined) throw new Error('the fixture has no office');
+    const office = { ...first.office, openSeat: 'vacant', effectiveHourlyCents: 2543 } as const;
+    const entry = { ...first, office };
+    const linesOf = (sort: ExploreMapSheet['sort']): string[] => {
+      const listed = { ...flat, sort, offices: { ...flat.offices, items: [entry] } };
+      const { byLevel } = sheetOf(exploreMapSelected);
+      if (byLevel === null) throw new Error('the fixture has no groups');
+      const groups = byLevel.groups.slice(0, 1).map((group) => ({ ...group, offices: [entry] }));
+      const grouped = { ...listed, byLevel: { ...byLevel, groups } };
+      return [
+        ...presentSheet(listed, { issueId: null }, t, ctx).offices,
+        ...(presentSheet(grouped, { issueId: null }, t, ctx).groups?.[0]?.offices ?? []),
+      ].map((row) => row.line);
+    };
+    const hourly = linesOf('pay_hourly');
+    expect(hourly).toHaveLength(2);
+    for (const line of hourly) {
+      expect(line).toContain(' · Open: seat is vacant · about $25 an hour');
+    }
+    for (const line of linesOf('opportunity')) {
+      expect(line).toContain('Open: seat is vacant');
+      expect(line).not.toContain('an hour');
+    }
+  });
+
   it('a place of one office is counted in the singular', () => {
     const one = presentSheet(
       { ...flat, place: { name: null, officeCount: 1, position: 1, of: 1 } },
@@ -331,7 +417,7 @@ describe('presentSheet', () => {
     const place = presentSheet(sheet, { issueId: null }, t, ctx, true);
     expect(place.place).toEqual({
       title: 'Fixture County',
-      countLabel: '19 offices a resident can vote for or run for',
+      countLabel: '19 offices cover some or all of this place',
     });
     expect(place.status).toBe('ready');
     expect(place.focusHeading).toBe(true);
@@ -377,7 +463,7 @@ describe('presentSheet', () => {
       t,
       ctx,
     );
-    expect(one.place?.countLabel).toBe('1 office a resident can vote for or run for');
+    expect(one.place?.countLabel).toBe('1 office covers some or all of this place');
     expect(one.groups?.[0]?.heading).toBe('County · 1 office');
     expect(one.groups?.[0]?.more?.label).toBe('Show more');
   });
@@ -431,7 +517,7 @@ describe('presentSheet', () => {
       ctx,
     );
     expect(partial.place?.countLabel).toBe(t('explore:map.placeCountPartial', { count: 19 }));
-    expect(partial.place?.countLabel).not.toBe('19 offices a resident can vote for or run for');
+    expect(partial.place?.countLabel).not.toBe('19 offices cover some or all of this place');
   });
 
   it('a place whose levels are being read is loading, and one the filters empty says so', () => {

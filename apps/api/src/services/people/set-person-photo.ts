@@ -25,7 +25,7 @@ export async function setPersonPhoto(
     if (person.claimedBy !== viewerId) {
       throw new ApiError('forbidden');
     }
-    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id)))) {
+    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id, now)))) {
       throw new ApiError('candidate_tools_off');
     }
     // Not the viewer's, another purpose or kind, consumed, or its object gone: 422 (D-248, D-472).

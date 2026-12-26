@@ -71,6 +71,9 @@ describe('the offices of a place', () => {
     expect(
       placeFilterParams({ ...DEFAULT_EXPLORE_FILTERS, fitsDayJob: true, minImpact: 25 }, 'climate'),
     ).toEqual({ issue: 'climate', fitsDayJob: 'true', minImpact: 25 });
+    expect(placeFilterParams({ ...DEFAULT_EXPLORE_FILTERS, openSeat: true }, null)).toEqual({
+      openSeat: 'true',
+    });
   });
 
   it('counts the one level chosen, and each group asks for its own', () => {

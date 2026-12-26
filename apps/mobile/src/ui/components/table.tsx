@@ -27,6 +27,11 @@ import { WordSpace } from './word-space';
 export type TableProps = {
   /** Repeat labels beside values when a short public table would otherwise scroll sideways. */
   reflow?: boolean;
+  /**
+   * With `reflow`: how wide the page expects the table to be, so its first drawing has the layout it
+   * keeps. Its own box counts as soon as it is measured.
+   */
+  expectedWidth?: number;
   /** Optional action cue for rows that open as a whole in the narrow layout. */
   reflowIndicator?: ReactElement;
   columns: readonly {
@@ -186,6 +191,7 @@ export function Table({
   keyboard = null,
   testID,
   reflow = false,
+  expectedWidth = 0,
   reflowIndicator,
 }: TableProps): JSX.Element {
   const theme = useTheme();
@@ -197,7 +203,8 @@ export function Table({
   const [rowsWidth, setRowsWidth] = useState(0);
   const [headFocused, setHeadFocused] = useState(false);
   const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 2 * EDGE);
-  const stacked = reflow && rows.length > 0 && boxWidth > 0 && boxWidth < required;
+  const room = boxWidth > 0 ? boxWidth : expectedWidth;
+  const stacked = reflow && rows.length > 0 && room > 0 && room < required;
   // A column keeps its width at any text size, so larger text needs a second line in it.
   const larger = useLargerText();
 

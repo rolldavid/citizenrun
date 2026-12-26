@@ -1,6 +1,5 @@
-import { formatDate, partyLabel } from '@citizenrun/shared';
+import { partyLabel } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import type { CardContext } from '@citizenrun/cards';
 
 import type { PartyFacts } from '@/lib/view-models/depth.types';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
@@ -10,6 +9,8 @@ import { formatList } from './list';
 import { presentFieldProof } from './present-field-proof';
 import type { FieldProofBind } from './present-field-proof';
 import { sourceDomain } from './present-sources';
+import { sheetDayWords } from './proof-day';
+import type { ProofCtx } from './proof-day';
 
 /** A person's party as a seat's ballot reads it, and what each source says where they differ. */
 export type PartyTagsInput = {
@@ -116,7 +117,7 @@ export function presentPartyProof(
   label: string,
   facts: PartyFacts,
   t: TFunction,
-  ctx: CardContext,
+  ctx: ProofCtx,
   bind: FieldProofBind,
 ): FieldProofProps | null {
   const { tags } = presentPartyFacts(facts, t);
@@ -150,12 +151,13 @@ export function presentPartyProof(
   }
   return {
     ...shown,
+    stale: null,
     sources: [
       {
         publisher: host,
         url: facts.sourceUrl,
         quote: null,
-        checked: t('common:proof.checked', { date: formatDate(day, ctx.locale, 'medium') }),
+        checked: sheetDayWords([day], facts.proof.stale, t, ctx),
         value: null,
       },
       ...shown.sources,

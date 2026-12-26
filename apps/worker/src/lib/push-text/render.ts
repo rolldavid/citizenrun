@@ -153,8 +153,8 @@ export type PushRow =
       totalReceiptsCents: number;
       /** The cycle the total is of, by its even year. */
       cycle: number;
-      /** The calendar date the total is as of. */
-      asOf: string;
+      /** The calendar date the total is as of; null where the reports state none. */
+      asOf: string | null;
     }
   | {
       type: 'account_notice';

@@ -6,13 +6,14 @@ import {
   MATCH_COUNT_PREFIX,
   MATCH_DAY_PREFIX,
   MATCH_LEVEL_PREFIX,
+  MATCH_OPEN_PREFIX,
   WEB_MERCATOR_HALF_M,
   WEB_MERCATOR_WORLD_M,
   TILE_CLUSTER_CELLS,
 } from '@citizenrun/shared';
 import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
-import { districtKindSql } from './map-derived.ts';
+import { districtKindSql, openMatchesSql } from './map-derived.ts';
 import {
   districtLayer,
   STATE_CHAMBERS_MIN_ZOOM,
@@ -29,16 +30,18 @@ import type { DistrictLevel } from './tiles-layers.ts';
 // leaves PostgreSQL except as MVT bytes.
 
 export type TileParamsBase = { z: number; x: number; y: number };
-export type DistrictTileParams = TileParamsBase & {
-  level: DistrictLevel;
-  band: 0 | 1 | 2 | 3;
-  issues: readonly string[];
-  legend: MapLegend;
-};
-export type OfficeTileParams = TileParamsBase & { issues: readonly string[]; legend: MapLegend };
+/** What the filter counts of a tile are made with: the issues in bit order, and the moment an open seat is judged at. */
+export type TileCountParams = { issues: readonly string[]; now: Date };
+export type DistrictTileParams = TileParamsBase &
+  TileCountParams & {
+    level: DistrictLevel;
+    band: 0 | 1 | 2 | 3;
+    legend: MapLegend;
+  };
+export type OfficeTileParams = TileParamsBase & TileCountParams & { legend: MapLegend };
 /** `precinct` chooses the voting precincts, else the other special districts. */
-export type SpecialTileParams = TileParamsBase & { precinct: boolean; issues: readonly string[] };
-export type StateOutlineTileParams = TileParamsBase & { issues: readonly string[] };
+export type SpecialTileParams = TileParamsBase & TileCountParams & { precinct: boolean };
+export type StateOutlineTileParams = TileParamsBase & TileCountParams;
 /** `version` is the tile version whose stored union is read; `states` serve a version that has none. */
 export type MaskTileParams = TileParamsBase & {
   band: 0 | 1 | 2;
@@ -164,16 +167,21 @@ const DRAWN_OFFICE = sql`o.state <> ${UNDRAWN_OFFICE_STATE}::char(2)`;
 
 /**
  * The filter counts of each group as `mk (gid, st, match)`: `match` holds one key per filter profile,
- * one per level and one per deadline day and profile (match-keys), which ST_AsMVT writes as plain properties.
- * `members` yields (gid, district_id); a district in it twice would count twice.
+ * one per level, one per deadline day and profile, and one per deadline day and profile of the offices
+ * whose seat is known to be open (match-keys), which ST_AsMVT writes as plain properties. `members`
+ * yields (gid, district_id); a district in it twice would count twice.
  */
-function filterCountCtes(members: SQL): SQL {
-  return sql`dc as materialized (
+function filterCountCtes(members: SQL, p: TileCountParams): SQL {
+  return sql`mb as materialized (
+  ${members}
+), op as materialized (
+  ${openMatchesSql(p, sql`select mb.district_id from mb`)}
+), dc as materialized (
   -- index: district_office_counts_pkey
   -- offset 0: one index lookup a district. The planner expects far more districts than a tile has and
   -- would read the whole table.
   select q.gid, c.profile, c.deadline_day, sum(c.count)::int as n
-  from (${members}) q
+  from mb q
   cross join lateral (select * from district_office_counts x where x.district_id = q.district_id offset 0) c
   group by q.gid, c.profile, c.deadline_day
 ), mk as (
@@ -184,6 +192,9 @@ function filterCountCtes(members: SQL): SQL {
     select gid, ${MATCH_LEVEL_PREFIX}::text || left(profile, 1), sum(n)::int from dc group by gid, left(profile, 1)
     union all
     select gid, ${MATCH_DAY_PREFIX}::text || deadline_day || '.' || profile, n from dc where deadline_day > 0
+    union all
+    select mb.gid, ${MATCH_OPEN_PREFIX}::text || op.deadline_day || '.' || op.profile, count(*)::int
+    from op join mb on mb.district_id = op.district_id group by mb.gid, op.deadline_day, op.profile
   ) k
   group by k.gid
 )`;
@@ -254,7 +265,7 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
   from o group by o.district_id
 ), ai as (
   ${issuePivot(sql`im`, sql`district_id`, p.issues)}
-), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`)}
+), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`, p)}
 select ${joinList(outputs)}
 from g
 left join a on a.district_id = g.id
@@ -362,7 +373,7 @@ function officePlaceFeatures(p: OfficeTileParams): SQL {
     sql`mk.match`,
   ];
   const members = placeMembersSql(sql`pl.id`);
-  return sql`with ${ctes}, ${filterCountCtes(members)}, a as (
+  return sql`with ${ctes}, ${filterCountCtes(members, p)}, a as (
   select place_id,
          count(*)::int as cnt,
          ${OFFICE_METRIC_AGGREGATES},
@@ -412,7 +423,7 @@ function officeClusterFeatures(p: OfficeTileParams): SQL {
     sql`mk.match`,
   ];
   const cellId = sql`(pl.cy::bigint * 1048576 + pl.cx)`;
-  return sql`with ${ctes}, ${filterCountCtes(placeMembersSql(cellId))}, pc as materialized (
+  return sql`with ${ctes}, ${filterCountCtes(placeMembersSql(cellId), p)}, pc as materialized (
   select place_id, cx, cy, px, py, count(*) as cnt from po group by place_id, cx, cy, px, py
 ), cs as (
   -- index: districts_pkey, jurisdictions_pkey
@@ -467,7 +478,7 @@ const OUTLINE_TOLERANCE_PIXELS = 0.5;
  * The feature rows of a tile of shapes that were never colored by score: as a district tile's,
  * without the score keys. `shapes` yields (id, tile_id, name, st, kind, area, geom) from `b`.
  */
-function unscoredFeatures(p: TileParamsBase & { issues: readonly string[] }, shapes: SQL): SQL {
+function unscoredFeatures(p: TileParamsBase & TileCountParams, shapes: SQL): SQL {
   assertIssueIds(p.issues);
   const perIssue = p.issues.map((issue) => {
     const k = sql`${issue}::text`;
@@ -487,7 +498,7 @@ function unscoredFeatures(p: TileParamsBase & { issues: readonly string[] }, sha
   select ${joinList([sql`g.id`, ...perIssue])}
   from g join offices o on o.district_id = g.id and o.retired_at is null
   join office_issues oi on oi.office_id = o.id group by g.id
-), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`)}
+), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`, p)}
 select ${joinList([
     sql`g.tile_id`,
     sql`g.geom`,

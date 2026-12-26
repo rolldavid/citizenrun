@@ -283,7 +283,7 @@ export const STATES = {
     ...SHARED,
     place: {
       title: 'Fixture Wren County',
-      countLabel: '5 offices a resident can vote for or run for',
+      countLabel: '5 offices cover some or all of this place',
     },
     offices: [],
     groups: [
@@ -319,7 +319,7 @@ export const STATES = {
     ...SHARED,
     place: {
       title: 'Fixture Wren County',
-      countLabel: '19 offices a resident can vote for or run for',
+      countLabel: '19 offices cover some or all of this place',
     },
     offices: [],
     groups: [
@@ -389,7 +389,7 @@ export const STATES = {
     ...SHARED,
     place: {
       title: 'Fixture Wren County',
-      countLabel: '0 offices a resident can vote for or run for',
+      countLabel: '0 offices cover some or all of this place',
     },
     offices: [],
     groups: [],

@@ -1,11 +1,14 @@
 import {
   SOURCE_URL_MAX,
+  candidacyTimeline,
   formatDate,
   parseSafeUrl,
+  termEndOf,
   termHasRun,
+  termRunOut,
   sentOrNull,
 } from '@citizenrun/shared';
-import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
@@ -24,10 +27,12 @@ import type { SourceLinkProps } from '@/ui/components/source-link';
 import { formatList } from '@/ui/present/list';
 import { presentFactMark, presentFieldProof } from '@/ui/present/present-field-proof';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
+import { besideName, presentNameLine, presentNameProof } from '@/ui/present/present-name-proof';
 import { presentPartyFacts, presentPartyProof } from '@/ui/present/present-party';
 import type { PartyTags } from '@/ui/present/present-party';
 import { presentPosition } from '@/ui/present/present-position';
 import { sourceLine } from '@/ui/present/present-sources';
+import type { ProofCtx } from '@/ui/present/proof-day';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
 import type { CandidacyTag } from './candidacy-status';
@@ -36,8 +41,11 @@ import { PERSON_TEST_IDS } from './person-test-ids';
 
 export { candidacyTagFor } from './candidacy-status';
 
-/** What a presenter of this page reads beside the view-model: the language and the day. */
-export type PresentCtx = { locale: string; now: Date };
+/**
+ * What a presenter of this page reads beside the view-model: the language, the time and, for
+ * whoever holds an office, its time zone.
+ */
+export type PresentCtx = ProofCtx;
 
 /**
  * The one line under a person's name, as a translated sentence whose office is a link: "Running for
@@ -91,6 +99,10 @@ export type PresentedCandidacy = {
   officeTitle: string;
   officeHref: string;
   electionLine: string;
+  /** The day of the filing, where no step of the timeline shows it; null otherwise. */
+  filedLine: string | null;
+  /** The way to the office's results, where they list this race's; null where they do not. */
+  results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
   source: { href: string; domain: string } | null;
 };
@@ -190,7 +202,7 @@ export function presentPersonPartyProof(
 }
 
 /** The office the header names, and whether the person runs for it. */
-export type PersonOffice = { office: CandidacyView['office']; running: boolean };
+export type PersonOffice = { office: PersonCandidacyView['office']; running: boolean };
 
 /**
  * The one office a person's header and its row beside the page name: the one they run for now, else
@@ -212,10 +224,16 @@ function tagOf(data: PersonReadyData, t: TFunction, now: Date): CandidacyTag | n
   if (race !== null) {
     return candidacyTagFor(race.status, t);
   }
-  if (data.seats.some((each) => each.seat.current && sentOrNull(each.seat.termEndedOn) === null)) {
+  const held = data.seats.filter((each) => each.seat.current);
+  const unmarked = held.filter((each) => sentOrNull(each.seat.termEndedOn) === null);
+  if (unmarked.some(({ seat }) => termRunOut(seat, sentOrNull(seat.timezone), now) === null)) {
     return { label: t('profile:person.inOffice'), variant: 'solid' };
   }
-  if (data.seats.some((each) => each.seat.current)) {
+  if (unmarked.length > 0) {
+    // The last day has passed: the seat's row says so, and nobody is said to be in office.
+    return null;
+  }
+  if (held.length > 0) {
     // Shown as the holder still, and no longer said to be in office (D-1111).
     return { label: t('profile:person.termEnded'), variant: 'outline' };
   }
@@ -315,27 +333,43 @@ export function presentPersonOrigin(data: PersonReadyData, t: TFunction): string
 /**
  * One candidacy of the filing timeline: its office, its election, the statuses it has reached in
  * the order they were reached, and where the list is published. Only what the list states is
- * drawn: no step is added and no date is worked out.
+ * drawn: no step is added, no date is worked out, and a status whose day no source states has none.
  */
 export function presentCandidacy(
-  candidacy: CandidacyView,
+  candidacy: PersonCandidacyView,
   t: TFunction,
   ctx: PresentCtx,
 ): PresentedCandidacy {
   const source =
     candidacy.sourceUrl === null ? null : parseSafeUrl(candidacy.sourceUrl, SOURCE_URL_MAX);
+  const officeHref = `/office/${candidacy.office.slug}`;
+  // Each date is the calendar date as the list writes it, with its weekday: no date is built.
+  const date = formatDate(candidacy.electionDate, ctx.locale, 'weekday');
+  const timeline = candidacyTimeline(candidacy);
   return {
     id: candidacy.id,
     officeTitle: candidacy.office.title,
-    officeHref: `/office/${candidacy.office.slug}`,
-    // Each date is the calendar date as the list writes it, with its weekday: no date is built.
-    electionLine: t('profile:timeline.election', {
-      date: formatDate(candidacy.electionDate, ctx.locale, 'weekday'),
-    }),
-    steps: candidacy.statusHistory.map((entry) => ({
-      status: entry.status,
-      label: timelineStatusLabel(entry.status, t),
-      date: t('common:date', { date: entry.on }),
+    officeHref,
+    electionLine: t('profile:timeline.election', { date }),
+    filedLine:
+      timeline.filed === null
+        ? null
+        : t('profile:timeline.filedOn', {
+            date: formatDate(timeline.filed, ctx.locale, 'medium'),
+          }),
+    results:
+      sentOrNull(candidacy.resultOnFile) === true
+        ? {
+            // The office's page, opened at its results (06b section 7.1).
+            href: `${officeHref}?section=results`,
+            text: t('profile:timeline.results'),
+            label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
+          }
+        : null,
+    steps: timeline.steps.map(({ status, day }) => ({
+      status,
+      label: timelineStatusLabel(status, t),
+      date: day === null ? null : t('common:date', { date: day }),
       reached: true,
     })),
     source: source === null ? null : { href: source.url, domain: source.domain },
@@ -367,20 +401,23 @@ function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | 
  * office's own calendar says the day the term ran to (D-1111). A seat that ended says the year it
  * ended, or the day where its government ended (D-1111); one whose term ended with no successor on
  * file says so, and after the days its holder is still shown, that the holder is not known. The row
- * opens the office. `facts` are the seat's depth facts, null where none came.
+ * opens the office. `facts` are the seat's depth facts, null where none came. With `datesAbove` the
+ * tiles over the row say when the term began and when it ends, so the row says the place instead.
  */
 export function presentSeat(
   item: PersonReadyData['seats'][number],
   facts: PersonDepth['seats'][number] | null,
   t: TFunction,
   ctx: PresentCtx,
+  datesAbove = false,
 ): PresentedSeat {
   const { seat } = item;
   const office = seat.office.title;
   const since = seat.since === null ? null : yearOf(seat.since);
-  const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
-  const over =
-    seat.termEnd !== null && termHasRun(seat.termEnd, sentOrNull(seat.timezone), ctx.now);
+  const termEnd = termEndOf(seat);
+  // A default with no source is not stated, but nobody is said to hold the seat past it.
+  const end = termEnd?.stated === true ? formatDate(termEnd.day, ctx.locale, 'medium') : null;
+  const over = termEnd !== null && termHasRun(termEnd.day, sentOrNull(seat.timezone), ctx.now);
   const endedOn = sentOrNull(seat.termEndedOn);
   const closedOn = sentOrNull(seat.governmentEndedOn);
   let subtitle: string;
@@ -397,6 +434,12 @@ export function presentSeat(
     line = over
       ? t('profile:seat.termTo', { office, since, end })
       : t('profile:seat.term', { office, since, end });
+  } else if (seat.current && end === null && over) {
+    subtitle = since === null ? t('office:holder.lastKnown') : t('office:holder.took', { since });
+    line =
+      since === null
+        ? t('profile:seat.termLastKnown', { office })
+        : t('profile:seat.termTook', { office, since });
   } else if (seat.current && since !== null) {
     subtitle = t('profile:person.since', { year: since });
     line = t('profile:seat.termSince', { office, since });
@@ -423,6 +466,10 @@ export function presentSeat(
         ? t('profile:seat.ran', { end: formatDate(endedOn, ctx.locale, 'medium') })
         : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
           dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
+  const dated = line !== null && datesAbove;
+  if (dated) {
+    subtitle = endedOn === null ? seat.office.jurisdictionName : subtitle;
+  }
   return {
     row: {
       // A seat names its office without the office's type, so the tile carries no glyph.
@@ -433,21 +480,78 @@ export function presentSeat(
       href: item.officeHref,
       testID: `${PERSON_TEST_IDS.seat}-${seat.office.slug}`,
     },
-    line,
-    note,
+    line: dated && endedOn === null ? null : line,
+    note: dated ? null : note,
   };
 }
 
-/** The source of the day a seat's term ended: its row under the seat, and the footing it opens. */
+/** The source line of a seat: its row under the seat, and the footing it opens. */
 export type SeatSource = Pick<SourceLinkProps, 'confidence' | 'text' | 'testID'> & {
   proof: FieldProofProps;
 };
 
+/** The zone the days of a seat are read in: its office's own. */
+function seatCtx(item: PersonReadyData['seats'][number], ctx: PresentCtx): PresentCtx {
+  return { ...ctx, zone: sentOrNull(item.seat.timezone) };
+}
+
 /**
- * The source of the day a term ended with no successor on file (D-1114), or of the day the seat's
- * government ended (D-1111); null for every other seat, and for a day with no stored source.
+ * Where the name of whoever holds a seat was read and when (D-1140). For a term that ended with no
+ * successor on file the footing has the source of its last day too (D-1114). Else the source of
+ * that day, or of the day the seat's government ended (D-1111); null for a seat with none of them.
  */
 export function presentSeatSource(
+  item: PersonReadyData['seats'][number],
+  facts: PersonDepth['seats'][number] | null,
+  t: TFunction,
+  pageCtx: PresentCtx,
+  bind: FieldProofBind,
+): SeatSource | null {
+  const ctx = seatCtx(item, pageCtx);
+  const ended = seatEndSource(item, facts, t, ctx, bind);
+  const name = facts?.name ?? null;
+  const text = name === null ? null : presentNameLine(name, t, ctx);
+  if (name === null || text === null) {
+    return ended;
+  }
+  const { office } = item.seat;
+  const proof = presentNameProof(t('profile:seat.holder'), office.title, name, t, ctx, bind);
+  const last = ended?.proof ?? null;
+  return {
+    // One quiet line: how sure the source is stands in the footing it opens. That sources differ is said.
+    confidence: null,
+    text: name.disputed
+      ? t('common:source.withNote', { note: t('common:proof.holderDisputed'), line: text })
+      : text,
+    testID: `${PERSON_TEST_IDS.seatSource}-${office.slug}`,
+    proof:
+      last === null
+        ? proof
+        : {
+            ...proof,
+            sources: [
+              ...proof.sources,
+              // The name's own words stand over it, so the last day keeps what is true of it alone.
+              ...besideName(
+                {
+                  ...last,
+                  sources: last.sources.map((source) => ({
+                    ...source,
+                    value:
+                      source.value ??
+                      t('common:ui.factRow.label', { label: last.label, value: last.value }),
+                  })),
+                },
+                t,
+              ).sources,
+            ],
+            disputed: proof.disputed ?? last.disputed,
+          },
+  };
+}
+
+/** The source of the day a term or its government ended; null where neither has one stored. */
+function seatEndSource(
   item: PersonReadyData['seats'][number],
   facts: PersonDepth['seats'][number] | null,
   t: TFunction,
@@ -483,13 +587,20 @@ export function presentSeatSource(
 /**
  * The office the header names as one row beside the page: with the day of the election for whoever
  * runs for it, and with its term for whoever holds it. `note` is the last day of a term that ended
- * with no successor on file (D-1114), else null. The row opens the office.
+ * with no successor on file (D-1114), else null. `held` is the seat's place where the person holds
+ * the office, else null. With `datesBeside` the dates of the term stand beside the row, so it says
+ * the office's place instead. The row opens the office.
  */
 export function presentPersonOfficeRow(
   data: PersonReadyData,
   t: TFunction,
   ctx: PresentCtx,
-): { row: ListRowProps & { subtitle: string }; note: string | null } | null {
+  datesBeside = false,
+): {
+  row: ListRowProps & { subtitle: string };
+  note: string | null;
+  held: number | null;
+} | null {
   const named = presentPersonOffice(data, ctx.now);
   if (named === null) {
     return null;
@@ -497,19 +608,22 @@ export function presentPersonOfficeRow(
   const { office } = named;
   const held = named.running ? -1 : data.seats.findIndex((each) => each.seat.current);
   const seat = data.seats[held];
-  const [newest] = data.person.candidacies;
+  // The race that names the office: `presentPersonOffice` takes the same one.
+  const race = currentRace(data.person, ctx.now) ?? data.person.candidacies[0];
   let subtitle: string;
   let note: string | null = null;
-  if (seat !== undefined) {
+  if (seat !== undefined && datesBeside) {
+    subtitle = office.jurisdictionName;
+  } else if (seat !== undefined) {
     const presented = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx);
     subtitle = presented.row.subtitle;
     note = sentOrNull(seat.seat.termEndedOn) === null ? null : presented.note;
   } else {
     subtitle =
-      newest === undefined
+      race === undefined
         ? office.jurisdictionName
         : t('profile:timeline.election', {
-            date: formatDate(newest.electionDate, ctx.locale, 'medium'),
+            date: formatDate(race.electionDate, ctx.locale, 'medium'),
           });
   }
   return {
@@ -522,6 +636,7 @@ export function presentPersonOfficeRow(
       testID: PERSON_TEST_IDS.officeRow,
     },
     note,
+    held: seat === undefined ? null : held,
   };
 }
 
@@ -588,11 +703,15 @@ export function presentPersonFacts(
 
   const held = data.seats.findIndex((each) => each.seat.current);
   const seat = held === -1 ? null : (depth.seats[held] ?? null);
-  if (seat !== null) {
-    const zone = data.seats[held]?.seat.timezone ?? null;
-    const ended = data.seats[held]?.seat.termEndedOn ?? null;
+  const sent = data.seats[held]?.seat;
+  if (seat !== null && sent !== undefined) {
+    const ended = sentOrNull(sent.termEndedOn);
+    const termEnd = termEndOf(sent);
+    const over =
+      ended !== null ||
+      (termEnd !== null && termHasRun(termEnd.day, sentOrNull(sent.timezone), ctx.now));
     if (seat.since.value !== null) {
-      const label = ended === null ? t('profile:facts.since') : t('profile:facts.took');
+      const label = over ? t('profile:facts.took') : t('profile:facts.since');
       const text = yearOf(seat.since.value);
       facts.push({
         id: 'since',
@@ -606,11 +725,11 @@ export function presentPersonFacts(
         testID: id('since'),
       });
     }
-    // The day the bundle says the term ended, else the day it was to end.
-    const endDay = ended ?? seat.termEndsOn.value;
+    // The day the bundle says the term ended, else the day it was to end, where it can be stated.
+    const endDay = ended ?? (termEnd?.stated === true ? termEnd.day : null);
     const endProof = ended === null ? seat.termEndsOn.proof : seat.termEndedOn.proof;
-    const over = ended !== null || (endDay !== null && termHasRun(endDay, zone, ctx.now));
-    const endLabel = over ? t('profile:facts.termRan') : t('profile:facts.termEnds');
+    const endLabel =
+      over && endDay !== null ? t('profile:facts.termRan') : t('profile:facts.termEnds');
     const endText =
       endDay === null
         ? null

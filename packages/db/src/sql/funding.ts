@@ -420,6 +420,37 @@ export async function moneyScopeRows(
   return new Map(rows.map((row) => [row.scope, row]));
 }
 
+/**
+ * The newest period of each given scope that a holder of, or a candidate for, an office filed for that
+ * office, by office id. One statement, by the people of the offices: the periods have no index by office.
+ */
+export async function officeLocalPeriods(
+  db: Db | Tx,
+  input: { officeIds: readonly string[]; scopes: readonly string[] },
+): Promise<Map<string, { scope: string; cycle: number }[]>> {
+  const out = new Map<string, { scope: string; cycle: number }[]>();
+  if (input.officeIds.length === 0 || input.scopes.length === 0) {
+    return out;
+  }
+  // index: officeholders_office, elections_contest_key, candidacies_election, money_person_cycles_person_key
+  const rows = await db.execute<{ office_id: string; scope: string; cycle: number }>(
+    sql`with o as (select unnest(${sql.param([...new Set(input.officeIds)])}::uuid[]) as id),
+             p as (select o.id, oh.person_id from o join officeholders oh on oh.office_id = o.id
+                   union
+                   select o.id, c.person_id from o join elections e on e.office_id = o.id
+                     join candidacies c on c.election_id = e.id)
+        select p.id as office_id, m.scope, max(m.cycle)::int as cycle
+        from p join money_person_cycles m on m.person_id = p.person_id and m.office_id = p.id
+        where m.scope = any(${sql.param([...input.scopes])}::text[])
+        group by p.id, m.scope`,
+    'objects',
+  );
+  for (const { office_id: id, scope, cycle } of rows) {
+    out.set(id, [...(out.get(id) ?? []), { scope, cycle }]);
+  }
+  return out;
+}
+
 /** The federal money scope, or null before a money bundle is loaded. */
 export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
   return moneyScopeRow(db, 'federal');
@@ -514,17 +545,24 @@ export async function stateReceiptsThroughLinks(
   }));
 }
 
-/** A period in which a link to one of the person's own campaign filers is held or withdrawn. */
+/** A period whose figures are not all shown: a filer link in dispute, or itemised gifts of too few people. */
 export type DisputedPeriodRow = {
   personId: string;
   scope: string;
   cycle: number;
+  /** True when a link to one of the person's own campaign filers is held or withdrawn. */
+  disputed: boolean;
   /** True when it is a link outside spending is found through: a candidate's or a state filer's. */
   outside: boolean;
+  /** True when one of the links is under a hold; false when each is only withdrawn or replaced. */
+  held: boolean;
+  /** The itemised gifts: made by fewer than five people, or by people the source gives no count of. */
+  givers: 'few' | 'not_counted' | null;
 };
 
 /**
- * The periods of the people in the scopes whose own campaign links are in dispute: a candidate, a
+ * The periods of the people in the scopes whose itemised gifts came from fewer than five people or
+ * from people nobody counted, and those whose own campaign links are in dispute: a candidate, a
  * campaign committee or a state filer link under a hold or an override in force. One statement
  * whatever the number of people, scopes and periods.
  */
@@ -535,10 +573,15 @@ export async function disputedMoneyPeriods(
   if (q.personIds.length === 0 || q.scopes.length === 0) {
     return [];
   }
-  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target
+  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target,
+  // money_category_breakdowns_person
   return db.execute<DisputedPeriodRow>(
-    sql`select l.person_id as "personId", l.scope, l.cycle,
-               bool_or(l.filer_kind <> 'fec_committee') as outside
+    sql`select l.person_id as "personId", l.scope, l.cycle, true as disputed,
+               bool_or(l.filer_kind <> 'fec_committee') as outside,
+               bool_or(exists (select 1 from record_holds h
+                               where h.status = 'active' and h.target_type = 'finance_link'
+                                 and h.target_key = l.source_key)) as held,
+               null::text as givers
         from finance_filer_links l
         where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
           and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
@@ -549,7 +592,15 @@ export async function disputedMoneyPeriods(
             or exists (select 1 from record_overrides o
                        where o.status = 'active' and o.target_type = 'finance_link'
                          and o.target_key = l.source_key))
-        group by l.person_id, l.scope, l.cycle`,
+        group by l.person_id, l.scope, l.cycle
+        union all
+        select b.person_id, b.scope, b.cycle, false, false, false,
+               case b.withheld when 'few_contributors' then 'few' else 'not_counted' end
+        from money_category_breakdowns b
+        where b.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
+          and b.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
+          and b.subject_kind = 'person' and b.givers = 'individuals'
+          and b.withheld is not null`,
     'objects',
   );
 }
@@ -985,6 +1036,8 @@ export type SpendingLineRead = {
   sourceUrl: string;
   /** The line's payments to individuals as one total; null when not stored or under the floor. */
   individualPayeesCents: number | null;
+  /** True when the line paid at least one individual and fewer than five. */
+  individualPayeesFew: boolean;
 };
 
 /**
@@ -1027,7 +1080,8 @@ export async function spendingLinesOf(
                l.second_source_cents::float8 as "secondSourceCents",
                l.totals_agreement as "totalsAgreement", l.through::text as through,
                l.source_url as "sourceUrl",
-               l.individual_payees_cents::float8 as "individualPayeesCents"
+               l.individual_payees_cents::float8 as "individualPayeesCents",
+               l.individual_payees_few as "individualPayeesFew"
         from f
         join money_spending_lines l on l.cycle = f.cycle and ${reach}
         order by l.cycle, 3, l.source_key`,

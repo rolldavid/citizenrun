@@ -83,6 +83,8 @@ const KNOWN_OFFICE: OfficeSummary = {
   payMinPeriod: null,
   payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
+  termPayCents: null,
+  effectiveHourlyCents: null,
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,

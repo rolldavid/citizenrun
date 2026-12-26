@@ -35,10 +35,13 @@ export const OFFICE_TEST_IDS = {
   issueList: 'office.toggle-issues',
   miniMap: 'office.mini-map',
   results: 'office.results',
+  resultPeople: 'office.result-people',
   lean: 'office.lean',
   leanPrimaryDecides: 'office.lean-primary-decides',
   holderEntrenched: 'office.holder-entrenched',
   holdersNotKnown: 'office.holders-not-known',
+  holderGaps: 'office.holder-gaps',
+  holderSources: 'office.holder-sources',
   seatsNotKnown: 'office.seats-not-known',
   /** Base of one id per winner who does not hold the office yet, from 1. */
   incoming: 'office.incoming',
@@ -76,12 +79,19 @@ export const OFFICE_TEST_IDS = {
   power: 'office.power',
   /** Base: one id per person who holds the office. */
   holder: 'office.holder',
+  holderLeaving: 'office.holder-leaving',
   /** The row of a person who filed; every such row has this id. */
   candidateRow: 'office.candidate-row',
   /** The `more` button of a filed candidate's row; every such row has this id. */
   candidateMenu: 'office.candidate-menu',
   /** The menu that button opens. */
   candidateMenuItems: 'office.candidate-menu-items',
+  /** Around the people of the last ballot, while its result is not known. */
+  lastBallot: 'office.last-ballot',
+  /** The row of a person of that ballot; every such row has this id. */
+  lastBallotRow: 'office.last-ballot-row',
+  lastBallotShowAll: 'office.last-ballot-show-all',
+  lastBallotSource: 'office.last-ballot-source',
   runningShowAll: 'office.running-show-all',
   /** Around the people who say they are running: their head, their rows and "Show all". */
   declaredRunners: 'office.declared-runners',

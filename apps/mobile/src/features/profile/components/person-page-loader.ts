@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { loadTrackRecordParts } from '@/features/track-record';
+
 import type * as PersonPageModule from './person-page';
 
 /** What the screen draws a loaded person with: the header, the offices held and the posts. */
@@ -17,13 +19,15 @@ let loaded: PersonPageParts | null = null;
 let loading: Promise<PersonPageParts> | null = null;
 
 /**
- * Loads what draws a loaded person, once. The screen asks for it as it mounts, beside the person's
- * own request, so the person's route carries its frame and its loading blocks on its first load
- * and none of the page's parts (D-1058). A try that fails is forgotten, so the next one asks again.
+ * Loads what draws a loaded person, once, with the words of the two figures over the tabs: both come
+ * in one drawing, so nothing under the figures moves. A page without those words is drawn all the
+ * same. The screen asks for it as it mounts, beside the person's own request, so the person's route
+ * carries its frame and its loading blocks on its first load and none of the page's parts (D-1058).
+ * A try that fails is forgotten, so the next one asks again.
  */
 export function loadPersonPage(): Promise<PersonPageParts> {
-  loading ??= import('./person-page')
-    .then((parts) => {
+  loading ??= Promise.all([import('./person-page'), loadTrackRecordParts().catch(() => null)])
+    .then(([parts]) => {
       loaded = parts;
       return parts;
     })

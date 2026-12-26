@@ -23,6 +23,7 @@ const PHONE: ContactPointView = {
   kind: 'phone',
   value: '(336) 555-2368',
   desk: 'main_office',
+  alsoElections: false,
   sourceUrl: 'https://www.wrentown.example/contact',
   checkedOn: '2026-12-20',
 };
@@ -37,6 +38,15 @@ describe('the contact block of an office', () => {
     expect(officeContactOf({}, NOW)).toBeNull();
     expect(officeContactOf({ contactPoints: null }, NOW)).toBeNull();
     expect(contactOf(officeReady)).toBeNull();
+  });
+
+  it('names the elections office too where the answer says so, and reads an older answer', () => {
+    expect(only({ alsoElections: true })?.alsoElections).toBe(true);
+    const older = Object.fromEntries(
+      Object.entries(PHONE).filter(([key]) => key !== 'alsoElections'),
+    ) as ContactPointView;
+    const contact = officeContactOf({ contactPoints: [older] }, NOW);
+    expect(contact?.groups[0]?.entries[0]?.alsoElections).toBe(false);
   });
 
   it('is there and empty where nothing is known', () => {
@@ -69,6 +79,7 @@ describe('the contact block of an office', () => {
               key: 'unit:phone:(336) 555-2368',
               owner: 'unit',
               desk: 'mainOffice',
+              alsoElections: false,
               mainLine: true,
               lines: ['(336) 555-2368'],
               target: { kind: 'phone' },

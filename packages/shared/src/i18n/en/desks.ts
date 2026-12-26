@@ -4,6 +4,8 @@
  * "Call". `other` is a desk this version does not know.
  */
 export const desks = {
+  /** A desk whose number, address or page is the elections office's too. */
+  withElections: '{{desk}} and elections office',
   name: {
     mainOffice: 'Main office',
     mailingAddress: 'Mailing address',

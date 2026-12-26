@@ -39,4 +39,5 @@ export interface FieldMeta {
    */
   conflict: FieldMetaConflictItem[] | null;
   derived?: FieldMetaDerived;
+  sourceWithheld?: true;
 }

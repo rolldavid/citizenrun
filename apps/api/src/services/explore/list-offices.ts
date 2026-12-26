@@ -216,6 +216,8 @@ export function officeListFiltersOf(
   query: OfficeListQuery,
   userId: string | null,
   options: OfficeListOptions,
+  /** The moment an open seat is judged at. */
+  now: Date,
 ): OfficeListFilters {
   return {
     issueIds: query.issue ?? null,
@@ -228,6 +230,7 @@ export function officeListFiltersOf(
     deadlineWithinDays: query.deadlineWithin ?? null,
     minImpact: query.minImpact ?? null,
     minEase: query.minEase ?? null,
+    openAt: query.openSeat === true ? now : null,
     q: query.q ?? null,
     excludeDistrictsOf: options.excludeViewerDistricts && options.home === null ? userId : null,
     excludeDistrictIds: options.excludeViewerDistricts ? (options.home?.districtIds ?? null) : null,
@@ -320,7 +323,7 @@ export async function listOfficeRows(
   }
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
-  const filters = officeListFiltersOf(query, userId, options);
+  const filters = officeListFiltersOf(query, userId, options, now);
   const personalId = await personalViewerId(db, userId);
   const listViewer =
     personalId !== null

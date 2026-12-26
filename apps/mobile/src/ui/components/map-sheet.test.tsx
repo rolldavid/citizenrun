@@ -1356,7 +1356,7 @@ describe('MapSheet', () => {
         draw(props, viewport);
       }
       const root = screen.getByTestId(testID);
-      expect(root.textContent).toContain('19 offices a resident can vote for or run for');
+      expect(root.textContent).toContain('19 offices cover some or all of this place');
       // The groups in the order given: the place's own level first.
       const heads = [...root.querySelectorAll('[data-testid$="-head"]')];
       expect(heads.map((head) => head.getAttribute('aria-label'))).toEqual([

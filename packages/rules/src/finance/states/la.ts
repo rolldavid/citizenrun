@@ -18,7 +18,8 @@ import type { FinanceAppliesTo, FinanceReportRule } from '../types.ts';
 const RS_1495_4 = 'https://legis.la.gov/legis/LawPrint.aspx?d=81461';
 
 // The section's history: "Acts 2025, No. 386, §4, eff. June 20, 2025; Acts 2025, No. 398, §§ 1,
-// 5, eff. June 20, 2025".
+// 5, eff. June 20, 2025". The day of the annual report changed with "Acts 2026, No. 773, §1, eff.
+// Jan. 1, 2027".
 const FROM = '2025-06-20';
 
 function cite(citation: string, quote: string): Citation {
@@ -182,9 +183,32 @@ export const FINANCE_RULES: readonly FinanceReportRule[] | null = [
     dueOffsetDays: null,
     periodEndOffsetDays: null,
     calendar: { month: 2, day: 15, years: 'every' },
-    citation: cite(
-      'R.S. 18:1495.4(E)',
-      'E. A report shall be filed for each candidate, as defined by R.S. 18:1483, of all information required in R.S. 18:1495.5 no later than February fifteenth of each year which shall be complete as of the preceding December thirty-first.',
-    ),
+    citation: {
+      ...cite(
+        'R.S. 18:1495.4(E)',
+        'E. A report shall be filed for each candidate, as defined by R.S. 18:1483, of all information required in R.S. 18:1495.5 no later than February fifteenth of each year which shall be complete as of the preceding December thirty-first.',
+      ),
+      validTo: '2026-12-31',
+    },
+  },
+  {
+    // Not owed by a candidate who filed another report after the preceding December 10, or who had
+    // no contributions, expenditures or loans in the year (R.S. 18:1495.4(E)(1) to (3)).
+    ...common,
+    id: 'la_annual_2027',
+    name: 'Annual report',
+    appliesTo: EVERY_OFFICE,
+    anchor: 'calendar',
+    electionKinds: [],
+    dueOffsetDays: null,
+    periodEndOffsetDays: null,
+    calendar: { month: 3, day: 15, years: 'every' },
+    citation: {
+      ...cite(
+        'R.S. 18:1495.4(E)',
+        'E. A report shall be filed for each candidate, as defined by R.S. 18:1483, of all information required in R.S. 18:1495.5 no later than March fifteenth of each year which shall be complete as of the preceding December thirty-first.',
+      ),
+      validFrom: '2027-01-01',
+    },
   },
 ];

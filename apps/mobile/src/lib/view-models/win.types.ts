@@ -123,7 +123,8 @@ export type ObligationView = {
   filedWith: FinanceReportView['filedWith'];
   agencyName: string | null;
   citation: string;
-  sourceUrl: string;
+  /** Null where the address is kept back: the statute is known all the same. */
+  sourceUrl: string | null;
   quote: string | null;
   /** The agency's calendar disagrees with the statute (D-944). */
   disputed: boolean;

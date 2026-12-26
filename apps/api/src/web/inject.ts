@@ -186,6 +186,11 @@ export function renderDataBlock(data: PublicPageData): string {
   return `<script type="application/json" id="os-page-data">${jsonForScript(data)}</script>`;
 }
 
+/** A page's structured data in its head: a data block like the one above, never executed. */
+export function renderStructuredData(value: object): string {
+  return `<script type="application/ld+json">${jsonForScript(value)}</script>`;
+}
+
 /** What one of the four public pages is filled from. */
 export type PublicPageParts = {
   meta: PublicPageMeta;
@@ -195,6 +200,8 @@ export type PublicPageParts = {
   /** The hero's largest image, preloaded with the hero; null without one. */
   preloadSrc: string | null;
   data: PublicPageData;
+  /** What the page says in schema.org's words, last in its head; null or left out for none. */
+  structuredData?: object | null;
   noindexHeader: boolean;
 };
 
@@ -207,10 +214,12 @@ export function publicPageResult(
   parts: PublicPageParts,
   summaryOn: boolean = PUBLIC_HERO_SUMMARY_ON,
 ): PublicPageResult {
-  const head = renderHeadTags(parts.meta, parts.appName, {
+  const tags = renderHeadTags(parts.meta, parts.appName, {
     preloadSrc: summaryOn ? parts.preloadSrc : null,
     heroCss: summaryOn,
   });
+  const structured = parts.structuredData ?? null;
+  const head = structured === null ? tags : `${tags}\n${renderStructuredData(structured)}`;
   const body = (summaryOn ? parts.hero : '') + renderDataBlock(parts.data);
   return {
     kind: 'page',

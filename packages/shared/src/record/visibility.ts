@@ -16,6 +16,11 @@ type PersonRecordCoverage =
 
 /** The switches, scope rules and money scopes a request reads once (the record context). */
 export type RecordContext = {
+  /**
+   * The moment of the request, which says which race of a candidate is the one they stand in now; a
+   * context built without it follows their newest candidacy.
+   */
+  now?: Date;
   /** `disclosuresOn` is `disclosures_on`; a context built without it reads it as off. */
   switches: {
     fundingOn: boolean;
@@ -101,6 +106,11 @@ export function fixedStateOf(officeTypeId: string): 'no_recorded_votes' | 'docum
   return Object.hasOwn(FIXED_STATE_BY_OFFICE_TYPE, officeTypeId)
     ? (FIXED_STATE_BY_OFFICE_TYPE[officeTypeId] ?? null)
     : null;
+}
+
+/** Whether an office is of a kind that casts no recorded votes, so that none of its holder is missing. */
+export function castsNoRecordedVotes(officeTypeId: string): boolean {
+  return fixedStateOf(officeTypeId) === 'no_recorded_votes';
 }
 
 /**

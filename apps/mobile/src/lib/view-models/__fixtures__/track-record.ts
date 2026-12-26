@@ -74,6 +74,7 @@ export const VOTES_NOW: TrackRecord['votes'] = {
       relation: 'current',
       years: { from: 2019, to: 2026 },
       votesCast: 3_812,
+      incomplete: false,
     },
   ],
 };
@@ -86,6 +87,7 @@ export const VOTES_EARLIER: TrackRecord['votes'] = {
       relation: 'prior_office',
       years: { from: 2015, to: 2018 },
       votesCast: 1_204,
+      incomplete: false,
     },
   ],
 };
@@ -101,7 +103,7 @@ export const TRACK_KNOWN: TrackRecord = { votes: VOTES_BOTH, funding: federalFun
 export const TRACK_STATE: TrackRecord = {
   votes: {
     status: 'known',
-    bodies: VOTES_EARLIER.bodies.map((body) => ({ ...body, votesCast: null })),
+    bodies: VOTES_EARLIER.bodies.map((body) => ({ ...body, votesCast: null, incomplete: true })),
   },
   funding: stateFunding({ scope: 'WA', cycle: CYCLE, from: '2025-02-03', to: '2026-09-28' }),
 };

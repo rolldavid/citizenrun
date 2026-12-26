@@ -139,6 +139,10 @@ const DEPTH_FUNDING_VALUES: Record<string, string[]> = {
   'money.sources_unclassified': ['shareBp'],
   'money.sources_method': [],
 };
+const JOINED_FUNDING_VALUES: Record<string, string[]> = {
+  'money.own_spending_joined': ['cents', 'count'],
+  'money.funded_amount': ['committee', 'amountCents', 'funder', 'cycle'],
+};
 // The ids of the gift figures, small-donor money, the outside totals and the reasons for no report.
 const GIFT_FUNDING_VALUES: Record<string, string[]> = {
   'money.gifts_donors': ['donorCount', 'giftCount', 'through'],
@@ -364,17 +368,19 @@ const EXPECTED_VALUES: Record<string, string[]> = {
   ...DEPTH_RECORD_VALUES,
   ...DEPTH_FUNDING_VALUES,
   ...GIFT_FUNDING_VALUES,
+  ...JOINED_FUNDING_VALUES,
 };
 
 const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'phrase', 'issues'];
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(139);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(139);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(141);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(141);
     expect(FUNDING_TEMPLATE_IDS.slice(73, 91)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
     expect(FUNDING_TEMPLATE_IDS.slice(91, 104)).toEqual(Object.keys(DEPTH_FUNDING_VALUES));
-    expect(FUNDING_TEMPLATE_IDS.slice(104)).toEqual(Object.keys(GIFT_FUNDING_VALUES));
+    expect(FUNDING_TEMPLATE_IDS.slice(104, 139)).toEqual(Object.keys(GIFT_FUNDING_VALUES));
+    expect(FUNDING_TEMPLATE_IDS.slice(139)).toEqual(Object.keys(JOINED_FUNDING_VALUES));
     for (const id of FUNDING_TEMPLATE_IDS) {
       expect(id.startsWith('money.'), id).toBe(true);
     }
@@ -409,7 +415,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(206);
+    expect(ids).toHaveLength(208);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);

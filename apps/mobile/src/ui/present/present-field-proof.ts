@@ -1,31 +1,19 @@
-import { assertNever, formatDate } from '@citizenrun/shared';
+import { assertNever } from '@citizenrun/shared';
 import type { FieldMeta, TFunction } from '@citizenrun/shared';
-import type { CardContext } from '@citizenrun/cards';
 
 import type { Cadence, DerivedFrom, Proof } from '@/lib/view-models/depth.types';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 
 import { sourceDomain } from './present-sources';
+import { dayOfCheck, proofDate, sheetDayWords } from './proof-day';
+import type { ProofCtx } from './proof-day';
 
 /** What a page binds a field proof to: how it closes, and how a mistake in it is reported. */
 export type FieldProofBind = Pick<FieldProofProps, 'onOpenSource' | 'onReport' | 'onClose'>;
 
 type ProofSource = FieldProofProps['sources'][number];
 type FactMark = NonNullable<FactTileProps['mark']>;
-
-/** The UTC day of an ISO instant. Throws RangeError when the instant does not parse. */
-function dayOf(instant: string): string {
-  if (Number.isNaN(Date.parse(instant))) {
-    throw new RangeError('Not an instant.');
-  }
-  return instant.slice(0, 10);
-}
-
-/** "Checked Nov 9, 2026": the day a source was read, always with its year. */
-function checkedOn(day: string, t: TFunction, ctx: CardContext): string {
-  return t('common:proof.checked', { date: formatDate(day, ctx.locale, 'medium') });
-}
 
 function confidenceWords(confidence: FieldMeta['confidence'], t: TFunction): string {
   switch (confidence) {
@@ -69,8 +57,8 @@ function derivedWords(from: DerivedFrom, t: TFunction): string {
       return from.year === null
         ? t('common:proof.derived.resultUndated')
         : t('common:proof.derived.result', { year: String(from.year) });
-    case 'term_length':
-      return t('common:proof.derived.termLength');
+    case 'term_count':
+      return t('common:proof.derived.termCount');
     case 'candidate_list':
       return from.year === null
         ? t('common:proof.derived.candidateListUndated')
@@ -87,8 +75,8 @@ function derivedMark(from: DerivedFrom, t: TFunction): string {
       return from.year === null
         ? t('common:mark.derived.resultUndated')
         : t('common:mark.derived.result', { year: String(from.year) });
-    case 'term_length':
-      return t('common:mark.derived.termLength');
+    case 'term_count':
+      return t('common:mark.derived.termCount');
     case 'candidate_list':
       return from.year === null
         ? t('common:mark.derived.candidateListUndated')
@@ -104,25 +92,42 @@ function isDisputed(proof: Proof): boolean {
 }
 
 /** The day a value is as of: the source's own date, else the day it was checked. */
-function asOfDay(proof: Proof): string | null {
-  return proof.asOf ?? (proof.meta === null ? null : dayOf(proof.meta.checkedAt));
+function asOfDay(proof: Proof, ctx: ProofCtx): string | null {
+  const { asOf, meta } = proof;
+  if (meta === null) {
+    return asOf === null ? null : dayOfCheck(asOf, ctx);
+  }
+  // The API sends the UTC day of the check where the source states none.
+  return asOf === null || asOf === meta.checkedAt.slice(0, 10)
+    ? dayOfCheck(meta.checkedAt, ctx)
+    : asOf;
+}
+
+/** The day a value past its target was last confirmed; null for any other. */
+export function staleDayOf(proof: Proof, ctx: ProofCtx): string | null {
+  return proof.stale ? asOfDay(proof, ctx) : null;
+}
+
+/** What stands where a source's host would: its address is kept back, or the value has no source. */
+export function noAddressWords(withheld: boolean, t: TFunction): string {
+  return withheld ? t('common:proof.withheld') : t('common:proof.noSource');
 }
 
 /** One source of the sheet. A link that is not https is read as no link, and named as none. */
 function sourceOf(
   sourceUrl: string | null,
   quote: string | null,
-  checkedAt: string,
+  checked: string,
   value: string | null,
+  withheld: boolean,
   t: TFunction,
-  ctx: CardContext,
 ): ProofSource {
   const host = sourceDomain(sourceUrl);
   return {
-    publisher: host ?? t('common:proof.noSource'),
+    publisher: host ?? noAddressWords(withheld, t),
     url: host === null ? null : sourceUrl,
     quote,
-    checked: checkedOn(dayOf(checkedAt), t, ctx),
+    checked,
     value,
   };
 }
@@ -130,8 +135,9 @@ function sourceOf(
 /**
  * C-FieldProofSheet's props for one value (D-943 item 5): the value's own source with its quote and
  * the day it was checked, then every source that says something else with what it says; the
- * confidence in words, how often the source is checked, how the value was worked out, and how old
- * it is where it is past its target (D-945). Nothing is settled here: where sources differ, each is
+ * confidence in words, how often the source is checked, and how the value was worked out. A value
+ * past its target says so once, with the day of its own source (D-945, D-1140); `stale` is that
+ * sentence only where the value has no source to stand under. Nothing is settled here: where sources differ, each is
  * named with its own value (D-944). `claimText` words a disagreeing source's value where it is
  * stored as a key; without it the value is printed as sent.
  */
@@ -140,31 +146,42 @@ export function presentFieldProof(
   value: string,
   proof: Proof,
   t: TFunction,
-  ctx: CardContext,
+  ctx: ProofCtx,
   bind: FieldProofBind,
   claimText: (value: string | null) => string = (sent) => sent ?? t('common:notKnownYet'),
 ): FieldProofProps {
   const { meta } = proof;
   const disputed = isDisputed(proof);
+  const staleDay = staleDayOf(proof, ctx);
+  const late = staleDay === null ? null : sheetDayWords([staleDay], true, t, ctx);
   const sources: ProofSource[] = [];
   if (meta !== null) {
+    const checked = late ?? sheetDayWords([meta.checkedAt], false, t, ctx);
     sources.push(
-      sourceOf(meta.sourceUrl, meta.quote, meta.checkedAt, disputed ? value : null, t, ctx),
+      sourceOf(
+        meta.sourceUrl,
+        meta.quote,
+        checked,
+        disputed ? value : null,
+        meta.sourceWithheld === true,
+        t,
+      ),
     );
   }
   for (const claim of proof.conflict ?? []) {
-    sources.push(sourceOf(claim.sourceUrl, null, claim.checkedAt, claimText(claim.value), t, ctx));
+    const checked = sheetDayWords([claim.checkedAt], false, t, ctx);
+    sources.push(
+      sourceOf(
+        claim.sourceUrl,
+        null,
+        checked,
+        claimText(claim.value),
+        claim.sourceWithheld === true,
+        t,
+      ),
+    );
   }
   const cadence = proof.cadence === null ? null : cadenceWords(proof.cadence, t);
-  const staleDay = proof.stale ? asOfDay(proof) : null;
-  let stale: string | null = null;
-  if (staleDay !== null) {
-    const date = formatDate(staleDay, ctx.locale, 'medium');
-    stale =
-      cadence === null
-        ? t('common:proof.staleNoCadence', { date })
-        : t('common:proof.stale', { date, cadence });
-  }
   return {
     label,
     value,
@@ -175,7 +192,7 @@ export function presentFieldProof(
     derived: proof.derivedFrom === null ? null : derivedWords(proof.derivedFrom, t),
     ruleCitation: meta?.ruleCitation ?? null,
     disputed: disputed && sources.length >= 2 ? t('common:proof.disputed') : null,
-    stale,
+    stale: meta === null ? late : null,
     ...bind,
   };
 }
@@ -185,25 +202,18 @@ export function presentFieldProof(
  * (D-945): a dispute first, then age, then the derivation. A stale date carries its year when it is
  * not this year. Null for a value that is none of them, and for a value with no proof.
  */
-export function presentFactMark(
-  proof: Proof | null,
-  t: TFunction,
-  ctx: CardContext,
-): FactMark | null {
+export function presentFactMark(proof: Proof | null, t: TFunction, ctx: ProofCtx): FactMark | null {
   if (proof === null) {
     return null;
   }
   if (isDisputed(proof)) {
     return { kind: 'disputed', text: t('common:mark.disputed') };
   }
-  const staleDay = proof.stale ? asOfDay(proof) : null;
+  const staleDay = staleDayOf(proof, ctx);
   if (staleDay !== null) {
-    const sameYear = Number(staleDay.slice(0, 4)) === ctx.now.getUTCFullYear();
     return {
       kind: 'stale',
-      text: t('common:mark.stale', {
-        date: formatDate(staleDay, ctx.locale, sameYear ? 'short' : 'medium'),
-      }),
+      text: t('common:mark.stale', { date: proofDate(staleDay, ctx) }),
     };
   }
   if (proof.derivedFrom !== null) {

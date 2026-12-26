@@ -205,12 +205,14 @@ function idsOf(screen: string, fixture: string): string[] {
   } finally {
     quiet.mockRestore();
   }
+  const ids = drawnIds();
+  // A person's page may open on a section; under the posts no part of one is drawn.
+  const posts = page.queryByTestId('person.tab-posts');
+  if (posts !== null) fireEvent.click(posts);
   const first = drawnIds();
-  const ids = [...first];
   for (const id of SECTION_TABS) {
     const tab = page.queryByTestId(id);
     if (tab !== null) {
-      // Nothing of a section is drawn until its tab is opened.
       expect(
         first.filter((drawnId) => RECORD_ID.test(drawnId)),
         `${screen} ${fixture}`,

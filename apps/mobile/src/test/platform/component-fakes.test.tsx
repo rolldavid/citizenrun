@@ -197,8 +197,8 @@ describe('the component fakes', () => {
       { op: 'queryRenderedFeatures', at: 'center', layerIds: ['fixture-fill'], radius: null },
     ]);
 
-    mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
-    expect(statuses).toEqual([{ kind: 'ready', styleErrors: 0 }]);
+    mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
+    expect(statuses).toEqual([{ kind: 'ready', styleErrors: 0, missing: 0 }]);
   });
 
   it('the video fake records mount, update and unmount', () => {
@@ -362,7 +362,7 @@ describe('the component fakes', () => {
     );
     mapFake.emitStatus({ kind: 'loading' });
     resetPlatformFakes();
-    mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+    mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
     expect(statuses).toEqual([{ kind: 'loading' }]);
     expect(headFake.themeColor()).toBeNull();
     expect(headFake.title()).toBeNull();
