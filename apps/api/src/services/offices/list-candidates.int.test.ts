@@ -143,6 +143,7 @@ describe('track records of the people an office lists', () => {
             relation: 'prior_office',
             years: { from: 2019, to: 2024 },
             votesCast: 2,
+            incomplete: false,
           },
         ],
       },
@@ -167,14 +168,26 @@ describe('track records of the people an office lists', () => {
       (item) => item.person.id === former.id,
     );
     expect(incomplete?.trackRecord.votes.bodies.map((body) => body.votesCast)).toEqual([null]);
+    expect(incomplete?.trackRecord.votes.bodies[0]?.incomplete).toBe(false);
+    // With some of the votes on file the body says that they are not all.
+    await db.execute(
+      sql`update record_body_members set roll_calls_linked = 1, votes_cast = 1
+          where person_id = ${former.id}::uuid`,
+    );
+    const partly = (await page(m.officeId, 20)).items.find((item) => item.person.id === former.id);
+    expect(partly?.trackRecord.votes.bodies[0]).toMatchObject({
+      votesCast: null,
+      incomplete: true,
+    });
     // The earlier body's own scope decides it.
     await setRecordScopeRule(db, 'ZZ', { lists: 'off', directions: 'off' });
     await turnRecordSwitches(db, testApp.deps.clock, { records: true });
     const hidden = (await page(m.officeId, 20)).items.find((item) => item.person.id === former.id);
-    expect(hidden?.trackRecord).toEqual(NOT_KNOWN);
+    // Votes on file that are not shown are never said to be not known.
+    expect(hidden?.trackRecord).toEqual(OFF);
   });
 
-  it('a roster-only holder reads not known, as their Record is not found', async () => {
+  it('nothing is said of the votes of a roster-only holder, as their Record is not found', async () => {
     const { m } = await race();
     await turnRecordSwitches(db, testApp.deps.clock, {
       records: true,
@@ -186,7 +199,7 @@ describe('track records of the people an office lists', () => {
     await db.execute(sql`update people set roster_only = true where id = ${m.member.id}::uuid`);
     const roster = await holder();
     expect(roster?.person.rosterOnly).toBe(true);
-    expect(roster?.trackRecord).toEqual(NOT_KNOWN);
+    expect(roster?.trackRecord).toEqual(OFF);
     expect(roster?.recordPointer).toBeNull();
     expect(roster?.positions).toBeNull();
     expect((await testApp.request.get(`/v1/people/${m.member.id}/record`)).status).toBe(404);

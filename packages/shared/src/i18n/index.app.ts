@@ -29,7 +29,8 @@ import type * as RecordCatalogs from './record-catalogs.ts';
 // record, funding and method ones, which only the money screens, the office page's funding lines and
 // the About screen's two rows read: those three load on demand through loadRecordCatalogs(), so no
 // route that draws none of them carries them (D-448). The full root (index.ts) holds all of them
-// from the start, for the API, the worker and the tests.
+// from the start, for the API, the worker and the tests, and joins the words only the server writes
+// (`en/server/`: emails, pushes, alerts and its own pages), which the app never holds.
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';
@@ -87,22 +88,30 @@ export function createI18n(options?: I18nOptions): i18n {
   return instance;
 }
 
-/** Loads the record, funding and method catalogs once, and adds them to every instance made so far. */
+/**
+ * Loads the record, funding and method catalogs once, and adds them to every instance made so far.
+ * A try that fails is forgotten, so the next one asks again.
+ */
 export function loadRecordCatalogs(): Promise<void> {
-  loading ??= import('./record-catalogs.ts').then((loaded) => {
-    const catalogs: Records = {
-      record: loaded.record,
-      funding: loaded.funding,
-      method: loaded.method,
-    };
-    records = catalogs;
-    for (const instance of waiting) {
-      for (const [namespace, catalog] of Object.entries(catalogs)) {
-        instance.addResourceBundle('en', namespace, catalog, true, true);
+  loading ??= import('./record-catalogs.ts')
+    .then((loaded) => {
+      const catalogs: Records = {
+        record: loaded.record,
+        funding: loaded.funding,
+        method: loaded.method,
+      };
+      records = catalogs;
+      for (const instance of waiting) {
+        for (const [namespace, catalog] of Object.entries(catalogs)) {
+          instance.addResourceBundle('en', namespace, catalog, true, true);
+        }
       }
-    }
-    waiting.clear();
-  });
+      waiting.clear();
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
   return loading;
 }
 

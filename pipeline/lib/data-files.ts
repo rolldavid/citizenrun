@@ -2391,6 +2391,71 @@ export async function loadWholeUnitDistricts(
   return deepFreeze(rows);
 }
 
+// --- data/winner-holds.yaml ---
+
+export const WINNER_HOLDS_FILE = 'winner-holds.yaml';
+
+export const WinnerHoldReasonSchema = z.enum([
+  'resigned',
+  'declined',
+  'ineligible',
+  'voided',
+  'disqualified',
+]);
+export type WinnerHoldReason = z.infer<typeof WinnerHoldReasonSchema>;
+
+export const WinnerHoldEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    office_slug: SlugSchema.optional(),
+    office_type_id: RefIdSchema.optional(),
+    district_key: SourceKeySchema.optional(),
+    winner_name: text(200),
+    election_date: CalendarDateSchema,
+    reason: WinnerHoldReasonSchema,
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    verified_on: CalendarDateSchema,
+    next_look: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .refine(
+    (entry) => entry.office_slug !== undefined || entry.district_key !== undefined,
+    'set at least one of office_slug or district_key',
+  );
+export type WinnerHoldEntry = z.infer<typeof WinnerHoldEntrySchema>;
+
+export const WinnerHoldsFileSchema = z
+  .array(WinnerHoldEntrySchema)
+  .max(1000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate winner hold id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type WinnerHoldsFile = z.infer<typeof WinnerHoldsFileSchema>;
+
+/** Loads `<dir>/winner-holds.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadWinnerHolds(
+  dir: string = dataDir(),
+): Promise<readonly WinnerHoldEntry[]> {
+  const path = join(dir, WINNER_HOLDS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, WinnerHoldsFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2435,6 +2500,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     bundleWithholds: loadBundleWithholds,
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
+    winnerHolds: loadWinnerHolds,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

@@ -16,12 +16,21 @@ type PersonRecordCoverage =
 
 /** The switches, scope rules and money scopes a request reads once (the record context). */
 export type RecordContext = {
-  /** `disclosuresOn` is `disclosures_on`; a context built without it reads it as off. */
+  /**
+   * The moment of the request, which says which race of a candidate is the one they stand in now; a
+   * context built without it follows their newest candidacy.
+   */
+  now?: Date;
+  /**
+   * `disclosuresOn` is `disclosures_on`, `lobbyingOn` is `lobbying_on`; a context built without one
+   * reads it as off.
+   */
   switches: {
     fundingOn: boolean;
     recordsOn: boolean;
     topicLinesOn: boolean;
     disclosuresOn?: boolean;
+    lobbyingOn?: boolean;
   };
   /** Keyed by record scope: `US` and state codes. */
   scopeRules: ReadonlyMap<string, { lists: 'on' | 'off'; directions: 'on' | 'off' }>;
@@ -82,6 +91,14 @@ export function fundingShown(ctx: RecordContext, moneyScope: string): boolean {
   return scope !== undefined && scope.loadedCycles.length > 0;
 }
 
+/**
+ * The state lobbying rows: their own switch, for every state alike, whatever campaign money the
+ * state has loaded. They stand in the Funding section, so `funding_on` off hides them too.
+ */
+export function lobbyingShown(ctx: RecordContext): boolean {
+  return ctx.switches.fundingOn && ctx.switches.lobbyingOn === true;
+}
+
 /** Topic lines: both switches, the money scope's topic lines live, and the Record section shown. */
 export function topicLinesShown(
   ctx: RecordContext,
@@ -101,6 +118,11 @@ export function fixedStateOf(officeTypeId: string): 'no_recorded_votes' | 'docum
   return Object.hasOwn(FIXED_STATE_BY_OFFICE_TYPE, officeTypeId)
     ? (FIXED_STATE_BY_OFFICE_TYPE[officeTypeId] ?? null)
     : null;
+}
+
+/** Whether an office is of a kind that casts no recorded votes, so that none of its holder is missing. */
+export function castsNoRecordedVotes(officeTypeId: string): boolean {
+  return fixedStateOf(officeTypeId) === 'no_recorded_votes';
 }
 
 /**

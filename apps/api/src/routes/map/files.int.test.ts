@@ -206,6 +206,22 @@ describe('GET /map/:file', () => {
       expect(Buffer.from(bytes).equals(readFileSync(join(dir, file))), file).toBe(true);
     }
     expect(SPRITE_HASH).toMatch(/^[0-9a-f]{12}$/);
+    // A style of the release before names its own sprite, which any instance answers during a deploy.
+    const earlier = join(dir, 'previous');
+    const hash = readFileSync(join(earlier, 'sprite.inputs.sha256'), 'utf8').slice(0, 12);
+    expect(hash).not.toBe(SPRITE_HASH);
+    for (const [suffix, file] of [
+      ['.json', 'sprite.json'],
+      ['.png', 'sprite.png'],
+      ['@2x.json', 'sprite@2x.json'],
+      ['@2x.png', 'sprite@2x.png'],
+    ] as const) {
+      const response = await get(`/map/sprite-${hash}${suffix}`);
+      expect(response.status, `the one before: ${file}`).toBe(200);
+      expect(response.headers.get('cache-control'), file).toBe(SPRITE_CACHE_CONTROL);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      expect(Buffer.from(bytes).equals(readFileSync(join(earlier, file))), file).toBe(true);
+    }
     const stale = SPRITE_HASH === '000000000000' ? '111111111111' : '000000000000';
     await expectNotFoundEnvelope(await get(`/map/sprite-${stale}.json`), 'stale hash');
     await expectNotFoundEnvelope(await get(`/map/sprite-${stale}@2x.png`), 'stale hash 2x');

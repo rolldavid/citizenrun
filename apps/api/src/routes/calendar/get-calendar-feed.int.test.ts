@@ -3,6 +3,7 @@ import {
   insertDeclaration,
   insertElection,
   insertFilingTrack,
+  insertFollow,
   insertJurisdiction,
   insertOffice,
   insertUser,
@@ -240,6 +241,41 @@ describe('GET /v1/calendar/:token.ics', () => {
         'DTSTART;VALUE=DATE:20991103',
       ]);
     });
+  });
+
+  it('the election days of followed offices, for a reader with no declaration too', async () => {
+    const { db } = testApp.deps;
+    const { userId, auth } = await user();
+    const other = await user();
+    const office = await insertOffice(db, { partisan: false });
+    await insertElection(
+      db,
+      {
+        officeId: office.id,
+        kind: 'general',
+        party: null,
+        electionDate: ELECTION_DATE,
+        fieldMeta: {
+          election_date: {
+            source_url: 'https://example.test/fixture-day',
+            quote: null,
+            confidence: 'medium',
+            checked_at: '2027-01-02T00:00:00.000Z',
+          },
+        },
+      },
+      { now: NOW },
+    );
+    const target = { targetType: 'office' as const, targetId: office.id };
+    await insertFollow(db, { followerId: userId, ...target }, { now: NOW });
+    const mine = unfold(await (await feed(await createFeed(auth))).text());
+    expect(mine).toContain(uidOf(office.id, 'election'));
+    expect(mine).not.toContain(userId);
+    const theirs = unfold(await (await feed(await createFeed(other.auth))).text());
+    expect(theirs).not.toContain(office.id);
+    // Two readers of one office get the same entry: nothing in it tells who follows.
+    await insertFollow(db, { followerId: other.userId, ...target }, { now: NOW });
+    expect(unfold(await (await feed(await createFeed(other.auth))).text())).toBe(mine);
   });
 
   it('no ballot line in the feed', async () => {

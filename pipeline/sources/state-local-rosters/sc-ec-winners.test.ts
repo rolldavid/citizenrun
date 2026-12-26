@@ -319,7 +319,7 @@ describe('sc-ec-winners', () => {
         const bodyStr = Buffer.from(request.body as Uint8Array).toString('utf8');
         if (bodyStr.includes('ElectionId=22596')) {
           if (fail2026Kind === 'http') {
-            return { kind: 'http_error', status: 503, finalUrl: request.url };
+            return { kind: 'error', status: 503, reason: 'http_status' };
           }
           if (fail2026Kind === 'refused') {
             return { kind: 'challenge', status: 403 };

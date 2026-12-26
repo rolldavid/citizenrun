@@ -6,10 +6,11 @@ import { Button } from '@/ui/components/button';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
 import { FactRow } from '@/ui/components/fact-row';
 import { GroupCard } from '@/ui/components/group-card';
+import { Link } from '@/ui/components/link';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { FactGrid, SOURCES, UNDER } from './office-facts';
 import { UnknownLine } from './office-missing';
@@ -26,9 +27,13 @@ const AFTER: ViewStyle = { marginTop: space.x6 };
 // The caption of a report whose sources differ, under its row.
 const MARK: ViewStyle = { paddingBottom: space.x2 };
 
+// One quiet line under the tiles, the whole row its target.
+const VOTE_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const VOTE_LINE = { role: 'label' } as const;
+
 /**
  * Block 12, "Filing": the deadline with its date, its confidence, its source and the caution,
- * said once; then what filing asks as tiles; then the next step onto the ballot and the way to
+ * said once; then what filing asks as tiles, and the state's own page on where to vote; then the next step onto the ballot and the way to
  * every step, where the steps are sent; then the reports a candidate files after filing, each with
  * the day it is due and its source (D-945). A party seat filled at a caucus or a meeting has the
  * sentence that says so in the deadline's place.
@@ -74,6 +79,17 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         <View style={deadline === null && partySeat === null ? null : UNDER}>
           <FactGrid rows={filing.rows} />
         </View>
+      )}
+      {filing.whereToVote === null ? null : (
+        <Link
+          href={filing.whereToVote.href}
+          external={true}
+          line={VOTE_LINE}
+          row={VOTE_ROW}
+          testID={OFFICE_TEST_IDS.whereToVote}
+        >
+          {filing.whereToVote.label}
+        </Link>
       )}
       <UnknownLine data={data} t={t} section="filing" />
       {filing.sources.length === 0 ? null : (

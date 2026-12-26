@@ -33,7 +33,7 @@ import {
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
-  initialLevel,
+  levelIsOnMap,
   isZipText,
   listsOfficesOnly,
   officeCellsOf,
@@ -44,6 +44,7 @@ import {
   personSubjectOf,
   settledFilters,
   sheetPlaceOf,
+  staysSelected,
   sortsFor,
   toExploreCell,
   usersOf,
@@ -113,7 +114,12 @@ function candidacy(n: number, who: PersonSummary, summary: OfficeSummary): Candi
     partyLabel: NO_PARTY,
     status: 'filed',
     statusHistory: [
-      { status: 'filed', on: '2027-03-02', sourceUrl: 'https://example.test/filings' },
+      {
+        status: 'filed',
+        on: '2027-03-02',
+        dayKnown: true,
+        sourceUrl: 'https://example.test/filings',
+      },
     ],
     filedOn: '2027-03-02',
     sourceUrl: 'https://example.test/filings',
@@ -158,7 +164,7 @@ const PLACE: Extract<MapSelection, { kind: 'place' }> = {
   officeCount: 7,
   matchCount: 3,
   officeSlug: null,
-  topType: 'city-council',
+  glyphType: 'city-council',
   level: 'local',
   sizeBucket: 'medium',
 };
@@ -211,6 +217,14 @@ describe('officeListParams', () => {
     expect(
       officeListParams({ ...D, minPayCents: 4000000, fitsDayJob: true }, null, [], 20),
     ).toEqual({ sort: 'opportunity', minPay: 4000000, fitsDayJob: 'true', limit: 20 });
+    expect(officeListParams({ ...D, openSeat: true }, null, [], 20)).toEqual({
+      sort: 'opportunity',
+      openSeat: 'true',
+      limit: 20,
+    });
+    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('openSeat');
+    expect(officeListParams({ ...D, voteWithin: 90 }, null, [], 20).voteWithin).toBe(90);
+    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('voteWithin');
     expect(officeListParams({ ...D, fitsDayJob: false }, null, [], 20)).not.toHaveProperty(
       'fitsDayJob',
     );
@@ -467,10 +481,72 @@ describe('pagedStatusOf', () => {
   });
 });
 
-describe('initialLevel', () => {
-  it('opens on the local level with a home area', () => {
-    expect(initialLevel([-80.1, 35.4, -79.9, 35.6])).toBe('local');
-    expect(initialLevel(null)).toBe('federal');
+describe('levelIsOnMap', () => {
+  const on = {
+    mode: 'map',
+    search: { active: false },
+    map: { status: 'ready', props: {} },
+  } as const;
+
+  it('the buttons are the one control of the level wherever their map is in view', () => {
+    // A phone shows the grid or the map; a tablet has the map over the grid; a desktop beside it.
+    expect(levelIsOnMap(on, 'compact')).toBe(true);
+    expect(levelIsOnMap({ ...on, mode: 'grid' }, 'compact')).toBe(false);
+    expect(levelIsOnMap({ ...on, mode: 'grid' }, 'medium')).toBe(true);
+    expect(levelIsOnMap({ ...on, mode: 'grid' }, 'expanded')).toBe(true);
+  });
+
+  it('search covers the map of a phone and a tablet, and no map has no buttons', () => {
+    const searching = { ...on, search: { active: true } };
+    expect(levelIsOnMap(searching, 'compact')).toBe(false);
+    expect(levelIsOnMap(searching, 'medium')).toBe(false);
+    expect(levelIsOnMap(searching, 'expanded')).toBe(true);
+    expect(levelIsOnMap({ ...on, map: { status: 'unsupported', props: {} } }, 'expanded')).toBe(
+      false,
+    );
+    for (const status of ['loading', 'error'] as const) {
+      // Its resources have not come: no map is drawn.
+      expect(levelIsOnMap({ ...on, map: { status, props: null } }, 'expanded'), status).toBe(false);
+    }
+  });
+
+  it('a map that is still loading, or that failed, has its buttons', () => {
+    for (const status of ['loading', 'error'] as const) {
+      expect(levelIsOnMap({ ...on, map: { status, props: {} } }, 'expanded'), status).toBe(true);
+    }
+  });
+});
+
+describe('staysSelected', () => {
+  const county: MapSelection = {
+    kind: 'district',
+    districtId: 'd_fixture_county',
+    tileId: 9,
+    level: 'county',
+    districtKind: 'county',
+    name: 'Fixture County',
+    officeCount: 5,
+    outline: null,
+  };
+
+  it('a place with offices of every level stays with any level', () => {
+    for (const level of [null, 'federal', 'state', 'county', 'local', 'special'] as const) {
+      expect(staysSelected(county, level), String(level)).toBe(true);
+    }
+  });
+
+  it('a district of one level stays with All and with its own level', () => {
+    const court: MapSelection = { ...county, districtKind: 'court' };
+    expect(staysSelected(court, null)).toBe(true);
+    expect(staysSelected(court, 'county')).toBe(true);
+    expect(staysSelected(court, 'local')).toBe(false);
+    expect(staysSelected({ ...court, districtKind: null }, 'local')).toBe(false);
+  });
+
+  it('a pin goes with every change of the level, since it may leave the map', () => {
+    expect(staysSelected(PLACE, 'local')).toBe(false);
+    expect(staysSelected(PLACE, null)).toBe(false);
+    expect(staysSelected(null, null)).toBe(false);
   });
 });
 
@@ -639,13 +715,33 @@ describe('the fixture offices', () => {
 });
 
 describe('the orders', () => {
-  it('a visitor, who has no issues, is not offered the impact on them', () => {
-    expect(sortsFor(false)).toEqual(['opportunity', 'ease', 'impact', 'pay', 'deadline']);
-    expect(sortsFor(true)).toEqual(['opportunity', 'ease', 'pay', 'deadline']);
+  it('a person with no issues, as a visitor is, is offered no order by them', () => {
+    const offered = (viewer: Partial<Parameters<typeof sortsFor>[0]>) =>
+      sortsFor({ hasIssues: true, chosen: 'opportunity', ...viewer });
+    expect(offered({})).toEqual([
+      { id: 'match', sorts: ['opportunity', 'overall', 'ease', 'impact'] },
+      { id: 'pay', sorts: ['pay', 'pay_term', 'pay_hourly'] },
+      { id: 'dates', sorts: ['deadline'] },
+    ]);
+    const matchOf = (viewer: Partial<Parameters<typeof sortsFor>[0]>) => offered(viewer)[0]?.sorts;
+    // Without issues of their own there is neither number for a tile to show.
+    expect(matchOf({ hasIssues: false })).toEqual(['opportunity', 'ease']);
+    // The order in force is listed, so the menu never opens with nothing chosen.
+    expect(matchOf({ hasIssues: false, chosen: 'overall' })).toContain('overall');
+    expect(matchOf({ hasIssues: false, chosen: 'impact' })).toContain('impact');
   });
 
   it('an order leaves the mixed grid for the office list, in that order', () => {
-    for (const sort of ['ease', 'impact', 'pay', 'deadline'] as const) {
+    const sorts = [
+      'ease',
+      'overall',
+      'impact',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ] as const;
+    for (const sort of sorts) {
       const filters = { ...D, sort };
       expect(listsOfficesOnly(filters)).toBe(true);
       expect(gridSourceOf(filters)).toBe('offices');
@@ -723,9 +819,24 @@ describe("a visitor's Explore", () => {
   });
 
   it('an order by the issues of a person who has none is the default one', () => {
-    const personal = { ...DEFAULT_EXPLORE_FILTERS, sort: 'impact' } as const;
-    expect(filtersForVisitor(personal, true).sort).toBe('opportunity');
-    expect(filtersForVisitor(personal, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
+    for (const sort of ['impact', 'overall'] as const) {
+      const personal = { ...DEFAULT_EXPLORE_FILTERS, sort };
+      expect(filtersForVisitor(personal, true).sort).toBe('opportunity');
+      expect(filtersForVisitor(personal, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
+    }
+    // What an office pays is no one's own.
+    const paid = { ...DEFAULT_EXPLORE_FILTERS, sort: 'pay_hourly' } as const;
+    expect(filtersForVisitor(paid, true)).toEqual(paid);
+  });
+
+  it('seats known to be open are a filter: counted, and a grid of offices alone', () => {
+    const open = { ...DEFAULT_EXPLORE_FILTERS, openSeat: true };
+    expect(activeFilterCount(open)).toBe(1);
+    expect(listsOfficesOnly(open)).toBe(true);
+    expect(gridSourceOf(open)).toBe('offices');
+    const votes = { ...open, voteWithin: 180 } as const;
+    expect(activeFilterCount(votes)).toBe(2);
+    expect(gridSourceOf({ ...votes, openSeat: false })).toBe('offices');
   });
 
   it('a person is named to the sign-up prompt with their photo, or none', () => {

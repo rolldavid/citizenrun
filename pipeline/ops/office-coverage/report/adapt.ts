@@ -1,7 +1,13 @@
 // Bundle rows as the catalog's evaluators read them: the office, election, track, form, report,
 // holder and candidacy values in their projection shape, each proof through the shared field-meta
 // mapper at the report's as-of instant. Pure. Headline fields the evaluators do not read stay null.
-import { fieldFamily, fieldMetaEntries, subjectFilingKey, toFieldMeta } from '@citizenrun/shared';
+import {
+  fieldFamily,
+  fieldMetaEntries,
+  nameProofOf,
+  subjectFilingKey,
+  toFieldMeta,
+} from '@citizenrun/shared';
 import type {
   BCampaignLink,
   BElection,
@@ -298,8 +304,9 @@ const NAME_ON_FILE = 'on file';
 
 /**
  * A holder as the tenure evaluator reads it. `named` says whether the person has a name in the
- * edition. The record and funding pointers are the API's, behind gates the pipeline cannot see, so
- * they stay null and their cells read unmeasured.
+ * edition; where the name was read comes with it, and is null with no entry of its own. The record
+ * and funding pointers are the API's, behind gates the pipeline cannot see, so they stay null and
+ * their cells read unmeasured.
  */
 export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofContext): Holder {
   const { entries } = fieldMetaEntries(
@@ -311,6 +318,11 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     ] as const,
     { table: 'officeholders', now: proof.now, windowOpen: proof.windowOpen },
   );
+  const { name } = fieldMetaEntries(
+    row.field_meta,
+    [['name', 'person', named ? NAME_ON_FILE : null]] as const,
+    { table: 'officeholders', now: proof.now },
+  ).entries;
   return {
     person: {
       id: row.person_key,
@@ -332,9 +344,11 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     termEnd: row.term_end,
     termEndedOn: row.term_ended_on ?? null,
     fieldMeta: entries,
+    nameProof: name === undefined ? null : nameProofOf(name),
     seatUpNext: null,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,

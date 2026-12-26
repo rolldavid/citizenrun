@@ -31,7 +31,7 @@ export type PersonRecordScope = {
 };
 
 /** The office types whose fixed state is not null. */
-const FIXED_TYPES: readonly string[] = Object.entries(FIXED_STATE_BY_OFFICE_TYPE)
+export const FIXED_TYPES: readonly string[] = Object.entries(FIXED_STATE_BY_OFFICE_TYPE)
   .filter(([, state]) => state !== null)
   .map(([officeTypeId]) => officeTypeId);
 
@@ -59,6 +59,7 @@ function groupByPerson(rows: readonly FixedOfficeRow[]): Map<string, FixedOffice
 export async function recordScopesWithBodiesOf(
   db: Db | Tx,
   personIds: readonly string[],
+  now?: Date,
 ): Promise<{ scopes: Map<string, PersonRecordScope>; bodies: RecordBodyRow[] }> {
   const scopes = new Map<string, PersonRecordScope>();
   if (personIds.length === 0) {
@@ -70,12 +71,13 @@ export async function recordScopesWithBodiesOf(
   const byFixedSeat = personIds.filter((id) => !seated.has(id) && fixedSeats.has(id));
   const fixedSeated = new Set(byFixedSeat);
   const remaining = personIds.filter((id) => !seated.has(id) && !fixedSeated.has(id));
-  const candidates = await candidacyBodiesOf(db, remaining);
+  const candidates = await candidacyBodiesOf(db, remaining, now);
   const byCandidacyBody = new Set(candidates.map((link) => link.personId));
   const fixedCandidacies = await fixedCandidacyOfficesOf(
     db,
     remaining.filter((id) => !byCandidacyBody.has(id)),
     FIXED_TYPES,
+    now,
   );
   const links = [...seats, ...candidates];
   const bodies = await recordBodies(db, { ids: [...new Set(links.map((link) => link.bodyId))] });
@@ -126,14 +128,16 @@ export async function recordScopesWithBodiesOf(
 export async function recordScopesOf(
   db: Db | Tx,
   personIds: readonly string[],
+  now?: Date,
 ): Promise<Map<string, PersonRecordScope>> {
-  return (await recordScopesWithBodiesOf(db, personIds)).scopes;
+  return (await recordScopesWithBodiesOf(db, personIds, now)).scopes;
 }
 
 /** The record scope of one person, or null when the person has none. */
 export async function recordScopeOf(
   db: Db | Tx,
   personId: string,
+  now?: Date,
 ): Promise<PersonRecordScope | null> {
-  return (await recordScopesOf(db, [personId])).get(personId) ?? null;
+  return (await recordScopesOf(db, [personId], now)).get(personId) ?? null;
 }

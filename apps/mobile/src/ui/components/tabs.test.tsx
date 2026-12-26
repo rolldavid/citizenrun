@@ -437,6 +437,19 @@ describe('Tabs', () => {
     expect(tab('partIds', 'inbox').getAttribute('data-testid')).toBe('gallery.tabs-part-ids-inbox');
   });
 
+  it('a count that is not all of them says that there are more', () => {
+    draw({
+      ...STATES.withCount,
+      tabs: [
+        { id: 'inbox', label: 'Inbox', count: 0, countIsPart: true },
+        { id: 'requests', label: 'Requests', count: 24, countIsPart: true },
+      ],
+    });
+    expect(tab('withCount', 'inbox').textContent).toBe('Inbox');
+    expect(tab('withCount', 'requests').textContent).toBe('Requests 24+');
+    expect(tab('withCount', 'requests').getAttribute('aria-label')).toBe('Requests, 24+');
+  });
+
   it('count overflow', () => {
     const counted = (count: number): HTMLElement => {
       draw({

@@ -8,6 +8,7 @@ import {
   TRACK_NOT_KNOWN,
   TRACK_ODD_YEAR,
   TRACK_STATE,
+  VOTES_NOW,
 } from '@/lib/view-models/__fixtures__/track-record';
 
 import { presentTrackRecord } from './present-track-record';
@@ -42,6 +43,20 @@ describe('a track record', () => {
     expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');
   });
 
+  it('gifts of too few people leave the total alone, and nothing is called not known', () => {
+    const { period } = TRACK_KNOWN.funding;
+    if (period === null) throw new Error('the period is known');
+    const funding = {
+      status: 'known' as const,
+      period: { ...period, smallDonorShareBp: null, giftCount: null, averageGiftCents: null },
+    };
+    expect(present({ votes: null, funding }, 'card')?.money).toEqual({
+      label: 'Raised',
+      figure: '$4,123,456',
+      lines: ['Federal, 2025-26', 'Reports through Sep 30, 2026'],
+    });
+  });
+
   it("a state's or a place's period is its own days, or its election year, never two years", () => {
     const place = (record: TrackRecordShape) => present(record)?.money?.lines[0];
     expect(place(TRACK_STATE)).toBe('Washington, Feb 3, 2025 to Sep 28, 2026');
@@ -63,11 +78,20 @@ describe('a track record', () => {
       votes: { figure: null, lines: [] },
       money: { label: 'Campaign money', figure: null, lines: [] },
     });
-    // A body whose count is not complete is named without a number.
-    expect(present(TRACK_STATE)?.votes).toMatchObject({
+    expect(present(TRACK_NOT_KNOWN)?.votes).not.toHaveProperty('missing');
+  });
+
+  it('votes on file in part are not complete, on the lead and on another body', () => {
+    expect(present(TRACK_STATE)?.votes).toEqual({
+      label: 'Recorded votes',
       figure: null,
+      missing: 'not complete',
       lines: ['Earlier office: Fixture House of Representatives, 2015 to 2018'],
     });
+    const bodies = [...VOTES_NOW.bodies, ...TRACK_STATE.votes.bodies];
+    expect(present({ votes: { bodies }, funding: null })?.votes?.lines[1]).toBe(
+      'Earlier office: Fixture House of Representatives, 2015 to 2018 · not complete',
+    );
   });
 
   it('a half that is switched off for everyone is not drawn, nor a record with neither', () => {

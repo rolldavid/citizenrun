@@ -45,6 +45,7 @@ import type {
   BFieldReportResolution,
   BGeometry,
   BResult,
+  BZipCentroid,
   BundleManifest,
   BundlePointer,
 } from '@citizenrun/shared';
@@ -93,6 +94,8 @@ import {
 import type { AssembledRows, FullFileName } from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
+  clashFields,
+  clashesToLeaveOut,
   copyStage1Checks,
   failureCounts,
   integrityCheck,
@@ -127,7 +130,7 @@ import { planGeometry } from './geometry.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
-import type { BundleInputs } from './inputs.ts';
+import type { BundleInputs, StateInputs } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -144,7 +147,7 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows } from './row-hold.ts';
+import { holdInvalidStateRows, withoutOffices } from './row-hold.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -544,6 +547,134 @@ function text(value: string): Uint8Array {
   return new TextEncoder().encode(value);
 }
 
+/**
+ * Strips heavy row and geometry arrays from a state's raw inputs once assembly and checks have
+ * finished, keeping only the stage metadata, counters and filing snapshots needed for coverage
+ * statistics and the manifest.
+ */
+function stripStateInputsForCoverage(state: StateInputs): StateInputs {
+  return {
+    state: state.state,
+    fips: state.fips,
+    base: {
+      meta: state.base.meta,
+      failure: state.base.failure,
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      coverage: state.base.coverage,
+    },
+    known: {
+      meta: state.known.meta,
+      offices: [],
+      office_powers: [],
+      people: [],
+      officeholders: [],
+      office_refs: [],
+      elections: [],
+    },
+    coops: {
+      meta: state.coops.meta,
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      offices: [],
+      office_powers: [],
+      people: [],
+      officeholders: [],
+      office_refs: [],
+      facts: [],
+    },
+    templates: {
+      meta: state.templates.meta,
+      failure: state.templates.failure,
+      output:
+        state.templates.output === null
+          ? null
+          : ({} as NonNullable<StateInputs['templates']['output']>),
+      quotes: state.templates.quotes,
+    },
+    expand: {
+      meta: state.expand.meta,
+      offices: [],
+      office_powers: [],
+      elections: [],
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      office_refs: [],
+    },
+    deadlines: {
+      meta: state.deadlines.meta,
+      filing_tracks: [],
+      facts: [],
+    },
+    people: {
+      meta: state.people.meta,
+      people: [],
+      person_aliases: [],
+      officeholders: [],
+      assets: [],
+    },
+    blockedHosts: state.blockedHosts,
+    ...(state.extraction !== undefined ? { extraction: state.extraction } : {}),
+    ...(state.results !== undefined ? { results: { meta: state.results.meta, results: [] } } : {}),
+    ...(state.money !== undefined ? { money: { meta: state.money.meta, facts: [] } } : {}),
+    ...(state.lean !== undefined ? { lean: { meta: state.lean.meta, facts: [] } } : {}),
+    ...(state.registration !== undefined
+      ? {
+          registration: {
+            meta: state.registration.meta,
+            district_registrations: [],
+            coverage: state.registration.coverage,
+          },
+        }
+      : {}),
+    ...(state.contactPoints !== undefined
+      ? { contactPoints: { meta: state.contactPoints.meta, contact_points: [] } }
+      : {}),
+    ...(state.filings !== undefined
+      ? {
+          filings: {
+            sources: state.filings.sources.map((source) => ({
+              snapshot: source.snapshot,
+              rows: [],
+            })),
+            facts: [],
+            failures: state.filings.failures,
+          },
+        }
+      : {}),
+  };
+}
+
+function stripInputsForCoverage(inputs: BundleInputs): BundleInputs {
+  const nation = inputs.nation ?? null;
+  return {
+    states: inputs.states.map(stripStateInputsForCoverage),
+    missing: inputs.missing,
+    zipCentroids: [],
+    zipMeta: inputs.zipMeta,
+    givenNameAliases: [],
+    givenNameMeta: inputs.givenNameMeta,
+    listingWebsites: inputs.listingWebsites,
+    boundarySources: [],
+    ...(inputs.aiStopped !== undefined ? { aiStopped: inputs.aiStopped } : {}),
+    ...(nation !== null
+      ? {
+          nation: {
+            ...stripStateInputsForCoverage(nation),
+            electorContests: [],
+            electorResults: { meta: nation.electorResults.meta, rows: [] },
+          },
+        }
+      : { nation }),
+  };
+}
+
 /** Runs stage 10; see PIPE-bundle-writer for the order of its steps. */
 export async function runBundle(
   ctx: RunContext,
@@ -733,7 +864,7 @@ export async function runBundle(
       return stop('checks_failed', flattenStateFailures());
     }
   }
-  let read = await readInputs(ctx, baseScopes);
+  let read: BundleInputs | null = await readInputs(ctx, baseScopes);
   // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
     const newlyStale: { state: string; reasons: string[] }[] = [];
@@ -801,7 +932,7 @@ export async function runBundle(
   }
   // Stage 8's carried sources, only at a revision whose files include filings.
   const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
-  const inputs = withFilings
+  let inputs: BundleInputs = withFilings
     ? {
         ...read,
         states: await Promise.all(
@@ -812,26 +943,32 @@ export async function runBundle(
         ),
       }
     : read;
-  const carried: CarriedSource[] = inputs.states.flatMap((state) =>
+  read = null;
+  const carriedSources: CarriedSource[] = inputs.states.flatMap((state) =>
     withFilings ? [...(state.filings?.sources ?? [])] : [],
   );
-  carried.sort(
+  carriedSources.sort(
     (a, b) =>
       byteOrder(a.snapshot.source, b.snapshot.source) ||
       byteOrder(a.snapshot.state, b.snapshot.state),
   );
-  let filingRows = carried.flatMap((source) => source.rows);
+  let filingRows = carriedSources.flatMap((source) => source.rows);
+  const carried = carriedSources.map((source) => ({
+    snapshot: source.snapshot,
+    rowsCount: source.rows.length,
+  }));
+  carriedSources.length = 0;
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
   enter('assembly');
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
-  const ramped = applyPrecinctRamp(
+  let ramped: ReturnType<typeof applyPrecinctRamp> | null = applyPrecinctRamp(
     assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
   );
-  const assembled = ramped.assembled;
+  let assembled: ReturnType<typeof assemble> | null = ramped.assembled;
   const rampCheck = precinctRampCheck(ramped.ramp);
   ctx.log.info('bundle.precinct_ramp', {
     check: rampCheck.name,
@@ -860,9 +997,10 @@ export async function runBundle(
   // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
   const withResolutions =
     opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
-  const reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
+  let reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
   const withoutOffice = new Map<string, number>();
-  const states = assembled.states.map((state) => {
+  const assembledOfficeRefs = assembled.officeRefs;
+  let states = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
     const reportNotices = reports?.notices.get(state.state) ?? [];
@@ -880,7 +1018,7 @@ export async function runBundle(
     const merged = mergeFacts(noticed.rows, facts, state.origins, ctx.now);
     const fresh = freshenRows(merged.rows, facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
-    const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
+    const plausible = applyPlausibility(derived, assembledOfficeRefs, ctx.today);
     const kept = keepResults(plausible.rows.results, plausible.rows);
     const counts: Record<string, number> = {
       ...state.counts,
@@ -926,7 +1064,7 @@ export async function runBundle(
   });
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
-  const electorContests = keepElectorContests(
+  let electorContests = keepElectorContests(
     assembled.electorContests,
     nationState?.rows ?? { offices: [], elections: [] },
   );
@@ -1075,7 +1213,7 @@ export async function runBundle(
   // From revision 8, one parties row per key the people, results and filings name (B-parties);
   // each state counts the keys of its rows left out for want of a sourced name.
   const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
-  const parties = withParties
+  let parties = withParties
     ? partyRows(
         partyKeys(rows, filingRows),
         inputs.parties ?? NO_PARTIES,
@@ -1165,13 +1303,47 @@ export async function runBundle(
   const registered = keepRegisteredSlugs(rows.people, await loadSlugRegistry(ctx.bucket, 'people'));
   rows.people = registered.rows;
   ctx.log.info('bundle.person_slugs_kept', { kept: registered.kept });
-  const slugs = await updateSlugRegistries(
-    ctx,
-    bundleOfficeRefs,
-    rows.people,
-    opts.dryRun || opts.kind === 'geometry',
-    { offices: rows.offices, jurisdictions: rows.jurisdictions },
-  );
+  const checkSlugs = () =>
+    updateSlugRegistries(
+      ctx,
+      bundleOfficeRefs,
+      rows.people,
+      opts.dryRun || opts.kind === 'geometry',
+      { offices: rows.offices, jurisdictions: rows.jurisdictions },
+    );
+  let slugs = await checkSlugs();
+  // A few clashing offices are left out of the bundle, each with an alarm that says how many
+  // officeholders go with it; then what is left is checked again.
+  const clashes = clashesToLeaveOut(slugs);
+  if (clashes.length > 0) {
+    const leftOut = new Set(clashes.map((clash) => clash.slug));
+    const holders = new Map<string, number>();
+    for (const { office_key: slug } of rows.officeholders) {
+      if (leftOut.has(slug)) holders.set(slug, (holders.get(slug) ?? 0) + 1);
+    }
+    for (const clash of clashes) {
+      ctx.log.warn('bundle.office_left_out_alarm', {
+        ...clashFields(clash),
+        officeholders: holders.get(clash.slug) ?? 0,
+      });
+    }
+    rows = withoutOffices(rows, leftOut);
+    for (const state of states) {
+      const count = state.rows.offices.filter((office) => leftOut.has(office.slug)).length;
+      if (count === 0) continue;
+      state.rows = withoutOffices(state.rows, leftOut);
+      state.counts['offices_left_out'] = count;
+    }
+    bundleOfficeRefs = new Map([...bundleOfficeRefs].filter(([slug]) => !leftOut.has(slug)));
+    const integrity = integrityCheck(rows, geometryIndex, officeTypeIds);
+    if (!integrity.passed) return stop('checks_failed', [integrity.name], [integrity]);
+    checks.push({
+      name: 'offices_left_out_alarm',
+      passed: true,
+      detail: `warning offices=${String(leftOut.size)} with_officeholder=${String(holders.size)}`,
+    });
+    slugs = await checkSlugs();
+  }
   if (!slugs.passed) return stop('checks_failed', [slugs.name], [slugs]);
   checks.push(manifestCheck(slugs));
 
@@ -1182,277 +1354,105 @@ export async function runBundle(
     if (!opts.dryRun) await ctx.bucket.putBytes(key, body, type);
   };
 
+  // Release raw stage inputs, pre-merge assembly outputs and check indices before encoding geometry
+  // and full-bundle tables so the nationwide run stays well below Node's heap limit.
+  let zipCentroids: readonly BZipCentroid[] = assembled.zipCentroids;
+  let reportState = reports?.state ?? null;
+  geometryIndex.clear();
+  bundleOfficeRefs.clear();
+  stateInputs.clear();
+  ramped = null;
+  assembled = null;
+  reports = null;
+  inputs = stripInputsForCoverage(inputs);
+
   // 7. Geometry.
   enter('geometry');
-  const current = await currentManifest(ctx, 'geometry');
-  const plan = planGeometry(geometryByState, assembled.zipCentroids, current);
-  let geometryVersion: string | null = current?.version ?? null;
+  let geometryVersion: string | null = null;
   let geometryWritten = false;
-  if (plan.changed) {
-    const geometryStates = [...geometryByState.keys()].sort(byteOrder);
-    const datasets = unionDatasets(
-      inputs.states.map((s) => s.base.meta),
-      new Set(['tiger', 'cb-state']),
-    );
-    const vintage = datasets['tiger']?.edition ?? '';
-    const manifest = BundleManifestSchema.parse({
-      format: 'citizenrun-bundle',
-      kind: 'geometry',
-      version: newGeometryVersion,
-      schema_version: BUNDLE_SCHEMA_VERSION,
-      schema_revision: deps.writerRevision,
-      created_at: ctx.now.toISOString(),
-      git_sha: sha,
-      geometry_version: null,
-      tiger_vintage: /^\d{4}$/.test(vintage) ? vintage : null,
-      states: geometryStates,
-      files: plan.files.map(({ name, state, path, sha256, bytes, rows: count }) => ({
-        name,
-        state,
-        path,
-        sha256,
-        bytes,
-        rows: count,
-      })),
-      assets: [],
-      datasets,
-      checks: checks.filter((check) => check.name.startsWith('geometry_valid:')),
-      filing_sources: [],
-      two_source_fields: 0,
-      coverage_path: null,
-      attribution_path: ATTRIBUTION_FILE,
-    });
-    for (const file of plan.files) {
-      if (file.data !== null) {
-        await write(bucketKeys.bundleFile(newGeometryVersion, file.path), file.data, GZIP_TYPE);
-      }
-    }
-    await write(
-      bucketKeys.bundleFile(newGeometryVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts)),
-      MARKDOWN_TYPE,
-    );
-    if (!opts.dryRun) {
-      await ctx.bucket.putJson(
-        bucketKeys.bundleFile(newGeometryVersion, MANIFEST_FILE),
-        manifest,
-        BundleManifestSchema,
+  {
+    const current = await currentManifest(ctx, 'geometry');
+    const plan = planGeometry(geometryByState, zipCentroids, current);
+    geometryVersion = current?.version ?? null;
+    if (plan.changed) {
+      const geometryStates = [...geometryByState.keys()].sort(byteOrder);
+      const datasets = unionDatasets(
+        inputs.states.map((s) => s.base.meta),
+        new Set(['tiger', 'cb-state']),
       );
+      const vintage = datasets['tiger']?.edition ?? '';
+      const manifest = BundleManifestSchema.parse({
+        format: 'citizenrun-bundle',
+        kind: 'geometry',
+        version: newGeometryVersion,
+        schema_version: BUNDLE_SCHEMA_VERSION,
+        schema_revision: deps.writerRevision,
+        created_at: ctx.now.toISOString(),
+        git_sha: sha,
+        geometry_version: null,
+        tiger_vintage: /^\d{4}$/.test(vintage) ? vintage : null,
+        states: geometryStates,
+        files: plan.files.map(({ name, state, path, sha256, bytes, rows: count }) => ({
+          name,
+          state,
+          path,
+          sha256,
+          bytes,
+          rows: count,
+        })),
+        assets: [],
+        datasets,
+        checks: checks.filter((check) => check.name.startsWith('geometry_valid:')),
+        filing_sources: [],
+        two_source_fields: 0,
+        coverage_path: null,
+        attribution_path: ATTRIBUTION_FILE,
+      });
+      for (const file of plan.files) {
+        if (file.data !== null) {
+          await write(bucketKeys.bundleFile(newGeometryVersion, file.path), file.data, GZIP_TYPE);
+        }
+      }
+      await write(
+        bucketKeys.bundleFile(newGeometryVersion, ATTRIBUTION_FILE),
+        text(renderBundleAttribution(manifest, sources, hosts)),
+        MARKDOWN_TYPE,
+      );
+      if (!opts.dryRun) {
+        await ctx.bucket.putJson(
+          bucketKeys.bundleFile(newGeometryVersion, MANIFEST_FILE),
+          manifest,
+          BundleManifestSchema,
+        );
+      }
+      geometryVersion = newGeometryVersion;
+      geometryWritten = true;
+    } else if (opts.kind === 'geometry') {
+      ctx.log.info('bundle.unchanged', { kind: 'geometry', geometryVersion });
+      return { status: 'unchanged' };
     }
-    geometryVersion = newGeometryVersion;
-    geometryWritten = true;
-  } else if (opts.kind === 'geometry') {
-    ctx.log.info('bundle.unchanged', { kind: 'geometry', geometryVersion });
-    return { status: 'unchanged' };
   }
+  geometryByState.clear();
+  zipCentroids = [];
 
   // 8 and 9. The full bundle's files, ATTRIBUTION.md, coverage, then its manifest.
   enter('files');
   const fileRows: Record<string, number> = {};
   let fullManifest: BundleManifest | null = null;
   if (opts.kind === 'full') {
-    const files: BundleManifest['files'] = [];
-    for (const name of fullFiles) {
-      const encoded = await encodeFileAsync(
-        rows[name] as readonly unknown[],
-        FILE_SCHEMAS[name],
-        name,
-      );
-      const path = `${name}.ndjson.gz`;
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      if (isWithholdable(name) && activeWithholds.has(name)) {
-        const expires = activeWithholds.get(name) ?? 'none';
-        checks.push({
-          name: `withheld:${name}`,
-          passed: true,
-          detail: `rows=${String(encoded.rows)},expires=${expires}`,
-        });
-        ctx.log.warn('bundle.file_withheld', { name, rows: encoded.rows, expires });
-        continue;
-      }
-      files.push({
-        name,
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows[name] = encoded.rows;
-    }
-    // Every carried source's rows in one file, after the files of revision 2 (B-filings).
-    if (withFilings) {
-      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
-      const path = 'filings.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'filings',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['filings'] = encoded.rows;
-    }
-    // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
-    // filings: every report whose values the merged rows hold; with no state file it has no row.
-    if (withResolutions) {
-      const resolutions: readonly BFieldReportResolution[] =
-        reports?.state == null
-          ? []
-          : resolutionRows(
-              reports.state,
-              mergedValueOf(rows),
-              new Set(rows.offices.map((office) => office.slug)),
-            );
-      const encoded = await encodeFileAsync(
-        resolutions,
-        BFieldReportResolutionSchema,
-        'field_report_resolutions',
-      );
-      const path = 'field_report_resolutions.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'field_report_resolutions',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['field_report_resolutions'] = encoded.rows;
-    }
-    // From revision 8, the party names (B-parties), after the resolutions.
-    if (withParties) {
-      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
-      const path = 'parties.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'parties',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['parties'] = encoded.rows;
-    }
-    // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
-    if (withElectorContests) {
-      const encoded = await encodeFileAsync(
-        electorContests.contests,
-        BElectorContestSchema,
-        'elector_contests',
-      );
-      const path = 'elector_contests.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'elector_contests',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['elector_contests'] = encoded.rows;
-    }
-    // From revision 11, the registered voters of the districts (B-district_registrations).
-    if (withRegistrations) {
-      const encoded = await encodeFileAsync(
-        rows.district_registrations ?? [],
-        BDistrictRegistrationSchema,
-        'district_registrations',
-      );
-      const path = 'district_registrations.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'district_registrations',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['district_registrations'] = encoded.rows;
-    }
-    // From revision 15, the report deadlines and the campaign links (B-finance_report_deadlines,
-    // B-campaign_links), after the registered voters.
-    if (FILE_FIRST_REVISION.finance_report_deadlines <= deps.writerRevision) {
-      for (const [name, list, schema] of [
-        [
-          'finance_report_deadlines',
-          rows.finance_report_deadlines ?? [],
-          BFinanceReportDeadlineSchema,
-        ],
-        ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
-      ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
-        const path = `${name}.ndjson.gz`;
-        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        files.push({
-          name,
-          state: null,
-          path,
-          sha256: encoded.sha256,
-          bytes: encoded.bytes.byteLength,
-          rows: encoded.rows,
-        });
-        fileRows[name] = encoded.rows;
-      }
-    }
-    // From revision 17, legislative committees and memberships from Open States people data.
-    if (FILE_FIRST_REVISION.legislative_committees <= deps.writerRevision) {
-      for (const [name, list, schema] of [
-        ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
-        ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
-      ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
-        const path = `${name}.ndjson.gz`;
-        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        files.push({
-          name,
-          state: null,
-          path,
-          sha256: encoded.sha256,
-          bytes: encoded.bytes.byteLength,
-          rows: encoded.rows,
-        });
-        fileRows[name] = encoded.rows;
-      }
-    }
-    if (withHistory) {
-      const name = 'office_pay_years';
-      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
-      const path = 'office_pay_years.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name,
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows[name] = encoded.rows;
-    }
-    // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
-    // is never written (an empty contact_points file triggers a loader hold).
-    if (wantsContactPoints && rows.contact_points.length > 0) {
-      const name = 'contact_points';
-      const encoded = await encodeFileAsync(rows.contact_points, BContactPointSchema, name);
-      const path = 'contact_points.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name,
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows[name] = encoded.rows;
-    }
+    // Compute coverage, attribution summaries and field-report resolutions before streaming tables
+    // so per-state row copies (`states`) and each encoded table can be released immediately.
+    let resolutions: readonly BFieldReportResolution[] =
+      !withResolutions || reportState == null
+        ? []
+        : resolutionRows(
+            reportState,
+            mergedValueOf(rows),
+            new Set(rows.offices.map((office) => office.slug)),
+          );
+    reportState = null;
+    const twoSourceCount = twoSourceFields(rows);
+    const registerDatasets = usedRegisterDatasets(rows, sources);
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -1472,9 +1472,9 @@ export async function runBundle(
     // These diagnostics are independent. An unavailable report must neither block
     // publication nor turn a missing measurement into a confirmed zero.
     const scopes = states.map((s) => s.state);
-    const diagnostic = async <T>(name: string, read: () => Promise<T>) => {
+    const diagnostic = async <T>(name: string, readDiag: () => Promise<T>) => {
       try {
-        return await read();
+        return await readDiag();
       } catch {
         ctx.log.warn('coverage.input_unavailable', { name });
         return undefined;
@@ -1532,6 +1532,216 @@ export async function runBundle(
           }
         : {}),
     });
+    states = [];
+
+    const clearRowTable = (key: keyof AssembledRows): void => {
+      (rows as unknown as Record<string, unknown>)[key] = [];
+    };
+    const files: BundleManifest['files'] = [];
+    for (const name of fullFiles) {
+      const encoded = await encodeFileAsync(
+        rows[name] as readonly unknown[],
+        FILE_SCHEMAS[name],
+        name,
+      );
+      const path = `${name}.ndjson.gz`;
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable(name);
+      if (isWithholdable(name) && activeWithholds.has(name)) {
+        const expires = activeWithholds.get(name) ?? 'none';
+        checks.push({
+          name: `withheld:${name}`,
+          passed: true,
+          detail: `rows=${String(encoded.rows)},expires=${expires}`,
+        });
+        ctx.log.warn('bundle.file_withheld', { name, rows: encoded.rows, expires });
+        continue;
+      }
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
+    // Every carried source's rows in one file, after the files of revision 2 (B-filings).
+    if (withFilings) {
+      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
+      const path = 'filings.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      filingRows = [];
+      files.push({
+        name: 'filings',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['filings'] = encoded.rows;
+    }
+    // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
+    // filings: every report whose values the merged rows hold; with no state file it has no row.
+    if (withResolutions) {
+      const encoded = await encodeFileAsync(
+        resolutions,
+        BFieldReportResolutionSchema,
+        'field_report_resolutions',
+      );
+      const path = 'field_report_resolutions.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      resolutions = [];
+      files.push({
+        name: 'field_report_resolutions',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['field_report_resolutions'] = encoded.rows;
+    }
+    // From revision 8, the party names (B-parties), after the resolutions.
+    if (withParties) {
+      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
+      const path = 'parties.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      parties = { parties: [], missing: [] };
+      files.push({
+        name: 'parties',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['parties'] = encoded.rows;
+    }
+    // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
+    if (withElectorContests) {
+      const encoded = await encodeFileAsync(
+        electorContests.contests,
+        BElectorContestSchema,
+        'elector_contests',
+      );
+      const path = 'elector_contests.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      electorContests = { contests: [], dropped: 0 };
+      files.push({
+        name: 'elector_contests',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['elector_contests'] = encoded.rows;
+    }
+    // From revision 11, the registered voters of the districts (B-district_registrations).
+    if (withRegistrations) {
+      const encoded = await encodeFileAsync(
+        rows.district_registrations ?? [],
+        BDistrictRegistrationSchema,
+        'district_registrations',
+      );
+      const path = 'district_registrations.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('district_registrations');
+      files.push({
+        name: 'district_registrations',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['district_registrations'] = encoded.rows;
+    }
+    // From revision 15, the report deadlines and the campaign links (B-finance_report_deadlines,
+    // B-campaign_links), after the registered voters.
+    if (FILE_FIRST_REVISION.finance_report_deadlines <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        [
+          'finance_report_deadlines',
+          rows.finance_report_deadlines ?? [],
+          BFinanceReportDeadlineSchema,
+        ],
+        ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
+      ] as const) {
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        clearRowTable(name);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
+    }
+    // From revision 17, legislative committees and memberships from Open States people data.
+    if (FILE_FIRST_REVISION.legislative_committees <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
+        ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
+      ] as const) {
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        clearRowTable(name);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
+    }
+    if (withHistory) {
+      const name = 'office_pay_years';
+      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const path = 'office_pay_years.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('office_pay_years');
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
+    // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
+    // is never written (an empty contact_points file triggers a loader hold).
+    const contactPoints = rows.contact_points ?? [];
+    if (wantsContactPoints && contactPoints.length > 0) {
+      const name = 'contact_points';
+      const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
+      const path = 'contact_points.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('contact_points');
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
     const manifest = BundleManifestSchema.parse({
       format: 'citizenrun-bundle',
       kind: 'full',
@@ -1565,11 +1775,11 @@ export async function runBundle(
       filing_sources: carried.map((source) => ({
         source: source.snapshot.source,
         state: source.snapshot.state,
-        snapshot: 'full' as const,
+        snapshot: source.snapshot.snapshot,
         fetched_at: source.snapshot.fetched_at,
-        rows: source.rows.length,
+        rows: source.rowsCount,
       })),
-      two_source_fields: twoSourceFields(rows),
+      two_source_fields: twoSourceCount,
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
@@ -1579,7 +1789,7 @@ export async function runBundle(
     }
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),
+      text(renderBundleAttribution(manifest, sources, hosts, registerDatasets)),
       MARKDOWN_TYPE,
     );
     if (!opts.dryRun) {
@@ -1618,7 +1828,7 @@ export async function runBundle(
         for (const source of carried) {
           published[source.snapshot.source] = {
             state: source.snapshot.state,
-            rows: source.rows.length,
+            rows: source.rowsCount,
             rows_sha256: source.snapshot.rows_sha256,
             version: fullVersion,
             published_at: fullPointer.published_at,

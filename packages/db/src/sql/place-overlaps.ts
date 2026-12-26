@@ -3,7 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { UNDRAWN_DISTRICT_KEY_PREFIX } from './tiles-layers.ts';
 
-// Which districts a resident of a county, city or township can be in (D-1087): worked out once per
+// Which districts cover some or all of a county, city or township (D-1087): worked out once per
 // boundary by a job, because the shapes make it far too slow for a request.
 //
 // Boundaries from different sources never meet exactly, so a shared border leaves slivers on both

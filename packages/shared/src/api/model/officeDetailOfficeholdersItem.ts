@@ -3,6 +3,8 @@
  */
 import type { OfficeDetailOfficeholdersItemFieldMeta } from './officeDetailOfficeholdersItemFieldMeta.ts';
 import type { OfficeDetailOfficeholdersItemFundingPointer } from './officeDetailOfficeholdersItemFundingPointer.ts';
+import type { OfficeDetailOfficeholdersItemLeaving } from './officeDetailOfficeholdersItemLeaving.ts';
+import type { OfficeDetailOfficeholdersItemNameProof } from './officeDetailOfficeholdersItemNameProof.ts';
 import type { OfficeDetailOfficeholdersItemRecordPointer } from './officeDetailOfficeholdersItemRecordPointer.ts';
 import type { PartyLabel } from './partyLabel.ts';
 import type { PersonPosition } from './personPosition.ts';
@@ -25,6 +27,8 @@ export type OfficeDetailOfficeholdersItem = {
    */
   termEnd: string | null;
   fieldMeta: OfficeDetailOfficeholdersItemFieldMeta;
+  /** @nullable */
+  nameProof: OfficeDetailOfficeholdersItemNameProof;
   /**
    * @nullable
    * @pattern ^\d{4}-\d{2}-\d{2}$
@@ -41,6 +45,8 @@ export type OfficeDetailOfficeholdersItem = {
   termLimited: boolean | null;
   /** @nullable */
   notRunning: boolean | null;
+  /** @nullable */
+  leaving: OfficeDetailOfficeholdersItemLeaving;
   /** @nullable */
   cashOnHandCents: number | null;
   /**

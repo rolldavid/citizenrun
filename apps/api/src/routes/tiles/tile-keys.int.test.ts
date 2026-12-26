@@ -1,6 +1,8 @@
 import { refreshDistrictLabels, refreshDistrictOfficeCounts } from '@citizenrun/db';
 import {
   TILE_WORLD_TODAY,
+  insertNextVote,
+  insertOfficeholder,
   insertTileVersion,
   insertTileWorld,
   resetStorage,
@@ -33,6 +35,17 @@ describe('tile keys', () => {
     await resetStorage();
     const app = await createTestApp();
     const world = await insertTileWorld(app.deps.db);
+    // One seat known to be open, for its counts.
+    await insertOfficeholder(app.deps.db, {
+      officeId: world.offices.city.id,
+      termLimited: true,
+      termEnd: '2030-12-31',
+    });
+    // And its next vote.
+    await insertNextVote(app.deps.db, {
+      officeId: world.offices.city.id,
+      voteOn: TILE_WORLD_TODAY,
+    });
     await refreshDistrictLabels(app.deps.db);
     await refreshDistrictOfficeCounts(app.deps.db, {
       state: 'ZZ',

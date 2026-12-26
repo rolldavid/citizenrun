@@ -355,22 +355,79 @@ export function derivedCycles(input: {
   return cycles;
 }
 
+/** Whether the scheduled office's rules give a contest on `date` in that year. */
+function isScheduledRuleDate(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules | null,
+  date: string,
+): boolean {
+  const year = yearOf(date);
+  if (date === novemberElectionDay(year)) {
+    return true;
+  }
+  if (rules === null || ref.schedule === null || ref.track_set === null) {
+    return false;
+  }
+  const office = {
+    ...toRulesOfficeRef({ ...ref, derived_cycle: null }, state),
+    derivedCycle: probeCycle(year),
+  };
+  return probeContests(rules, office, year).some((contest) => contest.date === date);
+}
+
+/**
+ * Single-seat scheduled office with unknown `term_years`: derives a four-year cycle when the two
+ * newest regular anchoring results on rule dates are four years apart and no earlier anchoring
+ * result breaks that four-year rhythm (holding seats with off-cycle vacancy votes).
+ */
+function unknownTermSingleSeatCycle(
+  ref: OfficeRefRow,
+  anchors: readonly BResult[],
+  rules: StateRules | null,
+  state: string,
+): DerivedCycleRow | null {
+  if (ref.seats !== 1) {
+    return null;
+  }
+  const onRuleDate = (date: string): boolean => isScheduledRuleDate(ref, state, rules, date);
+  const cycle = ruleDateCycle(anchors, onRuleDate);
+  if (cycle === null || cycle.every !== 4) {
+    return null;
+  }
+  // Hold when any anchoring result falls on the opposite odd/even half of the four-year rhythm
+  // (e.g. a vacancy vote two years after a regular election).
+  const consistent = anchors.every((anchor) => {
+    if (!onRuleDate(anchor.election_date)) {
+      return true;
+    }
+    return Math.abs(yearOf(anchor.election_date) - cycle.first) % 4 === 0;
+  });
+  if (!consistent) {
+    return null;
+  }
+  return cycleRow(cycle.newest, cycle.first, cycle.every);
+}
+
 function scheduledCycle(
   ref: OfficeRefRow,
   results: readonly BResult[],
   rules: StateRules | null,
   state: string,
 ): DerivedCycleRow | null {
-  const term = ref.term_years;
-  if (term === null || !Number.isInteger(term) || term < 1 || term > EVERY_MAX) {
-    return null;
-  }
   const anchors = results.filter(
     (result) =>
       isRegularGeneral(result) ||
       isRetention(result) ||
       electsOutrightScheduled(ref, state, rules, result),
   );
+  const term = ref.term_years;
+  if (term === null) {
+    return unknownTermSingleSeatCycle(ref, anchors, rules, state);
+  }
+  if (!Number.isInteger(term) || term < 1 || term > EVERY_MAX) {
+    return null;
+  }
   const newest = newestFirst(anchors)[0];
   return newest === undefined ? null : cycleRow(newest, yearOf(newest.election_date), term);
 }

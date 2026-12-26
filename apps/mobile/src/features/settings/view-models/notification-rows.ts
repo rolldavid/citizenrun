@@ -7,6 +7,9 @@ export type NotificationRowId =
   | 'tags_help'
   | 'messages'
   | 'offices'
+  | 'money_votes'
+  | 'results'
+  | 'holders'
   | 'deadline_reminder'
   | 'deadline_changed'
   | 'account';
@@ -27,7 +30,14 @@ export const NOTIFICATION_ROWS: readonly NotificationRow[] = [
   { id: 'social', types: ['like', 'comment', 'reply', 'repost', 'follow'], emailType: null },
   { id: 'tags_help', types: ['tag', 'help_offer'], emailType: null },
   { id: 'messages', types: ['message'], emailType: null },
-  { id: 'offices', types: ['new_filing', 'public_declaration', 'claim_prompt'], emailType: null },
+  {
+    id: 'offices',
+    types: ['new_filing', 'public_declaration', 'claim_prompt', 'new_registration'],
+    emailType: null,
+  },
+  { id: 'money_votes', types: ['new_money', 'new_vote'], emailType: null },
+  { id: 'results', types: ['result_certified'], emailType: null },
+  { id: 'holders', types: ['holder_changed'], emailType: null },
   { id: 'deadline_reminder', types: ['deadline_reminder'], emailType: 'deadline_reminder' },
   { id: 'deadline_changed', types: ['deadline_changed'], emailType: 'deadline_changed' },
   {

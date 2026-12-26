@@ -32,6 +32,7 @@ import type {
   ResultRow,
   SearchSynonymRow,
 } from '../../schema/civic.ts';
+import { writeNextVotes } from '../../sql/next-votes.ts';
 import { districts, jurisdictions } from '../../schema/geo.ts';
 import { officeTypes, powers } from '../../schema/reference.ts';
 import { recomputeHeadlineDeadlines } from '../../sql/headline-deadline.ts';
@@ -250,6 +251,30 @@ export async function insertElection(
     }
     return row;
   });
+}
+
+/**
+ * A vote on the office on the day `voteOn`, stated by a page, with the row of office_next_votes that a
+ * scoring run stores for it.
+ */
+export async function insertNextVote(
+  db: Db | Tx,
+  vote: { officeId: string; voteOn: string },
+): Promise<ElectionRow> {
+  const election = await insertElection(db, {
+    officeId: vote.officeId,
+    electionDate: vote.voteOn,
+    fieldMeta: {
+      election_date: {
+        source_url: 'https://example.test/calendar',
+        quote: null,
+        confidence: 'low',
+        checked_at: '2026-06-01T00:00:00.000Z',
+      },
+    },
+  });
+  await writeNextVotes(db, [vote]);
+  return election;
 }
 
 /** The overrides of the FilingTrack factory: any column, and the election's key for the default key. */

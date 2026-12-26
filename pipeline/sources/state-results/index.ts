@@ -10,7 +10,7 @@ import {
   rulesFor,
   toDayNumber,
 } from '@citizenrun/rules';
-import { STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
+import { BResultSchema, STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
 import type { ElectionKind, StateCode } from '@citizenrun/shared';
 import type { BResult, TurnoutClass } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -40,7 +40,7 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
-import { resolveResultContest } from './contest.ts';
+import { isCountyScopedSource, resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
@@ -588,16 +588,40 @@ export function certifiedOf(input: {
   return ruled !== null && today > ruled && fetchedDate > ruled;
 }
 
-/** True when each stored export of `source` carries only a single county's vote slice. */
-export function isCountyScopedSource(
-  source: Pick<StateResultsSource, 'id' | 'countyScoped'>,
-): boolean {
-  return (
-    source.countyScoped === true ||
-    source.id === 'clarity-enr' ||
-    source.id === 'enhanced-voting' ||
-    source.id.endsWith('-county-results')
-  );
+export { isCountyScopedSource } from './contest.ts';
+
+const RETENTION_YES_LABELS: ReadonlySet<string> = new Set(['YES', 'FOR', 'RETAIN']);
+const RETENTION_NO_LABELS: ReadonlySet<string> = new Set(['NO', 'AGAINST', 'NOT RETAIN']);
+
+/**
+ * Classifies a tally whose non-write-in choices are exclusively Yes/No, For/Against, or
+ * Retain/Not Retain labels so it never produces a candidate winner named "YES" or "NO".
+ */
+function classifyYesNoTally(tally: Pick<ReadExport['tallies'][number], 'candidates'>): {
+  readonly yesVotes: number;
+  readonly noVotes: number;
+  readonly hasYes: boolean;
+  readonly hasNo: boolean;
+} | null {
+  const choices = tally.candidates.filter((c) => !c.writeIn);
+  if (choices.length === 0) return null;
+  let yesVotes = 0;
+  let noVotes = 0;
+  let hasYes = false;
+  let hasNo = false;
+  for (const choice of choices) {
+    const label = choice.name.trim().replace(/\s+/gu, ' ').toUpperCase();
+    if (RETENTION_YES_LABELS.has(label)) {
+      yesVotes += choice.votes;
+      hasYes = true;
+    } else if (RETENTION_NO_LABELS.has(label)) {
+      noVotes += choice.votes;
+      hasNo = true;
+    } else {
+      return null;
+    }
+  }
+  return { yesVotes, noVotes, hasYes, hasNo };
 }
 
 /** Extracts the 5-digit county FIPS prefix from a stored county export key, or falls back to tally text. */
@@ -827,6 +851,46 @@ function rowsOfDate(input: {
     }
     if (turnoutClass === null) {
       counts.unplaced.turnout++;
+      counts.unmapped += 1;
+      return;
+    }
+    const yesNo = classifyYesNoTally(tally);
+    if (yesNo !== null) {
+      const judgeName = tally.retentionCandidate?.trim() ?? '';
+      if (yesNo.hasYes && yesNo.hasNo && (judgeName !== '' || contest.kind === 'retention')) {
+        const retentionKey = resultSourceKey(contest.officeSlug, date, 'retention', null);
+        const retentionElectionKey =
+          parse.elections.find((e) => e.key === retentionKey)?.key ??
+          (contest.kind === 'retention' ? contest.electionKey : null);
+        const yesNoTotal = yesNo.yesVotes + yesNo.noVotes;
+        const row = BResultSchema.parse({
+          source_key: retentionKey,
+          office_key: contest.officeSlug,
+          election_key: retentionElectionKey,
+          election_date: date,
+          kind: 'retention',
+          party: null,
+          turnout_class: turnoutClass,
+          total_votes: yesNoTotal + tally.writeInTotal,
+          winner_votes: null,
+          margin_votes: null,
+          contested: null,
+          yes_votes: yesNo.yesVotes,
+          no_votes: yesNo.noVotes,
+          retained: yesNoTotal === 0 ? null : yesNo.yesVotes > yesNo.noVotes,
+          candidates:
+            judgeName !== ''
+              ? [{ name: judgeName, party: null, votes: yesNo.yesVotes, winner: false }]
+              : null,
+          certified,
+          source_url: sourceUrl,
+          checked_at: ctx.now.toISOString(),
+        });
+        counts.mapped += 1;
+        builtWithFile.push({ fileKey, scopeKey, row });
+        return;
+      }
+      counts.unplaced.unresolved += 1;
       counts.unmapped += 1;
       return;
     }

@@ -33,6 +33,7 @@ import { ELECTOR_RESULTS_FILE, PRESIDENT_SLUG } from './s07-results-president.ts
 import type { PrecinctVerdict } from './s07-results.ts';
 import { hasHistoryMode } from './s03-contests.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
+import { loadSeatVotes } from './shared/seat-votes.ts';
 import { loadStageRows } from './shared/stage-io.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
@@ -508,7 +509,7 @@ describe('results shrink guard and failed-year retention', () => {
       id,
       milestone: 2,
       blockingChecks: [],
-      states: () => Promise.resolve(['ZZ']),
+      states: () => Promise.resolve(['ZZ', 'OH']),
       async run(_ctx, _state, opts) {
         const written: StageResult['files'][number][] = [];
         for (const [name, rows] of Object.entries(files)) {
@@ -519,8 +520,12 @@ describe('results shrink guard and failed-year retention', () => {
     };
   }
 
-  async function seedBaseState(run: ReturnType<typeof scriptedRun>): Promise<void> {
-    const stateDistrict = district('tiger:state:99', {
+  async function seedBaseState(
+    run: ReturnType<typeof scriptedRun>,
+    state = 'ZZ',
+    fips = '99',
+  ): Promise<void> {
+    const stateDistrict = district(`tiger:state:${fips}`, {
       name: 'Fixture State',
       level: 'state',
       population: 1_000_000,
@@ -528,13 +533,13 @@ describe('results shrink guard and failed-year retention', () => {
     });
     const senateClass1Ref = officeRef('zz-us-senator-class-1', {
       office_type_id: 'us-senate',
-      jurisdiction_key: 'state:ZZ',
-      district_key: 'tiger:state:99',
+      jurisdiction_key: `state:${state}`,
+      district_key: `tiger:state:${fips}`,
     });
     const senateClass3Ref = officeRef('zz-us-senator-class-3', {
       office_type_id: 'us-senate',
-      jurisdiction_key: 'state:ZZ',
-      district_key: 'tiger:state:99',
+      jurisdiction_key: `state:${state}`,
+      district_key: `tiger:state:${fips}`,
     });
     const senateClass1Office = office(senateClass1Ref.slug, {
       office_type_id: 'us-senate',
@@ -551,7 +556,7 @@ describe('results shrink guard and failed-year retention', () => {
     await runStage(
       stageWriter('s01-base', { districts: [stateDistrict], geometry: [] }),
       run.ctx,
-      ['ZZ'],
+      [state],
       { dryRun: false },
     );
     await runStage(
@@ -560,10 +565,84 @@ describe('results shrink guard and failed-year retention', () => {
         offices: [senateClass1Office, senateClass3Office],
       }),
       run.ctx,
-      ['ZZ'],
+      [state],
       { dryRun: false },
     );
   }
+
+  it('keeps who won each legislative seat by the number of its year, whatever is read later', async () => {
+    const run = scriptedRun(() => ({ kind: 'error', status: 404, reason: 'http_status' }));
+    await seedBaseState(run, 'OH', '39');
+    const row = (year: number, day: string, rest: string) =>
+      `${String(year)},GEN,FALSE,OH,STATE HOUSE,${rest},1,${day},STATE,TOTAL,39049,39049,P1`;
+    const files: Record<number, string[]> = {
+      2018: [
+        ZZ_HEADER,
+        row(2018, '2018-11-06', '026,LEE MARSH,DEMOCRAT,FALSE,600'),
+        row(2018, '2018-11-06', '026,SAM ORTIZ,REPUBLICAN,FALSE,400'),
+      ],
+      2022: [ZZ_HEADER, row(2022, '2022-11-08', '002,SAM ORTIZ,DEMOCRAT,FALSE,700')],
+    };
+    const url = (year: number) => `https://doi.org/10.7910/DVN/FIX${String(year)}`;
+    for (const year of [2018, 2022]) {
+      await run.bucket.putJson(
+        bucketKeys.dataset(`medsl-precinct-${String(year)}`, 'fixture', EDITION_RECORD_FILE),
+        {
+          dataset: `medsl-precinct-${String(year)}`,
+          edition: 'fixture',
+          downloaded_on: '2026-11-01',
+          source_url: url(year),
+          seeded: false,
+          files: [],
+        },
+        EditionRecordSchema,
+      );
+    }
+    const read = async (part: 'medsl' | 'state', years: readonly number[]) => {
+      const stage = makeS07Results({
+        withScratchDb: () => Promise.reject(new Error('unused')),
+        resultsHosts: () => Promise.resolve(new Set()),
+        loadUnits: () => Promise.resolve([]),
+        runStateResults: () =>
+          Promise.resolve({
+            rows: [],
+            datasets: {},
+            check: { name: 'results_export:OH', passed: true, detail: 'none' },
+            coverage: { status: 'none', dates: 0, contests: 0, mapped: 0, unmapped: 0, skipped: 0 },
+          }),
+        readNewestExport: () => Promise.resolve(),
+        loadMedslYear: async (ctx, year): Promise<MedslYearSource> => {
+          const datasetId = `medsl-precinct-${String(year)}`;
+          if (!years.includes(year)) return { status: 'failed', datasetId, detail: 'blocked_host' };
+          await readEditionRecord(ctx, datasetId, 'fixture');
+          return {
+            status: 'ok',
+            datasetId,
+            edition: 'fixture',
+            sourceUrl: url(year),
+            lines: async function* () {
+              await Promise.resolve();
+              yield* files[year] ?? [];
+            },
+          };
+        },
+      });
+      const { exitCode } = await runStage(stage, run.ctx, ['OH'], { dryRun: false, part });
+      expect(exitCode).toBe(0);
+      return (await loadSeatVotes(run.ctx, 'OH')).map((vote) => [
+        vote.district,
+        vote.election_date,
+        vote.winners,
+      ]);
+    };
+    const both = [
+      ['26', '2018-11-06', ['LEE MARSH']],
+      ['2', '2022-11-08', ['SAM ORTIZ']],
+    ];
+    expect(await read('medsl', [2018, 2022])).toEqual(both);
+    expect(await read('medsl', [2022])).toEqual(both);
+    expect(await read('state', [])).toEqual(both);
+  });
 
   it('retains prior rows of a MEDSL year that fails on a later run', async () => {
     const run = scriptedRun(() => ({ kind: 'error', status: 404, reason: 'http_status' }));

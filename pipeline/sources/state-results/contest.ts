@@ -99,7 +99,27 @@ export type InventoryResolveContext = {
 };
 
 /** The source fields the dispatch reads; a source without `resolver` uses its state's filing map. */
-export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver' | 'severalPerDate'>;
+export type ResultContestSource = Pick<
+  StateResultsSource,
+  'id' | 'resolver' | 'severalPerDate' | 'countyScoped'
+>;
+
+/** True when each stored export of `source` carries only a single county's vote slice. */
+export function isCountyScopedSource(
+  source: Pick<StateResultsSource, 'id' | 'countyScoped'>,
+): boolean {
+  return (
+    source.countyScoped === true ||
+    source.id === 'clarity-enr' ||
+    source.id === 'enhanced-voting' ||
+    source.id.endsWith('-county-results')
+  );
+}
+
+/** Statewide sources excluded from the state contest map (e.g., party-only tallies without candidate names). */
+const CONTEST_MAP_EXCLUDED_SOURCES: ReadonlySet<StateResultsSource['id']> = new Set([
+  'wi-wec-results',
+]);
 
 const MARYLAND_BALLOTS = new Map<
   StateResultsSource['id'],
@@ -595,19 +615,23 @@ function officeOf(
         return null;
       }
       // A contest the inventory does not place (or when no inventory context is passed for a
-      // statewide source) goes to the state's results contest map, when the state has one. A county
-      // site's export holds only its county's votes of such a contest, so a several-per-date
-      // source's is left unplaced — except `ky-sbe-results`, whose statewide PDF carries full
-      // statewide totals and whose county recaps merge/hold multi-county cities in
-      // `aggregateDateExports` before reaching contest resolution.
-      const isKySource = source.id === 'ky-sbe-results';
-      const map = source.severalPerDate === true && !isKySource ? undefined : CONTEST_MAPS[state];
+      // statewide source) goes to the state's results contest map, when the state has one.
+      // County-scoped sources hold only one county's vote slice and stay off the statewide map;
+      // Wisconsin stays excluded because its statewide slices carry party placeholders rather than
+      // candidate names; Kentucky's statewide PDF carries statewide totals while its county recaps
+      // merge/hold multi-county cities in `aggregateDateExports`, so county or recap tallies never
+      // resolve state-level (`state:KY`) offices.
+      if (isCountyScopedSource(source) || CONTEST_MAP_EXCLUDED_SOURCES.has(source.id)) {
+        return null;
+      }
+      const map = CONTEST_MAPS[state];
       if (map === undefined) return null;
       const mapped = map(contestRow(state, tally, electionDate, sourceUrl), parse);
       if (mapped === null) return null;
-      // Never let a single KY county recap sheet resolve a state-level (federal/statewide/
-      // legislative/appellate) contest that belongs to the statewide certification PDF.
-      if (isKySource && /recap/iu.test(sourceUrl)) {
+      if (
+        source.id === 'ky-sbe-results' &&
+        (tally.jurisdictionText !== null || /recap/iu.test(sourceUrl))
+      ) {
         const office = parse.offices.find((o) => o.slug === mapped);
         if (office?.jurisdictionKey === 'state:KY') return null;
       }

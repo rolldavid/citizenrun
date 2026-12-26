@@ -45,6 +45,7 @@ const ROW: WinPathRow = {
   retentionTurnoutBasis: null,
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
+  retentionTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
@@ -312,6 +313,24 @@ describe('resultPart', () => {
     });
   });
 
+  it('two counts of the registered voters give no exact turnout', () => {
+    const part = resultPart({
+      summary: summary({
+        lastResult: general({
+          turnoutConflict: {
+            registered: 124000,
+            basis: 'state_statistics',
+            asOf: '2024-10-18',
+            sourceUrl: 'https://example.test/fixture-registration-second',
+          },
+        }),
+      }),
+      row: ROW,
+    });
+    expect(part.turnout).toBeNull();
+    expect(part.general?.turnoutConflict?.registered).toBe(124000);
+  });
+
   it('W2 and W3: unopposed and unofficial results are passed as the general', () => {
     const unopposed = general({ contested: false, marginVotes: null, marginPoints: null });
     expect(resultPart({ summary: summary({ lastResult: unopposed }), row: ROW })).toMatchObject({
@@ -364,6 +383,20 @@ describe('resultPart', () => {
       },
       turnout: { ballots: 90000, base: 200000, baseKind: 'adults', rateBp: 4500 },
     });
+    // Two counts of the voters that differ give no exact turnout.
+    const second = {
+      registered: 210000,
+      basis: 'eavs' as const,
+      asOf: '2024-10-18',
+      sourceUrl: 'https://example.test/fixture-eavs',
+      checkedAt: CHECKED,
+    };
+    expect(
+      resultPart({
+        summary: summary(),
+        row: { ...row, retentionTurnoutBasis: 'registered', retentionTurnoutConflict: second },
+      }).turnout,
+    ).toBeNull();
     // D-1049: the part carries the stored outcome as stored, a loss above 50% and none stated alike.
     for (const retained of [false, null]) {
       expect(

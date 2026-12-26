@@ -5,7 +5,7 @@ import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 import type {
-  CandidacyView,
+  PersonCandidacyView,
   FieldMeta,
   OfficeRef,
   PersonDetail,
@@ -74,6 +74,7 @@ const DEPUTY: OfficeRef = {
 
 const TREASURER_SEAT: Seat = {
   office: TREASURER,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2019-01-01',
   until: null,
@@ -82,12 +83,14 @@ const TREASURER_SEAT: Seat = {
   termEndedOn: null,
   governmentEndedOn: null,
   fieldMeta: {},
+  nameProof: null,
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
 
 const DEPUTY_SEAT: Seat = {
   office: DEPUTY,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2015-01-01',
   until: '2018-12-31',
@@ -96,6 +99,7 @@ const DEPUTY_SEAT: Seat = {
   termEndedOn: null,
   governmentEndedOn: null,
   fieldMeta: {},
+  nameProof: null,
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -178,8 +182,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     funding: null,
     positions: positionsOf(person.positions, FIXTURE_VIEWER_ISSUES),
     support: supportLinksOf(person),
-    // The posts block is not drawn until its first page answers.
-    posts: null,
+    // No post tags the person, as with most officials: the page opens on its first tab with something.
+    posts: pagedOf([]),
     onRetryPosts: null,
     share: noop,
     shareMenu: fixtureShareMenu(),
@@ -437,6 +441,73 @@ const ENDED_SEAT: Seat = {
 export const personTermEnded = ready(
   dataOf({ ...CAROL_WYNN, seats: [ENDED_SEAT, DEPUTY_SEAT] }, true),
 );
+const NAME_READ = {
+  sourceUrl: DEPTH_ROSTER,
+  confidence: 'high' as const,
+  checkedAt: '2026-11-10T09:00:00.000Z',
+  stale: false,
+  derivedRule: null,
+  cadence: null,
+  sourceWithheld: false,
+  disputed: false,
+};
+/** The name of the seat's holder was read on the office's current day. */
+export const personNameChecked = ready(
+  dataOf(
+    { ...CAROL_WYNN, seats: [{ ...TREASURER_SEAT, nameProof: NAME_READ }, DEPUTY_SEAT] },
+    true,
+  ),
+);
+/** Another source names somebody else as the holder. */
+export const personNameDisputed = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        { ...TREASURER_SEAT, nameProof: { ...NAME_READ, confidence: 'medium', disputed: true } },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+/** The name was read longer ago than its target. */
+export const personNameAged = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          nameProof: { ...NAME_READ, checkedAt: '2026-10-12T09:00:00.000Z', stale: true },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+/** The name was worked out from who won the last election. */
+export const personNameResult = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          nameProof: {
+            ...NAME_READ,
+            sourceUrl: 'https://results.example.test/fixture-wren-2022',
+            confidence: 'low',
+            derivedRule: 'result_winner',
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
 /** The same seat once the days it is shown for are over: who holds it is not known. */
 export const personSeatNotKnown = ready(
   dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
@@ -508,7 +579,7 @@ const COMMISSIONER: OfficeRef = {
   retiredAt: null,
 };
 
-type Candidacy = CandidacyView;
+type Candidacy = PersonCandidacyView;
 
 const ELECTION_IDS: Readonly<Record<string, string>> = {
   '2027-11-02': '01890000-0000-7000-8000-000000000401',
@@ -539,6 +610,7 @@ function candidacy(input: {
   electionKind: Candidacy['electionKind'];
   history: Candidacy['statusHistory'];
   sourceUrl: string | null;
+  resultOnFile?: boolean;
 }): Candidacy {
   const last = input.history[input.history.length - 1];
   const filed = input.history.find((step) => step.status === 'filed');
@@ -557,6 +629,7 @@ function candidacy(input: {
     filedOn: filed?.on ?? null,
     sourceUrl: input.sourceUrl,
     campaignLinks: [],
+    resultOnFile: input.resultOnFile ?? false,
   };
 }
 
@@ -574,7 +647,7 @@ const CAROL_FILED = candidacy({
   office: TREASURER,
   electionDate: '2027-11-02',
   electionKind: 'general',
-  history: [{ status: 'filed', on: '2027-03-03', sourceUrl: null }],
+  history: [{ status: 'filed', on: '2027-03-03', dayKnown: true, sourceUrl: null }],
   sourceUrl: 'https://example.test/filings/wynn',
 });
 
@@ -650,6 +723,7 @@ const DANA_BASE: PersonDetail = {
   seats: [
     {
       office: COUNCIL,
+      jurisdictionKind: 'city',
       seatLabel: null,
       since: '2024-01-01',
       until: null,
@@ -658,6 +732,7 @@ const DANA_BASE: PersonDetail = {
       termEndedOn: null,
       governmentEndedOn: null,
       fieldMeta: {},
+      nameProof: null,
       current: true,
       partyLabel: UNKNOWN_LABEL,
     },
@@ -694,8 +769,8 @@ const DANA: PersonDetail = {
       electionDate: '2027-11-02',
       electionKind: 'general',
       history: [
-        { status: 'filed', on: '2027-03-10', sourceUrl: null },
-        { status: 'qualified', on: '2027-04-02', sourceUrl: null },
+        { status: 'filed', on: '2027-03-10', dayKnown: true, sourceUrl: null },
+        { status: 'qualified', on: '2027-04-02', dayKnown: false, sourceUrl: null },
       ],
       sourceUrl: 'https://example.test/filings/okafor-2027',
     }),
@@ -706,10 +781,11 @@ const DANA: PersonDetail = {
       electionDate: '2022-11-08',
       electionKind: 'general',
       history: [
-        { status: 'filed', on: '2022-03-14', sourceUrl: null },
-        { status: 'lost', on: '2022-11-08', sourceUrl: null },
+        { status: 'filed', on: '2022-03-14', dayKnown: true, sourceUrl: null },
+        { status: 'lost', on: '2022-11-08', dayKnown: true, sourceUrl: null },
       ],
       sourceUrl: null,
+      resultOnFile: true,
     }),
   ],
 };
@@ -757,6 +833,44 @@ const ownData: PersonReadyData = {
 function ownWith(owner: Partial<PersonOwner>, person: PersonDetail = DANA_OWN): PersonViewModel {
   return ready({ ...ownData, person, owner: { ...OWNER_BASE, ...owner } });
 }
+
+/** Two offices held at once and one held before, each name read on a site of its own. */
+export const personSeveralOffices = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          termEnd: '2027-01-04',
+          nameProof: NAME_READ,
+        },
+        {
+          ...TREASURER_SEAT,
+          office: COUNCIL,
+          seatLabel: 'Ward 2',
+          since: '2024-01-01',
+          termEnd: '2027-12-31',
+          nameProof: {
+            ...NAME_READ,
+            sourceUrl: 'https://alder-city.example.test/council',
+            checkedAt: '2026-10-30T09:00:00.000Z',
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+
+/** A first race: no office held now or before, and nothing posted. */
+export const personFirstRace: PersonViewModel = ready({
+  ...claimedData,
+  person: { ...DANA, seats: [], candidacies: DANA.candidacies.slice(0, 1) },
+  seats: [],
+  posts: pagedOf([]),
+});
 
 // Unclaimed, from a filing: Follow and "Claim this profile".
 export const personUnclaimed: PersonViewModel = ready(unclaimedData);
@@ -895,7 +1009,9 @@ export const personCommitteeOnly: PersonViewModel = unclaimedWith(
         office: TREASURER,
         electionDate: '2027-11-02',
         electionKind: 'general',
-        history: [{ status: 'committee_registered', on: '2027-02-15', sourceUrl: null }],
+        history: [
+          { status: 'committee_registered', on: '2027-02-15', dayKnown: true, sourceUrl: null },
+        ],
         sourceUrl: null,
       }),
     ],
@@ -1031,6 +1147,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
       seats: [
         {
           office: APPEALS_COURT,
+          jurisdictionKind: 'state',
           seatLabel: null,
           since: '2014-01-06',
           until: null,
@@ -1039,6 +1156,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           termEndedOn: null,
           governmentEndedOn: null,
           fieldMeta: {},
+          nameProof: null,
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1145,6 +1263,7 @@ export const personPresident: PersonViewModel = ready(
       seats: [
         {
           office: PRESIDENT,
+          jurisdictionKind: 'nation',
           seatLabel: null,
           since: '2025-01-20',
           until: null,
@@ -1153,6 +1272,7 @@ export const personPresident: PersonViewModel = ready(
           termEndedOn: null,
           governmentEndedOn: null,
           fieldMeta: {},
+          nameProof: null,
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },

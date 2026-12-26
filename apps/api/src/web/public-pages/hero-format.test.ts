@@ -1,4 +1,4 @@
-import type { CandidacyStatus, OfficeDetail, TFunction } from '@citizenrun/shared';
+import type { CandidacyStatus, ElectionView, OfficeDetail, TFunction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   candidateFixture,
@@ -17,7 +17,7 @@ const echo: TFunction = (key) => key;
 
 const TERMS = [
   'Pay',
-  'Next election',
+  'Next vote',
   'Filing deadline',
   'Filing fee',
   'Signatures required',
@@ -26,8 +26,28 @@ const TERMS = [
   'Filed candidates',
 ];
 
+const electionFixture: ElectionView = {
+  id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f99',
+  officeId: officeDetailFixture.id,
+  electionDate: '2027-11-02',
+  electionDateMeta: fixtureProof('high'),
+  kind: 'general',
+  party: null,
+  turnoutClass: 'odd_year_general',
+  filingOpens: null,
+  filingDeadline: null,
+  petitionDue: null,
+  deadlineBasis: null,
+  deadlineConflict: null,
+  filingStatus: 'closed',
+  tracks: [],
+  candidatesCount: 2,
+};
+
+const NOW = new Date('2027-01-20T17:00:00.000Z');
+
 function facts(overrides: Partial<OfficeDetail>): Map<string, string> {
-  const rows = officeFacts({ ...officeDetailFixture, ...overrides }, t);
+  const rows = officeFacts({ ...officeDetailFixture, ...overrides }, t, NOW);
   return new Map(rows.map((row) => [row.term, row.definition]));
 }
 
@@ -37,7 +57,7 @@ function fact(term: string, overrides: Partial<OfficeDetail>): string {
 
 describe('the office facts', () => {
   it('has the eight terms in order', () => {
-    expect(officeFacts(officeDetailFixture, t).map((row) => row.term)).toEqual(TERMS);
+    expect(officeFacts(officeDetailFixture, t, NOW).map((row) => row.term)).toEqual(TERMS);
   });
 
   it('states the pay with the deal line', () => {
@@ -103,6 +123,38 @@ describe('the office facts', () => {
     );
   });
 
+  it('names nobody as the holder past the last day of their term without saying so', () => {
+    const who = (over: Partial<OfficeDetail['officeholders'][number]>) =>
+      fact('Who holds it now', {
+        officeholders: [{ ...holderFixture(personSummaryFixture), since: '2023-01-02', ...over }],
+      });
+    const read = { termEnd: fixtureProof('medium') };
+    const ran = 'Fixture Person (term ran to Jan 4, 2027)';
+    expect(who({ termEnd: '2027-01-04', fieldMeta: read })).toBe(ran);
+    expect(who({ termEnd: '2027-01-20', fieldMeta: read })).toBe('Fixture Person');
+    // The mark says more than the day, and a day before the first is another term's.
+    expect(who({ termEnd: '2027-01-04', termEndedOn: '2027-01-04', fieldMeta: read })).toBe(
+      'Fixture Person (term ended, successor not confirmed)',
+    );
+    expect(who({ termEnd: '2022-12-31', fieldMeta: read })).toBe('Fixture Person');
+    // A default with no source states no day; one whose page is kept back does.
+    const none = { ...fixtureProof('low'), sourceUrl: null };
+    expect(who({ termEnd: '2027-01-04', fieldMeta: { termEnd: none } })).toBe(
+      'Fixture Person (last known holder)',
+    );
+    const kept = { ...none, sourceWithheld: true as const };
+    expect(who({ termEnd: '2027-01-04', fieldMeta: { termEnd: kept } })).toBe(ran);
+  });
+
+  it('says how many holders are not known in the words of the app', () => {
+    const who = (over: Partial<OfficeDetail>) => fact('Who holds it now', { ...over });
+    const one = { officeholders: [holderFixture(personSummaryFixture)], seats: 3 };
+    expect(who({ ...one, holdersNotKnown: 2 })).toBe('Fixture Person, 2 holders not known yet');
+    expect(who({ ...one, holdersNotKnown: 1 })).toBe('Fixture Person, 1 holder not known yet');
+    expect(who({ seats: 3, holdersNotKnown: 3 })).toBe('3 holders not known yet');
+    expect(who({ seats: 1, holdersNotKnown: 1 })).toBe('Holder not known yet');
+  });
+
   it('speaks of an ended office in the past, and of nothing as still looked for (D-1111)', () => {
     const who = (over: Partial<OfficeDetail>) =>
       fact('Who held it last', {
@@ -122,25 +174,99 @@ describe('the office facts', () => {
     );
   });
 
-  it('names each election kind with a long date', () => {
-    const election = (
-      kind: 'primary' | 'primary_runoff' | 'general' | 'general_runoff' | 'special' | 'retention',
+  it('where to file begins with a capital, and its words are else as they were read', () => {
+    expect(fact('Where to file', { whereToFile: 'the county clerk. Use room 2.' })).toBe(
+      'The county clerk. Use room 2.',
+    );
+    expect(fact('Where to file', { whereToFile: null })).toBe('not known yet');
+  });
+
+  it('names the next vote by its kind with a long date and its source, also after filing closed', () => {
+    const next = (
+      kind: ElectionView['kind'],
+      values: Partial<ElectionView> = {},
+      office: Partial<OfficeDetail> = {},
     ) =>
-      fact('Next election', {
-        nextElection: {
-          id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f99',
-          electionDate: '2027-11-02',
-          kind,
-          party: null,
-        },
+      fact('Next vote', {
+        filingStatus: 'closed',
+        upcomingElections: [{ ...electionFixture, electionDate: '2027-11-02', kind, ...values }],
+        ...office,
       });
-    expect(fact('Next election', {})).toBe('No election scheduled yet.');
-    expect(election('primary')).toBe('November 2, 2027, primary');
-    expect(election('primary_runoff')).toBe('November 2, 2027, primary runoff');
-    expect(election('general')).toBe('November 2, 2027, general election');
-    expect(election('general_runoff')).toBe('November 2, 2027, general runoff');
-    expect(election('special')).toBe('November 2, 2027, special election');
-    expect(election('retention')).toBe('November 2, 2027, retention election');
+    const source = ` <a class="os-hero__source" href="${String(electionFixture.electionDateMeta?.sourceUrl)}" rel="nofollow noopener noreferrer">example.test</a>`;
+    expect(next('primary')).toBe(`Primary, November 2, 2027${source}`);
+    expect(next('general')).toBe(`General election, November 2, 2027${source}`);
+    expect(next('retention')).toBe(`Retention vote, November 2, 2027${source}`);
+    expect(next('general_runoff', { candidatesCount: 0 })).toBe(
+      `Runoff if one is needed, November 2, 2027${source}`,
+    );
+    // The state's own page on where to vote stands beside it, once, and only while the vote is near.
+    const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
+    const near = { electionDate: '2027-05-04' };
+    expect(next('general', near, { voterInfoUrl })).toBe(
+      `General election, May 4, 2027${source} <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
+    );
+    expect(next('general', near, { voterInfoUrl: null })).toBe(
+      `General election, May 4, 2027${source}`,
+    );
+    expect(next('general', {}, { voterInfoUrl })).toBe(
+      `General election, November 2, 2027${source}`,
+    );
+    expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe(
+      'No election scheduled yet.',
+    );
+    const workedOut = {
+      ...fixtureProof('low'),
+      sourceUrl: null,
+      derived: { rule: 'result_cycle' as const, inputCount: 1 },
+    };
+    expect(next('general', { electionDateMeta: workedOut })).toBe(
+      'General election, expected November 2, 2027',
+    );
+    // The day has no source, or has passed where the office is.
+    expect(next('general', { electionDateMeta: null })).toBe('not known yet');
+    expect(next('general', { electionDate: '2027-01-19' })).toBe('not known yet');
+  });
+
+  it('names the people of the last ballot until its result is known, and calls nobody the winner', () => {
+    const { person, party, partyLabel } = candidateFixture(personSummaryFixture, 'on_ballot');
+    const ran = (status: CandidacyStatus, name: string) => ({
+      candidacyId: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f98',
+      person: { ...person, name },
+      party,
+      partyLabel,
+      electionParty: null,
+      status,
+      sourceUrl: null,
+      checkedAt: null,
+    });
+    const ballot = (people: ReturnType<typeof ran>[]): Partial<OfficeDetail> => ({
+      lastBallot: {
+        electionDate: '2027-01-12',
+        electionDateMeta: fixtureProof('high'),
+        people,
+        peopleCount: people.length,
+      },
+    });
+    const won = facts(ballot([ran('won', 'Ada <b>Fixture'), ran('on_ballot', 'Bo Fixture')]));
+    expect([...won.keys()]).toEqual([...TERMS, 'On the ballot']);
+    expect(won.get('On the ballot')).toBe(
+      'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The vote count is not known yet.',
+    );
+    expect(
+      fact(
+        'On the ballot',
+        ballot([ran('on_ballot', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')]),
+      ),
+    ).toBe('January 12, 2027: Ada Fixture, Bo Fixture. The results are not known yet.');
+    // One who is only on file as having filed: the list says no more than that.
+    expect(
+      fact('Filed to run', ballot([ran('filed', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')])),
+    ).toContain('Ada Fixture, Bo Fixture');
+  });
+
+  it('says that no election is scheduled only where the office does', () => {
+    expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('No election scheduled yet.');
+    expect(fact('Next vote', { filingStatus: 'dates_not_known' })).toBe('not known yet');
   });
 
   it('states the deadline with its confidence and source', () => {
@@ -266,6 +392,14 @@ describe('the hero helpers', () => {
     expect(timelineLine('on_ballot', '2027-01-12', t)).toBe('On the ballot, Jan 12, 2027');
     expect(timelineLine('withdrawn', '2027-01-12', t)).toBe('Withdrew, Jan 12, 2027');
     expect(timelineLine('won', '2027-01-12', t)).toBe('Won, Jan 12, 2027');
+  });
+
+  it('a status whose day is not known stands alone in the timeline', () => {
+    expect(timelineLine('committee_registered', null, t)).toBe('Registered a campaign committee');
+    expect(timelineLine('qualified', null, t)).toBe('Qualified');
+    expect(timelineLine('on_ballot', null, t)).toBe('On the ballot');
+    expect(timelineLine('advanced', null, t)).toBe('Advanced');
+    expect(timelineLine('disqualified', null, t)).toBe('Disqualified');
   });
 
   it('party words come from the catalog', () => {

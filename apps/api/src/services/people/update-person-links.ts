@@ -91,7 +91,7 @@ export async function updatePersonLinks(
     if (person.claimedBy !== viewerId) {
       throw new ApiError('forbidden');
     }
-    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id)))) {
+    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id, now)))) {
       throw new ApiError('candidate_tools_off');
     }
     const links = proposedLinks(person, sent);

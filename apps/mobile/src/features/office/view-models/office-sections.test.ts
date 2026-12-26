@@ -15,11 +15,16 @@ import {
   officePayAtLeast,
   officePayUpTo,
   officePresident,
+  officeVicePresident,
   officeReady,
+  officeTermLimited,
   officeWinAllKnown,
   officeWinSwitchedOff,
 } from './office.fixtures';
 import type { OfficeReadyData, OfficeSections, OfficeViewModel } from './office.types';
+
+/** The time the fixtures are read at. */
+const NOW = new Date('2026-11-15T17:00:00.000Z');
 
 function dataOf(vm: OfficeViewModel): OfficeReadyData {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');
@@ -38,7 +43,7 @@ function sectionsWith(vm: OfficeViewModel, change: Partial<OfficeDetail>): Offic
     onTogglePart: noop,
     onTogglePerson: noop,
   });
-  return officeSectionsOf({ office, depth: officeDepthOf(office), win, run });
+  return officeSectionsOf({ office, depth: officeDepthOf(office), win, run, now: NOW });
 }
 
 const READY = dataOf(officeReady).sections;
@@ -118,6 +123,23 @@ describe('each section', () => {
     expect(GAPS.byId.filing.missing).toEqual(['filingFee', 'whereToFile']);
   });
 
+  it('looks for no term limit where the page says a holder has reached it', () => {
+    const [holder] = dataOf(officeTermLimited).office.officeholders;
+    const missing = (over: Partial<OfficeDetail>) =>
+      sectionsWith(officeTermLimited, { termLimitTerms: null, ...over }).byId.pay.missing;
+    expect(missing({})).not.toContain('termLimit');
+    if (holder === undefined) throw new Error('the fixture has a holder');
+    expect(missing({ officeholders: [{ ...holder, leaving: null }] })).toContain('termLimit');
+  });
+
+  it('names who can run once where no rule is on file, and never where the law asks nothing', () => {
+    const none = sectionsWith(officeGaps, { eligibility: null }).byId.filing;
+    expect(none.missing).toEqual(['filingFee', 'whereToFile', 'whoCanRun']);
+    const asksNothing = sectionsWith(officeGaps, { eligibility: [] }).byId.filing;
+    expect(asksNothing.missing).not.toContain('whoCanRun');
+    expect(asksNothing.known).not.toContain('eligibility');
+  });
+
   it('holds a value of zero and an empty list of benefits', () => {
     const sections = sectionsWith(officeGaps, { filingFeeCents: 0, benefits: [] });
     expect(sections.byId.filing.known).toContain('filingFeeCents');
@@ -130,6 +152,21 @@ describe('each section', () => {
     const caucus = dataOf(officePartySelection).sections.byId.filing;
     expect(caucus.missing).not.toContain('filingDeadline');
     expect(caucus.known).toContain('partySelection');
+  });
+
+  it('lacks neither the day of a vote on file nor the day filing closed once it has closed', () => {
+    const closed = {
+      nextElection: null,
+      nextElectionDetail: null,
+      filingStatus: 'closed',
+    } as const;
+    const { known, missing } = sectionsWith(officeReady, closed).byId.filing;
+    expect(known).toContain('electionDate');
+    expect(missing).not.toContain('electionDay');
+    expect(missing).not.toContain('filingDeadline');
+    // With no vote on file, its day is what is still collected.
+    const none = sectionsWith(officeReady, { ...closed, upcomingElections: [] });
+    expect(none.byId.filing.missing).toContain('electionDay');
   });
 
   it('never holds and lacks the same thing twice over the page', () => {
@@ -165,6 +202,22 @@ describe('the empty sections', () => {
     expect(one.empty).not.toContain('lean');
     // A part that is switched off is not a gap.
     expect(dataOf(officeWinSwitchedOff).sections.byId.win.missing).toEqual([]);
+  });
+
+  it('leave out the results and what it takes to win where the page says how it is won', () => {
+    for (const vm of [officePresident, officeVicePresident]) {
+      const { office, depth, sections } = dataOf(vm);
+      expect(depth.electoral).not.toBeNull();
+      expect(sections.byId.results.known).toEqual([]);
+      expect(sections.empty).not.toContain('results');
+      expect(sections.empty).not.toContain('win');
+      expect(sections.byId.win.missing).not.toContain('votesToWin');
+      // What the block does not say is still named.
+      expect(sections.empty).toContain('budget');
+      // The same office without a count of electoral votes says neither.
+      const none = sectionsWith(vm, { ...office, electoral: null });
+      expect(none.empty).toEqual(expect.arrayContaining(['results', 'win']));
+    }
   });
 
   it('do not name the holder of a seat known to be vacant', () => {

@@ -19,6 +19,8 @@ export const PUSH_DELIVERY = {
   new_registration: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_vote: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_money: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
+  result_certified: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
+  holder_changed: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   deadline_reminder: { ttl: 86_400, priority: 'normal', channelId: 'deadlines' },
   deadline_changed: { ttl: 604_800, priority: 'high', channelId: 'deadlines' }, // D-247
   government_ends: { ttl: 604_800, priority: 'high', channelId: 'deadlines' },

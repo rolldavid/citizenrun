@@ -18,6 +18,8 @@ export type TrackBodyShape = {
   relation: 'current' | 'prior_office';
   years: { from: number; to: number };
   votesCast: number | null;
+  /** True where some of the votes are on file and not all; absent from an older server. */
+  incomplete?: boolean;
 };
 
 export type TrackRecordShape = {
@@ -53,12 +55,15 @@ function votesOf(
   return {
     label,
     figure: lead.votesCast === null ? null : formatNumber(lead.votesCast, ctx.locale),
+    ...(lead.incomplete === true ? { missing: t('record:ui.track.notComplete') } : {}),
     lines: [
       placeAndYears(lead, t),
       ...others.map((body) => {
         const place = placeAndYears(body, t);
         return body.votesCast === null
-          ? t('record:ui.track.otherNotKnown', { place })
+          ? body.incomplete === true
+            ? t('record:ui.track.otherNotComplete', { place })
+            : t('record:ui.track.otherNotKnown', { place })
           : t('record:ui.track.otherVotes', { count: body.votesCast, place });
       }),
     ],

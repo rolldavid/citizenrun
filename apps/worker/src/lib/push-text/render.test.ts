@@ -938,6 +938,101 @@ describe('renderPush, registrations, votes and money', () => {
     expect(Buffer.byteLength(JSON.stringify({ to, ...push }), 'utf8')).toBeLessThan(4_096);
   });
 
+  it('certified results say the office and the day, and no winner, vote or money', () => {
+    const row = {
+      type: 'result_certified',
+      id: rowId(),
+      office: TREASURER,
+      electionDate: '2026-11-03',
+      summary: null,
+    } as const;
+    const push = renderPush([row], ctx);
+    expect(push.title).toBe('Results are in');
+    expect(push.body).toBe(
+      'The Nov 3, 2026 election for Fixture County Treasurer has certified results.',
+    );
+    expect(push.data).toEqual({
+      url: `/office/${TREASURER.slug}?section=results`,
+      nid: row.id,
+      t: 'result_certified',
+    });
+    expect(push).toMatchObject({
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: `n:result_certified:${TREASURER.id}`,
+    });
+    // Two days of one office are one sentence; two offices are counted, with no name.
+    const runoff = { ...row, id: rowId(), electionDate: '2026-12-01' };
+    expect(renderPush([runoff, row], ctx).body).toContain('The Dec 1, 2026 election');
+    const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
+    expect(both.body).toBe('Certified results for 2 offices you follow.');
+    expect(strings(both)).not.toContain('Fixture County');
+  });
+
+  it('a new holder is named with the office; more of one body and more offices are counted', () => {
+    const row = {
+      type: 'holder_changed',
+      id: rowId(),
+      office: TREASURER,
+      personName: 'Fixture Holder',
+      moreCount: 0,
+      summary: null,
+    } as const;
+    const push = renderPush([row], ctx);
+    expect(push.title).toBe('New in office');
+    expect(push.body).toBe('Fixture Holder, Fixture County Treasurer.');
+    expect(push.data).toEqual({
+      url: `/office/${TREASURER.slug}`,
+      nid: row.id,
+      t: 'holder_changed',
+    });
+    expect(push).toMatchObject({
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: `n:holder_changed:${TREASURER.id}`,
+    });
+    expect(renderPush([{ ...row, moreCount: 1 }], ctx).body).toBe(
+      'Fixture Holder and 1 more person, Fixture County Treasurer.',
+    );
+    const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
+    expect(both.body).toContain('2 offices you follow');
+    expect(strings(both)).not.toContain('Fixture Holder');
+  });
+
+  it('a row for many offices says their true number, with the others of the push counted once', () => {
+    const summary = { officeCount: 12, officeIds: [TREASURER.id, 'x1', 'x2'] };
+    const many = {
+      type: 'result_certified',
+      id: rowId(),
+      office: TREASURER,
+      electionDate: '2026-11-03',
+      summary,
+    } as const;
+    const push = renderPush([many], ctx);
+    expect(push.body).toBe('Certified results for 12 offices you follow.');
+    expect(push.data.url).toBe('/activity');
+    // The office of another row is one of them, or one more.
+    const whole = { ...many, summary: { officeCount: 3, officeIds: summary.officeIds } };
+    const one = { ...many, id: rowId(), summary: null };
+    expect(renderPush([whole, one], ctx).body).toContain(' 3 offices');
+    expect(renderPush([whole, { ...one, office: CLERK }], ctx).body).toContain(' 4 offices');
+    const holders = renderPush(
+      [
+        {
+          type: 'holder_changed',
+          id: rowId(),
+          office: TREASURER,
+          personName: 'Fixture Holder',
+          moreCount: 0,
+          summary,
+        },
+      ],
+      ctx,
+    );
+    expect(holders.body).toBe('New people in 12 offices you follow.');
+    expect(strings(holders)).not.toContain('Fixture');
+  });
+
   it('the money push carries the total in whole dollars and its date', () => {
     const row = moneyRow();
     const push = renderPush([row], ctx);
@@ -950,6 +1045,12 @@ describe('renderPush, registrations, votes and money', () => {
       t: 'new_money',
     });
     expect(push).toMatchObject({ channelId: 'civic', collapseId: `n:new_money:${TREASURER.id}` });
+  });
+
+  it('the money push names no day where the report states none', () => {
+    expect(renderPush([moneyRow({ asOf: null })], ctx).body).toBe(
+      'Fixture Holder has raised $1,234,568 in 2025-26. Fixture County Treasurer.',
+    );
   });
 
   it('money for several people is summed up; the plural forms read from the catalog', () => {

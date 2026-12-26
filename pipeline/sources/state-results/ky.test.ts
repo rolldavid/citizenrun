@@ -700,12 +700,14 @@ describe('ky-sbe-results', () => {
     const parseContext: ParseContext = {
       state: 'KY',
       today: '2026-12-10',
+      checkedAt: '2026-12-10T00:00:00Z',
       jurisdictions: [
         { key: 'census:21235', kind: 'county', name: 'Whitley County', parentKey: 'state:KY' },
         { key: 'census:21121', kind: 'county', name: 'Knox County', parentKey: 'state:KY' },
         { key: 'census:21125', kind: 'county', name: 'Laurel County', parentKey: 'state:KY' },
         { key: 'census:2117362', kind: 'city', name: 'Corbin city', parentKey: 'state:KY' },
       ],
+      districts: [],
       offices: [
         {
           slug: 'ky-whitley-county-judge-executive',
@@ -742,6 +744,8 @@ describe('ky-sbe-results', () => {
           party: null,
         },
       ],
+      tracks: [],
+      officeholders: [],
     };
     const inventory: InventoryResolveContext = {
       rules: [],
@@ -750,24 +754,32 @@ describe('ky-sbe-results', () => {
           key: 'census:21235',
           kind: 'county',
           name: 'Whitley County',
+          folded: 'whitley county',
+          active: true,
           countyGeoids: ['21235'],
         },
         {
           key: 'census:21121',
           kind: 'county',
           name: 'Knox County',
+          folded: 'knox county',
+          active: true,
           countyGeoids: ['21121'],
         },
         {
           key: 'census:21125',
           kind: 'county',
           name: 'Laurel County',
+          folded: 'laurel county',
+          active: true,
           countyGeoids: ['21125'],
         },
         {
           key: 'census:2117362',
           kind: 'city',
           name: 'Corbin city',
+          folded: 'corbin city',
+          active: true,
           countyGeoids: ['21121', '21125', '21235'],
         },
       ],

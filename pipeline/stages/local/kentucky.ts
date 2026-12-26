@@ -112,8 +112,8 @@ export function kyKacoRowAcceptedAfterTurnover(input: {
   readonly officeSlug: string;
   readonly officeTitle: string | null;
   readonly holder: KyCertifiedWinnerName;
-  readonly certifiedNov2026Winners?: KyCertifiedNov2026Winners;
-  readonly fallbackOfficeSlugs?: readonly string[];
+  readonly certifiedNov2026Winners?: KyCertifiedNov2026Winners | undefined;
+  readonly fallbackOfficeSlugs?: readonly string[] | undefined;
 }): boolean {
   const turnoverDate =
     input.officeTitle === 'Property Valuation Administrator'

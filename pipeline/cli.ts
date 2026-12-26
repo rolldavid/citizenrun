@@ -218,6 +218,7 @@ import {
   dueStates,
   makeS06Crawl,
   openWindowStates,
+  retryCrawlStates,
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
 import {
@@ -358,6 +359,12 @@ import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
+import {
+  DEFAULT_LOOKAHEAD_DAYS,
+  formatLawWatchGroups,
+  groupQuoteDateAlerts,
+  scanTemplatesDirectory,
+} from './ops/law-watch.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
@@ -1535,7 +1542,14 @@ function crawlCommand(): Command {
       const chosen =
         states === null || states === 'all' ? all : all.filter((c) => states.includes(c));
       const selection =
-        due === undefined ? chosen : dueStates(chosen, await openWindowStates(ctx), ctx.now);
+        due === undefined
+          ? chosen
+          : dueStates(
+              chosen,
+              await openWindowStates(ctx),
+              ctx.now,
+              await retryCrawlStates(ctx, chosen),
+            );
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
         const ordered =
@@ -3080,6 +3094,75 @@ const templatesRegroundCommand: Command = {
       `states=${String(regrounded)} skipped=${String(results.length - regrounded)} ${regroundLine(total)} listed=${String(listed)}`,
     );
     return 0;
+  },
+};
+
+const LAW_WATCH_USAGE =
+  'law-watch [--today <YYYY-MM-DD>] [--horizon-days <N>] [--lookback-days <N>] [--dir <path>] [--json]';
+
+/**
+ * `law-watch`: zero-network scan of `data/templates/` for statutory date cliffs within the
+ * lookahead window, grouped by law line so repeated template citations print once with counts.
+ */
+const lawWatchCommand: Command = {
+  name: 'law-watch',
+  usage: LAW_WATCH_USAGE,
+  needsFetcher: () => false,
+  async beforeEnv(args) {
+    const allowed = new Set(['today', 'horizon-days', 'lookback-days', 'dir', 'json']);
+    if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+      console.error(`usage: pnpm run pipeline ${LAW_WATCH_USAGE}`);
+      return 2;
+    }
+    const today = args.flags.get('today') ?? new Date().toISOString().slice(0, 10);
+    if (!isDay(today)) {
+      console.error(`usage: pnpm run pipeline ${LAW_WATCH_USAGE}`);
+      return 2;
+    }
+    const horizonRaw = args.flags.get('horizon-days');
+    const lookbackRaw = args.flags.get('lookback-days');
+    const horizonDays =
+      horizonRaw === undefined
+        ? DEFAULT_LOOKAHEAD_DAYS
+        : /^\d+$/.test(horizonRaw)
+          ? Number(horizonRaw)
+          : Number.NaN;
+    const lookbackDays =
+      lookbackRaw === undefined ? 0 : /^\d+$/.test(lookbackRaw) ? Number(lookbackRaw) : Number.NaN;
+    if (!Number.isFinite(horizonDays) || !Number.isFinite(lookbackDays)) {
+      console.error(`usage: pnpm run pipeline ${LAW_WATCH_USAGE}`);
+      return 2;
+    }
+    const dir = args.flags.get('dir') ?? join(repoRoot(), 'data', 'templates');
+    const alerts = await scanTemplatesDirectory(dir, { today, horizonDays, lookbackDays });
+    const groups = groupQuoteDateAlerts(alerts);
+    if (args.flags.has('json')) {
+      console.log(
+        JSON.stringify(
+          {
+            today,
+            horizon_days: horizonDays,
+            lookback_days: lookbackDays,
+            alerts: alerts.length,
+            law_lines: groups.length,
+            groups,
+          },
+          null,
+          2,
+        ),
+      );
+      return 0;
+    }
+    for (const line of formatLawWatchGroups(groups)) {
+      console.log(line);
+    }
+    console.log(
+      `law-watch today=${today} horizon_days=${String(horizonDays)} alerts=${String(alerts.length)} law_lines=${String(groups.length)}`,
+    );
+    return 0;
+  },
+  run() {
+    return Promise.resolve(0);
   },
 };
 
@@ -6716,6 +6799,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payDiscoverCommand,
     payCommand(),
     templatesRegroundCommand,
+    lawWatchCommand,
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,
@@ -6738,9 +6822,11 @@ const OWN_SPENDING = 'own-spending';
 const OWN_SPENDING_ONLY = 'own-spending-only';
 /** `money-raw --notices`: the day's Form 6 and Form 24 notices (D-945); no value. */
 const NOTICES = 'notices';
+/** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
+const FORCE = 'force';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
-const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
+const MONEY_CONDUITS_USAGE = 'money-conduits [--force] [--dry-run]';
 const MONEY_RAW_USAGE =
   'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run] | money-raw --notices [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only | --own-spending-only] [--dry-run]';
@@ -6956,8 +7042,14 @@ function moneyCommands(): Command[] {
       name: 'money-conduits',
       usage: MONEY_CONDUITS_USAGE,
       needsFetcher: () => true,
-      beforeEnv: (args) => moneyUsage(args, MONEY_CONDUITS_USAGE, []),
-      run: (ctx) => moneyConduitsCommand(ctx),
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_CONDUITS_USAGE,
+          [FORCE],
+          () => (args.flags.get(FORCE) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) => moneyConduitsCommand(ctx, { force: args.flags.has(FORCE) }),
     },
     {
       name: 'money-raw',
@@ -7763,7 +7855,8 @@ export async function main(
     noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, SUMMARY_SWITCH);
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
-  const replayState = packAll === null ? null : takeReplayState(packAll.argv);
+  const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
+  const replayState = forceSwitch === null ? null : takeReplayState(forceSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7800,6 +7893,7 @@ export async function main(
     summarySwitch === null ||
     artifactAll === null ||
     packAll === null ||
+    forceSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7868,6 +7962,7 @@ export async function main(
       [summarySwitch.on, SUMMARY_SWITCH],
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
+      [forceSwitch.on, FORCE],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

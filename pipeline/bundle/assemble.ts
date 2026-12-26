@@ -35,7 +35,6 @@ import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-just
 import { annualOnlyConflicts } from './coop-assignments.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
-import { factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
@@ -640,7 +639,7 @@ function assembleState(
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
   // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise, and
-  // stage 8's list facts on offices and officeholders (D-325), and stage 7's party electorates
+  // stage 8's list facts on offices (D-325), and stage 7's party electorates
   // on party committee offices.
   for (const fact of [
     ...coops.facts,
@@ -649,7 +648,8 @@ function assembleState(
     ...(input.money?.facts ?? []),
     ...(input.registration?.facts ?? []),
     ...(input.lean?.facts ?? []),
-    ...(input.filings?.facts ?? []),
+    // A list that flags no incumbent is a lead stage 10 has worked out, not a fact of its own.
+    ...(input.filings?.facts ?? []).filter((fact) => fact.table !== 'officeholders'),
     ...(input.local?.facts ?? []),
   ]) {
     if (keys.has(`${fact.table}|${fact.key}`)) {
@@ -660,12 +660,7 @@ function assembleState(
   }
   // PIPE-derived's facts with origin s10-derive: an office's stated vacancies are merged by
   // PIPE-confidence with every other stage's facts; a holder's `not_running` and `term_limited`
-  // are set with their derived proof, unless a list's incumbency flag (stage 8) speaks.
-  const listed = new Set(
-    (input.filings?.facts ?? [])
-      .filter((fact) => fact.table === 'officeholders')
-      .map((fact) => factKey(fact)),
-  );
+  // are set with their derived proof.
   const holderAt = new Map(rows.officeholders.map((holder, at) => [holder.source_key, at]));
   const personAt = new Map(rows.people.map((person, at) => [person.source_key, at]));
   for (const derived of derive?.facts ?? []) {
@@ -698,7 +693,7 @@ function assembleState(
     }
     const at = holderAt.get(fact.key);
     const holder = at === undefined ? undefined : rows.officeholders[at];
-    if (at === undefined || holder === undefined || listed.has(factKey(fact))) {
+    if (at === undefined || holder === undefined) {
       continue;
     }
     if (

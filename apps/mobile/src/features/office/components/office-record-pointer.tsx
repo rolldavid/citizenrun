@@ -14,6 +14,7 @@ import { useOfficeRecordPointer } from './record-pointer-loader';
 export function OfficeRecordPointer({
   item,
   slug,
+  underFigures,
   t,
 }: {
   item:
@@ -22,6 +23,8 @@ export function OfficeRecordPointer({
       } & MaybeTrackRecord)
     | undefined;
   slug: string | undefined;
+  /** Their figures stand right above the line. */
+  underFigures: boolean;
   t: TFunction;
 }): JSX.Element | null {
   const parts = useOfficeRecordPointer(
@@ -30,5 +33,5 @@ export function OfficeRecordPointer({
   if (item === undefined || slug === undefined || parts === null) {
     return null;
   }
-  return <parts.RecordPointerLine item={item} slug={slug} t={t} />;
+  return <parts.RecordPointerLine item={item} slug={slug} underFigures={underFigures} t={t} />;
 }

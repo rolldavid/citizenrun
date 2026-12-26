@@ -18,6 +18,8 @@ describe('officesBodyOf', () => {
       minPayCents: 4000000,
       fitsDayJob: true,
       deadlineWithin: 30,
+      openSeat: true,
+      voteWithin: 90,
     } as const;
     expect(officesBodyOf(officeListParams(filters, 'climate', [], 20), ZIP)).toEqual({
       sort: 'opportunity',
@@ -25,6 +27,8 @@ describe('officesBodyOf', () => {
       minPay: 4000000,
       fitsDayJob: true,
       deadlineWithin: 30,
+      openSeat: true,
+      voteWithin: 90,
       issue: ['climate'],
       limit: 20,
       zip: ZIP,

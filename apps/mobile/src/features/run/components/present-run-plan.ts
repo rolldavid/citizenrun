@@ -17,6 +17,7 @@ import type {
   TFunction,
 } from '@citizenrun/shared';
 
+import { calendarEventKey } from '@/features/run/view-models/calendar-event-key';
 import type {
   FormFillValues,
   FormSource,
@@ -36,14 +37,13 @@ import {
   sourceDomain,
   sourceLine,
 } from '@/ui/present';
-import type { DeadlineInput, SourceProof } from '@/ui/present';
+import type { DeadlineInput, EligibilityCheck, SourceProof } from '@/ui/present';
 
 // SCR-office-slug-run: the words of the run plan. Pure: each takes `t` and the locale and time it
 // formats for, and reads no clock.
 
 export type PresentCtx = CardContext;
 export type PlanData = Extract<RunPlanReady, { kind: 'plan' }>;
-export type EligibilityCheck = NonNullable<RunPlan['eligibility']['checks']>[number];
 /** What a person said of one requirement. Kept on the device, in the screen's state only. */
 export type EligibilityAnswer = 'meets' | 'check' | 'notSure';
 
@@ -181,29 +181,6 @@ export function lineLabel(line: BallotLine | null, t: TFunction): string {
   return line === 'write_in' ? t('run:line.writeIn') : t('run:line.independent');
 }
 
-/** One requirement in words; its value is data and is never translated. */
-export function eligibilityRequirement(check: EligibilityCheck, t: TFunction): string {
-  const { value } = check;
-  switch (check.kind) {
-    case 'min_age':
-      return t('run:eligibility.kind.minAge', { value });
-    case 'residency':
-      return t('run:eligibility.kind.residency', { value });
-    case 'registered_voter':
-      return t('run:eligibility.kind.registeredVoter', { value });
-    case 'party_member':
-      return t('run:eligibility.kind.partyMember', { value });
-    case 'outside_employment_ban':
-      return t('run:eligibility.kind.outsideEmploymentBan', { value });
-    case 'resign_to_run':
-      return t('run:eligibility.kind.resignToRun', { value });
-    case 'other':
-    default:
-      // `other`, and a kind a newer server sends.
-      return t('run:eligibility.kind.other', { value });
-  }
-}
-
 /** What C-EligibilityRow shows of a requirement: the person's own answer, never a verdict. */
 export function eligibilityRow(
   check: EligibilityCheck,
@@ -218,7 +195,7 @@ export function eligibilityRow(
     case 'notSure':
       return { status: 'check', statusLabel: t('run:eligibility.notSure') };
     case undefined:
-      return check.quote === null && check.sourceUrl === null
+      return check.quote === null && check.sourceUrl === null && check.confidence === 'low'
         ? { status: 'unknown', statusLabel: t('run:eligibility.noSource') }
         : { status: 'check', statusLabel: t('run:eligibility.unanswered') };
   }
@@ -270,8 +247,8 @@ function dateWords(
   };
 }
 
-function calendarEventName(kind: RunCalendarEvent['kind'], t: TFunction): string {
-  switch (kind) {
+function calendarEventName(event: RunCalendarEvent, t: TFunction): string {
+  switch (event.kind) {
     case 'opens':
       return t('run:calendar.opens');
     case 'deadline':
@@ -280,7 +257,23 @@ function calendarEventName(kind: RunCalendarEvent['kind'], t: TFunction): string
       return t('run:calendar.petition');
     case 'election':
       return t('run:calendar.election');
+    case 'report':
+      return t('run:calendar.report', { report: event.report?.name ?? '' });
   }
+}
+
+/** What is said under a day: its closing time, or that the day is not sure. */
+function calendarEventNote(event: RunCalendarEvent, t: TFunction): string | null {
+  if (event.expected === true) {
+    return t('run:calendar.expected');
+  }
+  if (event.report?.disputed === true) {
+    return t('run:calendar.reportDisputed');
+  }
+  // A time the source does not state is never shown.
+  return event.kind === 'deadline' && event.closesTime !== null && event.timezone !== null
+    ? t('run:calendar.closesAt', { time: formatLocalTime(event.closesTime, event.timezone, t) })
+    : null;
 }
 
 /** The plan's dates as C-CalendarList takes them: in date order, under their months. */
@@ -303,17 +296,11 @@ export function presentCalendarMonths(
       months.push(month);
     }
     month.days.push({
-      id: event.kind,
+      id: calendarEventKey(event),
       day: words.day,
       weekday: words.weekday,
-      event: calendarEventName(event.kind, t),
-      // A time the source does not state is never shown.
-      note:
-        event.kind === 'deadline' && event.closesTime !== null && event.timezone !== null
-          ? t('run:calendar.closesAt', {
-              time: formatLocalTime(event.closesTime, event.timezone, t),
-            })
-          : null,
+      event: calendarEventName(event, t),
+      note: calendarEventNote(event, t),
       // A link that is not https is read as no link.
       href: sourceDomain(event.sourceUrl) === null ? null : event.sourceUrl,
     });
@@ -322,12 +309,12 @@ export function presentCalendarMonths(
 }
 
 function calendarEventTitle(
-  kind: RunCalendarEvent['kind'],
+  event: RunCalendarEvent,
   office: string,
   place: string,
   t: TFunction,
 ): string {
-  switch (kind) {
+  switch (event.kind) {
     case 'opens':
       return t('calendar:events.opens', { office, place });
     case 'deadline':
@@ -336,6 +323,8 @@ function calendarEventTitle(
       return t('calendar:events.petition', { office, place });
     case 'election':
       return t('calendar:events.election', { office, place });
+    case 'report':
+      return t('calendar:events.report', { report: event.report?.name ?? '', office, place });
   }
 }
 
@@ -345,20 +334,27 @@ export function presentCalendarTexts(
   t: TFunction,
 ): RunCalendarTexts {
   const caution = t('common:confirmBeforeFiling');
-  const byKind: Partial<Record<RunCalendarEvent['kind'], { title: string; notes: string }>> = {};
+  const byKey: Record<string, { title: string; notes: string }> = {};
   for (const event of input.events) {
-    const title = calendarEventTitle(event.kind, input.officeTitle, input.placeName, t);
+    const title = calendarEventTitle(event, input.officeTitle, input.placeName, t);
+    const key = calendarEventKey(event);
     if (event.kind !== 'deadline') {
-      byKind[event.kind] = { title, notes: caution };
+      const unsure =
+        event.expected === true
+          ? `${t('calendar:expectedDay')}\n`
+          : event.report?.disputed === true
+            ? `${t('calendar:reportDisputed')}\n`
+            : '';
+      byKey[key] = { title, notes: `${unsure}${caution}` };
       continue;
     }
     const closing =
       event.closesTime !== null && event.timezone !== null
         ? t('calendar:closesAt', { time: formatLocalTime(event.closesTime, event.timezone, t) })
         : t('calendar:closingTimeNotKnown');
-    byKind.deadline = { title, notes: `${closing}\n${caution}` };
+    byKey[key] = { title, notes: `${closing}\n${caution}` };
   }
-  return { ownCalendarName: t('common:device.calendar.ownCalendarName'), byKind };
+  return { ownCalendarName: t('common:device.calendar.ownCalendarName'), byKey };
 }
 
 /** C-PetitionTracker's words: the count, the need and the date the signatures are due. */

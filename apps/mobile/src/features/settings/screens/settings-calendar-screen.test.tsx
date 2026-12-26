@@ -124,13 +124,15 @@ describe('SettingsCalendarScreenView', () => {
     const onCreate = vi.fn<() => void>();
     const root = draw(withData(fixtures.calendarOff, { onCreate }));
     expect(root.textContent).toContain(
-      'One private link puts your filing deadlines in your calendar app.',
+      'One private link puts the dates of your own campaign, and the next election days of up to 200 offices you follow, in your calendar app.',
     );
     expect(
       within(root)
         .getAllByRole('status')
         .map((notice) => notice.textContent),
-    ).toContain('The calendar service you subscribe with can read these dates.');
+    ).toContain(
+      'The calendar service you subscribe with can read these dates and see which offices they are for.',
+    );
     const create = screen.getByTestId('settings.calendar-create');
     expect(screen.getByRole('button', { name: 'Create my calendar link' })).toBe(create);
     expect(isBusy(create)).toBe(false);
@@ -180,7 +182,13 @@ describe('SettingsCalendarScreenView', () => {
     const onRotate = vi.fn<() => void>();
     const onDisable = vi.fn<() => void>();
     const root = draw(withData(fixtures.calendarOn, { onRotate, onDisable }));
-    expect(root.textContent).toContain('Your calendar link is on.');
+    expect(root.textContent).toContain(
+      'Your calendar link is on. It holds the dates of your own campaign and the next election days of up to 200 offices you follow.',
+    );
+    // Someone who turned the link on earlier reads who can see its dates here too.
+    expect(root.textContent).toContain(
+      'The calendar service you subscribe with can read these dates and see which offices they are for.',
+    );
     expect(root.textContent).not.toContain(ONCE);
     expect(screen.queryByTestId('settings.calendar-subscribe')).toBeNull();
     expect(screen.queryByTestId(DIALOG)).toBeNull();

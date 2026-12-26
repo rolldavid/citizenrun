@@ -15,6 +15,7 @@ import { TracksSheet } from '@/features/office/components/tracks-sheet';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { requestNudge } from '@/features/nudges';
 import { postGridHeight } from '@/features/office/components/office-posts';
+import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
   OfficeFieldReport,
@@ -118,6 +119,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const hook = vi.hoisted(() => {
   const state: { vm: unknown } = { vm: null };
   return state;
+});
+
+// The hook itself, which one test listens to.
+vi.mock('@/features/office/components/use-section-landing', async (importOriginal) => {
+  const real = await importOriginal<{ useSectionLanding: typeof useSectionLanding }>();
+  return { ...real, useSectionLanding: vi.fn(real.useSectionLanding) };
 });
 
 vi.mock('@/features/office/view-models/use-office-view-model', () => ({
@@ -977,6 +984,92 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.incoming-1')).toBeNull();
   });
 
+  it('the people of the last ballot stand on the page until a result replaces them', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLastBallot);
+    const block = screen.getByTestId('office.last-ballot');
+    expect(within(block).getByRole('heading', { name: 'On the ballot' })).toBeTruthy();
+    expect(block.textContent).toContain(
+      'The vote was on November 3, 2026. The results are not known yet.',
+    );
+    expect(screen.getAllByTestId('office.last-ballot-row')).toHaveLength(5);
+    fireEvent.click(screen.getByTestId('office.last-ballot-show-all'));
+    const rows = screen.getAllByTestId('office.last-ballot-row');
+    expect(rows).toHaveLength(6);
+    expect(rows[5]?.getAttribute('href')).toBe('/c/fixture-candidate-frye');
+    // The next vote is a runoff that is held only where one is needed.
+    expect(screen.getByTestId('office.hero').textContent).toContain(
+      'Runoff if one is needed, Dec 1, 2026',
+    );
+    fireEvent.click(screen.getByTestId('office.last-ballot-source'));
+    expect(document.body.textContent).toContain('The general election is November 3, 2026.');
+
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.last-ballot')).toBeNull();
+  });
+
+  it('the last ballot, the newest fact, stands above the results of older votes', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLastBallot);
+    const results = sectionOf(screen.getByRole('heading', { name: 'Results' }));
+    expect(
+      screen.getByTestId('office.last-ballot').compareDocumentPosition(results) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it.each(['wheel', 'keyDown', 'pointerDown'] as const)(
+    'a page that lands on its results lets go on a %s of the person',
+    (event) => {
+      setViewport(...COMPACT);
+      const taken = vi.fn();
+      vi.mocked(useSectionLanding).mockReturnValue({ onPlaced: vi.fn(), onTaken: taken });
+      draw(fixtures.officeLastBallot);
+      fireEvent[event](screen.getByTestId('office.last-ballot'));
+      expect(taken).toHaveBeenCalled();
+      vi.mocked(useSectionLanding).mockReset();
+    },
+  );
+
+  it('the section an address names takes the focus and draws no ring round itself', () => {
+    setViewport(...COMPACT);
+    for (const [vm, name] of [
+      [fixtures.officeLastBallot, 'On the ballot'],
+      [fixtures.officeWinAllKnown, 'What it takes to win'],
+      [fixtures.officePresident, 'How it is won'],
+    ] as const) {
+      draw(vm);
+      const target = screen.getByRole('heading', { name }).closest('[tabindex="-1"]');
+      expect(target, name).not.toBeNull();
+      expect(target === null ? '' : getComputedStyle(target).outlineWidth, name).toBe('0px');
+    }
+  });
+
+  it('a council of thirty names its source once, and three seats with no name in one line', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeCouncil);
+    expect(screen.queryAllByTestId('office.holder-term')).toHaveLength(0);
+    const lines = screen.getAllByTestId(/^office\.holder-sources-/u);
+    expect(lines).toHaveLength(1);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      '3 holders not known yet',
+    );
+    fireEvent.click(lines[0] as HTMLElement);
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(within(sheet).getByRole('heading', { name: '30 people' })).toBeTruthy();
+    expect(within(sheet).getAllByTestId(/^office\.proof-sheet-source-\d+$/u)).toHaveLength(1);
+
+    // A winner who does not sit yet stands apart from the seat nobody is known to hold.
+    draw(fixtures.officeCouncilMixed);
+    expect(screen.getAllByTestId('office.holder-term')).toHaveLength(1);
+    expect(screen.getByTestId('office.incoming-1').textContent).toContain(
+      'Elected, term begins on Jan 5, 2027',
+    );
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      '1 holder not known yet',
+    );
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);
@@ -992,15 +1085,13 @@ describe('OfficeScreenView', () => {
 
     draw(fixtures.officeHoldersNotKnown);
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 2 seats is not known yet.',
+      '2 holders not known yet',
     );
     expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
 
     // With nobody listed the block still stands, and says so; nobody is there to be entrenched.
     draw(fixtures.officeNobodyKnown);
-    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 1 seat is not known yet.',
-    );
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe('Holder not known yet');
     expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
 
     // An office with neither link has no block for them.
@@ -2108,7 +2199,7 @@ describe('OfficeScreenView', () => {
     expect(hero.getAttribute('role')).toBeNull();
     expect(hero.textContent).toContain('Property taxes');
     expect(hero.textContent).toContain('Fixture Wren County, ZZ');
-    expect(hero.textContent).toContain('Election Apr 6, 2027');
+    expect(hero.textContent).toContain('General election, Apr 6, 2027');
     // The drawing beside the title is skipped by a screen reader: the words say the office.
     const drawing = heading.parentElement?.parentElement?.querySelector('svg');
     expect(drawing?.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -2608,6 +2699,20 @@ describe('the office in depth', () => {
     expect(within(sheet).queryByTestId('office.proof-sheet-report')).toBeNull();
   });
 
+  it('a holder at the term limit says so beside the row, and opens how it is known', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeTermLimited);
+    const [holder] = dataOf(fixtures.officeTermLimited).office.officeholders;
+    const line = screen.getByTestId(`office.holder-leaving-${holder?.person.id ?? ''}`);
+    expect(line.textContent).toContain('By our count');
+    expect(line.textContent).toContain('Low confidence');
+    fireEvent.click(line);
+    const sheet = screen.getByTestId('office.sources-sheet');
+    expect(sheet.textContent).toContain('about 2 terms of 4 years each');
+    expect(sheet.textContent).toContain('Fixture Code § 12-4');
+    expect(sheet.textContent).toContain('Low confidence');
+  });
+
   it('a result row opens the proof sheet', { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officeDepthReady);
@@ -2624,7 +2729,14 @@ describe('the office in depth', () => {
     fireEvent.click(screen.getByTestId(`office.results-${newest.id}`));
     const sheet = screen.getByTestId('office.proof-sheet');
     expect(within(sheet).getByRole('heading', { name: 'Fixture Holder, Democratic' })).toBeTruthy();
-    expect(sheet.textContent).toContain('2024 general');
+    expect(sheet.textContent).toContain('General election, November 5, 2024');
+    const ran = within(sheet).getAllByTestId('office.result-people-row');
+    expect(ran.map((row) => row.textContent.replaceAll(/\s+/gu, ' '))).toEqual([
+      expect.stringContaining('Fixture Holder'),
+      expect.stringContaining('Fixture Challenger'),
+    ]);
+    expect(ran[1]?.textContent).toContain('16,301 votes');
+    expect(ran[1]?.textContent).toContain('47.2%');
     expect(sheet.textContent).toContain('Checked Nov 9, 2026');
     expect(
       within(sheet)
@@ -2651,6 +2763,11 @@ describe('the office in depth', () => {
     expect(facts.textContent).toContain('of 538');
     expect(facts.textContent).not.toContain('Votes to win');
 
+    // What the block says is not named as still being collected.
+    const still = screen.getByTestId('office.still-collecting').textContent;
+    expect(still).not.toContain('results');
+    expect(still).not.toContain('what it takes to win');
+
     // The Vice President's page says the two are elected on one ticket.
     draw(fixtures.officeVicePresident);
     expect(sectionOf(screen.getByText('Elected on one ticket with the President.'))).toBe(
@@ -2660,6 +2777,73 @@ describe('the office in depth', () => {
     draw(fixtures.officeDepthReady);
     expect(screen.queryByRole('heading', { name: 'How it is won' })).toBeNull();
     expect(screen.queryByTestId('office.electoral')).toBeNull();
+  });
+
+  it('a sentence on a tile stands in the type of running text, a short value in the large one', () => {
+    draw(fixtures.officeFilingInWords);
+    const sizeOf = (id: string, text: string) =>
+      within(screen.getByTestId(id)).getByText(text).style.fontSize;
+    const large = sizeOf('office.field-filingFeeCents', '$50');
+    const calm = sizeOf('office.field-eligibility', 'Age 18 or over, residence, and other rules');
+    expect(parseFloat(calm)).toBeLessThan(parseFloat(large));
+    expect(sizeOf('office.field-whereToFile', 'The county board of elections.')).toBe(large);
+    // A text whose rest sets a condition on its beginning stands whole.
+    const note = screen.getByTestId('office.field-payChangeNote');
+    expect(note.textContent).toContain('a treasurer in a first term');
+    expect(note.textContent).not.toContain('Read the rest');
+    expect(within(note).getByText(/^Effective Jan\. 1, 2099/u).style.fontSize).toBe(calm);
+    // Its results say once whose turnout is not known, and none of them has a line for it.
+    expect(screen.getByTestId('office.turnout-not-known').textContent).toMatch(
+      /^Turnout is not known yet for /u,
+    );
+  });
+
+  it('one link leads to the page of the state on where to vote, once the vote is near', () => {
+    draw(fixtures.officeFilingInWords);
+    const link = screen.getByTestId('office.where-to-vote');
+    expect(link.textContent).toBe('Where to vote');
+    expect(link.getAttribute('href')).toBe('https://example.test/fixture-where-to-vote');
+    expect(sectionOf(link)).toBe(sectionOf(screen.getByTestId('office.field-electionDate')));
+    for (const none of [fixtures.officeReady, fixtures.officePresident]) {
+      draw(none);
+      expect(screen.queryByTestId('office.where-to-vote')).toBeNull();
+    }
+  });
+
+  it('how each state voted is closed until it is asked for', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePresident);
+    expect(screen.queryByTestId('office.state-results')).toBeNull();
+    const open = screen.getByTestId('office.state-results-open');
+    expect(nameOf(open)).toBe('State by state, 2024');
+    fireEvent.click(open);
+    const list = screen.getByTestId('office.state-results');
+    expect(within(list).getByText('Nebraska, district 2')).toBeTruthy();
+    expect(within(list).getAllByRole('listitem')).toHaveLength(56);
+    expect(within(list).queryAllByRole('button')).toEqual([]);
+    expect(screen.getByTestId('office.state-results-source-0').getAttribute('href')).toBe(
+      'https://example.test/fixture-electoral-results',
+    );
+    // With room the same rows are a table, and at large text they stand in lines again.
+    for (const [textScale, role, count] of [
+      [1, 'row', 57],
+      [1.3, 'listitem', 56],
+    ] as const) {
+      setViewport(...EXPANDED);
+      draw(fixtures.officePresident, { textScale });
+      fireEvent.click(screen.getByTestId('office.state-results-open'));
+      expect(
+        within(screen.getByTestId('office.state-results')).getAllByRole(role),
+        String(textScale),
+      ).toHaveLength(count);
+    }
+
+    draw(fixtures.officePresidentStatesNotKnown);
+    expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(
+      'State results are not known yet.',
+    );
+    draw(fixtures.officeDepthReady);
+    expect(screen.queryByTestId('office.state-results-open')).toBeNull();
   });
 
   it("the way to the ticket's other office is a line of words, and 44 to press", () => {
@@ -2869,7 +3053,7 @@ describe('the office in depth', () => {
     expect(nameOf(row)).toContain('Nonpartisan');
     expect(sectionOf(row).textContent).toContain('Faces a retention vote on Nov 7, 2028.');
     expect(screen.getByTestId('office.field-electionDate').textContent).toContain(
-      'Retention election, Tuesday, November 7, 2028',
+      'Tuesday, November 7, 2028 Retention vote',
     );
   });
 
@@ -2887,11 +3071,11 @@ describe('the office in depth', () => {
 
       draw(fixtures.officeStaleFacts);
       expect(screen.queryByTestId('office.notice-party-seat')).toBeNull();
-      // A stale value keeps its value; one caption says when it was checked.
+      // A stale value keeps its value; one caption says when it was last confirmed.
       const pay = screen.getByTestId('office.proof-open-pay');
-      expect(nameOf(pay)).toBe('Pay a year: $52,900. Checked Mar 2.');
+      expect(nameOf(pay)).toBe('Pay a year: $52,900. Last confirmed Mar 2.');
       expect(pay.textContent).toContain('$52,900');
-      expect(pay.textContent).toContain('Checked Mar 2.');
+      expect(pay.textContent).toContain('Last confirmed Mar 2.');
       expect(nameOf(screen.getByTestId('office.source-link-pay-1'))).toContain(
         'Some facts are out of date ·',
       );
@@ -3341,9 +3525,10 @@ describe('what it takes to win, how to run and how to support', () => {
       'office.win-part-record',
       'office.win-part-ballot',
     ]);
-    // The headline leads the card, before the first part.
+    // The headline leads the card, before the first part, and says nothing a part says at a glance.
     const headline = within(block).getByTestId('office.win-path-headline-1');
-    expect(headline.textContent).toBe('Won by 1,903 votes (5.5 points) in 2024.');
+    expect(headline.textContent).toContain('raised $152,000');
+    expect(block.textContent.split('Won by 1,903 votes')).toHaveLength(2);
     expect(follows(headline, screen.getByTestId('office.win-part-last_result'))).toBe(true);
 
     const money = screen.getByTestId('office.win-part-money');
@@ -4410,6 +4595,35 @@ describe('track records and outside spending on the office page', () => {
     setViewport(...COMPACT);
   });
 
+  it('a board shows the figures it has, and says once of how many it has none', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeCouncilFigures);
+      const strips = screen.getAllByTestId(TRACK);
+      expect(strips).toHaveLength(2);
+      for (const strip of strips) {
+        expect(strip.textContent).toMatch(/Recorded votes.*Raised/u);
+        expect(strip.textContent).not.toMatch(/not known yet/iu);
+      }
+      const gaps = screen.getAllByTestId('office.holder-gaps');
+      expect(gaps.map((line) => line.textContent)).toEqual([
+        'Recorded votes and campaign money of 28 holders not known yet',
+      ]);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('a single holder nothing is known of has one line and no empty figures', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeNameResult);
+    expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    // Her campaign cash is on record, so nothing under it says that her money is not known.
+    expect(screen.getByTestId('office.field-cashOnHandCents')).toBeTruthy();
+    expect(screen.getByTestId('office.holder-gaps').textContent).toBe(
+      'Recorded votes not known yet',
+    );
+  });
+
   it('an answer from before the fields, or with them off, draws none', () => {
     setViewport(...COMPACT);
     const data = dataOf(fixtures.officeRaceOutside);
@@ -4436,6 +4650,7 @@ describe('track records and outside spending on the office page', () => {
       },
     });
     expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    expect(screen.queryByTestId('office.holder-gaps')).toBeNull();
     expect(screen.queryByTestId(RACE)).toBeNull();
     // With no figures over it the line says what is on record.
     const pointers = screen.getAllByTestId('office.funding-pointer');

@@ -218,6 +218,8 @@ export function DistrictRevealMap({
       style={[fills ? FILLS : BOX, { backgroundColor: theme.color.bg }]}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
+        // Nothing is measured while the page is hidden, and the first frame is worked out once.
+        if (width === 0 || height === 0) return;
         setBoxSize((before) =>
           before !== null && before.width === width && before.height === height
             ? before

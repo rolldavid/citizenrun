@@ -442,20 +442,19 @@ describe('usePersonViewModel on a public page', () => {
     expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(true);
   });
 
-  it('the placeholder of a claimed person keeps it claimed until the request answers', async () => {
+  it('a claimed person waits for the request: the page data leaves the owner out', async () => {
     const dana = readyOf(personClaimed).person;
+    const danaPosts = `/v1/people/${dana.id}/posts`;
     page.answer = personPage(dana);
-    stub.use([personRoute(dana.slug, HANG)]);
+    stub.use([personRoute(dana.slug, HANG), { method: 'GET', path: danaPosts, reply: HANG }]);
     const hook = renderHookWithClient(() => usePersonViewModel(dana.slug));
-    const data = readyOf(hook.result.current);
-    expect(data.person.claimed).toBe(true);
-    expect(data.person.claimedBy).toBeNull();
-    // claimedBy only completes the type: nothing is offered from it.
-    expect(data.help).toBeNull();
-    expect(data.messageHref).toBeNull();
+    expect(hook.result.current).toEqual({ status: 'loading' });
+    // The posts are asked for with the person, not after.
     await waitFor(() => {
       expect(requests(`/v1/people/${dana.slug}`)).toHaveLength(1);
+      expect(requests(danaPosts)).toHaveLength(1);
     });
+    expect(hook.result.current).toEqual({ status: 'loading' });
   });
 
   it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {

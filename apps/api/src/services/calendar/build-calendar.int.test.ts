@@ -1,10 +1,21 @@
-import { filingTracks, offices } from '@citizenrun/db';
+import { randomUUID } from 'node:crypto';
+import {
+  elections,
+  financeReportDeadlines,
+  filingTracks,
+  follows,
+  jurisdictions,
+  offices,
+} from '@citizenrun/db';
+import type { NewFinanceReportDeadlineRow } from '@citizenrun/db';
 import {
   insertDeclaration,
   insertElection,
   insertFilingTrack,
+  insertFollow,
   insertJurisdiction,
   insertOffice,
+  insertUser,
 } from '@citizenrun/db/testing';
 import { createI18n } from '@citizenrun/shared';
 import type { BuildCalendarInput } from '@citizenrun/shared/calendar';
@@ -16,7 +27,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import { insertBallotShape } from '../run/__fixtures__/ballot-shapes.fixtures.ts';
 import type { DeclarationRow } from '../run/own-declaration.ts';
-import { buildCalendarBody } from './build-calendar.ts';
+import { CALENDAR_FOLLOWED_OFFICES_MAX, buildCalendarBody } from './build-calendar.ts';
 import { uidHost } from './calendar-token.ts';
 import { calendarEtag } from './etag.ts';
 
@@ -75,10 +86,14 @@ async function nonpartisanDeclaration(track: TrackDates = {}): Promise<{
   return { declaration, slug: office.slug, trackId: row.id };
 }
 
-async function bodyOf(declarations: readonly DeclarationRow[]): Promise<string> {
+async function bodyOf(
+  declarations: readonly DeclarationRow[],
+  followerId: string | null = null,
+): Promise<string> {
   const { deps } = testApp;
   const { body } = await buildCalendarBody(deps.db, {
     declarations,
+    followerId,
     locale: 'en',
     publicUrl: deps.env.PUBLIC_URL,
     appName: 'Fixture App',
@@ -395,5 +410,275 @@ describe('buildCalendarBody', () => {
       expect(lineOf(deadline, 'DESCRIPTION')).toContain('Closes at 12:00 noon Central.');
       expect(lineOf(deadline, 'DESCRIPTION')).toContain(HEADLINE_SOURCE);
     });
+  });
+});
+
+const STATED = {
+  election_date: {
+    source_url: SOURCE,
+    quote: 'Fixture election day.',
+    confidence: 'medium',
+    checked_at: '2027-01-02T00:00:00.000Z',
+  },
+};
+
+const EXPECTED = {
+  election_date: {
+    ...STATED.election_date,
+    confidence: 'low',
+    derived: { rule: 'result_cycle', inputs: ['fixture-result'] },
+  },
+};
+
+/** An office with one election, which `userId` follows. */
+async function followedOffice(
+  userId: string,
+  election: { electionDate?: string; fieldMeta?: Record<string, unknown> } = {},
+): Promise<{ officeId: string; electionId: string; jurisdictionId: string }> {
+  const { db } = testApp.deps;
+  const jurisdiction = await insertJurisdiction(db, { timezone: 'America/New_York' });
+  const office = await insertOffice(db, { jurisdictionId: jurisdiction.id, partisan: false });
+  const row = await insertElection(
+    db,
+    {
+      officeId: office.id,
+      kind: 'general',
+      party: null,
+      electionDate: election.electionDate ?? '2027-05-04',
+      fieldMeta: election.fieldMeta ?? STATED,
+    },
+    { now: NOW },
+  );
+  await insertFollow(
+    db,
+    { followerId: userId, targetType: 'office', targetId: office.id },
+    { now: NOW },
+  );
+  return { officeId: office.id, electionId: row.id, jurisdictionId: jurisdiction.id };
+}
+
+describe('followed offices', () => {
+  it('give their next stated election day, and nothing of the reader', async () => {
+    const { db } = testApp.deps;
+    const user = await insertUser(db, {});
+    const { officeId } = await followedOffice(user.id);
+    const other = await insertUser(db, {});
+    const theirs = await followedOffice(other.id);
+    await eachZone(async () => {
+      const body = await bodyOf([], user.id);
+      const event = eventOf(body, officeId, 'election');
+      expect(event).toContain('DTSTART;VALUE=DATE:20270504');
+      expect(count(body, 'BEGIN:VEVENT')).toBe(1);
+      expect(unfold(body)).not.toContain(theirs.officeId);
+      expect(unfold(body)).not.toContain(user.id);
+      expect(unfold(body)).not.toContain(user.handle ?? user.id);
+    });
+    // The same follow gives nothing to a file of one declaration.
+    expect(count(await bodyOf([]), 'BEGIN:VEVENT')).toBe(0);
+    await db.delete(follows).where(eq(follows.followerId, user.id));
+    expect(count(await bodyOf([], user.id), 'BEGIN:VEVENT')).toBe(0);
+  });
+
+  it('leave out a day that is past, only expected, unproven, retired or never held', async () => {
+    const { db } = testApp.deps;
+    const user = await insertUser(db, {});
+    await followedOffice(user.id, { electionDate: '2027-01-09' });
+    await followedOffice(user.id, { fieldMeta: EXPECTED });
+    await followedOffice(user.id, {
+      fieldMeta: { election_date: { ...STATED.election_date, confidence: 'low' } },
+    });
+    await followedOffice(user.id, {
+      fieldMeta: {
+        election_date: { ...STATED.election_date, derived: EXPECTED.election_date.derived },
+      },
+    });
+    await followedOffice(user.id, { fieldMeta: {} });
+    const retired = await followedOffice(user.id);
+    await db.update(offices).set({ retiredAt: NOW }).where(eq(offices.id, retired.officeId));
+    const dropped = await followedOffice(user.id);
+    await db.update(elections).set({ retiredAt: NOW }).where(eq(elections.id, dropped.electionId));
+    const ended = await followedOffice(user.id);
+    await db
+      .update(jurisdictions)
+      .set({ endedOn: '2027-03-01' })
+      .where(eq(jurisdictions.id, ended.jurisdictionId));
+    expect(count(await bodyOf([], user.id), 'BEGIN:VEVENT')).toBe(0);
+    // The day itself still counts, in the office's zone.
+    const today = await followedOffice(user.id, { electionDate: '2027-01-10' });
+    const body = await bodyOf([], user.id);
+    expect(count(body, 'BEGIN:VEVENT')).toBe(1);
+    expect(eventOf(body, today.officeId, 'election')).toContain('DTSTART;VALUE=DATE:20270110');
+  });
+
+  it('a moved day moves the entry, and a runoff takes the place of the election before it', async () => {
+    const { db } = testApp.deps;
+    const user = await insertUser(db, {});
+    const { officeId, electionId } = await followedOffice(user.id);
+    await changedAt(officeId, NOW);
+    const first = eventOf(await bodyOf([], user.id), officeId, 'election');
+    await db
+      .update(elections)
+      .set({ electionDate: '2027-05-11' })
+      .where(eq(elections.id, electionId));
+    await changedAt(officeId, new Date(NOW.getTime() + MINUTE_MS));
+    const body = await bodyOf([], user.id);
+    expect(count(body, 'BEGIN:VEVENT')).toBe(1);
+    const moved = eventOf(body, officeId, 'election');
+    expect(moved).toContain('DTSTART;VALUE=DATE:20270511');
+    expect(sequenceOf(moved)).toBeGreaterThan(sequenceOf(first));
+
+    await insertElection(
+      db,
+      {
+        officeId,
+        kind: 'general_runoff',
+        party: null,
+        electionDate: '2027-06-08',
+        fieldMeta: STATED,
+      },
+      { now: NOW },
+    );
+    testApp.deps.clock.set(new Date('2027-05-12T12:00:00.000Z'));
+    const after = await bodyOf([], user.id);
+    expect(count(after, 'BEGIN:VEVENT')).toBe(1);
+    const runoff = eventOf(after, officeId, 'election');
+    expect(runoff).toContain('DTSTART;VALUE=DATE:20270608');
+    expect(sequenceOf(runoff)).toBeGreaterThan(sequenceOf(moved));
+  });
+
+  it("an office of the reader's own declaration is not told twice", async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    await db.update(elections).set({ fieldMeta: STATED });
+    await insertFollow(
+      db,
+      { followerId: declaration.userId, targetType: 'office', targetId: declaration.officeId },
+      { now: NOW },
+    );
+    const own = await bodyOf([declaration], declaration.userId);
+    expect(count(own, 'SUMMARY:Election day')).toBe(1);
+    expect(eventOf(own, declaration.id, 'election')).toContain('DTSTART;VALUE=DATE:20991103');
+    // Without an open declaration the follow gives the day.
+    const without = await bodyOf([], declaration.userId);
+    expect(eventOf(without, declaration.officeId, 'election')).toContain(
+      'DTSTART;VALUE=DATE:20991103',
+    );
+  });
+
+  it('at most the nearest days of a long list', async () => {
+    const { db } = testApp.deps;
+    const user = await insertUser(db, {});
+    const last = await followedOffice(user.id, { electionDate: '2028-05-02' });
+    for (let i = 0; i < CALENDAR_FOLLOWED_OFFICES_MAX; i += 1) {
+      await followedOffice(user.id);
+    }
+    const body = await bodyOf([], user.id);
+    expect(count(body, 'BEGIN:VEVENT')).toBe(CALENDAR_FOLLOWED_OFFICES_MAX);
+    expect(body).not.toContain(last.officeId);
+  });
+});
+
+describe("the declaration's own reports", () => {
+  /** A report of the declaration's election, as the pipeline writes it. */
+  function reportRow(
+    state: string,
+    level: string,
+    dueOn: string,
+    overrides: Partial<NewFinanceReportDeadlineRow> = {},
+  ): NewFinanceReportDeadlineRow {
+    return {
+      id: randomUUID(),
+      sourceKey: `${state}|${level}|${ELECTION_DATE}|general|fixture_pre_general|${dueOn}`,
+      state,
+      level,
+      officeTypeIds: null,
+      electionDate: ELECTION_DATE,
+      electionKind: 'general',
+      ruleId: 'fixture_pre_general',
+      name: 'Fixture pre-general report',
+      dueOn,
+      periodStart: null,
+      periodEnd: null,
+      filedWith: 'state_agency',
+      agencyName: null,
+      citation: 'Fixture Code 1-101',
+      sourceUrl: SOURCE,
+      quote: null,
+      calendarSourceUrl: null,
+      calendarAgrees: null,
+      fieldMeta: {},
+      checkedAt: new Date('2027-01-05T00:00:00.000Z'),
+      retiredAt: null,
+      ...overrides,
+    };
+  }
+
+  async function placeOf(officeId: string): Promise<{ state: string; level: string }> {
+    const [row] = await testApp.deps.db.execute<{ state: string; level: string }>(
+      sql`select o.state::text as state, t.level from offices o
+          join office_types t on t.id = o.office_type_id where o.id = ${officeId}::uuid`,
+      'objects',
+    );
+    if (row === undefined) {
+      throw new Error('no office');
+    }
+    return row;
+  }
+
+  it('are in the file, and a moved due date moves the entry', async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    const { state, level } = await placeOf(declaration.officeId);
+    await changedAt(declaration.officeId, NOW);
+    const was = reportRow(state, level, '2099-10-22');
+    await db.insert(financeReportDeadlines).values(was);
+    const kind = 'report-fixture_pre_general-general-2099';
+    const first = eventOf(await bodyOf([declaration]), declaration.id, kind);
+    expect(first).toContain('DTSTART;VALUE=DATE:20991022');
+    expect(lineOf(first, 'SUMMARY:')).toContain('Fixture pre-general report due');
+
+    // A new read of the same statute changes nothing a calendar shows.
+    await db.update(financeReportDeadlines).set({ checkedAt: new Date('2027-01-09T00:00:00Z') });
+    expect(eventOf(await bodyOf([declaration]), declaration.id, kind)).toEqual(first);
+
+    // The loader keys a report by its due date: a moved one is a new row beside the retired one.
+    await db
+      .update(financeReportDeadlines)
+      .set({ retiredAt: new Date(NOW.getTime() + MINUTE_MS) })
+      .where(eq(financeReportDeadlines.id, was.id));
+    await db
+      .insert(financeReportDeadlines)
+      .values(reportRow(state, level, '2099-10-25', { calendarAgrees: false }));
+    const body = await bodyOf([declaration]);
+    expect(count(body, 'SUMMARY:Fixture pre-general report')).toBe(1);
+    const moved = eventOf(body, declaration.id, kind);
+    expect(moved).toContain('DTSTART;VALUE=DATE:20991025');
+    expect(sequenceOf(moved)).toBe(sequenceOf(first) + 1);
+    expect(lineOf(moved, 'DESCRIPTION')).toContain("The agency's own calendar gives another day.");
+  });
+
+  it('two due dates of one rule have two ids', async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    const { state, level } = await placeOf(declaration.officeId);
+    await db
+      .insert(financeReportDeadlines)
+      .values([reportRow(state, level, '2099-10-22'), reportRow(state, level, '2099-10-29')]);
+    const uids = unfold(await bodyOf([declaration]))
+      .split('\r\n')
+      .filter((line) => line.startsWith('UID:'));
+    expect(new Set(uids).size).toBe(uids.length);
+    expect(uids.filter((line) => line.includes('-report-'))).toHaveLength(2);
+  });
+
+  it('an election day that is only expected says so', async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    const said = 'This day is expected. It is not confirmed yet.';
+    await db.update(elections).set({ fieldMeta: STATED });
+    expect(unfold(await bodyOf([declaration]))).not.toContain(said);
+    await db.update(elections).set({ fieldMeta: EXPECTED });
+    const event = eventOf(await bodyOf([declaration]), declaration.id, 'election');
+    expect(lineOf(event, 'DESCRIPTION')).toContain(said);
   });
 });

@@ -1,4 +1,5 @@
 import {
+  NameProofSchema,
   NOT_KNOWN_TRACK_RECORD,
   OfficeDetailSchema,
   toFieldMeta,
@@ -16,12 +17,19 @@ import type {
   WinRecordPart,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { buildOfficeDetail, officeholderFieldMeta, partyLabelInOffice } from './office-detail.ts';
+import {
+  buildOfficeDetail,
+  holderNameProof,
+  officeholderFieldMeta,
+  partyLabelInOffice,
+  seatsWithHolderNotKnown,
+} from './office-detail.ts';
 import type {
   OfficeDetailInput,
   OfficeDetailRow,
   OfficeholderInput,
   OfficeRankRow,
+  SeatsNotKnownInput,
 } from './office-detail.ts';
 import type { WinPathRow } from './win-path.ts';
 
@@ -87,6 +95,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
+    nameProof: null,
     seatUpNext: null,
     termLimited: null,
     notRunning: null,
@@ -139,6 +148,8 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMinPeriod: null,
     payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
+    termPayCents: null,
+    effectiveHourlyCents: null,
     hoursPerWeek: null,
     fitsDayJob: null,
     fullTime: null,
@@ -157,6 +168,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     votesHigh: null,
     votesEstimated: null,
     nextElection: null,
+    nextVote: null,
     filingDeadline: null,
     filingStatus: 'no_election',
     headlineIssueId: null,
@@ -210,6 +222,7 @@ const WIN_ROW: WinPathRow & OfficeRankRow = {
   retentionTurnoutBasis: null,
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
+  retentionTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
@@ -299,8 +312,10 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     electorContests: [],
     officeholders: [],
     holderParties: [],
+    leaving: new Map(),
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -362,7 +377,7 @@ describe('buildOfficeDetail', () => {
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
-      turnoutRate: 40,
+      turnoutRate: null,
       turnoutBasis: 'registered',
       turnoutDenominator: 31000,
       turnoutAsOf: '2024-10-15',
@@ -785,6 +800,7 @@ describe('buildOfficeDetail', () => {
         termEnd: '2027-01-04',
         termEndedOn: null,
         fieldMeta: proof.entries,
+        nameProof: null,
         seatUpNext: null,
         termLimited: null,
         notRunning: null,
@@ -797,6 +813,7 @@ describe('buildOfficeDetail', () => {
     expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(
       officeholders.map((item) => ({
         ...item,
+        leaving: null,
         partyLabel: UNKNOWN_PARTY,
         recordPointer: null,
         fundingPointer: null,
@@ -821,6 +838,131 @@ describe('buildOfficeDetail', () => {
         { now: NOW },
       ),
     ).toEqual({ entries: {}, invalid: [] });
+  });
+
+  it("a holder's name has its page, day and confidence, and never the stored quote", () => {
+    const stored = {
+      ...PROOF,
+      quote: 'Fixture Holder, 12 Fixture Lane, 555-0100',
+      second_source_url: 'https://example.test/fixture-second',
+      conflict: [
+        {
+          value: 'Fixture Rival',
+          source_url: 'https://example.test/fixture-other',
+          quote: 'Fixture Rival, 14 Fixture Lane',
+          checked_at: PROOF.checked_at,
+        },
+      ],
+    };
+    const { proof, invalid } = holderNameProof({ person: stored }, { now: NOW });
+    expect(invalid).toEqual([]);
+    expect(proof).toEqual({
+      sourceUrl: PROOF.source_url,
+      confidence: PROOF.confidence,
+      checkedAt: PROOF.checked_at,
+      stale: expect.any(Boolean) as boolean,
+      derivedRule: null,
+      cadence: null,
+      sourceWithheld: false,
+      disputed: true,
+    });
+    const detail = buildOfficeDetail(
+      input({ officeholders: [{ ...holder(person()), nameProof: proof }] }),
+    );
+    expect(detail.officeholders[0]?.nameProof).toEqual(proof);
+    expect(JSON.stringify(detail)).not.toContain('Fixture Lane');
+    expect(JSON.stringify(detail)).not.toContain('Fixture Rival');
+    expect(Object.keys(NameProofSchema.shape)).toEqual([
+      'sourceUrl',
+      'confidence',
+      'checkedAt',
+      'stale',
+      'derivedRule',
+      'sourceWithheld',
+      'disputed',
+      'cadence',
+    ]);
+  });
+
+  it('a name worked out from a result says so', () => {
+    const person = {
+      ...PROOF,
+      confidence: 'low',
+      derived: { rule: 'result_winner', inputs: ['fixture|2024'] },
+    };
+    expect(holderNameProof({ person }, { now: NOW }).proof).toMatchObject({
+      derivedRule: 'result_winner',
+      disputed: false,
+    });
+  });
+
+  it("a person's own site is no proof that they hold the office", () => {
+    const at = (source_url: string, ownSites: string[]) =>
+      holderNameProof({ person: { ...PROOF, source_url } }, { now: NOW, ownSites }).proof;
+    const own = ['https://www.fixture-holder.example/'];
+    expect(at('https://fixture-holder.example/about', own)).toBeNull();
+    expect(at('https://news.fixture-holder.example/2027', own)).toBeNull();
+    expect(at('https://alder.example.test/council', own)).not.toBeNull();
+    expect(at('https://notfixture-holder.example/about', own)).not.toBeNull();
+    // A page below somebody else's host is that page and what is under it, not the host.
+    const page = ['https://social.example/fixture-holder'];
+    expect(at('https://social.example/fixture-holder/about', page)).toBeNull();
+    expect(at('https://social.example/alder-council', page)).not.toBeNull();
+    // The site a government gives whoever holds the office is no site of the person's own.
+    expect(at('https://holder.alder.gov/', ['https://holder.alder.gov'])).not.toBeNull();
+  });
+
+  it("an official site outside .gov proves the name, whoever's website it is said to be", () => {
+    const at = (source_url: string, website: string, governmentSites: string[] = []) =>
+      holderNameProof(
+        { person: { ...PROOF, source_url } },
+        { now: NOW, ownSites: [website], governmentSites },
+      ).proof;
+    // The names of the .us tree a government alone can have, and one anybody can.
+    for (const host of ['www.ci.alder.or.us', 'co.alder.or.us', 'leg.state.or.us', 'state.or.us']) {
+      expect(at(`https://${host}/council`, `https://${host}/`), host).not.toBeNull();
+    }
+    for (const host of ['holder.alder.or.us', 'ci-holder.us', 'state.or.us.example']) {
+      expect(at(`https://${host}/about`, `https://${host}/`), host).toBeNull();
+    }
+    // The site on file for the office's own government, or a page below it.
+    const page = 'https://www.city-of-alder.example/council/holder';
+    expect(at(page, page)).toBeNull();
+    expect(at(page, page, ['https://city-of-alder.example/'])).not.toBeNull();
+    expect(at(page, page, ['https://city-of-alder.example/council'])).not.toBeNull();
+    // A government's page on a shared host makes nobody else's page there official.
+    const shared = 'https://social.example/fixture-holder';
+    expect(at(shared, shared, ['https://social.example/alder-council'])).toBeNull();
+    // Nor does the front of a host that gives anybody a page, but its page on that host does.
+    const google = 'https://sites.google.com/view/fixture-holder/about';
+    for (const front of [
+      'https://sites.google.com/',
+      'https://www.google.com',
+      'https://sites.google.com/view/',
+    ]) {
+      expect(at(google, google, [front]), front).toBeNull();
+    }
+    expect(at(google, google, ['https://sites.google.com/view/fixture-holder'])).not.toBeNull();
+    const town = 'https://alder-town.wordpress.com/council';
+    expect(at(town, town, ['https://wordpress.com/'])).toBeNull();
+    expect(at(town, town, ['https://alder-town.wordpress.com/'])).not.toBeNull();
+  });
+
+  it('a name read longer ago than its target is stale, and one with no proof that parses has none', () => {
+    const at = (now: string) =>
+      holderNameProof(
+        { person: { ...PROOF, checked_at: '2027-02-01T10:00:00.000Z' } },
+        { now: new Date(now) },
+      ).proof?.stale;
+    // The target of a day, and the four days a stored check may lag.
+    expect(at('2027-02-06T10:00:00.000Z')).toBe(false);
+    expect(at('2027-02-06T10:00:01.000Z')).toBe(true);
+    expect(holderNameProof({}, { now: NOW })).toEqual({ proof: null, invalid: [] });
+    expect(holderNameProof(null, { now: NOW })).toEqual({ proof: null, invalid: [] });
+    expect(holderNameProof({ person: { bad: 1 } }, { now: NOW })).toEqual({
+      proof: null,
+      invalid: ['person'],
+    });
   });
 
   it('an official link is sent with its proof only, and never a contact link for a judge', () => {
@@ -865,6 +1007,7 @@ describe('buildOfficeDetail', () => {
         kind: 'phone',
         value: '(336) 555-2368',
         desk: 'main_office',
+        alsoElections: false,
         sourceUrl: 'https://city.example.test/contact',
         checkedOn: '2027-01-10',
       },
@@ -872,6 +1015,15 @@ describe('buildOfficeDetail', () => {
     expect(buildOfficeDetail(input({ contactPoints })).contactPoints).toEqual(contactPoints);
     expect(buildOfficeDetail(input({ contactPoints: [] })).contactPoints).toEqual([]);
     expect(buildOfficeDetail(input({ contactPoints: null })).contactPoints).toBeNull();
+  });
+
+  it("the state's own page on where to vote is sent, and none for the nation", () => {
+    const pageOf = (state: string): string | null =>
+      buildOfficeDetail(input({ summary: { ...summary(), state } })).voterInfoUrl;
+    expect(pageOf('OH')).toBe('https://www.ohiosos.gov/elections');
+    expect(pageOf('US')).toBeNull();
+    // The page of Texas does not tell of a city's own vote.
+    expect(pageOf('TX')).toBeNull();
   });
 
   it('later keys have their empty forms', () => {
@@ -1114,6 +1266,7 @@ describe('buildOfficeDetail track record', () => {
             relation: 'prior_office',
             years: { from: 2019, to: 2022 },
             votesCast: 812,
+            incomplete: false,
           },
         ],
       },
@@ -1166,6 +1319,7 @@ describe('buildOfficeDetail rank inputs', () => {
     relevance: 3,
     quote,
     sourceUrl: null,
+    sourceWithheld: false,
     confidence,
     checkedAt: null,
     issueIds,
@@ -1231,9 +1385,11 @@ describe('buildOfficeDetail rank inputs', () => {
       paySort: { cents: 240_000, basis: 'up_to' },
       relevanceBasis: 'quoted',
       confidenceFactor: 1,
-      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      // A whole percent of what is stored: whether that share's sources differ is not known here.
+      turnout: { rateBp: 1800, baseKind: 'registered', measured: true },
       retentionOnly: false,
     });
+    expect(detail.easeInputs?.find(({ key }) => key === 'turnout')?.value).toBe(1800);
     // Per issue over that issue's powers: the body's record count counts only for an issue it has a power for.
     expect(detail.impactInputs.issues.map((item) => [item.issueId, item.relevanceBasis])).toEqual([
       ['rent-housing', 'quoted'],
@@ -1304,5 +1460,63 @@ describe('buildOfficeDetail rank inputs', () => {
       retentionOnly: null,
     });
     expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+  });
+});
+
+describe('seatsWithHolderNotKnown', () => {
+  const BOARD: SeatsNotKnownInput = {
+    office: { placeholder: false, seats: 7, seatsKnown: true, bodySize: 7, endedOn: null },
+    sharesBody: false,
+    vacancies: null,
+    holders: 4,
+    termLongOver: 0,
+  };
+  const count = (
+    office: Partial<SeatsNotKnownInput['office']>,
+    over: Partial<SeatsNotKnownInput> = {},
+  ) => seatsWithHolderNotKnown({ ...BOARD, ...over, office: { ...BOARD.office, ...office } });
+
+  it('a whole body of known size: seats less holders less known vacancies', () => {
+    expect(count({})).toBe(3);
+    expect(count({}, { vacancies: 1 })).toBe(2);
+    expect(count({}, { vacancies: 0 })).toBe(3);
+    expect(count({}, { holders: 7 })).toBe(0);
+    expect(count({}, { holders: 0 })).toBe(7);
+    // The office states its seats, and no source the size of a body beside them.
+    expect(count({ bodySize: null })).toBe(3);
+  });
+
+  it('is never below zero', () => {
+    expect(count({}, { holders: 9 })).toBe(0);
+    expect(count({}, { holders: 6, vacancies: 3 })).toBe(0);
+  });
+
+  it('a holder no longer named is counted once, as a seat with nobody listed', () => {
+    expect(count({}, { termLongOver: 2 })).toBe(3);
+    // One seat with a last holder long gone and a successor who sits.
+    expect(count({ seats: 1, bodySize: 1 }, { holders: 1, termLongOver: 1 })).toBe(0);
+  });
+
+  it('a size nobody knows, and a placeholder, count only the holders no longer named', () => {
+    expect(count({ seatsKnown: false, seats: 1, bodySize: null }, { holders: 0 })).toBe(0);
+    expect(count({ seatsKnown: false, seats: 1, bodySize: 7 }, { termLongOver: 2 })).toBe(2);
+    expect(count({ placeholder: true }, { holders: 0 })).toBe(0);
+  });
+
+  it('a body whose seats are split over several offices is not counted by any of them', () => {
+    expect(count({ seats: 1, bodySize: 7 }, { holders: 0 })).toBe(0);
+    expect(count({ seats: 2, bodySize: 7 }, { holders: 0, termLongOver: 1 })).toBe(1);
+    expect(count({ seats: 2, bodySize: 2 }, { holders: 0, sharesBody: true })).toBe(0);
+    expect(count({ seats: 1, bodySize: null }, { holders: 0, sharesBody: true })).toBe(0);
+  });
+
+  it('an office of one person is a body of its own beside others of its type', () => {
+    expect(count({ seats: 1, bodySize: 1 }, { holders: 0, sharesBody: true })).toBe(1);
+    expect(count({ seats: 1, bodySize: null }, { holders: 0 })).toBe(1);
+    expect(count({ seats: 1, bodySize: 1 }, { holders: 0, vacancies: 1 })).toBe(0);
+  });
+
+  it('nothing is looked for once the government has ended', () => {
+    expect(count({ endedOn: '2026-12-31' }, { holders: 0, termLongOver: 2 })).toBe(0);
   });
 });

@@ -128,7 +128,7 @@ function draw(
 
 function ready(): void {
   act(() => {
-    mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+    mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
   });
 }
 
@@ -287,6 +287,15 @@ describe('DistrictRevealMap', () => {
     // Nor when it is: the camera was created on that fit.
     ready();
     expect(fits()).toEqual([]);
+  });
+
+  it('waits for its size where it is laid out hidden', () => {
+    const { container } = draw({}, { size: [0, 0] });
+    expect(mapFake.mountCount()).toBe(0);
+    layOut(container, PHONE);
+    expect(mapFake.lastProps()?.initialBounds).toEqual(
+      boundsAtMaxZoom(unionOf(FIXTURE_REVEAL_ORDER), { width: 390, height: 488 }, X6, 12),
+    );
   });
 
   it('one small district does not pull the camera past zoom 12', () => {

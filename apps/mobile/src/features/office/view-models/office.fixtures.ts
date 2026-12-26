@@ -60,6 +60,7 @@ import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './offi
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
 // of Fixture Wren County in the state ZZ, its holder Carol Wynn and the candidates Dana Okafor and
 // Luis Marrero. The screens render them at 2026-11-15T17:00:00.000Z, so day counts stay fixed.
+const OFFICE_NOW = new Date('2026-11-15T17:00:00.000Z');
 
 const noop = (): void => undefined;
 
@@ -112,9 +113,6 @@ const LOW_NO_LINK: FieldMeta = {
   conflict: null,
 };
 
-/** The instant the fixture people's labels are read at; none has a dated source. */
-const FIXTURE_PARTY_NOW = new Date('2026-11-15T17:00:00.000Z');
-
 function person(id: string, slug: string, name: string, party: string | null): PersonSummary {
   return {
     id,
@@ -127,7 +125,7 @@ function person(id: string, slug: string, name: string, party: string | null): P
       officePartisan: undefined,
       names: new Map(),
       proof: { sourceUrl: null, checkedAt: null, conflict: false },
-      now: FIXTURE_PARTY_NOW,
+      now: OFFICE_NOW,
     }),
     photo: null,
     photoCredit: null,
@@ -181,9 +179,11 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
+    nameProof: null,
     seatUpNext: true,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
@@ -445,6 +445,7 @@ const OFFICE: OfficeDetail = {
   votesHigh: 3150,
   votesEstimated: true,
   nextElection: { id: ELECTION_ID, electionDate: '2027-04-06', kind: 'general', party: null },
+  nextVote: null,
   filingDeadline: DEADLINE,
   filingStatus: 'open',
   headlineIssueId: 'property-taxes',
@@ -477,10 +478,33 @@ const OFFICE: OfficeDetail = {
   effectiveHourlyCents: 5087,
   bodyPageUrl: null,
   contactUrl: null,
+  voterInfoUrl: 'https://example.test/fixture-where-to-vote',
   contactPoints: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
-  eligibility: null,
+  eligibility: [
+    {
+      kind: 'min_age',
+      value: '18',
+      quote: 'A person elected to a county office must be at least 18 years of age.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'medium',
+    },
+    {
+      kind: 'residency',
+      value: 'resident of the county for one year before the election',
+      quote: 'and must have resided in the county for one year before the election.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'medium',
+    },
+    {
+      kind: 'other',
+      value: 'bonded before taking office',
+      quote: 'The treasurer shall give bond before entering on the duties of the office.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'low',
+    },
+  ],
   budget: {
     cents: 8400000000,
     year: 2024,
@@ -494,6 +518,7 @@ const OFFICE: OfficeDetail = {
       relevance: 3,
       quote: 'The treasurer shall collect all taxes levied on real property.',
       sourceUrl: CODE_SOURCE,
+      sourceWithheld: false,
       confidence: 'high',
       checkedAt: CHECKED_AT,
       issueIds: ['property-taxes'],
@@ -505,6 +530,7 @@ const OFFICE: OfficeDetail = {
       relevance: 2,
       quote: 'The treasurer, with the board, shall invest funds not needed for current use.',
       sourceUrl: CODE_SOURCE,
+      sourceWithheld: false,
       confidence: 'high',
       checkedAt: CHECKED_AT,
       issueIds: ['public-money'],
@@ -516,6 +542,7 @@ const OFFICE: OfficeDetail = {
       relevance: 1,
       quote: 'The treasurer shall report each abatement in the annual statement.',
       sourceUrl: CODE_SOURCE,
+      sourceWithheld: false,
       confidence: 'medium',
       checkedAt: CHECKED_AT,
       issueIds: ['corporate-subsidies'],
@@ -586,6 +613,7 @@ const OFFICE: OfficeDetail = {
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -636,7 +664,7 @@ const OFFICE: OfficeDetail = {
 const DECLARATION_ID = '01890000-0000-7000-8000-000000000141';
 const CRUZ_PERSON_ID = '01890000-0000-7000-8000-000000000142';
 /** Noon in New York on the day the fixtures are written for. */
-const FIXTURE_DAY = Date.parse('2026-11-15T17:00:00.000Z');
+const FIXTURE_DAY = OFFICE_NOW.getTime();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The same time of day, this many days before the fixture day. */
@@ -713,6 +741,7 @@ const officeReadyData: OfficeReadyData = {
     depth: officeDepth,
     win: officeWinPath.win,
     run: officeWinPath.run,
+    now: OFFICE_NOW,
   }),
   actions: {
     ...runStateFor(OFFICE, true),
@@ -795,13 +824,14 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
       depth,
-      contact: officeContactOf(data.office, FIXTURE_PARTY_NOW),
+      contact: officeContactOf(data.office, OFFICE_NOW),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
         depth,
         win: winPath.win,
         run: winPath.run,
+        now: OFFICE_NOW,
       }),
       where,
       actions: { ...data.actions, ...runStateFor(data.office, true) },
@@ -861,6 +891,7 @@ const PAY_UNKNOWN: Partial<OfficeDetail> = {
 
 const NO_ELECTION: Partial<OfficeDetail> = {
   nextElection: null,
+  nextVote: null,
   filingDeadline: null,
   nextElectionDetail: null,
   upcomingElections: [],
@@ -892,7 +923,9 @@ function candidacy(
     party: who.party,
     partyLabel: who.partyLabel,
     status,
-    statusHistory: [{ status, on, sourceUrl: FILING_SOURCE }],
+    statusHistory: [
+      { status, on, dayKnown: status === 'filed' && on === filedOn, sourceUrl: FILING_SOURCE },
+    ],
     filedOn,
     sourceUrl: FILING_SOURCE,
     campaignLinks: [],
@@ -1040,6 +1073,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     filingFeeCents: null,
     signaturesRequired: null,
     whereToFile: null,
+    eligibility: null,
     electorateCount: null,
     seatsKnown: true,
     headlineIssueId: null,
@@ -1108,6 +1142,7 @@ export const officeGaps: OfficeViewModel = ready({
     seatsUpNext: null,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1364,6 +1399,7 @@ export const officeBoard: OfficeViewModel = ready({
     seatsUpNext: 3,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: {
       seats: 1,
       bodySize: 7,
@@ -1390,6 +1426,7 @@ export const officeSeatsNotKnown: OfficeViewModel = ready({
     seatsUpNext: 3,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: {
       seats: null,
       bodySize: 7,
@@ -1438,6 +1475,7 @@ const townContact = (point: Partial<ContactPointView>): ContactPointView => ({
   kind: 'phone',
   value: '(336) 555-2368',
   desk: 'main_office',
+  alsoElections: false,
   sourceUrl: TOWN_CONTACT,
   checkedOn: '2026-11-10',
   ...point,
@@ -1579,6 +1617,166 @@ export const officeHoldersNotKnown: OfficeViewModel = (() => {
     })),
   });
 })();
+
+// Where the names below were read. The first is the page of the whole board.
+const COUNCIL_PAGE = 'https://www.wrencounty.example/council/members';
+type HolderName = NonNullable<Officeholder['nameProof']>;
+const READ_ON_THE_DAY: HolderName = {
+  sourceUrl: COUNCIL_PAGE,
+  confidence: 'high',
+  checkedAt: '2026-11-15T09:00:00.000Z',
+  stale: false,
+  derivedRule: null,
+  cadence: null,
+  sourceWithheld: false,
+  disputed: false,
+};
+const READ_LONG_AGO: HolderName = {
+  ...READ_ON_THE_DAY,
+  checkedAt: '2026-10-12T09:00:00.000Z',
+  stale: true,
+};
+
+function heldBy(holders: Officeholder[], office: Partial<OfficeDetail> = {}): OfficeViewModel {
+  return ready({
+    ...withOffice({ ...office, officeholders: holders }),
+    officeholders: holders.map((each) => ({
+      holder: each,
+      entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+    })),
+  });
+}
+
+/** The holder's name was read on the office's current day. */
+export const officeNameChecked: OfficeViewModel = heldBy([
+  { ...CAROL_HOLDER, nameProof: READ_ON_THE_DAY },
+]);
+
+/** The holder's name was read longer ago than its target. */
+export const officeNameAged: OfficeViewModel = heldBy([
+  { ...CAROL_HOLDER, nameProof: READ_LONG_AGO },
+]);
+
+/** The holder's name was worked out from who won: no page names them as the holder. */
+export const officeNameResult: OfficeViewModel = heldBy([
+  {
+    ...CAROL_HOLDER,
+    nameProof: {
+      sourceUrl: 'https://results.example.test/fixture-wren-2022',
+      confidence: 'low',
+      checkedAt: '2026-11-13T09:00:00.000Z',
+      stale: false,
+      derivedRule: 'result_winner',
+      sourceWithheld: false,
+      disputed: false,
+      cadence: null,
+    },
+  },
+]);
+
+const COUNCIL_FIRST = ['Ines', 'Marek', 'Odile', 'Tomas', 'Yara', 'Piers'];
+const COUNCIL_LAST = ['Abara', 'Lindqvist', 'Moreau', 'Osei', 'Tanaka'];
+const COUNCIL = COUNCIL_LAST.flatMap((last, row) =>
+  COUNCIL_FIRST.map((first, column): Officeholder => {
+    const place = row * COUNCIL_FIRST.length + column + 1;
+    const name = `${first} ${last}`;
+    return {
+      ...holder(
+        person(
+          `01890000-0000-7000-8000-0000000003${String(place).padStart(2, '0')}`,
+          name.toLowerCase().replace(' ', '-'),
+          name,
+          place % 2 === 0 ? 'democratic' : 'republican',
+        ),
+        place % 3 === 0 ? '2021-01-01' : '2023-01-01',
+      ),
+      seatLabel: `District ${String(place)}`,
+      nameProof: READ_ON_THE_DAY,
+    };
+  }),
+);
+
+/** A council of 33 with 30 names read from one page on one day, and three seats with no name. */
+export const officeCouncil: OfficeViewModel = heldBy(COUNCIL, {
+  title: 'County Council',
+  seats: 33,
+  bodySize: 33,
+  seatsUpNext: 11,
+  holdersNotKnown: 3,
+  entrenched: null,
+});
+
+/** The day a name of a council was read: its rows are refreshed on three different days. */
+const readOn = (place: number): HolderName => ({
+  ...READ_ON_THE_DAY,
+  checkedAt: `2026-11-${['15', '14', '13'][place % 3] ?? '15'}T09:00:00.000Z`,
+});
+
+/** The council of thirty with votes and money on file for two of them. */
+export const officeCouncilFigures: OfficeViewModel = heldBy(
+  COUNCIL.map((each, place) => ({
+    ...each,
+    trackRecord: place < 2 ? TRACK_KNOWN : TRACK_NOT_KNOWN,
+  })),
+  { title: 'County Council', seats: 30, bodySize: 30, seatsUpNext: 10, entrenched: null },
+);
+
+/** The same council of 33, its names read from one page on three days. */
+export const officeCouncilDays: OfficeViewModel = heldBy(
+  COUNCIL.map((each, place) => ({ ...each, nameProof: readOn(place) })),
+  {
+    title: 'County Council',
+    seats: 33,
+    bodySize: 33,
+    seatsUpNext: 11,
+    holdersNotKnown: 3,
+    entrenched: null,
+  },
+);
+
+/** A board of six from one page: five names read on three days, and one past its target. */
+export const officeBoardDays: OfficeViewModel = heldBy(
+  COUNCIL.slice(0, 6).map((each, place) => ({
+    ...each,
+    nameProof: place === 3 ? READ_LONG_AGO : readOn(place),
+  })),
+  { title: 'County Board', seats: 6, bodySize: 6, seatsUpNext: 3, entrenched: null },
+);
+
+/**
+ * A council of seven: four names from one page, one from another, one with no source, one seat with
+ * no name, and a winner who does not sit yet.
+ */
+export const officeCouncilMixed: OfficeViewModel = heldBy(
+  COUNCIL.slice(0, 6).map((each, place) => ({
+    ...each,
+    nameProof:
+      place === 2
+        ? {
+            ...READ_LONG_AGO,
+            sourceUrl: 'https://moreau.example.test/about',
+            confidence: 'medium' as const,
+          }
+        : place === 4
+          ? null
+          : READ_ON_THE_DAY,
+  })),
+  {
+    title: 'County Council',
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    holdersNotKnown: 1,
+    entrenched: null,
+    incomingWinners: {
+      names: ['Fern Okafor'],
+      takesOfficeOn: '2027-01-05',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://results.example.test/fixture-wren-2026',
+      checkedAt: CHECKED_AT,
+    },
+  },
+);
 
 const RESULT_PAGE = 'https://results.example.test/fixture-wren-2026';
 const ELECTED = {
@@ -1789,7 +1987,7 @@ const LEE_FILED = filedCandidacy(
   fixtureCandidate(1, 'Fixture Candidate Lee', true),
   'filed',
   '2027-03-02',
-  [{ status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_SOURCE }],
+  [{ status: 'filed', on: '2027-03-02', dayKnown: true, sourceUrl: FILINGS_SOURCE }],
 );
 const ORTIZ_QUALIFIED = filedCandidacy(
   2,
@@ -1797,8 +1995,8 @@ const ORTIZ_QUALIFIED = filedCandidacy(
   'qualified',
   '2027-02-20',
   [
-    { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_SOURCE },
-    { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_SOURCE },
+    { status: 'filed', on: '2027-02-20', dayKnown: true, sourceUrl: FILINGS_SOURCE },
+    { status: 'qualified', on: '2027-03-01', dayKnown: false, sourceUrl: FILINGS_SOURCE },
   ],
 );
 const PARK_COMMITTEE = filedCandidacy(
@@ -1814,8 +2012,8 @@ const REYES_WITHDRAWN = filedCandidacy(
   'withdrawn',
   '2027-02-25',
   [
-    { status: 'filed', on: '2027-02-25', sourceUrl: FILINGS_SOURCE },
-    { status: 'withdrawn', on: '2027-03-05', sourceUrl: FILINGS_SOURCE },
+    { status: 'filed', on: '2027-02-25', dayKnown: true, sourceUrl: FILINGS_SOURCE },
+    { status: 'withdrawn', on: '2027-03-05', dayKnown: false, sourceUrl: FILINGS_SOURCE },
   ],
 );
 const SHAW_NO_DATE = filedCandidacy(
@@ -1865,6 +2063,72 @@ function withCandidates(
 
 export const officeCandidates: OfficeViewModel = ready(
   withCandidates(FOUR_FILED, 4, [AMES_RUNNING]),
+);
+
+/** A person of the ballot of November 3, 2026. */
+function ranOnBallot(
+  n: number,
+  name: string,
+  party: string,
+): NonNullable<OfficeDetail['lastBallot']>['people'][number] {
+  const { id, person: who } = filedCandidacy(n, fixtureCandidate(n, name), 'on_ballot', null, []);
+  return {
+    candidacyId: id,
+    person: who,
+    party,
+    partyLabel: {
+      kind: 'party',
+      key: party,
+      name: null,
+      lines: [],
+      sourceUrl: FILINGS_SOURCE,
+      asOf: '2026-10-20',
+      stale: false,
+      conflict: false,
+    },
+    electionParty: null,
+    status: 'on_ballot',
+    sourceUrl: FILINGS_SOURCE,
+    checkedAt: '2026-10-20T08:00:00.000Z',
+  };
+}
+
+// Twelve days after the vote: filing has closed, no result is on file, and a runoff may follow.
+export const officeLastBallot: OfficeViewModel = ready(
+  withOffice({
+    ...NO_ELECTION,
+    filingStatus: 'closed',
+    partisan: true,
+    upcomingElections: [
+      {
+        ...ELECTION,
+        id: '01890000-0000-7000-8000-000000000190',
+        kind: 'general_runoff',
+        electionDate: '2026-12-01',
+        electionDateMeta: proof(
+          FILING_SOURCE,
+          'A runoff, where one is needed, is December 1, 2026.',
+        ),
+        filingOpens: null,
+        filingDeadline: null,
+        filingStatus: 'closed',
+        tracks: [],
+      },
+    ],
+    lastBallot: {
+      electionDate: '2026-11-03',
+      electionDateMeta: proof(FILING_SOURCE, 'The general election is November 3, 2026.'),
+      people: [
+        ranOnBallot(71, 'Fixture Candidate Abbott', 'republican'),
+        ranOnBallot(72, 'Fixture Candidate Boyd', 'democratic'),
+        ranOnBallot(73, 'Fixture Candidate Cole', 'libertarian'),
+        ranOnBallot(74, 'Fixture Candidate Dunn', 'independent'),
+        ranOnBallot(75, 'Fixture Candidate Ennis', 'democratic'),
+        ranOnBallot(76, 'Fixture Candidate Frye', 'republican'),
+      ],
+      peopleCount: 6,
+    },
+  }),
 );
 
 export const officeCandidatesCommittee: OfficeViewModel = ready(
@@ -2446,12 +2710,34 @@ export const officeDerivedFacts: OfficeViewModel = ready(
       termEnd: '2029-01-01',
       termEndedOn: null,
       notRunning: true,
+      leaving: { reason: 'not_running', meta: derivedProof('no_filing_after_close') },
       fieldMeta: { since: derivedProof('result_winner'), termEnd: derivedProof('result_cycle') },
     }),
     featuredHolderSince: '2025-01-06',
     featuredHolderTermEnd: '2029-01-01',
     featuredHolderTermEndedOn: null,
     openSeat: 'not_running',
+  }),
+);
+
+const TERM_LIMIT_LAW = proof(
+  'https://example.test/fixture-code-12-4',
+  'No person may serve more than two consecutive terms as county treasurer.',
+);
+
+// By our count the holder has served as many terms as the law allows.
+export const officeTermLimited: OfficeViewModel = ready(
+  depthData({
+    ...withDepthHolder({
+      termLimited: true,
+      leaving: {
+        reason: 'term_limited',
+        meta: { ...derivedProof('term_count'), ruleCitation: 'Fixture Code § 12-4' },
+      },
+    }),
+    openSeat: 'term_limited',
+    termLimitTerms: 2,
+    fieldMeta: { ...DEPTH_OFFICE.fieldMeta, termLimitTerms: TERM_LIMIT_LAW },
   }),
 );
 
@@ -2518,6 +2804,7 @@ const RETENTION_OFFICE: OfficeDetail = {
     kind: 'retention',
     party: null,
   },
+  nextVote: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   nextElectionDetail: RETENTION_ELECTION,
@@ -2629,6 +2916,62 @@ export const officeTurnoutAdults: OfficeViewModel = ready(
   }),
 );
 
+// Two official counts of the registered voters differ, so no exact turnout is said.
+export const officeTurnoutConflict: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    lastResult: {
+      ...LAST_RESULT_REGISTERED,
+      turnoutRate: null,
+      turnoutConflict: {
+        registered: 118240,
+        basis: 'eavs',
+        asOf: '2024-10-18',
+        sourceUrl: 'https://example.test/fixture-registration-second',
+      },
+    },
+  }),
+);
+
+const FILE_WITH =
+  'the county board of elections. Its office is on the first floor of the county building and is ' +
+  'open on weekdays from 8 a.m. to 5 p.m.';
+
+// The condition in its second sentence belongs to the first, so neither is said alone.
+const PAY_CHANGES =
+  'Effective Jan. 1, 2099, the pay rises to $60,000 a year. For a treasurer in a first term, the ' +
+  'rise starts a year later.';
+
+const NEAR_VOTE: ElectionView = {
+  ...ELECTION,
+  electionDate: '2027-03-02',
+  electionDateMeta: proof(FILING_SOURCE, 'The general election is March 2, 2027.'),
+};
+
+// Where to file is a whole text, as a law words it, and of the past results one alone has a turnout.
+export const officeFilingInWords: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    // Near enough that the page on where to vote is worth a look.
+    nextElection: {
+      id: ELECTION_ID,
+      electionDate: NEAR_VOTE.electionDate,
+      kind: 'general',
+      party: null,
+    },
+    nextElectionDetail: NEAR_VOTE,
+    upcomingElections: [NEAR_VOTE],
+    whereToFile: FILE_WITH,
+    payChangeNote: PAY_CHANGES,
+    fieldMeta: {
+      ...DEPTH_OFFICE.fieldMeta,
+      payChangeNote: proof(PAY_SOURCE, PAY_CHANGES),
+      // Read from a page that is checked every day, on time.
+      whereToFile: { ...proof(FILING_SOURCE, FILE_WITH), cadence: 'daily' },
+    },
+  }),
+);
+
 const NATION_ELECTION: ElectionView = {
   ...ELECTION,
   id: '01890000-0000-7000-8000-000000000191',
@@ -2672,6 +3015,7 @@ const PRESIDENT_OFFICE: OfficeDetail = {
     geometryQuality: 'exact',
   },
   outline: null,
+  voterInfoUrl: null,
   partisan: true,
   payAnnualCents: 40000000,
   payAmountCents: 40000000,
@@ -2700,6 +3044,7 @@ const PRESIDENT_OFFICE: OfficeDetail = {
     kind: 'general',
     party: null,
   },
+  nextVote: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   nextElectionDetail: NATION_ELECTION,
@@ -2730,7 +3075,139 @@ const PRESIDENT_OFFICE: OfficeDetail = {
   },
 };
 
-export const officePresident: OfficeViewModel = ready(depthData(PRESIDENT_OFFICE));
+/** The electoral votes of each state and of the District of Columbia, as the 2020 census set them. */
+const STATE_ELECTORS: readonly (readonly [state: string, votes: number])[] = [
+  ['AK', 3],
+  ['AL', 9],
+  ['AR', 6],
+  ['AZ', 11],
+  ['CA', 54],
+  ['CO', 10],
+  ['CT', 7],
+  ['DC', 3],
+  ['DE', 3],
+  ['FL', 30],
+  ['GA', 16],
+  ['HI', 4],
+  ['IA', 6],
+  ['ID', 4],
+  ['IL', 19],
+  ['IN', 11],
+  ['KS', 6],
+  ['KY', 8],
+  ['LA', 8],
+  ['MA', 11],
+  ['MD', 10],
+  ['ME', 4],
+  ['MI', 15],
+  ['MN', 10],
+  ['MO', 10],
+  ['MS', 6],
+  ['MT', 4],
+  ['NC', 16],
+  ['ND', 3],
+  ['NE', 5],
+  ['NH', 4],
+  ['NJ', 14],
+  ['NM', 5],
+  ['NV', 6],
+  ['NY', 28],
+  ['OH', 17],
+  ['OK', 7],
+  ['OR', 8],
+  ['PA', 19],
+  ['RI', 4],
+  ['SC', 9],
+  ['SD', 3],
+  ['TN', 11],
+  ['TX', 40],
+  ['UT', 6],
+  ['VA', 13],
+  ['VT', 3],
+  ['WA', 12],
+  ['WI', 10],
+  ['WV', 4],
+  ['WY', 3],
+];
+
+/** The states that choose one elector in each congressional district, and how many districts they have. */
+const BY_DISTRICT: Readonly<Record<string, number>> = { ME: 2, NE: 3 };
+
+type Contest = OfficeDetail['electorContests'][number];
+
+const POPULAR_TOTAL = 2000000;
+
+/**
+ * One contest of a whole state with made-up candidates and figures; `index` alone decides them. The
+ * votes of a state that splits its electors all stand here, as the record of the electors gives them.
+ */
+function electorContest(
+  state: string,
+  unit: string,
+  electoralVotes: number,
+  index: number,
+  popular: boolean,
+  districts = 0,
+): Contest {
+  const first = index % 2 === 0;
+  const margin = popular ? 1200 + index * 7310 : null;
+  const names = popular
+    ? ['Avery Fixture-Lindqvist', 'Rowan Fixture-Ames']
+    : ['Jordan Fixture-Vale', 'Casey Fixture-Moss'];
+  return {
+    id: `01890000-0000-7000-8000-${String(700000000000 + index)}`,
+    electionDate: '2024-11-05',
+    state,
+    unit,
+    allocation: Object.hasOwn(BY_DISTRICT, state) ? 'district' : 'statewide',
+    electoralVotes,
+    totalVotes: margin === null ? null : POPULAR_TOTAL,
+    marginVotes: margin,
+    marginPoints: margin === null ? null : Math.round(margin / 2000) / 10,
+    candidates: names.map((name, at) => ({
+      name,
+      party: popular ? (at === 0 ? 'democratic' : 'republican') : null,
+      votes:
+        margin === null ? null : (POPULAR_TOTAL + (first === (at === 0) ? margin : -margin)) / 2,
+      // One district goes to the other side.
+      electoralVotes:
+        first === (at === 0) ? electoralVotes + Math.max(0, districts - 1) : Math.min(1, districts),
+      winner: first === (at === 0),
+    })),
+    certified: true,
+    ballotAccess: null,
+    sourceUrl: 'https://example.test/fixture-electoral-results',
+    checkedAt: CHECKED_AT,
+    fieldMeta: {},
+  };
+}
+
+/**
+ * Every contest of an election, as sent: by state code, then by unit, a district before the state. No
+ * source on file names the winner of a district, so it is sent with no candidates.
+ */
+function electorContestsOf(popular: boolean): Contest[] {
+  return STATE_ELECTORS.flatMap(([state, votes], index) => {
+    const districts = BY_DISTRICT[state] ?? 0;
+    return [
+      ...Array.from({ length: districts }, (_, at) => ({
+        ...electorContest(state, `cd:${String(at + 1)}`, 1, 100 + index + at, popular),
+        totalVotes: null,
+        marginVotes: null,
+        marginPoints: null,
+        candidates: null,
+      })),
+      electorContest(state, 'state', votes - districts, index, popular, districts),
+    ];
+  });
+}
+
+export const officePresident: OfficeViewModel = ready(
+  depthData({ ...PRESIDENT_OFFICE, electorContests: electorContestsOf(true) }),
+);
+
+// No state's result is on file.
+export const officePresidentStatesNotKnown: OfficeViewModel = ready(depthData(PRESIDENT_OFFICE));
 
 // The Vice President, elected on one ticket with the President; the pay is not known here.
 export const officeVicePresident: OfficeViewModel = ready(
@@ -2744,6 +3221,7 @@ export const officeVicePresident: OfficeViewModel = ready(
     officeTypeName: 'Vice President',
     paySort: { cents: null, basis: null },
     termLimitTerms: null,
+    electorContests: electorContestsOf(false),
     fieldMeta: {
       termYears: proof(ELECTORAL_SOURCE, 'The Vice President holds office for four years.'),
       partisan: proof(ELECTORAL_SOURCE, 'Candidates are nominated by party.', 'medium'),
@@ -2780,6 +3258,7 @@ export const officePrecinctSeat: OfficeViewModel = ready(
       kind: 'primary',
       party: 'democratic',
     },
+    nextVote: null,
     nextElectionDetail: PRECINCT_PRIMARY,
     upcomingElections: [PRECINCT_PRIMARY],
     officeholders: [],
@@ -2806,6 +3285,8 @@ function staleProof(base: FieldMeta): FieldMeta {
     checkedAt: STALE_CHECKED_AT,
     asOf: STALE_CHECKED_AT.slice(0, 10),
     stale: true,
+    // How often is said only of a source that is on time.
+    cadence: undefined,
   });
 }
 

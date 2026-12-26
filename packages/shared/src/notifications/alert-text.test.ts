@@ -95,6 +95,18 @@ describe('newMoneySentence', () => {
       ),
     ).toBe('Fixture Holder has raised $1,234,568 in 2025-26, as of Jan 31, 2027.');
   });
+
+  it('names no day where the report states none', () => {
+    const undated = {
+      person: 'Fixture Holder',
+      totalReceiptsCents: 123_456_789,
+      cycle: 2026,
+      asOf: null,
+    };
+    expect(newMoneySentence(undated, t, 'en')).toBe(
+      'Fixture Holder has raised $1,234,568 in 2025-26.',
+    );
+  });
 });
 
 describe('the numbers of a group of alert rows', () => {

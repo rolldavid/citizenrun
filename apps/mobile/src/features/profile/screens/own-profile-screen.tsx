@@ -128,10 +128,14 @@ export function OwnProfileScreenView({ vm }: { vm: OwnProfileViewModel }): JSX.E
   );
 }
 
-/** SCR-profile: the route's screen. */
-export function OwnProfileScreen(): JSX.Element {
+/** SCR-profile: the route's screen; `openFollowing` opens the viewer's Following list on it. */
+export function OwnProfileScreen({
+  openFollowing = false,
+}: {
+  openFollowing?: boolean;
+}): JSX.Element {
   const { t } = useProfileT();
-  const vm = useOwnProfileViewModel();
+  const vm = useOwnProfileViewModel({ openFollowing });
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('profile:own.title') })}</head.Title>

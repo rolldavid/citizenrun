@@ -403,7 +403,7 @@ describe('TEST-search people', () => {
     }
   });
 
-  it('a person item carries the office of the newest candidacy, else of a current seat, else null', async () => {
+  it('a person item carries the office of the race they stand in now, else of their seat, else of their newest race, else null', async () => {
     const { db } = testApp.deps;
     const [older, newer, seat, laterSeat, endedSeat] = await Promise.all(
       [1, 2, 3, 4, 5].map(async () => insertOffice(db)),
@@ -420,12 +420,25 @@ describe('TEST-search people', () => {
     const runner = await insertPerson(db, { name: 'Zephyrine Quillfeather Alpha' });
     const holder = await insertPerson(db, { name: 'Zephyrine Quillfeather Beta' });
     const nobody = await insertPerson(db, { name: 'Zephyrine Quillfeather Gamma' });
+    const former = await insertPerson(db, { name: 'Zephyrine Quillfeather Delta' });
     const early = await insertElection(db, { officeId: older.id, electionDate: '2027-05-04' });
     const late = await insertElection(db, { officeId: newer.id, electionDate: '2027-11-02' });
-    // The later election wins although its candidacy was written first.
+    // Both races are to come at T0: the next one is named, also over the seat held.
     await insertCandidacy(db, { personId: runner.id, electionId: late.id });
     await insertCandidacy(db, { personId: runner.id, electionId: early.id });
     await insertOfficeholder(db, { personId: runner.id, officeId: seat.id, since: '2019-01-01' });
+    // A committee for a later year, or a race that is over, is no race stood in: the seat is named.
+    const over = await insertElection(db, { officeId: older.id, electionDate: '2026-11-03' });
+    await insertCandidacy(db, {
+      personId: holder.id,
+      electionId: late.id,
+      status: 'committee_registered',
+    });
+    await insertCandidacy(db, { personId: holder.id, electionId: over.id });
+    // With neither, the newest race.
+    const longOver = await insertElection(db, { officeId: seat.id, electionDate: '2024-11-05' });
+    await insertCandidacy(db, { personId: former.id, electionId: longOver.id });
+    await insertCandidacy(db, { personId: former.id, electionId: over.id });
     // Current seats by since ascending; an ended seat never counts.
     await insertOfficeholder(db, {
       personId: holder.id,
@@ -439,15 +452,16 @@ describe('TEST-search people', () => {
     const officeOf = new Map(
       personItems(result).map((item) => [item.person.id, item.office?.id ?? null]),
     );
-    expect(officeOf.get(runner.id)).toBe(newer.id);
+    expect(officeOf.get(runner.id)).toBe(older.id);
     expect(officeOf.get(holder.id)).toBe(seat.id);
+    expect(officeOf.get(former.id)).toBe(older.id);
     expect(officeOf.get(nobody.id)).toBeNull();
-    expect(officeOf.size).toBe(3);
+    expect(officeOf.size).toBe(4);
     const runnerItem = personItems(result).find((item) => item.person.id === runner.id);
     expect(runnerItem?.office).toMatchObject({
-      id: newer.id,
-      slug: newer.slug,
-      title: newer.title,
+      id: older.id,
+      slug: older.slug,
+      title: older.title,
       retiredAt: null,
     });
   });

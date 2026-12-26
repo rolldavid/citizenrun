@@ -1,4 +1,9 @@
-import { mapThemeTokens, mercatorBoundsToLngLat } from '@citizenrun/shared';
+import {
+  WEB_MERCATOR_WORLD_M,
+  lngLatToMercator,
+  mapThemeTokens,
+  mercatorBoundsToLngLat,
+} from '@citizenrun/shared';
 import { act, screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
@@ -135,13 +140,52 @@ describe('District preview', () => {
     expect(props?.onPress).toBeUndefined();
     expect(props?.onKeyCommand).toBeUndefined();
     act(() => {
-      mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
     });
     expect(change).toHaveBeenLastCalledWith('ready');
     act(() => {
       mapFake.emitStatus({ kind: 'error', code: 'map.webgl_unavailable' });
     });
     expect(change).toHaveBeenLastCalledWith('unsupported');
+  });
+  it('shows the whole nation in the card of the smallest phone', () => {
+    // From the last of the Aleutians, written west of -180, to Maine.
+    const [west, south] = lngLatToMercator([-187.55, 18.91]);
+    const [east, north] = lngLatToMercator([-66.95, 71.39]);
+    const nation = { svg: outline.svg, bbox: [west, south, east, north] } as const;
+    const card = { width: 328, height: 164 };
+    const view = renderWithProviders(
+      <DistrictMap
+        outline={nation}
+        styleUrl="fixture"
+        sources={[]}
+        testID="fixture.district"
+        accessibilityLabel="Map"
+        onStateChange={() => undefined}
+      />,
+    );
+    layOut(view.container, [card.width, card.height]);
+    const props = rendered.at(-1);
+    if (props === undefined) throw new Error('no map');
+    expect(props.initialBounds).toEqual(mercatorBoundsToLngLat(nation.bbox));
+    // The zoom the box needs to stand inside the card's padding, on 512-point tiles.
+    const share = (metres: number): number => metres / WEB_MERCATOR_WORLD_M;
+    const needed = Math.log2(
+      Math.min(
+        (card.width - 2 * space.x4) / (512 * share(east - west)),
+        (card.height - 2 * space.x4) / (512 * share(north - south)),
+      ),
+    );
+    expect(needed).toBeLessThan(1);
+    expect(props.minZoom).toBeLessThanOrEqual(needed);
+
+    // The map repeats the world beside itself: a veil of more than one turn would cover the nation.
+    const [veil] = districtOverlay(nation)?.features ?? [];
+    if (veil?.geometry.type !== 'Polygon') throw new Error('no veil');
+    const across = veil.geometry.coordinates[0]?.map(([lng]) => lng) ?? [];
+    expect(Math.max(...across) - Math.min(...across)).toBeCloseTo(360, 6);
+    expect(Math.min(...across)).toBeLessThan(-187.55);
+    expect(Math.max(...across)).toBeGreaterThan(-66.95);
   });
   it('reports unusable geometry without mounting', () => {
     const change = vi.fn();

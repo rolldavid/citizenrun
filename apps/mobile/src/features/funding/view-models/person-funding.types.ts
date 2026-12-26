@@ -13,7 +13,7 @@ export type PersonFundingPerson = {
   name: string;
   slug: string;
   photo: Media | null; // PersonDetail.photo, the image of the screen's person row
-  line: string | null; // an office title as data, with nothing joined to it: the newest candidacy's, else the first current seat's, else null
+  line: string | null; // an office title as data, with nothing joined to it: of the office the person page names them by, else null
   termEnded: boolean; // the line's office is a seat whose term ended with no successor on file (D-1111)
   href: Href;
 };

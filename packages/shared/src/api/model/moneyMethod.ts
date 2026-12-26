@@ -9,10 +9,12 @@ import type { MoneyMethodPlatformsItem } from './moneyMethodPlatformsItem.ts';
 import type { MoneyMethodRuleM } from './moneyMethodRuleM.ts';
 import type { MoneyMethodThresholds } from './moneyMethodThresholds.ts';
 import type { MoneyMethodTopicsItem } from './moneyMethodTopicsItem.ts';
+import type { MoneyPlace } from './moneyPlace.ts';
 
 export interface MoneyMethod {
   ruleM: MoneyMethodRuleM;
   thresholds: MoneyMethodThresholds;
+  places?: MoneyPlace[];
   platforms: MoneyMethodPlatformsItem[];
   filersByStatus: MoneyMethodFilersByStatusItem[];
   notShown: MoneyMethodNotShownItem[];

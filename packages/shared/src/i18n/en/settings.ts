@@ -77,7 +77,15 @@ export const settings = {
     social: 'Likes, comments, replies, reposts and new followers',
     tagsHelp: 'Tags and offers of help',
     messages: 'Messages',
-    offices: "New filings and people who say they're running",
+    offices: "New filings, registrations and people who say they're running",
+    officesHelper: 'For offices you follow or run for. Also asks if a filing is\u00a0yours.',
+    moneyVotes: 'New money and votes',
+    moneyVotesHelper:
+      'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',
+    results: 'Election results',
+    resultsHelper: 'When the results for an office you follow are\u00a0certified.',
+    holders: 'New people in office',
+    holdersHelper: 'When someone new takes an office you\u00a0follow.',
     deadlineReminder: 'Filing deadline reminders',
     deadlineReminderHelper: 'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     deadlineChanged: 'A deadline or requirement changed',
@@ -91,11 +99,12 @@ export const settings = {
     needEmail: 'Add an email first',
   },
   calendar: {
-    body: 'One private link puts your filing deadlines in your calendar app.',
-    thirdParty: 'The calendar service you subscribe with can read these dates.',
+    body: 'One private link puts the dates of your own campaign, and the next election days of up to {{count, number}} offices you follow, in your calendar app.',
+    thirdParty:
+      'The calendar service you subscribe with can read these dates and see which offices they are for.',
     create: 'Create my calendar link',
     once: 'This link is shown once. If you lose it, make a new one.',
-    on: 'Your calendar link is on.',
+    on: 'Your calendar link is on. It holds the dates of your own campaign and the next election days of up to {{count, number}} offices you follow.',
     rotate: 'Make a new link',
     rotateTitle: 'Make a new calendar link?',
     rotateBody:

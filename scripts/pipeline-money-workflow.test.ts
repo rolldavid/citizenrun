@@ -866,7 +866,7 @@ describe('pipeline-money.yml and the donor categories', () => {
     );
     expect(categories.environment).toBe('staging');
     expect(categories.needs).toBe('reports-pull');
-    expect(categories['timeout-minutes']).toBe(120);
+    expect(categories['timeout-minutes']).toBe(300);
     // No other job answers the daily categories cron but the ones that need this job.
     for (const [id, value] of Object.entries(jobs())) {
       if (id === 'categories' || id === 'reports-pull' || id === 'promote') continue;

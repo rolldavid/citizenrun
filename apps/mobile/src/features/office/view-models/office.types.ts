@@ -92,6 +92,7 @@ export type OfficeContactEntry = {
   key: string;
   owner: ContactPointView['ownerKind'];
   desk: ContactDeskName; // the desk's word is desks:name.<desk>; 'other' for one this version does not know
+  alsoElections: boolean; // the elections office is reached here too
   mainLine: boolean; // the desk answers for the whole of its owner; false: for a part of it, or not known
   lines: readonly string[]; // what is read: a number, an address, the hours; [] for a link, which `host` names
   target: ContactTarget | null; // a phone or a mailbox, opened with links.openContact
@@ -142,6 +143,7 @@ export type OfficeFactKey =
   | 'filingFeeCents'
   | 'signaturesRequired'
   | 'whereToFile'
+  | 'eligibility'
   | 'electionDate'
   | 'costToRunCents'
   | 'runSteps'
@@ -170,6 +172,7 @@ export type OfficeMissingItem =
   | 'filingFee'
   | 'signatures'
   | 'whereToFile'
+  | 'whoCanRun'
   | 'electionDay'
   | 'lean'
   | 'results'

@@ -2,7 +2,8 @@
 # page shows the reposted control and the count one higher, and again after the app is stopped and
 # opened again (a profile lists originals only, so the post page is where the repost shows); one
 # press takes it back and the count returns. A script takes back any earlier repost first, so the
-# flow leaves the stack as it found it. Targets are found by id.
+# flow leaves the stack as it found it. Last, the author's handle opens their profile. Targets are
+# found by id.
 appId: ${APP_ID}
 tags:
   - m07
@@ -107,3 +108,12 @@ onFlowComplete:
     file: scripts/repost-assert.js
     env:
       EXPECT: undone
+# The handle under the author's name is text nested in text, which has no view of its own on Android:
+# a press on it still opens the profile.
+- tapOn:
+    id: 'post.card-header'
+    point: '45%,72%'
+- extendedWaitUntil:
+    visible:
+      id: 'profile.header'
+    timeout: 20000

@@ -18,8 +18,9 @@ import { personNames } from '../civic/person-summary.ts';
 import type { RaceCandidate } from '../funding/race-outside.ts';
 import { officeRowPositions } from '../people/positions.ts';
 import { resolveRecordContext } from '../records/context.ts';
-import { recordSectionsOf } from '../records/section-gate.ts';
+import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
+import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
@@ -272,8 +273,8 @@ export async function listOfficeCandidates(
       rosterOnly: view.person.rosterOnly,
     }));
     const personIds = [...new Set(listed.map((person) => person.personId))];
-    const sections = await recordSectionsOf(deps.db, context, personIds);
-    return { context, listed, personIds, sections };
+    const standings = await recordStandingsOf(deps.db, context, personIds);
+    return { context, listed, personIds, standings, sections: standings.sections };
   });
   const [loaded, recordPointers, trackRecords, fundingPointer, positions] = await Promise.all([
     views,
@@ -281,12 +282,15 @@ export async function listOfficeCandidates(
     people.then(({ context, personIds, sections }) =>
       officeRecordPointers(deps.db, context, { personIds, viewerId: input.viewerId, sections }),
     ),
-    people.then(({ context, listed, sections }) =>
-      loadTrackRecords(deps.db, context, { people: listed, sections }),
+    people.then(({ context, listed, standings }) =>
+      loadTrackRecords(deps.db, context, { people: listed, standings }),
     ),
-    // A federal office's pointer reads the federal scope, any other office's its state's scope.
-    recordCtx.then((context) =>
-      officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
+    recordCtx.then(async (context) =>
+      officeFundingPointer(deps.db, context, {
+        id: office.id,
+        moneyScope: await officeMoneyScopeOf(deps.db, context, office),
+        today,
+      }),
     ),
     // Every person on the page gets positions, in one batch.
     people.then(({ listed, sections }) =>

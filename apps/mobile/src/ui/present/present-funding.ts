@@ -11,6 +11,7 @@ import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
 import { presentLine, presentLines } from './present-line';
 import {
   periodName,
+  presentCoverageLink,
   presentGiftFigures,
   presentOutsideTotals,
   presentSourceLine,
@@ -155,6 +156,8 @@ export type MoneySpendingShape = {
 /** What these presenters read of a lobbying report about the official. The API's line is one. */
 export type LobbyingLineShape = {
   key: string;
+  /** The state it was filed with; an older answer does not say. */
+  state?: string | undefined;
   /** The organisation that filed the report. No lobbyist is a value. */
   employerName: string;
   sourceUrl: string;
@@ -800,7 +803,9 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       coverageLine,
       coverageLabel:
         period.coverageLine?.template.startsWith(NO_REPORT) === true ? periodLabel : null,
-      coverageLink: covered ? null : presentSourceLine(period.coverageUrl, t, COVERAGE_LINK_ID),
+      coverageLink: covered
+        ? null
+        : presentCoverageLink(period.coverageLine, period.coverageUrl, t, COVERAGE_LINK_ID),
       gifts: gifts.props,
       outside: outside.props,
       source: covered ? presentSourceLine(period.sourceUrl, t, SOURCE_ID) : null,
@@ -1039,9 +1044,23 @@ export function presentSpendingGroup(
 }
 
 /**
- * The group of the reports organisations filed with the state about the official, in the order
- * sent. A row is its sent sentence, which names the organisation and never a lobbyist; its receipt
- * opens the filing. Null with no line to draw: an empty list never reads as "none".
+ * A state by its name inside a sentence; its code where this build has no name for it. Washington
+ * says that it is the state, or a report to it would read as one to the capital.
+ */
+function stateNamed(code: string, t: FundingT): string {
+  if (code === 'DC') {
+    return t('funding:ui.district');
+  }
+  return code === 'WA'
+    ? t('funding:ui.washington')
+    : t(`common:state.${code.toLowerCase()}`, { defaultValue: code });
+}
+
+/**
+ * The group of the reports organisations filed with a state about the official, in the order sent.
+ * Its heading names the state; where the reports of several stand together, each row does. A row is
+ * its sent sentence, which names the organisation and never a lobbyist; its receipt opens the row's
+ * detail. An empty list is no group, never a "none".
  */
 export function presentLobbyingGroup(
   lines: readonly LobbyingLineShape[],
@@ -1051,6 +1070,8 @@ export function presentLobbyingGroup(
 ): { group: Group | null; dropped: number } {
   let dropped = 0;
   const weighed: Weighed[] = [];
+  const states = [...new Set(lines.map((each) => each.state))];
+  const [only] = states;
   for (const each of lines) {
     const text = presentLine(each.line, t);
     if (text === null) {
@@ -1065,7 +1086,10 @@ export function presentLobbyingGroup(
         name: each.employerName,
         figure: cents === null ? null : { text: formatMoney(cents, ctx.locale), share: null },
         line: text,
-        sideLine: null,
+        sideLine:
+          states.length < 2 || each.state === undefined
+            ? null
+            : t('funding:ui.lobbyingTo', { state: stateNamed(each.state, t) }),
         notes: [],
         receipt:
           parseSafeUrl(each.sourceUrl, SOURCE_URL_MAX) === null
@@ -1086,7 +1110,13 @@ export function presentLobbyingGroup(
   return {
     group: {
       id: LOBBYING_GROUP,
-      heading: { text: t('funding:ui.group.lobbying'), sentence: false },
+      heading: {
+        text:
+          states.length > 1 || only === undefined
+            ? t('funding:ui.group.lobbying')
+            : t('funding:ui.group.lobbyingIn', { state: stateNamed(only, t) }),
+        sentence: false,
+      },
       rows,
       siteLink: null,
       noneLine: null,
@@ -1170,7 +1200,7 @@ function checkedLine(
 
 /**
  * The detail behind a lobbying report: named by the organisation that filed it, with the row's
- * sentence again, where the report is and when it was last checked, and the link to it. No lobbyist
+ * sentence again, the state, where the report is and when it was last checked, and the link. No lobbyist
  * is named, and there is no report control: a lobbying line is sent with no report target.
  */
 export function presentLobbyingRowDetail(
@@ -1190,7 +1220,10 @@ export function presentLobbyingRowDetail(
     title: row.employerName,
     nameAsFiled: null,
     line,
-    filerAsOf: null,
+    filerAsOf:
+      row.state === undefined
+        ? null
+        : t('funding:ui.lobbyingTo', { state: stateNamed(row.state, t) }),
     through: checkedLine(row.sourceUrl, row.checkedAt, t, ctx)?.text ?? null,
     links: {
       form: 'list',

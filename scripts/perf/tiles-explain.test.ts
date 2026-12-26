@@ -90,6 +90,7 @@ describe('preparedExplainText', () => {
     const inputs = {
       version: 'abcdef123456',
       issues: ISSUE_IDS,
+      now: new Date('2027-03-05T18:00:00.000Z'),
       legend: MAP_LEGEND,
       maskStates: ['NC'],
     };

@@ -3,6 +3,7 @@
 // log, an event, a query key of this file or device storage.
 import { regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
 import type {
+  Level,
   LngLat,
   OfficeSummary,
   OfficeType,
@@ -54,7 +55,6 @@ import { useSuggestPlaces } from '../data/use-place-search';
 import { useExploreIssues } from '../data/use-reference';
 import { useZipExploreMix, useZipFilterCount, useZipOfficeGrid } from '../data/use-zip-explore';
 import { homeBounds } from '../map/home-bounds';
-import type { MapLevel } from '../map/layers';
 import { mapFilterOf, unmappedFilters } from '../map/match-count';
 import { AUTO_MAX_ZOOM, NEAR_ME_ZOOM, PLACE_ZOOM } from '../map/map-constants';
 import type {
@@ -75,7 +75,6 @@ import {
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
-  initialLevel,
   isZipText,
   mixOfKinds,
   officeCellsOf,
@@ -85,6 +84,7 @@ import {
   personSubjectOf,
   settledFilters,
   sheetPlaceOf,
+  staysSelected,
   visitorEntryOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
@@ -148,7 +148,6 @@ type State = {
   searchQ: string | null; // the debounced search text
   focusSeq: number;
   places: readonly PlaceRow[];
-  chosenLevel: MapLevel | null; // null until decided
   clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
@@ -182,7 +181,6 @@ function initialState(view: 'map' | null): State {
     searchQ: null,
     focusSeq: 0,
     places: NO_PLACES,
-    chosenLevel: null,
     clearedSeq: 0,
     selection: null,
     highlight: null,
@@ -205,6 +203,21 @@ const SEARCH_CLOSED: Partial<State> = {
 
 const NO_OFFICE_TYPES: readonly OfficeType[] = [];
 const NO_SELECTION: Partial<State> = { selection: null, highlight: null, hoveredIndex: null };
+
+/** The filters as they are kept, and what of the map goes with a level that is no longer chosen. */
+function withFilters(state: State, next: ExploreFilters): Partial<State> {
+  const filters = settledFilters(next);
+  return {
+    filters,
+    // While the choices stay open their count follows them.
+    countFilters: state.filtersOpen ? filters : state.countFilters,
+    ...(filters.level === state.filters.level
+      ? {}
+      : staysSelected(state.selection, filters.level)
+        ? { highlight: null, hoveredIndex: null }
+        : NO_SELECTION),
+  };
+}
 
 /** What the view-model keeps outside React state for the visit: timers, sequences and points. */
 type Live = {
@@ -324,7 +337,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     filtersOpen,
     countFilters,
     searchQ,
-    chosenLevel,
     selection,
     hoveredIndex,
   } = state;
@@ -495,16 +507,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   );
   const meBbox = zipPlace?.bbox ?? me?.location.bbox ?? null;
   const home = useMemo(() => homeBounds(viewerDistricts, meBbox), [viewerDistricts, meBbox]);
-  // Decided once, when Me is loaded and the viewer's districts have settled (PC7B-13); then only the
-  // level switch and a handed-over office change it.
-  const levelReady = isVisitor
+  // The map opens once: not before it is known where the person lives.
+  const homeReady = isVisitor
     ? !isZipPending
     : me !== null && (!hasLocation || districts.status !== 'pending');
-  const decidedLevel = levelReady ? initialLevel(home) : null;
-  if (chosenLevel === null && decidedLevel !== null) {
-    update({ chosenLevel: decidedLevel });
-  }
-  const level = chosenLevel ?? decidedLevel;
   // MAP-first-open-sequence: owed once per signed-in user in an app session, and used up by the
   // first mount of the map.
   const userId = me?.id ?? null;
@@ -592,9 +598,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     live.cameraSeq += 1;
     const opened = selectionForOffice(linked.data, live.cameraSeq);
     closeSearch();
+    const { level } = linked.data;
     update((current) => ({
       mode: 'map',
-      chosenLevel: opened.level ?? current.chosenLevel,
+      // A level that leaves the office out gives way to All.
+      ...(current.filters.level === null || current.filters.level === level
+        ? {}
+        : withFilters(current, { ...current.filters, level: null })),
       selection: opened.selection,
       cameraRequest: opened.cameraRequest,
       highlight: null,
@@ -614,7 +624,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     const seq = live.cameraSeq;
     update({
       ...NO_SELECTION,
-      chosenLevel: 'local',
       cameraRequest:
         zipBounds === null
           ? null
@@ -761,7 +770,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
 
   const mapReady =
     resources.status === 'ready' &&
-    level !== null &&
+    homeReady &&
     meta !== null &&
     coverage !== null &&
     officeTypes !== null;
@@ -817,7 +826,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   };
 
   const mapFilter = useMemo(
-    () => mapFilterOf(filters, selectedIssueId, filters.level),
+    () => mapFilterOf(filters, selectedIssueId),
     [filters, selectedIssueId],
   );
   // The tile under the pointer, or with the focus, marks its district on the map beside it.
@@ -860,6 +869,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [gridOffices],
   );
 
+  // D-1142: the level is a filter like the others. A selection that goes with it does not count as a
+  // closed sheet: the focus stays on the control.
+  const onSelectLevel = (level: Level | null): void => {
+    forgetOffice();
+    update((current) => withFilters(current, { ...current.filters, level }));
+  };
+
   const props: ExploreMap['props'] = mapReady
     ? {
         meta,
@@ -867,7 +883,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         officeTypes,
         homeBounds: home,
         sessionViewport: state.sessionViewport,
-        level,
         filter: mapFilter,
         impactFilterSet: unmappedFilters(filters).includes('minImpact'),
         // "My issues" sends the viewer's issues to the list; the map counts every office.
@@ -882,12 +897,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           selection,
           cameraRequest: state.cameraRequest,
         }),
-        onLevelChange: (next) => {
-          forgetOffice();
-          // MAP-level-switch: the selected place and the hover go with the old level. The focus stays
-          // on the level control, so this does not count as closing the sheet.
-          update({ ...NO_SELECTION, chosenLevel: next });
-        },
+        onLevelChange: onSelectLevel,
         onSelectionChange: changeSelection,
         onHoverDistrict,
         onNearMe,
@@ -931,7 +941,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             sheetFiltered,
           ),
           byLevel,
-          filtered: sheetFiltered,
+          filtered: Object.keys(sheetFilters).some((key) => key !== 'level'),
+          sort: filters.sort,
+          byVote: filters.voteWithin !== null,
+          level: filters.level,
+          onShowAllLevels: () => {
+            // The way out of an empty place: it stays open, whatever it is.
+            update((current) => ({
+              ...withFilters(current, { ...current.filters, level: null }),
+              selection: current.selection,
+            }));
+          },
           offices: {
             items: sheetEntries,
             status: pagedStatusOf(sheetQuery),
@@ -1051,7 +1071,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           filters,
           activeFilterCount: activeFilterCount(filters),
           onSelectSort: (sort) => {
-            update((current) => ({ filters: settledFilters({ ...current.filters, sort }) }));
+            update((current) => withFilters(current, { ...current.filters, sort }));
           },
           grid: {
             items: gridCells,
@@ -1088,27 +1108,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           onSelectIssue: (issueId) => {
             update({ selectedIssueId: issueId });
           },
+          onSelectLevel,
           onApplyFilters: (next) => {
-            const settled = settledFilters(next);
-            update((current) => ({
-              filters: settled,
-              // While the choices stay open their count follows them.
-              countFilters: current.filtersOpen ? settled : current.countFilters,
-              // The map shows the districts of the level the offices are narrowed to.
-              ...(settled.level === null || settled.level === current.filters.level
-                ? {}
-                : settled.level === current.chosenLevel
-                  ? { highlight: null }
-                  : { ...NO_SELECTION, chosenLevel: settled.level }),
-            }));
+            if (next.level !== filters.level) forgetOffice();
+            update((current) => withFilters(current, next));
           },
           onClearFilters: () => {
             stopCountTimer();
             // The order is no filter: it stays.
-            update((current) => {
-              const cleared = { ...DEFAULT_EXPLORE_FILTERS, sort: current.filters.sort };
-              return { filters: cleared, countFilters: current.filtersOpen ? cleared : null };
-            });
+            update((current) =>
+              withFilters(current, { ...DEFAULT_EXPLORE_FILTERS, sort: current.filters.sort }),
+            );
           },
           onRefresh: () => {
             void grid.refetch();
