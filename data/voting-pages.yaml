@@ -6,6 +6,8 @@
 # holds the two together, and every address to the State's own domains, which `hosts` lists.
 # `not_for` names the offices whose own body runs their vote, or whose vote falls on a day of its own that
 # the page does not tell of: they get no link. `says` is the sentence of the official page in `page`.
+# `reason: not confirmed` stands where no such sentence was found, nor one by which the page tells of
+# their vote.
 - state: AK
   url: 'https://www.elections.alaska.gov/election-polls/'
   hosts: [alaska.gov]
@@ -123,6 +125,9 @@
   hosts: [state.ma.us]
   checked_on: '2026-12-26'
   checked_with: browser
+  not_for:
+    offices: [township-board, township-officer, city-council, city-officer, school-board]
+    reason: not confirmed
 - state: MD
   url: 'https://elections.maryland.gov/voting/where.html'
   hosts: [maryland.gov]
@@ -201,6 +206,12 @@
   hosts: [nm.gov]
   checked_on: '2026-12-26'
   checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer]
+    page: 'https://www.sos.nm.gov/voting-and-elections/local-election-act-information/'
+    says: >-
+      Municipal Officer’s Election: the local governing body and any elective executive and judicial
+      officers of a municipality held every March of even-numbered years.
 - state: NV
   url: null
   checked_on: '2026-12-26'
@@ -212,7 +223,7 @@
   checked_on: '2026-12-26'
   checked_with: browser
   not_for:
-    offices: [school-board]
+    offices: [mayor, city-council, city-officer, school-board]
     page: 'https://ag.ny.gov/voting-resources'
     says: >-
       Please contact your local village clerk, town clerk, or local school board if you have
@@ -265,9 +276,15 @@
   checked_with: browser
 - state: TX
   url: 'https://www.votetexas.gov/voting/where.html'
-  hosts: [votetexas.gov]
+  hosts: [votetexas.gov, sos.texas.gov]
   checked_on: '2026-12-26'
   checked_with: request
+  not_for:
+    offices: [mayor, city-council, city-officer, school-board, community-college-board]
+    page: 'https://www.sos.texas.gov/elections/important-election-dates'
+    says: >-
+      Local political subdivisions include: cities, school districts, water districts, hospital
+      districts, and any other local government entity that conducts elections.
 - state: UT
   url: 'https://votesearch.utah.gov/voter-search/search/search-by-address/how-and-where-can-i-vote'
   hosts: [utah.gov]

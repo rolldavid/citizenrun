@@ -1020,8 +1020,10 @@ describe('buildOfficeDetail', () => {
   it("the state's own page on where to vote is sent, and none for the nation", () => {
     const pageOf = (state: string): string | null =>
       buildOfficeDetail(input({ summary: { ...summary(), state } })).voterInfoUrl;
-    expect(pageOf('TX')).toBe('https://www.votetexas.gov/voting/where.html');
+    expect(pageOf('OH')).toBe('https://www.ohiosos.gov/elections');
     expect(pageOf('US')).toBeNull();
+    // The page of Texas does not tell of a city's own vote.
+    expect(pageOf('TX')).toBeNull();
   });
 
   it('later keys have their empty forms', () => {

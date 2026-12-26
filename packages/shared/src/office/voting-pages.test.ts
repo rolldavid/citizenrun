@@ -43,6 +43,12 @@ describe('the page that says where to vote', () => {
       ['MN', 'township-officer'],
       ['MT', 'school-board'],
       ['NY', 'school-board'],
+      ['NY', 'city-council'],
+      ['MA', 'township-board'],
+      ['MA', 'city-council'],
+      ['NM', 'city-council'],
+      ['TX', 'city-council'],
+      ['TX', 'school-board'],
     ] as const) {
       const office = { ...OFFICE, state, officeTypeId };
       expect(votingPageOf(office), `${state} ${officeTypeId}`).toBeNull();

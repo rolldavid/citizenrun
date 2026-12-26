@@ -19,11 +19,17 @@ const VotingPagesSchema = z.array(
     checked_with: z.enum(['request', 'browser']),
     notes: z.string().min(1).optional(),
     not_for: z
-      .strictObject({
-        offices: z.array(z.string()).min(1),
-        page: SafeUrlSchema,
-        says: z.string().trim().min(1),
-      })
+      .union([
+        z.strictObject({
+          offices: z.array(z.string()).min(1),
+          page: SafeUrlSchema,
+          says: z.string().trim().min(1),
+        }),
+        z.strictObject({
+          offices: z.array(z.string()).min(1),
+          reason: z.literal('not confirmed'),
+        }),
+      ])
       .optional(),
   }),
 );
@@ -33,6 +39,11 @@ export type VotingPageRow = z.infer<typeof VotingPagesSchema>[number];
 export function readVotingPages(): VotingPageRow[] {
   const path = join(repoRoot(), 'data/voting-pages.yaml');
   return VotingPagesSchema.parse(parse(readFileSync(path, 'utf8')));
+}
+
+/** The official page by which a state's page does not tell of some offices; null where none is named. */
+export function notForPageOf(notFor: VotingPageRow['not_for']): string | null {
+  return notFor !== undefined && 'page' in notFor ? notFor.page : null;
 }
 
 /** Whether an address is on one of the domains or under one. */
@@ -134,7 +145,7 @@ export async function checkVotingPages(
   for (const { state, url, hosts, not_for: notFor } of rows) {
     for (const [address, name] of [
       [url, state],
-      [notFor?.page ?? null, `${state} not_for`],
+      [notForPageOf(notFor), `${state} not_for`],
     ] as const) {
       if (address === null) {
         continue;

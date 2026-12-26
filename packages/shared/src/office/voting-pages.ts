@@ -79,16 +79,21 @@ const CITY_OFFICES = ['mayor', 'city-council', 'city-officer'] as const;
 
 /**
  * The offices whose vote a state's page does not tell of, as `not_for` in data/voting-pages.yaml lists
- * them with the sentence of the official page that says so.
+ * them: with the sentence of the official page that says so, or as not confirmed. One kind of office may
+ * stand for several bodies (a city's council, a village's): where one of them may vote on a day of its
+ * own, none has a link.
  */
 export const VOTING_PAGES_NOT_FOR: Readonly<Partial<Record<string, readonly string[]>>> = {
   AK: [...CITY_OFFICES, 'school-board'],
   CO: CITY_OFFICES,
   DE: ['school-board'],
+  MA: ['township-board', 'township-officer', 'city-council', 'city-officer', 'school-board'],
   MN: ['township-board', 'township-officer'],
   MT: ['school-board'],
-  NY: ['school-board'],
+  NM: CITY_OFFICES,
+  NY: [...CITY_OFFICES, 'school-board'],
   SD: ['school-board'],
+  TX: [...CITY_OFFICES, 'school-board', 'community-college-board'],
   WV: CITY_OFFICES,
 };
 
