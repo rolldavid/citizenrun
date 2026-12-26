@@ -526,6 +526,7 @@ export const funding = {
         'Its rows are not shown: our reading of its filings did not match the total it reported.',
       noChanges: 'No changes recorded.',
       topics: 'Topic lists',
+      sources: 'Where money comes from',
       lobbying: 'State lobbying',
       lobbyingBy: 'As {{employer}} reported to {{state}}',
       lobbyingYear: 'Year',

@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { Disclosure } from '@/ui/components/disclosure';
 import { Link } from '@/ui/components/link';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
+import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
 import type { MoneySourcesView, PeriodSourcesView } from '@/ui/present/present-funding';
@@ -15,6 +16,8 @@ export type MoneySourcesProps = MoneySourcesView &
   Partial<Pick<PeriodSourcesView, 'committees'>> & {
     /** The control that chooses the period, under the heading; without it the page has one. */
     choice?: ReactNode;
+    /** True where the block is a section of its page, not a part of the Funding section. */
+    section?: boolean;
   };
 
 const BLOCK: ViewStyle = { gap: space.x3 };
@@ -45,11 +48,16 @@ export function MoneySources({
   receipt,
   committees = null,
   choice = null,
+  section = false,
   testID,
 }: MoneySourcesProps): JSX.Element {
   return (
     <View style={BLOCK} testID={testID}>
-      <MoneyGroupHeading text={title} sentence={false} level={3} />
+      {section ? (
+        <SectionHeader label={title} />
+      ) : (
+        <MoneyGroupHeading text={title} sentence={false} level={3} />
+      )}
       {choice}
       {lines.map((line, index) => (
         // The lines stand in the order sent and never reorder, so a line's place is its key.

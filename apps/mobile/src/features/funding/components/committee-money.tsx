@@ -21,6 +21,8 @@ const UNDER: ViewStyle = { marginTop: space.x4 };
 const GROUPS: ViewStyle = { gap: space.x6 };
 const GROUP: ViewStyle = { gap: space.x2 };
 const CELL_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+/** A name may run to several lines: it keeps room over and under it inside its row. */
+const CELL: ViewStyle = { paddingVertical: space.x2 };
 const CELL_LINE = { role: 'body' } as const;
 /** The room of a column of years, at any text size. */
 const YEAR_WIDTH = size.target + space.x6;
@@ -37,6 +39,7 @@ export function CommitteeSources({ sources }: { sources: Sources }): JSX.Element
         // A control opened in one period stands closed in the next.
         key={period.value}
         {...period.view}
+        section={true}
         choice={
           sources.periods.length < 2 ? null : (
             <ChoiceControl
@@ -89,11 +92,11 @@ export function CommitteeTransfers({
               period: { text: row.period, about: false },
               to:
                 landing === index ? (
-                  <View ref={landingRef} style={QUIET_FOCUS} {...focusable}>
+                  <View ref={landingRef} style={[CELL, QUIET_FOCUS]} {...focusable}>
                     {to}
                   </View>
                 ) : (
-                  to
+                  <View style={CELL}>{to}</View>
                 ),
               amount: { text: row.amount, about: false },
             },

@@ -365,7 +365,14 @@ export function presentCommittee(
     dropped += view.dropped;
     return view.props === null
       ? []
-      : [{ value: String(entry.cycle), label: cycleLabel(entry.cycle), view: view.props }];
+      : [
+          {
+            value: String(entry.cycle),
+            label: cycleLabel(entry.cycle),
+            // A section of this page, with a heading as short as the others.
+            view: { ...view.props, title: t('funding:ui.committee.sources') },
+          },
+        ];
   });
 
   const transfersTitle = t('funding:ui.committee.transfers');

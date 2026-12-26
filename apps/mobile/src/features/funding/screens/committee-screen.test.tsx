@@ -226,7 +226,7 @@ describe('CommitteeScreenView', () => {
   it('says where the money comes from, one period at a time', () => {
     draw(fixtures.committeeSources);
     const block = screen.getByTestId('committee.sources');
-    expect(within(block).getByRole('heading', { name: 'Where the money comes from' })).toBeTruthy();
+    expect(within(block).getByRole('heading', { name: 'Where money comes from' })).toBeTruthy();
     expect(block.textContent).toContain('Named gifts to this committee: $4,150,000.');
     fireEvent.click(within(block).getByRole('radio', { name: '2023-24' }));
     const older = screen.getByTestId('committee.sources');
