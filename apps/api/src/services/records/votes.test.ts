@@ -9,6 +9,7 @@ const ISSUE = 'housing';
 function labelled(overrides: Partial<LabelledVoteRow> = {}): LabelledVoteRow {
   return {
     option: 'yes',
+    voteBasis: 'named',
     rollCallId: 'rc-1',
     rollCallKey: 'house:200:1:1',
     bodyId: 'body-1',

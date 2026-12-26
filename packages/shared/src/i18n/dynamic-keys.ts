@@ -196,6 +196,7 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('funding', 'ui.spendStatus', funding.ui.spendStatus, ENUMERATED),
   ...family('record', 'ui.reason', record.ui.reason, ENUMERATED),
   ...family('record', 'ui.option', record.ui.option, ENUMERATED),
+  ...family('record', 'ui.optionWorkedOut', record.ui.optionWorkedOut, ENUMERATED),
   ...family('record', 'ui.notCounted', record.ui.notCounted, ENUMERATED),
   ...family('record', 'ui.label', record.ui.label, ENUMERATED),
   ...family('record', 'ui.textBasis', record.ui.textBasis, ENUMERATED),

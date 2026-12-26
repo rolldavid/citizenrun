@@ -4,7 +4,7 @@ import type { InteractionPreviewState } from './pressable';
 import type { RecordFootersProps } from './record-footers';
 
 const LINES = [
-  'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+  'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
   'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
 ];
 const LINKS = [

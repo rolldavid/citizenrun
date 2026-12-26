@@ -24,6 +24,8 @@ export type VoteRowProps = {
   plainWords: string | null;
   /** The recorded vote in words ("Voted yes"); null for a held vote. */
   vote: string | null;
+  /** For a vote worked out from a count: the line that says the record names nobody. */
+  workedOut?: string | null;
   /** The counts and the result; null where the roll call has no result. */
   tally: string | null;
   /** "not known yet" where the roll call has no result: then no overall count shows. */
@@ -90,13 +92,13 @@ function Context({
 /**
  * C-VoteRow: one recorded vote on one roll call. What was voted on comes first: the measure, the
  * date and the body, the motion as the clerk wrote it, and what a procedural motion means. Then
- * the vote in words, at one weight for every option, the counts and the result, how each party
- * voted, where the vote was read when it comes from a body's own record or its minutes, and what
- * the measure would do and whether the vote is counted where a body's votes are counted. The
- * receipt row, the row's only target, opens the detail. A vote has no color, no mark
- * and no tag; the one tag a row may hold says a roll call's result is not known yet. A held vote
- * keeps what it was on and shows the notice in the vote's place; a held measure keeps the vote
- * and shows the notice in place of what its label said.
+ * the vote in words, at one weight for every option, with the line under it that says a vote is
+ * worked out from a count, the counts and the result, how each party voted, where the vote was read
+ * when it comes from a body's own record or its minutes, and what the measure would do and whether
+ * the vote is counted where a body's votes are counted. The receipt row, the row's only target,
+ * opens the detail. A vote has no color, no mark and no tag; the one tag a row may hold says a roll
+ * call's result is not known yet. A held vote keeps what it was on and shows the notice in the
+ * vote's place; a held measure keeps the vote and shows the notice in place of what its label said.
  */
 export function VoteRow({
   measure,
@@ -104,6 +106,7 @@ export function VoteRow({
   motion,
   plainWords,
   vote,
+  workedOut = null,
   tally,
   resultUnknown,
   partyTallies,
@@ -131,6 +134,7 @@ export function VoteRow({
     motion,
     ...(plainWords === null ? [] : [plainWords]),
     ...(showsVote ? [vote] : []),
+    ...(showsVote && workedOut !== null ? [workedOut] : []),
     ...(showsRollCall
       ? [
           ...(tally === null ? [] : [tally]),
@@ -175,6 +179,9 @@ export function VoteRow({
         <View style={APART}>
           <Text role="bodyStrong">{vote}</Text>
         </View>
+      ) : null}
+      {showsVote && workedOut !== null ? (
+        <Context text={workedOut} quiet={false} testID={`${testID}-worked-out`} />
       ) : null}
       {showsRollCall ? (
         <>

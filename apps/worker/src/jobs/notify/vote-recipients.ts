@@ -1,4 +1,4 @@
-import { personTakenDown, readableTitleSql } from '@citizenrun/db';
+import { personTakenDown, readableTitleSql, recordedVoteSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -68,7 +68,8 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 /**
  * The offices of the event's roll calls: for each roll call id in `stats.new_roll_calls[bodyKey]`
  * of the bundle, each current holder (`officeholders.until` null) of an office the body covers
- * (the office rule of T-record_bodies) who has a member vote on it. One statement.
+ * (the office rule of T-record_bodies) who has a member vote on it. A vote worked out from a count
+ * is on no issue (D-1138). One statement.
  */
 export async function readVoteOffices(
   db: Db | Tx,
@@ -89,7 +90,8 @@ export async function readVoteOffices(
         select o.id as office_id, mv.person_id, rc.id as roll_call_id,
                rc.vote_date::text as vote_date,
                (select array_agg(distinct l.issue_id) from measure_labels l
-                where l.measure_id = rc.measure_id and l.status in ('tagged', 'audited')) as issue_ids
+                where l.measure_id = rc.measure_id and l.status in ('tagged', 'audited')
+                  and ${recordedVoteSql('mv', 'rc')}) as issue_ids
         from ids
         join roll_calls rc on rc.id = ids.id
         join record_bodies b on b.id = rc.body_id and b.source_key = ${input.bodyKey}

@@ -359,6 +359,8 @@ export function voteRowOut(
     kind: row.kind,
     plainWords: rowPlainWords(row.kind, row.yesRelation),
     option,
+    // An option an override sets is a correction from a source, and no longer worked out.
+    voteBasis: voteOverride?.action === 'set' ? 'named' : row.voteBasis,
     tallies: {
       yes: row.yesCount,
       no: row.noCount,

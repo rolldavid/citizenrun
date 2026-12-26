@@ -12,6 +12,7 @@ import {
   peopleNamed,
 } from '@citizenrun/shared';
 import type { TFunction as FormatT, SuspendedReason } from '@citizenrun/shared';
+import type { VoteBasis } from '@citizenrun/shared/kinds';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
 import { PUSH_DELIVERY } from './delivery.ts';
@@ -40,7 +41,13 @@ export type PushPersonFacts = { slug: string; name: string };
  * The headline vote of a `new_vote` push, read when sending: the holder's recorded option as stored
  * (`member_votes.option`), and the measure's official number and title.
  */
-export type PushVote = { option: string; measureIdentifier: string; measureTitle: string };
+export type PushVote = {
+  option: string;
+  /** Whether the record names the vote or it is worked out from the count (D-1138). */
+  voteBasis: VoteBasis;
+  measureIdentifier: string;
+  measureTitle: string;
+};
 
 /** The subject an account notice names (03c section 4.4). */
 export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
@@ -464,6 +471,7 @@ function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: Rende
     {
       person: newest.personName,
       option: newest.vote.option,
+      voteBasis: newest.vote.voteBasis,
       measureNumber: newest.vote.measureIdentifier,
       measureTitle: newest.vote.measureTitle,
     },

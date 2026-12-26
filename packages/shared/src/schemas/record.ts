@@ -27,6 +27,7 @@ import {
 import { InstantSchema, pageSchema } from './common.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
+import { VoteBasisSchema } from './vote-basis.ts';
 
 // The dispute and correction shapes of the records and funding feature (REC), the line every
 // record or funding route sends, and the override value the read-time layer applies.
@@ -73,6 +74,7 @@ export const RecordStageSchema = z.enum(['off', 'listed', 'directed']).meta({ id
 export type RecordStage = z.infer<typeof RecordStageSchema>;
 
 export { PersonRecordCoverageSchema } from './record-coverage.ts';
+export { VoteBasisSchema } from './vote-basis.ts';
 export type { PersonRecordCoverage } from './record-coverage.ts';
 
 export const LabelMethodSchema = z
@@ -732,6 +734,8 @@ export const RecordVoteRowSchema = z
     kind: RollCallKindSchema,
     plainWords: RenderedLineSchema.nullable(),
     option: MemberVoteOptionSchema.nullable(),
+    /** `tally_derived`: the record gives the count and not the names, so the vote never reads as recorded. */
+    voteBasis: VoteBasisSchema,
     tallies: TalliesSchema,
     partyTallies: PartyTalliesSchema,
     result: z.string().nullable(),

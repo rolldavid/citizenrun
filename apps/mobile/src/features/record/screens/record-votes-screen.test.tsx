@@ -140,6 +140,27 @@ describe('RecordVotesScreenView', () => {
     expect(row(2).textContent).toContain('Voted no');
   });
 
+  it('a vote worked out from a count never reads as recorded, in the row or in its detail', () => {
+    draw(fixtures.recordVotesWorkedOut);
+    expect(row(0).textContent).toContain('Voted yes, worked out from the count');
+    expect(row(0).getAttribute('aria-label')).toContain(
+      'Voted yes, worked out from the count The record gives the count, not the names.',
+    );
+    expect(screen.getByTestId('votes.row-0-worked-out').textContent).toBe(
+      'The record gives the count, not the names.',
+    );
+    expect(screen.queryByTestId('votes.row-1-worked-out')).toBeNull();
+    expect(row(1).textContent).not.toContain('worked out');
+    expect(row(2).textContent).toContain('Absent, worked out from who was present');
+    fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
+    const dialog = screen.getByTestId('votes.detail');
+    expect(screen.getByTestId('votes.detail-worked-out').textContent).toContain(
+      'This vote is worked out from the count and who was present.',
+    );
+    expect(dialog.textContent).toContain('This vote is wrong');
+    expect(dialog.textContent).not.toContain('recorded');
+  });
+
   it('a held vote keeps what it was on, with the notice in place of the vote', () => {
     draw(fixtures.recordVotesHeld);
     expect(screen.getByTestId('votes.row-0-under-review').textContent).toBe('Under review');

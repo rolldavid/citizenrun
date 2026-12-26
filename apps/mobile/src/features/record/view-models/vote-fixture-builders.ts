@@ -147,6 +147,7 @@ export function voteRow(o: VoteRowInput = {}): RecordVoteRow {
     kind: 'passage',
     plainWords: null,
     option: 'yes',
+    voteBasis: 'named',
     tallies,
     partyTallies: partyTallies(tallies.yes, tallies.no),
     result: 'Passed',

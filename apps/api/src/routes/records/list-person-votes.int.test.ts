@@ -395,43 +395,105 @@ describe('GET /v1/people/:id/record/votes', () => {
   });
 });
 
+/** Everything else the API says of the fixture's people: their records, topics, counts and pages. */
+async function recordReads(): Promise<Record<string, unknown>> {
+  resetRecordContextCache();
+  const out: Record<string, unknown> = {};
+  for (const person of [m.member, m.councilMember, m.other]) {
+    const paths = [
+      `/v1/people/${person.id}/record`,
+      `/v1/people/${person.id}/record/${m.issueId}/votes?limit=50`,
+      `/v1/people/${person.id}/issues`,
+    ];
+    for (const path of paths) {
+      out[path] = await okBody(await testApp.request.get(path));
+    }
+    // The public page: its count of the votes listed by topic, and its description.
+    const html = await (
+      await testApp.request.get(`/c/${person.slug}/record`, {
+        headers: { accept: 'text/html' },
+      })
+    ).text();
+    out[person.slug] = /<meta name="description"[^>]*>/u.exec(html)?.[0] ?? null;
+  }
+  out['coverage'] = await okBody(await testApp.request.get('/v1/records/coverage'));
+  return out;
+}
+
 describe('a vote without a topic', () => {
   it('changes nothing else that is read of a record', async () => {
     await on();
     await turnRecordSwitches(db, testApp.deps.clock, { topicLines: true });
     resetRecordContextCache();
     const people = [m.member, m.councilMember, m.other];
-    const read = async () => {
-      resetRecordContextCache();
-      const out: Record<string, unknown> = {};
-      for (const person of people) {
-        const paths = [
-          `/v1/people/${person.id}/record`,
-          `/v1/people/${person.id}/record/${m.issueId}/votes?limit=50`,
-          `/v1/people/${person.id}/issues`,
-        ];
-        for (const path of paths) {
-          out[path] = await okBody(await testApp.request.get(path));
-        }
-        // The public page: its count of the votes listed by topic, and its description.
-        const html = await (
-          await testApp.request.get(`/c/${person.slug}/record`, {
-            headers: { accept: 'text/html' },
-          })
-        ).text();
-        out[person.slug] = /<meta name="description"[^>]*>/u.exec(html)?.[0] ?? null;
-      }
-      out['coverage'] = await okBody(await testApp.request.get('/v1/records/coverage'));
-      return out;
-    };
-    const before = await read();
+    const before = await recordReads();
     for (const [index, person] of people.entries()) {
       const body = person === m.councilMember ? COUNCIL() : HOUSE();
       await plainVote(body, person, { option: index === 0 ? 'no' : 'yes' });
     }
     const listed = await page(m.member.id, '?limit=50');
     expect(listed.items.some((row) => row.topic === null)).toBe(true);
-    expect(await read()).toEqual(before);
+    expect(await recordReads()).toEqual(before);
     expect(before[m.member.slug]).toMatch(/\d/u);
+  });
+
+  it('is what a vote worked out from a count is, whatever label its measure has', async () => {
+    await on();
+    await turnRecordSwitches(db, testApp.deps.clock, { topicLines: true });
+    const other = await councilMemberWithoutTopics();
+    const before = await recordReads();
+    // The same measure as a vote its topic lists, on a later roll call that gives only the count.
+    const [labelled] = await db.execute<{ id: string; source_key: string }>(
+      sql`select m.id, m.source_key from measures m join roll_calls rc on rc.measure_id = m.id
+          where rc.source_key = ${m.localSplitRollCallKey}`,
+      'objects',
+    );
+    const rollCall = await insertRollCall(db, {
+      body: COUNCIL(),
+      measure: { id: labelled?.id ?? '', sourceKey: labelled?.source_key ?? '' },
+      measureVersionId: null,
+      notCountedReason: 'no_version',
+      voteDate: '2025-07-01',
+      voteBasis: 'tally_derived',
+    });
+    const cast = (person: Person, voteBasis: 'named' | 'tally_derived' | null) =>
+      insertMemberVote(db, {
+        rollCall: { id: rollCall.id, measureVersionId: null },
+        person: { id: person.id, sourceKey: person.key },
+        voteBasis,
+      });
+    await cast(m.councilMember, null);
+    const read = async (person: Person) =>
+      rowOf((await page(person.id, '?limit=50')).items, rollCall.sourceKey);
+    expect(await read(m.councilMember)).toMatchObject({
+      option: 'yes',
+      voteBasis: 'tally_derived',
+      topic: null,
+      label: null,
+      counted: null,
+      itemUrl: `/c/${m.councilMember.slug}/record/votes?vote=${encodeURIComponent(rollCall.sourceKey)}`,
+    });
+    expect(await recordReads()).toEqual(before);
+    // The one vote the same record names is named, and stands under its topic.
+    await cast(other, 'named');
+    expect(await read(other)).toMatchObject({
+      voteBasis: 'named',
+      topic: { issueId: m.issueId },
+    });
+
+    // An option set from a source is no longer worked out.
+    const target = {
+      targetType: 'member_vote' as const,
+      targetKey: `${rollCall.sourceKey}|${m.councilMember.key}`,
+      targetId: rollCall.id,
+      personId: m.councilMember.id,
+      measureId: labelled?.id ?? '',
+    };
+    await insertRecordOverride(db, {
+      ...target,
+      action: 'set',
+      value: { target_type: 'member_vote', action: 'set', option: 'no' },
+    });
+    expect(await read(m.councilMember)).toMatchObject({ option: 'no', voteBasis: 'named' });
   });
 });

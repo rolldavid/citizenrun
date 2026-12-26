@@ -95,6 +95,7 @@ function voteRow(over: Partial<RecordVoteRow> = {}): RecordVoteRow {
     kind: 'passage',
     plainWords: null,
     option: 'yes',
+    voteBasis: 'named',
     tallies: { yes: 31, no: 18, present: 2, notVoting: 3 },
     partyTallies: [
       { party: 'Fixture Party A', yes: 12, no: 194 },
@@ -488,6 +489,28 @@ describe('presentVoteRow', () => {
     expect(presentVoteRow({ ...row, localLine: null }, t, ctx, rowBind()).props.markers).toEqual(
       [],
     );
+  });
+
+  it('a vote worked out from a count says so in the vote and under it', () => {
+    const workedOut = { voteBasis: 'tally_derived', label: null } as const;
+    expect(presentVoteRow(voteRow(workedOut), t, ctx, rowBind()).props).toMatchObject({
+      vote: 'Voted yes, worked out from the count',
+      workedOut: 'The record gives the count, not the names.',
+    });
+    expect(
+      presentVoteRow(voteRow({ ...workedOut, option: 'absent' }), t, ctx, rowBind()).props.vote,
+    ).toBe('Absent, worked out from who was present');
+    // A named vote has no such line, and a held one none either: no vote shows.
+    expect(presentVoteRow(voteRow(), t, ctx, rowBind()).props.workedOut).toBeUndefined();
+    const held = voteRow({ ...workedOut, option: null, underReview: true });
+    const heldRow = presentVoteRow(held, t, ctx, rowBind()).props;
+    expect([heldRow.vote, heldRow.workedOut]).toEqual([null, undefined]);
+    const detail = presentVoteRowDetail(voteRow(workedOut), t, ctx, detailBind());
+    expect(detail.workedOut).toBe(
+      'The record gives the count, not the names. This vote is worked out from the count and who was present.',
+    );
+    expect(detail.reports[0]).toMatchObject({ id: 'report-vote', label: 'This vote is wrong' });
+    expect(presentVoteRowDetail(voteRow(), t, ctx, detailBind()).workedOut).toBeUndefined();
   });
 
   it('an unknown line is dropped and counted', () => {
@@ -1515,7 +1538,7 @@ describe('presentRecordSection', () => {
     expect(props.topics.map((topic) => topic.testID)).toEqual(['record.topic-0', 'record.topic-1']);
     expect(props.footers).toEqual({
       lines: [
-        'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+        'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
         'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
       ],
       links: [

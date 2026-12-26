@@ -3,6 +3,7 @@
 import { formatDate } from '../i18n/format/date.ts';
 import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
+import type { VoteBasis } from '../bundle/records-schemas.ts';
 
 // The code points of a measure's title a sentence holds at most.
 const MEASURE_TITLE_MAX = 120;
@@ -19,9 +20,18 @@ function cutTitle(title: string): string {
     : title;
 }
 
-/** How the person voted, on what: one sentence for each option the records hold, and no stance. */
+/**
+ * How the person voted, on what: one sentence for each option the records hold, and no stance. A
+ * vote worked out from a count (D-1138) says so first, so a cut push never reads as a recorded one.
+ */
 export function newVoteSentence(
-  vote: { person: string; option: string; measureNumber: string; measureTitle: string },
+  vote: {
+    person: string;
+    option: string;
+    voteBasis: VoteBasis;
+    measureNumber: string;
+    measureTitle: string;
+  },
   t: TFunction,
 ): string {
   const values = {
@@ -29,7 +39,18 @@ export function newVoteSentence(
     identifier: vote.measureNumber,
     title: cutTitle(vote.measureTitle),
   };
-  switch (vote.option) {
+  const said = optionSentence(vote.option, values, t);
+  return vote.voteBasis === 'tally_derived'
+    ? t('notifications:newVote.workedOut', { sentence: said })
+    : said;
+}
+
+function optionSentence(
+  option: string,
+  values: { person: string; identifier: string; title: string },
+  t: TFunction,
+): string {
+  switch (option) {
     case 'yes':
       return t('notifications:newVote.row.yes', values);
     case 'no':
@@ -48,7 +69,7 @@ export function newVoteSentence(
       // An option this build has no sentence for is given as the record has it.
       return t('notifications:newVote.row.other', {
         ...values,
-        option: vote.option.replaceAll('_', ' '),
+        option: option.replaceAll('_', ' '),
       });
   }
 }

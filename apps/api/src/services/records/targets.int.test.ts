@@ -604,6 +604,18 @@ describe('resolveRecordTarget', () => {
       evidenceMeasureKeys: [],
       clockBodyId: null,
     });
+    // Worked out from a count, the vote is under no topic: its page is the one of all votes.
+    const basis = async (value: string | null) => {
+      await db.execute(
+        sql`update roll_calls set vote_basis = ${value} where source_key = ${m0.rollCallKey}`,
+      );
+    };
+    await basis('tally_derived');
+    expect(await record('member_vote', `${m0.rollCallKey}|${f.member.key}`)).toMatchObject({
+      shows: true,
+      itemUrl: `/c/${f.member.slug}/record/votes?vote=${encodeURIComponent(m0.rollCallKey)}`,
+    });
+    await basis(null);
     // A vote the person did not cast does not exist. A title-only measure's vote is under no topic:
     // it shows among all votes, and only while its measure has a title of its own.
     expect((await record('member_vote', `${measure(6).rollCallKey}|${f.member.key}`))?.exists).toBe(

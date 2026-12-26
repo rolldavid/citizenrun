@@ -2065,6 +2065,7 @@
     "RecordVoteRow.tallies.yes number record.votes",
     "RecordVoteRow.textChanged boolean record.votes",
     "RecordVoteRow.underReview boolean record.review-flags",
+    "RecordVoteRow.voteBasis enum record.votes",
     "MeasureDetail.bodyKey string record.measures",
     "MeasureDetail.bodyName string record.measures",
     "MeasureDetail.changes[].date string record.corrections",

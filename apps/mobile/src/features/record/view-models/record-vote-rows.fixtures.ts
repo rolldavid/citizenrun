@@ -75,6 +75,33 @@ export const COUNCIL_VOTES: readonly PersonVoteRow[] = [
   }),
 ];
 
+/**
+ * Votes of the same council whose record gives only the count (D-1138): worked out from it and from
+ * who was present, beside one the record names.
+ */
+export const WORKED_OUT_VOTES: readonly PersonVoteRow[] = [
+  {
+    ...councilVote(152, {
+      title: 'Purchase of two fixture snow plows',
+      motion: 'Approve the purchase',
+      tally: { yes: 7, no: 0 },
+      back: 0,
+    }),
+    voteBasis: 'tally_derived',
+  },
+  ...COUNCIL_VOTES.slice(2, 3),
+  {
+    ...councilVote(125, {
+      title: 'Lease of the fixture ferry landing',
+      motion: 'Approve the lease',
+      tally: { yes: 6, no: 0 },
+      back: 28,
+    }),
+    option: 'absent',
+    voteBasis: 'tally_derived',
+  },
+];
+
 /** The votes of Dana Fixture, a state senator who sat in the house before: with and without a topic. */
 export const SENATOR_VOTES: readonly PersonVoteRow[] = [
   votedOnTopic({ n: 101 }),

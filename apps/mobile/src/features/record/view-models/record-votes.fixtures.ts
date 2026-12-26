@@ -6,7 +6,13 @@ import type { Paged } from '@/lib/view-models/common.types';
 import { DANA, LEE } from './record-fixture-builders';
 import type { FixturePerson } from './record-fixture-builders';
 import { allVotesHref } from './record-section.build';
-import { COUNCIL_VOTES, HELD_VOTE, NEWER_VOTE, SENATOR_VOTES } from './record-vote-rows.fixtures';
+import {
+  COUNCIL_VOTES,
+  HELD_VOTE,
+  NEWER_VOTE,
+  SENATOR_VOTES,
+  WORKED_OUT_VOTES,
+} from './record-vote-rows.fixtures';
 import type { RecordVotesReadyData, RecordVotesViewModel } from './record-votes.types';
 import { reportIdleSignedIn, reportLoggedOut } from './report-flow-states';
 
@@ -49,6 +55,9 @@ export const recordVotesReady: RecordVotesViewModel = ready(DANA, SENATOR_VOTES)
 
 // A town council member: no vote has a topic.
 export const recordVotesCouncil: RecordVotesViewModel = ready(LEE, COUNCIL_VOTES);
+
+// The same council member where the record gives the count of a vote and no names.
+export const recordVotesWorkedOut: RecordVotesViewModel = ready(LEE, WORKED_OUT_VOTES);
 
 export const recordVotesHeld: RecordVotesViewModel = ready(DANA, [HELD_VOTE, ...SENATOR_VOTES]);
 

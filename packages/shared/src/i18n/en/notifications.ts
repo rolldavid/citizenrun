@@ -111,11 +111,14 @@ export const notifications = {
       other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
     },
     rowDay: 'Vote of {{date}}.',
-    rowMore_one: '{{count}} more new recorded vote.',
-    rowMore_other: '{{count}} more new recorded votes.',
-    allIssues: '{{count}} new recorded votes in all, including on {{issues}}.',
-    grouped_one: 'New recorded votes by {{count}} official you follow.',
-    grouped_other: 'New recorded votes by {{count}} officials you follow.',
+    // A vote the record gives only as a count. It says so first, so a cut push never reads as recorded.
+    workedOut: 'Worked out from the vote count: {{sentence}}',
+    // The counts hold worked-out votes too, so they claim no record.
+    rowMore_one: '{{count}} more new vote.',
+    rowMore_other: '{{count}} more new votes.',
+    allIssues: '{{count}} new votes in all, including on {{issues}}.',
+    grouped_one: 'New votes by {{count}} official you follow.',
+    grouped_other: 'New votes by {{count}} officials you follow.',
   },
   newMoney: {
     row: '{{person}} has raised {{amount}} in {{cycle, cycle}}, as of {{date}}.',

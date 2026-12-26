@@ -18,6 +18,7 @@ import {
   setRecordScopeRule,
   setUserIssues,
 } from '@citizenrun/db/testing';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { readVoteOffices, voteRecipients } from './vote-recipients.ts';
 
@@ -183,6 +184,24 @@ describe('voteRecipients', () => {
         },
       ],
     ]);
+  });
+
+  it('a vote worked out from a count is on no issue', async () => {
+    const db = getTestDb();
+    const body = await houseBody();
+    const office = await houseOffice();
+    const holder = await holderOf(office, 'Fixture Holder');
+    const roll = await rollCallOf(body, '2027-03-01', ISSUE_A);
+    await votes(holder, roll);
+    await db.execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
+    const picky = await follower(office);
+    await setUserIssues(db, picky, [{ issueId: ISSUE_A }]);
+    const any = await follower(office);
+    const bundleId = await bundleOf([roll.rollCall.id]);
+    const found = await voteRecipients(db, { bundleId, bodyKey: 'us-house' });
+    expect(found.map((each) => [each.userId, each.plan.rollCallCount, each.plan.issueIds])).toEqual(
+      [[any, 1, []]],
+    );
   });
 
   it('a held member vote, a held label, a measure with no title and a body shown off are left out', async () => {

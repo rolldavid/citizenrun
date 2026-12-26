@@ -230,7 +230,16 @@ export function presentVoteRow(
       meta: t('record:ui.vote.meta', { date: row.date, body: row.bodyName }),
       motion: t('record:ui.vote.motion', { motion: row.motion }),
       plainWords: roll.plainWords,
-      vote: row.option === null ? null : t(`record:ui.option.${row.option}`),
+      vote:
+        row.option === null
+          ? null
+          : row.voteBasis === 'tally_derived'
+            ? t(`record:ui.optionWorkedOut.${row.option}`)
+            : t(`record:ui.option.${row.option}`),
+      // A vote the record gives only as a count never reads as one it names (D-1138).
+      ...(row.option !== null && row.voteBasis === 'tally_derived'
+        ? { workedOut: t('record:ui.vote.workedOut') }
+        : {}),
       tally: roll.tally,
       resultUnknown: roll.resultUnknown,
       partyTallies: roll.partyTallies,
@@ -298,11 +307,16 @@ export function presentVoteRowDetail(
 ): VoteRowDetailProps {
   const { label } = row;
   const official = row.links.find((link) => link.kind === 'roll_call');
+  const workedOut = row.option !== null && row.voteBasis === 'tally_derived';
 
   let reports: DetailReport[];
   if (bind.signedIn) {
     reports = [
-      ...detailReport(bind.reports.vote, REPORT_VOTE_ID, t('record:ui.report.vote')),
+      ...detailReport(
+        bind.reports.vote,
+        REPORT_VOTE_ID,
+        workedOut ? t('record:ui.report.voteWorkedOut') : t('record:ui.report.vote'),
+      ),
       ...detailReport(bind.reports.label, REPORT_LABEL_ID, t('record:ui.report.label')),
     ];
   } else if (bind.reports.vote !== null && 'disabled' in bind.reports.vote) {
@@ -325,6 +339,7 @@ export function presentVoteRowDetail(
     // Every label on a person's row is model-made.
     confidenceLine: label === null ? null : presentLine(TAGGED_BY_MODEL, t),
     labelStatus: label === null ? null : t(`record:ui.label.${label.status}`),
+    ...(workedOut ? { workedOut: t('record:ui.vote.workedOutHow') } : {}),
     // The minutes' vote sentence as printed; a structured row and a held one send none.
     ...(row.sourceQuote === null
       ? {}

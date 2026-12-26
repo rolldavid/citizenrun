@@ -157,9 +157,15 @@ describe('hydration of registrations, votes and money', () => {
         measureNumber: 'H.R. 7',
         measureTitle: measure.title,
         option: 'no',
+        voteBasis: 'named',
         itemUrl: rollCall.sourceUrl,
       },
     });
+
+    await db().execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
+    expect(await items(me.auth)).toMatchObject([
+      { vote: { option: 'no', voteBasis: 'tally_derived' } },
+    ]);
 
     await insertRecordHold(db(), {
       targetType: 'member_vote',
@@ -298,9 +304,9 @@ describe('hydration of registrations, votes and money', () => {
 
   // The push says the same of the same rows (push-listed.int.test.ts, the same scenes).
   it.each([
-    [[1, 1], 2, '1 more new recorded vote.'],
-    [[3, 1], 4, '3 more new recorded votes.'],
-    [[2, 4, 3], 9, '8 more new recorded votes.'],
+    [[1, 1], 2, '1 more new vote.'],
+    [[3, 1], 4, '3 more new votes.'],
+    [[2, 4, 3], 9, '8 more new votes.'],
   ])('loads of %j votes on one day are one row of %i', async (counts, votes, words) => {
     const me = await viewer();
     await setFlag('records_on', true);

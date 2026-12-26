@@ -767,7 +767,12 @@ describe('renderPush, registrations, votes and money', () => {
       voteDate: '2027-02-26',
       rollCallCount: 1,
       issueNames: [],
-      vote: { option: 'yes', measureIdentifier: 'H.R. 12', measureTitle: 'Fixture Measure Act' },
+      vote: {
+        option: 'yes',
+        voteBasis: 'named',
+        measureIdentifier: 'H.R. 12',
+        measureTitle: 'Fixture Measure Act',
+      },
       ...overrides,
     };
   }
@@ -871,9 +876,16 @@ describe('renderPush, registrations, votes and money', () => {
     }
   });
 
+  it('a vote worked out from the count says so first, and is never called recorded', () => {
+    const vote = { ...voteRow().vote, voteBasis: 'tally_derived' as const };
+    expect(renderPush([voteRow({ vote })], ctx).body).toBe(
+      'Worked out from the vote count: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.',
+    );
+  });
+
   it('several votes carry the headline vote and their number, with the issues when chosen, and no day', () => {
     expect(renderPush([voteRow({ rollCallCount: 4 })], ctx).body).toBe(
-      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 more new recorded votes.',
+      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 more new votes.',
     );
     expect(
       renderPush(
@@ -886,22 +898,22 @@ describe('renderPush, registrations, votes and money', () => {
         ctx,
       ).body,
     ).toBe(
-      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 new recorded votes in all, including on Rent and housing, Utility bills, and Climate.',
+      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 new votes in all, including on Rent and housing, Utility bills, and Climate.',
     );
   });
 
   it('votes of several officials are summed up and open Activity', () => {
     const one = renderPush([voteRow(), voteRow({ office: CLERK, personId: PERSON_B })], ctx);
-    expect(one.body).toBe('New recorded votes by 2 officials you follow.');
+    expect(one.body).toBe('New votes by 2 officials you follow.');
     expect(one.data.url).toBe('/activity');
   });
 
   it('rows of one office name the newest and count every vote of its holder', () => {
     const rows = [voteRow({ rollCallCount: 2 }), voteRow()];
-    expect(renderPush(rows, ctx).body).toContain('2 more new recorded votes.');
+    expect(renderPush(rows, ctx).body).toContain('2 more new votes.');
     // Two single votes, of one day or two, are two votes and no day.
     const two = renderPush([voteRow(), voteRow({ voteDate: '2027-02-25' })], ctx);
-    expect(two.body).toContain('1 more new recorded vote.');
+    expect(two.body).toContain('1 more new vote.');
     expect(two.body).not.toContain('2027');
     // The issues of all of them are named; another holder's votes are not counted as this one's.
     expect(
@@ -913,7 +925,7 @@ describe('renderPush, registrations, votes and money', () => {
         ],
         ctx,
       ).body,
-    ).toContain('2 new recorded votes in all, including on Climate and Wages.');
+    ).toContain('2 new votes in all, including on Climate and Wages.');
   });
 
   it('a long measure title is cut to keep the push small', () => {

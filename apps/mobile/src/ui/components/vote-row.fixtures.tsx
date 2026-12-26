@@ -113,6 +113,19 @@ export const STATES = {
     markers: ['Approved 7-0.'],
     testID: 'gallery.vote-row-local',
   },
+  // The record gives the count and no names: the vote says it is worked out, and never stands alone.
+  workedOut: {
+    ...LISTED,
+    measure: 'FX 2026-0104 "An ordinance on fixture snow plows"',
+    meta: 'Tuesday, September 15, 2026 · Fixture City Council',
+    motion: 'Motion: Adopt',
+    vote: 'Voted yes, worked out from the count',
+    workedOut: 'The record gives the count, not the names.',
+    tally: '7 yes, 0 no. Result: Adopted.',
+    partyTallies: null,
+    markers: ['Approved 7-0.'],
+    testID: 'gallery.vote-row-worked-out',
+  },
   // Reached by a deep link. The gallery draws it at rest: focus moves once, where a screen mounts it.
   focused: { ...DIRECTED, focused: true, testID: 'gallery.vote-row-focused' },
   long: {

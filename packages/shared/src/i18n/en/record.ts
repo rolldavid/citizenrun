@@ -52,7 +52,7 @@ export const record = {
     composition_procedural_other:
       '{{count}} measures decided only on procedural votes are listed, not counted.',
     footer_recorded_only:
-      'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+      'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
     footer_one_part:
       'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
     no_votes_yet: 'No votes in this office yet.',
@@ -179,6 +179,7 @@ export const record = {
       sentDue: 'A decision is due by {{date, date}}.',
       form: 'Report a problem with the correction form',
       vote: 'This vote is recorded wrongly',
+      voteWorkedOut: 'This vote is wrong',
       label: 'The topic or direction of this measure is wrong',
       claimHelper: 'To report one vote or one measure, use Report a problem on its row.',
     },
@@ -286,6 +287,9 @@ export const record = {
       measurePage: 'The measure and its labels',
       measureOnly: 'The measure',
       minutesQuote: 'In the minutes',
+      workedOut: 'The record gives the count, not the names.',
+      workedOutHow:
+        'The record gives the count, not the names. This vote is worked out from the count and who was present.',
     },
     option: {
       yes: 'Voted yes',
@@ -295,6 +299,16 @@ export const record = {
       absent: 'Absent',
       excused: 'Excused',
       not_voting: 'Did not vote',
+    },
+    // The same options where the vote is worked out and not named: the words never stand alone.
+    optionWorkedOut: {
+      yes: 'Voted yes, worked out from the count',
+      no: 'Voted no, worked out from the count',
+      present: 'Voted present, worked out from the count',
+      abstain: 'Abstained, worked out from the count',
+      absent: 'Absent, worked out from who was present',
+      excused: 'Excused, worked out from who was present',
+      not_voting: 'Did not vote, worked out from the count',
     },
     counted: { yes: 'Counted under our rules.' },
     notCounted: {

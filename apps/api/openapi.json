@@ -10497,6 +10497,13 @@
                   "option": {
                     "type": "string"
                   },
+                  "voteBasis": {
+                    "type": "string",
+                    "enum": [
+                      "named",
+                      "tally_derived"
+                    ]
+                  },
                   "itemUrl": {
                     "type": "string"
                   }
@@ -10505,6 +10512,7 @@
                   "measureNumber",
                   "measureTitle",
                   "option",
+                  "voteBasis",
                   "itemUrl"
                 ]
               }
@@ -15375,6 +15383,13 @@
           "option": {
             "$ref": "#/components/schemas/MemberVoteOption"
           },
+          "voteBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
           "tallies": {
             "type": "object",
             "properties": {
@@ -15626,6 +15641,7 @@
           "kind",
           "plainWords",
           "option",
+          "voteBasis",
           "tallies",
           "partyTallies",
           "result",
@@ -17250,6 +17266,13 @@
           "option": {
             "$ref": "#/components/schemas/MemberVoteOption"
           },
+          "voteBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
           "tallies": {
             "type": "object",
             "properties": {
@@ -17483,6 +17506,7 @@
           "kind",
           "plainWords",
           "option",
+          "voteBasis",
           "tallies",
           "partyTallies",
           "result",

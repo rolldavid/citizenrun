@@ -441,6 +441,7 @@ describe('presentActivityRow', () => {
       vote: {
         measureNumber: 'H.R. 7',
         measureTitle: 'A fixture measure',
+        voteBasis: 'named',
         option,
         itemUrl: 'https://www.rolls.example.test/2027/7',
       },
@@ -473,9 +474,22 @@ describe('presentActivityRow', () => {
     expect(said(voted('paired_yes'))).toContain('is recorded as "paired yes" on H.R. 7');
     // The day is the newest vote's, so a row of several votes names no day beside the one it shows.
     expect(said(voted('yes', { rollCallCount: 3 }))).toContain(
-      '2 more new recorded votes. Source: rolls.example.test',
+      '2 more new votes. Source: rolls.example.test',
     );
-    expect(said(voted('yes', { rollCallCount: 2 }))).toContain('1 more new recorded vote. Source');
+    expect(said(voted('yes', { rollCallCount: 2 }))).toContain('1 more new vote. Source');
+    // A vote worked out from a count says so before the name, and never reads as a recorded one.
+    const vote = {
+      measureNumber: 'H.R. 7',
+      measureTitle: 'A fixture measure',
+      voteBasis: 'tally_derived',
+      option: 'yes',
+      itemUrl: 'https://www.rolls.example.test/2027/7',
+    } as const;
+    const workedOut = presentActivityRow(rowOf(voted('yes', { vote })), t, ctx, 'day');
+    expect(saidOf(workedOut?.text)).toBe(
+      'Worked out from the vote count: Fixture Candidate Ortiz voted yes on H.R. 7 "A fixture measure".',
+    );
+    expect(strongOf(workedOut?.text)).toEqual(['Fixture Candidate Ortiz']);
     // No sentence without the vote, as while it is held.
     expect(presentActivityRow(rowOf(voted('no', { vote: null })), t, ctx, 'day')).toBeNull();
   });
@@ -493,6 +507,7 @@ describe('presentActivityRow', () => {
         vote: {
           measureNumber: 'H.R. 7',
           measureTitle: 'A long fixture title. '.repeat(20),
+          voteBasis: 'named',
           option: 'yes',
           itemUrl: 'https://rolls.example.test/2027/7',
         },
