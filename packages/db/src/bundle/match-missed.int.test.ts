@@ -1,9 +1,18 @@
+import { createHash } from 'node:crypto';
+import { newId } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
-import { getTestDb, insertDataBundle, insertElection } from '../testing/index.ts';
+import {
+  getTestDb,
+  insertDataBundle,
+  insertElection,
+  insertOfficeholder,
+  insertPerson,
+  insertPersonMerge,
+} from '../testing/index.ts';
 import { revertBundle } from './load.ts';
 import { matchFilings } from './match.ts';
 import type { MatchResult } from './match.ts';
@@ -363,6 +372,95 @@ describe('the rows of a source that was not read in full', () => {
   });
 });
 
+describe('a filing that was read and has no status', () => {
+  const hashed = (row: BFiling) =>
+    createHash('sha256').update(row.filing_key).digest('hex').slice(0, 16);
+  const without = (
+    unstated: readonly string[],
+    day: number,
+    rows: readonly BFiling[] = [ana],
+    more: readonly FilingSourceEntry[] = [],
+  ) =>
+    edition(
+      rows,
+      [{ ...fullSource(LIST, 'ZZ', rows.length, read(day)), unstated }, ...more],
+      load(day),
+    );
+
+  it('is not gone, and its candidate stays as they were', async () => {
+    await listed([ana, bo], read(15), load(15));
+    for (const day of [16, 17, 18]) {
+      const { result } = await without([hashed(bo)], day);
+      expect(result.match.gone).toBe(0);
+      expect(await stored(bo)).toEqual(FILED);
+    }
+    // Another list's word says nothing of this one.
+    const elsewhere = { ...fullSource('zz-other', 'ZZ', 0, read(19)), unstated: [hashed(bo)] };
+    await without([], 19, [ana], [elsewhere]);
+    expect(await stored(bo)).toEqual({ ...FILED, missed_at: read(19) });
+  });
+});
+
+describe('a list that is never read completely', () => {
+  const partly = (
+    day: number,
+    since: string,
+    entries: readonly (readonly [string, string])[] = [[LIST, 'ZZ']],
+    hour = 18,
+  ) =>
+    edition(
+      [],
+      entries.map(([source, state]) => ({
+        ...fullSource(source, state, 0, read(day)),
+        complete: false,
+        incomplete: { since, bad_rows: 20 },
+      })),
+      load(day, hour),
+    );
+
+  it('is told of after seven days with its unread rows, and at most once a week', async () => {
+    const told: number[] = [];
+    for (let day = 2; day <= 25; day += 1) {
+      const { result } = await partly(day, read(2));
+      if (result.incomplete.length > 0) {
+        told.push(day);
+        expect(result.incomplete).toEqual([
+          { source: LIST, state: 'ZZ', badRows: 20, days: day - 2 },
+        ]);
+      }
+    }
+    expect(told).toEqual([9, 16, 23]);
+  });
+
+  it('is told of once for one list of many states, and beside another list', async () => {
+    const { result } = await partly(12, read(2), [
+      [LIST, 'ZY'],
+      [LIST, 'ZZ'],
+      ['zz-other', 'ZZ'],
+    ]);
+    expect(result.incomplete.map(({ source, state }) => [source, state])).toEqual([
+      [LIST, 'US'],
+      ['zz-other', 'ZZ'],
+    ]);
+  });
+
+  it('is told of also in an edition that is held', async () => {
+    await listed([ana, bo, person('Umberland'), person('Yardley')], read(2), load(2));
+    const sources = [
+      fullSource(LIST, 'ZZ', 0, read(12)),
+      {
+        ...fullSource('zz-other', 'ZZ', 0, read(12)),
+        complete: false,
+        incomplete: { since: read(2), bad_rows: 1 },
+      },
+    ];
+    const held = await edition([], sources, load(12));
+    expect(held.result.status).toBe('held');
+    expect(held.result.incomplete).toHaveLength(1);
+    expect((await edition([], sources, load(13))).result.incomplete).toEqual([]);
+  });
+});
+
 describe('a corrected name', () => {
   const candidates = async () =>
     db.execute<{ name: string; status: string }>(
@@ -443,6 +541,156 @@ describe('a corrected name', () => {
     expect(await candidates()).toEqual(both('withdrawn'));
   });
 
+  describe('of one last name in the same election', () => {
+    const robert = person('Quillfeather', {
+      raw: { name: 'Robert Quillfeather', first_name: 'Robert' },
+    });
+    const bob = person('Quillfeather', { raw: { name: 'Bob Quillfeather', first_name: 'Bob' } });
+    const shown = (status: string) => [
+      { name: 'Fixture Abernathy', status: 'filed' },
+      { name: 'Robert Quillfeather', status },
+    ];
+
+    beforeEach(async () => {
+      await listed([ana, robert], read(15), load(15));
+    });
+
+    it('waits for an admin, and nobody is withdrawn or shown twice', async () => {
+      for (const day of [16, 17, 18]) {
+        const { result } = await listed([ana, bob], read(day), load(day));
+        expect(result.match).toMatchObject({ created: 0, gone: 0, queued: day === 16 ? 1 : 0 });
+        expect(await candidates()).toEqual(shown('filed'));
+      }
+      const [open] = await db.execute<{ reason: string; names: string[]; scored: boolean }>(
+        sql`select u.reason, u.resolved_at,
+                   (select array_agg(p.name) from jsonb_array_elements(u.suggested) s
+                      join people p on p.id = (s ->> 'person_id')::uuid) as names,
+                   (u.suggested -> 0 ->> 'score')::float between 0 and 1 as scored
+            from unmatched_filings u where u.filing_key = ${bob.filing_key}`,
+        'objects',
+      );
+      expect(open).toMatchObject({ reason: 'queue', names: ['Robert Quillfeather'], scored: true });
+      // An admin says that they are two people.
+      await reject(bob);
+      await listed([ana, bob], read(19), load(19));
+      expect(await candidates()).toEqual(shown('withdrawn'));
+    });
+
+    it('waits too when the read before it was the first to lack the old name', async () => {
+      await listed([ana], read(16), load(16));
+      await listed([ana, bob], read(17), load(17));
+      expect(await candidates()).toEqual(shown('filed'));
+    });
+
+    it('is a new candidate while the other is still listed, or no longer runs', async () => {
+      await listed([ana, robert, bob], read(16), load(16));
+      expect(await candidates()).toHaveLength(3);
+      const withdrew = person('Abernathy', { raw: { status: 'withdrawn' } });
+      await listed([withdrew, robert, bob], read(17), load(17));
+      const other = person('Abernathy', {
+        raw: { name: 'Maximilian Abernathy', first_name: 'Maximilian' },
+      });
+      await listed([robert, bob, other], read(18), load(18));
+      expect(await candidates()).toContainEqual({
+        name: 'Maximilian Abernathy',
+        status: 'filed',
+      });
+    });
+
+    const queued = async (row: BFiling) => {
+      const [found] = await db.execute<{ names: string[] }>(
+        sql`select (select array_agg(p.name order by p.name)
+                      from jsonb_array_elements(u.suggested) s
+                      join people p on p.id = (s ->> 'person_id')::uuid) as names
+            from unmatched_filings u where u.filing_key = ${row.filing_key}`,
+        'objects',
+      );
+      return found?.names ?? null;
+    };
+
+    it('asks about both when the new name is of someone known who does not run yet', async () => {
+      const holder = await insertPerson(db, {
+        name: 'Bob Quillfeather',
+        firstName: 'Bob',
+        lastName: 'Quillfeather',
+      });
+      const [office] = await db.execute<{ id: string }>(sql`select id from offices`, 'objects');
+      await insertOfficeholder(db, { officeId: office?.id ?? '', personId: holder.id });
+      await listed([ana, bob], read(16), load(16));
+      expect(await queued(bob)).toEqual(['Bob Quillfeather', 'Robert Quillfeather']);
+      expect(await candidates()).toEqual(shown('filed'));
+    });
+
+    it('asks nothing about someone another list already has as a candidate', async () => {
+      const elsewhere = person('Quillfeather', { source: 'zz-finance', raw: bob.raw });
+      await edition([elsewhere], [fullSource('zz-finance', 'ZZ', 1, read(15, 20))], load(15, 21));
+      expect(await candidates()).toHaveLength(3);
+      await listed([ana, bob], read(16), load(16));
+      expect(await queued(bob)).toBeNull();
+    });
+
+    it('asks nothing of a name an admin has moved away from the other', async () => {
+      const [other] = await db.execute<{ id: string }>(
+        sql`select id from people where name = 'Robert Quillfeather'`,
+        'objects',
+      );
+      const apart = await insertPerson(db, { name: 'Fixture Apart' });
+      await insertPersonMerge(db, {
+        id: newId(),
+        kind: 'split',
+        fromPersonId: other?.id ?? '',
+        toPersonId: apart.id,
+        moved: {
+          candidacy_ids: [],
+          officeholder_ids: [],
+          aliases: ['Bob Quillfeather'],
+          follower_ids: [],
+          tag_post_ids: [],
+          claim_id: null,
+        },
+      });
+      await listed([ana, bob], read(16), load(16));
+      expect(await queued(bob)).toBeNull();
+      expect(await candidates()).toHaveLength(3);
+    });
+
+    it('is a new candidate of another election of the same office', async () => {
+      const [office] = await db.execute<{ id: string }>(sql`select id from offices`, 'objects');
+      await insertElection(db, {
+        officeId: office?.id ?? '',
+        electionDate: '2027-08-03',
+        kind: 'primary',
+      });
+      const primary = person('Quillfeather', {
+        election_kind: 'primary',
+        raw: { ...bob.raw, election_date: '2027-08-03' },
+      });
+      await listed([ana, primary], read(16), load(16));
+      expect(await queued(primary)).toBeNull();
+      expect(await candidates()).toHaveLength(3);
+    });
+
+    it('is a new candidate of another office', async () => {
+      const other = await zzElection(db, {
+        today: '2027-01-15',
+        jurisdictionName: 'Fixture Borough',
+        officeTitle: 'Fixture Reeve',
+        electionDate: '2027-11-02',
+      });
+      expect(other).toBeDefined();
+      const reeve = person('Quillfeather', {
+        raw: {
+          name: 'Bob Quillfeather',
+          first_name: 'Bob',
+          jurisdiction_text: 'Fixture Borough',
+          office_text: 'Fixture Reeve',
+        },
+      });
+      await listed([ana, reeve], read(16), load(16));
+      expect(await candidates()).toHaveLength(3);
+    });
+  });
+
   it('that it takes for someone else is a second candidate for the two days', async () => {
     await listed([ana, bo], read(15), load(15));
     const other = person('Umberland', { raw: { first_name: 'Fay', name: 'Fay Umberland' } });
@@ -515,6 +763,26 @@ describe('a list that lacks many of the filings it had', () => {
       sql`delete from candidacy_filings
           where not filing_key = any(${sql.param(crowd.slice(0, n).map((row) => row.filing_key))}::text[])`,
     );
+
+  it('counts the running candidates only, before and after', async () => {
+    const withdrew = crowd
+      .slice(0, 14)
+      .map((row) => ({ ...row, raw: { ...row.raw, status: 'withdrawn' as const } }));
+    const keys = sql`any(${sql.param(withdrew.map((row) => row.filing_key))}::text[])`;
+    await db.execute(
+      sql`with f as (update candidacy_filings set status = 'withdrawn' where filing_key = ${keys})
+          update candidacies set status = 'withdrawn' where filing_key = ${keys}`,
+    );
+    // Six of the ten who still run.
+    const { result } = await listed([...withdrew, ...crowd.slice(20)], read(17), load(17));
+    expect(result.holds).toEqual([HOLD]);
+    await listed([...withdrew, ...crowd.slice(20)], read(18), load(18));
+    expect(await counts()).toEqual({ missed: 0, withdrawn: 14 });
+    // The withdrawn who leave the list are no sign of a bad one.
+    const later = await listed(crowd.slice(14), read(19), load(19));
+    expect(later.result).toMatchObject({ holds: [], lacking: [] });
+    expect(await counts()).toEqual({ missed: 14, withdrawn: 14 });
+  });
 
   /** The log's row of an admin's action on a bundle (E-ADM-04, E-ADM-05). */
   const adminAction = (action: string, at: Date, id: string, holds?: readonly string[]) =>

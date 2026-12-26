@@ -332,6 +332,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] {{missing}} filings missing from {{source}}',
       body: 'The {{source}} list of {{state}} in bundle {{bundleId}} lacks {{missing}} of the {{known}} filings it had. Nothing is held: those still missing at a complete read on a later day are shown as withdrawn. A list that lacks more than a quarter waits for an approval instead.',
     },
+    filingsIncomplete: {
+      subject: '[{{appName}} {{env}}] {{source}} not read completely for {{days}} days',
+      body: 'No read of the {{source}} list of {{state}} was complete in the last {{days}} days. Rows of the last one that could not be read: {{badRows}} (0 means that a part of the list was missing). Until a read is complete nobody who leaves the list is shown as withdrawn.',
+    },
     modelRejected: {
       subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',
       body: 'The model failed registration: {{reason}}.',

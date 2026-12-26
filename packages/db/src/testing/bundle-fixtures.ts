@@ -12,7 +12,7 @@ import {
   electionKey,
   filingKey,
   filingTrackKey,
-  filingsReadCheck,
+  filingsReadChecks,
   givenNameAliasKey,
   officeholderKey,
   officePowerKey,
@@ -27,6 +27,7 @@ import type {
   BContactPoint,
   BFiling,
   BundleManifest,
+  FilingsRead,
   Logger,
 } from '@citizenrun/shared';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
@@ -67,6 +68,8 @@ export type FixtureBundleInput = {
   files: FixtureRows;
   /** The manifest's filing_sources; default none. */
   filingSources?: BundleManifest['filing_sources'];
+  /** What the read of a source proves, by its id; default a complete read with nothing else to say. */
+  filingReads?: Readonly<Record<string, Partial<FilingsRead>>>;
   geometry?: {
     version: string;
     states: Record<string, Record<string, unknown>[]>;
@@ -297,11 +300,14 @@ export async function writeFixtureBundle(
       ...FIXTURE_CHECKS,
       ...(input.filingSources ?? [])
         .filter((read) => read.snapshot === 'full')
-        .map((read) => ({
-          name: filingsReadCheck(read.source, read.state),
-          passed: true,
-          detail: 'complete',
-        })),
+        .flatMap((read) =>
+          filingsReadChecks(read.source, read.state, {
+            complete: true,
+            incomplete: null,
+            unstated: [],
+            ...input.filingReads?.[read.source],
+          }),
+        ),
     ],
     ...input.manifest,
   };

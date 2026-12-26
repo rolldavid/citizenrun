@@ -1,5 +1,5 @@
-import { BFilingSchema, BundleManifestSchema } from '@citizenrun/shared';
-import type { BFiling } from '@citizenrun/shared';
+import { BFilingSchema, BundleManifestSchema, IncompleteReadsSchema } from '@citizenrun/shared';
+import type { BFiling, IncompleteReads } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db, Tx } from '../client.ts';
@@ -16,11 +16,17 @@ export type FilingSourceEntry = {
   rows: number;
   /** Whether the read proves who is not on the list. */
   complete: boolean;
+  /** Since when no read of the list was complete; absent when the last one was. */
+  incomplete?: IncompleteReads | null;
+  /** The filings that were read and no status is true of, as FILING_HASH (match.ts). */
+  unstated?: readonly string[];
 };
 
 const FilingSourceEntrySchema = BundleManifestSchema.shape.filing_sources.element.extend({
   // Absent from a row the code before this one staged.
   complete: z.boolean().default(false),
+  incomplete: IncompleteReadsSchema.nullable().default(null),
+  unstated: z.array(z.string()).default([]),
 });
 
 /** The bundle's staged filings rows and its manifest's filing sources, as the loader staged them. */

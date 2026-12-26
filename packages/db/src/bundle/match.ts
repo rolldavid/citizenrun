@@ -9,6 +9,7 @@ import type {
   JobPayload,
   LinearModelFile,
   Logger,
+  MatchCandidate,
   NicknamePairs,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -72,6 +73,8 @@ export type MatchResult = {
   readonly failedGates: readonly string[];
   /** The lists that lack a tenth of their filings or more and are not held. */
   readonly lacking: readonly ListLacking[];
+  /** The lists without a complete read for INCOMPLETE_DAYS or more that no edition told of lately. */
+  readonly incomplete: readonly ListIncomplete[];
   readonly match: MatchCounts;
   /** The filing matcher the run found: anything but active leaves D-291's rules (L-matcher-model). */
   readonly matcher: {
@@ -104,6 +107,13 @@ const SHRUNK_HOLD = 'missing_filings';
 const HOLD_QUIET_DAYS = 7; // D-1140
 /** How long the approval of a held list waits for the next edition that has its source. */
 const APPROVAL_DAYS = 2; // D-1140
+/** How long a list may be without a complete read, and how long after it was told of it is told of again. */
+const INCOMPLETE_DAYS = 7; // D-1145
+/** Statuses a list prints of someone who runs no more. */
+const ENDED_STATUSES: readonly CandidacyStatus[] = ['withdrawn', 'disqualified'];
+const DAY_MS = 86_400_000;
+/** The state of a list that spans states. */
+const NATIONAL_STATE = 'US';
 const RECENT_DAYS = 7; // PIPE-loader-hold-revert
 const NEW_CANDIDACY_RATIO = 3; // PIPE-loader-hold-revert
 /** The new candidacies a state may have in a day: a quiet one's first are no sign of a bad list (D-1135). */
@@ -118,6 +128,15 @@ export type ListLacking = {
   readonly state: string;
   readonly missing: number;
   readonly known: number;
+};
+
+/** A list no read of the last `days` was complete of; `badRows` is 0 when a part of it is missing. */
+export type ListIncomplete = {
+  readonly source: string;
+  /** NATIONAL_STATE for a list of several states. */
+  readonly state: string;
+  readonly badRows: number;
+  readonly days: number;
 };
 
 type RunContext = {
@@ -186,7 +205,13 @@ const FILING_HASH = sql`left(encode(sha256(convert_to(f.filing_key, 'UTF8')), 'h
  * what they lack. Those of any other source of the bundle (`snapshot: 'none'`, no time, or other rows
  * than its entry counts) can be of an earlier edition, so they show neither.
  */
-type FullRead = { readonly source: string; readonly at: string; readonly complete: boolean };
+type FullRead = {
+  readonly source: string;
+  readonly at: string;
+  readonly complete: boolean;
+  /** The filings it has and no status is true of (D-1145). */
+  readonly unstated: readonly string[];
+};
 
 function fullReadsOf(
   rows: readonly StagedFiling[],
@@ -198,9 +223,10 @@ function fullReadsOf(
   }
   const reads: FullRead[] = [];
   const differing: FullRead[] = [];
-  for (const { source, fetched_at: at, rows: counted, complete } of entries) {
+  for (const { source, fetched_at: at, rows: counted, complete, unstated = [] } of entries) {
     if (at !== null) {
-      ((staged.get(source) ?? 0) === counted ? reads : differing).push({ source, at, complete });
+      const read = { source, at, complete, unstated };
+      ((staged.get(source) ?? 0) === counted ? reads : differing).push(read);
     }
   }
   return { reads, differing };
@@ -317,6 +343,8 @@ type StateWork = {
   approved: Set<string>;
   /** When each list that was read in full was read. */
   readAt: ReadonlyMap<string, Date>;
+  /** Who runs by a filing that their list lacks at this read, as runsKey; read when first needed. */
+  lacked: () => Promise<ReadonlySet<string>>;
 };
 
 type Caches = {
@@ -462,6 +490,66 @@ async function attach(
   await insertAliases(tx, personId, aliases, record);
 }
 
+/** Someone who runs in an election by a filing of a source. */
+function runsKey(source: string, electionId: string, personId: string): string {
+  return `${source}|${electionId}|${personId}`;
+}
+
+// The people the reads lack who run in elections to come, as runsKey.
+async function lackedPeople(
+  tx: Tx,
+  ctx: RunContext,
+  state: string,
+  reads: readonly FullRead[],
+): Promise<ReadonlySet<string>> {
+  const found = new Set<string>();
+  for (const { source, at, unstated } of reads) {
+    // index: candidacy_filings_source; bundle_rows_key
+    const rows = await tx.execute<{ person_id: string; election_id: string }>(
+      sql`select c.person_id::text as person_id, c.election_id::text as election_id
+            from ${filingsOfSource(ctx, state, source)}
+             and ${RUNNING} and ${lackedBy(ctx, readTime(ctx, at), unstated)}`,
+      'objects',
+    );
+    for (const row of rows) {
+      found.add(runsKey(source, row.election_id, row.person_id));
+    }
+  }
+  return found;
+}
+
+// Those of the candidates with the filing's last name who run in the same election and whom this read of
+// its list lacks: the filing may be theirs under another first name, so an admin is asked before anyone
+// is made a second candidate or shown as withdrawn (D-1145). Nobody when the filing's person runs there
+// already.
+async function renamedFrom(
+  tx: Tx,
+  row: StagedFiling,
+  electionId: string,
+  candidates: readonly MatchCandidate[],
+  personId: string | null,
+  work: StateWork,
+): Promise<readonly MatchCandidate[]> {
+  const sameLast = candidates.filter(
+    (c) => c.sameLast && !c.notSamePerson && c.personId !== personId,
+  );
+  if (sameLast.length === 0) {
+    return [];
+  }
+  const lacked = await work.lacked();
+  const found = sameLast.filter((c) => lacked.has(runsKey(row.source, electionId, c.personId)));
+  if (found.length === 0 || personId === null) {
+    return found;
+  }
+  // index: candidacies_person_election_key
+  const runs = await tx.execute(
+    sql`select 1 from candidacies
+        where person_id = ${personId}::uuid and election_id = ${electionId}::uuid`,
+    'objects',
+  );
+  return runs.length > 0 ? [] : found;
+}
+
 // Rules 2 and 3 for a key seen for the first time: office, election, person, candidacy.
 async function matchNewKey(
   tx: Tx,
@@ -516,6 +604,32 @@ async function matchNewKey(
       election_id: election.electionId,
       score: s.score,
       reasons: s.reasons,
+    }));
+    if (await insertUnmatched(tx, row, 'queue', suggested, record)) {
+      work.counts.queued += 1;
+    }
+    return;
+  }
+  const matched = decision.decision === 'match' ? decision : null;
+  const renamed = await renamedFrom(
+    tx,
+    row,
+    election.electionId,
+    candidates,
+    matched?.personId ?? null,
+    work,
+  );
+  if (renamed.length > 0) {
+    const scores = [
+      ...(matched === null ? [] : [[matched.personId, matched.confidence] as const]),
+      ...renamed.map((c) => [c.personId, c.nameSim] as const),
+    ];
+    const suggested = scores.map(([personId, score]) => ({
+      person_id: personId,
+      office_id: office.officeId,
+      election_id: election.electionId,
+      score,
+      reasons: ['name_similar_in_jurisdiction'],
     }));
     if (await insertUnmatched(tx, row, 'queue', suggested, record)) {
       work.counts.queued += 1;
@@ -580,8 +694,14 @@ function shrunkHold(source: string, state: string): string {
   return `${SHRUNK_HOLD}:${source}:${state}`;
 }
 
+/** Whether filing `f` is of someone who runs: one printed as withdrawn tells nothing of a list (D-1145). */
+const RUNNING = sql`f.status <> all(${sql.param([...ENDED_STATUSES])}::text[])`;
+
 /** What one read of a source says about the filings of elections to come it had, without those gone. */
 type ReadOfSource = {
+  /** All the read lacks, also of those who run no more. */
+  lacking: number;
+  /** Those of the running candidates. */
   known: number;
   /** Those the read lacks and an earlier one had, without the approved. */
   missing: number;
@@ -613,9 +733,11 @@ function filingsOfSource(ctx: RunContext, state: string, source: string): SQL {
          and e.election_date >= ${ctx.today}::date`;
 }
 
-// Whether a read at `read` lacks filing `f`: the bundle has no row of it, and it was last seen before.
-function lackedBy(ctx: RunContext, read: SQL): SQL {
-  return sql`(f.last_seen_at < ${read} and not exists (
+// Whether a read at `read` lacks filing `f`: the bundle has no row of it, the read says of none that it
+// has no status, and it was last seen before.
+function lackedBy(ctx: RunContext, read: SQL, unstated: readonly string[]): SQL {
+  return sql`(f.last_seen_at < ${read}
+    and ${FILING_HASH} <> all(${sql.param([...unstated])}::text[]) and not exists (
     select 1 from staging.bundle_rows s
     where s.bundle_id = ${ctx.bundleId}::uuid and s.file = 'filings'
       and s.source_key = f.filing_key))`;
@@ -630,23 +752,26 @@ async function readOfSource(
   tx: Tx,
   ctx: RunContext,
   state: string,
-  { source, at }: Pick<FullRead, 'source' | 'at'>,
+  { source, at, unstated }: Omit<FullRead, 'complete'>,
 ): Promise<ReadOfSource> {
   // index: candidacy_filings_source; bundle_rows_key
   const [row] = await tx.execute<ReadOfSource>(
     sql`with known as materialized (
-          select ${FILING_HASH} as filing, ${lackedBy(ctx, readTime(ctx, at))} as missing,
+          select ${FILING_HASH} as filing, ${RUNNING} as running,
+                 ${lackedBy(ctx, readTime(ctx, at), unstated)} as missing,
                  ${approvedFiling(ctx, state, source)} as approved
             from ${filingsOfSource(ctx, state, source)}
         )
-        select count(*)::int as known,
-               count(*) filter (where missing and not approved)::int as missing,
-               count(*) filter (where missing and approved)::int as approved,
-               coalesce(array_agg(filing) filter (where missing and not approved), '{}') as filings
+        select count(*) filter (where missing)::int as lacking,
+               count(*) filter (where running)::int as known,
+               count(*) filter (where running and missing and not approved)::int as missing,
+               count(*) filter (where running and missing and approved)::int as approved,
+               coalesce(array_agg(filing) filter (where running and missing and not approved), '{}')
+                 as filings
         from known`,
     'objects',
   );
-  return row ?? { known: 0, missing: 0, approved: 0, filings: [] };
+  return row ?? { lacking: 0, known: 0, missing: 0, approved: 0, filings: [] };
 }
 
 // Rule 4 for one list that was read completely. A filing of an election today or later that the read
@@ -665,9 +790,9 @@ async function markGone(
   list: FullRead,
   work: StateWork,
 ): Promise<{ held?: Lacking; noted?: ListLacking }> {
-  const { source, at } = list;
+  const { source, at, unstated } = list;
   const { filings, ...found } = await readOfSource(tx, ctx, state, list);
-  if (found.missing + found.approved === 0) {
+  if (found.lacking === 0) {
     return {};
   }
   const rest = found.known - found.approved;
@@ -703,7 +828,7 @@ async function markGone(
                       or (u.first_name = lower(c.first_name) and u.last_name = lower(c.last_name))
                       or u.suggested @> jsonb_build_array(jsonb_build_object(
                            'person_id', c.person_id, 'election_id', c.election_id))) as unplaced
-            from ${filingsOfSource(ctx, state, source)} and ${lackedBy(ctx, read)}
+            from ${filingsOfSource(ctx, state, source)} and ${lackedBy(ctx, read, unstated)}
         ), marked as (
           select l.*, (l.approved or l.second) and not l.unplaced as due from lacking l
            where l.approved or not ${shrunk}::boolean
@@ -1021,6 +1146,7 @@ async function matchState(
   const record = changeRecorderFor(tx, ctx.bundleId);
   const { reads, differing } = fullReadsOf(rows, fullSources);
   const caches: Caches = { offices: new Map(), elections: new Map() };
+  let lackedNow: Promise<ReadonlySet<string>> | undefined;
   const work: StateWork = {
     counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0, skipped: 0 },
     touched: new Set(),
@@ -1033,6 +1159,7 @@ async function matchState(
         new Date(Math.min(Date.parse(at), ctx.now.getTime())),
       ]),
     ),
+    lacked: () => (lackedNow ??= lackedPeople(tx, ctx, state, reads)),
   };
   const suppressed = await suppressedKeys(tx, ctx, state);
   const knownFilings = await updateKnownFilings(tx, ctx, state, reads);
@@ -1091,10 +1218,14 @@ async function matchState(
     }
   }
   let differs = false;
-  for (const { source } of differing) {
+  for (const { source, unstated } of differing) {
     // Whichever read these rows are of, someone is to know when the edition lacks some.
     const at = ctx.now.toISOString();
-    const { missing, known } = await readOfSource(tx, ctx, state, { source, at });
+    const { missing, known } = await readOfSource(tx, ctx, state, {
+      source,
+      at,
+      unstated,
+    });
     if (missing > 0) {
       ctx.log?.warn('filings.rows_differ', { state, source, missing, known });
       differs = true;
@@ -1169,6 +1300,45 @@ async function shrunkListsSeen(
     }
   }
   return { approved, held };
+}
+
+// The lists of the bundle that no read of the last INCOMPLETE_DAYS was complete of, one entry a list, but
+// none an edition of those days told of. Which one told of a list is in its stats, so that a week is one.
+async function incompleteLists(
+  db: Db,
+  sources: readonly FilingSourceEntry[],
+  now: Date,
+): Promise<readonly ListIncomplete[]> {
+  const found = new Map<string, ListIncomplete>();
+  for (const { source, state, snapshot, incomplete } of sources) {
+    const days = Math.floor((now.getTime() - Date.parse(incomplete?.since ?? '')) / DAY_MS);
+    if (snapshot !== 'full' || !incomplete || !(days >= INCOMPLETE_DAYS)) {
+      continue;
+    }
+    const other = found.get(source);
+    found.set(source, {
+      source,
+      state: other === undefined || other.state === state ? state : NATIONAL_STATE,
+      badRows: incomplete.bad_rows,
+      days,
+    });
+  }
+  if (found.size === 0) {
+    return [];
+  }
+  // index: none (data_bundles has one row an edition)
+  const told = await db.execute<{ source: string }>(
+    sql`select distinct l.key as source
+          from data_bundles b, jsonb_each_text(b.stats -> 'lists_incomplete') l
+         where b.kind in ('full', 'filings')
+           and l.value::timestamptz > ${now.toISOString()}::timestamptz
+                                      - make_interval(days => ${INCOMPLETE_DAYS}::int)`,
+    'objects',
+  );
+  for (const { source } of told) {
+    found.delete(source);
+  }
+  return [...found.values()].sort((a, b) => byCode(a.source, b.source));
 }
 
 // Byte order of the state codes and keys.
@@ -1286,8 +1456,10 @@ export async function matchFilings(
     await analyzeMatchedTables(db);
   }
   totals.results_closed = await closeFromResults(db, bundleId, { now: opts.now, today });
+  const incomplete = await incompleteLists(db, sources, opts.now);
   await recordOutcome(db, bundleId, {
     now: opts.now,
+    incomplete,
     approved: opts.approved,
     holds,
     listsLacking,
@@ -1300,6 +1472,7 @@ export async function matchFilings(
     holds,
     failedGates,
     lacking,
+    incomplete,
     match: totals,
     matcher: matcherOutcome(active),
   };
@@ -1311,6 +1484,7 @@ async function recordOutcome(
   bundleId: string,
   outcome: {
     now: Date;
+    incomplete: readonly ListIncomplete[];
     approved: boolean;
     holds: readonly string[];
     listsLacking: Readonly<Record<string, Lacking>>;
@@ -1327,7 +1501,19 @@ async function recordOutcome(
                         from jsonb_array_elements(${gates}::jsonb) g
                         where not coalesce(stats -> 'gates', '[]'::jsonb)
                                   @> jsonb_build_array(g))`;
+  const told = Object.fromEntries(
+    outcome.incomplete.map(({ source }) => [source, outcome.now.toISOString()]),
+  );
   await db.transaction(async (tx) => {
+    if (outcome.incomplete.length > 0) {
+      await tx.execute(
+        sql`update data_bundles
+            set stats = coalesce(stats, '{}'::jsonb) || jsonb_build_object(
+                  'lists_incomplete', coalesce(stats -> 'lists_incomplete', '{}'::jsonb) ||
+                    ${JSON.stringify(told)}::jsonb)
+            where id = ${bundleId}::uuid`,
+      );
+    }
     if (outcome.holds.length > 0) {
       const holds = JSON.stringify(outcome.holds);
       await tx.execute(

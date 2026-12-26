@@ -229,12 +229,13 @@ async function writeStats(
   const checked = BundleStatsSchema.parse(stats);
   const loaded =
     loadedAt === null ? sql`` : sql`, loaded_at = ${loadedAt.toISOString()}::timestamptz`;
-  // What the edition's lists lacked stays through its own reload, which an approval starts.
+  // What the edition said of its lists stays through its own reload, which an approval starts.
   await db.execute(
     sql`update data_bundles
         set status = ${status},
             stats = ${JSON.stringify(checked)}::jsonb || jsonb_strip_nulls(
-              jsonb_build_object('lists_lacking', stats -> 'lists_lacking'))${loaded}
+              jsonb_build_object('lists_lacking', stats -> 'lists_lacking',
+                                 'lists_incomplete', stats -> 'lists_incomplete'))${loaded}
         where id = ${bundleId}::uuid`,
   );
 }

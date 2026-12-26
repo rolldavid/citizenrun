@@ -46,6 +46,13 @@ const SAMPLES = {
     missing: 4,
     known: 31,
   },
+  filings_incomplete: {
+    bundleId: '0195d2c4-0000-7000-8000-000000000002',
+    source: 'wa-sos',
+    state: 'WA',
+    badRows: 20,
+    days: 9,
+  },
   model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },

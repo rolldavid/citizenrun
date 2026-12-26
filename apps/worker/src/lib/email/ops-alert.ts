@@ -40,6 +40,7 @@ type OpsAlertName =
   | 'laneLate'
   | 'filingsWithdrawalGate'
   | 'filingsMissing'
+  | 'filingsIncomplete'
   | 'modelRejected'
   | 'pushCredentials'
   | 'costProjection'
@@ -152,6 +153,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.filingsMissing.subject', options),
         body: t('notifications:opsAlert.filingsMissing.body', options),
+      };
+    case 'filings_incomplete':
+      return {
+        subject: t('notifications:opsAlert.filingsIncomplete.subject', options),
+        body: t('notifications:opsAlert.filingsIncomplete.body', options),
       };
     case 'model_rejected':
       return {

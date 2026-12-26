@@ -979,7 +979,12 @@ describe('the filings jobs', () => {
   });
 
   it('the bundle order and withdrawal gate alert kinds', () => {
-    for (const kind of ['bundle_blocked', 'filings_missing', 'filings_withdrawal_gate']) {
+    for (const kind of [
+      'bundle_blocked',
+      'filings_missing',
+      'filings_incomplete',
+      'filings_withdrawal_gate',
+    ]) {
       expect(OpsAlertKindSchema.safeParse(kind).success).toBe(true);
     }
     expect(

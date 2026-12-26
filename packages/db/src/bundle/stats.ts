@@ -51,6 +51,8 @@ export const BundleStatsSchema = z.object({
   lists_lacking: z
     .record(z.string(), z.object({ at: z.string(), filings: z.array(z.string()) }))
     .optional(),
+  /** When this edition told of a list that no read has been complete of for days, by its source (match.ts). */
+  lists_incomplete: z.record(z.string(), z.string()).optional(),
   /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
   pending_links: z.number().int().optional(),
   /**

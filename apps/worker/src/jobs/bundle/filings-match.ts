@@ -31,6 +31,7 @@ const ORDER_RETRY_SECONDS = 120; // J-filings.match
 
 const WITHDRAWAL_ALERT_SECONDS = 86_400; // J-ops.alert: filings_withdrawal_gate
 const MISSING_ALERT_SECONDS = 172_800; // J-ops.alert: filings_missing
+const INCOMPLETE_ALERT_SECONDS = 86_400; // J-ops.alert: filings_incomplete
 const HELD_ALERT_SECONDS = 86_400; // J-ops.alert: bundle_held
 
 /** The files whose staged rows the match reads, with the manifest's count of each. */
@@ -141,6 +142,14 @@ async function matchUnderLock(
       { kind: 'filings_missing', values: { bundleId: row.id, source, state, missing, known } },
       // Of the list: the two days until its filings are withdrawn are told of once.
       { throttle: { seconds: MISSING_ALERT_SECONDS, key: `filings_missing:${source}:${state}` } },
+    );
+  }
+  for (const { source, state, badRows, days } of result.incomplete) {
+    await ctx.enqueue(
+      'ops.alert',
+      { kind: 'filings_incomplete', values: { bundleId: row.id, source, state, badRows, days } },
+      // The core tells of a list once a week.
+      { throttle: { seconds: INCOMPLETE_ALERT_SECONDS, key: `filings_incomplete:${source}` } },
     );
   }
   if (result.status === 'held') {

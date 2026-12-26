@@ -156,6 +156,7 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_blocked',
   'lane_late',
   'filings_missing',
+  'filings_incomplete',
   'filings_withdrawal_gate',
   'model_rejected',
   'push_credentials',

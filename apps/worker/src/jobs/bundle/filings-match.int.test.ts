@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createFlagReader } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { BundleStatsSchema, emptyStats, insertLoadingBundle } from '@citizenrun/db/bundle';
@@ -27,6 +28,7 @@ import {
   resetStorage,
   writeFixtureBundle,
 } from '@citizenrun/db/testing';
+import type { FixtureBundleInput } from '@citizenrun/db/testing';
 import {
   civicId,
   newId,
@@ -147,6 +149,7 @@ function crowd(target: Seat): BFiling[] {
 async function publish(
   rows: readonly BFiling[],
   sources?: BundleManifest['filing_sources'],
+  reads: NonNullable<FixtureBundleInput['filingReads']> = {},
 ): Promise<{ id: string; version: string }> {
   minute += 1;
   const version = fixtureVersion(`2027-01-15T07:${String(minute).padStart(2, '0')}:00Z`, 'filings');
@@ -155,6 +158,7 @@ async function publish(
     kind: 'filings',
     files: { filings: [...rows] },
     filingSources: sources ?? [fixtureFilingSource('zz-list', rows.length)],
+    filingReads: reads,
   });
   const id = await db.transaction((tx) => insertLoadingBundle(tx, { version, kind: 'filings' }));
   if (id === null) {
@@ -751,6 +755,44 @@ describe('J-filings.match', () => {
       }),
     ]);
     expect(await candidacyStatus(rows[11]?.filing_key ?? '')).toBe('withdrawn');
+  });
+
+  it('a filing its list has no status for is not gone, however often the list is read', async () => {
+    const office = await seat();
+    const [stays, unstated] = [filing(office, 'Stays'), filing(office, 'Leaves')];
+    await loadAndMatch((await publish([stays, unstated])).id);
+    const hash = createHash('sha256').update(unstated.filing_key).digest('hex').slice(0, 16);
+    for (const day of [DAY_2, DAY_3]) {
+      const source = fixtureFilingSource('zz-list', 1, { fetchedAt: day.read });
+      const bundle = await publish([stays], [source], { 'zz-list': { unstated: [hash] } });
+      await loadAndMatch(bundle.id, 'new', day.load);
+    }
+    expect(await candidacyStatus(unstated.filing_key)).toBe('filed');
+  });
+
+  it('a list with no complete read for a week is told of with its unread rows', async () => {
+    const office = await seat();
+    const read = (since: string) => ({
+      'zz-list': { complete: false, incomplete: { since, bad_rows: 20 } },
+    });
+    const rows = [filing(office, 'Stays')];
+    const early = await publish(rows, undefined, read('2027-01-10T05:00:00.000Z'));
+    await loadAndMatch(early.id);
+    expect(await alerts('filings_incomplete')).toEqual([]);
+    const late = await publish(rows, undefined, read('2027-01-07T05:00:00.000Z'));
+    await loadAndMatch(late.id);
+    expect(await alerts('filings_incomplete')).toEqual([
+      {
+        kind: 'filings_incomplete',
+        values: { bundleId: late.id, source: 'zz-list', state: 'ZZ', badRows: 20, days: 8 },
+      },
+    ]);
+    // The edition remembers that it told of the list, also when it loads again.
+    const { lists_incomplete: told } = await statsOf(late.id);
+    expect(told).toEqual({ 'zz-list': NOW.toISOString() });
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${late.id}::uuid`);
+    await loadAndMatch(late.id, 'reload', new Date(NOW.getTime() + 60_000));
+    expect((await statsOf(late.id)).lists_incomplete).toEqual(told);
   });
 
   it('a source marked none or absent sets nothing gone', async () => {
