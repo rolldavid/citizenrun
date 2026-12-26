@@ -16,7 +16,7 @@ import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
 
 const TODAY = '2026-11-16';
@@ -302,6 +302,20 @@ describe('Missouri special districts', () => {
     for (const key of [RAY_NURSING_HOME, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER]) {
       expect(elections(key), key).toEqual([]);
     }
+    // Fire protection district boards carry the $100 statutory filing fee (RSMo 321.130, 321.210,
+    // 115.357.1(2)) and file at the district headquarters.
+    const fireOffice = officesOf(run, KEARNEY_FIRE)[0];
+    const fireApril2027 = electionsOf(run, fireOffice?.slug ?? '').find(
+      (e) => e.election_date === '2027-04-06',
+    );
+    const [fireTrack] = tracksOf(run, fireApril2027?.source_key ?? '');
+    expect([
+      fireTrack?.opens_on,
+      fireTrack?.closes_on,
+      fireTrack?.closes_time,
+      fireTrack?.fee_cents,
+    ]).toEqual(['2026-12-15', '2027-01-05', '17:00', 10_000]);
+    expect(fireTrack?.where_to_file).toContain('headquarters of the fire protection district');
   });
 });
 
