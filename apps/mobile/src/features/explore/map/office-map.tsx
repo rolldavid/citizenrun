@@ -929,6 +929,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // One line at a time in the corner: nothing of this level here, else where its borders start, else what to press.
   const empty = level !== null && emptyFor === filter && !loading && notice !== 'offline';
   const bordersLater = notice === 'zoomIn' && level !== null && selection === null && !empty;
+  const promptShown = prompted && !empty;
   const onlyLevel = Object.entries(filter).every(
     ([key, value]) => key === 'level' || value === null || value === false,
   );
@@ -1177,7 +1178,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               />
             </View>
           ) : null}
-          {(prompted && !empty) || bordersLater || impactFilterSet || myIssuesSet ? (
+          {promptShown || bordersLater || impactFilterSet || myIssuesSet ? (
             <View
               // A drag that starts on the note moves the map under it.
               pointerEvents="none"
@@ -1193,7 +1194,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
                   {t('explore:map.bordersCloser', { borders: levelPhrases.borders(level) })}
                 </Text>
               ) : null}
-              {prompted && !empty ? (
+              {promptShown ? (
                 <Text role="captionStrong" testID="explore.map-prompt">
                   {promptFor(level)}
                 </Text>

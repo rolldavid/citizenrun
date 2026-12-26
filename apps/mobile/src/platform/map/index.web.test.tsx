@@ -705,8 +705,9 @@ describe('the web map surface', () => {
     expect(
       heard(() => {
         fire(glMap, 'style.load');
+        fire(glMap, 'render');
       }),
-    ).toEqual(['missing 0']);
+    ).toEqual(['missing 0', 'settled']);
   });
 
   it("a failure of a source none of the caller's layers draws is counted, and nothing of ours is missing", async () => {
@@ -729,6 +730,36 @@ describe('the web map surface', () => {
     expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
     fire(glMap, 'moveend');
     fire(glMap, 'render');
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
+  });
+
+  it('something is missing where a layer or a source could not be put on the map, or nobody can say', async () => {
+    const map = await load();
+    const onStatus = vi.fn();
+    const props = surfaceProps({ onStatus });
+    const { glMap, rerender } = await mount(map, props);
+    fire(glMap, 'style.load');
+    const refuse = (): never => {
+      throw new Error('fixture');
+    };
+    Object.assign(glMap, { addLayer: refuse });
+    const layers = [...LAYERS, layer('cr-local-line', { type: 'line', before: 'anchor-line' })];
+    rerender({ ...props, layers });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1, missing: 1 });
+    Object.assign(glMap, { addSource: refuse });
+    const overlay = {
+      id: 'cr-overlay',
+      data: { type: 'FeatureCollection' as const, features: [] },
+    };
+    rerender({ ...props, layers, geojsonSources: [overlay] });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 2, missing: 2 });
+    // The library cannot be asked which tiles the view wants: not known is not whole.
+    Object.assign(glMap, { coveringTiles: refuse });
+    fire(glMap, 'error', {
+      sourceId: 'cr-places',
+      tile: { tileID: { canonical: { z: 9, x: 143, y: 200 } } },
+      error: { status: 503 },
+    });
     expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
   });
 
