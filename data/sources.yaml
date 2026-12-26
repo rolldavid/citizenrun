@@ -3430,7 +3430,7 @@
   robots_checked_on: 2026-12-10
   ci_status: unknown
   state: WA
-  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov. legislative_district was added to fields on 2026-12-13 from the dataset metadata''s column list, which the adapter''s field check reads.'
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov. legislative_district, position, contributor_occupation and contributor_employer_name were recorded from the dataset metadata''s column list, which the adapter''s field check reads.'
   hosts: [data.wa.gov]
   fetch_class: api
   fields:
@@ -3447,6 +3447,7 @@
     - jurisdiction_county
     - jurisdiction_type
     - legislative_district
+    - position
     - election_year
     - amount
     - cash_or_in_kind
@@ -3459,6 +3460,8 @@
     - contributor_city
     - contributor_state
     - contributor_zip
+    - contributor_occupation
+    - contributor_employer_name
     - url
     - url.url
     - contributor_location

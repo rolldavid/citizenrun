@@ -3509,6 +3509,18 @@ describe('data/special-elections.yaml', () => {
   });
 });
 
+describe('campaign finance source register entries', () => {
+  it('records WA PDC contributor employer, occupation, and position fields', async () => {
+    const sources = await loadSources();
+    const byId = new Map(sources.map((entry) => [entry.id, entry]));
+
+    const wa = byId.get('wa-pdc-contributions');
+    expect(wa?.fields).toEqual(
+      expect.arrayContaining(['contributor_employer_name', 'contributor_occupation', 'position']),
+    );
+  });
+});
+
 describe('data/winner-holds.yaml', () => {
   it('validates the committed winner holds file and returns frozen entries', async () => {
     const entries = await loadWinnerHolds();

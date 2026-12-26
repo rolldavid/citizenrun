@@ -263,9 +263,36 @@ describe('openClassifier', () => {
     expect(classifier.hash('FIXTURE  person 2', '00000-1234')).toBe(
       classifier.hash(fixturePerson(2), FIXTURE_ZIP),
     );
+    expect(classifier.hash(fixturePerson(2), '98101')).toBe(
+      classifier.hash(fixturePerson(2), '98102'),
+    );
     const report = await classifier.finish();
     expect(await readCategoryQueue(bucket)).toEqual([]);
     expect(report.texts).toMatchObject({ queued: 0, belowFive: 2 });
+  });
+
+  it('one person across five different ZIP codes does not pass the floor of five, while five different names do', async () => {
+    const bucket = createMemoryBucket();
+    const classifier = await open(bucket);
+    const zips = ['98101', '98102', '98103', '98104', '98105'];
+    for (const zip of zips) {
+      classifier.classify(
+        { kind: 'individual', employer: fixtureEmployer(31), occupation: null },
+        classifier.hash('Fixture Person Same', zip),
+        1000,
+      );
+    }
+    for (let n = 1; n <= 5; n += 1) {
+      classifier.classify(
+        { kind: 'individual', employer: fixtureEmployer(32), occupation: null },
+        classifier.hash(fixturePerson(n), zips[n - 1] ?? FIXTURE_ZIP),
+        1000,
+      );
+    }
+    const report = await classifier.finish();
+    const queue = await readCategoryQueue(bucket);
+    expect(queue.map((entry) => entry.text)).toEqual([fixtureEmployer(32)]);
+    expect(report.texts).toMatchObject({ queued: 1, belowFive: 1 });
   });
 
   it('employer and occupation are counted and queued as separate texts', async () => {

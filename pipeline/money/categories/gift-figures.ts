@@ -1,8 +1,9 @@
 // Per-campaign-cycle gift figures accumulator for itemised individual contributions.
-// Tracks distinct individual donors in memory using an ephemeral per-run 32-byte random HMAC salt
-// over normalised name and five-digit ZIP code. Hashes and salt never leave memory and are wiped
-// on finish(). Aggregate figures are emitted only at or above the five-distinct-donor floor and
-// are never tracked per category.
+// Tracks distinct individual donors in memory using an ephemeral per-run 32-byte random HMAC salt:
+// normalised name and five-digit ZIP code for the displayed donor count, and normalised name alone
+// for the five-distinct-people privacy floor. Hashes and salt never leave memory and are wiped on
+// finish(). Aggregate figures are emitted only at or above the five-distinct-people floor and are
+// never tracked per category.
 import { createHmac, randomBytes } from 'node:crypto';
 import { IsoDateSchema } from '@citizenrun/shared';
 import { SMALL_GROUP_MIN } from '@citizenrun/shared/funding';
@@ -124,19 +125,22 @@ export function giftMedianCents(amounts: readonly number[]): number | null {
 }
 
 /**
- * Computes privacy-checked gift figures from a campaign cycle's distinct donor count, positive
- * itemised gift amounts, and latest gift date. Returns EMPTY_GIFT_FIGURES when fewer than
- * MIN_GIFT_DONORS distinct donors are present, when dates are absent, or when the median exceeds
- * one third of the sum.
+ * Computes privacy-checked gift figures from a campaign cycle's distinct donor count, distinct
+ * normalised-name count (defaults to `distinctDonors` when omitted), positive itemised gift
+ * amounts, and latest gift date. Returns EMPTY_GIFT_FIGURES when fewer than MIN_GIFT_DONORS
+ * distinct people are present, when dates are absent, or when the median exceeds one third of the
+ * sum.
  */
 export function computeGiftFigures(input: {
   readonly distinctDonors: number;
+  readonly distinctNames?: number;
   readonly amounts: readonly number[];
   readonly through: string | null;
 }): GiftFigures {
-  const { distinctDonors, amounts, through } = input;
+  const { distinctDonors, distinctNames = distinctDonors, amounts, through } = input;
   if (
     distinctDonors < MIN_GIFT_DONORS ||
+    distinctNames < MIN_GIFT_DONORS ||
     amounts.length < distinctDonors ||
     through === null ||
     !IsoDateSchema.safeParse(through).success
@@ -186,6 +190,7 @@ export type FederalGiftAccumulatorOptions = {
 
 type CampaignBucket = {
   readonly donors: Set<string>;
+  readonly names: Set<string>;
   readonly amounts: number[];
   latestDate: string | null;
 };
@@ -238,13 +243,15 @@ export class FederalGiftFiguresAccumulator {
     const digest = createHmac('sha256', this.#salt)
       .update(`${canonicalName}|${zip5}`, 'utf8')
       .digest('hex');
+    const nameDigest = createHmac('sha256', this.#salt).update(canonicalName, 'utf8').digest('hex');
 
     let bucket = this.#buckets.get(input.key);
     if (bucket === undefined) {
-      bucket = { donors: new Set(), amounts: [], latestDate: null };
+      bucket = { donors: new Set(), names: new Set(), amounts: [], latestDate: null };
       this.#buckets.set(input.key, bucket);
     }
     bucket.donors.add(digest);
+    bucket.names.add(nameDigest);
     bucket.amounts.push(input.amountCents);
     if (
       input.date !== null &&
@@ -271,11 +278,13 @@ export class FederalGiftFiguresAccumulator {
         key,
         computeGiftFigures({
           distinctDonors: bucket.donors.size,
+          distinctNames: bucket.names.size,
           amounts: bucket.amounts,
           through: bucket.latestDate,
         }),
       );
       bucket.donors.clear();
+      bucket.names.clear();
       bucket.amounts.length = 0;
     }
     this.#buckets.clear();
@@ -291,6 +300,7 @@ export class FederalGiftFiguresAccumulator {
   clear(): void {
     for (const bucket of this.#buckets.values()) {
       bucket.donors.clear();
+      bucket.names.clear();
       bucket.amounts.length = 0;
     }
     this.#buckets.clear();
