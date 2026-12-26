@@ -13,6 +13,7 @@ import {
   WV_DOWNLOAD_LIST_URL,
   WV_FILE_HOST,
   WV_HOME_PAGE,
+  WV_PAGE_SIZE,
   WV_TEXT_COLUMNS,
   WvExportFailed,
   WvFieldsChanged,
@@ -772,5 +773,47 @@ describe('wv-sos adapter end-to-end on synthetic fixtures', () => {
     expect(WV_CONTRIBUTION_COLUMNS.length).toBeGreaterThan(0);
     expect(WV_TEXT_COLUMNS.employer).toBe('EmployerName');
     expect(WV_COUNT_COLUMNS.address).toBe('ContributorAddress');
+  });
+
+  it('requests 5000-row pages and deduplicates overlapping server pages by distinct entityId', async () => {
+    expect(WV_PAGE_SIZE).toBe(5000);
+    const seenRequests: { pageNumber: number; pageSize: number }[] = [];
+    const routes = defaultRoutes();
+    routes.set(WV_CANDIDATES_URL, (req) => {
+      const body = JSON.parse(new TextDecoder().decode(req.body)) as {
+        pageNumber: number;
+        pageSize: number;
+      };
+      seenRequests.push(body);
+      if (body.pageNumber === 1) {
+        return Buffer.from(
+          JSON.stringify({
+            responseData: {
+              totalRecords: 3,
+              data: [SYNTHETIC_CANDIDATES[0], SYNTHETIC_CANDIDATES[1]],
+            },
+          }),
+        );
+      }
+      // Page 2 overlaps with page 1 on entityId 1010000002 and adds 1010000003.
+      return Buffer.from(
+        JSON.stringify({
+          responseData: {
+            totalRecords: 3,
+            data: [SYNTHETIC_CANDIDATES[1], SYNTHETIC_CANDIDATES[2]],
+          },
+        }),
+      );
+    });
+
+    const fetcher = makeFetcher(routes);
+    const adapter = makeWvSosAdapter({ sources: () => Promise.resolve([clearedSource()]) });
+    const filers = await collect(adapter.filers(runCtx(fetcher)));
+
+    expect(seenRequests).toEqual([
+      { pageNumber: 1, pageSize: 5000 },
+      { pageNumber: 2, pageSize: 5000 },
+    ]);
+    expect(filers.map((f) => f.filerId)).toEqual(['1010000001', '1010000002', '1010000003']);
   });
 });

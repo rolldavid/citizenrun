@@ -262,12 +262,29 @@ function liveTarget(target: FullFile): (typeof LIVE_TARGETS)[keyof typeof LIVE_T
   return LIVE_TARGETS[target as keyof typeof LIVE_TARGETS];
 }
 
+/** The files left out as unchanged, and the load's Pacific/Pago_Pago day (D-1135). */
+type LeftOut = { readonly names: ReadonlySet<string>; readonly today: string };
+
+/**
+ * Whether the live row `t` is one the unchanged file has: a file's rows are live, but for the offices
+ * of a government that has ended, which a load retires while the file still has them (D-1111).
+ */
+function inUnchangedFile(target: FullFile, today: string): SQL {
+  return target === 'offices'
+    ? sql`and (t.retired_at is null
+               or exists (select 1 from jurisdictions j
+                          where j.id = t.jurisdiction_id and j.ended_on <= ${today}::date))`
+    : sql`and t.retired_at is null`;
+}
+
 function unresolvedQuery(
   bundleId: string,
   ref: Reference,
   targetStaged: boolean,
   limit: number,
+  leftOut: LeftOut,
 ): SQL {
+  const known = leftOut.names.has(ref.target) ? inUnchangedFile(ref.target, leftOut.today) : sql``;
   const notNull = ref.nullable ? sql`and r.data ->> ${ref.field} is not null` : sql``;
   const resolves = targetStaged
     ? // index: bundle_rows_key
@@ -275,7 +292,8 @@ function unresolvedQuery(
           where t.bundle_id = ${bundleId}::uuid and t.file = ${ref.target}
             and t.source_key = r.data ->> ${ref.field}`
     : // index: <table>_source_key_key
-      sql`select 1 from ${sql.identifier(liveTarget(ref.target))} t where t.source_key = r.data ->> ${ref.field}`;
+      sql`select 1 from ${sql.identifier(liveTarget(ref.target))} t
+          where t.source_key = r.data ->> ${ref.field} ${known}`;
   // index: bundle_rows_key
   return sql`select r.line from staging.bundle_rows r
              where r.bundle_id = ${bundleId}::uuid and r.file = ${ref.file} ${notNull}
@@ -333,6 +351,7 @@ async function referencesGate(
   bundleId: string,
   files: readonly string[],
   report: StageReport,
+  leftOut: LeftOut,
 ): Promise<GateResult> {
   const entries: string[] = [];
   for (const ref of REFERENCES) {
@@ -341,7 +360,13 @@ async function referencesGate(
     }
     const found = await lines(
       db,
-      unresolvedQuery(bundleId, ref, files.includes(ref.target), DETAIL_ENTRIES - entries.length),
+      unresolvedQuery(
+        bundleId,
+        ref,
+        files.includes(ref.target),
+        DETAIL_ENTRIES - entries.length,
+        leftOut,
+      ),
     );
     entries.push(...found.map((line) => `${ref.file}:${String(line)} ${ref.field}`));
   }
@@ -486,15 +511,16 @@ export async function sqlGates(
     duplicateKeys: [],
   },
   kind: 'full' | 'filings' = 'full',
+  leftOut: LeftOut = { names: new Set(), today: '' },
 ): Promise<GateResult[]> {
   if (kind === 'filings') {
     // A filings bundle runs no shrink gate and has no reference ids or tracks; its rows'
     // only key-like field, office_hint, may name an unknown office (PIPE-loader-gates).
-    return [await referencesGate(db, bundleId, files, report)];
+    return [await referencesGate(db, bundleId, files, report, leftOut)];
   }
   return [
     ...(await shrinkGates(db, bundleId, files)),
-    await referencesGate(db, bundleId, files, report),
+    await referencesGate(db, bundleId, files, report, leftOut),
     await referenceIdsGate(db, bundleId, files),
     await deadlinesGate(db, bundleId, files),
   ];

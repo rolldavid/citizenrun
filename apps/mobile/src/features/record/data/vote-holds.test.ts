@@ -1,6 +1,13 @@
-import { getGetPersonRecordQueryKey } from '@citizenrun/shared/api';
+import type { PersonVoteRowPage } from '@citizenrun/shared';
+import {
+  getGetPersonRecordQueryKey,
+  getListPersonVotesInfiniteQueryKey,
+} from '@citizenrun/shared/api';
 import { QueryClient } from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
 import { afterEach, describe, expect, it } from 'vitest';
+
+import { votedOnTopic, votedWithNoTopic } from '../view-models/vote-fixture-builders';
 
 import { holdRecordVotes } from './vote-holds';
 
@@ -74,5 +81,34 @@ describe('holdRecordVotes', () => {
 
     expect(summary.reads()).toBe(1);
     expect(client.getQueryState(getGetPersonRecordQueryKey('person-a'))?.isInvalidated).toBe(true);
+  });
+
+  it('holds a vote and a measure in the list of all votes, whose rows then name no topic', () => {
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const [topic, plain, other] = [
+      votedOnTopic({ n: 101 }),
+      votedWithNoTopic({ n: 102 }),
+      votedOnTopic({ n: 103 }),
+    ];
+    const key = getListPersonVotesInfiniteQueryKey('person-a', { limit: 20 });
+    client.setQueryData<InfiniteData<PersonVoteRowPage>>(key, {
+      pages: [{ items: [topic, plain, other], nextCursor: null }],
+      pageParams: [undefined],
+    });
+
+    holdRecordVotes(
+      client,
+      'person-a',
+      [
+        { targetType: 'measure_label', targetKey: topic.measure.key },
+        ...plain.reportTargets.filter((target) => target.targetType === 'member_vote'),
+      ],
+      'report',
+    );
+
+    const held = client.getQueryData<InfiniteData<PersonVoteRowPage>>(key)?.pages[0]?.items;
+    expect(held?.[0]).toMatchObject({ topic: null, label: null, option: 'yes', underReview: true });
+    expect(held?.[1]).toMatchObject({ topic: null, option: null, underReview: true });
+    expect(held?.[2]).toEqual(other);
   });
 });

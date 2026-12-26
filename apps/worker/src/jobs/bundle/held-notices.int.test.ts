@@ -3,6 +3,7 @@ import { insertLoadingBundle } from '@citizenrun/db/bundle';
 import {
   fixtureFilingRow,
   fixtureFilingSource,
+  fixtureSurname,
   fixtureVersion,
   getTestDb,
   insertDeclaration,
@@ -39,8 +40,9 @@ import { bundleRevert } from './revert.ts';
 const TODAY = '2027-01-15';
 const START = Date.parse('2027-01-15T06:00:00Z');
 const HOUR = 60 * 60 * 1000;
-const ZZ_SEAT = 'zz-fixture-seat-001'; // no filing window is open in ZZ, so one new filing holds it
-const ZY_SEAT = 'zy-fixture-seat-001'; // its window is open, so one new filing matches
+const ZZ_SEAT = 'zz-fixture-seat-001'; // with the crowd its new filing holds ZZ
+const ZY_SEAT = 'zy-fixture-seat-001'; // its one new filing matches
+const CROWD_SEAT = 'zz-fixture-seat-002';
 
 let db: Db;
 
@@ -94,7 +96,12 @@ function twoStates(): FixtureRows {
   return files;
 }
 
-function filing(state: 'ZZ' | 'ZY', seat: string, last: string): BFiling {
+function filing(
+  state: 'ZZ' | 'ZY',
+  seat: string,
+  last: string,
+  status: BFiling['raw']['status'] = 'filed',
+): BFiling {
   return fixtureFilingRow({
     state,
     source: `${state.toLowerCase()}-list`,
@@ -104,8 +111,16 @@ function filing(state: 'ZZ' | 'ZY', seat: string, last: string): BFiling {
       first_name: 'Fixture',
       last_name: last,
       election_date: GENERAL,
+      status,
     },
   });
+}
+
+/** The 25 that with one more hold ZZ: committees, whose candidacies count and tell nobody. */
+function crowd(): BFiling[] {
+  return Array.from({ length: 25 }, (_, i) =>
+    filing('ZZ', CROWD_SEAT, fixtureSurname(i), 'committee_registered'),
+  );
 }
 
 async function publish(minute: number, files: FixtureRows): Promise<string> {
@@ -114,9 +129,12 @@ async function publish(minute: number, files: FixtureRows): Promise<string> {
     version,
     files,
     geometry: zzGeometry(),
-    filingSources: (files.filings ?? []).map((row) =>
-      fixtureFilingSource(String(row.source), 1, { state: String(row.state) }),
-    ),
+    filingSources: ['ZZ', 'ZY'].flatMap((state) => {
+      const rows = (files.filings ?? []).filter((row) => row.state === state);
+      return rows.length === 0
+        ? []
+        : [fixtureFilingSource(String(rows[0]?.source), rows.length, { state })];
+    }),
   });
   const id = await db.transaction((tx) => insertLoadingBundle(tx, { version, kind: 'full' }));
   if (id === null) {
@@ -160,7 +178,10 @@ async function loadAndMatch(
   );
 }
 
-/** Takes every queued notice off the queue and runs it, as the worker does when its time comes. */
+/**
+ * Takes every queued notice off the queue and runs it, as the worker does when its time comes. The
+ * events it returns leave out those of the crowd, which tell nobody (`told` would show it).
+ */
 async function runNotices(at: number): Promise<string[]> {
   const queued = await peekQueue('notify.event');
   await db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
@@ -169,7 +190,12 @@ async function runNotices(at: number): Promise<string[]> {
     const ran = await runJob(notifyEvent, job.data as JobPayload<'notify.event'>, { clock });
     expect(ran.outcome, String(ran.error)).toBe('completed');
   }
-  return queued.map((job) => (job.data as { event: string }).event).sort();
+  const ofCrowd = new Set(crowd().map((row) => civicId('candidacies', row.filing_key)));
+  return queued
+    .map((job) => job.data as { event: string; candidacyId?: string })
+    .filter((data) => data.candidacyId === undefined || !ofCrowd.has(data.candidacyId))
+    .map((data) => data.event)
+    .sort();
 }
 
 /** Every stored row as recipient, type and candidacy. */
@@ -212,7 +238,7 @@ async function heldBundle() {
   track.closes_on = datePlus(before, 5);
   const zz = filing('ZZ', ZZ_SEAT, 'Heldstate');
   const zy = filing('ZY', ZY_SEAT, 'Matchedstate');
-  const changed = { ...files, filings: [zz, zy] };
+  const changed = { ...files, filings: [zz, ...crowd(), zy] };
   const bundleId = await publish(1, changed);
   await loadAndMatch(bundleId, 'new', START + 24 * HOUR);
   expect(await statusOf(bundleId)).toBe('held');

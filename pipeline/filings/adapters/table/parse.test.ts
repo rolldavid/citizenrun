@@ -364,3 +364,31 @@ describe('tableDate', () => {
     expect(tableDate('', 'csv')).toBeNull();
   });
 });
+
+describe('Florida county VoterFocus status mappings', () => {
+  it('maps blank status and Incumbent to filed, and Now files with State of Florida to withdrawn', () => {
+    const flConfig = parseTableAdapterConfig(
+      readFileSync(
+        join(
+          import.meta.dirname,
+          '../../../../data/filings/table-adapters/counties/fl/fl-duval-soe-jacksonville-2027.yaml',
+        ),
+        'utf8',
+      ),
+      'fl-duval-soe-jacksonville-2027.yaml',
+    );
+    const flCsv = [
+      'Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status',
+      'Jordan Example,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Mayor,',
+      'Taylor Sample,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,Sheriff,Incumbent',
+      'Morgan Fixture,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,NOP,Tax Collector,Now files with State of Florida',
+    ].join('\n');
+    const result = parsed(flConfig, flCsv);
+    expect(result.errors).toBe(0);
+    expect(result.rows.map((filing) => [filing.row.name, filing.row.status])).toEqual([
+      ['Jordan Example', 'filed'],
+      ['Taylor Sample', 'filed'],
+      ['Morgan Fixture', 'withdrawn'],
+    ]);
+  });
+});

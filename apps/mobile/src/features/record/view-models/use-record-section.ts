@@ -8,10 +8,13 @@ import { usePersonRecordQuery } from '../data/person-record';
 import { usePersonDocumentsQuery, usePersonServiceQuery } from '../data/service';
 import { useViewerIssueIds } from '../data/viewer-issues';
 import { useRecordLinkShare } from '../data/share';
+import { usePersonVotesPages } from '../data/votes';
 
 import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
-import { fundingTopicHref, lensShown, lensTopics } from './record-section.build';
+import { fundingTopicHref, lensShown, lensTopics, recentVotes } from './record-section.build';
 import type { RecordLens, RecordLensValue, RecordSectionModel } from './record-section.types';
+import { voteItems } from './record-votes.build';
+import type { RecentVotes } from './record-votes.types';
 import type { ItemFocus, ReceiptShare } from './shared.types';
 import { useQuoteHistory } from './use-quote-history';
 import { useRecordReportFlow } from './use-record-report-flow';
@@ -28,7 +31,7 @@ function answeredNotFound(error: unknown): boolean {
 /**
  * The Record section of one person (E-REC-01, with E-REC-08 for a topic's quote history and, for the
  * claimed owner, E-REC-09, E-REC-10 and E-REC-04), with the person's committee seats and attendance
- * and their documents as sent. Returns null and fetches nothing while `shown` is false or the person
+ * and their documents as sent, and the newest of all their votes (E-REC-16). Returns null and fetches nothing while `shown` is false or the person
  * is not known. The record is the server's: nothing here sorts, sums or words it; the lens only
  * hides the topics that are not the viewer's, in the order sent.
  */
@@ -49,6 +52,12 @@ export function useRecordSection(input: {
   const record = active ? recordQuery.data : undefined;
   const serviceQuery = usePersonServiceQuery(personId, active);
   const documentsQuery = usePersonDocumentsQuery(personId, active);
+  // Votes are listed in the bodies the record shows: with none there is nothing to ask for.
+  const votesPages = usePersonVotesPages({
+    personId,
+    vote: null,
+    enabled: active && record !== undefined && record.bodies.length > 0,
+  });
   const issues = useViewerIssueIds();
   // A new list only when the ids change, so the topics are not filtered again on every render.
   const issuesKey = issues.join(',');
@@ -98,12 +107,14 @@ export function useRecordSection(input: {
   const refetchHistory = quotes.refetch;
   const { refetch: refetchService } = serviceQuery;
   const { refetch: refetchDocuments } = documentsQuery;
+  const { refetch: refetchVotes } = votesPages;
   const report = useRecordReportFlow({
     personId,
     refetch: () => {
       void refetchRecordQuery({ cancelRefetch: false });
       void refetchService({ cancelRefetch: false });
       void refetchDocuments({ cancelRefetch: false });
+      if (votesPages.data !== undefined) void refetchVotes({ cancelRefetch: false });
       refetchHistory();
     },
   });
@@ -141,6 +152,23 @@ export function useRecordSection(input: {
         }
       : { status: 'loading' };
   }
+  let votes: RecentVotes = null;
+  if (votesPages.data !== undefined) {
+    votes = recentVotes(voteItems(votesPages.data), slug);
+  } else if (votesPages.error !== null) {
+    // A list that is not sent leaves no trace; any other failure says so and can be tried again.
+    votes = answeredNotFound(votesPages.error)
+      ? null
+      : {
+          status: 'failed',
+          code: failureCode(readApiFailure(votesPages.error)),
+          onRetry: () => void refetchVotes(),
+        };
+  } else if (votesPages.fetchStatus === 'paused') {
+    votes = { status: 'failed', code: null, onRetry: () => void refetchVotes() };
+  } else if (votesPages.fetchStatus === 'fetching') {
+    votes = { status: 'loading' };
+  }
   return {
     status: 'ready',
     data: {
@@ -151,6 +179,7 @@ export function useRecordSection(input: {
       // Each family's own read: a failure or a 404 leaves it out, never the section.
       service: serviceQuery.data ?? null,
       documents: documentsQuery.data ?? null,
+      votes,
       personName,
       fundingHref,
       topicListHref,

@@ -2,11 +2,12 @@ import { SAFE_URL_MAX } from '@citizenrun/shared';
 import type { ErrorCode, PersonDetail, TFunction } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
 import type { PersonOwner } from '@/features/profile/view-models/person.types';
 import { Button } from '@/ui/components/button';
+import { FormScroll } from '@/ui/components/form-scroll';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
@@ -163,7 +164,7 @@ export function LinksSheet({ owner, person, state, t }: LinksSheetProps): JSX.El
       }
       testID={PERSON_TEST_IDS.linksSheet}
     >
-      <ScrollView
+      <FormScroll
         style={SCROLLS}
         keyboardShouldPersistTaps="handled"
         onFocus={passFocusOn}
@@ -184,7 +185,7 @@ export function LinksSheet({ owner, person, state, t }: LinksSheetProps): JSX.El
             />
           )}
         </View>
-      </ScrollView>
+      </FormScroll>
     </Sheet>
   );
 }

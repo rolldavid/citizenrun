@@ -28,6 +28,7 @@ import type { InventoryResolveContext, ResolvedResultContest } from './contest.t
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
 import { fetchPage, withZip } from './read.ts';
+import { expandJointGovernorTallies } from './ticket-split.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
 import {
   carriesCertifiedLabel,
@@ -220,7 +221,12 @@ function historyRows(input: {
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
   for (const { stored, tallies } of input.exports) {
-    for (const tally of tallies) {
+    const expanded = expandJointGovernorTallies(tallies);
+    if (expanded.refused > 0) {
+      counts.contests += expanded.refused;
+      counts.unmapped += expanded.refused;
+    }
+    for (const tally of expanded.tallies) {
       counts.contests += 1;
       const contest = resolveResultContest(
         state,
@@ -287,7 +293,8 @@ function historyRows(input: {
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
-      else counts.tooMany += 1;
+      else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
+      else counts.unmapped += 1;
       continue;
     }
     counts.mapped += 1;

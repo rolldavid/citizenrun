@@ -5,7 +5,7 @@
 // trustees are elected on a uniform date its board chooses (Local Gov't Code § 326.043(b)), which no
 // statute fixes, so that schedule gives no contest. Their candidates apply
 // under Election Code ch. 144, the base's `tx_local` track set, so this part declares no track set.
-import { addDays, nthWeekdayOfMonth, roll, SATURDAY } from '../../dates.ts';
+import { addDays, novemberElectionDay, nthWeekdayOfMonth, roll, SATURDAY } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -18,11 +18,15 @@ import type {
   OfficeRef,
   TrackKind,
 } from '../../types.ts';
+import { TX_NOVEMBER_SPECIAL_DISTRICTS } from './november-districts.ts';
+
+export { TX_NOVEMBER_SPECIAL_DISTRICTS };
 
 const STATE = 'TX';
 const CODES = 'https://tcss.legis.texas.gov/resources';
 const WA_49 = `${CODES}/WA/htm/WA.49.htm`;
 const WA_56 = `${CODES}/WA/htm/WA.56.htm`;
+const EL_41 = `${CODES}/EL/htm/EL.41.htm`;
 const EL_67 = `${CODES}/EL/htm/EL.67.htm`;
 
 /** The May uniform election of each even year (Water Code § 49.103(b)). */
@@ -53,6 +57,13 @@ const MAY_ODD = cite(
   'Subsequent directors of the district are elected every two years on the first Saturday in May in each odd-numbered year, for a term of two years beginning on May 15 following the election.',
   '1999-09-01',
 );
+/** § 41.001(a)(3): November uniform election date for districts that moved from May. */
+const NOVEMBER_UNIFORM = cite(
+  'Tex. Elec. Code § 41.001(a)(3)',
+  EL_41,
+  '(3) the first Tuesday after the first Monday in November.',
+  '2021-09-01',
+);
 /** § 67.003 as Acts 2017, 85th Leg., Ch. 992 (H.B. 929) left it: "eff. September 1, 2017". */
 const LOCAL_CANVASS = cite(
   'Tex. Elec. Code § 67.003(b)',
@@ -60,6 +71,19 @@ const LOCAL_CANVASS = cite(
   "(b) Except as provided by Subsection (c), each local canvassing authority shall convene to conduct the local canvass at the time set by the canvassing authority's presiding officer not later than the 11th day after election day",
   '2017-09-01',
 );
+const LOCAL_CANVASS_GENERAL_DAY = cite(
+  'Tex. Elec. Code § 67.003(c)',
+  EL_67,
+  '(c) In an election described by Section 65.051(a-1), the time for the local canvass may be set not later than the 14th day after election day.',
+  '2017-09-01',
+);
+
+/** True when `office` is a verified Texas special district electing in November of even years. */
+export function isTxNovemberSpecialDistrict(office: OfficeRef): boolean {
+  return (
+    office.jurisdictionKey != null && TX_NOVEMBER_SPECIAL_DISTRICTS.has(office.jurisdictionKey)
+  );
+}
 
 /** The first Saturday in May (Election Code § 41.001(a)(1) and (2)). */
 export function mayElectionDay(year: number): IsoDate {
@@ -73,7 +97,12 @@ function general(date: IsoDate, dateCitation: Citation): ContestOut {
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
     case TX_DISTRICT_MAY_EVEN:
-      return year % 2 === 0 ? [general(mayElectionDay(year), MAY_EVEN)] : [];
+      if (year % 2 !== 0) {
+        return [];
+      }
+      return isTxNovemberSpecialDistrict(office)
+        ? [general(novemberElectionDay(year), NOVEMBER_UNIFORM)]
+        : [general(mayElectionDay(year), MAY_EVEN)];
     case TX_DISTRICT_MAY_ODD:
       return year % 2 === 1 ? [general(mayElectionDay(year), MAY_ODD)] : [];
     case TX_DISTRICT_BOARD_CHOICE:
@@ -113,9 +142,14 @@ function certificationDate(
     return null;
   }
   const year = yearOf(contest.date);
+  const evenNov = year % 2 === 0 && contest.date === novemberElectionDay(year);
   return {
-    value: roll(addDays(contest.date, 11), 'next_business_day', rollCalendar(year, holidays)),
-    citation: LOCAL_CANVASS,
+    value: roll(
+      addDays(contest.date, evenNov ? 14 : 11),
+      'next_business_day',
+      rollCalendar(year, holidays),
+    ),
+    citation: evenNov ? LOCAL_CANVASS_GENERAL_DAY : LOCAL_CANVASS,
   };
 }
 

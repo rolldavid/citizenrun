@@ -1,4 +1,9 @@
-import type { MeasureDetail, RecordVoteRow, RecordVoteRowPage } from '@citizenrun/shared';
+import type {
+  MeasureDetail,
+  PersonVoteRow,
+  RecordVoteRow,
+  RecordVoteRowPage,
+} from '@citizenrun/shared';
 import { getGetMeasureQueryKey, getGetPersonRecordQueryKey } from '@citizenrun/shared/api';
 import type { ReportTarget } from '@citizenrun/shared/api';
 import { parseLocalMemberVoteKey, parseMemberVoteKey } from '@citizenrun/shared/record';
@@ -116,10 +121,11 @@ export function holdRecordVotes(
     }
 
     // E-REC-02 puts the person and issue in the path. The office and group are optional.
+    // E-REC-16 puts the person alone, and its rows name their topic.
     if (kind !== 'infinite' || typeof path !== 'string') continue;
-    const owner = /^\/v1\/people\/([^/]+)\/record\/[^/]+\/votes$/u.exec(path)?.[1];
+    const owner = /^\/v1\/people\/([^/]+)\/record\/(?:[^/]+\/)?votes$/u.exec(path)?.[1];
     if (!owner || (owner !== personId && measures.size === 0)) continue;
-    const redact = (row: RecordVoteRow): RecordVoteRow => {
+    const redact = (row: RecordVoteRow | PersonVoteRow): RecordVoteRow | PersonVoteRow => {
       const memberHeld =
         owner === personId &&
         row.reportTargets.some(
@@ -140,6 +146,7 @@ export function holdRecordVotes(
       }
       return {
         ...row,
+        ...('topic' in row ? { topic: null } : {}),
         underReview: true,
         option: memberHeld ? null : row.option,
         label: null,

@@ -10,11 +10,12 @@ import { useGuardedClose } from './use-guarded-close';
 import { usePostT } from './use-post-t';
 
 /**
- * What asking to close does in a dialog, one thing at a time: it ends typing, then clears the
- * selection, then goes back, which asks before work is lost.
+ * What Escape and the system's Back do, one thing at a time: end typing, then clear the selection,
+ * then go back, which asks before work is lost. Where there is none, they leave.
  */
-export function stepOut({ studio, onBack }: PostStudioViewModel): void {
-  if (studio.typingBoxId !== null) studio.onEndTyping();
+export function stepOut({ studio, losesNothing, onBack, onLeave }: PostStudioViewModel): void {
+  if (losesNothing) onLeave();
+  else if (studio.typingBoxId !== null) studio.onEndTyping();
   else if (studio.boxId !== null) studio.onSelectBox(null);
   else onBack();
 }
@@ -33,6 +34,7 @@ function DialogFrame({ vm, behind = false, takesOver = false, children }: FrameP
   const onClose = useGuardedClose(vm.confirmDiscard, () => {
     stepOut(vm);
   });
+  const onPressOutside = useGuardedClose(vm.confirmDiscard, vm.onLeave);
   return (
     <Dialog
       open={!behind}
@@ -40,6 +42,7 @@ function DialogFrame({ vm, behind = false, takesOver = false, children }: FrameP
       size="media"
       title={t('post:create.title')}
       onClose={onClose}
+      onPressOutside={onPressOutside}
       testID="post.create-dialog"
     >
       {children}

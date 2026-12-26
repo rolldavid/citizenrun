@@ -45,6 +45,8 @@ export type RecordSection = {
   fixedBodies: RecordBodyRow[];
   /** The person's member rows, by body id. */
   members: ReadonlyMap<string, BodyMemberRow>;
+  /** The person's coverage in each body of `bodies`, by body id. */
+  memberCoverage: ReadonlyMap<string, MemberCoverage>;
   /** Current seats of a type with a fixed state that no body covers. */
   fixedOffices: PersonRecordScope['fixedOffices'];
   /**
@@ -66,10 +68,10 @@ type PersonDbRow = {
   tools_state: string | null;
 };
 
+export type MemberCoverage = 'covered' | 'no_votes_yet' | 'incomplete';
+
 /** A member's coverage in one body: no row or no roll call in service, an incomplete row, or covered. */
-export function memberCoverageOf(
-  row: BodyMemberRow | undefined,
-): 'covered' | 'no_votes_yet' | 'incomplete' {
+export function memberCoverageOf(row: BodyMemberRow | undefined): MemberCoverage {
   if (row === undefined || row.rollCallsInService === 0) {
     return 'no_votes_yet';
   }
@@ -207,15 +209,13 @@ export async function recordSectionsOf(
   if (ids.length === 0) {
     return sections;
   }
-  const votesBodyIds = new Set<string>();
-  for (const scope of current.values()) {
-    if (scope.via === 'seat') {
-      scope.bodyIds
-        .filter((id) => shownVotesBody(ctx, bodyById.get(id)))
-        .forEach((id) => votesBodyIds.add(id));
-    }
-  }
-  const memberRows = await bodyMembers(tx, ids, [...votesBodyIds]);
+  const seatPairs = ids.flatMap((personId) => {
+    const shown = current.get(personId);
+    return (shown?.via === 'seat' ? shown.bodyIds : [])
+      .filter((bodyId) => shownVotesBody(ctx, bodyById.get(bodyId)))
+      .map((bodyId) => ({ personId, bodyId }));
+  });
+  const { members: memberRows, withVotes } = await bodyMembers(tx, seatPairs);
   const people = await peopleFacts(tx, ids);
   for (const personId of ids) {
     const person = people.get(personId);
@@ -238,12 +238,24 @@ export async function recordSectionsOf(
     const members = new Map(
       memberRows.filter((row) => row.personId === personId).map((row) => [row.bodyId, row]),
     );
+    const memberCoverage = new Map(
+      shownBodies.map((body): [string, MemberCoverage] => {
+        // "No votes yet" is never said of a person whose votes the section lists: a stored vote outside
+        // the days or the roll calls the member row counts makes the data incomplete, not empty.
+        return [
+          body.id,
+          withVotes.has(`${personId}|${body.id}`)
+            ? 'incomplete'
+            : memberCoverageOf(members.get(body.id)),
+        ];
+      }),
+    );
     const currentBodies = [
       ...fixedBodies.map((body) => ({ coverage: body.coverage, memberCoverage: null })),
       ...fixedOffices.map((office) => ({ coverage: office.coverage, memberCoverage: null })),
       ...shownBodies.map((body) => ({
         coverage: body.coverage,
-        memberCoverage: memberCoverageOf(members.get(body.id)),
+        memberCoverage: memberCoverage.get(body.id) ?? null,
       })),
     ];
     // The first that applies: a votes body's member coverage, then a fixed body (by sort) or a
@@ -271,6 +283,7 @@ export async function recordSectionsOf(
       bodies: shownBodies,
       fixedBodies,
       members,
+      memberCoverage,
       fixedOffices,
       priorBodies,
       // A fixed office type has no body and so no link.

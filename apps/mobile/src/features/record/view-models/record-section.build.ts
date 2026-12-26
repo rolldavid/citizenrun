@@ -1,9 +1,10 @@
-import type { RecordTopic, Rubric } from '@citizenrun/shared';
+import type { PersonVoteRow, RecordTopic, Rubric } from '@citizenrun/shared';
 
 import type { Href } from '@/lib/view-models/common.types';
 
-import { REPLY_MAX_CHARS, REPLY_MAX_LINE_BREAKS } from './constants';
+import { RECENT_VOTES, REPLY_MAX_CHARS, REPLY_MAX_LINE_BREAKS } from './constants';
 import type { RecordLensValue } from './record-section.types';
+import type { RecentVotes } from './record-votes.types';
 
 /** The text as E-REC-09 stores it: CR LF and lone CR become LF, then trimmed. */
 export function normaliseReplyText(text: string): string {
@@ -66,4 +67,16 @@ export function lensTopics(
   }
   const mine = new Set(viewerIssueIds);
   return topics.filter((topic) => mine.has(topic.issueId));
+}
+
+/** The page of all of a person's votes. */
+export function allVotesHref(slug: string): Href {
+  return `/c/${slug}/record/votes`;
+}
+
+/** The newest few votes of the list's first page; null where the list holds none. */
+export function recentVotes(rows: readonly PersonVoteRow[], slug: string): RecentVotes {
+  return rows.length === 0
+    ? null
+    : { status: 'ready', rows: rows.slice(0, RECENT_VOTES), href: allVotesHref(slug) };
 }

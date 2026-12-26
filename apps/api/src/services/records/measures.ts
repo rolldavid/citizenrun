@@ -1,7 +1,8 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { recordBodies } from '@citizenrun/db/records';
+import { recordBodies, tallyBasisSql } from '@citizenrun/db/records';
 import type { RecordBodyRow } from '@citizenrun/db/records';
 import type { MeasureDetail, OverrideValue, RenderedLine } from '@citizenrun/shared';
+import type { VoteBasis } from '@citizenrun/shared/kinds';
 import { bodyStageShown, rowEffect, rowPlainWords } from '@citizenrun/shared/record';
 import type {
   Contest,
@@ -74,6 +75,7 @@ type RollCallDbRow = {
   kind: RollCallKind;
   yes_relation: YesRelation;
   contest: Contest;
+  tally_basis: VoteBasis;
   yes_count: number;
   no_count: number;
   present_count: number | null;
@@ -116,8 +118,8 @@ async function readRollCalls(tx: Db | Tx, measureId: string): Promise<RollCallDb
   // index: roll_calls_measure, measure_versions primary key
   return tx.execute<RollCallDbRow>(
     sql`select rc.id, rc.source_key, rc.body_id, rc.vote_date::text as vote_date, rc.motion_text,
-               rc.kind, rc.yes_relation, rc.contest, rc.yes_count, rc.no_count, rc.present_count,
-               rc.not_voting_count, rc.party_tallies, rc.result, rc.not_counted_reason,
+               rc.kind, rc.yes_relation, rc.contest, ${tallyBasisSql('rc')} as tally_basis, rc.yes_count,
+               rc.no_count, rc.present_count, rc.not_voting_count, rc.party_tallies, rc.result, rc.not_counted_reason,
                rc.source_url, rc.read_from, rc.source_quote, v.version_code
         from roll_calls rc
         left join measure_versions v on v.id = rc.measure_version_id
@@ -435,13 +437,15 @@ export async function buildMeasureDetail(
       kind: rollCall.kind,
       plainWords: rowPlainWords(rollCall.kind, rollCall.yes_relation),
       contest: rollCall.contest,
+      tallyBasis: rollCall.tally_basis,
       tallies: {
         yes: rollCall.yes_count,
         no: rollCall.no_count,
         present: rollCall.present_count,
         notVoting: rollCall.not_voting_count,
       },
-      partyTallies: partyTalliesOut(rollCall.party_tallies),
+      partyTallies:
+        rollCall.tally_basis === 'named' ? partyTalliesOut(rollCall.party_tallies) : null,
       result: rollCall.result,
       versionCode: rollCall.version_code,
       counted: onDirected ? rollCall.not_counted_reason === null && counted.has(rollCall.id) : null,

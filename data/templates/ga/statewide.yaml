@@ -41,6 +41,17 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
       quote: 'Persons holding the office of Governor may succeed themselves for one four-year term of office.'
       citation: 'Ga. Const. art. V, § I, ¶ I'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: 'The ceremony of inauguration shall take place during the first week of the first session of the General Assembly after the election and on such day of that week as the General Assembly, by joint resolution, shall appoint.'
+      citation: 'O.C.G.A. § 45-12-2; Ga. Const. art. III, § IV, ¶ I(a)'
     schedule: 'ga_gubernatorial'
     track_set: 'ga_partisan'
     partisan:
@@ -87,7 +98,7 @@ statewide:
         citation: 'Ga. Const. art. II, § II, ¶ V'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://gov.georgia.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null

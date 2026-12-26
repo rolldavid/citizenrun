@@ -164,6 +164,7 @@ const OWN_SCREENS: ReadonlySet<string> = new Set([
   'c-slug-record-issue',
   'measures-slug',
   'c-slug-record-actions',
+  'c-slug-record-votes',
 ]);
 
 /** The ids of the records screens: what no other screen draws. */

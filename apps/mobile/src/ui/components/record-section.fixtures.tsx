@@ -11,7 +11,7 @@ const press = (): void => undefined;
 // Every person, body, program and committee here is invented.
 const REPORT = { label: 'Report a problem', onPress: press };
 const FOOTER_LINES = [
-  'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+  'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
   'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
 ];
 const FOOTER_LINKS = [

@@ -21,6 +21,7 @@ import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { DialogFrame, usePresence } from './dialog';
 import { useDialogFocus, useRouteDialogFocus } from './dialog-focus';
+import { keepFocusHere } from './form-scroll';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -208,6 +209,7 @@ function CompactSheet({
             accessibilityViewIsModal={true}
             testID={testID}
             onFocus={(event) => {
+              keepFocusHere(event);
               if (event.target === event.currentTarget) setHoldsFocus(true);
             }}
             onBlur={(event) => {

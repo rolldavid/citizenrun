@@ -41,7 +41,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
       quote: 'The cheif [sic] executive power of the State, shall be vested in a Governor, who shall hold his office for the term of four years; and no person shall be eligible to such office more than Eight, in any period of twelve years.'
       citation: 'Or. Const. art. V, § 1'
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The term of each Senator and Representative shall commence on the second Monday in January following his election, and shall continue for the full period of four years or two years, as the case may be, unless a different commencing day for such terms shall have been appointed by law.'
+      citation: 'Or. Const. art. IV, § 4(1); art. V, § 4; ORS 176.010'
     schedule: 'or_governor'
     track_set: 'or_partisan'
     partisan:
@@ -123,7 +133,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://www.oregon.gov/gov/'
   - key: 'secretary-of-state'
     office_type: 'secretary-of-state'
     applies_to: null
