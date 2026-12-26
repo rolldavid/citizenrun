@@ -139,13 +139,7 @@ export const FUNDING_NEVER_USED: readonly NeverUsedRule[] = [
     'causal',
     ['after receiving', 'then voted', 'in exchange for', 'because', 'despite taking'],
     {
-      except: [
-        'money.basis_name',
-        'money.basis_own_statement',
-        'money.basis_connected_org',
-        // Why the app leaves an amount out, not why anyone gave or voted.
-        'money.earmarked_withheld',
-      ],
+      except: ['money.basis_name', 'money.basis_own_statement', 'money.basis_connected_org'],
     },
   ),
   rule('forecast', ['likely', 'lean', 'leans', 'expected to']),
