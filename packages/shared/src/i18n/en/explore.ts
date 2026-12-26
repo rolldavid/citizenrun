@@ -76,7 +76,7 @@ export const explore = {
     deadline: 'Filing closes within',
     openSeat: 'Open seat',
     openSeatNote:
-      'The seat is vacant, or its holder has reached the term limit or is not running. Other seats may be open too: these are the ones known.',
+      'The seat is vacant, its holder has reached the term limit by our count, or its holder is not on the list of candidates. Other seats may be open too: these are the ones known.',
     level: 'Level',
     levelOnMap: 'Level: {{level}}. The buttons on the map change it.',
     show: 'Show',

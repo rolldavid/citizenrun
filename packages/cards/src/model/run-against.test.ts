@@ -344,8 +344,12 @@ describe('altText', () => {
     const openSentence = (openSeat: OfficeSummary['openSeat']): string | undefined =>
       altTextSentences(dataOf(officeWith({ openSeat })), t, FIXTURE_CTX)[1];
     expect(openSentence('vacant')).toBe('Open seat: it is vacant.');
-    expect(openSentence('term_limited')).toBe('Open seat: the holder has reached the term limit.');
-    expect(openSentence('not_running')).toBe('Open seat: the holder is not running.');
+    expect(openSentence('term_limited')).toBe(
+      'Open seat: by our count, the holder has reached the term limit.',
+    );
+    expect(openSentence('not_running')).toBe(
+      'Open seat: the holder is not on the list of candidates.',
+    );
     expect(
       altTextSentences(
         dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-15') })),

@@ -277,8 +277,10 @@ describe('presentExploreCell', () => {
       colors,
       'deadline',
     );
-    expect(cell.row.lines[2]).toBe('Open: term limit reached');
-    expect(cell.altText).toContain('Open seat: the holder has reached the term limit.');
+    expect(cell.row.lines[2]).toBe('Open, by our term count');
+    expect(cell.altText).toContain(
+      'Open seat: by our count, the holder has reached the term limit.',
+    );
   });
 
   it('keeps the cell of an office it has seen', () => {

@@ -102,8 +102,9 @@ export const cards = {
     hourlyPayUnknown: 'Hourly pay not known yet',
     scoreUnknown: 'Not scored yet',
     openVacant: 'Open: seat is vacant',
-    openTermLimited: 'Open: term limit reached',
-    openNotRunning: 'Open: holder not running',
+    // The same two counts of ours as under `holder`, in the width of a picture's pill.
+    openTermLimited: 'Open, by our term count',
+    openNotRunning: 'Open: holder not listed',
     candidate: 'Candidate',
     candidateLine: '{{office}} · {{place}}',
     daysDate_one: '{{count}} day · {{date}}',
@@ -309,8 +310,8 @@ export const cards = {
   alt: {
     title: '{{office}}, {{place}}.',
     openSeatVacant: 'Open seat: it is vacant.',
-    openSeatTermLimited: 'Open seat: the holder has reached the term limit.',
-    openSeatNotRunning: 'Open seat: the holder is not running.',
+    openSeatTermLimited: 'Open seat: by our count, the holder has reached the term limit.',
+    openSeatNotRunning: 'Open seat: the holder is not on the list of candidates.',
     holderSince: 'Held by {{name}} since {{year}}.',
     holder: 'Held by {{name}}.',
     holderTermEnded: "{{name}}'s term ended, successor not confirmed.",
