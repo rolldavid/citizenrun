@@ -735,6 +735,7 @@ describe('sourceHostRules', () => {
       'electionarchive.vermont.gov',
       'electionhistory.ct.gov',
       'electionresults.dcboe.org',
+      'electionresults.iowa.gov',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
       'electionresults.sd.gov',

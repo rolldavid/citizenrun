@@ -1098,6 +1098,36 @@ describe('a results source that serves several states', () => {
         'https://electionresults.iowa.gov/IA/124196/366738/json/en/summary.json',
       ),
     ).toBeNull();
+    expect(
+      clarityCountyFromUrl(
+        "https://electionresults.iowa.gov/IA/O'Brien/127148/386554/json/en/summary.json",
+      ),
+    ).toBe("O'Brien");
+    expect(
+      clarityCountyFromUrl(
+        'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/json/en/summary.json',
+      ),
+    ).toBe("O'Brien");
+    expect(isClaritySite("https://electionresults.iowa.gov/IA/O'Brien/127148/")).toBe(true);
+    expect(
+      clarityExportState(
+        "https://electionresults.iowa.gov/IA/O'Brien/127148/386554/json/en/summary.json",
+      ),
+    ).toBe('IA');
+    expect(
+      ClarityElectionsSchema.safeParse([
+        {
+          state: 'IA',
+          county_fips: '19141',
+          election_date: '2026-11-03',
+          kind: '2026 General Election',
+          site_url: "https://electionresults.iowa.gov/IA/O'Brien/127148/",
+          found_on:
+            'https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json',
+          found_on_read: '2026-12-26',
+        },
+      ]).success,
+    ).toBe(true);
 
     // End-to-end summary.json fallback for county sites preserves county jurisdiction (Arapahoe CO, Monmouth NJ).
     const arapahoeSite = 'https://results.enr.clarityelections.com/CO/Arapahoe/122424/';
