@@ -19,6 +19,334 @@ export const SOURCE_IDS = [SOURCE_ID] as const;
 
 export const NM_SEARCH_URL = 'https://electionstats.sos.nm.gov/search';
 const NM_DOWNLOAD_URL = 'https://nm.elstats.civera.com/api/download_search.csv';
+export const NM_OFFICIAL_CSV_BASE = 'https://electionresults.sos.nm.gov/resultsCSV.aspx';
+
+/**
+ * Verified official canvass election IDs on the Secretary of State's results site
+ * (`electionresults.sos.nm.gov`). When present for a date, the official CSV export is fetched
+ * ahead of the ElectionStats database so official canvass counts supersede earlier totals.
+ */
+export const NM_OFFICIAL_EIDS: Readonly<Record<string, number>> = Object.freeze({
+  '2025-11-04': 2897,
+});
+
+/** The official Secretary of State CSV export URL for a verified election ID. */
+export function nmOfficialCsvUrl(eid: number): string {
+  return `${NM_OFFICIAL_CSV_BASE}?text=All&type=STATE&map=CTY&eid=${String(eid)}`;
+}
+
+/** Required column names of the Secretary of State's official canvass CSV export. */
+const NM_OFFICIAL_REQUIRED_COLUMNS = [
+  'RaceID',
+  'RaceName',
+  'AreaNum',
+  'CandidateName',
+  'VoteFor',
+  'CandidateVotes',
+] as const;
+
+const OFFICIAL_QUESTION_CHOICE = /^(?:yes|no|for|against|approve|reject|retain|do not retain)$/iu;
+const OFFICIAL_SPLIT_COLUMN = /precinct$|^precinct|county|^ward|vote ?type|counting group|tally/iu;
+const OFFICIAL_NONPARTISAN_PARTY = /^(?:non|np|n\/a|nonpartisan)$/iu;
+const OFFICIAL_WRITE_IN_TAG = /\s*\(write[- ]?in\)\s*$/iu;
+const OFFICIAL_BARE_WRITE_IN = /^write[- ]?in$/iu;
+
+type HeldContestRule = {
+  readonly place: string;
+  readonly family: 'mayor' | 'council' | 'school';
+};
+
+/**
+ * November 4, 2025 local contests where the earlier ElectionStats database count named a different
+ * winner than the Secretary of State's official canvass export (eid 2897). Held whenever parsed
+ * from the database export so stale winners are never emitted.
+ */
+const NM_2025_DATABASE_HELD_CONTESTS: readonly HeldContestRule[] = [
+  { place: 'jal', family: 'mayor' },
+  { place: 'maxwell', family: 'mayor' },
+  { place: 'milan', family: 'council' },
+  { place: 'bosque farms', family: 'council' },
+  { place: 'wagon mound', family: 'council' },
+  { place: 'dexter', family: 'school' },
+  { place: 'mora', family: 'school' },
+  { place: 'texico', family: 'school' },
+];
+
+/**
+ * November 4, 2025 local contests held even in official export 2897 pending manual verification:
+ * Dexter school board ended in a near tie, and Mora school board prints a conflicting seat count.
+ */
+const NM_2025_OFFICIAL_HELD_CONTESTS: readonly HeldContestRule[] = [
+  { place: 'dexter', family: 'school' },
+  { place: 'mora', family: 'school' },
+];
+
+function classifyLocalContestFamily(officeText: string): HeldContestRule['family'] | null {
+  const normalized = officeText.toLowerCase();
+  if (/\bmayor\b/u.test(normalized)) return 'mayor';
+  if (/\b(?:school\s+board|board\s+of\s+education|school\s+district)\b/u.test(normalized)) {
+    return 'school';
+  }
+  if (
+    /\b(?:councilor|council\s*member|city\s+council|town\s+council|village\s+council|trustee|municipal\s+commissioner|city\s+commissioner)\b/u.test(
+      normalized,
+    )
+  ) {
+    return 'council';
+  }
+  return null;
+}
+
+function normalizeNmPlace(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s*-\s*(?:district\s+|position\s+|ward\s+|seat\s+)?\d+(?:-\d+)?$/u, '')
+    .replace(
+      /\b(?:city|town|village|municipality|municipal|independent|consolidated|public|school|schools|district|board|of|the)\b/gu,
+      ' ',
+    )
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function matchesHeldContest(
+  officeText: string,
+  placeText: string | null,
+  rules: readonly HeldContestRule[],
+): boolean {
+  const family = classifyLocalContestFamily(officeText);
+  if (family === null) return false;
+  const combinedPlace = placeText !== null && placeText.trim() !== '' ? placeText : officeText;
+  const normalizedPlace = normalizeNmPlace(combinedPlace);
+  const normalizedOffice = normalizeNmPlace(officeText);
+  return rules.some(
+    (rule) =>
+      rule.family === family &&
+      (normalizedPlace === rule.place ||
+        normalizedPlace.startsWith(`${rule.place} `) ||
+        normalizedOffice.includes(rule.place)),
+  );
+}
+
+function isNmOfficialCsvHeader(header: readonly string[]): boolean {
+  const cleaned = header.map((col, idx) => (idx === 0 ? col.replace(/^\uFEFF/u, '') : col).trim());
+  return NM_OFFICIAL_REQUIRED_COLUMNS.every((required) => cleaned.includes(required));
+}
+
+function firstCsvHeader(text: string): readonly string[] | null {
+  const lineEnd = text.search(/\r?\n/u);
+  const firstLine = lineEnd === -1 ? text : text.slice(0, lineEnd);
+  if (firstLine.trim() === '') return null;
+  try {
+    const parsed: string[][] = parseCsv(firstLine, {
+      delimiter: ',',
+      relax_column_count: true,
+      skip_empty_lines: true,
+      record_delimiter: ['\r\n', '\n'],
+    });
+    return parsed[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parses the Secretary of State's official canvass CSV export (`resultsCSV.aspx?eid=...`).
+ * Groups rows by `(RaceID, AreaNum)`, skips ballot questions, resolves repeated recount rows
+ * without double-counting (holding partial counts, ties at the seat cutoff, or winner flips),
+ * and holds November 2025 contests flagged for manual verification.
+ */
+export function parseNmOfficialCsv(text: string, date: string): readonly ContestTally[] {
+  let rows: string[][];
+  try {
+    rows = parseCsv(text.replace(/^\uFEFF/u, ''), {
+      delimiter: ',',
+      relax_quotes: true,
+      relax_column_count: true,
+      skip_empty_lines: true,
+      record_delimiter: ['\r\n', '\n'],
+    });
+  } catch {
+    throw new ResultsFormatError(SOURCE_ID, 'the official export is not a well-formed CSV file');
+  }
+  const [rawHeader, ...body] = rows;
+  if (rawHeader === undefined || !isNmOfficialCsvHeader(rawHeader)) {
+    throw new ResultsFormatError(
+      SOURCE_ID,
+      'the official export has a header the reader does not know',
+    );
+  }
+  const header = rawHeader.map((col) => col.trim());
+  const byContest = new Map<string, Row[]>();
+  for (const rawValues of body) {
+    const values =
+      rawValues.length === header.length + 1 && rawValues.at(-1) === ''
+        ? rawValues.slice(0, -1)
+        : rawValues;
+    if (values.length !== header.length) {
+      throw new ResultsFormatError(SOURCE_ID, 'the official export is not a well-formed CSV file');
+    }
+    const row: Row = Object.fromEntries(header.map((name, i) => [name, values[i] ?? '']));
+    const raceId = cell(row, 'RaceID');
+    const raceName = cell(row, 'RaceName');
+    const areaNum = cell(row, 'AreaNum');
+    if (raceId === '' || raceName === '') {
+      throw new ResultsFormatError(SOURCE_ID, 'an official export row names no contest');
+    }
+    const key = `${raceId}\u0000${areaNum}`;
+    const list = byContest.get(key) ?? [];
+    list.push(row);
+    byContest.set(key, list);
+  }
+
+  const tallies: ContestTally[] = [];
+  for (const contestRows of byContest.values()) {
+    const first = contestRows[0];
+    if (first === undefined) continue;
+    const raceName = cell(first, 'RaceName');
+    const areaNum = cell(first, 'AreaNum') || null;
+    const areaType = cell(first, 'AreaType');
+
+    const candidateNames = contestRows
+      .map((row) => cell(row, 'CandidateName'))
+      .filter((name) => name !== '');
+    if (
+      candidateNames.length === 0 ||
+      candidateNames.every((name) => OFFICIAL_QUESTION_CHOICE.test(name))
+    ) {
+      continue;
+    }
+
+    if (
+      date === '2025-11-04' &&
+      matchesHeldContest(raceName, areaNum, NM_2025_OFFICIAL_HELD_CONTESTS)
+    ) {
+      continue;
+    }
+
+    const groups = new Map<string, Row[]>();
+    for (const row of contestRows) {
+      const name = cell(row, 'CandidateName');
+      if (name === '') continue;
+      const list = groups.get(name) ?? [];
+      list.push(row);
+      groups.set(name, list);
+    }
+
+    const repeated = [...groups.entries()].filter(([, group]) => group.length > 1);
+    const hasSplittingColumn =
+      repeated.length > 0 &&
+      header.some(
+        (col) =>
+          OFFICIAL_SPLIT_COLUMN.test(col) &&
+          !/report/iu.test(col) &&
+          repeated.some(([, group]) => new Set(group.map((r) => cell(r, col))).size > 1),
+      );
+
+    const voteFor = countCell(SOURCE_ID, first['VoteFor']);
+    const seats = voteFor !== null && voteFor > 0 ? voteFor : 1;
+    const resolvedVotes = new Map<string, number>();
+
+    if (repeated.length === 0) {
+      for (const [name, group] of groups) {
+        const firstRow = group[0];
+        resolvedVotes.set(name, countCell(SOURCE_ID, firstRow?.['CandidateVotes']) ?? 0);
+      }
+    } else if (hasSplittingColumn) {
+      for (const [name, group] of groups) {
+        let total = 0;
+        for (const row of group) {
+          total += countCell(SOURCE_ID, row['CandidateVotes']) ?? 0;
+        }
+        resolvedVotes.set(name, total);
+      }
+    } else {
+      // Repeated rows with no splitting column represent a recount of the same ballots.
+      const firstCounts = new Map<string, number>();
+      const secondCounts = new Map<string, number>();
+      for (const [name, group] of groups) {
+        const firstVal = countCell(SOURCE_ID, group[0]?.['CandidateVotes']) ?? 0;
+        const secondVal =
+          group.length > 1 ? (countCell(SOURCE_ID, group[1]?.['CandidateVotes']) ?? 0) : firstVal;
+        firstCounts.set(name, firstVal);
+        secondCounts.set(name, secondVal);
+      }
+      let firstRepeatedSum = 0;
+      let secondRepeatedSum = 0;
+      for (const [name] of repeated) {
+        firstRepeatedSum += firstCounts.get(name) ?? 0;
+        secondRepeatedSum += secondCounts.get(name) ?? 0;
+      }
+      // Hold when the second count is a partial count of ballots.
+      if (Math.abs(firstRepeatedSum - secondRepeatedSum) > 0.03 * Math.max(firstRepeatedSum, 1)) {
+        continue;
+      }
+      const sortedSecond = [...secondCounts.values()].sort((a, b) => b - a);
+      // Hold when the recount ends in a tie at the last seat.
+      if (sortedSecond.length > seats && sortedSecond[seats - 1] === sortedSecond[seats]) {
+        continue;
+      }
+      const topNames = (counts: ReadonlyMap<string, number>): ReadonlySet<string> =>
+        new Set(
+          [...counts.entries()]
+            .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+            .slice(0, seats)
+            .map(([name]) => name),
+        );
+      const firstTop = topNames(firstCounts);
+      const secondTop = topNames(secondCounts);
+      // Hold when a recount changes the winning set pending manual review.
+      if (firstTop.size !== secondTop.size || [...secondTop].some((name) => !firstTop.has(name))) {
+        continue;
+      }
+      for (const [name, votes] of secondCounts) {
+        resolvedVotes.set(name, votes);
+      }
+    }
+
+    const counties = new Set(
+      contestRows.map((row) => cell(row, 'County')).filter((name) => name !== ''),
+    );
+    const [onlyCounty] = counties;
+    const jurisdiction =
+      counties.size === 1 && onlyCounty !== undefined
+        ? onlyCounty
+        : /^county$/iu.test(areaType)
+          ? areaNum
+          : null;
+    const district = /^state$/iu.test(areaType) ? null : areaNum;
+    const contest = new ContestAccumulator(raceName, {
+      districtText: district,
+      partyText: null,
+      electionLabel:
+        date.slice(5, 7) === '11' && Number(date.slice(0, 4)) % 2 === 1
+          ? 'Regular Local Election'
+          : null,
+    });
+
+    for (const [rawName, votes] of resolvedVotes) {
+      const sampleRow = groups.get(rawName)?.[0];
+      const rawParty = sampleRow ? cell(sampleRow, 'PartyCode') : '';
+      const partyText =
+        rawParty === '' || OFFICIAL_NONPARTISAN_PARTY.test(rawParty) ? null : rawParty;
+      const isTaggedWriteIn = OFFICIAL_WRITE_IN_TAG.test(rawName);
+      const cleanedName = rawName.replace(OFFICIAL_WRITE_IN_TAG, '').trim();
+      const isBareWriteIn = OFFICIAL_BARE_WRITE_IN.test(cleanedName);
+      contest.add({
+        choice: isBareWriteIn ? 'Write-in' : cleanedName,
+        namedWriteIn: isTaggedWriteIn && !isBareWriteIn ? cleanedName : null,
+        partyText,
+        votes,
+        place: null,
+        magnitude: voteFor,
+      });
+    }
+    tallies.push(contest.tally(SOURCE_ID, jurisdiction));
+  }
+  return sortTallies(tallies);
+}
 /** The oldest election the source lists for the history read (D-1016). */
 export const NM_HISTORY_FROM = '2018-01-01';
 
@@ -165,6 +493,10 @@ function rowsToSum(rows: readonly Row[]): readonly Row[] {
  * contests with a suppressed count among their summed rows are left out.
  */
 export function parseNmText(text: string, date: string): readonly ContestTally[] {
+  const initialHeader = firstCsvHeader(text);
+  if (initialHeader !== null && isNmOfficialCsvHeader(initialHeader)) {
+    return parseNmOfficialCsv(text, date);
+  }
   let rows: string[][];
   try {
     rows = parseCsv(text, {
@@ -216,14 +548,19 @@ export function parseNmText(text: string, date: string): readonly ContestTally[]
     const district =
       cell(first, 'district_type') === 'State' ? null : cell(first, 'district_name') || null;
     const modifier = cell(first, 'office_modifier');
-    const contest = new ContestAccumulator(
-      modifier === '' ? cell(first, 'office_name') : `${cell(first, 'office_name')} ${modifier}`,
-      {
-        districtText: district,
-        partyText: cell(first, 'primary_party') || null,
-        electionLabel: cell(first, 'election_type') || null,
-      },
-    );
+    const officeTitle =
+      modifier === '' ? cell(first, 'office_name') : `${cell(first, 'office_name')} ${modifier}`;
+    if (
+      date === '2025-11-04' &&
+      matchesHeldContest(officeTitle, district, NM_2025_DATABASE_HELD_CONTESTS)
+    ) {
+      continue;
+    }
+    const contest = new ContestAccumulator(officeTitle, {
+      districtText: district,
+      partyText: cell(first, 'primary_party') || null,
+      electionLabel: cell(first, 'election_type') || null,
+    });
     for (const row of summed) {
       contest.add({
         choice: cell(row, 'candidate_name'),
@@ -264,6 +601,22 @@ export const nmResults: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
+    const officialEid = NM_OFFICIAL_EIDS[date];
+    if (officialEid !== undefined) {
+      const officialStored = await downloadExport(ctx, nmResults, {
+        date,
+        url: nmOfficialCsvUrl(officialEid),
+        fileName: `official-results-${String(officialEid)}.csv`,
+        previous,
+      });
+      if (officialStored !== null) {
+        const raw = await ctx.bucket.getBytes(officialStored.objectKey);
+        const header = raw === null ? null : firstCsvHeader(decodeText(raw));
+        if (header !== null && isNmOfficialCsvHeader(header)) {
+          return officialStored;
+        }
+      }
+    }
     const events = await runEvents(ctx);
     if (events === null) {
       throw new ResultsFetchError(SOURCE_ID, 'search_page_not_found');

@@ -28,11 +28,12 @@ import type {
   CategorySplit,
 } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
-import { readStageMeta, runStage } from '../../lib/runner.ts';
+import { readStageMeta, runStage, stageFileObjectName } from '../../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../../lib/runner.ts';
 import { FUNDING_STAGE, MissingInput, requiredFile, requiredMeta } from '../build-inputs.ts';
 import type { BDonorEntity, BMoneyPersonCycle, BMoneyReceipt } from '../types.ts';
@@ -45,17 +46,20 @@ import {
 } from './committees.ts';
 import { federalCells } from './federal.ts';
 import type { FederalCells } from './federal.ts';
+import type { GiftFigures } from './gift-figures.ts';
 import { readCategoryCursor } from './partials.ts';
 import type { CategoryCursor } from './partials.ts';
 import { readCategoryQueue } from './queue.ts';
 import {
   AgreementQueueSchema,
   CATEGORY_REPORT_FILES,
+  GiftFiguresFileSchema,
   ModelReportSchema,
   SplitReportSchema,
   UnknownReportSchema,
   agreementConflict,
   modelReport,
+  readBulkGiftFigures,
   readBulkReport,
   splitEntry,
   unknownReport,
@@ -73,6 +77,7 @@ export const CATEGORY_OUTPUT = {
   categories: 'donor_categories',
   breakdowns: 'money_category_breakdowns',
   split: 'category_split.json',
+  giftFigures: 'gift_figures.json',
 } as const;
 
 /** The checks whose failure keeps the last good output (08 PIPE-runner). */
@@ -691,6 +696,54 @@ export async function loadFundingInputs(ctx: RunContext): Promise<FundingInputs>
   return { cycles: [...scope.cycles].sort((a, b) => a - b), personCycles, receipts, entities };
 }
 
+async function readPreviousGiftFigures(ctx: RunContext): Promise<Record<string, GiftFigures>> {
+  const meta = await readStageMeta(ctx.bucket, CATEGORIES_STAGE, SCOPE_CODE);
+  if (meta?.files.some((file) => file.name === CATEGORY_OUTPUT.giftFigures) !== true) {
+    return {};
+  }
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.stageOut(
+      CATEGORIES_STAGE,
+      SCOPE_CODE,
+      stageFileObjectName(CATEGORY_OUTPUT.giftFigures),
+    ),
+  );
+  if (bytes === null) {
+    return {};
+  }
+  try {
+    return GiftFiguresFileSchema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')));
+  } catch {
+    return {};
+  }
+}
+
+async function assembleGiftFigures(
+  ctx: RunContext,
+  cycles: readonly number[],
+): Promise<Record<string, GiftFigures>> {
+  const previous = await readPreviousGiftFigures(ctx);
+  const merged = new Map<string, GiftFigures>();
+  for (const cycle of cycles) {
+    const bulk = await readBulkGiftFigures(ctx.bucket, cycle);
+    if (bulk !== null) {
+      for (const [key, value] of Object.entries(bulk.figures)) {
+        if (value.gift_donor_count !== null) {
+          merged.set(key, value);
+        }
+      }
+      continue;
+    }
+    const suffix = `|${FEDERAL}|${String(cycle)}`;
+    for (const [key, value] of Object.entries(previous)) {
+      if (key.endsWith(suffix) && value.gift_donor_count !== null) {
+        merged.set(key, value);
+      }
+    }
+  }
+  return Object.fromEntries([...merged.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
 async function writeJson<T>(
   out: Parameters<StageModule['run']>[2]['out'],
   name: string,
@@ -753,10 +806,12 @@ async function build(
     const report = await readBulkReport(ctx.bucket, cycle);
     if (report !== null) bulkReports.push(report);
   }
+  const giftFigures = await assembleGiftFigures(ctx, funding.cycles);
   const written = [
     await out.writeRows(CATEGORY_OUTPUT.categories, categories.rows),
     await out.writeRows(CATEGORY_OUTPUT.breakdowns, output.breakdowns),
     await writeJson(out, CATEGORY_OUTPUT.split, output.split, CategorySplitSchema),
+    await writeJson(out, CATEGORY_OUTPUT.giftFigures, giftFigures, GiftFiguresFileSchema),
     await writeJson(
       out,
       CATEGORY_REPORT_FILES.split,

@@ -8,6 +8,8 @@ import { z } from 'zod';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { CACHE_NONE, CACHE_UNGROUNDED } from './cache.ts';
 import type { CategoryCacheEntry } from './cache.ts';
+import { GiftFiguresSchema } from './gift-figures.ts';
+import type { GiftFigures } from './gift-figures.ts';
 import type { CategoryQueueEntry } from './queue.ts';
 
 /** The report files of the build's stage output. */
@@ -256,6 +258,45 @@ export async function readBulkReport(
   cycle: number,
 ): Promise<BulkReport | null> {
   return bucket.getJson(categoryBulkReportKey(cycle), BulkReportSchema);
+}
+
+// --- The bulk pass's federal gift figures, kept between commands ---
+
+const BULK_GIFT_FIGURES_PREFIX = 'pipeline-state/funding/categories/gift-figures-';
+
+/** `gift_figures.json`: per-person-cycle federal gift figures keyed by `money_person_cycles.source_key`. */
+export const GiftFiguresFileSchema: z.ZodType<Record<string, GiftFigures>> = z.record(
+  z.string(),
+  GiftFiguresSchema,
+);
+
+/** `pipeline-state/funding/categories/gift-figures-<cycle>.json`: the last bulk pass's federal gift figures. */
+export function categoryBulkGiftFiguresKey(cycle: number): string {
+  Cycle.parse(cycle);
+  return `${BULK_GIFT_FIGURES_PREFIX}${String(cycle)}.json`;
+}
+
+export const BulkGiftFiguresSchema = z.strictObject({
+  version: z.literal(1),
+  cycle: Cycle,
+  edition: IsoDateSchema,
+  streamed_at: IsoInstantSchema,
+  figures: GiftFiguresFileSchema,
+});
+export type BulkGiftFigures = z.infer<typeof BulkGiftFiguresSchema>;
+
+export async function writeBulkGiftFigures(
+  bucket: DataBucket,
+  report: BulkGiftFigures,
+): Promise<void> {
+  await bucket.putJson(categoryBulkGiftFiguresKey(report.cycle), report, BulkGiftFiguresSchema);
+}
+
+export async function readBulkGiftFigures(
+  bucket: DataBucket,
+  cycle: number,
+): Promise<BulkGiftFigures | null> {
+  return bucket.getJson(categoryBulkGiftFiguresKey(cycle), BulkGiftFiguresSchema);
 }
 
 // --- unknown.json ---

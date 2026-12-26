@@ -29,6 +29,7 @@ import { bulkFileName, moneyBulkExitCode, runMoneyBulk } from './bulk.ts';
 import {
   conduitFiles,
   excludedFromConduits,
+  makeMoneyConduitsStage,
   moneyConduitsStage,
   platformCommittees,
   readList,
@@ -99,9 +100,13 @@ export async function moneyLinksCommand(ctx: RunContext): Promise<number> {
   return run.exitCode;
 }
 
-/** `money-conduits` (PIPE-money-conduits). */
-export async function moneyConduitsCommand(ctx: RunContext): Promise<number> {
-  const run = await runStage(moneyConduitsStage, ctx, [SCOPE], { dryRun: ctx.bucket.dryRun });
+/** `money-conduits [--force]` (PIPE-money-conduits). */
+export async function moneyConduitsCommand(
+  ctx: RunContext,
+  opts: { force?: boolean } = {},
+): Promise<number> {
+  const stage = opts.force === true ? makeMoneyConduitsStage({ force: true }) : moneyConduitsStage;
+  const run = await runStage(stage, ctx, [SCOPE], { dryRun: ctx.bucket.dryRun });
   return run.exitCode;
 }
 
