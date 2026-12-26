@@ -59,6 +59,7 @@ describe('the office fixtures', () => {
         'officeNameChecked',
         'officeNameAged',
         'officeNameResult',
+        'officeLastBallot',
         'officeCouncil',
         'officeCouncilDays',
         'officeCouncilFigures',
@@ -117,11 +118,15 @@ describe('the office fixtures', () => {
         'officePartyConflict',
         'officeFusion',
         'officeDerivedFacts',
+        'officeTermLimited',
         'officeDisputedPay',
         'officeRetention',
         'officeJudgePartisan',
         'officeTurnoutAdults',
+        'officeTurnoutConflict',
+        'officeFilingInWords',
         'officePresident',
+        'officePresidentStatesNotKnown',
         'officeVicePresident',
         'officePrecinctSeat',
         'officeStaleFacts',
@@ -500,6 +505,7 @@ describe('the office depth fixtures', () => {
       basis: 'registered',
       base: 111300,
       baseYear: 2024,
+      disputed: null,
     });
     expect(dataOf(officeFixtures.officePayUpTo).depth.pay.amount.value).toBeNull();
     expect(dataOf(officeFixtures.officePartyConflict).depth.holders[0]?.party.disputed).toBe(true);

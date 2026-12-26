@@ -345,6 +345,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'reference',
     note: 'The pages of the body, never of a person; no contact page is sent for a judge or a prosecutor.',
   }),
+  entry('office.voting-page', 'collected', ['OfficeDetail#voterInfoUrl'], {
+    owner: 'api/offices',
+    grain: 'office',
+    upstream: ['data:voting-pages'],
+    freshness: 'reference',
+    note: 'The page of the state on where to vote; none for the nation, where the body runs its own vote, or for a state whose page is not confirmed.',
+  }),
   entry('office.contact-points', 'collected', ['ContactPointView#**'], {
     owner: 'pipeline/s09-people',
     grain: 'office',
@@ -375,7 +382,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'jurisdiction.facts',
     'collected',
-    ['JurisdictionRef#name', 'JurisdictionRef#kind', 'JurisdictionRef#state'],
+    [
+      'JurisdictionRef#name',
+      'JurisdictionRef#kind',
+      'PersonDetail#seats[].jurisdictionKind',
+      'JurisdictionRef#state',
+    ],
     {
       owner: 'pipeline/s01-base',
       grain: 'jurisdiction',
@@ -452,21 +464,16 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     ...PAY,
     upstream: ['offices.pay_change_note', 'offices.benefits'],
   }),
-  entry(
-    'office.pay-derived',
-    'derived',
-    ['OfficeDetail#termPayCents', 'OfficeDetail#effectiveHourlyCents'],
-    {
-      ...PAY,
-      upstream: [
-        'offices.pay_annual_cents',
-        'offices.term_years',
-        'offices.hours_per_week',
-        'formula:pay',
-      ],
-      freshness: 'official_pages',
-    },
-  ),
+  entry('office.pay-derived', 'derived', onOffice('termPayCents', 'effectiveHourlyCents'), {
+    ...PAY,
+    upstream: [
+      'offices.pay_annual_cents',
+      'offices.term_years',
+      'offices.hours_per_week',
+      'formula:pay',
+    ],
+    freshness: 'official_pages',
+  }),
   entry(
     'office.time',
     'collected',
@@ -518,6 +525,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['formula:filing-status', 'filing_tracks.opens_on', 'filing_tracks.closes_on'],
     freshness: 'official_pages',
     missing: 'always_present',
+    dimensions: ['run'],
+  }),
+  entry('office.next-vote', 'derived', onOffice('nextVote.**'), {
+    owner: 'api/offices',
+    grain: 'election',
+    upstream: ['elections.election_date', 'elections.kind', 'elections.field_meta'],
+    freshness: 'official_pages',
+    missing: 'null_not_known',
     dimensions: ['run'],
   }),
   entry('office.next-election', 'derived', onOffice('nextElection.**'), {
@@ -1149,6 +1164,26 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       dimensions: ['holder'],
     },
   ),
+  entry(
+    'holder.leaving',
+    'derived',
+    ['OfficeDetail#officeholders[].leaving.reason', 'OfficeDetail#officeholders[].leaving.meta'],
+    {
+      owner: 'api/offices',
+      grain: 'tenure',
+      upstream: [
+        'officeholders.term_limited',
+        'officeholders.not_running',
+        'officeholders.field_meta',
+        'elections.election_date',
+        'filings:candidacies',
+      ],
+      applies: 'has_holder',
+      missing: 'null_not_known',
+      dimensions: ['holder'],
+      note: 'Null also once the next holder is chosen; it never says that a holder runs.',
+    },
+  ),
   entry('holder.not-known', 'derived', ['OfficeDetail#holdersNotKnown'], {
     owner: 'api/offices',
     grain: 'office',
@@ -1416,7 +1451,9 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'CandidacyView#electionParty',
       'CandidacyView#party',
       'CandidacyView#status',
-      'CandidacyView#statusHistory[].**',
+      'CandidacyView#statusHistory[].status',
+      'CandidacyView#statusHistory[].on',
+      'CandidacyView#statusHistory[].sourceUrl',
       'CandidacyView#filedOn',
       'CandidacyView#sourceUrl',
     ],
@@ -1428,6 +1465,20 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'A declaration, a committee registration and ballot status are three different events.',
     },
   ),
+  entry('candidacy.day-known', 'derived', ['CandidacyView#statusHistory[].dayKnown'], {
+    ...CANDIDACY,
+    upstream: ['filings:candidacies'],
+    freshness: 'registrations',
+    note: 'False where no list states the day of the status: the stored day is then the day the list was read.',
+  }),
+  entry('candidacy.result-on-file', 'derived', ['PersonCandidacyView#resultOnFile'], {
+    ...RESULT,
+    grain: 'candidacy',
+    upstream: ['results.election_date', 'results.kind', 'results.party'],
+    freshness: 'results',
+    missing: 'always_present',
+    note: 'Whether the results the office lists hold this contest; it says nothing of who won.',
+  }),
   entry('candidacy.links', 'collected', ['CampaignLinkView#**'], {
     ...CANDIDACY,
     upstream: ['filings:campaign_links'],
@@ -1437,6 +1488,30 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['support'],
     note: 'Donate and volunteer show only where candidate tools are on; the API never fetches them.',
   }),
+  entry(
+    'candidacy.last-ballot',
+    'derived',
+    [
+      'OfficeDetail#lastBallot.electionDate',
+      'OfficeDetail#lastBallot.electionDateMeta',
+      'OfficeDetail#lastBallot.peopleCount',
+      'OfficeDetail#lastBallot.people[].candidacyId',
+      'OfficeDetail#lastBallot.people[].party',
+      'OfficeDetail#lastBallot.people[].electionParty',
+      'OfficeDetail#lastBallot.people[].status',
+      'OfficeDetail#lastBallot.people[].sourceUrl',
+      'OfficeDetail#lastBallot.people[].checkedAt',
+    ],
+    {
+      owner: 'api/offices',
+      grain: 'candidacy',
+      upstream: ['filings:candidacies', 'elections.election_date', 'elections.field_meta'],
+      freshness: 'registrations',
+      missing: 'null_not_known',
+      dimensions: ['run'],
+      note: 'Who stood in the newest past vote, only while no result of it is on file; never who won.',
+    },
+  ),
   entry('candidacy.count', 'derived', ['OfficeDetail#candidatesCount'], {
     ...CANDIDACY,
     grain: 'office',
@@ -2186,6 +2261,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'StateLobbyingLine#kind',
       'StateLobbyingLine#roleText',
       'StateLobbyingLine#sourceUrl',
+      'StateLobbyingLine#state',
       'StateLobbyingLine#year',
     ],
     {
@@ -2271,6 +2347,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     grain: 'response',
     upstream: ['money:method'],
     note: 'The method page: thresholds, the loaded version and counts, no person.',
+  }),
+  entry('funding.method-places', 'derived', ['MoneyPlace#**'], {
+    ...MONEY,
+    grain: 'jurisdiction',
+    upstream: ['money:coverage', 'money:method'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Where campaign money is loaded: its periods, dates and count of people; a place without it has none of them and links to its official site.',
   }),
 
   // ---------------------------------------------------------------------------------------------
@@ -2609,6 +2693,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['formula:freshness-targets'],
     freshness: 'reference',
     missing: 'always_present',
+  }),
+  entry('proof.cadence', 'derived', ['FieldMeta#cadence'], {
+    owner: 'api/offices',
+    grain: 'response',
+    upstream: ['data:sources', 'formula:check-cadence'],
+    freshness: 'reference',
+    missing: 'absent_with_value',
+    note: 'Only for a source on the rhythm whose last check is inside it; a goal is never said as a fact.',
   }),
   entry('proof.derived', 'derived', ['FieldMeta#derived.**'], {
     owner: 'pipeline/s10-derive',

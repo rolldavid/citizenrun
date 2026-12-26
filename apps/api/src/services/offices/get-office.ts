@@ -49,16 +49,22 @@ import {
 import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
+import { loadLastBallot } from './last-ballot.ts';
+import { loadLeaving } from './leaving.ts';
+import type { HolderSays } from './leaving.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
+import { listedResultsSql } from './listed-results.ts';
 import {
   buildOfficeDetail,
   holderNameProof,
   officeholderFieldMeta,
+  officeholderLeavingMeta,
   seatsWithHolderNotKnown,
 } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
+import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -67,9 +73,8 @@ import { buildWinPathRecord } from './win-path-record.ts';
 // E-OFF-01: the office page. The summary keys come from L-office-summary; the page's own reads run
 // in parallel, each on a pooled connection of its own. Nothing is written.
 
-// PB-38: the most upcoming elections and results a page lists.
+// PB-38: the most upcoming elections a page lists.
 const UPCOMING_ELECTIONS_MAX = 10;
-const RESULTS_MAX = 10;
 // The candidates a page lists before the full list.
 const PAGE_CANDIDATES_MAX = 20;
 
@@ -277,13 +282,8 @@ async function readElections(
 }
 
 async function readResults(db: Db, officeId: string): Promise<ResultView[]> {
-  // index: results_contest_key (backward)
   const rows = await db.execute<{ id: string }>(
-    sql`select r.id
-        from results r
-        where r.office_id = ${officeId}::uuid
-        order by r.election_date desc, r.kind desc, r.party desc nulls first
-        limit ${RESULTS_MAX}`,
+    listedResultsSql(sql`${officeId}::uuid`),
     'objects',
   );
   const views = await loadResultViews(db, { ids: rows.map((row) => row.id) });
@@ -310,6 +310,9 @@ type HolderRow = {
   cashOnHandCents: number | null;
   cashAsOf: string | null;
   cashSourceUrl: string | null;
+  first: string | null;
+  last: string | null;
+  suffix: string | null;
   party: string | null;
   ownSites: string[];
   governmentSites: string[];
@@ -327,6 +330,8 @@ async function readOfficeholders(
 ): Promise<{
   officeholders: OfficeholderInput[];
   parties: Array<string | null>;
+  /** What the rows say of the next race, by person id; empty for nearly every office. */
+  says: Map<string, HolderSays>;
   termLongOver: number;
 }> {
   const today = officeTodaySql(sql`j.timezone`, input.now);
@@ -348,6 +353,9 @@ async function readOfficeholders(
                oh.cash_on_hand_cents::float8 as "cashOnHandCents",
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
+               p.first_name as first,
+               p.last_name as last,
+               p.suffix,
                p.party,
                ${ownSitesSql(sql`oh.person_id`)} as "ownSites",
                ${GOVERNMENT_SITES_SQL} as "governmentSites"
@@ -373,6 +381,7 @@ async function readOfficeholders(
     now: input.now,
     ctx: input.ctx,
   });
+  const says = new Map<string, HolderSays>();
   const officeholders = rows.flatMap((row) => {
     const person = persons.get(row.personId);
     if (person === undefined) {
@@ -384,7 +393,11 @@ async function readOfficeholders(
       ownSites: row.ownSites,
       governmentSites: row.governmentSites,
     });
-    for (const column of [...proof.invalid, ...name.invalid]) {
+    const leaving = officeholderLeavingMeta(row.fieldMeta, row, input.now);
+    if (leaving.termLimited !== null || leaving.notRunning !== null) {
+      says.set(row.personId, { ...leaving, first: row.first, last: row.last, suffix: row.suffix });
+    }
+    for (const column of [...proof.invalid, ...name.invalid, ...leaving.invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
     return [
@@ -409,6 +422,7 @@ async function readOfficeholders(
   return {
     officeholders,
     parties: rows.map((row) => row.party),
+    says,
     termLongOver: read.length - rows.length,
   };
 }
@@ -547,6 +561,10 @@ export async function loadOfficeDetail(
   const officeId = office.id;
   // The record context is resolved once for the request; both pointers read it.
   const recordCtx = resolveRecordContext(deps, now);
+  // The scope of the office's money is worked out once: the win path, the race and the pointers read it.
+  const moneyScopeRead = recordCtx.then((context) =>
+    officeMoneyScopeOf(db, context, { id: officeId, level: summary.level, state: summary.state }),
+  );
   const people = Promise.all([
     readOfficeholders(db, { officeId, viewerId, now, ctx }),
     readCandidates(db, { officeId, today, viewerId, now, ctx }),
@@ -554,27 +572,31 @@ export async function loadOfficeDetail(
   const viewerIssuesRead = readViewerIssues(db, viewerId);
   const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
-  const winParts = Promise.all([people, viewerIssuesRead]).then(([[holderList], issues]) => {
-    const holders = winHoldersUpNext(holderList.officeholders, summary);
-    return Promise.all([
-      buildWinPathMoney(deps, {
-        officeId,
-        state: summary.state,
-        officeTypeId: summary.officeTypeId,
-        level: summary.level,
-        holdersUpNext: holders,
-        publicPage,
-        now,
-      }),
-      buildWinPathRecord(deps, {
-        officeId,
-        holdersUpNext: holders,
-        viewerIssueIds: winIssueIds(summary, issues),
-        publicPage,
-        now,
-      }),
-    ]);
-  });
+  const winParts = Promise.all([people, viewerIssuesRead, moneyScopeRead]).then(
+    ([[holderList], issues, moneyScope]) => {
+      const holders = winHoldersUpNext(holderList.officeholders, summary);
+      return Promise.all([
+        buildWinPathMoney(deps, {
+          officeId,
+          state: summary.state,
+          officeTypeId: summary.officeTypeId,
+          level: summary.level,
+          moneyScope,
+          holdersUpNext: holders,
+          publicPage,
+          now,
+        }),
+        buildWinPathRecord(deps, {
+          officeId,
+          officeTypeId: summary.officeTypeId,
+          holdersUpNext: holders,
+          viewerIssueIds: winIssueIds(summary, issues),
+          publicPage,
+          now,
+        }),
+      ]);
+    },
+  );
   // The Record sections of every person listed, read once for the pointers, the positions and the
   // track records.
   const listedRead = Promise.all([people, recordCtx]).then(
@@ -623,6 +645,8 @@ export async function loadOfficeDetail(
     financeReports,
     contactPoints,
     incomingWinners,
+    lastBallot,
+    leaving,
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
@@ -640,8 +664,8 @@ export async function loadOfficeDetail(
       loadTrackRecords(db, context, { people: listed, standings }),
     ),
     // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
-    recordCtx.then((context) =>
-      officeRaceOutside(db, context, { office: { ...summary, id: officeId }, today }),
+    Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
+      officeRaceOutside(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
@@ -654,13 +678,26 @@ export async function loadOfficeDetail(
     }),
     countDeclaredRunners(db, { officeId, viewerId, now }),
     loadElectorContests(db, { ids: [officeId], now, ctx }),
-    // A federal office's pointer reads the federal scope, any other office's its state's scope.
-    recordCtx.then((context) =>
-      officeFundingPointer(db, context, { id: officeId, level: office.level, today }),
+    Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
+      officeFundingPointer(db, context, { id: officeId, moneyScope, today }),
     ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     loadContactPoints(db, summary),
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
+    loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
+    Promise.all([people, detailRow]).then(([[{ officeholders, says }], detail]) =>
+      loadLeaving(db, {
+        office: {
+          ...summary,
+          id: officeId,
+          termYears: detail?.termYears ?? null,
+          termLimitTerms: detail?.termLimitTerms ?? null,
+        },
+        today,
+        holders: officeholders,
+        says,
+      }),
+    ),
     winParts,
     positionsRead,
   ]);
@@ -706,7 +743,9 @@ export async function loadOfficeDetail(
         holders: new Set(holders.officeholders.map(({ person }) => person.id)).size,
         termLongOver: holders.termLongOver,
       }),
+      leaving,
       incomingWinners,
+      lastBallot,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,

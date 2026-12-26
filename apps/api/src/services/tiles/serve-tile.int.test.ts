@@ -108,6 +108,31 @@ describe('L-tile-serve', () => {
     ).not.toBeNull();
   });
 
+  it("judges a tile's open seats at the moment its version was made", async () => {
+    const made = new Date('2027-10-30T12:00:00Z');
+    await insertTileVersion(testApp.deps.db, {
+      version: VERSION,
+      status: 'current',
+      createdAt: made,
+      activatedAt: made,
+    });
+    await retiredVersion(RETIRED);
+    // The vote was held in between; the version's list of filter keys was made before it.
+    testApp.deps.clock.set(new Date('2027-11-03T12:00:00Z'));
+    const asked: Date[] = [];
+    const server = createTileServer(testApp.deps, {
+      buildSql: (_req, inputs) => {
+        asked.push(inputs.now);
+        return sql`select null::bytea as mvt`;
+      },
+    });
+    const { x, y } = tileOf(world.labelPoints.city, 13);
+    await server.serve({ layer: 'offices', version: VERSION, z: 13, x, y });
+    await server.serve({ layer: 'offices', version: RETIRED, z: 13, x: x + 1, y });
+    await server.settled();
+    expect(asked).toEqual([made, made]);
+  });
+
   it('served from the bucket on a new replica', async () => {
     await currentVersion();
     const path = officePath(VERSION, world.labelPoints.city, 13);

@@ -1,25 +1,28 @@
 // The Florida Division of Elections candidate list: the Candidate Tracking System's "Download
 // Candidate List", a tab-delimited file of the candidates for federal, state and multicounty
-// offices in the election the download form selects (D-325 class c: county and municipal
-// candidates qualify with the 67 supervisors of elections and are crawler work). Each row carries
-// its election id, office, district or circuit and group or seat numbers, status and party, and
-// the candidate's voter id, mailing address, phone, email and treasurer's name (D-084): `parse`
-// reads each row by the indexes of its allow-listed columns only, so none of those columns is
-// ever read into a variable.
-//
-// The Department of State's terms of use forbid copying or republishing material from any site it
-// operates, so the adapter never requests the host: the list arrives only as a copy the owner
-// saved and stored with `filings seed`, read by `filings --from-archive` (D-1005, D-987).
+// offices in the election the download form selects (county and municipal candidates qualify with
+// the 67 supervisors of elections and are crawler work). Each row carries its election id, office,
+// district or circuit and group or seat numbers, status and party, and personal contact columns
+// (`VoterID`, address, phone, email, treasurer): `combineFlParts` clears those personal columns
+// before storing the raw snapshot, and `parse` reads each row by the indexes of its allow-listed
+// columns only, so none of those columns is ever read into a variable.
+import { load } from 'cheerio';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
+import type { FetchRequest } from '../../../lib/fetch/types.ts';
 import { filingKey } from '../../filing-key.ts';
 import { joinNameColumns, nameParts } from '../../name-parts.ts';
+import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { UnmappedStatusError, mapStatus } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
+  AdapterContext,
   FilingAdapter,
+  MultiPartSource,
   ParseContext,
   ParseResult,
   ParsedFiling,
+  RawPart,
   RawSnapshot,
 } from '../../types.ts';
 import { resolveOffice } from './contest-map.ts';
@@ -101,10 +104,17 @@ const GROUP_OFFICES: ReadonlySet<string> = new Set(['CTJ']);
 /** Offices on a merit retention ballot (Art. V, s. 10, Fla. Const.): the justices and the district courts of appeal. */
 const RETENTION_OFFICES: ReadonlySet<string> = new Set(['SCJ', 'DCA']);
 
-/** An `ElectionID`'s date and type (`20261103-GEN`). */
-const ELECTION_ID = /^(\d{4})(\d{2})(\d{2})-([A-Z]{3})$/u;
-/** The election types the list's ids name, by kind; an id of another type is not read. */
+/** An `ElectionID`'s date and type (`20261103-GEN`, `20270406-S01`). */
+const ELECTION_ID = /^(\d{4})(\d{2})(\d{2})-([A-Z]{3}|S\d{2})$/u;
+/** The election types the list's ids name, by kind; special elections use numbered `S01`, `S02`, ... ids. */
 const ELECTION_TYPES: Readonly<Record<string, ElectionKind>> = { GEN: 'general' };
+const SPECIAL_ELECTION_CODE = /^S\d{2}$/u;
+/** The personal-column indexes cleared when combining downloaded election parts. */
+const PERSONAL_INDEXES: ReadonlySet<number> = new Set(
+  FL_ELECTIONS_PERSONAL_COLUMNS.map((column) => at(column)),
+);
+const PAGE_MAX_BYTES = 2 * 1024 * 1024;
+const LIST_MAX_BYTES = 20 * 1024 * 1024;
 /** A suffix the list writes after the last name (`SMITH JR.`). */
 const LAST_NAME_SUFFIX = /^(.+?)\s+(jr\.?|sr\.?|ii|iii|iv|v)$/iu;
 
@@ -125,7 +135,9 @@ export function flElection(id: string): { date: string; kind: ElectionKind } | n
     return null;
   }
   const [, yyyy = '', mm = '', dd = '', type = ''] = match;
-  const kind = ELECTION_TYPES[type];
+  const kind: ElectionKind | undefined = SPECIAL_ELECTION_CODE.test(type)
+    ? 'special'
+    : ELECTION_TYPES[type];
   if (kind === undefined) {
     return null;
   }
@@ -302,15 +314,155 @@ export function parseFlList(raw: Uint8Array, parse: ParseContext): ParseResult {
   };
 }
 
-/** The adapter's fetch: never a request. The Department's terms forbid automated copying (D-1005). */
-export function fetchFlList(): Promise<RawSnapshot> {
-  return Promise.reject(
-    new FilingFetchError('disallowed', 'the host is read only from owner-saved copies'),
+/**
+ * Reads open election ids (`GEN` and `S01`, `S02`, ... specials) whose election date is on or
+ * after `today` from the download form's `<select name="elecID">` control, in sorted byte order.
+ */
+export function parseFlElectionOptions(html: string, today: string): string[] {
+  const $ = load(html);
+  const found = new Set<string>();
+  $('select').each((_, select) => {
+    const name = ($(select).attr('name') ?? '').trim().toLowerCase();
+    if (name !== 'elecid') {
+      return;
+    }
+    $(select)
+      .find('option')
+      .each((__, option) => {
+        const value = ($(option).attr('value') ?? '').trim();
+        const parsed = flElection(value);
+        if (parsed !== null && parsed.date >= today) {
+          found.add(value);
+        }
+      });
+  });
+  return [...found].sort(byteOrder);
+}
+
+/** Form body for downloading one Florida state-level candidate list (`cantype=STA`). */
+export function flDownloadFormBody(electionId: string): string {
+  return new URLSearchParams({
+    elecID: electionId,
+    office: 'All',
+    status: 'All',
+    cantype: 'STA',
+    FormSubmit: 'Download Candidate List',
+  }).toString();
+}
+
+/**
+ * Combines downloaded Florida election parts into one tab-delimited candidate list, validating each
+ * part's header and blanking every personal-data column before the combined body is stored.
+ */
+export function combineFlParts(parts: readonly RawPart[]): Uint8Array {
+  if (parts.length === 0) {
+    throw new FilingFormatError('no Florida candidate list parts');
+  }
+  const ordered = [...parts].sort((a, b) => byteOrder(a.url, b.url));
+  const combined: string[][] = [];
+  for (const part of ordered) {
+    const data = records(part.body);
+    for (const record of data) {
+      combined.push(record.map((value, index) => (PERSONAL_INDEXES.has(index) ? '' : value)));
+    }
+  }
+  const lines = [FL_ELECTIONS_COLUMNS, ...combined].map((row) => `${row.join('\t')}\r\n`);
+  return new TextEncoder().encode(lines.join(''));
+}
+
+function fetchRefusal(
+  kind: 'challenge' | 'disallowed' | 'not_modified' | 'error',
+): FilingFetchError {
+  switch (kind) {
+    case 'challenge':
+      return new FilingFetchError('challenge');
+    case 'disallowed':
+      return new FilingFetchError('disallowed');
+    case 'not_modified':
+    case 'error':
+      return new FilingFetchError('fetch_failed');
+  }
+}
+
+async function readFl(
+  ctx: AdapterContext,
+  req: FetchRequest,
+  maxBytes: number,
+): Promise<Uint8Array> {
+  const answer = await readInMemory(ctx.run.fetcher, req, maxBytes);
+  if (answer.kind !== 'read') {
+    throw fetchRefusal(answer.kind);
+  }
+  return answer.bytes;
+}
+
+/**
+ * Fetches the Florida Division of Elections download form, discovers every open state general and
+ * special election (`elecID`), posts the download form for each (`cantype=STA`), combines the
+ * tab-delimited lists with personal columns cleared, and stores one raw snapshot.
+ */
+export async function fetchFlList(ctx: AdapterContext): Promise<RawSnapshot> {
+  const formBytes = await readFl(
+    ctx,
+    {
+      url: FL_LIST_URL,
+      class: 'adapter',
+      method: 'GET',
+      state: FL_STATE,
+      purpose: `snapshot:${FL_SOURCE_ID}`,
+    },
+    PAGE_MAX_BYTES,
   );
+  const elections = parseFlElectionOptions(
+    new TextDecoder('utf-8').decode(formBytes),
+    ctx.run.today,
+  );
+  if (elections.length === 0) {
+    throw new FilingFetchError('fetch_failed', 'the download form lists no open election');
+  }
+  const fetchedAt = ctx.run.now.toISOString();
+  const parts: RawPart[] = [];
+  for (const electionId of elections) {
+    const bytes = await readFl(
+      ctx,
+      {
+        url: FL_LIST_URL,
+        class: 'adapter',
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new TextEncoder().encode(flDownloadFormBody(electionId)),
+        state: FL_STATE,
+        purpose: `snapshot:${FL_SOURCE_ID}`,
+      },
+      LIST_MAX_BYTES,
+    );
+    parts.push({
+      url: `${FL_LIST_URL}?elecID=${encodeURIComponent(electionId)}`,
+      label: electionId,
+      fetchedAt,
+      body: bytes,
+    });
+  }
+  let body: Uint8Array;
+  try {
+    body = combineFlParts(parts);
+  } catch {
+    throw new FilingFetchError('fetch_failed', 'an election download is not the candidate list');
+  }
+  return putRawSnapshot(ctx.run.bucket, {
+    state: FL_STATE,
+    source: FL_SOURCE_ID,
+    now: ctx.run.now,
+    ext: 'txt',
+    body,
+    url: FL_LIST_URL,
+    status: 200,
+    parts: parts.map((part) => part.url),
+  });
 }
 
 /** The Florida adapter. */
-export const flElections: FilingAdapter = {
+export const flElections: FilingAdapter & MultiPartSource = {
   id: FL_SOURCE_ID,
   state: FL_STATE,
   class: 'fragmented',
@@ -318,4 +470,5 @@ export const flElections: FilingAdapter = {
   coversLocalOffices: false,
   fetch: fetchFlList,
   parse: parseFlList,
+  combineParts: combineFlParts,
 };

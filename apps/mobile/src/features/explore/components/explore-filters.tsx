@@ -59,6 +59,16 @@ const DEADLINE_STEPS: readonly Step<Filters['deadlineWithin']>[] = [
   { id: '30', value: 30 },
   { id: '90', value: 90 },
 ];
+const VOTE_STEPS: readonly Step<Filters['voteWithin']>[] = [
+  { id: ANY, value: null },
+  { id: '30', value: 30 },
+  { id: '90', value: 90 },
+  { id: '180', value: 180 },
+];
+const OPEN_STEPS: readonly Step<boolean>[] = [
+  { id: ANY, value: false },
+  { id: 'known', value: true },
+];
 const SCOPES: readonly ExploreScope[] = ['mine', 'state', 'nation'];
 
 const CHIPS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
@@ -321,6 +331,8 @@ function sectionsOf(
   const labels = {
     minPay: t('explore:filters.minPay'),
     deadline: t('explore:filters.deadline'),
+    voteWithin: t('explore:filters.voteWithin'),
+    openSeat: t('explore:filters.openSeat'),
     level: t('explore:filters.level'),
     where: t('explore:filters.where'),
     show: t('explore:filters.show'),
@@ -445,6 +457,65 @@ function sectionsOf(
           }}
           testID={EXPLORE_TEST_IDS.filterDeadline}
         />
+      ),
+    },
+    {
+      id: 'voteWithin',
+      label: labels.voteWithin,
+      content: (
+        <View>
+          <ChoiceChips
+            label={labels.voteWithin}
+            choices={VOTE_STEPS.map(({ id, value }) => ({
+              id,
+              label:
+                value === null
+                  ? t('explore:filterOption.anyTime')
+                  : t('explore:filters.days', { count: value }),
+            }))}
+            selectedId={stepIdOf(VOTE_STEPS, filters.voteWithin)}
+            onSelect={(id) => {
+              setStep(VOTE_STEPS, id, (voteWithin) => ({ ...filters, voteWithin }));
+            }}
+            testID={EXPLORE_TEST_IDS.filterVote}
+          />
+          {filters.voteWithin === null ? null : (
+            <View style={NOTE}>
+              <Text role="caption" tone="secondary">
+                {t('explore:filters.voteNote')}
+              </Text>
+            </View>
+          )}
+        </View>
+      ),
+    },
+    {
+      id: 'openSeat',
+      label: labels.openSeat,
+      content: (
+        <View>
+          <ChoiceChips
+            label={labels.openSeat}
+            choices={OPEN_STEPS.map(({ id, value }) => ({
+              id,
+              label: value
+                ? t('explore:filterOption.openSeatLikely')
+                : t('explore:filterOption.any'),
+            }))}
+            selectedId={stepIdOf(OPEN_STEPS, filters.openSeat)}
+            onSelect={(id) => {
+              setStep(OPEN_STEPS, id, (openSeat) => ({ ...filters, openSeat }));
+            }}
+            testID={EXPLORE_TEST_IDS.filterOpenSeat}
+          />
+          {filters.openSeat ? (
+            <View style={NOTE}>
+              <Text role="caption" tone="secondary">
+                {t('explore:filters.openSeatNote')}
+              </Text>
+            </View>
+          ) : null}
+        </View>
       ),
     },
     ...levelSection,

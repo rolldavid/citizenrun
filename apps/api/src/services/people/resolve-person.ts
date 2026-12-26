@@ -1,4 +1,4 @@
-import { personTakenDown } from '@citizenrun/db';
+import { personTakenDown, personToolsStateSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -61,26 +61,14 @@ export async function resolvePerson(db: Db | Tx, idOrSlug: string): Promise<{ id
   return { id: row.id };
 }
 
-/** The state whose candidate-tools flag applies to a person (L-person-resolve rule 4), or null. */
-export async function toolsStateOf(db: Db | Tx, personId: string): Promise<string | null> {
-  // PB-13: the latest candidacy's office, else a current seat's, first by `since`.
-  // index: candidacies_person_election_key (person prefix), elections_pkey, offices_pkey
-  // index: officeholders_person
+/** The state whose candidate-tools flag applies to a person on `now` (L-person-resolve rule 4), or null. */
+export async function toolsStateOf(
+  db: Db | Tx,
+  personId: string,
+  now: Date,
+): Promise<string | null> {
   const rows = await db.execute<{ state: string | null }>(
-    sql`select coalesce(
-              (select o.state::text
-               from candidacies c
-               join elections e on e.id = c.election_id
-               join offices o on o.id = e.office_id
-               where c.person_id = ${personId}::uuid
-               order by e.election_date desc, c.id
-               limit 1),
-              (select o.state::text
-               from officeholders oh
-               join offices o on o.id = oh.office_id
-               where oh.person_id = ${personId}::uuid and oh.until is null
-               order by oh.since nulls last, oh.id
-               limit 1)) as state`,
+    sql`select ${personToolsStateSql(sql`${personId}::uuid`, now)} as state`,
     'objects',
   );
   return rows[0]?.state ?? null;

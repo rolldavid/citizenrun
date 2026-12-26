@@ -12,6 +12,8 @@ describe('Oklahoma bill source', () => {
     ['2025', 'SB 250', 'SB250&session=2500'],
     ['2026', 'SB 890', 'SB890&session=2600'],
     ['2026', 'HB 3591', 'HB3591&session=2600'],
+    ['2027', 'SB 101', 'SB101&session=2700'],
+    ['2027', 'HB 1001', 'HB1001&session=2700'],
   ])('preserves the supplied %s %s link except for the scheme', (session, identifier, query) => {
     const raw = prefix + query;
     const sources = Object.freeze(['http://example.test/bill', raw, raw]);
@@ -49,7 +51,6 @@ describe('Oklahoma bill source', () => {
       ['2023', '2300'],
       ['2024S4', '2404'],
       ['2025S1', '2501'],
-      ['2027', '2700'],
     ] as const) {
       expect(
         oklahomaBillSourceUrl([prefix + 'SB1210&session=' + code], [host], { ...bill, session }),

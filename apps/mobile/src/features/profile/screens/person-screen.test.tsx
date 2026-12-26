@@ -1,9 +1,9 @@
 import { personPageMeta } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useEffect, useImperativeHandle, useState } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { loadTrackRecordParts } from '@/features/track-record';
@@ -11,6 +11,7 @@ import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
+import { OPENING_WAIT_MS } from '@/features/profile/components/use-person-tab';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type {
   PersonClaim,
@@ -18,9 +19,13 @@ import type {
   PersonViewModel,
 } from '@/features/profile/view-models/person.types';
 import { getI18n } from '@/lib/i18n';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { StubReply } from '@/test/api-stub';
 import { headFake } from '@/test/platform/head';
+import { queryClient, queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
@@ -218,6 +223,14 @@ function openTab(tab: 'posts' | 'record' | 'funding' | 'filings'): void {
   fireEvent.click(screen.getByTestId(`person.tab-${tab}`));
 }
 
+/** The words of the tabs marked as open: one, and none before the page knows where it opens. */
+function openTabs(): string[] {
+  return screen
+    .getAllByRole('tab')
+    .filter((each) => each.getAttribute('aria-selected') === 'true')
+    .map(nameOf);
+}
+
 /** The words of the page's tabs, in order. */
 function tabWords(): string[] {
   return screen.getAllByRole('tab').map(nameOf);
@@ -244,7 +257,8 @@ describe('PersonScreenView', () => {
     setViewport(viewport[0], viewport[1]);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm, { theme });
-      if (vm.status === 'ready' && vm.data.posts !== null) {
+      if (vm.status === 'ready') {
+        openTab('posts');
         gridAt(viewport[0]);
       }
       const root =
@@ -298,6 +312,7 @@ describe('PersonScreenView', () => {
   it('minimal page only', () => {
     setViewport(...COMPACT);
     draw(fixtures.personOfficeholder);
+    openTab('posts');
     const header = screen.getByTestId('person.header');
     expect(within(header).getByRole('heading', { level: 1, name: 'Carol Wynn' })).toBeTruthy();
     // One tag, and one line: the office as a link, its place and the party as a word.
@@ -353,6 +368,7 @@ describe('PersonScreenView', () => {
     const { messageHref } = dataOf(fixtures.personMessage);
     expect(messageHref).not.toBeNull();
     draw(fixtures.personMessage);
+    openTab('posts');
     const message = screen.getByTestId('profile.message-button');
     expect(screen.getByTestId('person.header').contains(message)).toBe(true);
     expect(message.getAttribute('role')).toBe('link');
@@ -500,7 +516,7 @@ describe('PersonScreenView', () => {
     expect(isAfter).not.toBe(0);
   });
 
-  it('the tabs move with the arrow keys, and another person starts at the posts', () => {
+  it('the tabs move with the arrow keys, and another person starts at their own first tab', () => {
     setViewport(...COMPACT);
     draw(fixtures.personPosts);
     const posts = screen.getByTestId('person.tab-posts');
@@ -516,13 +532,310 @@ describe('PersonScreenView', () => {
     cleanup();
     const view = renderWithProviders(<PersonScreenView vm={fixtures.personPosts} />);
     openTab('filings');
-    view.rerender(<PersonScreenView vm={fixtures.personClaimed} />);
-    expect(screen.getByTestId('person.tab-posts').getAttribute('aria-selected')).toBe('true');
+    const other: PersonDetail = {
+      ...dataOf(fixtures.personPosts).person,
+      id: '01890000-0000-7000-8000-000000000999',
+    };
+    view.rerender(<PersonScreenView vm={withData(fixtures.personPosts, { person: other })} />);
+    expect(openTabs()).toEqual(['Posts, 6']);
+  });
+
+  describe('the tab the page opens on', () => {
+    const waiting = withData(fixtures.personOfficeholder, { posts: null });
+    const none = fixtures.personOfficeholder;
+    const some = fixtures.personPosts;
+    const NO_POSTS_TAG = /No posts tag/u;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      setViewport(...COMPACT);
+    });
+    afterEach(() => {
+      cleanup();
+      vi.useRealTimers();
+    });
+
+    /** Draws a first view-model and gives the way to the next ones, as answers come. */
+    function open(vm: PersonViewModel): (next: PersonViewModel) => void {
+      cleanup();
+      const view = renderWithProviders(<PersonScreenView vm={vm} />);
+      return (next) => {
+        view.rerender(<PersonScreenView vm={next} />);
+      };
+    }
+
+    /** A page with no posts whose first section with something is the Record or Funding. */
+    function withSection(tab: 'record' | 'funding'): PersonViewModel {
+      const { person } = dataOf(none);
+      const own = { personId: person.id, slug: person.slug, personName: person.name };
+      return tab === 'record'
+        ? withData(none, {
+            person: {
+              ...person,
+              record: { coverage: 'covered', countedVotes: null, topicsWithCounts: null },
+            },
+            record: {
+              href: '/c/carol-wynn/record',
+              section: { person: { ...own, isOwner: false } },
+            },
+          })
+        : withData(none, {
+            person: { ...person, funding: { cycle: 2026 } },
+            funding: { href: '/c/carol-wynn/funding', section: { personId: person.id } },
+          });
+    }
+    function sectionPath(tab: 'record' | 'funding'): string {
+      return `/v1/people/${dataOf(none).person.id}/${tab === 'record' ? 'record' : 'money'}`;
+    }
+    /** What the section's own fixture was drawn from, as the API sends it. */
+    function sectionAnswer(tab: 'record' | 'funding'): StubReply {
+      const { record, funding } = dataOf(sections.personSectionsInline);
+      const section = tab === 'record' ? record?.section : funding?.section;
+      if (section == null || !('model' in section) || section.model?.status !== 'ready') {
+        throw new Error('the fixture has both sections');
+      }
+      const { data } = section.model;
+      const answer = 'money' in data ? data.money : data.record;
+      return json(200, { ...answer, personId: dataOf(none).person.id });
+    }
+    /** Whether every request of the page has come to an end, whatever it was answered with. */
+    function settled(): boolean {
+      const asked = queryClient.get().getQueryCache().getAll();
+      return asked.length > 0 && asked.every((query) => query.state.fetchStatus === 'idle');
+    }
+    function drawSection(tab: 'record' | 'funding'): void {
+      cleanup();
+      queryClientFake.reset();
+      renderWithProviders(
+        <WithTestClient>
+          <PersonScreenView vm={withSection(tab)} />
+        </WithTestClient>,
+      );
+    }
+
+    it('is not marked until the posts answer, and nothing says that there are none', () => {
+      open(waiting);
+      expect(tabWords()).toEqual(['Posts', 'Filings']);
+      expect(openTabs()).toEqual([]);
+      expect(screen.getByTestId('person.header')).toBeTruthy();
+      expect(screen.getByTestId(POST_GRID)).toBeTruthy();
+      expect(screen.queryByText(NO_POSTS_TAG)).toBeNull();
+    });
+
+    it('is the posts where there are some, and the first with something where there are none', () => {
+      open(waiting)(some);
+      expect(openTabs()).toEqual(['Posts, 6']);
+      open(waiting)(none);
+      expect(openTabs()).toEqual(['Filings']);
+      expect(screen.getByTestId('person.facts-since')).toBeTruthy();
+      expect(screen.queryByText(NO_POSTS_TAG)).toBeNull();
+      // An answer that is there with the page needs no wait.
+      open(none);
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('is chosen once: posts that come later move nobody', () => {
+      const next = open(none);
+      next(some);
+      expect(openTabs()).toEqual(['Filings']);
+      next(waiting);
+      expect(openTabs()).toEqual(['Filings']);
+      openTab('posts');
+      next(none);
+      expect(openTabs()).toEqual(['Posts']);
+    });
+
+    it('does not wait long for slow posts', () => {
+      const next = open(waiting);
+      act(() => {
+        vi.advanceTimersByTime(OPENING_WAIT_MS - 1);
+      });
+      expect(openTabs()).toEqual([]);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(openTabs()).toEqual(['Filings']);
+      next(some);
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('waits as long for the office of the seat where it is the filings, whose facts it completes', () => {
+      const pending = withData(none, { seatPending: true });
+      open(pending)(none);
+      expect(openTabs()).toEqual(['Filings']);
+      const next = open(pending);
+      expect(openTabs()).toEqual([]);
+      act(() => {
+        vi.advanceTimersByTime(OPENING_WAIT_MS);
+      });
+      expect(openTabs()).toEqual(['Filings']);
+      // Posts that are there wait for nothing, and neither does a reader.
+      next(none);
+      open(withData(some, { seatPending: true }));
+      expect(openTabs()).toEqual(['Posts, 6']);
+      open(pending);
+      openTab('filings');
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('is the one the reader pressed before the posts answered', () => {
+      const next = open(waiting);
+      openTab('posts');
+      expect(openTabs()).toEqual(['Posts']);
+      next(none);
+      expect(openTabs()).toEqual(['Posts']);
+    });
+
+    it('does not wait for posts that failed or cannot come', () => {
+      open(withData(waiting, { onRetryPosts: () => undefined }));
+      expect(openTabs()).toEqual(['Filings']);
+      open({ status: 'ready', refreshing: false, stale: true, data: dataOf(waiting) });
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('is the posts, with what they say of none, where the page holds nothing at all', () => {
+      const { person } = dataOf(none);
+      open(withData(none, { person: { ...person, seats: [], candidacies: [] }, seats: [] }));
+      expect(openTabs()).toEqual(['Posts']);
+      gridAt(PHONE_GRID);
+      expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
+    });
+
+    it.each(['record', 'funding'] as const)(
+      'holds what stands under the %s until it has answered, and never once the reader chose',
+      async (tab) => {
+        vi.useRealTimers();
+        await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+        configureTestApiClient();
+        let answer = (): void => undefined;
+        const ready = new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+        installApiStub([
+          {
+            method: 'GET',
+            path: sectionPath(tab),
+            reply: { kind: 'held', ready, reply: sectionAnswer(tab) },
+          },
+        ]);
+        const word = tab === 'record' ? 'Record' : 'Funding';
+        drawSection(tab);
+        expect(openTabs()).toEqual([word]);
+        expect(screen.queryByTestId('person.aside')).toBeNull();
+        openTab('filings');
+        expect(screen.getByTestId('person.aside')).toBeTruthy();
+        openTab(tab);
+        expect(screen.getByTestId('person.aside')).toBeTruthy();
+
+        drawSection(tab);
+        expect(screen.queryByTestId('person.aside')).toBeNull();
+        answer();
+        await waitFor(() => {
+          expect(screen.getByTestId('person.aside')).toBeTruthy();
+        });
+        // What it holds is there, so the page stays on it.
+        expect(openTabs()).toEqual([word]);
+        vi.unstubAllGlobals();
+      },
+    );
+
+    it.each([
+      ['record', 'fails', apiError(500, 'internal')],
+      ['funding', 'fails', apiError(500, 'internal')],
+      ['record', 'is not sent', apiError(404, 'not_found')],
+      ['funding', 'is not sent', apiError(404, 'not_found')],
+    ] as const)('is the filings where the %s it opened on %s', async (tab, _what, reply) => {
+      vi.useRealTimers();
+      await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+      configureTestApiClient();
+      installApiStub([{ method: 'GET', path: sectionPath(tab), reply }]);
+      const word = tab === 'record' ? 'Record' : 'Funding';
+      drawSection(tab);
+      expect(openTabs()).toEqual([word]);
+      await waitFor(() => {
+        expect(openTabs()).toEqual(['Filings']);
+      });
+      expect(screen.getByTestId('person.facts-since')).toBeTruthy();
+      expect(screen.getByTestId('person.aside')).toBeTruthy();
+      // The reader who opens it is told what became of it, and stays.
+      openTab(tab);
+      expect(openTabs()).toEqual([word]);
+
+      // So does one who had pressed it before the answer.
+      drawSection(tab);
+      openTab('filings');
+      openTab(tab);
+      await waitFor(() => {
+        expect(settled()).toBe(true);
+      });
+      expect(openTabs()).toEqual([word]);
+      vi.unstubAllGlobals();
+    });
+
+    it('is the filings in their own panel, once the office of the seat has come', async () => {
+      vi.useRealTimers();
+      await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+      configureTestApiClient();
+      installApiStub([
+        { method: 'GET', path: sectionPath('record'), reply: apiError(500, 'internal') },
+      ]);
+      cleanup();
+      queryClientFake.reset();
+      const page = (seatPending: boolean): JSX.Element => (
+        <WithTestClient>
+          <PersonScreenView vm={withData(withSection('record'), { seatPending })} />
+        </WithTestClient>
+      );
+      const view = renderWithProviders(page(true));
+      const panel = screen.getByRole('tabpanel');
+      await waitFor(() => {
+        expect(openTabs()).toEqual([]);
+      });
+      view.rerender(page(false));
+      expect(openTabs()).toEqual(['Filings']);
+      expect(screen.getByRole('tabpanel')).not.toBe(panel);
+
+      // With the office there it is one step, and still no panel that moves.
+      drawSection('record');
+      const own = screen.getByRole('tabpanel');
+      await waitFor(() => {
+        expect(openTabs()).toEqual(['Filings']);
+      });
+      expect(screen.getByRole('tabpanel')).not.toBe(own);
+      vi.unstubAllGlobals();
+    });
+
+    it('says how many posts there are on their tab, and nothing where there are none', () => {
+      const next = open(waiting);
+      expect(tabWords()).toEqual(['Posts', 'Filings']);
+      next(none);
+      expect(tabWords()).toEqual(['Posts', 'Filings']);
+      expect(openTabs()).toEqual(['Filings']);
+      // Posts that come after the choice move nobody, and their tab says that they are there.
+      next(some);
+      expect(tabWords()).toEqual(['Posts, 6', 'Filings']);
+      expect(openTabs()).toEqual(['Filings']);
+      // With more to come, the ones at hand are no total.
+      const { posts } = dataOf(some);
+      if (posts === null) throw new Error('the fixture has posts');
+      for (const status of ['ready', 'loadingMore', 'moreFailed'] as const) {
+        next(withData(some, { posts: { ...posts, status } }));
+        expect(tabWords()).toEqual(['Posts, 6+', 'Filings']);
+      }
+    });
+
+    it('gives way where the section it showed is gone', () => {
+      const next = open(sections.personFundingInline);
+      openTab('funding');
+      next(withData(sections.personFundingInline, { funding: null }));
+      expect(openTabs()).toEqual(['Filings']);
+    });
   });
 
   it('a person no post tags says so, by name', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNoPosts);
+    openTab('posts');
     const grid = gridAt(PHONE_GRID);
     expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
     expect(grid.querySelectorAll('[data-cell]')).toHaveLength(0);
@@ -532,9 +845,12 @@ describe('PersonScreenView', () => {
   it('the posts never hold the page back', () => {
     setViewport(...COMPACT);
     // Until their first page answers, squares wait in their place and nothing says there are none.
-    draw(fixtures.personOfficeholder);
-    expect(dataOf(fixtures.personOfficeholder).posts).toBeNull();
+    draw(withData(fixtures.personOfficeholder, { posts: null }));
     expect(screen.getByTestId('person.header')).toBeTruthy();
+    expect(screen.getByTestId(POST_GRID)).toBeTruthy();
+    expect(screen.queryByText(/No posts tag/u)).toBeNull();
+    // The same on their own tab, once the reader has opened it.
+    openTab('posts');
     gridAt(PHONE_GRID);
     expect(screen.queryByText(/No posts tag/u)).toBeNull();
     expect(screen.queryByTestId('person.posts-retry')).toBeNull();
@@ -546,6 +862,7 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     const onRetryPosts = vi.fn<() => void>();
     draw(withData(fixtures.personOfficeholder, { posts: null, onRetryPosts }));
+    openTab('posts');
     gridAt(PHONE_GRID);
     expect(screen.getByRole('heading', { name: "This didn't load." })).toBeTruthy();
     expect(screen.queryByText(/No posts tag/u)).toBeNull();
@@ -753,6 +1070,7 @@ describe('PersonScreenView', () => {
       [fixtures.personTermEnds, 'Jan 4, 2027'],
     ] as const) {
       draw(vm);
+      openTab('posts');
       expect(screen.getByTestId('person.office-row').textContent).toContain(day);
       openTab('filings');
       expect(document.body.textContent.split(day), day).toHaveLength(2);
@@ -766,6 +1084,7 @@ describe('PersonScreenView', () => {
   it('the row of the office held says its term, and is never cut', () => {
     setViewport(...COMPACT);
     draw(fixtures.personTermEnds);
+    openTab('posts');
     const row = screen.getByTestId('person.office-row');
     expect(within(row).getByText('County Treasurer')).toBeTruthy();
     const term = within(row).getByText('Since 2019 · term ends Jan 4, 2027');
@@ -782,6 +1101,7 @@ describe('PersonScreenView', () => {
       expect(said.style.textOverflow).toBe('');
     };
     draw(fixtures.personTermEnded);
+    openTab('posts');
     const row = screen.getByTestId('person.office-row');
     whole(row, 'Term ended, successor not confirmed');
     whole(row, 'Term ran to Oct 31, 2026');
@@ -790,6 +1110,7 @@ describe('PersonScreenView', () => {
     );
 
     draw(fixtures.personSeatNotKnown);
+    openTab('posts');
     expect(screen.queryByTestId('person.office-row')).toBeNull();
     openTab('filings');
     const seat = screen.getByTestId('person.seat-county-treasurer-wren');
@@ -1160,6 +1481,7 @@ describe('PersonScreenView', () => {
         // The filings right above it hold the same row, so it is not drawn twice in a row.
         expect(within(aside).queryByTestId('person.office-row')).toBeNull();
         openTab('posts');
+        gridAt(viewport[0]);
       }
       const row = screen.getByTestId('person.office-row');
       const map = screen.getByTestId('person.mini-map');
@@ -1213,11 +1535,8 @@ describe('PersonScreenView', () => {
   });
 
   it('the live map starts once, when the posts over it have come', () => {
-    const waiting = fixtures.personSeatMap;
-    const come = {
-      ...waiting,
-      data: { ...dataOf(waiting), posts: dataOf(fixtures.personPosts).posts },
-    } as PersonViewModel;
+    const waiting = withData(fixtures.personSeatMap, { posts: null });
+    const come = withData(fixtures.personSeatMap, { posts: dataOf(fixtures.personPosts).posts });
     live.on = true;
     try {
       for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
@@ -1240,6 +1559,7 @@ describe('PersonScreenView', () => {
           );
         };
         renderWithProviders(<Page />);
+        openTab('posts');
         // Beside the page it stands still, so it starts at once; under the posts the shape waits.
         expect(live.started, String(viewport[0])).toBe(viewport === EXPANDED ? 1 : 0);
         expect(screen.getByTestId('person.mini-map-frame')).toBeTruthy();
@@ -1261,6 +1581,7 @@ describe('PersonScreenView', () => {
         person: { ...base.person, nameAsFiled: 'WYNN, CAROL' },
       }),
     );
+    openTab('posts');
     expect(document.body.textContent).not.toContain('WYNN');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Carol Wynn');
     openTab('filings');
@@ -1381,7 +1702,17 @@ describe('Funding on the person page', () => {
             '',
           );
         }
-        // The page starts at its posts: neither section is drawn until its tab is opened.
+        // The section the page opens on is drawn, and under the posts neither is.
+        const opened = openTabs().join();
+        expect(
+          screen
+            .queryAllByTestId(/^(funding|record)\.section$/u)
+            .map((each) => each.dataset.testid),
+          name,
+        ).toEqual(
+          opened === 'Record' || opened === 'Funding' ? [`${opened.toLowerCase()}.section`] : [],
+        );
+        openTab('posts');
         expect(screen.queryAllByTestId(/^(funding|record)\.section$/u), name).toEqual([]);
         // The tab and the link to the section's own screen never stand together.
         const inline = screen.queryAllByTestId('person.tab-funding');
@@ -1409,8 +1740,8 @@ describe('Funding on the person page', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingInline);
     expect(tabWords()).toEqual(['Posts', 'Funding', 'Filings']);
-    expect(screen.queryByTestId('funding.section')).toBeNull();
-    openTab('funding');
+    // With no post and no votes the page opens on it.
+    expect(openTabs()).toEqual(['Funding']);
     const section = screen.getByTestId('funding.section');
     const panel = screen.getByRole('tabpanel');
     expect(nameOf(panel)).toBe('Funding');
@@ -1549,7 +1880,8 @@ describe('Funding on the person page', () => {
   });
 
   it("nothing of the app's own asks the reader to act beside Record or Funding", () => {
-    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim.
+    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim. Neither
+    // answer says there are votes or money, so both pages open on the filings.
     const { funding, record } = dataOf(sections.personSectionsInline);
     const claimed = withData(fixtures.personClaimed, {
       help: null,
@@ -1581,6 +1913,7 @@ describe('Funding on the person page', () => {
         expect(screen.queryByTestId('person.claim'), tab).toBeNull();
       }
       openTab('posts');
+      gridAt(viewport[0]);
       expect(screen.getByTestId('person.claim')).toBeTruthy();
     }
     setViewport(...COMPACT);
@@ -1859,6 +2192,7 @@ describe('The candidate profile', () => {
     ]) {
       for (const told of order) {
         draw(withData(fixtures.personUnclaimed, { posts }));
+        openTab('posts');
         // Before either is laid out the page stands over the grid.
         expect(screen.getAllByTestId(note)).toHaveLength(1);
         const grid = screen.getAllByTestId(POST_GRID).find(readsLayout);
@@ -2325,14 +2659,14 @@ describe('The candidate profile', () => {
     ]);
     expect(within(timeline).getByText('Election on Tuesday, November 2, 2027')).toBeTruthy();
     expect(within(timeline).getByText('Election on Tuesday, November 8, 2022')).toBeTruthy();
-    // Oldest step first, and no step the list does not state.
+    // Oldest step first, no step the list does not state, and no day where it states none.
     expect(
       within(timeline)
         .getAllByRole('listitem')
         .map((step) => step.textContent),
     ).toEqual([
       'FiledWednesday, March 10, 2027',
-      'QualifiedFriday, April 2, 2027',
+      'Qualified',
       'FiledMonday, March 14, 2022',
       'LostTuesday, November 8, 2022',
     ]);
@@ -2346,11 +2680,42 @@ describe('The candidate profile', () => {
     expect(sources[0]?.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
       '44px',
     );
+    // The race whose result the office lists leads there; the other says no more than its day.
+    const results = within(timeline).getAllByTestId('person.candidacy-results');
+    expect(results.map((each) => each.getAttribute('href'))).toEqual([
+      '/office/county-commissioner-wren?section=results',
+    ]);
+    expect(results.map(nameOf)).toEqual([
+      'See the results for County Commissioner, Tuesday, November 8, 2022',
+    ]);
+    expect(results[0]?.textContent).toBe('See the results');
     // It stands between what the page says under the header and the offices held.
     expect(
       timeline.compareDocumentPosition(screen.getByRole('heading', { name: 'Offices held' })) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+  });
+
+  it('the day of a filing stands under the election where no step shows it', () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personClaimed);
+    const candidacies = base.person.candidacies.map((candidacy) => ({
+      ...candidacy,
+      status: 'on_ballot' as const,
+      statusHistory: [
+        { status: 'on_ballot' as const, on: '2027-05-04', dayKnown: false, sourceUrl: null },
+      ],
+      filedOn: '2027-05-04',
+    }));
+    draw(
+      withData(fixtures.personClaimed, {
+        person: { ...base.person, candidacies: candidacies.slice(0, 1) },
+      }),
+    );
+    openTab('filings');
+    const timeline = screen.getByTestId('person.timeline');
+    expect(within(timeline).getAllByText('Filed May 4, 2027')).toHaveLength(1);
+    expect(within(timeline).getByRole('listitem').textContent).toBe('On the ballot');
   });
 
   it('retired: the notice and no actions', () => {
@@ -2616,7 +2981,8 @@ describe('On your issues and the campaign links', () => {
 
   it('a summary opens its quotes', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personPositions);
+    draw(withData(fixtures.personPositions, { posts: null }));
+    openTab('posts');
     // The group stands with the person's office, under its own heading, whichever tab is open.
     expect(sectionHeadings()).toEqual(['On your issues']);
     const group = screen.getByTestId('person.positions');
@@ -2857,8 +3223,9 @@ describe('the person page of a visitor with no session on the web', () => {
     expect(cells).toHaveLength(6);
 
     // Until they answer nothing on the page is anyone's post, and nothing is marked.
-    expect(dataOf(fixtures.personOfficeholder).posts).toBeNull();
-    draw(fixtures.personOfficeholder);
+    draw(withData(fixtures.personOfficeholder, { posts: null }));
+    expect(document.querySelector('[data-nosnippet]')).toBeNull();
+    openTab('posts');
     expect(document.querySelector('[data-nosnippet]')).toBeNull();
     // Nor is what public records say of the person.
     draw(fixtures.personLoggedOut);

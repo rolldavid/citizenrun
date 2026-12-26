@@ -1,4 +1,4 @@
-import { rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
   BDistrictSchema,
@@ -12,17 +12,23 @@ import {
 } from '@citizenrun/shared';
 import type { BFiling, BOffice, BResult } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
+import { parse, stringify } from 'yaml';
 import { box, exactGeometry } from '../__fixtures__/s04/zz-units.ts';
 import { runFilings } from '../filings/run.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { runStage } from '../lib/runner.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
+import { InventoryRowSchema } from '../stages/contests/inventory.ts';
+import { OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { WithholdableFile } from './load-status.ts';
 import {
+  ZZ_TEMPLATE_FIXTURE,
   fixtureStage,
   rewriteStageOutput,
   writeZzStageOutputs,
@@ -754,5 +760,311 @@ describe('bundle writer per-state resilience', () => {
       bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
     );
     expect(offices.find((o) => o.source_key === 'yy-governor')?.title).toBe('YY Governor v2 fresh');
+  }, 60_000);
+});
+
+const FIRE_DISTRICT = 'census:990003';
+const FIRE_LAND = `county_approx:${FIRE_DISTRICT}`;
+const FIRE_SLUG = 'zz-fixture-fire-district';
+const FIRST_EDITION = '2026-12-21T18:00:00.000Z';
+const SECOND_EDITION = '2026-12-22T18:00:00.000Z';
+
+type TemplateOffice = Record<string, unknown>;
+
+/** A template folder whose fire district block has the offices `edit` gives; null removes the block. */
+async function fireDistrictTemplates(
+  edit: (offices: readonly TemplateOffice[]) => readonly TemplateOffice[] | null,
+): Promise<string> {
+  const template = parse(await readFile(ZZ_TEMPLATE_FIXTURE, 'utf8')) as {
+    special_districts: { key: string; offices: readonly TemplateOffice[] }[];
+  };
+  template.special_districts = template.special_districts.flatMap((block) => {
+    if (block.key !== 'fire-district') return [block];
+    const offices = edit(block.offices);
+    return offices === null ? [] : [{ ...block, offices }];
+  });
+  const dir = await zzTemplatesDir(stringify(template));
+  tempDirs.push(dir);
+  return dir;
+}
+
+/** Ballots that name one more board of the fire district. */
+async function writeFireBallot(bucket: DataBucket, officeType: string, title: string) {
+  const row = InventoryRowSchema.parse({
+    key: `ZZ|${FIRE_DISTRICT}|${officeType}|all`,
+    state: 'ZZ',
+    jurisdiction_key: FIRE_DISTRICT,
+    office_type_id: officeType,
+    label: null,
+    title,
+    body_text: title.toUpperCase(),
+    magnitudes: [1],
+    special_only: false,
+    contests: [
+      {
+        source: 'medsl',
+        election_date: '2025-11-04',
+        kind: 'general',
+        office_text: title.toUpperCase(),
+        district_text: null,
+        source_url: 'https://example.test/zz/medsl-2025',
+      },
+    ],
+    first_seen: '2025-11-04',
+    last_seen: '2025-11-04',
+  });
+  const ctx = await zzContext(bucket, new Date(SECOND_EDITION), 'zz-ballots');
+  const stage = fixtureStage('s03-contests', 'ZZ', { inventory: [row] });
+  expect((await runStage(stage, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+}
+
+/** A full edition; `templatesDir` runs stages 3 to 5 again on it, null publishes the outputs as they are. */
+async function edition(bucket: DataBucket, at: string, templatesDir: string | null) {
+  const { log, lines } = captureLogger();
+  const ctx = await zzContext(bucket, new Date(at), `zz-${at.slice(0, 10)}`);
+  const outcome = await runBundle(
+    { ...ctx, log },
+    { kind: 'full', dryRun: false, states: templatesDir === null ? [] : 'all' },
+    zzBundleDeps(templatesDir ?? '', { writerRevision: 1 }),
+  );
+  return { ctx, outcome, lines };
+}
+
+/** The first edition: no template places the fire district, so one placeholder has its address. */
+async function placeholderEdition(): Promise<DataBucket> {
+  const { bucket } = await setupRevision1Bucket();
+  const { outcome } = await edition(bucket, FIRST_EDITION, await fireDistrictTemplates(() => null));
+  expect(outcome.status).toBe('published');
+  expect(await identitiesOf(bucket, FIRE_SLUG)).toEqual([
+    `${FIRE_DISTRICT}|placeholder|${FIRE_LAND}`,
+  ]);
+  return bucket;
+}
+
+/** The addresses stage 4's output records as handed over, each with its new and its old identity. */
+async function handedOver(ctx: RunContext): Promise<(string | undefined)[][]> {
+  const refs = await loadStageRows(ctx, 's04-expand', 'ZZ', 'office_refs', OfficeRefRowSchema);
+  return (refs ?? [])
+    .filter((ref) => ref.slug_from !== undefined)
+    .map((ref) => [ref.slug, ref.identity, ref.slug_from]);
+}
+
+async function identitiesOf(bucket: DataBucket, slug: string): Promise<string[]> {
+  return [...(await loadSlugRegistry(bucket, 'offices'))]
+    .filter(([, registered]) => registered === slug)
+    .map(([identity]) => identity);
+}
+
+describe('bundle writer office addresses', () => {
+  it("a template's new office keeps the old address when the ballots add a second office", async () => {
+    const bucket = await placeholderEdition();
+    await writeFireBallot(
+      bucket,
+      'special-district-other',
+      'Fixture Fire District Board of Directors',
+    );
+    const { ctx, outcome } = await edition(
+      bucket,
+      SECOND_EDITION,
+      await fireDistrictTemplates((offices) => offices),
+    );
+    expect(outcome.status).toBe('published');
+    const board = `${FIRE_DISTRICT}|fire-board|${FIRE_LAND}`;
+    expect(await handedOver(ctx)).toEqual([
+      [FIRE_SLUG, board, `${FIRE_DISTRICT}|placeholder|${FIRE_LAND}`],
+    ]);
+    expect(await identitiesOf(bucket, FIRE_SLUG)).toEqual([board]);
+
+    // An edition on the stored outputs keeps it, though their record names a done handover.
+    const stored = await edition(bucket, '2026-12-22T21:00:00.000Z', null);
+    expect(stored.outcome.status).toBe('published');
+    expect(stored.lines.some((l) => l.parsed.event === 'bundle.office_left_out_alarm')).toBe(false);
+    expect(await identitiesOf(bucket, FIRE_SLUG)).toEqual([board]);
+
+    // The next edition finds the address registered and hands nothing over.
+    const next = await edition(
+      bucket,
+      '2026-12-23T18:00:00.000Z',
+      await fireDistrictTemplates((offices) => offices),
+    );
+    expect(next.outcome.status).toBe('published');
+    expect(await handedOver(next.ctx)).toEqual([]);
+    expect(await identitiesOf(bucket, FIRE_SLUG)).toEqual([board]);
+  }, 60_000);
+
+  it("a ballot's new office keeps the old address when the template adds two others", async () => {
+    const bucket = await placeholderEdition();
+    await writeFireBallot(
+      bucket,
+      'water-district-board',
+      'Fixture Fire District Water Commissioners',
+    );
+    const { ctx, outcome } = await edition(
+      bucket,
+      SECOND_EDITION,
+      await fireDistrictTemplates((offices) => [
+        ...offices,
+        ...offices.map((entry) => ({
+          ...entry,
+          key: 'moderator',
+          office_type: 'special-district-other',
+          title: '{jurisdiction} Moderator',
+        })),
+      ]),
+    );
+    expect(outcome.status).toBe('published');
+    const board = `contest:ZZ|${FIRE_DISTRICT}|water-district-board|all`;
+    expect(await handedOver(ctx)).toEqual([
+      [FIRE_SLUG, board, `${FIRE_DISTRICT}|placeholder|${FIRE_LAND}`],
+    ]);
+    expect(await identitiesOf(bucket, FIRE_SLUG)).toEqual([board]);
+  }, 60_000);
+
+  it('a ballot office that is still listed keeps its address when the template adds the same title', async () => {
+    const { bucket } = await setupRevision1Bucket();
+    const title = 'Fixture Fire District Board of Directors';
+    await writeFireBallot(bucket, 'special-district-other', title);
+    const first = await edition(bucket, FIRST_EDITION, await fireDistrictTemplates(() => null));
+    expect(first.outcome.status).toBe('published');
+    const slug = `${FIRE_SLUG}-board-of-directors`;
+    const ballot = `contest:ZZ|${FIRE_DISTRICT}|special-district-other|all`;
+    expect(await identitiesOf(bucket, slug)).toEqual([ballot]);
+
+    const second = await edition(
+      bucket,
+      SECOND_EDITION,
+      await fireDistrictTemplates((offices) =>
+        offices.map((entry) => ({ ...entry, title: '{jurisdiction} Board of Directors' })),
+      ),
+    );
+    expect(second.outcome.status).toBe('published');
+    expect(await handedOver(second.ctx)).toEqual([]);
+    expect(await identitiesOf(bucket, slug)).toEqual([ballot]);
+    expect(await identitiesOf(bucket, `${slug}-2`)).toEqual([
+      `${FIRE_DISTRICT}|fire-board|${FIRE_LAND}`,
+    ]);
+  }, 60_000);
+
+  it('an output written before the record keeps the old address', async () => {
+    const bucket = await placeholderEdition();
+    await writeFireBallot(
+      bucket,
+      'special-district-other',
+      'Fixture Fire District Board of Directors',
+    );
+    const templates = await fireDistrictTemplates((offices) => offices);
+    const at = new Date(SECOND_EDITION);
+    const stages = zzBundleDeps(templates).stages;
+    const stageCtx = await zzContext(bucket, at, 'zz-older-code');
+    for (const stage of [stages.s03, stages.s04]) {
+      expect((await runStage(stage, stageCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    }
+    await rewriteStageOutput(stageCtx, 's04-expand', 'ZZ', {
+      office_refs: (rows) =>
+        rows.map((row) =>
+          Object.fromEntries(Object.entries(row).filter(([name]) => name !== 'slug_from')),
+        ),
+    });
+    expect((await runStage(stages.s05, stageCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    expect(await handedOver(stageCtx)).toEqual([]);
+
+    const { outcome, lines } = await edition(bucket, SECOND_EDITION, null);
+    expect(outcome.status).toBe('published');
+    expect(lines.some((l) => l.parsed.event === 'bundle.office_left_out_alarm')).toBe(false);
+    expect(await identitiesOf(bucket, FIRE_SLUG)).toEqual([
+      `${FIRE_DISTRICT}|fire-board|${FIRE_LAND}`,
+    ]);
+  }, 60_000);
+
+  it('leaves an office whose address clashes out with its rows and says that it had an officeholder', async () => {
+    const { bucket } = await setupRevision1Bucket();
+    const slug = 'zz-fixture-state-state-senator-district-1';
+    await saveSlugRegistry(bucket, 'offices', new Map([['state:ZZ|old-seat|tiger:cd:9901', slug]]));
+    const { outcome, lines } = await edition(bucket, FIRST_EDITION, null);
+    expect(outcome.status).toBe('published');
+
+    expect(
+      lines
+        .filter((line) => line.parsed.event === 'bundle.office_left_out_alarm')
+        .map((line) => line.parsed),
+    ).toMatchObject([
+      {
+        level: 'warn',
+        slug: 'zz fixture state state senator district 1',
+        identity: 'state:ZZ|state senate|tiger:sldu:99001',
+        held_by: 'state:ZZ|old seat|tiger:cd:9901',
+        officeholders: 1,
+      },
+    ]);
+    const version = '20261221T180000Z-full';
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.checks).toContainEqual({
+      name: 'offices_left_out_alarm',
+      passed: true,
+      detail: 'warning offices=1 with_officeholder=1',
+    });
+    for (const file of [
+      'offices',
+      'office_powers',
+      'elections',
+      'filing_tracks',
+      'officeholders',
+    ]) {
+      const rows = await readNdjsonRows(
+        bucket,
+        bucketKeys.bundleFile(version, `${file}.ndjson.gz`),
+      );
+      expect(rows.length).toBeGreaterThan(0);
+      expect(JSON.stringify(rows)).not.toContain(slug);
+    }
+    expect(await identitiesOf(bucket, slug)).toEqual(['state:ZZ|old-seat|tiger:cd:9901']);
+  }, 60_000);
+
+  it('stops from 50 clashing offices on and names the first 20', async () => {
+    const { bucket } = await setupRevision1Bucket();
+    const slugs = Array.from({ length: 50 }, (_, i) => `zz-fixture-seat-${String(i + 1)}`);
+    const copies = (rows: Record<string, unknown>[], of: (slug: string) => object) => [
+      ...rows,
+      ...slugs.map((slug) => ({
+        ...rows.find((row) => row['slug'] === 'zz-fixture-county-sheriff'),
+        ...of(slug),
+      })),
+    ];
+    const seats = await zzContext(bucket, new Date(PROCESS_START), 'zz-fifty-seats');
+    await rewriteStageOutput(seats, 's04-expand', 'ZZ', {
+      offices: (rows) => copies(rows, (slug) => ({ slug, source_key: slug })),
+      office_refs: (rows) =>
+        copies(rows, (slug) => ({ slug, identity: `census:990001|${slug}|tiger:county:99001` })),
+    });
+    // The deadlines follow their offices, so the bundle does not make the offices again.
+    await rewriteStageOutput(seats, 's05-deadlines', 'ZZ', {});
+    const held = slugs.map((slug) => [`census:990007|${slug}|tiger:county:99003`, slug] as const);
+    await saveSlugRegistry(bucket, 'offices', new Map(held));
+    const stopped = await edition(bucket, FIRST_EDITION, null);
+    expect(stopped.outcome).toEqual({
+      status: 'stopped',
+      reason: 'checks_failed',
+      failed: ['slug_unique'],
+    });
+    expect(await bucket.head(bucketKeys.pointer('full'))).toBeNull();
+    const line = stopped.lines.find((l) => l.parsed.event === 'bundle.stopped')?.parsed;
+    const [check] = (line?.checks ?? []) as { count: number; offices: { slug: string }[] }[];
+    expect(check).toMatchObject({ count: 50, kinds: { 'offices.taken': 50 } });
+    expect(check?.offices).toHaveLength(20);
+    expect(check?.offices[0]).toEqual({
+      slug: 'zz fixture seat 1',
+      identity: 'census:990001|zz fixture seat 1|tiger:county:99001',
+      held_by: 'census:990007|zz fixture seat 1|tiger:county:99003',
+    });
+
+    await saveSlugRegistry(bucket, 'offices', new Map(held.slice(1)));
+    const published = await edition(bucket, SECOND_EDITION, null);
+    expect(published.outcome.status).toBe('published');
+    expect(
+      published.lines.filter((l) => l.parsed.event === 'bundle.office_left_out_alarm'),
+    ).toHaveLength(49);
   }, 60_000);
 });

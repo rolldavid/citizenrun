@@ -80,6 +80,42 @@ describe('recordScopesOf', () => {
     });
   });
 
+  it('a candidate for a later year too keeps the scope of the race they stand in now', async () => {
+    const { db } = testApp.deps;
+    await insertRecordBody(db, { congress: 'us-house' });
+    await insertRecordBody(db, { sourceKey: 'nc-fixture', scope: 'NC', state: 'NC' });
+    const now = new Date('2027-03-05T12:00:00.000Z');
+    const race = async (
+      officeId: string,
+      on: string,
+      status: 'filed' | 'committee_registered',
+    ) => ({
+      electionId: (await insertElection(db, { officeId, electionDate: on })).id,
+      status,
+    });
+    const legislator = await insertPerson(db);
+    const chamber = await race(await ncChamberOffice(db), '2027-11-02', 'filed');
+    const house = await race(await houseOffice(db), '2030-11-05', 'committee_registered');
+    await insertCandidacy(db, { personId: legislator.id, ...chamber });
+    await insertCandidacy(db, { personId: legislator.id, ...house });
+    expect((await recordScopeOf(db, legislator.id, now))?.scope).toBe('NC');
+    // The same for an office no body covers.
+    const sheriff = await insertPerson(db);
+    const county = await race(await officeOf(db, 'sheriff', true), '2027-11-02', 'filed');
+    const board = await race(
+      await officeOf(db, 'school-board'),
+      '2030-11-05',
+      'committee_registered',
+    );
+    await insertCandidacy(db, { personId: sheriff.id, ...county });
+    await insertCandidacy(db, { personId: sheriff.id, ...board });
+    expect((await recordScopeOf(db, sheriff.id, now))?.scope).toBe('NC');
+    // Once it is over, the newest.
+    const later = new Date('2027-11-04T12:00:00.000Z');
+    expect((await recordScopeOf(db, legislator.id, later))?.scope).toBe('US');
+    expect((await recordScopeOf(db, sheriff.id, later))?.scope).toBe('ZZ');
+  });
+
   it('a person with neither has none', async () => {
     const { db } = testApp.deps;
     await insertRecordBody(db, { congress: 'us-house' });

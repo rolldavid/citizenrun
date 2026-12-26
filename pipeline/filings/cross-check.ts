@@ -94,7 +94,8 @@ function nextElections(parse: ParseContext, officeSlug: string): readonly Contes
  * `not_running = true` on the current holders whose seat is up next, once every track of the office's next election has closed,
  * when no candidate filed for the office is flagged incumbent. Only for lists that carry an incumbency flag.
  * A track closed when its `closes_on` is before today; a next election with no track, or with a track whose `closes_on` is null
- * or today or later, gives no fact.
+ * or today or later, gives no fact. It is a lead for stage 10, which looks for the holder's name on the lists and writes
+ * the value with its derived proof: nobody flagged is not the holder's word (PIPE-derived step 2).
  */
 export function notRunningFacts(input: {
   parse: ParseContext;
@@ -131,7 +132,8 @@ export function notRunningFacts(input: {
         kind: 'dataset' as const,
         value: true,
         source_url: input.sourceUrl,
-        quote: `${officeSlug}; no candidate flagged incumbent`,
+        // A flag no row carries: there are no words of the list to quote.
+        quote: null,
         rule_citation: null,
         checked_at: input.checkedAt,
       },

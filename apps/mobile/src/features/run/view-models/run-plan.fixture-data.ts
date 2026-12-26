@@ -204,6 +204,7 @@ export const fixtureRunOffice = {
   effectiveHourlyCents: null,
   bodyPageUrl: null,
   contactUrl: null,
+  voterInfoUrl: null,
   contactPoints: null,
   whereToFile: WHERE_TO_FILE,
   partySelection: null,
@@ -252,6 +253,7 @@ export const fixtureRunOffice = {
   officeholders: [],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],

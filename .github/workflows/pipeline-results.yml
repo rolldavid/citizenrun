@@ -3,7 +3,8 @@ name: pipeline-results
 on:
   schedule:
     # hourly: election night, daily through the canvass, Mondays otherwise (D-945); money daily at
-    # 11 UTC and at 2, 5, 8, 14, 17, 20 and 23 UTC in report deadline windows (money --due)
+    # 07 UTC (and 08 UTC full retry for late nightly FEC files) and at 2, 5, 11, 14, 17, 20 and 23
+    # UTC in report deadline windows (money --due)
     - cron: '37 * * * *'
   workflow_dispatch:
     inputs:
@@ -67,11 +68,12 @@ jobs:
           FROM_YEAR: ${{ inputs.from_year || '2018' }}
         run: |
           # The plan names each state's mode for this hour (D-945): election_night, canvass or
-          # weekly; a state with none is skipped. Money runs every day at 11 UTC (37 11 * * *), every
-          # finance state, the FEC files read on Mondays only (D-324: FEC weekly, decided by the
-          # stage), and at 2, 5, 8, 14, 17, 20 and 23 UTC (37 2,5,8,14,17,20,23 * * *) as money --due,
-          # only the finance states in a report deadline window. A dispatch reads the states it names
-          # in full and picks its jobs; history runs by dispatch only, never on the schedule.
+          # weekly; a state with none is skipped. Money runs every day at 07 UTC (37 7 * * *) and
+          # again at 08 UTC (37 8 * * *) in full (so a late FEC summary file is read before the
+          # 09:07 UTC nightly edition), and at 2, 5, 11, 14, 17, 20 and 23 UTC
+          # (37 2,5,11,14,17,20,23 * * *) as money --due, only the finance states in a report
+          # deadline window. A dispatch reads the states it names in full and picks its jobs;
+          # history runs by dispatch only, never on the schedule.
           run_history=false
           money_due=false
           if [ "$EVENT" != "schedule" ] && [ "$COMMAND" = "history" ]; then
@@ -89,8 +91,8 @@ jobs:
             if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
             now=$(date -u +%u-%H)
             case "${now#*-}" in
-              11) run_money=true ;;
-              02 | 05 | 08 | 14 | 17 | 20 | 23) run_money=true; money_due=true ;;
+              07 | 08) run_money=true ;;
+              02 | 05 | 11 | 14 | 17 | 20 | 23) run_money=true; money_due=true ;;
               *) run_money=false ;;
             esac
           else

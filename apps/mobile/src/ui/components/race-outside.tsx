@@ -39,6 +39,8 @@ export type RaceOutsideProps = {
   note: string;
   /** The one line of a race nothing is known of; then nothing else is drawn. */
   notKnown: string | null;
+  /** The way from that line to the places whose campaign money is covered. */
+  coverageLink?: SourceLineProps | null;
   totals: {
     label: string;
     figures: readonly SetFigure[];
@@ -127,6 +129,7 @@ export function RaceOutside({
   title,
   note,
   notKnown,
+  coverageLink = null,
   totals,
   people,
   under,
@@ -143,7 +146,10 @@ export function RaceOutside({
     <View testID={testID}>
       <SectionHeader label={title} />
       {notKnown !== null ? (
-        <Text role="body">{notKnown}</Text>
+        <>
+          <Text role="body">{notKnown}</Text>
+          {coverageLink === null ? null : <SourceLine {...coverageLink} />}
+        </>
       ) : (
         <>
           <View style={NOTE}>

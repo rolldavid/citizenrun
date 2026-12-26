@@ -586,6 +586,11 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         latest.current.onHover?.(null);
       });
 
+      // Another size of the map fires the start and the end of a move in one go, with nothing moving.
+      map.on('movestart', () => {
+        if (map.isMoving()) latest.current.onMoveStart?.();
+      });
+
       map.on('moveend', () => {
         markChanged(t, map);
         try {

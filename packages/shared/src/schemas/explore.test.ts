@@ -5,6 +5,9 @@ import {
   ExploreItemPageSchema,
   ExploreItemSchema,
   ListOfficesQuerySchema,
+  MapPlaceQuerySchema,
+  QueryOfficesBodySchema,
+  officeListQueryOfBody,
   parseOfficeListQuery,
 } from './explore.ts';
 
@@ -83,6 +86,26 @@ describe('ListOfficesQuery', () => {
     expect(parsed({}).sort).toBe('opportunity');
     expect(parsed({ sort: 'deadline' }).sort).toBe('deadline');
     expect(ListOfficesQuerySchema.safeParse({ sort: 'name' }).success).toBe(false);
+  });
+
+  it('openSeat is read from a query and from a body, and false is no filter', () => {
+    expect(parsed({ openSeat: 'true' }).openSeat).toBe(true);
+    expect(parsed({ openSeat: 'false' }).openSeat).toBe(false);
+    expect(parsed({})).not.toHaveProperty('openSeat');
+    expect(issuesAt({ openSeat: 'yes' }, 'openSeat')).toHaveLength(1);
+    const body = QueryOfficesBodySchema.parse({ openSeat: true });
+    expect(officeListQueryOfBody(body).query.openSeat).toBe(true);
+    expect(MapPlaceQuerySchema.parse({ openSeat: 'true' })).toEqual({ openSeat: 'true' });
+  });
+
+  it('voteWithin is a number of days in a query and in a body', () => {
+    expect(parsed({ voteWithin: '180' }).voteWithin).toBe(180);
+    expect(parsed({})).not.toHaveProperty('voteWithin');
+    expect(issuesAt({ voteWithin: '0' }, 'voteWithin')).toHaveLength(1);
+    expect(issuesAt({ voteWithin: '366' }, 'voteWithin')).toHaveLength(1);
+    const body = QueryOfficesBodySchema.parse({ voteWithin: 30 });
+    expect(officeListQueryOfBody(body).query.voteWithin).toBe(30);
+    expect(MapPlaceQuerySchema.parse({ voteWithin: '90' })).toEqual({ voteWithin: 90 });
   });
 
   it('minImpact and minEase parse as integers 0 to 100', () => {

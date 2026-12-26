@@ -13,6 +13,7 @@ export const GENERATED_PATHS: readonly string[] = [
   'packages/cards/src/font-metrics.json',
   'packages/cards/src/slide/font-metrics.json',
   'packages/shared/src/legal/source-credits.ts',
+  'packages/shared/src/freshness/source-cadences.ts',
   'apps/api/assets/map/',
 ];
 

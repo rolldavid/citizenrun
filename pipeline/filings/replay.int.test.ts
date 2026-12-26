@@ -236,6 +236,24 @@ describe('replayFilings', () => {
     expect(days.map((day) => day.sources[0]?.snapshot)).toEqual(['full', 'none']);
   });
 
+  it('a short list with one bad row is a list of its day that proves nobody absent', async () => {
+    const { bucket } = await getTestBucket('data');
+    await store(bucket, 'zz-alpha', '2027-05-03T09:00:00.000Z', ['Alpha One', 'Alpha Two']);
+    const oneBad = (raw: Uint8Array): ParseResult => ({ ...parseNames(raw), errors: 1 });
+    await replayFilings(filingsRunContext({ bucket, now: NOW }), {
+      state: 'ZZ',
+      from: '2027-05-03',
+      to: '2027-05-03',
+      out,
+      adapters: [{ ...adapter('zz-alpha'), parse: oneBad }],
+    });
+    const manifest = BundleManifestSchema.parse(
+      JSON.parse(readFileSync(join(out, '2027-05-03', 'manifest.json'), 'utf8')),
+    );
+    expect(manifest.filing_sources).toMatchObject([{ snapshot: 'full', rows: 2 }]);
+    expect(filingsReadOf(manifest.checks, 'zz-alpha', 'ZZ').complete).toBe(false);
+  });
+
   it('a multi-part source combines the archiver parts with the labels of its parts.json', async () => {
     const { bucket } = await getTestBucket('data');
     const day = '2027-05-04';

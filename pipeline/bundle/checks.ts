@@ -7,6 +7,7 @@ import {
   loadPublishedOffices,
   loadSlugRegistry,
   planOfficeSlugTransfers,
+  recordedOfficeSlugTransfers,
   saveSlugRegistry,
 } from '../lib/slug.ts';
 import type { OfficeSlugRequest, PriorOfficeMeta, SlugKind } from '../lib/slug.ts';
@@ -23,12 +24,21 @@ export type ManifestCheck = {
   readonly passed: boolean;
   readonly detail: string;
 };
+/** An office whose slug fails `slug_unique`: its identity, and the identity that holds the slug. */
+export type OfficeSlugClash = {
+  readonly slug: string;
+  readonly identity: string;
+  /** Null when a registered office has another slug than its registry entry and none holds it. */
+  readonly heldBy: string | null;
+};
 /**
  * A check's result. A failed check also carries `failures`: each failure kind with its count, for
- * the writer's `bundle.stopped` line, which logs counts only (11 section 8.1); never a key or value.
+ * the writer's `bundle.stopped` line, which logs counts (11 section 8.1), never a key or value.
+ * Only `slug_unique` names what failed, in `clashes`: public offices, never a person.
  */
 export type CheckResult = ManifestCheck & {
   readonly failures?: Readonly<Record<string, number>>;
+  readonly clashes?: readonly OfficeSlugClash[];
 };
 
 /** The manifest's form of a check: its name, outcome and detail only. */
@@ -38,29 +48,56 @@ export function manifestCheck(check: CheckResult): ManifestCheck {
 
 const DETAIL_MAX = 2000;
 const FIRST = 5;
+/** The clashing offices the `bundle.stopped` line names. */
+const CLASHES_NAMED = 20;
+/** From this many clashing offices on the bundle stops; fewer are left out of it. */
+export const SLUG_CLASH_STOP = 50;
 
 function cut(detail: string): string {
   const text = detail === '' ? 'none' : detail;
   return text.length <= DETAIL_MAX ? text : `${text.slice(0, DETAIL_MAX - 3)}...`;
 }
 
+/** A clash as a log line names it; with spaces for hyphens, as the logger masks a long slug. */
+export function clashFields(clash: OfficeSlugClash): {
+  slug: string;
+  identity: string;
+  held_by: string | null;
+} {
+  return {
+    slug: clash.slug.replaceAll('-', ' '),
+    identity: clash.identity.replaceAll('-', ' '),
+    held_by: clash.heldBy?.replaceAll('-', ' ') ?? null,
+  };
+}
+
 /**
  * Each failed check of a stopped bundle with its failure count and its failure kinds with theirs,
- * for the `bundle.stopped` line: counts only, never a key, slug or value (11 section 8.1). A stage's
- * own check, whose counts its stage logged, has `count: null`.
+ * for the `bundle.stopped` line: counts, never a key, slug or value (11 section 8.1), but for the
+ * first clashing offices of `slug_unique`. A stage's own check, whose counts its stage logged, has
+ * `count: null`.
  */
 export function failureCounts(
   failed: readonly string[],
   results: readonly CheckResult[],
-): { check: string; count: number | null; kinds: Record<string, number> }[] {
+): {
+  check: string;
+  count: number | null;
+  kinds: Record<string, number>;
+  offices?: ReturnType<typeof clashFields>[];
+}[] {
   const byName = new Map(results.map((result) => [result.name, result]));
   return failed.map((name) => {
     const kinds = { ...(byName.get(name)?.failures ?? {}) };
     const counts = Object.values(kinds);
+    const clashes = byName.get(name)?.clashes ?? [];
     return {
       check: name,
       count: counts.length === 0 ? null : counts.reduce((sum, n) => sum + n, 0),
       kinds,
+      ...(clashes.length === 0
+        ? {}
+        : { offices: clashes.slice(0, CLASHES_NAMED).map(clashFields) }),
     };
   });
 }
@@ -74,6 +111,16 @@ const SCANNED_FILES = [
   'committee_memberships',
   'office_pay_years',
 ] as const;
+
+/**
+ * The offices a bundle leaves out to pass `slug_unique`: every clashing one when fewer than
+ * SLUG_CLASH_STOP clash and no person's slug does; otherwise none, and the bundle stops.
+ */
+export function clashesToLeaveOut(check: CheckResult): readonly OfficeSlugClash[] {
+  const clashes = check.clashes ?? [];
+  const failures = Object.values(check.failures ?? {}).reduce((sum, n) => sum + n, 0);
+  return failures === clashes.length && clashes.length < SLUG_CLASH_STOP ? clashes : [];
+}
 
 /**
  * D-084: the loader's own scan (`personalHits`) over every file it reads, with every string of a
@@ -333,10 +380,12 @@ export type UpdateSlugRegistriesOptions = {
  * PIPE-slugs, step 8: a registered identity keeps its slug, and a new identity's slug is held by no
  * registry entry (retired ones included) and by no other identity of the bundle — except when a
  * unit replaces exactly one office with one compatible office on the same land, which transfers
- * the old slug and retires the old identity's claim; people by `source_key` the same way. On a
- * pass, and unless `dryRun`, both registries are written. A failure counts each slug kind
- * (`offices`, `people`) by why it failed: `changed`, a registered identity whose slug differs from
- * its registry entry; `taken`, a new identity whose slug another holds.
+ * the old slug and retires the old identity's claim; people by `source_key` the same way. Stage 4
+ * plans and records these transfers; they are only replayed here, and planned here only for a
+ * reference without a record that claims a held slug. On a pass, and unless `dryRun`, both
+ * registries are written. A failure counts each slug kind (`offices`, `people`) by why it failed:
+ * `changed`, a registered identity whose slug differs from its registry entry; `taken`, a new
+ * identity whose slug another holds; and names each office that failed.
  */
 export async function updateSlugRegistries(
   ctx: RunContext,
@@ -347,14 +396,16 @@ export async function updateSlugRegistries(
 ): Promise<CheckResult> {
   const collisions = new Set<string>();
   const kinds: Record<string, number> = {};
+  const clashes: OfficeSlugClash[] = [];
   const check = (
     kind: SlugKind,
     registry: ReadonlyMap<string, string>,
     wanted: readonly { identity: string; slug: string }[],
   ): Map<string, string> => {
-    const fail = (slug: string, why: 'changed' | 'taken'): void => {
+    const fail = (identity: string, slug: string, why: 'changed' | 'taken'): void => {
       collisions.add(slug);
       kinds[`${kind}.${why}`] = (kinds[`${kind}.${why}`] ?? 0) + 1;
+      if (kind === 'offices') clashes.push({ slug, identity, heldBy: held.get(slug) ?? null });
     };
     const next = new Map(registry);
     const held = new Map<string, string>();
@@ -362,12 +413,12 @@ export async function updateSlugRegistries(
     for (const { identity, slug } of wanted) {
       const registered = registry.get(identity);
       if (registered !== undefined) {
-        if (registered !== slug) fail(slug, 'changed');
+        if (registered !== slug) fail(identity, slug, 'changed');
         continue;
       }
       const holder = held.get(slug);
       if (holder !== undefined && holder !== identity) {
-        fail(slug, 'taken');
+        fail(identity, slug, 'taken');
         continue;
       }
       held.set(slug, identity);
@@ -402,10 +453,22 @@ export async function updateSlugRegistries(
       districtKey: ref.district_key,
     };
   });
-  const acceptedTransfers = planOfficeSlugTransfers(officeRegistry, officeRequests, {
+  const replayedRegistry = applyOfficeSlugTransfers(
+    officeRegistry,
+    recordedOfficeSlugTransfers(officeRegistry, refList),
+  );
+  // Stage 4 gives a held slug to a new office only by a transfer, so a claim without a record names
+  // the one successor, however many other new offices the land has.
+  const held = new Set(replayedRegistry.values());
+  const claims = officeRequests.filter(({ identity }) => {
+    const ref = refByIdentity.get(identity);
+    return ref?.slug_from === undefined && held.has(ref?.slug ?? '');
+  });
+  const acceptedTransfers = planOfficeSlugTransfers(replayedRegistry, claims, {
+    activeIdentities: new Set(refByIdentity.keys()),
     priorOffices,
   }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
-  const effectiveOfficeRegistry = applyOfficeSlugTransfers(officeRegistry, acceptedTransfers);
+  const effectiveOfficeRegistry = applyOfficeSlugTransfers(replayedRegistry, acceptedTransfers);
   const offices = check(
     'offices',
     effectiveOfficeRegistry,
@@ -424,6 +487,7 @@ export async function updateSlugRegistries(
         `collisions=${String(collisions.size)} first: ${[...collisions].sort().slice(0, FIRST).join(', ')}`,
       ),
       failures: kinds,
+      ...(clashes.length === 0 ? {} : { clashes }),
     };
   }
   if (!dryRun) {

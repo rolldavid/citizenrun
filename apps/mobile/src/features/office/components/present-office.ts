@@ -1,24 +1,32 @@
-import { buildOfficeHeroModel, illustrationFor } from '@citizenrun/cards';
+import { buildOfficeHeroModel, illustrationFor, openSeatLines } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
   assertNever,
+  comingVoteDay,
+  comingVoteKind,
+  capitalized,
+  comingVoteLine,
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  firstSentence,
   formatCompact,
   formatDate,
   formatLocalTime,
   formatMoney,
   formatNumber,
   isAbout,
+  localDateTimeIn,
   officePlace,
   partyLabel,
   payMinimum,
   roundDiv,
   statesTermEnd,
   termHasRun,
+  termsSince,
   sentOrNull,
+  whereToVoteUrl,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -40,6 +48,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
+import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
 import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
@@ -67,6 +76,7 @@ import {
   besideName,
   deadlineDate,
   deadlineInputOfElection,
+  eligibilityRequirement,
   formatList,
   noAddressWords,
   isFromResult,
@@ -87,7 +97,7 @@ import {
   sourceLine,
   staleDayOf,
 } from '@/ui/present';
-import type { FieldProofBind, SourceEntry } from '@/ui/present';
+import type { EligibilityCheck, FieldProofBind, SheetSource, SourceEntry } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import type { HolderLine } from './present-holder-sources';
@@ -117,6 +127,7 @@ export type OfficeBlockId =
   | 'filing'
   | 'effort'
   | 'sources'
+  | 'lastBallot'
   | 'running'
   | 'outside'
   | 'posts'
@@ -124,7 +135,7 @@ export type OfficeBlockId =
 
 /** What a block can open or move on the page. */
 export type OfficePageActions = {
-  openSources: (title: string, sources: readonly SourceEntry[]) => void;
+  openSources: (title: string, sources: readonly SheetSource[]) => void;
   /** Opens the page's one field proof sheet on the footing of a value (C-FieldProofSheet). */
   openProof: (proof: FieldProofProps) => void;
   /**
@@ -148,6 +159,8 @@ type FactMark = NonNullable<FactTileProps['mark']>;
  */
 export type Fact = FactRowProps & {
   key: string;
+  /** The caption of a value with no mark. */
+  line?: string | null;
   mark?: FactMark | null;
   proof?: FieldProofProps | null;
 };
@@ -345,12 +358,12 @@ export function reportFieldLabel(field: FieldReportField, t: TFunction): string 
 }
 
 /**
- * Every proof of the page, by field: the office's own, the budget's and the election date's. A
- * value that is not known has no entry, nor has a legal minimum the page does not show.
+ * Every proof of the page, by field: the office's own, the budget's and that of the day of the next
+ * vote. A value that is not known has no entry, nor has a legal minimum the page does not show.
  */
-export function pageFieldMeta(office: OfficeDetail): Proofs {
-  const { budget, nextElectionDetail } = office;
-  const electionDate = nextElectionDetail?.electionDateMeta ?? null;
+export function pageFieldMeta(office: OfficeDetail, now: Date): Proofs {
+  const { budget } = office;
+  const electionDate = officeComingVotes(office, now)[0]?.election.electionDateMeta ?? null;
   const { payMinCents, ...own } = office.fieldMeta;
   return {
     ...own,
@@ -500,6 +513,29 @@ function footingOf(
       page.openProof(sheet);
     },
   };
+}
+
+/**
+ * A fact whose value is a source's own words, as a tile holds it: from a capital, and the first
+ * sentence alone where the footing it opens has them all. Beside a mark, which takes the caption's
+ * place, and with no footing to hold the rest, the words stand whole.
+ */
+function inBrief(row: Fact, t: TFunction): Fact {
+  const { text } = row.value;
+  if (text === null) {
+    return row;
+  }
+  const whole = capitalized(text);
+  const first = firstSentence(whole);
+  const cut = first !== whole && row.proof != null && row.mark == null;
+  return cut
+    ? { ...row, value: words(first), line: t('office:filing.readRest') }
+    : { ...row, value: words(whole) };
+}
+
+/** A source's own words with a capital at their start; null where there are none. */
+function wordsOfSource(text: string | null): DisplayValue {
+  return words(text === null ? null : capitalized(text));
 }
 
 /**
@@ -875,20 +911,23 @@ export function presentHero(
     },
   );
   const place = placeLine(office, t);
-  // The election by its kind and date; with none, a line only where the office says why there is none.
+  // The next vote by its kind and day, also once filing has closed; with none, a line only where the
+  // office says why there is none.
+  const [vote] = officeComingVotes(office, ctx.now);
   const election =
-    office.nextElection !== null ||
-    office.filingStatus === 'no_election' ||
-    office.filingStatus === 'closed'
-      ? model.electionLine
-      : null;
+    vote !== undefined
+      ? comingVoteLine(vote, t, ctx.locale, 'medium')
+      : office.filingStatus === 'no_election' || office.filingStatus === 'closed'
+        ? model.electionLine
+        : null;
 
   let holder: HeroProps['holder'] = null;
   if (office.openSeat !== null) {
+    const { line1, line2 } = openSeatLines(office.openSeat, t, 'hero');
     holder = {
       kind: 'words',
-      title: model.holder?.line1 ?? t('cards:holder.openSeat'),
-      line: model.holder?.line2 ?? null,
+      title: line1,
+      line: line2,
       testID: OFFICE_TEST_IDS.heroHolder,
     };
   } else if (featured !== null) {
@@ -935,7 +974,7 @@ export function presentHero(
   // The deadline is on the page at every width, in this tile or in the filing section.
   fields.push('filingDeadline');
   // One entry per distinct source, each naming what it stands behind.
-  const entries = entriesFor(pageFieldMeta(office), unique(fields), t, ctx);
+  const entries = entriesFor(pageFieldMeta(office, ctx.now), unique(fields), t, ctx);
   return {
     pill: { label: model.kicker.label, issueId: model.kicker.issueId },
     title: office.title,
@@ -1418,7 +1457,7 @@ export function presentPay(
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
 ): PayProps {
-  const proofs = pageFieldMeta(office);
+  const proofs = pageFieldMeta(office, ctx.now);
   const meta = office.fieldMeta;
   const pay = payOf(office);
   const max = payMaxOf(depth);
@@ -1566,7 +1605,8 @@ export function presentPay(
       own === undefined || proofFields.length !== 1
         ? null
         : footingOf(own, label, saidOf(value, t), depth.proofs[own], t, ctx, page, claim);
-    rows.push(fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing));
+    const row = fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing);
+    rows.push(field === 'payChangeNote' ? inBrief(row, t) : row);
   };
 
   // The pay is the one large figure: the most it can rise to is a plain tile.
@@ -1642,7 +1682,7 @@ export function presentPay(
       [pay.field, 'hoursPerWeek'],
     );
   }
-  add('payChangeNote', words(office.payChangeNote), ['payChangeNote']);
+  add('payChangeNote', wordsOfSource(office.payChangeNote), ['payChangeNote']);
   add(
     'termLimitTerms',
     toDisplayValue({ value: office.termLimitTerms, meta: meta.termLimitTerms ?? null }, (count) =>
@@ -1815,7 +1855,12 @@ export function presentBudget(
     mark: footing?.mark ?? null,
     proof: footing?.proof ?? null,
     ...(footing === null ? {} : { onPress: footing.onPress }),
-    sources: sourceRows(entriesFor(pageFieldMeta(office), ['budget'], t, ctx), 'budget', t, page),
+    sources: sourceRows(
+      entriesFor(pageFieldMeta(office, ctx.now), ['budget'], t, ctx),
+      'budget',
+      t,
+      page,
+    ),
   };
 }
 
@@ -1897,6 +1942,8 @@ export type HolderRow = {
   proof: FieldProofProps | null;
   /** "Faces a retention vote on Nov 7, 2028."; null where the holder faces none. */
   retention: string | null;
+  /** That the holder is not in the next race for the seat, over its own footing; null where nothing says so. */
+  leaving: SourceLinkProps | null;
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -2053,7 +2100,8 @@ function holderProof(
     sources: parts.flatMap((part) => part.sources),
     confidence: least?.confidence ?? null,
     ...(least?.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
-    cadence: firstOf((part) => part.cadence),
+    // Said of every source in the sheet, or of none.
+    cadence: parts.every((part) => part.cadence === first.cadence) ? first.cadence : null,
     derived: derived.length === 0 ? null : derived.join(' '),
     // The sheet prints the citation with its first source, so only that source's is kept.
     ruleCitation: first.ruleCitation,
@@ -2242,6 +2290,119 @@ function holderParts(
   };
 }
 
+/**
+ * How a count of ours was made, and the law it is held against, each with its own source. The day
+ * the holder took the seat stands for the terms: the count's own file is no page a person can read.
+ * Where that is fewer terms than the law allows, the count may be of more seats than this one.
+ */
+function termCountSources(
+  office: OfficeDetail,
+  holder: Holder,
+  count: { said: string; meta: FieldMeta },
+  t: TFunction,
+  ctx: CardContext,
+): SheetSource[] {
+  const { since, fieldMeta } = holder;
+  const { termYears, termLimitTerms } = office;
+  const [taken] = presentSources(
+    { since: fieldMeta.since },
+    [{ field: 'since', label: count.said }],
+    t,
+    ctx,
+  );
+  const law = office.fieldMeta.termLimitTerms;
+  const citation = law?.ruleCitation ?? count.meta.ruleCitation;
+  let line: string | null = null;
+  if (since !== null && termYears !== null && termYears > 0 && termLimitTerms !== null) {
+    const { date: today } = localDateTimeIn(office.jurisdiction.timezone, ctx.now);
+    const terms = termsSince(since, termYears, today);
+    const inSeat = t('office:holder.termCount', {
+      count: terms,
+      since: formatDate(since, ctx.locale, 'long'),
+      term: t('office:pay.termValue', { count: termYears }),
+    });
+    line = terms < termLimitTerms ? `${inSeat} ${t('office:holder.termCountSeats')}` : inSeat;
+  }
+  return [
+    {
+      id: 'term-count',
+      quote: null,
+      url: null,
+      domain: null,
+      ...taken,
+      covers: count.said,
+      confidence: count.meta.confidence,
+      line,
+    },
+    ...presentSources(
+      { termLimitTerms: law },
+      [
+        {
+          field: 'termLimitTerms',
+          label:
+            citation === null
+              ? t('office:holder.limitLaw')
+              : t('office:holder.limitLawCited', { citation }),
+        },
+      ],
+      t,
+      ctx,
+    ),
+  ];
+}
+
+/**
+ * That a holder has reached the term limit, or is not running, as one line that opens its source.
+ * A term limit that no source states is said as the count it is, and opens how it was counted.
+ * The answer sends it only while it speaks for the next vote on the seat. Where no source holds the
+ * holder's own word, only what the list of candidates shows is said.
+ */
+function leavingLine(
+  office: OfficeDetail,
+  holder: Holder,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openProof' | 'openSources' | 'proofBind'>,
+): SourceLinkProps | null {
+  const leaving = sentOrNull(holder.leaving);
+  const proof = proofOf(leaving?.meta);
+  if (leaving === null || proof === null) {
+    return null;
+  }
+  const { reason, meta } = leaving;
+  const testID = `${OFFICE_TEST_IDS.holderLeaving}-${holder.person.id}`;
+  if (reason === 'term_limited' && meta.derived !== undefined) {
+    const said = t('office:holder.termCounted');
+    return {
+      confidence: meta.confidence,
+      text: said,
+      onPress: () => {
+        page.openSources(
+          holder.person.name,
+          termCountSources(office, holder, { said, meta }, t, ctx),
+        );
+      },
+      testID,
+    };
+  }
+  let said: string;
+  if (reason === 'term_limited') {
+    said = t('office:holder.termLimited');
+  } else {
+    said = meta.derived === undefined ? t('office:holder.notRunning') : t('office:holder.notFiled');
+  }
+  return {
+    confidence: meta.confidence,
+    text: said,
+    onPress: () => {
+      page.openProof(
+        presentFieldProof(holder.person.name, said, proof, t, ctx, page.proofBind(null)),
+      );
+    },
+    testID,
+  };
+}
+
 /** Every holder as the same row, in the order sent. */
 export function presentHolders(
   office: OfficeDetail,
@@ -2270,6 +2431,7 @@ export function presentHolders(
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
     return {
+      leaving: leavingLine(office, holder, t, ctx, page),
       person: row,
       line:
         footing === null || line === null
@@ -2417,6 +2579,8 @@ export type FilingProps = {
   /** Null for a seat that is not filled by filing, and where no date is known. */
   deadline: DeadlineBlockProps | null;
   rows: Fact[];
+  /** The official page of the state on where to vote; null without one, and until a vote is near. */
+  whereToVote: { label: string; href: string } | null;
   sources: SourceLinkProps[];
   steps: { label: string; onPress: () => void; testID: string } | null;
 };
@@ -2442,7 +2606,7 @@ function partySeatOf(
       return assertNever(office.partySelection);
   }
   const proof = office.fieldMeta.partySelection ?? null;
-  const entries = entriesFor(pageFieldMeta(office), ['partySelection'], t, ctx);
+  const entries = entriesFor(pageFieldMeta(office, ctx.now), ['partySelection'], t, ctx);
   const title = fieldLabel('partySelection', t);
   return {
     sentence,
@@ -2464,6 +2628,164 @@ function partySeatOf(
   };
 }
 
+/**
+ * The next vote as a tile: its day, with what is voted on under it. One coming vote opens the
+ * footing of its day; several open the list of them all, each with its source.
+ */
+function nextVoteFact(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): Fact[] {
+  const votes = officeComingVotes(office, ctx.now);
+  const [next] = votes;
+  if (next === undefined) {
+    return [];
+  }
+  const kind = comingVoteKind(next, t);
+  const value = words(comingVoteDay(next, t, ctx.locale, 'weekday'));
+  const label = t('office:vote.next');
+  const day = (sent: string | null): string | null =>
+    sent !== null && ISO_DATE.test(sent) ? formatDate(sent, ctx.locale, 'weekday') : sent;
+  const footing = footingOf(
+    'electionDate',
+    kind,
+    value.text,
+    proofOf(next.election.electionDateMeta),
+    t,
+    ctx,
+    page,
+    day,
+  );
+  const row: Fact = {
+    key: 'electionDate',
+    label,
+    value,
+    line: kind,
+    testID: `${OFFICE_TEST_IDS.field}-electionDate`,
+  };
+  if (footing === null) {
+    return [row];
+  }
+  // The caption of a day that was worked out, disputed or past its target names the vote first.
+  const mark =
+    footing.mark === null
+      ? null
+      : { ...footing.mark, text: t('office:vote.marked', { kind, mark: footing.mark.text }) };
+  if (votes.length === 1) {
+    return [{ ...row, ...footing, mark }];
+  }
+  const entries = votes.flatMap((vote) =>
+    presentSources(
+      { electionDate: vote.election.electionDateMeta ?? undefined },
+      [{ field: 'electionDate', label: comingVoteLine(vote, t, ctx.locale, 'weekday') }],
+      t,
+      ctx,
+    ).map((entry) => ({ ...entry, id: vote.election.id })),
+  );
+  return [
+    {
+      ...row,
+      mark,
+      onPress: () => {
+        page.openSources(t('office:vote.coming'), entries);
+      },
+    },
+  ];
+}
+
+/** The kinds of rule in the order they are said. */
+const RULE_KINDS: readonly EligibilityCheck['kind'][] = [
+  'min_age',
+  'residency',
+  'registered_voter',
+  'party_member',
+  'outside_employment_ban',
+  'resign_to_run',
+];
+
+function ruleWords(
+  kind: EligibilityCheck['kind'] | null,
+  checks: readonly EligibilityCheck[],
+  t: TFunction,
+): string {
+  switch (kind) {
+    case 'min_age': {
+      const ages = new Set(checks.flatMap((each) => (each.kind === kind ? [each.value] : [])));
+      const [age] = ages;
+      // An age with a condition ("25 when sworn in"), or more than one, is read in the sheet.
+      return ages.size === 1 && age !== undefined && /^\d+$/u.test(age)
+        ? t('office:whoCanRun.ageFrom', { age })
+        : t('office:whoCanRun.age');
+    }
+    case 'residency':
+      return t('office:whoCanRun.residency');
+    case 'registered_voter':
+      return t('office:whoCanRun.registeredVoter');
+    case 'party_member':
+      return t('office:whoCanRun.partyMember');
+    case 'outside_employment_ban':
+      return t('office:whoCanRun.otherJobs');
+    case 'resign_to_run':
+      return t('office:whoCanRun.resignToRun');
+    case 'other':
+    case null:
+    default:
+      // `other`, and a kind a newer server sends.
+      return t('office:whoCanRun.other');
+  }
+}
+
+/**
+ * Who can run: what the rules are about in one line, and in the sheet it opens each rule whole with
+ * the text it was read from and its source. None for an office with no rule on file, which the
+ * section's own line names. It says what the law asks, never whether a person meets it.
+ */
+function whoCanRunFact(
+  office: OfficeDetail,
+  t: TFunction,
+  page: Pick<OfficePageActions, 'openSources'>,
+): Fact[] {
+  const checks = office.eligibility ?? [];
+  if (checks.length === 0) {
+    return [];
+  }
+  const kinds = RULE_KINDS.filter((kind) => checks.some((each) => each.kind === kind));
+  const rest = checks.some(({ kind }) => !RULE_KINDS.includes(kind));
+  const said = formatList(
+    [...kinds, ...(rest ? [null] : [])].map((kind) => ruleWords(kind, checks, t)),
+    t,
+  );
+  const label = fieldLabel('eligibility', t);
+  const sources = checks.map((check, index): SheetSource => {
+    const domain = sourceDomain(check.sourceUrl);
+    return {
+      id: `eligibility-${String(index + 1)}`,
+      covers: eligibilityRequirement(check, t),
+      // No day of a check is sent for a rule: its line says only that it has no link.
+      line: domain === null ? noAddressWords(check.confidence !== 'low', t) : null,
+      confidence: check.confidence,
+      quote: check.quote,
+      url: domain === null ? null : check.sourceUrl,
+      domain,
+      // A sure rule without an address has one that is kept back.
+      withheld: domain === null && check.confidence !== 'low',
+    };
+  });
+  return [
+    {
+      key: 'eligibility',
+      label,
+      value: wordsOfSource(said),
+      onPress: () => {
+        page.openSources(label, sources);
+      },
+      testID: `${OFFICE_TEST_IDS.field}-eligibility`,
+    },
+  ];
+}
+
 /** Filing: the deadline with its four parts, the facts a person acts on, and the way to the steps. */
 export function presentFiling(
   office: OfficeDetail,
@@ -2472,7 +2794,7 @@ export function presentFiling(
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
 ): FilingProps {
-  const proofs = pageFieldMeta(office);
+  const proofs = pageFieldMeta(office, ctx.now);
   /** A filing fact with a proof of its own opens it. */
   const filed = (
     field: string,
@@ -2521,18 +2843,13 @@ export function presentFiling(
     deadline = block.state === 'unknown' ? null : block;
   }
 
-  const electionDate = office.nextElection?.electionDate ?? null;
-  const electionDay =
-    electionDate === null ? null : formatDate(electionDate, ctx.locale, 'weekday');
-  let electionDayWords: string | null = null;
-  if (electionDay !== null) {
-    // A date that stands alone is still a catalog string, so a language can set it its own way. A
-    // vote to keep the holder is named as one: nobody files against a judge who stands for it.
-    electionDayWords =
-      office.nextElection?.kind === 'retention'
-        ? t('office:filing.retentionDay', { date: electionDay })
-        : t('office:filing.electionDay', { date: electionDay });
-  }
+  const nextVote = nextVoteFact(office, t, ctx, page);
+  const whereToVote = whereToVoteUrl(
+    sentOrNull(office.voterInfoUrl),
+    officeComingVotes(office, ctx.now),
+    office.jurisdiction.timezone,
+    ctx.now,
+  );
   const rows: Fact[] = [
     filed(
       'filingFeeCents',
@@ -2549,14 +2866,11 @@ export function presentFiling(
       depth.proofs['signaturesRequired'],
       claimAs(signatures),
     ),
-    filed('whereToFile', words(office.whereToFile), depth.proofs['whereToFile']),
-    filed(
-      'electionDate',
-      words(electionDayWords),
-      proofOf(office.nextElectionDetail?.electionDateMeta),
-      (sent) =>
-        sent !== null && ISO_DATE.test(sent) ? formatDate(sent, ctx.locale, 'weekday') : sent,
+    inBrief(
+      filed('whereToFile', wordsOfSource(office.whereToFile), depth.proofs['whereToFile']),
+      t,
     ),
+    ...nextVote,
     // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
     {
       key: 'costToRunCents',
@@ -2568,6 +2882,7 @@ export function presentFiling(
       ),
       testID: `${OFFICE_TEST_IDS.field}-costToRunCents`,
     },
+    ...whoCanRunFact(office, t, page),
   ];
 
   // The source row of the deadline, or of a party seat's sentence, stands above the rows; a row is
@@ -2591,6 +2906,7 @@ export function presentFiling(
       office.partySelection === 'primary_ballot' ? t('office:partySelection.primaryBallot') : null,
     deadline,
     rows: rows.filter(isKnown),
+    whereToVote: whereToVote === null ? null : { label: t('office:vote.where'), href: whereToVote },
     sources: sourceRows(others, 'filing', t, page).map((row, index) =>
       // A party seat's own source row is the section's first.
       partySeat?.source == null
@@ -2686,7 +3002,7 @@ function trackRows(track: FilingTrack, t: TFunction, ctx: CardContext): Fact[] {
     {
       key: 'whereToFile',
       label: t('office:trackField.whereToFile'),
-      value: words(track.whereToFile),
+      value: wordsOfSource(track.whereToFile),
     },
   ];
 }
@@ -2825,7 +3141,7 @@ function runStep(
     rows.push({
       key: 'whereToFile',
       label: t('office:trackField.whereToFile'),
-      value: words(step.place),
+      value: wordsOfSource(step.place),
     });
   }
   const host = sourceDomain(step.formUrl);
@@ -3003,7 +3319,7 @@ export function presentPageSources(
   t: TFunction,
   ctx: CardContext,
 ): SourceEntry[] {
-  return entriesFor(pageFieldMeta(office), PAGE_FIELDS, t, ctx);
+  return entriesFor(pageFieldMeta(office, ctx.now), PAGE_FIELDS, t, ctx);
 }
 
 export type RunningProps = {
@@ -3358,6 +3674,8 @@ function missingItemName(item: OfficeMissingItem, t: TFunction): string {
       return t('office:missing.item.filingFee');
     case 'signatures':
       return t('office:missing.item.signatures');
+    case 'whoCanRun':
+      return t('office:missing.item.whoCanRun');
     case 'whereToFile':
       return t('office:missing.item.whereToFile');
     case 'electionDay':

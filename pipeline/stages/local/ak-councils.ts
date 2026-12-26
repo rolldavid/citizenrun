@@ -1,4 +1,4 @@
-import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { nameKey, type BJurisdiction, type BOffice, type Logger } from '@citizenrun/shared';
 import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   AK_COUNCILS,
@@ -38,7 +38,8 @@ function proof(row: DirectoryHolder, day: string) {
     row.middle === p.middle &&
     row.last === p.last &&
     row.suffix === p.suffix &&
-    row.quote === fact.quote &&
+    // The list writes a city in two ways (City of Mcgrath, McGrath).
+    row.quote.toLowerCase() === fact.quote.toLowerCase() &&
     row.source_url === fact.sourceUrl &&
     row.as_of === fact.asOf &&
     row.read_on === day &&
@@ -119,17 +120,19 @@ export function akCouncilSeats(input: {
   refs: readonly OfficeRefRow[];
   records: ReadonlyMap<string, BOffice>;
   blocked: ReadonlySet<string>;
+  log?: Logger;
 }): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
-    key = AK_COUNCILS.key;
+    key = AK_COUNCILS.key,
+    today = now.toISOString().slice(0, 10);
   const check = resolveDirectoryCheck(read, key, now.getTime());
   if (
     read.state !== 'AK' ||
     read.source !== 'directories' ||
     check === null ||
     !akCouncilPeriod(check.day) ||
-    !akCouncilPeriod(now.toISOString().slice(0, 10))
+    !akCouncilPeriod(today)
   )
     return [];
   const { at, day } = check;
@@ -154,20 +157,41 @@ export function akCouncilSeats(input: {
       readonly rows: DirectoryHolder[];
     }
   >();
-  const identities = new Set<string>();
-  for (const row of payload.rows) {
-    if (row.directory !== key) continue;
+  const listed = payload.rows.filter((row) => row.directory === key);
+  const lookupNameOf = (row: DirectoryHolder) =>
+    row.unit_kind === 'city' ? unitKey(row.unit_name + ' city') : unitKey(row.unit_name);
+  const placeOf = (row: DirectoryHolder) => `${row.unit_kind ?? ''}|${lookupNameOf(row)}`;
+  // A row without a valid proof, or a person on two rows, holds back its own city or borough only.
+  const held = new Set<string>();
+  const identities = new Map<string, string>();
+  for (const row of listed) {
+    const place = placeOf(row);
     const id = nameKey(row.first, row.last);
-    if (!proof(row, day) || !id || identities.has(id)) return [];
-    identities.add(id);
+    const other = id ? identities.get(id) : undefined;
+    if (!proof(row, day) || !id || other !== undefined) held.add(place);
+    if (other !== undefined) held.add(other);
+    if (id) identities.set(id, place);
+  }
+  const heldOffices = new Set<string>();
+  let heldRows = 0;
+  for (const row of listed) {
+    const lookupName = lookupNameOf(row);
+    if (held.has(placeOf(row))) {
+      heldRows += 1;
+      const unit = akUnits.find((u) => u.kind === row.unit_kind && unitKey(u.name) === lookupName);
+      if (unit && isAkRowTitle(row.office_title)) {
+        heldOffices.add(`${unit.name} ${row.office_title}`);
+      }
+      continue;
+    }
+    // A kept read can be older than a term: a row whose own term year has passed is not seated.
+    if (!akCouncilTerms([row.term_end ?? ''], today)) continue;
     if (
       !isAkRowTitle(row.office_title) ||
       (row.unit_kind !== 'city' && row.unit_kind !== 'county')
     ) {
-      return [];
+      continue;
     }
-    const lookupName =
-      row.unit_kind === 'city' ? unitKey(row.unit_name + ' city') : unitKey(row.unit_name);
     const groupKey = `${row.unit_kind}|${lookupName}|${row.office_title}`;
     const existing = groups.get(groupKey);
     if (existing !== undefined) {
@@ -180,6 +204,13 @@ export function akCouncilSeats(input: {
         rows: [row],
       });
     }
+  }
+  if (heldRows > 0) {
+    input.log?.warn('local.ak_councils_held', {
+      state: 'AK',
+      rows: heldRows,
+      offices: [...heldOffices],
+    });
   }
   const out: RosterHolding[] = [];
   for (const group of groups.values()) {
@@ -220,7 +251,7 @@ export function akCouncilSeats(input: {
     )
       continue;
     for (const row of rows) {
-      if (!row.name) return [];
+      if (!row.name) continue;
       out.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),

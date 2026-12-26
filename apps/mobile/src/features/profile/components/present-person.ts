@@ -1,5 +1,6 @@
 import {
   SOURCE_URL_MAX,
+  candidacyTimeline,
   formatDate,
   parseSafeUrl,
   termEndOf,
@@ -7,7 +8,7 @@ import {
   termRunOut,
   sentOrNull,
 } from '@citizenrun/shared';
-import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
@@ -98,6 +99,10 @@ export type PresentedCandidacy = {
   officeTitle: string;
   officeHref: string;
   electionLine: string;
+  /** The day of the filing, where no step of the timeline shows it; null otherwise. */
+  filedLine: string | null;
+  /** The way to the office's results, where they list this race's; null where they do not. */
+  results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
   source: { href: string; domain: string } | null;
 };
@@ -197,7 +202,7 @@ export function presentPersonPartyProof(
 }
 
 /** The office the header names, and whether the person runs for it. */
-export type PersonOffice = { office: CandidacyView['office']; running: boolean };
+export type PersonOffice = { office: PersonCandidacyView['office']; running: boolean };
 
 /**
  * The one office a person's header and its row beside the page name: the one they run for now, else
@@ -328,27 +333,43 @@ export function presentPersonOrigin(data: PersonReadyData, t: TFunction): string
 /**
  * One candidacy of the filing timeline: its office, its election, the statuses it has reached in
  * the order they were reached, and where the list is published. Only what the list states is
- * drawn: no step is added and no date is worked out.
+ * drawn: no step is added, no date is worked out, and a status whose day no source states has none.
  */
 export function presentCandidacy(
-  candidacy: CandidacyView,
+  candidacy: PersonCandidacyView,
   t: TFunction,
   ctx: PresentCtx,
 ): PresentedCandidacy {
   const source =
     candidacy.sourceUrl === null ? null : parseSafeUrl(candidacy.sourceUrl, SOURCE_URL_MAX);
+  const officeHref = `/office/${candidacy.office.slug}`;
+  // Each date is the calendar date as the list writes it, with its weekday: no date is built.
+  const date = formatDate(candidacy.electionDate, ctx.locale, 'weekday');
+  const timeline = candidacyTimeline(candidacy);
   return {
     id: candidacy.id,
     officeTitle: candidacy.office.title,
-    officeHref: `/office/${candidacy.office.slug}`,
-    // Each date is the calendar date as the list writes it, with its weekday: no date is built.
-    electionLine: t('profile:timeline.election', {
-      date: formatDate(candidacy.electionDate, ctx.locale, 'weekday'),
-    }),
-    steps: candidacy.statusHistory.map((entry) => ({
-      status: entry.status,
-      label: timelineStatusLabel(entry.status, t),
-      date: t('common:date', { date: entry.on }),
+    officeHref,
+    electionLine: t('profile:timeline.election', { date }),
+    filedLine:
+      timeline.filed === null
+        ? null
+        : t('profile:timeline.filedOn', {
+            date: formatDate(timeline.filed, ctx.locale, 'medium'),
+          }),
+    results:
+      sentOrNull(candidacy.resultOnFile) === true
+        ? {
+            // The office's page, opened at its results (06b section 7.1).
+            href: `${officeHref}?section=results`,
+            text: t('profile:timeline.results'),
+            label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
+          }
+        : null,
+    steps: timeline.steps.map(({ status, day }) => ({
+      status,
+      label: timelineStatusLabel(status, t),
+      date: day === null ? null : t('common:date', { date: day }),
       reached: true,
     })),
     source: source === null ? null : { href: source.url, domain: source.domain },
@@ -508,6 +529,8 @@ export function presentSeatSource(
         ? proof
         : {
             ...proof,
+            // Said of every source in the sheet, or of none.
+            cadence: proof.cadence === last.cadence ? proof.cadence : null,
             sources: [
               ...proof.sources,
               // The name's own words stand over it, so the last day keeps what is true of it alone.

@@ -348,6 +348,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     seatUpNext: null,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,

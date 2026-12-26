@@ -293,6 +293,10 @@ export const offices = pgTable(
         table.hoursPerWeek,
       )
       .where(sql`${table.retiredAt} is null and not ${table.placeholder}`),
+    // The few offices with a vacant seat, which the open-seat rule starts from.
+    index('offices_vacant')
+      .on(table.id)
+      .where(sql`${table.vacantSeatsUpNext} >= 1`),
   ],
 );
 
@@ -413,6 +417,60 @@ export const officesToScore = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ name: 'offices_to_score_pkey', columns: [table.officeId] })],
+);
+
+/**
+ * The same for someone who named one level of government and nothing else: the first offices of each
+ * level, by place. Made with office_opening_order; a level without a row keeps the order of the scores.
+ */
+export const officeLevelOrder = pgTable(
+  'office_level_order',
+  {
+    level: text('level').notNull(),
+    place: integer('place').notNull(),
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'office_level_order_pkey',
+      columns: [table.level, table.place],
+    }),
+    foreignKey({
+      name: 'office_level_order_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    check('office_level_order_place_check', sql`${table.place} > 0`),
+    check(
+      'office_level_order_level_check',
+      sql`${table.level} in ('federal', 'state', 'county', 'local', 'special')`,
+    ),
+    index('office_level_order_office').on(table.officeId),
+  ],
+);
+
+/**
+ * The day of the next vote on an office (the shared nextVoteOf), one row per live office that has one:
+ * what a list and the map's tiles filter by. Each scoring run makes it again. The day may have passed
+ * since the last run, so every reader compares it with the office's own day.
+ */
+export const officeNextVotes = pgTable(
+  'office_next_votes',
+  {
+    officeId: uuid('office_id').notNull(),
+    voteOn: date('vote_on', { mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'office_next_votes_pkey', columns: [table.officeId] }),
+    foreignKey({
+      name: 'office_next_votes_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    index('office_next_votes_day').on(table.voteOn, table.officeId),
+  ],
 );
 
 /**
@@ -609,6 +667,12 @@ export const elections = pgTable(
     unique('elections_contest_key')
       .on(table.officeId, table.electionDate, table.kind, table.party)
       .nullsNotDistinct(),
+    // The votes that choose who holds the office and have a stated day, for storedVoteStandsSql.
+    index('elections_votes')
+      .on(table.officeId, table.electionDate)
+      .where(
+        sql`${table.retiredAt} is null and ${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special') and jsonb_typeof(${table.fieldMeta} -> 'election_date') = 'object'`,
+      ),
     check(
       'elections_kind_check',
       sql`${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special', 'retention')`,

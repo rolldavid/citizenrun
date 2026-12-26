@@ -14,7 +14,7 @@ export type DerivedRule = NonNullable<FieldMeta['derived']>['rule'];
 export type Proof = {
   meta: FieldMeta | null;
   derivedFrom: DerivedFrom | null;
-  /** How often the source is checked; null while the API does not send it. */
+  /** How often the source is checked; null where the API says nothing of it. */
   cadence: Cadence | null;
   conflict: readonly ConflictClaim[] | null;
   asOf: string | null;
@@ -23,7 +23,7 @@ export type Proof = {
 
 /** How a derived value was worked out (D-942 O-A): the rule as sent, and the kind it reads as. */
 export type DerivedFrom = {
-  kind: 'result' | 'term_length' | 'candidate_list';
+  kind: 'result' | 'term_count' | 'candidate_list';
   rule: DerivedRule;
   /** The year of the result or candidate list it was read from; null when the API does not say. */
   year: number | null;
@@ -80,14 +80,21 @@ export type HolderDepth = {
   retentionNext: string | null;
 };
 
+/** One official count of the registered voters. */
+export type VoterCount = { registered: number; asOf: string | null; sourceUrl: string | null };
+
 export type ResultDepth = {
   resultId: string;
-  turnout: {
-    rateBp: number;
-    basis: 'registered' | 'adults';
-    base: number;
-    baseYear: number | null;
-  } | null;
+  turnout:
+    | ({ basis: 'registered' | 'adults'; base: number; baseYear: number | null } & (
+        | { rateBp: number; disputed: null }
+        /** Two official counts of the registered voters differ: there is no exact share. */
+        | {
+            rateBp: null;
+            disputed: { ballots: number; counts: readonly [VoterCount, VoterCount] };
+          }
+      ))
+    | null;
   retention: { yes: number | null; no: number | null; retained: boolean | null } | null;
   winnerParty: string | null;
   proof: Proof | null;

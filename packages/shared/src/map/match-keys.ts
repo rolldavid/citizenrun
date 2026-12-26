@@ -27,6 +27,19 @@ export const MATCH_BANDS = {
 export const MATCH_COUNT_PREFIX = 'c:';
 export const MATCH_LEVEL_PREFIX = 'l:';
 export const MATCH_DAY_PREFIX = 't:';
+/**
+ * The prefix of a count of the offices whose seat is known to be open, of one deadline day and
+ * profile: `u:<day number>.<profile>`, the day 0 where no kept deadline is known.
+ */
+export const MATCH_OPEN_PREFIX = 'u:';
+/**
+ * The prefix of a count of the offices with a known next vote, of one vote day, seat, deadline day and
+ * profile: `v:<vote day number>.<seat>.<deadline day number>.<profile>`. The seat is 1 where it is known
+ * to be open, else 0; the deadline day is 0 where no kept deadline is known.
+ */
+export const MATCH_VOTE_PREFIX = 'v:';
+/** The vote days that have keys: from a day before the build to this many days after it. */
+export const MATCH_VOTE_DAYS_AHEAD = 210;
 /** The deadline days that have keys: from a day before the build to this many days after it. */
 export const MATCH_DAYS_AHEAD = 120;
 
@@ -36,6 +49,16 @@ export type TileFilterKeys = {
   profiles: string[];
   /** `<day number>.<profile>`. */
   days: string[];
+  /**
+   * The same of the offices whose seat is known to be open, with the day 0 for one with no kept
+   * deadline. Absent with a version made before its tiles told: nothing is then known of open seats.
+   */
+  open?: string[] | undefined;
+  /**
+   * `<vote day number>.<seat>.<deadline day number>.<profile>` of the offices with a next vote. Absent
+   * with a version made before its tiles told: nothing is then known of any vote.
+   */
+  votes?: string[] | undefined;
 };
 
 export type MatchProfile = {
@@ -53,6 +76,7 @@ const LEVEL_OF: ReadonlyMap<string, Level> = new Map(
 );
 const PROFILE = /^([fsclx])([0-3])([01])([0-3])([0-2])\.([0-9a-f]{1,8})$/;
 const DAY_PROFILE = /^([0-9]{1,6})\.(.+)$/;
+const VOTE_PROFILE = /^([0-9]{1,6})\.([01])\.(.+)$/;
 
 /** Reads `<level><pay><day job><hours><ease>.<issue bits in hex>`; null for any other text. */
 export function parseMatchProfile(text: string): MatchProfile | null {
@@ -75,10 +99,24 @@ export function parseMatchProfile(text: string): MatchProfile | null {
   };
 }
 
-/** Reads `<day number>.<profile>`; null for any other text. */
+/** Reads `<day number>.<profile>`, a member of `days` or `open`; null for any other text. */
 export function parseMatchDay(text: string): { day: number; profile: MatchProfile } | null {
   const parts = DAY_PROFILE.exec(text);
   if (parts === null) return null;
   const profile = parseMatchProfile(parts[2] ?? '');
   return profile === null ? null : { day: Number(parts[1]), profile };
+}
+
+/**
+ * Reads `<vote day number>.<seat>.<deadline day number>.<profile>`, a member of `votes`; null for any
+ * other text.
+ */
+export function parseMatchVote(
+  text: string,
+): { voteDay: number; open: boolean; day: number; profile: MatchProfile } | null {
+  const parts = VOTE_PROFILE.exec(text);
+  const rest = parts === null ? null : parseMatchDay(parts[3] ?? '');
+  return parts === null || rest === null
+    ? null
+    : { voteDay: Number(parts[1]), open: parts[2] === '1', ...rest };
 }

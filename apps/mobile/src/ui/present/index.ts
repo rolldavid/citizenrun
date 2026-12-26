@@ -1,10 +1,12 @@
+export { eligibilityRequirement } from './eligibility';
+export type { EligibilityCheck } from './eligibility';
 export { formatList } from './list';
 export { issueShortName } from './issue-short-name';
 export { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 export { dayOfCheck, oldestCheck, proofDayWords, sheetDayWords } from './proof-day';
 export type { ProofCtx } from './proof-day';
 export { presentSources, sourceDayLine, sourceDomain, sourceLine } from './present-sources';
-export type { SourceEntry, SourceProof } from './present-sources';
+export type { SheetSource, SourceEntry, SourceProof } from './present-sources';
 export {
   deadlineConflictText,
   deadlineDate,

@@ -148,6 +148,8 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMinPeriod: null,
     payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
+    termPayCents: null,
+    effectiveHourlyCents: null,
     hoursPerWeek: null,
     fitsDayJob: null,
     fullTime: null,
@@ -166,6 +168,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     votesHigh: null,
     votesEstimated: null,
     nextElection: null,
+    nextVote: null,
     filingDeadline: null,
     filingStatus: 'no_election',
     headlineIssueId: null,
@@ -219,6 +222,7 @@ const WIN_ROW: WinPathRow & OfficeRankRow = {
   retentionTurnoutBasis: null,
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
+  retentionTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
@@ -308,8 +312,10 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     electorContests: [],
     officeholders: [],
     holderParties: [],
+    leaving: new Map(),
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -371,7 +377,7 @@ describe('buildOfficeDetail', () => {
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
-      turnoutRate: 40,
+      turnoutRate: null,
       turnoutBasis: 'registered',
       turnoutDenominator: 31000,
       turnoutAsOf: '2024-10-15',
@@ -807,6 +813,7 @@ describe('buildOfficeDetail', () => {
     expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(
       officeholders.map((item) => ({
         ...item,
+        leaving: null,
         partyLabel: UNKNOWN_PARTY,
         recordPointer: null,
         fundingPointer: null,
@@ -855,6 +862,7 @@ describe('buildOfficeDetail', () => {
       checkedAt: PROOF.checked_at,
       stale: expect.any(Boolean) as boolean,
       derivedRule: null,
+      cadence: null,
       sourceWithheld: false,
       disputed: true,
     });
@@ -872,6 +880,7 @@ describe('buildOfficeDetail', () => {
       'derivedRule',
       'sourceWithheld',
       'disputed',
+      'cadence',
     ]);
   });
 
@@ -1006,6 +1015,15 @@ describe('buildOfficeDetail', () => {
     expect(buildOfficeDetail(input({ contactPoints })).contactPoints).toEqual(contactPoints);
     expect(buildOfficeDetail(input({ contactPoints: [] })).contactPoints).toEqual([]);
     expect(buildOfficeDetail(input({ contactPoints: null })).contactPoints).toBeNull();
+  });
+
+  it("the state's own page on where to vote is sent, and none for the nation", () => {
+    const pageOf = (state: string): string | null =>
+      buildOfficeDetail(input({ summary: { ...summary(), state } })).voterInfoUrl;
+    expect(pageOf('OH')).toBe('https://www.ohiosos.gov/elections');
+    expect(pageOf('US')).toBeNull();
+    // The page of Texas does not tell of a city's own vote.
+    expect(pageOf('TX')).toBeNull();
   });
 
   it('later keys have their empty forms', () => {
@@ -1367,9 +1385,11 @@ describe('buildOfficeDetail rank inputs', () => {
       paySort: { cents: 240_000, basis: 'up_to' },
       relevanceBasis: 'quoted',
       confidenceFactor: 1,
-      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      // A whole percent of what is stored: whether that share's sources differ is not known here.
+      turnout: { rateBp: 1800, baseKind: 'registered', measured: true },
       retentionOnly: false,
     });
+    expect(detail.easeInputs?.find(({ key }) => key === 'turnout')?.value).toBe(1800);
     // Per issue over that issue's powers: the body's record count counts only for an issue it has a power for.
     expect(detail.impactInputs.issues.map((item) => [item.issueId, item.relevanceBasis])).toEqual([
       ['rent-housing', 'quoted'],

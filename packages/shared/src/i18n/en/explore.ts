@@ -50,10 +50,29 @@ export const explore = {
     impact: 'Most impact on my issues',
     impactSingle: 'Most impact',
     ease: 'Easiest to win',
-    pay: 'Most pay',
+    pay: 'Most pay a year',
     payTerm: 'Most pay over the term',
     payHourly: 'Most pay per hour',
     deadline: 'Filing closes soonest',
+    // The three groups the orders stand in, and a line under the ones a name alone does not explain.
+    groupMatch: 'Best match',
+    groupPay: 'Pay',
+    groupDates: 'Dates',
+    overallHelp: 'Opportunity, with pay counted in',
+    payTermHelp: 'Pay a year times the years in a term',
+    payHourlyHelp: 'An estimate, from the hours a week',
+    // The end of a tile's name for a screen reader, in an order whose value the tile shows.
+    value: 'In this order: {{value}}.',
+    // The order in force on a phone's button: a word of its name above, which a screen reader says whole.
+    short: {
+      overall: 'Overall',
+      impact: 'Impact',
+      ease: 'Easiest',
+      pay: 'Pay',
+      payTerm: 'Term',
+      payHourly: 'Per hour',
+      deadline: 'Filing',
+    },
   },
   filters: {
     button: 'Filters',
@@ -65,6 +84,11 @@ export const explore = {
     minPay: 'Minimum pay',
     fitsDayJob: 'Fits around a job',
     deadline: 'Filing closes within',
+    voteWithin: 'Next vote within',
+    voteNote: 'Offices with no known vote day are left out.',
+    openSeat: 'Open seat',
+    openSeatNote:
+      'The seat is vacant, its holder has reached the term limit by our count, or its holder is not on the list of candidates. Other seats may be open too.',
     level: 'Level',
     levelOnMap: 'Level: {{level}}. The buttons on the map change it.',
     show: 'Show',
@@ -87,9 +111,11 @@ export const explore = {
     whereNation: 'Nationwide',
     any: 'Any',
     anyTime: 'Any time',
+    openSeatLikely: 'Likely open',
   },
   empty: {
     title: 'No offices match.',
+    openSeat: 'No likely open seat found here.',
     body: 'Try fewer filters or a wider area.',
     clear: 'Clear filters',
   },
@@ -156,6 +182,10 @@ export const explore = {
     wideOff: 'Show the list',
     wideEscHint: 'Esc',
     impactNotOnMap: 'The map does not use the Impact filter. The list does.',
+    openSeatNotOnMap: 'The map does not use the Likely open filter yet. The list does.',
+    voteNotOnMap: 'The map does not use the Next vote filter yet. The list does.',
+    openSeatVoteNotOnMap:
+      'The map does not use the Likely open and Next vote filters yet. The list does.',
     myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
     myIssuesImpactNotOnMap:
       'The map shows offices for every issue and does not use the Impact filter. The list does both.',

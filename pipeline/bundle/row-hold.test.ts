@@ -11,6 +11,7 @@ import {
   holdInvalidStateRows,
   settleDropped,
   settleScopes,
+  withoutOffices,
 } from './row-hold.ts';
 import {
   alias,
@@ -22,6 +23,7 @@ import {
   payYear,
   person,
   proof,
+  power,
   track,
 } from './testing/rows.ts';
 
@@ -636,5 +638,34 @@ describe('a person two states have a row of', () => {
   it('loses both when neither row is sound', () => {
     const { rows } = settleScopes(scopes('PO Box 12', 'PO Box 13'));
     expect(rows.flatMap((row) => [...row.people, ...row.officeholders])).toEqual([]);
+  });
+});
+
+describe('an office left out for its slug', () => {
+  it('leaves an office out with every row that depends on it and keeps its people', () => {
+    const rowsOf = (slug: string) => {
+      const vote = election(slug, '2026-11-03');
+      return {
+        offices: [office(slug)],
+        office_powers: [power(slug, 'budget')],
+        office_pay_years: [payYear(slug)],
+        elections: [vote],
+        filing_tracks: [track(vote.source_key)],
+        officeholders: [holder(slug, 'bioguide:Z000001')],
+      };
+    };
+    const [out, kept] = [rowsOf('zz-out'), rowsOf('zz-kept')];
+    const people = [person('bioguide:Z000001')];
+    const all = rowsWith({
+      people,
+      offices: [...out.offices, ...kept.offices],
+      office_powers: [...out.office_powers, ...kept.office_powers],
+      office_pay_years: [...out.office_pay_years, ...kept.office_pay_years],
+      elections: [...out.elections, ...kept.elections],
+      filing_tracks: [...out.filing_tracks, ...kept.filing_tracks],
+      officeholders: [...out.officeholders, ...kept.officeholders],
+    });
+    expect(withoutOffices(all, new Set(['zz-out']))).toEqual(rowsWith({ people, ...kept }));
+    expect(all.offices).toHaveLength(2);
   });
 });

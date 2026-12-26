@@ -8,7 +8,10 @@ import {
   insertDistrict,
   insertDistrictFallback,
   insertJurisdiction,
+  insertElection,
+  insertNextVote,
   insertOffice,
+  insertOfficeholder,
   insertUser,
   setOfficeIssues,
   setUserIssues,
@@ -134,6 +137,58 @@ describe('GET /v1/map/places/{districtId}', () => {
       approximate: 1,
       types: [{ officeTypeId: 'water-district-board', count: 1, approximate: 1 }],
     });
+  });
+
+  it('counts the seats known to be open, the same as the list of the place', async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    await db.execute(
+      sql`update offices set vacant_seats_up_next = 1 where office_type_id = 'city-council'`,
+    );
+    const idOf = async (type: string): Promise<string> => {
+      const [row] = await db.execute<{ id: string }>(
+        sql`select id from offices where office_type_id = ${type}`,
+        'objects',
+      );
+      return row?.id ?? '';
+    };
+    // The council seat fell empty in the term the last vote filled.
+    const council = await idOf('city-council');
+    await insertElection(db, { officeId: council, electionDate: '2025-11-04' });
+    await insertOfficeholder(db, { officeId: council, until: '2027-02-01' });
+    await insertOfficeholder(db, {
+      officeId: await idOf('sheriff'),
+      termLimited: true,
+      termEnd: '2028-12-31',
+    });
+    const place = await placeOf(ids.county, { openSeat: 'true' });
+    expect(place.total).toBe(2);
+    // Federal, state, county, local and special.
+    expect(countsOf(place)).toEqual([0, 0, 1, 1, 0]);
+    const listed = await listOf({ place: ids.county, openSeat: 'true' });
+    expect(listed.items.map((item) => [item.officeTypeId, item.openSeat]).sort()).toEqual([
+      ['city-council', 'vacant'],
+      ['sheriff', 'term_limited'],
+    ]);
+    expect((await placeOf(ids.county, { openSeat: 'false' })).total).toBe(7);
+  });
+
+  it('counts the offices that vote within the days, the same as the list of the place', async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    const votes = await db.execute<{ officeId: string; voteOn: string }>(
+      sql`select id as "officeId",
+                 case office_type_id when 'sheriff' then '2027-03-20' when 'city-council' then '2027-03-01' else '2027-09-01' end as "voteOn"
+          from offices where office_type_id in ('sheriff', 'city-council', 'mayor')`,
+      'objects',
+    );
+    for (const vote of votes) {
+      await insertNextVote(db, vote);
+    }
+    const place = await placeOf(ids.county, { voteWithin: '30' });
+    expect(countsOf(place)).toEqual([0, 0, 1, 0, 0]);
+    const listed = await listOf({ place: ids.county, voteWithin: '30' });
+    expect(listed.items.map((item) => item.officeTypeId)).toEqual(['sheriff']);
   });
 
   it('answers a city and a state the same way', async () => {

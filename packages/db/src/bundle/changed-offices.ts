@@ -18,7 +18,6 @@ export const NOT_SCORED_COLUMNS = {
     'source_key',
     'slug',
     'title',
-    'term_limit_terms',
     'party_selection',
     'pay_amount_cents',
     'pay_period',
@@ -69,6 +68,9 @@ export const SCORED_OFFICE_META = [
   'pay_max_cents',
 ] as const;
 
+/** What of a holder's name says whether they won the last vote on their seat (`holderAwaitsChoiceSql`). */
+const HOLDER_NAME_COLUMNS = ['first_name', 'last_name', 'suffix'] as const;
+
 const textArray = (names: readonly string[]): SQL => sql`${sql.param([...names])}::text[]`;
 
 /**
@@ -87,13 +89,15 @@ export async function queueChangedOffices(tx: Tx, bundleId: string): Promise<num
   const moved = (table: keyof typeof NOT_SCORED_COLUMNS): SQL =>
     sql`(c.op <> 'update' or c.before - ${textArray(NOT_SCORED_COLUMNS[table])} <> '{}'::jsonb)`;
   // index: bundle_changes_bundle; offices_pkey; elections_pkey; filing_tracks_pkey; results_pkey;
-  // officeholders_pkey; district_registrations_pkey; offices_district; offices_jurisdiction
+  // officeholders_pkey; officeholders_person; district_registrations_pkey; offices_district;
+  // offices_jurisdiction
   const [row] = await tx.execute<{ n: number }>(
     sql`with c as materialized (
           select table_name, op, row_key, before from bundle_changes
           where bundle_id = ${bundleId}::uuid
             and table_name in ('offices', 'districts', 'district_registrations', 'jurisdictions',
-                               'elections', 'filing_tracks', 'results', 'officeholders', 'office_powers')
+                               'elections', 'filing_tracks', 'results', 'officeholders', 'office_powers',
+                               'people')
         ), elections_changed as (
           select (row_key ->> 'id')::uuid as id from c where table_name = 'elections'
           union
@@ -127,6 +131,9 @@ export async function queueChangedOffices(tx: Tx, bundleId: string): Promise<num
           union
           select h.office_id from c join officeholders h on h.id = (c.row_key ->> 'id')::uuid
           where c.table_name = 'officeholders'
+          union
+          select h.office_id from c join officeholders h on h.person_id = (c.row_key ->> 'id')::uuid
+          where c.table_name = 'people' and c.before ?| ${textArray(HOLDER_NAME_COLUMNS)}
           union
           select o.id from districts_changed x join offices o on o.district_id = x.id
           union

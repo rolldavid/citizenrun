@@ -25,12 +25,14 @@ import {
   SOURCE_IDS,
   TX_TEC_COVER_COLUMNS,
   TX_TEC_FILER_COLUMNS,
+  TX_TEC_FRESH_DAYS,
   TX_TEC_LAYOUT,
   TX_TEC_OFFICE_CODES,
   TX_TEC_SEARCH_PAGE,
   TxTecLayoutUnknownError,
   createTxTecFinance,
   createTxTecRegistrationsAdapter,
+  ensureTxTecEdition,
   parseTxTecRegistrations,
   parseTxTecRegistrationsWith,
   readTxTecBalances,
@@ -382,5 +384,74 @@ describe('the Texas Ethics Commission source before its layout is read', () => {
       coversLocalOffices: false,
     });
     expect(txTecFinance).toMatchObject({ id: 'tx-tec', state: 'TX' });
+  });
+
+  it('revalidates recent and same-day editions conditionally instead of holding them stale for 6 days', async () => {
+    expect(TX_TEC_FRESH_DAYS).toBe(0);
+    const seedIn = async (
+      edition: string,
+      nowIso: string,
+      answer: Parameters<typeof scriptedRun>[0],
+    ) => {
+      const run = scriptedRun(answer, new Date(nowIso));
+      const zip = fixtureZip();
+      const key = bucketKeys.dataset('tx-tec', edition, 'TEC_CF_CSV.zip');
+      const stored = await run.bucket.putBytes(key, zip, 'application/zip');
+      await run.bucket.putJson(
+        bucketKeys.dataset('tx-tec', edition, EDITION_RECORD_FILE),
+        {
+          dataset: 'tx-tec',
+          edition,
+          downloaded_on: edition,
+          source_url: ZIP_URL,
+          seeded: false,
+          files: [
+            {
+              name: 'TEC_CF_CSV.zip',
+              url: ZIP_URL,
+              sha256: stored.sha256,
+              bytes: stored.bytes,
+              etag: '"prev-etag"',
+              last_modified: null,
+            },
+          ],
+        },
+        EditionRecordSchema,
+      );
+      return run;
+    };
+
+    // Unchanged 3-day-old edition sends a conditional request and keeps the stored edition on 304.
+    const unchanged = await seedIn('2027-01-12', '2027-01-15T12:00:00Z', (url) =>
+      url === ZIP_URL ? { kind: 'not_modified', finalUrl: url } : undefined,
+    );
+    expect(await ensureTxTecEdition(unchanged.ctx)).toEqual({
+      edition: '2027-01-12',
+      objectKey: bucketKeys.dataset('tx-tec', '2027-01-12', 'TEC_CF_CSV.zip'),
+      sourceUrl: ZIP_URL,
+    });
+    expect(unchanged.fetcher.requests).toHaveLength(1);
+    expect(unchanged.fetcher.requests[0]?.req).toMatchObject({
+      url: ZIP_URL,
+      conditional: { etag: '"prev-etag"', lastModified: null },
+    });
+
+    // Same-day due-date re-run still asks the source and downloads updated filings immediately.
+    const updated = await seedIn('2027-01-15', '2027-01-15T20:00:00Z', (url) =>
+      url === ZIP_URL
+        ? { kind: 'body', contentType: 'application/zip', body: fixtureZip(), etag: '"due-day"' }
+        : undefined,
+    );
+    expect(await ensureTxTecEdition(updated.ctx)).toEqual({
+      edition: '2027-01-15',
+      objectKey: bucketKeys.dataset('tx-tec', '2027-01-15', 'TEC_CF_CSV.zip'),
+      sourceUrl: ZIP_URL,
+    });
+    expect(updated.fetcher.requests).toHaveLength(1);
+    const record = await updated.bucket.readIndexFile(
+      bucketKeys.dataset('tx-tec', '2027-01-15', EDITION_RECORD_FILE),
+      EditionRecordSchema,
+    );
+    expect(record?.files[0]?.etag).toBe('"due-day"');
   });
 });

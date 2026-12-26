@@ -132,12 +132,12 @@ export function leftForLocalCollection(
 export type SourceOutcome = {
   readonly source: string;
   readonly state: string;
-  readonly outcome: 'skipped' | 'not_modified' | 'full' | 'none';
+  readonly outcome: 'skipped' | 'not_modified' | 'full' | 'partial' | 'none';
   readonly reason: NoneReason | null;
   readonly rows: number;
   readonly errors: number;
   readonly changed: boolean;
-  /** Keys of a `full` snapshot not seen in an earlier one (`first-seen`); 0 otherwise. */
+  /** Keys of a stored snapshot not seen in an earlier one (`first-seen`); 0 otherwise. */
   readonly newKeys: number;
 };
 
@@ -169,6 +169,12 @@ export type FilingsRunDetail = FilingsRunResult & {
 
 /** At most 1% of a list's rows may fail to parse for a `full` snapshot (P8-47). */
 const MAX_ERROR_PERCENT = 1;
+/**
+ * A short list (under 100 rows total) with exactly one parse error publishes as a partial snapshot, a
+ * read that is not complete, so valid candidates are still added/updated without marking anyone gone.
+ */
+const SHORT_LIST_MAX_TOTAL = 100;
+const SHORT_LIST_MAX_ERRORS = 1;
 const LABELS_MAX = 1000;
 const LABEL_MAX_LENGTH = 200;
 /** The `state` of an adapter whose list spans states: its rows carry their own state. */
@@ -384,17 +390,26 @@ export function buildFilingRows(
 }
 
 /**
- * The snapshot status (P8-47): `full` when errors are at most 1% of rows plus errors and there
- * is a row, or the previous published snapshot also had 0 rows, or the adapter read records it
- * withheld by its own rules and none failed; else `none` with its reason.
+ * The snapshot status: `full` when errors are at most 1% of rows plus errors and there is a row,
+ * or the previous published snapshot also had 0 rows, or the adapter read records it withheld by
+ * its own rules and none failed; `partial` when a short list (under 100 total rows) has at least
+ * one valid row and exactly one parse error (valid rows are kept and published as a read that is not
+ * complete, so no existing candidate is removed); else `none` with its reason.
  */
 export function snapshotStatus(input: {
   rows: number;
   errors: number;
   previousRows: number | null;
   withheld?: number;
-}): { snapshot: 'full' } | { snapshot: 'none'; reason: 'parse_errors' | 'empty' } {
-  if (input.errors * 100 > MAX_ERROR_PERCENT * (input.rows + input.errors)) {
+}):
+  | { snapshot: 'full' }
+  | { snapshot: 'partial' }
+  | { snapshot: 'none'; reason: 'parse_errors' | 'empty' } {
+  const total = input.rows + input.errors;
+  if (input.errors * 100 > MAX_ERROR_PERCENT * total) {
+    if (input.rows > 0 && input.errors <= SHORT_LIST_MAX_ERRORS && total < SHORT_LIST_MAX_TOTAL) {
+      return { snapshot: 'partial' };
+    }
     return { snapshot: 'none', reason: 'parse_errors' };
   }
   const readButWithheld = (input.withheld ?? 0) > 0 && input.errors === 0;
@@ -787,7 +802,9 @@ async function runSource(
       ctx.log.info('filings.source_done', fields);
     }
   };
-  const recordAttempt = async (outcome: 'full' | 'none' | 'not_modified'): Promise<void> => {
+  const recordAttempt = async (
+    outcome: 'full' | 'partial' | 'none' | 'not_modified',
+  ): Promise<void> => {
     if (opts.dryRun) {
       return;
     }
@@ -831,7 +848,10 @@ async function runSource(
 
   const national = state === NATIONAL_STATE;
   const last =
-    attempt !== undefined && (attempt.outcome === 'full' || attempt.outcome === 'not_modified')
+    attempt !== undefined &&
+    (attempt.outcome === 'full' ||
+      attempt.outcome === 'partial' ||
+      attempt.outcome === 'not_modified')
       ? national
         ? await nationalSnapshot(ctx, source)
         : await readSourceSnapshot(ctx.bucket, state, source)
@@ -958,7 +978,7 @@ async function runSource(
   });
   const personal = personalRowCount(built.rows);
   const checks: Check[] = [
-    { name: `filings_snapshot:${source}`, passed: status.snapshot === 'full', detail },
+    { name: `filings_snapshot:${source}`, passed: status.snapshot !== 'none', detail },
     { name: `personal_data:${source}`, passed: personal === 0, detail },
   ];
   if (status.snapshot === 'none') {
@@ -1012,6 +1032,7 @@ async function runSource(
   if (unstated.length > 0) {
     ctx.log.info('filings.rows_unstated', { state, source, rows: unstated.length });
   }
+  const outcomeKind = status.snapshot === 'partial' ? 'partial' : 'full';
   const record = {
     source,
     snapshot: 'full' as const,
@@ -1061,8 +1082,8 @@ async function runSource(
           fetchedAt: fetched.snapshot.fetchedAt,
         })
       ).added;
-  await recordAttempt('full');
-  const outcome = outcomeOf('full', { rows, errors, changed, newKeys });
+  await recordAttempt(outcomeKind);
+  const outcome = outcomeOf(outcomeKind, { rows, errors, changed, newKeys });
   log(outcome);
   const snapshotInfo = {
     fetchedAt: fetched.snapshot.fetchedAt,
@@ -1209,7 +1230,9 @@ export async function runFilingsDetailed(
       });
     }
   }
-  const changed = outcomes.filter((outcome) => outcome.outcome === 'full' && outcome.changed);
+  const changed = outcomes.filter(
+    (outcome) => (outcome.outcome === 'full' || outcome.outcome === 'partial') && outcome.changed,
+  );
   const publication =
     opts.dryRun || opts.publish === false
       ? { status: 'none' as const }
@@ -1282,10 +1305,16 @@ export async function changedSincePublication(
   const toPublish: ReadSource[] = [];
   let unreadable = false;
   for (const entry of attempted) {
-    if (entry.outcome !== 'full' && entry.outcome !== 'not_modified') continue;
+    if (
+      entry.outcome !== 'full' &&
+      entry.outcome !== 'partial' &&
+      entry.outcome !== 'not_modified'
+    ) {
+      continue;
+    }
     const read = await readSource(ctx, entry.source, entry.state);
     if (read === null) {
-      if (entry.outcome === 'full') {
+      if (entry.outcome === 'full' || entry.outcome === 'partial') {
         // The run wrote these files; a mismatch is a defect, so nothing is published.
         ctx.log.error('filings.publish_unreadable', { source: entry.source, state: entry.state });
         unreadable = true;
@@ -1428,7 +1457,7 @@ export type RunPlan = z.infer<typeof RunPlanSchema>;
 export const RunSourceSchema = z.strictObject({
   source: SlugSchema,
   state: StateCodeSchema,
-  outcome: z.enum(['full', 'not_modified', 'none']),
+  outcome: z.enum(['full', 'partial', 'not_modified', 'none']),
   reason: z.enum(NONE_REASONS).nullable(),
   rows: z.int().min(0),
   errors: z.int().min(0),
@@ -1505,8 +1534,14 @@ function runSourceRecord(ctx: RunContext, run: SourceRun): RunSource {
     changed: outcome.changed,
     new_keys: outcome.newKeys,
     attempted_at: ctx.now.toISOString(),
-    fetched_at: outcome.outcome === 'full' ? (run.fetched?.fetchedAt ?? null) : null,
-    last_modified: outcome.outcome === 'full' ? (run.fetched?.lastModified ?? null) : null,
+    fetched_at:
+      outcome.outcome === 'full' || outcome.outcome === 'partial'
+        ? (run.fetched?.fetchedAt ?? null)
+        : null,
+    last_modified:
+      outcome.outcome === 'full' || outcome.outcome === 'partial'
+        ? (run.fetched?.lastModified ?? null)
+        : null,
   };
 }
 

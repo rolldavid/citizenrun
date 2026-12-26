@@ -4,12 +4,15 @@ import {
   MONEY_MARKER_CENTS,
   captureStatements,
   getTestDb,
+  insertCandidacy,
+  insertElection,
   insertIssueFamily,
   insertMeasure,
   insertMeasureLabel,
   insertMeasureVersion,
   insertMemberVote,
   insertMoneySurfaceFixture,
+  insertOffice,
   insertPerson,
   insertRecordBody,
   insertRecordBodyMember,
@@ -34,7 +37,7 @@ beforeEach(async () => {
 
 async function listed(): Promise<string[]> {
   const paths: string[] = [];
-  for await (const path of recordSitemapPaths(getTestDb())) {
+  for await (const path of recordSitemapPaths(getTestDb(), new Date())) {
     paths.push(path);
   }
   return paths;
@@ -237,6 +240,23 @@ describe('recordSitemapPaths', () => {
       sql`update people set roster_only = true where id = ${fixture.personIds[0] ?? ''}::uuid`,
     );
     expect((await listed()).filter((path) => path.includes('/record'))).toEqual([]);
+  });
+
+  it("a candidate's page follows the race stood in now, not a committee for a later year", async () => {
+    const db = getTestDb();
+    await insertRecordRows(db);
+    await turnRecordsOn(db);
+    const page = `/c/${candidateSlug()}/record`;
+    expect(await listed()).toContain(page);
+    // No body covers a mayor's office.
+    const mayor = await insertOffice(db, { officeTypeId: 'mayor' });
+    const later = await insertElection(db, { officeId: mayor.id, electionDate: '2040-11-06' });
+    await insertCandidacy(db, {
+      personId: fixture.personIds[1] ?? '',
+      electionId: later.id,
+      status: 'committee_registered',
+    });
+    expect(await listed()).toContain(page);
   });
 
   it('a measure takes its newest roll call body when it has none of its own', async () => {

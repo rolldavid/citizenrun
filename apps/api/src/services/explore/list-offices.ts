@@ -14,6 +14,7 @@ import type {
   OfficeListFilters,
   OfficeListRow as OfficeListDbRow,
   OfficeListSet,
+  OpeningOf,
 } from '@citizenrun/db';
 import { ApiError, daysUntil, localDateTimeIn } from '@citizenrun/shared';
 import type {
@@ -51,7 +52,8 @@ export type OfficeListOptions = {
   /** Leave out the offices of these states (L-explore-mix's nation phase). */
   excludeStates: readonly string[];
   /**
-   * Begin the nation's list with the opening order when nothing narrows or weighs it (L-office-list):
+   * Begin the nation's list with the opening order when nothing weighs it, and nothing narrows it but one
+   * level of government, which has an order of its own (L-office-list):
    * `unasked` when the query leaves the scope open too, `placeless` when the caller knows that the viewer
    * has no place.
    */
@@ -216,6 +218,8 @@ export function officeListFiltersOf(
   query: OfficeListQuery,
   userId: string | null,
   options: OfficeListOptions,
+  /** The moment an open seat is judged at. */
+  now: Date,
 ): OfficeListFilters {
   return {
     issueIds: query.issue ?? null,
@@ -228,6 +232,8 @@ export function officeListFiltersOf(
     deadlineWithinDays: query.deadlineWithin ?? null,
     minImpact: query.minImpact ?? null,
     minEase: query.minEase ?? null,
+    openAt: query.openSeat === true ? now : null,
+    voteWithin: query.voteWithin === undefined ? null : { now, days: query.voteWithin },
     q: query.q ?? null,
     excludeDistrictsOf: options.excludeViewerDistricts && options.home === null ? userId : null,
     excludeDistrictIds: options.excludeViewerDistricts ? (options.home?.districtIds ?? null) : null,
@@ -246,8 +252,21 @@ function isUnfiltered(filters: OfficeListFilters): boolean {
   );
 }
 
+/** The opening order of a list with no filter, or with one level alone; null for any other list. */
+function openingOf(filters: OfficeListFilters): OpeningOf | null {
+  const { levels } = filters;
+  if (!isUnfiltered({ ...filters, levels: null }) || (levels !== null && levels.length !== 1)) {
+    return null;
+  }
+  const level = levels?.[0] ?? null;
+  return { level };
+}
+
 /** At most `want` + 1 offices outside the opening order after `after`, by Opportunity. */
-type OpeningRead = (after: OfficeListAfter, want: number) => Promise<OfficeListDbRow[]>;
+type OpeningRead = {
+  of: OpeningOf;
+  rest: (after: OfficeListAfter, want: number) => Promise<OfficeListDbRow[]>;
+};
 
 /**
  * A page of the list that begins with the opening order and goes on with every other office by
@@ -256,11 +275,12 @@ type OpeningRead = (after: OfficeListAfter, want: number) => Promise<OfficeListD
  */
 async function openingRows(
   db: Db,
-  input: { cursor: OfficeListCursor | null; limit: number; rest: OpeningRead },
+  input: { cursor: OfficeListCursor | null; limit: number; opening: OpeningRead },
 ): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: null } | null> {
-  const { cursor, limit, rest } = input;
+  const { cursor, limit, opening } = input;
   const place = cursor?.w ?? 0;
-  const first = place === 'past' ? [] : await officeOpeningPage(db, { place, limit: limit + 1 });
+  const first =
+    place === 'past' ? [] : await officeOpeningPage(db, { ...opening.of, place, limit: limit + 1 });
   if (cursor === null && first.length === 0) {
     return null;
   }
@@ -271,7 +291,7 @@ async function openingRows(
   if (found.length <= limit) {
     const after =
       place === 'past' && cursor !== null ? { k: cursor.k, id: cursor.id, p: false } : null;
-    const others = await rest(after, limit - found.length);
+    const others = await opening.rest(after, limit - found.length);
     found.push(
       ...others.map((row): OfficeListRow => ({
         id: row.id,
@@ -320,7 +340,7 @@ export async function listOfficeRows(
   }
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
-  const filters = officeListFiltersOf(query, userId, options);
+  const filters = officeListFiltersOf(query, userId, options, now);
   const personalId = await personalViewerId(db, userId);
   const listViewer =
     personalId !== null
@@ -437,21 +457,25 @@ export async function listOfficeRows(
       const placeless =
         options.home === null &&
         (userId === null || query.scope === undefined || options.opening === 'placeless');
+      const of = openingOf(filters);
       if (
         options.opening !== undefined &&
         scope === 'nation' &&
         placeless &&
         sort === 'opportunity' &&
-        isUnfiltered(filters)
+        of !== null
       ) {
-        opening = (after, want) =>
-          officeListRankedPage(db, { ...ranked, after, limit: want, pastOpening: true });
+        opening = {
+          of,
+          rest: (after, want) =>
+            officeListRankedPage(db, { ...ranked, after, limit: want, pastOpening: of }),
+        };
       }
     }
   }
 
   if (opening !== null && (cursor === null || cursor.w !== undefined)) {
-    const opened = await openingRows(db, { cursor, limit, rest: opening });
+    const opened = await openingRows(db, { cursor, limit, opening });
     if (opened !== null) {
       return opened;
     }

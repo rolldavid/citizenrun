@@ -12,3 +12,5 @@ export type { BallotTrackCase } from './ballot-track-cases.ts';
 export { CUT_LIST_READ } from './cut-list-read.ts';
 export { NAME_PAIR_NICKNAMES, NAME_PAIRS } from '../names/__fixtures__/name-pairs.fixtures.ts';
 export type { NamePairFixture } from '../names/__fixtures__/name-pairs.fixtures.ts';
+export { OPEN_SEAT_CASES } from './open-seat-cases.ts';
+export type { OpenSeatCase } from './open-seat-cases.ts';

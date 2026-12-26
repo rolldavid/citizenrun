@@ -1,4 +1,5 @@
 import { FieldMetaRowSchema } from '../bundle/common.ts';
+import { checkCadenceOf } from '../freshness/cadence.ts';
 import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily, FreshnessTable } from '../freshness/targets.ts';
 import type { FieldMeta, NameProof } from './common.ts';
@@ -67,6 +68,16 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
     return null;
   }
   const stored = parsed.data;
+  const freshness = freshnessOf(stored.checked_at, opts);
+  // With two sources in the proof the word would read as said of both. A low confidence may be of a
+  // quote no check has found, which is stored with the time the data was built.
+  const cadence =
+    freshness.stale ||
+    stored.confidence === 'low' ||
+    stored.second_source_url !== undefined ||
+    stored.conflict !== undefined
+      ? null
+      : checkCadenceOf(stored.source_url, stored.checked_at, opts.now);
   // population_source and population_year are not sent (D-439); a conflict's quote is not sent (D-944).
   return {
     ...addressOf(stored.source_url),
@@ -74,7 +85,7 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
     confidence: stored.confidence,
     checkedAt: stored.checked_at,
     ruleCitation: stored.rule_citation ?? null, // an absent optional key is a citation not stated
-    ...freshnessOf(stored.checked_at, opts),
+    ...freshness,
     secondSourceUrl: sendableAddress(stored.second_source_url ?? null),
     conflict:
       stored.conflict === undefined || stored.conflict.length === 0
@@ -88,6 +99,7 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
     ...(stored.derived === undefined
       ? {}
       : { derived: { rule: stored.derived.rule, inputCount: stored.derived.inputs.length } }),
+    ...(cadence === null ? {} : { cadence }),
   };
 }
 
@@ -105,6 +117,7 @@ export function nameProofOf(meta: FieldMeta): NameProof {
     derivedRule: meta.derived?.rule ?? null,
     sourceWithheld: meta.sourceWithheld === true,
     disputed: meta.conflict !== null,
+    cadence: meta.cadence ?? null,
   };
 }
 

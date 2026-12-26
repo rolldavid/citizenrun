@@ -58,7 +58,11 @@ export const TILE_PROPERTY_FIXTURES: readonly TilePropertyFixture[] = [
   district(25, OTHER_ISSUE, { n: 2 }), // no data
   district(26, OTHER_ISSUE, { n: 0 }), // no offices
   district(27, OTHER_ISSUE, { n: 4, o: 3, e: 2 }), // pay and deadline not known
-  district(28, OTHER_ISSUE, { n: 4, d: FIXTURE_TODAY - 1, [issueKey('d', OTHER_ISSUE)]: FIXTURE_TODAY - 1 }), // a passed deadline
+  district(28, OTHER_ISSUE, {
+    n: 4,
+    d: FIXTURE_TODAY - 1,
+    [issueKey('d', OTHER_ISSUE)]: FIXTURE_TODAY - 1,
+  }), // a passed deadline
   {
     set: 29,
     kind: 'cluster',
@@ -113,7 +117,8 @@ export const FIXTURE_OFFICE_TYPES: readonly {
 }[] = OFFICE_ART_IDS.map((id, index) => ({
   id,
   illustration: id,
-  level: id === 'city-council' ? 'local' : (FIXTURE_LEVELS[index % FIXTURE_LEVELS.length] ?? 'local'),
+  level:
+    id === 'city-council' ? 'local' : (FIXTURE_LEVELS[index % FIXTURE_LEVELS.length] ?? 'local'),
 }));
 
 /** The sprite's names: one per illustration value (the pin glyph files), one per level, plus the dot. */
@@ -133,4 +138,10 @@ export const FIXTURE_FILTER_KEYS = {
   // <level><pay><day job><hours><ease>.<issue bits>
   profiles: ['l0000.1', 'l2112.1', 'c1101.2', 's3000.3'],
   days: [`${String(FIXTURE_TODAY + 10)}.l2112.1`, `${String(FIXTURE_TODAY + 60)}.c1101.2`],
+  open: [`${String(FIXTURE_TODAY + 10)}.l2112.1`, '0.c1101.2'],
+  // <vote day>.<seat>.<deadline day>.<profile>
+  votes: [
+    `${String(FIXTURE_TODAY + 25)}.1.${String(FIXTURE_TODAY + 10)}.l2112.1`,
+    `${String(FIXTURE_TODAY + 80)}.0.0.c1101.2`,
+  ],
 };

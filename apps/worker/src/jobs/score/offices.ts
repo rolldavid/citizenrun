@@ -1,4 +1,10 @@
-import { addOfficeWords, refreshOfficeOpeningOrder, refreshOfficePowerTops } from '@citizenrun/db';
+import {
+  addOfficeWords,
+  dropRetiredNextVotes,
+  refreshOfficeOpeningOrder,
+  refreshOfficePowerTops,
+  writeNextVotes,
+} from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { SCORE_LIST_KEY, retireEndedOffices } from '@citizenrun/db/bundle';
 import {
@@ -23,11 +29,12 @@ import { loadActiveVotesModels } from './votes-models.ts';
 // transaction per batch, under the civic lock. A full pass takes every live office; the pass after
 // a load takes those listed in offices_to_score, where each load adds the offices it changed. An
 // office leaves the list in the transaction that scores it, so a run that fails keeps the rest, and
-// a full pass empties it. What compares all offices, the first offices of each power and the mix
-// the office list opens with, is made by the full pass alone (D-1140). First it retires the offices
-// of the governments that have ended, so nothing scored or listed after it offers one (D-1111). It
-// writes only the values that changed, never `search` or `changed_at` (D-459), and snapshots Ease
-// as it stood when filing closed.
+// a full pass empties it. With each batch it stores the day of each office's next vote, which the
+// list and the map filter by. What looks at all offices, the first offices of each power and those
+// of the list, and the vote days of offices that are gone, is for the full pass alone (D-1140).
+// First it retires the offices of the governments that have ended, so nothing scored or listed after
+// it offers one (D-1111). It writes only the values that changed, never `search` or `changed_at`
+// (D-459), and snapshots Ease as it stood when filing closed.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
@@ -181,11 +188,12 @@ async function takeFromList(tx: Tx, limit: number): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
-/** Whether the full pass has made the order the office list opens with. */
-async function hasOpeningOrder(db: Db): Promise<boolean> {
-  // index: office_opening_order_pkey
+/** Whether the full pass has made the orders the office list opens with, of all levels and of each. */
+async function hasOpeningOrders(db: Db): Promise<boolean> {
+  // index: office_opening_order_pkey; office_level_order_pkey
   const [row] = await db.execute<{ made: boolean }>(
-    sql`select exists (select 1 from office_opening_order) as made`,
+    sql`select exists (select 1 from office_opening_order)
+               and exists (select 1 from office_level_order) as made`,
     'objects',
   );
   return row?.made === true;
@@ -201,8 +209,8 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       // One instant for every batch, so a run that crosses midnight scores one date.
       const now = ctx.now();
       const run = async (): Promise<RunCounts> => {
-        // The first load of a new database has no order yet: it does not wait for the night.
-        const listed = payload.scope === 'offices' && (await hasOpeningOrder(ctx.db));
+        // A database whose orders are not made yet does not wait for the night.
+        const listed = payload.scope === 'offices' && (await hasOpeningOrders(ctx.db));
         const counts: RunCounts = {
           scope: listed ? 'offices' : 'all',
           offices: 0,
@@ -241,6 +249,13 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             }
             counts.snapshots += await writeSnapshots(tx, snapshotsDue(batch, now));
             counts.updated += await writeScores(tx, records);
+            await writeNextVotes(
+              tx,
+              [...batch.inputs].map(([officeId, { nextVoteOn }]) => ({
+                officeId,
+                voteOn: nextVoteOn,
+              })),
+            );
             // Those of an office that a writer without search_words added or brought back.
             const scored = batch.offices.map((office) => office.id);
             await addOfficeWords(tx, scored);
@@ -277,6 +292,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
               where not exists (select 1 from offices o
                                 where o.id = q.office_id and o.retired_at is null)`,
         );
+        await dropRetiredNextVotes(ctx.db);
         await refreshOfficePowerTops(ctx.db);
         await refreshOfficeOpeningOrder(ctx.db, localDateTimeIn(TODAY_ZONE, now).date);
         return counts;

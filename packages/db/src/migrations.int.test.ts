@@ -521,6 +521,8 @@ const EXPECTED_OBJECTS = {
     'office_power_tops',
     'office_opening_order',
     'offices_to_score',
+    'office_level_order',
+    'office_next_votes',
     'search_words',
     'office_issues',
     'elections',
@@ -645,6 +647,8 @@ const EXPECTED_OBJECTS = {
     'office_power_tops_pkey',
     'office_opening_order_pkey',
     'offices_to_score_pkey',
+    'office_level_order_pkey',
+    'office_next_votes_pkey',
     'search_words_pkey',
     'office_issues_pkey',
     'elections_pkey',
@@ -709,12 +713,15 @@ const EXPECTED_OBJECTS = {
     'office_powers_power',
     'office_power_tops_office',
     'office_opening_order_office',
+    'office_level_order_office',
+    'office_next_votes_day',
     'search_words_near',
     'office_issues_issue',
     'office_issues_list',
     'elections_deadline',
     'elections_date',
     'elections_opens',
+    'elections_votes',
     'filing_tracks_closes',
     'results_date',
     'results_election',
@@ -936,6 +943,8 @@ const EXPECTED_OBJECTS = {
     'office_powers_source_url_check',
     'office_power_tops_scope_check',
     'office_opening_order_place_check',
+    'office_level_order_place_check',
+    'office_level_order_level_check',
     'office_issues_relevance_check',
     'elections_kind_check',
     'elections_party_check',
@@ -1086,6 +1095,8 @@ const EXPECTED_OBJECTS = {
     'office_power_tops_pkey',
     'office_opening_order_pkey',
     'offices_to_score_pkey',
+    'office_level_order_pkey',
+    'office_next_votes_pkey',
     'search_words_pkey',
     'office_issues_pkey',
     'elections_pkey',
@@ -1235,6 +1246,8 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   office_power_tops_office_id_fkey: 'c',
   office_power_tops_power_id_fkey: 'a',
   office_opening_order_office_id_fkey: 'c',
+  office_level_order_office_id_fkey: 'c',
+  office_next_votes_office_id_fkey: 'c',
   office_issues_office_id_fkey: 'c',
   office_issues_issue_id_fkey: 'a',
   elections_office_id_fkey: 'c',
@@ -2079,7 +2092,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(14);
+    expect(flags).toHaveLength(15);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       posting_open: true,
@@ -2095,6 +2108,7 @@ describe('the migrations', () => {
       records_on: false,
       topic_lines_on: false,
       disclosures_on: false,
+      lobbying_on: false,
     });
   });
 
@@ -2541,10 +2555,11 @@ describe('the social and moderation tables', () => {
     expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
       LAUNCH_FLAGS,
     );
-    // The other rows are the feature's switches, which the funding, record and document migrations insert off.
+    // The other rows are the feature's switches, which the funding, record, document and lobbying migrations insert off.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
+      { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },
     ]);
@@ -6037,5 +6052,22 @@ describe('the people the previous code retired in a revert (T-people reverted_at
     } finally {
       await client.end();
     }
+  });
+});
+
+describe('the lobbying switch migration', () => {
+  it('lobbying_on exists and is off, and a second run of its insert changes nothing', async () => {
+    const db = getTestDb();
+    const stored = (): Promise<{ enabled: boolean; message: string | null }[]> =>
+      rows<{ enabled: boolean; message: string | null }>(
+        sql`select enabled, message from app_flags where key = 'lobbying_on'`,
+      );
+    expect(await stored()).toEqual([{ enabled: false, message: null }]);
+    await db.execute(sql`update app_flags set enabled = true where key = 'lobbying_on'`);
+    await db.execute(
+      sql`insert into app_flags (key, enabled) values ('lobbying_on', false)
+          on conflict (key) do nothing`,
+    );
+    expect(await stored()).toEqual([{ enabled: true, message: null }]);
   });
 });

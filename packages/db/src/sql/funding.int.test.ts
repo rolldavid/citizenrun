@@ -43,9 +43,8 @@ async function stateScope(db: Db, scope: string): Promise<void> {
 }
 
 describe('stateLobbyingForPerson', () => {
-  it("reads one person's official rows of one scope, newest year first, then key", async () => {
+  it("reads one person's official rows of every state, newest year first, then key", async () => {
     const db = getTestDb();
-    await stateScope(db, 'ZZ');
     const person = await insertPerson(db);
     const other = await insertPerson(db);
     await insertStateLobbyingRow(db, {
@@ -70,13 +69,15 @@ describe('stateLobbyingForPerson', () => {
       personId: person.id,
       scope: 'ZY',
       sourceKey: 'lobby:ZY:zz-fixture:other-state',
+      year: 2023,
     });
     await insertStateLobbyingRow(db, { sourceKey: 'lobby:ZZ:zz-fixture:employer' });
 
-    const rows = await stateLobbyingForPerson(db, person.id, 'ZZ');
+    const rows = await stateLobbyingForPerson(db, person.id);
     expect(rows.map((r) => r.key)).toEqual([
       'lobby:ZZ:zz-fixture:a-2025',
       'lobby:ZZ:zz-fixture:c-2025',
+      'lobby:ZY:zz-fixture:other-state',
       'lobby:ZZ:zz-fixture:b-2023',
     ]);
     expect(rows[1]).toMatchObject({
@@ -88,7 +89,6 @@ describe('stateLobbyingForPerson', () => {
       amountCents: 500_000,
       amountText: '$5,000',
       sourceUrl: FIXTURE_LOBBYING_URL,
-      officialHosts: HOSTS,
     });
     expect(rows[0]?.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   });
@@ -100,28 +100,28 @@ describe('stateLobbyingForPerson', () => {
       personId: person.id,
       employerNamesAsFiled: [`${SPELLING_MARKER} LLC`],
     });
-    const rows = await stateLobbyingForPerson(db, person.id, 'ZZ');
+    const rows = await stateLobbyingForPerson(db, person.id);
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain(SPELLING_MARKER);
     expect(Object.keys(rows[0] ?? {})).not.toContain('employerNamesAsFiled');
   });
 
-  it('gives null hosts for a scope with no money scope row, in one statement', async () => {
+  it('needs no money scope row, and is one statement', async () => {
     const db = getTestDb();
     const person = await insertPerson(db);
     await insertStateLobbyingRow(db, { personId: person.id });
     const { result, statements } = await captureStatements(() =>
-      stateLobbyingForPerson(db, person.id, 'ZZ'),
+      stateLobbyingForPerson(db, person.id),
     );
-    expect(result.map((r) => r.officialHosts)).toEqual([null]);
+    expect(result.map((r) => r.scope)).toEqual(['ZZ']);
     expect(statements).toHaveLength(1);
+    expect(statements.join('\n')).not.toContain('money_scopes');
   });
 });
 
 describe('stateLobbyingForEntity', () => {
   it("reads the entity's employer years, newest year first, then scope", async () => {
     const db = getTestDb();
-    await stateScope(db, 'ZZ');
     const entity = await insertDonorEntity(db);
     const unlinked = await insertDonorEntity(db);
     const person = await insertPerson(db);
@@ -164,9 +164,7 @@ describe('stateLobbyingForEntity', () => {
       expensesCents: 30_000,
       crossCheck: 'conflict',
       crossCheckCents: 1_250_000,
-      officialHosts: HOSTS,
     });
-    expect(rows[0]?.officialHosts).toBeNull();
   });
 
   it('an entity with no employer year reads none', async () => {

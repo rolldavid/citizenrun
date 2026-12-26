@@ -1,5 +1,10 @@
 import { createI18n } from '@citizenrun/shared';
-import type { CandidacyStatus, CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import type {
+  CandidacyStatus,
+  PersonCandidacyView,
+  PersonDetail,
+  TFunction,
+} from '@citizenrun/shared';
 import { isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,6 +30,7 @@ import {
   presentPersonPositions,
   presentPersonSupport,
   presentSeat,
+  presentSeatSource,
 } from './present-person';
 import type { PersonHeaderParts, PositionsBind, PresentCtx } from './present-person';
 import { errorSentence } from './use-person-t';
@@ -53,7 +59,7 @@ const CTX: PresentCtx = { locale: 'en', now: new Date('2027-05-01T12:00:00.000Z'
 const IN_TERM: PresentCtx = { ...CTX, now: new Date('2026-11-15T12:00:00.000Z') };
 
 /** The newest candidacy of a fixture's person. */
-function newestOf(data: PersonReadyData): CandidacyView {
+function newestOf(data: PersonReadyData): PersonCandidacyView {
   const [first] = data.person.candidacies;
   if (first === undefined) {
     throw new Error('the fixture has a candidacy');
@@ -460,8 +466,8 @@ describe('presentCandidacy', () => {
       {
         ...base,
         statusHistory: [
-          { status: 'filed', on: '2027-03-03', sourceUrl: null },
-          { status: 'qualified', on: '2027-03-20', sourceUrl: null },
+          { status: 'filed', on: '2027-03-03', dayKnown: true, sourceUrl: null },
+          { status: 'qualified', on: '2027-03-20', dayKnown: true, sourceUrl: null },
         ],
       },
       t,
@@ -471,6 +477,59 @@ describe('presentCandidacy', () => {
       { status: 'filed', label: 'Filed', date: 'Wednesday, March 3, 2027', reached: true },
       { status: 'qualified', label: 'Qualified', date: 'Saturday, March 20, 2027', reached: true },
     ]);
+  });
+
+  // The list was read seven weeks after the election.
+  const READ_LATE = [
+    { status: 'qualified', on: '2026-12-20', dayKnown: false, sourceUrl: null },
+    { status: 'won', on: '2026-11-03', dayKnown: true, sourceUrl: null },
+  ] as const;
+
+  it('says no day where no source states it, and keeps the order of the list', () => {
+    const shown = presentCandidacy({ ...base, statusHistory: [...READ_LATE] }, t, CTX);
+    expect(shown.steps).toEqual([
+      { status: 'qualified', label: 'Qualified', date: null, reached: true },
+      { status: 'won', label: 'Won', date: 'Tuesday, November 3, 2026', reached: true },
+    ]);
+  });
+
+  it('says the day of the filing under the election where no step shows it, and never twice', () => {
+    const entry = { on: '2026-05-04', sourceUrl: null } as const;
+    const shownWith = (status: 'on_ballot' | 'filed', dayKnown: boolean) =>
+      presentCandidacy(
+        { ...base, filedOn: '2026-05-04', statusHistory: [{ ...entry, status, dayKnown }] },
+        t,
+        CTX,
+      );
+    expect(shownWith('on_ballot', false).filedLine).toBe('Filed May 4, 2026');
+    const own = shownWith('filed', true);
+    expect(own.filedLine).toBeNull();
+    expect(own.steps[0]?.date).toBe('Monday, May 4, 2026');
+    expect(presentCandidacy({ ...base, filedOn: null }, t, CTX).filedLine).toBeNull();
+  });
+
+  it('shows only the day of a win or a loss from an answer that does not say which it knows', () => {
+    const older = READ_LATE.map(({ dayKnown: _unsent, ...entry }) => entry);
+    const shown = presentCandidacy(
+      { ...base, statusHistory: older as unknown as typeof base.statusHistory },
+      t,
+      CTX,
+    );
+    expect(shown.steps.map((step) => step.date)).toEqual([null, 'Tuesday, November 3, 2026']);
+  });
+
+  it('leads to the results of the office only where they list this race', () => {
+    const past = CLAIMED.person.candidacies[1];
+    if (past === undefined) throw new Error('the fixture has a past race');
+    expect(presentCandidacy(past, t, CTX).results).toEqual({
+      href: '/office/county-commissioner-wren?section=results',
+      text: 'See the results',
+      label: 'See the results for County Commissioner, Tuesday, November 8, 2022',
+    });
+    expect(presentCandidacy(base, t, CTX).results).toBeNull();
+    // An answer from before the key was sent says nothing of a result.
+    const { resultOnFile: _unsent, ...older } = past;
+    expect(presentCandidacy(older as typeof past, t, CTX).results).toBeNull();
   });
 
   it('words each status of a timeline', () => {
@@ -488,7 +547,12 @@ describe('presentCandidacy', () => {
     const shown = presentCandidacy(
       {
         ...base,
-        statusHistory: statuses.map(([status]) => ({ status, on: '2027-03-03', sourceUrl: null })),
+        statusHistory: statuses.map(([status]) => ({
+          status,
+          on: '2027-03-03',
+          dayKnown: false,
+          sourceUrl: null,
+        })),
       },
       t,
       CTX,
@@ -500,13 +564,20 @@ describe('presentCandidacy', () => {
     const shown = presentCandidacy(
       {
         ...base,
-        statusHistory: [{ status: 'runoff' as CandidacyStatus, on: '2027-06-01', sourceUrl: null }],
+        statusHistory: [
+          {
+            status: 'runoff' as CandidacyStatus,
+            on: '2027-06-01',
+            dayKnown: false,
+            sourceUrl: null,
+          },
+        ],
       },
       t,
       CTX,
     );
     expect(shown.steps).toEqual([
-      { status: 'runoff', label: 'Status changed', date: 'Tuesday, June 1, 2027', reached: true },
+      { status: 'runoff', label: 'Status changed', date: null, reached: true },
     ]);
   });
 
@@ -591,6 +662,32 @@ describe('presentSeat', () => {
       'County Treasurer · term ended, successor not confirmed',
       null,
     ]);
+  });
+
+  it('how often a source is checked is said beside a second source only if both are', () => {
+    const cadenceOf = (name: 'daily' | null, end: 'daily' | 'weekly' | undefined) => {
+      const named = dataOf(fixtures.personNameChecked).person.seats[0]?.nameProof ?? null;
+      const [ended, ...others] = dataOf(fixtures.personTermEnded).seats;
+      const meta = ended?.seat.fieldMeta.termEndedOn;
+      if (named === null || ended === undefined || meta === undefined) {
+        throw new Error('the seats have their proofs');
+      }
+      const changed = {
+        ...ended.seat,
+        nameProof: { ...named, cadence: name },
+        fieldMeta: { ...ended.seat.fieldMeta, termEndedOn: { ...meta, cadence: end } },
+      };
+      const seats = [changed, ...others.map((each) => each.seat)];
+      const data = reread(dataOf(fixtures.personTermEnded), { seats });
+      const [first] = data.seats;
+      return first === undefined
+        ? undefined
+        : presentSeatSource(first, data.depth.seats[0] ?? null, t, CTX, BIND)?.proof.cadence;
+    };
+    expect(cadenceOf('daily', 'daily')).toBe('Checked daily');
+    expect(cadenceOf('daily', 'weekly')).toBeNull();
+    expect(cadenceOf('daily', undefined)).toBeNull();
+    expect(cadenceOf(null, 'daily')).toBeNull();
   });
 
   it('seats with term ends', () => {

@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { refreshOfficeOpeningOrder } from '@citizenrun/db';
@@ -54,6 +55,7 @@ import type {
 } from '@citizenrun/shared';
 import { FakeClock, LAUNCH_EASE_WEIGHTS } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
+import { Pool } from 'pg';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
@@ -779,8 +781,12 @@ describe('J-score.offices', () => {
         vacantSeatsUpNext: 1,
         fieldMeta: { vacant_seats_up_next: meta('vacancy') },
       },
-      elections: [{ date: days.daysAhead(400), turnoutClass: 'presidential_general' }],
+      elections: [
+        { date: days.daysAgo(500), turnoutClass: 'midterm_general' },
+        { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
+      ],
     });
+    await insertOfficeholder(db, { officeId, until: days.daysAgo(100) });
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
       value: 1,
@@ -790,7 +796,7 @@ describe('J-score.offices', () => {
     });
 
     await db.execute(sql`update offices set vacant_seats_up_next = 0 where id = ${officeId}::uuid`);
-    await insertOfficeholder(db, { officeId, termLimited: true });
+    await insertOfficeholder(db, { officeId, termLimited: true, termEnd: days.daysAhead(450) });
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
       value: 1,
@@ -798,6 +804,76 @@ describe('J-score.offices', () => {
       source_url: null,
       checked_at: null,
     });
+  });
+
+  it('a holder or a vacancy opens the seat only until voters have chosen who follows', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const voted = async (
+      vacantSeatsUpNext: number,
+      holder: Parameters<typeof insertOfficeholder>[1],
+      limit: Pick<
+        NonNullable<Parameters<typeof insertOffice>[1]>,
+        'termYears' | 'termLimitTerms'
+      > = {},
+    ) => {
+      const { officeId } = await insertScoredOffice(db, {
+        office: {
+          vacantSeatsUpNext,
+          fieldMeta: { vacant_seats_up_next: meta('vacancy') },
+          ...limit,
+        },
+        elections: [
+          { date: days.daysAgo(100), turnoutClass: 'midterm_general' },
+          { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
+        ],
+      });
+      await insertResult(db, {
+        officeId,
+        kind: 'general',
+        electionDate: days.daysAgo(100),
+        takesOfficeOn: days.daysAgo(40),
+        takesOfficeBasis: 'cited_term_start',
+      });
+      await insertOfficeholder(db, { ...holder, officeId });
+      return officeId;
+    };
+    const sat = { since: days.daysAgo(3000) };
+    const counted = {
+      termEnd: days.daysAhead(450),
+      termLimited: true,
+      fieldMeta: {
+        term_limited: { ...meta('count'), derived: { rule: 'term_count', inputs: ['fixture'] } },
+      },
+    };
+    const offices = {
+      limited: await voted(0, { ...sat, termLimited: true }),
+      leaving: await voted(0, { ...sat, notRunning: true }),
+      filled: await voted(1, { until: days.daysAgo(110) }),
+      turnover: await voted(1, { until: days.daysAgo(40) }),
+      came: await voted(0, { since: days.daysAgo(10), termLimited: true }),
+      empty: await voted(1, { until: days.daysAgo(10) }),
+      reached: await voted(0, { ...sat, ...counted }, { termYears: '4', termLimitTerms: 2 }),
+      past: await voted(0, { ...sat, ...counted }, { termYears: '4', termLimitTerms: 1 }),
+    };
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const said = await Promise.all(
+      Object.entries(offices).map(async ([name, id]) => {
+        const { known, value, source_url } = row(await storedScores(id), 'open_seat');
+        return [name, known, value, source_url];
+      }),
+    );
+    expect(said).toEqual([
+      ['limited', false, null, null],
+      ['leaving', false, null, null],
+      ['filled', false, null, null],
+      ['turnover', false, null, null],
+      ['came', true, 1, null],
+      ['empty', true, 1, 'https://example.test/fixture-vacancy'],
+      ['reached', true, 1, 'https://example.test/fixture-count'],
+      ['past', false, null, null],
+    ]);
   });
 
   it("a not-running holder up next gives open_seat 1 with the holder's proof", async () => {
@@ -813,6 +889,7 @@ describe('J-score.offices', () => {
       officeId,
       termLimited: false,
       notRunning: true,
+      termEnd: days.daysAhead(450),
       fieldMeta: {
         not_running: {
           source_url: 'https://example.test/fixture-candidate-list',
@@ -1048,6 +1125,208 @@ describe('J-score.offices', () => {
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect((await storedScores(scored)).rank_base).not.toBeNull();
     expect(await order()).toEqual([]);
+  });
+
+  it('each run makes the opening order of each level again, mixed by state', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    const ids = (await Promise.all(Array.from({ length: 40 }, () => insertOffice(db)))).map(
+      (row) => row.id,
+    );
+    // The first ten are the strongest, of one state; all are mayors but every fifth, a sheriff.
+    await db.execute(
+      sql`update offices o set rank_base = 0.9 - x.n * 0.01,
+                 state = (select r.state from state_rules r order by r.state offset case when x.n <= 10 then 0 else x.n % 15 end limit 1),
+                 office_type_id = case when x.n % 5 = 0 then 'sheriff' else 'mayor' end
+          from unnest(${sql.param(ids)}::uuid[]) with ordinality as x(id, n) where o.id = x.id`,
+    );
+    const order = () =>
+      db.execute<{ level: string; place: number; id: string; state: string }>(
+        sql`select l.level, l.place, l.office_id as id, o.state::text as state
+            from office_level_order l join offices o on o.id = l.office_id order by l.level, l.place`,
+        'objects',
+      );
+    // No page of the whole list can be mixed from two kinds, and the sheriffs fill no page of theirs.
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBe(32);
+    const rows = await order();
+    expect(new Set(rows.map((row) => row.level))).toEqual(new Set(['local']));
+    expect(rows.map((row) => row.place)).toEqual(Array.from({ length: 32 }, (_, n) => n + 1));
+    expect(new Set(rows.map((row) => row.id)).size).toBe(32);
+    const first = rows.slice(0, 12).map((row) => row.state);
+    expect(first.filter((state) => state === first[0])).toHaveLength(2);
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBe(0);
+    // The job scores none of them, for they have no election, and so ends the order.
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await order()).toEqual([]);
+  });
+
+  it('stores the day of the next vote of each office, as the shared rule says it, and follows a change', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { daysAhead: days } = daysFrom(clock);
+    const proof = (more: object = {}) => ({
+      election_date: {
+        source_url: 'https://example.test/calendar',
+        quote: null,
+        confidence: 'low',
+        checked_at: CHECKED_AT,
+        ...more,
+      },
+    });
+    type Vote = {
+      on: string;
+      kind: 'primary' | 'general' | 'retention';
+      meta?: Record<string, unknown>;
+    };
+    const office = async (...votes: Vote[]): Promise<string> => {
+      const { officeId } = await insertScoredOffice(db, {});
+      for (const { on, kind, meta = proof() } of votes) {
+        await insertElection(db, { officeId, electionDate: on, kind, fieldMeta: meta });
+      }
+      return officeId;
+    };
+    const today = await office(
+      { on: days(-1), kind: 'primary' },
+      { on: days(0), kind: 'primary' },
+      { on: days(40), kind: 'general' },
+    );
+    const race = await office(
+      { on: days(10), kind: 'retention' },
+      { on: days(20), kind: 'general', meta: {} },
+      { on: days(40), kind: 'general' },
+    );
+    const expected = await office({
+      on: days(50),
+      kind: 'general',
+      meta: proof({ derived: { rule: 'result_cycle', inputs: ['fixture'] } }),
+    });
+    const noDay = await office({ on: days(30), kind: 'general', meta: {} });
+    const ending = await office({ on: days(60), kind: 'general' });
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${days(59)}::date
+          where id = (select jurisdiction_id from offices where id = ${ending}::uuid)`,
+    );
+    const stored = async () =>
+      new Map(
+        (
+          await db.execute<{ id: string; day: string }>(
+            sql`select office_id as id, vote_on::text as day from office_next_votes`,
+            'objects',
+          )
+        ).map((row) => [row.id, row.day]),
+      );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const before = new Map([
+      [today, days(0)],
+      [race, days(40)],
+      [expected, days(50)],
+    ]);
+    expect(await stored()).toEqual(before);
+    expect(before.has(noDay)).toBe(false);
+    // A day later the first has voted, the second was moved, and the third is retired.
+    await db.execute(
+      sql`update elections set election_date = ${days(45)}::date
+          where office_id = ${race}::uuid and election_date = ${days(40)}::date`,
+    );
+    await db.execute(sql`update offices set retired_at = now() where id = ${expected}::uuid`);
+    clock.advance(86_400_000);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await stored()).toEqual(
+      new Map([
+        [today, days(40)],
+        [race, days(45)],
+      ]),
+    );
+    await db.execute(sql`update elections set retired_at = now() where office_id = ${race}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await stored()).toEqual(new Map([[today, days(40)]]));
+  });
+
+  it('stores the same days as the migration that made the table', async () => {
+    const db = getTestDb();
+    // The migration reads the day of the database, so the run stands on the present day too.
+    const clock = new FakeClock(new Date());
+    const day = (zone: string, more: number) =>
+      new Date(Date.parse(localDateTimeIn(zone, clock.now()).date) + more * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+    const proof = {
+      election_date: {
+        source_url: 'https://example.test/calendar',
+        quote: null,
+        confidence: 'low',
+        checked_at: CHECKED_AT,
+      },
+    };
+    const zones = ['Pacific/Guam', 'America/Chicago', 'Pacific/Pago_Pago', null] as const;
+    const expected = new Map<string, string>();
+    for (const zone of zones) {
+      const on = (more: number) => day(zone ?? 'America/New_York', more);
+      const office = async (
+        votes: Partial<Parameters<typeof insertElection>[1]>[],
+        next: string | null,
+        place: { endedOn?: string } = {},
+      ): Promise<string> => {
+        const { officeId } = await insertScoredOffice(db, {});
+        await db.execute(
+          sql`update jurisdictions set timezone = ${zone}, ended_on = ${place.endedOn ?? null}::date
+              where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+        );
+        for (const vote of votes) {
+          await insertElection(db, { officeId, fieldMeta: proof, ...vote });
+        }
+        if (next !== null) {
+          expected.set(officeId, next);
+        }
+        return officeId;
+      };
+      for (const kind of [
+        'primary',
+        'general',
+        'primary_runoff',
+        'general_runoff',
+        'special',
+      ] as const) {
+        await office([{ kind, electionDate: on(0) }], on(0));
+      }
+      await office([{ electionDate: on(-1) }, { electionDate: on(9) }, { electionDate: on(40) }], on(9)); // prettier-ignore
+      await office([{ electionDate: on(-1) }], null);
+      await office([{ kind: 'retention', electionDate: on(5) }], null);
+      await office([{ electionDate: on(5), fieldMeta: {} }], null);
+      await office([{ electionDate: on(5), retiredAt: clock.now() }, { electionDate: on(6) }], on(6)); // prettier-ignore
+      await office([{ electionDate: on(5) }, { electionDate: on(8) }], on(5), { endedOn: on(5) });
+      await office([{ electionDate: on(6) }], null, { endedOn: on(5) });
+      const gone = await office([{ electionDate: on(5) }], null);
+      await db.execute(sql`update offices set retired_at = now() where id = ${gone}::uuid`);
+    }
+    const stored = async () =>
+      new Map(
+        (
+          await db.execute<{ id: string; day: string }>(
+            sql`select office_id as id, vote_on::text as day from office_next_votes`,
+            'objects',
+          )
+        ).map((row) => [row.id, row.day]),
+      );
+    const folder = fileURLToPath(new URL('../../../../../packages/db/migrations', import.meta.url));
+    const [name] = (await readdir(folder)).filter((each) =>
+      each.endsWith('_add_office_next_votes_and_level_order'),
+    );
+    const text = await readFile(join(folder, name ?? '', 'migration.sql'), 'utf8');
+    const fill = text
+      .split('--> statement-breakpoint')
+      .filter((each) => each.includes('INSERT INTO "office_next_votes"'));
+    expect(fill).toHaveLength(1);
+    const client: unknown = '$client' in db ? db.$client : null;
+    if (!(client instanceof Pool)) {
+      throw new Error('The test database has no pool.');
+    }
+    await client.query(fill[0] ?? '');
+    expect(await stored()).toEqual(expected);
+    await db.execute(sql`delete from office_next_votes`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await stored()).toEqual(expected);
   });
 
   it('the first offices of each power follow the scores, the powers and the retired offices', async () => {

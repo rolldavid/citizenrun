@@ -2,10 +2,13 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import {
+  asksOpen,
   filterJoins,
   LIST_WALK_BATCH,
   officeListFilterSql,
+  listSource,
   onlyIssues,
+  readsWords,
   textHits,
   walkedOffices,
 } from './civic.ts';
@@ -299,7 +302,7 @@ export async function rankedNarrowedPage(
   const { sort, states, filters, cursor, todayPagoPago } = input;
   let floor: number | null = null;
   // The offices with no value come after every bound, so a page among them starts with the set.
-  if (cursor === null || cursor.k !== null) {
+  if (!asksOpen(filters) && (cursor === null || cursor.k !== null)) {
     // No cursor: an office after it may have a bound well above it.
     const walked = await walkedOffices(
       db,
@@ -349,8 +352,9 @@ async function narrowedRows(
       ? sql`true`
       : sql`${value} >= ${String(floor)}::numeric / 100 * ${sql.raw(FLOOR_SLACK)}`;
   // Offices named by id are tested where their rows are read; the words' own index finds the others.
-  const words = ids === null ? filters.q : null;
+  const words = ids === null && readsWords(filters) ? filters.q : null;
   const minImpact = filters.minImpact ?? null;
+  const source = listSource(filters);
   const impact = personalImpactSql(viewerId, 'o');
   const where = sql.join(
     [
@@ -359,10 +363,10 @@ async function narrowedRows(
       sql`not o.placeholder`,
       ...officeListFilterSql(
         {
-          ...filters,
+          ...(ids === null ? source.tests : filters),
           minImpact: null,
           issueIds: ids === null ? filters.issueIds : null,
-          q: ids === null ? null : filters.q,
+          q: words === null ? filters.q : null,
         },
         todayPagoPago,
         impact,
@@ -416,7 +420,7 @@ async function narrowedRows(
           select o.id, o.state, ${scoreColumns(sort)}, ${bound} as bound
           from ${
             ids === null
-              ? sql`offices o`
+              ? sql`${source.from} o`
               : sql`(select o.* from offices o where o.id = any(${sql.param(ids)}::uuid[]) offset 0) o`
           }
           ${filterJoins(filters)}

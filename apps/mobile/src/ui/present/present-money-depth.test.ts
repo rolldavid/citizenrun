@@ -495,7 +495,10 @@ describe('outside spending in a race', () => {
   });
 
   it('a race nothing is known of is one line', () => {
-    expect(drawn(RACE_NOT_KNOWN)?.notKnown).toBe('Outside spending in this race is not known yet.');
+    const unknown = drawn(RACE_NOT_KNOWN);
+    expect(unknown?.notKnown).toBe('Outside spending in this race is not known yet.');
+    expect(unknown?.coverageLink).toMatchObject({ url: '/how-we-count#places', inApp: true });
+    expect(drawn(RACE_KNOWN)?.coverageLink).toBeNull();
   });
 
   it('says why its number is not the one of the list above, only where they differ', () => {

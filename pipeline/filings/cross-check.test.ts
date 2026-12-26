@@ -135,7 +135,8 @@ describe('notRunningFacts', () => {
       field: 'not_running',
       value: true,
       origin: 's08-filings',
-      evidence: { kind: 'dataset', value: true, source_url: URL, checked_at: CHECKED },
+      // A flag no row carries has no words to quote.
+      evidence: { kind: 'dataset', value: true, source_url: URL, quote: null, checked_at: CHECKED },
     });
     expect(FactSchema.safeParse(facts[0]).success).toBe(true);
   });

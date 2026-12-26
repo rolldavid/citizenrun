@@ -123,6 +123,8 @@ export const notifications = {
   },
   newMoney: {
     row: '{{person}} has raised {{amount}} in {{cycle, cycle}}, as of {{date}}.',
+    // Where the reports state no last day.
+    rowNoDay: '{{person}} has raised {{amount}} in {{cycle, cycle}}.',
     rowMore_one: '{{count}} more person with a new report for this office.',
     rowMore_other: '{{count}} more people with new reports for this office.',
     grouped_one: 'New campaign money reports for {{count}} person in races you follow.',

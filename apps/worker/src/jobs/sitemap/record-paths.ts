@@ -1,4 +1,4 @@
-import { recordedVoteSql } from '@citizenrun/db';
+import { raceOrderSql, recordedVoteSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 
@@ -20,7 +20,7 @@ const METHOD_PATHS = ['/how-we-count', '/corrections'] as const;
  * topic with listed rows; `/measures/<slug>` for each measure of a body shown not `off`; then
  * `/how-we-count` and `/corrections`. Each part by its slug, id or path.
  */
-export async function* recordSitemapPaths(db: Db): AsyncIterable<string> {
+export async function* recordSitemapPaths(db: Db, now: Date): AsyncIterable<string> {
   // index: money_person_cycles_person_key, finance_filer_links_person, record_holds_one_target,
   // donor_entities_major, officeholders_person, candidacies_person_election_key,
   // record_bodies_scope, record_body_members_person, member_votes_person, measure_labels_measure,
@@ -62,7 +62,7 @@ export async function* recordSitemapPaths(db: Db): AsyncIterable<string> {
           from (select distinct on (c.person_id) c.person_id, e.office_id
                 from candidacies c join elections e on e.id = c.election_id
                 where c.status <> 'withdrawn' and (select records from shown)
-                order by c.person_id, e.election_date desc, c.id desc) nc
+                order by c.person_id, ${raceOrderSql('c', 'e', now)}) nc
           join offices o on o.id = nc.office_id
           join record_bodies b on o.office_type_id = any(b.office_type_ids)
             and (b.state is null or b.state = o.state)

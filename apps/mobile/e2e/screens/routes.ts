@@ -4073,6 +4073,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-last-ballot',
+    path: '/dev/screens/office-slug/officeLastBallot',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-council',
     path: '/dev/screens/office-slug/officeCouncil',
     auth: 'none',
@@ -5521,6 +5526,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'how-we-count-how-we-count-full',
     path: '/dev/screens/how-we-count/howWeCountFull',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-long-lists',
+    path: '/dev/screens/how-we-count/howWeCountLongLists',
     auth: 'none',
   },
   {
@@ -8145,7 +8155,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
-  // Three of the orders of the sort menu.
+  // The orders of the sort menu, and the seats known to be open.
   {
     id: 'explore-explore-sort-easiest',
     path: '/dev/screens/explore/exploreSortEasiest',
@@ -8164,6 +8174,41 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-sort-impact-no-issues',
     path: '/dev/screens/explore/exploreSortImpactNoIssues',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-overall',
+    path: '/dev/screens/explore/exploreSortOverall',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-pay-term',
+    path: '/dev/screens/explore/exploreSortPayTerm',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-pay-hourly',
+    path: '/dev/screens/explore/exploreSortPayHourly',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-open-seats',
+    path: '/dev/screens/explore/exploreOpenSeats',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-open-seat',
+    path: '/dev/screens/explore/exploreFiltersOpenSeat',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-next-votes',
+    path: '/dev/screens/explore/exploreNextVotes',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-next-vote',
+    path: '/dev/screens/explore/exploreFiltersNextVote',
     auth: 'none',
   },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },
@@ -8241,6 +8286,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-term-limited',
+    path: '/dev/screens/office-slug/officeTermLimited',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-disputed-pay',
     path: '/dev/screens/office-slug/officeDisputedPay',
     auth: 'none',
@@ -8261,8 +8311,23 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-turnout-conflict',
+    path: '/dev/screens/office-slug/officeTurnoutConflict',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-filing-in-words',
+    path: '/dev/screens/office-slug/officeFilingInWords',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-president',
     path: '/dev/screens/office-slug/officePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-president-states-not-known',
+    path: '/dev/screens/office-slug/officePresidentStatesNotKnown',
     auth: 'none',
   },
   {

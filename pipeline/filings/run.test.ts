@@ -4,6 +4,7 @@ import {
   BundleManifestSchema,
   LOADER_SCHEMA_REVISION,
   LoaderInfoSchema,
+  filingsReadOf,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { readStateFilings } from '../bundle/filings-inputs.ts';
@@ -733,7 +734,10 @@ describe('runFilings', () => {
 
     it.each([
       ['a failed read', () => adapter(SOURCE, [body(['<html>'])], { rows: refuse })],
-      ['a read with too many bad rows', () => adapter(SOURCE, [body(['Fixture 000', 'ERROR'])])],
+      [
+        'a read with too many bad rows',
+        () => adapter(SOURCE, [body(['Fixture 000', 'ERROR', 'ERROR'])]),
+      ],
       ['an empty list', () => adapter(SOURCE, [body([])])],
       ['a refused fetch', () => ({ ...adapter(SOURCE, []), fetch: blocked })],
     ])('stays with %s, before and after an unchanged read', async (_, bad) => {
@@ -879,10 +883,31 @@ describe('runFilings', () => {
         expect(await since(9, [long(2)])).toEqual({ since: at(9), bad_rows: 2 });
         expect(await since(10, [])).toEqual({ since: at(9), bad_rows: 2 });
         // A failed read, after which the list is asked for anew.
-        expect(await since(11, [body(['<html>', 'ERROR'])])).toEqual({ since: at(9), bad_rows: 2 });
+        expect(await since(11, [body(['<html>', 'ERROR', 'ERROR'])])).toEqual({
+          since: at(9),
+          bad_rows: 2,
+        });
         expect(await since(12, [long(1)])).toEqual({ since: at(9), bad_rows: 1 });
         expect(await since(13, [long(0)])).toBeNull();
         expect(await since(14, [long(1)])).toEqual({ since: at(14), bad_rows: 1 });
+      });
+
+      it('does not for a short list with one bad row, also while it is unchanged', async () => {
+        const bucket = await windowBucket();
+        const incomplete = { since: at(9), bad_rows: 1 };
+        const short = body(['Fixture 000', 'Fixture 001', 'ERROR']);
+        const first = await runAt(bucket, 9, [adapter(SOURCE, [short])]);
+        expect(first).toMatchObject({
+          outcome: 'partial',
+          carried: { readAt: at(9), proven: { complete: false, incomplete } },
+        });
+        const same = await runAt(bucket, 10, [adapter(SOURCE, [])]);
+        expect(same).toMatchObject({
+          outcome: 'not_modified',
+          carried: { readAt: at(10), proven: { complete: false, incomplete } },
+        });
+        const whole = await runAt(bucket, 11, [adapter(SOURCE, [body(names('Fixture', 3))])]);
+        expect(whole).toMatchObject({ outcome: 'full', carried: { proven: { complete: true } } });
       });
 
       it('does as soon as the reader knows the rows it could not read, though the list is the same', async () => {
@@ -1130,6 +1155,76 @@ describe('runFilings', () => {
       snapshot: 'none',
       reason: 'parse_errors',
     });
+  });
+
+  it('a short list under 100 rows with one bad row publishes as a partial snapshot, which proves nobody absent', async () => {
+    expect(snapshotStatus({ rows: 5, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'partial',
+    });
+    expect(snapshotStatus({ rows: 98, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'partial',
+    });
+    expect(snapshotStatus({ rows: 99, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'full',
+    });
+    // Two bad rows in a short list still fail as parse_errors.
+    expect(snapshotStatus({ rows: 5, errors: 2, previousRows: null })).toEqual({
+      snapshot: 'none',
+      reason: 'parse_errors',
+    });
+    // Zero valid rows with one bad row still fails as parse_errors.
+    expect(snapshotStatus({ rows: 0, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'none',
+      reason: 'parse_errors',
+    });
+
+    const bucket = await windowBucket();
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: 3, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-partial' }), {
+      ...RUN,
+      writerRevision: 3,
+      adapters: [adapter('zz-alpha', [body(['Fixture One', 'Fixture Two', 'ERROR'])])],
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.outcomes[0]).toMatchObject({
+      source: 'zz-alpha',
+      outcome: 'partial',
+      rows: 2,
+      errors: 1,
+      changed: true,
+    });
+    expect(result.changedSources).toEqual(['zz-alpha']);
+    const snapshot = await bucket.getJson(
+      sourceFileKey('ZZ', 'zz-alpha', 'snapshot'),
+      SourceSnapshotSchema,
+    );
+    expect(snapshot).toMatchObject({ snapshot: 'full', complete: false, incomplete_since: NOW });
+    expect(snapshot?.rows).toBe(2);
+    expect(snapshot?.parse_errors).toBe(1);
+    expect(result.publication.status).toBe('published');
+    if (result.publication.status === 'published') {
+      const manifest = await bucket.getJson(
+        bucketKeys.bundleFile(result.publication.version, 'manifest.json'),
+        BundleManifestSchema,
+      );
+      expect(manifest?.filing_sources).toEqual([
+        expect.objectContaining({
+          source: 'zz-alpha',
+          state: 'ZZ',
+          snapshot: 'full',
+          rows: 2,
+        }),
+      ]);
+      expect(filingsReadOf(manifest?.checks ?? [], 'zz-alpha', 'ZZ')).toEqual({
+        complete: false,
+        incomplete: { since: NOW, bad_rows: 1 },
+        unstated: [],
+      });
+    }
   });
 
   it('a format error is none and keeps the last good output', async () => {

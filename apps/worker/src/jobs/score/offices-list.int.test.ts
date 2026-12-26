@@ -65,6 +65,12 @@ function firstEdition(): FixtureRows {
     where_to_file: 'Fixture office of the clerk',
     field_meta: { where_to_file: proof('2027-01-10') },
   });
+  // The votes of these have a stated day, so they are next votes.
+  for (const row of rowsOf(files, 'elections')) {
+    if ([5, 6, 7].map(slugOf).includes(String(row['office_key']))) {
+      row['field_meta'] = { election_date: proof('2027-01-10') };
+    }
+  }
   return files;
 }
 
@@ -133,8 +139,22 @@ async function openingOrder(): Promise<Row[]> {
   );
 }
 
-/** Stands for the order an earlier full pass made: one of 24 places needs more kinds of office. */
+/** The stored day of the next vote on the seat `n`, null for none. */
+async function nextVoteOf(n: number): Promise<string | null> {
+  const [row] = await getTestDb().execute<{ day: string }>(
+    sql`select v.vote_on::text as day from office_next_votes v join offices o on o.id = v.office_id
+        where o.slug = ${slugOf(n)}`,
+    'objects',
+  );
+  return row?.day ?? null;
+}
+
+/** Stands for the orders an earlier full pass made: one of 24 places needs more kinds of office. */
 async function haveOpeningOrder(): Promise<void> {
+  await getTestDb().execute(
+    sql`insert into office_level_order (level, place, office_id)
+        select 'local', 1, id from offices where slug = ${slugOf(20)} on conflict do nothing`,
+  );
   await getTestDb().execute(
     sql`insert into office_opening_order (place, office_id)
         select 1, id from offices where slug = ${slugOf(20)} on conflict do nothing`,
@@ -238,6 +258,14 @@ describe('the offices of a load', () => {
         power_id: 'rent-tenant-rules',
       });
       office(14)['seats'] = 2;
+      // 22: how many terms the law allows. 23: the name of its holder.
+      office(22)['term_limit_terms'] = 2;
+      const named = rowOf(next, 'officeholders', slugOf(23))['person_key'];
+      Object.assign(rowOf(next, 'people', named), {
+        name: 'Fixture Renamed',
+        first_name: 'Fixture',
+        last_name: 'Renamed',
+      });
       // 12 and 13: what no score reads. 15: an office taken away. 31: a new one.
       office(12)['title'] = 'Fixture Seat 012, renamed';
       office(13)['where_to_file'] = 'Fixture office of the clerk';
@@ -286,7 +314,9 @@ describe('the offices of a load', () => {
       ];
       await load(next);
 
-      const changed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 17, 19, 28, 29, 30, 31].map(slugOf);
+      const changed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 17, 19, 22, 23, 28, 29, 30, 31].map(
+        slugOf,
+      );
       expect(await waiting()).toEqual(changed);
       const before = await scores();
       expect((await score(LISTED)).outcome).toBe('completed');
@@ -311,9 +341,16 @@ describe('the offices of a load', () => {
       'utf8',
     );
     const query = /async function readOffices[\s\S]*?\n}\n/.exec(source)?.[0] ?? '';
+    // The rule for an open seat reads columns of the office and its place too.
+    const rule = await readFile(
+      fileURLToPath(new URL('../../../../../packages/db/src/sql/open-seat.ts', import.meta.url)),
+      'utf8',
+    );
     const read = (alias: string): string[] => [
       ...new Set(
-        [...query.matchAll(new RegExp(`\\b${alias}\\.(\\w+)`, 'g'))].map((m) => m[1] ?? ''),
+        [...`${query}${rule}`.matchAll(new RegExp(`\\b${alias}\\.(\\w+)`, 'g'))].map(
+          (m) => m[1] ?? '',
+        ),
       ),
     ];
     for (const [alias, table] of [
@@ -457,6 +494,52 @@ describe('what the full pass alone makes', () => {
     expect((await score(FULL)).outcome).toBe('completed');
     expect(await openingOrder()).toEqual([]);
   });
+
+  it(
+    'a scoped run stores the next votes of its offices, and the full pass drops those of offices that are gone',
+    { timeout: TIMEOUT },
+    async () => {
+      const files = await scoredFirstEdition();
+      const [first, second] = [await nextVoteOf(5), await nextVoteOf(6)];
+      expect(first).not.toBeNull();
+      const gone = plusDays(1);
+      await getTestDb().execute(
+        sql`update office_next_votes v set vote_on = ${gone}::date from offices o
+            where o.id = v.office_id and o.slug in (${slugOf(5)}, ${slugOf(6)}, ${slugOf(7)})`,
+      );
+      rowOf(files, 'offices', slugOf(5))['seats'] = 2;
+      await load(files);
+      await getTestDb().execute(
+        sql`update offices set retired_at = now() where slug = ${slugOf(7)}`,
+      );
+      expect((await score(LISTED)).outcome).toBe('completed');
+      expect(lastRun()).toMatchObject({ scope: 'offices', offices: 1 });
+      expect([await nextVoteOf(5), await nextVoteOf(6), await nextVoteOf(7)]).toEqual([
+        first,
+        gone,
+        gone,
+      ]);
+      expect((await score(FULL)).outcome).toBe('completed');
+      expect([await nextVoteOf(5), await nextVoteOf(6), await nextVoteOf(7)]).toEqual([
+        first,
+        second,
+        null,
+      ]);
+    },
+  );
+
+  it.each(['office_opening_order', 'office_level_order'])(
+    'a load is scored by a full pass while %s alone is empty',
+    { timeout: TIMEOUT },
+    async (table) => {
+      const files = await scoredFirstEdition();
+      await getTestDb().execute(sql`delete from ${sql.identifier(table)}`);
+      rowOf(files, 'offices', slugOf(3))['seats'] = 2;
+      await load(files);
+      expect((await score(LISTED)).outcome).toBe('completed');
+      expect(lastRun()).toMatchObject({ scope: 'all', offices: 30 });
+    },
+  );
 
   it(
     'with no order yet the first load is scored by a full pass',

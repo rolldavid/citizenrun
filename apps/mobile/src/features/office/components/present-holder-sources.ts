@@ -165,6 +165,9 @@ function sharedProof(
     })),
     confidence: least?.confidence ?? null,
     ...(least?.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
+    cadence: parts.every((part) => part.cadence === first?.cadence)
+      ? (first?.cadence ?? null)
+      : null,
     derived: parts.every((part) => part.derived === derived) ? derived : null,
     ruleCitation: parts.every((part) => part.ruleCitation === first?.ruleCitation)
       ? (first?.ruleCitation ?? null)
