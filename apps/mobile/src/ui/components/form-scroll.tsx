@@ -102,6 +102,7 @@ export function FormScroll({
   return (
     <ScrollView
       {...props}
+      showsVerticalScrollIndicator={false}
       ref={attach}
       onFocus={(event) => {
         onFocus?.(event);
