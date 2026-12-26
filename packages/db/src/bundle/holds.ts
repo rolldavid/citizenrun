@@ -439,8 +439,8 @@ async function futureDeadlines(
 }
 
 /**
- * The offices the hold does not count (D-1135): a term began there with a certified winner in the
- * seat (certifiedTurnovers), and nothing else about the office changes.
+ * The offices the hold does not count (D-1135): a term began there with a certified winner or the same
+ * people in the seats (certifiedTurnovers), and nothing else about the office changes.
  */
 async function turnoversAlone(
   db: Db,

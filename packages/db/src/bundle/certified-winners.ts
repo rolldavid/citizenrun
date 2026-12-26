@@ -22,6 +22,8 @@ const SEATING_KINDS = ['general', 'general_runoff', 'special'] as const;
 
 type NewHolder = {
   office_id: string;
+  /** False for an office whose holders all stay: it has no new holder to find among the winners. */
+  elected: boolean;
   first_name: string | null;
   middle_name: string | null;
   last_name: string | null;
@@ -47,12 +49,14 @@ function isPerson(winner: string, holder: NewHolder, pairs: NicknamePairs): bool
 }
 
 /**
- * The live offices whose holders change by the start of a term alone: every holder the bundle newly
- * seats there began on or after the day the live edition was loaded, and by `today`, and is a
- * certified winner of the last election in the year before that day; the office loses no more holders
- * than it gains; and nothing changes for a member who stays, nor in the office's past holders. The
- * results are the live ones: the holders of a bundle are made from its own, so a wrong one there
- * would vouch for itself.
+ * The live offices whose holders change by the start of a term alone. Either the same people hold the
+ * same seats, in rows of a new term; or every holder the bundle newly seats there began on or after
+ * the day the live edition was loaded, and by `today`, and is a certified winner of the last election
+ * in the year before that day, and the office loses no more holders than it gains. Of a person who
+ * holds the office before and after only the seats are compared, as the hold itself counts neither a
+ * first day nor the end of a term. A change in what the office's past holders were makes it no
+ * turnover. The results are the live ones: the holders of a bundle are made from its own, so a wrong
+ * one there would vouch for itself.
  */
 export async function certifiedTurnovers(
   db: Db | Tx,
@@ -79,7 +83,7 @@ export async function certifiedTurnovers(
             and not ${rowSuppressed('officeholders', sql`h.source_key`)}),
         held as (select * from named where until is null),
         seated as materialized (
-          select o.source_key as office_key, l.person_id
+          select o.source_key as office_key, l.person_id, l.source_key, l.seat_label
           from officeholders l join offices o on o.id = l.office_id
           where l.until is null and o.retired_at is null),
         fresh as materialized (
@@ -96,27 +100,50 @@ export async function certifiedTurnovers(
           group by f.office_key
           having bool_and(coalesce(f.since >= live.day and f.since <= ${day}, false))
              and count(*) >= (select count(*) from gone g where g.office_key = f.office_key)),
-        others as (   -- a holder row that changes and is neither an arrival nor a departure
-          select t.office_key
-          from turned t join named h on h.office_key = t.office_key
-          left join officeholders l on l.source_key = h.source_key
-          where (l.id is null
-                 or (l.seat_label, l.since, l.until, l.term_end)
-                    is distinct from (h.seat_label, h.since, h.until, h.term_end))
-            and not (h.until is null
-                     and exists (select 1 from fresh f
-                                 where f.office_key = h.office_key and f.person_id = h.person_id))
-            and not (l.id is not null and l.until is null
-                     and exists (select 1 from gone g
-                                 where g.office_key = h.office_key and g.person_id = l.person_id))
+        stays as materialized (   -- each who holds the office before and after, with their seats
+          select h.office_key, h.person_id, h.seats is distinct from s.seats as moved,
+                 h.rows is distinct from s.rows as rewritten
+          from (select office_key, person_id,
+                       array_agg(coalesce(seat_label, '') order by seat_label) as seats,
+                       array_agg(source_key order by source_key) as rows
+                from held group by 1, 2) h
+          join (select office_key, person_id,
+                       array_agg(coalesce(seat_label, '') order by seat_label) as seats,
+                       array_agg(source_key order by source_key) as rows
+                from seated group by 1, 2) s using (office_key, person_id)),
+        renewed as (   -- the same people, in rows of a new term
+          select s.office_key from stays s
+          where s.office_key not in (select f.office_key from fresh f)
+            and s.office_key not in (select g.office_key from gone g)
+          group by s.office_key
+          having bool_or(s.rewritten)),
+        begun as materialized (
+          select office_key, true as elected from turned
+          union all
+          select office_key, false from renewed),
+        others as (   -- a member who moves, and a past holder who changes, comes or goes
+          select s.office_key from stays s where s.moved
           union all
           select t.office_key
-          from turned t join offices o on o.source_key = t.office_key
+          from begun t join named h on h.office_key = t.office_key
+          left join officeholders l on l.source_key = h.source_key
+          where h.until is not null
+            and (l.id is null
+                 or (l.person_id, l.seat_label, l.since, l.until, l.term_end)
+                    is distinct from (h.person_id, h.seat_label, h.since, h.until, h.term_end))
+            -- The row of a holder of the live edition, closed.
+            and (l.id is null or l.until is not null or l.person_id is distinct from h.person_id)
+            and not exists (select 1 from stays s
+                            where s.office_key = h.office_key and s.person_id = h.person_id)
+          union all
+          select t.office_key
+          from begun t join offices o on o.source_key = t.office_key
           join officeholders l on l.office_id = o.id
-          where not exists (select 1 from named h where h.source_key = l.source_key)
-            and not (l.until is null
-                     and exists (select 1 from gone g
-                                 where g.office_key = t.office_key and g.person_id = l.person_id))),
+          where l.until is not null
+            and not exists (select 1 from named h
+                            where h.source_key = l.source_key and h.person_id = l.person_id)
+            and not exists (select 1 from stays s
+                            where s.office_key = t.office_key and s.person_id = l.person_id)),
         contests as materialized (
           select t.office_key, r.election_date as held_on, r.certified, r.candidates
           from results r join offices o on o.id = r.office_id
@@ -128,7 +155,7 @@ export async function certifiedTurnovers(
                                       and c.held_on between f.since - ${ELECTED_WITHIN}::interval
                                                         and f.since
           group by 1, 2)
-        select o.id as office_id, f.person ->> 'first_name' as first_name,
+        select o.id as office_id, t.elected, f.person ->> 'first_name' as first_name,
                f.person ->> 'middle_name' as middle_name, f.person ->> 'last_name' as last_name,
                f.person ->> 'suffix' as suffix,
                (select array_agg(e ->> 'name')
@@ -138,8 +165,8 @@ export async function certifiedTurnovers(
                   case when jsonb_typeof(c.candidates) = 'array' then c.candidates else '[]' end) e
                 where lc.office_key = f.office_key and lc.person_id = f.person_id
                   and c.certified and (e ->> 'winner')::boolean) as winners
-        from turned t
-        join fresh f on f.office_key = t.office_key
+        from begun t
+        left join fresh f on f.office_key = t.office_key
         join offices o on o.source_key = t.office_key
         where t.office_key not in (select x.office_key from others x)`,
     'objects',
@@ -150,7 +177,7 @@ export async function certifiedTurnovers(
   const pairs = await loadNicknamePairs(db);
   const offices = new Map<string, boolean>();
   for (const row of rows) {
-    const won = (row.winners ?? []).some((winner) => isPerson(winner, row, pairs));
+    const won = !row.elected || (row.winners ?? []).some((winner) => isPerson(winner, row, pairs));
     offices.set(row.office_id, won && (offices.get(row.office_id) ?? true));
   }
   return [...offices].filter(([, won]) => won).map(([id]) => id);
