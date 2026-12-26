@@ -2781,6 +2781,11 @@ describe('the office in depth', () => {
     const calm = sizeOf('office.field-eligibility', 'Age 18 or over, residence, and other rules');
     expect(parseFloat(calm)).toBeLessThan(parseFloat(large));
     expect(sizeOf('office.field-whereToFile', 'The county board of elections.')).toBe(large);
+    // A text whose rest sets a condition on its beginning stands whole.
+    const note = screen.getByTestId('office.field-payChangeNote');
+    expect(note.textContent).toContain('a treasurer in a first term');
+    expect(note.textContent).not.toContain('Read the rest');
+    expect(within(note).getByText(/^Effective Jan\. 1, 2099/u).style.fontSize).toBe(calm);
     // Its results say once whose turnout is not known, and none of them has a line for it.
     expect(screen.getByTestId('office.turnout-not-known').textContent).toMatch(
       /^Turnout is not known yet for /u,

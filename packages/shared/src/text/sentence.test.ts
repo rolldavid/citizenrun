@@ -16,9 +16,9 @@ describe('capitalized', () => {
 
 describe('firstSentence', () => {
   it('ends where the next sentence begins', () => {
-    expect(firstSentence(`${BOARD} For a district spanning counties, use the largest.`)).toBe(
-      BOARD,
-    );
+    expect(firstSentence(`${BOARD} Its office is open on weekdays.`)).toBe(BOARD);
+    // A word that only holds one of the words of a condition is none.
+    expect(firstSentence(`${BOARD} Notices are sent to Clifford Whenley.`)).toBe(BOARD);
     expect(firstSentence('Is it "here?" Yes. No.')).toBe('Is it "here?"');
   });
 
@@ -29,10 +29,38 @@ describe('firstSentence', () => {
       'The clerk under Rev. Stat. No. 12.5',
       'The desk of J. Fixture',
       'Open until 5 p.m. Monday',
+      'Effective Jan. 1, 2099, council members are paid $900 a month',
+      'Set on Aug. 3, 2026, by the council',
+      'Under Ord. 2024-15 and Res. 12 of the council',
+      'The clerk of Fixture Twp. Board',
+      'The Atty. Gen. Office and the Lt. Gov. Office',
+      'Set by Minn. Stat. 204B.06',
+      'The desk of Sept. Fixture Dist. No. 4',
+      '1. A petition 2) A fee',
     ]) {
       expect(firstSentence(text)).toBe(text);
     }
     expect(firstSentence(BOARD)).toBe(BOARD);
+    expect(firstSentence('Effective Jan. 1, 2099, pay rises. The council voted on it.')).toBe(
+      'Effective Jan. 1, 2099, pay rises.',
+    );
     expect(firstSentence('the board, etc. or the clerk')).toBe('the board, etc. or the clerk');
+  });
+
+  it('is the whole text where the rest puts a condition on it', () => {
+    for (const rest of [
+      'For a district spanning counties, use the largest.',
+      'For an open seat, file with the state.',
+      'Unless the seat is new, file by mail.',
+      'Mail is taken, except on the last day.',
+      'If the office is closed, file the next day.',
+      'However, judges file with the state.',
+      'Only paper forms are taken.',
+      'Judges do not file here.',
+      'It opens at 8. Bring a copy unless you file online.',
+    ]) {
+      const text = `${BOARD} ${rest}`;
+      expect(firstSentence(text), rest).toBe(text);
+    }
   });
 });
