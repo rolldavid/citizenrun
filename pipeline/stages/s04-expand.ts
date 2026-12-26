@@ -98,6 +98,7 @@ import { attachGraduatedPowers } from './expand/graduated-powers.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
 import { inventoryPowers } from './expand/inventory-powers.ts';
+import { indexTemplateEntries, templateEntryTerm } from './expand/offices.ts';
 import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
@@ -430,18 +431,24 @@ async function applyInventory(
   );
 
   const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
+  const templateEntries = indexTemplateEntries(frame.template);
   const unitOffices = new Map<string, InventoryUnitOffice[]>();
   for (const office of output.offices) {
     const ref = refBySlug.get(office.slug);
+    const fromPlaceholderEntry = office.placeholder && (ref?.template_key ?? null) !== null;
+    const inheritedTerm =
+      fromPlaceholderEntry && office.term_years === null
+        ? templateEntryTerm(frame.template, templateEntries, ref?.template_key)
+        : null;
     const list = unitOffices.get(office.jurisdiction_key) ?? [];
     list.push({
       officeTypeId: office.office_type_id,
       placeholder: office.placeholder,
-      fromPlaceholderEntry: office.placeholder && (ref?.template_key ?? null) !== null,
+      fromPlaceholderEntry,
       slug: office.slug,
       ...(ref?.identity === undefined ? {} : { identity: ref.identity }),
       templateKey: ref?.template_key ?? null,
-      termYears: office.term_years,
+      termYears: office.term_years ?? inheritedTerm?.value ?? null,
       termLimitTerms: office.term_limit_terms,
       termStart: ref?.term_start ?? null,
       partisan: office.partisan,
@@ -450,7 +457,10 @@ async function applyInventory(
       ...(ref?.legal_sizes === undefined ? {} : { legalSizes: ref.legal_sizes }),
       ...(office.seat_count_known === false ? { seatCountKnown: false } : {}),
       eligibility: office.eligibility,
-      fieldMeta: office.field_meta,
+      fieldMeta:
+        inheritedTerm === null
+          ? office.field_meta
+          : { ...office.field_meta, term_years: inheritedTerm.meta },
     });
     unitOffices.set(office.jurisdiction_key, list);
   }
@@ -1062,6 +1072,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         officePowers: chartered.output.officePowers,
         checkedAt: ctx.now.toISOString(),
         electedMayorUnits,
+        template,
       });
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.removed === 0

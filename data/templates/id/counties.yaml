@@ -39,14 +39,29 @@ government_types:
             seats: 1
             every: 2
             first: 2022
+            term_years:
+              value: 2
+              source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-703/'
+              quote: 'at each biennial election thereafter, one member shall be elected for a term of two (2) years and one for a term of four (4) years'
+              citation: 'Idaho Code § 31-703'
           - group: 'B'
             seats: 1
             every: 4
             first: 2022
+            term_years:
+              value: 4
+              source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-703/'
+              quote: 'at each biennial election thereafter, one member shall be elected for a term of two (2) years and one for a term of four (4) years'
+              citation: 'Idaho Code § 31-703'
           - group: 'C'
             seats: 1
             every: 4
             first: 2024
+            term_years:
+              value: 4
+              source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-703/'
+              quote: 'at each biennial election thereafter, one member shall be elected for a term of two (2) years and one for a term of four (4) years'
+              citation: 'Idaho Code § 31-703'
         term_years: null
         term_limit_terms: null
         term_start:

@@ -754,11 +754,65 @@ export function placeholderOffice(unit: ExpandUnit): DraftOffice {
   };
 }
 
+/** A template office entry indexed by its key with its YAML path. */
+export type IndexedTemplateEntry = {
+  readonly entry: OfficeEntry;
+  readonly path: string;
+};
+
+/** Indexes every office entry in a template by its unique `key` with its YAML path. */
+export function indexTemplateEntries(
+  template: TemplateOutput,
+): ReadonlyMap<string, IndexedTemplateEntry> {
+  const byKey = new Map<string, IndexedTemplateEntry>();
+  const register = (entry: OfficeEntry, path: string): void => {
+    if (!byKey.has(entry.key)) {
+      byKey.set(entry.key, { entry, path });
+    }
+  };
+  template.template.government_types.forEach((group, i) => {
+    group.offices.forEach((entry, j) => {
+      register(entry, `government_types.${String(i)}.offices.${String(j)}`);
+    });
+  });
+  template.template.special_districts.forEach((block, i) => {
+    block.offices.forEach((entry, j) => {
+      register(entry, `special_districts.${String(i)}.offices.${String(j)}`);
+    });
+  });
+  template.template.statewide.forEach((entry, i) => {
+    register(entry, `statewide.${String(i)}`);
+  });
+  template.template.party_committee.offices.forEach((entry, i) => {
+    register(entry, `party_committee.offices.${String(i)}`);
+  });
+  return byKey;
+}
+
+/**
+ * The cited `term_years` value and proof metadata of a template entry looked up by `templateKey`,
+ * or null when the key is absent or the entry cites no term length.
+ */
+export function templateEntryTerm(
+  template: TemplateOutput,
+  entries: ReadonlyMap<string, IndexedTemplateEntry>,
+  templateKey: string | null | undefined,
+): { readonly value: number; readonly meta: FieldMetaRow } | null {
+  if (templateKey === null || templateKey === undefined) return null;
+  const indexed = entries.get(templateKey);
+  if (indexed === undefined || indexed.entry.term_years === null) return null;
+  return {
+    value: indexed.entry.term_years.value,
+    meta: citedMeta(template, `${indexed.path}.term_years`, indexed.entry.term_years),
+  };
+}
+
 /**
  * The office of a `placeholder: true` entry (PIPE-expand step 2): made as step 3 makes a
  * placeholder (one seat with no proof, every act-on field null, the unit's own district, no powers,
  * no seats up next) but with the entry's office type, filled title, partisan flag, schedule and
- * track set, so the unit's body gets its elections.
+ * track set, so the unit's body gets its elections. Its `template_key` stays on `ref` so later
+ * graduation steps (such as verified board sizes) can restore the template's cited `term_years`.
  */
 export function placeholderEntryOffice(
   unit: ExpandUnit,

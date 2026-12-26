@@ -18,9 +18,11 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { checkSeats } from '../../lib/plausibility.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { indexTemplateEntries, templateEntryTerm } from './offices.ts';
 
 export const VerifiedBoardSourceSchema = z.strictObject({
   url: SafeUrlSchema,
@@ -46,6 +48,7 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
   as_of: z.int().min(1900).max(2100).optional(),
   includes_mayor: z.boolean().optional(),
   adjust_for_elected_mayor: z.boolean().optional(),
+  term_years: z.number().positive().max(15).optional(),
 });
 
 export const VerifiedBoardRemovalRowSchema = z.strictObject({
@@ -79,6 +82,7 @@ export type VerifiedBoardSizeEntry = {
   readonly asOf?: number | undefined;
   readonly includesMayor?: boolean | undefined;
   readonly adjustForElectedMayor?: boolean | undefined;
+  readonly termYears?: number | undefined;
 };
 
 export type VerifiedBoardRemovalEntry = {
@@ -235,6 +239,7 @@ export function verifiedBoardSizesForState(
       ...(row.adjust_for_elected_mayor !== undefined
         ? { adjustForElectedMayor: row.adjust_for_elected_mayor }
         : {}),
+      ...(row.term_years !== undefined ? { termYears: row.term_years } : {}),
     });
   }
   const removals = new Map<string, VerifiedBoardRemovalEntry>();
@@ -259,6 +264,8 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly checkedAt: string;
   /** Units where an official election result or explicit override names a mayor contest. */
   readonly electedMayorUnits?: ReadonlySet<string> | undefined;
+  /** State template output used to restore cited `term_years` when graduating placeholder offices. */
+  readonly template?: TemplateOutput | undefined;
 };
 
 export type ApplyVerifiedBoardSizesOutput = {
@@ -291,7 +298,9 @@ function isRefusedBoardChosenMayorRemoval(
  *   refusing any `chosen_by_the_board` mayor removal when an official election result or explicit
  *   override names a mayor contest for the unit;
  * - graduates `placeholder: true` or `seat_count_known: false` offices listed in `data.sizes` to
- *   `placeholder: false` with exact `seats` and `body_size` and cited proof;
+ *   `placeholder: false` with exact `seats` and `body_size` and cited proof, restoring the
+ *   template entry's cited `term_years` when the office has none (while letting an explicit
+ *   `term_years` on the size row win);
  * - refuses to apply a `city-council` size with `includesMayor: true` when the unit already has
  *   a non-removed `mayor` office, preventing double-counting;
  * - adjusts an already-sized `city-council` down by one seat only when an explicit
@@ -333,6 +342,9 @@ export function applyVerifiedBoardSizes(
 
   const removedSlugs = new Set<string>();
   const updatedBySlug = new Map<string, BOffice>();
+  const refBySlug = new Map(input.officeRefs.map((ref) => [ref.slug, ref]));
+  const templateEntries =
+    input.template === undefined ? null : indexTemplateEntries(input.template);
   const nextOffices: BOffice[] = [];
   const officesByUnitType = new Map<string, number>();
   for (const office of input.offices) {
@@ -392,6 +404,23 @@ export function applyVerifiedBoardSizes(
           confidence: entry.quote === null ? 'low' : 'medium',
           checked_at: input.checkedAt,
         });
+        let nextTermYears = office.term_years;
+        let nextTermMeta: FieldMetaRow | undefined;
+        if (entry.termYears !== undefined) {
+          nextTermYears = entry.termYears;
+          nextTermMeta = meta;
+        } else if (
+          nextTermYears === null &&
+          input.template !== undefined &&
+          templateEntries !== null
+        ) {
+          const ref = refBySlug.get(office.slug);
+          const inherited = templateEntryTerm(input.template, templateEntries, ref?.template_key);
+          if (inherited !== null) {
+            nextTermYears = inherited.value;
+            nextTermMeta = inherited.meta;
+          }
+        }
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
@@ -400,10 +429,12 @@ export function applyVerifiedBoardSizes(
           placeholder: false,
           seats: entry.seats,
           body_size: entry.seats,
+          term_years: nextTermYears,
           field_meta: {
             ...office.field_meta,
             seats: meta,
             body_size: meta,
+            ...(nextTermMeta === undefined ? {} : { term_years: nextTermMeta }),
           },
         });
         updatedBySlug.set(next.slug, next);
@@ -443,6 +474,7 @@ export function applyVerifiedBoardSizes(
         ...restRef,
         seats: updated.seats,
         body_size: updated.body_size,
+        term_years: updated.term_years,
       }),
     );
   }

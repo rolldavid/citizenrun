@@ -189,10 +189,40 @@ describe('Idaho counties fragment', () => {
     const [commission, ...officers] = offices;
     expect(commission?.body_size?.value).toBe(3);
     expect(commission?.term_years).toBeNull();
-    expect(commission?.stagger).toEqual([
-      { group: 'A', seats: 1, every: 2, first: 2022 },
-      { group: 'B', seats: 1, every: 4, first: 2022 },
-      { group: 'C', seats: 1, every: 4, first: 2024 },
+    expect(
+      commission?.stagger.map((g) => ({
+        group: g.group,
+        seats: g.seats,
+        every: g.every,
+        first: g.first,
+        term_years: g.term_years?.value ?? null,
+        citation: g.term_years?.citation ?? null,
+      })),
+    ).toEqual([
+      {
+        group: 'A',
+        seats: 1,
+        every: 2,
+        first: 2022,
+        term_years: 2,
+        citation: 'Idaho Code § 31-703',
+      },
+      {
+        group: 'B',
+        seats: 1,
+        every: 4,
+        first: 2022,
+        term_years: 4,
+        citation: 'Idaho Code § 31-703',
+      },
+      {
+        group: 'C',
+        seats: 1,
+        every: 4,
+        first: 2024,
+        term_years: 4,
+        citation: 'Idaho Code § 31-703',
+      },
     ]);
     expect(officers.every((o) => o.term_years?.value === 4 && o.stagger.length === 0)).toBe(true);
     expect(whole.template.county_sets).toEqual([]);
