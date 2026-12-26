@@ -1574,19 +1574,27 @@ describe('derived facts', () => {
   it('stamps takes_office_on and takes_office_basis from derive.result_starts onto results', () => {
     const slug = 'zz-clerk';
     const resultKey = `${slug}|2026-11-03|general|`;
-    const baseResult = {
+    const baseResult: BResult = {
       source_key: resultKey,
       office_key: slug,
       election_key: null,
       election_date: '2026-11-03',
-      kind: 'general' as const,
+      kind: 'general',
       party: null,
-      certified: true,
+      turnout_class: 'midterm_general',
       total_votes: 1000,
-      turnout_pct: null,
-      candidates: [{ name: 'Dana Winner', party: null, votes: 600, pct: 60, winner: true }],
+      winner_votes: 600,
+      margin_votes: 200,
+      contested: true,
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+      candidates: [{ name: 'Dana Winner', party: null, votes: 600, winner: true }],
+      certified: true,
       source_url: 'https://example.test/results',
-      field_meta: {},
+      checked_at: '2026-12-15T00:00:00.000Z',
+      takes_office_on: null,
+      takes_office_basis: null,
     };
     const out = assemble(
       inputs({

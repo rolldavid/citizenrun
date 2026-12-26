@@ -750,10 +750,14 @@ describe('resolveResultContest through the contest inventory', () => {
 
     const baseParse: ParseContext = {
       state: 'ZZ',
+      today: '2026-12-01',
+      checkedAt: '2026-12-01T00:00:00.000Z',
       offices: [],
-      districts: new Map(),
-      jurisdictions: new Map(),
-      elections: new Map(),
+      districts: [],
+      jurisdictions: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
     };
     const tally = (contestName: string): ContestTally => ({
       contestName,

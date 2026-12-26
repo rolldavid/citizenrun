@@ -2305,7 +2305,9 @@ describe('derived holders', () => {
       election_date: '2028-11-07',
       kind: 'general' as const,
       party: null,
+      turnout_class: 'presidential_general' as const,
       deadline_conflict: null,
+      elects_outright: null,
       field_meta: {},
     };
     const out = deriveHolders(

@@ -670,7 +670,12 @@ describe('Wisconsin statute pass, statewide', () => {
     expect(governor === undefined ? null : termStartDate(governor, 2030)).toBe('2031-01-06');
     // Wis. Stat. § 13.02(1): first Monday of January, or January 3 when that Monday falls on Jan 1 or 2.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start?.value.kind, chamber.office_type).toBe('dates');
+      expect(
+        chamber.term_start && 'kind' in chamber.term_start.value
+          ? chamber.term_start.value.kind
+          : null,
+        chamber.office_type,
+      ).toBe('dates');
       expect(
         chamber.term_start ? termStartDate(chamber.term_start.value, 2026) : null,
         chamber.office_type,

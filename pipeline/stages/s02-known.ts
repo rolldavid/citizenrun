@@ -915,7 +915,7 @@ function latestHandoverOnOrBefore(
 function legislatorHasNewTermProof(
   person: LegislatorRoles | undefined,
   state: string,
-  chamber: OpenStatesChamber,
+  chamber: string,
   district: string,
   handoverDate: string,
 ): boolean {
