@@ -33,7 +33,7 @@ import {
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
-  initialLevel,
+  levelIsOnMap,
   isZipText,
   listsOfficesOnly,
   officeCellsOf,
@@ -44,6 +44,7 @@ import {
   personSubjectOf,
   settledFilters,
   sheetPlaceOf,
+  staysSelected,
   sortsFor,
   toExploreCell,
   usersOf,
@@ -158,7 +159,7 @@ const PLACE: Extract<MapSelection, { kind: 'place' }> = {
   officeCount: 7,
   matchCount: 3,
   officeSlug: null,
-  topType: 'city-council',
+  glyphType: 'city-council',
   level: 'local',
   sizeBucket: 'medium',
 };
@@ -467,10 +468,62 @@ describe('pagedStatusOf', () => {
   });
 });
 
-describe('initialLevel', () => {
-  it('opens on the local level with a home area', () => {
-    expect(initialLevel([-80.1, 35.4, -79.9, 35.6])).toBe('local');
-    expect(initialLevel(null)).toBe('federal');
+describe('levelIsOnMap', () => {
+  const on = {
+    mode: 'map',
+    search: { active: false },
+    map: { status: 'ready' },
+  } as const;
+
+  it('the buttons are the one control of the level wherever their map is in view', () => {
+    // A phone shows the grid or the map; a tablet has the map over the grid; a desktop beside it.
+    expect(levelIsOnMap(on, 'compact')).toBe(true);
+    expect(levelIsOnMap({ ...on, mode: 'grid' }, 'compact')).toBe(false);
+    expect(levelIsOnMap({ ...on, mode: 'grid' }, 'medium')).toBe(true);
+    expect(levelIsOnMap({ ...on, mode: 'grid' }, 'expanded')).toBe(true);
+  });
+
+  it('search covers the map of a phone and a tablet, and no map has no buttons', () => {
+    const searching = { ...on, search: { active: true } };
+    expect(levelIsOnMap(searching, 'compact')).toBe(false);
+    expect(levelIsOnMap(searching, 'medium')).toBe(false);
+    expect(levelIsOnMap(searching, 'expanded')).toBe(true);
+    for (const status of ['loading', 'error', 'unsupported'] as const) {
+      expect(levelIsOnMap({ ...on, map: { status } }, 'expanded'), status).toBe(false);
+    }
+  });
+});
+
+describe('staysSelected', () => {
+  const county: MapSelection = {
+    kind: 'district',
+    districtId: 'd_fixture_county',
+    tileId: 9,
+    level: 'county',
+    districtKind: 'county',
+    name: 'Fixture County',
+    officeCount: 5,
+    outline: null,
+  };
+
+  it('a place with offices of every level stays with any level', () => {
+    for (const level of [null, 'federal', 'state', 'county', 'local', 'special'] as const) {
+      expect(staysSelected(county, level), String(level)).toBe(true);
+    }
+  });
+
+  it('a district of one level stays with All and with its own level', () => {
+    const court: MapSelection = { ...county, districtKind: 'court' };
+    expect(staysSelected(court, null)).toBe(true);
+    expect(staysSelected(court, 'county')).toBe(true);
+    expect(staysSelected(court, 'local')).toBe(false);
+    expect(staysSelected({ ...court, districtKind: null }, 'local')).toBe(false);
+  });
+
+  it('a pin goes with every change of the level, since it may leave the map', () => {
+    expect(staysSelected(PLACE, 'local')).toBe(false);
+    expect(staysSelected(PLACE, null)).toBe(false);
+    expect(staysSelected(null, null)).toBe(false);
   });
 });
 

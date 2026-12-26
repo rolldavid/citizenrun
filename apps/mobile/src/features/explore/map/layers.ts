@@ -22,9 +22,18 @@ import {
   pinRadiusExpression,
   ringFilter,
 } from './expressions';
-import type { PinOfficeTypes } from './expressions';
-import { COHORT_LIST, LABEL_LAYERS, LEVEL_ORDER, MAP_LEVELS, RING_SIZES } from './layer-ids';
-import type { LabelLayer, MapLevel } from './layer-ids';
+import type { PinLevel, PinOfficeTypes } from './expressions';
+import {
+  COHORT_LIST,
+  LABEL_LAYERS,
+  LEVEL_ORDER,
+  MAP_LEVELS,
+  RING_SIZES,
+  isPlaceLevel,
+  pictureOf,
+  placeLineLayerOf,
+} from './layer-ids';
+import type { LabelLayer, MapLevel, MapPicture } from './layer-ids';
 import type { MapLevelTokens } from './level-tokens';
 import { fadeUnmatched } from './match-count';
 import type { MatchCount } from './match-count';
@@ -36,15 +45,19 @@ export {
   dataLayerIds,
   interactiveLayerIds,
 } from './layer-ids';
-export type { MapLevel } from './layer-ids';
+export type { MapLevel, MapPicture } from './layer-ids';
 
 /** The selected district: where its shape is drawn from, and its feature id there. */
 export type SelectedDistrict = { source: MapLevel | 'precinct'; tileId: number };
 
 export type MapLayerState = {
-  levels: Readonly<Record<MapLevel, { visible: boolean; shown: boolean }>>;
-  /** The level of the level control: its districts are filled, its pins are large, its names are all drawn. */
-  chosen: MapLevel;
+  /** The picture of each level, and `all`: the borders of places, with no fill (D-1142). */
+  levels: Readonly<Record<MapPicture, { visible: boolean; shown: boolean }>>;
+  /**
+   * The chosen level: its districts are filled, its pins are large, its names are all drawn. Null
+   * for All.
+   */
+  chosen: MapLevel | null;
   /** The offices that pass the filters (D-1087): what does not match fades or leaves. */
   match: MatchCount;
   /** The chosen issue, for the deadline ring; null for every office. */
@@ -102,7 +115,8 @@ const SHAPE_KINDS: Readonly<Record<MapLevel, readonly string[] | null>> = {
  * The levels whose outer lines stay on the map under a chosen level: every larger one, but the
  * federal level, whose districts are not the outline of anything smaller.
  */
-export function contextLevels(chosen: MapLevel): readonly MapLevel[] {
+export function contextLevels(chosen: MapPicture): readonly MapLevel[] {
+  if (chosen === 'all') return [];
   const at = LEVEL_ORDER.indexOf(chosen);
   return LEVEL_ORDER.filter((level, index) => index < at && level !== 'federal');
 }
@@ -321,7 +335,10 @@ function dashOf(dash: readonly number[], width: number): number[] {
   return dash.map((part) => part / width);
 }
 
-/** MAP-districts: the chosen level's fill in its color, and the selected district's strong fill. */
+/**
+ * MAP-districts: the chosen level's fill in its color, and the selected district's strong fill. With
+ * All the places' fills are there and not seen: a press and the pointer find the place in them.
+ */
 function fillLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): MapLayerSpec[] {
   const source = districtSource(level);
   if (!has(deps, source)) return [];
@@ -335,7 +352,11 @@ function fillLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
   return [
     layer(`cr-${level}-fill`, 'fill', source, DISTRICTS_LAYER, ANCHOR_FILL, {
       ...(shape === null ? {} : { filter: shape }),
-      layout: { visibility: visibility(state.levels[level].visible) },
+      layout: {
+        visibility: visibility(
+          state.levels[level].visible || (state.levels.all.visible && isPlaceLevel(level)),
+        ),
+      },
       paint: {
         'fill-color': deps.hover
           ? ['case', HOVERED, L.fillStrong[level], L.fill[level]]
@@ -350,7 +371,9 @@ function fillLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
     }),
     layer(`cr-${level}-sel-fill`, 'fill', source, DISTRICTS_LAYER, ANCHOR_FILL, {
       filter: selectedFilter(state, level),
-      paint: { 'fill-color': L.fillStrong[level], 'fill-opacity': 1 },
+      // Only the chosen level fills (D-1142): a selected place of another one, and any under All, is
+      // outlined, so that the chosen level's districts show inside it.
+      paint: { 'fill-color': L.fillStrong[level], 'fill-opacity': state.chosen === level ? 1 : 0 },
     }),
   ];
 }
@@ -364,8 +387,9 @@ function precinctLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[
   const line = (id: string, parts: LayerParts): MapLayerSpec =>
     layer(id, 'line', PRECINCTS_SOURCE, PRECINCTS_LAYER, ANCHOR_LINE, parts);
   return [
+    // A precinct is no place: All leaves it out.
     line('cr-precinct-line', {
-      layout: SHARP_LINE,
+      layout: { visibility: visibility(state.chosen !== null), ...SHARP_LINE },
       paint: {
         'line-color': T.labelSecondary,
         'line-width': D.precinctLine,
@@ -386,6 +410,31 @@ function precinctLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[
 }
 
 /**
+ * MAP-districts: the borders of places All draws (D-1142): states, counties, then cities, towns and
+ * townships, each from the first zoom of its tiles. One neutral color; the larger place has the wider
+ * line, and lies on top. They stand among their own level's lines: a phone draws a source at a time.
+ */
+function placeLineLayer(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): MapLayerSpec[] {
+  const source = districtSource(level);
+  const shape = shapeFilter(level);
+  if (!isPlaceLevel(level) || !has(deps, source) || shape === null) return [];
+  const { X } = layerTransitions(state.reducedMotion);
+  const { visible, shown } = state.levels.all;
+  return [
+    layer(placeLineLayerOf(level), 'line', source, DISTRICTS_LAYER, ANCHOR_LINE, {
+      filter: shape,
+      layout: { visibility: visibility(visible), ...ROUND_LINE },
+      paint: {
+        'line-color': deps.tokens.labelSecondary,
+        'line-width': deps.tokens.dims.placeLine[level],
+        'line-opacity': shown ? fadeUnmatched(state.match, 'district', 1, deps.tokens.dim) : 0,
+        'line-opacity-transition': X,
+      },
+    }),
+  ];
+}
+
+/**
  * MAP-districts: a level's lines in its color and its own line style, over a casing. They are drawn
  * for the chosen level and for every larger level that frames it.
  */
@@ -397,14 +446,17 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
   const { X } = layerTransitions(state.reducedMotion);
   const style = levelLine[level];
   // A frame line fades in and out with the level it frames.
-  const frames = (by: MapLevel): boolean => contextLevels(by).includes(level);
-  const context = frames(state.chosen) && state.levels[state.chosen].shown;
+  const frames = (by: MapPicture): boolean => contextLevels(by).includes(level);
+  const picture = pictureOf(state.chosen);
+  const context = frames(picture) && state.levels[picture].shown;
   const on = state.levels[level].shown || context;
   const shape = shapeFilter(level);
   const filter = shape === null ? {} : { filter: shape };
   const drawn =
     state.levels[level].visible || LEVEL_ORDER.some((by) => state.levels[by].visible && frames(by));
   const plain = { visibility: visibility(drawn) };
+  // With All a hovered place, or the district of a hovered row, is outlined in the lines' own color.
+  const hoverDrawn = { visibility: visibility(drawn || state.levels.all.visible), ...SHARP_LINE };
   const sharp = { ...plain, ...SHARP_LINE };
   const cap = style.cap === 'round' ? ROUND_LINE : SHARP_LINE;
   // A frame line is whole; among the chosen level's own, a district the filters leave out fades.
@@ -454,7 +506,7 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
     ...(deps.hover
       ? [
           line(`cr-${level}-hover-casing`, {
-            layout: sharp,
+            layout: hoverDrawn,
             paint: {
               'line-color': T.lineCasing,
               'line-width': D.hoverCasing,
@@ -462,9 +514,9 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
             },
           }),
           line(`cr-${level}-hover-line`, {
-            layout: sharp,
+            layout: hoverDrawn,
             paint: {
-              'line-color': color,
+              'line-color': state.chosen === null ? T.label : color,
               'line-width': D.hoverLine,
               'line-opacity': HOVER_OPACITY,
             },
@@ -579,7 +631,9 @@ export const LABEL_ANCHORS = [
 ] as const;
 
 /** Whether a name layer is drawn with this level chosen. */
-export function labelDrawn(style: LabelStyle, chosen: MapLevel): boolean {
+export function labelDrawn(style: LabelStyle, chosen: MapLevel | null): boolean {
+  // All names places: no precinct, and no district that lies over them.
+  if (chosen === null) return style.drawn !== 'chosen' && !style.kinds.includes('precinct');
   return style.drawn === 'always' || (style.drawn === 'chosen') === (style.level === chosen);
 }
 
@@ -607,7 +661,7 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
         'text-field': ['get', 'name'],
         // Each stack is written whole: both map libraries take one font, never a stack worked out.
         // On a selected district's strong fill a regular stroke is too thin to read in its own color.
-        ...(style.weight === 'bold' || selected !== null
+        ...(style.weight === 'bold' || (selected !== null && state.chosen !== null)
           ? { 'text-font': [MAP_FONTS.bold] }
           : { 'text-font': [MAP_FONTS.regular] }),
         'text-size': style.capitals ? D.labelStateSize : D.labelSize,
@@ -623,7 +677,15 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
           : {}),
       },
       paint: {
-        'text-color': style.level === null ? T.labelSecondary : deps.levels.color[style.level],
+        // No level is chosen with All, and no level's color is louder than another's.
+        'text-color':
+          state.chosen === null
+            ? style.level === 'state'
+              ? T.label
+              : T.labelSecondary
+            : style.level === null
+              ? T.labelSecondary
+              : deps.levels.color[style.level],
         'text-halo-color': T.labelHalo,
         'text-halo-width': D.labelHalo,
       },
@@ -656,6 +718,7 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
   const { E, P } = layerTransitions(state.reducedMotion);
   const L = deps.levels;
   const types = deps.officeTypes;
+  const pinLevel: PinLevel = { chosen: state.chosen, narrowed: state.match.active };
   const selected = state.selectedPlaceTileId;
   // A bubble counts the offices that pass the filters; with no filter, every office.
   const n = state.match.office;
@@ -671,7 +734,7 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
     const filter = ringFilter(
       ring,
       types,
-      state.chosen,
+      pinLevel,
       state.match,
       state.issueId,
       state.today,
@@ -754,8 +817,8 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
         minzoom: below,
         filter,
         paint: {
-          'circle-radius': pinRadiusExpression(types, state.chosen, T.pin),
-          'circle-color': pinColorExpression(types, L.color),
+          'circle-radius': pinRadiusExpression(types, pinLevel, T.pin),
+          'circle-color': pinColorExpression(types, pinLevel, L.color),
           'circle-stroke-color': L.pinKeyline,
           'circle-stroke-width': D.pinKeyline,
           ...discEntrance(cohort),
@@ -765,8 +828,8 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
         minzoom: below,
         filter,
         layout: {
-          'icon-image': pinIconExpression(types, deps.spriteNames),
-          'icon-size': pinIconSizeExpression(types, state.chosen, T.pin),
+          'icon-image': pinIconExpression(types, pinLevel, deps.spriteNames),
+          'icon-size': pinIconSizeExpression(types, pinLevel, T.pin),
           'icon-allow-overlap': true,
           'icon-ignore-placement': false,
           // One value a side: MapLibre React Native reads this property as a list on Android.
@@ -839,7 +902,10 @@ export function buildLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerS
   return [
     ...MAP_LEVELS.flatMap((level) => fillLayers(state, deps, level)),
     ...precinctLayers(state, deps),
-    ...MAP_LEVELS.flatMap((level) => lineLayers(state, deps, level)),
+    ...MAP_LEVELS.flatMap((level) => [
+      ...placeLineLayer(state, deps, level),
+      ...lineLayers(state, deps, level),
+    ]),
     ...overlayOutlineLayers(deps.tokens),
     ...buildMaskLayers(deps.tokens),
     ...labelLayers(state, deps),

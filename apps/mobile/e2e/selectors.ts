@@ -337,9 +337,11 @@ export const SELECTORS = {
     ),
     filterLevel: derived(
       'explore.filter-level',
-      (level: 'federal' | 'state' | 'county' | 'local' | 'special') =>
+      (level: 'all' | 'federal' | 'state' | 'county' | 'local' | 'special') =>
         `explore.filter-level-${level}`,
     ),
+    // Where the map's own buttons are in view: which level they stand at.
+    filterLevelNote: 'explore.filter-level-note',
     filterShow: derived(
       'explore.filter-show',
       (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
@@ -364,7 +366,8 @@ export const SELECTORS = {
     mapStatus: 'explore.map-status',
     level: derived(
       'explore.level',
-      (level: 'local' | 'county' | 'state' | 'federal') => `explore.level-${level}`,
+      (level: 'all' | 'federal' | 'state' | 'county' | 'local' | 'special') =>
+        `explore.level-${level}`,
     ),
     mapSheet: 'explore.map-sheet',
     mapSheetClose: derived<'close'>('explore.map-sheet', () => 'explore.map-sheet-close'),

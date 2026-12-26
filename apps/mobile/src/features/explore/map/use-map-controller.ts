@@ -18,7 +18,8 @@ import type {
 import { motion, useReducedMotion } from '@/ui/motion';
 import { gesture } from '@/ui/tokens';
 
-import { MAP_LEVELS } from './layers';
+import { MAP_LEVELS, pictureOf } from './layer-ids';
+import type { MapPicture } from './layer-ids';
 import type { MapLayerState, MapLevel } from './layers';
 import { buildMatchCount } from './match-count';
 import type { MapFilter, MatchCount } from './match-count';
@@ -77,8 +78,7 @@ export type HoverTarget =
   | { kind: 'bubble'; count: number };
 
 export type ControllerInput = {
-  level: MapLevel;
-  filter: MapFilter; // what narrows the map: the chosen issue and the filters a tile can answer
+  filter: MapFilter; // what narrows the map: the level, the chosen issue and the filters a tile can answer
   filterKeys: TileFilterKeys | undefined; // MapMeta.filterKeys; absent for an older tile version
   selection: MapSelection | null;
   selectionLabel: { text: string; point: LngLat; below: boolean } | null;
@@ -126,7 +126,9 @@ type LevelState = { visible: boolean; shown: boolean };
 type Handle = ReturnType<typeof globalThis.setTimeout>;
 
 /** A level switch in flight, before (frame) or after (fade) its next frame. */
-type LevelRun = { from: MapLevel; to: MapLevel; stage: 'frame' | 'fade'; timer: unknown };
+type LevelRun = { from: MapPicture; to: MapPicture; stage: 'frame' | 'fade'; timer: unknown };
+
+const PICTURES: readonly MapPicture[] = ['all', ...MAP_LEVELS];
 
 const defaultClock: ControllerClock = {
   now: () => new Date(),
@@ -226,10 +228,10 @@ function same(a: unknown, b: unknown): boolean {
   );
 }
 
-/** The level visible and, unless the first open holds it back, shown; no other level visible. */
-function startLevels(level: MapLevel, shown: boolean): Record<MapLevel, LevelState> {
-  const levels = {} as Record<MapLevel, LevelState>;
-  for (const each of MAP_LEVELS) {
+/** The picture visible and, unless the first open holds it back, shown; no other visible. */
+function startLevels(level: MapPicture, shown: boolean): Record<MapPicture, LevelState> {
+  const levels = {} as Record<MapPicture, LevelState>;
+  for (const each of PICTURES) {
     levels[each] = { visible: each === level, shown: shown && each === level };
   }
   return levels;
@@ -295,8 +297,9 @@ export function createMapControllerCore(
   let firstOpen = firstOpenStart(runs);
   let watchdogTimer: unknown = null;
   let pinsTimer: unknown = null;
-  let level = initial.level;
-  let levels = startLevels(initial.level, !runs);
+  // What is drawn: the picture of the filters' level, the borders of places with All.
+  let level = pictureOf(initial.filter.level);
+  let levels = startLevels(level, !runs);
   let levelRun: LevelRun | null = null;
   let today = mapToday(initial.area, time.now());
   let pulse: MapLayerState['pulse'] = 'high';
@@ -343,13 +346,14 @@ export function createMapControllerCore(
     const shows = firstOpenShows(firstOpen.phase);
     const layerState: MapLayerState = {
       levels: {
+        all: { ...levels.all },
         federal: { ...levels.federal },
         state: { ...levels.state },
         county: { ...levels.county },
         local: { ...levels.local },
         special: { ...levels.special },
       },
-      chosen: level,
+      chosen: level === 'all' ? null : level,
       match: currentMatch(),
       issueId: input.filter.issueId,
       selectedDistrict: selectedDistrictOf(input.selection),
@@ -420,7 +424,7 @@ export function createMapControllerCore(
 
   // MAP-first-open-sequence: a level change before the districts are drawn swaps the visible level
   // with no crossfade; the sequence then shows the new one.
-  function swapLevel(to: MapLevel): void {
+  function swapLevel(to: MapPicture): void {
     levels = {
       ...levels,
       [level]: { visible: false, shown: false },
@@ -441,7 +445,7 @@ export function createMapControllerCore(
 
   // MAP-level-switch: (1) the new level visible at opacity 0; (2) next frame, the two cross;
   // (3) after the crossfade, the old level is not visible.
-  function switchLevel(to: MapLevel): void {
+  function switchLevel(to: MapPicture): void {
     if (levelRun !== null) {
       // A switch before step 3 runs step 3 for the outgoing level at once and starts again.
       const { from } = levelRun;
@@ -543,9 +547,10 @@ export function createMapControllerCore(
         applyFirstOpen({ type: 'finishNow' });
       }
       if (next.reducedMotion) applyFirstOpen({ type: 'finishNow' });
-      if (next.level !== level) {
-        if (firstOpenShows(firstOpen.phase).level) switchLevel(next.level);
-        else swapLevel(next.level);
+      const picture = pictureOf(next.filter.level);
+      if (picture !== level) {
+        if (firstOpenShows(firstOpen.phase).level) switchLevel(picture);
+        else swapLevel(picture);
       }
       if (next.area !== previous.area || (next.focused && !wasAwake)) refreshToday();
       syncIntervals();
@@ -622,7 +627,6 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
     createMapControllerCore({ ...input, reducedMotion, focused: false }),
   );
   const {
-    level,
     filter,
     filterKeys,
     selection,
@@ -636,7 +640,6 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
   } = input;
   useEffect(() => {
     core.update({
-      level,
       filter,
       filterKeys,
       selection,
@@ -651,7 +654,6 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
     });
   }, [
     core,
-    level,
     filter,
     filterKeys,
     selection,

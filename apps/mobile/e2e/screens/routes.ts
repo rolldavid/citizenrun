@@ -6817,6 +6817,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-level-state',
+    path: '/dev/screens/explore/exploreLevelState',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-county-sheet',
+    path: '/dev/screens/explore/exploreLevelCountySheet',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-sheet-empty',
+    path: '/dev/screens/explore/exploreLevelSheetEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-empty',
+    path: '/dev/screens/explore/exploreLevelEmpty',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-map-unsupported',
     path: '/dev/screens/explore/exploreMapUnsupported',
     auth: 'none',

@@ -457,6 +457,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   });
 
   await test.step('selecting a district opens its offices', async () => {
+    // The map opens on All.
+    await expect(page.getByTestId(explore.level.id('all'))).toHaveAttribute('aria-checked', 'true');
     await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
     await waitForMapReady(page);
     // The sheet reads a page of the place's offices for each level that has any.
@@ -480,6 +482,21 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
+    // The county level is chosen: the county lists its own offices and no other level's.
+    await Promise.all(pages);
+    expect(
+      sheetRows.filter((row) => row.level !== 'county').map((row) => row.slug),
+      'the sheet holds the chosen level alone',
+    ).toEqual([]);
+    // All keeps the county open and lists every office of it by level.
+    await page.getByTestId(explore.level.id('all')).click();
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(async () => {
+        await Promise.all(pages);
+        return new Set(sheetRows.map((row) => row.level)).size;
+      })
+      .toBeGreaterThan(1);
     await expect
       .poll(
         async () => {
@@ -504,11 +521,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await test.step('hovering a row highlights its district', async () => {
       const sheet = page.getByTestId(explore.mapSheet);
       // MAP-hover draws the hover casing under the selection's, so the highlight of a row of the
-      // selected district draws nothing new. A row of another district at the shown level shows
-      // it; with none in the list, a row of the selection itself draws nothing new, and nor does a
-      // row of a special district the selection's list holds through its fallback (a special
-      // district has no outline to highlight). Either may come first, so the row is found by its
-      // district, never taken as the first.
+      // selected district draws nothing new. A row of another county shows it; with none in the
+      // list, a row of the selection itself draws nothing new. Either may come first, so the row is
+      // found by its district, never taken as the first.
       // Each level shows its first rows alone, so only the rows on the screen are looked at.
       const shown = await hrefsIn(page, explore.mapSheet);
       const drawn = sheetRows.filter((row) => shown.includes(`/office/${row.slug}`));
@@ -517,10 +532,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       );
       const before = await mapPixels(page);
       if (other === undefined) {
-        const own = drawn.find(
-          (row) => row.district.id === selectedDistrict || row.district.level === 'special',
-        );
-        expect(own, 'a row is of the selected district or a special district').toBeDefined();
+        const own = drawn.find((row) => row.district.id === selectedDistrict);
+        expect(own, 'a row is of the selected district').toBeDefined();
         await sheet
           .locator(`a[href="/office/${own?.slug ?? ''}"]`)
           .first()
@@ -532,6 +545,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       }
       await page.getByTestId(explore.searchField).hover();
       await expectMapSame(page, before);
+      // Back to the county level, with the same county still open.
+      await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
+      await expect(sheet).toBeVisible();
       await expectNoA11yViolations(page);
     });
 
@@ -659,8 +675,17 @@ test.describe('with no account', () => {
       const filtered = page.waitForResponse(
         answersGet(operationPath('listOffices'), { level: 'state' }),
       );
-      await page.getByTestId(explore.filterOpen).click();
-      await page.getByTestId(explore.filterLevel.id('state')).click();
+      if (desktop) {
+        // The buttons are in view beside the list: Filters has no second control of the level.
+        await waitForMapReady(page);
+        await page.getByTestId(explore.level.id('state')).click();
+        await page.getByTestId(explore.filterOpen).click();
+        await expect(page.getByTestId(explore.filterLevel.id('state'))).toHaveCount(0);
+        await expect(page.getByTestId(explore.filterLevelNote)).toContainText('State');
+      } else {
+        await page.getByTestId(explore.filterOpen).click();
+        await page.getByTestId(explore.filterLevel.id('state')).click();
+      }
       await expectNoA11yViolations(page);
       await page.getByTestId(explore.filter.id('apply')).click();
       expect((await filtered).ok(), 'GET /v1/offices of one level answers').toBe(true);

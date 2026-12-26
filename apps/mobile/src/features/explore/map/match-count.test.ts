@@ -44,7 +44,7 @@ const DISTRICT = {
 };
 
 function filterOf(change: Partial<ExploreFilters>, issueId: string | null = null) {
-  return mapFilterOf({ ...DEFAULT_EXPLORE_FILTERS, ...change }, issueId, null);
+  return mapFilterOf({ ...DEFAULT_EXPLORE_FILTERS, ...change }, issueId);
 }
 
 /** The value MapLibre gives the expression for the feature. */
@@ -81,6 +81,30 @@ describe('the matching count', () => {
     expect(evaluated(buildMatchCount(level, KEYS, TODAY).office, DISTRICT)).toBe(5);
     const both = { ...filterOf({ fitsDayJob: true }), level: 'county' as const };
     expect(evaluated(buildMatchCount(both, KEYS, TODAY).office, DISTRICT)).toBe(0);
+  });
+
+  it('counts the level alone where a value of another filter has no key', () => {
+    const filter = filterOf({ level: 'county' }, 'an-issue-of-a-later-build');
+    const match = buildMatchCount(filter, KEYS, TODAY);
+    expect(match.active).toBe(true);
+    expect(evaluated(match.office, DISTRICT)).toBe(4);
+    // Which of them pass is not known, so no deadline of theirs is claimed.
+    expect(match.soon).toBeNull();
+  });
+
+  it('counts the matching offices that file within the ring days', () => {
+    const local = buildMatchCount(filterOf({ level: 'local' }), KEYS, TODAY).soon;
+    const county = buildMatchCount(filterOf({ level: 'county' }), KEYS, TODAY).soon;
+    if (local === null || county === null) throw new Error('Expected a count.');
+    // Today is in, yesterday is out; the county's day is thirty days away.
+    expect(evaluated(local, DISTRICT)).toBe(2);
+    expect(evaluated(county, DISTRICT)).toBe(0);
+    expect(buildMatchCount(filterOf({}), KEYS, TODAY).soon).toBeNull();
+  });
+
+  it('takes the level from the filters', () => {
+    expect(filterOf({ level: 'special' }).level).toBe('special');
+    expect(filterOf({}).level).toBeNull();
   });
 
   it('reads one property for an issue alone', () => {

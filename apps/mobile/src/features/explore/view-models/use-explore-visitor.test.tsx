@@ -241,7 +241,7 @@ describe('Explore for a visitor', () => {
     const hook = await loaded('map');
     await until(() => dataOf(hook).map.props !== null);
     expect(officeIds(hook)).toEqual([TREASURER.id]);
-    expect(dataOf(hook).map.props?.level).toBe('federal');
+    expect(dataOf(hook).map.props?.filter.level).toBeNull();
     expect(visitorOf(hook).zip).toMatchObject({ status: 'none', place: null });
     expect(dataOf(hook).hasLocation).toBe(false);
     expect(visitorOf(hook).signUpHref).toBe('/sign-in?next=%2Fexplore');
@@ -370,7 +370,7 @@ describe('Explore for a visitor', () => {
     expect(dataOf(hook).hasLocation).toBe(true);
     expect(requests('POST', '/v1/geo/zip').map((request) => request.body)).toEqual([{ zip: ZIP }]);
     expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({ zip: ZIP });
-    expect(dataOf(hook).map.props?.level).toBe('local');
+    expect(dataOf(hook).map.props?.filter.level).toBeNull();
     expect(dataOf(hook).map.props?.cameraRequest).toMatchObject({
       kind: 'bounds',
       bounds: PLACE.bbox,
@@ -566,7 +566,7 @@ describe('Explore for a visitor', () => {
       limit: '20',
     });
     expect(dataOf(hook).activeFilterCount).toBe(2);
-    expect(dataOf(hook).map.props?.level).toBe('state');
+    expect(dataOf(hook).map.props?.filter.level).toBe('state');
     // Nothing was asked of the person for any of it.
     expect(signUpRequest()).toBeNull();
     expect(routerCalls).toEqual([]);

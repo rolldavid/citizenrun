@@ -368,7 +368,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(50);
+    expect(Object.keys(FIXTURES)).toHaveLength(54);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -639,7 +639,7 @@ describe('ExploreScreenView', () => {
     expect(mapFake.mountCount()).toBe(mounts + 1);
     expect(screen.getByTestId('explore.mode-map').getAttribute('aria-checked')).toBe('true');
     // The level the view-model holds is the one the map's switch shows.
-    expect(screen.getByTestId('explore.level-county').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.level-all').getAttribute('aria-checked')).toBe('true');
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.mapSheet)).toBeNull();
   });
@@ -1260,16 +1260,75 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('a press on the chosen level lets it go', () => {
-    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
-    draw(withData(fixtures.exploreFiltersSet, { onApplyFilters }), EXPANDED);
-    const county = screen.getByTestId('explore.filter-level-county');
-    expect(county.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(county);
-    expect(onApplyFilters).toHaveBeenLastCalledWith({
+  it('Filters offers the level where no map is in view, All among it', () => {
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersSet, { onPendingFiltersChange }), COMPACT);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.level)).toBeNull();
+    expect(screen.getByTestId('explore.filter-level-county').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.filterLevelNote)).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.filter-level-all'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       minPayCents: 4000000,
     });
+    draw(fixtures.exploreFiltersOpen, COMPACT);
+    expect(screen.getByTestId('explore.filter-level-all').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
+  it('Filters has no second control of the level where the buttons are in view', () => {
+    const onSelectLevel = vi.fn<ExploreReadyData['onSelectLevel']>();
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      draw(fixtures.exploreFiltersSet, viewport);
+      expect(screen.getByTestId('explore.level-county').getAttribute('aria-checked')).toBe('true');
+      expect(screen.queryByTestId('explore.filter-level-county')).toBeNull();
+      // It still says the level in force, which its count holds.
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.filterLevelNote).textContent).toBe(
+        'Level: County. The buttons on the map change it.',
+      );
+      draw(fixtures.exploreFiltersOpen, viewport);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.filterLevelNote)).toBeNull();
+      expect(screen.queryByTestId('explore.filter-level-all')).toBeNull();
+      // With no map to hold the buttons, Filters has the control again.
+      const { data } = readyOf(fixtures.exploreFiltersOpen);
+      draw(
+        withData(fixtures.exploreFiltersOpen, {
+          map: { ...data.map, status: 'unsupported' },
+          onSelectLevel,
+        }),
+        viewport,
+      );
+      expect(screen.getByTestId('explore.filter-level-all')).toBeTruthy();
+    }
+    expect(onSelectLevel).not.toHaveBeenCalled();
+  });
+
+  it('a level with no office says so and offers every level, in the list and in a place', () => {
+    const onSelectLevel = vi.fn<ExploreReadyData['onSelectLevel']>();
+    draw(withData(fixtures.exploreLevelEmpty, { onSelectLevel }), COMPACT);
+    gridAt(COMPACT[0]);
+    expect(
+      screen.getByRole('heading', { name: 'No special district offices match.' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.emptyAllLevels));
+    expect(onSelectLevel).toHaveBeenCalledExactlyOnceWith(null);
+
+    const onShowAllLevels = vi.fn<() => void>();
+    const ready = readyOf(fixtures.exploreLevelSheetEmpty);
+    const { sheet } = ready.data.map;
+    if (sheet === null) throw new Error('the fixture has no sheet');
+    for (const viewport of [COMPACT, EXPANDED]) {
+      onShowAllLevels.mockClear();
+      draw(withMap(ready, { sheet: { ...sheet, onShowAllLevels } }), viewport);
+      if (viewport === COMPACT) layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
+      const place = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+      expect(place.textContent).toContain('No special district offices here.');
+      fireEvent.click(within(place).getByRole('button', { name: 'Show all levels' }));
+      expect(onShowAllLevels).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('shows the kinds chosen, one at least, and offices alone under a filter on offices', () => {
