@@ -61,6 +61,11 @@ function certifiedBoardResult(
       winner: true,
     })),
     certified: true,
+    yes_votes: null,
+    no_votes: null,
+    retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
     source_url: 'https://enr.indianavoters.in.gov/archive/2026General/data/settings.json',
     checked_at: '2026-12-20T00:00:00.000Z',
   };
