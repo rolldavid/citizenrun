@@ -40,6 +40,16 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, auditor of state, treasurer of state, secretary of agriculture, and attorney general shall be elected for a term of four years at the general election held in the year 1974 and every four years thereafter.'
       citation: 'Iowa Code 39.9'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+      quote: 'The official terms of the governor and lieutenant governor shall commence on the Tuesday after the second Monday of January next after their election and shall continue until their successors are elected and qualify.'
+      citation: 'Iowa Const. art. IV, sec. 15'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
     partisan:
@@ -111,7 +121,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://governor.iowa.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null
@@ -141,6 +151,16 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, auditor of state, treasurer of state, secretary of agriculture, and attorney general shall be elected for a term of four years at the general election held in the year 1974 and every four years thereafter.'
       citation: 'Iowa Code 39.9'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+      quote: 'The official terms of the governor and lieutenant governor shall commence on the Tuesday after the second Monday of January next after their election and shall continue until their successors are elected and qualify.'
+      citation: 'Iowa Const. art. IV, sec. 15'
     schedule: 'ia_lieutenant_governor'
     track_set: 'ia_partisan'
     partisan:

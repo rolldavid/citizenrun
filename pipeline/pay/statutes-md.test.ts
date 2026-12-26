@@ -216,7 +216,8 @@ describe('Calvert County 2026 chapter 574', () => {
     expect(expand('2026-12-31', 750_000)?.pay_annual_cents).toBeNull();
     expect(expand('2026-12-31', 550_000, false)?.pay_annual_cents).toBeNull();
     expect(expand('2027-01-01')?.pay_annual_cents).toBe(550_000);
-    expect(expand('2027-04-01')?.pay_annual_cents).toBeNull();
+    // Carried forward with its covered 2026 period on expansion until a uniform replacement lands.
+    expect(expand('2027-04-01')?.pay_annual_cents).toBe(550_000);
     expect(payForRules(550_000, stated.source_url)).toBeNull();
   });
 });

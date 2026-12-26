@@ -611,15 +611,26 @@ describe('Vermont statute pass, statewide', () => {
     // § 151); no section read fixes a day for the Secretary of State, the Auditor or the pension
     // trustees, and the municipal board's 1 July (24 V.S.A. § 5062(n)) follows elections whose date
     // the board sets.
-    expect(fragment.template.statewide.map((e) => [e.key, e.term_start])).toEqual([
-      ['governor', null],
-      ['lieutenant-governor', null],
-      ['secretary-of-state', null],
-      ['treasurer', null],
-      ['auditor-of-accounts', null],
-      ['attorney-general', null],
-      ['teachers-retirement-trustees', null],
-      ['municipal-retirement-employee-representatives', null],
+    const govStart = fragment.template.statewide.find((e) => e.key === 'governor')?.term_start;
+    expect(govStart?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 3,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(fragment.template.statewide.find((e) => e.key === 'governor')?.roster_url).toBe(
+      'https://governor.vermont.gov/',
+    );
+    expect(fragment.template.statewide.map((e) => [e.key, e.term_start === null])).toEqual([
+      ['governor', false],
+      ['lieutenant-governor', false],
+      ['secretary-of-state', true],
+      ['treasurer', false],
+      ['auditor-of-accounts', true],
+      ['attorney-general', true],
+      ['teachers-retirement-trustees', true],
+      ['municipal-retirement-employee-representatives', true],
     ]);
   });
 });

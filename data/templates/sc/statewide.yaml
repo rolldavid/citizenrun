@@ -44,6 +44,16 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
       quote: 'No person shall be elected Governor for more than two successive terms.'
       citation: 'S.C. Const. art. IV, § 3'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'The term of office of the Governor shall be four years, beginning at noon on the first Wednesday following the second Tuesday in January next after his election and ending at noon on the first Wednesday following the second Tuesday in January four years later.'
+      citation: 'S.C. Const. art. IV, § 4'
     schedule: 'sc_state_officers'
     track_set: 'sc_partisan'
     partisan:
@@ -110,7 +120,7 @@ statewide:
         citation: 'S.C. Const. art. IV, § 2'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://governor.sc.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null

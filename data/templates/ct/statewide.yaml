@@ -41,6 +41,16 @@ statewide:
       quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
       citation: 'Conn. Gen. Stat. § 9-181'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
     schedule: 'ct_statewide'
     track_set: 'ct_state_partisan'
     partisan:
@@ -107,7 +117,7 @@ statewide:
         citation: 'Conn. Gen. Stat. § 3-2(a)'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://portal.ct.gov/governor'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null
@@ -137,6 +147,16 @@ statewide:
       quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
       citation: 'Conn. Gen. Stat. § 9-181'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
     schedule: 'ct_statewide'
     track_set: 'ct_state_partisan'
     partisan:
@@ -203,6 +223,16 @@ statewide:
       quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
       citation: 'Conn. Gen. Stat. § 9-181'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
     schedule: 'ct_statewide'
     track_set: 'ct_state_partisan'
     partisan:
@@ -269,6 +299,16 @@ statewide:
       quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
       citation: 'Conn. Gen. Stat. § 9-181'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
     schedule: 'ct_statewide'
     track_set: 'ct_state_partisan'
     partisan:
@@ -340,6 +380,16 @@ statewide:
       quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
       citation: 'Conn. Gen. Stat. § 9-181'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
     schedule: 'ct_statewide'
     track_set: 'ct_state_partisan'
     partisan:
@@ -401,6 +451,16 @@ statewide:
       quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
       citation: 'Conn. Gen. Stat. § 9-181'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
     schedule: 'ct_statewide'
     track_set: 'ct_state_partisan'
     partisan:
