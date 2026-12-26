@@ -229,11 +229,17 @@ export function caucusWindow(electionYear: number): CaucusWindow {
   };
 }
 
+const TOWN_VILLAGE_WHERE_TO_FILE = computed(
+  'the municipal clerk (or town/village caucus between January 2 and January 21, date set by the board)',
+  WHERE_TO_FILE,
+);
+
 function papersTrack(
   office: OfficeRef,
   contest: ContestRef,
   holidays: StateHolidays,
   papersCitation: Citation = PAPERS,
+  whereToFile: Computed<string> = computed('the municipal clerk', WHERE_TO_FILE),
 ): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const due = computed(papersDeadline(year, holidays), papersCitation);
@@ -247,7 +253,7 @@ function papersTrack(
     fee: computed({ kind: 'none' }, papersCitation),
     signatures: signaturesOf(office),
     alternatives: [],
-    whereToFile: computed('the municipal clerk', WHERE_TO_FILE),
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
@@ -264,28 +270,13 @@ export function townVillageFilingRoutes(
   const year = Number(contest.date.slice(0, 4));
   return {
     caucus: caucusWindow(year),
-    nominationPapers: papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS),
-  };
-}
-
-function caucusTrack(contest: ContestRef): TrackOut {
-  const year = Number(contest.date.slice(0, 4));
-  const window = caucusWindow(year);
-  return {
-    track: 'nonpartisan',
-    opensOn: window.opensOn,
-    closesOn: window.closesOn,
-    closesTime: null,
-    petitionOpens: null,
-    petitionDue: null,
-    fee: computed({ kind: 'none' }, CAUCUS),
-    signatures: computed<SignatureRule>({ kind: 'none' }, CAUCUS),
-    alternatives: [],
-    whereToFile: computed(
-      'the town or village caucus (held between January 2 and January 21; check the municipal clerk for the caucus date or whether nomination papers are adopted)',
-      CAUCUS_WINDOW,
+    nominationPapers: papersTrack(
+      office,
+      contest,
+      holidays,
+      TOWN_VILLAGE_PAPERS,
+      TOWN_VILLAGE_WHERE_TO_FILE,
     ),
-    withdrawalDeadline: null,
   };
 }
 
@@ -298,10 +289,14 @@ function filingTracks(
     case WI_MUNI_PAPERS:
       return contest.kind === 'general' ? [papersTrack(office, contest, holidays)] : [];
     case WI_MUNI_CAUCUS:
-      // Towns and villages nominate by caucus (January 2 to January 21, Wis. Stat. 8.05(1)(a))
-      // unless they adopt nomination papers under 8.05(3)(a) or (4)(a). Expose the statutory
-      // caucus window as the default track; both routes are available via townVillageFilingRoutes.
-      return contest.kind === 'general' ? [caucusTrack(contest)] : [];
+      // Towns and villages nominate either by caucus (January 2 to 21, 8.05(1)(a)) or by
+      // nomination papers when adopted under 8.05(3)(a) or (4)(a), due at 5 p.m. on the first
+      // Tuesday in January (8.10(2)(a)). Expose the nomination-papers deadline track so candidates
+      // do not miss the earlier filing cutoff; the caucus window is documented in whereToFile,
+      // caucusWindow, townVillageFilingRoutes, and the run plan.
+      return contest.kind === 'general'
+        ? [papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS, TOWN_VILLAGE_WHERE_TO_FILE)]
+        : [];
     default:
       throw new RangeError(`wi municipal: unknown track set ${office.trackSet}`);
   }
@@ -389,11 +384,7 @@ function runPlan(
   if (on < RUN_PLAN_FROM || !RUN_PLAN_OFFICE_TYPES.includes(officeTypeId)) {
     return null;
   }
-  if (
-    track === null ||
-    (track === 'nonpartisan' &&
-      (officeTypeId === 'township-board' || officeTypeId === 'township-officer'))
-  ) {
+  if (track === null) {
     return plan(true);
   }
   return track === 'nonpartisan' ? plan(false) : null;

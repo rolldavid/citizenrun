@@ -296,19 +296,18 @@ describe('Wisconsin municipal family', () => {
     const track = trackOf(TOWN_SUPERVISORS, spring2027);
     expect([
       track.track,
-      track.opensOn?.value,
+      track.petitionOpens?.value,
       track.closesOn.value,
-      track.closesTime,
-      track.petitionOpens,
-      track.petitionDue,
-    ]).toEqual(['nonpartisan', '2027-01-02', '2027-01-21', null, null, null]);
-    expect(track.whereToFile?.value).toContain('caucus');
-    expect(track.whereToFile?.value).toContain('January 2 and January 21');
-    expect(track.closesOn.citation.citation).toBe('Wis. Stat. 8.05(1)(a)');
-    expect(track.closesOn.citation.sourceUrl).toBe(
-      'https://docs.legis.wisconsin.gov/statutes/statutes/8/05',
+      track.closesTime?.value,
+    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00']);
+    expect(track.whereToFile?.value).toContain('the municipal clerk');
+    expect(track.whereToFile?.value).toContain(
+      'caucus between January 2 and January 21, date set by the board',
     );
-    expect(track.closesOn.citation.quote).toContain('between January 2 and January 21');
+    expect(track.closesOn.citation.citation).toBe('Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)');
+    expect(track.closesOn.citation.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
+    );
     const dual = townVillageFilingRoutes(TOWN_SUPERVISORS, spring2027, (y) => rules.holidays(y));
     expect(dual).not.toBeNull();
     expect([dual?.caucus.opensOn.value, dual?.caucus.closesOn.value]).toEqual([
@@ -352,13 +351,17 @@ describe('Wisconsin municipal family', () => {
     expect(contestsOf(VILLAGE_TRUSTEES, 2025)).toEqual([['2025-04-01', 'general', null]]);
     expect(contestsOf(VILLAGE_TRUSTEES, 2026)).toEqual([['2026-04-07', 'general', null]]);
     const trusteeTrack = trackOf(VILLAGE_TRUSTEES, SPRING_2026);
-    expect([
-      trusteeTrack.opensOn?.value,
-      trusteeTrack.closesOn.value,
-      trusteeTrack.closesTime,
-    ]).toEqual(['2026-01-02', '2026-01-21', null]);
-    expect(trusteeTrack.whereToFile?.value).toContain('caucus');
-    expect(trusteeTrack.closesOn.citation.citation).toBe('Wis. Stat. 8.05(1)(a)');
+    expect([trusteeTrack.closesOn.value, trusteeTrack.closesTime?.value]).toEqual([
+      '2026-01-06',
+      '17:00',
+    ]);
+    expect(trusteeTrack.whereToFile?.value).toContain('the municipal clerk');
+    expect(trusteeTrack.whereToFile?.value).toContain(
+      'caucus between January 2 and January 21, date set by the board',
+    );
+    expect(trusteeTrack.closesOn.citation.citation).toBe(
+      'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
+    );
   });
 
   it('no closing hour without a source', () => {
