@@ -1,6 +1,11 @@
 import type { CategoryBreakdownRead, MoneyPersonCycleRow } from '@citizenrun/db/records';
 import type { MoneyRow } from '@citizenrun/shared';
-import { mayCountPeople, namedGiftsSumShown, passedOnShown } from '@citizenrun/shared/funding';
+import {
+  committeeLink,
+  mayCountPeople,
+  namedGiftsSumShown,
+  passedOnShown,
+} from '@citizenrun/shared/funding';
 import type { FewGivers, PlatformTotalInput } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
 import type { PeriodRow } from './rows.ts';
@@ -8,6 +13,27 @@ import type { PeriodRow } from './rows.ts';
 /** A row of the gifts individuals gave the person's campaign through a committee. */
 function isPassedOn(row: MoneyRow): boolean {
   return row.channel === 'earmarked_through' && row.recipientKind === 'campaign';
+}
+
+/** A passed-on row that had an amount, without it: as for a small group, with the committee's page alone. */
+function withoutAmount(row: MoneyRow): MoneyRow {
+  if (!isPassedOn(row) || row.amountCents === null) {
+    return row;
+  }
+  const { committee, cycle } = row;
+  return {
+    ...row,
+    amountCents: null,
+    count: null,
+    line: line('money.earmarked_withheld', {
+      recipientCommittee: row.recipientCommittee.name,
+      committee: committee.name,
+      cycle,
+    }),
+    sideLine: null,
+    notes: [],
+    links: committee.fecId === null ? [] : [committeeLink(committee.fecId, cycle, committee.name)],
+  };
 }
 
 /**
@@ -46,23 +72,8 @@ export function shownPassedOn(
   });
   return {
     platforms: shown.platforms ? input.platforms : [],
-    rows: input.rows.map((each) =>
-      shown.earmarked || !isPassedOn(each.row) || each.row.amountCents === null
-        ? each
-        : {
-            ...each,
-            row: {
-              ...each.row,
-              amountCents: null,
-              count: null,
-              line: line('money.earmarked_withheld', {
-                recipientCommittee: each.row.recipientCommittee.name,
-                committee: each.row.committee.name,
-                cycle: each.row.cycle,
-              }),
-              sideLine: null,
-            },
-          },
-    ),
+    rows: shown.earmarked
+      ? [...input.rows]
+      : input.rows.map((each) => ({ ...each, row: withoutAmount(each.row) })),
   };
 }
