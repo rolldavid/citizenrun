@@ -3,6 +3,52 @@ import { extractText, extractTextItems, getDocumentProxy } from 'unpdf';
 import { PDF_COLUMN_GAP_PTS, pdfItemPages } from '../records/daily/parsers/native/pdf-lines.ts';
 import { actLayout, actPages } from './act-margins.ts';
 
+/** True when the URL pathname ends with `.pdf`. */
+export function isPdfUrl(raw: string): boolean {
+  try {
+    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
+  } catch {
+    return false;
+  }
+}
+
+function startsWithPdfMagic(body: Uint8Array): boolean {
+  const head = new TextDecoder('latin1').decode(body.subarray(0, 1024)).trimStart();
+  return head.startsWith('%PDF-');
+}
+
+function looksLikeHtmlBody(body: Uint8Array): boolean {
+  const head = new TextDecoder('utf-8', { fatal: false })
+    .decode(body.subarray(0, 1024))
+    .replace(/^\uFEFF/u, '')
+    .trimStart()
+    .toLowerCase();
+  return (
+    head.startsWith('<!doctype html') ||
+    head.startsWith('<html') ||
+    head.startsWith('<head') ||
+    head.startsWith('<body') ||
+    (head.startsWith('<!--') && (head.includes('<!doctype html') || head.includes('<html')))
+  );
+}
+
+/**
+ * True when a response for a PDF URL (or expected PDF endpoint) returned HTML content instead of
+ * PDF bytes (e.g., an HTTP 200 challenge/block page or soft-error HTML shell).
+ */
+export function isHtmlAtPdfUrl(
+  url: string,
+  contentType: string | null,
+  body: Uint8Array | null,
+  expectPdf = false,
+): boolean {
+  if (!expectPdf && !isPdfUrl(url)) return false;
+  if (body !== null && startsWithPdfMagic(body)) return false;
+  const media = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  if (media === 'text/html' || media === 'application/xhtml+xml') return true;
+  return body !== null && looksLikeHtmlBody(body);
+}
+
 /** Characters a single page needs to count as having its own text layer. */
 export const TEXT_LAYER_CHARS_PER_PAGE = 100;
 

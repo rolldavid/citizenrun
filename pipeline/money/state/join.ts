@@ -629,6 +629,7 @@ export function usedLinks(input: {
   noFiler: readonly string[];
   entries: readonly LinksFileEntry[];
   filers: ReadonlyMap<string, StateFiler>;
+  today?: string;
 }): { links: UsedLink[]; queue: StateLinkQueueItem[]; counts: Record<string, number> } {
   const counts: Record<string, number> = Object.fromEntries(
     USED_LINK_COUNTS.map((key) => [key, 0]),
@@ -651,6 +652,10 @@ export function usedLinks(input: {
 
   const candidates = new Map<string, UsedLink>();
   const absent: StateLinkQueueItem[] = [];
+  const ongoingReviewed = new Map<
+    string,
+    { personKey: string; filerId: string; reviewedOn: string | null; committeeName: string }
+  >();
   for (const entry of stateEntries) {
     const filerId = entry.state_filer_id;
     if (entry.decision !== 'link' || filerId === null) {
@@ -668,7 +673,8 @@ export function usedLinks(input: {
       });
       continue;
     }
-    candidates.set(tripleKey(entry.person, filerId, entry.cycle), {
+    const key = tripleKey(entry.person, filerId, entry.cycle);
+    candidates.set(key, {
       personKey: entry.person,
       filerId,
       cycle: entry.cycle,
@@ -676,6 +682,47 @@ export function usedLinks(input: {
       reviewedOn: entry.decided_on,
       committeeName: filer.candidateName,
     });
+    // Under two_year_dated, a reviewed committee with no election year applies across every
+    // two-year period up to today so ongoing committees do not stop at the last reviewed cycle.
+    if (
+      input.rule === 'two_year_dated' &&
+      input.today !== undefined &&
+      filer.electionYear === null &&
+      entry.cycle % 2 === 0 &&
+      !noLink.has(key)
+    ) {
+      const pairKey = JSON.stringify([entry.person, filerId]);
+      const prev = ongoingReviewed.get(pairKey);
+      const bestReviewedOn =
+        prev === undefined || prev.reviewedOn === null || entry.decided_on > prev.reviewedOn
+          ? entry.decided_on
+          : prev.reviewedOn;
+      ongoingReviewed.set(pairKey, {
+        personKey: entry.person,
+        filerId,
+        reviewedOn: bestReviewedOn,
+        committeeName: filer.candidateName,
+      });
+    }
+  }
+  if (input.rule === 'two_year_dated' && input.today !== undefined && ongoingReviewed.size > 0) {
+    const cycles = datedCyclesSince(cycleOfDate(input.today));
+    for (const reviewed of ongoingReviewed.values()) {
+      for (const cycle of cycles) {
+        const key = tripleKey(reviewed.personKey, reviewed.filerId, cycle);
+        covered.add(key);
+        if (!candidates.has(key) && !noLink.has(key)) {
+          candidates.set(key, {
+            personKey: reviewed.personKey,
+            filerId: reviewed.filerId,
+            cycle,
+            method: 'state_rule',
+            reviewedOn: reviewed.reviewedOn,
+            committeeName: reviewed.committeeName,
+          });
+        }
+      }
+    }
   }
   for (const p of input.proposals) {
     if (p.outcome !== 'unique_name_match') {

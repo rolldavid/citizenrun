@@ -483,6 +483,78 @@ describe('the join of persons to state filers', () => {
     expect(disagree?.evidence.agreeingTokenCount).toBe(1);
   });
 
+  it('a reviewed committee link without an election year stays active across two-year periods up to today while latest_campaign and chamber-cycle scopes stay unchanged', () => {
+    const ongoing = [filer('F-ONGOING', 'Jane Fixture', null)];
+    const dated2027 = proposeLinks({
+      persons: [JANE],
+      filers: ongoing,
+      profile: WA_LIKE,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: '2027-01-05',
+    });
+    expect(dated2027.proposals.map((p) => p.cycle)).toEqual([2018, 2020, 2022, 2024, 2026, 2028]);
+
+    // A reviewed 2026 link for a yearless committee extends through 2028 on 2027-01-05,
+    // covers the 2028 proposal so it does not linger in the queue, and still honors explicit no_link.
+    const usedDated = usedLinks({
+      state: 'TX',
+      rule: 'two_year_dated',
+      proposals: dated2027.proposals,
+      noFiler: dated2027.noFiler,
+      entries: [
+        entry(JANE.personKey, 'F-ONGOING', 2026, 'link', 'TX'),
+        entry(JANE.personKey, 'F-ONGOING', 2018, 'no_link', 'TX'),
+      ],
+      filers: new Map(ongoing.map((f) => [f.filerId, f])),
+      today: '2027-01-05',
+    });
+    expect(usedDated.links.map((l) => [l.filerId, l.cycle, l.method])).toEqual([
+      ['F-ONGOING', 2020, 'state_rule'],
+      ['F-ONGOING', 2022, 'state_rule'],
+      ['F-ONGOING', 2024, 'state_rule'],
+      ['F-ONGOING', 2026, 'state_rule'],
+      ['F-ONGOING', 2028, 'state_rule'],
+    ]);
+    expect(usedDated.queue).toEqual([]);
+
+    // A two_year_dated filer that DOES carry an electionYear is not rolled forward into 2028.
+    const fixedYear = [filer('F-2026', 'Jane Fixture', 2026)];
+    const usedFixed = usedLinks({
+      state: 'TX',
+      rule: 'two_year_dated',
+      proposals: [],
+      noFiler: [],
+      entries: [entry(JANE.personKey, 'F-2026', 2026, 'link', 'TX')],
+      filers: new Map(fixedYear.map((f) => [f.filerId, f])),
+      today: '2027-01-05',
+    });
+    expect(usedFixed.links.map((l) => l.cycle)).toEqual([2026]);
+
+    // WA, NJ, DC, CA-LAC (latest_campaign) and LA (election_cycle_by_chamber) stay untouched.
+    for (const [scope, rule] of [
+      ['WA', 'latest_campaign'],
+      ['NJ', 'latest_campaign'],
+      ['DC', 'latest_campaign'],
+      ['CA-LAC', 'latest_campaign'],
+      ['LA', 'election_cycle_by_chamber'],
+    ] as const) {
+      const kept = usedLinks({
+        state: scope,
+        rule,
+        proposals: [],
+        noFiler: [],
+        entries: [entry(JANE.personKey, 'F-ONGOING', 2026, 'link', scope)],
+        filers: new Map(ongoing.map((f) => [f.filerId, f])),
+        today: '2027-01-05',
+      });
+      expect(
+        kept.links.map((l) => l.cycle),
+        scope,
+      ).toEqual([2026]);
+    }
+  });
+
   it('every list is sorted by person key, then filer id, then cycle', () => {
     const b = person('openstates:ocd-person/zz-b', 'Jane', 'Fixture', { district: 4 });
     const a = person('openstates:ocd-person/zz-a', 'Jane', 'Fixture');
