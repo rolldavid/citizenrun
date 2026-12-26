@@ -3,7 +3,7 @@ import { sendableAddress } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
-type PayYear = NonNullable<OfficeDetail['payYears']>[number];
+type PayYear = OfficeDetail['payYears'][number];
 
 /** The most rows sent: 25 years in each of the four periods. */
 const ROWS_MAX = 100;

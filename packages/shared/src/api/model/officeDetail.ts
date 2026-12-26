@@ -229,7 +229,7 @@ export interface OfficeDetail {
   incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */
   lastBallot: OfficeDetailLastBallot;
-  payYears?: OfficeDetailPayYearsItem[];
+  payYears: OfficeDetailPayYearsItem[];
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

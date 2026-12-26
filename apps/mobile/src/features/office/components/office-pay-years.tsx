@@ -14,7 +14,7 @@ import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { amountWithPeriod } from './present-office';
 
-type PayYear = NonNullable<OfficeDetail['payYears']>[number];
+type PayYear = OfficeDetail['payYears'][number];
 
 const BLOCK: ViewStyle = { gap: space.x4 };
 const YEAR: ViewStyle = { paddingVertical: space.x2 };

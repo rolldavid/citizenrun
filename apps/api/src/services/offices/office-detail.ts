@@ -159,7 +159,7 @@ export type OfficeDetailInput = {
   /** loadLastBallot's answer for the office. */
   lastBallot: OfficeDetail['lastBallot'];
   /** loadPayYears' answer for the office. */
-  payYears: NonNullable<OfficeDetail['payYears']>;
+  payYears: OfficeDetail['payYears'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */

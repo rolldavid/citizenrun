@@ -13218,6 +13218,7 @@
           "holdersNotKnown",
           "incomingWinners",
           "lastBallot",
+          "payYears",
           "boardControl",
           "candidates",
           "candidatesCount",

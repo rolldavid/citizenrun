@@ -386,6 +386,7 @@ const OFFICE: OfficeDetail = {
   id: OFFICE_ID,
   slug: 'county-treasurer-wren',
   title: 'County Treasurer',
+  payYears: [],
   officeTypeId: 'county-treasurer',
   level: 'county',
   electorate: 'public',
