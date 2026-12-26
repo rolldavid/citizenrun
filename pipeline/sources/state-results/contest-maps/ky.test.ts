@@ -49,6 +49,54 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Kenton County Soil and Water Conservation District',
     parentKey: null,
   },
+  {
+    key: 'census:210401',
+    kind: 'city',
+    name: 'St. Matthews city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210402',
+    kind: 'city',
+    name: 'St. Regis Park city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210403',
+    kind: 'city',
+    name: 'Heritage Creek city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210404',
+    kind: 'city',
+    name: 'Hurstbourne city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210405',
+    kind: 'city',
+    name: 'Covington city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210406',
+    kind: 'city',
+    name: 'Hopkinsville city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210407',
+    kind: 'city',
+    name: 'Madisonville city',
+    parentKey: null,
+  },
+  {
+    key: 'census:210408',
+    kind: 'city',
+    name: 'Somerset city',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -268,6 +316,96 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 7,
     placeholder: false,
   },
+  {
+    slug: 'ky-st-matthews-city-mayor',
+    title: 'St. Matthews city Mayor',
+    jurisdictionKey: 'census:210401',
+    districtKey: 'census:210401',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-st-matthews-city-city-legislative-body',
+    title: 'St. Matthews city City Legislative Body',
+    jurisdictionKey: 'census:210401',
+    districtKey: 'census:210401',
+    officeTypeId: 'city-council',
+    seats: 8,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-st-regis-park-city-city-legislative-body',
+    title: 'St. Regis Park city City Legislative Body',
+    jurisdictionKey: 'census:210402',
+    districtKey: 'census:210402',
+    officeTypeId: 'city-council',
+    seats: 7,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-heritage-creek-city-city-legislative-body',
+    title: 'Heritage Creek city City Legislative Body',
+    jurisdictionKey: 'census:210403',
+    districtKey: 'census:210403',
+    officeTypeId: 'city-council',
+    seats: 6,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-hurstbourne-city-city-legislative-body',
+    title: 'Hurstbourne city City Legislative Body',
+    jurisdictionKey: 'census:210404',
+    districtKey: 'census:210404',
+    officeTypeId: 'city-council',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-covington-city-city-legislative-body',
+    title: 'Covington city Board of Commissioners',
+    jurisdictionKey: 'census:210405',
+    districtKey: 'census:210405',
+    officeTypeId: 'city-council',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-hopkinsville-city-city-council-001',
+    title: 'Hopkinsville city City Council, Ward 1',
+    jurisdictionKey: 'census:210406',
+    districtKey: 'parent_fallback:census:210406:ward-1',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-hopkinsville-city-city-council-009',
+    title: 'Hopkinsville city City Council, Ward 9',
+    jurisdictionKey: 'census:210406',
+    districtKey: 'parent_fallback:census:210406:ward-9',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-madisonville-city-city-council-004',
+    title: 'Madisonville city City Council, Ward 4',
+    jurisdictionKey: 'census:210407',
+    districtKey: 'parent_fallback:census:210407:ward-4',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-somerset-city-city-council-012',
+    title: 'Somerset city City Council, Ward 12',
+    jurisdictionKey: 'census:210408',
+    districtKey: 'parent_fallback:census:210408:ward-12',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -352,6 +490,63 @@ describe('KY results contest map', () => {
         PARSE,
       ),
     ).toBe('ky-kenton-swcd');
+  });
+
+  it('resolves Jefferson County cities, Saint/St. spellings, city commissioners, and warded council seats', () => {
+    expect(
+      resolveOffice(
+        row('SAINT MATTHEWS MAYOR SAINT MATTHEWS', { jurisdiction_text: 'Jefferson' }),
+        PARSE,
+      ),
+    ).toBe('ky-st-matthews-city-mayor');
+    expect(
+      resolveOffice(
+        row('SAINT MATTHEWS COUNCILMEMBER SAINT MATTHEWS', { jurisdiction_text: 'Jefferson' }),
+        PARSE,
+      ),
+    ).toBe('ky-st-matthews-city-city-legislative-body');
+    expect(
+      resolveOffice(
+        row('SAINT REGIS PARK COUNCILMEMBER SAINT REGIS PARK', { jurisdiction_text: 'Jefferson' }),
+        PARSE,
+      ),
+    ).toBe('ky-st-regis-park-city-city-legislative-body');
+    expect(
+      resolveOffice(
+        row('HERITAGE CREEK COUNCILMEMBER HERITAGE CREEK', { jurisdiction_text: 'Jefferson' }),
+        PARSE,
+      ),
+    ).toBe('ky-heritage-creek-city-city-legislative-body');
+    expect(
+      resolveOffice(
+        row('HURSTBOURNE COMMISSIONER HURSTBOURNE', { jurisdiction_text: 'Jefferson' }),
+        PARSE,
+      ),
+    ).toBe('ky-hurstbourne-city-city-legislative-body');
+    expect(
+      resolveOffice(
+        row('CITY COMMISSIONERS City of Covington', { jurisdiction_text: 'Kenton' }),
+        PARSE,
+      ),
+    ).toBe('ky-covington-city-city-legislative-body');
+    expect(
+      resolveOffice(
+        row('CITY COUNCIL - CITY OF HOPKINSVILLE WARD 9', { jurisdiction_text: 'Christian' }),
+        PARSE,
+      ),
+    ).toBe('ky-hopkinsville-city-city-council-009');
+    expect(
+      resolveOffice(
+        row('MADISONVILLE CITY COUNCIL WARD 4', { jurisdiction_text: 'Hopkins' }),
+        PARSE,
+      ),
+    ).toBe('ky-madisonville-city-city-council-004');
+    expect(
+      resolveOffice(
+        row('CITY COUNCIL - CITY OF SOMERSET - WARD 12', { jurisdiction_text: 'Pulaski' }),
+        PARSE,
+      ),
+    ).toBe('ky-somerset-city-city-council-012');
   });
 
   it('rejects presidential, constables, amendments, and wrong state', () => {

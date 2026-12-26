@@ -56,6 +56,7 @@ export type ResultsSourceId =
   | 'ca-ceda-city-results'
   | 'ca-ceda-school-results'
   | 'ny-nyc-boe-results'
+  | 'ny-otsego-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'
   | 'ky-sbe-results'

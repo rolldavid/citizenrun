@@ -276,4 +276,96 @@ describe('NY results contest map', () => {
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'NJ' })).toBeNull();
   });
+
+  it('resolves Chemung and Otsego county legislators by district, executive, and treasurer', () => {
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:360150', kind: 'county', name: 'Chemung County', parentKey: null },
+        { key: 'census:360770', kind: 'county', name: 'Otsego County', parentKey: null },
+      ],
+      offices: [
+        ...OFFICES,
+        ...Array.from({ length: 15 }, (_, i) => ({
+          slug: `ny-chemung-county-legislature-district-${String(i + 1)}`,
+          title: `Chemung County Legislature, District ${String(i + 1)}`,
+          jurisdictionKey: 'census:360150',
+          districtKey: `parent_fallback:census:360150:district-${String(i + 1)}`,
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        })),
+        {
+          slug: 'ny-chemung-county-executive',
+          title: 'Chemung County Executive',
+          jurisdictionKey: 'census:360150',
+          districtKey: 'tiger:county:36015',
+          officeTypeId: 'county-executive',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-chemung-county-treasurer',
+          title: 'Chemung County Treasurer',
+          jurisdictionKey: 'census:360150',
+          districtKey: 'tiger:county:36015',
+          officeTypeId: 'county-treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+        ...Array.from({ length: 14 }, (_, i) => ({
+          slug: `ny-otsego-county-legislature-district-${String(i + 1)}`,
+          title: `Otsego County Board of Representatives, District ${String(i + 1)}`,
+          jurisdictionKey: 'census:360770',
+          districtKey: `parent_fallback:census:360770:district-${String(i + 1)}`,
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        })),
+      ],
+    };
+
+    for (let d = 1; d <= 15; d += 1) {
+      expect(
+        resolveOffice(
+          row(`County Legislator District ${String(d)}`, {
+            jurisdiction_text: 'Chemung County',
+            election_date: '2026-11-03',
+          }),
+          localParse,
+        ),
+      ).toBe(`ny-chemung-county-legislature-district-${String(d)}`);
+    }
+    expect(
+      resolveOffice(
+        row('Chemung County Executive', {
+          jurisdiction_text: 'Chemung County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-chemung-county-executive');
+    expect(
+      resolveOffice(
+        row('Chemung County Treasurer', {
+          jurisdiction_text: 'Chemung County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-chemung-county-treasurer');
+
+    for (let d = 1; d <= 14; d += 1) {
+      expect(
+        resolveOffice(
+          row(`County Representative District ${String(d)}`, {
+            jurisdiction_text: 'Otsego County',
+            election_date: '2026-11-03',
+          }),
+          localParse,
+        ),
+      ).toBe(`ny-otsego-county-legislature-district-${String(d)}`);
+    }
+  });
 });

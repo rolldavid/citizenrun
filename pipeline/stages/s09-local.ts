@@ -326,6 +326,10 @@ import {
   ksPeriod,
   readKsTownships,
 } from '../sources/state-local-rosters/ks-townships.ts';
+import {
+  KS_EVEN_YEAR_CITIES_SOURCE,
+  readKsEvenYearCities,
+} from '../sources/state-local-rosters/ks-even-year-cities.ts';
 import { ndSeats } from './local/north-dakota.ts';
 import {
   ndTownships,
@@ -407,6 +411,7 @@ import {
   scPeriod,
   readScDirectory,
 } from '../sources/state-local-rosters/sc-county.ts';
+import { SC_EC_WINNERS, readScEcWinners } from '../sources/state-local-rosters/sc-ec-winners.ts';
 import {
   SC_DEMOCRATIC_CHAIRS,
   readSouthCarolinaDemocraticChairs,
@@ -10524,6 +10529,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [KS_CRAWFORD_PRECINCT_COMMITTEE.key, (ctx) => readKsCrawfordPrecinctCommittee(ctx)],
     [KS_FRANKLIN_PRECINCT_COMMITTEE.key, (ctx) => readKsFranklinPrecinctCommittee(ctx)],
     [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
+    [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
     [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   ],
   ND: [
@@ -10957,6 +10963,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   SC: [
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],
+    [SC_EC_WINNERS.key, readScEcWinners],
     [SC_DNR.key, readScDnr],
     [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
     [SC_SCCA_CORONERS.key, readScSccaCoroners],

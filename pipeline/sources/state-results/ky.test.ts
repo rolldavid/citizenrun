@@ -7,11 +7,14 @@ import {
   SOURCE_IDS,
   kyPrimaryDay,
   kyYearPageUrl,
+  mergeMultiCountyKyCityTallies,
   parseKyPdf,
   parseKyRecapIndexLinks,
+  parseKyRecapLines,
   parseKyRecapPdf,
   parseKyRecapPdfLinks,
   parseKyYearPageLinks,
+  selectKyCityWinners,
 } from './ky.ts';
 import { listStoredExports } from './store.ts';
 import { ResultsFormatError } from './types.ts';
@@ -473,6 +476,155 @@ describe('ky-sbe-results', () => {
     ]);
     const rejected = await parseKyPdf(misfiledPrimary, { date: '2026-11-03', county: 'Robertson' });
     expect(rejected).toEqual({ official: false, tallies: [] });
+  });
+
+  it('streams Jefferson County city recaps, sums precincts, counts named write-ins, and ranks winners without mutating seat counts', () => {
+    const parsed = parseKyRecapLines(
+      [
+        [
+          'OFFICIAL RECAPITULATION - JEFFERSON COUNTY, KENTUCKY',
+          'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+          'Precinct A101',
+          'HERITAGE CREEK COUNCILMEMBER HERITAGE CREEK (Vote for 6)',
+          'Alice Creek 40 60 100',
+          'Bob Creek 35 55 90',
+          'Cara Creek 30 50 80',
+          'Dan Creek 25 45 70',
+          'Eve Creek 20 40 60',
+          'Frank Creek 15 35 50',
+          'Grace Runnerup 10 15 25',
+          'SAINT MATTHEWS MAYOR SAINT MATTHEWS (Vote for 1)',
+          'Mayor One 500 600 1,100',
+          'Mayor Two 300 200 500',
+        ],
+        [
+          'Precinct A102',
+          'HERITAGE CREEK COUNCILMEMBER HERITAGE CREEK (Vote for 6)',
+          'Alice Creek 10 20 30',
+          'Bob Creek 15 25 40',
+          'Grace Runnerup 10 10 20',
+          'Write-In: Hal Writein 12',
+          'Write-In: 99',
+          'SAINT MATTHEWS MAYOR SAINT MATTHEWS (Vote for 1)',
+          'Mayor One 200 100 300',
+          'Mayor Two 150 150 300',
+        ],
+      ],
+      { date: '2026-11-03', county: 'Jefferson' },
+    );
+
+    expect(parsed.official).toBe(true);
+    const heritage = parsed.tallies.find(
+      (t) => t.contestName === 'HERITAGE CREEK COUNCILMEMBER HERITAGE CREEK',
+    );
+    expect(heritage).toMatchObject({
+      jurisdictionText: 'Jefferson',
+      magnitude: 6,
+      writeInTotal: 99,
+    });
+    expect(heritage?.candidates.find((c) => c.name === 'Alice Creek')?.votes).toBe(130);
+    expect(heritage?.candidates.find((c) => c.name === 'Bob Creek')?.votes).toBe(130);
+    expect(heritage?.candidates.find((c) => c.name === 'Hal Writein')).toEqual({
+      name: 'Hal Writein',
+      partyText: null,
+      votes: 12,
+      writeIn: true,
+    });
+
+    const selections = selectKyCityWinners(parsed.tallies);
+    const heritageSel = selections.find(
+      (s) => s.contestName === 'HERITAGE CREEK COUNCILMEMBER HERITAGE CREEK',
+    );
+    expect(heritageSel?.voteFor).toBe(6);
+    expect(heritageSel?.tiedAtCutoff).toBe(false);
+    expect(heritageSel?.winners.map((w) => w.name)).toEqual([
+      'Alice Creek',
+      'Bob Creek',
+      'Cara Creek',
+      'Dan Creek',
+      'Eve Creek',
+      'Frank Creek',
+    ]);
+
+    const mayorSel = selections.find(
+      (s) => s.contestName === 'SAINT MATTHEWS MAYOR SAINT MATTHEWS',
+    );
+    expect(mayorSel).toEqual({
+      contestName: 'SAINT MATTHEWS MAYOR SAINT MATTHEWS',
+      jurisdictionText: 'Jefferson',
+      voteFor: 1,
+      winners: [{ name: 'Mayor One', votes: 1400, writeIn: false }],
+      tiedAtCutoff: false,
+    });
+  });
+
+  it('counts named write-ins toward Vote For, holds ties at cutoff, and merges multi-county cities before ranking', () => {
+    // Named write-in wins the 7th council seat (e.g. Edgewood Vote for 7 with 6 ballot candidates + 1 named write-in)
+    const edgewood = parseKyRecapLines(
+      [
+        [
+          'OFFICIAL RECAPITULATION - KENTON COUNTY, KENTUCKY',
+          'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+          'CITY COUNCIL City of Edgewood (Vote for 7)',
+          'Cand One 1,000',
+          'Cand Two 950',
+          'Cand Three 900',
+          'Cand Four 850',
+          'Cand Five 800',
+          'Cand Six 750',
+          'Write-In: Named Seventh 42',
+          'Write-In: 500',
+        ],
+      ],
+      { date: '2026-11-03', county: 'Kenton' },
+    );
+    const edgewoodSel = selectKyCityWinners(edgewood.tallies)[0];
+    expect(edgewoodSel?.winners).toHaveLength(7);
+    expect(edgewoodSel?.winners[6]).toEqual({
+      name: 'Named Seventh',
+      votes: 42,
+      writeIn: true,
+    });
+
+    // Multi-county city summed before ranking and tie held at cutoff
+    const partA = parseKyRecapLines(
+      [
+        [
+          'COUNTY ONE, KENTUCKY',
+          'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+          'CITY COUNCIL City of Corbin (Vote for 2)',
+          'Alpha 300',
+          'Beta 200',
+          'Gamma 250',
+        ],
+      ],
+      { date: '2026-11-03', county: 'Whitley' },
+    );
+    const partB = parseKyRecapLines(
+      [
+        [
+          'COUNTY TWO, KENTUCKY',
+          'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+          'CITY COUNCIL City of Corbin (Vote for 2)',
+          'Alpha 100',
+          'Beta 150',
+          'Gamma 100',
+        ],
+      ],
+      { date: '2026-11-03', county: 'Knox' },
+    );
+
+    const merged = mergeMultiCountyKyCityTallies([...partA.tallies, ...partB.tallies]);
+    expect(merged).toHaveLength(1);
+    // Alpha=400, Beta=350, Gamma=350 -> tie at 2nd seat held; only clear leader Alpha wins.
+    const corbinSel = selectKyCityWinners(merged)[0];
+    expect(corbinSel).toEqual({
+      contestName: 'CITY COUNCIL City of Corbin',
+      jurisdictionText: 'Whitley',
+      voteFor: 2,
+      winners: [{ name: 'Alpha', votes: 400, writeIn: false }],
+      tiedAtCutoff: true,
+    });
   });
 
   it('rejects non-PDF bytes', async () => {

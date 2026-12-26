@@ -6,7 +6,14 @@
 import { parseXml } from '../../lib/xml.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { downloadExport } from './store.ts';
-import { ContestAccumulator, countCell, sortTallies, withZip } from './read.ts';
+import {
+  ContestAccumulator,
+  countCell,
+  parseSeatCountFromTitle,
+  sortTallies,
+  withZip,
+} from './read.ts';
+import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -253,6 +260,7 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
       partyText: contestParty,
       electionLabel: null,
     });
+    const titleMagnitude = parseSeatCountFromTitle(titleText);
     for (let c = 1; c < choices.length; c += 1) {
       const choice = choices[c];
       if (choice === null || choice === undefined) continue;
@@ -263,7 +271,7 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
         partyText,
         votes: countCell(SOURCE_ID, row[c] ?? undefined) ?? 0,
         place: null,
-        magnitude: null,
+        magnitude: titleMagnitude,
       });
     }
     const cleanQualifier =
@@ -283,13 +291,11 @@ export async function parseLaWorkbook(
   date: string,
 ): Promise<readonly ContestTally[]> {
   const sheets = await readWorkbook(raw);
-  // The December 2023 local election has just these two parish sheets. Each still
-  // has to pass the standard state, date, contest and vote checks below.
+  // Local-only runoff workbooks (such as December local runoffs with no multi-parish contests)
+  // contain only Louisiana parish sheets. Each sheet still has to pass the standard state, date,
+  // contest and vote checks below.
   const localOnly =
-    date === '2023-12-16' &&
-    sheets.length === 2 &&
-    sheets[0]?.name === 'Cameron' &&
-    sheets[1]?.name === 'St. Landry';
+    sheets.length > 0 && sheets.every((sheet) => canonicalLaParish(sheet.name) !== null);
   if (
     !localOnly &&
     (sheets[0]?.name !== MULTI_PARISH_SHEET || sheets[1]?.name !== MULTI_PARISH_PRECINCT_SHEET)

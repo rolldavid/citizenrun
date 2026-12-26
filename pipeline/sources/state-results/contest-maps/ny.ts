@@ -385,6 +385,43 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
     },
   },
   {
+    id: 'county-legislature',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?:(?:member of (?:the )?)?(?:county )?(?:legislature|legislator|board of legislators|board of representatives|representative))(?: (?<ord>\d{1,2})(?:st|nd|rd|th)(?: legislative| county)?(?: district| dist)| (?:legislative |county |representative )?(?:district|dist) (?<n>\d{1,2})| (?<bare>\d{1,2}))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = nyCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-commission',
+      );
+      if (seats.length === 0) return null;
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || m.groups?.['bare'] || '' },
+      }) as RegExpExecArray;
+      const dist = readNumber(merged, row);
+      if (dist !== null) {
+        const byDistrict = seats.filter((office) => {
+          const normTitle = normaliseOfficeText(office.title);
+          return (
+            office.districtKey === `parent_fallback:${county.key}:district-${String(dist)}` ||
+            office.districtKey.endsWith(`:district-${String(dist)}`) ||
+            normTitle.endsWith(`, district ${String(dist)}`) ||
+            normTitle.endsWith(` district ${String(dist)}`) ||
+            office.slug.endsWith(`-${String(dist).padStart(3, '0')}`) ||
+            office.slug.endsWith(`-district-${String(dist)}`)
+          );
+        });
+        const placed = pickOne(byDistrict, row, parse);
+        if (placed !== null) return placed;
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
     id: 'county-row-and-court',
     test: rx(
       String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>district attorney|family court judge|court judge|executive|sheriff|clerk|treasurer|surrogate)`,

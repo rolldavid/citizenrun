@@ -183,16 +183,13 @@ type PdfGlyph = {
   readonly text: string;
 };
 
-async function extractKyPages(raw: Uint8Array): Promise<readonly (readonly PdfGlyph[])[]> {
-  let doc: Awaited<ReturnType<typeof getDocumentProxy>>;
+async function extractPageGlyphs(
+  doc: Awaited<ReturnType<typeof getDocumentProxy>>,
+  pageNum: number,
+): Promise<PdfGlyph[]> {
+  const page = await doc.getPage(pageNum);
   try {
-    doc = await getDocumentProxy(new Uint8Array(raw), { verbosity: 0 });
-  } catch {
-    throw new ResultsFormatError(SOURCE_ID, 'the export is not a readable PDF');
-  }
-  const pages: PdfGlyph[][] = [];
-  for (let n = 1; n <= doc.numPages; n += 1) {
-    const content = await (await doc.getPage(n)).getTextContent();
+    const content = await page.getTextContent();
     const glyphs: PdfGlyph[] = [];
     for (const item of content.items) {
       if (!('str' in item)) continue;
@@ -220,9 +217,28 @@ async function extractKyPages(raw: Uint8Array): Promise<readonly (readonly PdfGl
         text: item.str.replace(/\s+/gu, ' ').trim(),
       });
     }
-    pages.push(glyphs);
+    return glyphs;
+  } finally {
+    page.cleanup();
   }
-  return pages;
+}
+
+async function openKyPdf(raw: Uint8Array): Promise<Awaited<ReturnType<typeof getDocumentProxy>>> {
+  try {
+    return await getDocumentProxy(new Uint8Array(raw), { verbosity: 0 });
+  } catch {
+    throw new ResultsFormatError(SOURCE_ID, 'the export is not a readable PDF');
+  }
+}
+
+function pageLinesFromGlyphs(glyphs: readonly PdfGlyph[]): string[] {
+  return groupHorizontalLines(glyphs).map((l) =>
+    l
+      .map((g) => g.text)
+      .join(' ')
+      .replace(/\s+/gu, ' ')
+      .trim(),
+  );
 }
 
 const VOTE_NUMBER = /^\d{1,3}(?:,\d{3})*$/u;
@@ -374,7 +390,7 @@ const RECAP_GENERAL_MARKER = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b/iu;
 const RECAP_PRIMARY_MARKER = /\bPRIMARY\s+ELECTION\s+HELD\s+ON\b/iu;
 const RECAP_VOTE_FOR_LINE = /^(?:\(?\s*)?(?:vote\s+for|elect)\b/iu;
 const RECAP_CITY_CONTEST =
-  /\b(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|board\s+of\s+commissioners?\s+(?:of\s+)?(?:the\s+)?city|council\s+member\s+(?:of\s+)?(?:the\s+)?city)\b/iu;
+  /\b(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|councilmember|commissioner\s+[a-z]|board\s+of\s+commissioners?\s+(?:of\s+)?(?:the\s+)?city|council\s+member\s+(?:of\s+)?(?:the\s+)?city)\b/iu;
 const RECAP_SKIP_LINE =
   /^(?:precinct\b|registered\s+voters\b|ballots\s+cast\b|voter\s+turnout\b|page\s+\d+|official\s+(?:results|recap|general)|precinct\s+results\s+report|summary\s+results\s+report|election\s+summary|total\s+votes\s+cast|cast\s+votes|overvotes?|undervotes?|times\s+counted|precincts\s+reporting|statistics|turnout|absentee|election\s+day|early\s+voting|mail-?in|provisional|total\s+ballots|candidate\s+party|choice\s+party|commonwealth\s+of\s+kentucky|county\s+board\s+of\s+elections|general\s+election\s+held\s+on|primary\s+election\s+held\s+on|november\s+\d{1,2},\s+\d{4}|certified\s+by|state\s+board\s+of\s+elections)/iu;
 const RECAP_COUNTY_HEADER = /\b([A-Z][A-Za-z.' -]{1,35}?)\s+COUNTY(?:,\s*(?:KENTUCKY|KY))?\b/u;
@@ -524,44 +540,24 @@ export type KyRecapParseOptions = {
 };
 
 /**
- * Parses a Kentucky county recapitulation ("recap sheet") PDF into `ContestTally` rows.
- * - Requires the `GENERAL ELECTION HELD ON` marker so misfiled primary PDFs are never treated as
- *   general election winners.
- * - Supports both Precinct Results Report `(Vote for N)` headers and Electionware two-line
- *   `Title` / `Vote For N` headers, summing precinct totals per contest across pages.
- * - Preserves party codes printed before or after candidate names (`REP`, `DEM`, etc.).
- * - Skips city contests on November 2024 recap files (their two-year terms end Dec 31, 2026).
+ * Streams a Kentucky county recap sheet page-by-page (freeing each PDF page immediately via
+ * `page.cleanup()` so large multi-thousand-page sheets such as Jefferson County's 4,771-page PDF
+ * parse in bounded memory with no page limit).
  */
-export async function parseKyRecapPdf(
-  raw: Uint8Array,
+export function parseKyRecapLines(
+  pageLines: readonly (readonly string[])[],
   options: KyRecapParseOptions = {},
-): Promise<KyParsedPdf> {
-  const pages = await extractKyPages(raw);
-  if (pages.length === 0) {
-    throw new ResultsFormatError(SOURCE_ID, 'the PDF has no pages');
-  }
-
-  const pageLines = pages.map((glyphs) =>
-    groupHorizontalLines(glyphs).map((l) =>
-      l
-        .map((g) => g.text)
-        .join(' ')
-        .replace(/\s+/gu, ' ')
-        .trim(),
-    ),
-  );
-  const fullText = pageLines.flat().join('\n');
-
-  // Guard: misfiled May primary PDFs uploaded under November names must be rejected.
-  if (!RECAP_GENERAL_MARKER.test(fullText) || RECAP_PRIMARY_MARKER.test(fullText)) {
+): KyParsedPdf {
+  const sampleText = pageLines.slice(0, 5).flat().join('\n');
+  if (!RECAP_GENERAL_MARKER.test(sampleText) || RECAP_PRIMARY_MARKER.test(sampleText)) {
     return { official: false, tallies: [] };
   }
 
-  const skipCities = isNov2024Date(options.date, fullText);
-  const yearMatch = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[^\n]*\b(20\d{2})\b/iu.exec(fullText);
+  const skipCities = isNov2024Date(options.date, sampleText);
+  const yearMatch = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[^\n]*\b(20\d{2})\b/iu.exec(sampleText);
   const electionLabel =
     yearMatch?.[1] !== undefined ? `${yearMatch[1]} General Election` : 'General Election';
-  const countyFromText = RECAP_COUNTY_HEADER.exec(fullText)?.[1]?.trim() ?? null;
+  const countyFromText = RECAP_COUNTY_HEADER.exec(sampleText)?.[1]?.trim() ?? null;
   const county =
     options.county !== undefined && options.county !== null && options.county.trim() !== ''
       ? options.county.trim()
@@ -683,30 +679,319 @@ export async function parseKyRecapPdf(
 }
 
 /**
+ * Parses a Kentucky county recapitulation ("recap sheet") PDF into `ContestTally` rows,
+ * streaming pages one at a time and freeing each page immediately to handle multi-thousand-page
+ * county sheets (such as Jefferson County) without a page limit.
+ */
+async function parseKyRecapDoc(
+  doc: Awaited<ReturnType<typeof getDocumentProxy>>,
+  firstPages: readonly (readonly string[])[],
+  options: KyRecapParseOptions = {},
+): Promise<KyParsedPdf> {
+  if (doc.numPages === 0) {
+    throw new ResultsFormatError(SOURCE_ID, 'the PDF has no pages');
+  }
+  const sampleText = firstPages.flat().join('\n');
+  if (!RECAP_GENERAL_MARKER.test(sampleText) || RECAP_PRIMARY_MARKER.test(sampleText)) {
+    return { official: false, tallies: [] };
+  }
+
+  const skipCities = isNov2024Date(options.date, sampleText);
+  const yearMatch = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[^\n]*\b(20\d{2})\b/iu.exec(sampleText);
+  const electionLabel =
+    yearMatch?.[1] !== undefined ? `${yearMatch[1]} General Election` : 'General Election';
+  const countyFromText = RECAP_COUNTY_HEADER.exec(sampleText)?.[1]?.trim() ?? null;
+  const county =
+    options.county !== undefined && options.county !== null && options.county.trim() !== ''
+      ? options.county.trim()
+      : countyFromText !== null
+        ? countyFromText.toLowerCase().replace(/\b[a-z]/gu, (c) => c.toUpperCase())
+        : null;
+
+  const accumulators = new Map<string, ContestAccumulator>();
+  const state: {
+    currentContest: string | null;
+    currentMagnitude: number | null;
+    pendingHeading: string | null;
+  } = {
+    currentContest: null,
+    currentMagnitude: null,
+    pendingHeading: null,
+  };
+
+  const ensureContest = (rawTitle: string, magnitude: number | null): void => {
+    const cleaned = cleanRecapContestTitle(rawTitle);
+    if (cleaned === '' || BALLOT_MEASURE_OFFICE.test(cleaned)) {
+      state.currentContest = null;
+      state.currentMagnitude = null;
+      return;
+    }
+    if (skipCities && RECAP_CITY_CONTEST.test(cleaned)) {
+      state.currentContest = null;
+      state.currentMagnitude = null;
+      return;
+    }
+    state.currentContest = cleaned;
+    state.currentMagnitude = magnitude;
+    if (!accumulators.has(cleaned)) {
+      accumulators.set(
+        cleaned,
+        new ContestAccumulator(cleaned, {
+          districtText: null,
+          partyText: null,
+          electionLabel,
+        }),
+      );
+    }
+  };
+
+  const processPage = (lines: readonly string[]): void => {
+    for (const line of lines) {
+      if (line === '' || RECAP_SKIP_LINE.test(line)) {
+        state.pendingHeading = null;
+        continue;
+      }
+      if (RECAP_VOTE_FOR_LINE.test(line)) {
+        const mag = parseVoteForInstruction(line) ?? parseSeatCountFromTitle(line);
+        if (state.pendingHeading !== null) {
+          ensureContest(state.pendingHeading, mag);
+          state.pendingHeading = null;
+        } else if (state.currentContest !== null && mag !== null) {
+          state.currentMagnitude = mag;
+        }
+        continue;
+      }
+      const inlineMag = parseSeatCountFromTitle(line);
+      const hasVoteForClause = /\b(?:vote\s+for|elect)\b/iu.test(line);
+      if (inlineMag !== null && hasVoteForClause && parseRecapCandidateLine(line) === null) {
+        ensureContest(line, inlineMag);
+        state.pendingHeading = null;
+        continue;
+      }
+      if (state.currentContest !== null) {
+        const candidate = parseRecapCandidateLine(line);
+        if (candidate !== null) {
+          const acc = accumulators.get(state.currentContest);
+          if (acc !== undefined) {
+            const isAggregateWriteIn = candidate.writeIn && /^write-?ins?$/iu.test(candidate.name);
+            acc.add({
+              choice: isAggregateWriteIn ? 'Write-In' : candidate.name,
+              namedWriteIn: candidate.writeIn && !isAggregateWriteIn ? candidate.name : null,
+              partyText: candidate.party,
+              votes: candidate.votes,
+              place: county,
+              magnitude: state.currentMagnitude,
+            });
+          }
+          state.pendingHeading = null;
+          continue;
+        }
+      }
+      if (
+        line.length <= 160 &&
+        !/^(?:total|county\s+total|grand\s+total|totals)\b/iu.test(line) &&
+        !/^\d/.test(line)
+      ) {
+        state.pendingHeading = line;
+      } else {
+        state.pendingHeading = null;
+      }
+    }
+  };
+
+  for (const lines of firstPages) {
+    processPage(lines);
+  }
+  for (let n = firstPages.length + 1; n <= doc.numPages; n += 1) {
+    const glyphs = await extractPageGlyphs(doc, n);
+    processPage(pageLinesFromGlyphs(glyphs));
+  }
+
+  const tallies: ContestTally[] = [];
+  for (const acc of accumulators.values()) {
+    const built = acc.tally(SOURCE_ID, county);
+    if (built.candidates.length > 0 || built.writeInTotal > 0) {
+      tallies.push(built);
+    }
+  }
+
+  return {
+    official: true,
+    tallies: sortTallies(tallies),
+  };
+}
+
+export async function parseKyRecapPdf(
+  raw: Uint8Array,
+  options: KyRecapParseOptions = {},
+): Promise<KyParsedPdf> {
+  const doc = await openKyPdf(raw);
+  if (doc.numPages === 0) {
+    throw new ResultsFormatError(SOURCE_ID, 'the PDF has no pages');
+  }
+  const firstPages: string[][] = [];
+  const sampleLimit = Math.min(2, doc.numPages);
+  for (let n = 1; n <= sampleLimit; n += 1) {
+    firstPages.push(pageLinesFromGlyphs(await extractPageGlyphs(doc, n)));
+  }
+  return parseKyRecapDoc(doc, firstPages, options);
+}
+
+/**
+ * Merges multi-county Kentucky city contests (cities that span two county recap sheets) into a
+ * single combined `ContestTally` per contest BEFORE ranking winners. Never modifies `magnitude`.
+ */
+export function mergeMultiCountyKyCityTallies(
+  tallies: readonly ContestTally[],
+): readonly ContestTally[] {
+  const byKey = new Map<string, ContestTally[]>();
+  const order: string[] = [];
+  for (const tally of tallies) {
+    const key = [
+      tally.contestName.toLowerCase().replace(/\s+/gu, ' ').trim(),
+      tally.districtText?.toLowerCase().trim() ?? '',
+      tally.partyText ?? '',
+    ].join('\u0000');
+    let list = byKey.get(key);
+    if (list === undefined) {
+      list = [];
+      byKey.set(key, list);
+      order.push(key);
+    }
+    list.push(tally);
+  }
+
+  const merged: ContestTally[] = [];
+  for (const key of order) {
+    const group = byKey.get(key) ?? [];
+    const [first] = group;
+    if (first === undefined) continue;
+    if (group.length === 1) {
+      merged.push(first);
+      continue;
+    }
+    const acc = new ContestAccumulator(first.contestName, {
+      districtText: first.districtText,
+      partyText: first.partyText,
+      electionLabel: first.electionLabel,
+    });
+    for (const part of group) {
+      for (const candidate of part.candidates) {
+        acc.add({
+          choice: candidate.name,
+          namedWriteIn: candidate.writeIn ? candidate.name : null,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          place: part.jurisdictionText,
+          magnitude: part.magnitude,
+        });
+      }
+      acc.writeInTotal += part.writeInTotal;
+    }
+    merged.push(acc.tally(SOURCE_ID, first.jurisdictionText));
+  }
+  return sortTallies(merged);
+}
+
+export type KyCityWinnerSelection = {
+  readonly contestName: string;
+  readonly jurisdictionText: string | null;
+  readonly voteFor: number;
+  readonly winners: readonly {
+    readonly name: string;
+    readonly votes: number;
+    readonly writeIn: boolean;
+  }[];
+  readonly tiedAtCutoff: boolean;
+};
+
+/**
+ * Ranks winners for Kentucky city contests by taking the top `N` vote-getters per the sheet's
+ * printed `Vote For` count (`tally.magnitude`), including named write-ins and excluding unnamed
+ * aggregate write-ins. Holds tied cutoff seats rather than guessing, and NEVER alters office seat
+ * counts.
+ */
+export function selectKyCityWinners(
+  tallies: readonly ContestTally[],
+): readonly KyCityWinnerSelection[] {
+  const out: KyCityWinnerSelection[] = [];
+  for (const tally of tallies) {
+    const voteFor = tally.magnitude;
+    if (voteFor === null || voteFor < 1) continue;
+    const ranked = [...tally.candidates]
+      .filter((c) => c.votes > 0 && !/^write-?ins?$/iu.test(c.name))
+      .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
+    if (ranked.length === 0) continue;
+
+    if (ranked.length > voteFor && ranked[voteFor - 1]?.votes === ranked[voteFor]?.votes) {
+      const cutoffVotes = ranked[voteFor - 1]?.votes ?? 0;
+      const clearWinners = ranked.filter((c) => c.votes > cutoffVotes);
+      out.push({
+        contestName: tally.contestName,
+        jurisdictionText: tally.jurisdictionText,
+        voteFor,
+        winners: clearWinners.map((c) => ({
+          name: c.name,
+          votes: c.votes,
+          writeIn: c.writeIn,
+        })),
+        tiedAtCutoff: true,
+      });
+      continue;
+    }
+
+    out.push({
+      contestName: tally.contestName,
+      jurisdictionText: tally.jurisdictionText,
+      voteFor,
+      winners: ranked.slice(0, voteFor).map((c) => ({
+        name: c.name,
+        votes: c.votes,
+        writeIn: c.writeIn,
+      })),
+      tiedAtCutoff: false,
+    });
+  }
+  return out;
+}
+
+/**
  * Parses a Kentucky State Board of Elections Official Certification PDF or county recap sheet PDF
  * into `ContestTally` rows. Handles multi-page statewide contests, multiple contests sharing one
- * page, primary party headings, rotated multi-candidate headers, and certified county recap sheets.
+ * page, primary party headings, rotated multi-candidate headers, and certified county recap sheets
+ * (streaming pages with immediate cleanup for large county sheets like Jefferson County).
  */
 export async function parseKyPdf(
   raw: Uint8Array,
   options?: KyRecapParseOptions,
 ): Promise<KyParsedPdf> {
-  const pages = await extractKyPages(raw);
-  if (pages.length === 0) {
+  const doc = await openKyPdf(raw);
+  if (doc.numPages === 0) {
     throw new ResultsFormatError(SOURCE_ID, 'the PDF has no pages');
   }
 
-  const sampleText = pages
-    .slice(0, 2)
-    .flatMap((g) => groupHorizontalLines(g).map((l) => l.map((x) => x.text).join(' ')))
-    .join('\n');
+  const firstGlyphPages: PdfGlyph[][] = [];
+  const firstLinePages: string[][] = [];
+  const sampleLimit = Math.min(2, doc.numPages);
+  for (let n = 1; n <= sampleLimit; n += 1) {
+    const g = await extractPageGlyphs(doc, n);
+    firstGlyphPages.push(g);
+    firstLinePages.push(pageLinesFromGlyphs(g));
+  }
+
+  const sampleText = firstLinePages.flat().join('\n');
   if (
     RECAP_GENERAL_MARKER.test(sampleText) ||
     RECAP_PRIMARY_MARKER.test(sampleText) ||
     (/\brecapitulation\b|\bprecinct\s+results\s+report\b/iu.test(sampleText) &&
       !/^For the office of$/imu.test(sampleText))
   ) {
-    return parseKyRecapPdf(raw, options);
+    return parseKyRecapDoc(doc, firstLinePages, options);
+  }
+
+  const pages: PdfGlyph[][] = [...firstGlyphPages];
+  for (let n = sampleLimit + 1; n <= doc.numPages; n += 1) {
+    pages.push(await extractPageGlyphs(doc, n));
   }
 
   let official = false;

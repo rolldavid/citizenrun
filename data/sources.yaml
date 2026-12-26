@@ -64026,3 +64026,26 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ny-otsego-results
+  kind: adapter
+  name: Otsego County, New York Board of Elections certified results
+  publisher: Otsego County Board of Elections
+  url: https://www.otsegocountyny.gov/departments/a-c/board_of_elections/election_results.php
+  terms_url: https://www.otsegocountyny.gov/
+  terms_read_on: 2026-12-25
+  basis: Official public election results published by the Otsego County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Otsego County Board of Elections
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [www.otsegocountyny.gov]
+  results_host: true
+  state: NY
+  notes: 'Reads certified General Election cumulative reports (UTF-16/UTF-8) and certified canvass PDFs linked from election_results.php, rejecting unofficial files and fusing New York multi-party candidate lines.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+

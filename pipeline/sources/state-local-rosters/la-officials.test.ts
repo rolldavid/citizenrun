@@ -6,11 +6,15 @@ import {
   LA_LOCAL_OFFICIALS,
   LA_OFFICE_ENDPOINTS,
   canonicalLaParish,
+  laCertifiedResultsToOfficialRows,
+  mergeLaAutumnWinners,
+  parseLaCandidateWinnersCsv,
   parseLaExpDate,
   parseLaMunicipalityDesc,
   parseLaOfficeCsv,
   readLaLocalOfficials,
 } from './la-officials.ts';
+import type { ContestTally } from '../state-results/types.ts';
 
 const CSV_HEADER =
   'OfficeTitle,OfficeTitleDescription,FirstName,LastName,Suffix,Address,City,State,Zip,Phone,Party,Race,Gender,ExpDate,Parish';
@@ -105,7 +109,8 @@ describe('la-officials', () => {
     ].join('\n');
 
     const parsedBody = parseLaOfficeCsv(endpointById('245_0'), bodyCsv, '2026-12-22');
-    expect(parsedBody?.rows).toHaveLength(3);
+    // Preserves distinct co-sitting members sharing a label (e.g., Cameron Parish District 4).
+    expect(parsedBody?.rows).toHaveLength(5);
     expect(parsedBody?.rows[0]).toMatchObject({
       unit: { state: 'LA', name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' },
       officeTitle: 'Metropolitan Council Member',
@@ -259,5 +264,130 @@ describe('la-officials', () => {
       expect(result.counts.holders).toBe(1);
       expect(result.counts.droppedContact).toBe(0);
     }
+  });
+
+  it('keeps undated appointed rows and parses Justice of the Peace and Constable exports', () => {
+    const undatedCsv = [
+      CSV_HEADER,
+      'Alderman,"Town of Iota",Morgan,Hebert,,10 Oak St,Iota,LA,70543,337-555-0190,Republican,White,Male,,ACADIA ',
+    ].join('\n');
+    const parsedUndated = parseLaOfficeCsv(endpointById('310_0'), undatedCsv, '2026-12-22');
+    expect(parsedUndated?.rows).toHaveLength(1);
+    expect(parsedUndated?.rows[0]).toMatchObject({
+      holder: { full: 'Morgan Hebert' },
+      termEnd: null,
+      selection: 'appointed',
+    });
+
+    const jpCsv = [
+      CSV_HEADER,
+      'Justice of the Peace,Justice of the Peace Ward 2,Jordan,Broussard,,20 River Rd,Crowley,LA,70526,337-555-0191,Republican,White,Male,12/31/2026,ACADIA ',
+    ].join('\n');
+    const parsedJp = parseLaOfficeCsv(endpointById('265_0'), jpCsv, '2026-12-22');
+    expect(parsedJp?.rows).toHaveLength(1);
+    expect(parsedJp?.rows[0]).toMatchObject({
+      unit: { state: 'LA', name: 'Acadia Parish', kind: 'county', county: null },
+      officeTitle: 'Justice of the Peace',
+      seat: 'Ward 2',
+      termEnd: '2026-12-31',
+    });
+
+    const constableCsv = [
+      CSV_HEADER,
+      'Constable,Justice of the Peace Ward 2,Taylor,Guidry,,21 River Rd,Crowley,LA,70526,337-555-0192,Democrat,Black,Female,12/31/2026,ACADIA ',
+    ].join('\n');
+    const parsedConstable = parseLaOfficeCsv(endpointById('267_0'), constableCsv, '2026-12-22');
+    expect(parsedConstable?.rows).toHaveLength(1);
+    expect(parsedConstable?.rows[0]).toMatchObject({
+      unit: { state: 'LA', name: 'Acadia Parish', kind: 'county', county: null },
+      officeTitle: 'Constable',
+      seat: 'Ward 2',
+    });
+  });
+
+  it('seats certified autumn 2026 unopposed and ballot winners on Jan 1 while holding them before handover', () => {
+    const registerCsv = [
+      CSV_HEADER,
+      'Member of School Board,District 1,Outgoing,Member,,10 Main St,Crowley,LA,70526,337-555-0100,Democrat,White,Male,12/31/2026,ACADIA ',
+      'Member of School Board,District 2,Sitting,Incumbent,,11 Main St,Crowley,LA,70526,337-555-0101,Republican,White,Female,12/31/2026,ACADIA ',
+    ].join('\n');
+    const registerDec31 =
+      parseLaOfficeCsv(endpointById('255_0'), registerCsv, '2026-12-31')?.rows ?? [];
+    const registerJan1 =
+      parseLaOfficeCsv(endpointById('255_0'), registerCsv, '2027-01-01')?.rows ?? [];
+
+    const unopposedCsv = [
+      'OfficeTitle,OfficeTitleDescription,FirstName,LastName,Suffix,Address,Email,Party,Outcome,Parish',
+      'Member of School Board,District 1,Incoming,Unopposed,,99 Private Ln,test@example.com,Republican,Unopposed,ACADIA',
+      'Member of School Board,District 2,Contested,Candidate,,98 Private Ln,test2@example.com,Democrat,Advances,ACADIA',
+    ].join('\n');
+    const unopposed = parseLaCandidateWinnersCsv(
+      unopposedCsv,
+      '2026-11-03',
+      'https://voterportal.sos.la.gov/CandidateInquiry/StatewideCandidate/Export',
+      '2027-01-01',
+    );
+    expect(unopposed?.rows).toHaveLength(1);
+    expect(unopposed?.rows[0]?.quote).not.toContain('99 Private Ln');
+    expect(unopposed?.rows[0]?.quote).not.toContain('test@example.com');
+
+    const tallies: ContestTally[] = [
+      {
+        contestName: 'Member of School Board',
+        jurisdictionText: 'Acadia',
+        districtText: 'District 2',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [
+          { name: 'Nov Majority Winner', partyText: 'REP', votes: 620, writeIn: false },
+          { name: 'Runner Up', partyText: 'DEM', votes: 380, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        // Plurality < 50% in November open primary must NOT seat early (awaits Dec runoff).
+        contestName: 'Member of School Board',
+        jurisdictionText: 'Acadia',
+        districtText: 'District 3',
+        partyText: null,
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [
+          { name: 'Plurality Leader', partyText: 'REP', votes: 420, writeIn: false },
+          { name: 'Second Place', partyText: 'DEM', votes: 350, writeIn: false },
+          { name: 'Third Place', partyText: 'IND', votes: 230, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+    ];
+    const ballotWinners = laCertifiedResultsToOfficialRows(
+      tallies,
+      '2026-11-03',
+      'https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20261103/Election+Results+(11-03-2026).xlsx',
+      '2027-01-01',
+    );
+    expect(ballotWinners).toHaveLength(1);
+    expect(ballotWinners[0]).toMatchObject({
+      holder: { full: 'Nov Majority Winner' },
+      termStart: '2027-01-01',
+      termEnd: '2030-12-31',
+    });
+
+    const allWinners = [...(unopposed?.rows ?? []), ...ballotWinners];
+
+    // On Dec 31, 2026: outgoing incumbents remain seated, incoming Jan 1 winners are held.
+    const dec31 = mergeLaAutumnWinners(registerDec31, allWinners, '2026-12-31');
+    expect(dec31.map((r) => r.holder?.full).sort()).toEqual([
+      'Outgoing Member',
+      'Sitting Incumbent',
+    ]);
+
+    // On Jan 1, 2027: certified autumn winners cleanly take both seats.
+    const jan1 = mergeLaAutumnWinners(registerJan1, allWinners, '2027-01-01');
+    expect(jan1.map((r) => r.holder?.full).sort()).toEqual([
+      'Incoming Unopposed',
+      'Nov Majority Winner',
+    ]);
   });
 });

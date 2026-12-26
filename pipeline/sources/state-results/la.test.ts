@@ -138,4 +138,30 @@ describe('la-results', () => {
     );
     expect(laResults.status).toBe('export');
   });
+
+  it('reads parish-only local runoff workbooks (e.g. December 2026) and extracts vote-for magnitude', async () => {
+    const runoffDate = '2026-12-12';
+    const workbook = await writeXlsx([
+      {
+        name: 'Acadia',
+        rows: [
+          [null, LA_RESULTS_HEADER[0] ?? ''],
+          [null, LA_RESULTS_HEADER[1] ?? ''],
+          [null, `${LA_RESULTS_HEADER[2] ?? ''}${runoffDate}`],
+          [],
+          ['Aldermen (Vote for 2) -- Town of Iota'],
+          [null, 'Alex Guide (REP)', 'Blair Guide (DEM)', 'Casey Guide (NOPTY)'],
+          ['Total Votes', 410, 390, 200],
+          ['Precinct 1', 410, 390, 200],
+        ],
+      },
+    ]);
+    const parsed = await laResults.parse(workbook, runoffDate);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({
+      contestName: 'Aldermen (Vote for 2)',
+      jurisdictionText: 'Town of Iota',
+      magnitude: 2,
+    });
+  });
 });
