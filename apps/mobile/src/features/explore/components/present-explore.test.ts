@@ -1,8 +1,9 @@
 import { canvasColorsFrom, runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { color, issue } from '@/ui/tokens';
 
 import {
@@ -34,6 +35,7 @@ import {
   presentKind,
   presentResultsHead,
   presentSheet,
+  presentSortHelp,
   presentSortOption,
 } from './present-explore';
 
@@ -147,15 +149,32 @@ describe('presentResultsHead', () => {
 
 describe('presentSortOption', () => {
   it('words the impact order for a person with no issues', () => {
-    const sorts = ['opportunity', 'ease', 'impact', 'pay', 'deadline'] as const;
+    const sorts = [
+      'opportunity',
+      'overall',
+      'ease',
+      'impact',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ] as const;
     expect(sorts.map((sort) => presentSortOption(sort, true, t))).toEqual([
       'Opportunity',
+      'Best overall',
       'Easiest to win',
       'Most impact on my issues',
-      'Most pay',
+      'Most pay a year',
+      'Most pay over the term',
+      'Most pay per hour',
       'Filing closes soonest',
     ]);
     expect(presentSortOption('impact', false, t)).toBe('Most impact');
+  });
+
+  it('says that the pay per hour is an estimate before it is chosen', () => {
+    expect(presentSortHelp('pay_hourly', t)).toBe('An estimate, from the hours a week');
+    expect(presentSortHelp('deadline', t)).toBeNull();
   });
 });
 
@@ -222,6 +241,44 @@ describe('presentExploreCell', () => {
     );
     const cell = presentExploreCell(entry, t, ctx, colors);
     expect(cell.altText).toContain('Pay not known yet.');
+  });
+
+  it('shows the value of the order in both forms and in its name, and says "about" an hour', () => {
+    const base = entryOf(0);
+    const entryWith = (change: Partial<OfficeSummary>): OfficeEntry => ({
+      ...base,
+      office: { ...base.office, openSeat: null, ...change },
+    });
+    const hourly = entryWith({ effectiveHourlyCents: 2543 });
+    const plain = presentExploreCell(hourly, t, ctx, colors);
+    expect(plain.row.lines).toHaveLength(2);
+    const cell = presentExploreCell(hourly, t, ctx, colors, 'pay_hourly');
+    expect(cell.row.lines).toEqual([...plain.row.lines, 'about $25 an hour']);
+    expect(cell.altText).toBe(`${plain.altText} In this order: about $25 an hour.`);
+    expect(JSON.stringify(cell.canvas.props)).toContain('an hour');
+    const unknown = presentExploreCell(
+      entryWith({ effectiveHourlyCents: null }),
+      t,
+      ctx,
+      colors,
+      'pay_hourly',
+    );
+    expect(unknown.row.lines[2]).toBe('Hourly pay not known yet');
+    // A row says the pay a year on its first line already.
+    expect(presentExploreCell(hourly, t, ctx, colors, 'pay').row.lines).toHaveLength(2);
+  });
+
+  it('says why a seat is open, whatever the order', () => {
+    const entry = entryOf(0);
+    const cell = presentExploreCell(
+      { ...entry, office: { ...entry.office, openSeat: 'term_limited' } },
+      t,
+      ctx,
+      colors,
+      'deadline',
+    );
+    expect(cell.row.lines[2]).toBe('Open: term limit reached');
+    expect(cell.altText).toContain('Open seat: the holder has reached the term limit.');
   });
 
   it('keeps the cell of an office it has seen', () => {

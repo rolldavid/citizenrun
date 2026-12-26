@@ -368,7 +368,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(54);
+    expect(Object.keys(FIXTURES)).toHaveLength(59);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -1260,6 +1260,23 @@ describe('ExploreScreenView', () => {
     }
   });
 
+  it('Filters asks for seats known to be open, and says that others may be open too', () => {
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
+    const any = screen.getByTestId('explore.filter-open-seat-any');
+    expect(any.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.filter-open-seat-known'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      openSeat: true,
+    });
+    expect(screen.getByText(/Other seats may be open too/)).toBeTruthy();
+    // The arrows move through the choice and make it.
+    fireEvent.keyDown(screen.getByTestId('explore.filter-open-seat-known'), { key: 'ArrowLeft' });
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith(DEFAULT_EXPLORE_FILTERS);
+  });
+
   it('Filters offers the level where no map is in view, All among it', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersSet, { onPendingFiltersChange }), COMPACT);
@@ -1589,20 +1606,23 @@ describe('ExploreScreenView', () => {
         const menu = open();
         expect(button.getAttribute('aria-expanded')).toBe('true');
         const orders = within(menu).getAllByRole('radio');
-        expect(orders.map((order) => order.textContent)).toEqual([
+        expect(orders.map(nameOf)).toEqual([
           'Opportunity',
+          'Best overall. Opportunity, with pay counted in',
           'Easiest to win',
           'Most impact on my issues',
-          'Most pay',
+          'Most pay a year',
+          'Most pay over the term. Pay a year times the years in a term',
+          'Most pay per hour. An estimate, from the hours a week',
           'Filing closes soonest',
         ]);
         expect(orders.map((order) => order.getAttribute('aria-checked'))).toEqual([
           'true',
-          'false',
-          'false',
-          'false',
-          'false',
+          ...Array.from({ length: 7 }, () => 'false'),
         ]);
+        for (const heading of ['Best match', 'Pay', 'Dates']) {
+          expect(within(menu).getByText(heading)).toBeTruthy();
+        }
         // One stop for Tab: the arrows move inside.
         expect(orders.filter((order) => order.tabIndex === 0)).toHaveLength(1);
         fireEvent.click(screen.getByTestId('explore.sort-pay'));
@@ -1619,6 +1639,12 @@ describe('ExploreScreenView', () => {
       first?.focus();
       fireEvent.keyDown(first ?? menu, { key: 'ArrowDown' });
       expect(document.activeElement).toBe(second);
+      // From one group on into the next, and around from the first to the last.
+      const orders = within(menu).getAllByRole('radio');
+      for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown']) {
+        fireEvent.keyDown(document.activeElement ?? menu, { key });
+      }
+      expect(document.activeElement).toBe(orders[4]);
       expect(onSelectSort).not.toHaveBeenCalled();
     });
 
@@ -1626,7 +1652,7 @@ describe('ExploreScreenView', () => {
       for (const [vm, words] of [
         [fixtures.exploreSortEasiest, 'Sort: Easiest to win'],
         [fixtures.exploreSortImpact, 'Sort: Most impact on my issues'],
-        [fixtures.exploreSortPay, 'Sort: Most pay'],
+        [fixtures.exploreSortPay, 'Sort: Most pay a year'],
         // With no issues of their own it is the impact of an issue alone.
         [fixtures.exploreSortImpactNoIssues, 'Sort: Most impact'],
       ] as const) {
@@ -1639,8 +1665,9 @@ describe('ExploreScreenView', () => {
     it('a visitor is offered no order by issues they do not have', () => {
       draw(fixtures.exploreVisitor);
       const menu = open();
-      expect(within(menu).getAllByRole('radio')).toHaveLength(4);
+      expect(within(menu).getAllByRole('radio')).toHaveLength(6);
       expect(screen.queryByTestId('explore.sort-impact')).toBeNull();
+      expect(screen.queryByTestId('explore.sort-overall')).toBeNull();
     });
   });
 

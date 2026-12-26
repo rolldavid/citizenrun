@@ -13,6 +13,7 @@ export const EXPLORE_TEST_IDS = {
   filterMinPay: 'explore.filter-min-pay',
   filterFitsDayJob: 'explore.filter-fits-day-job',
   filterDeadline: 'explore.filter-deadline',
+  filterOpenSeat: 'explore.filter-open-seat',
   filterLevel: 'explore.filter-level',
   filterLevelNote: 'explore.filter-level-note',
   filterShow: 'explore.filter-show',

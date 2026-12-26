@@ -41,6 +41,7 @@ const OFFICE_FILTERS = [
   'fitsDayJob',
   'maxHours',
   'deadlineWithin',
+  'openSeat',
   'minImpact',
   'minEase',
   'level',
@@ -82,14 +83,30 @@ export function settledFilters(filters: ExploreFilters): ExploreFilters {
     : filters;
 }
 
+/** The groups the orders are offered in: what fits the person, what an office pays, and its dates. */
+export type SortGroup = 'match' | 'pay' | 'dates';
+
+const SORT_GROUPS: readonly { id: SortGroup; sorts: readonly ExploreSort[] }[] = [
+  { id: 'match', sorts: ['opportunity', 'overall', 'ease', 'impact'] },
+  { id: 'pay', sorts: ['pay', 'pay_term', 'pay_hourly'] },
+  { id: 'dates', sorts: ['deadline'] },
+];
+
 /**
- * The orders a person is offered. "Most impact" weighs an office by the person's own issues, so a
- * visitor, who has none, is not offered it.
+ * The orders a person is offered, in their groups. "Most impact" weighs an office by the person's own
+ * issues, so a visitor, who has none, is not offered it. "Best overall" is offered to a person with
+ * issues: for anyone else its number is of no one issue, and a tile would have none to show. The
+ * order in force is always listed.
  */
-export function sortsFor(isVisitor: boolean): readonly ExploreSort[] {
-  return isVisitor
-    ? ['opportunity', 'ease', 'pay', 'deadline']
-    : ['opportunity', 'ease', 'impact', 'pay', 'deadline'];
+export function sortsFor(viewer: {
+  isVisitor: boolean;
+  hasIssues: boolean;
+  chosen: ExploreSort;
+}): readonly { id: SortGroup; sorts: readonly ExploreSort[] }[] {
+  const isOffered = (sort: ExploreSort): boolean =>
+    sort === viewer.chosen ||
+    (sort === 'impact' ? !viewer.isVisitor : sort !== 'overall' || viewer.hasIssues);
+  return SORT_GROUPS.map(({ id, sorts }) => ({ id, sorts: sorts.filter(isOffered) }));
 }
 
 /** The tiles wanted on screen before the mixed grid stops looking for more of a chosen kind. */
@@ -141,6 +158,7 @@ export function officeListParams(
   if (filters.fitsDayJob) params.fitsDayJob = 'true';
   if (filters.maxHours !== null) params.maxHours = filters.maxHours;
   if (filters.deadlineWithin !== null) params.deadlineWithin = filters.deadlineWithin;
+  if (filters.openSeat) params.openSeat = 'true';
   if (filters.minImpact !== null) params.minImpact = filters.minImpact;
   if (filters.minEase !== null) params.minEase = filters.minEase;
   if (filters.level !== null) params.level = filters.level;
@@ -436,7 +454,7 @@ export function personSubjectOf(person: PersonSummary): SignUpSubject {
  */
 export function filtersForVisitor(filters: ExploreFilters, hasZip: boolean): ExploreFilters {
   const homeless = !hasZip && (filters.scope === 'mine' || filters.scope === 'state');
-  const personal = filters.sort === 'impact';
+  const personal = filters.sort === 'impact' || filters.sort === 'overall';
   if (!homeless && !personal) return filters;
   return {
     ...filters,

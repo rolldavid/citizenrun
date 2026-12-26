@@ -276,8 +276,25 @@ function footOf(office: OfficeSummary, sort: OfficeSort, t: TFunction, ctx: Card
   return value.kind === 'score' ? scoreFoot(value, t) : payFoot(value, t, ctx);
 }
 
+/**
+ * The value an office is ordered by, as its tile words it, for a row and for a tile's name; null
+ * where orderValueOf gives none.
+ */
+export function orderValueText(
+  office: OfficeSummary,
+  sort: OfficeSort,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  if (orderValueOf(office, sort) === null) return null;
+  const { figure, missing } = footOf(office, sort, t, ctx);
+  if (figure === null) return missing;
+  const { before, value, after } = figure;
+  return [before, value, after].filter((part) => part !== null).join(' ');
+}
+
 /** Why the seat is open, in the words of the picture's pill; null where it is not known to be. */
-function openOf(office: OfficeSummary, t: TFunction): string | null {
+export function openSeatText(office: OfficeSummary, t: TFunction): string | null {
   switch (office.openSeat) {
     case null:
       return null;
@@ -354,7 +371,7 @@ export function buildOfficeThumb(
     title: officeTitleText(office, t),
     level: office.level,
     place: place === '' ? levelLabel(office.level, t) : place,
-    open: openOf(office, t),
+    open: openSeatText(office, t),
     ...footOf(office, sort, t, ctx),
   };
 }

@@ -21,6 +21,7 @@ import { ReducedMotionOverride } from '@/ui/motion';
 import { RENT_PAID } from './__fixtures__/layer-states.fixtures';
 import {
   FIXTURE_COVERAGE_TWO,
+  FIXTURE_MAP_META,
   FIXTURE_MAP_META_OLD,
   levelFilter,
   officeMapProps,
@@ -1146,6 +1147,23 @@ describe('OfficeMap', () => {
     // An issue chip narrows both: nothing to say.
     drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
+  });
+
+  it('says that it does not use the open-seat filter where its tiles do not tell the open seats', () => {
+    const filter = { ...levelFilter('local'), openSeat: true };
+    const drawn = draw({ filter });
+    ready();
+    expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
+    const { filterKeys } = FIXTURE_MAP_META;
+    if (filterKeys === undefined) throw new Error('the fixture has no filter keys');
+    const { issues, profiles, days } = filterKeys;
+    const older = { ...FIXTURE_MAP_META, filterKeys: { issues, profiles, days } };
+    drawn.redraw({ filter, meta: older });
+    expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
+      'The map does not use the Open seat filter yet. The list does.',
+    );
+    drawn.redraw({ filter: levelFilter('local'), meta: older });
+    expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
   });
 
   it('a pin with offices of more than one level is named with no level', () => {

@@ -243,8 +243,9 @@ export function ExploreGrid({
     () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
     [theme],
   );
-  // One presenter for a language, a day and a theme: it keeps each office's cell (D-178).
-  const present = useMemo(() => exploreCellPresenter(t, ctx, colors), [t, ctx, colors]);
+  // One presenter for a language, a day, a theme and an order: it keeps each office's cell (D-178).
+  const { sort } = data.filters;
+  const present = useMemo(() => exploreCellPresenter(t, ctx, colors, sort), [t, ctx, colors, sort]);
   // And one that keeps each candidate's cell.
   const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
   const cells = useMemo(() => {
