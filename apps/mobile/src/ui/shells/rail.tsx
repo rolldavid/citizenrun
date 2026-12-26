@@ -31,19 +31,16 @@ export type RailProps = {
   /** The active item was chosen again. */
   onReselect: (item: NavItemId) => void;
   unread: { messages: number; activity: number };
-  /** Search was chosen: what the `/` key does. */
-  onSearch: () => void;
   /** Whose rail it is: it decides the destinations and the foot. */
   viewer: ShellViewer;
 };
 
-/** A row of the rail: a destination, or Search and "How we count", which are no tab of the app. */
-type RailEntryId = NavItemId | 'search' | 'method';
+/** A row of the rail: a destination, or "How we count", which is no tab of the app. */
+type RailEntryId = NavItemId | 'method';
 
 /** What a person with an account sees under the mark, in order. */
 const ACCOUNT_ENTRIES: readonly RailEntryId[] = [
   'home',
-  'search',
   'explore',
   'post',
   'activity',
@@ -51,7 +48,7 @@ const ACCOUNT_ENTRIES: readonly RailEntryId[] = [
   'profile',
 ];
 /** A visitor's: only what works without an account. */
-const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore', 'search'];
+const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore'];
 const VISITOR_METHOD_ENTRIES: readonly RailEntryId[] = [...VISITOR_ENTRIES, 'method'];
 const NO_ENTRIES: readonly RailEntryId[] = [];
 
@@ -149,17 +146,6 @@ const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.stand
 /** The id of the Messages badge: the one count a journey reads on the way into Messages. */
 const MESSAGES_BADGE = 'messages.unread-badge';
 
-/** The key that does what the Search row does: it holds no letter, so it is no string of the catalog. */
-const SEARCH_KEY = '/';
-const KEY_CAP: ViewStyle = {
-  minWidth: size.icon.medium,
-  minHeight: size.icon.medium,
-  alignItems: 'center',
-  justifyContent: 'center',
-  paddingHorizontal: space.x2,
-  borderRadius: radius.small,
-};
-
 // A visitor's one standing prompt.
 const PROMPT: ViewStyle = { padding: space.rowPadding, borderRadius: radius.row, gap: space.x2 };
 
@@ -177,8 +163,6 @@ function iconOf(item: RailEntryId | 'settings', active: boolean): IconName {
       return active ? 'messagesFilled' : 'messages';
     case 'profile':
       return active ? 'profileFilled' : 'profile';
-    case 'search':
-      return 'search';
     case 'method':
       return 'info';
     case 'settings':
@@ -215,8 +199,8 @@ function RailItem({
   const layout = useBreakpoint();
   // True when text is drawn larger than the type roles give it, by the app's scale or the system's.
   const tight = count > 0 && theme.textScale * layout.fontScale > 1;
-  // Post opens the create dialog and Search puts the focus in a field: neither is a place to go.
-  const role = item === 'post' || item === 'search' ? 'button' : 'link';
+  // Post opens the create dialog: it is no place to go.
+  const role = item === 'post' ? 'button' : 'link';
   const testID = `shell.rail-${item}`;
   const icon = <Icon name={iconOf(item, isActive)} tone={isActive ? 'brand' : 'primary'} />;
   const badgeId = item === 'messages' ? { testID: MESSAGES_BADGE } : {};
@@ -255,13 +239,6 @@ function RailItem({
             {count > 0 ? (
               <View style={[BADGE_ROOM, tight ? BADGE_ROOM_TIGHT : null]} pointerEvents="none">
                 <CountBadge count={count} size="row" />
-              </View>
-            ) : null}
-            {item === 'search' ? (
-              <View style={[KEY_CAP, { backgroundColor: theme.color.well }]}>
-                <Text role="meta" tone="secondary" hidden>
-                  {SEARCH_KEY}
-                </Text>
               </View>
             ) : null}
           </View>
@@ -384,7 +361,6 @@ export function Rail({
   onNavigate,
   onReselect,
   unread,
-  onSearch,
   viewer,
 }: RailProps): JSX.Element {
   const theme = useTheme();
@@ -416,8 +392,6 @@ export function Rail({
         return t('common:ui.nav.messages');
       case 'profile':
         return t('common:ui.nav.profile');
-      case 'search':
-        return t('common:ui.nav.search');
       case 'method':
         // The method page's own catalog loads with that page; the rail stands on every page.
         return t('common:ui.nav.method');
@@ -433,10 +407,6 @@ export function Rail({
   };
 
   const choose = (item: RailEntryId): void => {
-    if (item === 'search') {
-      onSearch();
-      return;
-    }
     if (item === 'method') {
       if (viewer.kind === 'visitor') viewer.onHowWeCount?.();
       return;
