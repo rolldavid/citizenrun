@@ -289,7 +289,7 @@ describe('presentExploreCell', () => {
       ...base,
       office: { ...base.office, openSeat: 'vacant', nextVote },
     });
-    const vote = { electionDate: '2026-11-03', kind: 'primary', expected: false } as const;
+    const vote = { electionDate: '2026-11-03', kind: 'general', expected: false } as const;
     const plain = presentExploreCell(entryWith(vote), t, ctx, colors);
     expect(JSON.stringify([plain.altText, plain.row, plain.canvas.props])).not.toContain('Votes');
     const cell = presentExploreCell(entryWith(vote), t, ctx, colors, 'opportunity', true);
@@ -298,6 +298,10 @@ describe('presentExploreCell', () => {
     expect(cell.canvas.props).toMatchObject({
       model: { date: { text: 'Votes Nov 3', soon: false } },
     });
+    const primary = entryWith({ ...vote, kind: 'primary' });
+    expect(presentExploreCell(primary, t, ctx, colors, 'opportunity', true).altText).toContain(
+      'Primary Nov 3.',
+    );
     const guess = entryWith({ ...vote, expected: true });
     expect(presentExploreCell(guess, t, ctx, colors, 'opportunity', true).altText).toContain(
       'Vote expected Nov 3.',

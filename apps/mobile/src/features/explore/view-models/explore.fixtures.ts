@@ -984,7 +984,8 @@ export const exploreNextVotes = ready({
         ...office,
         nextVote: {
           electionDate: index % 2 === 0 ? '2027-03-02' : '2027-04-06',
-          kind: 'general' as const,
+          kind:
+            (['primary', 'general', 'primary_runoff', 'general'] as const)[index % 4] ?? 'general',
           expected: index % 3 === 1,
         },
       })),
