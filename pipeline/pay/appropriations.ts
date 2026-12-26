@@ -112,11 +112,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf',
     { from: '2025-07-01', through: '2027-06-30', lookOn: '2027-05-01', carryAfterThrough: true },
   ],
-  // NRS 2.050, 3.030 and 2A.080 set different first-Monday increases. Limit
-  // these bases to the reviewed period, before each adjustment.
+  // NRS 2.050, 3.030 and 2A.080 set different first-Monday increases. NRS 2.050(2)
+  // and 3.030(1) end their printed bases on January 3, 2027 and raise them on
+  // January 4, 2027 by an unprinted state-employee percentage; end the old rates on
+  // January 3 rather than showing expired amounts.
   [
     'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2',
-    { from: '2026-01-01', through: '2027-01-03', holdThrough: '2027-03-31' },
+    { from: '2026-01-01', through: '2027-01-03', lookOn: '2027-01-04' },
   ],
   [
     'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3',
@@ -124,7 +126,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   [
     'https://www.leg.state.nv.us/NRS/NRS-003.html',
-    { from: '2026-01-01', through: '2027-01-03', holdThrough: '2027-03-31' },
+    { from: '2026-01-01', through: '2027-01-03', lookOn: '2027-01-04' },
   ],
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
   // D.C. Code § 1-611.09(a-1), (b-1) and § 1-204.03(d): emergency amendment effective
@@ -150,6 +152,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [
     NE_COURTS,
     { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-06-01', carryAfterThrough: true },
+  ],
+  // Idaho Code § 59-501(1): statutory salaries run "until the first Monday in January 2027"
+  // (January 4, 2027) without a printed post-2026 rate; end them on January 3, 2027.
+  [
+    'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/',
+    { from: '2023-01-02', through: '2027-01-03', lookOn: '2027-01-04' },
   ],
   // Idaho Code § 59-502 ("Commencing on July 1, 2025") names no end date.
   [
@@ -186,7 +194,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // flag also requires current quote proof for the two legislative chambers.
   [
     PA_EXECUTIVES,
-    { from: '2026-01-01', through: '2027-12-31', lookOn: '2027-11-10', series: 'pa-executives' },
+    {
+      from: '2026-01-01',
+      through: '2027-12-31',
+      lookOn: '2027-11-10',
+      carryAfterThrough: true,
+      series: 'pa-executives',
+    },
   ],
   [
     PA_LEGISLATURE,
@@ -204,7 +218,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [AR_CITCOM_2026, { from: '2026-10-22', through: null, lookOn: '2027-10-01' }],
   [
     ARIZONA_PAY,
-    { from: '2026-01-01', through: '2027-12-31', lookOn: '2027-07-30', series: 'az-jlbc' },
+    {
+      from: '2026-01-01',
+      through: '2027-12-31',
+      lookOn: '2027-07-30',
+      carryAfterThrough: true,
+      series: 'az-jlbc',
+    },
   ],
   // Georgia HB 974 § 53. The January district attorney adjustment uses
   // the same page as the judicial rates. Require the office below.
@@ -261,7 +281,16 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Calvert school board terms are staggered. Section 2 of chapter 574
   // excludes prior terms from the higher 2027 amount except for replacements.
-  [MD_CALVERT_BOARD, { from: '2026-01-01', through: '2026-12-31', holdThrough: '2027-03-31' }],
+  [
+    MD_CALVERT_BOARD,
+    {
+      from: '2026-01-01',
+      through: '2026-12-31',
+      lookOn: '2027-01-15',
+      holdThrough: '2027-03-31',
+      carryAfterThrough: true,
+    },
+  ],
   // Calvert county commissioners take office on the third Tuesday of December.
   [
     'https://mgaleg.maryland.gov/2026rs/Chapters_noln/CH_574_hb1514t.pdf',
@@ -270,7 +299,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // Maryland JR 2, page 2, has new judicial columns every July.
   [
     'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-06-01', carryAfterThrough: true },
   ],
   // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
   // 2027. The two editions of the statute supply distinct cached citations.
@@ -290,7 +319,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   [
     'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf',
-    { from: '2027-01-01', through: '2027-12-31', series: 'co-elected' },
+    {
+      from: '2027-01-01',
+      through: '2027-12-31',
+      lookOn: '2027-11-15',
+      carryAfterThrough: true,
+      series: 'co-elected',
+    },
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
@@ -317,8 +352,26 @@ const SCHEDULES = new Map<string, PayPeriod>([
     UT_JUDGES,
     { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-03-20', carryAfterThrough: true },
   ],
-  [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31', holdThrough: '2027-03-31' }],
-  [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31', holdThrough: '2027-03-31' }],
+  [
+    KS_BRIEF,
+    {
+      from: '2026-01-01',
+      through: '2026-12-31',
+      lookOn: '2027-01-15',
+      holdThrough: '2027-03-31',
+      carryAfterThrough: true,
+    },
+  ],
+  [
+    KS_JUDICIARY,
+    {
+      from: '2026-01-01',
+      through: '2026-12-31',
+      lookOn: '2027-01-15',
+      holdThrough: '2027-03-31',
+      carryAfterThrough: true,
+    },
+  ],
   // The July LCC minutes identify the current base. Hold the last published figure
   // until the 2027 adjustment's effective date is confirmed.
   [
@@ -326,7 +379,9 @@ const SCHEDULES = new Map<string, PayPeriod>([
     {
       from: '2026-07-30',
       through: '2026-12-31',
+      lookOn: '2027-01-15',
       holdThrough: '2027-03-31',
+      carryAfterThrough: true,
       series: 'ks-legislature',
     },
   ],
@@ -488,6 +543,7 @@ const DAILY_MEMBER_RATES = new Map<
     from: string;
     through: string;
     holdThrough?: string;
+    carryAfterThrough?: boolean;
     phrase: string;
   }
 >([
@@ -510,6 +566,7 @@ const DAILY_MEMBER_RATES = new Map<
       from: '2026-01-01',
       through: '2026-12-31',
       holdThrough: '2027-03-31',
+      carryAfterThrough: true,
     },
   ],
 ]);
@@ -578,6 +635,20 @@ export function payPeriodFor(source: string | null | undefined): {
   };
 }
 
+function hasActiveSeriesSuccessor(source: string, series: string, today: string): boolean {
+  for (const [otherUrl, other] of SCHEDULES) {
+    if (
+      otherUrl !== source &&
+      other.series === series &&
+      other.from <= today &&
+      (other.through === null || today <= other.through)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * When a carried-forward schedule is past its nominal period end, return the
  * dates it actually covered so consumers can display its year instead of dropping pay.
@@ -586,13 +657,18 @@ export function payStaleAfter(
   source: string | null | undefined,
   today: string,
 ): { readonly coveredFrom: string; readonly coveredThrough: string } | null {
-  const period = source ? SCHEDULES.get(source) : undefined;
+  const period = source ? (SCHEDULES.get(source) ?? DAILY_MEMBER_RATES.get(source)) : undefined;
   if (
+    !source ||
     !period ||
     period.through === null ||
     period.carryAfterThrough !== true ||
     today <= period.through
   ) {
+    return null;
+  }
+  const schedule = SCHEDULES.get(source);
+  if (schedule?.series !== undefined && hasActiveSeriesSuccessor(source, schedule.series, today)) {
     return null;
   }
   return { coveredFrom: period.from, coveredThrough: period.through };
@@ -651,12 +727,11 @@ export function payInForce(
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   const daily = source ? DAILY_MEMBER_RATES.get(source) : undefined;
   if (daily) {
+    if (officeType !== 'state-house' && officeType !== 'state-senate') return false;
+    if (today < daily.from) return false;
     const effectiveEnd = daily.holdThrough ?? daily.through;
-    return (
-      (officeType === 'state-house' || officeType === 'state-senate') &&
-      daily.from <= today &&
-      today <= effectiveEnd
-    );
+    if (today <= effectiveEnd) return true;
+    return options?.allowCarryForward === true && daily.carryAfterThrough === true;
   }
   if (source === GA_FY27) {
     if (officeType === 'district-attorney') {
@@ -667,19 +742,17 @@ export function payInForce(
   if (period === undefined) return true;
   if (today < period.from) return false;
   if (period.through === null || today <= period.through) return true;
-  if (options?.allowCarryForward === true && period.carryAfterThrough === true) return true;
-  if (period.holdThrough !== undefined && today <= period.holdThrough) {
-    if (period.series !== undefined) {
-      for (const [otherUrl, other] of SCHEDULES) {
-        if (
-          otherUrl !== source &&
-          other.series === period.series &&
-          other.from <= today &&
-          (other.through === null || today <= other.through)
-        ) {
-          return false;
-        }
-      }
+  if (
+    source &&
+    options?.allowCarryForward === true &&
+    period.carryAfterThrough === true &&
+    (period.series === undefined || !hasActiveSeriesSuccessor(source, period.series, today))
+  ) {
+    return true;
+  }
+  if (source && period.holdThrough !== undefined && today <= period.holdThrough) {
+    if (period.series !== undefined && hasActiveSeriesSuccessor(source, period.series, today)) {
+      return false;
     }
     return true;
   }
@@ -718,7 +791,7 @@ export function cachedPayInForce(
     return (
       annual !== null &&
       annual === riRate(meta.source_url, meta.quote, officeType, undefined, false) &&
-      payInForce(meta.source_url, today, officeType)
+      payInForce(meta.source_url, today, officeType, options)
     );
   // Two columns on the same NHAC page. A cached amount also needs its year.
   if (meta?.source_url === NH_CURRENT || meta?.source_url === NH_NEXT)
@@ -792,7 +865,7 @@ export function cachedPayInForce(
   }
   // Legacy cached Nevada Supreme Court rows that predate the subsection fragment.
   if (meta?.source_url === 'https://www.leg.state.nv.us/NRS/NRS-002.html') {
-    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-03-31';
+    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-01-03';
     if (meta.quote?.includes('January 2029')) return today >= '2026-01-01' && today <= '2028-12-31';
   }
   return payInForce(meta?.source_url, today, officeType, options);

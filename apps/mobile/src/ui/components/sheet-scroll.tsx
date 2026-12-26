@@ -1,9 +1,10 @@
 import type { JSX, ReactNode } from 'react';
-import { ScrollView } from 'react-native';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, size, space } from '@/ui/tokens';
+
+import { FormScroll } from './form-scroll';
 
 // The room a focus ring takes outside its control. A scroll area cuts off what leaves it, so the
 // area reaches that far past its content on every side, and the content keeps its place.
@@ -34,7 +35,7 @@ export function SheetScroll({ children }: { children: ReactNode }): JSX.Element 
   const layout = useBreakpoint();
   const chrome = layout.gutter * 2 + space.x6 * 2 + space.x12 * 3;
   return (
-    <ScrollView
+    <FormScroll
       style={[
         SHRINKS,
         layout.breakpoint === 'compact'
@@ -48,6 +49,6 @@ export function SheetScroll({ children }: { children: ReactNode }): JSX.Element 
       showsVerticalScrollIndicator={false}
     >
       {children}
-    </ScrollView>
+    </FormScroll>
   );
 }

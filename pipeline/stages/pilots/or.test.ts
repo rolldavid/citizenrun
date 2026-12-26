@@ -10,6 +10,7 @@ import { rulesFor } from '@citizenrun/rules';
 import { orRules } from '@citizenrun/rules/states/or';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -533,11 +534,20 @@ describe('Oregon statute pass, merged', () => {
         chamber.office_type,
       ).toEqual([['outside_employment_ban', CONSTITUTION, 'Or. Const. art. II, § 10']]);
     }
-    // ORS 176.010: the Governor's term begins on an event, so no term start is written.
+    // Or. Const. art. IV, § 4(1); art. V, § 4; ORS 176.010: the Governor's term begins on the
+    // second Monday in January following the election (11 January 2027 after 2026).
     const governor = capture('statewide').template.template.statewide.find(
       (e) => e.key === 'governor',
     );
-    expect(governor?.term_start ?? null).toBeNull();
+    const govStart = governor?.term_start ?? null;
+    expect(govStart?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(govStart?.source_url).toBe(CONSTITUTION);
+    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-11');
   });
 
   it("counties: the district attorney's prosecutions and the board's nine rows", () => {

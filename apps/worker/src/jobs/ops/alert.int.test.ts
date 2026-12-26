@@ -22,6 +22,12 @@ const SAMPLES = {
   db_logging_paused: { flag: 'feed_features_on', pct: '70%' },
   partition_missing: { table: 'feed_events' },
   bundle_stale: { hoursSince: 49 },
+  lane_late: {
+    lane: 'people',
+    hoursSince: 4,
+    version: '20270115T060000Z-full',
+    reason: 'rejected by references',
+  },
   bundle_rejected: {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',
     version: '20270115T060000Z-full',

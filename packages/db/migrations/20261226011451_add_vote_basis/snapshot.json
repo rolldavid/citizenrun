@@ -1,0 +1,139 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "447b00f1-a49f-4152-b07a-7b879b15844e",
+  "prevIds": [
+    "0b54b1e5-580d-44bd-b255-23d975e87ab9"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_votes",
+        "vote_basis"
+      ],
+      "writes": [
+        "s|col|public.member_votes.vote_basis",
+        "n|col|public.member_votes.vote_basis",
+        "e|col|public.member_votes.vote_basis"
+      ],
+      "reads": [
+        "n|tbl|public.member_votes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "roll_calls",
+        "vote_basis"
+      ],
+      "writes": [
+        "s|col|public.roll_calls.vote_basis",
+        "n|col|public.roll_calls.vote_basis",
+        "e|col|public.roll_calls.vote_basis"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_votes"
+      ],
+      "writes": [
+        "s|ck|public.member_votes.member_votes_vote_basis_check",
+        "n|ck|public.member_votes.member_votes_vote_basis_check",
+        "e|ck|public.member_votes.member_votes_vote_basis_check",
+        "n|con|public.member_votes.member_votes_vote_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.member_votes",
+        "n|sch|public",
+        "n|col|public.member_votes.vote_basis"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|ck|public.roll_calls.roll_calls_vote_basis_check",
+        "n|ck|public.roll_calls.roll_calls_vote_basis_check",
+        "e|ck|public.roll_calls.roll_calls_vote_basis_check",
+        "n|con|public.roll_calls.roll_calls_vote_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.roll_calls.vote_basis"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "vote_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "vote_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "member_votes_vote_basis_check",
+        "value": "vote_basis in ('named', 'tally_derived')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_vote_basis_check",
+        "value": "vote_basis in ('named', 'tally_derived')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

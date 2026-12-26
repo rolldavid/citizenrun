@@ -399,6 +399,27 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('a pointer that presses the scrim leaves the focus where it is', () => {
+    const leave = { label: 'Leave', variant: 'primary', testID: 'probe.leave' } as const;
+    draw(probe({ actions: [{ ...leave, onPress: vi.fn<() => void>() }] }));
+    const scrim = screen.getByTestId(`${PROBE}-scrim`);
+    // A browser moves the focus unless the press says not to.
+    expect(fireEvent.mouseDown(scrim)).toBe(false);
+    expect(fireEvent.mouseDown(screen.getByTestId('probe.leave'))).toBe(true);
+  });
+
+  it('a press on the scrim can do another thing than Escape', () => {
+    const onClose = vi.fn<() => void>();
+    const onPressOutside = vi.fn<() => void>();
+    draw(probe({ onClose, onPressOutside }));
+    fireEvent.click(screen.getByTestId(`${PROBE}-scrim`));
+    expect(onPressOutside).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    pressEscape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onPressOutside).toHaveBeenCalledTimes(1);
+  });
+
   it('stays open when not dismissible', () => {
     setViewport(...COMPACT);
     const onClose = vi.fn<() => void>();

@@ -132,6 +132,7 @@ const VIEWS: {
       measureNumber: 'H.R. 1',
       measureTitle: 'A fixture measure',
       option: 'Yes',
+      voteBasis: 'named',
       itemUrl: 'https://clerk.example.test/votes/2027/1',
     },
   },

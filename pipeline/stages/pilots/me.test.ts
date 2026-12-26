@@ -498,7 +498,7 @@ describe('Maine statute pass, merged', () => {
     return found;
   }
 
-  it("statewide: the Governor's veto and appointments, and no term start the schema cannot state", () => {
+  it("statewide: the Governor's veto, appointments, and January term start", () => {
     const r = family('statewide');
     // Me. Const. art. IV, pt. 3, sec. 2; art. V, pt. 1, sec. 8; 4 M.R.S. 157; 35-A M.R.S. 105;
     // 24-A M.R.S. 201; 26 M.R.S. 1401-A and 979-A; 20-A M.R.S. 401; 5 M.R.S. 17102.
@@ -513,9 +513,18 @@ describe('Maine statute pass, merged', () => {
       ['state-legislation', 2, CONSTITUTION],
       ['utility-rates', 1, `${STATUTES}35-A/title35-Asec105.html`],
     ]);
-    // Art. V, pt. 1, sec. 2: "the first Wednesday after the first Tuesday of January" is neither a
-    // fixed day nor an nth weekday in every year, so the entry keeps no term start.
-    expect(entry(r, 'governor').term_start).toBeNull();
+    // Me. Const. art. V, pt. 1, sec. 2: first Wednesday after the first Tuesday of January (on or
+    // after January 2); elected in 2026, in office on 6 January 2027.
+    const govStart = entry(r, 'governor').term_start;
+    expect(govStart?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(govStart?.source_url).toBe(CONSTITUTION);
+    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-06');
   });
 
   it('counties: the sheriff directs the department and takes office on 1 January', () => {

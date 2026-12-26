@@ -13,18 +13,20 @@ import { size, space } from '@/ui/tokens';
 
 import { errorSentence, usePostT } from './use-post-t';
 
-/** What the frame reads of Create: its form, whether it stands at its start, and the way out. */
-export type ArrivalModel = Pick<PostStudioViewModel, 'presentation' | 'onBack'> & {
+/** What the frame reads of Create: its form, its stage, the way back and the way out. */
+export type ArrivalModel = Pick<PostStudioViewModel, 'presentation' | 'onBack' | 'onLeave'> & {
   studio: Pick<PostStudioViewModel['studio'], 'stage'>;
 };
 
 const HEADER: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
-const WAY_OUT: ViewStyle = {
+const EDGE: ViewStyle = {
   position: 'absolute',
   top: 0,
   bottom: 0,
   justifyContent: 'center',
 };
+const LEFT: ViewStyle = { ...EDGE, left: space.x1 };
+const RIGHT: ViewStyle = { ...EDGE, right: space.x1 };
 const BODY: ViewStyle = {
   flex: 1,
   minHeight: 0,
@@ -47,8 +49,8 @@ const QUIET = {
 } as const;
 
 /**
- * The frame's title and its way out, at the size the studio will have, around what stands in it. In
- * a wide dialog these make its pane, and `stage` is what stands beside them.
+ * The frame's title, its way back and its way out, at the size the studio will have, around what
+ * stands in it. In a wide dialog these make its pane, and `stage` is what stands beside them.
  */
 function Arrival({
   vm,
@@ -68,25 +70,9 @@ function Arrival({
   const { height, maxHeight } = mediaDialogSize(window);
   const inDialog = vm.presentation === 'dialog';
   const beside = inDialog && window.breakpoint === 'expanded';
-  const atStart = vm.studio.stage === 'start';
-  // On a phone the tab bar is the way out of the first stage, and it is gone from the others.
-  const wayOut = atStart ? (
-    inDialog ? (
-      <IconButton
-        icon="close"
-        label={t('common:ui.close')}
-        onPress={vm.onBack}
-        testID="post.close"
-      />
-    ) : null
-  ) : (
-    <IconButton
-      icon="back"
-      label={t('common:ui.nav.back')}
-      onPress={vm.onBack}
-      testID="post.back"
-    />
-  );
+  const { stage: at } = vm.studio;
+  // As in the studio's bar.
+  const closes = inDialog || at === 'details';
   const tall = height ?? maxHeight;
   const pane = (
     <>
@@ -94,9 +80,26 @@ function Arrival({
         <Text role="bodyStrong" heading={inDialog ? 2 : 1} numberOfLines={1}>
           {t('post:create.title')}
         </Text>
-        <View style={[WAY_OUT, beside && atStart ? { right: space.x1 } : { left: space.x1 }]}>
-          {wayOut}
-        </View>
+        {at === 'start' ? null : (
+          <View style={LEFT}>
+            <IconButton
+              icon="back"
+              label={t('common:ui.nav.back')}
+              onPress={vm.onBack}
+              testID="post.back"
+            />
+          </View>
+        )}
+        {closes ? (
+          <View style={RIGHT}>
+            <IconButton
+              icon="close"
+              label={t('common:ui.close')}
+              onPress={vm.onLeave}
+              testID="post.close"
+            />
+          </View>
+        ) : null}
       </View>
       <View style={[BODY, body]}>
         {beside ? null : stage(size.studioStartCard)}

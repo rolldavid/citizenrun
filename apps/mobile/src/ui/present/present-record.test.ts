@@ -95,6 +95,8 @@ function voteRow(over: Partial<RecordVoteRow> = {}): RecordVoteRow {
     kind: 'passage',
     plainWords: null,
     option: 'yes',
+    voteBasis: 'named',
+    tallyBasis: 'named',
     tallies: { yes: 31, no: 18, present: 2, notVoting: 3 },
     partyTallies: [
       { party: 'Fixture Party A', yes: 12, no: 194 },
@@ -488,6 +490,67 @@ describe('presentVoteRow', () => {
     expect(presentVoteRow({ ...row, localLine: null }, t, ctx, rowBind()).props.markers).toEqual(
       [],
     );
+  });
+
+  it('a vote worked out from the result says so in the vote and under it', () => {
+    const workedOut = {
+      voteBasis: 'tally_derived',
+      tallyBasis: 'tally_derived',
+      label: null,
+    } as const;
+    expect(presentVoteRow(voteRow(workedOut), t, ctx, rowBind()).props).toMatchObject({
+      vote: 'Voted yes, worked out from the result',
+      workedOut: 'The record does not say how each member voted.',
+    });
+    expect(
+      presentVoteRow(voteRow({ ...workedOut, option: 'absent' }), t, ctx, rowBind()).props.vote,
+    ).toBe('Absent, taken from the attendance');
+    // A named vote has no such line, and a held one none either: no vote shows.
+    expect(presentVoteRow(voteRow(), t, ctx, rowBind()).props.workedOut).toBeUndefined();
+    const held = voteRow({ ...workedOut, option: null, underReview: true });
+    const heldRow = presentVoteRow(held, t, ctx, rowBind()).props;
+    expect([heldRow.vote, heldRow.workedOut]).toEqual([null, undefined]);
+    const detail = presentVoteRowDetail(voteRow(workedOut), t, ctx, detailBind());
+    expect(detail.workedOut).toBe(
+      'The record does not say how each member voted. This vote is worked out from the result and who was present.',
+    );
+    for (const option of ['absent', 'excused'] as const) {
+      const away = voteRow({ ...workedOut, option });
+      expect(presentVoteRowDetail(away, t, ctx, detailBind()).workedOut).toBe(
+        'The record does not say how each member voted. The absence is taken from the attendance.',
+      );
+    }
+    expect(detail.reports[0]).toMatchObject({ id: 'report-vote', label: 'This vote is wrong' });
+    expect(presentVoteRowDetail(voteRow(), t, ctx, detailBind()).workedOut).toBeUndefined();
+  });
+
+  it('a roll call worked out from its result gives the result alone, no count and no margin', () => {
+    const roll = {
+      tallyBasis: 'tally_derived',
+      tallies: { yes: 10, no: 1, present: 0, notVoting: 0 },
+      partyTallies: [{ party: 'Fixture party', yes: 10, no: 1 }],
+      contest: 'lopsided',
+      result: 'Motion carried unanimously.',
+    } as const;
+    // The one member the record names on such a roll call: a recorded vote, and still no count.
+    const row = voteRow({ ...roll, voteBasis: 'named', partyTallies: [...roll.partyTallies] });
+    const { props, dropped } = presentVoteRow(row, t, ctx, rowBind());
+    expect(dropped).toBe(0);
+    expect(props).toMatchObject({
+      vote: 'Voted yes',
+      tally: 'Result: Motion carried unanimously.',
+      partyTallies: null,
+      markers: [],
+    });
+    expect(props.workedOut).toBeUndefined();
+    expect(presentVoteRow({ ...row, result: null }, t, ctx, rowBind()).props).toMatchObject({
+      tally: null,
+      resultUnknown: 'not known yet',
+    });
+    expect(presentVoteRow({ ...row, tallyBasis: 'named' }, t, ctx, rowBind()).props).toMatchObject({
+      tally: expect.stringMatching(/^10 yes, 1 no\. /u) as unknown,
+      markers: ['Lopsided vote'],
+    });
   });
 
   it('an unknown line is dropped and counted', () => {
@@ -1515,7 +1578,7 @@ describe('presentRecordSection', () => {
     expect(props.topics.map((topic) => topic.testID)).toEqual(['record.topic-0', 'record.topic-1']);
     expect(props.footers).toEqual({
       lines: [
-        'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+        'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
         'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
       ],
       links: [

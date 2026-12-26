@@ -27,6 +27,7 @@ import {
 import { InstantSchema, pageSchema } from './common.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
+import { VoteBasisSchema } from './vote-basis.ts';
 
 // The dispute and correction shapes of the records and funding feature (REC), the line every
 // record or funding route sends, and the override value the read-time layer applies.
@@ -73,6 +74,7 @@ export const RecordStageSchema = z.enum(['off', 'listed', 'directed']).meta({ id
 export type RecordStage = z.infer<typeof RecordStageSchema>;
 
 export { PersonRecordCoverageSchema } from './record-coverage.ts';
+export { VoteBasisSchema } from './vote-basis.ts';
 export type { PersonRecordCoverage } from './record-coverage.ts';
 
 export const LabelMethodSchema = z
@@ -732,6 +734,10 @@ export const RecordVoteRowSchema = z
     kind: RollCallKindSchema,
     plainWords: RenderedLineSchema.nullable(),
     option: MemberVoteOptionSchema.nullable(),
+    /** `tally_derived`: the record does not say how each member voted, so the vote never reads as recorded. */
+    voteBasis: VoteBasisSchema,
+    /** The roll call's own basis. `tally_derived`: `tallies` are our arithmetic and are never shown, only `result`. */
+    tallyBasis: VoteBasisSchema,
     tallies: TalliesSchema,
     partyTallies: PartyTalliesSchema,
     result: z.string().nullable(),
@@ -769,6 +775,18 @@ export type RecordVoteRow = z.infer<typeof RecordVoteRowSchema>;
 
 export const RecordVoteRowPageSchema = pageSchema(RecordVoteRowSchema, 'RecordVoteRowPage');
 export type RecordVoteRowPage = z.infer<typeof RecordVoteRowPageSchema>;
+
+/**
+ * One row of all of a person's votes (E-REC-16): the row the vote has in its topic, or one with no
+ * label when its measure has none. `topic` is the topic the row's label puts it under.
+ */
+export const PersonVoteRowSchema = RecordVoteRowSchema.extend({
+  topic: z.object({ issueId: z.string(), name: z.string() }).nullable(),
+}).meta({ id: 'PersonVoteRow' });
+export type PersonVoteRow = z.infer<typeof PersonVoteRowSchema>;
+
+export const PersonVoteRowPageSchema = pageSchema(PersonVoteRowSchema, 'PersonVoteRowPage');
+export type PersonVoteRowPage = z.infer<typeof PersonVoteRowPageSchema>;
 
 /** The measure page (E-REC-03): versions, labels, roll calls and the change log; no member list. */
 export const MeasureDetailSchema = z
@@ -820,6 +838,8 @@ export const MeasureDetailSchema = z
         kind: RollCallKindSchema,
         plainWords: RenderedLineSchema.nullable(),
         contest: ContestSchema,
+        /** As on a vote row: `tally_derived` tallies are never shown, only `result`. */
+        tallyBasis: VoteBasisSchema,
         tallies: TalliesSchema,
         partyTallies: PartyTalliesSchema,
         result: z.string().nullable(),
@@ -971,6 +991,22 @@ export const PersonRecordVotesQuerySchema = z.object({
   limit: RecordLimitSchema,
 });
 export type PersonRecordVotesQuery = z.infer<typeof PersonRecordVotesQuerySchema>;
+
+/**
+ * The query of `GET /v1/people/:id/record/votes` (E-REC-16). `vote` is a roll-call key: the first
+ * page starts at that vote when the list holds it.
+ */
+export const PersonVotesQuerySchema = z.object({
+  vote: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine((key) => !key.includes('\u0000'), 'no NUL character')
+    .optional(),
+  cursor: z.string().max(512).optional(),
+  limit: RecordLimitSchema,
+});
+export type PersonVotesQuery = z.infer<typeof PersonVotesQuerySchema>;
 
 /** The path of `GET /v1/measures/:idOrSlug` (E-REC-03): a uuid or a measure slug. */
 export const MeasureParamsSchema = z.object({

@@ -10,6 +10,7 @@ import {
   parseOhContestHeading,
   parseOhWorkbook,
 } from './oh.ts';
+import { expandJointGovernorTallies } from './ticket-split.ts';
 import { ResultsFormatError } from './types.ts';
 
 describe('oh-sos-results', () => {
@@ -665,5 +666,135 @@ describe('oh-sos-results', () => {
     await expect(parseOhWorkbook(negativeVotesXlsx, '2024-11-05')).rejects.toThrow(
       ResultsFormatError,
     );
+  });
+
+  it('parses all 131 Ohio 2026 legislative and congressional seats plus a splittable Governor ticket', async () => {
+    const banner: (string | null)[] = [
+      'November 3, 2026 General Official Canvass',
+      null,
+      null,
+      null,
+      null,
+      null,
+    ];
+    const header: (string | null)[] = [
+      'County Name',
+      'Region Name',
+      'Media Market',
+      'Registered Voters',
+      'Ballots Counted',
+      'Official Voter Turnout',
+    ];
+    const totalRow: (string | number | null)[] = ['Total', null, null, 100000, 70000, 0.7];
+    const pctRow: (string | number | null)[] = ['Percentage', null, null, null, null, null];
+    const franklin: (string | number | null)[] = [
+      'Franklin',
+      'Central',
+      'Columbus',
+      60000,
+      42000,
+      0.7,
+    ];
+    const cuyahoga: (string | number | null)[] = [
+      'Cuyahoga',
+      'Northeast',
+      'Cleveland',
+      40000,
+      28000,
+      0.7,
+    ];
+
+    const addRace = (
+      heading: string,
+      dLabel: string,
+      rLabel: string,
+      fD: number,
+      cD: number,
+      fR: number,
+      cR: number,
+    ) => {
+      banner.push(heading, null);
+      header.push(dLabel, rLabel);
+      totalRow.push(fD + cD, fR + cR);
+      pctRow.push(0.55, 0.45);
+      franklin.push(fD, fR);
+      cuyahoga.push(cD, cR);
+    };
+
+    addRace(
+      'Governor and Lieutenant Governor',
+      'Alice Mercer and Jordan Vance (D)',
+      'Morgan Reed and Casey Quinn (R)',
+      22000,
+      15000,
+      18000,
+      12000,
+    );
+    for (let i = 1; i <= 15; i += 1) {
+      const label = String(i);
+      addRace(
+        `Representative to Congress - District ${label.padStart(2, '0')}`,
+        `Taylor House ${label} (D)`,
+        `Riley House ${label} (R)`,
+        1000 + i,
+        500,
+        900 + i,
+        400,
+      );
+    }
+    for (let i = 1; i <= 33; i += 2) {
+      const label = String(i);
+      addRace(
+        `State Senator - District ${label.padStart(2, '0')}`,
+        `Avery Sen ${label} (D)`,
+        `Quinn Sen ${label} (R)`,
+        800 + i,
+        300,
+        750 + i,
+        250,
+      );
+    }
+    for (let i = 1; i <= 99; i += 1) {
+      const label = String(i);
+      addRace(
+        `State Representative - District ${label.padStart(2, '0')}`,
+        `Parker Rep ${label} (D)`,
+        `Logan Rep ${label} (R)`,
+        600 + i,
+        200,
+        550 + i,
+        150,
+      );
+    }
+
+    const raw = await writeXlsx([
+      {
+        name: 'Master',
+        rows: [banner, header, totalRow, pctRow, franklin, cuyahoga],
+      },
+    ]);
+
+    const tallies = await parseOhWorkbook(raw, '2026-11-03');
+    const usHouse = tallies.filter((t) => t.contestName.startsWith('Representative to Congress'));
+    const ohSenate = tallies.filter((t) => t.contestName.startsWith('State Senator'));
+    const ohHouse = tallies.filter((t) => t.contestName.startsWith('State Representative'));
+
+    expect(usHouse).toHaveLength(15);
+    expect(ohSenate).toHaveLength(17);
+    expect(ohHouse).toHaveLength(99);
+    expect(usHouse.length + ohSenate.length + ohHouse.length).toBe(131);
+
+    const expanded = expandJointGovernorTallies(tallies);
+    expect(expanded.refused).toBe(0);
+    const gov = expanded.tallies.find((t) => t.contestName === 'Governor and Lieutenant Governor');
+    const lg = expanded.tallies.find((t) => t.contestName === 'Lieutenant Governor');
+    expect(gov?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Alice Mercer', 37000],
+      ['Morgan Reed', 30000],
+    ]);
+    expect(lg?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Jordan Vance', 37000],
+      ['Casey Quinn', 30000],
+    ]);
   });
 });

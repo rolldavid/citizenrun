@@ -6,6 +6,7 @@ import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
 import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
 import { parseSeatCountFromTitle } from './read.ts';
+import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
 import type { ContestTally } from './types.ts';
 
 /** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
@@ -181,9 +182,26 @@ export function tallyToResult(input: {
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
-}): BResult | { readonly skipped: 'too_many_candidates' | 'tie' } {
+}): BResult | { readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' } {
+  let effectiveTally = input.tally;
+  if (isJointGovernorTicketContest(input.tally.contestName)) {
+    const split = splitJointGovernorTally(input.tally);
+    if (split.status === 'refused') {
+      return { skipped: 'unsplit_ticket' };
+    }
+    if (split.status === 'split') {
+      if (input.officeSlug.includes('lieutenant-governor')) {
+        if (split.lieutenantGovernorTally === null) {
+          return { skipped: 'unsplit_ticket' };
+        }
+        effectiveTally = split.lieutenantGovernorTally;
+      } else {
+        effectiveTally = split.governorTally;
+      }
+    }
+  }
   const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
-  const order = input.tally.candidates
+  const order = effectiveTally.candidates
     .map((candidate) => ({
       name: candidate.name,
       party: filingParty(candidate.partyText),
@@ -193,7 +211,7 @@ export function tallyToResult(input: {
     .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
   const party = PARTY_KINDS.has(input.kind) ? input.party : null;
   const total =
-    order.reduce((sum, candidate) => sum + candidate.votes, 0) + input.tally.writeInTotal;
+    order.reduce((sum, candidate) => sum + candidate.votes, 0) + effectiveTally.writeInTotal;
   if (magnitude === null) {
     const listed = order
       .filter((candidate) => !candidate.writeIn)

@@ -30,7 +30,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['tagged', 'audited', 'noLabel', 'loggedOut'] as const;
+const STATE_NAMES = ['tagged', 'audited', 'noLabel', 'workedOut', 'loggedOut'] as const;
 
 const ALL: Readonly<Record<StateName, VoteRowDetailProps>> = STATES;
 
@@ -167,6 +167,7 @@ describe('VoteRowDetail', () => {
     expect(STATES.tagged.labelStatus).not.toBe(STATES.audited.labelStatus);
     // A row with no label has no quote, no model line, no status and nothing of a label to report.
     expect(STATES.noLabel.quote).toBeNull();
+    expect(STATES.workedOut.quote).toBeNull();
     expect(STATES.noLabel.confidenceLine).toBeNull();
     expect(STATES.noLabel.labelStatus).toBeNull();
     expect(STATES.noLabel.reports.map((report) => report.id)).toEqual(['report-vote']);

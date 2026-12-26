@@ -543,12 +543,22 @@ describe('South Carolina statute pass, statewide', () => {
         rule === undefined ? null : [termStartDate(rule, 2026), termStartDate(rule, 2028)],
       ).toEqual(['2026-11-09', '2028-11-13']);
     }
-    // Art. IV, sec. 4 starts the Governor's term on the first Wednesday following the second
-    // Tuesday in January (in 2027 the 13th, a second Wednesday; in 2031 the 15th, a third), and the
-    // other officers serve terms coterminous with it (art. IV, sec. 8(A); art. VI, sec. 7): the
-    // schema's fixed day or nth weekday cannot state it, so no statewide entry carries one.
     for (const entry of template.statewide) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (entry.key === 'governor') {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          kind: 'on_or_after',
+          month: 1,
+          from_day: 9,
+          weekday: 'wed',
+          year_offset: 1,
+        });
+        expect(entry.term_start === null ? null : termStartDate(entry.term_start.value, 2026)).toBe(
+          '2027-01-13',
+        );
+        expect(entry.roster_url).toBe('https://governor.sc.gov/');
+      } else {
+        expect(entry.term_start, entry.key).toBeNull();
+      }
     }
   });
 });

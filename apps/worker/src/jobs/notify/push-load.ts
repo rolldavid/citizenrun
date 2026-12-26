@@ -676,6 +676,7 @@ export async function loadPushRows(
             }),
             vote: {
               option: vote.option,
+              voteBasis: vote.voteBasis,
               measureIdentifier: vote.measureIdentifier,
               measureTitle: vote.measureTitle,
             },

@@ -1,3 +1,4 @@
+import { recordedVoteSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 
@@ -116,6 +117,7 @@ export async function* recordSitemapPaths(db: Db): AsyncIterable<string> {
           join member_votes mv on mv.person_id = rp.id
           join roll_calls rc on rc.id = mv.roll_call_id and rc.body_id = vs.body_id
             and (vs.first_day is null or rc.vote_date between vs.first_day and vs.last_day)
+            and ${recordedVoteSql('mv', 'rc')}
           join measure_labels ml on ml.measure_id = rc.measure_id
             and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
         ),

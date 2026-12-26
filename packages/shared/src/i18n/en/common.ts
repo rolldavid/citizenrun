@@ -552,7 +552,6 @@ export const common = {
       activity: 'Activity',
       messages: 'Messages',
       profile: 'Profile',
-      search: 'Search',
       method: 'How we count',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',

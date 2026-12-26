@@ -587,16 +587,34 @@ describe('Arkansas statute pass, statewide', () => {
     }
   });
 
-  it('term starts no readable source states stay unset', () => {
-    // When the terms of the General Assembly and of the constitutional officers begin is in the
-    // Constitution and the Code, which no government host serves, and the handbook does not state
-    // it: no rule is written and no term end derived.
+  it('term starts follow the constitution for constitutional officers and stay unset otherwise', () => {
     for (const chamber of merged.template.template.legislature) {
       expect(chamber.term_start, chamber.office_type).toBeNull();
     }
     expect(ownKeys).toHaveLength(10);
+    const constitutionalExecutives = new Set([
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'secretary-of-state',
+      'treasurer-of-state',
+      'auditor-of-state',
+      'commissioner-of-state-lands',
+    ]);
     for (const key of ownKeys) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      const start = mergedEntry(key).term_start;
+      if (constitutionalExecutives.has(key)) {
+        expect(start?.value, key).toEqual({
+          kind: 'on_or_after',
+          month: 1,
+          from_day: 9,
+          weekday: 'tue',
+          year_offset: 1,
+        });
+      } else {
+        expect(start, key).toBeNull();
+      }
     }
+    expect(mergedEntry('governor').roster_url).toBe('https://governor.arkansas.gov/');
   });
 });
