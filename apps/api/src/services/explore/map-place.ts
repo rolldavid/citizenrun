@@ -4,7 +4,12 @@ import { ApiError, localDateTimeIn } from '@citizenrun/shared';
 import type { Level, MapPlace, OfficeListQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { PREFILTER_ZONE, officeListFiltersOf, personalViewerId } from './list-offices.ts';
+import {
+  NO_OFFICE_LIST_OPTIONS,
+  PREFILTER_ZONE,
+  officeListFiltersOf,
+  personalViewerId,
+} from './list-offices.ts';
 import { readPlace } from './place.ts';
 
 /** The order of the groups: from the whole country to the smallest district. */
@@ -24,7 +29,7 @@ function groupOf(level: Level, rows: readonly PlaceOfficeCount[]): MapPlace['gro
   };
 }
 
-/** The offices a resident of the place can vote for, by level, under the filters of `query` (D-1087). */
+/** The offices whose districts cover some or all of the place, by level, under the filters of `query` (D-1087). */
 export async function getMapPlace(
   deps: Deps,
   input: {
@@ -44,13 +49,7 @@ export async function getMapPlace(
   const personalId = await personalViewerId(deps.db, userId);
   const rows = await placeOfficeCounts(deps.db, {
     place: place.kind === 'state' ? { state: place.state } : { id: place.id },
-    filters: officeListFiltersOf(query, userId, {
-      near: null,
-      bbox: null,
-      excludeViewerDistricts: false,
-      excludeStates: [],
-      home: null,
-    }),
+    filters: officeListFiltersOf(query, userId, NO_OFFICE_LIST_OPTIONS, now),
     viewer: personalId === null ? { personal: false } : { personal: true, viewerId: personalId },
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, now).date,
     now,

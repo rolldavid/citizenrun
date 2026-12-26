@@ -292,7 +292,8 @@ function presentPart(
 
 /**
  * C-WinPath's props for an office: the headline's sentences, each with the footing of the part it
- * comes from, then the shown parts in the API's order. A part's first sentence is what it says at
+ * comes from, then the shown parts in the API's order. A sentence that a part under it says at a
+ * glance stands in that part alone, with its proof. A part's first sentence is what it says at
  * a glance and the rest are its detail. A part the API sends switched off is not in `win.parts`
  * and is not drawn; a part with nothing known says so and names where we look.
  */
@@ -303,20 +304,29 @@ export function presentWinPath(
   bind: WinPathBind,
 ): WinPathProps {
   const text = winPathSentences(win.path, win.office, t, ctx.locale, ctx.industryNames);
-  const headline = text.headline.map((sentence, index) => {
+  const parts = win.parts.map((part) =>
+    presentPart(part, sentencesOf(part.key, text), t, ctx, bind),
+  );
+  const atAGlance = new Set(parts.map(({ summary }) => summary));
+  const headline = text.headline.flatMap((sentence, index) => {
+    if (atAGlance.has(sentence)) {
+      return [];
+    }
     const entry = win.headline[index];
-    return {
-      text: sentence,
-      proof:
-        entry === undefined
-          ? null
-          : proofOf(labelOf(entry.key, t), sentence, entry, t, ctx, bind.proof),
-    };
+    return [
+      {
+        text: sentence,
+        proof:
+          entry === undefined
+            ? null
+            : proofOf(labelOf(entry.key, t), sentence, entry, t, ctx, bind.proof),
+      },
+    ];
   });
   return {
     title: bind.title,
     headline,
-    parts: win.parts.map((part) => presentPart(part, sentencesOf(part.key, text), t, ctx, bind)),
+    parts,
     onOpenLink: bind.onOpenLink,
     testID: bind.testID,
   };

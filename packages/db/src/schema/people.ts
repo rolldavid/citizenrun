@@ -182,6 +182,10 @@ export const officeholders = pgTable(
     check('officeholders_cash_source_url_check', sql`${table.cashSourceUrl} like 'https://%'`),
     index('officeholders_office').on(table.officeId),
     index('officeholders_person').on(table.personId),
+    // The few holders whose word opens their seat, which the open-seat rule starts from.
+    index('officeholders_leaving')
+      .on(table.officeId)
+      .where(sql`${table.until} is null and (${table.termLimited} or ${table.notRunning})`),
   ],
 );
 

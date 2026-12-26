@@ -38,6 +38,7 @@ import {
   personLabelledVotes,
   personVotePlace,
   personVotesPage,
+  peopleSeatedOutsideTypes,
   priorMembershipsOf,
   recordBodies,
   seatBodiesOf,
@@ -831,6 +832,27 @@ describe('offices with no body and earlier offices', () => {
     const db = getTestDb();
     const former = await seated(db, 'sheriff', { until: '2024-12-31' });
     expect(await fixedSeatOfficesOf(db, [former.personId], FIXED)).toEqual([]);
+  });
+
+  it('a seat outside the fixed types that no body covers says the person sits elsewhere too', async () => {
+    const db = getTestDb();
+    const sheriff = await seated(db, 'sheriff');
+    const mayor = await seated(db, 'mayor');
+    const former = await seated(db, 'mayor', { until: '2024-12-31' });
+    const city = await insertJurisdiction(db, { kind: 'city' });
+    await insertRecordBody(db, {
+      tier: 'local',
+      jurisdictionId: city.id,
+      legistarClient: 'fixture-city',
+      sourceKey: 'legistar:fixture-city',
+      officeTypeIds: ['city-council'],
+      coverage: 'votes',
+    });
+    const covered = await seated(db, 'city-council', { jurisdictionId: city.id });
+    const ids = [sheriff, mayor, former, covered].map((each) => each.personId);
+    expect(await peopleSeatedOutsideTypes(db, ids, FIXED)).toEqual(new Set([mayor.personId]));
+    const none = await captureStatements(() => peopleSeatedOutsideTypes(db, [], FIXED));
+    expect(none.statements).toHaveLength(0);
   });
 
   it('fixed seats come by office type id, then office id', async () => {

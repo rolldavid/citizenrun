@@ -26,3 +26,47 @@ export function useLevelWord(): (level: MapLevel) => string {
   const plain = t as unknown as TFunction;
   return (level) => levelWord(level, plain);
 }
+
+/** The offices of a level, inside a sentence. One literal call per level, as levelWord. */
+export function levelOffices(level: MapLevel, t: TFunction): string {
+  switch (level) {
+    case 'federal':
+      return t('explore:levelOffices.federal');
+    case 'state':
+      return t('explore:levelOffices.state');
+    case 'county':
+      return t('explore:levelOffices.county');
+    case 'local':
+      return t('explore:levelOffices.local');
+    case 'special':
+      return t('explore:levelOffices.special');
+  }
+}
+
+/** The borders of a level's districts, inside a sentence. */
+function levelBorders(level: MapLevel, t: TFunction): string {
+  switch (level) {
+    case 'federal':
+      return t('explore:levelBorders.federal');
+    case 'state':
+      return t('explore:levelBorders.state');
+    case 'county':
+      return t('explore:levelBorders.county');
+    case 'local':
+      return t('explore:levelBorders.local');
+    case 'special':
+      return t('explore:levelBorders.special');
+  }
+}
+
+export function useLevelPhrases(): {
+  offices: (level: MapLevel) => string;
+  borders: (level: MapLevel) => string;
+} {
+  const { t } = useTranslation(['explore']);
+  const plain = t as unknown as TFunction;
+  return {
+    offices: (level) => levelOffices(level, plain),
+    borders: (level) => levelBorders(level, plain),
+  };
+}

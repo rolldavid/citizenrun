@@ -869,6 +869,7 @@ function personDetailFixture(parts: {
   return {
     candidacies: parts.candidacies.map(({ status, title }) => ({
       status,
+      electionDate: '2027-11-02',
       office: officeRef(title),
     })),
     seats: parts.seats.map(({ current, title }) => ({
@@ -944,10 +945,12 @@ describe('link previews', () => {
   );
 
   it('personPreviewStatus maps every candidacy status', () => {
+    const NOW = new Date(START);
     for (const status of ['qualified', 'on_ballot', 'advanced'] as const) {
       expect(
         personPreviewStatus(
           personDetailFixture({ candidacies: [{ status, title: 'Fixture Clerk' }], seats: [] }),
+          NOW,
         ),
       ).toMatchObject({ status: 'filed', office: { title: 'Fixture Clerk' } });
     }
@@ -961,6 +964,7 @@ describe('link previews', () => {
               { current: true, title: 'Fixture Treasurer' },
             ],
           }),
+          NOW,
         ),
       ).toMatchObject({ status: 'holds', office: { title: 'Fixture Treasurer' } });
       expect(
@@ -969,10 +973,11 @@ describe('link previews', () => {
             candidacies: [{ status, title: 'Fixture Clerk' }],
             seats: [{ current: false, title: 'Fixture Old Seat' }],
           }),
+          NOW,
         ),
       ).toEqual({ status: 'none', office: null });
     }
-    expect(personPreviewStatus(personDetailFixture({ candidacies: [], seats: [] }))).toEqual({
+    expect(personPreviewStatus(personDetailFixture({ candidacies: [], seats: [] }), NOW)).toEqual({
       status: 'none',
       office: null,
     });
@@ -985,7 +990,19 @@ describe('link previews', () => {
           ],
           seats: [{ current: true, title: 'Fixture Clerk' }],
         }),
+        NOW,
       ),
+    ).toMatchObject({ status: 'filed', office: { title: 'Fixture Mayor' } });
+    // A race whose election was held gives way to the seat, and stands where there is none.
+    const over = new Date('2027-11-05T12:00:00.000Z');
+    const candidacies = [{ status: 'filed' as const, title: 'Fixture Mayor' }];
+    const seats = [{ current: true, title: 'Fixture Clerk' }];
+    expect(personPreviewStatus(personDetailFixture({ candidacies, seats }), over)).toMatchObject({
+      status: 'holds',
+      office: { title: 'Fixture Clerk' },
+    });
+    expect(
+      personPreviewStatus(personDetailFixture({ candidacies, seats: [] }), over),
     ).toMatchObject({ status: 'filed', office: { title: 'Fixture Mayor' } });
   });
 

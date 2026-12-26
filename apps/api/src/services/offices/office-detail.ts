@@ -6,11 +6,15 @@ import {
   fieldFamily,
   fieldMetaEntries,
   mayLinkContact,
+  nameProofOf,
   NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
+  sendableAddress,
   termPayCents,
   toFieldMeta,
   toPartyLabel,
+  votingPageOf,
+  wholePercentBp,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -20,6 +24,7 @@ import type {
   EndedGovernment,
   FieldMeta,
   FinanceReportView,
+  NameProof,
   OfficeDetail,
   OfficeSummary,
   PartyLabel,
@@ -28,6 +33,7 @@ import type {
   ResultView,
   TrackRecord,
 } from '@citizenrun/shared';
+import { isOwnPage } from '../civic/own-site.ts';
 import { provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
@@ -78,7 +84,7 @@ export type OfficeDetailRow = {
 /** One officeholder the page names, as read, before its party is put in this office's context. */
 export type OfficeholderInput = Omit<
   OfficeDetail['officeholders'][number],
-  'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions' | 'trackRecord'
+  'partyLabel' | 'leaving' | 'recordPointer' | 'fundingPointer' | 'positions' | 'trackRecord'
 >;
 
 /** The one record line of a listed person (officeRecordPointers), or null. */
@@ -144,10 +150,14 @@ export type OfficeDetailInput = {
   officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
-  /** The seats whose holder is not known, their last holder's term having ended too long ago (D-1111). */
+  /** Why a holder is not in the next race for their seat, by person id (loadLeaving). */
+  leaving: ReadonlyMap<string, OfficeDetail['officeholders'][number]['leaving']>;
+  /** How many seats have a holder nobody can name (seatsWithHolderNotKnown). */
   holdersNotKnown: number;
   /** loadIncomingWinners' answer for the office (D-1134). */
   incomingWinners: OfficeDetail['incomingWinners'];
+  /** loadLastBallot's answer for the office. */
+  lastBallot: OfficeDetail['lastBallot'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -234,7 +244,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** `offices.ease_inputs` in camelCase; a stored value that fails its schema is a server fault, never a guess. */
+/**
+ * `offices.ease_inputs` in camelCase; a stored value that fails its schema is a server fault, never a
+ * guess. A turnout measured over registered voters is sent as a whole percent: it may be of an older
+ * result than those whose counts are compared, so nothing here says whether its sources differ.
+ */
 function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
   if (stored === null || stored === undefined) {
     return null;
@@ -245,9 +259,12 @@ function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
   }
   return parsed.data.map((item) => ({
     key: item.key,
-    value: item.value,
+    value:
+      item.note === 'turnout_registered' && item.value !== null
+        ? wholePercentBp(item.value)
+        : item.value,
     known: item.known,
-    sourceUrl: item.source_url,
+    sourceUrl: sendableAddress(item.source_url),
     checkedAt: item.checked_at,
     contribution: item.contribution,
     note: item.note ?? null,
@@ -374,6 +391,91 @@ export function officeholderFieldMeta(
   );
 }
 
+/** The proofs of what one officeholder's row says of the next race; null for one it does not say. */
+export function officeholderLeavingMeta(
+  stored: unknown,
+  says: { termLimited: boolean | null; notRunning: boolean | null },
+  now: Date,
+): { termLimited: FieldMeta | null; notRunning: FieldMeta | null; invalid: string[] } {
+  const { entries, invalid } = fieldMetaEntries(
+    stored,
+    [
+      ['termLimited', 'term_limited', says.termLimited === true ? true : null],
+      ['notRunning', 'not_running', says.notRunning === true ? true : null],
+    ],
+    { table: 'officeholders', now },
+  );
+  return {
+    termLimited: entries.termLimited ?? null,
+    notRunning: entries.notRunning ?? null,
+    invalid,
+  };
+}
+
+/**
+ * Where one officeholder's name was read, from the `person` entry of its stored `field_meta`
+ * (D-1140): the page, the day, the confidence, the rule that worked it out and whether another
+ * source differs, each named here, so the stored quotes, whoever the other source names and any key
+ * a later edition adds stay behind. Null with no entry, and where the page is of one of the
+ * person's own sites; `invalid` names an entry that did not parse.
+ */
+export function holderNameProof(
+  stored: unknown,
+  read: { now: Date; ownSites?: readonly string[]; governmentSites?: readonly string[] },
+): { proof: NameProof | null; invalid: string[] } {
+  const { entries, invalid } = fieldMetaEntries(stored, [['name', 'person', true]], {
+    table: 'officeholders',
+    now: read.now,
+  });
+  const meta = entries.name;
+  return {
+    proof:
+      meta === undefined ||
+      isOwnPage(meta.sourceUrl, {
+        own: read.ownSites ?? [],
+        government: read.governmentSites ?? [],
+      })
+        ? null
+        : nameProofOf(meta),
+    invalid,
+  };
+}
+
+/** What decides how many of an office's seats have a holder nobody can name. */
+export type SeatsNotKnownInput = {
+  office: Pick<OfficeSummary, 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'>;
+  /** Another office may fill seats of the same body: a holder of this one may be on file there. */
+  sharesBody: boolean;
+  /** The vacancies a source states (`offices.vacant_seats_up_next`); null when none does. */
+  vacancies: number | null;
+  /** The different people listed as holding the office. */
+  holders: number;
+  /** The holders no longer listed: their term ended too long ago (D-1111). */
+  termLongOver: number;
+};
+
+/**
+ * How many seats have a holder nobody can name (D-1140): the seats less the holders listed and the
+ * vacancies a source states, never below 0. It is counted only where the office is the whole body
+ * and its size is known; elsewhere a seat with nobody on file proves nothing, and only the seats
+ * whose last holder's term ended too long ago count (D-1111). Whoever is elected and does not sit
+ * yet is no holder. 0 once the government has ended.
+ */
+export function seatsWithHolderNotKnown(input: SeatsNotKnownInput): number {
+  const { office } = input;
+  if (office.endedOn !== null) {
+    return 0;
+  }
+  // An office of one person is a body of its own, whatever stands beside it.
+  const wholeBody =
+    (office.bodySize ?? office.seats) === office.seats &&
+    (office.bodySize === 1 || !input.sharesBody);
+  if (office.placeholder || !office.seatsKnown || !wholeBody) {
+    return input.termLongOver;
+  }
+  return Math.max(0, office.seats - input.holders - (input.vacancies ?? 0));
+}
+
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */
 export function buildOfficeDetail(
   input: OfficeDetailInput,
@@ -462,6 +564,7 @@ export function buildOfficeDetail(
     bodyPageUrl,
     contactUrl: contactLink,
     contactPoints: input.contactPoints,
+    voterInfoUrl: votingPageOf(summary),
     partySelection: row.partySelection,
     eligibility:
       row.eligibility === null
@@ -470,7 +573,7 @@ export function buildOfficeDetail(
             kind: item.kind,
             value: item.value,
             quote: item.quote ?? null,
-            sourceUrl: item.source_url ?? null,
+            sourceUrl: sendableAddress(item.source_url ?? null),
             confidence: item.confidence,
           })),
     budget: { cents: row.budgetCents, year: row.budgetYear, meta: budgetMeta },
@@ -501,6 +604,7 @@ export function buildOfficeDetail(
         { partisan: summary.partisan, partisanMeta: fieldMeta.partisan ?? null },
         input.now,
       ),
+      leaving: input.leaving.get(holder.person.id) ?? null,
       recordPointer: input.recordPointers.get(holder.person.id) ?? null,
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(holder.person.id) ?? null,
@@ -508,6 +612,8 @@ export function buildOfficeDetail(
     })),
     holdersNotKnown: input.holdersNotKnown,
     incomingWinners: input.incomingWinners,
+    // Of an ended government its results stay, not a ballot still waiting for one (D-1111).
+    lastBallot: summary.endedOn === null ? input.lastBallot : null,
     // The last holders of an ended government control nothing (D-1111).
     boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({

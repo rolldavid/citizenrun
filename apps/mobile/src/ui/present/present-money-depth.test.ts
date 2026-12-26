@@ -39,6 +39,11 @@ const known = giftFigures({
   giftMedianCents: 10_000,
   giftThrough: '2026-06-30',
   itemisationThresholdCents: 20_000,
+  individualItemisedCents: 184_220_000,
+  scope: 'federal',
+  through: '2026-06-30',
+  cycle: 2026,
+  electionsInCycle: 2,
 });
 if (known === null) throw new Error('the figures are known');
 const GIFTS = { ...known, thresholdUrl: 'https://www.fec.gov/rule/', lines: giftLines(known) };
@@ -490,7 +495,10 @@ describe('outside spending in a race', () => {
   });
 
   it('a race nothing is known of is one line', () => {
-    expect(drawn(RACE_NOT_KNOWN)?.notKnown).toBe('Outside spending in this race is not known yet.');
+    const unknown = drawn(RACE_NOT_KNOWN);
+    expect(unknown?.notKnown).toBe('Outside spending in this race is not known yet.');
+    expect(unknown?.coverageLink).toMatchObject({ url: '/how-we-count#places', inApp: true });
+    expect(drawn(RACE_KNOWN)?.coverageLink).toBeNull();
   });
 
   it('says why its number is not the one of the list above, only where they differ', () => {

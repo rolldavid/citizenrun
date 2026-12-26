@@ -4,7 +4,7 @@ import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { FilingLogEntry } from '../types.ts';
 import { fixtureRun } from './__fixtures__/federal/zz-federal.fixtures.ts';
-import { federalCells, supersededByLog } from './federal.ts';
+import { FEDERAL_CELLS_READ_CONCURRENCY, federalCells, supersededByLog } from './federal.ts';
 import { writePartials } from './partials.ts';
 import type { PartialLine } from './partials.ts';
 
@@ -105,6 +105,65 @@ describe('federalCells', () => {
     const result = await federalCells(ctx, 2024, { files, filingsLog: [] });
     expect(result.committees.size).toBe(0);
     expect(result.methodCents).toEqual({ rule: 0, model: 0, none: 0 });
+  });
+
+  it('reads partials with bounded concurrency and produces identical deterministic sorted output', async () => {
+    expect(FEDERAL_CELLS_READ_CONCURRENCY).toBeGreaterThanOrEqual(32);
+    expect(FEDERAL_CELLS_READ_CONCURRENCY).toBeLessThanOrEqual(64);
+
+    const bucket = createMemoryBucket();
+    const ids = Array.from({ length: 12 }, (_, i) => `C99990${String(i).padStart(3, '0')}`);
+    for (const [index, id] of ids.entries()) {
+      await writePartials(bucket, 2026, id, [
+        ...lines(`efile:${String(3_000_000 + index)}`, 3_000_000 + index, [
+          ['naics-5411', (index + 1) * 1_000, 5, index % 2 === 0 ? 'rule' : 'model'],
+          [null, (index + 1) * 100, 2, null],
+        ]),
+      ]);
+    }
+
+    // Track concurrent getStream calls and reverse completion delays so later committees finish first.
+    let inFlight = 0;
+    let peakInFlight = 0;
+    const baseGetStream = bucket.getStream.bind(bucket);
+    const instrumentedBucket: typeof bucket = {
+      ...bucket,
+      async getStream(key) {
+        if (!key.includes('/2026/C')) return baseGetStream(key);
+        inFlight += 1;
+        peakInFlight = Math.max(peakInFlight, inFlight);
+        const match = /C99990(\d{3})/.exec(key);
+        const idx = match?.[1] ? Number(match[1]) : 0;
+        const delayMs = (ids.length - idx) * 2;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        try {
+          return await baseGetStream(key);
+        } finally {
+          inFlight -= 1;
+        }
+      },
+    };
+
+    const { ctx: seqCtx } = await fixtureRun(bucket, {});
+    const sequential = await federalCells(seqCtx, 2026, {
+      files,
+      filingsLog: [],
+      concurrency: 1,
+    });
+
+    const { ctx: parCtx } = await fixtureRun(instrumentedBucket, {});
+    const parallel = await federalCells(parCtx, 2026, {
+      files,
+      filingsLog: [],
+      concurrency: 4,
+    });
+
+    expect(peakInFlight).toBeGreaterThan(1);
+    expect(peakInFlight).toBeLessThanOrEqual(4);
+    expect([...parallel.committees.keys()]).toEqual(ids);
+    expect([...parallel.committees.entries()]).toEqual([...sequential.committees.entries()]);
+    expect(parallel.methodCents).toEqual(sequential.methodCents);
+    expect(parallel.counts).toEqual(sequential.counts);
   });
 });
 

@@ -5,17 +5,17 @@ import { lngLatToMercator } from '@citizenrun/shared';
 import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 
 import { boundsCentre, unionBounds } from './camera';
-import { pinLevelOf } from './expressions';
-import type { PinOfficeTypes } from './expressions';
-import { LEVEL_ORDER, isLabelLayer } from './layer-ids';
+import { pinLevelOf, pinSizeFor, pinTypeOf } from './expressions';
+import type { PinLevel, PinOfficeTypes } from './expressions';
+import { LEVEL_ORDER, fillLayersOf, fillLevelOf, isLabelLayer } from './layer-ids';
 import type { MapLevel } from './layers';
 import { NEIGHBOR_LIMIT } from './map-constants';
 import type { MapSelection } from './office-map.types';
 
-/** What a pin's selection is read with: the office types, the chosen level and the filters' count. */
+/** What a pin's selection is read with: the office types, what the pins say of the chosen level and the filters' count. */
 export type PinContext = {
   officeTypes: PinOfficeTypes;
-  level: MapLevel;
+  pins: PinLevel;
   /** The offices of a feature that pass the filters; null with no filter set. */
   matchOf: (properties: MapFeature['properties']) => number | null;
 };
@@ -71,7 +71,7 @@ export function placeSelectionFrom(feature: MapFeature, context: PinContext): Ma
   if (id === null || point === null || districtId === null || topType === null || count === null) {
     return null;
   }
-  const level = pinLevelOf(properties, context.officeTypes);
+  const { officeTypes, pins } = context;
   return {
     kind: 'place',
     districtId,
@@ -80,14 +80,20 @@ export function placeSelectionFrom(feature: MapFeature, context: PinContext): Ma
     officeCount: count,
     matchCount: context.matchOf(properties),
     officeSlug: count === 1 ? stringAt(properties, 'slug') : null,
-    topType,
-    level,
-    sizeBucket: level === context.level ? 'large' : 'medium',
+    glyphType: pinTypeOf(topType, officeTypes, pins),
+    level: pinLevelOf(properties, officeTypes, pins),
+    sizeBucket: pinSizeFor(properties, officeTypes, pins),
   };
 }
 
-/** A district selection from a fill feature; null when it lacks an id or district_id. */
-export function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelection | null {
+/** A district selection from a feature of a fill layer; null when it lacks an id or district_id. */
+export function fillSelectionFrom(feature: MapFeature): MapSelection | null {
+  const level = fillLevelOf(feature.layerId);
+  return level === null ? null : districtSelectionFrom(feature, level);
+}
+
+/** A district selection from a feature of a level; null when it lacks an id or district_id. */
+function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelection | null {
   const districtId = stringAt(feature.properties, 'district_id');
   if (feature.id === null || districtId === null) return null;
   return {
@@ -108,7 +114,22 @@ export function labelSelectionFrom(feature: MapFeature): MapSelection | null {
   return level === undefined ? null : districtSelectionFrom(feature, level);
 }
 
-/** MAP-selection, in its order: the nearest pin or bubble, then a name, then the chosen level's district, else clear. */
+/** The topmost feature of the fills a press reads: the chosen level's district, or with All the smallest place drawn. */
+export function fillUnder(
+  features: readonly MapFeature[],
+  level: MapLevel | null,
+): MapFeature | null {
+  for (const layerId of fillLayersOf(level)) {
+    // A district whose selection cannot be built is skipped as if absent.
+    const found = features.find(
+      (feature) => feature.layerId === layerId && fillSelectionFrom(feature) !== null,
+    );
+    if (found !== undefined) return found;
+  }
+  return null;
+}
+
+/** MAP-selection, in its order: the nearest pin or bubble, then a name, then the district of the fills, else clear. */
 export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
   let nearest: { feature: MapFeature; point: LngLat; distance: number } | null = null;
   for (const feature of hit.features) {
@@ -134,23 +155,22 @@ export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
     const place = placeSelectionFrom(feature, state);
     if (place !== null) return { kind: 'select', selection: place, feature };
   }
-  const fillLayer = `cr-${state.level}-fill`;
+  const fills = fillLayersOf(state.pins.chosen);
   for (const feature of hit.features) {
     if (!isLabelLayer(feature.layerId)) continue;
     const named = labelSelectionFrom(feature);
     if (named === null) continue;
     // The name of a district that is filled under it is that district: the camera and the ring take its shape.
     const shape = hit.features.find(
-      (under) => under.layerId === fillLayer && under.id !== null && under.id === feature.id,
+      (under) => fills.includes(under.layerId) && under.id !== null && under.id === feature.id,
     );
     return { kind: 'select', selection: named, feature: shape ?? feature };
   }
-  for (const feature of hit.features) {
-    if (feature.layerId !== fillLayer) continue;
-    const district = districtSelectionFrom(feature, state.level);
-    if (district !== null) return { kind: 'select', selection: district, feature };
-  }
-  return { kind: 'clear' };
+  const feature = fillUnder(hit.features, state.pins.chosen);
+  const district = feature === null ? null : fillSelectionFrom(feature);
+  return feature === null || district === null
+    ? { kind: 'clear' }
+    : { kind: 'select', selection: district, feature };
 }
 
 /** The feature's own point, else the centre of its bounds, else null. */

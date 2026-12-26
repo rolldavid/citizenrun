@@ -15,8 +15,9 @@ import { Text } from './text';
 /** One half of a track record: a figure under its label, and the lines that say what it is of. */
 export type TrackRecordHalf = {
   label: string;
-  /** Null reads "not known yet". */
+  /** Null reads "not known yet", or the words of `missing`. */
   figure: string | null;
+  missing?: string;
   lines: readonly string[];
 };
 
@@ -62,7 +63,7 @@ function Half({ half, room }: { half: TrackRecordHalf; room: number | null }): J
       <WordSpace />
       <View style={VALUE}>
         {half.figure === null ? (
-          <Tag variant="unknown" />
+          <Tag variant="unknown" {...(half.missing === undefined ? {} : { label: half.missing })} />
         ) : (
           <Text role="numeralHeading" tabular={true}>
             {half.figure}

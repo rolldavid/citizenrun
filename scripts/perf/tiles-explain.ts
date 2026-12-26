@@ -35,6 +35,8 @@ export type TileQuery = { sql: string; params: readonly unknown[] };
 export type TileInputs = {
   version: string;
   issues: readonly string[];
+  /** The moment an open seat is judged at. */
+  now: Date;
   legend: MapLegend;
   maskStates: readonly string[];
 };
@@ -140,7 +142,14 @@ export function targetStatement(
 ): ReturnType<typeof officeTileSql> {
   const { z, x, y } = target;
   if (target.layer === 'offices') {
-    return officeTileSql({ z, x, y, issues: inputs.issues, legend: inputs.legend });
+    return officeTileSql({
+      z,
+      x,
+      y,
+      issues: inputs.issues,
+      now: inputs.now,
+      legend: inputs.legend,
+    });
   }
   if (target.layer === 'mask') {
     const band = maskBandForZoom(z);
@@ -152,7 +161,16 @@ export function targetStatement(
   if (level === undefined || band === null) {
     throw new RangeError('A district layer has no band at this zoom.');
   }
-  return districtTileSql({ z, x, y, level, band, issues: inputs.issues, legend: inputs.legend });
+  return districtTileSql({
+    z,
+    x,
+    y,
+    level,
+    band,
+    issues: inputs.issues,
+    now: inputs.now,
+    legend: inputs.legend,
+  });
 }
 
 /** The target's statement as text with $1..$k and its parameters, as the pg driver receives it. */
@@ -197,6 +215,7 @@ export function printSqlInputs(record: TileRecord): TileInputs {
   return {
     version: record.tileVersion,
     issues: ISSUE_IDS,
+    now: new Date(),
     legend: MAP_LEGEND,
     maskStates: maskStatesFor(record.areas),
   };
@@ -233,6 +252,7 @@ async function explainOnDatabase(
     const inputs: TileInputs = {
       version: record.tileVersion,
       issues,
+      now: new Date(),
       legend: MAP_LEGEND,
       maskStates,
     };

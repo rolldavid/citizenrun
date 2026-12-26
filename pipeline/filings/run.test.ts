@@ -776,6 +776,71 @@ describe('runFilings', () => {
     });
   });
 
+  it('a short list under 100 rows with one bad row publishes as a partial snapshot (snapshot: none)', async () => {
+    expect(snapshotStatus({ rows: 5, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'partial',
+    });
+    expect(snapshotStatus({ rows: 98, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'partial',
+    });
+    expect(snapshotStatus({ rows: 99, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'full',
+    });
+    // Two bad rows in a short list still fail as parse_errors.
+    expect(snapshotStatus({ rows: 5, errors: 2, previousRows: null })).toEqual({
+      snapshot: 'none',
+      reason: 'parse_errors',
+    });
+    // Zero valid rows with one bad row still fails as parse_errors.
+    expect(snapshotStatus({ rows: 0, errors: 1, previousRows: null })).toEqual({
+      snapshot: 'none',
+      reason: 'parse_errors',
+    });
+
+    const bucket = await windowBucket();
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: 3, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-partial' }), {
+      ...RUN,
+      writerRevision: 3,
+      adapters: [adapter('zz-alpha', [body(['Fixture One', 'Fixture Two', 'ERROR'])])],
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.outcomes[0]).toMatchObject({
+      source: 'zz-alpha',
+      outcome: 'partial',
+      rows: 2,
+      errors: 1,
+      changed: true,
+    });
+    expect(result.changedSources).toEqual(['zz-alpha']);
+    const snapshot = await bucket.getJson(
+      sourceFileKey('ZZ', 'zz-alpha', 'snapshot'),
+      SourceSnapshotSchema,
+    );
+    expect(snapshot?.snapshot).toBe('none');
+    expect(snapshot?.rows).toBe(2);
+    expect(snapshot?.parse_errors).toBe(1);
+    expect(result.publication.status).toBe('published');
+    if (result.publication.status === 'published') {
+      const manifest = await bucket.getJson(
+        bucketKeys.bundleFile(result.publication.version, 'manifest.json'),
+        BundleManifestSchema,
+      );
+      expect(manifest?.filing_sources).toEqual([
+        expect.objectContaining({
+          source: 'zz-alpha',
+          state: 'ZZ',
+          snapshot: 'none',
+          rows: 2,
+        }),
+      ]);
+    }
+  });
+
   it('a format error is none and keeps the last good output', async () => {
     const bucket = await windowBucket();
     await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-one' }), {

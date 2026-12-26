@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { trackRecordOf } from '@/lib/view-models/listed-money';
+import { knownTrackRecordOf, trackRecordOf } from '@/lib/view-models/listed-money';
 import type { MaybeTrackRecord } from '@/lib/view-models/listed-money';
 import { Skeleton } from '@/ui/components/skeleton';
 import type { PresentCtx } from '@/ui/present/present-funding';
@@ -16,22 +16,25 @@ const WAITING: ViewStyle = { minHeight: size.target };
 
 /**
  * A person's track record: votes and money, the same for everyone a page lists (INV-76). Nothing is
- * drawn while both are switched off, or for an answer from a server that sends neither.
+ * drawn while both are switched off, or for an answer from a server that sends neither. With
+ * `knownOnly` a half that is not known is left out too, for a list that says so once for them all.
  */
 export function TrackRecordBlock({
   row,
   name,
   ctx,
   form,
+  knownOnly = false,
   testID,
 }: {
   row: MaybeTrackRecord;
   name: string;
   ctx: PresentCtx;
   form: 'card' | 'row';
+  knownOnly?: boolean;
   testID: string;
 }): JSX.Element | null {
-  const halves = trackRecordOf(row);
+  const halves = knownOnly ? knownTrackRecordOf(row) : trackRecordOf(row);
   const parts = useTrackRecordParts(halves !== null);
   if (halves === null) {
     return null;

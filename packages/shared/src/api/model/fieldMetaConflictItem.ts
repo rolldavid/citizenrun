@@ -12,4 +12,5 @@ export type FieldMetaConflictItem = {
    */
   sourceUrl: string | null;
   checkedAt: string;
+  sourceWithheld?: true;
 };

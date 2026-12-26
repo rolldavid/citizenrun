@@ -1,4 +1,5 @@
 import {
+  isCountLine,
   looksPersonal,
   NAME_PARTICLES,
   nameKey,
@@ -21,23 +22,10 @@ export type PersonNames = {
   aliases: readonly string[];
 };
 
-/** Lines of a count, by a word no person's name holds. */
-const COUNT_LINE =
-  /\b(?:write ?ins?|scatter(?:ing|ed)?|(?:under|over) ?votes?|votes?|ballots?|totals?|candidates?|unopposed|vacan(?:t|cy)|none of|no one)\b/u;
-/** The same where the whole name is the word: Blank, No and Other are surnames too. */
-const COUNT_WORD =
-  /^(?:yes|no|for|against|blanks?|(?:all )?others?|misc(?:ellaneous)?|none|n ?a|voids?|spoiled|not assigned|nobody|unknown|tbd)$/u;
-
 /** Whether a winner's name is no person's (a write-in line, a yes, a count) or holds private data. */
 export function namesNoPerson(name: string): boolean {
   const key = nameKey(name.replace(/[/_.]/gu, ' '), null);
-  return (
-    key === null ||
-    /\d/u.test(key) ||
-    COUNT_LINE.test(key) ||
-    COUNT_WORD.test(key) ||
-    looksPersonal(name)
-  );
+  return key === null || /\d/u.test(key) || isCountLine(key) || looksPersonal(name);
 }
 
 /** Two running mates on one line of a result: "Jane Roe / John Doe". */

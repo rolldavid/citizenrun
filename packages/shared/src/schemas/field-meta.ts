@@ -1,7 +1,9 @@
 import { FieldMetaRowSchema } from '../bundle/common.ts';
+import { checkCadenceOf } from '../freshness/cadence.ts';
 import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily, FreshnessTable } from '../freshness/targets.ts';
-import type { FieldMeta } from './common.ts';
+import type { FieldMeta, NameProof } from './common.ts';
+import { sendableAddress } from './source-address.ts';
 
 // The one mapper from a stored field_meta entry to the wire FieldMeta (D-439): no other code
 // reads the jsonb keys. `asOf` and `stale` are computed at read time and never stored (D-945).
@@ -48,34 +50,74 @@ export function freshnessOf(
   };
 }
 
-/** FieldMeta from one stored field_meta entry; null when it does not parse as FieldMetaRow. */
+/** The address of a stored source as an entry sends it, with the mark of one that is kept back. */
+export function addressOf(stored: string | null): Pick<FieldMeta, 'sourceUrl' | 'sourceWithheld'> {
+  const sourceUrl = sendableAddress(stored);
+  return sourceUrl === null && stored !== null
+    ? { sourceUrl, sourceWithheld: true }
+    : { sourceUrl };
+}
+
+/**
+ * FieldMeta from one stored field_meta entry; null when it does not parse as FieldMetaRow. An address
+ * that holds personal data is not sent, which the entry says: the value is as sure as it was.
+ */
 export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | null {
   const parsed = FieldMetaRowSchema.safeParse(row);
   if (!parsed.success) {
     return null;
   }
   const stored = parsed.data;
+  const freshness = freshnessOf(stored.checked_at, opts);
+  // With two sources in the proof the word would read as said of both. A low confidence may be of a
+  // quote no check has found, which is stored with the time the data was built.
+  const cadence =
+    freshness.stale ||
+    stored.confidence === 'low' ||
+    stored.second_source_url !== undefined ||
+    stored.conflict !== undefined
+      ? null
+      : checkCadenceOf(stored.source_url, stored.checked_at, opts.now);
   // population_source and population_year are not sent (D-439); a conflict's quote is not sent (D-944).
   return {
-    sourceUrl: stored.source_url,
+    ...addressOf(stored.source_url),
     quote: stored.quote,
     confidence: stored.confidence,
     checkedAt: stored.checked_at,
     ruleCitation: stored.rule_citation ?? null, // an absent optional key is a citation not stated
-    ...freshnessOf(stored.checked_at, opts),
-    secondSourceUrl: stored.second_source_url ?? null,
+    ...freshness,
+    secondSourceUrl: sendableAddress(stored.second_source_url ?? null),
     conflict:
       stored.conflict === undefined || stored.conflict.length === 0
         ? null
         : stored.conflict.map((item) => ({
             value: item.value,
-            sourceUrl: item.source_url,
+            ...addressOf(item.source_url),
             checkedAt: item.checked_at,
           })),
     // The rule and the number of its inputs; the key is absent when the stored row has no mark (D-942 O-A).
     ...(stored.derived === undefined
       ? {}
       : { derived: { rule: stored.derived.rule, inputCount: stored.derived.inputs.length } }),
+    ...(cadence === null ? {} : { cadence }),
+  };
+}
+
+/**
+ * The proof of a holder's name from the entry of the person (D-1140): the page, the day, the
+ * confidence, the rule that worked it out and whether another source differs, each named here, so
+ * the quotes and whoever the other source names stay behind.
+ */
+export function nameProofOf(meta: FieldMeta): NameProof {
+  return {
+    sourceUrl: meta.sourceUrl,
+    confidence: meta.confidence,
+    checkedAt: meta.checkedAt,
+    stale: meta.stale,
+    derivedRule: meta.derived?.rule ?? null,
+    sourceWithheld: meta.sourceWithheld === true,
+    disputed: meta.conflict !== null,
+    cadence: meta.cadence ?? null,
   };
 }
 

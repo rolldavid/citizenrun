@@ -91,23 +91,19 @@ describe('presentWinPath', () => {
     expect(props.title).toBe('What it takes to win');
     expect(props.testID).toBe('office.win-path');
     expect(props.onOpenLink).toBe(onOpenLink);
+    // The result and the deadline are the first words of a row right under it, so they stand there.
     expect(props.headline.map((sentence) => sentence.text)).toEqual([
-      'Won by 1,903 votes (5.5 points) in 2024.',
       RAISED,
       'On Property taxes, Carol Wynn has 7 recorded votes, most recently yes on Res. 2026-31.',
-      'File by 5:00 pm Eastern on November 27, 2026.',
     ]);
-    const [result, money, record, ballot] = props.headline;
-    // The result and the money carry the page they were read on and the day it was checked.
-    expect(result?.proof).toMatchObject({
-      label: 'Last time',
-      value: 'Won by 1,903 votes (5.5 points) in 2024.',
+    const [money, record] = props.headline;
+    // The money carries the page it was read on and the day it was checked.
+    expect(money?.proof).toMatchObject({
+      label: 'Money',
       sources: [
         {
-          publisher: 'example.test',
-          url: 'https://example.test/fixture-results-2024',
+          url: 'https://example.test/fixture-state-finance/carol-wynn',
           quote: null,
-          checked: 'Checked Nov 9, 2026',
           value: null,
         },
       ],
@@ -115,14 +111,15 @@ describe('presentWinPath', () => {
       onReport,
       onClose,
     });
-    expect(money?.proof?.label).toBe('Money');
-    expect(money?.proof?.sources[0]?.url).toBe(
-      'https://example.test/fixture-state-finance/carol-wynn',
-    );
     // The record sentence names a vote with its own link and no day it was checked: no sheet.
     expect(record?.proof).toBeNull();
-    // The deadline has the office's full proof: its quote and its confidence.
-    expect(ballot?.proof).toMatchObject({
+    // Each keeps its proof in its row. The deadline has the office's full one: its quote and its confidence.
+    expect(partOf(props, 'last_result').proof?.sources[0]).toMatchObject({
+      publisher: 'example.test',
+      url: 'https://example.test/fixture-results-2024',
+      checked: 'Checked Nov 9, 2026',
+    });
+    expect(partOf(props, 'ballot').proof).toMatchObject({
       label: 'To get on the ballot',
       value: 'File by 5:00 pm Eastern on November 27, 2026.',
       confidence: 'High confidence',
@@ -138,11 +135,17 @@ describe('presentWinPath', () => {
 
   it('the headline leaves out a part that is switched off', () => {
     const props = present(fixtureWinPathSwitchedOff);
-    expect(props.headline.map((sentence) => sentence.text)).toEqual([
-      'Won by 1,903 votes (5.5 points) in 2024.',
-      'File by 5:00 pm Eastern on November 27, 2026.',
-    ]);
+    // What is left stands in the rows alone.
+    expect(props.headline).toEqual([]);
     expect(props.parts.map((part) => part.key)).toEqual(['last_result', 'votes_to_win', 'ballot']);
+  });
+
+  it('no sentence stands twice at first sight', () => {
+    for (const path of [fixtureWinPathAllKnown, fixtureWinPathSwitchedOff]) {
+      const { headline, parts } = present(path);
+      const said = [...headline.map(({ text }) => text), ...parts.map(({ summary }) => summary)];
+      expect(new Set(said).size).toBe(said.length);
+    }
   });
 
   it('a known part', () => {
@@ -280,8 +283,10 @@ describe('presentWinPath', () => {
       present(fixtureWinPathAllKnown, {}, { ...DEADLINE_PROOF, stale: true }),
       'ballot',
     );
-    expect(stale.mark).toEqual({ kind: 'stale', text: 'Checked Nov 9.' });
-    expect(stale.proof?.stale).toContain('Nov 9, 2026');
+    expect(stale.mark).toEqual({ kind: 'stale', text: 'Last confirmed Nov 9.' });
+    expect(stale.proof?.sources[0]?.checked).toBe(
+      'Last confirmed Nov 9, 2026, not confirmed since',
+    );
     // A second source disagrees on the deadline: each is named in the sheet.
     const disputed = partOf(
       present(

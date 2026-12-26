@@ -377,7 +377,7 @@ describe('trackRecordFunding', () => {
     expect((await read())?.period?.cycle).toBe(2026);
   });
 
-  it('a campaign link held or withdrawn leaves the person not known, and nobody else', async () => {
+  it('a campaign link held says nothing of the person, one withdrawn leaves them not known', async () => {
     await turnFundingOn(testApp);
     const { gottheimer, massie } = w.people;
     const read = async () =>
@@ -391,7 +391,8 @@ describe('trackRecordFunding', () => {
       personId: gottheimer.person.id,
     } as const;
     const hold = await insertRecordHold(db, target);
-    expect(await read()).toEqual({ status: 'not_known', period: null });
+    // The figures are on file and kept back, so "not known" would be untrue.
+    expect(await read()).toEqual({ status: 'off', period: null });
     await db.execute(
       sql`update record_holds set status = 'released', released_at = now(), release_reason = 'rejected'
           where id = ${hold.id}::uuid`,

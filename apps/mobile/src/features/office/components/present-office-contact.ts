@@ -246,7 +246,12 @@ export function presentContact(
       rows.push({ kind, row: { ...row, id: `${kind.replaceAll('_', '-')}-${String(place)}` } });
     };
     for (const entry of entries) {
-      const title = titleOf(kind, t(`desks:name.${entry.desk}`), t);
+      const desk = t(`desks:name.${entry.desk}`);
+      const title = titleOf(
+        kind,
+        entry.alsoElections ? t('desks:withElections', { desk }) : desk,
+        t,
+      );
       add({
         key: entry.key,
         title,

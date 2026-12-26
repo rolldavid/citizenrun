@@ -368,7 +368,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(50);
+    expect(Object.keys(FIXTURES)).toHaveLength(61);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -575,6 +575,27 @@ describe('ExploreScreenView', () => {
     expect(onClearFilters).toHaveBeenCalledTimes(2);
   });
 
+  it('says that no likely open seat was found where the open ones are asked for', () => {
+    const none = fixtures.exploreNoResults;
+    const openAt = (level: 'local' | null) => {
+      const { filters } = readyOf(none).data;
+      draw(withData(none, { filters: { ...filters, openSeat: true, level } }), COMPACT);
+      gridAt(COMPACT[0]);
+      expect(screen.getByRole('heading', { name: 'No likely open seat found here.' })).toBeTruthy();
+    };
+    openAt(null);
+    expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear)).toBeTruthy();
+    // A level on the map still offers every level.
+    openAt('local');
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyAllLevels)).toBeTruthy();
+    // Among the votes to come, none found says nothing of the seats known to be open.
+    const { filters } = readyOf(none).data;
+    draw(withData(none, { filters: { ...filters, openSeat: true, voteWithin: 30 } }), COMPACT);
+    gridAt(COMPACT[0]);
+    expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
+  });
+
   it("says the offices are the whole country's and offers to set a location", () => {
     draw(fixtures.exploreLocationOff);
     gridAt(COMPACT[0]);
@@ -639,7 +660,7 @@ describe('ExploreScreenView', () => {
     expect(mapFake.mountCount()).toBe(mounts + 1);
     expect(screen.getByTestId('explore.mode-map').getAttribute('aria-checked')).toBe('true');
     // The level the view-model holds is the one the map's switch shows.
-    expect(screen.getByTestId('explore.level-county').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.level-all').getAttribute('aria-checked')).toBe('true');
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.mapSheet)).toBeNull();
   });
@@ -1260,16 +1281,135 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('a press on the chosen level lets it go', () => {
-    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
-    draw(withData(fixtures.exploreFiltersSet, { onApplyFilters }), EXPANDED);
-    const county = screen.getByTestId('explore.filter-level-county');
-    expect(county.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(county);
-    expect(onApplyFilters).toHaveBeenLastCalledWith({
+  it('Filters asks for likely open seats, and says that others may be open too', () => {
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
+    const any = screen.getByTestId('explore.filter-open-seat-any');
+    expect(any.getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Likely open' })).toBeTruthy();
+    expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.filter-open-seat-known'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      openSeat: true,
+    });
+    expect(screen.getByText(/Other seats may be open too/)).toBeTruthy();
+    // The arrows move through the choice and make it.
+    fireEvent.keyDown(screen.getByTestId('explore.filter-open-seat-known'), { key: 'ArrowLeft' });
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith(DEFAULT_EXPLORE_FILTERS);
+  });
+
+  it('Filters asks for the next vote within some days, and says whom it leaves out', () => {
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
+    const choices = within(screen.getByTestId(EXPLORE_TEST_IDS.filterVote)).getAllByRole('radio');
+    expect(choices.map(nameOf)).toEqual(['Any time', '30 days', '90 days', '180 days']);
+    expect(choices[0]?.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByText(/no known vote day/)).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.filter-vote-180'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      voteWithin: 180,
+    });
+    expect(screen.getByText('Offices with no known vote day are left out.')).toBeTruthy();
+    fireEvent.keyDown(screen.getByTestId('explore.filter-vote-180'), { key: 'ArrowLeft' });
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      voteWithin: 90,
+    });
+  });
+
+  it('Filters offers the level where no map is in view, All among it', () => {
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersSet, { onPendingFiltersChange }), COMPACT);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.level)).toBeNull();
+    expect(screen.getByTestId('explore.filter-level-county').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.filterLevelNote)).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.filter-level-all'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       minPayCents: 4000000,
     });
+    draw(fixtures.exploreFiltersOpen, COMPACT);
+    expect(screen.getByTestId('explore.filter-level-all').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
+  it('Filters has no second control of the level where the buttons are in view', () => {
+    const onSelectLevel = vi.fn<ExploreReadyData['onSelectLevel']>();
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      draw(fixtures.exploreFiltersSet, viewport);
+      expect(screen.getByTestId('explore.level-county').getAttribute('aria-checked')).toBe('true');
+      expect(screen.queryByTestId('explore.filter-level-county')).toBeNull();
+      // It still says the level in force, which its count holds.
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.filterLevelNote).textContent).toBe(
+        'Level: County. The buttons on the map change it.',
+      );
+      draw(fixtures.exploreFiltersOpen, viewport);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.filterLevelNote)).toBeNull();
+      expect(screen.queryByTestId('explore.filter-level-all')).toBeNull();
+      // With no map to hold the buttons, Filters has the control again.
+      const { data } = readyOf(fixtures.exploreFiltersOpen);
+      draw(
+        withData(fixtures.exploreFiltersOpen, {
+          map: { ...data.map, status: 'unsupported' },
+          onSelectLevel,
+        }),
+        viewport,
+      );
+      expect(screen.getByTestId('explore.filter-level-all')).toBeTruthy();
+    }
+    expect(onSelectLevel).not.toHaveBeenCalled();
+  });
+
+  it('a map that loads or failed holds the one control of the level, and no map gives it to Filters', () => {
+    const controls = (): boolean[] => [
+      screen.queryByTestId('explore.level-all') !== null,
+      screen.queryByTestId('explore.filter-level-all') !== null,
+    ];
+    for (const status of ['loading', 'error'] as const) {
+      draw(withMap(fixtures.exploreFiltersOpen, { status }), EXPANDED);
+      expect(controls(), status).toEqual([true, false]);
+      draw(withMap(fixtures.exploreFiltersOpen, { status, props: null }), EXPANDED);
+      expect(controls(), `${status}, with nothing to draw`).toEqual([false, true]);
+    }
+    // The map's code did not arrive: nothing draws its buttons.
+    vi.spyOn(mapLoader, 'useExploreMapLoad').mockReturnValue({
+      parts: null,
+      failed: true,
+      retry: () => undefined,
+    });
+    vi.spyOn(mapLoader, 'useExploreMapParts').mockReturnValue(null);
+    draw(fixtures.exploreFiltersOpen, EXPANDED);
+    expect(controls()).toEqual([false, true]);
+  });
+
+  it('a level with no office says so and offers every level, in the list and in a place', () => {
+    const onSelectLevel = vi.fn<ExploreReadyData['onSelectLevel']>();
+    draw(withData(fixtures.exploreLevelEmpty, { onSelectLevel }), COMPACT);
+    gridAt(COMPACT[0]);
+    expect(
+      screen.getByRole('heading', { name: 'No special district offices match.' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.emptyAllLevels));
+    expect(onSelectLevel).toHaveBeenCalledExactlyOnceWith(null);
+
+    const onShowAllLevels = vi.fn<() => void>();
+    const ready = readyOf(fixtures.exploreLevelSheetEmpty);
+    const { sheet } = ready.data.map;
+    if (sheet === null) throw new Error('the fixture has no sheet');
+    for (const viewport of [COMPACT, EXPANDED]) {
+      onShowAllLevels.mockClear();
+      draw(withMap(ready, { sheet: { ...sheet, onShowAllLevels } }), viewport);
+      if (viewport === COMPACT) layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
+      const place = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+      expect(place.textContent).toContain('We have no special district offices here yet.');
+      fireEvent.click(within(place).getByRole('button', { name: 'Show all levels' }));
+      expect(onShowAllLevels).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('shows the kinds chosen, one at least, and offices alone under a filter on offices', () => {
@@ -1433,7 +1573,7 @@ describe('ExploreScreenView', () => {
       const panel = screen.getByTestId(EXPLORE_TEST_IDS.mapSidePanel);
       const place = within(panel).getByTestId(EXPLORE_TEST_IDS.mapSheet);
       expect(place.textContent).toContain('Fixture County');
-      expect(place.textContent).toContain('19 offices a resident can vote for or run for');
+      expect(place.textContent).toContain('19 offices cover some or all of this place');
       expect(place.textContent).toContain('Confirm with your election office.');
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
@@ -1508,20 +1648,23 @@ describe('ExploreScreenView', () => {
         const menu = open();
         expect(button.getAttribute('aria-expanded')).toBe('true');
         const orders = within(menu).getAllByRole('radio');
-        expect(orders.map((order) => order.textContent)).toEqual([
+        expect(orders.map(nameOf)).toEqual([
           'Opportunity',
+          'Best overall. Opportunity, with pay counted in',
           'Easiest to win',
           'Most impact on my issues',
-          'Most pay',
+          'Most pay a year',
+          'Most pay over the term. Pay a year times the years in a term',
+          'Most pay per hour. An estimate, from the hours a week',
           'Filing closes soonest',
         ]);
         expect(orders.map((order) => order.getAttribute('aria-checked'))).toEqual([
           'true',
-          'false',
-          'false',
-          'false',
-          'false',
+          ...Array.from({ length: 7 }, () => 'false'),
         ]);
+        for (const heading of ['Best match', 'Pay', 'Dates']) {
+          expect(within(menu).getByText(heading)).toBeTruthy();
+        }
         // One stop for Tab: the arrows move inside.
         expect(orders.filter((order) => order.tabIndex === 0)).toHaveLength(1);
         fireEvent.click(screen.getByTestId('explore.sort-pay'));
@@ -1538,14 +1681,34 @@ describe('ExploreScreenView', () => {
       first?.focus();
       fireEvent.keyDown(first ?? menu, { key: 'ArrowDown' });
       expect(document.activeElement).toBe(second);
+      // From one group on into the next, and around from the first to the last.
+      const orders = within(menu).getAllByRole('radio');
+      for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown']) {
+        fireEvent.keyDown(document.activeElement ?? menu, { key });
+      }
+      expect(document.activeElement).toBe(orders[4]);
       expect(onSelectSort).not.toHaveBeenCalled();
+    });
+
+    it('opens on the order in force, and the arrows go on from there', async () => {
+      draw(fixtures.exploreSortPayHourly, EXPANDED);
+      const menu = open();
+      const [first] = within(menu).getAllByRole('radio');
+      // A window gives its first focus to its first view that takes one.
+      first?.focus();
+      const chosen = screen.getByTestId('explore.sort-pay_hourly');
+      await waitFor(() => {
+        expect(document.activeElement).toBe(chosen);
+      });
+      fireEvent.keyDown(chosen, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(screen.getByTestId('explore.sort-pay_term'));
     });
 
     it('a sorted grid names its order and counts no filter', () => {
       for (const [vm, words] of [
         [fixtures.exploreSortEasiest, 'Sort: Easiest to win'],
         [fixtures.exploreSortImpact, 'Sort: Most impact on my issues'],
-        [fixtures.exploreSortPay, 'Sort: Most pay'],
+        [fixtures.exploreSortPay, 'Sort: Most pay a year'],
         // With no issues of their own it is the impact of an issue alone.
         [fixtures.exploreSortImpactNoIssues, 'Sort: Most impact'],
       ] as const) {
@@ -1555,11 +1718,38 @@ describe('ExploreScreenView', () => {
       }
     });
 
+    it('says the order in a word on a phone and a tablet, once it is not the usual one', () => {
+      const wordOf = (vm: ExploreViewModel, viewport: readonly [number, number]): string | null => {
+        draw(vm, viewport);
+        return screen.getByTestId(EXPLORE_TEST_IDS.sortOpen).textContent;
+      };
+      for (const viewport of [COMPACT, MEDIUM]) {
+        expect(wordOf(fixtures.exploreGrid, viewport)).toBe('');
+        for (const [sort, word, name] of [
+          ['overall', 'Overall', 'Sort: Best overall'],
+          ['impact', 'Impact', 'Sort: Most impact on my issues'],
+          ['ease', 'Easiest', 'Sort: Easiest to win'],
+          ['pay', 'Pay', 'Sort: Most pay a year'],
+          ['pay_term', 'Term', 'Sort: Most pay over the term'],
+          ['pay_hourly', 'Per hour', 'Sort: Most pay per hour'],
+          ['deadline', 'Filing', 'Sort: Filing closes soonest'],
+        ] as const) {
+          const { filters } = readyOf(fixtures.exploreGrid).data;
+          const vm = withData(fixtures.exploreGrid, { filters: { ...filters, sort } });
+          expect(wordOf(vm, viewport)).toBe(word);
+          expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen))).toBe(name);
+        }
+      }
+      // The words of a wider button say the whole name.
+      expect(wordOf(fixtures.exploreSortEasiest, EXPANDED)).toBe('Sort: Easiest to win');
+    });
+
     it('a visitor is offered no order by issues they do not have', () => {
       draw(fixtures.exploreVisitor);
       const menu = open();
-      expect(within(menu).getAllByRole('radio')).toHaveLength(4);
+      expect(within(menu).getAllByRole('radio')).toHaveLength(6);
       expect(screen.queryByTestId('explore.sort-impact')).toBeNull();
+      expect(screen.queryByTestId('explore.sort-overall')).toBeNull();
     });
   });
 

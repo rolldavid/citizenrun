@@ -30,6 +30,7 @@ import type {
   PostMetaInput,
   UserMetaInput,
 } from './page-meta.ts';
+import { personStanding } from './person-standing.ts';
 
 const ORIGIN = 'https://example.org';
 const t = createI18n({ lng: 'en', appName: 'Fixture App' }).getFixedT('en') as unknown as TFunction;
@@ -360,21 +361,29 @@ describe('the public page heads', () => {
     state: 'ZZ',
   };
 
-  function person(
-    status: CandidacyStatus | null,
-    seats: PersonMetaInput['seats'] = [],
-  ): PersonMetaInput {
+  const NOW = new Date('2026-06-01T12:00:00.000Z');
+
+  type Known = PersonMetaInput & Parameters<typeof personStanding<MetaOfficeRef, Race>>[0];
+  type Race = { status: CandidacyStatus; electionDate: string; office: MetaOfficeRef };
+
+  function person(status: CandidacyStatus | null, seats: Known['seats'] = []): Known {
     return {
       id: PERSON_ID,
       slug: 'fixture-person',
       name: 'Fixture Person',
       retiredAt: null,
-      candidacies: status === null ? [] : [{ status, office: RACE_OFFICE }],
+      candidacies:
+        status === null ? [] : [{ status, electionDate: '2026-11-03', office: RACE_OFFICE }],
       seats,
     };
   }
 
-  const PERSON_CASES: ReadonlyArray<readonly [PersonMetaInput, string]> = [
+  /** The head of the person's page, as the server builds it. */
+  function headOf(input: Known, lines: readonly (string | null)[] = [], now = NOW) {
+    return personPageMeta(input, ctx(), { standing: personStanding(input, now), lines });
+  }
+
+  const PERSON_CASES: ReadonlyArray<readonly [Known, string]> = [
     [
       person('committee_registered'),
       'Fixture Person registered a campaign committee for Mayor, Fixture City, ZZ.',
@@ -408,14 +417,12 @@ describe('the public page heads', () => {
     const seat = { current: true, termEndedOn: null, office: HOLDER_OFFICE };
     const older = structuredClone(seat);
     Reflect.deleteProperty(older, 'termEndedOn');
-    expect(personPageMeta(person(null, [older]), ctx())).toEqual(
-      personPageMeta(person(null, [seat]), ctx()),
-    );
+    expect(headOf(person(null, [older]))).toEqual(headOf(person(null, [seat])));
   });
 
   it('person descriptions follow the newest candidacy', () => {
     for (const [input, expected] of PERSON_CASES) {
-      const meta = personPageMeta(input, ctx());
+      const meta = headOf(input);
       expect(meta.description).toBe(expected);
       expect(meta.title).toBe('Fixture Person | Fixture App');
       expect(meta.canonicalUrl).toBe('https://app.example.test/c/fixture-person');
@@ -424,37 +431,73 @@ describe('the public page heads', () => {
       expect(meta.robots).toBe('index');
     }
     // Only the newest candidacy counts.
-    const older = { status: 'won' as const, office: HOLDER_OFFICE };
-    const newest = { status: 'withdrawn' as const, office: RACE_OFFICE };
-    expect(
-      personPageMeta({ ...person(null), candidacies: [newest, older] }, ctx()).description,
-    ).toBe('Fixture Person, from public records.');
-    const retired = personPageMeta(
-      { ...person('filed'), retiredAt: '2026-01-01T00:00:00.000Z' },
-      ctx(),
+    const older = { status: 'won' as const, electionDate: '2022-11-08', office: HOLDER_OFFICE };
+    const newest = {
+      status: 'withdrawn' as const,
+      electionDate: '2026-11-03',
+      office: RACE_OFFICE,
+    };
+    expect(headOf({ ...person(null), candidacies: [newest, older] }).description).toBe(
+      'Fixture Person, from public records.',
     );
+    const retired = headOf({ ...person('filed'), retiredAt: '2026-01-01T00:00:00.000Z' });
     expect(retired.robots).toBe('noindex');
+  });
+
+  it('a race whose election was held gives way to the seat held', () => {
+    const later = new Date('2026-12-01T12:00:00.000Z');
+    const holder = person('filed', [{ current: true, termEndedOn: null, office: HOLDER_OFFICE }]);
+    expect(headOf(holder).description).toBe('Fixture Person filed for Mayor, Fixture City, ZZ.');
+    expect(headOf(holder, [], later).description).toBe(
+      'Fixture Person holds the office of County Treasurer, Fixture County, ZZ.',
+    );
+    expect(headOf(person('filed'), [], later).description).toBe(
+      'Fixture Person filed for Mayor, Fixture City, ZZ.',
+    );
+  });
+
+  it('nobody is said to hold an office past the last day of their term', () => {
+    const later = new Date('2026-12-01T12:00:00.000Z');
+    const seat = {
+      current: true,
+      since: '2023-01-02',
+      termEnd: '2026-10-31',
+      termEndedOn: null,
+      office: HOLDER_OFFICE,
+    };
+    expect(headOf(person(null, [seat]), [], later).description).toBe(
+      'Fixture Person, County Treasurer, Fixture County, ZZ. Term ran to Oct 31, 2026.',
+    );
+    const termEnd = {
+      sourceUrl: null,
+      quote: null,
+      confidence: 'low' as const,
+      checkedAt: '2026-10-01T00:00:00.000Z',
+      ruleCitation: null,
+      asOf: '2026-10-01',
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
+    };
+    const unstated = { ...seat, fieldMeta: { termEnd } };
+    expect(headOf(person(null, [unstated]), [], later).description).toBe(
+      'Fixture Person is the last known holder of the office of County Treasurer, Fixture County, ZZ.',
+    );
   });
 
   it("a person's money and record lines follow the sentence, each whole or not at all", () => {
     const said = 'Fixture Person won the election for Mayor, Fixture City, ZZ.';
     const money = 'Raised $4,000,000 in 2025-26.';
     const record = '45 recorded votes, listed by topic.';
-    expect(personPageMeta(person('won'), ctx(), [money, record]).description).toBe(
-      `${said} ${money} ${record}`,
-    );
-    expect(personPageMeta(person('won'), ctx(), [null, record]).description).toBe(
-      `${said} ${record}`,
-    );
+    expect(headOf(person('won'), [money, record]).description).toBe(`${said} ${money} ${record}`);
+    expect(headOf(person('won'), [null, record]).description).toBe(`${said} ${record}`);
     const long = sentence(180, 'money');
-    expect(personPageMeta(person('won'), ctx(), [long, record]).description).toBe(
-      `${said} ${record}`,
-    );
+    expect(headOf(person('won'), [long, record]).description).toBe(`${said} ${record}`);
   });
 
   it('no person description uses advocacy words', () => {
     for (const [input] of PERSON_CASES) {
-      const description = personPageMeta(input, ctx()).description.toLowerCase();
+      const description = headOf(input).description.toLowerCase();
       for (const words of ['vote for', 'elect ', 'defeat', 'vote against']) {
         expect(description).not.toContain(words);
       }

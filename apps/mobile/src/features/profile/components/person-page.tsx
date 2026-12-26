@@ -1,10 +1,13 @@
+import { sentOrNull } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { PostGrid } from '@/features/profile/components/post-grid';
+import { PostGridLoading } from '@/features/profile/components/post-grid-loading';
 import {
   presentPersonFacts,
   presentPersonHeader,
@@ -17,7 +20,7 @@ import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-m
 import type { PostCell } from '@/features/profile/view-models/user-profile.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
-import { useNow } from '@/lib/now';
+import { nextDayIn, useNow } from '@/lib/now';
 import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { CandidateHeader } from '@/ui/components/candidate-header';
@@ -43,11 +46,12 @@ import { PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
+import { PersonOffice } from './person-office';
 import { PersonPhoto } from './person-photo';
-import { PersonTabs, personTabsOf } from './person-tabs';
-import type { PersonTab } from './person-tabs';
+import { PersonTabs } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import type { PresentCtx } from './present-person';
+import { usePersonTab } from './use-person-tab';
 import { usePersonLocale, usePersonT } from './use-person-t';
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
@@ -62,6 +66,7 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // The tag's holder stands where the tag itself would.
 const TAG: ViewStyle = { alignSelf: 'center' };
 const TRACK: ViewStyle = { marginTop: space.x4 };
+const OFFICE: ViewStyle = { paddingBottom: space.x4 };
 const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
 /** A handle as it is written. */
@@ -70,6 +75,11 @@ const AT = '@';
 /** Stands where a handler is asked for and its control is not drawn. */
 function nothing(): void {
   // No control calls it.
+}
+
+/** Whether a section is drawn from what the page already holds, and so asks for nothing. */
+function comesWithPage(section: object | null | undefined): boolean {
+  return section != null && 'model' in section;
 }
 
 /** The posts until their first page answers: a grid that waits, and asks for nothing. */
@@ -82,6 +92,15 @@ const POSTS_WAITING: Paged<PostCell> = {
 /** The posts when their first page failed: none to draw, and the way to try again in their place. */
 const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
 
+type SectionProps = {
+  data: PersonReadyData;
+  /** Called once the section has its answer: whether it came, or failed or is not sent. */
+  onAnswered: (came: boolean) => void;
+  /** Called once the section's code could not be loaded: nothing more comes by itself. */
+  onStopped: () => void;
+  t: TFunction;
+};
+
 /** The rows of a section whose code and words are on their way. */
 function SectionLoading(): JSX.Element {
   return (
@@ -92,58 +111,100 @@ function SectionLoading(): JSX.Element {
   );
 }
 
+/** The place of a section whose code could not be loaded, with the way to ask for it again. */
+function SectionFailed({
+  onRetry,
+  onStopped,
+  t,
+}: Pick<SectionProps, 'onStopped' | 't'> & { onRetry: () => void }): JSX.Element {
+  // In the same drawing as what stands under it.
+  useLayoutEffect(() => {
+    onStopped();
+  }, [onStopped]);
+  return (
+    <EmptyState
+      kind="error"
+      art="none"
+      title={t('common:states.errorTitle')}
+      action={{
+        label: t('common:ui.retry'),
+        onPress: onRetry,
+        testID: PERSON_TEST_IDS.sectionRetry,
+      }}
+    />
+  );
+}
+
 /**
  * The Record in its tab, in the form its own screen draws. The tab stands only where the section
  * does: a page that asks for help for the person links to the section's own screen instead.
  */
-function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
+function PersonRecord({ data, onAnswered, onStopped, t }: SectionProps): JSX.Element | null {
   const section = data.record?.section ?? null;
-  const parts = useRecordParts(section !== null);
+  const { parts, failed, retry } = useRecordParts(section !== null);
   if (section === null) {
     return null;
   }
   if (parts === null) {
-    return <SectionLoading />;
+    return failed ? (
+      <SectionFailed onRetry={retry} onStopped={onStopped} t={t} />
+    ) : (
+      <SectionLoading />
+    );
   }
   return 'model' in section ? (
     <parts.RecordSectionBlock model={section.model} />
   ) : (
-    <parts.RecordSectionForPerson person={section.person} />
+    <parts.RecordSectionForPerson person={section.person} onAnswered={onAnswered} />
   );
 }
 
 /** Funding in its tab, by the same rule. */
-function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null {
+function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.Element | null {
   const section = data.funding?.section ?? null;
-  const parts = useFundingParts(section !== null);
+  const { parts, failed, retry } = useFundingParts(section !== null);
   if (section === null) {
     return null;
   }
   if (parts === null) {
-    return <SectionLoading />;
+    return failed ? (
+      <SectionFailed onRetry={retry} onStopped={onStopped} t={t} />
+    ) : (
+      <SectionLoading />
+    );
   }
   return 'model' in section ? (
     <parts.FundingSectionBlock model={section.model} />
   ) : (
-    <parts.FundingSectionForPerson personId={section.personId} />
+    <parts.FundingSectionForPerson personId={section.personId} onAnswered={onAnswered} />
   );
 }
 
 /**
  * The page of a candidate or an officeholder: the header every person gets, what the page has to
- * say under it and the person's votes and money in two figures, then its sections as tabs. Posts are the ones that tag the person, as every
- * profile's grid; Record and Funding stand in tabs where the page does not ask for help for the
+ * say under it and the person's votes and money in two figures, then its sections as tabs, open on
+ * the first that has something to read. Posts are the ones that tag the person, as every profile's
+ * grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings and the offices held. Beside the tabs at expanded, and under them
- * elsewhere, stand the district, the office and where the page came from. One sheet shows the
+ * facts with their footings and the offices held. Beside the tabs at expanded stand the district,
+ * the office and where the page came from; elsewhere the office stands under the tabs, above what
+ * they show, and the district at the page's end. One sheet shows the
  * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
  * (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
   const locale = usePersonLocale();
-  const now = useNow();
-  const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
+  // Whoever holds an office has their days of proof by its clock, so "today" ends when its day does
+  // (D-1140). Without one, or with no zone on file for it, the page never says today.
+  const seat = vm.data.seats.find((each) => each.seat.current)?.seat;
+  const zone = seat === undefined ? null : sentOrNull(seat.timezone);
+  const nextDay = useCallback(
+    (from: Date): Date | null => (zone === null ? null : nextDayIn(zone, from)),
+    [zone],
+  );
+  const now = useNow(nextDay);
+  const ctx = useMemo<PresentCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
   const expanded = layout.breakpoint === 'expanded';
@@ -153,15 +214,29 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const { person, claim, owner } = data;
   const linksSheet = useLinksSheet(owner);
 
-  // The tab asked for, with the person it was asked of: another person's page starts at its posts,
-  // and so does this one when the section it showed is gone.
-  const [asked, setAsked] = useState<{ of: string; tab: PersonTab }>({
-    of: person.id,
-    tab: 'posts',
-  });
-  const tab: PersonTab =
-    asked.of === person.id && personTabsOf(data).includes(asked.tab) ? asked.tab : 'posts';
-  const besideMoney = tab === 'record' || tab === 'funding';
+  const { tab, frame, opened, onChange, onNothing } = usePersonTab(data, stale);
+  // Where the page opened on a section that is still on its way, what stands under it comes with it:
+  // drawn at once it would be pushed down before the reader's eyes.
+  const [answeredFor, setAnsweredFor] = useState<string | null>(null);
+  const onStopped = useCallback(() => {
+    setAnsweredFor(person.id);
+  }, [person.id]);
+  const settled = answeredFor === person.id;
+  const onAnswered = useCallback(
+    (came: boolean) => {
+      // The first answer alone: a later one that fails moves nobody.
+      if (settled) return;
+      onStopped();
+      if (!came) onNothing();
+    },
+    [settled, onStopped, onNothing],
+  );
+  const onItsWay =
+    opened &&
+    !settled &&
+    ((tab === 'record' && !comesWithPage(data.record?.section)) ||
+      (tab === 'funding' && !comesWithPage(data.funding?.section)));
+  const besideMoney = frame === 'record' || frame === 'funding';
   const failed = data.posts === null && data.onRetryPosts !== null;
   const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
 
@@ -200,10 +275,12 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       data={data}
       support={support}
       besideMoney={besideMoney}
-      besideFilings={tab === 'filings'}
+      besideFilings={frame === 'filings'}
       // Under the posts it moves from the loading page to the grid's end.
       settling={!expanded && tab === 'posts' && posts.status === 'loading'}
       stale={stale}
+      bind={bind}
+      onOpenProof={setProof}
       t={t}
       ctx={ctx}
     />
@@ -255,32 +332,54 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           />
         </View>
       )}
-      <PersonTabs
-        data={data}
-        active={tab}
-        onChange={(next) => {
-          setAsked({ of: person.id, tab: next });
-        }}
-        t={t}
-      />
+      <PersonTabs data={data} active={tab} onChange={onChange} t={t} />
+      {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
+      {expanded || frame === 'filings' ? null : (
+        <View style={OFFICE}>
+          <PersonOffice
+            data={data}
+            besideFilings={false}
+            bind={bind}
+            onOpenProof={setProof}
+            t={t}
+            ctx={ctx}
+          />
+        </View>
+      )}
     </View>
   );
 
-  const section = (label: string, content: ReactNode): JSX.Element => (
+  // The page before its tab is known and the page of a section are one layout, so nothing over the
+  // tabs is drawn again when the section comes. What stands under it comes with it.
+  const under = (panel: ReactNode, end: ReactNode): JSX.Element => (
     <View style={END}>
       {top}
-      <View role="tabpanel" aria-label={label}>
-        {content}
-      </View>
-      {expanded ? null : aside}
+      {panel}
+      {end}
     </View>
   );
+  const section = (label: string, content: ReactNode): JSX.Element =>
+    under(
+      // Each section has a panel of its own: one that was kept would move as the section changes.
+      <View key={label} role="tabpanel" aria-label={label}>
+        {content}
+      </View>,
+      expanded || onItsWay ? null : aside,
+    );
   const body = (): JSX.Element => {
     switch (tab) {
+      case null:
+        return under(<PostGridLoading testID={PERSON_TEST_IDS.postGrid} />, null);
       case 'record':
-        return section(t('profile:person.tabRecord'), <PersonRecord data={data} />);
+        return section(
+          t('profile:person.tabRecord'),
+          <PersonRecord data={data} onAnswered={onAnswered} onStopped={onStopped} t={t} />,
+        );
       case 'funding':
-        return section(t('profile:person.tabFunding'), <PersonFunding data={data} />);
+        return section(
+          t('profile:person.tabFunding'),
+          <PersonFunding data={data} onAnswered={onAnswered} onStopped={onStopped} t={t} />,
+        );
       case 'filings':
         return section(
           t('profile:person.tabFilings'),

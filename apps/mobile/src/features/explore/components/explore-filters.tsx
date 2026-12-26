@@ -18,15 +18,22 @@ import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { levelWord } from '../map/level-words';
-import { EXPLORE_KINDS, listsOfficesOnly, settledFilters } from '../view-models/explore.build';
+import {
+  EXPLORE_KINDS,
+  levelIsOnMap,
+  listsOfficesOnly,
+  settledFilters,
+} from '../view-models/explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
 import type { ExploreFilters as Filters, ExploreReadyData } from '../view-models/explore.types';
 
 import { ExploreControlButton } from './explore-control-button';
+import { useExploreMapParts } from './explore-map-loader';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { presentApplyLabel, presentFilterButtonLabel, presentKind } from './present-explore';
 import type { ExploreScope } from './present-explore';
@@ -39,6 +46,7 @@ type Choice = { id: string; label: string; level?: Level };
 type Step<T> = { id: string; value: T };
 
 const ANY = 'any';
+const ALL_LEVELS = 'all';
 
 const PAY_STEPS: readonly Step<Filters['minPayCents']>[] = [
   { id: ANY, value: null },
@@ -50,6 +58,16 @@ const DEADLINE_STEPS: readonly Step<Filters['deadlineWithin']>[] = [
   { id: ANY, value: null },
   { id: '30', value: 30 },
   { id: '90', value: 90 },
+];
+const VOTE_STEPS: readonly Step<Filters['voteWithin']>[] = [
+  { id: ANY, value: null },
+  { id: '30', value: 30 },
+  { id: '90', value: 90 },
+  { id: '180', value: 180 },
+];
+const OPEN_STEPS: readonly Step<boolean>[] = [
+  { id: ANY, value: false },
+  { id: 'known', value: true },
 ];
 const SCOPES: readonly ExploreScope[] = ['mine', 'state', 'nation'];
 
@@ -142,14 +160,12 @@ function stepOf(key: string): 1 | -1 | null {
 
 /**
  * The chips of one section, as one choice: a single Tab stop with the arrow keys inside. A press on
- * the chosen chip leaves it chosen, unless the section is `clearable`: it then has no chip for "any"
- * and the press is handed on, to let the choice go.
+ * the chosen chip leaves it chosen.
  */
 function ChoiceChips({
   label,
   choices,
   selectedId,
-  clearable = false,
   onSelect,
   testID,
 }: {
@@ -157,7 +173,6 @@ function ChoiceChips({
   choices: readonly Choice[];
   /** Null while none is chosen. */
   selectedId: string | null;
-  clearable?: boolean;
   onSelect: (id: string) => void;
   testID: string;
 }): JSX.Element {
@@ -168,7 +183,7 @@ function ChoiceChips({
     0,
   );
   const choose = (id: string): void => {
-    if (clearable || id !== selectedId) onSelect(id);
+    if (id !== selectedId) onSelect(id);
   };
   const onKeyDown = (event: KeyGroupKey): void => {
     const step = stepOf(event.key);
@@ -301,9 +316,13 @@ function ShowChoices({
   );
 }
 
-/** The sections, in their order, editing `filters` through `change`. */
+/**
+ * The sections, in their order, editing `filters` through `change`. While the map's own buttons are
+ * in view they alone choose the level (D-1142): the sheet then only says which one is in force.
+ */
 function sectionsOf(
   data: ExploreReadyData,
+  levelOnMap: boolean,
   filters: Filters,
   change: (next: Filters) => void,
   t: TFunction,
@@ -312,6 +331,8 @@ function sectionsOf(
   const labels = {
     minPay: t('explore:filters.minPay'),
     deadline: t('explore:filters.deadline'),
+    voteWithin: t('explore:filters.voteWithin'),
+    openSeat: t('explore:filters.openSeat'),
     level: t('explore:filters.level'),
     where: t('explore:filters.where'),
     show: t('explore:filters.show'),
@@ -344,6 +365,41 @@ function sectionsOf(
           ),
         },
       ];
+
+  const levelSection: FilterSheetProps['sections'] = !levelOnMap
+    ? [
+        {
+          id: 'level',
+          label: labels.level,
+          content: (
+            <ChoiceChips
+              label={labels.level}
+              choices={[
+                { id: ALL_LEVELS, label: t('explore:map.levelAll') },
+                ...LEVELS.map((level) => ({ id: level, label: levelWord(level, t), level })),
+              ]}
+              selectedId={filters.level ?? ALL_LEVELS}
+              onSelect={(id) => {
+                change({ ...filters, level: LEVELS.find((each) => each === id) ?? null });
+              }}
+              testID={EXPLORE_TEST_IDS.filterLevel}
+            />
+          ),
+        },
+      ]
+    : filters.level === null
+      ? []
+      : [
+          {
+            id: 'level',
+            label: null,
+            content: (
+              <Text role="caption" tone="secondary" testID={EXPLORE_TEST_IDS.filterLevelNote}>
+                {t('explore:filters.levelOnMap', { level: levelWord(filters.level, t) })}
+              </Text>
+            ),
+          },
+        ];
 
   return [
     {
@@ -404,22 +460,65 @@ function sectionsOf(
       ),
     },
     {
-      id: 'level',
-      label: labels.level,
+      id: 'voteWithin',
+      label: labels.voteWithin,
       content: (
-        <ChoiceChips
-          label={labels.level}
-          choices={LEVELS.map((level) => ({ id: level, label: levelWord(level, t), level }))}
-          selectedId={filters.level}
-          clearable={true}
-          onSelect={(id) => {
-            const level = LEVELS.find((each) => each === id) ?? null;
-            change({ ...filters, level: level === filters.level ? null : level });
-          }}
-          testID={EXPLORE_TEST_IDS.filterLevel}
-        />
+        <View>
+          <ChoiceChips
+            label={labels.voteWithin}
+            choices={VOTE_STEPS.map(({ id, value }) => ({
+              id,
+              label:
+                value === null
+                  ? t('explore:filterOption.anyTime')
+                  : t('explore:filters.days', { count: value }),
+            }))}
+            selectedId={stepIdOf(VOTE_STEPS, filters.voteWithin)}
+            onSelect={(id) => {
+              setStep(VOTE_STEPS, id, (voteWithin) => ({ ...filters, voteWithin }));
+            }}
+            testID={EXPLORE_TEST_IDS.filterVote}
+          />
+          {filters.voteWithin === null ? null : (
+            <View style={NOTE}>
+              <Text role="caption" tone="secondary">
+                {t('explore:filters.voteNote')}
+              </Text>
+            </View>
+          )}
+        </View>
       ),
     },
+    {
+      id: 'openSeat',
+      label: labels.openSeat,
+      content: (
+        <View>
+          <ChoiceChips
+            label={labels.openSeat}
+            choices={OPEN_STEPS.map(({ id, value }) => ({
+              id,
+              label: value
+                ? t('explore:filterOption.openSeatLikely')
+                : t('explore:filterOption.any'),
+            }))}
+            selectedId={stepIdOf(OPEN_STEPS, filters.openSeat)}
+            onSelect={(id) => {
+              setStep(OPEN_STEPS, id, (openSeat) => ({ ...filters, openSeat }));
+            }}
+            testID={EXPLORE_TEST_IDS.filterOpenSeat}
+          />
+          {filters.openSeat ? (
+            <View style={NOTE}>
+              <Text role="caption" tone="secondary">
+                {t('explore:filters.openSeatNote')}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ),
+    },
+    ...levelSection,
     ...where,
     {
       id: 'show',
@@ -445,6 +544,9 @@ export function ExploreFilters({
   const { t, locale } = useExploreT();
   const anchor = useRef<ViewInstance>(null);
   const { filters, filtersOpen, activeFilterCount } = data;
+  const onMap = levelIsOnMap(data, useBreakpoint().breakpoint);
+  // The buttons come with the map's code, which can still be on its way or fail to arrive.
+  const levelOnMap = useExploreMapParts(onMap) !== null && onMap;
   const compact = useKeptForm(filtersOpen);
   /** What the sheet's controls show until the foot's button applies it. */
   const [pending, setPending] = useState<Filters>(filters);
@@ -483,7 +585,7 @@ export function ExploreFilters({
         onClose={data.onCloseFilters}
         anchor={anchor}
         title={t('explore:filters.title')}
-        sections={sectionsOf(data, shown, change, t, locale)}
+        sections={sectionsOf(data, levelOnMap, shown, change, t, locale)}
         applyLabel={presentApplyLabel(data.pendingTotal, shown.show.office, t)}
         onApply={() => {
           // On a wider screen every choice is in force already.

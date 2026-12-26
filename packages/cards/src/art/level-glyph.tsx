@@ -24,7 +24,8 @@ function box(x: number, y: number, w: number, h: number, r: number): string {
   );
 }
 
-const GLYPHS: Readonly<Record<LevelId, { d: string; rule: 'nonzero' | 'evenodd' }>> = {
+/** Each level's glyph; the map's sprite is made from the same paths. */
+export const LEVEL_GLYPHS: Readonly<Record<LevelId, { d: string; rule: 'nonzero' | 'evenodd' }>> = {
   federal: {
     d:
       box(3, 18.4, 18, 2.8, 1.4) +
@@ -74,7 +75,7 @@ export type LevelGlyphProps = {
 
 /** Inside a canvas: a level's glyph, whole, in a square `size` units wide at (x, y). */
 export function LevelGlyph({ id, x, y, size, fill }: LevelGlyphProps): JSX.Element {
-  const glyph = GLYPHS[id];
+  const glyph = LEVEL_GLYPHS[id];
   const scale = Math.round((size / GRID) * 1000) / 1000;
   return (
     <G transform={`translate(${String(round1(x))} ${String(round1(y))}) scale(${String(scale)})`}>

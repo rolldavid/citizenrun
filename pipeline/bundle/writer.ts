@@ -93,6 +93,8 @@ import {
 import type { AssembledRows, FullFileName } from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
+  clashFields,
+  clashesToLeaveOut,
   copyStage1Checks,
   failureCounts,
   integrityCheck,
@@ -144,7 +146,7 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows } from './row-hold.ts';
+import { holdInvalidStateRows, withoutOffices } from './row-hold.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -1165,13 +1167,47 @@ export async function runBundle(
   const registered = keepRegisteredSlugs(rows.people, await loadSlugRegistry(ctx.bucket, 'people'));
   rows.people = registered.rows;
   ctx.log.info('bundle.person_slugs_kept', { kept: registered.kept });
-  const slugs = await updateSlugRegistries(
-    ctx,
-    bundleOfficeRefs,
-    rows.people,
-    opts.dryRun || opts.kind === 'geometry',
-    { offices: rows.offices, jurisdictions: rows.jurisdictions },
-  );
+  const checkSlugs = () =>
+    updateSlugRegistries(
+      ctx,
+      bundleOfficeRefs,
+      rows.people,
+      opts.dryRun || opts.kind === 'geometry',
+      { offices: rows.offices, jurisdictions: rows.jurisdictions },
+    );
+  let slugs = await checkSlugs();
+  // A few clashing offices are left out of the bundle, each with an alarm that says how many
+  // officeholders go with it; then what is left is checked again.
+  const clashes = clashesToLeaveOut(slugs);
+  if (clashes.length > 0) {
+    const leftOut = new Set(clashes.map((clash) => clash.slug));
+    const holders = new Map<string, number>();
+    for (const { office_key: slug } of rows.officeholders) {
+      if (leftOut.has(slug)) holders.set(slug, (holders.get(slug) ?? 0) + 1);
+    }
+    for (const clash of clashes) {
+      ctx.log.warn('bundle.office_left_out_alarm', {
+        ...clashFields(clash),
+        officeholders: holders.get(clash.slug) ?? 0,
+      });
+    }
+    rows = withoutOffices(rows, leftOut);
+    for (const state of states) {
+      const count = state.rows.offices.filter((office) => leftOut.has(office.slug)).length;
+      if (count === 0) continue;
+      state.rows = withoutOffices(state.rows, leftOut);
+      state.counts['offices_left_out'] = count;
+    }
+    bundleOfficeRefs = new Map([...bundleOfficeRefs].filter(([slug]) => !leftOut.has(slug)));
+    const integrity = integrityCheck(rows, geometryIndex, officeTypeIds);
+    if (!integrity.passed) return stop('checks_failed', [integrity.name], [integrity]);
+    checks.push({
+      name: 'offices_left_out_alarm',
+      passed: true,
+      detail: `warning offices=${String(leftOut.size)} with_officeholder=${String(holders.size)}`,
+    });
+    slugs = await checkSlugs();
+  }
   if (!slugs.passed) return stop('checks_failed', [slugs.name], [slugs]);
   checks.push(manifestCheck(slugs));
 
@@ -1438,9 +1474,10 @@ export async function runBundle(
     }
     // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
     // is never written (an empty contact_points file triggers a loader hold).
-    if (wantsContactPoints && rows.contact_points.length > 0) {
+    const contactPoints = rows.contact_points ?? [];
+    if (wantsContactPoints && contactPoints.length > 0) {
       const name = 'contact_points';
-      const encoded = await encodeFileAsync(rows.contact_points, BContactPointSchema, name);
+      const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
       const path = 'contact_points.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -1565,7 +1602,7 @@ export async function runBundle(
       filing_sources: carried.map((source) => ({
         source: source.snapshot.source,
         state: source.snapshot.state,
-        snapshot: 'full' as const,
+        snapshot: source.snapshot.snapshot,
         fetched_at: source.snapshot.fetched_at,
         rows: source.rows.length,
       })),

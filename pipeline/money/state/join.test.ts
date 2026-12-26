@@ -6,6 +6,7 @@ import {
   givenNameRule,
   nicknameHit,
   proposeLinks,
+  recoverChangedPersonLinks,
   usedLinks,
 } from './join.ts';
 import type { LinkProposal } from './join.ts';
@@ -1237,5 +1238,167 @@ describe('the join of local persons', () => {
       profile: localProfile(['jurisdiction_office_full_name', 'chamber_district_family']),
     });
     expect(legislator).toEqual({ proposals: [], noFiler: [jane.personKey] });
+  });
+});
+
+describe('autoLink and changed person key recovery', () => {
+  it('promotes unambiguous exact seat and full-name proposals when autoLink is enabled, while guarding nicknames, full_name, and no_link', () => {
+    const alice = person('openstates:ocd-person/zz-alice', 'Alice', 'Mercer', { district: 1 });
+    const andy = person('openstates:ocd-person/zz-andy', 'Andrew', 'Mercer', { district: 2 });
+    const blocked = person('openstates:ocd-person/zz-blocked', 'Dana', 'Cole', { district: 3 });
+    const noSeat = person('openstates:ocd-person/zz-noseat', 'Evan', 'Reed', { district: 4 });
+
+    const filers: StateFiler[] = [
+      filer('F1', 'Alice Mercer', 2026, 'house', '1'),
+      filer('F2', 'Andy Mercer', 2026, 'house', '2'),
+      filer('F3', 'Dana Cole', 2026, 'house', '3'),
+      {
+        filerId: 'F4',
+        officeText: null,
+        district: null,
+        candidateName: 'Evan Reed',
+        electionYear: 2026,
+      },
+    ];
+    const proposed = proposeLinks({
+      persons: [alice, andy, blocked, noSeat],
+      filers,
+      profile: profile(['chamber_district_family', 'full_name']),
+      rule: 'two_year_dated',
+      pairs: PAIRS,
+      today: TODAY,
+    });
+    const noLinkEntry: LinksFileEntry = {
+      person: blocked.personKey,
+      scope: 'ZZ',
+      decision: 'no_link',
+      cycle: 2024,
+      fec_candidate_id: null,
+      fec_committee_id: null,
+      state_filer_id: 'F3',
+      link_kind: 'campaign',
+      decided_on: '2026-01-10',
+    };
+    const result = usedLinks({
+      state: 'ZZ',
+      rule: 'two_year_dated',
+      proposals: proposed.proposals,
+      noFiler: proposed.noFiler,
+      entries: [noLinkEntry],
+      filers: new Map(filers.map((f) => [f.filerId, f])),
+      today: TODAY,
+      autoLink: true,
+    });
+
+    // Only Alice (exact given name + confirmed chamber/district) auto-links.
+    expect(result.links).toEqual([
+      {
+        personKey: alice.personKey,
+        filerId: 'F1',
+        cycle: 2026,
+        method: 'auto_link',
+        reviewedOn: null,
+        committeeName: 'Alice Mercer',
+      },
+    ]);
+    expect(result.counts['auto_link']).toBe(1);
+    // Andy (nickname), Dana (no_link on person+filer pair), and Evan (full_name tier) stay queued.
+    expect(result.queue.map((q) => [q.personKey, q.filerId, q.kind])).toEqual([
+      [andy.personKey, 'F2', 'state_link_proposed'],
+      [blocked.personKey, 'F3', 'state_link_proposed'],
+      [noSeat.personKey, 'F4', 'state_link_proposed'],
+    ]);
+  });
+
+  it('recovers reviewed links across changed person keys while keeping departed officials and successors unused', () => {
+    const currentSupervisor = localPerson(
+      'roster:ca-sf-supervisor-d1:connie chan',
+      'Connie',
+      'Chan',
+      'city-council',
+      { localDistrict: 'district-1' },
+    );
+    const currentCouncil = localPerson(
+      'legistar:austintexas:999',
+      'Ryan',
+      'Alter',
+      'city-council',
+      { localDistrict: 'district-5' },
+    );
+    const successor = localPerson(
+      'roster:ca-sf-supervisor-d2:stephen sherrill',
+      'Stephen',
+      'Sherrill',
+      'city-council',
+      { localDistrict: 'district-2' },
+    );
+
+    const sfFiler = localFiler(
+      'SF-1',
+      'Connie Chan',
+      'City Council',
+      'City of Fixtureville',
+      'District 1',
+    );
+    const ausFiler = localFiler(
+      'AUS-1',
+      'Ryan Alter',
+      'City Council',
+      'City of Fixtureville',
+      'District 5',
+    );
+    const departedFiler = localFiler(
+      'SF-OLD',
+      'Catherine Stefani',
+      'City Council',
+      'City of Fixtureville',
+      'District 2',
+    );
+
+    const recovered = recoverChangedPersonLinks({
+      links: [
+        {
+          personKey: 'roster:ca-san-francisco-supervisor-district-1-2:connie chan',
+          filerId: 'SF-1',
+          cycle: 2026,
+          method: 'state_rule',
+          reviewedOn: '2026-12-22',
+          committeeName: 'Connie Chan',
+        },
+        {
+          personKey: 'legistar:austintexas:683',
+          filerId: 'AUS-1',
+          cycle: 2026,
+          method: 'state_rule',
+          reviewedOn: '2026-12-22',
+          committeeName: 'Ryan Alter',
+        },
+        {
+          personKey: 'roster:ca-san-francisco-supervisor-district-2-2:catherine stefani',
+          filerId: 'SF-OLD',
+          cycle: 2026,
+          method: 'state_rule',
+          reviewedOn: '2026-12-22',
+          committeeName: 'Catherine Stefani',
+        },
+      ],
+      persons: [currentSupervisor, currentCouncil, successor],
+      filers: new Map([
+        [sfFiler.filerId, sfFiler],
+        [ausFiler.filerId, ausFiler],
+        [departedFiler.filerId, departedFiler],
+      ]),
+      profile: localProfile(['jurisdiction_office_full_name']),
+      pairs: NO_PAIRS,
+      jurisdictions: JURISDICTIONS,
+    });
+
+    expect(recovered.links.map((l) => [l.personKey, l.filerId])).toEqual([
+      [currentCouncil.personKey, 'AUS-1'],
+      [currentSupervisor.personKey, 'SF-1'],
+    ]);
+    // Departed official stays absent; successor Stephen Sherrill never receives Catherine Stefani's link.
+    expect(recovered.absent).toBe(1);
+    expect(recovered.recoveredTriples.size).toBe(2);
   });
 });

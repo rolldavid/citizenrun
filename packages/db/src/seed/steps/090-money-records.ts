@@ -261,7 +261,7 @@ async function insertOverride(db: Db, target: MoneyTarget, anchor: Date): Promis
   );
 }
 
-/** Loads the sample money folder when present with its report, hold and override and turns funding_on on. */
+/** Loads the sample money folder when present with its report, hold and override and turns funding_on and lobbying_on on. */
 async function seedMoney(db: Db, anchor: Date, opts: SeedMoneyOptions): Promise<boolean> {
   if (!existsSync(opts.moneyManifestPath)) {
     return false;
@@ -279,7 +279,7 @@ async function seedMoney(db: Db, anchor: Date, opts: SeedMoneyOptions): Promise<
   await insertOverride(db, overridden, anchor);
   await db.execute(
     sql`update app_flags set enabled = true, updated_by = null, updated_at = now()
-        where key = 'funding_on'`,
+        where key in ('funding_on', 'lobbying_on')`,
   );
   return true;
 }

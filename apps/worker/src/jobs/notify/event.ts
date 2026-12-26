@@ -26,7 +26,7 @@ import {
   tagRow,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
-import { assertNever, newId, resolveNotificationSetting } from '@citizenrun/shared';
+import { assertNever, newId, noticeWanted, resolveNotificationSetting } from '@citizenrun/shared';
 import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -171,8 +171,8 @@ async function sendNotificationEvents(
   }
 }
 
-// Steps 4 and 5 for one batch, in the caller's transaction: the rows, and a debounced push for
-// each inserted row whose recipient has the push on. Returns the rows inserted.
+// Steps 4 and 5 for one batch, in the caller's transaction: a row and its debounced push for each
+// recipient whose switch is on, and nothing for the others (D-1144). Returns the rows inserted.
 async function writeDeclarationBatch(
   ctx: JobContext,
   tx: Tx,
@@ -184,24 +184,17 @@ async function writeDeclarationBatch(
     officeId: subject.office_id,
     declarerId: subject.user_id,
   });
-  const rows: NotificationInsert[] = batch.map((recipient) => ({
-    ...row,
-    id: newId(),
-    userId: recipient.user_id,
-  }));
-  const settings = new Map(
-    batch.map((recipient) => [recipient.user_id, recipient.notification_settings]),
-  );
+  const rows: NotificationInsert[] = batch
+    .filter((recipient) => noticeWanted(recipient.notification_settings, row.type))
+    .map((recipient) => ({ ...row, id: newId(), userId: recipient.user_id }));
   const created = await insertNotificationRows(tx, rows);
   await sendNotificationEvents(tx, created);
   for (const inserted of created) {
-    if (resolveNotificationSetting(settings.get(inserted.userId), 'public_declaration', 'push')) {
-      await enqueuePushFor(ctx.enqueue, tx, {
-        id: inserted.id,
-        userId: inserted.userId,
-        type: 'public_declaration',
-      });
-    }
+    await enqueuePushFor(ctx.enqueue, tx, {
+      id: inserted.id,
+      userId: inserted.userId,
+      type: 'public_declaration',
+    });
   }
   return created.length;
 }
@@ -514,12 +507,16 @@ type EmailFor = (
 const NO_EMAIL: EmailFor = () => null;
 
 // Steps 4 and 5 for the planned rows, a batch per transaction: the rows, and for each inserted
-// row its push (never for an admin alert, D-801) and its email. Returns the rows inserted.
+// row its push (never for an admin alert, D-801) and its email. News of offices is written only for
+// a recipient whose switch is on (D-1144). Returns the rows inserted.
 async function writePlanned(
   ctx: JobContext,
-  planned: readonly Planned[],
+  plans: readonly Planned[],
   emailFor: EmailFor,
 ): Promise<number> {
+  const planned = plans.filter(({ recipient, row }) =>
+    noticeWanted(recipient.notificationSettings, row.type),
+  );
   let inserted = 0;
   for (let start = 0; start < planned.length; start += NOTIFY_BATCH_SIZE) {
     const batch = planned.slice(start, start + NOTIFY_BATCH_SIZE);

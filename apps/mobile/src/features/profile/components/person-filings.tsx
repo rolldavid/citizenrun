@@ -145,7 +145,8 @@ export type PersonFilingsProps = {
 
 /**
  * What public records say of the person: the name as its source prints it where the page writes it
- * another way, the filing timeline, the facts with their footings and the offices held.
+ * another way, the filing timeline, the facts with their footings and the offices held. The dates of
+ * the office held now stand once, in the facts.
  */
 export function PersonFilings({
   data,
@@ -157,6 +158,10 @@ export function PersonFilings({
 }: PersonFilingsProps): JSX.Element {
   const { person, seats } = data;
   const nameAsFiled = sentOrNull(person.nameAsFiled);
+  // The facts give the dates of the first office held now, each with its footing.
+  const told = facts.some(({ id }) => id === 'since' || id === 'termEnds')
+    ? seats.findIndex(({ seat }) => seat.current)
+    : -1;
   return (
     <View>
       {nameAsFiled === null ? null : (
@@ -183,7 +188,7 @@ export function PersonFilings({
               // A person may have held one office twice, so the place in the list is in the key.
               <SeatRow
                 key={`${item.seat.office.id}-${String(index)}`}
-                seat={presentSeat(item, data.depth.seats[index] ?? null, t, ctx)}
+                seat={presentSeat(item, data.depth.seats[index] ?? null, t, ctx, index === told)}
                 source={presentSeatSource(item, data.depth.seats[index] ?? null, t, ctx, bind)}
                 current={item.seat.current}
                 onOpenSource={onOpenProof}

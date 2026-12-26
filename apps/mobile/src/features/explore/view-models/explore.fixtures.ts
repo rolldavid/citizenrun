@@ -38,6 +38,7 @@ import type {
   ExplorePlaceGroup,
   ExploreReadyData,
   ExploreSearch,
+  ExploreSort,
   ExploreViewModel,
   ExploreVisitor,
 } from './explore.types';
@@ -240,11 +241,11 @@ function candidateCell(candidacy: CandidacyView, office: OfficeSummary): Candida
 }
 
 const LEE_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001911', LEE, LEE_OFFICE, [
-  { status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_URL },
+  { status: 'filed', on: '2027-03-02', dayKnown: true, sourceUrl: FILINGS_URL },
 ]);
 const ORTIZ_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001912', ORTIZ, ORTIZ_OFFICE, [
-  { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_URL },
-  { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_URL },
+  { status: 'filed', on: '2027-02-20', dayKnown: true, sourceUrl: FILINGS_URL },
+  { status: 'qualified', on: '2027-03-01', dayKnown: false, sourceUrl: FILINGS_URL },
 ]);
 
 /** Lee's and Ortiz's cells, in the grid's order. */
@@ -256,7 +257,11 @@ const CANDIDATES: readonly CandidateCell[] = [
 /** Lee's cell with nothing known of the office's issues and dates, nor of the filing date. */
 const CANDIDATES_UNKNOWN: readonly CandidateCell[] = [
   candidateCell(
-    { ...LEE_CANDIDACY, filedOn: null },
+    {
+      ...LEE_CANDIDACY,
+      statusHistory: LEE_CANDIDACY.statusHistory.map((entry) => ({ ...entry, dayKnown: false })),
+      filedOn: null,
+    },
     {
       ...LEE_OFFICE,
       headlineIssueId: null,
@@ -320,10 +325,7 @@ function sortedBy(
 }
 
 /** The grid in one of the orders, with nothing filtered. */
-function sortedData(
-  sort: 'ease' | 'impact' | 'pay',
-  offices: readonly OfficeSummary[],
-): ExploreReadyData {
+function sortedData(sort: ExploreSort, offices: readonly OfficeSummary[]): ExploreReadyData {
   return {
     ...GRID_DATA,
     filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
@@ -346,7 +348,6 @@ const MAP_PROPS: MapProps = {
   officeTypes: [],
   homeBounds: null,
   sessionViewport: STATE_BOX,
-  level: 'county',
   filter: {
     issueId: null,
     level: null,
@@ -355,6 +356,8 @@ const MAP_PROPS: MapProps = {
     maxHours: null,
     minEase: null,
     deadlineWithin: null,
+    openSeat: false,
+    voteWithin: null,
   },
   impactFilterSet: false,
   myIssuesSet: false,
@@ -427,6 +430,7 @@ const GRID_DATA: ExploreReadyData = {
   setLocationHref: '/settings/location',
   onModeChange: noop,
   onSelectIssue: noop,
+  onSelectLevel: noop,
   onApplyFilters: noop,
   onClearFilters: noop,
   onRefresh: noop,
@@ -448,6 +452,27 @@ function mapPropsData(props: Partial<MapProps>, map: Partial<ExploreMap> = {}): 
   return mapData({ ...map, props: { ...MAP_PROPS, ...props } });
 }
 
+/** The map mode with one level chosen, by the map's buttons or in Filters (D-1142). */
+function levelData(
+  level: ExplorePlaceGroup['level'],
+  props: Partial<MapProps> = {},
+  map: Partial<ExploreMap> = {},
+): ExploreReadyData {
+  const offices = FIXTURE_EXPLORE_OFFICES.filter((office) => office.level === level);
+  return {
+    ...mapPropsData({ filter: { ...MAP_PROPS.filter, level }, ...props }, map),
+    filters: { ...DEFAULT_EXPLORE_FILTERS, level },
+    activeFilterCount: 1,
+    grid: {
+      ...GRID_DATA.grid,
+      items: cellsOf(offices),
+      status: 'end',
+      source: 'offices',
+    },
+    total: offices.length,
+  };
+}
+
 /** The county the selected fixtures open: the district of the reference card's office. */
 const SELECTION: MapSelection = {
   kind: 'district',
@@ -464,6 +489,10 @@ const SHEET: ExploreMapSheet = {
   place: { name: 'Fixture County', officeCount: 6, position: 1, of: 6 },
   byLevel: null,
   filtered: false,
+  byVote: false,
+  sort: 'opportunity',
+  level: null,
+  onShowAllLevels: noop,
   offices: {
     items: FIXTURE_EXPLORE_OFFICES.slice(0, 6).map(entryOf),
     status: 'end',
@@ -622,8 +651,50 @@ export const exploreMapOffline = ready(
 ) satisfies ExploreViewModel;
 
 export const exploreMapZoomIn = ready(
-  mapPropsData({ level: 'local', sessionViewport: { ...STATE_BOX, zoom: 5 } }),
+  levelData('local', { sessionViewport: { ...STATE_BOX, zoom: 5 } }),
 ) satisfies ExploreViewModel;
+
+/** State chosen: the map, its numbers, its pins and the list hold state offices alone. */
+export const exploreLevelState = ready(levelData('state')) satisfies ExploreViewModel;
+
+/** County chosen with a county open: its panel lists the county's own offices alone. */
+export const exploreLevelCountySheet = ready(
+  levelData(
+    'county',
+    { selection: SELECTION },
+    {
+      sheet: {
+        ...SHEET,
+        level: 'county',
+        byLevel: { ...BY_LEVEL, total: 6, groups: BY_LEVEL.groups.slice(0, 1) },
+      },
+    },
+  ),
+) satisfies ExploreViewModel;
+
+/** Special chosen where the place has no such office: the panel says so and offers every level. */
+export const exploreLevelSheetEmpty = ready(
+  levelData(
+    'special',
+    { selection: SELECTION },
+    {
+      sheet: {
+        ...SHEET,
+        level: 'special',
+        byLevel: { ...BY_LEVEL, total: 0, groups: [] },
+        offices: NO_ROWS,
+      },
+    },
+  ),
+) satisfies ExploreViewModel;
+
+/** A level with no office in the list: it says so and offers every level. */
+export const exploreLevelEmpty = ready({
+  ...levelData('special'),
+  mode: 'grid',
+  grid: { ...GRID_DATA.grid, items: [], status: 'end', source: 'offices' },
+  total: 0,
+}) satisfies ExploreViewModel;
 
 export const exploreMapUnsupported = ready({
   ...GRID_DATA,
@@ -785,7 +856,6 @@ const linked = selectionForOffice(linkedOffice, 1);
 export const exploreMapOpenedOnOffice = ready(
   mapPropsData(
     {
-      level: linked.level ?? 'county',
       selection: linked.selection,
       cameraRequest: linked.cameraRequest,
     },
@@ -793,10 +863,7 @@ export const exploreMapOpenedOnOffice = ready(
   ),
 );
 export const exploreMapClearedFromOffice = ready(
-  mapPropsData(
-    { level: linked.level ?? 'county', selection: null, cameraRequest: linked.cameraRequest },
-    { clearedSeq: 1 },
-  ),
+  mapPropsData({ selection: null, cameraRequest: linked.cameraRequest }, { clearedSeq: 1 }),
 );
 
 // Three of the orders of the sort menu: each orders the office list by its score.
@@ -833,6 +900,115 @@ export const exploreSortPay = ready(
   ),
 ) satisfies ExploreViewModel;
 
+/** Offices whose value is known, the largest first, then the offices of which it is not known. */
+function knownFirst(
+  read: (office: OfficeSummary) => number | null,
+  offices: readonly OfficeSummary[],
+): readonly OfficeSummary[] {
+  return [...sortedBy(read, offices), ...offices.filter((office) => read(office) === null)];
+}
+
+const HOURLY_WEEKS = 52;
+
+/** The pay over a four-year term and by the hour, where the yearly pay is known. */
+function withPayRates(office: OfficeSummary): OfficeSummary {
+  const { payAnnualCents: annual, hoursPerWeek: hours } = office;
+  return {
+    ...office,
+    termPayCents: annual === null ? null : annual * 4,
+    effectiveHourlyCents:
+      annual === null || annual === 0 || hours === null
+        ? null
+        : Math.round(annual / (hours * HOURLY_WEEKS)),
+  };
+}
+
+// The other orders, with the offices of which the value is not known at the end.
+const PAID_OFFICES = FIXTURE_EXPLORE_OFFICES.map(withPayRates);
+export const exploreSortPayTerm = ready(
+  sortedData(
+    'pay_term',
+    knownFirst((office) => office.termPayCents, PAID_OFFICES),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortPayHourly = ready(
+  sortedData(
+    'pay_hourly',
+    knownFirst((office) => office.effectiveHourlyCents, PAID_OFFICES),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortOverall = ready(
+  sortedData(
+    'overall',
+    knownFirst(
+      (office) => office.overall,
+      FIXTURE_EXPLORE_OFFICES.map((office) => ({
+        ...office,
+        overall: office.opportunity === null ? null : Math.round(office.opportunity * 0.9),
+      })),
+    ),
+  ),
+) satisfies ExploreViewModel;
+
+const OPEN_REASONS = ['vacant', 'term_limited', 'not_running'] as const;
+
+/** Only offices whose seat is known to be open, one of each reason in turn. */
+export const exploreOpenSeats = ready({
+  ...GRID_DATA,
+  filters: { ...DEFAULT_EXPLORE_FILTERS, openSeat: true },
+  activeFilterCount: 1,
+  grid: {
+    ...GRID_DATA.grid,
+    items: cellsOf(
+      FIXTURE_EXPLORE_OFFICES.map((office, index) => ({
+        ...office,
+        openSeat: OPEN_REASONS[index % OPEN_REASONS.length] ?? null,
+      })),
+    ),
+    source: 'offices',
+  },
+  total: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** Offices that vote within half a year, one of them on a day that is only expected. */
+export const exploreNextVotes = ready({
+  ...GRID_DATA,
+  filters: { ...DEFAULT_EXPLORE_FILTERS, voteWithin: 180 },
+  activeFilterCount: 1,
+  grid: {
+    ...GRID_DATA.grid,
+    items: cellsOf(
+      FIXTURE_EXPLORE_OFFICES.map((office, index) => ({
+        ...office,
+        nextVote: {
+          electionDate: index % 2 === 0 ? '2027-03-02' : '2027-04-06',
+          kind:
+            (['primary', 'general', 'primary_runoff', 'general'] as const)[index % 4] ?? 'general',
+          expected: index % 3 === 1,
+        },
+      })),
+    ),
+    source: 'offices',
+  },
+  total: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** The same filter in the open Filters, which says whom it leaves out. */
+export const exploreFiltersNextVote = ready({
+  ...exploreNextVotes.data,
+  filtersOpen: true,
+  pendingTotal: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** The open-seat filter in the open Filters, which says what it does not claim. */
+export const exploreFiltersOpenSeat = ready({
+  ...exploreOpenSeats.data,
+  filtersOpen: true,
+  pendingTotal: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
 // A viewer with no issues: the impact chip reads "Most impact" and Impact's single-issue rule applies.
 export const exploreSortImpactNoIssues = ready({
   ...sortedData(
@@ -858,6 +1034,14 @@ export const exploreFiltersSet = ready({
   pendingTotal: 38,
   grid: { ...GRID_DATA.grid, source: 'offices' },
   total: 38,
+  // The map's buttons stand at the level the filters hold.
+  map: {
+    ...MAP,
+    props: {
+      ...MAP_PROPS,
+      filter: { ...MAP_PROPS.filter, level: 'county', minPayCents: 4000000 },
+    },
+  },
 }) satisfies ExploreViewModel;
 
 /** Too many requests in a short time: what was read stays under the notice. */

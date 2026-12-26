@@ -21,6 +21,9 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  MO_CITY_KANSAS_CITY,
+  MO_CITY_RAYMORE,
+  MO_CITY_SPRINGFIELD,
   MO_MUNI_APRIL,
   MO_MUNI_NONPARTISAN,
   MO_MUNI_OPENING_HOUR,
@@ -326,6 +329,156 @@ describe('Missouri municipal family', () => {
         MO_MUNICIPAL_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === MO_MUNI_STL)),
       ).toBe(false);
     });
+  });
+
+  it('Raymore, Kansas City and Springfield follow their charter filing calendars', () => {
+    // Raymore: council opens Dec 8 and closes Dec 29, 2026 at 5:00 p.m. with a $20 fee; mayor is
+    // not on the 2027 ballot.
+    const raymoreCouncil = office({
+      ...MUNICIPAL_OFFICES.cityCouncil,
+      jurisdictionKey: MO_CITY_RAYMORE,
+    });
+    const raymoreMayor = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      jurisdictionKey: MO_CITY_RAYMORE,
+    });
+    expect(contestsOf(raymoreMayor, 2027)).toEqual([]);
+    expect(contestsOf(raymoreCouncil, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    const [raymoreTrack] = tracksOf(raymoreCouncil, april('2027-04-06'));
+    expect([
+      raymoreTrack?.opensOn?.value,
+      raymoreTrack?.closesOn.value,
+      raymoreTrack?.closesTime?.value,
+      raymoreTrack?.fee?.value,
+      raymoreTrack?.signatures,
+    ]).toEqual(['2026-12-08', '2026-12-29', '17:00', { kind: 'fixed', cents: 2_000 }, null]);
+    expect(raymoreTrack?.whereToFile?.value).toContain('Raymore City Clerk');
+
+    // Kansas City: quadrennial primary on April 6, 2027 and general on June 22, 2027; filing closes
+    // January 12, 2027 at 5:00 p.m. with charter signature ranges and no stated filing fee.
+    const kcMayor = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      jurisdictionKey: MO_CITY_KANSAS_CITY,
+    });
+    const kcAtLarge = office({
+      ...MUNICIPAL_OFFICES.cityCouncil,
+      templateKey: 'kansas-city-council-at-large',
+      jurisdictionKey: MO_CITY_KANSAS_CITY,
+    });
+    const kcDistrict = office({
+      ...MUNICIPAL_OFFICES.cityCouncil,
+      templateKey: 'kansas-city-council-district',
+      jurisdictionKey: MO_CITY_KANSAS_CITY,
+    });
+    const kcGenericCouncil = office({
+      ...MUNICIPAL_OFFICES.cityCouncil,
+      jurisdictionKey: MO_CITY_KANSAS_CITY,
+    });
+    expect(contestsOf(kcMayor, 2027)).toEqual([
+      ['2027-04-06', 'primary', null],
+      ['2027-06-22', 'general', null],
+    ]);
+    expect(contestsOf(kcMayor, 2026)).toEqual([]);
+    expect(contestsOf(kcMayor, 2028)).toEqual([]);
+    const kcPrimary: ContestRef = { date: '2027-04-06', kind: 'primary', party: null };
+    const [kcMayorTrack] = tracksOf(kcMayor, kcPrimary);
+    expect([
+      kcMayorTrack?.opensOn?.value,
+      kcMayorTrack?.closesOn.value,
+      kcMayorTrack?.closesTime?.value,
+      kcMayorTrack?.petitionDue?.value,
+      kcMayorTrack?.fee,
+      kcMayorTrack?.signatures?.value,
+    ]).toEqual([
+      '2026-12-08',
+      '2027-01-12',
+      '17:00',
+      '2027-01-12',
+      null,
+      { kind: 'range', min: 1_000, max: 2_500 },
+    ]);
+    expect(tracksOf(kcAtLarge, kcPrimary)[0]?.signatures?.value).toEqual({
+      kind: 'range',
+      min: 500,
+      max: 1_500,
+    });
+    expect(tracksOf(kcDistrict, kcPrimary)[0]?.signatures?.value).toEqual({
+      kind: 'range',
+      min: 300,
+      max: 750,
+    });
+    expect(tracksOf(kcGenericCouncil, kcPrimary)[0]?.signatures).toBeNull();
+    expect(tracksOf(kcMayor, { date: '2027-06-22', kind: 'general', party: null })).toEqual([]);
+
+    // Springfield: petition from the city clerk due January 19, 2027 at 5:00 p.m.; opening day unknown.
+    const springfieldCouncil = office({
+      ...MUNICIPAL_OFFICES.cityCouncil,
+      jurisdictionKey: MO_CITY_SPRINGFIELD,
+    });
+    const [springfieldTrack] = tracksOf(springfieldCouncil, april('2027-04-06'));
+    expect([
+      springfieldTrack?.opensOn,
+      springfieldTrack?.closesOn.value,
+      springfieldTrack?.closesTime?.value,
+      springfieldTrack?.petitionDue?.value,
+      springfieldTrack?.fee,
+      springfieldTrack?.signatures,
+    ]).toEqual([null, '2027-01-19', '17:00', '2027-01-19', null, null]);
+    expect(springfieldTrack?.whereToFile?.value).toContain('Springfield City Clerk');
+  });
+
+  it('unsourced Missouri cities leave fee and signatures null and point to the city clerk, while verified cities carry their fees', () => {
+    const [unsourced] = tracksOf(COUNCIL, april('2027-04-06'));
+    expect(unsourced?.fee).toBeNull();
+    expect(unsourced?.signatures).toBeNull();
+    expect(unsourced?.whereToFile?.value).toContain('ask the city clerk');
+
+    const cityPlan = moMunicipalPart.runPlan('city-council', 'nonpartisan', '2026-12-15');
+    expect(cityPlan?.steps.find((s) => s.id === 'pay_filing_fee')?.note?.ruleCitation).toContain(
+      'Ask the city clerk',
+    );
+    expect(
+      cityPlan?.steps.find((s) => s.id === 'collect_signatures')?.note?.ruleCitation,
+    ).toContain('Ask the city clerk');
+
+    const verifiedFees: readonly [string, number, number][] = [
+      ['census:194586', 3_000, 5_000], // Ballwin
+      ['census:129566', 5_000, 10_000], // Sedalia
+      ['census:204835', 1_000, 1_000], // Ferguson
+      ['census:169137', 2_500, 2_500], // Manchester
+      ['census:168924', 500, 500], // Grain Valley
+      ['census:194587', 2_000, 2_000], // Chillicothe
+      ['census:208651', 500, 500], // Sunset Hills
+      ['census:186255', 500, 500], // Brentwood
+    ];
+    for (const [key, councilCents, mayorCents] of verifiedFees) {
+      const [councilTrack] = tracksOf(
+        office({ ...MUNICIPAL_OFFICES.cityCouncil, jurisdictionKey: key }),
+        april('2027-04-06'),
+      );
+      const [mayorTrack] = tracksOf(
+        office({ ...MUNICIPAL_OFFICES.cityMayor, jurisdictionKey: key }),
+        april('2027-04-06'),
+      );
+      expect(councilTrack?.fee?.value, `${key} council`).toEqual({
+        kind: 'fixed',
+        cents: councilCents,
+      });
+      expect(mayorTrack?.fee?.value, `${key} mayor`).toEqual({ kind: 'fixed', cents: mayorCents });
+    }
+    // Sedalia also specifies petition signatures: 25 for ward councilman and 100 for mayor.
+    expect(
+      tracksOf(
+        office({ ...MUNICIPAL_OFFICES.cityCouncil, jurisdictionKey: 'census:129566' }),
+        april('2027-04-06'),
+      )[0]?.signatures?.value,
+    ).toEqual({ kind: 'fixed', count: 25 });
+    expect(
+      tracksOf(
+        office({ ...MUNICIPAL_OFFICES.cityMayor, jurisdictionKey: 'census:129566' }),
+        april('2027-04-06'),
+      )[0]?.signatures?.value,
+    ).toEqual({ kind: 'fixed', count: 100 });
   });
 
   it('a contest before the texts read takes no papers', () => {

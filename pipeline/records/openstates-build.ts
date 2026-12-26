@@ -282,10 +282,16 @@ export function billSourceUrl(
 type MeasureIdentity = { state: string; session: string | undefined; identifier: string };
 
 const IA_LEGISLATURE = 'www.legis.iowa.gov';
-const IA_ASSEMBLIES = new Map([
-  ['2023-2024', '90'],
-  ['2025-2026', '91'],
-]);
+
+/** Computes Iowa's General Assembly number from a regular odd-even biennium (`2023-2024` -> `90`, `2027-2028` -> `92`). */
+function iowaAssembly(session: string | undefined): string | null {
+  const match = /^(20\d[13579])-(20\d{2})$/.exec(session ?? '');
+  if (!match?.[1] || !match[2]) return null;
+  const first = Number(match[1]);
+  const second = Number(match[2]);
+  if (first < 2023 || second !== first + 1) return null;
+  return String((first - 1843) / 2);
+}
 
 /**
  * Iowa's bill history links in the dump contain one raw space in billName.
@@ -298,7 +304,7 @@ export function iowaBillSourceUrl(
   bill: MeasureIdentity,
 ): string | null {
   if (bill.state !== 'IA' || !officialHosts.includes(IA_LEGISLATURE)) return null;
-  const ga = IA_ASSEMBLIES.get(bill.session ?? '');
+  const ga = iowaAssembly(bill.session);
   if (!ga || !/^[HS](?:F|R|JR|CR) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
   const raw = urls.find(
     (url) =>
@@ -356,10 +362,10 @@ export function measureSourceUrl(
   const session = bill.session;
   if (session === undefined || !/^20[0-9][13579]20[0-9]{2}$/.test(session)) return null;
   if (Number(session.slice(0, 4)) + 1 !== Number(session.slice(4))) return null;
-  // The 2025-26 regular session also publishes these resolutions and amendments.
+  // Regular bienniums from 2025-26 onward also publish these resolutions and amendments.
   // This checks the source identity only. Classification stays with the original record.
   const otherMeasure =
-    session === '20252026' &&
+    Number(session.slice(0, 4)) >= 2025 &&
     /^(ACR|SCR|AJR|SJR|ACA|SCA|HR|SR) [1-9][0-9]{0,3}$/.test(bill.identifier);
   if (!otherMeasure && !/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
   const id = session + '0' + bill.identifier.replace(' ', '');

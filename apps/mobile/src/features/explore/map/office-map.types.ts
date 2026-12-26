@@ -38,7 +38,7 @@ export type MapSelection =
       officeCount: number; // the tile's count
       matchCount: number | null; // the offices of the place that pass the filters; null with no filter
       officeSlug: string | null; // set when the place has one office
-      topType: string; // office type id: the marker's glyph
+      glyphType: string | null; // office type id: the marker's glyph; null for the level's own glyph
       level: MapLevel; // the level whose color the pin is drawn in
       sizeBucket: 'medium' | 'large';
     };
@@ -71,8 +71,8 @@ export type OfficeMapProps = {
   officeTypes: readonly OfficeType[]; // E-REF-02: glyph names and levels
   homeBounds: LngLatBounds | null; // MAP-first-open
   sessionViewport: MapViewport | null; // what the map last showed in this session
-  level: MapLevel;
-  filter: MapFilter; // what narrows the map: the chosen issue and the filters a tile can answer
+  /** What narrows the map: the level (null: All), the chosen issue and the filters a tile can answer. */
+  filter: MapFilter;
   /** Whether a filter is set that the map cannot apply (Impact): the map says so. */
   impactFilterSet: boolean;
   /** Whether the list is narrowed to the viewer's own issues, which the map is not: the map says so. */
@@ -86,7 +86,7 @@ export type OfficeMapProps = {
   isOffline: boolean; // from the view-model
   firstOpenSequence: boolean; // MAP-first-open-sequence; declared, not yet run
   testID: string; // 'explore.map'
-  onLevelChange: (level: MapLevel) => void;
+  onLevelChange: (level: MapLevel | null) => void; // null: All
   onSelectionChange: (
     selection: MapSelection | null,
     cause: 'press' | 'neighbor' | 'key' | 'clear',

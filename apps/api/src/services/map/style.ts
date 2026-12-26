@@ -27,6 +27,8 @@ export type MapAssets = {
   /** PB-28: the first 12 hex characters of sprite.inputs.sha256. */
   spriteHash: string;
   spriteFiles: ReadonlyMap<SpriteFileName, SpriteFile>;
+  /** The sprite before this one: a style of the last release names it, also while both releases run. */
+  previousSprite: { hash: string; files: ReadonlyMap<SpriteFileName, SpriteFile> };
 };
 
 const STYLE_FILES = { light: 'style-light.json', dark: 'style-dark.json' } as const;
@@ -37,11 +39,14 @@ const SPRITE_FILES: readonly SpriteFileName[] = [
   'sprite@2x.json',
   'sprite@2x.png',
 ];
+const PREVIOUS_DIR = 'previous';
 const ASSET_FILES: readonly string[] = [
   STYLE_FILES.light,
   STYLE_FILES.dark,
   HASH_FILE,
   ...SPRITE_FILES,
+  `${PREVIOUS_DIR}/${HASH_FILE}`,
+  ...SPRITE_FILES.map((file) => `${PREVIOUS_DIR}/${file}`),
 ];
 const SPRITE_HASH_LENGTH = 12; // PB-28
 const ETAG_HEX_LENGTH = 16; // L-map-style
@@ -101,7 +106,7 @@ function isPng(bytes: Uint8Array): boolean {
   return PNG_SIGNATURE.every((byte, index) => bytes[index] === byte);
 }
 
-function checkSpriteFile(file: SpriteFileName, bytes: Uint8Array): SpriteFile {
+function checkSpriteFile(file: string, bytes: Uint8Array): SpriteFile {
   if (file.endsWith('.png')) {
     if (!isPng(bytes)) {
       throw new MapAssetError(file, 'not a PNG image');
@@ -116,7 +121,7 @@ function checkSpriteFile(file: SpriteFileName, bytes: Uint8Array): SpriteFile {
   return { bytes, contentType: 'application/json' };
 }
 
-/** Reads the seven generated files once, synchronously, at start; throws naming the first missing or malformed one. */
+/** Reads the generated files once, synchronously, at start; throws naming the first missing or malformed one. */
 export function loadMapAssets(dir: string): MapAssets {
   const bytes = new Map<string, Uint8Array>();
   for (const file of ASSET_FILES) {
@@ -134,19 +139,23 @@ export function loadMapAssets(dir: string): MapAssets {
   parseStyle(STYLE_FILES.light, light);
   parseStyle(STYLE_FILES.dark, dark);
 
-  const inputsHash = text(HASH_FILE).trim();
-  if (!INPUTS_HASH_PATTERN.test(inputsHash)) {
-    throw new MapAssetError(HASH_FILE, 'not 64 lower-case hex characters');
-  }
-
-  const spriteFiles = new Map<SpriteFileName, SpriteFile>();
-  for (const file of SPRITE_FILES) {
-    spriteFiles.set(file, checkSpriteFile(file, read(file)));
-  }
+  const spriteIn = (folder: string): MapAssets['previousSprite'] => {
+    const inputsHash = text(`${folder}${HASH_FILE}`).trim();
+    if (!INPUTS_HASH_PATTERN.test(inputsHash)) {
+      throw new MapAssetError(`${folder}${HASH_FILE}`, 'not 64 lower-case hex characters');
+    }
+    const files = new Map<SpriteFileName, SpriteFile>();
+    for (const file of SPRITE_FILES) {
+      files.set(file, checkSpriteFile(`${folder}${file}`, read(`${folder}${file}`)));
+    }
+    return { hash: inputsHash.slice(0, SPRITE_HASH_LENGTH), files };
+  };
+  const sprite = spriteIn('');
   return {
     styleText: Object.freeze({ light, dark }),
-    spriteHash: inputsHash.slice(0, SPRITE_HASH_LENGTH),
-    spriteFiles,
+    spriteHash: sprite.hash,
+    spriteFiles: sprite.files,
+    previousSprite: spriteIn(`${PREVIOUS_DIR}/`),
   };
 }
 

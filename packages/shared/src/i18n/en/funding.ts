@@ -74,6 +74,8 @@ export const funding = {
       "The FEC's itemized rows for {{committee}} in {{cycle, cycle}} ({{oCents, money}}) exceed the total it reported on this line ({{sCents, money}}). We have not found why.",
     funded:
       '{{committee}} reported receiving {{amountCents, money}} from {{funder}} in {{cycle, cycle}}, {{shareBp, percent}} of its receipts.',
+    funded_amount:
+      '{{committee}} reported receiving {{amountCents, money}} from {{funder}} in {{cycle, cycle}}.',
     receipts_mix:
       '{{committee}} reported {{receiptsCents, money}} in receipts in {{cycle, cycle}}: {{individualsBp, percent}} from individuals, {{organizationsBp, percent}} from organizations and committees.',
     receipts_mix_small:
@@ -180,6 +182,10 @@ export const funding = {
       '{{purposePhrase}}: {{cents, money}} in {{count, number}} payment, grouped by the purpose the campaign wrote.',
     own_spending_line_mapped_other:
       '{{purposePhrase}}: {{cents, money}} in {{count, number}} payments, grouped by the purpose the campaign wrote.',
+    own_spending_joined_one:
+      'Other purposes together: {{cents, money}} in {{count, number}} payment.',
+    own_spending_joined_other:
+      'Other purposes together: {{cents, money}} in {{count, number}} payments.',
     own_spending_not_itemised:
       "A further {{cents, money}} appears in the campaign's report summaries without itemized detail.",
     own_spending_conflict:
@@ -347,7 +353,8 @@ export const funding = {
       bundled: 'Reported on FEC Form 3L',
       state: 'Organizations, as filed with the state',
       spending: 'How the campaign spent',
-      lobbying: 'Reported by lobbyists to the state',
+      lobbying: 'Reported by lobbyists',
+      lobbyingIn: 'Reported by lobbyists to {{state}}',
     },
     sources: {
       title: 'Where the money comes from',
@@ -356,6 +363,10 @@ export const funding = {
       share: 'Share',
     },
     source: 'Source: {{host}}',
+    whereCovered: 'Where campaign money is covered',
+    lobbyingTo: 'Reported to {{state}}.',
+    district: 'the District of Columbia',
+    washington: 'Washington State',
     gifts: {
       smallDonors: 'From small donors',
       ofIndividuals: '{{share}} of the money from individuals',
@@ -443,6 +454,7 @@ export const funding = {
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',
     showMore: 'Show more',
+    showMoreOf: 'Show more: {{list}}',
     showFewer: 'Show fewer',
     receipt: {
       through: 'Filings · reports through {{date}}',

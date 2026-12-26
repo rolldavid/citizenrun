@@ -128,29 +128,37 @@ describe('office text', () => {
   });
 
   it('holder lines', () => {
-    expect(holderModel(dataOf(officeWith({ openSeat: 'term_limited' })), t)).toEqual({
-      line1: 'Open seat',
-      line2: 'holder is term-limited',
+    expect(holderModel(dataOf(officeWith({ openSeat: 'term_limited' })), t, FIXTURE_CTX)).toEqual({
+      line1: 'Likely open seat',
+      line2: 'term limit, by our count',
     });
-    expect(holderModel(dataOf(officeWith({ openSeat: 'not_running' })), t)?.line2).toBe(
-      'holder not running',
-    );
-    expect(holderModel(dataOf(officeWith({ openSeat: 'vacant' })), t)?.line2).toBe(
-      'seat is vacant',
-    );
-    expect(holderModel(dataOf(FIXTURE_OFFICE), t)).toEqual({
+    expect(holderModel(dataOf(officeWith({ openSeat: 'not_running' })), t, FIXTURE_CTX)).toEqual({
+      line1: 'Likely open seat',
+      line2: 'holder not on the list',
+    });
+    expect(holderModel(dataOf(officeWith({ openSeat: 'vacant' })), t, FIXTURE_CTX)).toEqual({
+      line1: 'Open seat',
+      line2: 'seat is vacant',
+    });
+    expect(holderModel(dataOf(FIXTURE_OFFICE), t, FIXTURE_CTX)).toEqual({
       line1: 'Carol Wynn',
       line2: 'holder since 2019',
     });
     // The fixture seat is on a nonpartisan ballot, and without a year the line has room to say so.
-    expect(holderModel(dataOf(officeWith({ featuredHolderSince: null })), t)).toEqual({
+    expect(holderModel(dataOf(officeWith({ featuredHolderSince: null })), t, FIXTURE_CTX)).toEqual({
       line1: 'Carol Wynn',
       line2: 'Nonpartisan · holder',
     });
     expect(
-      holderModel(dataOf(officeWith({ featuredHolderSince: null, partisan: null })), t),
+      holderModel(
+        dataOf(officeWith({ featuredHolderSince: null, partisan: null })),
+        t,
+        FIXTURE_CTX,
+      ),
     ).toEqual({ line1: 'Carol Wynn', line2: 'current holder' });
-    expect(holderModel(dataOf(officeWith({ featuredOfficeholder: null })), t)).toBeNull();
+    expect(
+      holderModel(dataOf(officeWith({ featuredOfficeholder: null })), t, FIXTURE_CTX),
+    ).toBeNull();
   });
 });
 
@@ -197,8 +205,11 @@ describe('the holder line names the party', () => {
 
   it('party and year', () => {
     const data = held(partyOf('green'));
-    expect(holderLine(data, t)).toEqual({ text: 'Green · holder since 2019', party: 'Green' });
-    expect(holderModel(data, t)).toEqual({
+    expect(holderLine(data, t, FIXTURE_CTX)).toEqual({
+      text: 'Green · holder since 2019',
+      party: 'Green',
+    });
+    expect(holderModel(data, t, FIXTURE_CTX)).toEqual({
       line1: 'Carol Wynn',
       line2: 'Green · holder since 2019',
     });
@@ -206,32 +217,35 @@ describe('the holder line names the party', () => {
   });
 
   it('party with no year known', () => {
-    expect(holderLine(held(partyOf('democratic'), { featuredHolderSince: null }), t)).toEqual({
+    expect(
+      holderLine(held(partyOf('democratic'), { featuredHolderSince: null }), t, FIXTURE_CTX),
+    ).toEqual({
       text: 'Democratic · holder',
       party: 'Democratic',
     });
-    expect(holderLine(held(partyOf('republican'), { featuredHolderSince: null }), t)?.text).toBe(
-      'Republican · holder',
-    );
+    expect(
+      holderLine(held(partyOf('republican'), { featuredHolderSince: null }), t, FIXTURE_CTX)?.text,
+    ).toBe('Republican · holder');
   });
 
   it('nonpartisan', () => {
     const { office } = runAgainstHolderNonpartisan;
     // The seat's ballot decides, whatever the holder's own party is.
     expect(office.featuredOfficeholder?.party).toBe('democratic');
-    expect(holderLine(dataOf({ ...office, featuredHolderSince: null }), t)).toEqual({
+    expect(holderLine(dataOf({ ...office, featuredHolderSince: null }), t, FIXTURE_CTX)).toEqual({
       text: 'Nonpartisan · holder',
       party: 'Nonpartisan',
     });
     // The label alone says so too, where the office's own flag is not known.
     expect(
-      holderLine(dataOf({ ...office, partisan: null, featuredHolderSince: null }), t)?.text,
+      holderLine(dataOf({ ...office, partisan: null, featuredHolderSince: null }), t, FIXTURE_CTX)
+        ?.text,
     ).toBe('Nonpartisan · holder');
   });
 
   it('independent', () => {
     const independent: PartyLabel = { ...partyOf('x'), kind: 'independent', key: null, name: null };
-    expect(holderLine(held(independent, { featuredHolderSince: null }), t)).toEqual({
+    expect(holderLine(held(independent, { featuredHolderSince: null }), t, FIXTURE_CTX)).toEqual({
       text: 'Independent · holder',
       party: 'Independent',
     });
@@ -248,12 +262,15 @@ describe('the holder line names the party', () => {
       stale: false,
       conflict: false,
     };
-    expect(holderLine(held(unknown), t)).toEqual({ text: 'holder since 2019', party: null });
-    expect(holderLine(held(unknown, { featuredHolderSince: null }), t)).toEqual({
+    expect(holderLine(held(unknown), t, FIXTURE_CTX)).toEqual({
+      text: 'holder since 2019',
+      party: null,
+    });
+    expect(holderLine(held(unknown, { featuredHolderSince: null }), t, FIXTURE_CTX)).toEqual({
       text: 'current holder',
       party: null,
     });
-    expect(holderModel(held(unknown), t)).toEqual({
+    expect(holderModel(held(unknown), t, FIXTURE_CTX)).toEqual({
       line1: 'Carol Wynn',
       line2: 'holder since 2019',
     });
@@ -262,8 +279,11 @@ describe('the holder line names the party', () => {
   it('disputed party', () => {
     // Sources differ: the page shows every word, a canvas none.
     const disputed = partyOf('green', { conflict: true });
-    expect(holderLine(held(disputed), t)).toEqual({ text: 'holder since 2019', party: null });
-    expect(holderLine(held(disputed, { featuredHolderSince: null }), t)?.text).toBe(
+    expect(holderLine(held(disputed), t, FIXTURE_CTX)).toEqual({
+      text: 'holder since 2019',
+      party: null,
+    });
+    expect(holderLine(held(disputed, { featuredHolderSince: null }), t, FIXTURE_CTX)?.text).toBe(
       'current holder',
     );
   });
@@ -271,17 +291,17 @@ describe('the holder line names the party', () => {
   it('a party word too long to fit', () => {
     // The fixture's holder: the party and the year together are wider than the holder column.
     expect(widthOf('Democratic · holder since 2019')).toBeGreaterThan(STICKER_MAX_WIDTH);
-    expect(holderLine(runAgainstHolderParty, t)).toEqual({
+    expect(holderLine(runAgainstHolderParty, t, FIXTURE_CTX)).toEqual({
       text: 'holder since 2019',
       party: null,
     });
-    expect(holderModel(runAgainstHolderParty, t)).toEqual({
+    expect(holderModel(runAgainstHolderParty, t, FIXTURE_CTX)).toEqual({
       line1: 'Carol Wynn',
       line2: 'holder since 2019',
     });
     // So is the nonpartisan form beside a year: the year stays, the party word goes.
     expect(widthOf('Nonpartisan · holder since 2019')).toBeGreaterThan(STICKER_MAX_WIDTH);
-    expect(holderLine(runAgainstHolderNonpartisan, t)).toEqual({
+    expect(holderLine(runAgainstHolderNonpartisan, t, FIXTURE_CTX)).toEqual({
       text: 'holder since 2019',
       party: null,
     });
@@ -292,7 +312,7 @@ describe('the holder line names the party', () => {
         { key: 'working_families', name: 'Working Families' },
       ],
     });
-    expect(holderLine(held(fusion, { featuredHolderSince: null }), t)).toEqual({
+    expect(holderLine(held(fusion, { featuredHolderSince: null }), t, FIXTURE_CTX)).toEqual({
       text: 'current holder',
       party: null,
     });
@@ -305,7 +325,7 @@ describe('the holder line names the party', () => {
         { key: 'libertarian', name: 'Libertarian' },
       ],
     });
-    expect(holderLine(held(fusion, { featuredHolderSince: null }), t)).toEqual({
+    expect(holderLine(held(fusion, { featuredHolderSince: null }), t, FIXTURE_CTX)).toEqual({
       text: 'Green, Libertarian · holder',
       party: 'Green, Libertarian',
     });
@@ -314,17 +334,21 @@ describe('the holder line names the party', () => {
   it('a party the face cannot draw', () => {
     // A stored party key is data: one the Regular face lacks a character of is left off whole.
     const data = held(partyOf('kaʻū'), { featuredHolderSince: null });
-    expect(holderLine(data, t)).toEqual({ text: 'current holder', party: null });
+    expect(holderLine(data, t, FIXTURE_CTX)).toEqual({ text: 'current holder', party: null });
   });
 
   it('a term that ended with no successor on file is said in place of the party and the year', () => {
     const data = held(partyOf('green'), { featuredHolderTermEndedOn: '2027-01-04' });
     const second = 'successor not confirmed';
-    expect(holderLine(data, t)).toEqual({ text: second, party: null });
+    expect(holderLine(data, t, FIXTURE_CTX)).toEqual({ text: second, party: null });
     // The canvas cuts a line wider than its column: neither line of the mark is ever cut.
     expect(widthOf(second)).toBeLessThanOrEqual(HOLDER_COLUMN);
-    expect(holderModel(data, t)).toEqual({ line1: 'Term ended', line2: second, together: true });
-    expect(holderSentence({ ...data, lastResult: null }, t)).toBe(
+    expect(holderModel(data, t, FIXTURE_CTX)).toEqual({
+      line1: 'Term ended',
+      line2: second,
+      together: true,
+    });
+    expect(holderSentence({ ...data, lastResult: null }, t, FIXTURE_CTX)).toBe(
       "Carol Wynn's term ended, successor not confirmed.",
     );
     // The canvas does not name the person, so it draws no photo of them either.
@@ -344,13 +368,48 @@ describe('the holder line names the party', () => {
     expect(photoOf(null)).toBe('photo');
   });
 
+  it('nobody whose term has run out is said to hold the office now', () => {
+    const said = (
+      party: PartyLabel,
+      over: Parameters<typeof held>[1],
+    ): [string | undefined, string | null] => {
+      const data = { ...held(party, { featuredHolderTermEnd: '2026-11-14', ...over }) };
+      return [
+        holderLine(data, t, FIXTURE_CTX)?.text,
+        holderSentence({ ...data, lastResult: null }, t, FIXTURE_CTX),
+      ];
+    };
+    const green = partyOf('green');
+    const none = { featuredHolderSince: null };
+    const nonpartisan = { partisan: false };
+    expect([
+      said(green, {}),
+      said(green, none),
+      said(green, nonpartisan),
+      said(green, { ...nonpartisan, ...none }),
+      said(partyOf('green', { conflict: true }), {}),
+      said(partyOf('green', { conflict: true }), none),
+    ]).toEqual([
+      ['Green · took office 2019', 'Carol Wynn, Green, took office in 2019.'],
+      ['Green · last known holder', 'Last known holder: Carol Wynn, Green.'],
+      ['took office 2019', 'Carol Wynn took office in 2019.'],
+      ['last known holder', 'Last known holder: Carol Wynn.'],
+      ['took office 2019', 'Carol Wynn took office in 2019.'],
+      ['last known holder', 'Last known holder: Carol Wynn.'],
+    ]);
+    // On its last day a term still runs, and the holder is said to hold the office.
+    expect(said(green, { featuredHolderTermEnd: '2026-11-15' })[0]).toBe(
+      'Green · holder since 2019',
+    );
+  });
+
   it('an answer with no word on the end of a term draws the holder as one in office', () => {
     const data = { ...held(partyOf('green'), {}), lastResult: null };
     const older = structuredClone(data);
     Reflect.deleteProperty(older.office, 'featuredHolderTermEndedOn');
-    expect(holderLine(older, t)).toEqual(holderLine(data, t));
-    expect(holderModel(older, t)).toEqual(holderModel(data, t));
-    expect(holderSentence(older, t)).toBe(holderSentence(data, t));
+    expect(holderLine(older, t, FIXTURE_CTX)).toEqual(holderLine(data, t, FIXTURE_CTX));
+    expect(holderModel(older, t, FIXTURE_CTX)).toEqual(holderModel(data, t, FIXTURE_CTX));
+    expect(holderSentence(older, t, FIXTURE_CTX)).toBe(holderSentence(data, t, FIXTURE_CTX));
     const options = { stickerAllowed: false, photoHrefFor: () => 'photo' };
     expect(buildRunAgainstModel(older, t, FIXTURE_CTX, options).top.photoHref).toBe('photo');
   });
@@ -364,9 +423,9 @@ describe('the holder line names the party', () => {
       partyLabel: partyOf('green'),
     } as NonNullable<typeof runAgainstHolderParty.featuredPerson>;
     // The office's label is its own holder's; the person shown is read by their own.
-    expect(holderLine({ office, featuredPerson: other }, t)?.text).toBe(
+    expect(holderLine({ office, featuredPerson: other }, t, FIXTURE_CTX)?.text).toBe(
       'Green · holder since 2019',
     );
-    expect(holderLine({ office, featuredPerson: null }, t)).toBeNull();
+    expect(holderLine({ office, featuredPerson: null }, t, FIXTURE_CTX)).toBeNull();
   });
 });

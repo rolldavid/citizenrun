@@ -1289,7 +1289,7 @@ export async function runState(
       const webAddress = unit.row.web_address;
       // A school unit the listing gives no address takes its NCES agency's directory website.
       const site = ncesSiteOf(
-        { kind: unit.kind, webAddress },
+        { kind: unit.kind },
         schoolIds.ids.get(unit.row.pid6),
         nces.leas,
         checkedAt,
@@ -1741,16 +1741,17 @@ type WebsiteUnit = DiscoveryUnit & {
 type Site = { url: string; meta: FieldMetaRow };
 
 /**
- * The NCES directory's website of a school unit whose listing row gives no address, or null: the
- * agency is the one the school crosswalk names for the unit (D-311).
+ * The NCES directory's website of an operating school unit, or null: the agency is the one the
+ * school crosswalk names for the unit (D-311). Used both when the Census listing gives no address
+ * and as a fallback when a listed Census address is dead.
  */
 function ncesSiteOf(
-  unit: { readonly kind: string; readonly webAddress: string | null },
+  unit: { readonly kind: string },
   leaid: string | undefined,
   leas: ReadonlyMap<string, CcdLea> | null,
   checkedAt: string,
 ): NcesWebsite | null {
-  if (unit.kind !== 'school_district' || unit.webAddress !== null) return null;
+  if (unit.kind !== 'school_district') return null;
   return ncesWebsite(leaid === undefined ? undefined : leas?.get(leaid), checkedAt);
 }
 
@@ -1835,21 +1836,45 @@ async function websiteStep(
   for (const name of WEBSITE_COUNTERS) coverage.set(name, 0);
   const withWebsite = input.units.filter((unit) => unit.webAddress !== null || unit.nces !== null);
   coverage.set('units_with_website', withWebsite.length);
-  coverage.set(
-    'units_website_from_nces',
-    withWebsite.filter((unit) => unit.webAddress === null).length,
-  );
   const clearedForDiscovery = new Set<string>();
   await pool(withWebsite, WEBSITE_CONCURRENCY, async (unit) => {
-    const nces = unit.webAddress === null ? unit.nces : null;
-    const address = unit.webAddress ?? nces?.address ?? '';
-    const freshMeta = (): FieldMetaRow => nces?.meta ?? websiteMeta(unit.pid6, address, checkedAt);
-    const verdict = await validateWebsiteWithHygiene(
+    const primaryFromNces = unit.webAddress === null;
+    const primaryAddress = unit.webAddress ?? unit.nces?.address ?? '';
+    const ncesFallback = unit.nces;
+    let verdict = await validateWebsiteWithHygiene(
       ctx.fetcher,
-      { webAddress: address, unitId: unit.pid6, state, kind: unit.kind ?? null },
+      { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
       state,
       { bucket: ctx.bucket },
     );
+    let usedNces = primaryFromNces;
+    let freshMeta = (): FieldMetaRow =>
+      primaryFromNces && ncesFallback !== null
+        ? ncesFallback.meta
+        : websiteMeta(unit.pid6, primaryAddress, checkedAt);
+    // When a school district's Census listing address is dead, fall back to its operating NCES
+    // directory website if NCES provides a different URL.
+    if (
+      !primaryFromNces &&
+      verdict.kind === 'invalid' &&
+      ncesFallback !== null &&
+      websiteRequestUrl(ncesFallback.address) !== websiteRequestUrl(primaryAddress)
+    ) {
+      const fallbackVerdict = await validateWebsiteWithHygiene(
+        ctx.fetcher,
+        { webAddress: ncesFallback.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
+        state,
+        { bucket: ctx.bucket },
+      );
+      if (fallbackVerdict.kind !== 'invalid') {
+        verdict = fallbackVerdict;
+        usedNces = true;
+        freshMeta = () => ncesFallback.meta;
+      }
+    }
+    if (usedNces) {
+      coverage.add('units_website_from_nces');
+    }
     const before = previous.get(unitKey(unit.pid6)) ?? null;
     const outcome = websiteOutcome(verdict, before?.url ?? null);
     coverage.add(outcome.counter);
@@ -2061,11 +2086,9 @@ export async function refreshWebsites(
   const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));
   const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);
   const addressOf = (pid6: string): string | null => listedByPid6.get(pid6)?.web_address ?? null;
-  // The NCES directory is read only when a school unit has no listed address (refreshSchoolIds).
-  const schools = rows.some(
-    (row) =>
-      row.kind === 'school_district' && row.census_id !== null && addressOf(row.census_id) === null,
-  )
+  // Read the NCES directory whenever any school unit is present so missing or dead listing
+  // addresses can fall back to the operating NCES website (refreshSchoolIds).
+  const schools = rows.some((row) => row.kind === 'school_district' && row.census_id !== null)
     ? await refreshSchoolIds(ctx, features)
     : null;
   const previous = new Map<string, { url: string; meta: FieldMetaRow | null }>();
@@ -2080,7 +2103,7 @@ export async function refreshWebsites(
       schools === null
         ? null
         : ncesSiteOf(
-            { kind: row.kind, webAddress },
+            { kind: row.kind },
             schools.leaidOf(row.source_key, row.census_id),
             schools.leas,
             checkedAt,

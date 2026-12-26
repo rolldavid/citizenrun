@@ -18,7 +18,12 @@ import type { ExploreReadyData, ExploreSort as Sort } from '../view-models/explo
 
 import { ExploreControlButton } from './explore-control-button';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
-import { presentSortOption } from './present-explore';
+import {
+  presentSortGroup,
+  presentSortHelp,
+  presentSortOption,
+  presentSortShort,
+} from './present-explore';
 import { useExploreT } from './use-explore-t';
 
 const ROW: ViewStyle = {
@@ -29,6 +34,7 @@ const ROW: ViewStyle = {
   paddingVertical: space.x2,
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const HEADING: ViewStyle = { paddingHorizontal: space.x3, paddingTop: space.x3 };
 const CIRCLE: ViewStyle = {
   width: size.radio,
   height: size.radio,
@@ -39,15 +45,15 @@ const CIRCLE: ViewStyle = {
 };
 const DOT: ViewStyle = { width: size.radioDot, height: size.radioDot, borderRadius: radius.full };
 
-/** The orders with a radio mark each: Up and Down move through them, and a press chooses one. */
+/** The orders with a radio mark each, under the names of their groups: Up and Down move through them, and a press chooses one. */
 function SortRows({
-  sorts,
+  groups,
   chosen,
   hasIssues,
   roomy,
   onChoose,
 }: {
-  sorts: readonly Sort[];
+  groups: ReturnType<typeof sortsFor>;
   chosen: Sort;
   hasIssues: boolean;
   /** Rows as high as a list's on a phone. */
@@ -57,8 +63,22 @@ function SortRows({
   const { t } = useExploreT();
   const theme = useTheme();
   const rows = useRef<(ViewInstance | null)[]>([]);
+  const sorts = groups.flatMap((group) => group.sorts);
   // The one row in the Tab order; the menu opens on the chosen one.
   const [active, setActive] = useState(() => Math.max(0, sorts.indexOf(chosen)));
+  const entered = useRef(false);
+  const onRowFocus = (index: number): void => {
+    const isEntry = !entered.current;
+    entered.current = true;
+    if (isEntry && index !== active) {
+      // The window gives its first focus to its first view that takes one, not to the Tab stop.
+      queueMicrotask(() => {
+        rows.current[active]?.focus();
+      });
+      return;
+    }
+    setActive(index);
+  };
   const onKeyDown = (event: KeyGroupKey): void => {
     const next = menuRowAfterKey(event.key, active, sorts.length);
     if (next === null) return;
@@ -73,42 +93,65 @@ function SortRows({
       testID={EXPLORE_TEST_IDS.sort}
       onKeyDown={onKeyDown}
     >
-      {sorts.map((sort, index) => {
-        const isChosen = sort === chosen;
-        return (
-          <Pressable
-            key={sort}
-            ref={(row) => {
-              rows.current[index] = row;
-            }}
-            role="radio"
-            label={presentSortOption(sort, hasIssues, t)}
-            state={{ checked: isChosen }}
-            haptic="selection"
-            hover="fill"
-            feedback="fill"
-            radius={radius.tile}
-            focusable={index === active}
-            testID={`${EXPLORE_TEST_IDS.sort}-${sort}`}
-            onPress={() => {
-              onChoose(sort);
-            }}
-          >
-            <View style={[ROW, { minHeight: roomy ? size.listRowMin : size.listRowCompact }]}>
-              <View
-                style={[CIRCLE, { borderColor: isChosen ? theme.color.brand : theme.color.rule }]}
+      {groups.map((group) => (
+        <View key={group.id}>
+          <View style={HEADING}>
+            <Text role="captionStrong" tone="secondary">
+              {presentSortGroup(group.id, t)}
+            </Text>
+          </View>
+          {group.sorts.map((sort) => {
+            const index = sorts.indexOf(sort);
+            const isChosen = sort === chosen;
+            const name = presentSortOption(sort, hasIssues, t);
+            const help = presentSortHelp(sort, t);
+            return (
+              <Pressable
+                key={sort}
+                ref={(row) => {
+                  rows.current[index] = row;
+                }}
+                role="radio"
+                label={help === null ? name : `${name}. ${help}`}
+                state={{ checked: isChosen }}
+                haptic="selection"
+                hover="fill"
+                feedback="fill"
+                radius={radius.tile}
+                focusable={index === active}
+                onFocusChange={(focused) => {
+                  if (focused) onRowFocus(index);
+                }}
+                testID={`${EXPLORE_TEST_IDS.sort}-${sort}`}
+                onPress={() => {
+                  onChoose(sort);
+                }}
               >
-                {isChosen ? <View style={[DOT, { backgroundColor: theme.color.brand }]} /> : null}
-              </View>
-              <View style={WORDS}>
-                <Text role={isChosen ? 'bodyStrong' : 'body'}>
-                  {presentSortOption(sort, hasIssues, t)}
-                </Text>
-              </View>
-            </View>
-          </Pressable>
-        );
-      })}
+                <View style={[ROW, { minHeight: roomy ? size.listRowMin : size.listRowCompact }]}>
+                  <View
+                    style={[
+                      CIRCLE,
+                      { borderColor: isChosen ? theme.color.brand : theme.color.rule },
+                    ]}
+                  >
+                    {isChosen ? (
+                      <View style={[DOT, { backgroundColor: theme.color.brand }]} />
+                    ) : null}
+                  </View>
+                  <View style={WORDS}>
+                    <Text role={isChosen ? 'bodyStrong' : 'body'}>{name}</Text>
+                    {help === null ? null : (
+                      <Text role="caption" tone="secondary">
+                        {help}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
     </KeyGroup>
   );
 }
@@ -136,7 +179,7 @@ export function ExploreSort({
   const title = t('explore:filters.sort');
   const rows = (
     <SortRows
-      sorts={sortsFor(data.visitor !== null)}
+      groups={sortsFor({ hasIssues, chosen: sort })}
       chosen={sort}
       hasIssues={hasIssues}
       roomy={compact}
@@ -154,6 +197,7 @@ export function ExploreSort({
         form={form}
         open={open}
         chevron={true}
+        word={presentSortShort(sort, t)}
         anchor={anchor}
         testID={EXPLORE_TEST_IDS.sortOpen}
         onPress={() => {

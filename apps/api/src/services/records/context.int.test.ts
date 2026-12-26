@@ -1,5 +1,6 @@
 import { insertMoneyScope, setRecordScopeRule } from '@citizenrun/db/testing';
-import { documentsShown, fundingShown } from '@citizenrun/shared/record';
+import { documentsShown, fundingShown, lobbyingShown } from '@citizenrun/shared/record';
+import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -31,6 +32,7 @@ describe('resolveRecordContext', () => {
       recordsOn: false,
       topicLinesOn: false,
       disclosuresOn: false,
+      lobbyingOn: false,
     });
     expect(ctx.moneyScopes.size).toBe(0);
     expect(fundingShown(ctx, 'federal')).toBe(false);
@@ -76,6 +78,7 @@ describe('resolveRecordContext', () => {
       recordsOn: false,
       topicLinesOn: false,
       disclosuresOn: false,
+      lobbyingOn: false,
     });
     expect(before.scopeRules.size).toBe(57);
     expect(before.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
@@ -93,6 +96,7 @@ describe('resolveRecordContext', () => {
       recordsOn: false,
       topicLinesOn: false,
       disclosuresOn: false,
+      lobbyingOn: false,
     });
     expect(cached.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
     // After 30 seconds the new ones show.
@@ -103,6 +107,7 @@ describe('resolveRecordContext', () => {
       recordsOn: true,
       topicLinesOn: true,
       disclosuresOn: false,
+      lobbyingOn: false,
     });
     expect(after.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'on' });
     expect(after.scopeRules.get('US')).toEqual({ lists: 'on', directions: 'off' });
@@ -120,6 +125,21 @@ describe('resolveRecordContext', () => {
     expect(on.switches.disclosuresOn).toBe(true);
     expect(documentsShown(on, true)).toBe(true);
     expect(documentsShown(on, false)).toBe(false);
+  });
+
+  it('lobbying_on is read as a switch of its own and shows nothing without funding', async () => {
+    const off = await context();
+    expect(off.switches.lobbyingOn).toBe(false);
+    expect(lobbyingShown(off)).toBe(false);
+    const turn = async (key: string): Promise<RecordContext> => {
+      await testApp.deps.db.execute(sql`update app_flags set enabled = true where key = ${key}`);
+      testApp.deps.clock.advance(30_000);
+      return context();
+    };
+    const alone = await turn('lobbying_on');
+    expect(alone.switches.lobbyingOn).toBe(true);
+    expect(lobbyingShown(alone)).toBe(false);
+    expect(lobbyingShown(await turn('funding_on'))).toBe(true);
   });
 
   it("records and topic lines are off with the migration's rows", async () => {

@@ -10,6 +10,7 @@ export type ResolvedOffice = {
   retiredAt: Date | null;
   timezone: string | null;
   level: string;
+  state: string;
   /** The last day of the office's government as stored, whether or not it has come (D-1111). */
   governmentEndsOn: string | null;
 };
@@ -26,6 +27,7 @@ async function readOffice(db: Db | Tx, where: SQL): Promise<ResolvedOffice | nul
       retiredAt: offices.retiredAt,
       timezone: jurisdictions.timezone,
       level: officeTypes.level,
+      state: offices.state,
       governmentEndsOn: jurisdictions.endedOn,
     })
     .from(offices)

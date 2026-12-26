@@ -181,14 +181,14 @@ it('exposes known NY legislative district identifiers only for their partisan ru
   expect(toRulesOfficeRef(row, 'VT')).not.toHaveProperty('districtKey');
 });
 
-it('passes jurisdictionKey and districtKey for CO and ND place-keyed rules', () => {
+it('passes jurisdictionKey and districtKey for CO, MO and ND place-keyed rules', () => {
   const municipal: OfficeRefRow = {
     ...ROW,
     jurisdiction_kind: 'city',
     jurisdiction_key: 'census:080001',
     district_key: 'tiger:place:0820000',
   };
-  for (const state of ['CO', 'ND']) {
+  for (const state of ['CO', 'MO', 'ND']) {
     const ref = toRulesOfficeRef(municipal, state);
     expect(ref.jurisdictionKey).toBe(municipal.jurisdiction_key);
     expect(ref.districtKey).toBe(municipal.district_key);

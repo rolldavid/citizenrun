@@ -101,10 +101,114 @@ describe('the contact points on an office page', () => {
       kind: 'office_mailbox',
       value: 'council@town.example.test',
       desk: 'clerk',
+      alsoElections: false,
       sourceUrl: 'https://town.example.test/contact',
       checkedOn: '2026-12-20',
     });
     expect(shown(await pointsOf(mayor.id))?.[0]).toBe('body phone mayor_office: (336) 555-7002');
+  });
+
+  it('stand by use: the main office, the desk of this office, the clerk, elections, the rest', async () => {
+    const { db } = testApp.deps;
+    const county = await insertJurisdiction(db, { kind: 'county', name: 'Fixture County' });
+    const unit = { ownerKind: 'unit', jurisdictionId: county.id, officeId: null };
+    const desks = [
+      'airport',
+      'assessor',
+      'budget',
+      'clerk',
+      'elections',
+      'treasurer',
+      'main_office',
+    ];
+    for (const [at, desk] of desks.entries()) {
+      await add({ ...unit, desk, value: `(336) 555-${String(3000 + at)}` });
+    }
+    const cases = {
+      'county-treasurer': ['main_office', 'treasurer', 'clerk', 'elections', 'airport'],
+      'county-assessor': ['main_office', 'assessor', 'clerk', 'elections', 'airport'],
+      'county-clerk': ['main_office', 'clerk', 'elections', 'airport', 'assessor'],
+      // A type that stands for several offices has no desk of its own.
+      'county-row-other': ['main_office', 'clerk', 'elections', 'airport', 'assessor'],
+    };
+    for (const [officeTypeId, expected] of Object.entries(cases)) {
+      const office = await insertOffice(db, { jurisdictionId: county.id, officeTypeId });
+      const points = await pointsOf(office.id);
+      expect(
+        points?.map((point) => point.desk),
+        officeTypeId,
+      ).toEqual(expected);
+    }
+  });
+
+  it('keep the elections desk however many lines the main office has', async () => {
+    const { db } = testApp.deps;
+    const county = await insertJurisdiction(db, { kind: 'county', name: 'Fixture County' });
+    const office = await insertOffice(db, {
+      jurisdictionId: county.id,
+      officeTypeId: 'county-treasurer',
+    });
+    const unit = { ownerKind: 'unit', jurisdictionId: county.id, officeId: null };
+    for (let at = 0; at < CONTACT_POINTS_PER_KIND + 2; at += 1) {
+      await add({ ...unit, value: `(336) 555-${String(3000 + at)}` });
+    }
+    await add({ ...unit, desk: 'elections', value: '(336) 555-4000' });
+    const points = await pointsOf(office.id);
+    expect(points).toHaveLength(CONTACT_POINTS_PER_KIND);
+    expect(points?.at(-1)?.desk).toBe('elections');
+  });
+
+  it('name the elections office with the clerk whose number it shares', async () => {
+    const { db } = testApp.deps;
+    const county = await insertJurisdiction(db, { kind: 'county', name: 'Fixture County' });
+    const office = await insertOffice(db, {
+      jurisdictionId: county.id,
+      officeTypeId: 'county-treasurer',
+    });
+    const unit = { ownerKind: 'unit', jurisdictionId: county.id, officeId: null };
+    await add(unit);
+    await add({ ...unit, desk: 'clerk', value: '(336) 555-3001' });
+    await add({ ...unit, desk: 'elections', value: '(336) 555-3001' });
+    const points = await pointsOf(office.id);
+    expect(points?.map((point) => [point.desk, point.alsoElections])).toEqual([
+      ['main_office', false],
+      ['clerk', true],
+    ]);
+  });
+
+  it('held back for personal data take no place, and name no elections office', async () => {
+    const { db } = testApp.deps;
+    const county = await insertJurisdiction(db, { kind: 'county', name: 'Fixture County' });
+    const office = await insertOffice(db, {
+      jurisdictionId: county.id,
+      officeTypeId: 'county-treasurer',
+    });
+    const unit = { ownerKind: 'unit', jurisdictionId: county.id, officeId: null };
+    const held = { ...unit, sourcePage: 'https://county.example.test/?by=dale%40alder.example' };
+    // More of the main office held back than a page shows, then the desks behind them.
+    for (let at = 0; at < CONTACT_POINTS_PER_KIND + 1; at += 1) {
+      await add({ ...held, value: `(336) 555-${String(3000 + at)}` });
+    }
+    await add({ ...unit, desk: 'clerk', value: '(336) 555-4000' });
+    // The elections office shares the clerk's number by a row that is held back.
+    await add({ ...held, desk: 'elections', value: '(336) 555-4000' });
+    const desks = async () =>
+      (await pointsOf(office.id))?.map((point) => [point.desk, point.alsoElections]);
+    expect(await desks()).toEqual([['clerk', false]]);
+
+    // Its next row is read in its place, behind as many other desks as a page shows.
+    for (const [at, desk] of ['airport', 'assessor', 'budget', 'finance', 'roads'].entries()) {
+      await add({ ...unit, desk: 'main_office', value: `(336) 555-${String(5000 + at)}` });
+      await add({ ...unit, desk, value: `(336) 555-${String(6000 + at)}` });
+    }
+    // Of its own numbers one is kept, so the others push out no main office.
+    for (let at = 0; at < 3; at += 1) {
+      await add({ ...unit, desk: 'elections', value: `(336) 555-${String(7000 + at)}` });
+    }
+    expect(await desks()).toEqual([
+      ...Array.from({ length: CONTACT_POINTS_PER_KIND - 1 }, () => ['main_office', false]),
+      ['elections', false],
+    ]);
   });
 
   it("a unit's many desks leave room for its other contacts", async () => {

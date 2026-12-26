@@ -607,7 +607,7 @@ function winnerKey(winner: Winner): string | null {
 }
 
 /** The name keys a winner's name can be read as (a two-part surname with or without its hyphen). */
-function winnerReadings(winner: Winner): readonly string[] {
+export function winnerReadings(winner: Winner): readonly string[] {
   return nameKeyReadings(parseName(winner.name, 'auto'));
 }
 
@@ -631,7 +631,7 @@ function personParts(person: BPerson | undefined): NameParts | null {
   };
 }
 
-function personReadings(person: BPerson | undefined): readonly string[] {
+export function personReadings(person: BPerson | undefined): readonly string[] {
   const parts = personParts(person);
   return parts === null ? [] : nameKeyReadings(parts);
 }

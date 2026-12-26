@@ -69,35 +69,65 @@ async function readFilingsLog(ctx: RunContext): Promise<FilingLogEntry[]> {
   return out;
 }
 
+/** Maximum concurrent partial-file reads per cycle when assembling federal category cells. */
+export const FEDERAL_CELLS_READ_CONCURRENCY = 48;
+
 /**
  * The cells of every recipient committee of a federal cycle (PIPE-money-categories step 6), for the
- * breakdowns, and the scope's cents by method.
+ * breakdowns, and the scope's cents by method. Reads per-committee partial files with bounded
+ * concurrency and assembles results in deterministic sorted committee order.
  */
 export async function federalCells(
   ctx: RunContext,
   cycle: number,
-  opts: { readonly files?: CategoryFiles; readonly filingsLog?: readonly FilingLogEntry[] } = {},
+  opts: {
+    readonly files?: CategoryFiles;
+    readonly filingsLog?: readonly FilingLogEntry[];
+    readonly concurrency?: number;
+  } = {},
 ): Promise<FederalCells> {
   const files = opts.files ?? (await loadCategoryFiles());
   const sorts = new Map(files.scheme.categories.map((category) => [category.code, category.sort]));
   const superseded = supersededByLog(opts.filingsLog ?? (await readFilingsLog(ctx)));
+  const committeeIds = await listPartialCommittees(ctx.bucket, cycle);
+  const requested = opts.concurrency ?? FEDERAL_CELLS_READ_CONCURRENCY;
+  const concurrency = Math.max(1, Math.min(Math.floor(requested), committeeIds.length || 1));
+  type CommitteeResult = {
+    readonly committeeId: string;
+    readonly fromLogSize: number;
+    readonly merged: ReturnType<typeof mergePartials>;
+  };
+  const mergedResults: (CommitteeResult | undefined)[] = committeeIds.map(() => undefined);
+  let nextIndex = 0;
+  const workers = Array.from({ length: concurrency }, async () => {
+    while (nextIndex < committeeIds.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      const committeeId = committeeIds[index];
+      if (committeeId === undefined) continue;
+      const lines = await readPartials(ctx.bucket, cycle, committeeId);
+      const fromLog = superseded.get(committeeId) ?? new Set<number>();
+      const merged = mergePartials(lines, { sorts, superseded: fromLog });
+      mergedResults[index] = { committeeId, fromLogSize: fromLog.size, merged };
+    }
+  });
+  await Promise.all(workers);
+
   const committees = new Map<string, CategoryCells>();
   const methodCents: MethodCents = { rule: 0, model: 0, none: 0 };
   let unknownCodeLines = 0;
   let flooredCells = 0;
   let supersededCount = 0;
-  for (const committeeId of await listPartialCommittees(ctx.bucket, cycle)) {
-    const lines = await readPartials(ctx.bucket, cycle, committeeId);
-    const fromLog = superseded.get(committeeId) ?? new Set<number>();
-    supersededCount += fromLog.size;
-    const merged = mergePartials(lines, { sorts, superseded: fromLog });
-    if (merged.cells.baseCents === 0 && merged.cells.subjectBound === 0) continue;
-    committees.set(committeeId, merged.cells);
-    methodCents.rule += merged.methodCents.rule;
-    methodCents.model += merged.methodCents.model;
-    methodCents.none += merged.methodCents.none;
-    unknownCodeLines += merged.unknownCodeLines;
-    flooredCells += merged.flooredCells;
+  for (const item of mergedResults) {
+    if (item === undefined) continue;
+    supersededCount += item.fromLogSize;
+    if (item.merged.cells.baseCents === 0 && item.merged.cells.subjectBound === 0) continue;
+    committees.set(item.committeeId, item.merged.cells);
+    methodCents.rule += item.merged.methodCents.rule;
+    methodCents.model += item.merged.methodCents.model;
+    methodCents.none += item.merged.methodCents.none;
+    unknownCodeLines += item.merged.unknownCodeLines;
+    flooredCells += item.merged.flooredCells;
   }
   ctx.log.info('categories.federal_cells', {
     cycle,

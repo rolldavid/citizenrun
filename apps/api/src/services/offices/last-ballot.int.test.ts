@@ -1,0 +1,180 @@
+import {
+  insertCandidacy,
+  insertElection,
+  insertJurisdiction,
+  insertOffice,
+  insertPerson,
+  insertResult,
+  insertSuppression,
+} from '@citizenrun/db/testing';
+import { OfficeDetailSchema } from '@citizenrun/shared';
+import type { CandidacyStatus, OfficeDetail } from '@citizenrun/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+
+// The people who were on the ballot of the last election, until a result replaces them. Every name
+// is invented.
+
+const ELECTION_DAY = '2026-11-03';
+const DAY_PROOF = {
+  source_url: 'https://elections.example.test/calendar',
+  quote: 'The election is on November 3, 2026.',
+  confidence: 'high',
+  checked_at: '2026-10-01T08:00:00.000Z',
+} as const;
+
+let testApp: TestApp;
+let officeId: string;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+  const county = await insertJurisdiction(testApp.deps.db, {
+    kind: 'county',
+    name: 'Fixture Alder County',
+    timezone: 'America/New_York',
+  });
+  officeId = (await insertOffice(testApp.deps.db, { jurisdictionId: county.id })).id;
+});
+
+type ElectionValues = NonNullable<Parameters<typeof insertElection>[1]>;
+
+async function election(values: ElectionValues = {}): Promise<string> {
+  const row = await insertElection(testApp.deps.db, {
+    officeId,
+    electionDate: ELECTION_DAY,
+    kind: 'general',
+    fieldMeta: { election_date: DAY_PROOF },
+    ...values,
+  });
+  return row.id;
+}
+
+async function runs(
+  electionId: string,
+  name: string,
+  status: CandidacyStatus = 'on_ballot',
+  person: Parameters<typeof insertPerson>[1] = {},
+) {
+  const { id } = await insertPerson(testApp.deps.db, { name, ...person });
+  return insertCandidacy(testApp.deps.db, { electionId, personId: id, status });
+}
+
+async function lastBallot(at: string): Promise<OfficeDetail['lastBallot']> {
+  testApp.deps.clock.set(new Date(at));
+  const response = await testApp.request.get(`/v1/offices/${officeId}`);
+  const body = await response.text();
+  expect(response.status, body.slice(0, 300)).toBe(200);
+  return OfficeDetailSchema.parse(JSON.parse(body)).lastBallot;
+}
+
+const names = (ballot: OfficeDetail['lastBallot']): string[] =>
+  (ballot?.people ?? []).map(({ person }) => person.name);
+
+const DAY_AFTER = '2026-11-04T17:00:00.000Z';
+
+describe('the people of the last ballot on an office page', () => {
+  it('stay from the day after the election in the office zone, with the source of the day', async () => {
+    const id = await election();
+    await runs(id, 'Wren Tate');
+    await runs(id, 'Alma Reyes');
+    // Still election day where the office is.
+    expect(await lastBallot('2026-11-04T04:00:00.000Z')).toBeNull();
+    const ballot = await lastBallot(DAY_AFTER);
+    expect(names(ballot)).toEqual(['Alma Reyes', 'Wren Tate']);
+    expect(ballot).toMatchObject({
+      electionDate: ELECTION_DAY,
+      electionDateMeta: { sourceUrl: DAY_PROOF.source_url, quote: DAY_PROOF.quote },
+      peopleCount: 2,
+    });
+    expect(ballot?.people[0]?.checkedAt).not.toBeNull();
+  });
+
+  it('are replaced by a result of that day or a later one, and by none of another party', async () => {
+    const { db } = testApp.deps;
+    await runs(await election({ kind: 'primary', party: 'democratic' }), 'Alma Reyes');
+    await runs(await election({ kind: 'primary', party: 'republican' }), 'Wren Tate');
+    expect(names(await lastBallot(DAY_AFTER))).toEqual(['Alma Reyes', 'Wren Tate']);
+    await insertResult(db, { officeId, electionDate: '2024-11-05' });
+    expect(names(await lastBallot(DAY_AFTER))).toEqual(['Alma Reyes', 'Wren Tate']);
+    await insertResult(db, {
+      officeId,
+      electionDate: ELECTION_DAY,
+      kind: 'primary',
+      party: 'democratic',
+    });
+    expect(names(await lastBallot(DAY_AFTER))).toEqual(['Wren Tate']);
+    await insertResult(db, { officeId, electionDate: '2026-12-01', kind: 'general_runoff' });
+    expect(await lastBallot('2026-12-02T17:00:00.000Z')).toBeNull();
+  });
+
+  it('are those whose place on the ballot was not lost, each once, and nobody taken down', async () => {
+    const { db } = testApp.deps;
+    const id = await election();
+    await runs(id, 'Alma Reyes', 'won');
+    await runs(id, 'Bea Quill', 'withdrawn');
+    await runs(id, 'Cora Finch', 'disqualified');
+    await runs(id, 'Dell Marsh', 'committee_registered');
+    await runs(id, 'Edda Roan', 'on_ballot', { rosterOnly: true });
+    const gone = await runs(id, 'Fay Linden', 'on_ballot', { sourceKey: 'fixture:fay-linden' });
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: 'fixture:fay-linden',
+      field: '*',
+    });
+    const twice = await runs(id, 'Wren Tate');
+    await insertCandidacy(db, { electionId: id, personId: twice.personId, party: 'green' });
+    const ballot = await lastBallot(DAY_AFTER);
+    expect(names(ballot)).toEqual(['Alma Reyes', 'Wren Tate']);
+    expect(ballot?.peopleCount).toBe(2);
+    expect(JSON.stringify(ballot)).not.toContain(gone.personId);
+  });
+
+  it('are those of the newest ballot only, never of a vote to keep the holder or a retired election', async () => {
+    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    await runs(await election({ kind: 'primary', electionDate: '2026-06-02' }), 'Wren Tate');
+    await runs(await election({ kind: 'retention' }), 'Bea Quill');
+    await runs(
+      await election({ kind: 'special', retiredAt: new Date('2026-10-01T12:00:00.000Z') }),
+      'Cora Finch',
+    );
+    expect(names(await lastBallot(DAY_AFTER))).toEqual(['Wren Tate']);
+  });
+
+  it('are not shown after a later vote, of which nobody is on file', async () => {
+    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    // Not a vote on who holds it, held only where one is needed, dropped before its day, or to come.
+    await election({ kind: 'retention', electionDate: '2025-12-02' });
+    await election({ kind: 'general_runoff', electionDate: '2025-12-02' });
+    await election({
+      kind: 'special',
+      electionDate: '2026-02-03',
+      retiredAt: new Date('2026-01-05T00:00:00.000Z'),
+    });
+    await election({ electionDate: '2027-11-02' });
+    expect(names(await lastBallot(DAY_AFTER))).toEqual(['Alma Reyes']);
+    await election();
+    expect(await lastBallot(DAY_AFTER)).toBeNull();
+  });
+
+  it('are not shown after a later vote the files dropped once it was held', async () => {
+    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    await election({ retiredAt: new Date('2026-11-04T12:00:00.000Z') });
+    expect(await lastBallot(DAY_AFTER)).toBeNull();
+  });
+
+  it('are not shown under a day no source states', async () => {
+    const id = await election({
+      fieldMeta: {
+        election_date: {
+          ...DAY_PROOF,
+          quote: null,
+          confidence: 'low',
+          derived: { rule: 'result_cycle', inputs: ['fixture:source'] },
+        },
+      },
+    });
+    await runs(id, 'Alma Reyes');
+    expect(await lastBallot(DAY_AFTER)).toBeNull();
+  });
+});

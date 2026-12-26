@@ -3,7 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { users } from '../schema/accounts.ts';
 import { comments, posts } from '../schema/social.ts';
-import { personTakenDown } from './civic.ts';
+import { personTakenDown } from './taken-down.ts';
 import { governmentEndSourceSql } from './ended-government.ts';
 import { ownComment, ownPost, visibleComment, visiblePost, visibleTo } from './visibility.ts';
 

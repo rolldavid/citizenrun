@@ -223,6 +223,35 @@ describe('hydration of registrations, votes and money', () => {
     expect(await items(me.auth)).toEqual([]);
   });
 
+  it('a money row says no day where the report states none, never the day it was read', async () => {
+    const me = await viewer();
+    await setFlag('funding_on', true);
+    await insertMoneyScope(db());
+    const office = await houseOffice();
+    const holder = await insertPerson(db(), { name: 'Fixture Moneyholder' });
+    await insertMoneyPersonCycle(db(), {
+      person: { id: holder.id, sourceKey: holder.sourceKey },
+      cycle: 2026,
+      coverage: 'covered',
+      totalReceiptsCents: 4_321_000,
+      through: null,
+    });
+    const bundle = await insertDataBundle(db(), { kind: 'money' });
+    await write(
+      me.id,
+      newMoneyRow({
+        officeId: office.id,
+        personId: holder.id,
+        bundleId: bundle.id,
+        scope: 'federal',
+        cycle: 2026,
+      }),
+    );
+    expect(await items(me.auth)).toMatchObject([
+      { type: 'new_money', totalReceiptsCents: 4_321_000, asOf: null },
+    ]);
+  });
+
   it('a held finance link leaves the money row out', async () => {
     const me = await viewer();
     await setFlag('funding_on', true);

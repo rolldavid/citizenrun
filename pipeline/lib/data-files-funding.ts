@@ -189,6 +189,8 @@ const StateScopeSchema = z
     itemisation_rule_url: ItemisationRuleUrlSchema,
     // The scope also covers the state's elected statewide offices (PIPE-money "Who is covered").
     statewide: z.boolean().default(false),
+    // When true, unambiguous exact seat + full-name proposals link automatically without waiting for manual links.yaml entries.
+    auto_link: z.boolean().optional(),
     // The scope also covers the local offices of these jurisdictions; a local scope covers only them.
     local: LocalCoverageSchema.optional(),
   })
