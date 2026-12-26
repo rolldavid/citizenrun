@@ -19,6 +19,9 @@ import type { PublishedFile } from '../filings/state-files.ts';
 import { sha256Hex } from './files.ts';
 import { filingsArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
+import { addCut, rowCutsCheck } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
+import { withRealValues } from './row-values.ts';
 
 export type FilingsBundleSource = {
   readonly source: string;
@@ -134,9 +137,23 @@ export async function publishFilingsBundle(
   if (loader.kind === 'missing') return refuse('loader_missing');
   if (loader.kind === 'too_old') return refuse('loader_too_old');
 
-  const all = sources.flatMap((source) => source.rows.map((row) => BFilingSchema.parse(row)));
+  // A row whose election day does not exist is left out, and its source is then written as not read
+  // in full, so nothing is inferred from what it lacks (D-328).
+  const cuts: RowCuts = new Map();
+  const real = new Map(
+    sources.map((source) => [
+      source,
+      source.rows.flatMap((row) => {
+        const kept = withRealValues('filings', BFilingSchema.parse(row), cuts);
+        if (kept === null) addCut(cuts, 'filings', 'row whose day does not exist');
+        return kept === null ? [] : [kept];
+      }),
+    ]),
+  );
+  const all = [...real.values()].flat();
   // The count only: a matched value is never logged (D-084).
   if (all.some(filingRowLooksPersonal)) return refuse('personal_data');
+  if (cuts.size > 0) ctx.log.warn('filings.rows_cut', { cuts: Object.fromEntries(cuts) });
 
   const gitSha = checkoutGitSha();
   if (gitSha === null) {
@@ -171,14 +188,20 @@ export async function publishFilingsBundle(
     ],
     assets: [],
     datasets: {},
-    checks: [{ name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` }],
-    filing_sources: ordered.map((source) => ({
-      source: source.source,
-      state: source.state,
-      snapshot: 'full',
-      fetched_at: source.fetchedAt,
-      rows: source.rows.length,
-    })),
+    checks: [
+      { name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` },
+      ...(cuts.size > 0 ? [rowCutsCheck(cuts)] : []),
+    ],
+    filing_sources: ordered.map((source) => {
+      const written = real.get(source)?.length ?? 0;
+      return {
+        source: source.source,
+        state: source.state,
+        snapshot: written === source.rows.length ? 'full' : 'none',
+        fetched_at: source.fetchedAt,
+        rows: written,
+      };
+    }),
     two_source_fields: 0,
     coverage_path: null,
     attribution_path: null,

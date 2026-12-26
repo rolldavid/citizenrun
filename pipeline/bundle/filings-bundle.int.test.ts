@@ -234,6 +234,41 @@ describe('publishFilingsBundle', () => {
     expect(raw).not.toContain('Main Street');
   });
 
+  it('a row whose election day does not exist is left out, and its source is not written as full', async () => {
+    const bucket = await bucketWithLoader(3);
+    const alpha = source('ZZ', 'zz-alpha', ['Alpha One', 'Alpha Two', 'Alpha Three']);
+    const [first, second, third] = alpha.rows;
+    if (first === undefined || second === undefined || third === undefined) expect.fail('no rows');
+    const rows = [
+      { ...first, raw: { ...first.raw, election_date: '2027-02-31' } },
+      { ...second, raw: { ...second.raw, filed_on: '2027-02-31' } },
+      third,
+    ];
+    const result = await publishFilingsBundle(
+      filingsRunContext({ bucket, now: NOW }),
+      [{ ...alpha, rows }, source('ZZ', 'zz-beta', ['Beta One'])],
+      R3,
+    );
+    expect(result.status).toBe('published');
+    const written = await fileRows(bucket, VERSION);
+    expect(written.map((row) => row.raw.name).sort()).toEqual([
+      'Alpha Three',
+      'Alpha Two',
+      'Beta One',
+    ]);
+    expect(written.find((row) => row.raw.name === 'Alpha Two')?.raw.filed_on).toBeNull();
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.filing_sources.map((entry) => [entry.snapshot, entry.rows])).toEqual([
+      ['none', 2],
+      ['full', 1],
+    ]);
+    // The list as it was read counts as published: the next run does not publish it again.
+    expect((await readPublished(bucket))['zz-alpha']?.rows_sha256).toBe(rowsSha256(rows));
+  });
+
   it('published.json is updated after the pointer', async () => {
     const base = await bucketWithLoader(3);
     const { bucket, writes } = recording(base);

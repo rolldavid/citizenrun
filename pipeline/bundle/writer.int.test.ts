@@ -400,6 +400,32 @@ describe('the bundle writer', () => {
     });
   });
 
+  it('a day that does not exist costs the day or the row, never the edition', async () => {
+    const { bucket, deps } = await setup();
+    const at = await context(bucket, T1);
+    const known = await loadStageRows(at, 's09-people', 'ZZ', 'officeholders', BOfficeholderSchema);
+    const [left, kept] = known ?? [];
+    if (left === undefined || kept === undefined) expect.fail('no two holders');
+    const change = (rows: Record<string, unknown>[]) =>
+      rows.map((row) => {
+        if (row['source_key'] === left.source_key) return { ...row, until: '2025-02-31' };
+        return row['source_key'] === kept.source_key ? { ...row, since: '2025-02-31' } : row;
+      });
+    await rewriteStageOutput(at, 's02-known', 'ZZ', { officeholders: change });
+    await rewriteStageOutput(at, 's09-people', 'ZZ', { officeholders: change });
+    expect((await runBundle(at, NO_RERUN, deps)).status).toBe('published');
+    const version = '20261126T160000Z-full';
+    const holders = await bundleRows(bucket, version, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => row.source_key)).not.toContain(left.source_key);
+    expect(holders.find((row) => row.source_key === kept.source_key)?.since).toBeNull();
+    expect((await manifestOf(bucket, version)).checks).toContainEqual({
+      name: 'rows_cut',
+      passed: true,
+      detail:
+        'officeholders day that does not exist: 1; officeholders row whose day does not exist: 1',
+    });
+  });
+
   it('a dangling district_key fails integrity', async () => {
     const { bucket, deps } = await setup();
     const ctx = await context(bucket, T1);
@@ -1700,8 +1726,8 @@ describe('the bundle writer at revision 3', () => {
       passed: true,
       detail: 'filings row with personal data: 1',
     });
-    // The list was not published in full, so the filings run still has it to publish.
-    expect(Object.keys(await readPublished(bucket))).toEqual(['zz-beta']);
+    // The list counts as published, so the filings run does not publish the same one every hour.
+    expect((await readPublished(bucket))['zz-alpha']).toMatchObject({ rows: 2 });
   });
 
   it('filing_sources lists each carried source', async () => {

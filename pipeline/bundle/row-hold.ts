@@ -27,6 +27,7 @@ import type { z } from 'zod';
 import type { AssembledRows } from './assemble.ts';
 import { PERSONAL_DATA_RULE, addCut, withoutPersonalData } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
+import { NO_SUCH_DAY_RULE, withRealValues } from './row-values.ts';
 
 /** Maximum held rows allowed for one file in one state before checking the share limit. */
 export const ROW_HOLD_MAX_COUNT = 20;
@@ -120,16 +121,19 @@ function readRow(table: StateTable, schema: z.ZodType, row: unknown, cuts: RowCu
   const parsed = schema.safeParse(row);
   if (!parsed.success) return { row: null, rule: schemaRule(parsed.error) };
   const read = parsed.data as KeyedRow;
-  const scanned = withoutPersonalData(table, read, cuts);
-  // A cut quote may leave a row its schema refuses.
+  const real = withRealValues(table, read, cuts);
+  if (real === null) return { row: null, rule: NO_SUCH_DAY_RULE };
+  const scanned = withoutPersonalData(table, real, cuts);
+  // What was taken out may leave a row its schema refuses.
   return scanned === null || (scanned !== read && !schema.safeParse(scanned).success)
     ? { row: null, rule: PERSONAL_DATA_RULE }
     : { row: scanned, cut: scanned !== read, rule: null };
 }
 
 /**
- * Validates every row of one state's assembled tables against its bundle schema, and scans it for
- * personal data as the loader will (`cuts` counts what that took out, per file).
+ * Validates every row of one state's assembled tables against its bundle schema, puts its days and
+ * addresses right, and scans it for personal data as the loader will (`cuts` counts what was taken
+ * out, per file).
  * For any invalid row, restores its valid pre-merge row when present; otherwise omits that single
  * row and cascades removal of dependent rows in the same state so referential integrity holds.
  */
@@ -171,6 +175,7 @@ export function holdInvalidStateRows(
       }
       changed = true;
       if (read.rule === PERSONAL_DATA_RULE) addCut(cuts, table, 'row with personal data');
+      if (read.rule === NO_SUCH_DAY_RULE) addCut(cuts, table, 'row whose day does not exist');
       const key = rowKey(row);
       heldRows.push({
         file: table,

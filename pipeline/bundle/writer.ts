@@ -145,8 +145,9 @@ import {
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 import { holdInvalidStateRows } from './row-hold.ts';
-import { addCut, rowCutsCheck, withoutPersonalData } from './row-repair.ts';
+import { rowCutsCheck } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
+import { soundRows } from './row-values.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -818,17 +819,14 @@ export async function runBundle(
   const cuts: RowCuts = new Map();
   // A row left out of a source's list is not a withdrawal: such a source is written as not read in
   // full, so nothing is inferred from what it lacks (D-328).
-  const carried: (CarriedSource & { readonly complete: boolean })[] = inputs.states.flatMap(
-    (state) =>
-      withFilings
-        ? (state.filings?.sources ?? []).map((source) => {
-            const kept = source.rows.filter(
-              (row) => withoutPersonalData('filings', row, cuts) !== null,
-            );
-            addCut(cuts, 'filings', 'row with personal data', source.rows.length - kept.length);
-            return { ...source, rows: kept, complete: kept.length === source.rows.length };
-          })
-        : [],
+  const carried: (CarriedSource & { readonly listed: number })[] = inputs.states.flatMap((state) =>
+    withFilings
+      ? (state.filings?.sources ?? []).map((source) => ({
+          ...source,
+          listed: source.rows.length,
+          rows: soundRows('filings', source.rows, cuts),
+        }))
+      : [],
   );
   carried.sort(
     (a, b) =>
@@ -942,17 +940,8 @@ export async function runBundle(
   });
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
-  const soundContests = assembled.electorContests.filter(
-    (contest) => withoutPersonalData('elector_contests', contest, cuts) !== null,
-  );
-  addCut(
-    cuts,
-    'elector_contests',
-    'row with personal data',
-    assembled.electorContests.length - soundContests.length,
-  );
   const electorContests = keepElectorContests(
-    soundContests,
+    soundRows('elector_contests', assembled.electorContests, cuts),
     nationState?.rows ?? { offices: [], elections: [] },
   );
   if (nationState !== undefined) {
@@ -1100,13 +1089,14 @@ export async function runBundle(
   // From revision 8, one parties row per key the people, results and filings name (B-parties);
   // each state counts the keys of its rows left out for want of a sourced name.
   const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
-  const parties = withParties
+  const named = withParties
     ? partyRows(
         partyKeys(rows, filingRows),
         inputs.parties ?? NO_PARTIES,
         inputs.states.flatMap((state) => statePartyLabels(state, inputs.parties ?? NO_PARTIES)),
       )
     : { parties: [], missing: [] };
+  const parties = { ...named, parties: soundRows('parties', named.parties, cuts) };
   if (withParties) {
     const missing = new Set(parties.missing);
     for (const state of states) {
@@ -1124,6 +1114,7 @@ export async function runBundle(
 
   // 5. Personal data, integrity and stage 1's checks.
   enter('checks');
+  rows.contact_points = soundRows('contact_points', rows.contact_points ?? [], cuts);
   if (cuts.size > 0) {
     ctx.log.warn('bundle.rows_cut', { cuts: Object.fromEntries([...cuts].sort()) });
     checks.push(rowCutsCheck(cuts));
@@ -1135,9 +1126,9 @@ export async function runBundle(
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
   const officeTypeIds =
     withForms || wantsContactPoints ? (await loadReferenceIds(root)).officeTypeIds : null;
-  if (wantsContactPoints && (rows.contact_points?.length ?? 0) > 0) {
-    const candidateCount = rows.contact_points?.length ?? 0;
-    const filtered = filterContactPoints(rows.contact_points ?? [], {
+  if (wantsContactPoints && rows.contact_points.length > 0) {
+    const candidateCount = rows.contact_points.length;
+    const filtered = filterContactPoints(rows.contact_points, {
       today: ctx.today,
       jurisdictions: rows.jurisdictions,
       offices: rows.offices,
@@ -1594,7 +1585,7 @@ export async function runBundle(
       filing_sources: carried.map((source) => ({
         source: source.snapshot.source,
         state: source.snapshot.state,
-        snapshot: source.complete ? ('full' as const) : ('none' as const),
+        snapshot: source.rows.length === source.listed ? ('full' as const) : ('none' as const),
         fetched_at: source.snapshot.fetched_at,
         rows: source.rows.length,
       })),
@@ -1645,10 +1636,9 @@ export async function runBundle(
       if (carried.length > 0) {
         const published: PublishedFile = { ...(await readPublished(ctx.bucket)) };
         for (const source of carried) {
-          if (!source.complete) continue;
           published[source.snapshot.source] = {
             state: source.snapshot.state,
-            rows: source.rows.length,
+            rows: source.listed,
             rows_sha256: source.snapshot.rows_sha256,
             version: fullVersion,
             published_at: fullPointer.published_at,
