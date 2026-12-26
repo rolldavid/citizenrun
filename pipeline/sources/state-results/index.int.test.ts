@@ -544,6 +544,7 @@ describe('runStateResults', () => {
       'nv-sos-results',
       'ny-nyc-boe-results',
       'ny-sboe-results',
+      'oh-county-results',
       'oh-sos-results',
       'ok-sos-results',
       'or-county-results',

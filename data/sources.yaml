@@ -63513,6 +63513,36 @@
     }
   publication: { name: 'Official general and runoff judicial election returns', every_days: 365 }
 
+- id: oh-county-results
+  kind: adapter
+  name: Ohio county 2023 general election results
+  publisher: Ohio County Boards of Elections
+  url: https://www.boe.ohio.gov/
+  terms_url: https://www.boe.ohio.gov/
+  terms_read_on: 2026-12-26
+  basis: Official public election summary PDFs and SmartResults XML returns published by Ohio county Boards of Elections under Ohio public records law (R.C. 149.43).
+  licence_spdx: null
+  attribution: Ohio County Boards of Elections
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts:
+    - www.boe.ohio.gov
+    - liveresults.boe.ohio.gov
+    - columbiana.boe.ohio.gov
+    - boe.ottawa.oh.gov
+    - boe.guernseycounty.gov
+    - www.unioncountyohio.gov
+    - vote.franklincountyohio.gov
+    - vote.delawarecountyohio.gov
+    - boe.clermontcountyohio.gov
+  results_host: true
+  state: OH
+  notes: 'Reads November 7, 2023 county election results across 35 Ohio counties (22 state-host BOE PDFs skipping image-only scans, 7 county-hosted canvass PDFs, and 6 SmartResults XML feeds with election-night snapshots kept uncertified), county-scoped onto municipal council, mayor, village, and township offices.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Ohio county Board of Elections general election results', every_days: 365 }
+
 - id: mt-county-results
   kind: adapter
   name: Montana county election results
