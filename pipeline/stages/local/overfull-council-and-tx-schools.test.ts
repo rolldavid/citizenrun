@@ -145,6 +145,7 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 5]]),
+      separatePresidingOffices: new Map([[slug, new Set(['mayor'])]]),
       holdings: placed.holdings,
       derived: [],
     });
@@ -260,6 +261,7 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 40]]),
+      separatePresidingOffices: new Map([[slug, new Set(['vice_mayor'])]]),
       holdings: placed.holdings,
       derived: [],
     });
@@ -323,10 +325,95 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 3]]),
+      separatePresidingOffices: new Map([[slug, new Set(['council_president'])]]),
       holdings: withPresident.holdings,
       derived: [],
     });
     expect(mergedPresident.people.map((p) => p.name).sort()).toEqual([
+      'Liam Rhodes',
+      'Nora Caldwell',
+      'Tessa Alvarez',
+    ]);
+
+    // Without a separate ballot office for Council President / Mayor Pro Tem, never drop a member.
+    const mergedWithoutSeparateOffice = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slug, 3]]),
+      holdings: withPresident.holdings,
+      derived: [],
+    });
+    expect(mergedWithoutSeparateOffice.officeholders).toHaveLength(0);
+
+    // Two-list conflict: newer 3-member list including a Mayor vs older list with a former member
+    // must keep the 3 current members (including the Mayor) and drop the former member.
+    const olderList = placeDirectoryRows({
+      rows: [
+        councilDirectoryHolder({
+          directory: 'nc-older',
+          state: 'NC',
+          unitName: 'Fixtureboro',
+          officeTitle: 'Council Member',
+          role: null,
+          fullName: 'Arthur Former',
+          sourceUrl: 'https://fixture.nc.gov/older-council',
+        }),
+        ...['Tessa Alvarez', 'Liam Rhodes'].map((fullName) =>
+          councilDirectoryHolder({
+            directory: 'nc-older',
+            state: 'NC',
+            unitName: 'Fixtureboro',
+            officeTitle: 'Council Member',
+            role: null,
+            fullName,
+            sourceUrl: 'https://fixture.nc.gov/older-council',
+          }),
+        ),
+      ],
+      units: [unit],
+      offices: [council],
+      records,
+      checkedAt: '2026-11-01T12:00:00.000Z',
+      today: '2026-11-01',
+    });
+    const newerList = placeDirectoryRows({
+      rows: [
+        councilDirectoryHolder({
+          directory: 'nc-newer',
+          state: 'NC',
+          unitName: 'Fixtureboro',
+          officeTitle: 'Mayor',
+          role: 'Mayor',
+          fullName: 'Nora Caldwell',
+          sourceUrl: 'https://fixture.nc.gov/newer-council',
+        }),
+        ...['Tessa Alvarez', 'Liam Rhodes'].map((fullName) =>
+          councilDirectoryHolder({
+            directory: 'nc-newer',
+            state: 'NC',
+            unitName: 'Fixtureboro',
+            officeTitle: 'Council Member',
+            role: null,
+            fullName,
+            sourceUrl: 'https://fixture.nc.gov/newer-council',
+          }),
+        ),
+      ],
+      units: [unit],
+      offices: [council],
+      records,
+      checkedAt: '2026-12-24T12:00:00.000Z',
+      today: '2026-12-24',
+    });
+    const mergedTwoLists = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slug, 3]]),
+      separatePresidingOffices: new Map([[slug, new Set(['mayor'])]]),
+      holdings: [...olderList.holdings, ...newerList.holdings],
+      derived: [],
+    });
+    expect(mergedTwoLists.people.map((p) => p.name).sort()).toEqual([
       'Liam Rhodes',
       'Nora Caldwell',
       'Tessa Alvarez',

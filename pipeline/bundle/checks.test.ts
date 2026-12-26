@@ -7,6 +7,8 @@ import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
   PRECINCT_RAMP_CHECK,
+  SLUG_CLASH_STOP,
+  clashesToLeaveOut,
   copyStage1Checks,
   failureCounts,
   integrityCheck,
@@ -15,6 +17,7 @@ import {
   precinctRampCheck,
   updateSlugRegistries,
 } from './checks.ts';
+import type { CheckResult, OfficeSlugClash } from './checks.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
   alias,
@@ -35,6 +38,21 @@ import {
 
 function rowsWith(extra: Partial<AssembledRows>): AssembledRows {
   return { ...emptyRows(), ...extra };
+}
+
+function clash(n: number): OfficeSlugClash {
+  return {
+    slug: `zz-seat-${String(n)}`,
+    identity: `census:1|new-seat-${String(n)}|tiger:place:1`,
+    heldBy: `census:1|old-seat-${String(n)}|tiger:place:1`,
+  };
+}
+
+function slugFailure(
+  failures: Record<string, number>,
+  clashes: readonly OfficeSlugClash[],
+): CheckResult {
+  return { name: 'slug_unique', passed: false, detail: 'fixture', failures, clashes };
 }
 
 /** A small bundle whose keys all resolve. */
@@ -434,6 +452,21 @@ describe('failureCounts', () => {
     expect(text).not.toContain('PO Box');
   });
 
+  it('names the first 20 clashing offices with both identities', () => {
+    const clashes = Array.from({ length: 21 }, (_, i) => clash(i + 1));
+    const [counts] = failureCounts(
+      ['slug_unique'],
+      [slugFailure({ 'offices.taken': 21 }, clashes)],
+    );
+    expect(counts).toMatchObject({ count: 21, kinds: { 'offices.taken': 21 } });
+    expect(counts?.offices).toHaveLength(20);
+    expect(counts?.offices?.[0]).toEqual({
+      slug: 'zz seat 1',
+      identity: 'census:1|new seat 1|tiger:place:1',
+      held_by: 'census:1|old seat 1|tiger:place:1',
+    });
+  });
+
   it('a passing check keeps the manifest form', () => {
     expect(manifestCheck({ ...personalDataCheck(sound()), failures: { people: 0 } })).toEqual({
       name: 'personal_data',
@@ -573,5 +606,158 @@ describe('updateSlugRegistries', () => {
     const saved = await loadSlugRegistry(bucket, 'offices');
     expect(saved.get('census:1|mayor|tiger:place:1')).toBe('zz-alpha-mayor');
     expect(saved.has('census:1|sheriff|tiger:place:1')).toBe(false);
+  });
+
+  const LAND = 'tiger:place:1';
+  const OLD = `census:1|council-old|${LAND}`;
+  const NEW = `census:1|council-new|${LAND}`;
+  const SECOND = `census:1|council-second|${LAND}`;
+  const COUNCIL = 'zz-alpha-city-council';
+
+  /** The check over city council offices of one land, with `COUNCIL` registered to `OLD`. */
+  async function councils(
+    offices: readonly {
+      slug: string;
+      identity: string;
+      slug_from?: string;
+      title?: string;
+    }[],
+    registered: readonly (readonly [string, string])[] = [[OLD, COUNCIL]],
+  ) {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(bucket, 'offices', new Map(registered));
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-26T00:00:00.000Z'),
+      runId: 'test-slug-replay',
+    });
+    const place = {
+      jurisdiction_key: 'census:1',
+      district_key: LAND,
+      office_type_id: 'city-council',
+    };
+    const check = await updateSlugRegistries(
+      ctx,
+      new Map(
+        offices.map(({ slug, identity, slug_from }, i) => [
+          String(i),
+          officeRef(slug, {
+            identity,
+            ...place,
+            jurisdiction_kind: 'city',
+            ...(slug_from === undefined ? {} : { slug_from }),
+          }),
+        ]),
+      ),
+      [],
+      false,
+      {
+        offices: offices.map(({ slug, title }) =>
+          office(slug, { ...place, title: title ?? 'Alpha City Council' }),
+        ),
+        jurisdictions: [jurisdiction('census:1', { kind: 'city', name: 'Alpha', state: 'ZZ' })],
+      },
+    );
+    return { check, saved: await loadSlugRegistry(bucket, 'offices') };
+  }
+
+  it('replays the transfer stage 4 recorded when two new offices fit the old one', async () => {
+    const second = { slug: `${COUNCIL}-2`, identity: SECOND };
+    const { check, saved } = await councils([
+      { slug: COUNCIL, identity: NEW, slug_from: OLD },
+      second,
+    ]);
+    expect(check).toEqual({ name: 'slug_unique', passed: true, detail: 'collisions=0' });
+    expect(Object.fromEntries(saved)).toEqual({ [NEW]: COUNCIL, [SECOND]: `${COUNCIL}-2` });
+
+    // An output written before the record: the claim names the one successor.
+    const unrecorded = await councils([{ slug: COUNCIL, identity: NEW }, second]);
+    expect(unrecorded.check.passed).toBe(true);
+    expect(unrecorded.saved).toEqual(saved);
+  });
+
+  it('refuses a claim without a record on the slug of another government or of a live office', async () => {
+    const other = 'census:2|council-old|tiger:place:2';
+    const elsewhere = await councils([{ slug: COUNCIL, identity: NEW }], [[other, COUNCIL]]);
+    expect(elsewhere.check).toMatchObject({
+      passed: false,
+      failures: { 'offices.taken': 1 },
+      clashes: [{ slug: COUNCIL, identity: NEW, heldBy: other }],
+    });
+    const alive = await councils([
+      { slug: COUNCIL, identity: NEW },
+      { slug: `${COUNCIL}-2`, identity: OLD },
+    ]);
+    expect(alive.check).toMatchObject({
+      failures: { 'offices.taken': 1, 'offices.changed': 1 },
+    });
+    expect(Object.fromEntries(alive.saved)).toEqual({ [OLD]: COUNCIL });
+  });
+
+  it('replays a recorded transfer whose office has another title by now', async () => {
+    const { check, saved } = await councils([
+      { slug: COUNCIL, identity: NEW, slug_from: OLD, title: 'Alpha Board of Aldermen' },
+    ]);
+    expect(check.passed).toBe(true);
+    expect(Object.fromEntries(saved)).toEqual({ [NEW]: COUNCIL });
+  });
+
+  it('refuses a recorded transfer while the old identity is still an office', async () => {
+    const { check, saved } = await councils([
+      { slug: COUNCIL, identity: NEW, slug_from: OLD },
+      { slug: `${COUNCIL}-2`, identity: OLD },
+    ]);
+    expect(check).toMatchObject({
+      passed: false,
+      failures: { 'offices.taken': 1, 'offices.changed': 1 },
+      clashes: [
+        { slug: COUNCIL, identity: NEW, heldBy: OLD },
+        { slug: `${COUNCIL}-2`, identity: OLD, heldBy: null },
+      ],
+    });
+    expect(Object.fromEntries(saved)).toEqual({ [OLD]: COUNCIL });
+  });
+
+  it('refuses a recorded transfer when two offices claim the slug', async () => {
+    const { check, saved } = await councils([
+      { slug: COUNCIL, identity: NEW, slug_from: OLD },
+      { slug: COUNCIL, identity: SECOND, slug_from: OLD },
+    ]);
+    expect(check).toMatchObject({ passed: false, failures: { 'offices.taken': 2 } });
+    expect(Object.fromEntries(saved)).toEqual({ [OLD]: COUNCIL });
+  });
+
+  it('names no person whose slug another holds', async () => {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(bucket, 'people', new Map([['bioguide:Z000009', 'fixture-person']]));
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-26T00:00:00.000Z'),
+      runId: 'test-slug-people',
+    });
+    const people = [person('bioguide:Z000001', { slug: 'fixture-person' })];
+    const check = await updateSlugRegistries(ctx, new Map(), people, false, { priorOffices: null });
+    expect(check).toMatchObject({ passed: false, failures: { 'people.taken': 1 } });
+    expect(check.clashes).toBeUndefined();
+    expect(JSON.stringify(failureCounts(['slug_unique'], [check]))).not.toContain('fixture');
+    expect(clashesToLeaveOut(check)).toEqual([]);
+  });
+});
+
+describe('clashesToLeaveOut', () => {
+  it('leaves out fewer than 50 clashing offices, and none beside a clash of people', () => {
+    expect(SLUG_CLASH_STOP).toBe(50);
+    const clashes = Array.from({ length: 50 }, (_, i) => clash(i + 1));
+    const few = clashes.slice(1);
+    expect(clashesToLeaveOut(slugFailure({ 'offices.taken': 49 }, few))).toEqual(few);
+    expect(clashesToLeaveOut(slugFailure({ 'offices.taken': 50 }, clashes))).toEqual([]);
+    expect(clashesToLeaveOut(slugFailure({ 'offices.taken': 49, 'people.taken': 1 }, few))).toEqual(
+      [],
+    );
+    expect(
+      clashesToLeaveOut({ name: 'slug_unique', passed: true, detail: 'collisions=0' }),
+    ).toEqual([]);
   });
 });
