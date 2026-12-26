@@ -161,12 +161,12 @@ export const method = {
   },
   numbers: {
     rowFloor:
-      'A row of {{floorCents, money}} or more shows its exact amount. A smaller amount is shown as under {{floorCents, money}}.',
+      'A row of {{floorCents, money}} or more shows its exact amount. A smaller federal amount is shown as under {{floorCents, money}}. A smaller state or local contribution is not listed.',
     smallGroup: 'No amount or count is shown for fewer than {{count, number}} individuals.',
     median:
       'A median among campaigns is printed only when {{count, number}} or more campaigns have such a row.',
     shortList:
-      'For federal money, the short list holds the first {{max, number}} own contributions of {{directCents, money}} or more, every earmarked row, and every spending row of {{spendingCents, money}} or more. Show all lists everything from {{floorCents, money}}. State and local rows have no short list.',
+      "The short list holds the first {{max, number}} contributions of {{directCents, money}} or more from a federal committee's own account, every earmarked row, and every spending row of {{spendingCents, money}} or more. Show all lists everything from {{floorCents, money}}. State and local contributions are always listed in full.",
     typeBreakdown:
       "Federal committee money is split by the FEC's committee types only when it is at least {{shareBp, percent}} of total receipts.",
   },

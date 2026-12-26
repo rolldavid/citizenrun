@@ -51,7 +51,7 @@ const ADDRESSES: Readonly<Record<string, { data: string; readable: string }>> = 
     readable: 'https://secure.in.gov/apps/ilrc/lobbyist/filing/1',
   },
   KS: {
-    data: 'https://kpdc.kansas.gov/wp-json/wp/v2/media.json',
+    data: 'https://kpdc.kansas.gov/wp-json/wp/v2/media?per_page=100',
     readable: 'https://kpdc.kansas.gov/wp-content/uploads/2026/07/Recipients-2026.pdf',
   },
   KY: {

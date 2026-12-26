@@ -365,10 +365,10 @@ function numberSentences(thresholds: Money['thresholds']): string[] {
   const floor = money(thresholds.rowFloorCents);
   const share = (thresholds.typeBreakdownMinBp / 100).toFixed(1);
   return [
-    `A row of ${floor} or more shows its exact amount. A smaller amount is shown as under ${floor}.`,
+    `A row of ${floor} or more shows its exact amount. A smaller federal amount is shown as under ${floor}. A smaller state or local contribution is not listed.`,
     `No amount or count is shown for fewer than ${count(thresholds.smallGroup)} individuals.`,
     `A median among campaigns is printed only when ${count(thresholds.medianMinCampaigns)} or more campaigns have such a row.`,
-    `For federal money, the short list holds the first ${count(thresholds.shortListDirectMax)} own contributions of ${money(thresholds.shortListDirectMinCents)} or more, every earmarked row, and every spending row of ${money(thresholds.shortListSpendingMinCents)} or more. Show all lists everything from ${floor}. State and local rows have no short list.`,
+    `The short list holds the first ${count(thresholds.shortListDirectMax)} contributions of ${money(thresholds.shortListDirectMinCents)} or more from a federal committee's own account, every earmarked row, and every spending row of ${money(thresholds.shortListSpendingMinCents)} or more. Show all lists everything from ${floor}. State and local contributions are always listed in full.`,
     `Federal committee money is split by the FEC's committee types only when it is at least ${share}% of total receipts.`,
   ];
 }

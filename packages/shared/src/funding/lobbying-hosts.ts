@@ -177,7 +177,7 @@ export const STATE_LOBBYING_SITES: Readonly<Record<string, StateLobbyingSite>> =
  * the rule errs to the side of a page that can be read. A PDF is a page a browser shows.
  */
 const FILE_ENDING = /\.(?:csv|tsv|txt|json|xml|zip|gz|xlsx?|docx?|rtf|ods|mdb)$/i;
-const DATA_SEGMENT = /\/(?:api|resource|rest|odata|csv|json)(?:\/|$)/i;
+const DATA_SEGMENT = /\/(?:api|resource|rest|odata|csv|json|wp-json)(?:\/|$)/i;
 const EXPORT_WORD = /export|download|generatereport|[?&][^=&]*(?:format|rpt)=/i;
 
 function isData(rest: string): boolean {
