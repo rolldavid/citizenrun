@@ -626,6 +626,17 @@ describe('the web map surface', () => {
     ]);
   });
 
+  it('an idle map says that the view is settled, once its style is there', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onSettled }));
+    fire(glMap, 'idle');
+    expect(onSettled).not.toHaveBeenCalled();
+    fire(glMap, 'style.load');
+    fire(glMap, 'idle');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+  });
+
   it('a click queries only the interactive layers on the map', async () => {
     const map = await load();
     const presses: MapHit[] = [];

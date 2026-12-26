@@ -268,10 +268,17 @@ async function queryLayers(
   return found;
 }
 
+/** How long the view stays whole before it counts as settled: a change just handed over is drawn by then. */
+const SETTLE_MS = 250;
+
 type Live = {
   onStatus: (status: MapStatus) => void;
   onPress: ((hit: MapHit) => void) | undefined;
   onCameraIdle: ((camera: MapCamera) => void) | undefined;
+  onSettled: (() => void) | undefined;
+  /** Whether something changed since the view was last reported as settled. */
+  unsettled: boolean;
+  settling: ReturnType<typeof setTimeout> | null;
   layers: readonly MapLayerSpec[];
   interactiveLayerIds: readonly string[];
   size: { width: number; height: number };
@@ -309,6 +316,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     onStatus,
     onPress: props.onPress,
     onCameraIdle: props.onCameraIdle,
+    onSettled: props.onSettled,
+    unsettled: true,
+    settling: null,
     layers,
     interactiveLayerIds,
     size,
@@ -320,6 +330,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onStatus = onStatus;
     live.current.onPress = props.onPress;
     live.current.onCameraIdle = props.onCameraIdle;
+    live.current.onSettled = props.onSettled;
     live.current.layers = layers;
     live.current.interactiveLayerIds = interactiveLayerIds;
     live.current.size = size;
@@ -477,8 +488,34 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
   const onRegionDidChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
     const { center, zoom, bounds } = event.nativeEvent;
+    live.current.unsettled = true;
     live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
   };
+
+  // A frame is whole when every tile it wants is drawn. Whole frames go on while a layer animates, as
+  // the pulse does, so the first one after a change starts the wait and later ones do not put it off.
+  const stopSettling = (): void => {
+    const { current } = live;
+    if (current.settling !== null) clearTimeout(current.settling);
+    current.settling = null;
+  };
+  const onPartFrame = (): void => {
+    live.current.unsettled = true;
+    stopSettling();
+  };
+  const onWholeFrame = (): void => {
+    const { current } = live;
+    if (!current.unsettled || current.settling !== null) return;
+    current.settling = setTimeout(() => {
+      current.settling = null;
+      current.unsettled = false;
+      current.onSettled?.();
+    }, SETTLE_MS);
+  };
+  useEffect(() => {
+    live.current.unsettled = true;
+  }, [layers]);
+  useEffect(() => stopSettling, []);
 
   // The library's own words are English whatever the app's language. They are hidden with everything
   // in its view, so not where that view holds the credit's button.
@@ -519,6 +556,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         {...(renderMode === 'composited' ? { androidView: 'texture' as const } : {})}
         onPress={onMapPress}
         onRegionDidChange={onRegionDidChange}
+        onDidFinishRenderingFrame={onPartFrame}
+        onDidFinishRenderingFrameFully={onWholeFrame}
         onDidFinishLoadingStyle={onStyleLoaded}
         onDidFailLoadingMap={onLoadFailed}
         ref={mapRef}

@@ -392,6 +392,52 @@ describe('the phone map surface', () => {
     });
   });
 
+  it('says the view is settled once after a change, also while a layer goes on animating', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    vi.useFakeTimers();
+    try {
+      const drawn = render(<map.Surface {...surfaceProps({ onSettled })} />);
+      const frame = (whole: boolean): void => {
+        mapEvent(whole ? 'onDidFinishRenderingFrameFully' : 'onDidFinishRenderingFrame')();
+      };
+      const run = (ms: number): void => {
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      };
+      // A frame that waits for tiles puts it off.
+      frame(true);
+      run(100);
+      frame(false);
+      run(1000);
+      expect(onSettled).not.toHaveBeenCalled();
+      // Whole frames that never stop do not.
+      for (let ms = 0; ms < 2000; ms += 50) {
+        frame(true);
+        run(50);
+      }
+      expect(onSettled).toHaveBeenCalledTimes(1);
+      // A move ends: once more.
+      act(() => {
+        mapEvent('onRegionDidChange')({
+          nativeEvent: { center: [-78.64, 35.78], zoom: 9.5, bounds: [-79.5, 35.2, -77.8, 36.3] },
+        });
+      });
+      frame(true);
+      run(250);
+      expect(onSettled).toHaveBeenCalledTimes(2);
+      // Nothing is said once the map is gone.
+      frame(false);
+      frame(true);
+      drawn.unmount();
+      run(1000);
+      expect(onSettled).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('flyTo with no duration jumps, with one it flies', async () => {
     const map = await load();
     const handleRef = createRef<MapHandle>();

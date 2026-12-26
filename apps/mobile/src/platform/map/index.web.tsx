@@ -531,6 +531,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
       // The number of rendered interactive features, for the tests (TC-38).
       map.on('idle', () => {
+        if (t.ready) latest.current.onSettled?.();
         const root = nodeOf(rootRef);
         if (root === null) return;
         try {

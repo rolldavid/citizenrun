@@ -127,6 +127,11 @@ export type MapSurfaceProps = {
   onHover?: (hit: MapHit | null) => void;
   /** After any camera move ends: a gesture, a handle call, or a flight the person interrupted by touching the map. */
   onCameraIdle?: (camera: MapCamera) => void;
+  /**
+   * Every tile of the view has arrived, or was refused, and is drawn, and nothing moves: what is then
+   * rendered is all there is. It may come more than once for one view.
+   */
+  onSettled?: () => void;
   /** Web only (keyboardSupported): Enter and Escape while the map has keyboard focus. */
   onKeyCommand?: (command: 'select' | 'clear') => void;
 };
