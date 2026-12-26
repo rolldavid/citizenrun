@@ -232,7 +232,8 @@ export function contestRow(
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
 /** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE = /\b(?:unexpired|partial\s+term|special\s+election\s+for)\b/iu;
+const SPECIAL_CONTEST_TITLE =
+  /\b(?:unexpired|partial\s+term|special\s+election\s+for|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
 
 /** Runoff phrasing including hyphenated and spaced forms (`Runoff`, `Run-Off`, `Run Off`, `Second Primary`). */
 const RUNOFF_LABEL = /\b(?:run[\s-]?off|second\s+primary)\b/iu;
@@ -766,6 +767,24 @@ export function resolveResultContest(
       if (elections.length > 0 && compatible.length !== 1) return null;
       return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
     }
+  }
+  const isMnSpecialPrimary =
+    state === 'MN' &&
+    ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
+      /\bspecial\s+primary\b/iu.test(tally.contestName));
+  // Keep a vacancy/unexpired contest distinct from the regular general on the same ballot date
+  // so neither collides on the general result key or inherits a full-term general election key.
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName) && party === null && !isMnSpecialPrimary) {
+    const specialElections = elections.filter(
+      (election) => election.kind === 'special' && election.party === null,
+    );
+    const chosenSpecial = specialElections.length === 1 ? specialElections[0] : undefined;
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: chosenSpecial?.key ?? null,
+    };
   }
   const [only] = elections;
   const chosen =

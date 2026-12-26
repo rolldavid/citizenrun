@@ -130,6 +130,7 @@ export type { InventoryResolveContext } from './contest.ts';
 
 /** The states whose county Clarity sites data/clarity-elections.yaml lists (`clarity-enr`). */
 export const CLARITY_COUNTY_STATES = [
+  'IA',
   'IL',
   'MI',
   'NJ',
@@ -569,7 +570,11 @@ export function certifiedOf(input: {
       : input.fetchedAt;
   const fetchedDate = effectiveAt.slice(0, 10);
   const certifiedOn =
-    contest.electionKey === null ? undefined : input.certification.get(contest.electionKey);
+    contest.electionKey === null
+      ? contest.kind === 'special'
+        ? input.certification.get(resultSourceKey(contest.officeSlug, input.date, 'general', null))
+        : undefined
+      : input.certification.get(contest.electionKey);
   if (certifiedOn !== undefined) {
     return today > certifiedOn && fetchedDate > certifiedOn;
   }
@@ -577,13 +582,27 @@ export function certifiedOf(input: {
     return true;
   }
   if (!isArchivedDate(input.date, today)) return false;
-  const ruled =
+  const directRuled =
     input.archivedCertification?.({
       officeSlug: contest.officeSlug,
       date: input.date,
       kind: contest.kind,
       party: contest.party,
     }) ?? null;
+  const year = Number(input.date.slice(0, 4));
+  const sameDayGeneral =
+    directRuled === null &&
+    contest.kind === 'special' &&
+    year % 2 === 0 &&
+    input.date === novemberElectionDay(year)
+      ? (input.archivedCertification?.({
+          officeSlug: contest.officeSlug,
+          date: input.date,
+          kind: 'general',
+          party: null,
+        }) ?? null)
+      : null;
+  const ruled = directRuled ?? sameDayGeneral;
   return ruled !== null && today > ruled && fetchedDate > ruled;
 }
 

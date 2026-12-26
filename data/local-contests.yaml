@@ -5449,3 +5449,126 @@
     ]
   district_from: none
   title: 'Board of Education'
+
+# --- IA (clarity-enr: county Clarity summary files for extension councils, hospital trustees, row officers, supervisors, and soil districts) ---
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Agricultural Extension Council(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?$"
+  office_type_id: special-district-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Agricultural Extension Council'
+  match_title: true
+  note: 'County Agricultural Extension Council regular and vacancy contests in Iowa county Clarity files (excludes East/West Pottawattamie sub-county districts).'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County (?:(?:Public )?Hospital|Health Center) (?:Board of )?Tru(?:e)?stees?(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?$"
+  office_type_id: hospital-district-board
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Hospital Trustees'
+  note: 'County Public Hospital Trustees regular and vacancy contests across Iowa county Clarity files (including Kossuth 2024 ballot spelling Truestees and Henry Health Center Trustee).'
+- state: IA
+  source: clarity-enr
+  office_pattern: '^Broadlawns(?: (?:Medical Center|Hospital))? Trustees?(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?$'
+  office_type_id: hospital-district-board
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Hospital Trustees'
+  note: 'Polk County Public Hospital (Broadlawns Medical Center) trustees in Polk County Clarity files.'
+- state: IA
+  source: clarity-enr
+  office_pattern: '^Sunnycrest Manor(?: Hospital)? Trustees?(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?$'
+  office_type_id: hospital-district-board
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Hospital Trustees'
+  note: 'Dubuque County Public Hospital (Sunnycrest Manor) trustees in Dubuque County Clarity files.'
+- state: IA
+  source: clarity-enr
+  office_pattern: '^(?:[A-Za-z][A-Za-z .''-]+? )?County Board of Supervisors(?:,? | - | )District 0*(?<seat>\d{1,2})(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board of Supervisors'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Board of Supervisors(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Board of Supervisors'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Auditor(?: (?:and|&) Commissioner of Elections)?(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$"
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Auditor'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Sheriff(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$"
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Treasurer(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$"
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Recorder(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder'
+  match_title: true
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? )?County Attorney(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?(?: - (?:DEM|Dem|REP|Rep|LIB|Lib|(?:Democratic|Republican|Libertarian)(?: Party)?))?$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Attorney'
+- state: IA
+  source: clarity-enr
+  office_pattern: "^(?:[A-Za-z][A-Za-z .'-]+? County )?Soil and Water Conservation District Commissioners?(?: (?:- )?[Tt]o [Ff]ill (?:[Aa] |[Tt]he )?[Vv]acancy)?$"
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  strip_words:
+    [
+      county soil and water conservation district,
+      county soil conservation district,
+      soil and water conservation district,
+      soil conservation district,
+      county,
+    ]
+  district_from: none
+  title: 'Commissioners'

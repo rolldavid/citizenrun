@@ -5968,7 +5968,7 @@
   attribution: null
   robots_checked_on: 2026-12-05
   ci_status: unknown
-  hosts: [results.enr.clarityelections.com]
+  hosts: [results.enr.clarityelections.com, electionresults.iowa.gov]
   results_host: true
   robots_decisions:
     - {
