@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
-import type { DataBucket } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';
 import {
@@ -145,7 +145,7 @@ describe('the .gov registry', () => {
   it('reads the newest intact edition within the age limit when a newer one cannot be read', async () => {
     const good = await fixture();
     const text = Buffer.from(good).toString('utf8');
-    const store = async (bucket: DataBucket, edition: string, bytes: Uint8Array) => {
+    const store = async (bucket: MemoryBucket, edition: string, bytes: Uint8Array) => {
       await storeEdition(bucket, edition, bytes);
       const key = bucketKeys.dataset(DOTGOV_DATASET, edition, EDITION_RECORD_FILE);
       const record = await bucket.getJson(key, EditionRecordSchema);
