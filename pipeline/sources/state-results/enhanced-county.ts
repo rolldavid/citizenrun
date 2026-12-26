@@ -397,12 +397,22 @@ function resolveWhollyContainedCountyContest(
   if (counties.length !== 1 || countyUnit === undefined || fips === undefined) {
     return undefined;
   }
+  const inCountyKeys = new Set<string>([`state:${state}`, countyUnit.key]);
+  for (const unit of inventory.units) {
+    if (unit.active && unit.countyGeoids.includes(fips)) {
+      inCountyKeys.add(unit.key);
+    }
+  }
+  const countyParse: ParseContext = {
+    ...parse,
+    jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+  };
   const cleanedTally: ContestTally = {
     ...tally,
     contestName: cleanEnhancedTitle(tally.contestName),
     jurisdictionText: countyUnit.name,
   };
-  const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), parse);
+  const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
   if (officeSlug === null) return undefined;
   const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
   if (office === undefined || office.jurisdictionKey === `state:${state}`) {

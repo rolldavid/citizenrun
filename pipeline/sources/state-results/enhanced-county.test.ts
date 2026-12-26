@@ -630,4 +630,136 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('disambiguates namesake New York towns by reporting county and holds unmapped county legislator districts', () => {
+    const clintonCountyKey = 'census:360019';
+    const dutchessCountyKey = 'census:360027';
+    const clintonTownInClinton = 'census:361901';
+    const clintonTownInDutchess = 'census:362701';
+    const nyUnits = [
+      {
+        key: clintonCountyKey,
+        name: 'Clinton County',
+        kind: 'county' as const,
+        folded: 'clinton county',
+        active: true,
+        countyGeoids: ['36019'],
+      },
+      {
+        key: dutchessCountyKey,
+        name: 'Dutchess County',
+        kind: 'county' as const,
+        folded: 'dutchess county',
+        active: true,
+        countyGeoids: ['36027'],
+      },
+      {
+        key: clintonTownInClinton,
+        name: 'Clinton town',
+        kind: 'township' as const,
+        folded: 'clinton town',
+        active: true,
+        countyGeoids: ['36019'],
+      },
+      {
+        key: clintonTownInDutchess,
+        name: 'Clinton town',
+        kind: 'township' as const,
+        folded: 'clinton town',
+        active: true,
+        countyGeoids: ['36027'],
+      },
+    ];
+    const nyOffices = [
+      {
+        slug: 'ny-clinton-town-supervisor-clinton',
+        title: 'Clinton town Supervisor',
+        officeTypeId: 'township-board',
+        jurisdictionKey: clintonTownInClinton,
+        districtKey: clintonTownInClinton,
+        placeholder: false,
+        seats: 1,
+      },
+      {
+        slug: 'ny-clinton-town-supervisor-dutchess',
+        title: 'Clinton town Supervisor',
+        officeTypeId: 'township-board',
+        jurisdictionKey: clintonTownInDutchess,
+        districtKey: clintonTownInDutchess,
+        placeholder: false,
+        seats: 1,
+      },
+      {
+        slug: 'ny-clinton-county-legislature',
+        title: 'Clinton County Legislature',
+        officeTypeId: 'county-commission',
+        jurisdictionKey: clintonCountyKey,
+        districtKey: 'tiger:county:36019',
+        placeholder: false,
+        seats: 10,
+      },
+    ];
+    const nyParse: ParseContext = {
+      state: 'NY',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:NY', name: 'New York', kind: 'state', parentKey: null },
+        { key: clintonCountyKey, name: 'Clinton County', kind: 'county', parentKey: null },
+        { key: dutchessCountyKey, name: 'Dutchess County', kind: 'county', parentKey: null },
+        { key: clintonTownInClinton, name: 'Clinton town', kind: 'township', parentKey: null },
+        { key: clintonTownInDutchess, name: 'Clinton town', kind: 'township', parentKey: null },
+      ],
+      districts: [],
+      offices: nyOffices,
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const nyInv: InventoryResolveContext = { units: nyUnits, offices: [], rules: [] };
+    const nyUrl =
+      'https://app.enhancedvoting.com/results/public/api/elections/clinton-county-ny/GE2026/data';
+
+    expect(
+      resolveEnhancedCounty(
+        'NY',
+        {
+          ...tally,
+          contestName: 'Town Supervisor - Town of Clinton',
+          jurisdictionText: 'Clinton County',
+          partyText: null,
+          electionLabel: '2026 General Election',
+        },
+        general,
+        nyUrl,
+        nyParse,
+        source,
+        nyInv,
+      ),
+    ).toEqual({
+      officeSlug: 'ny-clinton-town-supervisor-clinton',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+
+    // District 4 legislator is held when only the at-large County Legislature office exists.
+    expect(
+      resolveEnhancedCounty(
+        'NY',
+        {
+          ...tally,
+          contestName: 'County Legislator (4th District)',
+          jurisdictionText: 'Clinton County',
+          partyText: null,
+          electionLabel: '2025 General Election',
+        },
+        '2025-11-04',
+        'https://app.enhancedvoting.com/results/public/api/elections/clinton-county-ny/GE25/data',
+        nyParse,
+        source,
+        nyInv,
+      ),
+    ).toBeUndefined();
+  });
 });

@@ -1977,6 +1977,111 @@
   found_on: https://unioncountyvotes.com/election-results/
   found_on_read: 2026-12-14
 - state: NY
+  county_fips: '36009'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cattaraugus-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/cattaraugus-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36009'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cattaraugus-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/cattaraugus-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36019'
+  election_date: 2023-11-07
+  kind: '2023 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/clinton-county-ny/elections/GE2023
+  found_on: https://app.enhancedvoting.com/results/public/clinton-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36019'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/clinton-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/clinton-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36019'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/clinton-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/clinton-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36021'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/columbia-county-ny/elections/2025generalelection
+  found_on: https://app.enhancedvoting.com/results/public/columbia-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36021'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/columbia-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/columbia-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36045'
+  election_date: 2023-11-07
+  kind: '2023 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/jefferson-county-ny/elections/GE23
+  found_on: https://app.enhancedvoting.com/results/public/jefferson-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36045'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/jefferson-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/jefferson-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36045'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/jefferson-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/jefferson-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36051'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/livingston-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/livingston-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36051'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/livingston-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/livingston-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36053'
+  election_date: 2023-11-07
+  kind: '2023 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/madison-county-ny/elections/GE23
+  found_on: https://app.enhancedvoting.com/results/public/madison-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36053'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/madison-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/madison-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36053'
+  election_date: 2026-11-03
+  kind: 'General Election 2026'
+  site_url: https://app.enhancedvoting.com/results/public/madison-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/madison-county-ny
+  found_on_read: 2026-12-26
+- state: NY
   county_fips: '36065'
   election_date: 2023-11-07
   kind: '2023 General Election'
@@ -2117,6 +2222,20 @@
   found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
   found_on_read: 2026-12-23
 - state: NY
+  county_fips: '36079'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/putnam-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/putnam-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36079'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/putnam-county-ny/elections/GE2026_20261028103950
+  found_on: https://app.enhancedvoting.com/results/public/putnam-county-ny
+  found_on_read: 2026-12-26
+- state: NY
   county_fips: '36083'
   election_date: 2025-06-24
   kind: '2025 Primary Election'
@@ -2193,6 +2312,20 @@
   site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/GE2026
   found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
   found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36105'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/sullivan-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/sullivan-county-ny
+  found_on_read: 2026-12-26
+- state: NY
+  county_fips: '36105'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/sullivan-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/sullivan-county-ny
+  found_on_read: 2026-12-26
 - state: NY
   county_fips: '36111'
   election_date: 2026-11-03
