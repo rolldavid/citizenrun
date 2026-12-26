@@ -2,6 +2,7 @@
 // generic.
 import { assertNever } from '../errors.ts';
 import type { AccountNoticeKind } from '../jobs.ts';
+import { officeSectionPath } from '../office/section-address.ts';
 
 /** What a deep link is built from, per notification type; `generic` is true when the alert stays generic. */
 export type DeepLinkInput =
@@ -87,7 +88,7 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'result_certified':
       return input.officeSlug === null
         ? FOLLOWING_PATH
-        : `/office/${segment(input.officeSlug)}?section=results`;
+        : officeSectionPath(segment(input.officeSlug), 'results');
     case 'holder_changed':
       return input.officeSlug === null ? FOLLOWING_PATH : `/office/${segment(input.officeSlug)}`;
     case 'public_declaration':
