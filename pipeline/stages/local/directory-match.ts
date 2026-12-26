@@ -1024,7 +1024,57 @@ const BODY_WORDS =
 const ALWAYS_OTHER_BODY_WORDS =
   /\b(?:elections?|canvass|zoning|planning|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|drain\s+commissioner|license\s+commissioner|revenue\s+commissioner|tax\s+commissioner|highway\s+commissioner)\b/iu;
 
-const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health)\b/iu;
+const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health|(?:hwy\.?|road)\s+commissioner)\b/iu;
+
+/** States where a township Trustee is a separate single-seat executive officer, not a board seat. */
+const TOWNSHIP_EXECUTIVE_TRUSTEE_STATES: ReadonlySet<string> = new Set(['IN', 'MO']);
+
+const TOWNSHIP_EXECUTIVE_TRUSTEE_TITLE =
+  /^(?:(?:(?:[a-z.'-]+\s+){0,3}township|town)\s+)?trustee(?:\s*(?:\(\s*ex\s+officio\s+treasurer\s*\)|(?:(?:and|&|or)\s+|[-–—/]\s*)(?:ex\s+officio\s+)?treasurer))?$/iu;
+
+const DEPUTY_OR_ASSISTANT_BODY_ROLE =
+  /\b(?:deputy|assistant|asst\.?|acting|interim)\s+(?:town(?:ship)?\s+)?(?:supervisor|trustee)\b/iu;
+
+const TOWNSHIP_BOARD_MEMBER_TITLE =
+  /^(?:(?:(?:[a-z.'-]+\s+){0,3}(?:township|town)\s+)?(?:advisory\s+)?board(?:\s+(?:members?|directors?|chair(?:man|woman|person)?|vice[-\s]?chair(?:man|woman|person)?|president|vice[-\s]?president|secretary))?|(?:(?:district|dist\.?|seat|position|ward)\s+[a-z0-9-]+\s+)?(?:(?:township|town)\s+)?(?:advisory\s+)?board\s+members?|(?:(?:township|town)\s+)?(?:advisory\s+)?board\s*[-–—,:]\s*(?:member|district|dist\.?|seat|position|ward|at[-\s]large).*)$/iu;
+
+const TOWNSHIP_BOARD_BODY_NAME = /\b(?:township|town)\s+(?:advisory\s+)?board\b/iu;
+
+const GENERIC_BOARD_MEMBER_TITLE =
+  /^(?:member|board\s+member|chair(?:man|woman|person)?|vice[-\s]?chair(?:man|woman|person)?|president|vice[-\s]?president|secretary)$/iu;
+
+const TOWN_SUPERVISOR_TITLE = /\bsupervisor\b/iu;
+const NON_TOWN_SUPERVISOR_QUALIFIER =
+  /\b(?:deputy|assistant|asst\.?|acting|interim|vice|highway|highways|elections?|assessments?|checklist|conservation|water|sewer|drain|council(?:member|man|woman|person|lor|or)?|trustee|board\s+member)\b/iu;
+
+/** True when a town/township directory title specifically names the town supervisor office. */
+export function isTownSupervisorTitle(officeTitle: string | null | undefined): boolean {
+  const trimmed = officeTitle?.trim() ?? '';
+  if (trimmed === '') return false;
+  return TOWN_SUPERVISOR_TITLE.test(trimmed) && !NON_TOWN_SUPERVISOR_QUALIFIER.test(trimmed);
+}
+
+/**
+ * Selects the governing-body office type(s) for a township unit. New York towns model their
+ * single-seat Supervisor as `township-board` and their multi-seat Town Council / Town Board as
+ * `city-council`, so when a township carries a `city-council` office only Supervisor rows route
+ * to `township-board` while council, town-board, and trustee rows route to `city-council`.
+ */
+export function townshipBodyOfficeTypes(
+  offices: readonly Pick<BodyOffice, 'officeTypeId'>[],
+  officeTitle?: string | null,
+): readonly string[] {
+  if (offices.some((o) => o.officeTypeId === 'city-council')) {
+    if (
+      isTownSupervisorTitle(officeTitle) &&
+      offices.some((o) => o.officeTypeId === 'township-board')
+    ) {
+      return ['township-board'];
+    }
+    return ['city-council'];
+  }
+  return ['township-board'];
+}
 
 const VICE_MAYOR = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/iu;
 
@@ -1046,6 +1096,7 @@ const COUNTY_MAGISTRATE_TITLE = /^\s*(?:county\s+)?magistrate\s*$/iu;
 export function classifyDirectoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
   unitKind?: BJurisdiction['kind'],
+  state?: string,
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
@@ -1066,9 +1117,30 @@ export function classifyDirectoryRole(
   const named = `${title} ${body}`;
   if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
   if (unitKind !== 'special_district' && GENERAL_UNIT_OTHER_BODY_WORDS.test(named)) return null;
+  if (unitKind === 'township' && DEPUTY_OR_ASSISTANT_BODY_ROLE.test(title)) {
+    return null;
+  }
   // County Trustee in Tennessee is the county treasurer, not a board trustee.
   if (unitKind === 'county' && /^\s*(?:county\s+)?trustee\s*$/iu.test(title) && body === '') {
     return null;
+  }
+  // Township Trustee in Indiana and Missouri is a single-seat executive officer, not a member of
+  // the separate multi-seat township board.
+  if (
+    unitKind === 'township' &&
+    state !== undefined &&
+    TOWNSHIP_EXECUTIVE_TRUSTEE_STATES.has(state) &&
+    TOWNSHIP_EXECUTIVE_TRUSTEE_TITLE.test(title.trim())
+  ) {
+    return null;
+  }
+  if (
+    unitKind === 'township' &&
+    (TOWNSHIP_BOARD_MEMBER_TITLE.test(title.trim()) ||
+      (TOWNSHIP_BOARD_BODY_NAME.test(body) &&
+        (title.trim() === '' || GENERIC_BOARD_MEMBER_TITLE.test(title.trim()))))
+  ) {
+    return 'member';
   }
   if (
     BODY_WORDS.test(named) ||
@@ -1249,6 +1321,7 @@ export type CanonicalRowOfficerFamily =
   | 'constable'
   | 'moderator'
   | 'highway_superintendent'
+  | 'township_trustee'
   | 'high_bailiff'
   | 'public_advocate'
   | 'police_chief'
@@ -1311,6 +1384,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   constable: new Set(['county-row-other', 'city-officer', 'township-officer']),
   moderator: new Set(['township-officer', 'city-officer']),
   highway_superintendent: new Set(['township-officer']),
+  township_trustee: new Set(['township-officer']),
   high_bailiff: new Set(['county-row-other']),
   public_advocate: new Set(['city-officer']),
   police_chief: new Set(['city-officer', 'township-officer']),
@@ -1491,9 +1565,9 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:county|city|town)\s+)?(?:comptroller|controller)$/u, 'comptroller'],
 
-  // County / City / Town Clerk
+  // County / City / Town / Township Clerk
   [
-    /^(?:(?:county|city|town|village)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
+    /^(?:(?:county|city|town(?:ship)?|village)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
     'county_clerk',
   ],
 
@@ -1518,8 +1592,12 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^(?:(?:county|city|town|first)\s+)?constable$/u, 'constable'],
   [/^(?:town\s+)?moderator$/u, 'moderator'],
   [
-    /^(?:town(?:ship)?\s+)?(?:highway\s+(?:commissioner|superintendent)|superintendent\s+of\s+highways)$/u,
+    /^(?:town(?:ship)?\s+)?(?:(?:highway|hwy|road)\s+(?:commissioner|superintendent)|superintendent\s+of\s+highways)$/u,
     'highway_superintendent',
+  ],
+  [
+    /^(?:township\s+)?trustee(?:\s+(?:(?:and|or)\s+)?(?:ex\s+officio\s+)?treasurer|\s*-\s*(?:ex\s+officio\s+)?treasurer)?$/u,
+    'township_trustee',
   ],
   [/^(?:county\s+)?high\s+bailiff$/u, 'high_bailiff'],
   [/^(?:city\s+)?public\s+advocate$/u, 'public_advocate'],
@@ -1542,9 +1620,6 @@ export function canonicalRowOfficerFamily(
   if (NON_PRINCIPAL_OFFICER.test(rawTitle)) return null;
   const cleaned = cleanRolePhrase(rawTitle);
   if (cleaned === '') return null;
-  for (const [pattern, family] of CANONICAL_ROW_PATTERNS) {
-    if (pattern.test(cleaned)) return family;
-  }
   // State-specific short titles that are unambiguous only when paired with their office type.
   if (officeTypeId === 'district-attorney' && cleaned === 'attorney') return 'prosecutor';
   if (
@@ -1552,6 +1627,9 @@ export function canonicalRowOfficerFamily(
     (cleaned === 'trustee' || cleaned === 'county trustee')
   ) {
     return 'treasurer';
+  }
+  for (const [pattern, family] of CANONICAL_ROW_PATTERNS) {
+    if (pattern.test(cleaned)) return family;
   }
   return null;
 }
