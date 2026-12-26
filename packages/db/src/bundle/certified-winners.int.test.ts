@@ -1,4 +1,10 @@
-import { civicId, electionKey, officeholderKey, rosterPersonKey } from '@citizenrun/shared';
+import {
+  civicId,
+  electionKey,
+  filingTrackKey,
+  officeholderKey,
+  rosterPersonKey,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -106,6 +112,41 @@ function seated(rows: FixtureRows, ns: readonly number[], change: Seating = {}):
           since,
         };
       }),
+    ],
+  };
+}
+
+/**
+ * `rows` with a hundred more holders of one seat, so that the five who go are too few for the shrink
+ * gate and only the hold can see them, and with a second holder in each of `seconds`.
+ */
+function withCrowd(rows: FixtureRows, seconds: readonly number[] = []): FixtureRows {
+  const model = rowsOf(rows, 'people')[0];
+  const holders = rowsOf(rows, 'officeholders');
+  const more = [...seconds, ...Array.from({ length: 100 }, () => 20)].map((n, index) => ({
+    office: seat(n),
+    key: rosterPersonKey(seat(n), `fixture-more-${String(index)}`),
+    slug: `fixture-more-${String(index)}`,
+  }));
+  return {
+    ...rows,
+    people: [
+      ...rowsOf(rows, 'people'),
+      ...more.map(({ key, slug }) => ({
+        ...model,
+        source_key: key,
+        slug,
+        photo: null,
+        origin: { created_by: 'bundle', key, datasets: ['census-gus'] },
+      })),
+    ],
+    officeholders: [
+      ...holders,
+      ...more.map(({ office, key }) => ({
+        ...holders.find((row) => row.office_key === office),
+        source_key: officeholderKey(office, key, null),
+        person_key: key,
+      })),
     ],
   };
 }
@@ -226,36 +267,7 @@ describe('a new holder who still counts', { timeout: TIMEOUT_MS }, () => {
 
   it('who comes to an office that loses more holders than it gains', async () => {
     const rows = before();
-    const model = rowsOf(rows, 'people')[0];
-    const holders = rowsOf(rows, 'officeholders');
-    // A second holder for each of the five, and a hundred more of one seat, so that the five who go
-    // are too few for the shrink gate and only the hold can see them.
-    const more = [...FIVE, ...Array.from({ length: 100 }, () => 20)].map((n, index) => ({
-      office: seat(n),
-      key: rosterPersonKey(seat(n), `fixture-more-${String(index)}`),
-      slug: `fixture-more-${String(index)}`,
-    }));
-    const two: FixtureRows = {
-      ...rows,
-      people: [
-        ...rowsOf(rows, 'people'),
-        ...more.map(({ key, slug }) => ({
-          ...model,
-          source_key: key,
-          slug,
-          photo: null,
-          origin: { created_by: 'bundle', key, datasets: ['census-gus'] },
-        })),
-      ],
-      officeholders: [
-        ...holders,
-        ...more.map(({ office, key }) => ({
-          ...holders.find((row) => row.office_key === office),
-          source_key: officeholderKey(office, key, null),
-          person_key: key,
-        })),
-      ],
-    };
+    const two = withCrowd(rows, FIVE);
     // seated() drops both holders of a seat and names one.
     expect(await holdsOf(two, seated(two, FIVE))).toEqual(HELD);
   });
@@ -323,6 +335,30 @@ describe('an office with a certified winner and another change', { timeout: TIME
     expect(await holdsOf(rows, seated(change(rows), FIVE))).toEqual(HELD);
   });
 
+  it('counts: a filing track it loses', async () => {
+    // Three more tracks an election, so that the five lost are too few for the shrink gate.
+    const plain = before();
+    const rows: FixtureRows = {
+      ...plain,
+      filing_tracks: rowsOf(plain, 'filing_tracks').flatMap((row) => [
+        row,
+        ...(['independent', 'write_in', 'incumbent'] as const).map((track) => ({
+          ...row,
+          track,
+          source_key: filingTrackKey(String(row.election_key), track),
+        })),
+      ]),
+    };
+    const lost = new Set(
+      rowsOf(rows, 'elections')
+        .filter((row) => inFive(row) && row.kind === 'general')
+        .map((row) => filingTrackKey(String(row.source_key), 'write_in')),
+    );
+    const tracks = rowsOf(rows, 'filing_tracks').filter((row) => !lost.has(String(row.source_key)));
+    expect(lost.size).toBe(FIVE.length);
+    expect(await holdsOf(rows, seated({ ...rows, filing_tracks: tracks }, FIVE))).toEqual(HELD);
+  });
+
   /** `rows` with a second member, who stays, in each of the five offices, and `change` on them. */
   function withStayer(rows: FixtureRows, change: Row = {}): FixtureRows {
     const key = (n: number): string => rosterPersonKey(seat(n), 'fixture-stayer');
@@ -369,5 +405,14 @@ describe('an office with a certified winner and another change', { timeout: TIME
   ])('counts when a member who stays changes: %s', async (_name, change) => {
     const rows = before();
     expect(await holdsOf(withStayer(rows), withStayer(seated(rows, FIVE), change))).toEqual(HELD);
+  });
+
+  it('counts when a past holder leaves the file', async () => {
+    const rows = withCrowd(before());
+    const past = withStayer(rows, { until: '2026-06-30' });
+    expect(await holdsOf(past, seated(rows, FIVE))).toEqual(HELD);
+    const kept = seated(rows, FIVE);
+    const same = await load('2027-01-15T13:00:00Z', withStayer(kept, { until: '2026-06-30' }));
+    expect(same.stats.holds).toEqual([]);
   });
 });
