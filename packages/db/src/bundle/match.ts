@@ -625,9 +625,8 @@ const NO_BASELINE: StateBaseline = { active: 0, recent: 0, today: 0, openWindows
 // Each state's counts before any write: active candidacies, those created in the 7 days before today
 // and today itself, and the elections with a filing window open today. Today begins at the midnight
 // of DATE_ZONE; a candidacy an admin made, which no edition records, is not counted in it. One
-// statement for every state: a state's own
-// transaction is the only one that changes its counts, and one read per state would walk every
-// office, election and track of the state each time.
+// statement for every state: a state's own transaction is the only one that changes its counts, and
+// one read per state would walk every office, election and track of the state each time.
 async function stateBaselines(
   db: Db,
   ctx: RunContext,
