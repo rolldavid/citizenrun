@@ -9,13 +9,15 @@ import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { presentVoteRow, presentVoteRowDetail } from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import type { RecordReportFlow } from '../view-models/shared.types';
 
 import { afterClosing } from './after-closing';
 import { useRecordWords } from './record-words';
 
+// The topic belongs to the vote over it: it takes back the space the row leaves at its foot.
+const TOPIC: ViewStyle = { marginTop: -space.x3 };
 const TOPIC_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const TOPIC_LINE = { role: 'caption', tone: 'secondary' } as const;
 
@@ -75,14 +77,16 @@ export function useListedVotes(input: {
         <View>
           <VoteRow {...props} />
           {topic === null ? null : (
-            <Link
-              href={href}
-              row={TOPIC_LINK}
-              line={TOPIC_LINE}
-              testID={`${testIDs.topic}-${String(index)}`}
-            >
-              {t('record:ui.allVotes.topic', { topic: topic.name })}
-            </Link>
+            <View style={TOPIC}>
+              <Link
+                href={href}
+                row={TOPIC_LINK}
+                line={TOPIC_LINE}
+                testID={`${testIDs.topic}-${String(index)}`}
+              >
+                {t('record:ui.allVotes.topic', { topic: topic.name })}
+              </Link>
+            </View>
           )}
         </View>
       );

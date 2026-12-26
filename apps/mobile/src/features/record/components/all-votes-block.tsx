@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { EmptyState } from '@/ui/components/empty-state';
+import { Button } from '@/ui/components/button';
 import { GroupCard } from '@/ui/components/group-card';
 import { ListRow } from '@/ui/components/list-row';
 import { Rule } from '@/ui/components/rule';
@@ -95,18 +95,18 @@ export function AllVotesBlock({
             <Skeleton shape="line" lines={3} />
           </View>
         ) : (
-          <EmptyState
-            kind="error"
-            art="none"
-            title={
-              votes.code === null ? t('common:states.offlineTitle') : errorSentence(votes.code, t)
-            }
-            action={{
-              label: t('common:ui.retry'),
-              onPress: votes.onRetry,
-              testID: RECENT_VOTES_TEST_IDS.retry,
-            }}
-          />
+          <View style={AFTER_TITLE}>
+            <Text role="body" tone="secondary">
+              {votes.code === null ? t('common:states.offlineTitle') : errorSentence(votes.code, t)}
+            </Text>
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('common:ui.retry')}
+              onPress={votes.onRetry}
+              testID={RECENT_VOTES_TEST_IDS.retry}
+            />
+          </View>
         )}
       </GroupCard>
     </View>

@@ -241,12 +241,10 @@ describe('RecordSectionScreenView', () => {
           .slice(1)
           .map((node) => node.textContent);
         const sent = record.topics.map((topic) => topic.topicName);
-        // A list of votes that failed says so under a heading of its own.
-        const failed =
-          vm.data.votes?.status === 'failed'
-            ? ['Something went wrong on our side. Try again.']
-            : [];
-        expect([...sent.filter((topic) => drawn.includes(topic)), ...failed], name).toEqual(drawn);
+        expect(
+          sent.filter((topic) => drawn.includes(topic)),
+          name,
+        ).toEqual(drawn);
         // The way to how the section is counted is always there, and the two links at its foot.
         expect(screen.getByTestId('record.method-link').getAttribute('href'), name).toBe(
           '/how-we-count#record',
