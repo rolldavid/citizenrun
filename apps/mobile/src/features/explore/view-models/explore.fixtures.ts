@@ -979,7 +979,7 @@ export const exploreNextVotes = ready({
       FIXTURE_EXPLORE_OFFICES.map((office, index) => ({
         ...office,
         nextVote: {
-          electionDate: index % 2 === 0 ? '2026-11-03' : '2026-12-08',
+          electionDate: index % 2 === 0 ? '2027-03-02' : '2027-04-06',
           kind: 'general' as const,
           expected: index % 3 === 1,
         },
