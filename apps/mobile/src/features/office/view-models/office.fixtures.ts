@@ -1671,6 +1671,15 @@ const readOn = (place: number): HolderName => ({
   checkedAt: `2026-11-${['15', '14', '13'][place % 3] ?? '15'}T09:00:00.000Z`,
 });
 
+/** The council of thirty with votes and money on file for two of them. */
+export const officeCouncilFigures: OfficeViewModel = heldBy(
+  COUNCIL.map((each, place) => ({
+    ...each,
+    trackRecord: place < 2 ? TRACK_KNOWN : TRACK_NOT_KNOWN,
+  })),
+  { title: 'County Council', seats: 30, bodySize: 30, seatsUpNext: 10, entrenched: null },
+);
+
 /** The same council of 33, its names read from one page on three days. */
 export const officeCouncilDays: OfficeViewModel = heldBy(
   COUNCIL.map((each, place) => ({ ...each, nameProof: readOn(place) })),

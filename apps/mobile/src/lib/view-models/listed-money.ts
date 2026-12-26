@@ -45,3 +45,33 @@ export function trackRecordOf(row: MaybeTrackRecord): TrackRecordHalves | null {
   const funding = trackFundingOf(row);
   return votes === null && funding === null ? null : { votes, funding };
 }
+
+/**
+ * The halves of a track record that say a figure, each null where there is none to draw. A body with
+ * its votes counted comes before one without, so the first leads with a number.
+ */
+export function knownTrackRecordOf(row: MaybeTrackRecord): TrackRecordHalves | null {
+  const halves = trackRecordOf(row);
+  const bodies = halves?.votes?.bodies ?? [];
+  const counted = bodies.filter(({ votesCast }) => votesCast !== null);
+  const votes =
+    counted.length === 0 || halves === null || halves.votes === null
+      ? null
+      : {
+          ...halves.votes,
+          bodies: [...counted, ...bodies.filter(({ votesCast }) => votesCast === null)],
+        };
+  const money = halves?.funding ?? null;
+  const funding = (money?.period ?? null) === null ? null : money;
+  return votes === null && funding === null ? null : { votes, funding };
+}
+
+/** Which halves of a person's track record are shown to everyone and not known of this person. */
+export function trackRecordGaps(row: MaybeTrackRecord): { votes: boolean; money: boolean } {
+  const halves = trackRecordOf(row);
+  const known = knownTrackRecordOf(row);
+  return {
+    votes: halves !== null && halves.votes !== null && (known?.votes ?? null) === null,
+    money: halves !== null && halves.funding !== null && (known?.funding ?? null) === null,
+  };
+}

@@ -4433,6 +4433,35 @@ describe('track records and outside spending on the office page', () => {
     setViewport(...COMPACT);
   });
 
+  it('a board shows the figures it has, and says once of how many it has none', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeCouncilFigures);
+      const strips = screen.getAllByTestId(TRACK);
+      expect(strips).toHaveLength(2);
+      for (const strip of strips) {
+        expect(strip.textContent).toMatch(/Recorded votes.*Raised/u);
+        expect(strip.textContent).not.toMatch(/not known yet/iu);
+      }
+      const gaps = screen.getAllByTestId('office.holder-gaps');
+      expect(gaps.map((line) => line.textContent)).toEqual([
+        'Recorded votes and campaign money of 28 holders not known yet',
+      ]);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('a single holder nothing is known of has one line and no empty figures', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeNameResult);
+    expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    // Her campaign cash is on record, so nothing under it says that her money is not known.
+    expect(screen.getByTestId('office.field-cashOnHandCents')).toBeTruthy();
+    expect(screen.getByTestId('office.holder-gaps').textContent).toBe(
+      'Recorded votes not known yet',
+    );
+  });
+
   it('an answer from before the fields, or with them off, draws none', () => {
     setViewport(...COMPACT);
     const data = dataOf(fixtures.officeRaceOutside);
@@ -4459,6 +4488,7 @@ describe('track records and outside spending on the office page', () => {
       },
     });
     expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    expect(screen.queryByTestId('office.holder-gaps')).toBeNull();
     expect(screen.queryByTestId(RACE)).toBeNull();
     // With no figures over it the line says what is on record.
     const pointers = screen.getAllByTestId('office.funding-pointer');

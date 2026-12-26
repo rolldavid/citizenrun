@@ -4083,6 +4083,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-council-figures',
+    path: '/dev/screens/office-slug/officeCouncilFigures',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-board-days',
     path: '/dev/screens/office-slug/officeBoardDays',
     auth: 'none',

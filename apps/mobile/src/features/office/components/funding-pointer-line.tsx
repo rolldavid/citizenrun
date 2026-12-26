@@ -2,7 +2,7 @@ import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
-import { trackFundingOf, trackRecordOf } from '@/lib/view-models/listed-money';
+import { trackFundingOf } from '@/lib/view-models/listed-money';
 import type { MaybeTrackRecord } from '@/lib/view-models/listed-money';
 import { FundingPointer } from '@/ui/components/funding-pointer';
 import { presentFundingPointer } from '@/ui/present/present-funding';
@@ -18,6 +18,7 @@ import { OFFICE_TEST_IDS } from './office-test-ids';
 export function FundingPointerLine({
   item,
   slug,
+  underFigures,
   t,
 }: {
   item: {
@@ -25,6 +26,7 @@ export function FundingPointerLine({
     person: { name: string };
   } & MaybeTrackRecord;
   slug: string;
+  underFigures: boolean;
   t: TFunction;
 }): JSX.Element | null {
   // The page's t takes any key as a plain string; the presenter names the catalogs it reads.
@@ -42,7 +44,7 @@ export function FundingPointerLine({
     <View>
       <FundingPointer
         {...pointer}
-        underFigures={trackRecordOf(item) !== null}
+        underFigures={underFigures}
         testID={OFFICE_TEST_IDS.fundingPointer}
       />
     </View>

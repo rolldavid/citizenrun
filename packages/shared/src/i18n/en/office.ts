@@ -114,6 +114,18 @@ export const office = {
     notKnown_other: '{{count}} holders not known yet',
     // Of an office one person holds.
     notKnownOne: 'Holder not known yet',
+    // Votes and money that are not known, said once under the holders. Plain where it is so of all.
+    bothNotKnown: 'Recorded votes and campaign money not known yet',
+    bothNotKnownOf_one: 'Recorded votes and campaign money of {{count}} holder not known yet',
+    bothNotKnownOf_other: 'Recorded votes and campaign money of {{count}} holders not known yet',
+    eitherNotKnownOf_one: 'Recorded votes or campaign money of {{count}} holder not known yet',
+    eitherNotKnownOf_other: 'Recorded votes or campaign money of {{count}} holders not known yet',
+    votesNotKnown: 'Recorded votes not known yet',
+    votesNotKnownOf_one: 'Recorded votes of {{count}} holder not known yet',
+    votesNotKnownOf_other: 'Recorded votes of {{count}} holders not known yet',
+    moneyNotKnown: 'Campaign money not known yet',
+    moneyNotKnownOf_one: 'Campaign money of {{count}} holder not known yet',
+    moneyNotKnownOf_other: 'Campaign money of {{count}} holders not known yet',
     seatsNotKnown: 'How many people hold this office is not known yet.',
     // Of an office whose government ended: nobody holds it now, and nothing more is looked for.
     seatsNotKnownEnded: 'How many people held this office is not known.',

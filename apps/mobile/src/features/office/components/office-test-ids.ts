@@ -39,6 +39,7 @@ export const OFFICE_TEST_IDS = {
   leanPrimaryDecides: 'office.lean-primary-decides',
   holderEntrenched: 'office.holder-entrenched',
   holdersNotKnown: 'office.holders-not-known',
+  holderGaps: 'office.holder-gaps',
   holderSources: 'office.holder-sources',
   seatsNotKnown: 'office.seats-not-known',
   /** Base of one id per winner who does not hold the office yet, from 1. */

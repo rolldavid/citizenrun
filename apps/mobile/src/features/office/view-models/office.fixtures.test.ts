@@ -61,6 +61,7 @@ describe('the office fixtures', () => {
         'officeNameResult',
         'officeCouncil',
         'officeCouncilDays',
+        'officeCouncilFigures',
         'officeBoardDays',
         'officeCouncilMixed',
         'officeIncoming',
