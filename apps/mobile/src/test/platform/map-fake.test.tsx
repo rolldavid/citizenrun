@@ -257,14 +257,14 @@ describe('the map fake', () => {
       mapFake.emitKeyCommand('select');
       mapFake.emitKeyCommand('clear');
       mapFake.emitFocus({ focused: true, keyboard: true });
-      mapFake.emitStatus({ kind: 'ready', styleErrors: 2 });
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 2, missing: 0 });
     });
     expect(presses).toEqual([hit]);
     expect(hovers).toEqual([hit, null]);
     expect(cameras).toEqual([camera]);
     expect(commands).toEqual(['select', 'clear']);
     expect(focuses).toEqual([{ focused: true, keyboard: true }]);
-    expect(statuses).toEqual([{ kind: 'ready', styleErrors: 2 }]);
+    expect(statuses).toEqual([{ kind: 'ready', styleErrors: 2, missing: 0 }]);
   });
 
   it('the handle records its calls and answers what was scripted', async () => {

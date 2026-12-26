@@ -270,6 +270,8 @@ async function queryLayers(
 
 /** How long the view stays whole before it counts as settled: a change just handed over is drawn by then. */
 const SETTLE_MS = 250;
+/** How often a caller that shows the view as empty is told to look again, while frames are drawn. */
+const LOOK_AGAIN_MS = 1000;
 
 type Live = {
   onStatus: (status: MapStatus) => void;
@@ -279,6 +281,10 @@ type Live = {
   /** Whether something changed since the view was last reported as settled. */
   unsettled: boolean;
   settling: ReturnType<typeof setTimeout> | null;
+  /** The caller shows the view as empty and wants it looked at again (`settleAgain`). */
+  settleAgain: boolean;
+  /** Whether the wait under way is only for that: a change ends it, or the view before it would be read. */
+  lookingAgain: boolean;
   layers: readonly MapLayerSpec[];
   interactiveLayerIds: readonly string[];
   size: { width: number; height: number };
@@ -319,6 +325,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     onSettled: props.onSettled,
     unsettled: true,
     settling: null,
+    settleAgain: props.settleAgain ?? false,
+    lookingAgain: false,
     layers,
     interactiveLayerIds,
     size,
@@ -331,6 +339,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onPress = props.onPress;
     live.current.onCameraIdle = props.onCameraIdle;
     live.current.onSettled = props.onSettled;
+    live.current.settleAgain = props.settleAgain ?? false;
     live.current.layers = layers;
     live.current.interactiveLayerIds = interactiveLayerIds;
     live.current.size = size;
@@ -460,7 +469,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
   const onStyleLoaded = (): void => {
     live.current.styleLoaded = true;
-    live.current.onStatus({ kind: 'ready', styleErrors: 0 });
+    live.current.onStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
   };
 
   const onLoadFailed = (): void => {
@@ -489,6 +498,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   const onRegionDidChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
     const { center, zoom, bounds } = event.nativeEvent;
     live.current.unsettled = true;
+    if (live.current.lookingAgain) stopSettling();
     live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
   };
 
@@ -498,6 +508,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     const { current } = live;
     if (current.settling !== null) clearTimeout(current.settling);
     current.settling = null;
+    current.lookingAgain = false;
   };
   const onPartFrame = (): void => {
     live.current.unsettled = true;
@@ -505,16 +516,26 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   };
   const onWholeFrame = (): void => {
     const { current } = live;
-    if (!current.unsettled || current.settling !== null) return;
-    current.settling = setTimeout(() => {
-      current.settling = null;
-      current.unsettled = false;
-      current.onSettled?.();
-    }, SETTLE_MS);
+    if (current.settling !== null || !(current.unsettled || current.settleAgain)) return;
+    current.lookingAgain = !current.unsettled;
+    current.settling = setTimeout(
+      () => {
+        const wanted = !current.lookingAgain || current.settleAgain;
+        current.settling = null;
+        current.lookingAgain = false;
+        if (!wanted) return;
+        current.unsettled = false;
+        current.onSettled?.();
+      },
+      current.lookingAgain ? LOOK_AGAIN_MS : SETTLE_MS,
+    );
   };
   const drawnLayers = useRef(layers);
   useEffect(() => {
-    if (changesView(drawnLayers.current, layers)) live.current.unsettled = true;
+    if (changesView(drawnLayers.current, layers)) {
+      live.current.unsettled = true;
+      stopSettling();
+    }
     drawnLayers.current = layers;
   }, [layers]);
   useEffect(() => stopSettling, []);

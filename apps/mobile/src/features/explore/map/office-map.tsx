@@ -318,6 +318,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const moves = useRef(0);
   // How often the view has changed under what was read of it: an answer from before a change is not used.
   const views = useRef(0);
+  // Whether the map is up and nothing of ours is missing from the view. Not read from the state: the
+  // surface can say that a tile came and that the view is settled in one frame.
+  const whole = useRef(false);
   // MAP-states: the view-model hears of every mount, once.
   const announced = useRef(false);
 
@@ -654,7 +657,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onStatus = (next: MapStatus): void => {
-    if (next.kind !== 'ready' || next.styleErrors > 0) forgetView();
+    whole.current = next.kind === 'ready' && next.missing === 0;
+    if (!whole.current) forgetView();
     switch (next.kind) {
       case 'loading':
         setStatus({ kind: 'loading' });
@@ -703,14 +707,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   /**
    * D-1142: whether the view holds an office of the chosen level: a pin, a bubble, or a district of
-   * the level with one. Asked only once every tile of the view is drawn, and never where one failed
-   * to load or a failure is not known: the map says "none" of what it has seen whole.
+   * the level with one. Asked only once every tile of the view is drawn, and never where one is known
+   * to have failed. Where a failure is not known, the note says only that none is showing.
    */
   const onSettled = async (): Promise<void> => {
     const handle = surface.current;
-    if (!map.knowsEmptyViews) return;
     if (level === null || handle === null || isOffline || !match.active) return;
-    if (status.kind !== 'ready' || status.styleErrors > 0) return;
+    if (!whole.current) return;
     const view = views.current;
     const found = await handle.queryRenderedFeatures('viewport', [
       ...HIT_LAYERS,
@@ -925,10 +928,17 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
   // One line at a time in the corner: nothing of this level here, else where its borders start, else what to press.
   const empty = level !== null && emptyFor === filter && !loading && notice !== 'offline';
-  const bordersLater = notice === 'zoomIn' && level !== null && selection === null;
+  const bordersLater = notice === 'zoomIn' && level !== null && selection === null && !empty;
+  const promptShown = prompted && !empty;
   const onlyLevel = Object.entries(filter).every(
     ([key, value]) => key === 'level' || value === null || value === false,
   );
+  const emptyWords = (offices: string): string => {
+    if (!map.knowsEmptyViews) return t('explore:map.viewNoneShowing', { offices });
+    return onlyLevel
+      ? t('explore:map.viewEmpty', { offices })
+      : t('explore:map.viewEmptyFiltered', { offices });
+  };
   const keyboardShown = focus.focused && focus.keyboard;
   const hint = map.keyboardSupported ? t('explore:map.keyboardHint') : t('explore:map.touchHint');
   const covered = coverage.areas;
@@ -1010,6 +1020,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             onSettled={() => {
               void onSettled();
             }}
+            settleAgain={empty}
             onKeyCommand={(command) => {
               void onKeyCommand(command);
             }}
@@ -1155,11 +1166,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               aria-live="polite"
               testID="explore.map-empty"
             >
-              <Text role="captionStrong">
-                {onlyLevel
-                  ? t('explore:map.viewEmpty', { offices: levelPhrases.offices(level) })
-                  : t('explore:map.viewEmptyFiltered', { offices: levelPhrases.offices(level) })}
-              </Text>
+              <Text role="captionStrong">{emptyWords(levelPhrases.offices(level))}</Text>
               <Button
                 variant="secondary"
                 size="sm"
@@ -1171,7 +1178,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               />
             </View>
           ) : null}
-          {(prompted && !empty) || bordersLater || impactFilterSet || myIssuesSet ? (
+          {promptShown || bordersLater || impactFilterSet || myIssuesSet ? (
             <View
               // A drag that starts on the note moves the map under it.
               pointerEvents="none"
@@ -1187,7 +1194,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
                   {t('explore:map.bordersCloser', { borders: levelPhrases.borders(level) })}
                 </Text>
               ) : null}
-              {prompted && !empty ? (
+              {promptShown ? (
                 <Text role="captionStrong" testID="explore.map-prompt">
                   {promptFor(level)}
                 </Text>

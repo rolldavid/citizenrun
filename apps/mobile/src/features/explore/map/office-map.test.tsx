@@ -168,9 +168,9 @@ function draw(
   };
 }
 
-function ready(styleErrors = 0): void {
+function ready(styleErrors = 0, missing = styleErrors): void {
   act(() => {
-    mapFake.emitStatus({ kind: 'ready', styleErrors });
+    mapFake.emitStatus({ kind: 'ready', styleErrors, missing });
   });
 }
 
@@ -699,7 +699,7 @@ describe('OfficeMap', () => {
     mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
     draw({ filter: levelFilter('local') });
     await settle(() => {
-      mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 9 });
     });
     expect(screen.queryByTestId('explore.map-borders')).toBeNull();
@@ -768,6 +768,37 @@ describe('OfficeMap', () => {
     expect(empty()).toBeNull();
   });
 
+  it('says it again once the failed tile has come, and keeps it when only the base map fails', async () => {
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    mapFake.scriptFeatures([]);
+    ready(1);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    // The surface says both in one frame, before anything is drawn again in between.
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 1, missing: 0 });
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // An error that took nothing of ours away leaves the note where it is.
+    ready(2, 0);
+    expect(empty()).toBeTruthy();
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeTruthy();
+    // And the other way round: a tile that fails in the frame of the read is not read past.
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 3, missing: 1 });
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+  });
+
   it('says nothing of a view it could not read, or that moved on while it was read', async () => {
     draw({ filter: levelFilter('special') });
     await settle(ready);
@@ -808,16 +839,73 @@ describe('OfficeMap', () => {
     expect(onSelectionChange).toHaveBeenCalledTimes(1);
   });
 
-  it('reads no view where the surface cannot know that it is empty', async () => {
+  it('where an empty view is not proof, says only that none is showing, in place of the prompt', async () => {
     mapFake.setSupport({ hover: false, keyboard: false, emptyViews: false });
+    mapFake.scriptCamera({ ...CAMERA, zoom: 10 });
+    const onLevelChange = vi.fn();
+    const drawn = draw({ onLevelChange, filter: levelFilter('special') });
+    await settle(ready);
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    const seen = async (features: readonly MapFeature[] | null): Promise<void> => {
+      mapFake.scriptFeatures(features);
+      await settle(() => {
+        mapFake.emitSettled();
+      });
+    };
+    expect(screen.getByTestId('explore.map-prompt').textContent).toBe(
+      'Choose a district to see its offices.',
+    );
+    await seen([]);
+    // True also where a tile failed: it speaks of the map, not of what we have.
+    expect(empty()?.textContent).toContain('No special district offices are showing here.');
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.map-empty-all'));
+    expect(onLevelChange).toHaveBeenCalledWith(null);
+
+    // It goes with the camera, and the prompt is back until the new view was read.
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(empty()).toBeNull();
+    expect(screen.getByTestId('explore.map-prompt')).toBeTruthy();
+    // A read that failed says nothing.
+    await seen(null);
+    expect(empty()).toBeNull();
+    await seen([]);
+    expect(empty()).toBeTruthy();
+    await seen([{ ...district(7, 'Fixture'), properties: { n: 9, 'l:s': 2 } }]);
+    // With another filter set it is the same sentence.
+    drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
+    await seen([]);
+    expect(empty()?.textContent).toContain('No local offices are showing here.');
+  });
+
+  it('goes on reading a view it called empty, and no other', async () => {
     draw({ filter: levelFilter('special') });
     await settle(ready);
+    expect(mapFake.lastSurfaceProps()?.settleAgain).toBe(false);
     mapFake.scriptFeatures([]);
     await settle(() => {
       mapFake.emitSettled();
     });
-    expect(screen.queryByTestId('explore.map-empty')).toBeNull();
-    expect(callsOf('queryRenderedFeatures')).toEqual([]);
+    expect(mapFake.lastSurfaceProps()?.settleAgain).toBe(true);
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 14 });
+    });
+    expect(mapFake.lastSurfaceProps()?.settleAgain).toBe(false);
+  });
+
+  it('an empty view stands in place of the line on borders too', async () => {
+    mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
+    draw({ filter: levelFilter('special') });
+    await settle(ready);
+    expect(screen.getByTestId('explore.map-borders')).toBeTruthy();
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(screen.getByTestId('explore.map-empty')).toBeTruthy();
+    expect(screen.queryByTestId('explore.map-borders')).toBeNull();
   });
 
   it('claims no empty view with All, offline, or where part of the map failed', async () => {

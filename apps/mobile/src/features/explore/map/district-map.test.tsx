@@ -135,7 +135,7 @@ describe('District preview', () => {
     expect(props?.onPress).toBeUndefined();
     expect(props?.onKeyCommand).toBeUndefined();
     act(() => {
-      mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
     });
     expect(change).toHaveBeenLastCalledWith('ready');
     act(() => {
