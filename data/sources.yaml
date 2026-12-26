@@ -64041,3 +64041,81 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: az-maricopa-school-boards
+  kind: crawl_host
+  name: 'Maricopa County School Superintendent — Newly Elected Governing Board Members 2026'
+  publisher: 'Office of Maricopa County School Superintendent'
+  url: https://schoolsup.org/newly-elected-gbm-2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public directory of the 121 newly elected Maricopa County school district governing board members across 54 districts published by the Office of Maricopa County School Superintendent. No restrictive terms published; reads only district name, member name, and optional ward/district seat label.'
+  licence_spdx: null
+  attribution: 'Office of Maricopa County School Superintendent'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  hosts: [schoolsup.org]
+  robots_decisions:
+    - {
+        url: 'https://schoolsup.org/newly-elected-gbm-2026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Lists only the 121 November 2026 winners taking office on 2027-01-01 under A.R.S. § 15-424(B) across 54 Maricopa County school districts (52 K-12 and 2 CTEDs); preserves a verified 2026-12-26 snapshot fallback if the county retires the page after year-end.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-mohave-school-boards
+  kind: crawl_host
+  name: 'Mohave County School Superintendent — Governing Board Members'
+  publisher: 'Mohave County School Superintendent'
+  url: https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public directory of Mohave County school district and WAVE #50 governing board members published by the Mohave County School Superintendent. No restrictive terms published; discards Official Email column at parse time and excludes 2026-ending terms.'
+  licence_spdx: null
+  attribution: 'Mohave County School Superintendent'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  hosts: [www.mohave.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-lapaz-district-boards
+  kind: crawl_host
+  name: 'La Paz County — Special District and School District Board Members'
+  publisher: 'La Paz County Elections'
+  url: https://www.lapaz.gov/DocumentCenter/View/9352/SPECIAL-DIST-BOARD-MEMBERS--rev-9-2025
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public special district and school district board chart PDF published by La Paz County Elections. No restrictive terms published; parses only active post-2026 elected-board rows and excludes staff, vacancies, and landowner-voted irrigation districts.'
+  licence_spdx: null
+  attribution: 'La Paz County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  hosts: [www.lapaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lapaz.gov/DocumentCenter/View/9352/SPECIAL-DIST-BOARD-MEMBERS--rev-9-2025',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Two-column PDF covering La Paz County fire, hospital, sanitary, domestic water improvement, and school district boards; excludes 2026-ending terms, vacancies, non-board staff, and landowner-voted irrigation/drainage districts.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
