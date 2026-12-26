@@ -423,7 +423,7 @@ export type AdditiveCarryForward = {
 };
 
 /**
- * Carries forward rows or enriched fields for held additive/optional stages (`s09-contacts`,
+ * Carries forward rows or enriched fields for held additive/optional stages (`s06-contacts`,
  * `s07-money`, `s11-lean`, `s07-results`, `s08-campaign-links`, `s05-finance-reports`,
  * `s12-forms`, `s07-registration`) from the last accepted full edition for the named states,
  * while leaving all healthy stages and all other states untouched.
@@ -469,7 +469,7 @@ export function applyAdditiveFallbacks(
     const merged = new Map<string, KeyedRow>();
     for (const state of affected) {
       let count = 0;
-      for (const raw of (acceptedSplit.get(table)?.get(state) ?? []) as readonly T[]) {
+      for (const raw of (acceptedSplit.get(table)?.get(state) ?? []) as unknown as readonly T[]) {
         const adapted = adapt(raw);
         if (adapted !== null) {
           merged.set(adapted.source_key, adapted);
@@ -503,7 +503,7 @@ export function applyAdditiveFallbacks(
     's05-finance-reports',
     (row) => row,
   );
-  spliceTable<BContactPoint>('contact_points', 's09-contacts', (row) => row);
+  spliceTable<BContactPoint>('contact_points', 's06-contacts', (row) => row);
   spliceTable<BForm>('forms', 's12-forms', (row) => row);
   spliceTable<BDistrictRegistration>('district_registrations', 's07-registration', (row) =>
     districtKeys.has(row.district_key) ? row : null,
@@ -516,7 +516,7 @@ export function applyAdditiveFallbacks(
     const counts = new Map<string, number>(moneyStates.map((st) => [st, 0]));
     for (const state of moneyStates) {
       for (const row of (acceptedSplit.get('officeholders')?.get(state) ??
-        []) as readonly BOfficeholder[]) {
+        []) as unknown as readonly BOfficeholder[]) {
         if (row.cash_on_hand_cents !== null) {
           holderByKey.set(row.source_key, { state, row });
         }
@@ -551,7 +551,7 @@ export function applyAdditiveFallbacks(
     const counts = new Map<string, number>(leanStates.map((st) => [st, 0]));
     for (const state of leanStates) {
       for (const row of (acceptedSplit.get('districts')?.get(state) ??
-        []) as readonly BDistrict[]) {
+        []) as unknown as readonly BDistrict[]) {
         if (row.lean !== null) {
           distByKey.set(row.source_key, { state, row });
         }

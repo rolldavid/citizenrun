@@ -334,7 +334,7 @@ describe('bundle pair-of-facts schema consistency', () => {
       value,
       election_date: targetElectionDate,
       evidence_kind: 'notice',
-      source_url: PROOF_URL,
+      url: PROOF_URL,
       quote: `Official notice states ${field} is ${value}.`,
       checked_at: '2026-12-25T10:00:00.000Z',
     });

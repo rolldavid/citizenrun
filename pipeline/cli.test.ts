@@ -4434,7 +4434,7 @@ describe('daily-plan and adapter-health commands', () => {
                 cacheKey: destKey,
               };
             },
-          }),
+          } as unknown as PipelineFetcher),
       }).deps;
 
     expect(

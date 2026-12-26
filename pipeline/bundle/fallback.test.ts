@@ -330,7 +330,7 @@ describe('per-state bundle fallback', () => {
         : h,
     );
     accepted.districts = accepted.districts.map((d) =>
-      d.source_key === 'tiger:state:TX' ? { ...d, lean: 4.5, lean_basis: 'pres_2024' } : d,
+      d.source_key === 'tiger:state:TX' ? { ...d, lean: 4.5, lean_basis: 'county' } : d,
     );
     accepted.results = [
       BResultSchema.parse({
@@ -418,7 +418,7 @@ describe('per-state bundle fallback', () => {
           's11-lean',
           's05-finance-reports',
           's08-campaign-links',
-          's09-contacts',
+          's06-contacts',
         ]),
       ],
     ]);
