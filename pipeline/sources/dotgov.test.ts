@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';

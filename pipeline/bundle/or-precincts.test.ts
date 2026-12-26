@@ -61,6 +61,7 @@ function county(published = true): Assembled {
     geometry: new Map([['OR', codes.map((c) => geometry(prefix + c))]]),
     assets: [],
     electorContests: [],
+    nationPeople: new Map(),
     givenNameAliases: [],
     powerPhrases: [],
     searchSynonyms: [],

@@ -213,6 +213,7 @@ describe('directory funnel accounting', () => {
       zipCentroids: [],
       givenNameAliases: [],
       electorContests: [],
+      nationPeople: new Map(),
       powerPhrases: [],
       searchSynonyms: [],
     };

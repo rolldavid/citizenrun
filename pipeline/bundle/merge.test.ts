@@ -1350,6 +1350,7 @@ describe('the precinct ramp', () => {
       officeRefs: new Map(entries.flatMap(([, built]) => built.refs)),
       assets: [],
       electorContests: [],
+      nationPeople: new Map(),
     };
   }
 

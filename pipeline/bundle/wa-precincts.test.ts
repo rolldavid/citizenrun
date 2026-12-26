@@ -50,6 +50,7 @@ function current(): Assembled {
     geometry: new Map([['WA', [geometry(key)]]]),
     assets: [],
     electorContests: [],
+    nationPeople: new Map(),
     givenNameAliases: [],
     powerPhrases: [],
     searchSynonyms: [],
