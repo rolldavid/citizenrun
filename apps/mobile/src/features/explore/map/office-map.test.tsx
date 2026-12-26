@@ -791,6 +791,23 @@ describe('OfficeMap', () => {
     expect(empty()).toBeNull();
   });
 
+  it('a key on a map that could not be read presses nothing', async () => {
+    const onSelectionChange = vi.fn();
+    draw({ ...FEDERAL, selection: DISTRICT, onSelectionChange });
+    await settle(ready);
+    // An empty answer is a press on nothing, which clears the place.
+    mapFake.scriptFeatures([]);
+    await settle(() => {
+      mapFake.emitKeyCommand('select');
+    });
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    mapFake.scriptFeatures(null);
+    await settle(() => {
+      mapFake.emitKeyCommand('select');
+    });
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+  });
+
   it('reads no view where the surface cannot know that it is empty', async () => {
     mapFake.setSupport({ hover: false, keyboard: false, emptyViews: false });
     draw({ filter: levelFilter('special') });

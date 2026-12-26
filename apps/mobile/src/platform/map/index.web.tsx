@@ -508,7 +508,6 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       const tileRetries = createTileRetries((sourceId, tile) => {
         try {
           map.refreshTiles(sourceId, [tile]);
-          markChanged(t, map);
         } catch {
           // Library errors stay inside the module (PM-map).
         }
