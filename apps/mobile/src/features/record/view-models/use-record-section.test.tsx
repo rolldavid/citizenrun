@@ -24,6 +24,7 @@ import {
   LEE,
   TOPIC_A,
   TOPIC_B,
+  body,
   family,
   line,
   quote,
@@ -42,6 +43,7 @@ import {
   personService,
 } from './depth-fixture-builders';
 import type { RecordSectionData, RecordSectionModel } from './record-section.types';
+import { SENATOR_VOTES } from './record-vote-rows.fixtures';
 import { useRecordSection } from './use-record-section';
 
 vi.mock('expo-constants', () => ({
@@ -651,6 +653,74 @@ describe('the depth families', () => {
     expect(data.documents).toBeNull();
     expect(data.actionsHref).toBeNull();
     expect(data.record).toEqual(RECORD);
+  });
+
+  describe('the newest of all the votes', () => {
+    const VOTES_PATH = `/v1/people/${ID}/record/votes`;
+    const WITH_BODY: PersonRecord = { ...RECORD, bodies: [body()] };
+
+    function answerVotes(reply: StubReply, answered: PersonRecord = WITH_BODY): void {
+      stub.use([
+        { method: 'GET', path: RECORD_PATH, reply: json(200, answered) },
+        { method: 'GET', path: QUOTES_PATH, reply: quotePages },
+        { method: 'GET', path: SERVICE_PATH, reply: apiError(404, 'not_found') },
+        { method: 'GET', path: DOCUMENTS_PATH, reply: apiError(404, 'not_found') },
+        { method: 'GET', path: VOTES_PATH, reply },
+      ]);
+    }
+
+    it('shows the newest three with the way to the whole list', async () => {
+      answerVotes(json(200, { items: SENATOR_VOTES, nextCursor: null }));
+      const hook = render();
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).votes).toEqual({
+          status: 'ready',
+          rows: SENATOR_VOTES.slice(0, 3),
+          href: `/c/${DANA.slug}/record/votes`,
+        });
+      });
+      expect(gets(VOTES_PATH)).toHaveLength(1);
+    });
+
+    it.each([
+      ['no vote is listed', json(200, { items: [], nextCursor: null }), WITH_BODY, 1],
+      ['the list is not sent', apiError(404, 'not_found'), WITH_BODY, 1],
+      [
+        'the record shows no body',
+        json(200, { items: SENATOR_VOTES, nextCursor: null }),
+        RECORD,
+        0,
+      ],
+    ])('leaves no trace when %s', async (_when, votes, answered, asked) => {
+      answerVotes(votes, answered);
+      const hook = render();
+      await waitFor(() => {
+        expect(hook.result.current?.status).toBe('ready');
+        expect(gets(VOTES_PATH)).toHaveLength(asked);
+      });
+      await settle();
+      expect(readyOf(hook.result.current).votes).toBeNull();
+      expect(gets(VOTES_PATH)).toHaveLength(asked);
+    });
+
+    it('a failure says so, keeps the section and can be tried again', async () => {
+      answerVotes(apiError(500, 'internal'));
+      const hook = render();
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).votes).toMatchObject({
+          status: 'failed',
+          code: 'internal',
+        });
+      });
+      answerVotes(json(200, { items: SENATOR_VOTES, nextCursor: null }));
+      act(() => {
+        const { votes } = readyOf(hook.result.current);
+        if (votes?.status === 'failed') votes.onRetry();
+      });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).votes?.status).toBe('ready');
+      });
+    });
   });
 
   it("the lens shows only the viewer's topics, in the order sent", async () => {

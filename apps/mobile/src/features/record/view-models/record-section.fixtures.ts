@@ -46,7 +46,7 @@ import {
   topic,
 } from './record-fixture-builders';
 import type { FixturePerson, FixtureTopic } from './record-fixture-builders';
-import { fundingTopicHref, lensTopics } from './record-section.build';
+import { fundingTopicHref, lensTopics, recentVotes } from './record-section.build';
 import type {
   RecordLens,
   RecordSectionData,
@@ -54,6 +54,7 @@ import type {
   ReplyEditorState,
 } from './record-section.types';
 import { reportIdleSignedIn, reportOpenClaim } from './report-flow-states';
+import { COUNCIL, COUNCIL_VOTES, SENATOR_VOTES } from './record-vote-rows.fixtures';
 import type { SectionState } from './shared.types';
 
 // The Record section's states (RecordSectionModel). Every person, body, topic, measure and committee
@@ -90,6 +91,7 @@ function data(
     actionsHref: answer.executive?.href ?? null,
     service: null,
     documents: null,
+    votes: null,
     personName: person.name,
     fundingHref: (input) => fundingTopicHref(person.slug, input),
     topicListHref,
@@ -892,4 +894,29 @@ export const recordDepthTextScale: RecordSectionModel = ready(DIRECTED, {
   lens: { value: 'all', onChange: noop, shown: true },
   service: personService({ committees: SENATE_SEATS, attendance: SENATE_ATTENDANCE }),
   documents: senatorDocuments(false),
+});
+
+// The newest of all the person's votes, with and without a topic, after the topics.
+export const recordVotesBoth: RecordSectionModel = ready(DIRECTED, {
+  votes: recentVotes(SENATOR_VOTES, DANA.slug),
+});
+
+// A council member whose votes all lack a topic: the body and the newest votes are the section.
+const COUNCIL_RECORD = record({
+  person: LEE,
+  bodies: [body({ body: COUNCIL, tier: 'local', stage: 'listed', lines: [asOf(COUNCIL)] })],
+});
+export const recordVotesNoTopic: RecordSectionModel = ready(COUNCIL_RECORD, {
+  person: LEE,
+  votes: recentVotes(COUNCIL_VOTES, LEE.slug),
+});
+
+export const recordVotesLoading: RecordSectionModel = ready(COUNCIL_RECORD, {
+  person: LEE,
+  votes: { status: 'loading' },
+});
+
+export const recordVotesFailed: RecordSectionModel = ready(COUNCIL_RECORD, {
+  person: LEE,
+  votes: { status: 'failed', code: 'internal', onRetry: noop },
 });

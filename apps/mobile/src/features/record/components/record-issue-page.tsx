@@ -20,7 +20,6 @@ import { Text } from '@/ui/components/text';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
 import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
-import type { ReportControl } from '@/ui/present/present-funding';
 import { presentLines } from '@/ui/present/present-line';
 import {
   familyBodyName,
@@ -37,6 +36,7 @@ import { size, space } from '@/ui/tokens';
 
 import { initialBody, initialGroup, voteFocusStep } from '../view-models/record-issue.build';
 
+import { afterClosing } from './after-closing';
 import { usePublicPageReady } from './public-page';
 import { QuoteHistorySheet } from './quote-history-sheet';
 import { COLUMN, ISSUE_TEST_IDS, PART } from './record-issue-parts';
@@ -101,20 +101,6 @@ function useLandOnce(ref: React.RefObject<HostInstance | null>, active: boolean)
       info.sendAccessibilityEvent(target, 'focus');
     }
   }, [ref, active]);
-}
-
-/** A report control that closes the vote detail before opening the report sheet: one overlay at a time. */
-function afterClosing(control: ReportControl, close: () => void): ReportControl {
-  if (control === null || 'href' in control || 'disabled' in control) {
-    return control;
-  }
-  return {
-    label: control.label,
-    onPress: () => {
-      close();
-      control.onPress();
-    },
-  };
 }
 
 /**

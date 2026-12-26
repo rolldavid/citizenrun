@@ -6444,6 +6444,111 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug-record-actions/recordActionsByIssue',
     auth: 'none',
   },
+  {
+    id: 'c-slug-record-votes-record-votes-loading',
+    path: '/dev/screens/c-slug-record-votes/recordVotesLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-ready',
+    path: '/dev/screens/c-slug-record-votes/recordVotesReady',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-council',
+    path: '/dev/screens/c-slug-record-votes/recordVotesCouncil',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-held',
+    path: '/dev/screens/c-slug-record-votes/recordVotesHeld',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-from-vote',
+    path: '/dev/screens/c-slug-record-votes/recordVotesFromVote',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-loading-more',
+    path: '/dev/screens/c-slug-record-votes/recordVotesLoadingMore',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-more-failed',
+    path: '/dev/screens/c-slug-record-votes/recordVotesMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-newer-lines',
+    path: '/dev/screens/c-slug-record-votes/recordVotesNewerLines',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-logged-out',
+    path: '/dev/screens/c-slug-record-votes/recordVotesLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-stale',
+    path: '/dev/screens/c-slug-record-votes/recordVotesStale',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-empty',
+    path: '/dev/screens/c-slug-record-votes/recordVotesEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-error',
+    path: '/dev/screens/c-slug-record-votes/recordVotesError',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-offline',
+    path: '/dev/screens/c-slug-record-votes/recordVotesOffline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-not-found',
+    path: '/dev/screens/c-slug-record-votes/recordVotesNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-ready-x130',
+    path: '/dev/screens/c-slug-record-votes/recordVotesReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-votes-both',
+    path: '/dev/screens/c-slug-record/recordVotesBoth',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-votes-no-topic',
+    path: '/dev/screens/c-slug-record/recordVotesNoTopic',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-votes-both',
+    path: '/dev/screens/record-section/recordVotesBoth',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-votes-no-topic',
+    path: '/dev/screens/record-section/recordVotesNoTopic',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-votes-loading',
+    path: '/dev/screens/record-section/recordVotesLoading',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-votes-failed',
+    path: '/dev/screens/record-section/recordVotesFailed',
+    auth: 'none',
+  },
   // The directed rows with the first row's detail sheet open.
   {
     id: 'c-slug-record-issue-record-issue-directed-detail',

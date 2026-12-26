@@ -291,6 +291,8 @@ export function presentVoteRowDetail(
     signedIn: boolean;
     supportHref: string;
     share: { label: string; onPress: () => void } | null;
+    /** False for a vote with no topic: the measure's link then promises no labels. Default true. */
+    labelled?: boolean;
     testID: string;
   },
 ): VoteRowDetailProps {
@@ -346,7 +348,10 @@ export function presentVoteRowDetail(
           ]),
       {
         id: MEASURE_ID,
-        label: t('record:ui.vote.measurePage'),
+        label:
+          bind.labelled === false
+            ? t('record:ui.vote.measureOnly')
+            : t('record:ui.vote.measurePage'),
         host: null,
         url: null,
         href: bind.measureHref,

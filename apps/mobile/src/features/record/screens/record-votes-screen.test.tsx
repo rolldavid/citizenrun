@@ -1,0 +1,215 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import type { JSX } from 'react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { NowOverrideContext } from '@/lib/now';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+
+import * as fixtures from '../view-models/record-votes.fixtures';
+import type { RecordVotesReadyData, RecordVotesViewModel } from '../view-models/record-votes.types';
+
+import { RecordVotesScreenView } from './record-votes-screen';
+import { loadRecordVotesPage } from '../components/record-votes-page-loader';
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+const FIXTURES: Readonly<Record<string, RecordVotesViewModel>> = fixtures;
+const NOW = new Date('2026-11-15T17:00:00.000Z');
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
+const SCREEN = 'votes.screen';
+const TITLE = 'All votes';
+const NEWER = 'Some lines need a newer version of the app.';
+
+type ReadyModel = Extract<RecordVotesViewModel, { status: 'ready' }>;
+
+function frame(vm: RecordVotesViewModel): JSX.Element {
+  return (
+    <NowOverrideContext.Provider value={NOW}>
+      <RecordVotesScreenView vm={vm} />
+    </NowOverrideContext.Provider>
+  );
+}
+
+/** Renders the screen from one model, in place of whatever was drawn before. */
+function draw(vm: RecordVotesViewModel, options: RenderWithProvidersOptions = {}): HTMLElement {
+  cleanup();
+  renderWithProviders(frame(vm), options);
+  return screen.getByTestId(SCREEN);
+}
+
+function readyOf(vm: RecordVotesViewModel): ReadyModel {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return vm;
+}
+
+function withData(vm: RecordVotesViewModel, over: Partial<RecordVotesReadyData>): ReadyModel {
+  const ready = readyOf(vm);
+  return { ...ready, data: { ...ready.data, ...over } };
+}
+
+function row(n: number): HTMLElement {
+  return screen.getByTestId(`votes.row-${String(n)}`);
+}
+
+afterEach(() => {
+  cleanup();
+  setViewport(...COMPACT);
+});
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadRecordVotesPage();
+}, 60_000);
+
+describe('RecordVotesScreenView', () => {
+  it('renders every fixture', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      for (const theme of ['light', 'dark'] as const) {
+        for (const [name, vm] of Object.entries(FIXTURES)) {
+          const root = draw(vm, { theme });
+          const at = `${name} ${theme} ${String(viewport[0])}`;
+          // The bar's title is the screen's one level 1 heading, in every state.
+          expect(
+            within(root)
+              .getAllByRole('heading', { level: 1 })
+              .map((node) => node.textContent),
+            at,
+          ).toEqual([TITLE]);
+          expect(screen.getByTestId('shell.app-bar-back'), at).toBeDefined();
+          for (const leak of ['{{', 'record:', 'errors:', 'common:', 'profile:']) {
+            expect(document.body.textContent, `${at}: ${leak}`).not.toContain(leak);
+          }
+          expect(screen.queryByTestId('votes.list') !== null, at).toBe(vm.status === 'ready');
+        }
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('a vote with a topic leads to it, and one with none is the same row and says nothing of it', () => {
+    const vm = readyOf(fixtures.recordVotesReady);
+    const { votes, person } = vm.data;
+    draw(vm);
+    const link = screen.getByTestId('votes.person');
+    expect(link.textContent).toBe(person.name);
+    expect(link.getAttribute('href')).toBe(person.recordHref);
+    votes.items.forEach((sent, n) => {
+      expect(row(n).textContent).toContain(sent.measure.title);
+      const topic = screen.queryByTestId(`votes.topic-${String(n)}`);
+      if (sent.topic === null) {
+        expect(topic).toBeNull();
+        expect(row(n).textContent).not.toMatch(/topic|counted|Would/iu);
+      } else {
+        expect(topic?.textContent).toBe(`Topic: ${sent.topic.name}`);
+        expect(topic?.getAttribute('href')).toBe(sent.itemUrl);
+        expect(sent.itemUrl).toContain(`/record/${sent.topic.issueId}?vote=`);
+      }
+    });
+    expect(votes.items.some((sent) => sent.topic === null)).toBe(true);
+    expect(votes.items.some((sent) => sent.topic !== null)).toBe(true);
+  });
+
+  it("a council's unanimous votes read approved, each one, and a split vote does not", () => {
+    draw(fixtures.recordVotesCouncil);
+    expect(row(0).textContent).toContain('Approved 7-0.');
+    expect(row(1).textContent).toContain('Approved 7-0.');
+    expect(row(2).textContent).not.toContain('Approved');
+    expect(row(2).textContent).toContain('Voted no');
+  });
+
+  it('a held vote keeps what it was on, with the notice in place of the vote', () => {
+    draw(fixtures.recordVotesHeld);
+    expect(screen.getByTestId('votes.row-0-under-review').textContent).toBe('Under review');
+    expect(row(0).textContent).not.toMatch(/Voted (?:yes|no)/u);
+    expect(row(1).textContent).toContain('Voted yes');
+  });
+
+  it('the detail of a vote with no topic has its page and its report, and names no label', () => {
+    const vm = readyOf(fixtures.recordVotesCouncil);
+    const onOpen = vi.fn<RecordVotesReadyData['report']['onOpen']>();
+    draw(withData(vm, { report: { ...vm.data.report, onOpen } }));
+    fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
+    const dialog = screen.getByTestId('votes.detail');
+    expect(dialog.textContent).toContain('The measure');
+    expect(dialog.textContent).not.toMatch(/label|model/iu);
+    fireEvent.click(screen.getByTestId('votes.detail-report-vote'));
+    const sent = vm.data.votes.items[0];
+    expect(onOpen).toHaveBeenCalledWith({
+      targetType: 'member_vote',
+      targetKey: sent?.reportTargets[0]?.targetKey,
+      subject: sent?.measure.identifier,
+    });
+  });
+
+  it('opened at a vote: it says so, focus is on that vote, and a link leads to the newest', () => {
+    const vm = readyOf(fixtures.recordVotesFromVote);
+    draw(vm);
+    expect(screen.getByTestId('votes.from-vote').textContent).toContain(
+      'This list starts at the vote the link names.',
+    );
+    expect(screen.getByTestId('votes.newest').getAttribute('href')).toBe(vm.data.newestHref);
+    expect(document.activeElement).toBe(row(0));
+    draw(fixtures.recordVotesCouncil);
+    expect(screen.queryByTestId('votes.from-vote')).toBeNull();
+  });
+
+  it('offers another try when more rows fail, and keeps the rows loaded', () => {
+    const onRetryMore = vi.fn<() => void>();
+    const vm = readyOf(fixtures.recordVotesMoreFailed);
+    draw(withData(vm, { votes: { ...vm.data.votes, onRetryMore } }));
+    fireEvent.click(within(screen.getByTestId(SCREEN)).getByRole('button', { name: 'Try again' }));
+    expect(onRetryMore).toHaveBeenCalledTimes(1);
+    expect(row(0)).toBeDefined();
+  });
+
+  it('empty, loading, error, offline and not found', () => {
+    draw(fixtures.recordVotesEmpty);
+    expect(screen.getByTestId('votes.empty').textContent).toBe(
+      'No votes are listed for this person yet.',
+    );
+    expect(screen.queryByTestId('votes.row-0')).toBeNull();
+
+    const loading = draw(fixtures.recordVotesLoading);
+    expect(loading.querySelector('[aria-busy="true"]')).not.toBeNull();
+
+    const onRetry = vi.fn<() => void>();
+    draw({ status: 'error', code: 'internal', onRetry });
+    fireEvent.click(screen.getByTestId('votes.retry'));
+    draw({ status: 'offline', onRetry });
+    fireEvent.click(screen.getByTestId('votes.retry'));
+    expect(onRetry).toHaveBeenCalledTimes(2);
+
+    draw(fixtures.recordVotesNotFound);
+    expect(screen.getByTestId('votes.not-found-action').getAttribute('href')).toBe('/explore');
+  });
+
+  it('a line this build has no words for is left out and the list says so once', () => {
+    draw(fixtures.recordVotesNewerLines);
+    expect(screen.getByTestId('votes.newer-lines').textContent).toBe(NEWER);
+    draw(fixtures.recordVotesReady);
+    expect(screen.queryByTestId('votes.newer-lines')).toBeNull();
+  });
+});
