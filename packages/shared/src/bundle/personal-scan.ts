@@ -61,35 +61,47 @@ function isOfficialPage(
   );
 }
 
+/** The id of a document (a UUID): its digits are no phone number. */
+const DOCUMENT_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+
 /** A dash other than the hyphen, escaped once or more. */
 const ESCAPED_DASH = /%(?:25)*e2%(?:25)*80%(?:25)*9[0-5]/gi;
+/** A no-break space, escaped once or more. */
+const ESCAPED_SPACE = /%(?:25)*c2%(?:25)*a0/gi;
 /** Any other sign, escaped once or more (`%40`, `%2540`). */
 const ESCAPED_SIGN = /%(?:25)*([0-7][0-9a-f])/gi;
 
 /** What may stand between the groups of a written phone number. */
-const GAP = String.raw`[\s._~+()\u2010-\u2015-]{1,3}`;
+const GAP = String.raw`[\s._~+(),:/\u2010-\u2015-]{1,3}`;
 const NARROW_GAP = String.raw`[\s+()\u2010-\u2015-]{1,3}`;
 
 /**
- * A phone number written as one in the address of a page: with a sign between its groups, or after +1.
- * It stands apart from other digits, so a date or a longer number is none (`2026-12-2512`,
- * `123-456-78901`), and neither are a year and a month before four digits (`202612-2512`).
+ * A phone number written as one in the address of a page: with a sign after its first three digits, or
+ * after +1, or six digits and four in a field named for a phone. It stands apart from other digits, so a
+ * date or a longer number is none (`2026-12-2512`, `123-456-78901`), and neither are two years or a
+ * number and a year (`2022-2026`, `202022-2026`).
  */
 const WRITTEN_PHONE = new RegExp(
   [
-    String.raw`(?:(?<!\d)|\+1)[2-9]\d{2}(?:${GAP}|/)\d{3}${GAP}\d{4}(?!\d)`,
+    String.raw`(?:(?<!\d)|\+1)[2-9]\d{2}${GAP}\d{3}${GAP}\d{4}(?!\d)`,
     String.raw`(?:(?<!\d)|\+1)[2-9]\d{2}${NARROW_GAP}\d{7}(?!\d)`,
-    String.raw`(?:(?<!\d)|\+1)(?!20\d{2}(?:0[1-9]|1[0-2]))[2-9]\d{5}${NARROW_GAP}\d{4}(?!\d)`,
+    String.raw`(?:\+1|\b(?:tel|phone|fax|call|cell|mobile)[=:/]\(?)[2-9]\d{5}${NARROW_GAP}\d{4}(?!\d)`,
     String.raw`(?:\+1|(?<!\d)1${NARROW_GAP})[2-9]\d{9}(?!\d)`,
   ].join('|'),
+  'i',
 );
 
-/** An email address or a written phone number in the address of a page, an escaped one included. */
-function pageLooksPersonal(url: string): boolean {
+/**
+ * True when the address of an official page holds an email address or a written phone number, read as a
+ * browser shows it: what is escaped is unescaped first.
+ */
+export function pageAddressLooksPersonal(url: string): boolean {
   const read = url
     .replace(ESCAPED_DASH, '-')
-    .replace(ESCAPED_SIGN, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16)));
-  return [url, read].some((text) => EMAIL.test(text) || WRITTEN_PHONE.test(text));
+    .replace(ESCAPED_SPACE, ' ')
+    .replace(ESCAPED_SIGN, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16)))
+    .replace(DOCUMENT_ID, 'id');
+  return EMAIL.test(read) || WRITTEN_PHONE.test(read);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -111,7 +123,7 @@ export function personalHits(
     if (typeof value === 'string') {
       const isPage =
         isOfficialPage(file, row, path) && parseSafeUrl(value, SOURCE_URL_MAX) !== null;
-      if (isPage ? pageLooksPersonal(value) : looksPersonal(value)) {
+      if (isPage ? pageAddressLooksPersonal(value) : looksPersonal(value)) {
         hits.push({ field, path });
       }
     } else if (Array.isArray(value)) {

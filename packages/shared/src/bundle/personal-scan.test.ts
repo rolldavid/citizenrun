@@ -58,10 +58,35 @@ describe('personalHits', () => {
       '?tel=+19195550100',
       '?tel=%2B19195550100',
       '1-9195550100',
+      '919/555/0100',
+      '?tel=919,555,0100',
+      '?tel=919%2C555%2C0100',
+      '?tel=919:555:0100',
+      '?tel=919%C2%A0555%C2%A00100',
+      '?tel=919\u00a0555\u00a00100',
+      // An id beside the number hides nothing.
+      'View.ashx?GUID=9F8B6A2C-4512-4367-8901-234567890123&tel=919-555-0100',
     ]) {
       const url = `https://example.test/${path}`;
       expect(fields('office_pay_years', { source_url: url }), path).toEqual(['source_url']);
     }
+  });
+
+  it('takes no document id for a phone number, whatever its digits', () => {
+    // A fixed sequence (mulberry32), so a failure is the same on every run.
+    let state = 1;
+    const digit = () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 28).toString(16);
+    };
+    const run = (length: number) => Array.from({ length }, digit).join('');
+    const taken = Array.from({ length: 20_000 }, () => {
+      const id = `${run(8)}-${run(4)}-4${run(3)}-a${run(3)}-${run(12)}`;
+      return `https://example.test/View.ashx?M=F&GUID=${id}`;
+    }).filter((url) => fields('office_pay_years', { source_url: url }).length > 0);
+    expect(taken).toEqual([]);
   });
 
   it('takes no date, number or id in the address of an official page for a phone number', () => {
@@ -78,7 +103,6 @@ describe('personalHits', () => {
       'news/2026/12/25/2345678901',
       'uploads/2026-12-25-1900-agenda.pdf',
       'DocumentCenter/View/2345/Budget-2026-2027',
-      'view/234/567/8901',
       'people/550e8400-e29b-41d4-a716-446655440000',
       'people/9f8b6a2c-4512-4367-8901-234567890123',
       'map?ll=35.7795897,-78.6381787&z=234.5678901',
@@ -87,6 +111,11 @@ describe('personalHits', () => {
       'ordinances/304-22-1201',
       'case/26-234-5678',
       'zip/27601-2345',
+      'PVA%20Directory%202022-2026.pdf',
+      'files/202022-2026',
+      'View.ashx?M=F&ID=1234567&GUID=0B7F2A35-A345-4678-9123-4567890ABCDE',
+      'View.ashx?GUID=%7B0b7f2a35-a919-4555-9010-0123456789ab%7D',
+      'files/550e8400-e29b-4919-a555-010012345678.pdf',
     ]) {
       const url = `https://example.test/${path}`;
       expect(fields('office_pay_years', { source_url: url }), path).toEqual([]);
