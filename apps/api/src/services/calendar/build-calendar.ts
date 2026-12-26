@@ -1,6 +1,6 @@
 import { electionStandsSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { FALLBACK_TIME_ZONE, createI18n, sendableAddress } from '@citizenrun/shared';
+import { FALLBACK_TIME_ZONE, LIMITS, createI18n, sendableAddress } from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack } from '@citizenrun/shared';
 import { buildCalendar } from '@citizenrun/shared/calendar';
 import type {
@@ -99,7 +99,7 @@ const NO_DATES: Dates = {
 };
 
 /** The election days of followed offices one feed holds at most, the nearest first. */
-export const CALENDAR_FOLLOWED_OFFICES_MAX = 200;
+export const CALENDAR_FOLLOWED_OFFICES_MAX = LIMITS.calendarFollowedOffices;
 
 /** An election day that was worked out or estimated: no source states it (D-073, D-942). */
 function isExpected(proof: FieldMeta | null | undefined): boolean {

@@ -99,7 +99,7 @@ export const settings = {
     needEmail: 'Add an email first',
   },
   calendar: {
-    body: 'One private link puts the dates of your own campaign, and the election days of the offices you follow, in your calendar app.',
+    body: 'One private link puts the dates of your own campaign, and the next election days of up to {{count, number}} offices you follow, in your calendar app.',
     thirdParty:
       'The calendar service you subscribe with can read these dates and see which offices they are for.',
     create: 'Create my calendar link',

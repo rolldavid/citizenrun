@@ -124,7 +124,7 @@ describe('SettingsCalendarScreenView', () => {
     const onCreate = vi.fn<() => void>();
     const root = draw(withData(fixtures.calendarOff, { onCreate }));
     expect(root.textContent).toContain(
-      'One private link puts the dates of your own campaign, and the election days of the offices you follow, in your calendar app.',
+      'One private link puts the dates of your own campaign, and the next election days of up to 200 offices you follow, in your calendar app.',
     );
     expect(
       within(root)
@@ -183,6 +183,10 @@ describe('SettingsCalendarScreenView', () => {
     const onDisable = vi.fn<() => void>();
     const root = draw(withData(fixtures.calendarOn, { onRotate, onDisable }));
     expect(root.textContent).toContain('Your calendar link is on.');
+    // Someone who turned the link on earlier reads who can see its dates here too.
+    expect(root.textContent).toContain(
+      'The calendar service you subscribe with can read these dates and see which offices they are for.',
+    );
     expect(root.textContent).not.toContain(ONCE);
     expect(screen.queryByTestId('settings.calendar-subscribe')).toBeNull();
     expect(screen.queryByTestId(DIALOG)).toBeNull();
