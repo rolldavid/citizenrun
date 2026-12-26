@@ -1,6 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveResultContest } from '../contest.ts';
 import { resolveOffice } from './mt.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
@@ -25,6 +26,7 @@ function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): All
 const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:MT', kind: 'state', name: 'Montana', parentKey: null },
   { key: 'census:300001', kind: 'county', name: 'Missoula County', parentKey: null },
+  { key: 'census:300003', kind: 'county', name: 'Cascade County', parentKey: null },
   { key: 'census:300002', kind: 'city', name: 'Butte-Silver Bow', parentKey: null },
   { key: 'census:300100', kind: 'city', name: 'Missoula city', parentKey: null },
 ];
@@ -193,6 +195,60 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'mt-miss-comm',
+    title: 'Missoula County Board of County Commissioners',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'county-commission',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-coroner',
+    title: 'Missoula County Coroner',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-attorney',
+    title: 'Missoula County County Attorney',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-supt',
+    title: 'Missoula County Superintendent of Schools',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'school-superintendent',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-jp',
+    title: 'Missoula County Justice of the Peace',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'trial-judge',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-casc-sheriff',
+    title: 'Cascade County Sheriff',
+    jurisdictionKey: 'census:300003',
+    districtKey: 'census:300003',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'mt-bsb-exec',
     title: 'Butte-Silver Bow Chief Executive',
     jurisdictionKey: 'census:300002',
@@ -272,7 +328,147 @@ describe('MT results contest map', () => {
     );
     expect(resolveOffice(row('Butte-Silver Bow Chief Executive'), PARSE)).toBe('mt-bsb-exec');
     expect(resolveOffice(row('Butte-Silver Bow Commissioner District 7'), PARSE)).toBe('mt-bsb-d7');
+    expect(
+      resolveOffice(
+        row('COMMISSIONER DISTRICT 7', { jurisdiction_text: 'Silver Bow County' }),
+        PARSE,
+      ),
+    ).toBe('mt-bsb-d7');
+    expect(
+      resolveOffice(row('CHIEF EXECUTIVE', { jurisdiction_text: 'Silver Bow County' }), PARSE),
+    ).toBe('mt-bsb-exec');
     expect(resolveOffice(row('Mayor, City of Missoula'), PARSE)).toBe('mt-miss-mayor');
+  });
+
+  it('resolves commissioner district variants, abbreviations, unexpired tails, justices of the peace, and enforces county cross-checks', () => {
+    for (const commTitle of [
+      'COUNTY COMMISSIONER DISTRICT 1',
+      'COUNTY COMMISSIONER DISTRICT #1',
+      'COUNTY COMMISSIONER DIST. #2',
+      'COUNTY COMMISSIONER II',
+      'COUNTY COMMISSIONER WEST END',
+      'COUNTY COMMISSIONER DISTRICT 2 (UNEXPIRED TERM)',
+      'COUNTY COMMISSIONER - 2 YEAR UNEXPIRED TERM',
+    ]) {
+      expect(
+        resolveOffice(row(commTitle, { jurisdiction_text: 'Missoula County' }), PARSE),
+        commTitle,
+      ).toBe('mt-miss-comm');
+    }
+    for (const suptTitle of [
+      'SUPT OF SCHOOLS',
+      'SUPT. OF SCHOOLS',
+      'SUPERINTENDENT OF SCHOOL',
+      'COUNTY SUPT OF SCHOOLS',
+      'COUNTY SUPERINTENDENT',
+    ]) {
+      expect(
+        resolveOffice(row(suptTitle, { jurisdiction_text: 'Missoula County' }), PARSE),
+        suptTitle,
+      ).toBe('mt-miss-supt');
+    }
+    expect(resolveOffice(row('ATTORNEY', { jurisdiction_text: 'Missoula County' }), PARSE)).toBe(
+      'mt-miss-attorney',
+    );
+    expect(resolveOffice(row('CORONER', { jurisdiction_text: 'Missoula County' }), PARSE)).toBe(
+      'mt-miss-coroner',
+    );
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE DEPT. 1', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBe('mt-miss-jp');
+    // Conflicting title county vs page county must be rejected.
+    expect(
+      resolveOffice(row('Cascade County Sheriff', { jurisdiction_text: 'Missoula County' }), PARSE),
+    ).toBeNull();
+  });
+
+  it('resolves mt-county-results only for offices wholly within the reporting county and marks unexpired terms special', () => {
+    const countySource = {
+      id: 'mt-county-results' as const,
+      resolver: 'inventory' as const,
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    const parseWithGeneral: ParseContext = {
+      ...PARSE,
+      elections: [
+        {
+          key: 'mt-miss-comm|2026-11-03|general|',
+          officeSlug: 'mt-miss-comm',
+          kind: 'general',
+          party: null,
+          date: '2026-11-03',
+        },
+      ],
+    };
+    const mkTally = (contestName: string, jurisdictionText: string) => ({
+      contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election - November 3, 2026',
+      magnitude: null,
+      candidates: [
+        { name: 'Candidate One', partyText: 'Republican', votes: 12000, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    // Regular commissioner binds to scheduled general election; unexpired commissioner on same ballot becomes special.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkTally('COUNTY COMMISSIONER DISTRICT 1', 'Missoula County'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=32&map=CTY',
+        parseWithGeneral,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-miss-comm',
+      kind: 'general',
+      party: null,
+      electionKey: 'mt-miss-comm|2026-11-03|general|',
+    });
+    expect(
+      resolveResultContest(
+        'MT',
+        mkTally('COUNTY COMMISSIONER DISTRICT 2 (UNEXPIRED TERM)', 'Missoula County'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=32&map=CTY',
+        parseWithGeneral,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-miss-comm',
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+    // Statewide or multi-county district court contests on a CTYALL county page MUST NOT place.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkTally('District Court Judge, 4th Judicial District, Dept. 2', 'Missoula County'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=32&map=CTY',
+        parseWithGeneral,
+        countySource,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        'MT',
+        mkTally('U.S. Senator', 'Missoula County'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=32&map=CTY',
+        parseWithGeneral,
+        countySource,
+      ),
+    ).toBeNull();
   });
 
   it('rejects retention, initiatives, presidential tickets, out-of-range districts, and wrong state', () => {

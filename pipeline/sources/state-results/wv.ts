@@ -59,6 +59,7 @@ export function wvSettingsUrl(exportUrl: string): string | null {
 /** Trailing party abbreviation West Virginia uses for Libertarian/Mountain primaries. */
 const EXTRA_PRIMARY_PARTY = /\s+-\s+(LBN|MTN|Mountain)$/iu;
 const PLACEHOLDER_CHOICE = /^no candidate filed$/iu;
+const NON_CONTEST_HEADING = /^(?:ballots?\s+cast|registered\s+voters|voter\s+turnout)$/iu;
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -74,27 +75,29 @@ function normalizeName(name: string): string {
  * candidate names, and reads West Virginia's extra primary party codes (`LBN`, `MTN`).
  */
 export function parseWvDetailXml(raw: Uint8Array): readonly ContestTally[] {
-  const tallies = parseClarityDetailXml(raw, 'statewide', SOURCE_ID).map((tally): ContestTally => {
-    let partyText = tally.partyText;
-    if (partyText === null) {
-      const match = EXTRA_PRIMARY_PARTY.exec(tally.contestName);
-      if (match?.[1] !== undefined) {
-        partyText = match[1];
+  const tallies = parseClarityDetailXml(raw, 'statewide', SOURCE_ID)
+    .filter((tally) => !NON_CONTEST_HEADING.test(cleanCell(tally.contestName)))
+    .map((tally): ContestTally => {
+      let partyText = tally.partyText;
+      if (partyText === null) {
+        const match = EXTRA_PRIMARY_PARTY.exec(tally.contestName);
+        if (match?.[1] !== undefined) {
+          partyText = match[1];
+        }
       }
-    }
-    const candidates = tally.candidates
-      .filter((candidate) => !PLACEHOLDER_CHOICE.test(candidate.name))
-      .map((candidate) => ({
-        ...candidate,
-        name: normalizeName(candidate.name),
-      }))
-      .sort((a, b) => byteOrder(a.name, b.name));
-    return {
-      ...tally,
-      partyText,
-      candidates,
-    };
-  });
+      const candidates = tally.candidates
+        .filter((candidate) => !PLACEHOLDER_CHOICE.test(candidate.name))
+        .map((candidate) => ({
+          ...candidate,
+          name: normalizeName(candidate.name),
+        }))
+        .sort((a, b) => byteOrder(a.name, b.name));
+      return {
+        ...tally,
+        partyText,
+        candidates,
+      };
+    });
   return sortTallies(tallies);
 }
 

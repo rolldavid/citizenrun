@@ -189,10 +189,37 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ms-chan-3',
+    title: 'Chancellor of the Third Chancery Court District',
+    jurisdictionKey: 'state:MS',
+    districtKey: 'county_union:MS:court-chancery-district-3',
+    officeTypeId: 'trial-judge',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ms-chan-3-p3',
+    title: 'Chancellor of the Third Chancery Court District, Place Three',
+    jurisdictionKey: 'state:MS',
+    districtKey: 'county_union:MS:court-chancery-district-3',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'ms-chan-7-1',
     title: 'Chancellor of the Seventh Chancery Court District, Subdistrict 7-1',
     jurisdictionKey: 'state:MS',
     districtKey: 'county_union:MS:court-chancery-subdistrict-7-1',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ms-chan-11-p3',
+    title: 'Chancellor of the Eleventh Chancery Court District, Place Three',
+    jurisdictionKey: 'state:MS',
+    districtKey: 'county_union:MS:court-chancery-district-11',
     officeTypeId: 'trial-judge',
     seats: 1,
     placeholder: false,
@@ -303,9 +330,27 @@ describe('MS results contest map', () => {
     expect(resolveOffice(row('Court of Appeals Judge, District 2, Position 1'), PARSE)).toBe(
       'ms-coa-2',
     );
+    expect(resolveOffice(row('Judge, Court of Appeals, District 2, Position 1'), PARSE)).toBe(
+      'ms-coa-2',
+    );
     expect(resolveOffice(row('Circuit Judge, 7th District, Place 1'), PARSE)).toBe('ms-circ-7');
     expect(resolveOffice(row('Chancery Judge, 7th District, Subdistrict 7-1'), PARSE)).toBe(
       'ms-chan-7-1',
+    );
+    expect(resolveOffice(row('Chancery Court Judge, District 7, Sub-District 7-1'), PARSE)).toBe(
+      'ms-chan-7-1',
+    );
+    expect(resolveOffice(row('Chancery Judge, District 7, Place 1, Subdistrict 1'), PARSE)).toBe(
+      'ms-chan-7-1',
+    );
+    expect(resolveOffice(row('Chancery Court Judge, District 3, Place 1'), PARSE)).toBe(
+      'ms-chan-3',
+    );
+    expect(resolveOffice(row('Chancery Court Judge, District 3, Place 3'), PARSE)).toBe(
+      'ms-chan-3-p3',
+    );
+    expect(resolveOffice(row('Chancery Judge, Eleventh District, Place Three'), PARSE)).toBe(
+      'ms-chan-11-p3',
     );
     expect(resolveOffice(row('Judge of the County Court of Hinds County'), PARSE)).toBe(
       'ms-hinds-ccj',

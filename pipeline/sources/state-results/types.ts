@@ -27,6 +27,8 @@ export type ContestTally = {
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
+  /** Original joined ballot heading when one multi-post contest is expanded into separate office tallies. */
+  readonly jointContestKey?: string | null | undefined;
 };
 
 export type StoredExport = {
@@ -84,6 +86,7 @@ export type ResultsSourceId =
   | 'md-sbe-results-np'
   | 'mi-sos-results'
   | 'mo-sos-results'
+  | 'ms-sos-results'
   | 'nd-results'
   | 'nd-enr-results'
   | 'nh-sos-results'

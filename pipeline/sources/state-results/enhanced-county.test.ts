@@ -446,6 +446,174 @@ describe('Enhanced Voting countywide results', () => {
       party: null,
       electionKey: 'us-house-general',
     });
+
+    // 2026 Ada County Highway District, Bonneville `College District 1` (`General & Primary`),
+    // Bellevue Aldermen, and skipping Canyon `Retain Magistrate Judge` questions.
+    const achdUnit = {
+      key: 'census:1699100',
+      name: 'Ada County Highway District',
+      kind: 'special_district' as const,
+      folded: 'ada county highway district',
+      active: true,
+      countyGeoids: ['16001'],
+    };
+    const achdOffice = {
+      slug: 'id-achd',
+      title: 'Ada County Highway District Board of Commissioners',
+      officeTypeId: 'special-district-other',
+      jurisdictionKey: achdUnit.key,
+      districtKey: achdUnit.key,
+      placeholder: false,
+      seats: 5,
+    };
+    const bonnevilleCounty = {
+      key: 'census:160019',
+      name: 'Bonneville County',
+      kind: 'county' as const,
+      folded: 'bonneville county',
+      active: true,
+      countyGeoids: ['16019'],
+    };
+    const ceiUnit = {
+      key: 'census:1699019',
+      name: 'College of Eastern Idaho',
+      kind: 'school_district' as const,
+      folded: 'college of eastern idaho',
+      active: true,
+      countyGeoids: ['16019'],
+    };
+    const ceiOffice = {
+      slug: 'id-cei',
+      title: 'College of Eastern Idaho Board of Trustees',
+      officeTypeId: 'community-college-board',
+      jurisdictionKey: ceiUnit.key,
+      districtKey: ceiUnit.key,
+      placeholder: false,
+      seats: 5,
+    };
+    const blaineCounty = {
+      key: 'census:160013',
+      name: 'Blaine County',
+      kind: 'county' as const,
+      folded: 'blaine county',
+      active: true,
+      countyGeoids: ['16013'],
+    };
+    const bellevueUnit = {
+      key: 'census:1606040',
+      name: 'Bellevue city',
+      kind: 'city' as const,
+      folded: 'bellevue city',
+      active: true,
+      countyGeoids: ['16013'],
+    };
+    const bellevueOffice = {
+      slug: 'id-bellevue-council',
+      title: 'Bellevue city Council',
+      officeTypeId: 'city-council',
+      jurisdictionKey: bellevueUnit.key,
+      districtKey: 'tiger:place:1606040',
+      placeholder: false,
+      seats: 4,
+    };
+    const nov26Parse: ParseContext = {
+      ...localParse,
+      jurisdictions: [
+        ...localParse.jurisdictions,
+        { key: achdUnit.key, name: achdUnit.name, kind: 'special_district', parentKey: null },
+        { key: bonnevilleCounty.key, name: bonnevilleCounty.name, kind: 'county', parentKey: null },
+        { key: ceiUnit.key, name: ceiUnit.name, kind: 'school_district', parentKey: null },
+        { key: blaineCounty.key, name: blaineCounty.name, kind: 'county', parentKey: null },
+        { key: bellevueUnit.key, name: bellevueUnit.name, kind: 'city', parentKey: null },
+      ],
+      offices: [...localParse.offices, achdOffice, ceiOffice, bellevueOffice],
+    };
+    const nov26Inv: InventoryResolveContext = {
+      units: [...localInv.units, achdUnit, bonnevilleCounty, ceiUnit, blaineCounty, bellevueUnit],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'Ada County Highway District Subdistrict 1',
+          partyText: null,
+          electionLabel: 'General Election - November 3, 2026',
+        },
+        general,
+        idSite + 'nov2026/data',
+        nov26Parse,
+        source,
+        nov26Inv,
+      ),
+    ).toEqual({
+      officeSlug: achdOffice.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'College District 1',
+          jurisdictionText: 'Bonneville County',
+          partyText: null,
+          electionLabel: 'General & Primary',
+        },
+        general,
+        'https://results.voteidaho.gov/results/public/api/elections/bonneville-county-id/nov2026/data',
+        nov26Parse,
+        source,
+        nov26Inv,
+      ),
+    ).toEqual({
+      officeSlug: ceiOffice.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'City of Bellevue Aldermen',
+          jurisdictionText: 'Blaine County',
+          partyText: null,
+          electionLabel: 'General Election - November 3, 2026',
+        },
+        general,
+        'https://results.voteidaho.gov/results/public/api/elections/blaine-county-id/nov2026/data',
+        nov26Parse,
+        source,
+        nov26Inv,
+      ),
+    ).toEqual({
+      officeSlug: bellevueOffice.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'Retain Magistrate Judge Jane Doe',
+          partyText: null,
+          electionLabel: 'General Election - November 3, 2026',
+        },
+        general,
+        idSite + 'nov2026/data',
+        nov26Parse,
+        source,
+        nov26Inv,
+      ),
+    ).toBeUndefined();
   });
 
   it('resolves wholly-contained single-county Enhanced Voting contests in OH, NY, MI and rejects statewide or multi-county races', () => {

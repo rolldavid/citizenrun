@@ -83,6 +83,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
+import { SOURCE as msSosResults } from './ms.ts';
 import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
@@ -187,6 +188,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults],
   MN: [mnSosResults],
   MO: [moSosResults],
+  MS: [msSosResults],
   MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
@@ -835,6 +837,7 @@ function rowsOfDate(input: {
   const builtWithFile: {
     readonly fileKey: string;
     readonly scopeKey: string;
+    readonly jointContestKey: string | null;
     readonly row: BResult;
   }[] = [];
 
@@ -963,7 +966,12 @@ function rowsOfDate(input: {
           checked_at: ctx.now.toISOString(),
         });
         counts.mapped += 1;
-        builtWithFile.push({ fileKey, scopeKey, row });
+        builtWithFile.push({
+          fileKey,
+          scopeKey,
+          jointContestKey: tally.jointContestKey ?? null,
+          row,
+        });
         return;
       }
       counts.unplaced.unresolved += 1;
@@ -996,7 +1004,12 @@ function rowsOfDate(input: {
       bumpYear(input.years, date, 'skipped');
       return;
     }
-    builtWithFile.push({ fileKey, scopeKey, row: built });
+    builtWithFile.push({
+      fileKey,
+      scopeKey,
+      jointContestKey: tally.jointContestKey ?? null,
+      row: built,
+    });
   };
 
   // Multi-county shared districts on county-scoped sources: sum across every participating county
@@ -1074,16 +1087,21 @@ function rowsOfDate(input: {
   // page furniture, or winning three or more distinct offices within the same county/jurisdiction scope.
   const byFile = new Map<
     string,
-    { readonly row: BResult; readonly scopeKey: string; readonly winners: readonly string[] }[]
+    {
+      readonly row: BResult;
+      readonly scopeKey: string;
+      readonly jointContestKey: string | null;
+      readonly winners: readonly string[];
+    }[]
   >();
-  for (const { fileKey, scopeKey, row } of builtWithFile) {
+  for (const { fileKey, scopeKey, jointContestKey, row } of builtWithFile) {
     const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
     let list = byFile.get(fileKey);
     if (list === undefined) {
       list = [];
       byFile.set(fileKey, list);
     }
-    list.push({ row, scopeKey, winners });
+    list.push({ row, scopeKey, jointContestKey, winners });
   }
   const rows: BResult[] = [];
   let refusedSuspicious = 0;
@@ -1091,7 +1109,7 @@ function rowsOfDate(input: {
   for (const entries of byFile.values()) {
     const repeatedByScope = repeatedScopedWinners(
       entries.map((entry) => ({
-        contestKey: entry.row.office_key,
+        contestKey: entry.jointContestKey ?? entry.row.office_key,
         scopeKey: entry.scopeKey,
         winners: entry.winners,
       })),
