@@ -482,7 +482,7 @@ describe('presentCandidacy', () => {
     const past = CLAIMED.person.candidacies[1];
     if (past === undefined) throw new Error('the fixture has a past race');
     expect(presentCandidacy(past, t, CTX).results).toEqual({
-      href: '/office/county-commissioner-wren#results',
+      href: '/office/county-commissioner-wren?section=results',
       text: 'See the results',
       label: 'See the results for County Commissioner, Tuesday, November 8, 2022',
     });

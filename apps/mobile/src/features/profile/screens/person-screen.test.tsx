@@ -2575,7 +2575,7 @@ describe('The candidate profile', () => {
     // The race whose result the office lists leads there; the other says no more than its day.
     const results = within(timeline).getAllByTestId('person.candidacy-results');
     expect(results.map((each) => each.getAttribute('href'))).toEqual([
-      '/office/county-commissioner-wren#results',
+      '/office/county-commissioner-wren?section=results',
     ]);
     expect(results.map(nameOf)).toEqual([
       'See the results for County Commissioner, Tuesday, November 8, 2022',

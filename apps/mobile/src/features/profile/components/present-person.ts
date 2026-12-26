@@ -93,9 +93,6 @@ export type PresentedSeat = {
 };
 
 /** One candidacy of the filing timeline, as the page draws it. */
-/** The place of the results in an office page's address, without the '#'. */
-const OFFICE_RESULTS = 'results';
-
 export type PresentedCandidacy = {
   id: string;
   officeTitle: string;
@@ -353,7 +350,8 @@ export function presentCandidacy(
     results:
       sentOrNull(candidacy.resultOnFile) === true
         ? {
-            href: `${officeHref}#${OFFICE_RESULTS}`,
+            // The office's page, opened at its results (06b section 7.1).
+            href: `${officeHref}?section=results`,
             text: t('profile:timeline.results'),
             label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
           }
