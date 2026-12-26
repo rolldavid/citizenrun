@@ -29,3 +29,27 @@ export function raceOrderSql(candidacy: string, election: string, now: Date | un
   return sql`${stoodIn} desc, case when ${stoodIn} then ${day} end asc, ${day} desc,
              ${sql.identifier(candidacy)}.id`;
 }
+
+/**
+ * The state whose candidate-tools flag applies to a person (L-person-resolve rule 4): that of the
+ * office of the race they stand in now, else of their newest race, else of their first current seat by
+ * `since`; null for a person with neither.
+ */
+export function personToolsStateSql(person: SQL, now: Date | undefined): SQL {
+  // index: candidacies_person_election_key (person prefix), elections_pkey, offices_pkey,
+  // officeholders_person
+  return sql`coalesce(
+    (select o.state::text
+     from candidacies c
+     join elections e on e.id = c.election_id
+     join offices o on o.id = e.office_id
+     where c.person_id = ${person}
+     order by ${raceOrderSql('c', 'e', now)}
+     limit 1),
+    (select o.state::text
+     from officeholders oh
+     join offices o on o.id = oh.office_id
+     where oh.person_id = ${person} and oh.until is null
+     order by oh.since nulls last, oh.id
+     limit 1))`;
+}

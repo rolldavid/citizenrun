@@ -3,6 +3,7 @@ import {
   captureStatements,
   insertCandidacy,
   insertElection,
+  insertJurisdiction,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -64,7 +65,11 @@ it('a committee for a later year does not take away the section of the race stoo
   const person = await insertPerson(db);
   const house = await insertOffice(db, { officeTypeId: 'us-house' });
   // No body covers a mayor's office, and its type has no fixed state.
-  const mayor = await insertOffice(db, { officeTypeId: 'mayor' });
+  const elsewhere = await insertJurisdiction(db, { state: 'ZX' });
+  const mayor = await insertOffice(db, {
+    officeTypeId: 'mayor',
+    jurisdictionId: elsewhere.id,
+  });
   const year = testApp.deps.clock.now().getUTCFullYear();
   const race = await insertElection(db, {
     officeId: house.id,
@@ -82,6 +87,8 @@ it('a committee for a later year does not take away the section of the race stoo
   });
   const sections = await recordSectionsOf(db, ctx, [person.id]);
   expect(sections.get(person.id)?.coverage).toBe('no_covered_office');
+  // Nor the state whose tools apply.
+  expect(sections.get(person.id)?.person.toolsState).toBe(house.state);
 });
 
 describe('memberCoverageOf', () => {

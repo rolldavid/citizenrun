@@ -1,4 +1,9 @@
-import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
+import {
+  electionStandsAloneSql,
+  officeSummaryRows,
+  personTakenDown,
+  personToolsStateSql,
+} from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   BallotTrackSchema,
@@ -1529,7 +1534,7 @@ export async function loadCandidacyViews(
       now: input.now,
       ctx: input.ctx,
     }),
-    loadCampaignLinks(db, { ids: personIds }),
+    loadCampaignLinks(db, { ids: personIds, now: input.now }),
   ]);
   for (const row of rows) {
     const person = persons.get(row.personId);
@@ -1747,7 +1752,7 @@ export function candidacyLinks(
  */
 export async function loadCampaignLinks(
   db: Db | Tx,
-  input: { ids: readonly string[] },
+  input: { ids: readonly string[]; now: Date },
 ): Promise<Map<string, CampaignLinkEntry[]>> {
   const result = new Map<string, CampaignLinkEntry[]>();
   const ids = [...new Set(input.ids)];
@@ -1762,21 +1767,7 @@ export async function loadCampaignLinks(
           from campaign_links cl
           where cl.person_id = any(${sql.param(ids)}::uuid[]) and cl.retired_at is null
         ), t as (
-          select p.person_id,
-                 coalesce(
-                   (select o.state::text
-                    from candidacies c
-                    join elections e on e.id = c.election_id
-                    join offices o on o.id = e.office_id
-                    where c.person_id = p.person_id
-                    order by e.election_date desc, c.id
-                    limit 1),
-                   (select o.state::text
-                    from officeholders oh
-                    join offices o on o.id = oh.office_id
-                    where oh.person_id = p.person_id and oh.until is null
-                    order by oh.since nulls last, oh.id
-                    limit 1)) as state
+          select p.person_id, ${personToolsStateSql(sql`p.person_id`, input.now)} as state
           from p
         )
         select cl.person_id as "personId",

@@ -114,11 +114,12 @@ function recordLastmod(path: string, { money, records }: RecordDates): string | 
 // The record pages that show (D-949): the paths come from the sitemap's one reader of them.
 async function* recordEntries(
   db: Db,
+  now: Date,
   publicUrl: string,
   count: { urls: number },
 ): AsyncIterable<SitemapEntry> {
   const dates = await recordDates(db);
-  for await (const path of recordSitemapPaths(db)) {
+  for await (const path of recordSitemapPaths(db, now)) {
     count.urls += 1;
     yield { loc: `${publicUrl}${path}`, lastmod: recordLastmod(path, dates) };
   }
@@ -170,7 +171,7 @@ export const sitemapBuild: JobDefinition<'sitemap.build'> = {
     const records = { urls: 0 };
     const recordParts = await writeParts(
       'records',
-      recordEntries(ctx.db, publicUrl, records),
+      recordEntries(ctx.db, ctx.now(), publicUrl, records),
       put,
       touch,
     );
