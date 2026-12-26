@@ -680,6 +680,47 @@ describe('presentSeat', () => {
     expect(labelOn('2027-01-05T18:00:00Z')).toBe('Term ran to');
   });
 
+  it('a term end read with low confidence is stated as any other, on both sides of its day', () => {
+    const data = dataOf(fixtures.personTermEnds);
+    const low = {
+      ...data,
+      person: {
+        ...data.person,
+        seats: data.person.seats.map((each) => ({
+          ...each,
+          fieldMeta: {
+            ...each.fieldMeta,
+            termEnd: {
+              sourceUrl: 'https://www.wrencounty.example/officials',
+              quote: null,
+              confidence: 'low' as const,
+              checkedAt: '2026-11-09T15:00:00.000Z',
+              ruleCitation: null,
+              asOf: '2026-11-09',
+              stale: false,
+              secondSourceUrl: null,
+              conflict: null,
+            },
+          },
+        })),
+      },
+    };
+    const reread = { ...low, depth: personDepthOf(low.person) };
+    const endOn = (now: string) =>
+      presentPersonFacts(reread, t, { ...CTX, now: new Date(now) }, BIND, false).find(
+        (fact) => fact.id === 'termEnds',
+      );
+    expect(endOn('2027-01-04T18:00:00Z')).toMatchObject({
+      label: 'Term ends',
+      value: { text: 'Jan 4, 2027' },
+    });
+    expect(endOn('2027-01-05T18:00:00Z')).toMatchObject({
+      label: 'Term ran to',
+      value: { text: 'Jan 4, 2027' },
+      proof: { confidenceLevel: 'low' },
+    });
+  });
+
   it('a date worked out from a result says so under the term', () => {
     const item = seat({ current: true, since: '2021-01-04', termEnd: '2029-01-02' });
     const officeId = item.seat.office.id;

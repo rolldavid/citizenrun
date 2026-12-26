@@ -14,7 +14,7 @@ export type SourceEntry = SourcesSheetProps['sources'][number];
  */
 export type SourceProof = Pick<
   FieldMeta,
-  'sourceUrl' | 'quote' | 'confidence' | 'checkedAt' | 'ruleCitation'
+  'sourceUrl' | 'quote' | 'confidence' | 'checkedAt' | 'ruleCitation' | 'sourceWithheld'
 > & { stale?: boolean };
 
 type Confidence = FieldMeta['confidence'];
@@ -165,6 +165,7 @@ function entryOf(group: Group, t: TFunction, ctx: ProofCtx): SourceEntry {
     // A link that is not https is read as no link.
     url: domain === null ? null : first.meta.sourceUrl,
     domain,
+    ...(first.meta.sourceWithheld === true ? { withheld: true } : {}),
   };
 }
 

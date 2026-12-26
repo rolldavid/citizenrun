@@ -445,6 +445,7 @@ const NAME_READ = {
   checkedAt: '2026-11-10T09:00:00.000Z',
   stale: false,
   derivedRule: null,
+  sourceWithheld: false,
   disputed: false,
 };
 /** The name of the seat's holder was read on the office's current day. */

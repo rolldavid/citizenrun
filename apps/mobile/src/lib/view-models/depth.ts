@@ -72,6 +72,7 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
             value: claim.value,
             sourceUrl: claim.sourceUrl,
             checkedAt: claim.checkedAt,
+            ...(claim.sourceWithheld === true ? { sourceWithheld: true as const } : {}),
           })),
     asOf: meta.asOf,
     stale: meta.stale,
@@ -83,7 +84,7 @@ function nameProofOf(sent: NameProof | null | undefined, held: boolean): HeldNam
   if (sent === null || sent === undefined) {
     return null;
   }
-  const { sourceUrl, confidence, checkedAt, derivedRule, disputed } = sent;
+  const { sourceUrl, confidence, checkedAt, derivedRule, disputed, sourceWithheld } = sent;
   const asOf = checkedAt.slice(0, 10);
   // Nobody looks again for who holds a seat that closed, so its day is no longer late.
   const stale = held && sent.stale;
@@ -98,6 +99,7 @@ function nameProofOf(sent: NameProof | null | undefined, held: boolean): HeldNam
       stale,
       secondSourceUrl: null,
       conflict: null,
+      ...(sourceWithheld ? { sourceWithheld } : {}),
     },
     derivedFrom: derivedRule === null ? null : derivedFromOf(derivedRule),
     cadence: null,

@@ -22,7 +22,12 @@ export {
   presentPartyTags,
 } from './present-party';
 export type { PartyTags, PartyTagsInput } from './present-party';
-export { presentFactMark, presentFieldProof, staleDayOf } from './present-field-proof';
+export {
+  noAddressWords,
+  presentFactMark,
+  presentFieldProof,
+  staleDayOf,
+} from './present-field-proof';
 export { besideName, isFromResult, presentNameLine, presentNameProof } from './present-name-proof';
 export type { FieldProofBind } from './present-field-proof';
 export { presentLastResult } from './present-last-result';

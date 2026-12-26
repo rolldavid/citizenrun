@@ -2583,6 +2583,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'collected',
     [
       'FieldMeta#sourceUrl',
+      'FieldMeta#sourceWithheld',
       'FieldMeta#quote',
       'FieldMeta#confidence',
       'FieldMeta#checkedAt',

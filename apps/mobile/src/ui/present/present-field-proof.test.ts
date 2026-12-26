@@ -209,6 +209,34 @@ describe('presentFieldProof', () => {
     expect(plain.sources[0]?.publisher).toBe('A default value with no source yet');
   });
 
+  it('a source whose address is kept back is a source, as sure as it was', () => {
+    const shown = presentFieldProof(
+      'Pays',
+      '$52,900 a year',
+      proof({
+        meta: meta({ sourceUrl: null, sourceWithheld: true }),
+        conflict: [
+          {
+            value: '$50,000',
+            sourceUrl: null,
+            sourceWithheld: true,
+            checkedAt: '2026-11-09T15:00:00.000Z',
+          },
+        ],
+      }),
+      t,
+      ctx,
+      { onReport: null, onClose: vi.fn() },
+    );
+    const words = 'Address not shown because it holds personal details';
+    expect(shown.sources.map(({ publisher, url }) => ({ publisher, url }))).toEqual([
+      { publisher: words, url: null },
+      { publisher: words, url: null },
+    ]);
+    expect(shown.sources[0]?.quote).toBe('The treasurer is paid $52,900 a year.');
+    expect(shown.confidence).toBe('High confidence');
+  });
+
   it('computed date', () => {
     const shown = presentFieldProof(
       'Filing closes',

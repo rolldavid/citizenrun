@@ -23,7 +23,7 @@ export type FieldProofProps = {
   sources: readonly {
     /** The source's host, or the words that say a default has no source yet. */
     publisher: string;
-    /** An https address; null only for a low-confidence default, which names no source. */
+    /** An https address; null for a default, which names no source, and where the address is kept back. */
     url: string | null;
     /** The exact text the value was read from. */
     quote: string | null;

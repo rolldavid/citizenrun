@@ -109,6 +109,9 @@ export const office = {
     termRan: '{{holder}} · term ran to {{date}}',
     sinceRan: 'Holder since {{since}} · term ran to {{end}}',
     ran: 'Term ran to {{end}}',
+    // A term whose last day has passed and cannot be stated: nobody past it is said to hold the office now.
+    took: 'Took office {{since}}',
+    lastKnown: 'Last known holder',
     tookRan: 'Took office {{since}} · term ran to {{end}}',
     notKnown_one: '{{count}} holder not known yet',
     notKnown_other: '{{count}} holders not known yet',

@@ -855,6 +855,7 @@ describe('buildOfficeDetail', () => {
       checkedAt: PROOF.checked_at,
       stale: expect.any(Boolean) as boolean,
       derivedRule: null,
+      sourceWithheld: false,
       disputed: true,
     });
     const detail = buildOfficeDetail(
@@ -869,6 +870,7 @@ describe('buildOfficeDetail', () => {
       'checkedAt',
       'stale',
       'derivedRule',
+      'sourceWithheld',
       'disputed',
     ]);
   });

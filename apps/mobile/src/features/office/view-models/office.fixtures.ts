@@ -1590,6 +1590,7 @@ const READ_ON_THE_DAY: HolderName = {
   checkedAt: '2026-11-15T09:00:00.000Z',
   stale: false,
   derivedRule: null,
+  sourceWithheld: false,
   disputed: false,
 };
 const READ_LONG_AGO: HolderName = {
@@ -1628,6 +1629,7 @@ export const officeNameResult: OfficeViewModel = heldBy([
       checkedAt: '2026-11-13T09:00:00.000Z',
       stale: false,
       derivedRule: 'result_winner',
+      sourceWithheld: false,
       disputed: false,
     },
   },

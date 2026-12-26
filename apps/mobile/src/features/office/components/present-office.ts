@@ -894,12 +894,7 @@ export function presentHero(
         ? {
             kind: 'words',
             title: featured.name,
-            line:
-              sentOrNull(office.featuredHolderTermEndedOn) !== null
-                ? t('common:termEnded')
-                : office.featuredHolderSince === null
-                  ? t('office:holder.current')
-                  : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
+            line: featuredLine(office, t, ctx),
             testID: OFFICE_TEST_IDS.heroHolder,
           }
         : {
@@ -1915,10 +1910,29 @@ function holderDepthOf(
 }
 
 /**
- * The day the holder's term ends, where the row states it. The term stays attached to the seat: a
- * date before the holder took the seat is not this term's. A date that was worked out is stated
- * with the words that say so; any other is stated only on a source a person can open.
+ * The day the holder's term was to end, whatever it rests on. The term stays attached to the seat: a
+ * date before the holder took the seat is not this term's.
  */
+function ownTermEnd(each: HolderDepth | undefined): string | null {
+  const value = each?.termEndsOn.value ?? null;
+  const since = each?.since.value ?? null;
+  return value !== null && since !== null && value < since ? null : value;
+}
+
+/**
+ * Whether a term end can be stated on this proof: worked out, with the words that say so, or read
+ * from a source that has a page, however sure it is. The page may be kept back; a default that has
+ * none is not stated.
+ */
+function statesTermEnd(meta: FieldMeta): boolean {
+  return (
+    meta.derived !== undefined ||
+    meta.sourceWithheld === true ||
+    sourceDomain(meta.sourceUrl) !== null
+  );
+}
+
+/** The day the holder's term ends, where the row states it. */
 function shownTermEnd(each: HolderDepth | undefined): string | null {
   if (each === undefined) {
     return null;
@@ -1927,26 +1941,27 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   if (each.termEndedOn.value !== null) {
     return each.termEndedOn.value;
   }
-  const { value, proof } = each.termEndsOn;
-  const meta = proof?.meta ?? null;
-  if (value === null || proof === null || meta === null) {
-    return null;
-  }
-  if (each.since.value !== null && value < each.since.value) {
-    return null;
-  }
-  if (
-    proof.derivedFrom === null &&
-    (meta.confidence === 'low' || sourceDomain(meta.sourceUrl) === null)
-  ) {
-    return null;
-  }
-  return value;
+  const meta = each.termEndsOn.proof?.meta ?? null;
+  return meta !== null && statesTermEnd(meta) ? ownTermEnd(each) : null;
 }
 
 /** The footing of the day `shownTermEnd` gives. */
 function termEndProof(each: HolderDepth): Proof | null {
   return each.termEndedOn.value === null ? each.termEndsOn.proof : each.termEndedOn.proof;
+}
+
+/** The line under a featured holder the page does not list; the day a term ran to has no proof here. */
+function featuredLine(office: OfficeDetail, t: TFunction, ctx: CardContext): string {
+  const { featuredHolderSince: since, featuredHolderTermEnd: termEnd } = office;
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
+    return t('common:termEnded');
+  }
+  const year = since === null ? null : since.slice(0, 4);
+  const own = termEnd !== null && since !== null && termEnd < since ? null : termEnd;
+  if (own !== null && termOver(office, own, ctx)) {
+    return year === null ? t('office:holder.lastKnown') : t('office:holder.took', { since: year });
+  }
+  return year === null ? t('office:holder.current') : t('office:holder.since', { year });
 }
 
 /** Whether a stated term end is past by the office's own calendar: it is then never said as ahead (D-1111). */
@@ -2168,6 +2183,8 @@ function holderParts(
   const ended = sentOrNull(holder.termEndedOn) !== null;
   // A term that ended by law is over on the API's word, whatever this clock says.
   const over = ended || termOver(office, termEnd, ctx);
+  // A last day that has passed and is not stated: the words of a holder of today would be untrue.
+  const past = closedOn === null && termEnd === null && termOver(office, ownTermEnd(each), ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
   if (closedOn !== null) {
@@ -2181,7 +2198,7 @@ function holderParts(
           : t('office:holder.endedFrom', { since: year, end: last });
   } else if (holder.seatLabel !== null && holder.seatLabel !== '') {
     const seat =
-      year === null || ended
+      year === null || ended || past
         ? holder.seatLabel
         : t('office:holder.seatSince', {
             seat: holder.seatLabel,
@@ -2194,8 +2211,9 @@ function holderParts(
           ? t('office:holder.termRan', { holder: seat, date: end })
           : t('office:holder.term', { holder: seat, date: end });
   } else if (year !== null) {
-    line =
-      end === null
+    line = past
+      ? t('office:holder.took', { since: year })
+      : end === null
         ? t('office:holder.since', { year })
         : ended
           ? t('office:holder.tookRan', { since: year, end })
@@ -2203,8 +2221,9 @@ function holderParts(
             ? t('office:holder.sinceRan', { since: year, end })
             : t('office:holder.sinceUntil', { since: year, end });
   } else {
-    line =
-      end === null
+    line = past
+      ? t('office:holder.lastKnown')
+      : end === null
         ? t('office:holder.current')
         : over
           ? t('office:holder.ran', { end })

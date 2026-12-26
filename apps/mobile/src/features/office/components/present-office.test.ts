@@ -1,5 +1,5 @@
 import { FIELD_REPORT_FIELDS, createI18n } from '@citizenrun/shared';
-import type { OfficeDetail, TFunction } from '@citizenrun/shared';
+import type { FieldMeta, OfficeDetail, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { createElement, isValidElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -1460,6 +1460,7 @@ describe('the office in depth', () => {
     checkedAt: '2026-11-13T15:00:00.000Z',
     stale: false,
     derivedRule: null,
+    sourceWithheld: false,
     disputed: false,
   } as const;
   const RESULT = {
@@ -1681,6 +1682,7 @@ describe('the office in depth', () => {
           checkedAt: '2026-11-09T15:00:00.000Z',
           stale: false,
           derivedRule: null,
+          sourceWithheld: false,
           disputed: false,
         },
       },
@@ -1928,6 +1930,84 @@ describe('the office in depth', () => {
     expect(lineWith({ value: null, proof: null }, { value: null, proof: null })).toBe(
       'Current holder',
     );
+  });
+
+  it('a term end that has passed never leaves the words of a holder of today, whatever its proof', () => {
+    const [item] = DEPTH.officeholders;
+    const [each] = DEPTH.depth.holders;
+    const sure = each?.termEndsOn.proof;
+    const read = sure?.meta;
+    if (item === undefined || each === undefined || !sure || !read) {
+      throw new Error('the fixture has a holder with a sourced term end');
+    }
+    const lineOn = (
+      now: string,
+      meta: FieldMeta | null,
+      since: string | null = '2019-01-07',
+      seatLabel: string | null = null,
+    ): string | null =>
+      presentHolders(
+        DEPTH.office,
+        [{ ...item, holder: { ...item.holder, since, seatLabel } }],
+        t,
+        { ...ctx, now: new Date(now) },
+        pageActions(),
+        {
+          ...DEPTH.depth,
+          holders: [
+            {
+              ...each,
+              since: { value: since, proof: null },
+              termEndsOn: { value: '2027-01-04', proof: meta === null ? null : { ...sure, meta } },
+            },
+          ],
+        },
+      )[0]?.person.line ?? null;
+    const BEFORE = '2027-01-03T17:00:00Z';
+    const AFTER = '2027-01-06T17:00:00Z';
+    // Read from a page without a quote, so with low confidence; and from a page whose address is kept back.
+    const low: FieldMeta = { ...read, quote: null, confidence: 'low' };
+    const withheld: FieldMeta = { ...read, sourceUrl: null, sourceWithheld: true };
+    for (const meta of [read, low, withheld]) {
+      expect(lineOn(BEFORE, meta)).toBe('Holder since 2019 · term ends Jan 4, 2027');
+      expect(lineOn(AFTER, meta)).toBe('Holder since 2019 · term ran to Jan 4, 2027');
+      expect(lineOn(AFTER, meta, null)).toBe('Term ran to Jan 4, 2027');
+    }
+    // A default with no page is not stated; once its day has passed nobody is a holder of today.
+    for (const meta of [null, { ...low, sourceUrl: null }]) {
+      expect(lineOn(BEFORE, meta)).toBe('Holder since 2019');
+      expect(lineOn(BEFORE, meta, null)).toBe('Current holder');
+      expect(lineOn(AFTER, meta)).toBe('Took office 2019');
+      expect(lineOn(AFTER, meta, null)).toBe('Last known holder');
+      expect(lineOn(BEFORE, meta, '2019-01-07', 'Seat 2')).toBe('Seat 2 · Holder since 2019');
+      expect(lineOn(AFTER, meta, '2019-01-07', 'Seat 2')).toBe('Seat 2');
+    }
+  });
+
+  it('a featured holder the page does not list follows the same rule', () => {
+    const { office } = DEPTH;
+    const featuredOn = (now: string, since: string | null): unknown =>
+      presentHero(
+        {
+          ...DEPTH,
+          officeholders: [],
+          office: { ...office, featuredHolderSince: since, featuredHolderTermEnd: '2027-01-04' },
+        },
+        t,
+        { ...ctx, now: new Date(now) },
+        pageActions(),
+      ).holder;
+    expect(featuredOn('2027-01-03T17:00:00Z', '2019-01-07')).toMatchObject({
+      line: 'Holder since 2019',
+    });
+    expect(featuredOn('2027-01-06T17:00:00Z', '2019-01-07')).toMatchObject({
+      line: 'Took office 2019',
+    });
+    expect(featuredOn('2027-01-06T17:00:00Z', null)).toMatchObject({ line: 'Last known holder' });
+    // A date before the holder took the seat is of another term.
+    expect(featuredOn('2027-01-06T17:00:00Z', '2027-01-05')).toMatchObject({
+      line: 'Holder since 2027',
+    });
   });
 
   it('derived holder', () => {

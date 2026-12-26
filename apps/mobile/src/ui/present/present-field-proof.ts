@@ -108,17 +108,23 @@ export function staleDayOf(proof: Proof, ctx: ProofCtx): string | null {
   return proof.stale ? asOfDay(proof, ctx) : null;
 }
 
+/** What stands where a source's host would: its address is kept back, or the value has no source. */
+export function noAddressWords(withheld: boolean, t: TFunction): string {
+  return withheld ? t('common:proof.withheld') : t('common:proof.noSource');
+}
+
 /** One source of the sheet. A link that is not https is read as no link, and named as none. */
 function sourceOf(
   sourceUrl: string | null,
   quote: string | null,
   checked: string,
   value: string | null,
+  withheld: boolean,
   t: TFunction,
 ): ProofSource {
   const host = sourceDomain(sourceUrl);
   return {
-    publisher: host ?? t('common:proof.noSource'),
+    publisher: host ?? noAddressWords(withheld, t),
     url: host === null ? null : sourceUrl,
     quote,
     checked,
@@ -151,11 +157,29 @@ export function presentFieldProof(
   const sources: ProofSource[] = [];
   if (meta !== null) {
     const checked = late ?? sheetDayWords([meta.checkedAt], false, t, ctx);
-    sources.push(sourceOf(meta.sourceUrl, meta.quote, checked, disputed ? value : null, t));
+    sources.push(
+      sourceOf(
+        meta.sourceUrl,
+        meta.quote,
+        checked,
+        disputed ? value : null,
+        meta.sourceWithheld === true,
+        t,
+      ),
+    );
   }
   for (const claim of proof.conflict ?? []) {
     const checked = sheetDayWords([claim.checkedAt], false, t, ctx);
-    sources.push(sourceOf(claim.sourceUrl, null, checked, claimText(claim.value), t));
+    sources.push(
+      sourceOf(
+        claim.sourceUrl,
+        null,
+        checked,
+        claimText(claim.value),
+        claim.sourceWithheld === true,
+        t,
+      ),
+    );
   }
   const cadence = proof.cadence === null ? null : cadenceWords(proof.cadence, t);
   return {

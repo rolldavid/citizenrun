@@ -76,12 +76,13 @@ describe('toFieldMeta', () => {
         },
         PAGES,
       );
-      // A value with no address to show is not sure on the wire (D-439).
+      // The value is as sure as it was: only the address is kept back, and that is said.
       expect(FieldMetaSchema.parse(meta), address).toMatchObject({
         sourceUrl: null,
-        confidence: 'low',
+        sourceWithheld: true,
+        confidence: 'high',
         secondSourceUrl: null,
-        conflict: [{ value: 'b', sourceUrl: null }],
+        conflict: [{ value: 'b', sourceUrl: null, sourceWithheld: true }],
       });
     }
     for (const address of [
@@ -93,7 +94,14 @@ describe('toFieldMeta', () => {
         sourceUrl: address,
         confidence: 'high',
       });
+      expect(toFieldMeta({ ...ROW, source_url: address }, PAGES)).not.toHaveProperty(
+        'sourceWithheld',
+      );
     }
+    // A default has no source, which is another thing.
+    const none = toFieldMeta({ ...ROW, source_url: null, quote: null, confidence: 'low' }, PAGES);
+    expect(none).not.toHaveProperty('sourceWithheld');
+    expect(FieldMetaSchema.safeParse({ ...none, confidence: 'high' }).success).toBe(false);
   });
 
   it('an offset instant does not parse', () => {

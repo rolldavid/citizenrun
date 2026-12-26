@@ -4856,6 +4856,12 @@
                 "checkedAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "sourceWithheld": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
                 }
               },
               "required": [
@@ -4887,6 +4893,12 @@
             "required": [
               "rule",
               "inputCount"
+            ]
+          },
+          "sourceWithheld": {
+            "type": "boolean",
+            "enum": [
+              true
             ]
           }
         },
@@ -12168,6 +12180,9 @@
                         null
                       ]
                     },
+                    "sourceWithheld": {
+                      "type": "boolean"
+                    },
                     "disputed": {
                       "type": "boolean"
                     }
@@ -12178,6 +12193,7 @@
                     "checkedAt",
                     "stale",
                     "derivedRule",
+                    "sourceWithheld",
                     "disputed"
                   ]
                 },
@@ -14384,6 +14400,9 @@
                         null
                       ]
                     },
+                    "sourceWithheld": {
+                      "type": "boolean"
+                    },
                     "disputed": {
                       "type": "boolean"
                     }
@@ -14394,6 +14413,7 @@
                     "checkedAt",
                     "stale",
                     "derivedRule",
+                    "sourceWithheld",
                     "disputed"
                   ]
                 },

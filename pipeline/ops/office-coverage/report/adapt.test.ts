@@ -13,6 +13,7 @@ describe('wireHolder', () => {
       checkedAt: proof().checked_at,
       stale: false,
       derivedRule: null,
+      sourceWithheld: false,
       disputed: false,
     });
   });

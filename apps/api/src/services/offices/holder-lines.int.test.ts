@@ -88,6 +88,7 @@ describe("the proof of a holder's name", () => {
       checkedAt: '2027-01-04T09:00:00.000Z',
       stale: false,
       derivedRule: null,
+      sourceWithheld: false,
       disputed: false,
     };
     expect((await officeAt(office.id)).officeholders[0]?.nameProof).toEqual(proof);
@@ -132,7 +133,11 @@ describe("the proof of a holder's name", () => {
     });
     const [holder] = (await officeAt(office.id)).officeholders;
     expect(holder?.nameProof).toMatchObject({ sourceUrl: null, stale: false });
-    expect(holder?.fieldMeta.since).toMatchObject({ sourceUrl: null, confidence: 'low' });
+    expect(holder?.fieldMeta.since).toMatchObject({
+      sourceUrl: null,
+      confidence: 'high',
+      sourceWithheld: true,
+    });
     expect(await text(`/v1/people/${slug}`)).not.toContain('alder.example?by');
     expect(await text(`/v1/people/${slug}`)).not.toContain('dale%');
   });

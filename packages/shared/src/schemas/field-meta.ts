@@ -49,9 +49,17 @@ export function freshnessOf(
   };
 }
 
+/** The address of a stored source as an entry sends it, with the mark of one that is kept back. */
+function addressOf(stored: string | null): Pick<FieldMeta, 'sourceUrl' | 'sourceWithheld'> {
+  const sourceUrl = sendableAddress(stored);
+  return sourceUrl === null && stored !== null
+    ? { sourceUrl, sourceWithheld: true }
+    : { sourceUrl };
+}
+
 /**
  * FieldMeta from one stored field_meta entry; null when it does not parse as FieldMetaRow. An address
- * that holds personal data is not sent, and a value left without one is not sure (D-439, D-1140).
+ * that holds personal data is not sent, which the entry says: the value is as sure as it was.
  */
 export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | null {
   const parsed = FieldMetaRowSchema.safeParse(row);
@@ -59,12 +67,11 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
     return null;
   }
   const stored = parsed.data;
-  const sourceUrl = sendableAddress(stored.source_url);
   // population_source and population_year are not sent (D-439); a conflict's quote is not sent (D-944).
   return {
-    sourceUrl,
+    ...addressOf(stored.source_url),
     quote: stored.quote,
-    confidence: sourceUrl === null ? 'low' : stored.confidence,
+    confidence: stored.confidence,
     checkedAt: stored.checked_at,
     ruleCitation: stored.rule_citation ?? null, // an absent optional key is a citation not stated
     ...freshnessOf(stored.checked_at, opts),
@@ -74,7 +81,7 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
         ? null
         : stored.conflict.map((item) => ({
             value: item.value,
-            sourceUrl: sendableAddress(item.source_url),
+            ...addressOf(item.source_url),
             checkedAt: item.checked_at,
           })),
     // The rule and the number of its inputs; the key is absent when the stored row has no mark (D-942 O-A).
@@ -96,6 +103,7 @@ export function nameProofOf(meta: FieldMeta): NameProof {
     checkedAt: meta.checkedAt,
     stale: meta.stale,
     derivedRule: meta.derived?.rule ?? null,
+    sourceWithheld: meta.sourceWithheld === true,
     disputed: meta.conflict !== null,
   };
 }

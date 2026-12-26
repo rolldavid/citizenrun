@@ -25,6 +25,8 @@ export type SourcesSheetProps = {
     quote: string | null;
     url: string | null;
     domain: string | null;
+    /** The source has an address that is not shown, so a sure source may have no link. */
+    withheld?: boolean;
   }[];
   /** "Confirm with your election office." */
   caution?: string;
@@ -68,7 +70,7 @@ function hasContent(node: ReactNode): boolean {
 /** Throws for a source that is sure of itself and shows no link. Development only. */
 function checkSources(sources: readonly Source[]): void {
   for (const source of sources) {
-    if (source.confidence !== 'low' && source.url === null) {
+    if (source.confidence !== 'low' && source.url === null && source.withheld !== true) {
       throw new Error('A high or medium confidence source always has its link.');
     }
   }

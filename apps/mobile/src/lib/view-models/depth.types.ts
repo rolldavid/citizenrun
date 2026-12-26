@@ -40,7 +40,13 @@ export type Cadence =
   | 'yearly';
 
 /** What one disagreeing source says (D-944). A source sent with no link has a null `sourceUrl`. */
-export type ConflictClaim = { value: string | null; sourceUrl: string | null; checkedAt: string };
+export type ConflictClaim = {
+  value: string | null;
+  sourceUrl: string | null;
+  checkedAt: string;
+  /** The source has an address that is not sent. */
+  sourceWithheld?: true | undefined;
+};
 
 export type Fact<T> = { value: T | null; proof: Proof | null };
 

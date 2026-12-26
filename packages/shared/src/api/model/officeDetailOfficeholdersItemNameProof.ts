@@ -19,5 +19,6 @@ export type OfficeDetailOfficeholdersItemNameProof = {
   stale: boolean;
   /** @nullable */
   derivedRule: OfficeDetailOfficeholdersItemNameProofDerivedRule;
+  sourceWithheld: boolean;
   disputed: boolean;
 } | null;

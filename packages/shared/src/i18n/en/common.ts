@@ -391,6 +391,7 @@ export const common = {
     checkedRange: 'Checked {{from}} to {{to}}.',
     checkedDays: 'Checked {{from}} to {{to}}',
     noSource: 'A default value with no source yet',
+    withheld: 'Address not shown because it holds personal details',
     report: 'Report a mistake',
     disputed: 'These sources disagree. We show both until one is corrected.',
     holderNamed: 'Named as the holder',

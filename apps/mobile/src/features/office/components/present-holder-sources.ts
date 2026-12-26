@@ -11,6 +11,7 @@ import {
   sheetDayWords,
   sourceDayLine,
   sourceDomain,
+  noAddressWords,
 } from '@/ui/present';
 import type { ProofCtx } from '@/ui/present';
 
@@ -25,7 +26,7 @@ import type { HolderRow } from './present-office';
 export type HolderLineKind = 'name' | 'result' | 'term' | 'party';
 
 /** One reading of a page. */
-type Read = Pick<FieldMeta, 'sourceUrl' | 'checkedAt' | 'ruleCitation'>;
+type Read = Pick<FieldMeta, 'sourceUrl' | 'checkedAt' | 'ruleCitation' | 'sourceWithheld'>;
 
 export type HolderLine = Pick<SourceLinkProps, 'confidence' | 'text'> & {
   kind: HolderLineKind;
@@ -110,15 +111,22 @@ function sharedProof(
   if (one === undefined) {
     return null;
   }
-  type Page = { url: string | null; checks: [string, ...string[]]; rows: Set<HolderRow> };
+  type Page = {
+    url: string | null;
+    withheld: boolean;
+    checks: [string, ...string[]];
+    rows: Set<HolderRow>;
+  };
   const pages = new Map<string | null, Page>();
   for (const { row, line } of group) {
-    for (const { sourceUrl, checkedAt } of line.reads) {
+    for (const { sourceUrl, checkedAt, sourceWithheld } of line.reads) {
+      const withheld = sourceWithheld === true;
       const url = sourceDomain(sourceUrl) === null ? null : sourceUrl;
       const known = pages.get(url);
       if (known === undefined) {
-        pages.set(url, { url, checks: [checkedAt], rows: new Set([row]) });
+        pages.set(url, { url, withheld, checks: [checkedAt], rows: new Set([row]) });
       } else {
+        known.withheld &&= withheld;
         known.checks.push(checkedAt);
         known.rows.add(row);
       }
@@ -142,8 +150,8 @@ function sharedProof(
     ...proof,
     label: fieldLabel('holder', t),
     value: t('office:holder.people', { count: group.length }),
-    sources: [...pages.values()].map(({ url, checks, rows }) => ({
-      publisher: sourceDomain(url) ?? t('common:proof.noSource'),
+    sources: [...pages.values()].map(({ url, withheld, checks, rows }) => ({
+      publisher: sourceDomain(url) ?? noAddressWords(withheld, t),
       url,
       quote: null,
       checked: sheetDayWords(checks, one.line.stale, t, ctx),

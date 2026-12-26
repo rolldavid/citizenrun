@@ -19,5 +19,6 @@ export type PersonDetailSeatsItemNameProof = {
   stale: boolean;
   /** @nullable */
   derivedRule: PersonDetailSeatsItemNameProofDerivedRule;
+  sourceWithheld: boolean;
   disputed: boolean;
 } | null;
