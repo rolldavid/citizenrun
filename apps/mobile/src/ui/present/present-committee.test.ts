@@ -241,7 +241,9 @@ describe('where a committee’s money comes from', () => {
       ],
     });
     expect(sources?.periods.map((each) => each.label)).toEqual(['2025-26', '2023-24']);
-    expect(sources?.periods[0]?.view.groups).toEqual([{ id: 'f', name: 'Finance', share: '41.0%' }]);
+    expect(sources?.periods[0]?.view.groups).toEqual([
+      { id: 'f', name: 'Finance', share: '41.0%' },
+    ]);
     expect(sources?.periods[0]?.view.receipt?.url).toContain('fec.gov');
     // A committee can take money from companies: the reason never says "people".
     expect(sources?.periods[1]?.view.lines).toEqual([

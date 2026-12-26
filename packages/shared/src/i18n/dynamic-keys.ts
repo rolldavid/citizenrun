@@ -24,6 +24,7 @@ const SPOTLIGHT_SENTENCE =
 const SPOTLIGHT_NEAR_SENTENCE =
   "CARD-issue-spotlight: the title page's sentence for the viewer's own districts, one per issue";
 
+const PAY_YEAR_BASIS = 'office:pay.years.<payYears[].basis> (03b, E-OFF-01)';
 const EASE_NOTE = 'office:ease.note.<note in camelCase>, from ease_inputs[].note (L-ease-inputs)';
 const EFFORT_ROW =
   "office:effort.<key> for each effort.assumptions[] row; filingFeeUnknown when the fee's value is null (L-ease-labels)";
@@ -157,6 +158,8 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'office:ease.note.openSeatDerived', reason: EASE_NOTE },
   { key: 'office:ease.note.retentionOnly', reason: EASE_NOTE },
   { key: 'office:ease.note.benchmarkNational', reason: EASE_NOTE },
+  { key: 'office:pay.years.statute', reason: PAY_YEAR_BASIS },
+  { key: 'office:pay.years.register', reason: PAY_YEAR_BASIS },
   { key: 'office:effort.conversationsPerVote', reason: EFFORT_ROW },
   { key: 'office:effort.conversationsPerHour', reason: EFFORT_ROW },
   { key: 'office:effort.paperworkHours', reason: EFFORT_ROW },
