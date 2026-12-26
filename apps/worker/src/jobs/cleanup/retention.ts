@@ -3,6 +3,7 @@ import {
   clearBlockedMessageMedia,
   clearRemovedMessageContent,
   clearReportContexts,
+  earlyMediaKeys,
   markAccountDeleting,
   selectPurgeableRemovedMessages,
 } from '@citizenrun/db';
@@ -305,22 +306,43 @@ const H4: RetentionRule = {
     // A batch is the most keys one DeleteObjects call takes.
     return runBatches(async () => {
       // index: uploads_unconsumed
-      const rows = await ctx.db.execute<{ id: string; key: string }>(
-        sql`select id::text as id, key from uploads
-            where consumed_at is null and object_deleted_at is null and created_at < ${cutoff}
-            order by created_at limit ${DELETE_BATCH_MAX}`,
+      const rows = await ctx.db.execute<{
+        id: string;
+        key: string;
+        kind: 'photo' | 'video';
+        listed: boolean;
+        early_post: string | null;
+        early_media: string | null;
+      }>(
+        sql`select u.id::text as id, u.key, u.kind,
+              exists (select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as listed,
+              e.post_id::text as early_post, e.media_id::text as early_media
+            from uploads u left join early_media e on e.upload_id = u.id
+            where u.consumed_at is null and u.object_deleted_at is null and u.created_at < ${cutoff}
+            order by u.created_at limit ${DELETE_BATCH_MAX}`,
         'objects',
       );
       if (rows.length === 0) {
         return 0;
       }
-      // The originals pass through the media trash; a throw leaves the rows for the retry.
-      await deleteMediaObjects(
-        ctx.storage.media,
-        rows.map((row) => row.key),
-        'cleanup',
-        mediaOptions(ctx, now),
-      );
+      // The originals, and the early files of a post that never came. They pass through the media
+      // trash, but for a block-listed one (D-491); a throw leaves the rows for the retry.
+      for (const listed of [true, false]) {
+        const keys = rows
+          .filter((row) => row.listed === listed)
+          .flatMap(({ key, kind, early_post: postId, early_media: mediaId }) => [
+            key,
+            ...(postId === null || mediaId === null
+              ? []
+              : earlyMediaKeys({ postId, mediaId, kind })),
+          ]);
+        await deleteMediaObjects(
+          ctx.storage.media,
+          keys,
+          listed ? 'restricted' : 'cleanup',
+          mediaOptions(ctx, now),
+        );
+      }
       // Re-checked, so an upload consumed since the select keeps its row as it is.
       return changed(
         ctx,

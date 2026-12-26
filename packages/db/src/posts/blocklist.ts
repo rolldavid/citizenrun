@@ -1,5 +1,5 @@
-import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
 
 // The hash block-list of D-353: intimate images an admin has listed. The original's SHA-256 is
 // matched exactly; the photo function's difference hash is matched within a few bits. Every photo

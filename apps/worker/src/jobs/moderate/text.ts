@@ -1,6 +1,7 @@
+import { decidePost } from '@citizenrun/db';
 import { ScreenAbortedError } from '@citizenrun/ai';
 import type { ScreenResult, ScreenStatus, ScreenTextInput, ScreenVerdict } from '@citizenrun/ai';
-import type { Tx } from '@citizenrun/db';
+import type { DecideContext, Tx } from '@citizenrun/db';
 import { LIMITS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -12,8 +13,6 @@ import {
   settlementOf,
 } from '../../lib/ai-spend.ts';
 import type { AiSpendTarget } from '../../lib/ai-spend.ts';
-import { decidePost } from '../../lib/media/decide-post.ts';
-import type { DecideContext } from '../../lib/media/decide-post.ts';
 import { decideContextOf } from '../../lib/media/post-media.ts';
 import {
   authorOf,

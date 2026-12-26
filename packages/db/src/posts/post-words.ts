@@ -1,7 +1,7 @@
-import { postMedia } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
 import { postWords } from '@citizenrun/shared/slide';
 import { and, asc, eq, isNotNull } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+import { postMedia } from '../schema/social.ts';
 
 // Everything a post says: its caption and the words of its slides (D-1084). Every screening job
 // and every decision reads this, never the caption alone. The words are never logged.
