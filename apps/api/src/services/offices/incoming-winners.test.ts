@@ -106,6 +106,12 @@ describe('the winners who do not hold the office yet', () => {
     expect(announced(at, none)).toBeNull();
     // A total below the votes of the named candidates is not the total.
     expect(announced(at, { ...due, totalVotes: 999 })).toBeNull();
+    // The winner's own votes and the number stated for the winner do not agree.
+    const stated = { ...due, totalVotes: 1100, candidates: pair(501, 400) };
+    expect(announced(at, { ...stated, winnerVotes: 900 })).toBeNull();
+    expect(announced(at, { ...stated, totalVotes: 1000, winnerVotes: 1500 })).toBeNull();
+    const second = { ...due, totalVotes: 901, winnerVotes: 501, candidates: pair(400, 501) };
+    expect(announced(at, second)).toBeNull();
     // Several seats, a number of seats that is not known, or a runoff that was counted.
     expect(announced(at, due, { seats: 2 })).toBeNull();
     expect(announced(at, due, { seatsKnown: false })).toBeNull();
