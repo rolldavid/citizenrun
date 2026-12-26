@@ -447,6 +447,62 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: prairie-village-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Prairie Village city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.jocoelection.org/sites/default/files/2026-11/GN2026%20Official%20Final%20Results.pdf
+            quote: Prairie Village Mayor (Vote for 1)
+            citation: Johnson County Official Final Results, November 3, 2026; K.S.A. 25-21a01(h)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.jocoelection.org/sites/default/files/2026-11/GN2026%20Official%20Final%20Results.pdf
+          quote: Prairie Village Mayor (Vote for 1)
+          citation: Johnson County Official Final Results, November 3, 2026; K.S.A. 25-21a01(h)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.jocoelection.org/sites/default/files/2026-11/GN2026%20Official%20Final%20Results.pdf
+          quote: Prairie Village elects its mayor in even-numbered years (2022 and 2026) for a four-year term.
+          citation: Johnson County Official Final Results, November 3, 2026; K.S.A. 25-21a01(h)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 14
+              year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+          quote: on a date established by resolution of the city on or after December 1 following the certification of the election and no later than the second Monday in January following certification of the election
+          citation: K.S.A. 25-2120, 25-313(b)
+        schedule: ks_muni_local_cycle
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: first-class-governing-body
         office_type: city-council
         applies_to:

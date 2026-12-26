@@ -88,6 +88,7 @@ import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
+import { nyOtsegoResults } from './ny-otsego.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
@@ -188,7 +189,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NJ: [njDosResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
-  NY: [nySboeResults, nycSource],
+  NY: [nySboeResults, nycSource, nyOtsegoResults],
   OH: [ohSosResults],
   OK: [okSosResults],
   OR: [orSosResults],
@@ -651,6 +652,38 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
   return (contest: ResolvedResultContest) => repeated.has(key(contest));
 }
 
+/** Maps normalized multi-county city names to their expected county names from the unit inventory. */
+function expectedCountiesByCityOf(
+  inventory: InventoryResolveContext | null,
+): ReadonlyMap<string, readonly string[]> | undefined {
+  if (inventory === null || inventory.units.length === 0) return undefined;
+  const countyNameByFips = new Map<string, string>();
+  for (const unit of inventory.units) {
+    if (unit.kind === 'county' && unit.countyGeoids.length === 1 && unit.countyGeoids[0]) {
+      countyNameByFips.set(unit.countyGeoids[0], unit.name.replace(/\s+County$/iu, '').trim());
+    }
+  }
+  const byCity = new Map<string, readonly string[]>();
+  for (const unit of inventory.units) {
+    if (unit.kind !== 'city' || unit.countyGeoids.length < 2) continue;
+    const names = unit.countyGeoids
+      .map((geoid) => countyNameByFips.get(geoid))
+      .filter((name): name is string => name !== undefined && name !== '');
+    if (names.length >= 2) {
+      const cityKey = unit.name
+        .toLowerCase()
+        .replace(/^(?:the\s+)?city\s+of\s+/u, '')
+        .replace(/\s+city$/u, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      if (cityKey !== '') {
+        byCity.set(cityKey, [...new Set(names)].sort());
+      }
+    }
+  }
+  return byCity.size === 0 ? undefined : byCity;
+}
+
 function isMnExportFile(stored: StoredExport, fileName: string): boolean {
   const target = fileName.toLowerCase();
   const keyBase = (stored.objectKey.split('/').at(-1) ?? '').toLowerCase();
@@ -681,9 +714,17 @@ function rowsOfDate(input: {
   const hasMnAllRaces =
     input.source.id === 'mn-sos-results' &&
     input.exports.some((item) => isMnExportFile(item.stored, 'allracesbycounty.txt'));
-  const dateExports = hasMnAllRaces
+  const filteredExports = hasMnAllRaces
     ? input.exports.filter((item) => !isMnExportFile(item.stored, 'cntyRaces.txt'))
     : input.exports;
+  const expectedCountiesByCity = expectedCountiesByCityOf(input.inventory);
+  const dateExports =
+    input.source.aggregateDateExports === undefined
+      ? filteredExports
+      : input.source.aggregateDateExports(
+          filteredExports,
+          expectedCountiesByCity === undefined ? undefined : { expectedCountiesByCity },
+        );
   const resolved: {
     item: ReadExport;
     tally: ReadExport['tallies'][number];

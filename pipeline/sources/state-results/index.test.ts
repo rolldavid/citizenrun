@@ -546,6 +546,7 @@ describe('the registered sources', () => {
     expect(STATE_RESULTS_SOURCES.NY?.map((s) => s.id)).toEqual([
       'ny-sboe-results',
       'ny-nyc-boe-results',
+      'ny-otsego-results',
       'enhanced-voting',
     ]);
     // County sources, KY county recaps, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.

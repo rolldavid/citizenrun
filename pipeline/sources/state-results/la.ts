@@ -6,7 +6,14 @@
 import { parseXml } from '../../lib/xml.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { downloadExport } from './store.ts';
-import { ContestAccumulator, countCell, sortTallies, withZip } from './read.ts';
+import {
+  ContestAccumulator,
+  countCell,
+  parseSeatCountFromTitle,
+  sortTallies,
+  withZip,
+} from './read.ts';
+import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -209,6 +216,9 @@ function closedPrimaryParty(qualifier: string | null): string | null {
 /** The municipality a qualifier ends with: `Town of Arcadia`, `District 1, Town of Arcadia`. */
 const MUNICIPALITY = /(?:^|, )(?<place>(?:city|town|village) of .+)$/iu;
 
+/** Seat-count note printed on Louisiana workbook qualifiers (`(5 to be elected)`). */
+const SEAT_COUNT_NOTE = /\s*\(\s*\d{1,2}\s+to\s+be\s+elected\s*\)/giu;
+
 function checkHeader(sheet: Sheet, date: string): void {
   const opening = sheet.rows.filter((row) => filled(row).length > 0).slice(0, 3);
   const texts = opening.map((row) => filled(row)[0] ?? '');
@@ -244,7 +254,11 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
       if (place === null || place === undefined) break;
       places.push(place);
     }
-    const { office, qualifier } = titleParts(titleText);
+    const { office, qualifier: rawQualifier } = titleParts(titleText);
+    const qualifier =
+      rawQualifier === null
+        ? null
+        : rawQualifier.replace(SEAT_COUNT_NOTE, '').replace(/\s+/gu, ' ').trim() || null;
     const parish =
       sheet.name === MULTI_PARISH_SHEET ? (places.length === 1 ? places[0] : null) : sheet.name;
     const contestParty = closedPrimaryParty(qualifier);
@@ -253,6 +267,7 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
       partyText: contestParty,
       electionLabel: null,
     });
+    const titleMagnitude = parseSeatCountFromTitle(titleText);
     for (let c = 1; c < choices.length; c += 1) {
       const choice = choices[c];
       if (choice === null || choice === undefined) continue;
@@ -263,7 +278,7 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
         partyText,
         votes: countCell(SOURCE_ID, row[c] ?? undefined) ?? 0,
         place: null,
-        magnitude: null,
+        magnitude: titleMagnitude,
       });
     }
     const cleanQualifier =
@@ -283,13 +298,11 @@ export async function parseLaWorkbook(
   date: string,
 ): Promise<readonly ContestTally[]> {
   const sheets = await readWorkbook(raw);
-  // The December 2023 local election has just these two parish sheets. Each still
-  // has to pass the standard state, date, contest and vote checks below.
+  // Local-only runoff workbooks (such as December local runoffs with no multi-parish contests)
+  // contain only Louisiana parish sheets. Each sheet still has to pass the standard state, date,
+  // contest and vote checks below.
   const localOnly =
-    date === '2023-12-16' &&
-    sheets.length === 2 &&
-    sheets[0]?.name === 'Cameron' &&
-    sheets[1]?.name === 'St. Landry';
+    sheets.length > 0 && sheets.every((sheet) => canonicalLaParish(sheet.name) !== null);
   if (
     !localOnly &&
     (sheets[0]?.name !== MULTI_PARISH_SHEET || sheets[1]?.name !== MULTI_PARISH_PRECINCT_SHEET)
@@ -311,8 +324,8 @@ export const laResults: StateResultsSource = {
   state: 'LA',
   status: 'export',
   resolver: 'inventory',
-  // 4: extract closed-primary party from workbook qualifiers so DEM/REP contests do not collide.
-  parserVersion: 4,
+  // 5: strip "(N to be elected)" seat-count notes from workbook qualifiers and municipality names.
+  parserVersion: 5,
 
   listDates(): Promise<readonly string[] | null> {
     // The workbook host lists nothing; the dates come from the state's elections.

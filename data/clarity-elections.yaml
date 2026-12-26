@@ -1977,6 +1977,13 @@
   found_on: https://unioncountyvotes.com/election-results/
   found_on_read: 2026-12-14
 - state: NY
+  county_fips: '36015'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/chemung-county-ny
+  found_on_read: 2026-12-25
+- state: NY
   county_fips: '36065'
   election_date: 2023-11-07
   kind: '2023 General Election'

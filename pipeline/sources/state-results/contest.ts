@@ -615,26 +615,37 @@ function officeOf(
             ? found.officeSlug
             : null;
         }
-      } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
+      } else if (
+        state !== 'NC' &&
+        state !== 'WA' &&
+        state !== 'LA' &&
+        state !== 'VA' &&
+        source.id !== 'ky-sbe-results'
+      ) {
         return null;
       }
       // A contest the inventory does not place (or when no inventory context is passed for a
       // statewide source) goes to the state's results contest map, when the state has one.
       // County-scoped sources hold only one county's vote slice and stay off the statewide map;
-      // Kentucky mixes single-county recaps into its statewide source so single-county tallies stay
-      // off the statewide map too; Wisconsin stays excluded because its statewide slices carry
-      // party placeholders rather than candidate names.
-      if (
-        isCountyScopedSource(source) ||
-        CONTEST_MAP_EXCLUDED_SOURCES.has(source.id) ||
-        (source.id === 'ky-sbe-results' && tally.jurisdictionText !== null)
-      ) {
+      // Wisconsin stays excluded because its statewide slices carry party placeholders rather than
+      // candidate names; Kentucky's statewide PDF carries statewide totals while its county recaps
+      // merge/hold multi-county cities in `aggregateDateExports`, so county or recap tallies never
+      // resolve state-level (`state:KY`) offices.
+      if (isCountyScopedSource(source) || CONTEST_MAP_EXCLUDED_SOURCES.has(source.id)) {
         return null;
       }
       const map = CONTEST_MAPS[state];
-      return map === undefined
-        ? null
-        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      if (map === undefined) return null;
+      const mapped = map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      if (mapped === null) return null;
+      if (
+        source.id === 'ky-sbe-results' &&
+        (tally.jurisdictionText !== null || /recap/iu.test(sourceUrl))
+      ) {
+        const office = parse.offices.find((o) => o.slug === mapped);
+        if (office?.jurisdictionKey === 'state:KY') return null;
+      }
+      return mapped;
     }
     default:
       return assertNever(resolver);
