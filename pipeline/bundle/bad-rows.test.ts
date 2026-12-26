@@ -23,7 +23,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { readFallbackHistory } from './fallback.ts';
+import { readAcceptedEdition, readFallbackHistory, splitEditionByState } from './fallback.ts';
 import { accept, changeEdition } from './testing/editions.ts';
 import { person } from './testing/rows.ts';
 import {
@@ -415,6 +415,35 @@ describe('a state that falls back to its last accepted edition', () => {
     expect(await on('2026-12-02', { ...failing, runStage })).toMatchObject({ behind: {} });
     expect((await readFallbackHistory(bucket)).states).toEqual({});
   }, 120_000);
+
+  it('reads no row of another state from the older edition, and every person without a seat', async () => {
+    const { bucket, deps } = await setup(['Fixture Alpha One']);
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    await changeEdition(bucket, FIRST_EDITION, {
+      people: (rows) => [
+        ...rows,
+        { ...person('fixture:seatless', { slug: 'fixture-seatless-00000001' }) },
+      ],
+    });
+    const readOf = async (state: string) => {
+      const loaded = await readAcceptedEdition({ bucket }, FIRST_EDITION, new Set([state]));
+      if (!loaded.ok) expect.fail(loaded.reason);
+      const { rows, filings } = loaded.edition;
+      const other = new Set(
+        [...splitEditionByState(rows).values()].flatMap((by) => [...by.keys()]),
+      );
+      expect(rows.people.map((row) => row.source_key)).toContain('fixture:seatless');
+      return { states: [...other], holders: rows.officeholders.length, filings: filings.length };
+    };
+    const own = await readOf('ZZ');
+    const nation = await readOf('US');
+    expect(own).toMatchObject({ states: ['ZZ'], filings: 1 });
+    expect(nation).toMatchObject({ states: ['US'], filings: 0 });
+    const all = await rowsOf(bucket, FIRST_EDITION, 'officeholders', BOfficeholderSchema);
+    expect(own.holders).toBeGreaterThan(0);
+    expect(nation.holders).toBeGreaterThan(0);
+    expect(own.holders + nation.holders).toBe(all.length);
+  }, 60_000);
 
   it('falls back a second night to an edition that had already fallen back, with the same rows', async () => {
     const { bucket, deps } = await setup(['Fixture Alpha One']);

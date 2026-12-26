@@ -30,29 +30,7 @@ import {
   IsoDateSchema,
   StateCodeSchema,
 } from '@citizenrun/shared';
-import type {
-  BCampaignLink,
-  BCommitteeMembership,
-  BDistrict,
-  BDistrictFallback,
-  BDistrictRegistration,
-  BElection,
-  BFiling,
-  BFilingTrack,
-  BFinanceReportDeadline,
-  BForm,
-  BGeometry,
-  BJurisdiction,
-  BLegislativeCommittee,
-  BOffice,
-  BOfficePayYear,
-  BOfficePower,
-  BOfficeholder,
-  BPerson,
-  BPersonAlias,
-  BResult,
-  BundleManifest,
-} from '@citizenrun/shared';
+import type { BFiling, BGeometry, BundleManifest } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -271,6 +249,7 @@ const STATE_TABLES: readonly StateTableName[] = [
 ];
 
 type KeyedRow = { readonly source_key: string };
+type StateRow<K extends StateTableName> = NonNullable<AssembledRows[K]>[number];
 
 /** Maps each state-scoped table -> state code -> rows belonging to that state. */
 export function splitEditionByState(
@@ -581,6 +560,7 @@ async function readVerifiedBundleRows<T>(
   manifest: BundleManifest,
   name: string,
   schema: z.ZodType<T>,
+  keep: (row: T) => boolean,
 ): Promise<T[] | null> {
   const entries = manifest.files.filter((file) => file.name === name);
   if (entries.length === 0) return [];
@@ -591,15 +571,17 @@ async function readVerifiedBundleRows<T>(
       return null;
     }
     for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
-      out.push(row);
+      if (keep(row)) out.push(row);
     }
   }
   return out;
 }
 
 /**
- * Loads and SHA-256 verifies the last accepted full edition's rows, geometry for `statesNeeded`,
- * and photo asset metadata so failed states can fall back cleanly.
+ * Loads and SHA-256 verifies the rows, filings and geometry of `statesNeeded` in the last accepted full
+ * edition, and photo asset metadata, so failed states can fall back cleanly. Every file is read whole
+ * and a row of another state is let go at once: of those only the keys of the people in office stay,
+ * until the people are read. A person with no seat in any state is kept (`seatlessPeople`).
  */
 export async function readAcceptedEdition(
   ctx: Pick<RunContext, 'bucket'>,
@@ -627,55 +609,55 @@ export async function readAcceptedEdition(
   }
 
   const rows = emptyRows();
-  const loaders: readonly (readonly [string, z.ZodType, (list: unknown[]) => void])[] = [
-    ['jurisdictions', BJurisdictionSchema, (l) => (rows.jurisdictions = l as BJurisdiction[])],
-    ['districts', BDistrictSchema, (l) => (rows.districts = l as BDistrict[])],
-    [
-      'district_fallbacks',
-      BDistrictFallbackSchema,
-      (l) => (rows.district_fallbacks = l as BDistrictFallback[]),
-    ],
-    [
-      'district_registrations',
-      BDistrictRegistrationSchema,
-      (l) => (rows.district_registrations = l as BDistrictRegistration[]),
-    ],
-    ['offices', BOfficeSchema, (l) => (rows.offices = l as BOffice[])],
-    ['office_powers', BOfficePowerSchema, (l) => (rows.office_powers = l as BOfficePower[])],
-    [
-      'office_pay_years',
-      BOfficePayYearSchema,
-      (l) => (rows.office_pay_years = l as BOfficePayYear[]),
-    ],
-    ['elections', BElectionSchema, (l) => (rows.elections = l as BElection[])],
-    ['filing_tracks', BFilingTrackSchema, (l) => (rows.filing_tracks = l as BFilingTrack[])],
-    ['results', BResultSchema, (l) => (rows.results = l as BResult[])],
-    ['people', BPersonSchema, (l) => (rows.people = l as BPerson[])],
-    ['person_aliases', BPersonAliasSchema, (l) => (rows.person_aliases = l as BPersonAlias[])],
-    ['officeholders', BOfficeholderSchema, (l) => (rows.officeholders = l as BOfficeholder[])],
-    ['forms', BFormSchema, (l) => (rows.forms = l as BForm[])],
-    [
-      'finance_report_deadlines',
-      BFinanceReportDeadlineSchema,
-      (l) => (rows.finance_report_deadlines = l as BFinanceReportDeadline[]),
-    ],
-    ['campaign_links', BCampaignLinkSchema, (l) => (rows.campaign_links = l as BCampaignLink[])],
-    [
-      'legislative_committees',
-      BLegislativeCommitteeSchema,
-      (l) => (rows.legislative_committees = l as BLegislativeCommittee[]),
-    ],
-    [
-      'committee_memberships',
-      BCommitteeMembershipSchema,
-      (l) => (rows.committee_memberships = l as BCommitteeMembership[]),
-    ],
-  ];
-
-  for (const [name, schema, assign] of loaders) {
-    const loaded = await readVerifiedBundleRows(ctx.bucket, version, manifest, name, schema);
-    if (loaded === null) return { ok: false, reason: `accepted_file_unverified:${name}` };
-    assign(loaded);
+  const unverified: string[] = [];
+  /** Reads a file into `rows`, and answers the keys of the rows kept. */
+  const read = async <K extends StateTableName>(
+    table: K,
+    schema: z.ZodType<StateRow<K>>,
+    keep: (row: StateRow<K>) => boolean,
+  ): Promise<ReadonlySet<string>> => {
+    if (unverified.length > 0) return new Set();
+    const list = await readVerifiedBundleRows(ctx.bucket, version, manifest, table, schema, keep);
+    if (list === null) unverified.push(table);
+    (rows as Record<string, unknown>)[table] = list ?? [];
+    return new Set((list ?? []).map((row) => row.source_key));
+  };
+  const ofState = (row: { readonly state: string }) => statesNeeded.has(row.state);
+  // Each file after those its rows are known by, and the people after all that seat them.
+  const units = await read('jurisdictions', BJurisdictionSchema, ofState);
+  const drawn = await read('districts', BDistrictSchema, (row) => units.has(row.jurisdiction_key));
+  const ofDistrict = (row: { readonly district_key: string }) => drawn.has(row.district_key);
+  await read('district_fallbacks', BDistrictFallbackSchema, ofDistrict);
+  await read('district_registrations', BDistrictRegistrationSchema, ofDistrict);
+  const offices = await read('offices', BOfficeSchema, (row) => units.has(row.jurisdiction_key));
+  const ofOffice = (row: { readonly office_key: string }) => offices.has(row.office_key);
+  await read('office_powers', BOfficePowerSchema, ofOffice);
+  await read('office_pay_years', BOfficePayYearSchema, ofOffice);
+  const elections = await read('elections', BElectionSchema, ofOffice);
+  await read('filing_tracks', BFilingTrackSchema, (row) => elections.has(row.election_key));
+  await read('results', BResultSchema, ofOffice);
+  await read('forms', BFormSchema, ofState);
+  await read('finance_report_deadlines', BFinanceReportDeadlineSchema, ofState);
+  const seated = new Set<string>();
+  const seatedElsewhere = new Set<string>();
+  const seats = (person: string, here: boolean): boolean => {
+    (here ? seated : seatedElsewhere).add(person);
+    return here;
+  };
+  await read('officeholders', BOfficeholderSchema, (row) => seats(row.person_key, ofOffice(row)));
+  const committees = await read('legislative_committees', BLegislativeCommitteeSchema, ofState);
+  await read('committee_memberships', BCommitteeMembershipSchema, (row) =>
+    seats(row.person_key, committees.has(row.committee_key)),
+  );
+  const people = await read(
+    'people',
+    BPersonSchema,
+    ({ source_key: key }) => seated.has(key) || !seatedElsewhere.has(key),
+  );
+  await read('person_aliases', BPersonAliasSchema, (row) => people.has(row.person_key));
+  await read('campaign_links', BCampaignLinkSchema, (row) => people.has(row.subject_key));
+  if (unverified.length > 0) {
+    return { ok: false, reason: `accepted_file_unverified:${unverified.join(',')}` };
   }
   if (
     statesNeeded.has(NATION_STATE) &&
@@ -689,6 +671,7 @@ export async function readAcceptedEdition(
     manifest,
     'filings',
     BFilingSchema,
+    ofState,
   );
   if (filings === null) return { ok: false, reason: 'accepted_file_unverified:filings' };
 
