@@ -27,6 +27,7 @@ import {
 } from './partials.ts';
 import type { PartialLine } from './partials.ts';
 import {
+  CATEGORY_READER_VERSION,
   IndivHeadError,
   UnknownTransactionTypesError,
   categoryRuleVersion,
@@ -298,6 +299,7 @@ async function runCycle(
     contentLength?: number | null;
     head?: ReadonlyMap<string, FixtureHeadAnswer>;
     categoryFiles?: CategoryFiles;
+    readerVersion?: number;
   },
 ) {
   const run = await fixtureRun(bucket, {
@@ -318,6 +320,7 @@ async function runCycle(
     ifChanged: opts.ifChanged ?? true,
     dryRun: false,
     files: opts.categoryFiles ?? files,
+    ...(opts.readerVersion === undefined ? {} : { readerVersion: opts.readerVersion }),
   });
   return { report, requests: run.requests };
 }
@@ -509,6 +512,30 @@ describe('closed-cycle FEC change detection in runBulkPass', () => {
     expect(rerun.requests).toEqual([`HEAD ${INDIV_URL_2024}`, `GET ${INDIV_URL_2024}`]);
     expect((await readCategoryCursor(bucket)).indiv['2024']?.rule_version).toBe(
       categoryRuleVersion(updatedFiles),
+    );
+
+    // Raising the code readerVersion also changes the fingerprint and forces a re-read.
+    const nextReaderVersion = CATEGORY_READER_VERSION + 1;
+    expect(categoryRuleVersion(updatedFiles, nextReaderVersion)).not.toBe(
+      categoryRuleVersion(updatedFiles),
+    );
+    const codeBumped = await runCycle(bucket, {
+      cycle: 2024,
+      url: INDIV_URL_2024,
+      rows: [row(1)],
+      ifChanged: true,
+      lastModified: NEXT_LAST_MODIFIED,
+      head: new Map<string, FixtureHeadAnswer>([
+        [INDIV_24_INSERT, { status: 200, contentLength: 128 }],
+        [INDIV_24_DELETE, { status: 200, contentLength: 128 }],
+      ]),
+      categoryFiles: updatedFiles,
+      readerVersion: nextReaderVersion,
+    });
+    expect(codeBumped.report.changed).toBe(true);
+    expect(codeBumped.requests).toEqual([`HEAD ${INDIV_URL_2024}`, `GET ${INDIV_URL_2024}`]);
+    expect((await readCategoryCursor(bucket)).indiv['2024']?.rule_version).toBe(
+      categoryRuleVersion(updatedFiles, nextReaderVersion),
     );
   });
 

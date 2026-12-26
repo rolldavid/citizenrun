@@ -37,6 +37,8 @@ const COMMITTEE_ID = /^C\d{8}$/;
 
 /** Unknown transaction types above this share of the pass's cents, in thousandths, fail it. */
 export const UNKNOWN_TYPES_MAX_PER_MILLE = 1;
+/** Bumped whenever the bulk categories or indiv-stream reader logic changes so closed cycles re-read. */
+export const CATEGORY_READER_VERSION = 1;
 
 /** The pass read rows of types the rules file does not list, above 0.1% of its cents. */
 export class UnknownTransactionTypesError extends Error {
@@ -74,6 +76,8 @@ export type BulkPassOptions = {
   readonly campaignKeyOf?: (cmteId: string) => string;
   /** Optional superseded filing numbers per grouping key to omit from gift figures. */
   readonly supersededFiles?: ReadonlyMap<string, ReadonlySet<number>>;
+  /** Override for CATEGORY_READER_VERSION (for testing reader-version bumps). */
+  readonly readerVersion?: number;
 };
 
 export type BulkPassCounts = {
@@ -123,13 +127,18 @@ function stableJson(value: unknown): string {
 }
 
 /**
- * Deterministic fingerprint of the category scheme, rules and employers that drive the bulk
- * individual classifier. Any change invalidates closed-cycle skip and forces a full re-read.
+ * Deterministic fingerprint of the bulk reader code version and the category scheme, rules and
+ * employers that drive the bulk individual classifier. Any change invalidates closed-cycle skip
+ * and forces a full re-read.
  */
-export function categoryRuleVersion(files: CategoryFiles): string {
+export function categoryRuleVersion(
+  files: CategoryFiles,
+  readerVersion: number = CATEGORY_READER_VERSION,
+): string {
   return createHash('sha256')
     .update(
       stableJson({
+        readerVersion,
         scheme: files.scheme,
         rules: files.rules,
         employers: files.employers,
@@ -334,7 +343,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
   }
   const lastModified = head.lastModified;
   const files = opts.files ?? (await loadCategoryFiles());
-  const ruleVersion = categoryRuleVersion(files);
+  const ruleVersion = categoryRuleVersion(files, opts.readerVersion ?? CATEGORY_READER_VERSION);
   const currentCycle = cycleOfDate(ctx.today);
   if (opts.ifChanged && held !== undefined) {
     const ruleMatches = held.rule_version === ruleVersion;

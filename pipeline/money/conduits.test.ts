@@ -15,9 +15,11 @@ import type { IndivStreamResult } from '../sources/fec/indiv-stream.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  CONDUITS_READER_VERSION,
   ConduitRunReportSchema,
   ConduitsStateSchema,
   MONEY_CONDUITS_STAGE,
+  OrgPairRowSchema,
   Pair15eRowSchema,
   conduitsFromStream,
   excludedFromConduits,
@@ -29,7 +31,13 @@ import {
   weeklyConduitTests,
 } from './conduits.ts';
 import { PlatformCampaignsSchema, PlatformTotalSchema, platformFiles } from './platforms.ts';
-import type { BFinanceFilerLink, CmRow, CommitteeSummaryRow, CommitteeTxnRow } from './types.ts';
+import type {
+  BDonorEntity,
+  BFinanceFilerLink,
+  CmRow,
+  CommitteeSummaryRow,
+  CommitteeTxnRow,
+} from './types.ts';
 
 // Made-up committee ids of the C99999xxx range; no real committee.
 const CYCLE = 2026;
@@ -482,10 +490,13 @@ describe('money-conduits closed-cycle reuse', () => {
     );
   }
 
-  function stageFor(files: FundingFiles): StageModule {
+  function stageFor(
+    files: FundingFiles,
+    extra: { force?: boolean; readerVersion?: number } = {},
+  ): StageModule {
     return {
       ...moneyConduitsStage,
-      run: (ctx, _state, opts) => runMoneyConduits(ctx, opts, { files }),
+      run: (ctx, _state, opts) => runMoneyConduits(ctx, opts, { files, ...extra }),
     };
   }
 
@@ -710,5 +721,197 @@ describe('money-conduits closed-cycle reuse', () => {
       (await runStage(stageFor(withPlatform), ruleChanged.ctx, ['US'], { dryRun: false })).exitCode,
     ).toBe(0);
     expect(ruleChanged.requests()).toEqual([`GET ${URL_24}`]);
+  });
+
+  it('keeps closed cycles cached when a new major committee or link appears, recomputing conduits from stored pairs, and re-streams on readerVersion bump or --force', async () => {
+    const bucket = createMemoryBucket();
+    // Seed 2024 with ONLY C00369033 linked initially (recipientSideCents = 75_000 -> read: false).
+    // Also mark C00843003 as a regular PAC (type Q) rather than a super PAC to verify org_pairs
+    // are stored for every committee regardless of ruleM.
+    const seed = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'seed-1', () => ({
+      status: 404,
+    }));
+    await runStage(
+      fixtureStage('s07-money-bulk', {
+        fec_cm_2024: [
+          { ...cmRow('C00303305', 'H'), cycle: 2024, designation: 'P' },
+          { ...cmRow('C00369033', 'S'), cycle: 2024, designation: 'P' },
+          { ...cmRow('C00363770', 'Q'), cycle: 2024 },
+          { ...cmRow('C00843003', 'Q'), cycle: 2024 },
+        ],
+      }),
+      seed.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    await runStage(
+      fixtureStage('s07-money-links', {
+        links: [testLink(2024, 'C00369033', 'S2TX00106')],
+      }),
+      seed.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    const files = testFundingFiles([2024]);
+
+    const serve2024: Handler = (req, url) => {
+      if (url.href === URL_24) {
+        return {
+          status: 200,
+          headers: { 'content-length': String(zip24.byteLength) },
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
+        };
+      }
+      if (url.href === URL_24_INSERT || url.href === URL_24_DELETE) {
+        return { status: 200, headers: { 'content-length': '128' } };
+      }
+      return { status: 404 };
+    };
+
+    // Run 1: streams 2024, stores org_pairs for non-super-PAC C00843003, conduit read=false (75_000).
+    const first = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'run-1', serve2024);
+    expect((await runStage(stageFor(files), first.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(first.requests()).toEqual([`GET ${URL_24}`]);
+
+    const orgPairs = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      'org_pairs_2024',
+      OrgPairRowSchema,
+    )) {
+      orgPairs.push(row);
+    }
+    expect(orgPairs).toEqual([
+      { recipient: 'C00843003', orgName: 'FIXTURE CIVIC ORG', cents: 1_500_000 },
+    ]);
+    const state1 = await bucket.getJson(
+      bucketKeys.fundingStateKey('conduits.json'),
+      ConduitsStateSchema,
+    );
+    expect(state1?.conduits).toEqual([
+      {
+        committeeId: 'C00363770',
+        cycle: 2024,
+        basis: ['recipient_15e', 'conduit_24t_24i'],
+        recipientSideCents: 75_000,
+        read: false,
+      },
+    ]);
+
+    // Add a new major committee in s07-funding and a new link (C00303305 -> +100_000) in s07-money-links.
+    const majorEntity: BDonorEntity = {
+      source_key: 'fec:C00843003',
+      entity_type: 'fec_committee',
+      scope: 'federal',
+      fec_committee_id: 'C00843003',
+      name_as_filed: 'FIXTURE COMMITTEE',
+      display_name: null,
+      display_name_on: null,
+      fec_committee_type: 'Q',
+      fec_designation: 'U',
+      fec_org_type: null,
+      connected_org_name: null,
+      connected_org_source: null,
+      connected_org_relationship: null,
+      is_lobbyist_registrant: null,
+      is_conduit: false,
+      conduit_basis: null,
+      is_platform: false,
+      platform_basis: null,
+      is_major: true,
+      major_channel: 'direct',
+      major_cycle: 2026,
+      major_amount_cents: 50_000_000,
+      group_key: null,
+      lda_registrant_ids: null,
+      lda_registrant_name: null,
+      lda_issue_codes: null,
+      reviewed_on: null,
+      field_meta: {},
+    };
+    const updateCtx = await makeCtx(bucket, '2026-12-10T12:00:00.000Z', 'seed-2', () => ({
+      status: 404,
+    }));
+    await runStage(
+      fixtureStage('s07-funding', { donor_entities: [majorEntity] }),
+      updateCtx.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    await runStage(
+      fixtureStage('s07-money-links', {
+        links: [testLink(2024, 'C00369033', 'S2TX00106'), testLink(2024, 'C00303305', 'H2TX03126')],
+      }),
+      updateCtx.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+
+    // Run 2: 2024 must NOT re-stream indiv24.zip, yet conduits.json updates to 175_000 & read: true.
+    const second = await makeCtx(bucket, '2026-12-11T12:00:00.000Z', 'run-2', serve2024);
+    expect((await runStage(stageFor(files), second.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(second.requests()).toEqual([
+      `HEAD ${URL_24}`,
+      `HEAD ${URL_24_INSERT}`,
+      `HEAD ${URL_24_DELETE}`,
+    ]);
+    const state2 = await bucket.getJson(
+      bucketKeys.fundingStateKey('conduits.json'),
+      ConduitsStateSchema,
+    );
+    expect(state2?.conduits).toEqual([
+      {
+        committeeId: 'C00363770',
+        cycle: 2024,
+        basis: ['recipient_15e', 'conduit_24t_24i'],
+        recipientSideCents: 175_000,
+        read: true,
+      },
+    ]);
+    const reports2 = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      'run_report',
+      ConduitRunReportSchema,
+    )) {
+      reports2.push(row);
+    }
+    expect(reports2[0]?.cycles[0]?.read).toBe(1);
+
+    // Run 3: raising CONDUITS_READER_VERSION invalidates the fingerprint and forces a re-stream.
+    const bumped = await makeCtx(bucket, '2026-12-12T12:00:00.000Z', 'run-3', serve2024);
+    expect(
+      (
+        await runStage(
+          stageFor(files, { readerVersion: CONDUITS_READER_VERSION + 1 }),
+          bumped.ctx,
+          ['US'],
+          { dryRun: false },
+        )
+      ).exitCode,
+    ).toBe(0);
+    expect(bumped.requests()).toEqual([`GET ${URL_24}`]);
+
+    // Run 4: --force bypasses closed-cycle reuse even when everything matches.
+    const forced = await makeCtx(bucket, '2026-12-13T12:00:00.000Z', 'run-4', serve2024);
+    expect(
+      (
+        await runStage(
+          stageFor(files, { force: true, readerVersion: CONDUITS_READER_VERSION + 1 }),
+          forced.ctx,
+          ['US'],
+          { dryRun: false },
+        )
+      ).exitCode,
+    ).toBe(0);
+    expect(forced.requests()).toEqual([`GET ${URL_24}`]);
   });
 });

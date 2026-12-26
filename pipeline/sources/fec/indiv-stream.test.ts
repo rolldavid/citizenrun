@@ -172,6 +172,17 @@ describe('the indiv stream fold', () => {
     expect((await fold(org.join('\n'), new Set())).orgPairs).toEqual([]);
     // A rule-M committee's organisation contributors are paired too.
     expect((await fold(org.join('\n'), new Set(), new Set([SUPER_PAC]))).orgPairs).toHaveLength(1);
+    // With allOrgPairs: true, every valid FEC committee's organisation contributors are paired.
+    const { index } = await indivSource();
+    const stateAll = newIndivState({
+      superPacIds: new Set(),
+      listedOrRuleMIds: new Set(),
+      allOrgPairs: true,
+    });
+    await foldIndivLines(stateAll, Readable.from([Buffer.from(org.join('\n'), 'utf8')]), index);
+    expect(finishIndivState(stateAll).orgPairs).toEqual([
+      { recipient: SUPER_PAC, orgName: 'FIXTURE CIVIC ORG', cents: 1_500_000 },
+    ]);
   });
 
   it('the redacted real excerpt parses with the verified field count and sums its 15E rows', async () => {

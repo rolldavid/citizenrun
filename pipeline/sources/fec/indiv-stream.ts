@@ -138,6 +138,8 @@ export type IndivLineHook = (line: IndivLine) => void;
 export type IndivStreamState = {
   readonly superPacIds: ReadonlySet<string>;
   readonly listedOrRuleMIds: ReadonlySet<string>;
+  /** When true, record organisation pairs for every valid FEC committee id. */
+  readonly allOrgPairs: boolean;
   /** `<recipient>|<conduit>` of 15E rows. */
   readonly pairs15e: Map<string, PairSum>;
   /** `<conduit>|<recipient>` of 24T and 24I rows. */
@@ -175,6 +177,7 @@ export type IndivStreamResult = {
 export function newIndivState(opts: {
   superPacIds: ReadonlySet<string>;
   listedOrRuleMIds: ReadonlySet<string>;
+  allOrgPairs?: boolean;
   platforms?: PlatformStreamOptions;
   onIndividual?: IndivLineHook;
 }): IndivStreamState {
@@ -182,6 +185,7 @@ export function newIndivState(opts: {
     onIndividual: opts.onIndividual ?? null,
     superPacIds: opts.superPacIds,
     listedOrRuleMIds: opts.listedOrRuleMIds,
+    allOrgPairs: opts.allOrgPairs ?? false,
     pairs15e: new Map(),
     pairs24: new Map(),
     orgPairs: new Map(),
@@ -317,7 +321,11 @@ export function foldIndivLine(
     addRecipient(state, committee, other);
   }
   if (entity !== 'IND' && entity !== 'CAN') {
-    if (state.superPacIds.has(committee) || state.listedOrRuleMIds.has(committee)) {
+    if (
+      (state.allOrgPairs && COMMITTEE_ID.test(committee)) ||
+      state.superPacIds.has(committee) ||
+      state.listedOrRuleMIds.has(committee)
+    ) {
       const orgName = cell(index.NAME);
       const key = tightKey(orgName);
       if (key !== '') {
@@ -670,6 +678,7 @@ export async function streamIndiv(
   opts: {
     superPacIds: ReadonlySet<string>;
     listedOrRuleMIds: ReadonlySet<string>;
+    allOrgPairs?: boolean;
     platforms?: PlatformStreamOptions;
     /** PIPE-money-categories: called for every individual's row, inside the line function. */
     onIndividual?: IndivLineHook;

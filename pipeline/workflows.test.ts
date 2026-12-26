@@ -4713,12 +4713,13 @@ describe('the money workflow', () => {
     }
   });
 
-  it('the daily categories job runs on its cron with a 240-minute timeout safety net', () => {
+  it('the daily categories job runs on its cron with a 300-minute timeout and 12 GB heap', () => {
     const CATEGORIES_DAILY = '07 13 * * *';
     expect(money.on.schedule.map((entry) => entry.cron)).toContain(CATEGORIES_DAILY);
     const categories = money.jobs.categories;
     if (categories === undefined) throw new Error('no categories job');
-    expect(categories['timeout-minutes']).toBe(240);
+    expect(categories['timeout-minutes']).toBe(300);
+    expect(categories.env?.NODE_OPTIONS).toBe('--max-old-space-size=12288');
     const daily = { schedule: CATEGORIES_DAILY, name: 'schedule', command: '' };
     expect(holds(categories.if, daily)).toBe(true);
     expect(holds(categories.if, { ...daily, schedule: LOBBYING_DAILY })).toBe(false);

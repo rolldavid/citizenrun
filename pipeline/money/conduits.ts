@@ -75,6 +75,8 @@ export const READ_FLOOR_CENTS = 100_000;
 export const GAP_FLOOR_CENTS = 5_000_000;
 /** A committee forwarding to this many recipient committees in a cycle is a platform candidate. */
 export const PLATFORM_RECIPIENTS = 1_000;
+/** Bumped whenever the conduits or indiv-stream reader logic changes so closed cycles re-read. */
+export const CONDUITS_READER_VERSION = 1;
 
 /** Party committees (X, Y, Z) and candidate committees (H, S, P) are never conduits. */
 const NEVER_CONDUIT_TYPES: ReadonlySet<string> = new Set(['X', 'Y', 'Z', 'H', 'S', 'P']);
@@ -451,17 +453,18 @@ const TXN_COMMITTEE_FILE = /^C\d{8}\.ndjson\.gz$/;
 
 /**
  * Deterministic fingerprint of the conduit and platform rules and cycle inputs that determine a
- * cycle's outputs. Any change invalidates closed-cycle reuse and forces a full stream.
+ * cycle's streamed files. Excludes volatile major-committee (`ruleM`) and link (`covered`) lists:
+ * organisation pairs are stored for every committee and the conduit list is recomputed from stored
+ * pairs on reuse.
  */
 async function conduitsCycleRuleVersion(
   ctx: RunContext,
   input: {
     cycle: number;
+    readerVersion: number;
     listed: ReadonlySet<string>;
     superPacIds: ReadonlySet<string>;
     neverConduitIds: ReadonlySet<string>;
-    ruleM: ReadonlySet<string>;
-    covered: ReadonlySet<string>;
     coveredCampaigns: ReadonlySet<string>;
   },
 ): Promise<string> {
@@ -480,6 +483,7 @@ async function conduitsCycleRuleVersion(
   return createHash('sha256')
     .update(
       JSON.stringify({
+        readerVersion: input.readerVersion,
         readFloorCents: READ_FLOOR_CENTS,
         platformRecipients: PLATFORM_RECIPIENTS,
         five: FIVE,
@@ -488,8 +492,6 @@ async function conduitsCycleRuleVersion(
         listed: [...input.listed].sort(byText),
         superPacIds: [...input.superPacIds].sort(byText),
         neverConduitIds: [...input.neverConduitIds].sort(byText),
-        ruleM: [...input.ruleM].sort(byText),
-        covered: [...input.covered].sort(byText),
         coveredCampaigns: [...input.coveredCampaigns].sort(byText),
         txnFiles,
       }),
@@ -658,9 +660,10 @@ async function readPriorConduitCycleFiles(
 export async function runMoneyConduits(
   ctx: RunContext,
   opts: StageOptions,
-  deps: { files?: FundingFiles } = {},
+  deps: { files?: FundingFiles; force?: boolean; readerVersion?: number } = {},
 ): Promise<StageResult> {
   const files = deps.files ?? loadFundingFiles(repoRoot());
+  const readerVersion = deps.readerVersion ?? CONDUITS_READER_VERSION;
   const configuredCycles = federalCycles(files).sort((a, b) => a - b);
   if (configuredCycles.length === 0) {
     return {
@@ -739,11 +742,10 @@ export async function runMoneyConduits(
     const coveredForCycle = covered?.get(cycle) ?? new Set<string>();
     const ruleVersion = await conduitsCycleRuleVersion(ctx, {
       cycle,
+      readerVersion,
       listed,
       superPacIds,
       neverConduitIds,
-      ruleM: ruleM ?? new Set(),
-      covered: coveredForCycle,
       coveredCampaigns,
     });
     const names = conduitFiles(cycle);
@@ -758,7 +760,7 @@ export async function runMoneyConduits(
       priorCycleReport !== undefined &&
       hasCycleFilesInMeta(priorMeta, cycle);
 
-    if (isClosedCycle(cycle, currentCycle) && hasPriorCycle) {
+    if (deps.force !== true && isClosedCycle(cycle, currentCycle) && hasPriorCycle) {
       const storedMeta = priorState.cycle_meta?.[String(cycle)];
       const check = await checkClosedCycleIndivUnchanged(ctx, {
         cycle,
@@ -771,6 +773,24 @@ export async function runMoneyConduits(
       if (check.unchanged) {
         const reused = await readPriorConduitCycleFiles(ctx.bucket, priorMeta, cycle);
         if (reused !== null) {
+          const excluded = excludedFromConduits(
+            cm,
+            listed,
+            new Set(reused.platformCandidates.map((item) => item.committeeId ?? '')),
+          );
+          const found = conduitsFromStream(
+            {
+              pairs15e: reused.pairs15e,
+              pairs24: reused.pairs24,
+              orgPairs: reused.orgPairs,
+              fiveOrMore: reused.fiveFlags,
+              recipientCounts: reused.recipientCounts,
+              counts: { lines: 0, memoSkipped: 0, no15eConduitId: 0 },
+            },
+            cycle,
+            excluded,
+            coveredForCycle,
+          );
           written.push(
             await writeStageRows(opts.out, names.pairs15e, Pair15eRowSchema, reused.pairs15e),
             await writeStageRows(opts.out, names.pairs24, Pair24RowSchema, reused.pairs24),
@@ -801,16 +821,17 @@ export async function runMoneyConduits(
               reused.platformCampaigns,
             ),
           );
-          appendAll(
-            conduits,
-            priorState.conduits.filter((record) => record.cycle === cycle),
-          );
+          appendAll(conduits, found);
           streamedAt[String(cycle)] = priorStreamedAt;
           cycleMeta[String(cycle)] = {
             content_length: check.contentLength ?? storedMeta?.content_length ?? null,
             rule_version: ruleVersion,
           };
-          report.cycles.push(priorCycleReport);
+          report.cycles.push({
+            ...priorCycleReport,
+            conduits: found.length,
+            read: found.filter((record) => record.read).length,
+          });
           ctx.log.info('money.conduits_cycle_reused', { cycle, reason: check.reason });
           continue;
         }
@@ -821,7 +842,8 @@ export async function runMoneyConduits(
       listed.size === 0 ? null : await loadConduitEarmarks(ctx, { cycle, coveredCampaigns });
     const stream = await streamIndiv(ctx, cycle, {
       superPacIds,
-      listedOrRuleMIds: ruleM ?? new Set(),
+      listedOrRuleMIds: new Set(),
+      allOrgPairs: true,
       ...(earmarks === null
         ? {}
         : { platforms: { platformIds: listed, coveredCampaigns, earmarks } }),
@@ -919,10 +941,15 @@ export async function runMoneyConduits(
   };
 }
 
-export const moneyConduitsStage: StageModule = Object.freeze({
-  id: MONEY_CONDUITS_STAGE,
-  milestone: 14,
-  blockingChecks: ['input'],
-  states: () => Promise.resolve([SCOPE]),
-  run: (ctx: RunContext, _state: string, opts: StageOptions) => runMoneyConduits(ctx, opts),
-});
+export function makeMoneyConduitsStage(opts: { force?: boolean } = {}): StageModule {
+  return Object.freeze({
+    id: MONEY_CONDUITS_STAGE,
+    milestone: 14,
+    blockingChecks: ['input'],
+    states: () => Promise.resolve([SCOPE]),
+    run: (ctx: RunContext, _state: string, stageOpts: StageOptions) =>
+      runMoneyConduits(ctx, stageOpts, opts.force === true ? { force: true } : {}),
+  });
+}
+
+export const moneyConduitsStage: StageModule = makeMoneyConduitsStage();
