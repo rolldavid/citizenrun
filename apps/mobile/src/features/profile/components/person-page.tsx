@@ -6,6 +6,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { PostGrid } from '@/features/profile/components/post-grid';
+import { PostGridLoading } from '@/features/profile/components/post-grid-loading';
 import {
   presentPersonFacts,
   presentPersonHeader,
@@ -46,10 +47,10 @@ import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
 import { PersonOffice } from './person-office';
 import { PersonPhoto } from './person-photo';
-import { PersonTabs, personTabsOf } from './person-tabs';
-import type { PersonTab } from './person-tabs';
+import { PersonTabs } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import type { PresentCtx } from './present-person';
+import { usePersonTab } from './use-person-tab';
 import { usePersonLocale, usePersonT } from './use-person-t';
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
@@ -134,8 +135,9 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 
 /**
  * The page of a candidate or an officeholder: the header every person gets, what the page has to
- * say under it and the person's votes and money in two figures, then its sections as tabs. Posts are the ones that tag the person, as every
- * profile's grid; Record and Funding stand in tabs where the page does not ask for help for the
+ * say under it and the person's votes and money in two figures, then its sections as tabs, open on
+ * the first that has something to read. Posts are the ones that tag the person, as every profile's
+ * grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
  * facts with their footings and the offices held. Beside the tabs at expanded stand the district,
  * the office and where the page came from; elsewhere the office stands under the tabs, above what
@@ -165,15 +167,8 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const { person, claim, owner } = data;
   const linksSheet = useLinksSheet(owner);
 
-  // The tab asked for, with the person it was asked of: another person's page starts at its posts,
-  // and so does this one when the section it showed is gone.
-  const [asked, setAsked] = useState<{ of: string; tab: PersonTab }>({
-    of: person.id,
-    tab: 'posts',
-  });
-  const tab: PersonTab =
-    asked.of === person.id && personTabsOf(data).includes(asked.tab) ? asked.tab : 'posts';
-  const besideMoney = tab === 'record' || tab === 'funding';
+  const { tab, frame, onChange } = usePersonTab(data, stale);
+  const besideMoney = frame === 'record' || frame === 'funding';
   const failed = data.posts === null && data.onRetryPosts !== null;
   const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
 
@@ -212,7 +207,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       data={data}
       support={support}
       besideMoney={besideMoney}
-      besideFilings={tab === 'filings'}
+      besideFilings={frame === 'filings'}
       // Under the posts it moves from the loading page to the grid's end.
       settling={!expanded && tab === 'posts' && posts.status === 'loading'}
       stale={stale}
@@ -269,16 +264,9 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           />
         </View>
       )}
-      <PersonTabs
-        data={data}
-        active={tab}
-        onChange={(next) => {
-          setAsked({ of: person.id, tab: next });
-        }}
-        t={t}
-      />
+      <PersonTabs data={data} active={tab} onChange={onChange} t={t} />
       {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
-      {expanded || tab === 'filings' ? null : (
+      {expanded || frame === 'filings' ? null : (
         <View style={OFFICE}>
           <PersonOffice
             data={data}
@@ -293,17 +281,26 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     </View>
   );
 
-  const section = (label: string, content: ReactNode): JSX.Element => (
+  // The page before its tab is known and the page of a section are one layout, so nothing over the
+  // tabs is drawn again when the section comes. What stands under it comes with it.
+  const under = (panel: ReactNode, end: ReactNode): JSX.Element => (
     <View style={END}>
       {top}
-      <View role="tabpanel" aria-label={label}>
-        {content}
-      </View>
-      {expanded ? null : aside}
+      {panel}
+      {end}
     </View>
   );
+  const section = (label: string, content: ReactNode): JSX.Element =>
+    under(
+      <View role="tabpanel" aria-label={label}>
+        {content}
+      </View>,
+      expanded ? null : aside,
+    );
   const body = (): JSX.Element => {
     switch (tab) {
+      case null:
+        return under(<PostGridLoading testID={PERSON_TEST_IDS.postGrid} />, null);
       case 'record':
         return section(t('profile:person.tabRecord'), <PersonRecord data={data} />);
       case 'funding':

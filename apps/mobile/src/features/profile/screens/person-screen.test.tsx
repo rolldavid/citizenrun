@@ -1,9 +1,9 @@
 import { personPageMeta } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useEffect, useImperativeHandle, useState } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { loadTrackRecordParts } from '@/features/track-record';
@@ -11,6 +11,7 @@ import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
+import { POSTS_WAIT_MS } from '@/features/profile/components/use-person-tab';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type {
   PersonClaim,
@@ -218,6 +219,14 @@ function openTab(tab: 'posts' | 'record' | 'funding' | 'filings'): void {
   fireEvent.click(screen.getByTestId(`person.tab-${tab}`));
 }
 
+/** The words of the tabs marked as open: one, and none before the page knows where it opens. */
+function openTabs(): string[] {
+  return screen
+    .getAllByRole('tab')
+    .filter((each) => each.getAttribute('aria-selected') === 'true')
+    .map(nameOf);
+}
+
 /** The words of the page's tabs, in order. */
 function tabWords(): string[] {
   return screen.getAllByRole('tab').map(nameOf);
@@ -244,7 +253,8 @@ describe('PersonScreenView', () => {
     setViewport(viewport[0], viewport[1]);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm, { theme });
-      if (vm.status === 'ready' && vm.data.posts !== null) {
+      if (vm.status === 'ready') {
+        openTab('posts');
         gridAt(viewport[0]);
       }
       const root =
@@ -298,6 +308,7 @@ describe('PersonScreenView', () => {
   it('minimal page only', () => {
     setViewport(...COMPACT);
     draw(fixtures.personOfficeholder);
+    openTab('posts');
     const header = screen.getByTestId('person.header');
     expect(within(header).getByRole('heading', { level: 1, name: 'Carol Wynn' })).toBeTruthy();
     // One tag, and one line: the office as a link, its place and the party as a word.
@@ -353,6 +364,7 @@ describe('PersonScreenView', () => {
     const { messageHref } = dataOf(fixtures.personMessage);
     expect(messageHref).not.toBeNull();
     draw(fixtures.personMessage);
+    openTab('posts');
     const message = screen.getByTestId('profile.message-button');
     expect(screen.getByTestId('person.header').contains(message)).toBe(true);
     expect(message.getAttribute('role')).toBe('link');
@@ -500,7 +512,7 @@ describe('PersonScreenView', () => {
     expect(isAfter).not.toBe(0);
   });
 
-  it('the tabs move with the arrow keys, and another person starts at the posts', () => {
+  it('the tabs move with the arrow keys, and another person starts at their own first tab', () => {
     setViewport(...COMPACT);
     draw(fixtures.personPosts);
     const posts = screen.getByTestId('person.tab-posts');
@@ -516,13 +528,119 @@ describe('PersonScreenView', () => {
     cleanup();
     const view = renderWithProviders(<PersonScreenView vm={fixtures.personPosts} />);
     openTab('filings');
-    view.rerender(<PersonScreenView vm={fixtures.personClaimed} />);
-    expect(screen.getByTestId('person.tab-posts').getAttribute('aria-selected')).toBe('true');
+    const other: PersonDetail = {
+      ...dataOf(fixtures.personPosts).person,
+      id: '01890000-0000-7000-8000-000000000999',
+    };
+    view.rerender(<PersonScreenView vm={withData(fixtures.personPosts, { person: other })} />);
+    expect(openTabs()).toEqual(['Posts']);
+  });
+
+  describe('the tab the page opens on', () => {
+    const waiting = withData(fixtures.personOfficeholder, { posts: null });
+    const none = fixtures.personOfficeholder;
+    const some = fixtures.personPosts;
+    const NO_POSTS_TAG = /No posts tag/u;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      setViewport(...COMPACT);
+    });
+    afterEach(() => {
+      cleanup();
+      vi.useRealTimers();
+    });
+
+    /** Draws a first view-model and gives the way to the next ones, as answers come. */
+    function open(vm: PersonViewModel): (next: PersonViewModel) => void {
+      cleanup();
+      const view = renderWithProviders(<PersonScreenView vm={vm} />);
+      return (next) => {
+        view.rerender(<PersonScreenView vm={next} />);
+      };
+    }
+
+    it('is not marked until the posts answer, and nothing says that there are none', () => {
+      open(waiting);
+      expect(tabWords()).toEqual(['Posts', 'Filings']);
+      expect(openTabs()).toEqual([]);
+      expect(screen.getByTestId('person.header')).toBeTruthy();
+      expect(screen.getByTestId(POST_GRID)).toBeTruthy();
+      expect(screen.queryByText(NO_POSTS_TAG)).toBeNull();
+    });
+
+    it('is the posts where there are some, and the first with something where there are none', () => {
+      open(waiting)(some);
+      expect(openTabs()).toEqual(['Posts']);
+      open(waiting)(none);
+      expect(openTabs()).toEqual(['Filings']);
+      expect(screen.getByTestId('person.facts-since')).toBeTruthy();
+      expect(screen.queryByText(NO_POSTS_TAG)).toBeNull();
+      // An answer that is there with the page needs no wait.
+      open(none);
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('is chosen once: posts that come later move nobody', () => {
+      const next = open(none);
+      next(some);
+      expect(openTabs()).toEqual(['Filings']);
+      next(waiting);
+      expect(openTabs()).toEqual(['Filings']);
+      openTab('posts');
+      next(none);
+      expect(openTabs()).toEqual(['Posts']);
+    });
+
+    it('does not wait long for slow posts', () => {
+      const next = open(waiting);
+      act(() => {
+        vi.advanceTimersByTime(POSTS_WAIT_MS - 1);
+      });
+      expect(openTabs()).toEqual([]);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(openTabs()).toEqual(['Filings']);
+      next(some);
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('is the one the reader pressed before the posts answered', () => {
+      const next = open(waiting);
+      openTab('posts');
+      expect(openTabs()).toEqual(['Posts']);
+      next(none);
+      expect(openTabs()).toEqual(['Posts']);
+    });
+
+    it('does not wait for posts that failed or cannot come', () => {
+      open(withData(waiting, { onRetryPosts: () => undefined }));
+      expect(openTabs()).toEqual(['Filings']);
+      open({ status: 'ready', refreshing: false, stale: true, data: dataOf(waiting) });
+      expect(openTabs()).toEqual(['Filings']);
+    });
+
+    it('is the posts, with what they say of none, where the page holds nothing at all', () => {
+      const { person } = dataOf(none);
+      open(withData(none, { person: { ...person, seats: [], candidacies: [] }, seats: [] }));
+      expect(openTabs()).toEqual(['Posts']);
+      gridAt(PHONE_GRID);
+      expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
+    });
+
+    it('gives way where the section it showed is gone', () => {
+      const next = open(sections.personFundingInline);
+      openTab('funding');
+      next(withData(sections.personFundingInline, { funding: null }));
+      expect(openTabs()).toEqual(['Filings']);
+    });
   });
 
   it('a person no post tags says so, by name', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNoPosts);
+    openTab('posts');
     const grid = gridAt(PHONE_GRID);
     expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
     expect(grid.querySelectorAll('[data-cell]')).toHaveLength(0);
@@ -532,9 +650,12 @@ describe('PersonScreenView', () => {
   it('the posts never hold the page back', () => {
     setViewport(...COMPACT);
     // Until their first page answers, squares wait in their place and nothing says there are none.
-    draw(fixtures.personOfficeholder);
-    expect(dataOf(fixtures.personOfficeholder).posts).toBeNull();
+    draw(withData(fixtures.personOfficeholder, { posts: null }));
     expect(screen.getByTestId('person.header')).toBeTruthy();
+    expect(screen.getByTestId(POST_GRID)).toBeTruthy();
+    expect(screen.queryByText(/No posts tag/u)).toBeNull();
+    // The same on their own tab, once the reader has opened it.
+    openTab('posts');
     gridAt(PHONE_GRID);
     expect(screen.queryByText(/No posts tag/u)).toBeNull();
     expect(screen.queryByTestId('person.posts-retry')).toBeNull();
@@ -546,6 +667,7 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     const onRetryPosts = vi.fn<() => void>();
     draw(withData(fixtures.personOfficeholder, { posts: null, onRetryPosts }));
+    openTab('posts');
     gridAt(PHONE_GRID);
     expect(screen.getByRole('heading', { name: "This didn't load." })).toBeTruthy();
     expect(screen.queryByText(/No posts tag/u)).toBeNull();
@@ -753,6 +875,7 @@ describe('PersonScreenView', () => {
       [fixtures.personTermEnds, 'Jan 4, 2027'],
     ] as const) {
       draw(vm);
+      openTab('posts');
       expect(screen.getByTestId('person.office-row').textContent).toContain(day);
       openTab('filings');
       expect(document.body.textContent.split(day), day).toHaveLength(2);
@@ -766,6 +889,7 @@ describe('PersonScreenView', () => {
   it('the row of the office held says its term, and is never cut', () => {
     setViewport(...COMPACT);
     draw(fixtures.personTermEnds);
+    openTab('posts');
     const row = screen.getByTestId('person.office-row');
     expect(within(row).getByText('County Treasurer')).toBeTruthy();
     const term = within(row).getByText('Since 2019 · term ends Jan 4, 2027');
@@ -782,6 +906,7 @@ describe('PersonScreenView', () => {
       expect(said.style.textOverflow).toBe('');
     };
     draw(fixtures.personTermEnded);
+    openTab('posts');
     const row = screen.getByTestId('person.office-row');
     whole(row, 'Term ended, successor not confirmed');
     whole(row, 'Term ran to Oct 31, 2026');
@@ -790,6 +915,7 @@ describe('PersonScreenView', () => {
     );
 
     draw(fixtures.personSeatNotKnown);
+    openTab('posts');
     expect(screen.queryByTestId('person.office-row')).toBeNull();
     openTab('filings');
     const seat = screen.getByTestId('person.seat-county-treasurer-wren');
@@ -1160,6 +1286,7 @@ describe('PersonScreenView', () => {
         // The filings right above it hold the same row, so it is not drawn twice in a row.
         expect(within(aside).queryByTestId('person.office-row')).toBeNull();
         openTab('posts');
+        gridAt(viewport[0]);
       }
       const row = screen.getByTestId('person.office-row');
       const map = screen.getByTestId('person.mini-map');
@@ -1213,11 +1340,8 @@ describe('PersonScreenView', () => {
   });
 
   it('the live map starts once, when the posts over it have come', () => {
-    const waiting = fixtures.personSeatMap;
-    const come = {
-      ...waiting,
-      data: { ...dataOf(waiting), posts: dataOf(fixtures.personPosts).posts },
-    } as PersonViewModel;
+    const waiting = withData(fixtures.personSeatMap, { posts: null });
+    const come = withData(fixtures.personSeatMap, { posts: dataOf(fixtures.personPosts).posts });
     live.on = true;
     try {
       for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
@@ -1240,6 +1364,7 @@ describe('PersonScreenView', () => {
           );
         };
         renderWithProviders(<Page />);
+        openTab('posts');
         // Beside the page it stands still, so it starts at once; under the posts the shape waits.
         expect(live.started, String(viewport[0])).toBe(viewport === EXPANDED ? 1 : 0);
         expect(screen.getByTestId('person.mini-map-frame')).toBeTruthy();
@@ -1261,6 +1386,7 @@ describe('PersonScreenView', () => {
         person: { ...base.person, nameAsFiled: 'WYNN, CAROL' },
       }),
     );
+    openTab('posts');
     expect(document.body.textContent).not.toContain('WYNN');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Carol Wynn');
     openTab('filings');
@@ -1381,7 +1507,17 @@ describe('Funding on the person page', () => {
             '',
           );
         }
-        // The page starts at its posts: neither section is drawn until its tab is opened.
+        // The section the page opens on is drawn, and under the posts neither is.
+        const opened = openTabs().join();
+        expect(
+          screen
+            .queryAllByTestId(/^(funding|record)\.section$/u)
+            .map((each) => each.dataset.testid),
+          name,
+        ).toEqual(
+          opened === 'Record' || opened === 'Funding' ? [`${opened.toLowerCase()}.section`] : [],
+        );
+        openTab('posts');
         expect(screen.queryAllByTestId(/^(funding|record)\.section$/u), name).toEqual([]);
         // The tab and the link to the section's own screen never stand together.
         const inline = screen.queryAllByTestId('person.tab-funding');
@@ -1409,8 +1545,8 @@ describe('Funding on the person page', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingInline);
     expect(tabWords()).toEqual(['Posts', 'Funding', 'Filings']);
-    expect(screen.queryByTestId('funding.section')).toBeNull();
-    openTab('funding');
+    // With no post and no votes the page opens on it.
+    expect(openTabs()).toEqual(['Funding']);
     const section = screen.getByTestId('funding.section');
     const panel = screen.getByRole('tabpanel');
     expect(nameOf(panel)).toBe('Funding');
@@ -1549,7 +1685,8 @@ describe('Funding on the person page', () => {
   });
 
   it("nothing of the app's own asks the reader to act beside Record or Funding", () => {
-    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim.
+    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim. Neither
+    // answer says there are votes or money, so both pages open on the filings.
     const { funding, record } = dataOf(sections.personSectionsInline);
     const claimed = withData(fixtures.personClaimed, {
       help: null,
@@ -1581,6 +1718,7 @@ describe('Funding on the person page', () => {
         expect(screen.queryByTestId('person.claim'), tab).toBeNull();
       }
       openTab('posts');
+      gridAt(viewport[0]);
       expect(screen.getByTestId('person.claim')).toBeTruthy();
     }
     setViewport(...COMPACT);
@@ -1859,6 +1997,7 @@ describe('The candidate profile', () => {
     ]) {
       for (const told of order) {
         draw(withData(fixtures.personUnclaimed, { posts }));
+        openTab('posts');
         // Before either is laid out the page stands over the grid.
         expect(screen.getAllByTestId(note)).toHaveLength(1);
         const grid = screen.getAllByTestId(POST_GRID).find(readsLayout);
@@ -2616,7 +2755,8 @@ describe('On your issues and the campaign links', () => {
 
   it('a summary opens its quotes', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personPositions);
+    draw(withData(fixtures.personPositions, { posts: null }));
+    openTab('posts');
     // The group stands with the person's office, under its own heading, whichever tab is open.
     expect(sectionHeadings()).toEqual(['On your issues']);
     const group = screen.getByTestId('person.positions');
@@ -2857,8 +2997,9 @@ describe('the person page of a visitor with no session on the web', () => {
     expect(cells).toHaveLength(6);
 
     // Until they answer nothing on the page is anyone's post, and nothing is marked.
-    expect(dataOf(fixtures.personOfficeholder).posts).toBeNull();
-    draw(fixtures.personOfficeholder);
+    draw(withData(fixtures.personOfficeholder, { posts: null }));
+    expect(document.querySelector('[data-nosnippet]')).toBeNull();
+    openTab('posts');
     expect(document.querySelector('[data-nosnippet]')).toBeNull();
     // Nor is what public records say of the person.
     draw(fixtures.personLoggedOut);

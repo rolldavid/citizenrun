@@ -3,6 +3,8 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { personTabsOf } from '@/features/profile/view-models/person-tabs';
+import type { PersonTab } from '@/features/profile/view-models/person-tabs';
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { Icon } from '@/ui/components/icon';
 import { Pressable } from '@/ui/components/pressable';
@@ -11,8 +13,6 @@ import { Text } from '@/ui/components/text';
 import { radius, size, space } from '@/ui/tokens';
 
 import { PERSON_TEST_IDS } from './person-test-ids';
-
-export type PersonTab = 'posts' | 'record' | 'funding' | 'filings';
 
 // The tabs, then the ways to the screens beside them; a row too full for a phone takes a second line.
 const ROW: ViewStyle = {
@@ -32,16 +32,6 @@ const ENTRY: ViewStyle = {
   minHeight: size.target,
   paddingHorizontal: space.x3,
 };
-
-/** The page's sections, in order: Record and Funding only where they stand on this screen. */
-export function personTabsOf(data: PersonReadyData): readonly PersonTab[] {
-  return [
-    'posts',
-    ...(data.record !== null && data.record.section !== null ? (['record'] as const) : []),
-    ...(data.funding !== null && data.funding.section !== null ? (['funding'] as const) : []),
-    'filings',
-  ];
-}
 
 function tabLabel(tab: PersonTab, t: TFunction): string {
   switch (tab) {
@@ -98,7 +88,8 @@ export function PersonTabs({
   t,
 }: {
   data: PersonReadyData;
-  active: PersonTab;
+  /** Null until the page knows which tab it opens on: every one can be pressed and none is marked. */
+  active: PersonTab | null;
   onChange: (tab: PersonTab) => void;
   t: TFunction;
 }): JSX.Element {
@@ -109,7 +100,7 @@ export function PersonTabs({
       <View style={TABS}>
         <Tabs
           tabs={tabs.map((id) => ({ id, label: tabLabel(id, t) }))}
-          active={active}
+          active={active ?? ''}
           onChange={(id) => {
             const next = tabs.find((tab) => tab === id);
             if (next !== undefined) onChange(next);

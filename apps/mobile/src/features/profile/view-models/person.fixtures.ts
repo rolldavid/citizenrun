@@ -180,8 +180,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     funding: null,
     positions: positionsOf(person.positions, FIXTURE_VIEWER_ISSUES),
     support: supportLinksOf(person),
-    // The posts block is not drawn until its first page answers.
-    posts: null,
+    // No post tags the person, as with most officials: the page opens on its first tab with something.
+    posts: pagedOf([]),
     onRetryPosts: null,
     share: noop,
     shareMenu: fixtureShareMenu(),
