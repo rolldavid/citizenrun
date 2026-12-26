@@ -1,8 +1,14 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { repoRoot } from '../lib/paths.ts';
 import {
+  DEFAULT_MONITORED_JOBS,
   evaluateKnownFailureAlarms,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
+  formatJobAlarm,
   loadKnownFailures,
 } from './job-alarms.ts';
 import type { KnownFailureEntry, WorkflowJobObservation } from './job-alarms.ts';
@@ -72,13 +78,13 @@ describe('workflow job-level alarms', () => {
     });
   });
 
-  it('alerts on a timed-out matrix state job (e.g. TX) while sibling states succeed', () => {
+  it('alerts on a timed-out matrix state job (e.g. local-bodies (TX)) while sibling states succeed', () => {
     const jobs: WorkflowJobObservation[] = [
       {
         workflow: 'pipeline-local.yml',
         runId: 200,
         event: 'schedule',
-        jobName: 'local (OH)',
+        jobName: 'local-bodies (OH)',
         status: 'completed',
         conclusion: 'success',
         startedAt: '2026-12-26T03:17:00.000Z',
@@ -88,7 +94,7 @@ describe('workflow job-level alarms', () => {
         workflow: 'pipeline-local.yml',
         runId: 200,
         event: 'schedule',
-        jobName: 'local (TX)',
+        jobName: 'local-bodies (TX)',
         status: 'completed',
         conclusion: 'timed_out',
         startedAt: '2026-12-26T03:17:00.000Z',
@@ -98,7 +104,7 @@ describe('workflow job-level alarms', () => {
         workflow: 'pipeline-local.yml',
         runId: 199,
         event: 'schedule',
-        jobName: 'local (TX)',
+        jobName: 'local-bodies (TX)',
         status: 'completed',
         conclusion: 'success',
         startedAt: '2026-12-24T03:17:00.000Z',
@@ -106,22 +112,104 @@ describe('workflow job-level alarms', () => {
       },
     ];
 
+    const localBodiesSpec = DEFAULT_MONITORED_JOBS.find(
+      (spec) => spec.workflow === 'pipeline-local.yml' && spec.job === 'local-bodies',
+    );
+    expect(localBodiesSpec).toBeDefined();
     const result = evaluateWorkflowJobAlarms({
       jobs,
-      specs: [
-        { workflow: 'pipeline-local.yml', job: 'local', perMatrixItem: true, maxAgeHours: 26 },
-      ],
+      specs: localBodiesSpec ? [localBodiesSpec] : [],
       now: NOW,
     });
     expect(result.health).toHaveLength(2);
-    expect(result.health.find((h) => h.jobName === 'local (OH)')?.ok).toBe(true);
+    expect(result.health.find((h) => h.jobName === 'local-bodies (OH)')?.ok).toBe(true);
     expect(result.alarms).toHaveLength(1);
     expect(result.alarms[0]).toMatchObject({
       workflow: 'pipeline-local.yml',
-      jobName: 'local (TX)',
+      jobName: 'local-bodies (TX)',
       ok: false,
       reason: 'timed_out',
     });
+    const firstAlarm = result.alarms[0];
+    expect(firstAlarm).toBeDefined();
+    if (firstAlarm !== undefined) {
+      expect(formatJobAlarm(firstAlarm)).toContain('pipeline-local.yml · local-bodies (TX)');
+    }
+  });
+
+  it('matches every DEFAULT_MONITORED_JOBS entry to a real workflow file and real job ID', async () => {
+    const workflowsDir = join(repoRoot(), '.github', 'workflows');
+    const byWorkflow = new Map<string, Set<string>>();
+    for (const spec of DEFAULT_MONITORED_JOBS) {
+      let jobIds = byWorkflow.get(spec.workflow);
+      if (jobIds === undefined) {
+        const raw = await readFile(join(workflowsDir, spec.workflow), 'utf8');
+        const parsed = parse(raw) as { jobs?: Record<string, unknown> };
+        jobIds = new Set(Object.keys(parsed.jobs ?? {}));
+        byWorkflow.set(spec.workflow, jobIds);
+      }
+      expect(
+        jobIds.has(spec.job),
+        `${spec.workflow} must define job "${spec.job}" (found: ${[...jobIds].join(', ')})`,
+      ).toBe(true);
+    }
+  });
+
+  it('alerts on failed/cancelled filing jobs without false-alarming when no filings are due', () => {
+    const filingsSpecs = DEFAULT_MONITORED_JOBS.filter(
+      (spec) => spec.workflow === 'pipeline-filings.yml' && spec.job !== 'plan',
+    );
+    expect(filingsSpecs.length).toBeGreaterThanOrEqual(3);
+
+    // Zero recent due runs -> zero alarms.
+    const quiet = evaluateWorkflowJobAlarms({
+      jobs: [],
+      specs: filingsSpecs,
+      now: NOW,
+    });
+    expect(quiet.alarms).toEqual([]);
+
+    // Old successful filing run (>26h ago) stays green; failed or cancelled last attempt alarms.
+    const mixed = evaluateWorkflowJobAlarms({
+      jobs: [
+        {
+          workflow: 'pipeline-filings.yml',
+          runId: 300,
+          event: 'schedule',
+          jobName: 'filings (OH)',
+          status: 'completed',
+          conclusion: 'success',
+          startedAt: '2026-12-23T01:29:00.000Z',
+          completedAt: '2026-12-23T01:35:00.000Z',
+        },
+        {
+          workflow: 'pipeline-filings.yml',
+          runId: 301,
+          event: 'schedule',
+          jobName: 'filings (TX)',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T08:29:00.000Z',
+          completedAt: '2026-12-26T08:40:00.000Z',
+        },
+        {
+          workflow: 'pipeline-filings.yml',
+          runId: 301,
+          event: 'schedule',
+          jobName: 'publish',
+          status: 'completed',
+          conclusion: 'cancelled',
+          startedAt: '2026-12-26T08:41:00.000Z',
+          completedAt: '2026-12-26T08:42:00.000Z',
+        },
+      ],
+      specs: filingsSpecs,
+      now: NOW,
+    });
+    expect(mixed.alarms.map((a) => `${a.jobName}:${a.reason}`)).toEqual([
+      'filings (TX):failed',
+      'publish:cancelled',
+    ]);
   });
 
   it('reads runs and individual jobs via GitHub Actions REST API', async () => {

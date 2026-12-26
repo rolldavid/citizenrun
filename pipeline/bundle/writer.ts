@@ -65,7 +65,7 @@ import { readPublished, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
-import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
+import type { RunContext, StageId, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { keepRegisteredSlugs, loadSlugRegistry } from '../lib/slug.ts';
 import { s01Base } from '../stages/s01-base.ts';
 import { s02Coops } from '../stages/s02-coops.ts';
@@ -112,13 +112,14 @@ import {
 } from './coverage.ts';
 import {
   acceptedFullVersion,
+  applyAdditiveFallbacks,
   applyStateFallbacks,
   evaluateFallbackPolicy,
   readAcceptedEdition,
   readFallbackHistory,
   writeFallbackHistory,
 } from './fallback.ts';
-import type { StateFallbackHistory } from './fallback.ts';
+import type { AcceptedEdition, StateFallbackHistory } from './fallback.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
@@ -127,7 +128,7 @@ import { planGeometry } from './geometry.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
-import type { BundleInputs } from './inputs.ts';
+import type { BundleInputs, StageFileHeld } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -734,6 +735,27 @@ export async function runBundle(
     }
   }
   let read = await readInputs(ctx, baseScopes);
+  const additiveHeldByState = new Map<string, Set<StageId>>();
+  const recordHeldStageFiles = (heldList: readonly StageFileHeld[] | undefined): void => {
+    for (const held of heldList ?? []) {
+      if (held.kind === 'core') {
+        addStateFailure(held.state, `stage_file_held:${held.stage}:${held.file}`);
+      } else {
+        const set = additiveHeldByState.get(held.state) ?? new Set<StageId>();
+        set.add(held.stage);
+        additiveHeldByState.set(held.state, set);
+        checks.push({
+          name: `stage_file_held:${held.state}:${held.stage}`,
+          passed: true,
+          detail: `file=${held.file} line=${held.lineNumber === null ? 'mismatch' : String(held.lineNumber)}`,
+        });
+      }
+    }
+  };
+  recordHeldStageFiles(read.heldStageFiles);
+  if (opts.kind !== 'full' && stateFailures.size > 0) {
+    return stop('checks_failed', flattenStateFailures());
+  }
   // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
     const newlyStale: { state: string; reasons: string[] }[] = [];
@@ -763,6 +785,7 @@ export async function runBundle(
         recoveredStates.push(item.state);
       }
       const reread = await readInputs(ctx, recoveredStates);
+      recordHeldStageFiles(reread.heldStageFiles);
       const rereadByState = new Map(reread.states.map((s) => [s.state, s]));
       read = {
         ...read,
@@ -1002,6 +1025,7 @@ export async function runBundle(
   let bundleOfficeRefs = new Map(assembled.officeRefs);
   const fallenBackStates = new Set<string>();
   let nextFallbackHistory: StateFallbackHistory = { states: {} };
+  let loadedAcceptedEdition: AcceptedEdition | null = null;
   if (opts.kind === 'full' && stateFailures.size > 0) {
     const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
     if (!policy.allowed) {
@@ -1036,6 +1060,7 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
+    loadedAcceptedEdition = loaded.edition;
     rows = applyStateFallbacks(rows, loaded.edition.rows, failedSet);
     for (const state of failedSet) {
       const geom = loaded.edition.geometry.get(state);
@@ -1101,6 +1126,39 @@ export async function runBundle(
           passed: true,
           detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
         });
+      }
+    }
+  }
+  if (opts.kind === 'full' && additiveHeldByState.size > 0) {
+    const activeAdditiveHeld = new Map<string, ReadonlySet<StageId>>();
+    for (const [state, stages] of additiveHeldByState) {
+      if (!fallenBackStates.has(state)) {
+        activeAdditiveHeld.set(state, stages);
+      }
+    }
+    if (activeAdditiveHeld.size > 0) {
+      if (loadedAcceptedEdition === null) {
+        const acceptedVer = acceptedFullVersion(acceptedLoads);
+        if (acceptedVer !== null) {
+          const loaded = await readAcceptedEdition(ctx, acceptedVer, new Set());
+          if (loaded.ok) loadedAcceptedEdition = loaded.edition;
+        }
+      }
+      if (loadedAcceptedEdition !== null) {
+        const applied = applyAdditiveFallbacks(
+          rows,
+          loadedAcceptedEdition.rows,
+          activeAdditiveHeld,
+        );
+        rows = applied.rows;
+        for (const item of applied.carried) {
+          ctx.log.warn('bundle.additive_stage_carried_forward', {
+            state: item.state,
+            stage: item.stage,
+            acceptedVersion: loadedAcceptedEdition.version,
+            count: item.count,
+          });
+        }
       }
     }
   }
@@ -1617,7 +1675,9 @@ export async function runBundle(
       git_sha: sha,
       geometry_version: geometryVersion,
       tiger_vintage: null,
-      states: inputs.states.map((s) => s.state).sort(byteOrder),
+      states: [...new Set([...inputs.states.map((s) => s.state), ...fallenBackStates])].sort(
+        byteOrder,
+      ),
       files,
       assets: [
         ...bundleAssets.map((asset) => ({

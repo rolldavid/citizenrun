@@ -59,7 +59,11 @@ import {
   runSnapshots,
   snapshotsExitCode,
 } from './crawlers/archiver.ts';
-import { loadYearEndSaves, runYearEndSaves } from './crawlers/year-end-saves.ts';
+import {
+  failedYearEndEntries,
+  loadYearEndSaves,
+  runYearEndSaves,
+} from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
 import type { FilingRegistry } from './filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
@@ -354,6 +358,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
+import { formatJobAlarm } from './ops/job-alarms.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
@@ -3931,8 +3936,13 @@ const opsSnapshotCommand: Command = {
   async run(ctx, args) {
     const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
     const summaryPath = ctx.env.GITHUB_STEP_SUMMARY;
+    const jobAlarms = result.jobAlarms ?? [];
+    let failed = false;
     if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
-      const report = await deliverySummary(ctx.bucket, result.snapshot);
+      const report = await deliverySummary(ctx.bucket, result.snapshot, {
+        jobAlarms,
+        aiSubmitAlarm: result.aiSubmitAlarm ?? null,
+      });
       appendFileSync(summaryPath, report.markdown);
       for (const warning of report.warnings)
         console.log('::warning title=Data delivery::' + warning);
@@ -3948,7 +3958,7 @@ const opsSnapshotCommand: Command = {
           console.error(
             '::error title=Office inventory::Could not verify the publication or save the next crawl priorities',
           );
-          return 1;
+          failed = true;
         }
       } else {
         console.log(
@@ -3956,8 +3966,14 @@ const opsSnapshotCommand: Command = {
         );
       }
     }
+    for (const alarm of jobAlarms) {
+      console.error('::error title=Job alarm::' + formatJobAlarm(alarm));
+    }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
+    }
+    if (failed || (!args.dryRun && jobAlarms.length > 0)) {
+      return 1;
     }
     return 0;
   },
@@ -6652,13 +6668,19 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           (o) => o.result === 'refused' || o.result === 'challenge' || o.result === 'disallowed',
         ).length;
         const errors = outcomes.filter((o) => o.result === 'error').length;
+        const failedEntries = failedYearEndEntries(outcomes);
         ctx.log.info('year_end_snapshots.done', {
           parts: outcomes.length,
           saved,
           unchanged,
           refused,
           errors,
+          failedEntries,
         });
+        if (failedEntries.length > 0) {
+          console.error(`year-end-snapshots failed entries: ${failedEntries.join(', ')}`);
+          return 1;
+        }
         return 0;
       },
     },

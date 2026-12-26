@@ -270,6 +270,7 @@ export type ApplyVerifiedBoardSizesOutput = {
   readonly removed: number;
   readonly skippedMayorOverlap: number;
   readonly skippedBoardChosenMayor: number;
+  readonly skippedInvalid: number;
 };
 
 function isRefusedBoardChosenMayorRemoval(
@@ -311,6 +312,7 @@ export function applyVerifiedBoardSizes(
       removed: 0,
       skippedMayorOverlap: 0,
       skippedBoardChosenMayor: 0,
+      skippedInvalid: 0,
     };
   }
 
@@ -337,6 +339,7 @@ export function applyVerifiedBoardSizes(
   let sized = 0;
   let skippedMayorOverlap = 0;
   let skippedBoardChosenMayor = 0;
+  let skippedInvalid = 0;
 
   for (const office of input.offices) {
     const unsized =
@@ -380,16 +383,22 @@ export function applyVerifiedBoardSizes(
           seats_up_next: office.seats_up_next,
         }) === null
       ) {
-        const meta: FieldMetaRow = FieldMetaRowSchema.parse({
+        const metaParsed = FieldMetaRowSchema.safeParse({
           source_url: entry.sourceUrl,
           quote: entry.quote,
           confidence: entry.quote === null ? 'low' : 'medium',
           checked_at: input.checkedAt,
         });
+        if (!metaParsed.success) {
+          skippedInvalid += 1;
+          nextOffices.push(office);
+          continue;
+        }
+        const meta: FieldMetaRow = metaParsed.data;
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
-        const next = BOfficeSchema.parse({
+        const parsed = BOfficeSchema.safeParse({
           ...rest,
           placeholder: false,
           seats: entry.seats,
@@ -400,6 +409,12 @@ export function applyVerifiedBoardSizes(
             body_size: meta,
           },
         });
+        if (!parsed.success) {
+          skippedInvalid += 1;
+          nextOffices.push(office);
+          continue;
+        }
+        const next = parsed.data;
         updatedBySlug.set(next.slug, next);
         nextOffices.push(next);
         sized += 1;
@@ -419,6 +434,7 @@ export function applyVerifiedBoardSizes(
       removed: 0,
       skippedMayorOverlap,
       skippedBoardChosenMayor,
+      skippedInvalid,
     };
   }
 
@@ -432,13 +448,17 @@ export function applyVerifiedBoardSizes(
     }
     const restRef = { ...ref };
     delete restRef.seat_count_known;
-    nextRefs.push(
-      OfficeRefRowSchema.parse({
-        ...restRef,
-        seats: updated.seats,
-        body_size: updated.body_size,
-      }),
-    );
+    const parsedRef = OfficeRefRowSchema.safeParse({
+      ...restRef,
+      seats: updated.seats,
+      body_size: updated.body_size,
+    });
+    if (!parsedRef.success) {
+      skippedInvalid += 1;
+      nextRefs.push(ref);
+      continue;
+    }
+    nextRefs.push(parsedRef.data);
   }
 
   const nextPowers =
@@ -455,5 +475,6 @@ export function applyVerifiedBoardSizes(
     removed: removedSlugs.size,
     skippedMayorOverlap,
     skippedBoardChosenMayor,
+    skippedInvalid,
   };
 }

@@ -13,7 +13,7 @@ import {
   writeCrawlAndFreshness,
 } from './__fixtures__/zz-home.ts';
 import { NEXT_CRAWL, NOW } from './__fixtures__/zz-inputs.ts';
-import { buildOpsSnapshot, opsStamp, snapshotLines } from './snapshot.ts';
+import { buildOpsSnapshot, opsStamp, runOpsSnapshot, snapshotLines } from './snapshot.ts';
 
 describe('the ops snapshot', () => {
   it('opsStamp is the UTC second of the instant', () => {
@@ -134,5 +134,57 @@ describe('the ops snapshot', () => {
     expect(snapshot.coverage).toBeNull();
     expect(snapshot.owner_saves).toBeNull();
     expect(snapshot.schedules.length).toBeGreaterThan(20);
+  });
+
+  it('returns firing workflow job alarms from runOpsSnapshot and reports them in snapshotLines', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const result = await runOpsSnapshot(fixtureContext(bucket, { now: NOW, log }), {
+      repoRoot: repoRoot(),
+      actionsFetch: (url) => {
+        if (url.includes('/runs?')) {
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () =>
+              Promise.resolve({
+                workflow_runs: [
+                  { id: 901, event: 'schedule', created_at: '2026-12-07T03:17:00.000Z' },
+                ],
+              }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              jobs: [
+                {
+                  name: 'local-bodies (TX)',
+                  status: 'completed',
+                  conclusion: 'timed_out',
+                  started_at: '2026-12-07T03:17:00.000Z',
+                  completed_at: '2026-12-07T07:17:00.000Z',
+                },
+              ],
+            }),
+        });
+      },
+    });
+    expect(
+      result.jobAlarms?.some(
+        (a) =>
+          a.workflow === 'pipeline-local.yml' &&
+          a.jobName === 'local-bodies (TX)' &&
+          a.reason === 'timed_out',
+      ),
+    ).toBe(true);
+    expect(
+      lines.some(
+        (l) => l.parsed.event === 'ops_snapshot.job_alarm' && l.parsed.job === 'local-bodies (TX)',
+      ),
+    ).toBe(true);
+    expect(snapshotLines(result).some((line) => line.startsWith('job alarms: '))).toBe(true);
   });
 });

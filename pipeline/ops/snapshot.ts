@@ -39,8 +39,9 @@ import {
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
 } from './job-alarms.ts';
-import type { GitHubActionsFetch } from './job-alarms.ts';
+import type { GitHubActionsFetch, WorkflowJobHealth } from './job-alarms.ts';
 import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
+import type { DailySubmitAlarm } from './schedules.ts';
 
 /** The crawl reports and index files read: the last 8 days (PIPE-ops-snapshot). */
 export const CRAWL_LOOKBACK_DAYS = 8;
@@ -73,6 +74,10 @@ export type OpsSnapshotResult = {
   readonly keys: { readonly dated: string; readonly latest: string };
   /** Blocker candidates that did not fit the schema. */
   readonly skippedBlockers: number;
+  /** Firing workflow job-level alarms evaluated from GitHub Actions runs, if queried. */
+  readonly jobAlarms?: readonly WorkflowJobHealth[];
+  /** Daily non-urgent ai-submit freshness check from recent run records. */
+  readonly aiSubmitAlarm?: DailySubmitAlarm;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -351,6 +356,7 @@ export async function runOpsSnapshot(
   }
   const ghToken = ctx.env.GITHUB_TOKEN?.trim() ?? '';
   const ghRepo = ctx.env.GITHUB_REPOSITORY?.trim() ?? '';
+  let jobAlarms: readonly WorkflowJobHealth[] = [];
   if ((ghToken !== '' && ghRepo !== '') || opts.actionsFetch !== undefined) {
     try {
       const workflows = [...new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow))];
@@ -362,6 +368,7 @@ export async function runOpsSnapshot(
         ...(opts.actionsFetch === undefined ? {} : { fetchImpl: opts.actionsFetch }),
       });
       const evaluated = evaluateWorkflowJobAlarms({ jobs: observed, now: ctx.now });
+      jobAlarms = evaluated.alarms;
       for (const alarm of evaluated.alarms) {
         ctx.log.warn('ops_snapshot.job_alarm', {
           workflow: alarm.workflow,
@@ -392,10 +399,11 @@ export async function runOpsSnapshot(
     missingReader: byKind.missing_reader,
     unreachable: byKind.unreachable,
     coverageStates: snapshot.coverage?.states.length ?? null,
+    jobAlarms: jobAlarms.length,
     bytes,
     dryRun: ctx.bucket.dryRun,
   });
-  return { snapshot, bytes, keys, skippedBlockers };
+  return { snapshot, bytes, keys, skippedBlockers, jobAlarms, aiSubmitAlarm: submitAlarm };
 }
 
 function blockerCounts(snapshot: OpsSnapshot): Record<BlockerKind, number> {
@@ -419,5 +427,8 @@ export function snapshotLines(result: OpsSnapshotResult): string[] {
     `coverage states: ${snapshot.coverage === null ? 'not known yet' : String(snapshot.coverage.states.length)}`,
     `owner saves: ${snapshot.owner_saves === null ? 'not known yet' : String(snapshot.owner_saves.saves.length)}`,
     `snapshot: ${String(result.bytes)} bytes`,
+    ...(result.jobAlarms === undefined || result.jobAlarms.length === 0
+      ? []
+      : [`job alarms: ${String(result.jobAlarms.length)}`]),
   ];
 }

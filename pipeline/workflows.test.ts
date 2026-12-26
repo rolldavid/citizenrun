@@ -926,11 +926,17 @@ describe('pipeline-bundle.yml', () => {
     expect(runs(bundle, 'stages')).toEqual([
       'pnpm run pipeline templates --state "$GROUP"',
       [
-        'pnpm run pipeline expand --state "$GROUP"',
-        'pnpm run pipeline deadlines --state "$GROUP"',
+        'pnpm run pipeline expand --state "$GROUP" && failed=0 || failed=1',
+        'pnpm run pipeline deadlines --state "$GROUP" || failed=1',
+        'exit "$failed"',
       ].join('\n'),
       'pnpm run pipeline derive --state "$GROUP"',
     ]);
+    const expandStep = stages.steps.find((step) => step.run?.includes('pipeline expand'));
+    expect(expandStep?.if).toContain('!cancelled()');
+    const deriveStep = stages.steps.find((step) => step.run?.includes('pipeline derive'));
+    expect(deriveStep?.if).toContain('!cancelled()');
+    expect(deriveStep?.['continue-on-error']).toBe(true);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");

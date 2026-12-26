@@ -132,6 +132,16 @@ export const PartyLabelRowSchema = z.strictObject({
 
 export type StageFailure = NonNullable<Awaited<ReturnType<typeof newestFailure>>>;
 
+/** Structured diagnostic recorded when a stage file fails JSON/schema/hash validation on read. */
+export type StageFileHeld = {
+  readonly state: string;
+  readonly stage: StageId;
+  readonly file: string;
+  readonly lineNumber: number | null;
+  readonly message: string;
+  readonly kind: 'core' | 'additive';
+};
+
 export type StateInputs = {
   readonly state: string;
   /** The state's FIPS code, from stage 1's `tiger:state:<fips>` district; null when it has none. */
@@ -310,6 +320,8 @@ export type BundleInputs = {
   readonly powers?: readonly PowerIssues[];
   /** What the body-level record count reads of the records outputs (D-948); null or absent without any. */
   readonly records?: RecordActivityRecords | null;
+  /** Structured diagnostics for stage files held back due to invalid lines or metadata mismatches. */
+  readonly heldStageFiles?: readonly StageFileHeld[];
 };
 
 const EXTRACTION_CHECK = 'extraction';
@@ -434,15 +446,160 @@ async function readState(
   baseMeta: StageMeta,
   baseFailure: StageFailure | null,
   blocked: ReadonlySet<string>,
-): Promise<StateInputs> {
-  const base = stageSnapshot(ctx, 's01-base', state, baseMeta);
-  const known = await stageReader(ctx, 's02-known', state);
-  const coops = await stageReader(ctx, 's02-coops', state);
-  const templates = await stageReader(ctx, 's03-templates', state);
-  const expand = await stageReader(ctx, 's04-expand', state);
-  const deadlines = await stageReader(ctx, 's05-deadlines', state);
-  const people = await stageReader(ctx, 's09-people', state);
-  const local = await stageReader(ctx, 's09-local', state);
+): Promise<{ readonly input: StateInputs | null; readonly held: readonly StageFileHeld[] }> {
+  const held: StageFileHeld[] = [];
+  const recordHeld = (error: StageFileInvalid, kind: 'core' | 'additive'): void => {
+    const entry: StageFileHeld = {
+      state,
+      stage: error.stage,
+      file: error.file,
+      lineNumber: error.lineNumber,
+      message: error.message,
+      kind,
+    };
+    held.push(entry);
+    ctx.log.warn('bundle.stage_file_held', entry);
+  };
+  const readAdditive = async <T>(reader: () => Promise<T>, fallbackValue: T): Promise<T> => {
+    try {
+      return await reader();
+    } catch (error) {
+      if (!(error instanceof StageFileInvalid)) throw error;
+      recordHeld(error, 'additive');
+      return fallbackValue;
+    }
+  };
+
+  let core: {
+    readonly fips: string | null;
+    readonly base: StateInputs['base'];
+    readonly known: StateInputs['known'];
+    readonly coops: StateInputs['coops'];
+    readonly templates: StateInputs['templates'];
+    readonly expand: StateInputs['expand'];
+    readonly deadlines: StateInputs['deadlines'];
+    readonly people: StateInputs['people'];
+    readonly local: NonNullable<StateInputs['local']>;
+    readonly blockedHosts: readonly string[];
+  };
+
+  try {
+    const base = stageSnapshot(ctx, 's01-base', state, baseMeta);
+    const known = await stageReader(ctx, 's02-known', state);
+    const coops = await stageReader(ctx, 's02-coops', state);
+    const templates = await stageReader(ctx, 's03-templates', state);
+    const expand = await stageReader(ctx, 's04-expand', state);
+    const deadlines = await stageReader(ctx, 's05-deadlines', state);
+    const people = await stageReader(ctx, 's09-people', state);
+    const local = await stageReader(ctx, 's09-local', state);
+    const districts = await base.rows('districts', BDistrictSchema);
+    const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
+    const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
+    // Keep a missing history distinct from a complete empty file, including during a stage rewrite.
+    const history = expand.meta?.files.find((file) => file.name === 'office_pay_years');
+    const payYears =
+      history === undefined ? null : await expand.rows(history.name, BOfficePayYearSchema);
+    const hosts = new Set(blocked);
+    for (const quote of quotes) {
+      const host = quote.reason === 'challenge' ? hostOf(quote.source_url) : null;
+      if (host !== null) {
+        hosts.add(host);
+      }
+    }
+    core = {
+      fips:
+        stateDistrict === undefined ? null : stateDistrict.source_key.slice('tiger:state:'.length),
+      base: {
+        meta: baseMeta,
+        failure: baseFailure,
+        jurisdictions: await base.rows('jurisdictions', BJurisdictionSchema),
+        districts,
+        district_fallbacks: await base.rows('district_fallbacks', BDistrictFallbackSchema),
+        geometry: await base.rows('geometry', BGeometrySchema),
+        coverage: await base.rows('coverage', CoverageRowSchema),
+      },
+      known: {
+        meta: known.meta,
+        offices: await known.rows('offices', BOfficeSchema),
+        office_powers: await known.rows('office_powers', BOfficePowerSchema),
+        people: await known.rows('people', BPersonSchema),
+        officeholders: await known.rows('officeholders', BOfficeholderSchema),
+        office_refs: await known.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
+        elections: await known.rows('elections', BElectionSchema),
+        districts: await known.rows('districts', BDistrictSchema),
+        geometry: await known.rows('geometry', BGeometrySchema),
+      },
+      coops: {
+        meta: coops.meta,
+        jurisdictions: await coops.rows('jurisdictions', BJurisdictionSchema),
+        districts: await coops.rows('districts', BDistrictSchema),
+        district_fallbacks: await coops.rows('district_fallbacks', BDistrictFallbackSchema),
+        geometry: await coops.rows('geometry', BGeometrySchema),
+        offices: await coops.rows('offices', BOfficeSchema),
+        office_powers: await coops.rows('office_powers', BOfficePowerSchema),
+        people: await coops.rows('people', BPersonSchema),
+        officeholders: await coops.rows('officeholders', BOfficeholderSchema),
+        office_refs: await coops.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
+        facts: await coops.rows('facts', FactSchema),
+      },
+      templates: {
+        meta: templates.meta,
+        failure: await newestFailure(ctx, 's03-templates', state),
+        output: (await templates.rows(S03_FILES.template, TemplateOutputSchema))[0] ?? null,
+        quotes,
+      },
+      expand: {
+        meta: expand.meta,
+        offices: await expand.rows('offices', BOfficeSchema),
+        office_powers: await expand.rows('office_powers', BOfficePowerSchema),
+        ...(payYears !== null && payYears.length === history?.rows
+          ? { office_pay_years: payYears }
+          : {}),
+        elections: await expand.rows('elections', BElectionSchema),
+        jurisdictions: await expand.rows('jurisdictions', BJurisdictionSchema),
+        districts: await expand.rows('districts', BDistrictSchema),
+        district_fallbacks: await expand.rows('district_fallbacks', BDistrictFallbackSchema),
+        geometry: await expand.rows('geometry', BGeometrySchema),
+        office_refs: await expand.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
+      },
+      deadlines: {
+        meta: deadlines.meta,
+        filing_tracks: await deadlines.rows('filing_tracks', BFilingTrackSchema),
+        facts: await deadlines.rows('facts', FactSchema),
+      },
+      people: {
+        meta: people.meta,
+        people: await people.rows('people', BPersonSchema),
+        person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
+        officeholders: await people.rows('officeholders', BOfficeholderSchema),
+        legislative_committees: await people.rows(
+          'legislative_committees',
+          BLegislativeCommitteeSchema,
+        ),
+        committee_memberships: await people.rows(
+          'committee_memberships',
+          BCommitteeMembershipSchema,
+        ),
+        assets: await people.rows('assets', AssetRowSchema),
+        party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
+      },
+      local: {
+        meta: local.meta,
+        people: await local.rows('people', BPersonSchema),
+        person_aliases: await local.rows('person_aliases', BPersonAliasSchema),
+        officeholders: await local.rows('officeholders', BOfficeholderSchema),
+        facts: await local.rows('facts', FactSchema),
+        assets: await local.rows('assets', AssetRowSchema),
+        directory_funnel: await readOptionalDirectoryFunnel(ctx, local, state),
+      },
+      blockedHosts: [...hosts].sort(byteOrder),
+    };
+  } catch (error) {
+    if (!(error instanceof StageFileInvalid)) throw error;
+    recordHeld(error, 'core');
+    return { input: null, held };
+  }
+
   const derive = await stageReader(ctx, 's10-derive', state);
   const extract = await stageReader(ctx, 's06-extract', state);
   const results = await stageReader(ctx, 's07-results', state);
@@ -453,119 +610,39 @@ async function readState(
   const financeReports = await stageReader(ctx, 's05-finance-reports', state);
   const campaignLinks = await stageReader(ctx, 's08-campaign-links', state);
   const contactPoints = await stageReader(ctx, CONTACT_POINTS_STAGE, state);
-  const districts = await base.rows('districts', BDistrictSchema);
-  const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
-  const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
-  // Keep a missing history distinct from a complete empty file, including during a stage rewrite.
-  const history = expand.meta?.files.find((file) => file.name === 'office_pay_years');
-  const payYears =
-    history === undefined ? null : await expand.rows(history.name, BOfficePayYearSchema);
-  const hosts = new Set(blocked);
-  for (const quote of quotes) {
-    const host = quote.reason === 'challenge' ? hostOf(quote.source_url) : null;
-    if (host !== null) {
-      hosts.add(host);
-    }
-  }
-  return {
-    state,
-    fips:
-      stateDistrict === undefined ? null : stateDistrict.source_key.slice('tiger:state:'.length),
-    base: {
-      meta: baseMeta,
-      failure: baseFailure,
-      jurisdictions: await base.rows('jurisdictions', BJurisdictionSchema),
-      districts,
-      district_fallbacks: await base.rows('district_fallbacks', BDistrictFallbackSchema),
-      geometry: await base.rows('geometry', BGeometrySchema),
-      coverage: await base.rows('coverage', CoverageRowSchema),
-    },
-    known: {
-      meta: known.meta,
-      offices: await known.rows('offices', BOfficeSchema),
-      office_powers: await known.rows('office_powers', BOfficePowerSchema),
-      people: await known.rows('people', BPersonSchema),
-      officeholders: await known.rows('officeholders', BOfficeholderSchema),
-      office_refs: await known.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
-      elections: await known.rows('elections', BElectionSchema),
-      districts: await known.rows('districts', BDistrictSchema),
-      geometry: await known.rows('geometry', BGeometrySchema),
-    },
-    coops: {
-      meta: coops.meta,
-      jurisdictions: await coops.rows('jurisdictions', BJurisdictionSchema),
-      districts: await coops.rows('districts', BDistrictSchema),
-      district_fallbacks: await coops.rows('district_fallbacks', BDistrictFallbackSchema),
-      geometry: await coops.rows('geometry', BGeometrySchema),
-      offices: await coops.rows('offices', BOfficeSchema),
-      office_powers: await coops.rows('office_powers', BOfficePowerSchema),
-      people: await coops.rows('people', BPersonSchema),
-      officeholders: await coops.rows('officeholders', BOfficeholderSchema),
-      office_refs: await coops.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
-      facts: await coops.rows('facts', FactSchema),
-    },
-    templates: {
-      meta: templates.meta,
-      failure: await newestFailure(ctx, 's03-templates', state),
-      output: (await templates.rows(S03_FILES.template, TemplateOutputSchema))[0] ?? null,
-      quotes,
-    },
-    expand: {
-      meta: expand.meta,
-      offices: await expand.rows('offices', BOfficeSchema),
-      office_powers: await expand.rows('office_powers', BOfficePowerSchema),
-      ...(payYears !== null && payYears.length === history?.rows
-        ? { office_pay_years: payYears }
-        : {}),
-      elections: await expand.rows('elections', BElectionSchema),
-      jurisdictions: await expand.rows('jurisdictions', BJurisdictionSchema),
-      districts: await expand.rows('districts', BDistrictSchema),
-      district_fallbacks: await expand.rows('district_fallbacks', BDistrictFallbackSchema),
-      geometry: await expand.rows('geometry', BGeometrySchema),
-      office_refs: await expand.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
-    },
-    deadlines: {
-      meta: deadlines.meta,
-      filing_tracks: await deadlines.rows('filing_tracks', BFilingTrackSchema),
-      facts: await deadlines.rows('facts', FactSchema),
-    },
-    people: {
-      meta: people.meta,
-      people: await people.rows('people', BPersonSchema),
-      person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
-      officeholders: await people.rows('officeholders', BOfficeholderSchema),
-      legislative_committees: await people.rows(
-        'legislative_committees',
-        BLegislativeCommitteeSchema,
-      ),
-      committee_memberships: await people.rows('committee_memberships', BCommitteeMembershipSchema),
-      assets: await people.rows('assets', AssetRowSchema),
-      party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
-    },
-    local: {
-      meta: local.meta,
-      people: await local.rows('people', BPersonSchema),
-      person_aliases: await local.rows('person_aliases', BPersonAliasSchema),
-      officeholders: await local.rows('officeholders', BOfficeholderSchema),
-      facts: await local.rows('facts', FactSchema),
-      assets: await local.rows('assets', AssetRowSchema),
-      directory_funnel: await readOptionalDirectoryFunnel(ctx, local, state),
-    },
-    derive: {
+
+  const deriveInput = await readAdditive<NonNullable<StateInputs['derive']>>(
+    async () => ({
       meta: derive.meta,
       people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
       person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
       officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
       facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
-    },
-    blockedHosts: [...hosts].sort(byteOrder),
-    extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
-    notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
-    extraction: extractionCounts(extract.meta),
-    results: { meta: results.meta, results: await results.rows('results', BResultSchema) },
-    money: { meta: money.meta, facts: await money.rows('facts', FactSchema) },
-    lean: { meta: lean.meta, facts: await lean.rows('facts', FactSchema) },
-    registration: {
+    }),
+    { meta: null, people: [], person_aliases: [], officeholders: [], facts: [] },
+  );
+  const extractInput = await readAdditive(
+    async () => ({
+      extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
+      notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
+      extraction: extractionCounts(extract.meta),
+    }),
+    { extractFacts: [] as readonly Fact[], notices: [] as readonly NoticeRow[], extraction: null },
+  );
+  const resultsInput = await readAdditive<NonNullable<StateInputs['results']>>(
+    async () => ({ meta: results.meta, results: await results.rows('results', BResultSchema) }),
+    { meta: null, results: [] },
+  );
+  const moneyInput = await readAdditive<NonNullable<StateInputs['money']>>(
+    async () => ({ meta: money.meta, facts: await money.rows('facts', FactSchema) }),
+    { meta: null, facts: [] },
+  );
+  const leanInput = await readAdditive<NonNullable<StateInputs['lean']>>(
+    async () => ({ meta: lean.meta, facts: await lean.rows('facts', FactSchema) }),
+    { meta: null, facts: [] },
+  );
+  const registrationInput = await readAdditive<NonNullable<StateInputs['registration']>>(
+    async () => ({
       meta: registration.meta,
       district_registrations: await registration.rows(
         'district_registrations',
@@ -573,23 +650,56 @@ async function readState(
       ),
       coverage: await registration.rows('coverage', CoverageRowSchema),
       facts: await registration.rows('facts', FactSchema),
-    },
-    forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
-    financeReports: {
+    }),
+    { meta: null, district_registrations: [], coverage: [], facts: [] },
+  );
+  const formsInput = await readAdditive<NonNullable<StateInputs['forms']>>(
+    async () => ({ meta: forms.meta, forms: await forms.rows('forms', BFormSchema) }),
+    { meta: null, forms: [] },
+  );
+  const financeReportsInput = await readAdditive<NonNullable<StateInputs['financeReports']>>(
+    async () => ({
       meta: financeReports.meta,
       finance_report_deadlines: await financeReports.rows(
         S05_FINANCE_FILES.reports,
         BFinanceReportDeadlineSchema,
       ),
-    },
-    campaignLinks: {
+    }),
+    { meta: null, finance_report_deadlines: [] },
+  );
+  const campaignLinksInput = await readAdditive<NonNullable<StateInputs['campaignLinks']>>(
+    async () => ({
       meta: campaignLinks.meta,
       campaign_links: await campaignLinks.rows(CAMPAIGN_LINKS_FILE, BCampaignLinkSchema),
-    },
-    contactPoints: {
+    }),
+    { meta: null, campaign_links: [] },
+  );
+  const contactPointsInput = await readAdditive<NonNullable<StateInputs['contactPoints']>>(
+    async () => ({
       meta: contactPoints.meta,
       contact_points: await contactPoints.rows(CONTACT_POINTS_FILE, BContactPointSchema),
+    }),
+    { meta: null, contact_points: [] },
+  );
+
+  return {
+    input: {
+      state,
+      ...core,
+      derive: deriveInput,
+      extractFacts: extractInput.extractFacts,
+      notices: extractInput.notices,
+      extraction: extractInput.extraction,
+      results: resultsInput,
+      money: moneyInput,
+      lean: leanInput,
+      registration: registrationInput,
+      forms: formsInput,
+      financeReports: financeReportsInput,
+      campaignLinks: campaignLinksInput,
+      contactPoints: contactPointsInput,
     },
+    held,
   };
 }
 
@@ -781,21 +891,23 @@ export async function readInputs(
   const blocked = await blockedHostsByState(ctx);
   const read: StateInputs[] = [];
   const missing: { state: string; failure: StageFailure }[] = [];
+  const heldStageFiles: StageFileHeld[] = [];
   const editions = new Set<string>();
   const snapshots = await readInBatches([...new Set(states)].sort(byteOrder), async (state) => {
     const [failure, meta] = await Promise.all([
       newestFailure(ctx, 's01-base', state),
       verifiedStageMeta(ctx.bucket, 's01-base', state),
     ]);
-    const input =
-      meta === null
-        ? null
-        : await readState(ctx, state, meta, failure, blocked.get(state) ?? new Set());
-    return { state, failure, input };
+    if (meta === null) {
+      return { state, failure, input: null, held: [] as readonly StageFileHeld[] };
+    }
+    const res = await readState(ctx, state, meta, failure, blocked.get(state) ?? new Set());
+    return { state, failure, input: res.input, held: res.held };
   });
-  for (const { state, failure, input } of snapshots) {
+  for (const { state, failure, input, held } of snapshots) {
+    heldStageFiles.push(...held);
     if (input === null) {
-      if (failure !== null) {
+      if (held.length === 0 && failure !== null) {
         missing.push({ state, failure });
       }
       continue;
@@ -824,5 +936,6 @@ export async function readInputs(
     nation: await readNation(ctx),
     powers: (await loadPowers()).map((power) => ({ id: power.id, issues: power.issues })),
     records: await readRecordActivity(ctx, [NATION, ...read.map((state) => state.state)]),
+    ...(heldStageFiles.length > 0 ? { heldStageFiles } : {}),
   };
 }

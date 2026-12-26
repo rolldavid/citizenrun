@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import {
   BDistrictSchema,
   BElectionSchema,
@@ -15,7 +16,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { box, exactGeometry } from '../__fixtures__/s04/zz-units.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { runStage } from '../lib/runner.ts';
+import { StageMetaSchema, runStage } from '../lib/runner.ts';
+import type { StageId } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -635,6 +637,211 @@ describe('bundle writer per-state resilience', () => {
       acceptedVersion: v1Version,
       reasons: ['stage_not_run:s04-expand:ZZ'],
     });
+    const offices = await readNdjsonRows<BOffice>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
+    );
+    expect(offices.find((o) => o.source_key === 'yy-governor')?.title).toBe('YY Governor v2 fresh');
+  }, 60_000);
+
+  async function corruptStageFileWithBadLine(
+    bucket: DataBucket,
+    stage: StageId,
+    state: string,
+    fileName: string,
+    badLine: string,
+  ): Promise<void> {
+    const metaKey = bucketKeys.stageMeta(stage, state);
+    const meta = await bucket.getJson(metaKey, StageMetaSchema);
+    expect(meta).not.toBeNull();
+    if (meta === null) throw new Error('expected stage meta');
+    const fileKey = bucketKeys.stageOut(stage, state, `${fileName}.ndjson.gz`);
+    const existing = await bucket.getBytes(fileKey);
+    const existingText = existing ? gunzipSync(existing).toString('utf8') : '';
+    const nextText = `${existingText}${existingText.endsWith('\n') || existingText === '' ? '' : '\n'}${badLine}\n`;
+    const nextBytes = gzipSync(Buffer.from(nextText, 'utf8'));
+    const sha256 = createHash('sha256').update(nextBytes).digest('hex');
+    await bucket.putBytes(fileKey, nextBytes, 'application/gzip');
+    const nextMeta = {
+      ...meta,
+      files: meta.files.map((f) =>
+        f.name === fileName
+          ? {
+              ...f,
+              sha256,
+              rows: nextText.split('\n').filter((line) => line !== '').length,
+            }
+          : f,
+      ),
+    };
+    await bucket.putJson(metaKey, nextMeta, StageMetaSchema);
+  }
+
+  it('hands a state with an invalid core stage file line to per-state fallback without aborting the country edition', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2026-12-21T17:00:00.000Z');
+
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    expect(
+      await runBundle(
+        await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), 'v1-core-bad-line'),
+        { kind: 'full', dryRun: false, states: [] },
+        deps,
+      ),
+    ).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // Update YY fresh, and inject one invalid JSON line into ZZ's core s04-expand/offices file.
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v2 fresh', '2026-12-22T17:00:00.000Z');
+    await corruptStageFileWithBadLine(bucket, 's04-expand', 'ZZ', 'offices', '{not valid json');
+
+    const v2Version = '20261222T180000Z-full';
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      {
+        ...(await zzContext(bucket, new Date('2026-12-22T18:00:00.000Z'), 'v2-core-bad-line')),
+        log,
+      },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.stage_file_held')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      stage: 's04-expand',
+      file: 'offices',
+      kind: 'core',
+    });
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_fallback_used')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      acceptedVersion: v1Version,
+      reasons: ['stage_file_held:s04-expand:offices'],
+    });
+    const offices = await readNdjsonRows<BOffice>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
+    );
+    expect(offices.find((o) => o.source_key === 'yy-governor')?.title).toBe('YY Governor v2 fresh');
+    expect(offices.some((o) => o.jurisdiction_key === 'state:ZZ')).toBe(true);
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.states).toEqual(['YY', 'ZZ']);
+  }, 60_000);
+
+  it('carries forward accepted additive stage rows when one state additive file has a bad schema line', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2026-12-21T17:00:00.000Z');
+
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    expect(
+      await runBundle(
+        await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), 'v1-additive-bad-line'),
+        { kind: 'full', dryRun: false, states: [] },
+        deps,
+      ),
+    ).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // Update YY fresh, and inject one schema-invalid line into ZZ's additive s07-results file.
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v2 fresh', '2026-12-22T17:00:00.000Z');
+    await corruptStageFileWithBadLine(
+      bucket,
+      's07-results',
+      'ZZ',
+      'results',
+      JSON.stringify({ source_key: 'bad-result-row', office_key: '' }),
+    );
+
+    const v2Version = '20261222T180000Z-full';
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      {
+        ...(await zzContext(bucket, new Date('2026-12-22T18:00:00.000Z'), 'v2-additive-bad-line')),
+        log,
+      },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    // Additive stage was held (NOT full-state fallback!) and ZZ's 2 accepted results were carried forward.
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.stage_file_held')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      stage: 's07-results',
+      file: 'results',
+      kind: 'additive',
+    });
+    expect(lines.some((line) => line.parsed.event === 'bundle.state_fallback_used')).toBe(false);
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.additive_stage_carried_forward')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      stage: 's07-results',
+      acceptedVersion: v1Version,
+      count: 2,
+    });
+    const results = await readNdjsonRows<BResult>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'results.ndjson.gz'),
+    );
+    expect(results).toHaveLength(2);
     const offices = await readNdjsonRows<BOffice>(
       bucket,
       bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),

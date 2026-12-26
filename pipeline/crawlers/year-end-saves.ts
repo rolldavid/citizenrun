@@ -421,6 +421,38 @@ async function archiveOneUrl(
   };
 }
 
+/**
+ * Entries that failed completely: zero `saved`/`unchanged` parts and at least one
+ * `error`, `refused`, `challenge`, or `disallowed` part. Sorted in byte order.
+ */
+export function failedYearEndEntries(outcomes: readonly YearEndOutcome[]): string[] {
+  const byEntry = new Map<string, { succeeded: number; failed: number }>();
+  for (const outcome of outcomes) {
+    const counts = byEntry.get(outcome.entry) ?? { succeeded: 0, failed: 0 };
+    if (outcome.result === 'saved' || outcome.result === 'unchanged') {
+      counts.succeeded += 1;
+    } else {
+      counts.failed += 1;
+    }
+    byEntry.set(outcome.entry, counts);
+  }
+  const failed: string[] = [];
+  for (const [entry, counts] of byEntry) {
+    if (counts.succeeded === 0 && counts.failed > 0) {
+      failed.push(entry);
+    }
+  }
+  return failed.sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+}
+
+/**
+ * Exit code for `year-end-snapshots`: 1 when any entry had zero saved/unchanged parts and at
+ * least one error/refusal; 0 when every entry saved or verified at least one part (or none ran).
+ */
+export function yearEndExitCode(outcomes: readonly YearEndOutcome[]): 0 | 1 {
+  return failedYearEndEntries(outcomes).length > 0 ? 1 : 0;
+}
+
 /** Logs one privacy-safe summary line per year-end snapshot entry (never a URL or key). */
 export function logYearEndEntrySummary(
   log: Logger,

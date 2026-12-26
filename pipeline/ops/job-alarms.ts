@@ -233,24 +233,85 @@ export type WorkflowJobObservation = {
 
 export type MonitoredJobSpec = {
   readonly workflow: string;
-  /** Exact job name or matrix prefix (e.g. `ai-submit`, `local` matching `local (TX)`). */
+  /** Exact job name or matrix prefix (e.g. `ai-submit`, `local-bodies` matching `local-bodies (TX)`). */
   readonly job: string;
-  /** When true, evaluate each distinct matrix job name (e.g. `local (TX)`) individually. */
+  /** When true, evaluate each distinct matrix job name (e.g. `local-bodies (TX)`) individually. */
   readonly perMatrixItem?: boolean;
-  readonly maxAgeHours?: number;
+  /**
+   * Maximum age (hours) since last success before alerting.
+   * When `null`, do not alert on age or absence (for jobs that only run when due, or dynamic
+   * matrix shards); alert only when the latest non-skipped attempt failed, timed out, or was
+   * cancelled.
+   */
+  readonly maxAgeHours?: number | null;
 };
 
-/** Default daily scheduled jobs whose silence, timeout, or cancellation must raise an alarm. */
+/** Default scheduled workflow jobs whose silence, failure, timeout, or cancellation must raise an alarm. */
 export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
   { workflow: 'pipeline-ai-submit.yml', job: 'ai-submit', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
-  { workflow: 'pipeline-crawl-daily.yml', job: 'crawl', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-crawl-daily.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-crawl-daily.yml',
+    job: 'crawl',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-crawl-daily.yml', job: 'reground', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-local.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
   {
     workflow: 'pipeline-local.yml',
-    job: 'local',
+    job: 'local-bodies',
     perMatrixItem: true,
     maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
   },
-  { workflow: 'pipeline-filings.yml', job: 'filings', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-filings.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-filings.yml',
+    job: 'filings',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-filings.yml', job: 'national', maxAgeHours: null },
+  { workflow: 'pipeline-filings.yml', job: 'publish', maxAgeHours: null },
+  { workflow: 'pipeline-money.yml', job: 'daily', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'lobbying', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'categories', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'state-daily', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'own-spending', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'state-due', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-money.yml', job: 'weekly', maxAgeHours: null },
+  { workflow: 'pipeline-records.yml', job: 'congress', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-records.yml',
+    job: 'congress-build',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  { workflow: 'pipeline-records.yml', job: 'local', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-records.yml', job: 'committees', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-records.yml', job: 'minutes', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-records.yml',
+    job: 'executive-checks',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-records.yml',
+    job: 'states-ingest',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  {
+    workflow: 'pipeline-records.yml',
+    job: 'documents',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  {
+    workflow: 'pipeline-bundle.yml',
+    job: 'stages',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
   { workflow: 'pipeline-bundle.yml', job: 'bundle', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
 ];
 
@@ -265,8 +326,22 @@ export type WorkflowJobHealth = {
   readonly lastAttemptAt: string | null;
   readonly lastConclusion: string | null;
   readonly ageHours: number | null;
-  readonly thresholdHours: number;
+  readonly thresholdHours: number | null;
 };
+
+/** Formats one firing workflow job alarm for GitHub Actions annotations and summary output. */
+export function formatJobAlarm(alarm: WorkflowJobHealth): string {
+  const age =
+    alarm.ageHours === null
+      ? 'no recent success'
+      : `${alarm.ageHours.toFixed(1)}h since last success`;
+  const conclusion = alarm.lastConclusion ?? 'none';
+  return `${alarm.workflow} · ${alarm.jobName} · ${alarm.reason} (last=${conclusion}, ${age})`;
+}
+
+function isFailureConclusion(conclusion: string | null): boolean {
+  return conclusion === 'failure' || conclusion === 'cancelled' || conclusion === 'timed_out';
+}
 
 function matchesSpec(jobName: string, spec: MonitoredJobSpec): boolean {
   if (spec.perMatrixItem === true) {
@@ -290,7 +365,7 @@ function evaluateOneJobSeries(
   jobName: string,
   items: readonly WorkflowJobObservation[],
   now: Date,
-  thresholdHours: number,
+  thresholdHours: number | null,
 ): WorkflowJobHealth {
   let latestSuccessMs: number | null = null;
   let latestSuccessIso: string | null = null;
@@ -318,6 +393,40 @@ function evaluateOneJobSeries(
     }
   }
 
+  if (thresholdHours === null) {
+    if (latestAttemptMs === null) {
+      return {
+        workflow,
+        jobName,
+        ok: true,
+        reason: 'ok',
+        lastSuccessAt: null,
+        lastAttemptAt: null,
+        lastConclusion: null,
+        ageHours: null,
+        thresholdHours: null,
+      };
+    }
+    const ageHours =
+      latestSuccessMs === null ? null : Math.max(0, (now.getTime() - latestSuccessMs) / HOUR_MS);
+    const latestFailed =
+      isFailureConclusion(latestConclusion) &&
+      (latestSuccessMs === null || latestAttemptMs >= latestSuccessMs);
+    return {
+      workflow,
+      jobName,
+      ok: !latestFailed,
+      reason: latestFailed
+        ? classifyFailureReason(latestConclusion, latestSuccessMs !== null)
+        : 'ok',
+      lastSuccessAt: latestSuccessIso,
+      lastAttemptAt: latestAttemptIso,
+      lastConclusion: latestConclusion,
+      ageHours,
+      thresholdHours: null,
+    };
+  }
+
   if (latestSuccessMs === null || latestSuccessIso === null) {
     return {
       workflow,
@@ -333,7 +442,11 @@ function evaluateOneJobSeries(
   }
 
   const ageHours = Math.max(0, (now.getTime() - latestSuccessMs) / HOUR_MS);
-  const ok = ageHours <= thresholdHours;
+  const latestFailed =
+    latestAttemptMs !== null &&
+    latestAttemptMs > latestSuccessMs &&
+    isFailureConclusion(latestConclusion);
+  const ok = ageHours <= thresholdHours && !latestFailed;
   return {
     workflow,
     jobName,
@@ -349,7 +462,7 @@ function evaluateOneJobSeries(
 
 /**
  * Evaluates individual workflow jobs (distinguishing separate timers by job name and evaluating
- * per-state matrix jobs individually) against their freshness thresholds.
+ * per-state matrix jobs individually) against their freshness or last-attempt failure rules.
  */
 export function evaluateWorkflowJobAlarms(input: {
   readonly jobs: readonly WorkflowJobObservation[];
@@ -363,7 +476,8 @@ export function evaluateWorkflowJobAlarms(input: {
   const health: WorkflowJobHealth[] = [];
 
   for (const spec of specs) {
-    const thresholdHours = spec.maxAgeHours ?? JOB_ALARM_MAX_AGE_HOURS;
+    const thresholdHours =
+      spec.maxAgeHours === undefined ? JOB_ALARM_MAX_AGE_HOURS : spec.maxAgeHours;
     const matching = input.jobs.filter(
       (item) => item.workflow === spec.workflow && matchesSpec(item.jobName, spec),
     );
@@ -376,7 +490,9 @@ export function evaluateWorkflowJobAlarms(input: {
         byName.set(item.jobName, list);
       }
       if (byName.size === 0) {
-        health.push(evaluateOneJobSeries(spec.workflow, spec.job, [], input.now, thresholdHours));
+        if (thresholdHours !== null) {
+          health.push(evaluateOneJobSeries(spec.workflow, spec.job, [], input.now, thresholdHours));
+        }
       } else {
         for (const [name, list] of [...byName.entries()].sort(([a], [b]) => a.localeCompare(b))) {
           health.push(evaluateOneJobSeries(spec.workflow, name, list, input.now, thresholdHours));
@@ -445,7 +561,7 @@ export async function fetchGitHubWorkflowJobs(input: {
 
   const out: WorkflowJobObservation[] = [];
   for (const workflow of [...new Set(input.workflows)].sort()) {
-    const runsUrl = `https://api.github.com/repos/${input.repository}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=30`;
+    const runsUrl = `https://api.github.com/repos/${input.repository}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=100`;
     const runsRes = await fetcher(runsUrl, { headers });
     if (!runsRes.ok) continue;
     const parsedRuns = ActionsRunsResponseSchema.safeParse(await runsRes.json());

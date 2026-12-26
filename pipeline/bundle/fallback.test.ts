@@ -1,19 +1,27 @@
 import {
+  BCampaignLinkSchema,
+  BContactPointSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFinanceReportDeadlineSchema,
   BJurisdictionSchema,
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BResultSchema,
+  campaignLinkSourceKey,
+  contactPointKey,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import type { StageId } from '../lib/runner.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
   MAX_CONSECUTIVE_FALLBACK_DAYS,
   MAX_FALLBACK_STATES,
   acceptedFullVersion,
+  applyAdditiveFallbacks,
   applyStateFallbacks,
   evaluateFallbackPolicy,
 } from './fallback.ts';
@@ -301,5 +309,133 @@ describe('per-state bundle fallback', () => {
     expect(acceptedFullVersion({ status: 'missing', report: null })).toBeNull();
     expect(acceptedFullVersion({ status: 'invalid', report: null })).toBeNull();
     expect(acceptedFullVersion({ status: 'future', report: null })).toBeNull();
+  });
+
+  it('carries forward accepted additive rows and fields for held optional stages without touching other states', () => {
+    const accepted = mergeTwo(
+      stateRows('TX', 'v1', 'Shared v1'),
+      stateRows('OH', 'v1', 'Shared v1'),
+    );
+    const txHolder = accepted.officeholders.find((h) => h.office_key === 'tx-governor');
+    expect(txHolder).toBeDefined();
+    if (txHolder === undefined) return;
+    accepted.officeholders = accepted.officeholders.map((h) =>
+      h.source_key === txHolder.source_key
+        ? {
+            ...h,
+            cash_on_hand_cents: 500_000,
+            cash_as_of: '2026-10-15',
+            cash_source_url: 'https://example.gov/tx/finance',
+          }
+        : h,
+    );
+    accepted.districts = accepted.districts.map((d) =>
+      d.source_key === 'tiger:state:TX' ? { ...d, lean: 4.5, lean_basis: 'pres_2024' } : d,
+    );
+    accepted.results = [
+      BResultSchema.parse({
+        source_key: 'tx-governor|2024-11-05|general|',
+        office_key: 'tx-governor',
+        election_key: null,
+        election_date: '2024-11-05',
+        kind: 'general',
+        party: null,
+        turnout_class: 'presidential_general',
+        total_votes: 1000,
+        winner_votes: 600,
+        margin_votes: 200,
+        contested: true,
+        candidates: [{ name: 'TX Winner', party: null, votes: 600, winner: true }],
+        certified: true,
+        source_url: 'https://example.gov/tx/results',
+        checked_at: '2026-11-01T00:00:00.000Z',
+      }),
+    ];
+    accepted.finance_report_deadlines = [
+      BFinanceReportDeadlineSchema.parse({
+        source_key: 'TX|state|cal|none|tx_semiannual|2026-07-15',
+        state: 'TX',
+        level: 'state',
+        office_type_ids: ['governor'],
+        election_date: null,
+        election_kind: null,
+        rule_id: 'tx_semiannual',
+        name: 'Semiannual',
+        due_on: '2026-07-15',
+        period_start: '2026-01-01',
+        period_end: '2026-06-30',
+        filed_with: 'state_agency',
+        agency_name: 'Texas Ethics Commission',
+        citation: 'Tex. Elec. Code § 254.063',
+        source_url: 'https://example.gov/tx/ethics',
+        quote: 'Semiannual reports are due July 15.',
+        calendar_source_url: 'https://example.gov/tx/calendar',
+        calendar_agrees: true,
+        checked_at: '2026-11-01T00:00:00.000Z',
+        field_meta: {},
+      }),
+    ];
+    accepted.campaign_links = [
+      BCampaignLinkSchema.parse({
+        source_key: campaignLinkSourceKey('openstates:tx-p1', 'website', 'https://tx.example.org'),
+        subject_key: 'openstates:tx-p1',
+        kind: 'website',
+        url: 'https://tx.example.org',
+        source_kind: 'state_list',
+        source_url: 'https://example.gov/tx/candidates',
+        reachable: true,
+        checked_at: '2026-11-01T00:00:00.000Z',
+        field_meta: {},
+      }),
+    ];
+    const txContactFields = {
+      owner_kind: 'office' as const,
+      owner_key: 'tx-governor',
+      kind: 'contact_page' as const,
+      label: 'Governor office',
+      value: 'https://gov.texas.gov/contact',
+      source_id: 'tx-gov-site',
+      source_url: 'https://gov.texas.gov/contact',
+      quote: 'Contact the Office of the Governor',
+      checked_at: '2026-11-01',
+      confirmation: 'single_source' as const,
+      agreeing_sources: [],
+    };
+    accepted.contact_points = [
+      BContactPointSchema.parse({
+        ...txContactFields,
+        source_key: contactPointKey(txContactFields),
+      }),
+    ];
+
+    const next = mergeTwo(stateRows('TX', 'v2', 'Shared v2'), stateRows('OH', 'v2', 'Shared v2'));
+    const heldByState = new Map<string, ReadonlySet<StageId>>([
+      [
+        'TX',
+        new Set<StageId>([
+          's07-results',
+          's07-money',
+          's11-lean',
+          's05-finance-reports',
+          's08-campaign-links',
+          's09-contacts',
+        ]),
+      ],
+    ]);
+
+    const { rows } = applyAdditiveFallbacks(next, accepted, heldByState);
+    // TX keeps its fresh v2 office title while carrying forward all held additive data.
+    expect(rows.offices.find((o) => o.source_key === 'tx-governor')?.title).toBe('TX Governor v2');
+    expect(rows.offices.find((o) => o.source_key === 'oh-governor')?.title).toBe('OH Governor v2');
+    expect(rows.results).toHaveLength(1);
+    expect(rows.results[0]?.office_key).toBe('tx-governor');
+    expect(rows.finance_report_deadlines).toHaveLength(1);
+    expect(rows.campaign_links).toHaveLength(1);
+    expect(rows.contact_points).toHaveLength(1);
+    expect(
+      rows.officeholders.find((h) => h.source_key === txHolder.source_key)?.cash_on_hand_cents,
+    ).toBe(500_000);
+    expect(rows.districts.find((d) => d.source_key === 'tiger:state:TX')?.lean).toBe(4.5);
+    expect(rows.districts.find((d) => d.source_key === 'tiger:state:OH')?.lean).toBeNull();
   });
 });

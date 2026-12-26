@@ -27,11 +27,13 @@ import {
   YearEndSidecarSchema,
   extensionForYearEnd,
   extractFollowLinks,
+  failedYearEndEntries,
   loadYearEndSaves,
   runYearEndSaves,
   urlPartId,
+  yearEndExitCode,
 } from './year-end-saves.ts';
-import type { YearEndSaveEntry } from './year-end-saves.ts';
+import type { YearEndOutcome, YearEndSaveEntry } from './year-end-saves.ts';
 
 function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -216,5 +218,30 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     expect(
       extractFollowLinks('<a href="/a.pdf">A</a>', 'https://example.gov/page', '\\.pdf$'),
     ).toEqual(['https://example.gov/a.pdf']);
+  });
+
+  it('computes failed entries and non-zero exit code when any entry fails completely', () => {
+    const allOk: YearEndOutcome[] = [
+      { entry: 'entry-a', state: 'NM', part: '1', result: 'saved', reason: null, bytes: 10 },
+      { entry: 'entry-b', state: 'PA', part: '2', result: 'unchanged', reason: null, bytes: 10 },
+      { entry: 'entry-b', state: 'PA', part: '3', result: 'refused', reason: '403', bytes: null },
+    ];
+    expect(failedYearEndEntries(allOk)).toEqual([]);
+    expect(yearEndExitCode(allOk)).toBe(0);
+
+    const someFailed: YearEndOutcome[] = [
+      ...allOk,
+      { entry: 'entry-z', state: 'FL', part: '4', result: 'error', reason: 'timeout', bytes: null },
+      {
+        entry: 'entry-c',
+        state: 'IL',
+        part: '5',
+        result: 'challenge',
+        reason: 'cloudflare',
+        bytes: null,
+      },
+    ];
+    expect(failedYearEndEntries(someFailed)).toEqual(['entry-c', 'entry-z']);
+    expect(yearEndExitCode(someFailed)).toBe(1);
   });
 });

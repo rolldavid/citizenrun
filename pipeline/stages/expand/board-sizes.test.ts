@@ -661,4 +661,81 @@ describe('verified board sizes', () => {
     expect(councilRef?.seats).toBe(6);
     expect(councilRef?.body_size).toBe(6);
   });
+
+  it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/charter' }],
+        sizes: [
+          {
+            state: 'AL',
+            unit_key: 'census:010001',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            grade: 'A',
+          },
+          {
+            state: 'AL',
+            unit_key: 'census:010002',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'AL',
+    );
+    const badOffice = {
+      ...sampleOffice({
+        source_key: 'al-bad-city-council',
+        slug: 'al-bad-city-council',
+        jurisdiction_key: 'census:010001',
+        office_type_id: 'city-council',
+        placeholder: true,
+      }),
+      // Invalid title forces BOfficeSchema.safeParse failure when attempting to graduate.
+      title: '',
+    };
+    const goodOffice = sampleOffice({
+      source_key: 'al-good-city-council',
+      slug: 'al-good-city-council',
+      jurisdiction_key: 'census:010002',
+      office_type_id: 'city-council',
+      placeholder: true,
+    });
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [badOffice, goodOffice],
+      officeRefs: [
+        sampleRef({
+          slug: badOffice.slug,
+          jurisdiction_key: badOffice.jurisdiction_key,
+          office_type_id: 'city-council',
+        }),
+        sampleRef({
+          slug: goodOffice.slug,
+          jurisdiction_key: goodOffice.jurisdiction_key,
+          office_type_id: 'city-council',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.skippedInvalid).toBe(1);
+    expect(out.sized).toBe(1);
+    expect(out.offices.find((o) => o.slug === badOffice.slug)).toEqual(badOffice);
+    expect(out.offices.find((o) => o.slug === goodOffice.slug)).toMatchObject({
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+    });
+  });
 });
