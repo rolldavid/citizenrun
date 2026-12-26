@@ -199,6 +199,7 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
         holdsOrphaned: stats.holds_orphaned,
         ignoredOverrideResolutions: ignored.overrideResolutions,
         ignoredReportResolutions: ignored.reportResolutions,
+        skippedFiles: stats.skipped_files?.length ?? 0,
       });
       return;
     }

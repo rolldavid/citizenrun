@@ -173,5 +173,9 @@ export const KindBundleStatsSchema = z.strictObject({
   // a money load changed per scope: what the new_votes and new_money events read (D-945, D-948).
   new_roll_calls: z.record(z.string(), z.array(z.uuid()).max(500)).optional(),
   new_money_people: z.record(z.string(), z.array(z.uuid()).max(2000)).optional(),
+  // A money load's unchanged files, left out (D-1140): the state it read beside the bundle, for the
+  // next load to compare, and the files it did not read. `files` holds the checksum of every file.
+  source_state: z.string().max(200).optional(),
+  skipped_files: z.array(z.string().max(80)).optional(),
 });
 export type KindBundleStats = z.infer<typeof KindBundleStatsSchema>;
