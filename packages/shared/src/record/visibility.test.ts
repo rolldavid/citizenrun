@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_STATE_BY_OFFICE_TYPE } from './constants.ts';
 import {
+  castsNoRecordedVotes,
   bodyStageShown,
   fixedStateOf,
   fundingShown,
@@ -364,6 +365,13 @@ describe('fixedStateOf', () => {
   it('a type with no fixed state gives null', () => {
     for (const officeTypeId of ['us-house', 'mayor', 'state-education-board']) {
       expect(fixedStateOf(officeTypeId)).toBeNull();
+    }
+  });
+
+  it('only an office of the kind casts no recorded votes', () => {
+    expect(castsNoRecordedVotes('county-treasurer')).toBe(true);
+    for (const officeTypeId of ['city-council', 'us-house', 'no-such-office']) {
+      expect(castsNoRecordedVotes(officeTypeId)).toBe(false);
     }
   });
 

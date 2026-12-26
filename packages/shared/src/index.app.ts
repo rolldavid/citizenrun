@@ -53,6 +53,7 @@ export * from './schemas/reference.ts';
 export * from './schemas/safety.ts';
 export * from './schemas/uploads.ts';
 export * from './schemas/civic.ts';
+export * from './office/index.ts';
 // The Explore grid's items moved beside the post shape they embed; the app reads them as types.
 export type {
   ExploreItem,
@@ -86,6 +87,7 @@ export { SOURCE_CREDITS } from './legal/source-credits.ts';
 export * from './num/index.ts';
 export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './time/days-until.ts';
 export type { LocalDateTime } from './time/days-until.ts';
+export { candidacyTimeline, filingDay, shownStatusDay, statusDay } from './time/status-day.ts';
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';

@@ -37,14 +37,13 @@ import {
   sourceDomain,
   sourceLine,
 } from '@/ui/present';
-import type { DeadlineInput, SourceProof } from '@/ui/present';
+import type { DeadlineInput, EligibilityCheck, SourceProof } from '@/ui/present';
 
 // SCR-office-slug-run: the words of the run plan. Pure: each takes `t` and the locale and time it
 // formats for, and reads no clock.
 
 export type PresentCtx = CardContext;
 export type PlanData = Extract<RunPlanReady, { kind: 'plan' }>;
-export type EligibilityCheck = NonNullable<RunPlan['eligibility']['checks']>[number];
 /** What a person said of one requirement. Kept on the device, in the screen's state only. */
 export type EligibilityAnswer = 'meets' | 'check' | 'notSure';
 
@@ -180,29 +179,6 @@ export function lineLabel(line: BallotLine | null, t: TFunction): string {
     return t('run:line.party', { party: partyLabel(line.slice(PARTY_LINE.length), t) });
   }
   return line === 'write_in' ? t('run:line.writeIn') : t('run:line.independent');
-}
-
-/** One requirement in words; its value is data and is never translated. */
-export function eligibilityRequirement(check: EligibilityCheck, t: TFunction): string {
-  const { value } = check;
-  switch (check.kind) {
-    case 'min_age':
-      return t('run:eligibility.kind.minAge', { value });
-    case 'residency':
-      return t('run:eligibility.kind.residency', { value });
-    case 'registered_voter':
-      return t('run:eligibility.kind.registeredVoter', { value });
-    case 'party_member':
-      return t('run:eligibility.kind.partyMember', { value });
-    case 'outside_employment_ban':
-      return t('run:eligibility.kind.outsideEmploymentBan', { value });
-    case 'resign_to_run':
-      return t('run:eligibility.kind.resignToRun', { value });
-    case 'other':
-    default:
-      // `other`, and a kind a newer server sends.
-      return t('run:eligibility.kind.other', { value });
-  }
 }
 
 /** What C-EligibilityRow shows of a requirement: the person's own answer, never a verdict. */

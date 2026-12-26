@@ -7,6 +7,7 @@ export type OfficeCandidateViewStatusHistoryItem = {
   status: CandidacyStatus;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   on: string;
+  dayKnown: boolean;
   /** @nullable */
   sourceUrl: string | null;
 };

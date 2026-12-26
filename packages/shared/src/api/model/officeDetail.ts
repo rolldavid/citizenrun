@@ -33,6 +33,7 @@ import type { OfficeDetailImpactMode } from './officeDetailImpactMode.ts';
 import type { OfficeDetailIncomingWinners } from './officeDetailIncomingWinners.ts';
 import type { OfficeDetailIssueRelevanceItem } from './officeDetailIssueRelevanceItem.ts';
 import type { OfficeDetailIssuesItem } from './officeDetailIssuesItem.ts';
+import type { OfficeDetailLastBallot } from './officeDetailLastBallot.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
 import type { OfficeDetailNextElection } from './officeDetailNextElection.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
@@ -95,6 +96,10 @@ export interface OfficeDetail {
   /** @nullable */
   payMinAnnualCents: number | null;
   paySort: PaySort;
+  /** @nullable */
+  termPayCents: number | null;
+  /** @nullable */
+  effectiveHourlyCents: number | null;
   /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
@@ -179,10 +184,6 @@ export interface OfficeDetail {
   /** @nullable */
   payChangeNote: string | null;
   /** @nullable */
-  termPayCents: number | null;
-  /** @nullable */
-  effectiveHourlyCents: number | null;
-  /** @nullable */
   whereToFile: string | null;
   /** @nullable */
   bodyPageUrl: string | null;
@@ -220,6 +221,8 @@ export interface OfficeDetail {
   holdersNotKnown: number;
   /** @nullable */
   incomingWinners: OfficeDetailIncomingWinners;
+  /** @nullable */
+  lastBallot: OfficeDetailLastBallot;
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

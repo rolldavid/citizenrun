@@ -2659,14 +2659,14 @@ describe('The candidate profile', () => {
     ]);
     expect(within(timeline).getByText('Election on Tuesday, November 2, 2027')).toBeTruthy();
     expect(within(timeline).getByText('Election on Tuesday, November 8, 2022')).toBeTruthy();
-    // Oldest step first, and no step the list does not state.
+    // Oldest step first, no step the list does not state, and no day where it states none.
     expect(
       within(timeline)
         .getAllByRole('listitem')
         .map((step) => step.textContent),
     ).toEqual([
       'FiledWednesday, March 10, 2027',
-      'QualifiedFriday, April 2, 2027',
+      'Qualified',
       'FiledMonday, March 14, 2022',
       'LostTuesday, November 8, 2022',
     ]);
@@ -2694,6 +2694,28 @@ describe('The candidate profile', () => {
       timeline.compareDocumentPosition(screen.getByRole('heading', { name: 'Offices held' })) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+  });
+
+  it('the day of a filing stands under the election where no step shows it', () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personClaimed);
+    const candidacies = base.person.candidacies.map((candidacy) => ({
+      ...candidacy,
+      status: 'on_ballot' as const,
+      statusHistory: [
+        { status: 'on_ballot' as const, on: '2027-05-04', dayKnown: false, sourceUrl: null },
+      ],
+      filedOn: '2027-05-04',
+    }));
+    draw(
+      withData(fixtures.personClaimed, {
+        person: { ...base.person, candidacies: candidacies.slice(0, 1) },
+      }),
+    );
+    openTab('filings');
+    const timeline = screen.getByTestId('person.timeline');
+    expect(within(timeline).getAllByText('Filed May 4, 2027')).toHaveLength(1);
+    expect(within(timeline).getByRole('listitem').textContent).toBe('On the ballot');
   });
 
   it('retired: the notice and no actions', () => {

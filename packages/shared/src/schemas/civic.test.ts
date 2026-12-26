@@ -228,6 +228,7 @@ describe('civic shapes', () => {
       'payMaxCents',
       'payMinCents',
       'hoursPerWeek',
+      'termYears',
       'filingFeeCents',
       'filingDeadline',
       'featuredHolderSince',

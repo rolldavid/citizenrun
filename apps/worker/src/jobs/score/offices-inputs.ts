@@ -1,8 +1,11 @@
 import {
   electionStandsAloneSql,
   endedTermSql,
+  holderAwaitsChoiceSql,
+  termLimitStandsSql,
   officeTodaySql,
   personTakenDown,
+  vacancyAwaitsChoiceSql,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { scoreBenchmarkKey, scoreBenchmarkRows } from '@citizenrun/db/records';
@@ -17,6 +20,7 @@ import {
   fieldFamily,
   isElectoralOfficeType,
   localDateTimeIn,
+  officeBenchmarkScope,
   roundDiv,
   targetElection,
   toFieldMeta,
@@ -78,6 +82,7 @@ const OfficeRowSchema = z.strictObject({
   timezone: z.string().nullable(),
   jurisdiction_state: StateCode,
   electorate_kind: z.enum(['public', 'members', 'party']),
+  level: z.string(),
   state: StateCode,
   pay_annual_cents: z.number().nullable(),
   pay_kind: z.string().nullable(),
@@ -362,16 +367,14 @@ export function measuredTurnoutOf(
   return null;
 }
 
-/** The office types whose money scope is `federal` (D-949); every other office's scope is its state. */
-const FEDERAL_OFFICE_TYPES: ReadonlySet<string> = new Set(['us-house', 'us-senate']);
-
-/** The win benchmark group of an office (D-949): its money scope, its type and its state. */
+/** The win benchmark group of an office (D-949): its benchmark scope, its type and its state. */
 export function benchmarkGroupOf(office: {
   office_type_id: string;
+  level: string;
   state: string;
 }): ScoreBenchmarkGroup {
   return {
-    scope: FEDERAL_OFFICE_TYPES.has(office.office_type_id) ? 'federal' : office.state,
+    scope: officeBenchmarkScope(office),
     officeTypeId: office.office_type_id,
     state: office.state,
   };
@@ -422,11 +425,20 @@ export function primaryElectsNext(
   return first !== null && first.kind === 'primary';
 }
 
-async function readOffices(tx: Tx, afterId: string | null, limit: number): Promise<OfficeRow[]> {
+async function readOffices(
+  tx: Tx,
+  afterId: string | null,
+  limit: number,
+  now: Date,
+): Promise<OfficeRow[]> {
+  // A vacancy the last vote filled opens no seat, and is not known to be one still.
   // index: offices_pkey; district_registrations_district
   const rows = await tx.execute(
     sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.seats_known, o.body_size,
-               o.seats_up_next, o.vacant_seats_up_next, o.term_years::float8 as term_years,
+               o.seats_up_next,
+               case when o.vacant_seats_up_next >= 1 and not ${vacancyAwaitsChoiceSql(now)} then null
+                    else o.vacant_seats_up_next end as vacant_seats_up_next,
+               o.term_years::float8 as term_years,
                o.electorate, o.signatures_required, o.filing_fee_cents::float8 as filing_fee_cents,
                o.next_election_id,
                o.field_meta -> 'signatures_required' as signatures_meta,
@@ -438,7 +450,7 @@ async function readOffices(tx: Tx, afterId: string | null, limit: number): Promi
                d.field_meta -> 'population_18' as population18_meta,
                j.population as jurisdiction_population, j.timezone,
                j.state as jurisdiction_state,
-               t.electorate as electorate_kind,
+               t.electorate as electorate_kind, t.level,
                o.state::text as state,
                o.pay_annual_cents::float8 as pay_annual_cents, o.pay_kind,
                o.pay_max_annual_cents::float8 as pay_max_annual_cents,
@@ -516,6 +528,8 @@ async function readResults(tx: Tx, ids: readonly string[]): Promise<ResultRow[]>
  * The offices' holders. From the day after a term ended with no successor on file, the holder's
  * facts are read as not known: they are the last holder's, not those of whoever holds the seat now
  * (D-1114). The row itself stays, so no rule over every holder reads the seat as settled or open.
+ * A term limit, or that they are not running, is read only until voters choose who follows, and a
+ * limit of our own count only while the holder is not past it.
  */
 async function readHolders(
   tx: Tx,
@@ -529,17 +543,21 @@ async function readHolders(
                case when k.known then to_char(h.since, 'YYYY-MM-DD') end as since,
                to_char(h.until, 'YYYY-MM-DD') as until,
                h.seat_up_next,
-               case when k.known then h.term_limited end as term_limited,
-               case when k.known then h.not_running end as not_running,
+               case when k.speaks and k.stands then h.term_limited end as term_limited,
+               case when k.speaks then h.not_running end as not_running,
                case when k.known then h.cash_on_hand_cents::float8 end as cash_on_hand_cents,
                case when k.known then to_char(h.cash_as_of, 'YYYY-MM-DD') end as cash_as_of,
                case when k.known then h.cash_source_url end as cash_source_url,
-               case when k.known then h.field_meta -> 'term_limited' end as term_limited_meta,
-               case when k.known then h.field_meta -> 'not_running' end as not_running_meta
+               case when k.speaks and k.stands then h.field_meta -> 'term_limited' end as term_limited_meta,
+               case when k.speaks then h.field_meta -> 'not_running' end as not_running_meta
         from officeholders h
         join offices o on o.id = h.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
-        cross join lateral (select ${inTerm} as known) k
+        cross join lateral (
+          select ${inTerm} as known,
+                 ${inTerm} and (not (coalesce(h.term_limited, false) or coalesce(h.not_running, false))
+                                  or h.until is not null or ${holderAwaitsChoiceSql('h', now)}) as speaks,
+                 ${termLimitStandsSql('h', now)} as stands) k
         where h.office_id = any(${sql.param([...ids])}::uuid[])
           and not ${personTakenDown(sql`h.person_id`)}
         order by h.office_id, h.id`,
@@ -581,7 +599,7 @@ export async function loadScoringBatch(
     votesModels: CompiledVotesModels | null;
   },
 ): Promise<ScoringBatch> {
-  const offices = await readOffices(tx, args.afterId, args.limit);
+  const offices = await readOffices(tx, args.afterId, args.limit, args.now);
   const inputs = new Map<string, OfficeBatchEntry>();
   if (offices.length === 0) {
     return { offices, inputs };

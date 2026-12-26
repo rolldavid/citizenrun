@@ -1,0 +1,102 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0aa3166a-394e-4c39-8a27-8fc8692908b7",
+  "prevIds": [
+    "447b00f1-a49f-4152-b07a-7b879b15844e",
+    "89561ea6-8aae-4faa-a63c-95df2c884e3b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_vacant"
+      ],
+      "writes": [
+        "s|idx|public.offices_vacant",
+        "n|idx|public.offices_vacant",
+        "e|idx|public.offices_vacant",
+        "n|rel|public.offices_vacant"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "officeholders",
+        "officeholders_leaving"
+      ],
+      "writes": [
+        "s|idx|public.officeholders_leaving",
+        "n|idx|public.officeholders_leaving",
+        "e|idx|public.officeholders_leaving",
+        "n|rel|public.officeholders_leaving"
+      ],
+      "reads": [
+        "n|tbl|public.officeholders",
+        "n|sch|public",
+        "n|col|public.officeholders.office_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_vacant",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"vacant_seats_up_next\" >= 1",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "officeholders",
+        "name": "officeholders_leaving",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"until\" is null and (\"term_limited\" or \"not_running\")",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

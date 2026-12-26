@@ -25,19 +25,19 @@ async function districtKeyOf(tx: Db | Tx, officeId: string): Promise<string | nu
 
 /**
  * The outside spending an office page carries (D-1117): of everyone in the race, not only of the
- * candidates the page lists. A federal office reads the federal scope and any other its state's, as
- * its Funding pointer does. The race is not read while nothing of it can show.
+ * candidates the page lists. It reads the scope its Funding pointer
+ * reads (officeMoneyScope). The race is not read while nothing of it can show.
  */
 export async function officeRaceOutside(
   tx: Db | Tx,
   ctx: RecordContext,
   input: {
-    office: { id: string; officeTypeId: string; level: string; state: string };
+    office: { id: string; officeTypeId: string; moneyScope: string; state: string };
     today: string;
   },
 ): Promise<RaceOutsideMoney> {
   const { office } = input;
-  const scope = office.level === FEDERAL ? FEDERAL : office.state;
+  const scope = office.moneyScope;
   const [{ election, candidates, unread }, districtKey] = fundingShown(ctx, scope)
     ? await Promise.all([
         listRaceCandidates(tx, {

@@ -50,6 +50,7 @@ type FeatureRow = { id: number; props: Props };
 // 2027-03-05 is day 20882; 2027-04-01 is 27 days later.
 const CITY_DAY = 20882;
 const COUNTY_DAY = 20909;
+const NOW = new Date('2027-03-05T18:00:00.000Z');
 // A tile and its 64-unit buffer on each side, in MVT units.
 const FULL_TILE_AREA = 4224 * 4224;
 const CLUSTER_ID_FLOOR = 2 ** 50;
@@ -89,13 +90,13 @@ function districtRows(level: DistrictLevel, at: LngLat, z: number): Promise<Feat
   }
   const { x, y } = tileOf(at, z);
   return featureRows(
-    districtTileFeatures({ z, x, y, level, band, issues, legend: MAP_LEGEND }),
+    districtTileFeatures({ z, x, y, level, band, issues, now: NOW, legend: MAP_LEGEND }),
     'tile_id',
   );
 }
 
 function officeRowsAt(tile: TileXY): Promise<FeatureRow[]> {
-  return featureRows(officeTileFeatures({ ...tile, issues, legend: MAP_LEGEND }), 'fid');
+  return featureRows(officeTileFeatures({ ...tile, issues, now: NOW, legend: MAP_LEGEND }), 'fid');
 }
 
 function officeRows(at: LngLat, z: number): Promise<FeatureRow[]> {
@@ -296,7 +297,7 @@ describe('L-tile-districts', () => {
     const vertices = async (z: number): Promise<number> => {
       const { x, y } = tileOf(world.labelPoints.city, z);
       const band = districtBandForZoom(z) ?? 0;
-      const tile = { z, x, y, level: 'local', band, issues, legend: MAP_LEGEND } as const;
+      const tile = { z, x, y, level: 'local', band, issues, now: NOW, legend: MAP_LEGEND } as const;
       const features = districtTileFeatures(tile);
       const [row] = await db().execute<{ n: number }>(
         sql`select st_npoints(f.geom)::int as n from (${features}) f
@@ -512,15 +513,16 @@ describe('L-tile-offices', () => {
 
   it('issue ids are checked', () => {
     const tile = tileOf(world.labelPoints.city, 13);
-    expect(() => officeTileFeatures({ ...tile, issues: ['Bad Id'], legend: MAP_LEGEND })).toThrow(
-      RangeError,
-    );
+    expect(() =>
+      officeTileFeatures({ ...tile, issues: ['Bad Id'], now: NOW, legend: MAP_LEGEND }),
+    ).toThrow(RangeError);
     expect(() =>
       districtTileFeatures({
         ...tile,
         level: 'local',
         band: 3,
         issues: ['climate', 'x"; drop'],
+        now: NOW,
         legend: MAP_LEGEND,
       }),
     ).toThrow(RangeError);
@@ -768,8 +770,9 @@ describe('the builders', () => {
     const county = tileOf(world.labelPoints.county, 5);
     const away = tileOf([world.labelPoints.county[0] + 60, world.labelPoints.county[1]], 5);
     const districtAt = (tile: TileXY) =>
-      districtTileSql({ ...tile, level: 'county', band: 1, issues, legend: MAP_LEGEND });
-    const officeAt = (tile: TileXY) => officeTileSql({ ...tile, issues, legend: MAP_LEGEND });
+      districtTileSql({ ...tile, level: 'county', band: 1, issues, now: NOW, legend: MAP_LEGEND });
+    const officeAt = (tile: TileXY) =>
+      officeTileSql({ ...tile, issues, now: NOW, legend: MAP_LEGEND });
     expect(await mvtLength(districtAt(county))).toBeGreaterThan(0);
     expect(await mvtLength(districtAt(away))).toBe(0);
     expect(await mvtLength(officeAt(county))).toBeGreaterThan(0);

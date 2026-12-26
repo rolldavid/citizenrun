@@ -12,6 +12,7 @@ import {
   maskUnionFillSql,
   officeTileSql,
   refreshDistrictLabels,
+  matchToday,
   refreshDistrictOfficeCounts,
   refreshPlaceLabels,
   refreshSpecialShapes,
@@ -28,13 +29,7 @@ import {
   tileVersionPrefix,
 } from '@citizenrun/db';
 import type { CensusPlace, DistrictLevel, TileLayer } from '@citizenrun/db';
-import {
-  MAP_LEGEND,
-  coverageAreas,
-  localDateTimeIn,
-  maskStatesFor,
-  newId,
-} from '@citizenrun/shared';
+import { MAP_LEGEND, coverageAreas, maskStatesFor, newId } from '@citizenrun/shared';
 import type { MapArea, MapLegend } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -78,6 +73,8 @@ const gzip = promisify(gzipCallback);
 type RunInputs = {
   version: string;
   issues: readonly string[];
+  /** The moment the open seats of every tile of the run are judged at: when its version was made. */
+  now: Date;
   legend: MapLegend;
   areas: readonly MapArea[];
   maskStates: readonly string[];
@@ -93,7 +90,10 @@ const DISTRICT_LEVEL_OF: Readonly<Partial<Record<TileLayer, DistrictLevel>>> = {
 };
 
 /** Retires a leftover `warming` row and inserts the new `warming` version on the newest loaded full bundle. */
-async function startVersion(ctx: JobContext): Promise<{ id: string; version: string }> {
+async function startVersion(
+  ctx: JobContext,
+  madeAt: Date,
+): Promise<{ id: string; version: string }> {
   return ctx.db.transaction(async (tx) => {
     // index: none, tile_versions holds a few rows (N14 deletes retired ones after 30 days)
     await tx.execute(
@@ -108,8 +108,9 @@ async function startVersion(ctx: JobContext): Promise<{ id: string; version: str
     const id = newId();
     const version = tileVersionFromId(id);
     await tx.execute(
-      sql`insert into tile_versions (id, version, status, bundle_id)
-          values (${id}::uuid, ${version}, 'warming', ${bundle?.id ?? null}::uuid)`,
+      sql`insert into tile_versions (id, version, status, bundle_id, created_at)
+          values (${id}::uuid, ${version}, 'warming', ${bundle?.id ?? null}::uuid,
+                  ${madeAt.toISOString()}::timestamptz)`,
     );
     return { id, version };
   });
@@ -146,7 +147,14 @@ async function coveredTiles(
 function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInputs): SQL {
   const { x, y } = tile;
   if (layer === 'offices') {
-    return officeTileSql({ z, x, y, issues: inputs.issues, legend: inputs.legend });
+    return officeTileSql({
+      z,
+      x,
+      y,
+      issues: inputs.issues,
+      now: inputs.now,
+      legend: inputs.legend,
+    });
   }
   if (layer === 'mask') {
     const band = maskBandForZoom(z);
@@ -159,7 +167,14 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     return labelTileSql({ z, x, y });
   }
   if (layer === 'districts-special' || layer === 'precincts') {
-    return specialTileSql({ z, x, y, precinct: layer === 'precincts', issues: inputs.issues });
+    return specialTileSql({
+      z,
+      x,
+      y,
+      precinct: layer === 'precincts',
+      issues: inputs.issues,
+      now: inputs.now,
+    });
   }
   const level = DISTRICT_LEVEL_OF[layer];
   const band = districtBandForZoom(z, level);
@@ -173,6 +188,7 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     level,
     band,
     issues: inputs.issues,
+    now: inputs.now,
     legend: inputs.legend,
   });
 }
@@ -240,7 +256,7 @@ async function walkTiles(
 /** Brings the labels, the special shapes and the filter counts up to the data, then keeps the version's filter keys (D-1087). */
 async function refreshDerived(
   ctx: JobContext,
-  version: string,
+  { version, now }: { version: string; now: Date },
   issues: readonly string[],
   states: readonly string[],
   places: readonly CensusPlace[],
@@ -256,13 +272,12 @@ async function refreshDerived(
     }
     await ctx.touch();
   }
-  // The earliest date anywhere in the country, so no open deadline is left out.
-  const today = localDateTimeIn('Pacific/Pago_Pago', ctx.now()).date;
+  const today = matchToday(now);
   for (const state of states) {
     await refreshDistrictOfficeCounts(ctx.db, { state, issues, today });
     await ctx.touch();
   }
-  const keys = await selectTileFilterKeys(ctx.db, issues);
+  const keys = await selectTileFilterKeys(ctx.db, { issues, now });
   // index: tile_versions_version_key
   await ctx.db.execute(
     sql`update tile_versions set filter_keys = ${JSON.stringify(keys)}::jsonb where version = ${version}`,
@@ -333,14 +348,16 @@ export function createTilesPrewarmJob(
     work: QUEUE_OPTIONS['tiles.prewarm'].work,
     async handle(payload, ctx) {
       const started = performance.now();
-      const { id, version } = await startVersion(ctx);
+      const now = ctx.now();
+      const { id, version } = await startVersion(ctx, now);
       const issues = await selectTileIssueIds(ctx.db);
       const states = await selectCoveredStates(ctx.db);
-      await refreshDerived(ctx, version, issues, states, options.places ?? censusPlaces());
+      await refreshDerived(ctx, { version, now }, issues, states, options.places ?? censusPlaces());
       const areas = coverageAreas(states);
       const inputs: RunInputs = {
         version,
         issues,
+        now,
         legend: MAP_LEGEND,
         areas,
         maskStates: maskStatesFor(areas),

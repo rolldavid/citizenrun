@@ -1,9 +1,12 @@
 import { refreshOfficePowerTops, refreshOfficeSearch, scorePowers } from '@citizenrun/db';
 import {
   insertBlock,
+  insertCandidacy,
   insertDistrict,
+  insertElection,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   insertOfficePower,
   insertPerson,
   insertRateCounter,
@@ -527,6 +530,80 @@ describe('GET /v1/search', () => {
       EMPTY_RESULT,
     );
     expect(await searchLogCount()).toBe(0);
+  });
+
+  describe('the office a person is named by', () => {
+    type Race = { on: string; status?: 'filed' | 'committee_registered' | 'withdrawn' | 'lost' };
+
+    /** The slug a search names under a person with these races and, when `seat` is set, a seat. */
+    async function officeNamed(races: readonly Race[], seat = false) {
+      const { db } = testApp.deps;
+      const person = await insertPerson(db, { name: 'Fixture Standing Smith' });
+      const slugs: string[] = [];
+      for (const { on, status = 'filed' } of races) {
+        const office = await insertOffice(db);
+        const election = await insertElection(db, { officeId: office.id, electionDate: on });
+        await insertCandidacy(db, { personId: person.id, electionId: election.id, status });
+        slugs.push(office.slug);
+      }
+      const held = await insertOffice(db);
+      if (seat) {
+        await insertOfficeholder(db, { personId: person.id, officeId: held.id });
+      }
+      const result = await search({ q: 'Fixture Standing Smith', type: 'person' });
+      const named = result.items.flatMap((item) =>
+        item.kind === 'person' && item.person.id === person.id ? [item.office?.slug ?? null] : [],
+      )[0];
+      return { named, slugs, held: held.slug };
+    }
+
+    it('the race they stand in now comes before a committee for a later year', async () => {
+      const { named, slugs } = await officeNamed([
+        { on: '2027-11-02' },
+        { on: '2030-11-05', status: 'committee_registered' },
+      ]);
+      expect(named).toBe(slugs[0]);
+    });
+
+    it('of two races the next one, and it comes before the seat they hold', async () => {
+      const { named, slugs } = await officeNamed(
+        [{ on: '2028-11-07' }, { on: '2027-05-04' }],
+        true,
+      );
+      expect(named).toBe(slugs[1]);
+    });
+
+    it('the seat they hold comes before a committee, a race that was left and one that was held', async () => {
+      const { named, held } = await officeNamed(
+        [
+          { on: '2030-11-05', status: 'committee_registered' },
+          { on: '2027-11-02', status: 'withdrawn' },
+          { on: '2026-11-03' },
+        ],
+        true,
+      );
+      expect(named).toBe(held);
+    });
+
+    it('with no race now and no seat, the race they last stood in', async () => {
+      const { named, slugs } = await officeNamed([
+        { on: '2022-11-08', status: 'lost' },
+        { on: '2026-11-03', status: 'lost' },
+      ]);
+      expect(named).toBe(slugs[1]);
+    });
+
+    it('a race is stood in to the end of its day in the last place that votes', async () => {
+      testApp.deps.clock.set(new Date('2027-03-06T11:59:00.000Z'));
+      const last = await officeNamed([{ on: '2027-03-05' }], true);
+      expect(last.named).toBe(last.slugs[0]);
+    });
+
+    it('and no longer after it', async () => {
+      testApp.deps.clock.set(new Date('2027-03-06T12:00:00.000Z'));
+      const over = await officeNamed([{ on: '2027-03-05' }], true);
+      expect(over.named).toBe(over.held);
+    });
   });
 
   it('a query with nothing left answers the empty result and runs no search statement', async () => {

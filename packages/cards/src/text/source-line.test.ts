@@ -72,6 +72,8 @@ function office(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     fitsDayJob: null,
     fullTime: null,
     signaturesRequired: null,
+    termPayCents: null,
+    effectiveHourlyCents: null,
     filingFeeCents: null,
     costToRunCents: null,
     ease: null,

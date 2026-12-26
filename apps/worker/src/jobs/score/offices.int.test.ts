@@ -779,8 +779,12 @@ describe('J-score.offices', () => {
         vacantSeatsUpNext: 1,
         fieldMeta: { vacant_seats_up_next: meta('vacancy') },
       },
-      elections: [{ date: days.daysAhead(400), turnoutClass: 'presidential_general' }],
+      elections: [
+        { date: days.daysAgo(500), turnoutClass: 'midterm_general' },
+        { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
+      ],
     });
+    await insertOfficeholder(db, { officeId, until: days.daysAgo(100) });
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
       value: 1,
@@ -790,7 +794,7 @@ describe('J-score.offices', () => {
     });
 
     await db.execute(sql`update offices set vacant_seats_up_next = 0 where id = ${officeId}::uuid`);
-    await insertOfficeholder(db, { officeId, termLimited: true });
+    await insertOfficeholder(db, { officeId, termLimited: true, termEnd: days.daysAhead(450) });
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
       value: 1,
@@ -798,6 +802,76 @@ describe('J-score.offices', () => {
       source_url: null,
       checked_at: null,
     });
+  });
+
+  it('a holder or a vacancy opens the seat only until voters have chosen who follows', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const voted = async (
+      vacantSeatsUpNext: number,
+      holder: Parameters<typeof insertOfficeholder>[1],
+      limit: Pick<
+        NonNullable<Parameters<typeof insertOffice>[1]>,
+        'termYears' | 'termLimitTerms'
+      > = {},
+    ) => {
+      const { officeId } = await insertScoredOffice(db, {
+        office: {
+          vacantSeatsUpNext,
+          fieldMeta: { vacant_seats_up_next: meta('vacancy') },
+          ...limit,
+        },
+        elections: [
+          { date: days.daysAgo(100), turnoutClass: 'midterm_general' },
+          { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
+        ],
+      });
+      await insertResult(db, {
+        officeId,
+        kind: 'general',
+        electionDate: days.daysAgo(100),
+        takesOfficeOn: days.daysAgo(40),
+        takesOfficeBasis: 'cited_term_start',
+      });
+      await insertOfficeholder(db, { ...holder, officeId });
+      return officeId;
+    };
+    const sat = { since: days.daysAgo(3000) };
+    const counted = {
+      termEnd: days.daysAhead(450),
+      termLimited: true,
+      fieldMeta: {
+        term_limited: { ...meta('count'), derived: { rule: 'term_count', inputs: ['fixture'] } },
+      },
+    };
+    const offices = {
+      limited: await voted(0, { ...sat, termLimited: true }),
+      leaving: await voted(0, { ...sat, notRunning: true }),
+      filled: await voted(1, { until: days.daysAgo(110) }),
+      turnover: await voted(1, { until: days.daysAgo(40) }),
+      came: await voted(0, { since: days.daysAgo(10), termLimited: true }),
+      empty: await voted(1, { until: days.daysAgo(10) }),
+      reached: await voted(0, { ...sat, ...counted }, { termYears: '4', termLimitTerms: 2 }),
+      past: await voted(0, { ...sat, ...counted }, { termYears: '4', termLimitTerms: 1 }),
+    };
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const said = await Promise.all(
+      Object.entries(offices).map(async ([name, id]) => {
+        const { known, value, source_url } = row(await storedScores(id), 'open_seat');
+        return [name, known, value, source_url];
+      }),
+    );
+    expect(said).toEqual([
+      ['limited', false, null, null],
+      ['leaving', false, null, null],
+      ['filled', false, null, null],
+      ['turnover', false, null, null],
+      ['came', true, 1, null],
+      ['empty', true, 1, 'https://example.test/fixture-vacancy'],
+      ['reached', true, 1, 'https://example.test/fixture-count'],
+      ['past', false, null, null],
+    ]);
   });
 
   it("a not-running holder up next gives open_seat 1 with the holder's proof", async () => {
@@ -813,6 +887,7 @@ describe('J-score.offices', () => {
       officeId,
       termLimited: false,
       notRunning: true,
+      termEnd: days.daysAhead(450),
       fieldMeta: {
         not_running: {
           source_url: 'https://example.test/fixture-candidate-list',

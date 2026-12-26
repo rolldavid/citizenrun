@@ -11,6 +11,7 @@ import {
   insertDistrictFallback,
   insertFollow,
   insertJurisdiction,
+  insertElection,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -1076,6 +1077,89 @@ describe('GET /v1/offices score filters', () => {
     expect(filtered.total).toBe(3);
     expect(filtered.items).toHaveLength(1);
     expect((await pageOf(auth, { scope: 'mine', minEase: '91' })).total).toBe(0);
+  });
+});
+
+describe('GET /v1/offices openSeat', () => {
+  it('keeps the offices whose own answer says why the seat is open, in a list and a search', async () => {
+    const { db } = testApp.deps;
+    const district = await insertDistrict(db);
+    const office = (title: string, more: Parameters<typeof insertOffice>[1] = {}) =>
+      insertOffice(db, { districtId: district.id, title, ...more });
+    /** Someone left the office in the term the last vote filled. */
+    const fellEmpty = async (officeId: string) => {
+      await insertElection(db, { officeId, electionDate: '2024-11-05' });
+      await insertOfficeholder(db, { officeId, until: '2025-12-01' });
+    };
+    const vacant = await office('Fixture Harbor Seat 1', { bodySize: 5, vacantSeatsUpNext: 1 });
+    await fellEmpty(vacant.id);
+    const limited = await office('Fixture Harbor Seat 2');
+    const termEnd = '2030-12-31';
+    await insertOfficeholder(db, { officeId: limited.id, termLimited: true, termEnd });
+    const leaving = await office('Fixture Harbor Seat 3');
+    await insertOfficeholder(db, { officeId: leaving.id, notRunning: true, termEnd });
+    const stays = await office('Fixture Harbor Seat 4');
+    await insertOfficeholder(db, {
+      officeId: stays.id,
+      termLimited: false,
+      notRunning: false,
+      termEnd,
+    });
+    const unknown = await office('Fixture Harbor Seat 5');
+    const open = [vacant.id, limited.id, leaving.id].sort();
+    const { auth } = await viewer([district.id]);
+
+    const all = await pageOf(auth);
+    expect(idsOf(all).sort()).toEqual([...open, stays.id, unknown.id].sort());
+    expect(new Map(all.items.map((item) => [item.id, item.openSeat]))).toEqual(
+      new Map([
+        [vacant.id, 'vacant'],
+        [limited.id, 'term_limited'],
+        [leaving.id, 'not_running'],
+        [stays.id, null],
+        [unknown.id, null],
+      ]),
+    );
+    const queries: Record<string, string>[] = [
+      {},
+      { scope: 'mine' },
+      { q: 'harbor' },
+      { district: district.id },
+      ...SORTS.map((sort) => ({ sort })),
+    ];
+    for (const query of queries) {
+      const page = await pageOf(auth, { ...query, openSeat: 'true' });
+      expect(idsOf(page).sort(), JSON.stringify(query)).toEqual(open);
+      expect(page.items.every((item) => item.openSeat !== null)).toBe(true);
+    }
+    // Typed words keep to the open seats that hold them, for a viewer with issues of their own too.
+    const [issue] = await db.execute<{ id: string }>(
+      sql`select id from issues order by sort limit 1`,
+      'objects',
+    );
+    const personal = await viewer([district.id]);
+    await setUserIssues(db, personal.userId, [{ issueId: issue?.id ?? '', starred: true }]);
+    // False asks for nothing: it never means the seats that are not open.
+    expect(idsOf(await pageOf(auth, { openSeat: 'false' }))).toHaveLength(5);
+    expect((await pageOf(auth, { scope: 'mine', openSeat: 'true' })).total).toBe(3);
+    const posted = await testApp.request.post('/v1/offices/query', {
+      auth,
+      body: { openSeat: true },
+    });
+    expect(idsOf(OfficeListPageSchema.parse(await posted.json())).sort()).toEqual(open);
+
+    const lighthouse = await office('Fixture Lighthouse', { bodySize: 5, vacantSeatsUpNext: 1 });
+    await fellEmpty(lighthouse.id);
+    // The nation's list by deadline holds only offices with one to come.
+    await db.update(offices).set({ nextFilingDeadline: '2099-01-15' });
+    for (const reader of [auth, personal.auth]) {
+      for (const sort of SORTS) {
+        const found = async (q: string): Promise<string[]> =>
+          idsOf(await pageOf(reader, { q, scope: 'nation', openSeat: 'true', sort })).sort();
+        expect(await found('lighthouse'), sort).toEqual([lighthouse.id]);
+        expect(await found('harbor'), sort).toEqual(open);
+      }
+    }
   });
 });
 

@@ -1025,4 +1025,16 @@ describe('Table keyboard', () => {
     focus(keyed.outside());
     expect(keyed.changes).toEqual(['a', 'b', null]);
   });
+
+  it('has the layout it keeps from its first drawing where the page knows its width', () => {
+    setViewport(...COMPACT);
+    const known = drawKeyed(THREE_ROWS, 'given', { reflow: true, expectedWidth: 150 });
+    expect(known.table().getAttribute('role')).toBe('region');
+    cleanup();
+    // Its own box counts once it is measured.
+    const roomy = drawKeyed(THREE_ROWS, 'given', { reflow: true, expectedWidth: 5000 });
+    expect(roomy.table().getAttribute('role')).not.toBe('region');
+    layOutTable(roomy.table(), 150, 150);
+    expect(roomy.table().getAttribute('role')).toBe('region');
+  });
 });

@@ -1,4 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
+import type { OfficeSectionAddress } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
@@ -15,7 +16,11 @@ import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { HeroPage, heroKeyFor, useHeroBack } from '@/ui/transition';
 
-export type OfficeScreenProps = { slug: string };
+export type OfficeScreenProps = {
+  slug: string;
+  /** The section the address names, which the page opens at; null for its top. */
+  section?: OfficeSectionAddress | null;
+};
 
 /** Back from the office page: where the person came from, or Home on a direct load. */
 function leave(): void {
@@ -52,9 +57,11 @@ function StateFrame({
 export function OfficeScreenView({
   vm,
   slug,
+  section = null,
 }: {
   vm: OfficeViewModel;
   slug?: string;
+  section?: OfficeSectionAddress | null;
 }): JSX.Element {
   // Never the path in front: a page kept under another route would read that route's.
   const own =
@@ -63,7 +70,7 @@ export function OfficeScreenView({
   return (
     <ScreenVisit>
       <HeroPage heroKey={heroKey}>
-        <OfficeStates vm={vm} heroKey={heroKey} />
+        <OfficeStates vm={vm} heroKey={heroKey} section={section} />
       </HeroPage>
     </ScreenVisit>
   );
@@ -72,9 +79,11 @@ export function OfficeScreenView({
 function OfficeStates({
   vm,
   heroKey,
+  section,
 }: {
   vm: OfficeViewModel;
   heroKey: string | null;
+  section: OfficeSectionAddress | null;
 }): JSX.Element {
   const { t } = useOfficeT();
   // One back for every state: the transition that opened the page runs first, then the page leaves.
@@ -143,7 +152,7 @@ function OfficeStates({
       );
     case 'ready':
       if (page.parts !== null) {
-        return <page.parts.OfficePage vm={vm} heroKey={heroKey} onBack={back} />;
+        return <page.parts.OfficePage vm={vm} heroKey={heroKey} section={section} onBack={back} />;
       }
       // The office has answered before the code that draws the page: the loading blocks stay
       // until it arrives. When it cannot be fetched, the screen says so and offers another try.
@@ -171,7 +180,7 @@ function OfficeStates({
   }
 }
 
-export function OfficeScreen({ slug }: OfficeScreenProps): JSX.Element {
+export function OfficeScreen({ slug, section = null }: OfficeScreenProps): JSX.Element {
   const { t } = useOfficeT();
   const vm = useOfficeViewModel(slug);
   return (
@@ -182,7 +191,7 @@ export function OfficeScreen({ slug }: OfficeScreenProps): JSX.Element {
       ) : (
         <head.Title>{t('common:documentTitle', { title: t('office:documentTitle') })}</head.Title>
       )}
-      <OfficeScreenView vm={vm} slug={slug} />
+      <OfficeScreenView vm={vm} slug={slug} section={section} />
     </>
   );
 }

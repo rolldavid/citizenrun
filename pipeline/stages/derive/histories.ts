@@ -23,26 +23,52 @@ import {
   readTarGz,
 } from '../../sources/openstates-executive.ts';
 import { ROLE_GAP_DAYS, parseLegislator } from '../../sources/openstates-legislature.ts';
-import type { LegislatorRole, LegislatorRoles } from '../../sources/openstates-legislature.ts';
+import type { LegislatorRoles } from '../../sources/openstates-legislature.ts';
 import { isCurrentRecord } from '../local/holders.ts';
 import { isNonMemberRecord, isVacancyRecord } from '../local/match.ts';
 import { readClientState } from '../local/state.ts';
 import type { LegistarClientState, StoredRecord } from '../local/state.ts';
-import { dayNumber } from './output.ts';
+import { byteOrder, dayNumber } from './output.ts';
+
+/** One seat a run was served in: from the first day there, null when not known, to the last. */
+export type RunSeat = {
+  /** Its number, and any other the same time is on file under. */
+  readonly districts: readonly string[];
+  readonly from: string | null;
+  /** Null for the present one. */
+  readonly until: string | null;
+};
 
 /** A holder's terms in the office: the unbroken run ending at the current term, and all of them. */
 export type TermHistory = {
   readonly consecutive: number;
-  readonly lifetime: number;
+  /**
+   * The most that all of the time in the office can have been by the end of the present term; null
+   * when a part of it has no first day.
+   */
+  readonly lifetime: number | null;
+  /** The first day of the unbroken run; null when not known. */
+  readonly runStart: string | null;
+  /** The first day of any time that is counted; null when not known. */
+  readonly firstServed: string | null;
+  /** How many of the run's counted terms are an ended role shorter than half a term. */
+  readonly shortRoles: number;
+  /** The seats of the run, first to last; empty where the history names no districts. */
+  readonly seats: readonly RunSeat[];
   readonly sourceUrl: string;
   readonly checkedAt: string;
 };
 
 export type HistoryHolder = {
   readonly personKey: string;
+  readonly officeTypeId: string;
+  /** Whether terms in either chamber of the legislature count to the limit of the office. */
+  readonly bothChambers: boolean;
   /** The office's term length, by which a role or record's days are counted in terms. */
   readonly termYears: number;
   readonly today: string;
+  /** The last day the present term can run to; `today` where it is not given. */
+  readonly termEnd?: string;
 };
 
 /** The histories as read: each null (or empty) when its file is not stored. */
@@ -59,6 +85,8 @@ export type HistorySources = {
   readonly legistar: ReadonlyMap<string, LegistarClientState>;
 };
 
+type Counted = Omit<TermHistory, 'sourceUrl' | 'checkedAt'>;
+
 const DAYS_PER_YEAR = 365.25;
 const BIOGUIDE_KEY = /^bioguide:([A-Z]\d{6})$/;
 const OPENSTATES_KEY = /^openstates:(ocd-person\/[0-9a-f-]{36})$/;
@@ -71,6 +99,19 @@ function termsIn(days: number, termYears: number): number {
   return Math.max(1, Math.round(days / (termYears * DAYS_PER_YEAR)));
 }
 
+/**
+ * How many terms a span of `days` can have been in: each one begun counts. A first or last day a few
+ * weeks off another term is no part of it.
+ */
+function termsBegun(days: number, termYears: number): number {
+  return Math.max(1, Math.ceil((days - ROLE_GAP_DAYS) / (termYears * DAYS_PER_YEAR)));
+}
+
+/** Whether an ended span of `days` is a part of a term too short to have been one. */
+function isShort(days: number, termYears: number): boolean {
+  return days < (termYears * DAYS_PER_YEAR) / 2;
+}
+
 function sameSeat(a: CongressTerm, b: CongressTerm): boolean {
   return (
     a.type === b.type && a.state === b.state && (a.type === 'sen' || a.district === b.district)
@@ -78,7 +119,7 @@ function sameSeat(a: CongressTerm, b: CongressTerm): boolean {
 }
 
 /** Each Congress term entry of the current seat is one term. */
-function congressHistory(member: CongressMember): { consecutive: number; lifetime: number } | null {
+function congressHistory(member: CongressMember): Counted | null {
   const current = member.terms[member.terms.length - 1];
   if (current === undefined) return null;
   const lifetime = member.terms.filter((term) => sameSeat(term, current)).length;
@@ -96,58 +137,122 @@ function congressHistory(member: CongressMember): { consecutive: number; lifetim
     consecutive += 1;
     next = previous;
   }
-  return { consecutive, lifetime };
+  // Each entry is a term as the source counts it.
+  const firstServed = member.terms.map(({ start }) => start).sort(byteOrder)[0] ?? null;
+  return { consecutive, lifetime, runStart: next.start, firstServed, shortRoles: 0, seats: [] };
 }
 
-function roleTerms(role: LegislatorRole, termYears: number, today: string): number {
-  if (role.startDate === null) return 1;
-  const end = role.endDate ?? today;
-  return termsIn(dayNumber(end) - dayNumber(role.startDate), termYears);
+/** The types of the roles that hold an office of a chamber. */
+const CHAMBER_ROLES: Readonly<Record<string, readonly string[]>> = {
+  'state-senate': ['upper', 'legislature'],
+  'state-house': ['lower'],
+};
+const LEGISLATIVE_ROLES = Object.values(CHAMBER_ROLES).flat();
+
+type Served = { district: string | null; from: string | null; to: string };
+
+/** The time a person has served in roles of `types`, earliest first, each to its end or to `today`. */
+function servedIn(person: LegislatorRoles, types: readonly string[], today: string): Served[] {
+  return person.roles
+    .filter(
+      (role) => types.includes(role.type) && (role.startDate === null || role.startDate <= today),
+    )
+    .map((role) => ({
+      district: role.district,
+      from: role.startDate,
+      to: role.endDate === null || role.endDate > today ? today : role.endDate,
+    }))
+    .sort((a, b) => byteOrder(a.from ?? '', b.from ?? '') || byteOrder(a.to, b.to));
 }
 
-/** The roles of the current chamber and district; each spanning D days counts max(1, round(D / term)). */
-function openStatesHistory(
-  person: LegislatorRoles,
-  termYears: number,
-  today: string,
-): { consecutive: number; lifetime: number } | null {
-  const ordered = [...person.roles].sort((a, b) =>
-    (a.startDate ?? '') < (b.startDate ?? '')
-      ? -1
-      : (a.startDate ?? '') > (b.startDate ?? '')
-        ? 1
-        : 0,
+/**
+ * The most terms the time can have been by the end of the present one, however often it is on file;
+ * null when a first day is not.
+ */
+function mostTerms(
+  served: readonly Served[],
+  { termYears, today, termEnd = today }: HistoryHolder,
+): number | null {
+  const joined: { from: string; to: string }[] = [];
+  for (const { from, to: until } of served) {
+    if (from === null) return null;
+    const to = until === today && termEnd > today ? termEnd : until;
+    const last = joined.at(-1);
+    if (last !== undefined && dayNumber(from) - dayNumber(last.to) <= ROLE_GAP_DAYS) {
+      if (to > last.to) last.to = to;
+    } else joined.push({ from, to });
+  }
+  return joined.reduce(
+    (sum, { from, to }) => sum + termsBegun(dayNumber(to) - dayNumber(from), termYears),
+    0,
   );
-  let at = -1;
-  for (let i = 0; i < ordered.length; i += 1) {
-    const role = ordered[i];
-    if (role !== undefined && isCurrentRole(role, today)) at = i;
+}
+
+/**
+ * The time in the office's chamber, whatever the district: a limit is on the office, and new maps
+ * give the same seat another number. A file often has one time under the old number and the new one,
+ * which is the same term. Time in the other chamber breaks the run at its end, also where the file
+ * has the two side by side.
+ */
+function openStatesHistory(person: LegislatorRoles, holder: HistoryHolder): Counted | null {
+  const { termYears, today } = holder;
+  const types = CHAMBER_ROLES[holder.officeTypeId] ?? [];
+  if (!person.roles.some((role) => types.includes(role.type) && isCurrentRole(role, today))) {
+    return null;
   }
-  const current = ordered[at];
-  if (current === undefined) return null;
-  const seat = (role: LegislatorRole) =>
-    role.type === current.type && role.district === current.district;
-  const lifetime = ordered
-    .slice(0, at + 1)
-    .filter(seat)
-    .reduce((sum, role) => sum + roleTerms(role, termYears, today), 0);
-  let consecutive = roleTerms(current, termYears, today);
-  let first = current;
-  for (let i = at - 1; i >= 0; i -= 1) {
-    const previous = ordered[i];
+  const own = servedIn(person, types, today);
+  const others = servedIn(
+    person,
+    LEGISLATIVE_ROLES.filter((type) => !types.includes(type)),
+    today,
+  );
+  const elsewhere = others
+    .map(({ to }) => to)
+    .sort(byteOrder)
+    .at(-1);
+  // The day a member moves over is often in both roles.
+  const startOf = (from: string | null): string | null =>
+    elsewhere !== undefined &&
+    (from === null || dayNumber(elsewhere) - dayNumber(from) > ROLE_GAP_DAYS)
+      ? elsewhere
+      : from;
+  const run: Served[] = [];
+  let first: string | null = today;
+  for (const role of own.toReversed()) {
+    if (first === null || dayNumber(first) - dayNumber(role.to) > ROLE_GAP_DAYS) continue;
+    const from = startOf(role.from);
+    if (from !== null && from !== role.from && role.to <= from) continue;
+    run.unshift({ ...role, from });
+    if (from === null || from < first) first = from;
+  }
+  const seats: { districts: string[]; from: string | null; until: string | null }[] = [];
+  for (const { district, from, to } of run) {
+    const last = seats.at(-1);
+    const number = district ?? '';
     if (
-      previous === undefined ||
-      !seat(previous) ||
-      previous.endDate === null ||
-      first.startDate === null ||
-      dayNumber(first.startDate) - dayNumber(previous.endDate) > ROLE_GAP_DAYS
+      last !== undefined &&
+      (last.districts.includes(number) ||
+        from === null ||
+        dayNumber(last.until ?? today) - dayNumber(from) > ROLE_GAP_DAYS)
     ) {
-      break;
-    }
-    consecutive += roleTerms(previous, termYears, today);
-    first = previous;
+      if (!last.districts.includes(number)) last.districts.push(number);
+      if (to > (last.until ?? '')) last.until = to;
+    } else seats.push({ districts: [number], from, until: to });
   }
-  return { consecutive, lifetime };
+  const present = seats.at(-1);
+  if (present !== undefined) present.until = null;
+  const counted = holder.bothChambers ? servedIn(person, LEGISLATIVE_ROLES, today) : own;
+  const known = run.flatMap(({ from }) => (from === null ? [] : [from])).sort(byteOrder)[0];
+  const byDays = termsIn(dayNumber(today) - dayNumber(known ?? today), termYears);
+  return {
+    // Of a time with no first day nothing says that it was a whole term.
+    consecutive: byDays + (first === null ? 1 : 0),
+    shortRoles: first === null ? 1 : 0,
+    lifetime: mostTerms(counted, holder),
+    runStart: first,
+    firstServed: counted[0]?.from ?? null,
+    seats,
+  };
 }
 
 type Span = { start: string; end: string; current: boolean };
@@ -159,9 +264,8 @@ type Span = { start: string; end: string; current: boolean };
 function legistarHistory(
   records: readonly StoredRecord[],
   personId: string,
-  termYears: number,
-  today: string,
-): { consecutive: number; lifetime: number } | null {
+  { termYears, today, termEnd = today }: HistoryHolder,
+): Counted | null {
   const own = records
     .filter(
       (record) =>
@@ -191,8 +295,12 @@ function legistarHistory(
   const current = spans[at];
   if (current === undefined) return null;
   const count = (span: Span) => termsIn(dayNumber(span.end) - dayNumber(span.start), termYears);
-  const lifetime = spans.slice(0, at + 1).reduce((sum, span) => sum + count(span), 0);
+  const lifetime = spans.slice(0, at + 1).reduce((sum, span) => {
+    const end = span === current && termEnd > span.end ? termEnd : span.end;
+    return sum + termsBegun(dayNumber(end) - dayNumber(span.start), termYears);
+  }, 0);
   let consecutive = count(current);
+  let shortRoles = 0;
   let first = current;
   for (let i = at - 1; i >= 0; i -= 1) {
     const previous = spans[i];
@@ -200,9 +308,11 @@ function legistarHistory(
       break;
     }
     consecutive += count(previous);
+    if (isShort(dayNumber(previous.end) - dayNumber(previous.start), termYears)) shortRoles += 1;
     first = previous;
   }
-  return { consecutive, lifetime };
+  const firstServed = spans[0]?.start ?? null;
+  return { consecutive, lifetime, runStart: first.start, firstServed, shortRoles, seats: [] };
 }
 
 /**
@@ -222,8 +332,7 @@ export function termHistory(holder: HistoryHolder, sources: HistorySources): Ter
   const openStatesId = OPENSTATES_KEY.exec(holder.personKey)?.[1];
   if (openStatesId !== undefined) {
     const person = sources.openStates?.people.get(openStatesId);
-    const counted =
-      person === undefined ? null : openStatesHistory(person, holder.termYears, holder.today);
+    const counted = person === undefined ? null : openStatesHistory(person, holder);
     return counted === null || sources.openStates === null
       ? null
       : {
@@ -240,7 +349,7 @@ export function termHistory(holder: HistoryHolder, sources: HistorySources): Ter
     if (state === undefined || state.main_body_id === null || state.processed_at === null) {
       return null;
     }
-    const counted = legistarHistory(state.records, personId, holder.termYears, holder.today);
+    const counted = legistarHistory(state.records, personId, holder);
     return counted === null
       ? null
       : {

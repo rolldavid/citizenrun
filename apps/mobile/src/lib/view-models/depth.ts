@@ -46,7 +46,7 @@ const KIND_BY_RULE: Readonly<Record<DerivedRule, DerivedFrom['kind']>> = {
   result_cycle: 'result',
   result_winner: 'result',
   no_filing_after_close: 'candidate_list',
-  term_count: 'term_length',
+  term_count: 'term_count',
 };
 
 /** The API names the rule and how many rows it read, not the year or the row's link. */

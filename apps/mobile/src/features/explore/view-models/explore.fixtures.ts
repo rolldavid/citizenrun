@@ -38,6 +38,7 @@ import type {
   ExplorePlaceGroup,
   ExploreReadyData,
   ExploreSearch,
+  ExploreSort,
   ExploreViewModel,
   ExploreVisitor,
 } from './explore.types';
@@ -240,11 +241,11 @@ function candidateCell(candidacy: CandidacyView, office: OfficeSummary): Candida
 }
 
 const LEE_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001911', LEE, LEE_OFFICE, [
-  { status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_URL },
+  { status: 'filed', on: '2027-03-02', dayKnown: true, sourceUrl: FILINGS_URL },
 ]);
 const ORTIZ_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001912', ORTIZ, ORTIZ_OFFICE, [
-  { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_URL },
-  { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_URL },
+  { status: 'filed', on: '2027-02-20', dayKnown: true, sourceUrl: FILINGS_URL },
+  { status: 'qualified', on: '2027-03-01', dayKnown: false, sourceUrl: FILINGS_URL },
 ]);
 
 /** Lee's and Ortiz's cells, in the grid's order. */
@@ -256,7 +257,11 @@ const CANDIDATES: readonly CandidateCell[] = [
 /** Lee's cell with nothing known of the office's issues and dates, nor of the filing date. */
 const CANDIDATES_UNKNOWN: readonly CandidateCell[] = [
   candidateCell(
-    { ...LEE_CANDIDACY, filedOn: null },
+    {
+      ...LEE_CANDIDACY,
+      statusHistory: LEE_CANDIDACY.statusHistory.map((entry) => ({ ...entry, dayKnown: false })),
+      filedOn: null,
+    },
     {
       ...LEE_OFFICE,
       headlineIssueId: null,
@@ -320,10 +325,7 @@ function sortedBy(
 }
 
 /** The grid in one of the orders, with nothing filtered. */
-function sortedData(
-  sort: 'ease' | 'impact' | 'pay',
-  offices: readonly OfficeSummary[],
-): ExploreReadyData {
+function sortedData(sort: ExploreSort, offices: readonly OfficeSummary[]): ExploreReadyData {
   return {
     ...GRID_DATA,
     filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
@@ -354,6 +356,7 @@ const MAP_PROPS: MapProps = {
     maxHours: null,
     minEase: null,
     deadlineWithin: null,
+    openSeat: false,
   },
   impactFilterSet: false,
   myIssuesSet: false,
@@ -485,6 +488,7 @@ const SHEET: ExploreMapSheet = {
   place: { name: 'Fixture County', officeCount: 6, position: 1, of: 6 },
   byLevel: null,
   filtered: false,
+  sort: 'opportunity',
   level: null,
   onShowAllLevels: noop,
   offices: {
@@ -893,6 +897,85 @@ export const exploreSortPay = ready(
     sortedBy((office) => office.paySort.cents, FIXTURE_EXPLORE_OFFICES.map(withPaySort)),
   ),
 ) satisfies ExploreViewModel;
+
+/** Offices whose value is known, the largest first, then the offices of which it is not known. */
+function knownFirst(
+  read: (office: OfficeSummary) => number | null,
+  offices: readonly OfficeSummary[],
+): readonly OfficeSummary[] {
+  return [...sortedBy(read, offices), ...offices.filter((office) => read(office) === null)];
+}
+
+const HOURLY_WEEKS = 52;
+
+/** The pay over a four-year term and by the hour, where the yearly pay is known. */
+function withPayRates(office: OfficeSummary): OfficeSummary {
+  const { payAnnualCents: annual, hoursPerWeek: hours } = office;
+  return {
+    ...office,
+    termPayCents: annual === null ? null : annual * 4,
+    effectiveHourlyCents:
+      annual === null || annual === 0 || hours === null
+        ? null
+        : Math.round(annual / (hours * HOURLY_WEEKS)),
+  };
+}
+
+// The other orders, with the offices of which the value is not known at the end.
+const PAID_OFFICES = FIXTURE_EXPLORE_OFFICES.map(withPayRates);
+export const exploreSortPayTerm = ready(
+  sortedData(
+    'pay_term',
+    knownFirst((office) => office.termPayCents, PAID_OFFICES),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortPayHourly = ready(
+  sortedData(
+    'pay_hourly',
+    knownFirst((office) => office.effectiveHourlyCents, PAID_OFFICES),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortOverall = ready(
+  sortedData(
+    'overall',
+    knownFirst(
+      (office) => office.overall,
+      FIXTURE_EXPLORE_OFFICES.map((office) => ({
+        ...office,
+        overall: office.opportunity === null ? null : Math.round(office.opportunity * 0.9),
+      })),
+    ),
+  ),
+) satisfies ExploreViewModel;
+
+const OPEN_REASONS = ['vacant', 'term_limited', 'not_running'] as const;
+
+/** Only offices whose seat is known to be open, one of each reason in turn. */
+export const exploreOpenSeats = ready({
+  ...GRID_DATA,
+  filters: { ...DEFAULT_EXPLORE_FILTERS, openSeat: true },
+  activeFilterCount: 1,
+  grid: {
+    ...GRID_DATA.grid,
+    items: cellsOf(
+      FIXTURE_EXPLORE_OFFICES.map((office, index) => ({
+        ...office,
+        openSeat: OPEN_REASONS[index % OPEN_REASONS.length] ?? null,
+      })),
+    ),
+    source: 'offices',
+  },
+  total: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** The same filter in the open Filters, which says what it does not claim. */
+export const exploreFiltersOpenSeat = ready({
+  ...exploreOpenSeats.data,
+  filtersOpen: true,
+  pendingTotal: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
 
 // A viewer with no issues: the impact chip reads "Most impact" and Impact's single-issue rule applies.
 export const exploreSortImpactNoIssues = ready({

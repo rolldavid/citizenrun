@@ -114,7 +114,12 @@ function candidacy(n: number, who: PersonSummary, summary: OfficeSummary): Candi
     partyLabel: NO_PARTY,
     status: 'filed',
     statusHistory: [
-      { status: 'filed', on: '2027-03-02', sourceUrl: 'https://example.test/filings' },
+      {
+        status: 'filed',
+        on: '2027-03-02',
+        dayKnown: true,
+        sourceUrl: 'https://example.test/filings',
+      },
     ],
     filedOn: '2027-03-02',
     sourceUrl: 'https://example.test/filings',
@@ -212,6 +217,12 @@ describe('officeListParams', () => {
     expect(
       officeListParams({ ...D, minPayCents: 4000000, fitsDayJob: true }, null, [], 20),
     ).toEqual({ sort: 'opportunity', minPay: 4000000, fitsDayJob: 'true', limit: 20 });
+    expect(officeListParams({ ...D, openSeat: true }, null, [], 20)).toEqual({
+      sort: 'opportunity',
+      openSeat: 'true',
+      limit: 20,
+    });
+    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('openSeat');
     expect(officeListParams({ ...D, fitsDayJob: false }, null, [], 20)).not.toHaveProperty(
       'fitsDayJob',
     );
@@ -702,13 +713,33 @@ describe('the fixture offices', () => {
 });
 
 describe('the orders', () => {
-  it('a visitor, who has no issues, is not offered the impact on them', () => {
-    expect(sortsFor(false)).toEqual(['opportunity', 'ease', 'impact', 'pay', 'deadline']);
-    expect(sortsFor(true)).toEqual(['opportunity', 'ease', 'pay', 'deadline']);
+  it('a person with no issues, as a visitor is, is offered no order by them', () => {
+    const offered = (viewer: Partial<Parameters<typeof sortsFor>[0]>) =>
+      sortsFor({ hasIssues: true, chosen: 'opportunity', ...viewer });
+    expect(offered({})).toEqual([
+      { id: 'match', sorts: ['opportunity', 'overall', 'ease', 'impact'] },
+      { id: 'pay', sorts: ['pay', 'pay_term', 'pay_hourly'] },
+      { id: 'dates', sorts: ['deadline'] },
+    ]);
+    const matchOf = (viewer: Partial<Parameters<typeof sortsFor>[0]>) => offered(viewer)[0]?.sorts;
+    // Without issues of their own there is neither number for a tile to show.
+    expect(matchOf({ hasIssues: false })).toEqual(['opportunity', 'ease']);
+    // The order in force is listed, so the menu never opens with nothing chosen.
+    expect(matchOf({ hasIssues: false, chosen: 'overall' })).toContain('overall');
+    expect(matchOf({ hasIssues: false, chosen: 'impact' })).toContain('impact');
   });
 
   it('an order leaves the mixed grid for the office list, in that order', () => {
-    for (const sort of ['ease', 'impact', 'pay', 'deadline'] as const) {
+    const sorts = [
+      'ease',
+      'overall',
+      'impact',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ] as const;
+    for (const sort of sorts) {
       const filters = { ...D, sort };
       expect(listsOfficesOnly(filters)).toBe(true);
       expect(gridSourceOf(filters)).toBe('offices');
@@ -786,9 +817,21 @@ describe("a visitor's Explore", () => {
   });
 
   it('an order by the issues of a person who has none is the default one', () => {
-    const personal = { ...DEFAULT_EXPLORE_FILTERS, sort: 'impact' } as const;
-    expect(filtersForVisitor(personal, true).sort).toBe('opportunity');
-    expect(filtersForVisitor(personal, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
+    for (const sort of ['impact', 'overall'] as const) {
+      const personal = { ...DEFAULT_EXPLORE_FILTERS, sort };
+      expect(filtersForVisitor(personal, true).sort).toBe('opportunity');
+      expect(filtersForVisitor(personal, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
+    }
+    // What an office pays is no one's own.
+    const paid = { ...DEFAULT_EXPLORE_FILTERS, sort: 'pay_hourly' } as const;
+    expect(filtersForVisitor(paid, true)).toEqual(paid);
+  });
+
+  it('seats known to be open are a filter: counted, and a grid of offices alone', () => {
+    const open = { ...DEFAULT_EXPLORE_FILTERS, openSeat: true };
+    expect(activeFilterCount(open)).toBe(1);
+    expect(listsOfficesOnly(open)).toBe(true);
+    expect(gridSourceOf(open)).toBe('offices');
   });
 
   it('a person is named to the sign-up prompt with their photo, or none', () => {

@@ -75,6 +75,7 @@ async function recordsOn(directed = false): Promise<void> {
 function partFor(f: RecordFixture, viewerIssueIds: readonly string[], publicPage = false) {
   return buildWinPathRecord(testApp.deps, {
     officeId: f.officeId,
+    officeTypeId: 'us-house',
     holdersUpNext: [holderOf(f.member, 'Fixture Member A')],
     viewerIssueIds,
     publicPage,
@@ -147,6 +148,7 @@ describe('buildWinPathRecord', () => {
     );
     const part = await buildWinPathRecord(testApp.deps, {
       officeId: seat?.office_id ?? '',
+      officeTypeId: 'us-house',
       holdersUpNext: [holderOf(mayor, 'Fixture Former Now Mayor')],
       viewerIssueIds: [m.issueId],
       publicPage: false,
@@ -248,7 +250,13 @@ describe('buildWinPathRecord', () => {
     expect((await partFor(f, issues)).topics.map((topic) => topic.issueId)).toEqual([f.issueId]);
     // The card line with no viewer reads the office's strongest issue itself.
     const items = await buildWinLineRecord(testApp.deps, {
-      offices: [{ officeId: f.officeId, holder: holderOf(f.member, 'Fixture Member A') }],
+      offices: [
+        {
+          officeId: f.officeId,
+          officeTypeId: 'us-house',
+          holder: holderOf(f.member, 'Fixture Member A'),
+        },
+      ],
       viewerIssueIds: [],
       publicPage: false,
       now: now(),
@@ -288,6 +296,7 @@ describe('buildWinPathRecord', () => {
     await recordsOn();
     const part = await buildWinPathRecord(testApp.deps, {
       officeId: f.officeId,
+      officeTypeId: 'us-house',
       holdersUpNext: [],
       viewerIssueIds: [f.issueId],
       publicPage: false,
@@ -303,6 +312,39 @@ describe('buildWinPathRecord', () => {
     });
   });
 
+  it('of an office that casts no recorded votes nothing is missing', async () => {
+    const f = await fixture('listed');
+    await recordsOn();
+    const holder = holderOf(f.member, 'Fixture Member A');
+    const read = {
+      officeId: f.officeId,
+      officeTypeId: 'county-treasurer',
+      publicPage: false,
+      now: now(),
+    };
+    const part = async (issueId: string, holders: readonly HolderUpNextRef[]) =>
+      (
+        await buildWinPathRecord(testApp.deps, {
+          ...read,
+          holdersUpNext: holders,
+          viewerIssueIds: [issueId],
+        })
+      ).status;
+    expect(await part(SECOND_ISSUE, [holder])).toBe('not_shown');
+    expect(await part(SECOND_ISSUE, [])).toBe('not_shown');
+    // What is on file of the holder shows whatever the office.
+    expect(await part(f.issueId, [holder])).toBe('known');
+    const lineOf = (issueId: string) =>
+      buildWinLineRecord(testApp.deps, {
+        offices: [{ officeId: f.officeId, officeTypeId: 'county-treasurer', holder }],
+        viewerIssueIds: [issueId],
+        publicPage: false,
+        now: now(),
+      });
+    expect((await lineOf(SECOND_ISSUE)).has(f.officeId)).toBe(false);
+    expect((await lineOf(f.issueId)).get(f.officeId)).not.toBeNull();
+  });
+
   it('a holder with nothing on the issue is not_known', async () => {
     const f = await fixture('listed');
     await recordsOn();
@@ -316,7 +358,13 @@ describe('buildWinPathRecord', () => {
     await setOfficeIssues(db, f.officeId, [{ issueId: f.issueId, relevance: 3 }]);
     const issues = winIssueIds({ impactMode: 'single_issue', impactIssueId: f.issueId }, []);
     expect(await partFor(f, issues, true)).toEqual(await partFor(f, issues, false));
-    const offices = [{ officeId: f.officeId, holder: holderOf(f.member, 'Fixture Member A') }];
+    const offices = [
+      {
+        officeId: f.officeId,
+        officeTypeId: 'us-house',
+        holder: holderOf(f.member, 'Fixture Member A'),
+      },
+    ];
     const publicItems = await buildWinLineRecord(testApp.deps, {
       offices,
       viewerIssueIds: [SECOND_ISSUE],
@@ -493,7 +541,13 @@ describe('buildWinLineRecord', () => {
     const f = await fixture('listed');
     const { result, statements } = await captureStatements(() =>
       buildWinLineRecord(testApp.deps, {
-        offices: [{ officeId: f.officeId, holder: holderOf(f.member, 'Fixture Member A') }],
+        offices: [
+          {
+            officeId: f.officeId,
+            officeTypeId: 'us-house',
+            holder: holderOf(f.member, 'Fixture Member A'),
+          },
+        ],
         viewerIssueIds: [f.issueId],
         publicPage: false,
         now: now(),
@@ -512,8 +566,16 @@ describe('buildWinLineRecord', () => {
     );
     const jurisdictionId = zz[0]?.jurisdiction_id ?? '';
     const offices = [
-      { officeId: f.officeId, holder: holderOf(f.member, 'Fixture Member A') },
-      { officeId: f.officeId, holder: holderOf(f.other, 'Fixture Member B') },
+      {
+        officeId: f.officeId,
+        officeTypeId: 'us-house',
+        holder: holderOf(f.member, 'Fixture Member A'),
+      },
+      {
+        officeId: f.officeId,
+        officeTypeId: 'us-house',
+        holder: holderOf(f.other, 'Fixture Member B'),
+      },
     ];
     const office2 = await insertOffice(db, { jurisdictionId, officeTypeId: 'us-house' });
     const office3 = await insertOffice(db, { jurisdictionId, officeTypeId: 'us-house' });
@@ -521,9 +583,13 @@ describe('buildWinLineRecord', () => {
     await insertOfficeholder(db, { personId: third.id, officeId: office3.id });
     const page = [
       offices[0],
-      { officeId: office2.id, holder: offices[1]?.holder ?? null },
-      { officeId: office3.id, holder: holderOf(third, 'Fixture Member D') },
-      { officeId: newId(), holder: null },
+      { officeId: office2.id, officeTypeId: 'us-house', holder: offices[1]?.holder ?? null },
+      {
+        officeId: office3.id,
+        officeTypeId: 'us-house',
+        holder: holderOf(third, 'Fixture Member D'),
+      },
+      { officeId: newId(), officeTypeId: 'us-house', holder: null },
     ].flatMap((office) => (office === undefined ? [] : [office]));
     const input = (list: typeof page) => ({
       offices: list,
@@ -581,7 +647,13 @@ describe('buildWinLineRecord', () => {
       });
     }
     const items = await buildWinLineRecord(testApp.deps, {
-      offices: [{ officeId: f.officeId, holder: holderOf(f.member, 'Fixture Member A') }],
+      offices: [
+        {
+          officeId: f.officeId,
+          officeTypeId: 'us-house',
+          holder: holderOf(f.member, 'Fixture Member A'),
+        },
+      ],
       viewerIssueIds: [f.issueId],
       publicPage: false,
       now: now(),
@@ -601,7 +673,7 @@ describe('buildWinLineRecord', () => {
     });
     const holder = holderOf(f.member, 'Fixture Member A');
     const items = await buildWinLineRecord(testApp.deps, {
-      offices: [{ officeId: f.officeId, holder }],
+      offices: [{ officeId: f.officeId, officeTypeId: 'us-house', holder }],
       viewerIssueIds: [f.issueId],
       publicPage: false,
       now: now(),

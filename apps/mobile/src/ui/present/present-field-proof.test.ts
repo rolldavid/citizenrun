@@ -106,9 +106,9 @@ describe('presentFieldProof', () => {
         sourceUrl: null,
       }),
     ).toBe('Worked out from the 2026 candidate list.');
-    expect(
-      derivedOf({ kind: 'term_length', rule: 'term_count', year: null, sourceUrl: null }),
-    ).toBe('Worked out from the term length set by law.');
+    expect(derivedOf({ kind: 'term_count', rule: 'term_count', year: null, sourceUrl: null })).toBe(
+      'Worked out by counting the terms served against the limit set by law.',
+    );
     // A year nobody sent is not named.
     expect(derivedOf({ kind: 'result', rule: 'result_cycle', year: null, sourceUrl: null })).toBe(
       'Worked out from an election result.',
@@ -341,8 +341,8 @@ describe('presentFactMark', () => {
   it('each derivation has its caption', () => {
     const markOf = (from: NonNullable<Proof['derivedFrom']>) =>
       presentFactMark(proof({ derivedFrom: from }), t, ctx)?.text;
-    expect(markOf({ kind: 'term_length', rule: 'term_count', year: null, sourceUrl: null })).toBe(
-      'From the term length.',
+    expect(markOf({ kind: 'term_count', rule: 'term_count', year: null, sourceUrl: null })).toBe(
+      'From the terms served.',
     );
     expect(
       markOf({

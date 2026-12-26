@@ -7,8 +7,11 @@ import {
   formatNumber,
   leanLabel,
   partyLabel,
+  resultPeople,
   seatsNotKnown,
   sentOrNull,
+  voteKindText,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -33,6 +36,8 @@ import type { DisplayValue } from '@/ui/display-value';
 import { formatList, sourceDomain, sourceLine } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
+import { OfficeResultPeople } from './office-result-people';
+import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
 import { OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import {
@@ -325,6 +330,78 @@ function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction
   }
 }
 
+/** "General election, November 5, 2024"; a primary of one party names it: "Primary, Republican, ...". */
+function resultName(result: ResultView, t: TFunction, ctx: CardContext): string {
+  const kind = voteKindText(result.kind, t);
+  const date = formatDate(result.electionDate, ctx.locale, 'long');
+  return result.party === null
+    ? t('office:results.election', { kind, date })
+    : t('office:results.electionParty', { kind, party: partyLabel(result.party, t), date });
+}
+
+/**
+ * Everyone who ran in a past election, by votes: the name as the count wrote it, the party on a
+ * ballot that named parties, the votes, and the share where the votes of all are known. Whoever won
+ * is marked; of the others nothing is said. The lines of a count that name nobody are one last row.
+ */
+export function presentResultPeople(
+  office: OfficeDetail,
+  result: ResultView,
+  t: TFunction,
+  ctx: CardContext,
+): OfficeResultPeopleProps {
+  const { people, otherVotes, gap, missingVotes } = resultPeople(result);
+  const figures = (
+    votes: number,
+    shareBp: number | null,
+  ): Pick<ResultPersonRow, 'votes' | 'share'> => ({
+    votes: t('office:results.personVotes', {
+      count: votes,
+      number: formatNumber(votes, ctx.locale),
+    }),
+    share: shareBp === null ? null : t('office:results.share', { shareBp }),
+  });
+  const won = seatsNotKnown(office) ? t('office:results.elected') : t('office:results.won');
+  let note: string | null = null;
+  if (people.length === 0) {
+    note = t('office:results.allNotKnown');
+  } else if (people.length === 1 && result.contested === true) {
+    note = t('office:results.othersNotKnown');
+  } else if (missingVotes !== null) {
+    note = t('office:results.listShort', {
+      count: missingVotes,
+      number: formatNumber(missingVotes, ctx.locale),
+    });
+  } else if (gap === 'over') {
+    note = t('office:results.listOver');
+  }
+  return {
+    unofficial: result.certified ? null : t('office:results.unofficial'),
+    rows: [
+      ...people.map(({ name, party, votes, winner, shareBp }, index) => ({
+        key: `${String(index)}:${name}`,
+        name,
+        party: party === null || office.partisan === false ? null : partyLabel(party, t),
+        outcome: winner ? won : null,
+        ...figures(votes, shareBp),
+      })),
+      ...(otherVotes === null
+        ? []
+        : [
+            {
+              key: 'other',
+              name: t('office:results.otherVotes'),
+              party: null,
+              outcome: null,
+              ...figures(otherVotes.votes, otherVotes.shareBp),
+            },
+          ]),
+    ],
+    note,
+    testID: OFFICE_TEST_IDS.resultPeople,
+  };
+}
+
 /** Words of a result that stand whole in their cell: they wrap, and are never cut. */
 function whole(text: string, testID?: string): ReturnType<typeof createElement> {
   return createElement(OfficeResultWords, testID === undefined ? { text } : { text, testID });
@@ -335,7 +412,7 @@ function whole(text: string, testID?: string): ReturnType<typeof createElement> 
  * many were cast. A result that is not certified says so beside its year (D-322). In a partisan
  * contest the winner's party stands after the name, as a word. A vote to keep the holder states
  * its yes and no votes in the margin's place. Where a result's turnout is known the table gains a
- * last column that states it with its basis. A row with a source opens the result's footing.
+ * last column that states it with its basis. A row opens everyone who ran, with the source.
  * Null for an office with no result loaded.
  */
 export function presentResults(
@@ -385,7 +462,6 @@ export function presentResults(
     ],
     rows: office.results.map((result, index) => {
       const year = resultYear(result, t);
-      const { sourceUrl } = result;
       const each = depthOf(result, index);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
@@ -438,16 +514,17 @@ export function presentResults(
               }
             : {}),
         },
-        ...(sourceUrl === null
+        // With neither a source nor a name on file there is nothing to open.
+        ...(result.sourceUrl === null && (result.candidates ?? []).length === 0
           ? {}
           : {
               onPress: () => {
-                page.openProof(
-                  plainProof(
+                page.openProof({
+                  ...plainProof(
                     {
-                      label: year,
+                      label: resultName(result, t, ctx),
                       value: outcome,
-                      sourceUrl,
+                      sourceUrl: result.sourceUrl,
                       quote: null,
                       checkedAt: result.checkedAt,
                       confidence: null,
@@ -456,7 +533,14 @@ export function presentResults(
                     ctx,
                     page.proofBind(null),
                   ),
-                );
+                  body:
+                    result.kind === 'retention'
+                      ? null
+                      : createElement(
+                          OfficeResultPeople,
+                          presentResultPeople(office, result, t, ctx),
+                        ),
+                });
               },
             }),
       };
@@ -573,7 +657,11 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
     case 'open_seat': {
       let sentence: string | null = null;
       if (known === 1) {
-        sentence = t('office:ease.input.openSeatYes');
+        // A seat that no source states to be open is never said to be.
+        sentence =
+          office.openSeat !== null && openSeatCertainty(office.openSeat) === 'certain'
+            ? t('office:ease.input.openSeatYes')
+            : t('office:ease.input.openSeatLikely');
       } else if (known === 0) {
         sentence = t('office:ease.input.openSeatNo');
       }

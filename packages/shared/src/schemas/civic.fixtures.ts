@@ -479,6 +479,8 @@ export const officeSummaryFixture: OfficeSummary = {
   payMinPeriod: null,
   payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
+  termPayCents: null,
+  effectiveHourlyCents: null,
   hoursPerWeek: null,
   fitsDayJob: null,
   fullTime: null,
@@ -948,7 +950,12 @@ export const candidacyViewFusionFixture: CandidacyView = {
   },
   status: 'filed',
   statusHistory: [
-    { status: 'filed', on: '2027-01-12', sourceUrl: 'https://example.test/fixture-list' },
+    {
+      status: 'filed',
+      on: '2027-01-12',
+      dayKnown: true,
+      sourceUrl: 'https://example.test/fixture-list',
+    },
   ],
   filedOn: '2027-01-12',
   sourceUrl: 'https://example.test/fixture-list',
@@ -1086,6 +1093,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       seatUpNext: null,
       termLimited: null,
       notRunning: null,
+      leaving: null,
       cashOnHandCents: null,
       cashAsOf: null,
       cashSourceUrl: null,
@@ -1100,6 +1108,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   ],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],

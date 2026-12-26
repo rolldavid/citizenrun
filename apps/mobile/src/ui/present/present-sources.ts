@@ -6,7 +6,9 @@ import { formatList } from './list';
 import { dayOfCheck, proofDate, proofDayWords } from './proof-day';
 import type { ProofCtx } from './proof-day';
 
-export type SourceEntry = SourcesSheetProps['sources'][number];
+export type SheetSource = SourcesSheetProps['sources'][number];
+/** A source with a line of its own, as the presenters here word it. */
+export type SourceEntry = SheetSource & { line: string };
 
 /**
  * The parts of a proof a source line reads: a served FieldMeta or one built from a row's own proof.

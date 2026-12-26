@@ -148,6 +148,8 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMinPeriod: null,
     payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
+    termPayCents: null,
+    effectiveHourlyCents: null,
     hoursPerWeek: null,
     fitsDayJob: null,
     fullTime: null,
@@ -308,8 +310,10 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     electorContests: [],
     officeholders: [],
     holderParties: [],
+    leaving: new Map(),
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -807,6 +811,7 @@ describe('buildOfficeDetail', () => {
     expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(
       officeholders.map((item) => ({
         ...item,
+        leaving: null,
         partyLabel: UNKNOWN_PARTY,
         recordPointer: null,
         fundingPointer: null,

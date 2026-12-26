@@ -14,11 +14,12 @@ import {
   fixtureRunForms,
 } from '@/features/run/view-models/run-plan.fixture-data';
 import type { RunCalendarEvent } from '@/features/run/view-models/run-plan.types';
+import { eligibilityRequirement } from '@/ui/present/eligibility';
+import type { EligibilityCheck } from '@/ui/present/eligibility';
 
 import {
   assumptionSentence,
   ballotLineOptionValue,
-  eligibilityRequirement,
   eligibilityRow,
   formFields,
   formInitialValues,
@@ -36,7 +37,6 @@ import {
   toFillValues,
   winSourceText,
 } from './present-run-plan';
-import type { EligibilityCheck } from './present-run-plan';
 
 // The presenters are pure. The parts the shared presenters' index loads draw only on a page or a
 // phone, and this project has neither.

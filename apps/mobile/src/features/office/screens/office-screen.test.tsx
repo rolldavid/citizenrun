@@ -15,6 +15,7 @@ import { TracksSheet } from '@/features/office/components/tracks-sheet';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { requestNudge } from '@/features/nudges';
 import { postGridHeight } from '@/features/office/components/office-posts';
+import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
   OfficeFieldReport,
@@ -118,6 +119,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const hook = vi.hoisted(() => {
   const state: { vm: unknown } = { vm: null };
   return state;
+});
+
+// The hook itself, which one test listens to.
+vi.mock('@/features/office/components/use-section-landing', async (importOriginal) => {
+  const real = await importOriginal<{ useSectionLanding: typeof useSectionLanding }>();
+  return { ...real, useSectionLanding: vi.fn(real.useSectionLanding) };
 });
 
 vi.mock('@/features/office/view-models/use-office-view-model', () => ({
@@ -975,6 +982,66 @@ describe('OfficeScreenView', () => {
 
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.incoming-1')).toBeNull();
+  });
+
+  it('the people of the last ballot stand on the page until a result replaces them', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLastBallot);
+    const block = screen.getByTestId('office.last-ballot');
+    expect(within(block).getByRole('heading', { name: 'On the ballot' })).toBeTruthy();
+    expect(block.textContent).toContain(
+      'The vote was on November 3, 2026. The results are not known yet.',
+    );
+    expect(screen.getAllByTestId('office.last-ballot-row')).toHaveLength(5);
+    fireEvent.click(screen.getByTestId('office.last-ballot-show-all'));
+    const rows = screen.getAllByTestId('office.last-ballot-row');
+    expect(rows).toHaveLength(6);
+    expect(rows[5]?.getAttribute('href')).toBe('/c/fixture-candidate-frye');
+    // The next vote is a runoff that is held only where one is needed.
+    expect(screen.getByTestId('office.hero').textContent).toContain(
+      'Runoff if one is needed, Dec 1, 2026',
+    );
+    fireEvent.click(screen.getByTestId('office.last-ballot-source'));
+    expect(document.body.textContent).toContain('The general election is November 3, 2026.');
+
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.last-ballot')).toBeNull();
+  });
+
+  it('the last ballot, the newest fact, stands above the results of older votes', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLastBallot);
+    const results = sectionOf(screen.getByRole('heading', { name: 'Results' }));
+    expect(
+      screen.getByTestId('office.last-ballot').compareDocumentPosition(results) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it.each(['wheel', 'keyDown', 'pointerDown'] as const)(
+    'a page that lands on its results lets go on a %s of the person',
+    (event) => {
+      setViewport(...COMPACT);
+      const taken = vi.fn();
+      vi.mocked(useSectionLanding).mockReturnValue({ onPlaced: vi.fn(), onTaken: taken });
+      draw(fixtures.officeLastBallot);
+      fireEvent[event](screen.getByTestId('office.last-ballot'));
+      expect(taken).toHaveBeenCalled();
+      vi.mocked(useSectionLanding).mockReset();
+    },
+  );
+
+  it('the section an address names takes the focus and draws no ring round itself', () => {
+    setViewport(...COMPACT);
+    for (const [vm, name] of [
+      [fixtures.officeLastBallot, 'On the ballot'],
+      [fixtures.officeWinAllKnown, 'What it takes to win'],
+    ] as const) {
+      draw(vm);
+      const target = screen.getByRole('heading', { name }).closest('[tabindex="-1"]');
+      expect(target, name).not.toBeNull();
+      expect(target === null ? '' : getComputedStyle(target).outlineWidth, name).toBe('0px');
+    }
   });
 
   it('a council of thirty names its source once, and three seats with no name in one line', () => {
@@ -2131,7 +2198,7 @@ describe('OfficeScreenView', () => {
     expect(hero.getAttribute('role')).toBeNull();
     expect(hero.textContent).toContain('Property taxes');
     expect(hero.textContent).toContain('Fixture Wren County, ZZ');
-    expect(hero.textContent).toContain('Election Apr 6, 2027');
+    expect(hero.textContent).toContain('General election, Apr 6, 2027');
     // The drawing beside the title is skipped by a screen reader: the words say the office.
     const drawing = heading.parentElement?.parentElement?.querySelector('svg');
     expect(drawing?.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -2631,6 +2698,20 @@ describe('the office in depth', () => {
     expect(within(sheet).queryByTestId('office.proof-sheet-report')).toBeNull();
   });
 
+  it('a holder at the term limit says so beside the row, and opens how it is known', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeTermLimited);
+    const [holder] = dataOf(fixtures.officeTermLimited).office.officeholders;
+    const line = screen.getByTestId(`office.holder-leaving-${holder?.person.id ?? ''}`);
+    expect(line.textContent).toContain('By our count');
+    expect(line.textContent).toContain('Low confidence');
+    fireEvent.click(line);
+    const sheet = screen.getByTestId('office.sources-sheet');
+    expect(sheet.textContent).toContain('about 2 terms of 4 years each');
+    expect(sheet.textContent).toContain('Fixture Code § 12-4');
+    expect(sheet.textContent).toContain('Low confidence');
+  });
+
   it('a result row opens the proof sheet', { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officeDepthReady);
@@ -2647,7 +2728,14 @@ describe('the office in depth', () => {
     fireEvent.click(screen.getByTestId(`office.results-${newest.id}`));
     const sheet = screen.getByTestId('office.proof-sheet');
     expect(within(sheet).getByRole('heading', { name: 'Fixture Holder, Democratic' })).toBeTruthy();
-    expect(sheet.textContent).toContain('2024 general');
+    expect(sheet.textContent).toContain('General election, November 5, 2024');
+    const ran = within(sheet).getAllByTestId('office.result-people-row');
+    expect(ran.map((row) => row.textContent.replaceAll(/\s+/gu, ' '))).toEqual([
+      expect.stringContaining('Fixture Holder'),
+      expect.stringContaining('Fixture Challenger'),
+    ]);
+    expect(ran[1]?.textContent).toContain('16,301 votes');
+    expect(ran[1]?.textContent).toContain('47.2%');
     expect(sheet.textContent).toContain('Checked Nov 9, 2026');
     expect(
       within(sheet)
@@ -2892,7 +2980,7 @@ describe('the office in depth', () => {
     expect(nameOf(row)).toContain('Nonpartisan');
     expect(sectionOf(row).textContent).toContain('Faces a retention vote on Nov 7, 2028.');
     expect(screen.getByTestId('office.field-electionDate').textContent).toContain(
-      'Retention election, Tuesday, November 7, 2028',
+      'Tuesday, November 7, 2028 Retention vote',
     );
   });
 
@@ -3364,9 +3452,10 @@ describe('what it takes to win, how to run and how to support', () => {
       'office.win-part-record',
       'office.win-part-ballot',
     ]);
-    // The headline leads the card, before the first part.
+    // The headline leads the card, before the first part, and says nothing a part says at a glance.
     const headline = within(block).getByTestId('office.win-path-headline-1');
-    expect(headline.textContent).toBe('Won by 1,903 votes (5.5 points) in 2024.');
+    expect(headline.textContent).toContain('raised $152,000');
+    expect(block.textContent.split('Won by 1,903 votes')).toHaveLength(2);
     expect(follows(headline, screen.getByTestId('office.win-part-last_result'))).toBe(true);
 
     const money = screen.getByTestId('office.win-part-money');

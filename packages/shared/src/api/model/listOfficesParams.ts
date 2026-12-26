@@ -3,6 +3,7 @@
  */
 import type { ListOfficesFitsDayJob } from './listOfficesFitsDayJob.ts';
 import type { ListOfficesIncludeContained } from './listOfficesIncludeContained.ts';
+import type { ListOfficesOpenSeat } from './listOfficesOpenSeat.ts';
 import type { ListOfficesScope } from './listOfficesScope.ts';
 import type { OfficeSort } from './officeSort.ts';
 
@@ -51,6 +52,7 @@ export type ListOfficesParams = {
    * @nullable
    */
   minEase?: number | null;
+  openSeat?: ListOfficesOpenSeat;
   /**
    * @minLength 1
    * @maxLength 100

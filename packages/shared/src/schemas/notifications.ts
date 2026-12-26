@@ -194,6 +194,7 @@ export const NotificationViewSchema = z
       scope: z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/),
       cycle: z.number().int().min(1976).max(2100),
       totalReceiptsCents: z.number().int().nullable(),
+      /** The last day the total covers; null alone where the reports state none. */
       asOf: z.iso.date().nullable(),
       sourceUrl: z.string().nullable(),
     }),
