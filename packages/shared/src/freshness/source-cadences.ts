@@ -1046,6 +1046,8 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://gillespiegop.org/about/',
     'https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/boundaries/MapServer/10/query?where=1=1&outFields=County,CountyFIPS,DistrictCode,DistrictName,Commissioner,Party&returnGeometry=false&f=json',
     'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/001373893c8347d4b36cf15a6103f78c/csv?layers=120',
+    'https://github.com/openelections/openelections-data-ks/tree/master/2026',
+    'https://github.com/openelections/openelections-sources-tx/tree/master/2026/general',
     'https://grandriverhealth.org/your-hospital-district/board-of-directors/',
     'https://grant.okcounties.org/',
     'https://graysondemocrats.org/officers/',

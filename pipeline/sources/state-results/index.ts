@@ -40,6 +40,7 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
+import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
 import { isCountyScopedSource, resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
@@ -69,6 +70,7 @@ import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
+import { ksOpenElectionsCountyResults } from './openelections-county-officers.ts';
 import { SOURCE as kySbeResults } from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
@@ -150,6 +152,8 @@ export const ENHANCED_VOTING_STATES = [
   'WA',
 ] as const satisfies readonly StateCode[];
 
+export { COUNTY_ARCHIVE_STATES } from './county-archive-loader.ts';
+
 /** The states with county results adapters under data/results/table-adapters/ (`<st>-county-results`). */
 export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[];
 
@@ -171,7 +175,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ID: [idResults],
   IL: [ilSbeResults],
   IN: [inResults],
-  KS: [ksSosResults],
+  KS: [ksSosResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults],
   LA: [laResults],
   MA: [maSosResults],
@@ -252,13 +256,14 @@ function registered(source: StateResultsSource): StateResultsSource {
   };
 }
 
-/** A state's statewide sources, then its county adapters, county Clarity sites and Enhanced Voting sites. */
+/** A state's statewide sources, then its county adapters, county Clarity sites, Enhanced Voting sites, and public county archives. */
 function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   const list: StateResultsSource[] = (STATEWIDE[state] ?? []).map(withGeneralDate);
   if (listed(COUNTY_TABLE_STATES, state))
     list.push({ ...countyTableSource(state), severalPerDate: true });
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
+  if (listed(COUNTY_ARCHIVE_STATES, state)) list.push(countyArchiveOfficialSource(state));
   return Object.freeze(list.map(registered));
 }
 

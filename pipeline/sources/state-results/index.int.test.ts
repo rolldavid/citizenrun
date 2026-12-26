@@ -506,6 +506,7 @@ describe('runStateResults', () => {
       'ca-sos-results',
       'clarity-enr',
       'co-sos-results',
+      'county-archive-official',
       'ct-sots-results',
       'dc-boe-certified-results',
       'de-sos-results',
@@ -545,6 +546,7 @@ describe('runStateResults', () => {
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',
+      'openelections-county-officers',
       'or-sos-results',
       'pa-dos-results',
       'ri-boe-results',
@@ -727,10 +729,12 @@ describe('runStateResults', () => {
       expect(county === -1, state).toBe(
         !(CLARITY_COUNTY_STATES as readonly string[]).includes(state),
       );
-      // After every statewide source; only the Enhanced Voting sites follow it.
+      // After every statewide source; only Enhanced Voting sites and public county archives follow it.
       if (county !== -1) {
         expect(
-          ids.slice(county + 1).every((id) => id === 'enhanced-voting'),
+          ids
+            .slice(county + 1)
+            .every((id) => id === 'enhanced-voting' || id === 'county-archive-official'),
           state,
         ).toBe(true);
       }

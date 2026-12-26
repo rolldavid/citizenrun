@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { STATE_RESULTS_SOURCES } from './index.ts';
 import {
+  KS_OPENELECTIONS_DATES,
   OPENELECTIONS_COUNTY_TARGETS,
   classifyCountyOffice,
+  ksOpenElectionsCountyResults,
   mergeStaggeredCountyWinners,
   parseOpenElectionsCountyCsv,
+  parseOpenElectionsCountyTallies,
+  pinnedOpenElectionsRawUrl,
   readOpenElectionsCountyTarget,
 } from './openelections-county-officers.ts';
 
@@ -42,11 +47,15 @@ Ontario,ED 1,County Clerk,,DEM,Sam Challenger,12500
 `;
 
 describe('OpenElections county officer results extractor (KS, CA, MO, NY)', () => {
-  it('classifies county offices strictly and rejects statewide offices like State Treasurer', () => {
+  it('classifies county offices strictly, includes Township Clerk, and rejects statewide offices like State Treasurer', () => {
     expect(classifyCountyOffice('County Commissioner')).toBe('County Commission');
     expect(classifyCountyOffice('County Surveyor')).toBe('County Surveyor');
     expect(classifyCountyOffice('Assessor-County Clerk-Recorder')).toBe('County Recorder');
+    expect(classifyCountyOffice('County Clerk')).toBe('County Clerk');
     expect(classifyCountyOffice('County Treasurer')).toBe('County Treasurer');
+    expect(classifyCountyOffice('Township Clerk')).toBe('Township Clerk');
+    expect(classifyCountyOffice('Wakarusa Township Clerk')).toBe('Township Clerk');
+    expect(classifyCountyOffice('Clerk, Grant Township')).toBe('Township Clerk');
     expect(classifyCountyOffice('State Treasurer')).toBeNull();
     expect(classifyCountyOffice('State Auditor')).toBeNull();
     expect(classifyCountyOffice('US Senate')).toBeNull();
@@ -188,5 +197,107 @@ Fresno,Pct 1,County Sheriff,,NP,John Zanoni,120000
     expect(fallback.kind).toBe('preserved_last_good');
     expect(fallback.preservedLastGood).toBe(true);
     expect(fallback.result).toEqual(first.result);
+  });
+
+  it('parses Kansas Nov 3 2026 commissioners and township clerks with archive-copy provenance and wires KS StateResultsSource', async () => {
+    const ks2026WithTownship = `county,precinct,office,district,party,candidate,votes
+Douglas,Pct 1,County Commissioner,2,DEM,Shannon Reid,9100
+Douglas,Pct 1,County Commissioner,2,REP,Alex Challenger,4200
+Douglas,Pct 2,Wakarusa Township Clerk,,REP,Morgan Taylor,610
+Douglas,Pct 2,Wakarusa Township Clerk,,DEM,Casey Rival,420
+Douglas,Pct 2,Wakarusa Township Clerk,,,Write-In,15
+Douglas,Pct 2,State Treasurer,,REP,Steven Johnson,40000
+`;
+    const parsed = parseOpenElectionsCountyCsv(ks2026WithTownship, {
+      state: 'KS',
+      electionDate: '2026-11-03',
+      sourceUrl:
+        'https://raw.githubusercontent.com/openelections/openelections-data-ks/' +
+        'b'.repeat(40) +
+        '/2026/20261103__ks__general__precinct.csv',
+    });
+    expect(parsed.winners).toHaveLength(2);
+    expect(
+      parsed.winners.every((w) => w.provenance === 'archive_copy' && !w.verifiedByPrimary),
+    ).toBe(true);
+    expect(parsed.winners.find((w) => w.officeFamily === 'Township Clerk')).toMatchObject({
+      county: 'Douglas County',
+      rawOffice: 'Wakarusa Township Clerk',
+      candidateName: 'Morgan Taylor',
+      votes: 610,
+      margin: 190,
+      provenance: 'archive_copy',
+      verifiedByPrimary: false,
+    });
+
+    const tallies = parseOpenElectionsCountyTallies(ks2026WithTownship, {
+      state: 'KS',
+      electionDate: '2026-11-03',
+    });
+    expect(tallies).toHaveLength(2);
+    expect(tallies.every((t) => t.electionLabel === '2026 General Election (archive copy)')).toBe(
+      true,
+    );
+    const townshipTally = tallies.find((t) => t.contestName === 'Wakarusa Township Clerk');
+    expect(townshipTally).toMatchObject({
+      jurisdictionText: 'Douglas County',
+      writeInTotal: 15,
+    });
+    expect(townshipTally?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Morgan Taylor', 610],
+      ['Casey Rival', 420],
+    ]);
+
+    // Pinned URL helper refuses unpinned refs and accepts 40-hex commits.
+    const sha = 'c'.repeat(40);
+    expect(
+      pinnedOpenElectionsRawUrl(
+        'openelections-data-ks',
+        'master',
+        '2026/20261103__ks__general__precinct.csv',
+      ),
+    ).toBeNull();
+    expect(
+      pinnedOpenElectionsRawUrl(
+        'openelections-data-ks',
+        sha,
+        '2026/20261103__ks__general__precinct.csv',
+      ),
+    ).toBe(
+      `https://raw.githubusercontent.com/openelections/openelections-data-ks/${sha}/2026/20261103__ks__general__precinct.csv`,
+    );
+
+    // StateResultsSource registration and archive-copy certification guard.
+    expect(KS_OPENELECTIONS_DATES).toEqual(['2024-11-05', '2026-11-03']);
+    expect(STATE_RESULTS_SOURCES.KS?.map((s) => s.id)).toEqual([
+      'ks-sos-results',
+      'openelections-county-officers',
+      'county-archive-official',
+    ]);
+
+    const bucket = createMemoryBucket();
+    const headUrl = 'https://api.github.com/repos/openelections/openelections-data-ks/commits/HEAD';
+    const rawUrl = `https://raw.githubusercontent.com/openelections/openelections-data-ks/${sha}/2026/20261103__ks__general__precinct.csv`;
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {
+        [headUrl]: { body: JSON.stringify({ sha }), contentType: 'application/json' },
+        [rawUrl]: { body: ks2026WithTownship, contentType: 'text/csv' },
+      }),
+      now: new Date('2026-12-26T12:00:00Z'),
+    });
+
+    expect(await ksOpenElectionsCountyResults.listDates(ctx)).toEqual(['2024-11-05', '2026-11-03']);
+    const stored = await ksOpenElectionsCountyResults.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.url).toBe(rawUrl);
+    const bytes = stored === null ? null : await bucket.getBytes(stored.objectKey);
+    expect(bytes).not.toBeNull();
+    if (stored !== null && bytes !== null) {
+      const parsedFromStore = await ksOpenElectionsCountyResults.parse(bytes, '2026-11-03');
+      expect(parsedFromStore).toHaveLength(2);
+      // Archive copy provenance never self-certifies until primary county verification confirms it.
+      expect(await ksOpenElectionsCountyResults.certifiedStored?.(stored, bytes)).toBe(false);
+    }
   });
 });
