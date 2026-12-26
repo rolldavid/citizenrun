@@ -761,6 +761,7 @@ export function committeeDetail(over: Partial<CommitteeDetail> = {}): CommitteeD
     registrant: null,
     sources: [],
     sourceLines: [],
+    campaignOf: null,
     stateLobbying: [],
     links: [committeeLink(committee)],
     changes: [],

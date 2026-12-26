@@ -1601,6 +1601,7 @@
           "filers",
           "registrant",
           "sources",
+          "campaignOf",
           "stateLobbying",
           "links",
           "changes",

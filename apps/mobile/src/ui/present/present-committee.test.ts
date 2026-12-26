@@ -157,6 +157,7 @@ function detail(over: Partial<CommitteeDetail> = {}): CommitteeDetail {
     filers: [FILER],
     registrant: null,
     sources: [],
+    campaignOf: null,
     stateLobbying: [],
     links: [
       {

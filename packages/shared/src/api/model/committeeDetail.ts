@@ -40,7 +40,7 @@ export interface CommitteeDetail {
   sources: CommitteeDetailSourcesItem[];
   sourceLines?: CommitteeDetailSourceLinesItem[];
   /** @nullable */
-  campaignOf?: CommitteeDetailCampaignOf;
+  campaignOf: CommitteeDetailCampaignOf;
   stateLobbying: CommitteeDetailStateLobbyingItem[];
   links: ReceiptLink[];
   changes: CorrectionItem[];

@@ -631,10 +631,9 @@ export const CommitteeDetailSchema = z
       .optional(),
     /**
      * The person whose own campaign committee this is, where `sources` leaves periods out for it:
-     * their page gives the campaign's money together. Always sent, null for any other committee; only
-     * the answer of an older API has no such key.
+     * their page gives the campaign's money together. Null for any other committee.
      */
-    campaignOf: z.strictObject({ name: z.string(), slug: z.string() }).nullable().optional(),
+    campaignOf: z.strictObject({ name: z.string(), slug: z.string() }).nullable(),
     stateLobbying: z.array(CommitteeStateLobbyingSchema),
     links: z.array(ReceiptLinkSchema),
     changes: z.array(CorrectionItemSchema),
