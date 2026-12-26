@@ -437,6 +437,50 @@ describe('the Virginia adapter', () => {
     expect([disagreeing.rows.length, disagreeing.errors]).toEqual([1, 1]);
   });
 
+  it('an officer a city shares with a county is one filing, placed in the county', () => {
+    const galax = vaParseContext.offices.find((office) => office.slug === 'va-galax-city-sheriff');
+    if (galax === undefined) {
+      throw new Error('the context has no shared office');
+    }
+    const parse = {
+      ...vaParseContext,
+      jurisdictions: [
+        ...vaParseContext.jurisdictions,
+        { key: 'census:212133', kind: 'county', name: 'Grayson County', parentKey: null },
+      ],
+      offices: [
+        ...vaParseContext.offices,
+        { ...galax, slug: 'va-grayson-county-sheriff', jurisdictionKey: 'census:212133' },
+      ],
+    };
+    const listed = (locality: string, office = 'Sheriff') =>
+      withField(
+        withField(withField(recordOf('Edward A. Payne Jr.'), 'Locality', locality), 'District', ''),
+        'Office Title',
+        office,
+      );
+    const [city, county] = [listed('GALAX CITY'), listed('GRAYSON COUNTY')];
+    for (const order of [
+      [city, county, city, county],
+      [county, city],
+    ]) {
+      const shared = vaElections.parse(body(order), parse);
+      expect(shared.errors).toBe(0);
+      expect(shared.rows.map(({ officeHint, row }) => [officeHint, row.jurisdiction_text])).toEqual(
+        [['va-grayson-county-sheriff', null]],
+      );
+    }
+    // Two counties have two officers, so two people of one name are not taken for one.
+    const apart = vaElections.parse(body([county, listed('BLAND COUNTY')]), {
+      ...parse,
+      offices: [
+        ...parse.offices,
+        { ...galax, slug: 'va-bland-county-sheriff', jurisdictionKey: 'census:114507' },
+      ],
+    });
+    expect([apart.rows.length, apart.errors]).toEqual([1, 1]);
+  });
+
   it('reads a row cut short after its allow-listed cells, and counts a misaligned one', () => {
     // The saved Port Royal row lacks its last contact cell.
     const short = recordOf('Robert B. Giles Sr.');

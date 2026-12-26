@@ -135,6 +135,9 @@ describe('the Texas finance-registration adapter', () => {
     expect(read('NEW_COURT', '')).toMatchObject({ rows: [], errors: 1, counts: { noOffice: 0 } });
     expect(read('NEW_COURT', 'New Court Judge').rows[0]?.row.office_text).toContain('New Court');
     expect(read('OTHER', '')).toMatchObject({ rows: [], errors: 0, counts: { noOffice: 1 } });
+    expect(read('AGUASUDDIR', '').rows[0]?.row.office_text).toContain(
+      'Agua Special Utility District Director',
+    );
   });
 
   it('reads the office the ballot data names when the appointment names none', () => {

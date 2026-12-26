@@ -29,11 +29,12 @@ import type {
   ParsedFiling,
   RawPart,
   RawSnapshot,
+  UnstatedFiling,
 } from '../../types.ts';
 import { parseTxElectionLabel } from '../tx-common/election-label.ts';
 import { resolveOffice } from './contest-map.ts';
 import { TX_SOS_SOURCE_ID, TX_STATE } from './export.ts';
-import { txSosParty, txSosStatus } from './status-map.ts';
+import { TX_SOS_PRESENCE_STATUS, isTxDeceased, txSosParty, txSosStatus } from './status-map.ts';
 
 /** The application's page, the list each row cites. */
 export const TX_SOS_LIST_URL =
@@ -211,7 +212,40 @@ type Read = {
   readonly row: AllowedFilingRow;
   readonly electionKind: ElectionKind;
   readonly officeHint: string | null;
+  /** Of a candidate who has died: no status is true of them, and the row's says nothing. */
+  readonly deceased: boolean;
+  readonly candidateId: number;
 };
+
+const ENDED: ReadonlySet<string> = new Set(['withdrawn', 'disqualified']);
+
+/**
+ * The one of two records of a person for one office and date that says how they stand: one that says they
+ * died, then one that still stands (a refused second filing takes nobody off), then the one filed later.
+ */
+function standing(a: Read, b: Read): Read {
+  if (a.deceased !== b.deceased) {
+    return a.deceased ? a : b;
+  }
+  const [aEnded, bEnded] = [ENDED.has(a.row.status), ENDED.has(b.row.status)];
+  if (aEnded !== bEnded) {
+    return aEnded ? b : a;
+  }
+  const order =
+    byteOrder(a.row.filed_on ?? '', b.row.filed_on ?? '') || a.candidateId - b.candidateId;
+  return order > 0 ? a : b;
+}
+
+/** The name on the ballot: as one text, else its first and last parts when both are given. */
+function ballotName(candidate: Record<string, unknown>): string | null {
+  const whole = text(candidate['txFullNameBallot']);
+  if (whole !== null) {
+    return whole;
+  }
+  const first = text(candidate['txFirstNameBallot']);
+  const last = text(candidate['txLastNameBallot']);
+  return first === null || last === null ? null : `${first} ${last}`;
+}
 
 /** One line's allow-listed fields, or null when a required field is missing, a code is unmapped or the election's kind cannot be read. */
 function readLine(
@@ -221,18 +255,17 @@ function readLine(
 ): Read | null {
   const label = parseTxElectionLabel(text(election['name']) ?? '');
   const date = text(election['date']);
-  const name = text(candidate['txFullNameBallot']);
+  const name = ballotName(candidate);
   const office = text(candidate['txOfficeName']);
   if (label === null || date === null || !ISO_DATE.test(date) || name === null || office === null) {
     return null;
   }
+  const filing = text(candidate['cdFilingStatus']);
+  const declaration = text(candidate['cdDeclarationStatus']);
+  const deceased = isTxDeceased(filing, declaration);
   let status;
   try {
-    status = txSosStatus(
-      text(candidate['cdFilingStatus']),
-      text(candidate['cdDeclarationStatus']),
-      label.kind,
-    );
+    status = deceased ? TX_SOS_PRESENCE_STATUS : txSosStatus(filing, declaration, label.kind);
   } catch (error) {
     if (error instanceof UnmappedStatusError) {
       return null;
@@ -252,8 +285,11 @@ function readLine(
     election_date: date,
     source_url: TX_SOS_LIST_URL,
   };
+  const id = candidate['idCandidate'];
   return {
     row: draft,
+    deceased,
+    candidateId: typeof id === 'number' ? id : -1,
     electionKind: label.kind,
     officeHint:
       /\bprecinct chair\b/iu.test(office) &&
@@ -274,8 +310,7 @@ export function parseTxLists(raw: Uint8Array, parse: ParseContext): ParseResult 
   let errors = 0;
   const partyLabels = new Set<string>();
   const statusLabels = new Set<string>();
-  const seen = new Map<string, string>();
-  const rows: ParsedFiling[] = [];
+  const filings = new Map<string, Read>();
   for (const line of body.split('\n')) {
     if (line.trim() === '') {
       continue;
@@ -313,20 +348,27 @@ export function parseTxLists(raw: Uint8Array, parse: ParseContext): ParseResult 
       officeText: read.row.office_text,
       rawName: read.row.name,
     });
-    // One candidate twice for one office and date is one filing; a copy that disagrees is counted.
-    const plain = JSON.stringify(read);
-    const before = seen.get(key);
-    if (before !== undefined) {
-      if (before !== plain) {
-        errors += 1;
-      }
-      continue;
+    // One candidate twice for one office and date is one filing.
+    const before = filings.get(key);
+    filings.set(key, before === undefined ? read : standing(before, read));
+  }
+  const rows: ParsedFiling[] = [];
+  const unstated: UnstatedFiling[] = [];
+  for (const { row, electionKind, officeHint, deceased } of filings.values()) {
+    if (deceased) {
+      unstated.push({
+        electionDate: row.election_date,
+        officeText: row.office_text,
+        rawName: row.name,
+        reason: 'deceased',
+      });
+    } else {
+      rows.push({ row, electionKind, officeHint, facts: [] });
     }
-    seen.set(key, plain);
-    rows.push({ ...read, facts: [] });
   }
   return {
     rows,
+    unstated,
     errors,
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [...statusLabels].sort(byteOrder),

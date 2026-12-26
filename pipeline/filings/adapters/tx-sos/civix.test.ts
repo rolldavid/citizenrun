@@ -122,8 +122,16 @@ describe('the Texas candidate-information interface', () => {
       expect(JSON.stringify(filing.row)).not.toContain('FIXTURE OCCUPATION');
     }
     expectNoPersonalData(result.rows);
-    // The deceased candidate's code is mapped by no meaning; the general list's duplicate record is one filing.
-    expect(result.errors).toBe(1);
+    // The deceased candidate has no status that is true of them; the general list's duplicate record is one filing.
+    expect(result.errors).toBe(0);
+    expect(result.unstated).toEqual([
+      {
+        electionDate: '2026-11-03',
+        officeText: expect.any(String) as unknown,
+        rawName: 'DAVID PRZERACKI',
+        reason: 'deceased',
+      },
+    ]);
     expect(result.rows).toHaveLength(15);
     expect(result.partyLabels).toEqual(['D', 'G', 'R', 'W']);
   });
@@ -158,6 +166,93 @@ describe('the Texas candidate-information interface', () => {
     expect(() => txSosStatus('D', 'A', 'general')).toThrow(UnmappedStatusError);
     expect(() => txSosStatus('IP', 'XX', 'primary')).toThrow(UnmappedStatusError);
     expect(txSosStatus(null, null, 'general')).toBe('filed');
+  });
+
+  describe('of records the application writes in other ways', () => {
+    const [sample] = FIXTURE.candidates['53813'] ?? [];
+    /** The primary's list with these records alone, each the first of the fixture with other values. */
+    const read = (...records: readonly Record<string, unknown>[]) =>
+      parseTxLists(
+        combineTxParts([
+          ...parts().slice(0, 1),
+          {
+            url: txCandidatesPartUrl(53813),
+            label: 'primary',
+            fetchedAt: AT,
+            body: bytes(records.map((record) => ({ ...sample, ...record }))),
+          },
+        ]),
+        txParseContext,
+      );
+    const rejected = {
+      idCandidate: 1,
+      txFullNameBallot: 'FIXTURE TESTCASE',
+      cdFilingStatus: null,
+      cdDeclarationStatus: 'R',
+      dtFiled: '2025-11-11',
+    };
+    const accepted = {
+      ...rejected,
+      idCandidate: 2,
+      cdFilingStatus: 'IP',
+      cdDeclarationStatus: 'A',
+      dtFiled: '2025-12-02',
+    };
+
+    it('takes the filing that stands of someone who filed twice, else the later one', () => {
+      // A second filing that was refused does not take off someone whose first one stands.
+      const refusedLater = { ...rejected, idCandidate: 9, dtFiled: '2025-12-08' };
+      for (const list of [
+        [rejected, accepted],
+        [accepted, refusedLater],
+      ]) {
+        const result = read(...list);
+        expect(result.errors).toBe(0);
+        expect(result.rows.map((filing) => filing.row.status)).toEqual(['on_ballot']);
+      }
+      const withdrew = { ...refusedLater, cdDeclarationStatus: 'WDE' };
+      expect(read(rejected, withdrew).rows.map((filing) => filing.row.status)).toEqual([
+        'withdrawn',
+      ]);
+      // Of one day, the record made later.
+      const lost = { ...accepted, cdFilingStatus: 'LP' };
+      expect(
+        read(accepted, { ...lost, idCandidate: 3 }).rows.map((filing) => filing.row.status),
+      ).toEqual(['filed']);
+    });
+
+    it('takes the name on the ballot from its two parts when the whole is not given', () => {
+      const result = read({
+        ...accepted,
+        txFullNameBallot: '',
+        txFirstNameBallot: 'FIXTURE Q. ',
+        txLastNameBallot: 'TESTCASE',
+      });
+      expect(result.errors).toBe(0);
+      expect(result.rows.map((filing) => filing.row.name)).toEqual(['FIXTURE Q. TESTCASE']);
+      expect(
+        read({ ...accepted, txFullNameBallot: '', txFirstNameBallot: '', txLastNameBallot: 'X' })
+          .errors,
+      ).toBe(1);
+    });
+
+    it('counts a deceased candidate as read and gives them no status', () => {
+      const result = read(accepted, {
+        ...accepted,
+        idCandidate: 3,
+        cdDeclarationStatus: 'D',
+        dtFiled: '2025-12-03',
+      });
+      expect(result).toMatchObject({ rows: [], errors: 0 });
+      expect(result.unstated?.map(({ rawName, reason }) => [rawName, reason])).toEqual([
+        ['FIXTURE TESTCASE', 'deceased'],
+      ]);
+      // Whichever of the two records is the later one.
+      const died = { ...accepted, cdDeclarationStatus: 'D', dtFiled: '2025-11-01' };
+      expect(read(died, accepted)).toMatchObject({ rows: [], errors: 0 });
+      // A code the tables lack is still an error.
+      expect(read({ ...accepted, cdFilingStatus: 'XX' })).toMatchObject({ rows: [], errors: 1 });
+    });
   });
 
   it('reads the application party codes, a write-in naming no party', () => {

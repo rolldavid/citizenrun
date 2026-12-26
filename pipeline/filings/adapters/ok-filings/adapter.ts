@@ -10,6 +10,10 @@
 //   without a ballot when active filers do not exceed the contest's seat count (`office_code`
 //   such as `3P` = 3 seats for `BOT1B`), separating currently seated officials from future-seated
 //   winners.
+//
+// Before this source is scheduled: it lists only the filings of its last days, so no read of it proves
+// who has left (ROLLING_SOURCES in state-files.ts). A filing it gave once never expires here, and its
+// candidate is shown as running until the election is over, a result comes in or another list says more.
 import { inflateRawSync } from 'node:zlib';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { addDays, toDayNumber } from '@citizenrun/rules';
