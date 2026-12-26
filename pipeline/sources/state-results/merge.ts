@@ -20,7 +20,7 @@ export function isStateExportRow(row: BResult, resultsHosts: ReadonlySet<string>
   return resultsHosts.has(host);
 }
 
-/** On one source_key a state-export row wins when it is certified; otherwise the MEDSL row (always certified) wins; a key in one list only keeps its row. Output sorted by source_key in byte order. */
+/** On one source_key a certified state-export row with votes wins; a vote-less unopposed row fills missing keys without overwriting a ballot tally; a key in one list only keeps its row. Output sorted by source_key in byte order. */
 export function mergeResultRows(
   medsl: readonly BResult[],
   state: readonly BResult[],
@@ -30,7 +30,11 @@ export function mergeResultRows(
     merged.set(row.source_key, row);
   }
   for (const row of state) {
-    if (!merged.has(row.source_key) || row.certified) {
+    const existing = merged.get(row.source_key);
+    if (
+      existing === undefined ||
+      (row.certified && (row.total_votes !== null || existing.total_votes === null))
+    ) {
       merged.set(row.source_key, row);
     }
   }

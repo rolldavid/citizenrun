@@ -219,7 +219,11 @@ export function tallyToResult(input: {
   readonly checkedAt: string;
   /** When true on a single-seat contest, a winner must exceed 50% of total votes cast; otherwise no winner is marked. */
   readonly requireMajority?: boolean;
-}): BResult | { readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' } {
+}):
+  | BResult
+  | {
+      readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' | 'unopposed_invalid';
+    } {
   let effectiveTally = input.tally;
   if (isJointGovernorTicketContest(input.tally.contestName)) {
     const split = splitJointGovernorTally(input.tally);
@@ -238,6 +242,44 @@ export function tallyToResult(input: {
     }
   }
   const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  if (effectiveTally.unopposedNoVotes === true) {
+    if (
+      magnitude === null ||
+      effectiveTally.writeInTotal > 0 ||
+      effectiveTally.candidates.length === 0 ||
+      effectiveTally.candidates.length > magnitude ||
+      effectiveTally.candidates.length > MAX_CANDIDATES ||
+      effectiveTally.candidates.some((c) => c.writeIn || c.votes !== 0 || c.isWinner !== true)
+    ) {
+      return { skipped: 'unopposed_invalid' };
+    }
+    const party = PARTY_KINDS.has(input.kind) ? input.party : null;
+    const winners = effectiveTally.candidates
+      .map((candidate) => ({
+        name: candidate.name,
+        party: filingParty(candidate.partyText),
+        votes: 0,
+        winner: true,
+      }))
+      .sort((a, b) => byteOrder(a.name, b.name));
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      contested: false,
+      candidates: winners,
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
   const order = effectiveTally.candidates
     .map((candidate) => ({
       name: candidate.name,

@@ -554,6 +554,7 @@ describe('runStateResults', () => {
       'sd-sos-results-leg',
       'tn-sos-results',
       'tx-sos-results',
+      'tx-sos-unopposed',
       'tx-tlc-results',
       'ut-ltgov-results',
       'va-results',
