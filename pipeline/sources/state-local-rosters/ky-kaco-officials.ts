@@ -238,8 +238,10 @@ const KY_MERGED_UNIT_COUNTY: Readonly<Record<string, string>> = Object.freeze({
 /**
  * Fayette County officers whose term ends when the winners of 2026 take office on the first Monday
  * in January (Ky. Const. sec. 99). The list prints no date, so from that day it cannot show whether
- * it names the old officer or the new one. The circuit court clerk serves from 2025 for six years,
- * and the property valuation administrator's new term began in December 2026 (KRS 132.370).
+ * it names the old officer or the new one. The circuit court clerk serves from 2025 for six years.
+ * The property valuation administrator's new term began on 7 December 2026 (KRS 132.370); the
+ * official results of 3 November 2026 elect the person the list names, read on 2026-12-26:
+ * https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Fayette.pdf
  */
 const FAYETTE_TERM_OVER_ON = '2027-01-04';
 const FAYETTE_TERM_ROLES: ReadonlySet<string> = new Set([
