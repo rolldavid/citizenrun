@@ -83,6 +83,7 @@ import {
 import type { FieldProofBind, SourceEntry } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import type { HolderLine } from './present-holder-sources';
 
 // SCR-office-slug: one presenter per block of the page. Each turns the office into the props its
 // block lays out; none reads a clock, a hook or the screen. The depth facts (D-944) are read from
@@ -1885,9 +1886,9 @@ type Holder = HolderItem['holder'];
 
 export type HolderRow = {
   person: PersonRowProps;
-  /** The row under the holder that names the source of the dates and opens their footing. */
-  source: SourceLinkProps | null;
-  /** The footing of what the row says of the holder: the party, the day they took the seat, the term's end. */
+  /** Where the row was read; null where none of what it says has a source. */
+  line: HolderLine | null;
+  /** The footing of what the row says: the name, the party, the day they took the seat, the term's end. */
   proof: FieldProofProps | null;
   /** "Faces a retention vote on Nov 7, 2028."; null where the holder faces none. */
   retention: string | null;
@@ -1957,9 +1958,9 @@ function saying(part: FieldProofProps, said: string): FieldProofProps {
 }
 
 /**
- * The footing of a holder's row as one sheet: the party, the day the holder took the seat and the
- * day the term ends, each with its own source and what that source says. The confidence is the
- * least sure of them. Null where none of the three has a proof.
+ * The footing of a holder's row as one sheet: the name, the party, the day the holder took the seat
+ * and the day the term ends, each with its own source and what that source says. The confidence is
+ * the least sure of them. Null where none of them has a proof. `named` is the source of the name.
  */
 function holderProof(
   office: OfficeDetail,
@@ -1969,7 +1970,7 @@ function holderProof(
   t: TFunction,
   ctx: CardContext,
   page: Pick<OfficePageActions, 'proofBind'>,
-): FieldProofProps | null {
+): { proof: FieldProofProps; named: HolderLine['named'] } | null {
   const bind = page.proofBind(null);
   const day = (sent: string | null): string =>
     sent === null
@@ -2001,6 +2002,14 @@ function holderProof(
         : t('office:holder.until', { end });
     parts.push(saying(presentFieldProof(holderName, said, endProof, t, ctx, bind, day), said));
   }
+  let named: HolderLine['named'] = null;
+  if (each.name !== null) {
+    const said = t('office:holder.named');
+    const part = saying(presentFieldProof(holderName, name, each.name, t, ctx, bind), said);
+    named = part.sources[0] ?? null;
+    // The sheet prints a citation with its first source, so a part that has one keeps that place.
+    parts.splice(parts[0] === undefined || parts[0].ruleCitation === null ? 0 : 1, 0, part);
+  }
   const [first] = parts;
   if (first === undefined) {
     return null;
@@ -2020,7 +2029,7 @@ function holderProof(
   const derived = unique(
     parts.map((part) => part.derived).filter((text): text is string => text !== null),
   );
-  return {
+  const proof: FieldProofProps = {
     label: holderName,
     value: name,
     sources: parts.flatMap((part) => part.sources),
@@ -2034,15 +2043,24 @@ function holderProof(
     stale: firstOf((part) => part.stale),
     ...bind,
   };
+  return { proof, named };
 }
 
-/** The line of the row under a holder: the source of the dates, else where the party was read. */
+/**
+ * Where a holder's row was read, as one line: the source of the name (D-1140), else of the dates,
+ * else of the party.
+ */
 function holderSourceLine(
   each: HolderDepth,
   termEnd: string | null,
   t: TFunction,
   ctx: CardContext,
-): Pick<SourceLinkProps, 'confidence' | 'text'> | null {
+): Omit<HolderLine, 'named'> | null {
+  const name = each.name?.meta ?? null;
+  if (name !== null) {
+    // One quiet line: how sure the source is stands in the footing it opens.
+    return { kind: 'name', confidence: null, text: sourceLine(name, t, ctx) };
+  }
   const metas: Record<string, FieldMeta> = {};
   const since = each.since.value === null ? null : (each.since.proof?.meta ?? null);
   if (since !== null) {
@@ -2062,7 +2080,7 @@ function holderSourceLine(
     ctx,
   );
   if (entry !== undefined) {
-    return { confidence: entry.confidence, text: entry.line };
+    return { kind: 'term', confidence: entry.confidence, text: entry.line };
   }
   const { sourceUrl, proof } = each.party;
   const asOf = proof?.asOf ?? null;
@@ -2071,6 +2089,7 @@ function holderSourceLine(
   }
   // A party read from a roster carries its source and its day, and no confidence.
   return {
+    kind: 'party',
     confidence: null,
     text: sourceLine(
       { sourceUrl, quote: null, confidence: 'high', checkedAt: asOf, ruleCitation: null },
@@ -2092,6 +2111,8 @@ function holderParts(
   testID: string,
   t: TFunction,
   ctx: CardContext,
+  /** The line under the row says that the source is past its target, so the note does not. */
+  agedByLine = false,
 ): { row: PersonRowProps; termEnd: string | null } {
   const { holder, entry } = item;
   const row = presentPersonRow(
@@ -2160,9 +2181,12 @@ function holderParts(
   const mark =
     presentFactMark(termEnd === null || each === undefined ? null : termEndProof(each), t, ctx) ??
     presentFactMark(holder.since === null ? null : (each?.since.proof ?? null), t, ctx);
-  const notes = [ended ? t('common:termEnded') : null, row.note ?? null, mark?.text ?? null].filter(
-    (text): text is string => text !== null,
-  );
+  const aged = mark?.kind === 'stale' && agedByLine;
+  const notes = [
+    ended ? t('common:termEnded') : null,
+    row.note ?? null,
+    aged ? null : (mark?.text ?? null),
+  ].filter((text): text is string => text !== null);
   return {
     row: { ...row, line, note: notes.length === 0 ? null : notes.join(' ') },
     termEnd,
@@ -2188,8 +2212,9 @@ export function presentHolders(
       `${OFFICE_TEST_IDS.holder}-${holder.person.id}`,
       t,
       ctx,
+      each?.name?.stale === true,
     );
-    const proof =
+    const footing =
       each === undefined
         ? null
         : holderProof(office, holder.person.name, each, termEnd, t, ctx, page);
@@ -2197,18 +2222,8 @@ export function presentHolders(
     const retentionNext = each?.retentionNext ?? null;
     return {
       person: row,
-      source:
-        proof === null || line === null
-          ? null
-          : {
-              ...line,
-              onPress: () => {
-                page.openProof(proof);
-              },
-              // Every holder's row of this kind has the same id.
-              testID: DEPTH_TEST_IDS.officeHolderTerm,
-            },
-      proof,
+      line: footing === null || line === null ? null : { ...line, named: footing.named },
+      proof: footing?.proof ?? null,
       retention:
         retentionNext === null
           ? null

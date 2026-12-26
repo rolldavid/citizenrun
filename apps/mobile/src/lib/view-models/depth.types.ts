@@ -60,6 +60,8 @@ export type PartyFacts = {
 
 export type HolderDepth = {
   personId: string;
+  /** Where the holder's name was read; null where no proof of it is sent (D-1140). */
+  name: Proof | null;
   party: PartyFacts;
   since: Fact<string>;
   termEndsOn: Fact<string>;
@@ -110,6 +112,8 @@ export type PersonDepth = {
   party: PartyFacts;
   seats: readonly {
     officeId: string;
+    /** As a holder's, for a seat held now; null for every other seat. */
+    name: Proof | null;
     since: Fact<string>;
     termEndsOn: Fact<string>;
     /** The last day of a term that ended with no successor on file; null for every other seat. */

@@ -18,6 +18,7 @@ import { OfficeRecordPointer } from './office-record-pointer';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import { presentHolderSources } from './present-holder-sources';
 import { presentHolders } from './present-office';
 import type { Fact } from './present-office';
 import { presentIncoming } from './present-office-incoming';
@@ -30,8 +31,9 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 /**
  * Block 10: who holds the office now, every person the same row card: the party as a word in a
  * neutral tag, the year the holder took the seat and the day the term ends (D-944). Under a holder
- * who next faces a vote to be kept, the line that says so; under a holder whose dates have a
- * source, the row that names it and opens their footing. Under every holder, their votes
+ * who next faces a vote to be kept, the line that says so; under a holder whose name, dates or
+ * party have a source, the row that names it and opens their footing. A source that several
+ * holders share is said once, under them all (D-1140). Under every holder, their votes
  * and money in the same two figures (INV-76). Under a holder with campaign
  * cash on record, the cash and the day it was reported, which opens the report; under a holder
  * with a funding line, that line, the same words for each. Under them all, the one line that says
@@ -47,6 +49,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const ended = sentOrNull(data.office.endedOn) !== null;
   const notKnown = sentOrNull(data.office.holdersNotKnown) ?? 0;
   const holders = presentHolders(data.office, data.officeholders, t, ctx, page, data.depth);
+  const sources = presentHolderSources(holders, t, page.openProof);
   const incoming = presentIncoming(data.office, t, ctx, page);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
@@ -75,7 +78,8 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         label={ended ? t('office:section.holdersLast') : t('office:section.holders')}
       />
       <View style={ROWS}>
-        {holders.map(({ person: row, source, retention }, index) => {
+        {holders.map(({ person: row, retention }, index) => {
+          const source = sources.own[index] ?? null;
           const reported = cash[index] ?? null;
           const holder = data.officeholders[index]?.holder;
           return (
@@ -114,6 +118,9 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
             </Fragment>
           );
         })}
+        {sources.shared.map((source) => (
+          <SourceLink key={source.testID} {...source} />
+        ))}
         {incoming?.people.map((row) => (
           <PersonRow key={row.testID} {...row} />
         ))}

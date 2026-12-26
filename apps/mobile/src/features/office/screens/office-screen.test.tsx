@@ -977,6 +977,31 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.incoming-1')).toBeNull();
   });
 
+  it('a council of thirty names its source once, and three seats with no name in one line', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeCouncil);
+    expect(screen.queryAllByTestId('office.holder-term')).toHaveLength(0);
+    const lines = screen.getAllByTestId(/^office\.holder-sources-/u);
+    expect(lines).toHaveLength(1);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      'Who holds 3 seats is not known yet.',
+    );
+    fireEvent.click(lines[0] as HTMLElement);
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(within(sheet).getByRole('heading', { name: '30 people' })).toBeTruthy();
+    expect(within(sheet).getAllByTestId(/^office\.proof-sheet-source-\d+$/u)).toHaveLength(1);
+
+    // A winner who does not sit yet stands apart from the seat nobody is known to hold.
+    draw(fixtures.officeCouncilMixed);
+    expect(screen.getAllByTestId('office.holder-term')).toHaveLength(1);
+    expect(screen.getByTestId('office.incoming-1').textContent).toContain(
+      'Elected, term begins on Jan 5, 2027',
+    );
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      'Who holds 1 seat is not known yet.',
+    );
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);

@@ -1,6 +1,7 @@
 import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import type {
   FieldMeta,
+  NameProof,
   OfficeDetail,
   OfficeLastResult,
   PartyLabel,
@@ -72,6 +73,35 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
           })),
     asOf: meta.asOf,
     stale: meta.stale,
+  };
+}
+
+/** The proof of a holder's name (D-1140). It has no quote; an answer without the key has no proof. */
+function nameProofOf(sent: NameProof | null | undefined, held: boolean): Proof | null {
+  if (sent === null || sent === undefined) {
+    return null;
+  }
+  const { sourceUrl, confidence, checkedAt } = sent;
+  const asOf = checkedAt.slice(0, 10);
+  // Nobody looks again for who holds a seat that closed, so its day is no longer late.
+  const stale = held && sent.stale;
+  return {
+    meta: {
+      sourceUrl,
+      quote: null,
+      confidence,
+      checkedAt,
+      ruleCitation: null,
+      asOf,
+      stale,
+      secondSourceUrl: null,
+      conflict: null,
+    },
+    derivedFrom: null,
+    cadence: null,
+    conflict: null,
+    asOf,
+    stale,
   };
 }
 
@@ -205,6 +235,7 @@ export function officeDepthOf(office: OfficeDetail): OfficeDepth {
   return {
     holders: office.officeholders.map((holder) => ({
       personId: holder.person.id,
+      name: nameProofOf(sentOrNull(holder.nameProof), sentOrNull(holder.until) === null),
       party: partyFactsOf(holder.person, office.partisan, holder.partyLabel),
       since: { value: holder.since, proof: proofOf(holder.fieldMeta.since) },
       termEndsOn: { value: holder.termEnd, proof: proofOf(holder.fieldMeta.termEnd) },
@@ -275,6 +306,7 @@ export function personDepthOf(
       const fieldMeta = sentOrNull(seat.fieldMeta);
       return {
         officeId: seat.office.id,
+        name: nameProofOf(sentOrNull(seat.nameProof), seat.current),
         since: { value: seat.since, proof: proofOf(fieldMeta?.since) },
         termEndsOn: { value: seat.termEnd, proof: proofOf(fieldMeta?.termEnd) },
         termEndedOn: {

@@ -4058,6 +4058,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-name-checked',
+    path: '/dev/screens/office-slug/officeNameChecked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-name-aged',
+    path: '/dev/screens/office-slug/officeNameAged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-council',
+    path: '/dev/screens/office-slug/officeCouncil',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-council-mixed',
+    path: '/dev/screens/office-slug/officeCouncilMixed',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-incoming',
     path: '/dev/screens/office-slug/officeIncoming',
     auth: 'none',
@@ -4480,6 +4500,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-no-current-seat',
     path: '/dev/screens/c-slug/personNoCurrentSeat',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-name-checked',
+    path: '/dev/screens/c-slug/personNameChecked',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-name-aged',
+    path: '/dev/screens/c-slug/personNameAged',
     auth: 'none',
   },
   { id: 'c-slug-person-term-ended', path: '/dev/screens/c-slug/personTermEnded', auth: 'none' },

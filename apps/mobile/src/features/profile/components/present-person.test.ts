@@ -670,6 +670,7 @@ describe('presentSeat', () => {
       item,
       {
         officeId,
+        name: null,
         since: { value: '2021-01-04', proof: null },
         termEndsOn: { value: '2029-01-02', proof: fromResult(2024) },
         termEndedOn: { value: null, proof: null },
@@ -683,6 +684,7 @@ describe('presentSeat', () => {
       item,
       {
         officeId,
+        name: null,
         since: { value: '2021-01-04', proof: fromResult(null) },
         termEndsOn: { value: '2029-01-02', proof: null },
         termEndedOn: { value: null, proof: null },
@@ -696,6 +698,7 @@ describe('presentSeat', () => {
       seat({ current: false, since: '2015-01-01', until: '2018-12-31', termEnd: '2018-12-31' }),
       {
         officeId,
+        name: null,
         since: { value: '2015-01-01', proof: null },
         termEndsOn: { value: '2018-12-31', proof: fromResult(2014) },
         termEndedOn: { value: null, proof: null },

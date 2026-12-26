@@ -442,16 +442,65 @@ export function presentSeat(
   };
 }
 
-/** The source of the day a seat's term ended: its row under the seat, and the footing it opens. */
+/** The source line of a seat: its row under the seat, and the footing it opens. */
 export type SeatSource = Pick<SourceLinkProps, 'confidence' | 'text' | 'testID'> & {
   proof: FieldProofProps;
 };
 
+/** The zone the days of a seat are read in: its office's own. */
+function seatCtx(item: PersonReadyData['seats'][number], ctx: PresentCtx): PresentCtx {
+  return { ...ctx, zone: sentOrNull(item.seat.timezone) };
+}
+
 /**
- * The source of the day a term ended with no successor on file (D-1114), or of the day the seat's
- * government ended (D-1111); null for every other seat, and for a day with no stored source.
+ * Where the name of whoever holds a seat was read and when (D-1140). For a term that ended with no
+ * successor on file the footing has the source of its last day too (D-1114). Else the source of
+ * that day, or of the day the seat's government ended (D-1111); null for a seat with none of them.
  */
 export function presentSeatSource(
+  item: PersonReadyData['seats'][number],
+  facts: PersonDepth['seats'][number] | null,
+  t: TFunction,
+  pageCtx: PresentCtx,
+  bind: FieldProofBind,
+): SeatSource | null {
+  const ctx = seatCtx(item, pageCtx);
+  const ended = seatEndSource(item, facts, t, ctx, bind);
+  const name = facts?.name ?? null;
+  if (name === null || name.meta === null) {
+    return ended;
+  }
+  const { office } = item.seat;
+  const proof = presentFieldProof(t('profile:seat.holder'), office.title, name, t, ctx, bind);
+  const last = ended?.proof ?? null;
+  return {
+    // One quiet line: how sure the source is stands in the footing it opens.
+    confidence: null,
+    text: sourceLine(name.meta, t, ctx),
+    testID: `${PERSON_TEST_IDS.seatSource}-${office.slug}`,
+    proof:
+      last === null
+        ? proof
+        : {
+            ...proof,
+            sources: [
+              ...proof.sources,
+              ...last.sources.map((source) => ({
+                ...source,
+                value:
+                  source.value ??
+                  t('common:ui.factRow.label', { label: last.label, value: last.value }),
+              })),
+            ],
+            derived: last.derived,
+            disputed: last.disputed,
+            stale: proof.stale ?? last.stale,
+          },
+  };
+}
+
+/** The source of the day a term or its government ended; null where neither has one stored. */
+function seatEndSource(
   item: PersonReadyData['seats'][number],
   facts: PersonDepth['seats'][number] | null,
   t: TFunction,
@@ -487,13 +536,18 @@ export function presentSeatSource(
 /**
  * The office the header names as one row beside the page: with the day of the election for whoever
  * runs for it, and with its term for whoever holds it. `note` is the last day of a term that ended
- * with no successor on file (D-1114), else null. The row opens the office.
+ * with no successor on file (D-1114), else null. `held` is the seat's place where the person holds
+ * the office, else null. The row opens the office.
  */
 export function presentPersonOfficeRow(
   data: PersonReadyData,
   t: TFunction,
   ctx: PresentCtx,
-): { row: ListRowProps & { subtitle: string }; note: string | null } | null {
+): {
+  row: ListRowProps & { subtitle: string };
+  note: string | null;
+  held: number | null;
+} | null {
   const named = presentPersonOffice(data, ctx.now);
   if (named === null) {
     return null;
@@ -526,6 +580,7 @@ export function presentPersonOfficeRow(
       testID: PERSON_TEST_IDS.officeRow,
     },
     note,
+    held: seat === undefined ? null : held,
   };
 }
 

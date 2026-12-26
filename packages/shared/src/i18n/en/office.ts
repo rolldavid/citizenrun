@@ -116,6 +116,17 @@ export const office = {
     // Of an office whose government ended: nobody holds it now, and nothing more is looked for.
     seatsNotKnownEnded: 'How many people held this office is not known.',
     sinceDate: 'In office since {{date}}',
+    named: 'Named as the holder',
+    // One source behind several rows of the list, said once under them.
+    names: 'Names: {{source}}',
+    namesSome: '{{count}} of {{total}} names: {{source}}',
+    terms: 'Terms: {{source}}',
+    termsSome: '{{count}} of {{total}} terms: {{source}}',
+    parties: 'Parties: {{source}}',
+    partiesSome: '{{count}} of {{total}} parties: {{source}}',
+    people_one: '{{count}} person',
+    people_other: '{{count}} people',
+    alsoRead: 'Party or dates in office',
     retentionNext: 'Faces a retention vote on {{date}}.',
     current: 'Current holder',
     endedUntil: 'Held the seat until {{end}}',

@@ -21,6 +21,7 @@ import { getI18n } from '@/lib/i18n';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
 import { color, size } from '@/ui/tokens';
@@ -128,6 +129,8 @@ vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
 
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
 const COMPACT = [390, 844] as const;
+/** Five days after the names of the fixtures were read. */
+const NOVEMBER = '2026-11-15T17:00:00.000Z';
 /** The roles of everything a person can press, tick, choose or type in. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 
@@ -284,7 +287,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(56);
+    expect(Object.keys(FIXTURES)).toHaveLength(58);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -845,6 +848,43 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
+  it.each([
+    ['read in time', fixtures.personNameChecked, 'wrencounty.example. Checked Nov 10.', null],
+    [
+      'read too long ago',
+      fixtures.personNameAged,
+      'wrencounty.example. Last confirmed Oct 12.',
+      'Last confirmed Oct 12, 2026, not confirmed since.',
+    ],
+    [
+      'read on the current day of the office',
+      fixtures.personNameChecked,
+      'wrencounty.example. Checked today.',
+      null,
+      '2026-11-10T17:00:00.000Z',
+    ],
+  ])('the seat held says where the name was read, %s', (_name, vm, line, aged, now = NOVEMBER) => {
+    setViewport(...COMPACT);
+    cleanup();
+    renderWithProviders(
+      <NowOverrideContext.Provider value={new Date(now)}>
+        <PersonScreenView vm={vm} />
+      </NowOverrideContext.Provider>,
+    );
+    // Under the office on the page as it opens, and under the seat once the filings are open: once each.
+    for (const open of [false, true]) {
+      if (open) openTab('filings');
+      const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+      expect(nameOf(source)).toBe(line);
+      expect(screen.getAllByTestId(/^person\.term-source-/u)).toHaveLength(1);
+      fireEvent.click(source);
+      const sheet = screen.getByTestId('common.field-proof-sheet');
+      expect(sheet.textContent).toContain('Holds this office');
+      expect(sheet.textContent).toContain('High confidence');
+      if (aged !== null) expect(sheet.textContent).toContain(aged);
+    }
+  });
+
   it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {
     setViewport(...COMPACT);
     const vm = fixtures.personOfficeholder;
@@ -876,6 +916,7 @@ describe('PersonScreenView', () => {
     for (const seat of person.seats) {
       Reflect.deleteProperty(seat, 'termEndedOn');
       Reflect.deleteProperty(seat, 'timezone');
+      Reflect.deleteProperty(seat, 'nameProof');
       Reflect.deleteProperty(seat, 'fieldMeta');
     }
     expect(read()).toBe(before);

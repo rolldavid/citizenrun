@@ -237,6 +237,8 @@ describe("a person's page fixtures", () => {
         'personSeatMapApproximate',
         'personNoCurrentSeat',
         'personGovernmentEnded',
+        'personNameChecked',
+        'personNameAged',
         'personTermEnded',
         'personSeatNotKnown',
         'personStale',

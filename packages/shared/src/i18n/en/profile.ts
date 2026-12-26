@@ -129,6 +129,7 @@ export const profile = {
     day: '{{date}}',
   },
   seat: {
+    holder: 'Holds this office',
     term: '{{office}} · since {{since}}, term ends {{end}}',
     termSince: '{{office}} · since {{since}}',
     termEnds: '{{office}} · term ends {{end}}',

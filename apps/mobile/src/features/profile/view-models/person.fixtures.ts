@@ -439,6 +439,35 @@ const ENDED_SEAT: Seat = {
 export const personTermEnded = ready(
   dataOf({ ...CAROL_WYNN, seats: [ENDED_SEAT, DEPUTY_SEAT] }, true),
 );
+const NAME_READ = {
+  sourceUrl: DEPTH_ROSTER,
+  confidence: 'high' as const,
+  checkedAt: '2026-11-10T09:00:00.000Z',
+  stale: false,
+};
+/** The name of the seat's holder was read on the office's current day. */
+export const personNameChecked = ready(
+  dataOf(
+    { ...CAROL_WYNN, seats: [{ ...TREASURER_SEAT, nameProof: NAME_READ }, DEPUTY_SEAT] },
+    true,
+  ),
+);
+/** The name was read longer ago than its target. */
+export const personNameAged = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          nameProof: { ...NAME_READ, checkedAt: '2026-10-12T09:00:00.000Z', stale: true },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
 /** The same seat once the days it is shown for are over: who holds it is not known. */
 export const personSeatNotKnown = ready(
   dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
