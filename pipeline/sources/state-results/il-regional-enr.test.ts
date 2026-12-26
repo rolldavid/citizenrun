@@ -1,5 +1,16 @@
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import type { ParseContext } from '../../filings/types.ts';
+import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
+import { foldUnitName } from '../../stages/contests/resolve.ts';
+import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import type { InventoryResolveContext } from './contest.ts';
 import {
+  PLATINUM_IL_COUNTIES,
+  ilPlatinumResults,
   isIlEnrOfficialStatus,
   parseGbsManifest,
   parseGbsResults,
@@ -7,8 +18,12 @@ import {
   parseLibertyHtml,
   parseLibertyJson,
   parsePlatinumSummary,
+  parsePlatinumSummaryExport,
   parsePlatinumSummaryIndex,
+  platinumConsolidatedSummaryUrl,
 } from './il-regional-enr.ts';
+import { runStateResults } from './index.ts';
+import { ExportSidecarSchema, exportKey } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 
 const LIBERTY_HTML_FIXTURE = `<!doctype html>
@@ -401,5 +416,247 @@ describe('Platinum Technology Resource (platinumelectionresults.com/history/repo
   it('rejects unofficial Platinum summary HTML when requireOfficial is true', () => {
     const unofficial = PLATINUM_SUMMARY_HTML.replace('Official Results', 'Unofficial Results');
     expect(() => parsePlatinumSummary(unofficial)).toThrow(ResultsFormatError);
+  });
+
+  it('preserves null magnitude when a Platinum summary omits Vote For and parses word-form Vote For counts', () => {
+    const html = `<!doctype html>
+<html>
+  <body>
+    <div class="report-header">
+      <h1>2023 Consolidated Election</h1>
+      <span class="county-name">Williamson County</span>
+      <span class="election-date">2023-04-04</span>
+      <span class="status-banner">Official Results</span>
+    </div>
+    <h3>City of Marion Mayor</h3>
+    <table>
+      <tbody>
+        <tr><td>Mike Absher</td><td>1,420</td></tr>
+        <tr><td>John Doe</td><td>810</td></tr>
+      </tbody>
+    </table>
+    <h3>Village of Crainville Trustees (Vote For Two)</h3>
+    <table>
+      <tbody>
+        <tr><td>Alice One</td><td>220</td></tr>
+        <tr><td>Bob Two</td><td>190</td></tr>
+        <tr><td>Carol Three</td><td>140</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>`;
+    const result = parsePlatinumSummary(html);
+    const mayor = result.tallies.find((t) => t.contestName === 'City of Marion Mayor');
+    expect(mayor?.magnitude).toBeNull();
+    const trustees = result.tallies.find((t) => t.contestName === 'Village of Crainville Trustees');
+    expect(trustees?.magnitude).toBe(2);
+  });
+
+  it('registers all ten verified Platinum April 2023/2025 counties and excludes Adams 54 for 2023', async () => {
+    expect(PLATINUM_IL_COUNTIES.map((c) => [c.slug, c.platinumId])).toEqual([
+      ['dekalb', 66],
+      ['marion', 18],
+      ['clinton', 10],
+      ['wayne', 14],
+      ['franklin', 21],
+      ['pike', 103],
+      ['randolph', 13],
+      ['fayette', 15],
+      ['union', 16],
+      ['williamson', 51],
+    ]);
+    expect(PLATINUM_IL_COUNTIES.some((c) => c.platinumId === 54)).toBe(false);
+    expect(await ilPlatinumResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
+
+    const urls2023 = ilPlatinumResults.expectedExportUrls?.('2023-04-04') ?? [];
+    expect(urls2023).toHaveLength(10);
+    expect(urls2023).toContain(
+      'https://platinumelectionresults.com/history/reports/summary/2023_ce/66',
+    );
+    expect(urls2023).toContain(
+      'https://platinumelectionresults.com/history/reports/summary/2023_ce/51',
+    );
+
+    // Clinton 2025 and Wayne 2025 are served by signed county abstracts in il-county-results, not Platinum.
+    const urls2025 = ilPlatinumResults.expectedExportUrls?.('2025-04-01') ?? [];
+    expect(urls2025).toHaveLength(8);
+    expect(urls2025).not.toContain(platinumConsolidatedSummaryUrl('2025-04-01', 10));
+    expect(urls2025).not.toContain(platinumConsolidatedSummaryUrl('2025-04-01', 14));
+  });
+
+  it('parses Platinum PDF summaries, marks unmarked summaries uncertified vs Clinton 2023 official, and applies Williamson allowOfficeSizeFallback', async () => {
+    const buildPdf = async (lines: readonly string[]): Promise<Uint8Array> => {
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const page = doc.addPage([612, 792]);
+      let y = 750;
+      for (const line of lines) {
+        page.drawText(line, { x: 40, y, size: 9, font });
+        y -= 14;
+      }
+      return new Uint8Array(await doc.save());
+    };
+
+    // Unmarked Williamson County 2023 Platinum PDF omitting Vote For counts.
+    const williamsonPdf = await buildPdf([
+      '2023 Consolidated Election',
+      'Summary Results Report',
+      'Village of Crainville Trustees',
+      'Candidate TOTAL',
+      'Alice One 220',
+      'Bob Two 190',
+      'Carol Three 180',
+      'David Four 95',
+      'Total Votes Cast 685',
+    ]);
+
+    const parsedPdf = await parsePlatinumSummaryExport(williamsonPdf, {
+      jurisdiction: 'Williamson County',
+      electionDate: '2023-04-04',
+      requireOfficial: false,
+    });
+    expect(parsedPdf.isOfficial).toBe(false);
+    expect(parsedPdf.tallies).toHaveLength(1);
+    expect(parsedPdf.tallies[0]?.magnitude).toBeNull();
+
+    // Unmarked DeKalb/Williamson stay uncertified; Clinton 2023 is backed by official county abstract.
+    const williamsonStored = {
+      date: '2023-04-04',
+      objectKey: 'datasets/il-platinum-results-20230404/2023-05-01/17199-williamson-51-2023_ce.pdf',
+      url: platinumConsolidatedSummaryUrl('2023-04-04', 51),
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2023-05-01T12:00:00.000Z',
+    };
+    const clintonStored = {
+      date: '2023-04-04',
+      objectKey: 'datasets/il-platinum-results-20230404/2023-05-01/17027-clinton-10-2023_ce.pdf',
+      url: platinumConsolidatedSummaryUrl('2023-04-04', 10),
+      sha256: 'b'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2023-05-01T12:00:00.000Z',
+    };
+    expect(await ilPlatinumResults.certifiedStored?.(williamsonStored, williamsonPdf)).toBe(false);
+    expect(await ilPlatinumResults.certifiedStored?.(clintonStored, williamsonPdf)).toBe(true);
+
+    // End-to-end runStateResults: Williamson omits Vote For -> allowOfficeSizeFallback uses office seats (3),
+    // and row stays uncertified because the Platinum summary prints no official mark!
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'fixture-run',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const bucket = createMemoryBucket();
+    const ctx = createRunContext({
+      env,
+      now: new Date('2026-12-26T18:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captureLogger().log,
+    });
+    const key = exportKey(
+      ilPlatinumResults,
+      '2023-04-04',
+      '2023-05-01',
+      '17199-williamson-51-2023_ce.pdf',
+    );
+    const written = await bucket.putBytes(key, williamsonPdf, 'application/pdf');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: platinumConsolidatedSummaryUrl('2023-04-04', 51),
+        fetched_at: '2023-05-01T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const units: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:170199',
+        kind: 'county',
+        name: 'Williamson County',
+        folded: foldUnitName('Williamson County', []),
+        countyGeoids: ['17199'],
+        active: true,
+      },
+      {
+        key: 'census:171991',
+        kind: 'city',
+        name: 'Crainville Village',
+        folded: foldUnitName('Crainville Village', []),
+        countyGeoids: ['17199'],
+        active: true,
+      },
+    ];
+    const parseContext: ParseContext = {
+      state: 'IL',
+      today: ctx.today,
+      checkedAt: ctx.now.toISOString(),
+      jurisdictions: [
+        { key: 'census:170199', kind: 'county', name: 'Williamson County', parentKey: null },
+        {
+          key: 'census:171991',
+          kind: 'city',
+          name: 'Crainville Village',
+          parentKey: 'census:170199',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'il-crainville-village-board-of-trustees',
+          title: 'Crainville Village Board of Trustees',
+          jurisdictionKey: 'census:171991',
+          districtKey: 'tiger:place:1717120',
+          officeTypeId: 'city-council',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const inventory: InventoryResolveContext = { rules: [], units, offices: [] };
+
+    const offlinePlatinum = {
+      ...ilPlatinumResults,
+      listDates: () => Promise.resolve([]),
+      expectedExportUrls: undefined,
+      fetchDate: () => Promise.resolve(null),
+    };
+
+    const outcome = await runStateResults(ctx, 'IL', {
+      parseContext,
+      certificationByElectionKey: new Map(),
+      inventory,
+      sources: [offlinePlatinum],
+    });
+    expect(outcome.rows).toHaveLength(1);
+    const [row] = outcome.rows;
+    expect(row?.office_key).toBe('il-crainville-village-board-of-trustees');
+    expect(row?.certified).toBe(false);
+    expect((row?.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alice One',
+      'Bob Two',
+      'Carol Three',
+    ]);
   });
 });
