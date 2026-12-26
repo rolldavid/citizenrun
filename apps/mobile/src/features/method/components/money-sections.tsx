@@ -1,45 +1,39 @@
-import { formatMoney, formatNumber } from '@citizenrun/shared';
+import { formatMoney } from '@citizenrun/shared';
 import { cycleLabel } from '@citizenrun/shared/funding';
 import type { JSX, RefObject } from 'react';
-import { View } from 'react-native';
-import type { ViewInstance, ViewStyle } from 'react-native';
+import type { ViewInstance } from 'react-native';
 
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
-import { Prose } from '@/ui/components/prose';
-import { Text } from '@/ui/components/text';
 import type { DisplayValue } from '@/ui/display-value';
 import { formatList } from '@/ui/present';
-import { presentLines } from '@/ui/present/present-line';
-import { space } from '@/ui/tokens';
 
 import { METHOD_KIND_CHANNELS } from '../view-models/constants';
-import { newestStatusCycle, statusCount } from '../view-models/how-we-count.build';
+import { placesOf } from '../view-models/how-we-count.build';
 import type { MethodAnchor, MethodSectionAnchor } from '../view-models/how-we-count.build';
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
 
+import { DonorGroupParts } from './donor-groups';
 import type { MethodT, MethodWords } from './method-words';
+import { PlaceParts } from './place-section';
+import { Paragraphs } from './prose-parts';
+import { NotShownParts, StatusParts } from './status-parts';
 
 type ReadyData = Extract<HowWeCountViewModel, { status: 'ready' }>['data'];
 /** The money part of the page as the view-model hands it over. */
 export type MoneyPart = NonNullable<ReadyData['money']>;
 /** The published money rules and today's counts. */
 export type Money = Extract<MoneyPart, { status: 'ready' }>['data'];
-type FilerStatus = Money['filersByStatus'][number]['status'];
 
-/**
- * The anchors of the two sections that say where the depth of the Funding and Record sections comes
- * from: how donors are grouped, and where executive actions are read.
- */
-export type DepthAnchor = 'sources' | 'executive';
 /** Every anchor a section of the page is drawn under. */
-export type PageAnchor = MethodSectionAnchor | DepthAnchor;
+export type PageAnchor = MethodSectionAnchor;
 /** The anchors of the sections the money part draws. */
-type MoneyAnchor = MethodAnchor | 'sources';
+type MoneyAnchor = Exclude<MethodAnchor, 'corrections'>;
 
 /** The page's sections that say how money is shown, in the page's order. */
 export const MONEY_ANCHORS = [
   'money',
+  'places',
   'kinds',
   'numbers',
   'order',
@@ -50,25 +44,6 @@ export const MONEY_ANCHORS = [
   'not-shown',
   'cannot-show',
 ] as const satisfies readonly MoneyAnchor[];
-
-const STATUSES = [
-  'reconciled',
-  'complete',
-  'lagging',
-  'over_itemised',
-  'no_report',
-  'not_yet_due',
-  'unreconciled',
-  'held',
-  'partial',
-] as const satisfies readonly FilerStatus[];
-// A status the API gains and this table lacks stops the build here.
-type EveryStatus = FilerStatus extends (typeof STATUSES)[number] ? typeof STATUSES : never;
-/** Every status a committee's rows can carry, in the order the API declares them. */
-const ALL_STATUSES: EveryStatus = STATUSES;
-
-// The paragraph block ends with a paragraph's own room, which the section's even spacing replaces.
-const PARAGRAPHS: ViewStyle = { marginBottom: -space.x3 };
 
 const UNKNOWN: DisplayValue = { text: null, about: false };
 
@@ -83,6 +58,7 @@ function known(text: string): DisplayValue {
 export function sectionTitles(t: MethodT): Readonly<Record<PageAnchor, string>> {
   return {
     money: t('method:section.money'),
+    places: t('method:section.places'),
     kinds: t('method:section.kinds'),
     numbers: t('method:section.numbers'),
     order: t('method:section.order'),
@@ -112,24 +88,6 @@ function tableTestID(anchor: MoneyAnchor): string {
   return `${sectionTestID(anchor)}-table`;
 }
 
-/** Statements of the page, one paragraph each. */
-export function Paragraphs({ texts }: { texts: readonly string[] }): JSX.Element {
-  return (
-    <View style={PARAGRAPHS}>
-      <Prose blocks={texts.map((text) => ({ kind: 'paragraph', text }))} />
-    </View>
-  );
-}
-
-/** Statements of the page as one numbered list, in the order given. */
-export function NumberedList({ items }: { items: readonly string[] }): JSX.Element {
-  return (
-    <View style={PARAGRAPHS}>
-      <Prose blocks={[{ kind: 'list', ordered: true, items }]} />
-    </View>
-  );
-}
-
 export type MoneySectionsProps = {
   money: Money;
   titles: Readonly<Record<MoneyAnchor, string>>;
@@ -140,11 +98,11 @@ export type MoneySectionsProps = {
 };
 
 /**
- * The ten sections that say how money is shown: what Funding lists, the kinds of row, the numbers
- * the rules use, the order, which committees have a page, the payment platforms, how donors are
- * grouped, how complete each committee's rows are with today's counts, whose rows are not shown,
- * and what no public record shows. Every figure is the one that was sent; a count nobody sent is
- * not known yet, never zero.
+ * The eleven sections that say how money is shown: what Funding lists, where it is covered, the
+ * kinds of row, the numbers the rules use, the order, which committees have a page, the payment
+ * platforms, how donors are grouped, how complete each committee's rows are in one period, whose
+ * rows are not shown, and what no public record shows. Every figure is the one that was sent. An
+ * older answer has no list of places, and the page then has no section for them.
  */
 export function MoneySections({
   money,
@@ -153,7 +111,7 @@ export function MoneySections({
   landingRef,
   words,
 }: MoneySectionsProps): JSX.Element {
-  const { t, plain, lines, locale } = words;
+  const { t, plain, locale } = words;
   const { thresholds, ruleM } = money;
   const section = (
     anchor: MoneyAnchor,
@@ -180,23 +138,24 @@ export function MoneySections({
     figures.t('method:numbers.typeBreakdown', { shareBp: thresholds.typeBreakdownMinBp }),
   ];
 
-  // The period whose counts the status table shows; with none, no count is known.
-  const cycle = newestStatusCycle(money);
-  const countOf = (line: 'line23' | 'spending', status: FilerStatus): DisplayValue => {
-    const count = cycle === null ? null : statusCount(money, cycle, line, status);
-    return count === null ? UNKNOWN : known(formatNumber(count, locale));
-  };
-
-  const notShown = presentLines(
-    money.notShown.map((item) => item.line),
-    lines,
-  );
+  const places = placesOf(money);
 
   return (
     <>
       <MethodSection {...section('money')}>
         <Paragraphs texts={[t('method:money.intro'), t('method:statements.disclosure')]} />
       </MethodSection>
+
+      {places === null ? null : (
+        <MethodSection {...section('places')}>
+          <PlaceParts
+            places={places}
+            loaded={money.loaded}
+            words={words}
+            testID={sectionTestID('places')}
+          />
+        </MethodSection>
+      )}
 
       <MethodSection {...section('kinds')}>
         <MethodTable
@@ -292,51 +251,19 @@ export function MoneySections({
       </MethodSection>
 
       <MethodSection {...section('sources')}>
-        <Paragraphs texts={[t('method:sources.body')]} />
+        <DonorGroupParts money={money} words={words} testID={sectionTestID('sources')} />
       </MethodSection>
 
       <MethodSection {...section('status')}>
-        <Paragraphs texts={[t('method:status.intro')]} />
-        <MethodTable
-          caption={titles.status}
-          columns={[
-            { id: 'status', header: t('method:status.colStatus') },
-            { id: 'meaning', header: t('method:status.colMeaning'), prose: true },
-            { id: 'shown', header: t('method:status.colShown') },
-            { id: 'giving', header: t('method:status.colGiving'), numeric: true },
-            { id: 'spending', header: t('method:status.colSpending'), numeric: true },
-          ]}
-          rows={ALL_STATUSES.map((status, index) => ({
-            id: String(index),
-            cells: {
-              status: known(t(`method:statusName.${status}`)),
-              meaning: known(t(`method:statusMeaning.${status}`)),
-              shown: known(t(`method:statusShown.${status}`)),
-              giving: countOf('line23', status),
-              spending: countOf('spending', status),
-            },
-          }))}
-          testID={tableTestID('status')}
-        />
+        <StatusParts money={money} words={words} testID={sectionTestID('status')} />
       </MethodSection>
 
       <MethodSection {...section('not-shown')}>
-        {money.notShown.length === 0 ? (
-          <Text role="body" selectable={true}>
-            {t('method:notShown.none')}
-          </Text>
-        ) : null}
-        {notShown.texts.map((line, index) => (
-          // The lines stand in the order sent and never reorder, so a line's place is its key.
-          <Text key={index} role="body" selectable={true}>
-            {line}
-          </Text>
-        ))}
-        {notShown.dropped === 0 ? null : (
-          <Text role="caption" tone="secondary">
-            {t('funding:ui.newerLines')}
-          </Text>
-        )}
+        <NotShownParts
+          notShown={money.notShown}
+          words={words}
+          testID={sectionTestID('not-shown')}
+        />
       </MethodSection>
 
       <MethodSection {...section('cannot-show')}>

@@ -21,9 +21,10 @@ import { METHOD_TEST_IDS } from '../view-models/test-ids';
 
 import { FactList } from './fact-list';
 import type { MethodWords } from './method-words';
-import { Paragraphs, sectionTestID } from './money-sections';
+import { sectionTestID } from './money-sections';
 import type { Money } from './money-sections';
 import { QUIET } from './page-states';
+import { Paragraphs } from './prose-parts';
 
 type ReadyData = Extract<HowWeCountViewModel, { status: 'ready' }>['data'];
 /** One topic of the topic lists, as the money rules send it. */
