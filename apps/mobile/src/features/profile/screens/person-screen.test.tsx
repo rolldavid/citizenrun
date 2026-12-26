@@ -2659,14 +2659,14 @@ describe('The candidate profile', () => {
     ]);
     expect(within(timeline).getByText('Election on Tuesday, November 2, 2027')).toBeTruthy();
     expect(within(timeline).getByText('Election on Tuesday, November 8, 2022')).toBeTruthy();
-    // Oldest step first, and no step the list does not state.
+    // Oldest step first, no step the list does not state, and no day where it states none.
     expect(
       within(timeline)
         .getAllByRole('listitem')
         .map((step) => step.textContent),
     ).toEqual([
       'FiledWednesday, March 10, 2027',
-      'QualifiedFriday, April 2, 2027',
+      'Qualified',
       'FiledMonday, March 14, 2022',
       'LostTuesday, November 8, 2022',
     ]);
