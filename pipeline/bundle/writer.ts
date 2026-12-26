@@ -144,7 +144,7 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows } from './row-hold.ts';
+import { filterValidBundleRows, holdInvalidStateRows } from './row-hold.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -830,8 +830,16 @@ export async function runBundle(
     assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
+    undefined,
+    { holdFailedMaps: opts.kind === 'full' },
   );
   const assembled = ramped.assembled;
+  for (const heldMap of ramped.heldMaps) {
+    ctx.log.warn('bundle.precinct_map_held', { state: heldMap.state, rule: heldMap.rule });
+    if (opts.kind === 'full') {
+      addStateFailure(heldMap.state, `precinct_map_held:${heldMap.state}`);
+    }
+  }
   const rampCheck = precinctRampCheck(ramped.ramp);
   ctx.log.info('bundle.precinct_ramp', {
     check: rampCheck.name,
@@ -862,7 +870,21 @@ export async function runBundle(
     opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
   const reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
   const withoutOffice = new Map<string, number>();
-  const states = assembled.states.map((state) => {
+  const statePreHold = new Map<
+    string,
+    {
+      readonly candidateRows: AssembledRows;
+      readonly preMerge: AssembledRows;
+      readonly noticedHeld: readonly {
+        readonly file: string;
+        readonly state: string;
+        readonly source_key: string;
+        readonly rule: string;
+      }[];
+      readonly droppedCount: number;
+    }
+  >();
+  let states = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
     const reportNotices = reports?.notices.get(state.state) ?? [];
@@ -908,6 +930,14 @@ export async function runBundle(
       state.rows,
       noticed.heldRows,
     );
+    if (validated.droppedKeys.length > 0) {
+      statePreHold.set(state.state, {
+        candidateRows,
+        preMerge: state.rows,
+        noticedHeld: noticed.heldRows,
+        droppedCount: validated.droppedKeys.length,
+      });
+    }
     for (const held of validated.heldRows) {
       ctx.log.warn('bundle.row_held', {
         file: held.file,
@@ -924,6 +954,35 @@ export async function runBundle(
     }
     return { state: state.state, rows: validated.rows, counts };
   });
+  // When any non-failed state had a bad row that pre-merge could not recover, try restoring its
+  // last accepted row from the previous full edition so the loader never retires an existing entity.
+  const recoverableStates = [...statePreHold.keys()].filter((st) => !stateFailures.has(st));
+  if (opts.kind === 'full' && recoverableStates.length > 0) {
+    const acceptedVer = acceptedFullVersion(acceptedLoads);
+    if (acceptedVer !== null) {
+      const loadedForRows = await readAcceptedEdition(ctx, acceptedVer, new Set(recoverableStates));
+      if (loadedForRows.ok) {
+        states = states.map((entry) => {
+          const pending = statePreHold.get(entry.state);
+          if (pending === undefined || stateFailures.has(entry.state)) return entry;
+          const recovered = holdInvalidStateRows(
+            entry.state,
+            pending.candidateRows,
+            pending.preMerge,
+            pending.noticedHeld,
+            { acceptedRows: loadedForRows.edition.rows, today: ctx.today },
+          );
+          if (recovered.droppedKeys.length < pending.droppedCount) {
+            ctx.log.info('bundle.rows_restored_from_accepted', {
+              state: entry.state,
+              restored: pending.droppedCount - recovered.droppedKeys.length,
+            });
+          }
+          return { ...entry, rows: recovered.rows };
+        });
+      }
+    }
+  }
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
   const electorContests = keepElectorContests(
@@ -1251,9 +1310,25 @@ export async function runBundle(
   const fileRows: Record<string, number> = {};
   let fullManifest: BundleManifest | null = null;
   if (opts.kind === 'full') {
+    const encodeResilient = async <T>(
+      list: readonly T[],
+      schema: z.ZodType<T>,
+      name: string,
+    ): Promise<{ bytes: Uint8Array; sha256: string; rows: number }> => {
+      const checked = filterValidBundleRows(name, list, schema);
+      for (const held of checked.heldRows) {
+        ctx.log.warn('bundle.row_held', {
+          file: held.file,
+          state: held.state,
+          source_key: held.source_key,
+          rule: held.rule,
+        });
+      }
+      return encodeFileAsync(checked.rows, schema, name);
+    };
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
-      const encoded = await encodeFileAsync(
+      const encoded = await encodeResilient(
         rows[name] as readonly unknown[],
         FILE_SCHEMAS[name],
         name,
@@ -1282,7 +1357,7 @@ export async function runBundle(
     }
     // Every carried source's rows in one file, after the files of revision 2 (B-filings).
     if (withFilings) {
-      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
+      const encoded = await encodeResilient(filingRows, BFilingSchema, 'filings');
       const path = 'filings.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -1306,7 +1381,7 @@ export async function runBundle(
               mergedValueOf(rows),
               new Set(rows.offices.map((office) => office.slug)),
             );
-      const encoded = await encodeFileAsync(
+      const encoded = await encodeResilient(
         resolutions,
         BFieldReportResolutionSchema,
         'field_report_resolutions',
@@ -1325,7 +1400,7 @@ export async function runBundle(
     }
     // From revision 8, the party names (B-parties), after the resolutions.
     if (withParties) {
-      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
+      const encoded = await encodeResilient(parties.parties, BPartySchema, 'parties');
       const path = 'parties.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -1340,7 +1415,7 @@ export async function runBundle(
     }
     // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
     if (withElectorContests) {
-      const encoded = await encodeFileAsync(
+      const encoded = await encodeResilient(
         electorContests.contests,
         BElectorContestSchema,
         'elector_contests',
@@ -1359,7 +1434,7 @@ export async function runBundle(
     }
     // From revision 11, the registered voters of the districts (B-district_registrations).
     if (withRegistrations) {
-      const encoded = await encodeFileAsync(
+      const encoded = await encodeResilient(
         rows.district_registrations ?? [],
         BDistrictRegistrationSchema,
         'district_registrations',
@@ -1387,7 +1462,7 @@ export async function runBundle(
         ],
         ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
       ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const encoded = await encodeResilient(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
         files.push({
@@ -1407,7 +1482,7 @@ export async function runBundle(
         ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
         ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
       ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const encoded = await encodeResilient(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
         files.push({
@@ -1423,7 +1498,7 @@ export async function runBundle(
     }
     if (withHistory) {
       const name = 'office_pay_years';
-      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const encoded = await encodeResilient(rows.office_pay_years, BOfficePayYearSchema, name);
       const path = 'office_pay_years.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -1440,7 +1515,7 @@ export async function runBundle(
     // is never written (an empty contact_points file triggers a loader hold).
     if (wantsContactPoints && rows.contact_points.length > 0) {
       const name = 'contact_points';
-      const encoded = await encodeFileAsync(rows.contact_points, BContactPointSchema, name);
+      const encoded = await encodeResilient(rows.contact_points, BContactPointSchema, name);
       const path = 'contact_points.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({

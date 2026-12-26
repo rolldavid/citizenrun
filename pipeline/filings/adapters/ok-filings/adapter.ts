@@ -827,9 +827,102 @@ export type OkFilingsSession = {
 
 export type OkFilingsFetchDeps = {
   readonly session?: OkFilingsSession;
+  /** Optional `fetch` override for `createOkFilingsCookieSession` in unit tests. */
+  readonly fetchImpl?: typeof globalThis.fetch;
   /** Number of days back from today to request in `/ViewCandidates/<range>/99/all` (default 45). */
   readonly lookbackDays?: number;
 };
+
+/** Extracts `name=value` cookie pairs from `Set-Cookie` headers without persisting or logging them. */
+export function extractSessionCookies(headers: Headers): string {
+  const raw =
+    typeof headers.getSetCookie === 'function'
+      ? headers.getSetCookie()
+      : (headers.get('set-cookie')?.split(/,(?=\s*[^;=,\s]+=)/u) ?? []);
+  const pairs: string[] = [];
+  for (const header of raw) {
+    const first = header.split(';', 1)[0]?.trim() ?? '';
+    if (first !== '' && first.includes('=')) {
+      pairs.push(first);
+    }
+  }
+  return pairs.join('; ');
+}
+
+/**
+ * Default in-memory cookie-preserving HTTP session for `filings.okelections.gov`:
+ * opens `/ViewCandidates/<range>/99/all`, captures its ephemeral session cookie in memory,
+ * and immediately sends it to `/Home/GetExtractWithOffice/EAC/all` (which returns 500 without it).
+ * Cookies are never logged or written to disk.
+ */
+export function createOkFilingsCookieSession(
+  opts: { readonly fetchImpl?: typeof globalThis.fetch; readonly userAgent?: string } = {},
+): OkFilingsSession {
+  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
+  const ua = opts.userAgent ?? 'OpenSeats-Pipeline/1.0 (+https://openseats.us)';
+  return {
+    async downloadExtractZip({ viewUrl, extractUrl }): Promise<Uint8Array> {
+      const viewRes = await fetchFn(viewUrl, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: {
+          'User-Agent': ua,
+          Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+        },
+      });
+      if (viewRes.status === 403 || viewRes.status === 429) {
+        throw new FilingFetchError(
+          'challenge',
+          `view page returned http_${String(viewRes.status)}`,
+        );
+      }
+      if (!viewRes.ok) {
+        throw new FilingFetchError(
+          'fetch_failed',
+          `view page returned http_${String(viewRes.status)}`,
+        );
+      }
+      const cookieHeader = extractSessionCookies(viewRes.headers);
+      // Drain/cancel the view body cleanly before requesting the extract.
+      await viewRes.body?.cancel();
+
+      const extractHeaders: Record<string, string> = {
+        'User-Agent': ua,
+        Accept: 'application/zip,text/csv,application/octet-stream,*/*;q=0.8',
+        Referer: viewUrl,
+      };
+      if (cookieHeader !== '') {
+        extractHeaders['Cookie'] = cookieHeader;
+      }
+      const extractRes = await fetchFn(extractUrl, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: extractHeaders,
+      });
+      if (extractRes.status === 403 || extractRes.status === 429) {
+        throw new FilingFetchError(
+          'challenge',
+          `extract zip returned http_${String(extractRes.status)}`,
+        );
+      }
+      if (!extractRes.ok) {
+        throw new FilingFetchError(
+          'fetch_failed',
+          `extract zip returned http_${String(extractRes.status)}`,
+        );
+      }
+      const contentLength = Number(extractRes.headers.get('content-length') ?? '0');
+      if (Number.isFinite(contentLength) && contentLength > OK_ZIP_MAX_BYTES) {
+        throw new FilingFormatError('Oklahoma extract zip exceeds maximum size');
+      }
+      const buffer = new Uint8Array(await extractRes.arrayBuffer());
+      if (buffer.byteLength > OK_ZIP_MAX_BYTES) {
+        throw new FilingFormatError('Oklahoma extract zip exceeds maximum size');
+      }
+      return buffer;
+    },
+  };
+}
 
 /**
  * Fetches Oklahoma's candidate filing extract ZIP over plain HTTP: opens the date-range page to
@@ -844,56 +937,22 @@ export async function fetchOkFilings(
   const fromDate = addDays(ctx.run.today, -lookbackDays);
   const viewUrl = okViewCandidatesUrl(fromDate, ctx.run.today);
 
+  const session =
+    deps.session ??
+    createOkFilingsCookieSession(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl });
+
   let zipBytes: Uint8Array;
-  if (deps.session !== undefined) {
-    try {
-      zipBytes = await deps.session.downloadExtractZip({
-        viewUrl,
-        extractUrl: OK_FILINGS_EXTRACT_URL,
-      });
-    } catch (error) {
-      if (error instanceof FilingFetchError) throw error;
-      throw new FilingFetchError(
-        'fetch_failed',
-        error instanceof Error ? error.message : 'Oklahoma extract download failed',
-      );
-    }
-  } else {
-    const view = await ctx.run.fetcher.fetch({
-      url: viewUrl,
-      class: 'adapter',
-      state: OK_FILINGS_STATE,
+  try {
+    zipBytes = await session.downloadExtractZip({
+      viewUrl,
+      extractUrl: OK_FILINGS_EXTRACT_URL,
     });
-    if (view.kind !== 'ok') {
-      throw new FilingFetchError(
-        view.kind === 'disallowed'
-          ? 'disallowed'
-          : view.kind === 'challenge'
-            ? 'challenge'
-            : 'fetch_failed',
-        `view page returned ${view.kind}`,
-      );
-    }
-    const extract = await ctx.run.fetcher.fetch({
-      url: OK_FILINGS_EXTRACT_URL,
-      class: 'adapter',
-      state: OK_FILINGS_STATE,
-    });
-    if (extract.kind !== 'ok') {
-      throw new FilingFetchError(
-        extract.kind === 'disallowed'
-          ? 'disallowed'
-          : extract.kind === 'challenge'
-            ? 'challenge'
-            : 'fetch_failed',
-        `extract zip returned ${extract.kind}`,
-      );
-    }
-    const cached = await ctx.run.bucket.getBytes(extract.cacheKey);
-    if (cached === null) {
-      throw new FilingFetchError('fetch_failed', 'extract zip not cached');
-    }
-    zipBytes = cached;
+  } catch (error) {
+    if (error instanceof FilingFetchError || error instanceof FilingFormatError) throw error;
+    throw new FilingFetchError(
+      'fetch_failed',
+      error instanceof Error ? error.message : 'Oklahoma extract download failed',
+    );
   }
 
   const combined = combineOkFilingsParts([

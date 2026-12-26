@@ -5,6 +5,7 @@
 import {
   BCampaignLinkSchema,
   BCommitteeMembershipSchema,
+  BContactPointSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
@@ -61,7 +62,7 @@ export function schemaRule(error: z.ZodError): string {
 
 type KeyedRow = { readonly source_key: string };
 
-type StateTable =
+export type StateTable =
   | 'jurisdictions'
   | 'districts'
   | 'district_fallbacks'
@@ -79,7 +80,8 @@ type StateTable =
   | 'finance_report_deadlines'
   | 'campaign_links'
   | 'legislative_committees'
-  | 'committee_memberships';
+  | 'committee_memberships'
+  | 'contact_points';
 
 const STATE_TABLE_SCHEMAS: readonly (readonly [StateTable, z.ZodType])[] = [
   ['jurisdictions', BJurisdictionSchema],
@@ -100,6 +102,7 @@ const STATE_TABLE_SCHEMAS: readonly (readonly [StateTable, z.ZodType])[] = [
   ['campaign_links', BCampaignLinkSchema],
   ['legislative_committees', BLegislativeCommitteeSchema],
   ['committee_memberships', BCommitteeMembershipSchema],
+  ['contact_points', BContactPointSchema],
 ];
 
 function rowKey(row: unknown): string {
@@ -107,20 +110,66 @@ function rowKey(row: unknown): string {
   return typeof key === 'string' && key !== '' && !looksPersonal(key) ? key : '(no key)';
 }
 
+/** True when any string value in `value` matches `looksPersonal` (excluding URL fields). */
+function valueHasPersonalData(value: unknown, fieldName = ''): boolean {
+  if (typeof value === 'string') {
+    if (
+      fieldName === 'source_url' ||
+      fieldName === 'website' ||
+      fieldName === 'url' ||
+      fieldName === 'value'
+    ) {
+      return false;
+    }
+    return looksPersonal(value);
+  }
+  if (Array.isArray(value)) {
+    return value.some((item) => valueHasPersonalData(item, fieldName));
+  }
+  if (value !== null && typeof value === 'object') {
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      if (valueHasPersonalData(nested, key)) return true;
+    }
+  }
+  return false;
+}
+
+/** True when an accepted-edition officeholder row has already reached its term end. */
+function isExpiredAcceptedHolder(row: unknown, today: string | undefined): boolean {
+  if (today === undefined) return false;
+  const termEnd = (row as { term_end?: unknown } | null | undefined)?.term_end;
+  return typeof termEnd === 'string' && termEnd !== '' && termEnd < today;
+}
+
+export type HoldInvalidStateOptions = {
+  /** Optional last accepted full-edition rows used when the pre-merge row is also invalid. */
+  readonly acceptedRows?: Partial<AssembledRows> | null;
+  /** Today's ISO date (`YYYY-MM-DD`), preventing restoration of expired officeholders. */
+  readonly today?: string;
+};
+
+export type DroppedRowRef = {
+  readonly file: StateTable;
+  readonly source_key: string;
+};
+
 /**
  * Validates every row of one state's assembled tables against its bundle schema.
- * For any invalid row, restores its valid pre-merge row when present; otherwise omits that single
- * row and cascades removal of dependent rows in the same state so referential integrity holds.
+ * For any invalid row, restores its valid pre-merge row when present, else its valid non-expired
+ * row from the last accepted edition when supplied; otherwise omits that single row and cascades
+ * removal of dependent rows in the same state so referential integrity holds.
  */
 export function holdInvalidStateRows(
   state: string,
   current: AssembledRows,
   preMerge: AssembledRows,
   preHeld: readonly HeldRow[] = [],
+  options: HoldInvalidStateOptions = {},
 ): {
   readonly rows: AssembledRows;
   readonly heldRows: HeldRow[];
   readonly exceededFiles: string[];
+  readonly droppedKeys: readonly DroppedRowRef[];
 } {
   const heldRows: HeldRow[] = [...preHeld];
   const heldByFile = new Map<string, number>();
@@ -131,11 +180,13 @@ export function holdInvalidStateRows(
 
   const next: AssembledRows = { ...current };
   const dropped = new Map<StateTable, Set<string>>();
+  const droppedKeys: DroppedRowRef[] = [];
 
   for (const [table, schema] of STATE_TABLE_SCHEMAS) {
     const list = (current[table] ?? []) as readonly KeyedRow[];
     totalByFile.set(table, list.length);
     let priorMap: Map<string, KeyedRow> | null = null;
+    let acceptedMap: Map<string, KeyedRow> | null = null;
     let changed = false;
     const kept: KeyedRow[] = [];
 
@@ -167,12 +218,31 @@ export function holdInvalidStateRows(
           continue;
         }
       }
+      if (options.acceptedRows != null) {
+        if (acceptedMap === null) {
+          const accList = (options.acceptedRows[table] ?? []) as readonly KeyedRow[];
+          acceptedMap = new Map(accList.map((item) => [item.source_key, item]));
+        }
+        const accepted = acceptedMap.get(key);
+        if (
+          accepted !== undefined &&
+          (table !== 'officeholders' || !isExpiredAcceptedHolder(accepted, options.today)) &&
+          !valueHasPersonalData(accepted)
+        ) {
+          const acceptedParsed = schema.safeParse(accepted);
+          if (acceptedParsed.success) {
+            kept.push(acceptedParsed.data as KeyedRow);
+            continue;
+          }
+        }
+      }
       let set = dropped.get(table);
       if (set === undefined) {
         set = new Set();
         dropped.set(table, set);
       }
       set.add(key);
+      droppedKeys.push({ file: table, source_key: key });
     }
 
     if (changed) {
@@ -275,5 +345,56 @@ export function holdInvalidStateRows(
     }
   }
 
-  return { rows: next, heldRows, exceededFiles };
+  return { rows: next, heldRows, exceededFiles, droppedKeys };
+}
+
+/**
+ * Validates rows of a bundle table before serialization, holding back any schema-invalid row
+ * (restoring its last accepted copy when supplied and clean) instead of throwing across the
+ * whole edition.
+ */
+export function filterValidBundleRows<T>(
+  file: string,
+  rows: readonly T[],
+  schema: z.ZodType<T>,
+  opts: {
+    readonly state?: string;
+    readonly accepted?: readonly T[];
+  } = {},
+): {
+  readonly rows: T[];
+  readonly heldRows: HeldRow[];
+} {
+  let acceptedMap: Map<string, T> | null = null;
+  const kept: T[] = [];
+  const heldRows: HeldRow[] = [];
+  const state = opts.state ?? 'US';
+
+  for (const row of rows) {
+    const parsed = schema.safeParse(row);
+    if (parsed.success) {
+      kept.push(parsed.data);
+      continue;
+    }
+    const key = rowKey(row);
+    heldRows.push({
+      file,
+      state,
+      source_key: key,
+      rule: schemaRule(parsed.error),
+    });
+    if (opts.accepted !== undefined) {
+      if (acceptedMap === null) {
+        acceptedMap = new Map(opts.accepted.map((item) => [rowKey(item), item]));
+      }
+      const prior = acceptedMap.get(key);
+      if (prior !== undefined && !valueHasPersonalData(prior)) {
+        const priorParsed = schema.safeParse(prior);
+        if (priorParsed.success) {
+          kept.push(priorParsed.data);
+        }
+      }
+    }
+  }
+  return { rows: kept, heldRows };
 }

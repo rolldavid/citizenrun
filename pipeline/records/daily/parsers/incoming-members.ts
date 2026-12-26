@@ -297,3 +297,149 @@ export function createNameIndexWithIncoming(input: {
 }): NameIndex {
   return new NameIndex(input);
 }
+
+const DAY_MS = 86_400_000;
+
+function isoDayBefore(isoDate: string): string {
+  const ms = Date.parse(`${isoDate.slice(0, 10)}T00:00:00.000Z`);
+  if (Number.isNaN(ms)) return isoDate;
+  return new Date(ms - DAY_MS).toISOString().slice(0, 10);
+}
+
+export type SessionHandoverInput = {
+  /** Existing memberships from the monthly dump, keyed by `ocd-person/...`. */
+  readonly memberships: ReadonlyMap<string, readonly RawMembership[]>;
+  /** Existing roster profiles from the monthly dump. */
+  readonly dumpRoster: readonly RosterMember[];
+  /** Newly seated (and optionally departed-with-end) legislative members for the state. */
+  readonly incomingRoster: readonly RosterMember[];
+  /**
+   * Chambers for which `incomingRoster` represents the complete active sitting cohort at
+   * turnover: any dump-only member absent from `incomingRoster` gets open-ended memberships
+   * capped the day before the chamber's turnover date.
+   */
+  readonly completeChambers?: ReadonlySet<string>;
+  /** Turnover start date (`YYYY-MM-DD`) per chamber orgId (e.g. WA 2027-01-11, NC 2027-01-13). */
+  readonly turnoverStartByOrg?: ReadonlyMap<string, string>;
+};
+
+export type SessionHandoverResult = {
+  readonly memberships: Map<string, RawMembership[]>;
+  readonly roster: RosterMember[];
+  readonly handedOver: number;
+  readonly cappedDeparted: number;
+};
+
+/**
+ * Hands newly seated legislators to the own-site vote reader while capping open-ended dump
+ * memberships of departed legislators at the day before turnover so new-session roll calls
+ * link to incoming legislators rather than departed ones (even when surnames collide).
+ */
+export function applySessionHandover(input: SessionHandoverInput): SessionHandoverResult {
+  const memberships = new Map<string, RawMembership[]>();
+  for (const [personId, list] of input.memberships.entries()) {
+    memberships.set(
+      personId,
+      list.map((m) => ({ ...m })),
+    );
+  }
+  const dumpRoster = [...input.dumpRoster];
+  if (input.incomingRoster.length === 0) {
+    return { memberships, roster: dumpRoster, handedOver: 0, cappedDeparted: 0 };
+  }
+
+  // Track active incoming members, explicit ends, per-chamber turnover start, and district replacements.
+  const activeByOrg = new Map<string, Set<string>>();
+  const explicitEndByOrgPerson = new Map<string, string>();
+  const turnoverByOrg = new Map<string, string>(input.turnoverStartByOrg ?? []);
+  const incomingDistrictStart = new Map<string, { start: string; personIds: Set<string> }>();
+  const dumpDistrictByPerson = new Map<string, string>();
+  for (const member of dumpRoster) {
+    const dist = normaliseDistrict(member.district);
+    if (dist !== null) dumpDistrictByPerson.set(member.personId, dist.toLowerCase());
+  }
+
+  for (const member of input.incomingRoster) {
+    const orgId = member.orgId ?? '';
+    if (orgId === '') continue;
+    if (member.end !== undefined && member.end !== null && member.end !== '') {
+      explicitEndByOrgPerson.set(`${orgId}\u0000${member.personId}`, member.end);
+      continue;
+    }
+    const active = activeByOrg.get(orgId) ?? new Set<string>();
+    active.add(member.personId);
+    activeByOrg.set(orgId, active);
+
+    const start = member.start ?? null;
+    if (start !== null && /^\d{4}-\d{2}-\d{2}$/u.test(start)) {
+      const existingStart = turnoverByOrg.get(orgId);
+      if (existingStart === undefined || start > existingStart) {
+        turnoverByOrg.set(orgId, start);
+      }
+      const dist = normaliseDistrict(member.district);
+      if (dist !== null) {
+        const key = `${orgId}\u0000${dist.toLowerCase()}`;
+        const slot = incomingDistrictStart.get(key) ?? { start, personIds: new Set<string>() };
+        if (start < slot.start) slot.start = start;
+        slot.personIds.add(member.personId);
+        incomingDistrictStart.set(key, slot);
+      }
+    }
+  }
+
+  let cappedDeparted = 0;
+  for (const [personId, list] of memberships.entries()) {
+    const dumpDist = dumpDistrictByPerson.get(personId);
+    for (let i = 0; i < list.length; i += 1) {
+      const m = list[i];
+      if (m === undefined) continue;
+      const orgId = m.orgId;
+      // 1. Explicit departure end date supplied in the handover roster.
+      const explicitEnd = explicitEndByOrgPerson.get(`${orgId}\u0000${personId}`);
+      if (explicitEnd !== undefined && (m.end === null || m.end === '' || m.end > explicitEnd)) {
+        list[i] = { ...m, end: explicitEnd };
+        cappedDeparted += 1;
+        continue;
+      }
+      if (m.end !== null && m.end !== '') continue;
+
+      // 2. Complete chamber handover: dump-only member absent from active incoming chamber cohort.
+      const turnoverStart = turnoverByOrg.get(orgId);
+      if (
+        input.completeChambers?.has(orgId) === true &&
+        turnoverStart !== undefined &&
+        activeByOrg.get(orgId)?.has(personId) !== true
+      ) {
+        const cap = isoDayBefore(turnoverStart);
+        if (m.start === null || m.start === '' || m.start <= cap) {
+          list[i] = { ...m, end: cap };
+          cappedDeparted += 1;
+          continue;
+        }
+      }
+
+      // 3. District-level replacement: a new legislator takes this chamber+district on `slot.start`.
+      if (dumpDist !== undefined) {
+        const slot = incomingDistrictStart.get(`${orgId}\u0000${dumpDist}`);
+        if (slot !== undefined && !slot.personIds.has(personId)) {
+          const cap = isoDayBefore(slot.start);
+          if (m.start === null || m.start === '' || m.start <= cap) {
+            list[i] = { ...m, end: cap };
+            cappedDeparted += 1;
+          }
+        }
+      }
+    }
+  }
+
+  // Merge incoming members into the roster (skipping departure-only end markers from active roster).
+  const roster = [...dumpRoster];
+  let handedOver = 0;
+  for (const member of input.incomingRoster) {
+    if (member.end !== undefined && member.end !== null && member.end !== '') continue;
+    roster.push(member);
+    handedOver += 1;
+  }
+
+  return { memberships, roster, handedOver, cappedDeparted };
+}

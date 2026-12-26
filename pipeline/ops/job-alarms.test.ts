@@ -1,0 +1,256 @@
+import { describe, expect, it } from 'vitest';
+import {
+  evaluateKnownFailureAlarms,
+  evaluateWorkflowJobAlarms,
+  fetchGitHubWorkflowJobs,
+  loadKnownFailures,
+} from './job-alarms.ts';
+import type { KnownFailureEntry, WorkflowJobObservation } from './job-alarms.ts';
+
+const NOW = new Date('2026-12-26T10:43:00.000Z');
+
+describe('workflow job-level alarms', () => {
+  it('alerts when the daily ai-submit job is cancelled/stale even while hourly ai-submit-urgent stays green', () => {
+    const jobs: WorkflowJobObservation[] = [
+      // Hourly urgent timer succeeds repeatedly.
+      {
+        workflow: 'pipeline-ai-submit.yml',
+        runId: 101,
+        event: 'schedule',
+        jobName: 'ai-submit-urgent',
+        status: 'completed',
+        conclusion: 'success',
+        startedAt: '2026-12-26T09:00:00.000Z',
+        completedAt: '2026-12-26T09:04:00.000Z',
+      },
+      // Daily submit was skipped during the hourly run, and cancelled during the daily run.
+      {
+        workflow: 'pipeline-ai-submit.yml',
+        runId: 101,
+        event: 'schedule',
+        jobName: 'ai-submit',
+        status: 'completed',
+        conclusion: 'skipped',
+        startedAt: '2026-12-26T09:00:00.000Z',
+        completedAt: '2026-12-26T09:00:01.000Z',
+      },
+      {
+        workflow: 'pipeline-ai-submit.yml',
+        runId: 100,
+        event: 'schedule',
+        jobName: 'ai-submit',
+        status: 'completed',
+        conclusion: 'cancelled',
+        startedAt: '2026-12-26T03:00:00.000Z',
+        completedAt: '2026-12-26T04:00:00.000Z',
+      },
+      // Last good daily submit was >26 hours ago.
+      {
+        workflow: 'pipeline-ai-submit.yml',
+        runId: 90,
+        event: 'schedule',
+        jobName: 'ai-submit',
+        status: 'completed',
+        conclusion: 'success',
+        startedAt: '2026-12-24T03:00:00.000Z',
+        completedAt: '2026-12-24T03:20:00.000Z',
+      },
+    ];
+
+    const result = evaluateWorkflowJobAlarms({
+      jobs,
+      specs: [{ workflow: 'pipeline-ai-submit.yml', job: 'ai-submit', maxAgeHours: 26 }],
+      now: NOW,
+    });
+    expect(result.alarms).toHaveLength(1);
+    expect(result.alarms[0]).toMatchObject({
+      workflow: 'pipeline-ai-submit.yml',
+      jobName: 'ai-submit',
+      ok: false,
+      reason: 'cancelled',
+      lastConclusion: 'cancelled',
+    });
+  });
+
+  it('alerts on a timed-out matrix state job (e.g. TX) while sibling states succeed', () => {
+    const jobs: WorkflowJobObservation[] = [
+      {
+        workflow: 'pipeline-local.yml',
+        runId: 200,
+        event: 'schedule',
+        jobName: 'local (OH)',
+        status: 'completed',
+        conclusion: 'success',
+        startedAt: '2026-12-26T03:17:00.000Z',
+        completedAt: '2026-12-26T03:45:00.000Z',
+      },
+      {
+        workflow: 'pipeline-local.yml',
+        runId: 200,
+        event: 'schedule',
+        jobName: 'local (TX)',
+        status: 'completed',
+        conclusion: 'timed_out',
+        startedAt: '2026-12-26T03:17:00.000Z',
+        completedAt: '2026-12-26T07:17:00.000Z',
+      },
+      {
+        workflow: 'pipeline-local.yml',
+        runId: 199,
+        event: 'schedule',
+        jobName: 'local (TX)',
+        status: 'completed',
+        conclusion: 'success',
+        startedAt: '2026-12-24T03:17:00.000Z',
+        completedAt: '2026-12-24T04:16:00.000Z',
+      },
+    ];
+
+    const result = evaluateWorkflowJobAlarms({
+      jobs,
+      specs: [
+        { workflow: 'pipeline-local.yml', job: 'local', perMatrixItem: true, maxAgeHours: 26 },
+      ],
+      now: NOW,
+    });
+    expect(result.health).toHaveLength(2);
+    expect(result.health.find((h) => h.jobName === 'local (OH)')?.ok).toBe(true);
+    expect(result.alarms).toHaveLength(1);
+    expect(result.alarms[0]).toMatchObject({
+      workflow: 'pipeline-local.yml',
+      jobName: 'local (TX)',
+      ok: false,
+      reason: 'timed_out',
+    });
+  });
+
+  it('reads runs and individual jobs via GitHub Actions REST API', async () => {
+    const requested: string[] = [];
+    const observations = await fetchGitHubWorkflowJobs({
+      repository: 'example/repo',
+      token: 'test-token',
+      workflows: ['pipeline-ai-submit.yml'],
+      now: NOW,
+      fetchImpl: (url) => {
+        requested.push(url);
+        if (url.includes('/runs?')) {
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () =>
+              Promise.resolve({
+                workflow_runs: [
+                  { id: 501, event: 'schedule', created_at: '2026-12-26T03:00:00.000Z' },
+                ],
+              }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              jobs: [
+                {
+                  name: 'ai-submit',
+                  status: 'completed',
+                  conclusion: 'success',
+                  started_at: '2026-12-26T03:00:05.000Z',
+                  completed_at: '2026-12-26T03:12:00.000Z',
+                },
+              ],
+            }),
+        });
+      },
+    });
+    expect(requested).toHaveLength(2);
+    expect(observations).toHaveLength(1);
+    expect(observations[0]?.jobName).toBe('ai-submit');
+  });
+});
+
+describe('known-failures alarm filtering', () => {
+  const known: KnownFailureEntry[] = [
+    {
+      job: 'filings',
+      source: 'ks-sos',
+      reason: 'http_403',
+      cause: 'upstream_refusal',
+      first_day: '2026-12-20',
+      last_good_read: '2026-12-19',
+      retry_after: '2026-12-30',
+      people_affected: 0,
+    },
+    {
+      job: 'filings',
+      source: 'nm-sos',
+      reason: 'http_500',
+      cause: 'moved_address',
+      first_day: '2026-12-22',
+      last_good_read: '2026-12-21',
+      retry_after: '2026-12-25',
+      people_affected: 524,
+    },
+    {
+      job: 'money',
+      source: 'la-ethics',
+      reason: 'timeout',
+      cause: 'transient_timeout',
+      first_day: '2026-12-20',
+      last_good_read: '2026-12-24',
+      retry_after: '2026-12-30',
+      people_affected: 120,
+    },
+  ];
+
+  it('loads data/known-failures.yaml cleanly', async () => {
+    const entries = await loadKnownFailures();
+    expect(Array.isArray(entries)).toBe(true);
+  });
+
+  it('alarms only on new failures or past-due retry dates, keeps healed and flapping sources green, and groups 5+ identical reasons', () => {
+    const result = evaluateKnownFailureAlarms({
+      today: '2026-12-26',
+      known,
+      recentFailureDays: new Map([['money\u0000wy-sos\u0000timeout', '2026-12-22']]),
+      consecutiveGoodReads: new Map([['money\u0000la-ethics', 3]]),
+      events: [
+        // Known and before retry_after -> quiet notice
+        { job: 'filings', source: 'ks-sos', outcome: 'failed', reason: 'http_403' },
+        // Known and retry_after passed -> alarm (red)
+        { job: 'filings', source: 'nm-sos', outcome: 'failed', reason: 'http_500' },
+        // Healed listed source -> notice (stays green), eligible for removal at 3 good reads
+        { job: 'money', source: 'la-ethics', outcome: 'ok', reason: null },
+        // Flapping within 7 days -> notice (stays green)
+        { job: 'money', source: 'wy-sos', outcome: 'failed', reason: 'timeout' },
+        // 5 new sources with same reason -> 1 grouped alarm line
+        { job: 'money', source: 'ar-sos', outcome: 'failed', reason: 'http_403' },
+        { job: 'money', source: 'ga-ethics', outcome: 'failed', reason: 'http_403' },
+        { job: 'money', source: 'ks-ethics', outcome: 'failed', reason: 'http_403' },
+        { job: 'money', source: 'nd-sos', outcome: 'failed', reason: 'http_403' },
+        { job: 'money', source: 'wv-sos', outcome: 'failed', reason: 'http_403' },
+      ],
+    });
+
+    expect(result.exitRed).toBe(true);
+    expect(result.alarms).toEqual([
+      { kind: 'retry_due', job: 'filings', source: 'nm-sos', reason: 'http_500', count: 1 },
+      {
+        kind: 'grouped_failure',
+        job: 'money',
+        source: null,
+        reason: 'http_403',
+        count: 5,
+        sources: ['ar-sos', 'ga-ethics', 'ks-ethics', 'nd-sos', 'wv-sos'],
+      },
+    ]);
+    expect(result.notices).toEqual(
+      expect.arrayContaining([
+        { kind: 'known_failure', job: 'filings', source: 'ks-sos', reason: 'http_403' },
+        { kind: 'healed', job: 'money', source: 'la-ethics', reason: 'timeout', goodReads: 3 },
+        { kind: 'flapping', job: 'money', source: 'wy-sos', reason: 'timeout' },
+      ]),
+    );
+    expect(result.readyToRemove.map((entry) => entry.source)).toEqual(['la-ethics']);
+  });
+});

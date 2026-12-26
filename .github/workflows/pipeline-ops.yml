@@ -61,6 +61,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Preserve waiting state repairs when scheduled work arrives. Keep one writer.
 concurrency:
@@ -92,6 +93,9 @@ jobs:
       - run: pnpm run pipeline owner-saves load --from bucket
       # The snapshot still reports when the load fails; the job fails either way.
       - if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: pnpm run pipeline ops-snapshot
 
   # Two coverage reports compared per state and office level (D-1005). Dispatch only; the report

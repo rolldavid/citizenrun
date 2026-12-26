@@ -662,6 +662,14 @@ function dropOfficeValues(
     seats_up_next: row.seats_up_next,
   });
   if (seatsUp !== null) drop(seatsUp.check, ['seats_up_next', 'vacant_seats_up_next']);
+  if (
+    row.vacant_seats_up_next !== null &&
+    (row.seats_up_next === null ||
+      row.vacant_seats_up_next > row.seats_up_next ||
+      row.vacant_seats_up_next > row.seats)
+  ) {
+    drop('vacant_exceeds_seats_up', ['vacant_seats_up_next']);
+  }
   if (row.term_years !== null) {
     const failure = checkTerm(row.term_years);
     if (failure !== null) drop(failure.check, ['term_years']);
@@ -858,6 +866,12 @@ export type PreviousPrecincts = {
   readonly states: ReadonlySet<string>;
 };
 
+/** A state whose precinct map check failed and must fall back instead of halting the edition. */
+export type HeldPrecinctMap = {
+  readonly state: string;
+  readonly rule: string;
+};
+
 /** What the ramp did, for the `precinct_ramp` check. */
 export type PrecinctRamp = {
   /** P, the previous full bundle's precinct offices. */
@@ -1019,13 +1033,58 @@ export function applyPrecinctRamp(
   rollout: readonly string[],
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
-): { assembled: Assembled; ramp: PrecinctRamp; droppedOffices: ReadonlySet<string> } {
-  checkCityMap(assembled, previous.nycMap === true);
-  checkWashingtonMap(assembled, previous.washingtonMap === true);
-  const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
-  const oregonReady = checkedOregonCounties(
-    assembled,
-    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+  opts: { readonly holdFailedMaps?: boolean } = {},
+): {
+  assembled: Assembled;
+  ramp: PrecinctRamp;
+  droppedOffices: ReadonlySet<string>;
+  heldMaps: readonly HeldPrecinctMap[];
+} {
+  const heldMaps: HeldPrecinctMap[] = [];
+  const failedMapStates = new Set<string>();
+  const runMapCheck = <T>(state: string, check: () => T, fallback: T): T => {
+    if (opts.holdFailedMaps !== true) {
+      return check();
+    }
+    try {
+      return check();
+    } catch (error) {
+      failedMapStates.add(state);
+      heldMaps.push({
+        state,
+        rule:
+          error instanceof Error && error.message !== '' ? error.message : 'precinct_map_invalid',
+      });
+      return fallback;
+    }
+  };
+  runMapCheck(
+    'NY',
+    () => {
+      checkCityMap(assembled, previous.nycMap === true);
+    },
+    undefined,
+  );
+  runMapCheck(
+    'WA',
+    () => {
+      checkWashingtonMap(assembled, previous.washingtonMap === true);
+    },
+    undefined,
+  );
+  const texasReady = runMapCheck(
+    'TX',
+    () => checkTexasMap(assembled, previous.states.has('TX')),
+    false,
+  );
+  const oregonReady = runMapCheck(
+    'OR',
+    () =>
+      checkedOregonCounties(
+        assembled,
+        previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+      ),
+    new Set<string>(),
   );
   const retainMap = (key: string) => {
     const local = oregonPrecinct(key);
@@ -1041,7 +1100,7 @@ export function applyPrecinctRamp(
   const admitted = new Set<string>();
   let total = 0;
   for (const state of previous.states) {
-    if (!precinctCount.has(state)) continue;
+    if (!precinctCount.has(state) || failedMapStates.has(state)) continue;
     admitted.add(state);
     total += precinctCount.get(state) ?? 0;
   }
@@ -1050,6 +1109,7 @@ export function applyPrecinctRamp(
   for (const state of rollout) {
     if (
       admitted.has(state) ||
+      failedMapStates.has(state) ||
       !precinctCount.has(state) ||
       (state === 'TX' && !texasReady) ||
       (state === 'OR' && oregonReady.size === 0)
@@ -1109,6 +1169,7 @@ export function applyPrecinctRamp(
       held,
     },
     droppedOffices,
+    heldMaps,
   };
 }
 

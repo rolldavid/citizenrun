@@ -205,6 +205,7 @@ const BATCH_ID = /^[A-Za-z0-9_-]{1,100}$/;
 const AI_RUN_ID = /^[A-Za-z0-9-]{1,60}$/;
 const HHMMSS = /^([01]\d|2[0-3])[0-5]\d[0-5]\d$/;
 const PART = /^[0-9]{1,10}$/;
+const YEAR_END_PART = /^[0-9a-f]{1,16}$/;
 const VERSION = /^(sample-)?\d{8}T\d{6}Z-[a-z]+$/;
 const REL_PATH_SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
 const COMMITTEE_ID = /^C\d{8}$/;
@@ -358,6 +359,19 @@ export const bucketKeys = Object.freeze({
     `raw/filings/${state(st)}/${date(d)}/${slug(source)}/${filingName(hhmmss, part)}.${ext(extension)}`,
   rawFilingsSidecar: (st: string, d: string, source: string, hhmmss: string, part?: string) =>
     `raw/filings/${state(st)}/${date(d)}/${slug(source)}/${filingName(hhmmss, part)}.json`,
+  rawYearEndPrefix: (st: string) => `raw/year-end/${state(st)}/`,
+  rawYearEnd: (
+    st: string,
+    d: string,
+    entry: string,
+    hhmmss: string,
+    extension: string,
+    part: string,
+  ) =>
+    `raw/year-end/${state(st)}/${date(d)}/${slug(entry)}/${check(hhmmss, HHMMSS, 'hhmmss')}Z-${check(part, YEAR_END_PART, 'part')}.${ext(extension)}`,
+  rawYearEndSidecar: (st: string, d: string, entry: string, hhmmss: string, part: string) =>
+    `raw/year-end/${state(st)}/${date(d)}/${slug(entry)}/${check(hhmmss, HHMMSS, 'hhmmss')}Z-${check(part, YEAR_END_PART, 'part')}.meta.json`,
+  yearEndIndex: (entry: string) => `pipeline-state/year-end/${slug(entry)}.json`,
   asset: (kind: 'photos' | 'forms', sha256: string, extension: string) =>
     `assets/${kind}/${sha(sha256)}.${ext(extension)}`,
   bundleFile: (version: string, path: string) =>

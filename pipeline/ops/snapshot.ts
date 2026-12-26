@@ -34,6 +34,12 @@ import type { RunContext } from '../lib/runner.ts';
 import { UNREACHABLE_FAILURES, buildBlockers } from './blockers.ts';
 import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
+import {
+  DEFAULT_MONITORED_JOBS,
+  evaluateWorkflowJobAlarms,
+  fetchGitHubWorkflowJobs,
+} from './job-alarms.ts';
+import type { GitHubActionsFetch } from './job-alarms.ts';
 import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
 
 /** The crawl reports and index files read: the last 8 days (PIPE-ops-snapshot). */
@@ -57,6 +63,8 @@ export type OpsSnapshotOptions = {
   readonly repoRoot: string;
   /** The `data/` folder; the repository's by default. */
   readonly dataDir?: string;
+  /** Optional GitHub Actions REST fetch override for job-level alarm checks in tests. */
+  readonly actionsFetch?: GitHubActionsFetch;
 };
 
 export type OpsSnapshotResult = {
@@ -340,6 +348,35 @@ export async function runOpsSnapshot(
       ageHours: submitAlarm.ageHours,
       thresholdHours: submitAlarm.thresholdHours,
     });
+  }
+  const ghToken = ctx.env.GITHUB_TOKEN?.trim() ?? '';
+  const ghRepo = ctx.env.GITHUB_REPOSITORY?.trim() ?? '';
+  if ((ghToken !== '' && ghRepo !== '') || opts.actionsFetch !== undefined) {
+    try {
+      const workflows = [...new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow))];
+      const observed = await fetchGitHubWorkflowJobs({
+        repository: ghRepo !== '' ? ghRepo : 'local/repo',
+        token: ghToken !== '' ? ghToken : 'test-token',
+        workflows,
+        now: ctx.now,
+        ...(opts.actionsFetch === undefined ? {} : { fetchImpl: opts.actionsFetch }),
+      });
+      const evaluated = evaluateWorkflowJobAlarms({ jobs: observed, now: ctx.now });
+      for (const alarm of evaluated.alarms) {
+        ctx.log.warn('ops_snapshot.job_alarm', {
+          workflow: alarm.workflow,
+          job: alarm.jobName,
+          reason: alarm.reason,
+          lastSuccessAt: alarm.lastSuccessAt,
+          lastAttemptAt: alarm.lastAttemptAt,
+          lastConclusion: alarm.lastConclusion,
+          ageHours: alarm.ageHours,
+          thresholdHours: alarm.thresholdHours,
+        });
+      }
+    } catch {
+      ctx.log.warn('ops_snapshot.job_alarm_unavailable', {});
+    }
   }
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
   await ctx.bucket.putJson(keys.dated, snapshot, OpsSnapshotSchema);

@@ -59,6 +59,7 @@ import {
   runSnapshots,
   snapshotsExitCode,
 } from './crawlers/archiver.ts';
+import { loadYearEndSaves, runYearEndSaves } from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
 import type { FilingRegistry } from './filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
@@ -1966,6 +1967,7 @@ const FILINGS_USAGE =
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
 const HOURLY = 'hourly';
+const FORCE_SWITCH = 'force';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
 const IF_CHANGED = 'if-changed';
 const FROM_ARCHIVE = 'from-archive';
@@ -6615,6 +6617,52 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     {
+      name: 'year-end-snapshots',
+      usage: 'year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        const entryRaw = args.flags.get('entry');
+        const forceFlag = args.flags.get('force');
+        const allowed = new Set(['entry', 'force']);
+        if (
+          [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+          (forceFlag !== undefined && forceFlag !== SWITCH_ON)
+        ) {
+          console.error(
+            'usage: pnpm run pipeline year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+          );
+          return 2;
+        }
+        const onlyEntries =
+          entryRaw !== undefined && entryRaw !== ''
+            ? entryRaw
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s !== '')
+            : null;
+        const entries = await loadYearEndSaves();
+        const outcomes = await runYearEndSaves(ctx, entries, {
+          states: args.states ?? 'all',
+          onlyEntries,
+          force: forceFlag === SWITCH_ON,
+        });
+        const saved = outcomes.filter((o) => o.result === 'saved').length;
+        const unchanged = outcomes.filter((o) => o.result === 'unchanged').length;
+        const refused = outcomes.filter(
+          (o) => o.result === 'refused' || o.result === 'challenge' || o.result === 'disallowed',
+        ).length;
+        const errors = outcomes.filter((o) => o.result === 'error').length;
+        ctx.log.info('year_end_snapshots.done', {
+          parts: outcomes.length,
+          saved,
+          unchanged,
+          refused,
+          errors,
+        });
+        return 0;
+      },
+    },
+    {
       name: 'reachability',
       usage: 'reachability --states <ST,ST|all> [--out <path>]',
       needsFetcher: () => true,
@@ -7763,7 +7811,8 @@ export async function main(
     noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, SUMMARY_SWITCH);
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
-  const replayState = packAll === null ? null : takeReplayState(packAll.argv);
+  const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE_SWITCH);
+  const replayState = forceSwitch === null ? null : takeReplayState(forceSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7800,6 +7849,7 @@ export async function main(
     summarySwitch === null ||
     artifactAll === null ||
     packAll === null ||
+    forceSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7868,6 +7918,7 @@ export async function main(
       [summarySwitch.on, SUMMARY_SWITCH],
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
+      [forceSwitch.on, FORCE_SWITCH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

@@ -148,6 +148,15 @@ const DATA_CREDENTIALS = {
   ACCESS_KEY_ID: DATA_KEY_ID,
   SECRET_ACCESS_KEY: DATA_SECRET,
 };
+const HOME_DATA_KEY_ID = 'fixture-home-data-key-id';
+const HOME_DATA_SECRET = 'fixture-home-data-secret';
+const HOME_DATA_CREDENTIALS = {
+  BUCKET: 'fixture-home-data-bucket',
+  ENDPOINT: 'https://home-storage.example.test',
+  REGION: 'auto',
+  ACCESS_KEY_ID: HOME_DATA_KEY_ID,
+  SECRET_ACCESS_KEY: HOME_DATA_SECRET,
+};
 // Production's own fixture values, each unique so the output can be scanned for it.
 const PRODUCTION_RESEND_KEY = 're_fixture_production_resend';
 const PRODUCTION_EXPO_TOKEN = 'fixture-production-expo-token';
@@ -510,6 +519,14 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
         args: ['bucket', 'credentials', '-b', 'data', '-e', env, '--json'],
         stdout: JSON.stringify(DATA_CREDENTIALS),
       },
+      ...(env === 'production'
+        ? [
+            {
+              args: ['bucket', 'credentials', '-b', 'data', '-e', 'staging', '--json'],
+              stdout: JSON.stringify(HOME_DATA_CREDENTIALS),
+            },
+          ]
+        : []),
       { args: ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '110'] },
       { args: ['usage', 'limit', 'set', '--target', 'agent', '--hard', '0'] },
       { args: ['usage', 'limit', 'status', '--json'], stdout: usageStatus() },
@@ -524,11 +541,11 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       { args: ['secret', 'set', tokenSecret, '--env', env], captureStdin: true },
       { args: ['variable', 'set', readyVariable, '--body', 'true'] },
       {
-        args: ['variable', 'set', /^DATA_(BUCKET|ENDPOINT|REGION)$/, '--env', env],
+        args: ['variable', 'set', /^(HOME_)?DATA_(BUCKET|ENDPOINT|REGION)$/, '--env', env],
         captureStdin: true,
       },
       {
-        args: ['secret', 'set', /^DATA_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)$/, '--env', env],
+        args: ['secret', 'set', /^(HOME_)?DATA_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)$/, '--env', env],
         captureStdin: true,
       },
       { args: ['secret', 'set', 'FEC_API_KEY', '--env', env], captureStdin: true },
@@ -3091,13 +3108,16 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
     expect(result.output).not.toContain('AI_LABELS_BUDGET_USD');
   });
 
-  it('production copies only its own data values', async () => {
+  it('production copies its own data values and staging home data values', async () => {
     const result = await runCase(['--env', 'production', '--only', 'tokens'], {
       inputs: { FEC_API_KEY: DATAGOV_KEY },
     });
     expect(result.code).toBe(0);
     expect(result.calls.map(joined)).toContain(
       'railway bucket credentials -b data -e production --json',
+    );
+    expect(result.calls.map(joined)).toContain(
+      'railway bucket credentials -b data -e staging --json',
     );
     expect(
       result.calls.filter((call) => call.tool === 'gh' && call.args[1] === 'set').map(joined),
@@ -3107,13 +3127,28 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
       'gh variable set DATA_REGION --env production',
       'gh secret set DATA_ACCESS_KEY_ID --env production',
       'gh secret set DATA_SECRET_ACCESS_KEY --env production',
+      'gh variable set HOME_DATA_BUCKET --env production',
+      'gh variable set HOME_DATA_ENDPOINT --env production',
+      'gh variable set HOME_DATA_REGION --env production',
+      'gh secret set HOME_DATA_ACCESS_KEY_ID --env production',
+      'gh secret set HOME_DATA_SECRET_ACCESS_KEY --env production',
     ]);
     expect(ghCalls(result.calls, 'secret', 'DATA_SECRET_ACCESS_KEY')[0]?.stdin).toBe(DATA_SECRET);
+    expect(ghCalls(result.calls, 'variable', 'HOME_DATA_BUCKET')[0]?.stdin).toBe(
+      HOME_DATA_CREDENTIALS.BUCKET,
+    );
+    expect(ghCalls(result.calls, 'secret', 'HOME_DATA_SECRET_ACCESS_KEY')[0]?.stdin).toBe(
+      HOME_DATA_SECRET,
+    );
     expect(result.lines).toContain(
       'tokens ok DATA_BUCKET, DATA_ENDPOINT, DATA_REGION, DATA_ACCESS_KEY_ID, DATA_SECRET_ACCESS_KEY set in the GitHub Environment production',
     );
+    expect(result.lines).toContain(
+      'tokens ok HOME_DATA_BUCKET, HOME_DATA_ENDPOINT, HOME_DATA_REGION, HOME_DATA_ACCESS_KEY_ID, HOME_DATA_SECRET_ACCESS_KEY set in the GitHub Environment production',
+    );
     expect(result.output).not.toContain('skip data bucket copies');
     expect(result.output).not.toContain(DATA_SECRET);
+    expect(result.output).not.toContain(HOME_DATA_SECRET);
     expect(ghCalls(result.calls, 'secret', 'FEC_API_KEY')).toEqual([]);
   });
 });
@@ -4005,6 +4040,11 @@ describe('a production dry run', { timeout: 60_000 }, () => {
       'dry-run gh variable set DATA_REGION --env production (stdin <redacted>)',
       'dry-run gh secret set DATA_ACCESS_KEY_ID --env production (stdin <redacted>)',
       'dry-run gh secret set DATA_SECRET_ACCESS_KEY --env production (stdin <redacted>)',
+      'dry-run gh variable set HOME_DATA_BUCKET --env production (stdin <redacted>)',
+      'dry-run gh variable set HOME_DATA_ENDPOINT --env production (stdin <redacted>)',
+      'dry-run gh variable set HOME_DATA_REGION --env production (stdin <redacted>)',
+      'dry-run gh secret set HOME_DATA_ACCESS_KEY_ID --env production (stdin <redacted>)',
+      'dry-run gh secret set HOME_DATA_SECRET_ACCESS_KEY --env production (stdin <redacted>)',
       'dry-run gh variable set RAILWAY_PRODUCTION_READY --body true',
     ]);
     for (const forbidden of [

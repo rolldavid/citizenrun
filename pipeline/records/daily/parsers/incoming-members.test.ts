@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applySessionHandover,
   buildIncomingRoster,
   createNameIndexWithIncoming,
   parseNhIncomingLegislators,
   parseVaIncomingMembers,
 } from './incoming-members.ts';
 import type { RosterMember } from './common.ts';
+import { ownSiteBase } from '../../openstates.ts';
+import type { OwnSiteContextFile } from '../../openstates.ts';
 
 describe('incoming legislative members for NameIndex', () => {
   it('parses NH legislators.txt while stripping home addresses, phones, and emails', () => {
@@ -193,5 +196,106 @@ describe('incoming legislative members for NameIndex', () => {
       chamberOrgIds: { upper: 'org-nh-senate' },
     });
     expect(onEmpty.roster).toEqual(existing);
+  });
+
+  it('hands newly seated WA and NC members to ownSiteBase and caps departed open-ended memberships so 2027 roll calls link to incoming legislators', () => {
+    const context: OwnSiteContextFile = {
+      state: 'NC',
+      dump_month: '2026-12',
+      last_modified: '2026-12-09',
+      built_at: '2026-12-09T00:00:00.000Z',
+      chambers: { 'nc-house': 'org-nc-house', 'nc-senate': 'org-nc-senate' },
+      sessions: [
+        {
+          id: 'ocd-session-2025',
+          identifier: '2025',
+          start: '2025-01-11',
+          end: '2026-07-01',
+        },
+      ],
+      names: [
+        // Departing legislator shares surname "Carter" with incoming 2027 legislator.
+        { orgId: 'org-nc-house', name: 'Carter', personId: 'ocd-person/departing-carter' },
+      ],
+      tables: {
+        opencivicdata_person: [
+          {
+            id: 'ocd-person/departing-carter',
+            name: 'Robert Carter',
+            given_name: 'Robert',
+            family_name: 'Carter',
+          },
+        ],
+        opencivicdata_membership: [
+          {
+            person_id: 'ocd-person/departing-carter',
+            organization_id: 'org-nc-house',
+            start_date: '2025-01-11',
+            end_date: null,
+          },
+        ],
+        opencivicdata_bill: [],
+      },
+    };
+
+    const incoming: RosterMember[] = [
+      {
+        personId: 'ocd-person/incoming-carter',
+        orgId: 'org-nc-house',
+        name: 'Maya Carter',
+        givenName: 'Maya',
+        familyName: 'Carter',
+        district: '42',
+        party: 'Democratic',
+        start: '2027-01-13',
+        end: null,
+      },
+    ];
+
+    const base = ownSiteBase(context, '2027-01-13', {
+      roster: incoming,
+      completeChambers: new Set(['org-nc-house']),
+      turnoverStartByOrg: new Map([['org-nc-house', '2027-01-13']]),
+      dailySessions: [
+        { id: '2027', name: '2027-2028 Session', start: '2027-01-13', end: '2028-07-01' },
+      ],
+    });
+
+    // Old session date (2026-06-10) still links to the departing legislator.
+    expect(base.names.resolve('org-nc-house', 'Carter', '2026-06-10')).toEqual({
+      personId: 'ocd-person/departing-carter',
+    });
+    // New session date (2027-01-13) links strictly to the incoming legislator, not the leaver.
+    expect(base.names.resolve('org-nc-house', 'Carter', '2027-01-13')).toEqual({
+      personId: 'ocd-person/incoming-carter',
+    });
+    // Configured 2027 session is available even before the monthly dump carries it.
+    expect(base.sessions.some((s) => s.identifier === '2027')).toBe(true);
+
+    // Direct helper check for WA Jan 11 district turnover.
+    const waHandover = applySessionHandover({
+      memberships: new Map([
+        ['ocd-person/wa-leaver', [{ orgId: 'org-wa-house', start: '2025-01-13', end: null }]],
+      ]),
+      dumpRoster: [
+        {
+          personId: 'ocd-person/wa-leaver',
+          name: 'Alex Morgan',
+          district: '15',
+        },
+      ],
+      incomingRoster: [
+        {
+          personId: 'ocd-person/wa-incoming',
+          orgId: 'org-wa-house',
+          name: 'Taylor Morgan',
+          district: '15',
+          start: '2027-01-11',
+          end: null,
+        },
+      ],
+    });
+    expect(waHandover.cappedDeparted).toBe(1);
+    expect(waHandover.memberships.get('ocd-person/wa-leaver')?.[0]?.end).toBe('2027-01-10');
   });
 });

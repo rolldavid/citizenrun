@@ -62617,22 +62617,21 @@
 
 - id: ok-filings
   kind: adapter
-  adapter: none
-  reason: blocked
   name: 'Oklahoma State Election Board — Candidate Filing Extract'
   publisher: 'Oklahoma State Election Board'
   url: https://filings.okelections.gov/ViewCandidates
   terms_url: https://oklahoma.gov/elections.html
   terms_read_on: 2026-12-24
-  basis: 'Public Oklahoma candidate filing extract ZIP archive. Host refused plain HTTP client with 403, so adapter remains opt-in and non-scheduled.'
+  basis: 'Public Oklahoma candidate filing extract ZIP archive fetched over a two-step in-memory session from ViewCandidates to GetExtractWithOffice; strips personal contact fields and voter-registration party codes at parse time.'
   licence_spdx: null
   attribution: 'Oklahoma State Election Board'
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: OK
-  notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests.'
-  cadence: daily
-  schedule: { none: 'Opt-in non-scheduled adapter; host refused plain HTTP client with 403.' }
+  list_format: csv_export
+  notes: 'Two-step session cookie download inside a 45-day rolling window; covers county, municipal, school, and local district candidate filings.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: id-soil-water
   kind: crawl_host

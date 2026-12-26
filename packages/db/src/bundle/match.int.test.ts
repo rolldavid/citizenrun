@@ -544,22 +544,31 @@ describe('matchFilings', () => {
   });
 
   describe('the new-candidacy hold', () => {
-    it('one open window lets one new candidacy through and holds two', async () => {
-      const under = await run([named('Jane One')], { approved: false });
+    it('enforces the 25-candidate floor and holds above it until approved', async () => {
+      const under = await run(
+        Array.from({ length: 25 }, (_, i) => named(`Jane Under${String(i + 1)}`)),
+        { approved: false },
+      );
       expect(under.result).toMatchObject({ status: 'matched', holds: [] });
-      const over = await run([named('Jane Two'), named('Jane Three')], { approved: false });
+      const over = await run(
+        Array.from({ length: 26 }, (_, i) => named(`Jane Over${String(i + 1)}`)),
+        { approved: false },
+      );
       expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:ZZ'] });
-      expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+      expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(25);
       const [held] = await db.execute<{ status: string; holds: unknown; matched_at: unknown }>(
         sql`select status, stats -> 'holds' as holds, stats -> 'matched_at' as matched_at
             from data_bundles where id = ${over.bundleId}::uuid`,
         'objects',
       );
       expect(held).toEqual({ status: 'held', holds: ['new_candidacies:ZZ'], matched_at: null });
-      expect(await noticeJobs(db)).toHaveLength(1);
-      const approved = await run([named('Jane Two'), named('Jane Three')], { approved: true });
+      expect(await noticeJobs(db)).toHaveLength(25);
+      const approved = await run(
+        Array.from({ length: 26 }, (_, i) => named(`Jane Over${String(i + 1)}`)),
+        { approved: true },
+      );
       expect(approved.result).toMatchObject({ status: 'matched', holds: [] });
-      expect(approved.result.match.created).toBe(2);
+      expect(approved.result.match.created).toBe(26);
     });
 
     it('each state is held by its own counts', async () => {
@@ -574,16 +583,21 @@ describe('matchFilings', () => {
         state: 'ZY',
         raw: { jurisdiction_text: 'Fixture Parish', office_text: 'Fixture Board' },
       };
-      // ZZ has one open window, so its one new candidacy passes; ZY has none, so its one is held.
+      // ZZ has 1 new candidacy (within the 25-candidate floor); ZY has 26 (above the floor).
       const { result } = await run(
-        [named('Fixture Ashdown'), named('Fixture Birchall', elsewhere)],
+        [
+          named('Fixture Ashdown'),
+          ...Array.from({ length: 26 }, (_, i) =>
+            named(`Fixture Birchall${String(i + 1)}`, elsewhere),
+          ),
+        ],
         { approved: false },
       );
       expect(result.holds).toEqual(['new_candidacies:ZY']);
       expect(result.match.created).toBe(1);
     });
 
-    it('the threshold is three times the daily average of the last 7 days', async () => {
+    it('the threshold scales to three times the daily average of the last 7 days above the floor', async () => {
       const closed = await zzElection(db, {
         today: TODAY,
         state: 'WA',
@@ -592,7 +606,7 @@ describe('matchFilings', () => {
         electionDate: ELECTION_DATE,
         window: 'none',
       });
-      for (let i = 0; i < 7; i += 1) {
+      for (let i = 0; i < 70; i += 1) {
         await insertCandidacy(db, {
           electionId: closed.electionId,
           createdAt: new Date(NOW.getTime() - 86_400_000),
@@ -600,11 +614,15 @@ describe('matchFilings', () => {
       }
       const wa = (name: string): BFiling =>
         named(name, { state: 'WA', raw: { jurisdiction_text: 'Fixture Wa County' } });
-      const under = await run([wa('Ann One'), wa('Ann Two'), wa('Ann Three')], { approved: false });
+      const under = await run(
+        Array.from({ length: 30 }, (_, i) => wa(`Ann ${String(i + 1)}`)),
+        { approved: false },
+      );
       expect(under.result.status).toBe('matched');
-      const over = await run([wa('Bo One'), wa('Bo Two'), wa('Bo Three'), wa('Bo Four')], {
-        approved: false,
-      });
+      const over = await run(
+        Array.from({ length: 31 }, (_, i) => wa(`Bo ${String(i + 1)}`)),
+        { approved: false },
+      );
       expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:WA'] });
     });
   });

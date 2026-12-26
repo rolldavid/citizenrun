@@ -89,8 +89,24 @@ const WITHDRAWN_SHARE_MAX = 0.02; // D-328
 const WITHDRAWN_ROWS_MAX = 10; // D-328
 const RECENT_DAYS = 7; // PIPE-loader-hold-revert
 const NEW_CANDIDACY_RATIO = 3; // PIPE-loader-hold-revert
+export const NEW_CANDIDACY_FLOOR = 25;
 const NOTICE_DELAY_SECONDS = 1800; // J-filings.match
 const DAY_MS = 86_400_000;
+
+/**
+ * Maximum new candidacies accepted automatically for a state in one bundle before a hold triggers.
+ * Enforces a minimum floor so quiet states and early filing windows are not frozen by small counts.
+ */
+export function newCandidacyCeiling(
+  baseline: { readonly recent: number; readonly openWindows: number },
+  floor = NEW_CANDIDACY_FLOOR,
+): number {
+  return Math.max(
+    floor,
+    (NEW_CANDIDACY_RATIO * baseline.recent) / RECENT_DAYS,
+    baseline.openWindows,
+  );
+}
 
 type RunContext = {
   readonly bundleId: string;
@@ -820,10 +836,7 @@ async function matchState(
   if (withdrawn > WITHDRAWN_SHARE_MAX * baseline.active && withdrawn > WITHDRAWN_ROWS_MAX) {
     throw new StateRollback('withdrawal');
   }
-  const ceiling = Math.max(
-    (NEW_CANDIDACY_RATIO * baseline.recent) / RECENT_DAYS,
-    baseline.openWindows,
-  );
+  const ceiling = newCandidacyCeiling(baseline);
   if (!ctx.approved && work.createdByMatch > ceiling) {
     throw new StateRollback('hold');
   }

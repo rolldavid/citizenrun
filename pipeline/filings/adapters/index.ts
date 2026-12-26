@@ -102,6 +102,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   njSos,
   nmSos,
   notices('OH'),
+  okFilings,
   okSbe,
   notices('PA'),
   scEc,
@@ -131,7 +132,7 @@ export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
  * Opt-in, non-scheduled filing adapters that require an explicit caller or saved session
  * (for example when the upstream host refuses plain HTTP requests).
  */
-export const OPT_IN_FILING_ADAPTERS: readonly FilingAdapter[] = [okFilings];
+export const OPT_IN_FILING_ADAPTERS: readonly FilingAdapter[] = [];
 
 /** The registered adapter with this id, or null. */
 export function adapterById(id: string): FilingAdapter | null {

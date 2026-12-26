@@ -119,6 +119,7 @@ const PipelineEnvFields = z.object({
     .optional(),
   LOCAL_LLM_MODEL: z.string().min(1).max(100).optional(),
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
+  GITHUB_REPOSITORY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -248,6 +249,8 @@ export type PipelineEnv = Readonly<{
   LOCAL_LLM_ENDPOINT?: string | undefined;
   /** The local model's name (OI-local-model). */
   LOCAL_LLM_MODEL?: string | undefined;
+  /** `<owner>/<repo>` on GitHub Actions; used for read-only workflow job alarm checks. */
+  GITHUB_REPOSITORY?: string | undefined;
   /** `<owner>/<repo>/.github/workflows/<file>@<ref>` on GitHub Actions; only the run record reads it, for the file name. */
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
@@ -326,6 +329,7 @@ export function loadEnv(
     isCi: parsed.CI === 'true',
     LOCAL_LLM_ENDPOINT: parsed.LOCAL_LLM_ENDPOINT,
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
+    GITHUB_REPOSITORY: parsed.GITHUB_REPOSITORY,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
     GITHUB_JOB: parsed.GITHUB_JOB,
     GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,

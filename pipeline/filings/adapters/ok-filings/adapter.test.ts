@@ -11,6 +11,7 @@ import {
   OK_FILINGS_SOURCE_ID,
   combineOkFilingsParts,
   createOkFilings,
+  createOkFilingsCookieSession,
   extractOkCsvFromZip,
   extractOkUnopposedOfficials,
   okFilings,
@@ -379,5 +380,51 @@ describe('ok-filings adapter', () => {
     expect(() => extractOkCsvFromZip(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00]))).toThrow(
       FilingFormatError,
     );
+  });
+
+  it('carries ephemeral session cookies from the 45-day view page to the extract download', async () => {
+    const zip = makeSingleEntryZip('extract.csv', sampleOkCsv());
+    const calls: { url: string; cookie: string | null; referer: string | null }[] = [];
+    const session = createOkFilingsCookieSession({
+      fetchImpl: (input, init) => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+        const headers = new Headers(init?.headers);
+        calls.push({ url, cookie: headers.get('cookie'), referer: headers.get('referer') });
+        if (url.includes('/ViewCandidates/')) {
+          return Promise.resolve(
+            new Response('<html>ok</html>', {
+              status: 200,
+              headers: {
+                'set-cookie': 'ASP.NET_SessionId=session123; path=/; HttpOnly; SameSite=Lax',
+              },
+            }),
+          );
+        }
+        // Without the session cookie, Oklahoma's endpoint responds 500.
+        if (headers.get('cookie') !== 'ASP.NET_SessionId=session123') {
+          return Promise.resolve(new Response('Server Error', { status: 500 }));
+        }
+        return Promise.resolve(new Response(zip, { status: 200 }));
+      },
+    });
+
+    const adapter = createOkFilings({ session });
+    const bucket = memoryBucket();
+    const run = filingsRunContext({ bucket, now: '2026-12-26T12:00:00.000Z' });
+    const snapshot = await adapter.fetch({ run, parse: parseCtx(), previous: null });
+    expect(snapshot).not.toBeNull();
+    expect(calls).toEqual([
+      {
+        url: 'https://filings.okelections.gov/ViewCandidates/2026111120261226/99/all',
+        cookie: null,
+        referer: null,
+      },
+      {
+        url: OK_FILINGS_EXTRACT_URL,
+        cookie: 'ASP.NET_SessionId=session123',
+        referer: 'https://filings.okelections.gov/ViewCandidates/2026111120261226/99/all',
+      },
+    ]);
   });
 });
