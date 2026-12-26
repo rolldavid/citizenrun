@@ -1,5 +1,11 @@
 import type { CardContext } from '@citizenrun/cards';
-import { formatDate, formatNumber, sentOrNull, wereOnBallot } from '@citizenrun/shared';
+import {
+  formatDate,
+  formatNumber,
+  outcomeOnFile,
+  sentOrNull,
+  wereOnBallot,
+} from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 
 import { partyFactsOf } from '@/lib/view-models/depth';
@@ -18,7 +24,7 @@ const FIRST_ROWS = 5;
 
 export type LastBallotProps = {
   title: string;
-  /** The day of the vote, and that its result is not known yet. */
+  /** The day of the vote, and that its result, or only its count, is not known yet. */
   line: string;
   rows: PersonRowProps[];
   /** The way to the rest; null where every row is drawn. */
@@ -85,7 +91,9 @@ export function presentLastBallot(
   const shown = all ? people : people.slice(0, FIRST_ROWS);
   return {
     title,
-    line: t('office:lastBallot.line', { date }),
+    line: outcomeOnFile(ballot)
+      ? t('office:lastBallot.lineNoCount', { date })
+      : t('office:lastBallot.line', { date }),
     rows: shown.map(({ person, partyLabel }) => {
       const { tags, note } = presentPartyFacts(
         partyFactsOf(person, office.partisan, partyLabel),

@@ -727,6 +727,13 @@ describe('the board and filing', () => {
     expect(JSON.stringify([said?.title, said?.line, said?.rows])).not.toMatch(
       /won|elected|winner/iu,
     );
+    // Where a file already says how one of them did, only the count of the votes is not known.
+    for (const status of ['won', 'lost', 'advanced'] as const) {
+      const told = { ...lastBallot, people: [{ ...one, status }, ...rest] };
+      expect(presentLastBallot({ ...office, lastBallot: told }, t, ctx, page, true)?.line).toBe(
+        'The vote was on November 3, 2026. The vote count is not known yet.',
+      );
+    }
     // One of them is only on file as having filed.
     const filed = { ...lastBallot, people: [{ ...one, status: 'filed' as const }, ...rest] };
     expect(presentLastBallot({ ...office, lastBallot: filed }, t, ctx, page, true)?.title).toBe(
@@ -1583,7 +1590,7 @@ describe('the office in depth', () => {
         expect.objectContaining({
           covers: counted,
           confidence: 'low',
-          line: 'In the seat since January 1, 2019: 2 terms of 4 years each.',
+          line: 'In the seat since January 1, 2019: about 2 terms of 4 years each.',
           url: expect.stringContaining('https://'),
         }),
         expect.objectContaining({

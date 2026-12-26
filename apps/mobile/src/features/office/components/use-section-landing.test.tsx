@@ -60,9 +60,9 @@ describe('the section an address names', () => {
     expect(plain.moves).toEqual([]);
   });
 
-  it('is the last ballot where no result is on file', () => {
+  it('is the last ballot while it has no result, before the results of older votes', () => {
     const page = landingOn('results', new Set());
-    page.place('lastBallot');
+    page.place('results', 'lastBallot');
     expect(page.moves).toEqual(['lastBallot, with the focus']);
   });
 });

@@ -19,6 +19,7 @@ import {
   holdersNotKnownText,
   seatsNotKnown,
   termRunOut,
+  outcomeOnFile,
   wereOnBallot,
 } from '@citizenrun/shared';
 import type {
@@ -342,16 +343,19 @@ function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
   if (lastBallot === null) {
     return [];
   }
+  const said = {
+    date: formatDate(lastBallot.electionDate, LOCALE, 'long'),
+    names: lastBallot.people.map(({ person }) => person.name).join(', '),
+  };
   return [
     {
       term: wereOnBallot(lastBallot)
         ? t('office:lastBallot.onBallot')
         : t('office:lastBallot.filed'),
       definition: escapeHtml(
-        t('office:publicPage.lastBallot', {
-          date: formatDate(lastBallot.electionDate, LOCALE, 'long'),
-          names: lastBallot.people.map(({ person }) => person.name).join(', '),
-        }),
+        outcomeOnFile(lastBallot)
+          ? t('office:publicPage.lastBallotNoCount', said)
+          : t('office:publicPage.lastBallot', said),
       ),
     },
   ];

@@ -121,8 +121,8 @@ export const office = {
     termLimited: 'Term limit reached: cannot run for the next term',
     // Counted here from the days in the seat: a count, never a verdict.
     termCounted: 'By our count, has served as many terms in a row as the law allows',
-    termCount_one: 'In the seat since {{since}}: {{count}} term of {{term}}.',
-    termCount_other: 'In the seat since {{since}}: {{count}} terms of {{term}} each.',
+    termCount_one: 'In the seat since {{since}}: about {{count}} term of {{term}}.',
+    termCount_other: 'In the seat since {{since}}: about {{count}} terms of {{term}} each.',
     limitLaw: 'The law',
     limitLawCited: 'The law: {{citation}}',
     notRunning: 'Is not running again',
@@ -181,6 +181,8 @@ export const office = {
     onBallot: 'On the ballot',
     filed: 'Filed to run',
     line: 'The vote was on {{date}}. The results are not known yet.',
+    // Where a file already says how one of them did.
+    lineNoCount: 'The vote was on {{date}}. The vote count is not known yet.',
     more_one: 'And {{number}} more person',
     more_other: 'And {{number}} more people',
   },
@@ -934,6 +936,7 @@ export const office = {
     noneFiled: 'No one has filed yet',
     deadlineAt: '{{date}} at {{time}}',
     lastBallot: '{{date}}: {{names}}. The results are not known yet.',
+    lastBallotNoCount: '{{date}}: {{names}}. The vote count is not known yet.',
     candidateCommitteeRegistered: '{{name}}, registered a campaign committee',
     candidateFiled: '{{name}}, filed',
     candidateQualified: '{{name}}, qualified',

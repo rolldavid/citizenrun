@@ -15,6 +15,7 @@ import { TracksSheet } from '@/features/office/components/tracks-sheet';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { requestNudge } from '@/features/nudges';
 import { postGridHeight } from '@/features/office/components/office-posts';
+import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
   OfficeFieldReport,
@@ -118,6 +119,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const hook = vi.hoisted(() => {
   const state: { vm: unknown } = { vm: null };
   return state;
+});
+
+// The hook itself, which one test listens to.
+vi.mock('@/features/office/components/use-section-landing', async (importOriginal) => {
+  const real = await importOriginal<{ useSectionLanding: typeof useSectionLanding }>();
+  return { ...real, useSectionLanding: vi.fn(real.useSectionLanding) };
 });
 
 vi.mock('@/features/office/view-models/use-office-view-model', () => ({
@@ -999,6 +1006,42 @@ describe('OfficeScreenView', () => {
 
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.last-ballot')).toBeNull();
+  });
+
+  it('the last ballot, the newest fact, stands above the results of older votes', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLastBallot);
+    const results = sectionOf(screen.getByRole('heading', { name: 'Results' }));
+    expect(
+      screen.getByTestId('office.last-ballot').compareDocumentPosition(results) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it.each(['wheel', 'keyDown', 'pointerDown'] as const)(
+    'a page that lands on its results lets go on a %s of the person',
+    (event) => {
+      setViewport(...COMPACT);
+      const taken = vi.fn();
+      vi.mocked(useSectionLanding).mockReturnValue({ onPlaced: vi.fn(), onTaken: taken });
+      draw(fixtures.officeLastBallot);
+      fireEvent[event](screen.getByTestId('office.last-ballot'));
+      expect(taken).toHaveBeenCalled();
+      vi.mocked(useSectionLanding).mockReset();
+    },
+  );
+
+  it('the section an address names takes the focus and draws no ring round itself', () => {
+    setViewport(...COMPACT);
+    for (const [vm, name] of [
+      [fixtures.officeLastBallot, 'On the ballot'],
+      [fixtures.officeWinAllKnown, 'What it takes to win'],
+    ] as const) {
+      draw(vm);
+      const target = screen.getByRole('heading', { name }).closest('[tabindex="-1"]');
+      expect(target, name).not.toBeNull();
+      expect(target === null ? '' : getComputedStyle(target).outlineWidth, name).toBe('0px');
+    }
   });
 
   it('a council of thirty names its source once, and three seats with no name in one line', () => {
@@ -2664,7 +2707,7 @@ describe('the office in depth', () => {
     expect(line.textContent).toContain('Low confidence');
     fireEvent.click(line);
     const sheet = screen.getByTestId('office.sources-sheet');
-    expect(sheet.textContent).toContain('2 terms of 4 years each');
+    expect(sheet.textContent).toContain('about 2 terms of 4 years each');
     expect(sheet.textContent).toContain('Fixture Code § 12-4');
     expect(sheet.textContent).toContain('Low confidence');
   });

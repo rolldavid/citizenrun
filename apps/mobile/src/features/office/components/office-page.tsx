@@ -64,6 +64,8 @@ type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const SECTION: ViewStyle = { paddingTop: space.x6 };
+// A section that takes focus from code is no control, so it draws no ring of its own; what is in it does.
+const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // The nudge that follows a follow stands under the card and travels with it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
 // On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
@@ -99,7 +101,7 @@ function Block({ id, enter, style, onPlace, children, target }: BlockProps): JSX
       {target === undefined ? (
         children
       ) : (
-        <View ref={target} tabIndex={-1}>
+        <View ref={target} tabIndex={-1} style={FOCUS_TARGET}>
           {children}
         </View>
       )}
@@ -156,6 +158,8 @@ function PageScroll({
   children,
 }: PageScrollProps): JSX.Element {
   const told = useScreenScrollProps(scrollRef);
+  // The web's page is moved with a wheel, the keys and its scrollbar too; a phone's hears none of these.
+  const wheelKeysAndPointer = { onWheel: onTaken, onKeyDown: onTaken, onPointerDown: onTaken };
   return (
     <ScrollView
       ref={scrollRef}
@@ -165,6 +169,7 @@ function PageScroll({
       {...(told ?? {})}
       onScrollBeginDrag={onTaken}
       onTouchStart={onTaken}
+      {...wheelKeysAndPointer}
       {...(pinned === null ? {} : { stickyHeaderIndices: pinned })}
       showsVerticalScrollIndicator={false}
     >
@@ -266,6 +271,8 @@ export function OfficePage({
   /** A section is drawn where the page holds one of its facts. */
   const holds = (id: OfficeSectionId): boolean => byId[id].known.length > 0;
   const hasWin = holds('win');
+  // While the last vote has no result, its ballot is the newest fact: it stands above older results.
+  const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const race = raceOutsideOf(office);
   // Nobody filed is a fact only once the filing window is known.
   const hasRunning =
@@ -379,8 +386,18 @@ export function OfficePage({
                 <OfficeLean lean={lean} t={t} />
               </Block>
             )}
+            {hasLastBallot ? (
+              <Block id="lastBallot" target={landing} style={SECTION} onPlace={place}>
+                <OfficeLastBallot {...block} />
+              </Block>
+            ) : null}
             {holds('results') ? (
-              <Block id="results" target={landing} style={SECTION} onPlace={place}>
+              <Block
+                id="results"
+                {...(hasLastBallot ? {} : { target: landing })}
+                style={SECTION}
+                onPlace={place}
+              >
                 <OfficeResults {...block} />
               </Block>
             ) : null}
@@ -394,16 +411,6 @@ export function OfficePage({
                 <OfficeWin {...block} />
               </Block>
             ) : null}
-            {sentOrNull(office.lastBallot) === null ? null : (
-              <Block
-                id="lastBallot"
-                {...(holds('results') ? {} : { target: landing })}
-                style={SECTION}
-                onPlace={place}
-              >
-                <OfficeLastBallot {...block} />
-              </Block>
-            )}
             {hasRunning ? (
               <Block id="running" style={SECTION} onPlace={place}>
                 <OfficeRunning {...block} stale={stale} />

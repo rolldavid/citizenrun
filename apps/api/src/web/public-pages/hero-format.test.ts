@@ -228,8 +228,14 @@ describe('the office facts', () => {
     const won = facts(ballot([ran('won', 'Ada <b>Fixture'), ran('on_ballot', 'Bo Fixture')]));
     expect([...won.keys()]).toEqual([...TERMS, 'On the ballot']);
     expect(won.get('On the ballot')).toBe(
-      'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The results are not known yet.',
+      'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The vote count is not known yet.',
     );
+    expect(
+      fact(
+        'On the ballot',
+        ballot([ran('on_ballot', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')]),
+      ),
+    ).toBe('January 12, 2027: Ada Fixture, Bo Fixture. The results are not known yet.');
     // One who is only on file as having filed: the list says no more than that.
     expect(
       fact('Filed to run', ballot([ran('filed', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')])),
