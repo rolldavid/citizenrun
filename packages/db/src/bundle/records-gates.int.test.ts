@@ -405,6 +405,25 @@ describe('loadRecordsBundle gates', () => {
         'records_gate_01',
       );
     });
+
+    it('an evidence entry resting on a vote worked out from a count', async () => {
+      const vote = (): string =>
+        memberVoteKey({ rollCallKey: rollCallKeyOf(1), personKey: world.personA });
+      const derived = (rollCall: string, own: string | null) => ({
+        rows: withRecordsChange(world, (rows) => {
+          replaceRecordsRow(rows, 'roll_calls', rollCallKeyOf(1), (row) => ({
+            ...row,
+            vote_basis: rollCall,
+          }));
+          if (own !== null) {
+            replaceRecordsRow(rows, 'member_votes', vote(), (row) => ({ ...row, vote_basis: own }));
+          }
+        }),
+      });
+      await expectRejected(derived('tally_derived', 'tally_derived'), 'records_gate_01');
+      // The vote says nothing of its own, so its roll call's basis holds.
+      await expectRejected(derived('tally_derived', null), 'records_gate_01');
+    });
   });
 
   describe('records_gate_02', () => {
@@ -1325,6 +1344,19 @@ describe('records_gate_15', () => {
       'records_gate_15',
     );
     expect(detail).toBe('1 failing rows: position_summaries:1');
+  });
+
+  it('records_gate_15 rejects a cite to a vote worked out from a count', async () => {
+    await seatPersonA();
+    const cited = memberVoteKey({ rollCallKey: rollCallKeyOf(5), personKey: world.personA });
+    const rows = withSummary([{ text: 'Voted on the fixture measure.', cites: [cited] }]);
+    replaceRecordsRow(rows, 'member_votes', cited, (row) => ({
+      ...row,
+      vote_basis: 'tally_derived',
+    }));
+    // With no claim resting on the vote, only the summary does.
+    rows.position_claims = [];
+    await expectRejected({ rows }, 'records_gate_15');
   });
 
   it('records_gate_15 rejects a cite that resolves to no row', async () => {

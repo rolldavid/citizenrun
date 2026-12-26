@@ -9,3 +9,16 @@ export function readableTitleSql(measureAlias: string): SQL {
   const m = sql.identifier(measureAlias);
   return sql`(btrim(${m}.title) <> '' and ${m}.title <> ${m}.identifier)`;
 }
+
+/**
+ * Whether a member's vote is named by the record or worked out from its count and who was present
+ * (D-1138): the vote's own basis, else its roll call's, else `named`.
+ */
+export function voteBasisSql(voteAlias: string, rollCallAlias: string): SQL {
+  return sql`coalesce(${sql.identifier(voteAlias)}.vote_basis, ${sql.identifier(rollCallAlias)}.vote_basis, 'named')`;
+}
+
+/** Whether the record names the vote: one worked out from a count is in no topic, summary or claim. */
+export function recordedVoteSql(voteAlias: string, rollCallAlias: string): SQL {
+  return sql`coalesce(${sql.identifier(voteAlias)}.vote_basis, ${sql.identifier(rollCallAlias)}.vote_basis) is distinct from 'tally_derived'`;
+}

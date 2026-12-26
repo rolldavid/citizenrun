@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { civicId, newId } from '@citizenrun/shared';
+import { VOTE_BASIS_REVISION, civicId, newId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
 import { KindBundleStatsSchema, ROLL_CALL_SOURCE_REVISION } from '@citizenrun/shared/kinds';
 import { measureSponsorKey, memberVoteKey } from '@citizenrun/shared/record';
@@ -1157,6 +1157,52 @@ describe('roll calls read from minutes', () => {
       sql`select read_from from roll_calls where source_key = ${key}`,
     );
     expect(row.read_from).toBe('minutes');
+  });
+});
+
+// D-1138: whether the record names who voted how, or the vote is worked out from its count.
+describe('the basis of a vote', () => {
+  const VOTE = () => memberVoteKey({ rollCallKey: rollCallKeyOf(5), personKey: world.personA });
+  const withBasis = (rollCall: string, vote: string): RecordsFixtureRows =>
+    withRecordsChange(world, (rows) => {
+      replaceRecordsRow(rows, 'roll_calls', rollCallKeyOf(5), (row) => ({
+        ...row,
+        vote_basis: rollCall,
+      }));
+      replaceRecordsRow(rows, 'member_votes', VOTE(), (row) => ({ ...row, vote_basis: vote }));
+    });
+  const basesOf = async (): Promise<{ rolls: unknown[]; votes: unknown[] }> => ({
+    rolls: await db.execute(
+      sql`select source_key, vote_basis from roll_calls where vote_basis is not null`,
+      'objects',
+    ),
+    votes: await db.execute(
+      sql`select mv.person_id, mv.vote_basis from member_votes mv where mv.vote_basis is not null`,
+      'objects',
+    ),
+  });
+
+  it('is stored as sent, and a changed one is an update of that row', async () => {
+    await loaded(baseRecordsRows(world));
+    expect(await basesOf()).toEqual({ rolls: [], votes: [] });
+    const marked = await loaded(withBasis('named', 'named'));
+    expect(marked.stats.counts.roll_calls?.updated).toBe(1);
+    expect(marked.stats.counts.member_votes?.updated).toBe(1);
+    expect(await basesOf()).toEqual({
+      rolls: [{ source_key: rollCallKeyOf(5), vote_basis: 'named' }],
+      votes: [{ person_id: world.personAId, vote_basis: 'named' }],
+    });
+    // The rows of an earlier revision have no basis: none is kept from before.
+    await loaded(baseRecordsRows(world), {
+      fixture: { schemaRevision: VOTE_BASIS_REVISION - 1 },
+    });
+    expect(await basesOf()).toEqual({ rolls: [], votes: [] });
+  });
+
+  it('another word is refused before anything is loaded', async () => {
+    const { result } = await load(withBasis('guessed', 'named'));
+    expect(result.status).toBe('rejected');
+    expect(firstFailedGate(result)).toBe('schema_valid');
   });
 });
 

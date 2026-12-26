@@ -25,6 +25,7 @@ import { RECORDS_FAILURES_KEPT, recordsFailureDetail } from './load-records-stag
 import type { RecordsGateFailure } from './load-records-stage.ts';
 import type { KindBundleReader } from './reader.ts';
 import { personSummaryTiersCte } from '../sql/win-path.ts';
+import { recordedVoteSql } from '../sql/vote-facts.ts';
 
 export type { RecordsGateFailure } from './load-records-stage.ts';
 
@@ -110,7 +111,10 @@ const eff = (c: RecordsGateContext): SQL =>
 const rows = (c: RecordsGateContext, file: RecordsBundleFileName): SQL =>
   stagedFile(c.bundleId, file);
 
-/** records_gate_01: every evidence entry of every staged claim resolves. */
+/**
+ * records_gate_01: every evidence entry of every staged claim resolves, a roll call to a vote the
+ * record names: a vote worked out from a count is evidence of nothing (D-1138).
+ */
 export async function recordsGate01(c: RecordsGateContext): Promise<RecordsGateResult> {
   return sqlGate(
     c,
@@ -123,7 +127,9 @@ export async function recordsGate01(c: RecordsGateContext): Promise<RecordsGateR
           when 'roll_call' then
             not exists (select 1 from eff_roll_calls r where r.key = ev.entry ->> 'key')
             or not exists (select 1 from eff_member_votes v
-                           where v.roll_call_key = ev.entry ->> 'key' and v.person_id = pm.id)
+                           join eff_roll_calls r on r.key = v.roll_call_key
+                           where v.roll_call_key = ev.entry ->> 'key' and v.person_id = pm.id
+                             and ${recordedVoteSql('v', 'r')})
             or not exists (select 1 from eff_labels l where l.key = ev.entry ->> 'label')
           when 'measure' then
             not exists (select 1 from eff_measures m where m.key = ev.entry ->> 'key')
@@ -794,6 +800,7 @@ export async function recordsGate15(c: RecordsGateContext): Promise<RecordsGateR
                 select 1 from eff_member_votes mv
                 join eff_roll_calls r on r.key = mv.roll_call_key
                 where mv.roll_call_key = ${ref} and mv.person_id = ci.person_id
+                  and ${recordedVoteSql('mv', 'r')}
                   and ${notWithdrawn(sql`r.measure_key`)}))
              or (${ownKey} and exists (
                 select 1 from eff_sponsors sp
