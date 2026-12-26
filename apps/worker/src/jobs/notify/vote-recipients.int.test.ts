@@ -186,7 +186,7 @@ describe('voteRecipients', () => {
     ]);
   });
 
-  it('a vote worked out from a count is on no issue', async () => {
+  it('a vote worked out from the result is on no issue', async () => {
     const db = getTestDb();
     const body = await houseBody();
     const office = await houseOffice();

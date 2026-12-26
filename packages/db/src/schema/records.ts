@@ -499,7 +499,7 @@ export const memberVotes = pgTable(
     rollCallId: uuid('roll_call_id').notNull(),
     personId: uuid('person_id').notNull(),
     option: text('option').notNull(),
-    /** Whether the record names the vote or it is worked out from the count; null: as the roll call. */
+    /** Whether the record names the vote or it is worked out from the result; null: as the roll call. */
     voteBasis: text('vote_basis').$type<'named' | 'tally_derived'>(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },

@@ -19,7 +19,7 @@ export type AlertMoneyRef = { personId: string; scope: string; cycle: number };
 
 export type AlertVote = {
   option: string;
-  /** Whether the record names the vote or it is worked out from the count (D-1138). */
+  /** Whether the record names the vote or it is worked out from the result (D-1138). */
   voteBasis: VoteBasis;
   measureIdentifier: string;
   measureTitle: string;

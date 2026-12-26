@@ -166,7 +166,7 @@ describe('recordSitemapPaths', () => {
     ]);
     const paths = await listed();
     expect(paths).not.toContain(`/measures/${rows.offSlug}`);
-    // A vote worked out from a count is under no topic, so it opens no topic page.
+    // A vote worked out from the result is under no topic, so it opens no topic page.
     const topic = `/c/${holderSlug()}/record/${FIXTURE_RECORD_ISSUE_ID}`;
     await db.execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
     expect(await listed()).toEqual(paths.filter((path) => path !== topic));

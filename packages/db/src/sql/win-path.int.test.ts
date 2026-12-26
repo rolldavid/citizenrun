@@ -363,7 +363,7 @@ describe('winPathRecordRows', () => {
     expect(none.statements).toEqual([]);
   });
 
-  it('a vote worked out from a count is under no issue', async () => {
+  it('a vote worked out from the result is under no issue', async () => {
     const s = await setup();
     await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-01-10' });
     await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-02-10' });
@@ -516,7 +516,7 @@ describe('winPathSummaryRows', () => {
       sourceUrl: quote.sourceUrl,
     });
 
-    // A vote worked out from a count is no cite.
+    // A vote worked out from the result is no cite.
     await s.db.execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
     const [after] = await winPathSummaryRows(s.db, {
       personId: s.person.id,

@@ -69,14 +69,14 @@ export const STATES = {
     reports: [REPORTS[0]],
     testID: 'gallery.vote-row-detail-no-label',
   },
-  // A vote worked out from a count: what the record gives, and what the vote rests on.
+  // A vote worked out from the result: what the record leaves out, and what the vote rests on.
   workedOut: {
     ...TAGGED,
     quote: null,
     confidenceLine: null,
     labelStatus: null,
     workedOut:
-      'The record gives the count, not the names. This vote is worked out from the count and who was present.',
+      'The record does not say how each member voted. This vote is worked out from the result and who was present.',
     reports: [{ id: 'report-vote', label: 'This vote is wrong', onPress: press }],
     testID: 'gallery.vote-row-detail-worked-out',
   },

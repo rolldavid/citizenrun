@@ -1160,7 +1160,7 @@ describe('roll calls read from minutes', () => {
   });
 });
 
-// D-1138: whether the record names who voted how, or the vote is worked out from its count.
+// D-1138: whether the record names who voted how, or the vote is worked out from its result.
 describe('the basis of a vote', () => {
   const VOTE = () => memberVoteKey({ rollCallKey: rollCallKeyOf(5), personKey: world.personA });
   const withBasis = (rollCall: string, vote: string): RecordsFixtureRows =>

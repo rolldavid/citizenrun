@@ -22,7 +22,8 @@ function cutTitle(title: string): string {
 
 /**
  * How the person voted, on what: one sentence for each option the records hold, and no stance. A
- * vote worked out from a count (D-1138) says so first, so a cut push never reads as a recorded one.
+ * vote worked out from the result, or an absence taken from the attendance (D-1138), says so first,
+ * so a cut push never reads as a recorded vote.
  */
 export function newVoteSentence(
   vote: {
@@ -40,9 +41,12 @@ export function newVoteSentence(
     title: cutTitle(vote.measureTitle),
   };
   const said = optionSentence(vote.option, values, t);
-  return vote.voteBasis === 'tally_derived'
-    ? t('notifications:newVote.workedOut', { sentence: said })
-    : said;
+  if (vote.voteBasis !== 'tally_derived') {
+    return said;
+  }
+  return vote.option === 'absent' || vote.option === 'excused'
+    ? t('notifications:newVote.fromAttendance', { sentence: said })
+    : t('notifications:newVote.workedOut', { sentence: said });
 }
 
 function optionSentence(

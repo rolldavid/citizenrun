@@ -1776,6 +1776,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'RecordVoteRow#rollCallKey',
       'RecordVoteRow#sourceQuote',
       'RecordVoteRow#tallies.**',
+      'RecordVoteRow#tallyBasis',
       'RecordVoteRow#textChanged',
       'RecordVoteRow#voteBasis',
       'RecordVoteRow#links[].**',

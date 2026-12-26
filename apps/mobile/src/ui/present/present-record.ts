@@ -42,6 +42,7 @@ export type RecordT = TFunction<readonly ['common', 'record']>;
 export type RollCallShape = Pick<
   RecordVoteRow,
   | 'plainWords'
+  | 'tallyBasis'
   | 'tallies'
   | 'partyTallies'
   | 'result'
@@ -92,8 +93,9 @@ const DATE_LENGTH = 'YYYY-MM-DD'.length;
  * The parts of a row that describe the roll call itself. The only lines filled here are those
  * tied one to one to a field: the tally and result, one segment per party in the order sent, the
  * lopsided marker and the changed-text marker, in that order. A roll call with no result has no
- * tally line: it says "not known yet" in its place. The counts of those present and of those not
- * voting are never printed.
+ * tally line: it says "not known yet" in its place. A roll call worked out from its result gives the
+ * result alone: its counts are ours, and so is a margin read from them (D-1138). The counts of those
+ * present and of those not voting are never printed.
  */
 export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords {
   let dropped = 0;
@@ -106,15 +108,19 @@ export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords 
   };
 
   const plainWords = roll.plainWords === null ? null : said(roll.plainWords);
+  const countsRecorded = roll.tallyBasis !== 'tally_derived';
   const tally =
     roll.result === null
       ? null
-      : said({
-          template: 'record.tally_result',
-          values: { yes: roll.tallies.yes, no: roll.tallies.no, result: roll.result },
-        });
+      : !countsRecorded
+        ? // The result is often the minutes' own sentence, with its full stop.
+          t('record:ui.vote.resultOnly', { result: roll.result.replace(/\.$/u, '') })
+        : said({
+            template: 'record.tally_result',
+            values: { yes: roll.tallies.yes, no: roll.tallies.no, result: roll.result },
+          });
   const segments =
-    roll.partyTallies === null
+    roll.partyTallies === null || !countsRecorded
       ? []
       : roll.partyTallies.flatMap((entry) => {
           const text = said({
@@ -124,7 +130,7 @@ export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords 
           return text === null ? [] : [text];
         });
   const markers: string[] = [];
-  if (roll.contest === 'lopsided') {
+  if (roll.contest === 'lopsided' && countsRecorded) {
     const text = said({ template: 'record.lopsided', values: {} });
     if (text !== null) {
       markers.push(text);
@@ -236,7 +242,7 @@ export function presentVoteRow(
           : row.voteBasis === 'tally_derived'
             ? t(`record:ui.optionWorkedOut.${row.option}`)
             : t(`record:ui.option.${row.option}`),
-      // A vote the record gives only as a count never reads as one it names (D-1138).
+      // A vote the record does not name never reads as one it names (D-1138).
       ...(row.option !== null && row.voteBasis === 'tally_derived'
         ? { workedOut: t('record:ui.vote.workedOut') }
         : {}),
@@ -339,7 +345,14 @@ export function presentVoteRowDetail(
     // Every label on a person's row is model-made.
     confidenceLine: label === null ? null : presentLine(TAGGED_BY_MODEL, t),
     labelStatus: label === null ? null : t(`record:ui.label.${label.status}`),
-    ...(workedOut ? { workedOut: t('record:ui.vote.workedOutHow') } : {}),
+    ...(workedOut
+      ? {
+          workedOut:
+            row.option === 'absent' || row.option === 'excused'
+              ? t('record:ui.vote.workedOutAttendance')
+              : t('record:ui.vote.workedOutHow'),
+        }
+      : {}),
     // The minutes' vote sentence as printed; a structured row and a held one send none.
     ...(row.sourceQuote === null
       ? {}

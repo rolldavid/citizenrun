@@ -21,6 +21,7 @@ import type {
   RenderedLine,
   YesMeans,
 } from '@citizenrun/shared';
+import type { VoteBasis } from '@citizenrun/shared/kinds';
 import {
   bodyStageShown,
   itemUrl,
@@ -178,17 +179,20 @@ export function familyIndex(families: readonly FamilyRow[]): Map<string, FamilyR
 /**
  * The one local-specific line of a row (D-584 item 9, D-1137): a local body's unanimous vote that
  * passed an item (kind `passage`, at least one yes) reads "Approved yes-no", whatever its matter and
- * with or without a label. Null otherwise: a passed motion to deny or refer approves nothing.
+ * with or without a label. Null otherwise: a passed motion to deny or refer approves nothing, and the
+ * counts of a roll call worked out from its result are not the record's (D-1138).
  */
 export function localLineOf(row: {
   tier: RecordTier;
   kind: RollCallKind;
   contest: Contest;
   passed: boolean | null;
+  tallyBasis: VoteBasis;
   yesCount: number;
   noCount: number;
 }): RenderedLine | null {
   return row.tier === 'local' &&
+    row.tallyBasis === 'named' &&
     row.kind === 'passage' &&
     row.contest === 'unanimous' &&
     row.passed === true &&
@@ -361,13 +365,14 @@ export function voteRowOut(
     option,
     // An option an override sets is a correction from a source, and no longer worked out.
     voteBasis: voteOverride?.action === 'set' ? 'named' : row.voteBasis,
+    tallyBasis: row.tallyBasis,
     tallies: {
       yes: row.yesCount,
       no: row.noCount,
       present: row.presentCount,
       notVoting: row.notVotingCount,
     },
-    partyTallies: partyTalliesOut(row.partyTallies),
+    partyTallies: row.tallyBasis === 'named' ? partyTalliesOut(row.partyTallies) : null,
     result: row.result,
     contest: row.contest,
     label,
@@ -380,6 +385,7 @@ export function voteRowOut(
       kind: row.kind,
       contest: row.contest,
       passed: row.passed,
+      tallyBasis: row.tallyBasis,
       yesCount: row.yesCount,
       noCount: row.noCount,
     }),

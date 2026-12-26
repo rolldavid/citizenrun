@@ -10,6 +10,7 @@ function labelled(overrides: Partial<LabelledVoteRow> = {}): LabelledVoteRow {
   return {
     option: 'yes',
     voteBasis: 'named',
+    tallyBasis: 'named',
     rollCallId: 'rc-1',
     rollCallKey: 'house:200:1:1',
     bodyId: 'body-1',
@@ -176,13 +177,25 @@ describe('chooseOneRow', () => {
 });
 
 describe('localLineOf', () => {
-  const unanimous = { kind: 'passage', contest: 'unanimous', yesCount: 9, noCount: 0 } as const;
+  const unanimous = {
+    kind: 'passage',
+    contest: 'unanimous',
+    tallyBasis: 'named',
+    yesCount: 9,
+    noCount: 0,
+  } as const;
 
   it('a local unanimous item that passed reads approved', () => {
     expect(localLineOf({ tier: 'local', passed: true, ...unanimous })).toEqual({
       template: 'record.approved_unanimous',
       values: { yes: 9, no: 0 },
     });
+  });
+
+  it('has none where the counts are worked out from the result', () => {
+    expect(
+      localLineOf({ tier: 'local', passed: true, ...unanimous, tallyBasis: 'tally_derived' }),
+    ).toBeNull();
   });
 
   it('a passed motion that is no passage has none, nor has an empty tally', () => {
@@ -199,6 +212,7 @@ describe('localLineOf', () => {
         kind: 'passage',
         contest: 'contested',
         passed: true,
+        tallyBasis: 'named',
         yesCount: 5,
         noCount: 4,
       }),
@@ -209,6 +223,7 @@ describe('localLineOf', () => {
         kind: 'passage',
         contest: 'lopsided',
         passed: true,
+        tallyBasis: 'named',
         yesCount: 10,
         noCount: 1,
       }),
@@ -222,6 +237,7 @@ describe('localLineOf', () => {
         kind: 'passage',
         contest: 'unanimous',
         passed: false,
+        tallyBasis: 'named',
         yesCount: 0,
         noCount: 9,
       }),

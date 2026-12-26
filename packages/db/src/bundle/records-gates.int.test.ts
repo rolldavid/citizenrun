@@ -406,7 +406,7 @@ describe('loadRecordsBundle gates', () => {
       );
     });
 
-    it('an evidence entry resting on a vote worked out from a count', async () => {
+    it('an evidence entry resting on a vote worked out from the result', async () => {
       const vote = (): string =>
         memberVoteKey({ rollCallKey: rollCallKeyOf(1), personKey: world.personA });
       const derived = (rollCall: string, own: string | null) => ({
@@ -1346,7 +1346,7 @@ describe('records_gate_15', () => {
     expect(detail).toBe('1 failing rows: position_summaries:1');
   });
 
-  it('records_gate_15 rejects a cite to a vote worked out from a count', async () => {
+  it('records_gate_15 rejects a cite to a vote worked out from the result', async () => {
     await seatPersonA();
     const cited = memberVoteKey({ rollCallKey: rollCallKeyOf(5), personKey: world.personA });
     const rows = withSummary([{ text: 'Voted on the fixture measure.', cites: [cited] }]);

@@ -14,6 +14,7 @@ import type { PersonVoteRowPlainWords } from './personVoteRowPlainWords.ts';
 import type { PersonVoteRowReadFrom } from './personVoteRowReadFrom.ts';
 import type { PersonVoteRowSourceLine } from './personVoteRowSourceLine.ts';
 import type { PersonVoteRowTallies } from './personVoteRowTallies.ts';
+import type { PersonVoteRowTallyBasis } from './personVoteRowTallyBasis.ts';
 import type { PersonVoteRowTopic } from './personVoteRowTopic.ts';
 import type { PersonVoteRowVoteBasis } from './personVoteRowVoteBasis.ts';
 import type { ReportTarget } from './reportTarget.ts';
@@ -31,6 +32,7 @@ export interface PersonVoteRow {
   plainWords: PersonVoteRowPlainWords;
   option: MemberVoteOption | null;
   voteBasis: PersonVoteRowVoteBasis;
+  tallyBasis: PersonVoteRowTallyBasis;
   tallies: PersonVoteRowTallies;
   /** @nullable */
   partyTallies: PersonVoteRowPartyTalliesItem[] | null;

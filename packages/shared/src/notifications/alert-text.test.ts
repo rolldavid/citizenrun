@@ -37,12 +37,12 @@ describe('newVoteSentence', () => {
     }
   });
 
-  it('says first that a vote is worked out from the count', () => {
+  it('says first that a vote is worked out from the result, and an absence taken from the attendance', () => {
     expect(voted('yes', 'Fixture Measure Act', 'tally_derived')).toBe(
-      'Worked out from the vote count: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act".',
+      'Worked out from the result: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act".',
     );
     expect(voted('absent', 'Fixture {{person}} Act', 'tally_derived')).toBe(
-      'Worked out from the vote count: Fixture Holder was absent from the vote on H.R. 12 "Fixture {{person}} Act".',
+      'Taken from the attendance: Fixture Holder was absent from the vote on H.R. 12 "Fixture {{person}} Act".',
     );
   });
 

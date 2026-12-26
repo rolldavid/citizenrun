@@ -697,7 +697,7 @@ async function resolveMemberVote(
   }
   const labels = await labelsOf(tx, row.measure_id);
   const issueId = labels[0]?.issue_id ?? null;
-  // A vote worked out from a count is under no topic (D-1138).
+  // A vote worked out from the result is under no topic (D-1138).
   const labelled =
     row.named &&
     labels.some((label) => label.status !== 'withdrawn' && label.method !== 'title_only');

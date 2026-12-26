@@ -56,7 +56,7 @@ export const recordVotesReady: RecordVotesViewModel = ready(DANA, SENATOR_VOTES)
 // A town council member: no vote has a topic.
 export const recordVotesCouncil: RecordVotesViewModel = ready(LEE, COUNCIL_VOTES);
 
-// The same council member where the record gives the count of a vote and no names.
+// The same council member where the record gives the result of a vote and not who voted how.
 export const recordVotesWorkedOut: RecordVotesViewModel = ready(LEE, WORKED_OUT_VOTES);
 
 export const recordVotesHeld: RecordVotesViewModel = ready(DANA, [HELD_VOTE, ...SENATOR_VOTES]);

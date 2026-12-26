@@ -287,9 +287,13 @@ export const record = {
       measurePage: 'The measure and its labels',
       measureOnly: 'The measure',
       minutesQuote: 'In the minutes',
-      workedOut: 'The record gives the count, not the names.',
+      // A roll call worked out from its result: its counts are ours, so the result stands alone.
+      resultOnly: 'Result: {{result}}.',
+      workedOut: 'The record does not say how each member voted.',
       workedOutHow:
-        'The record gives the count, not the names. This vote is worked out from the count and who was present.',
+        'The record does not say how each member voted. This vote is worked out from the result and who was present.',
+      workedOutAttendance:
+        'The record does not say how each member voted. The absence is taken from the attendance.',
     },
     option: {
       yes: 'Voted yes',
@@ -302,13 +306,13 @@ export const record = {
     },
     // The same options where the vote is worked out and not named: the words never stand alone.
     optionWorkedOut: {
-      yes: 'Voted yes, worked out from the count',
-      no: 'Voted no, worked out from the count',
-      present: 'Voted present, worked out from the count',
-      abstain: 'Abstained, worked out from the count',
-      absent: 'Absent, worked out from who was present',
-      excused: 'Excused, worked out from who was present',
-      not_voting: 'Did not vote, worked out from the count',
+      yes: 'Voted yes, worked out from the result',
+      no: 'Voted no, worked out from the result',
+      present: 'Voted present, worked out from the result',
+      abstain: 'Abstained, worked out from the result',
+      absent: 'Absent, taken from the attendance',
+      excused: 'Excused, taken from the attendance',
+      not_voting: 'Did not vote, worked out from the result',
     },
     counted: { yes: 'Counted under our rules.' },
     notCounted: {

@@ -113,7 +113,7 @@ const rows = (c: RecordsGateContext, file: RecordsBundleFileName): SQL =>
 
 /**
  * records_gate_01: every evidence entry of every staged claim resolves, a roll call to a vote the
- * record names: a vote worked out from a count is evidence of nothing (D-1138).
+ * record names: a vote worked out from the result is evidence of nothing (D-1138).
  */
 export async function recordsGate01(c: RecordsGateContext): Promise<RecordsGateResult> {
   return sqlGate(

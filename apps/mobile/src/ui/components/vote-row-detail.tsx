@@ -33,7 +33,7 @@ export type VoteRowDetailProps = {
   confidenceLine: string | null;
   /** Whether a person has checked the label. */
   labelStatus: string | null;
-  /** For a vote worked out from a count: what the record gives, and what the vote rests on. */
+  /** For a vote worked out from the result: what the record leaves out, and what the vote rests on. */
   workedOut?: string | null;
   /** For a vote read from the minutes: the label of the block and the minutes' own sentence, in quotation marks. */
   minutes?: { label: string; quote: string } | null;
@@ -123,7 +123,7 @@ function ReportButton({
  * C-VoteRowDetail: what is one tap behind a vote row. A sheet, and a centered dialog on a wider
  * window, named by the measure's identifier: the quote that put the measure under the topic with
  * where it is from, the confidence mark at the start of the line that says who made the label,
- * whether a person has checked it, what a vote worked out from a count rests on, the minutes' own
+ * whether a person has checked it, what a vote worked out from the result rests on, the minutes' own
  * sentence for a vote read from the minutes, the official page and the measure's page, and at the
  * foot the report controls and the row's own link. It lists no member and no other member's vote,
  * and nothing is fetched from a link. Following the measure's page or the correction form closes it.

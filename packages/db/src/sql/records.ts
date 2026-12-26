@@ -14,7 +14,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { executiveNotWithdrawn } from './records-executive.ts';
-import { readableTitleSql, recordedVoteSql, voteBasisSql } from './vote-facts.ts';
+import { readableTitleSql, recordedVoteSql, tallyBasisSql, voteBasisSql } from './vote-facts.ts';
 
 // The holds and overrides in force, read on every request through their one-target indexes and
 // never cached (PC12C-01).
@@ -539,8 +539,10 @@ export async function priorMembershipsOf(
 /** One roll call of a person: the vote, the roll call and its measure. */
 export type RollCallVoteRow = {
   option: MemberVoteOption;
-  /** Whether the record names the vote or it is worked out from the count (`voteBasisSql`). */
+  /** Whether the record names the vote or it is worked out from the result (`voteBasisSql`). */
   voteBasis: VoteBasis;
+  /** Whether the counts are the record's or worked out, and then never shown (`tallyBasisSql`). */
+  tallyBasis: VoteBasis;
   rollCallId: string;
   rollCallKey: string;
   bodyId: string;
@@ -594,6 +596,7 @@ export type LabelledVoteRow = RollCallVoteRow & {
 
 type RollCallVoteDbRow = {
   vote_basis: VoteBasis;
+  tally_basis: VoteBasis;
   option: MemberVoteOption;
   roll_call_id: string;
   roll_call_key: string;
@@ -654,7 +657,7 @@ type LabelledVotesQuery = {
 /**
  * The rows both reads below share: a person's votes in the bodies, within an earlier membership's
  * days, on roll calls whose measure has a tagged or audited label that is not title-only. A vote
- * worked out from a count is in no topic (D-1138).
+ * worked out from the result is in no topic (D-1138).
  */
 function labelledVotesFrom(q: LabelledVotesQuery): SQL {
   const only =
@@ -678,7 +681,8 @@ function labelledVotesFrom(q: LabelledVotesQuery): SQL {
 }
 
 /** The columns of a roll call, its vote and its measure, for `rollCallVoteOf`. */
-const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, ${voteBasisSql('mv', 'rc')} as vote_basis, rc.id as roll_call_id, rc.source_key as roll_call_key,
+const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, ${voteBasisSql('mv', 'rc')} as vote_basis,
+               ${tallyBasisSql('rc')} as tally_basis, rc.id as roll_call_id, rc.source_key as roll_call_key,
                rc.body_id, rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation,
                rc.fast_track_statute, rc.contest, rc.yes_count, rc.no_count, rc.present_count,
                rc.not_voting_count, rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
@@ -691,6 +695,7 @@ function rollCallVoteOf(row: RollCallVoteDbRow): RollCallVoteRow {
   return {
     option: row.option,
     voteBasis: row.vote_basis,
+    tallyBasis: row.tally_basis,
     rollCallId: row.roll_call_id,
     rollCallKey: row.roll_call_key,
     bodyId: row.body_id,

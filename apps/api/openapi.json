@@ -7184,6 +7184,13 @@
                 "contest": {
                   "$ref": "#/components/schemas/Contest"
                 },
+                "tallyBasis": {
+                  "type": "string",
+                  "enum": [
+                    "named",
+                    "tally_derived"
+                  ]
+                },
                 "tallies": {
                   "type": "object",
                   "properties": {
@@ -7315,6 +7322,7 @@
                 "kind",
                 "plainWords",
                 "contest",
+                "tallyBasis",
                 "tallies",
                 "partyTallies",
                 "result",
@@ -15390,6 +15398,13 @@
               "tally_derived"
             ]
           },
+          "tallyBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
           "tallies": {
             "type": "object",
             "properties": {
@@ -15642,6 +15657,7 @@
           "plainWords",
           "option",
           "voteBasis",
+          "tallyBasis",
           "tallies",
           "partyTallies",
           "result",
@@ -17273,6 +17289,13 @@
               "tally_derived"
             ]
           },
+          "tallyBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
           "tallies": {
             "type": "object",
             "properties": {
@@ -17507,6 +17530,7 @@
           "plainWords",
           "option",
           "voteBasis",
+          "tallyBasis",
           "tallies",
           "partyTallies",
           "result",

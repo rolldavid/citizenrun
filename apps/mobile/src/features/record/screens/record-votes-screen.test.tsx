@@ -140,22 +140,28 @@ describe('RecordVotesScreenView', () => {
     expect(row(2).textContent).toContain('Voted no');
   });
 
-  it('a vote worked out from a count never reads as recorded, in the row or in its detail', () => {
+  it('a vote worked out from the result never reads as recorded, in the row or in its detail', () => {
     draw(fixtures.recordVotesWorkedOut);
-    expect(row(0).textContent).toContain('Voted yes, worked out from the count');
+    expect(row(0).textContent).toContain('Voted yes, worked out from the result');
     expect(row(0).getAttribute('aria-label')).toContain(
-      'Voted yes, worked out from the count The record gives the count, not the names.',
+      'Voted yes, worked out from the result The record does not say how each member voted.',
     );
     expect(screen.getByTestId('votes.row-0-worked-out').textContent).toBe(
-      'The record gives the count, not the names.',
+      'The record does not say how each member voted.',
     );
     expect(screen.queryByTestId('votes.row-1-worked-out')).toBeNull();
     expect(row(1).textContent).not.toContain('worked out');
-    expect(row(2).textContent).toContain('Absent, worked out from who was present');
+    expect(row(2).textContent).toContain('Absent, taken from the attendance');
+    // The counts of a worked-out roll call are not the record's: its result stands alone.
+    for (const index of [0, 2]) {
+      expect(row(index).textContent).toContain('Result: Passed.');
+      expect(row(index).textContent).not.toMatch(/Approved|\d yes|\d no/u);
+    }
+    expect(row(1).textContent).toContain('4 yes, 3 no. Result: Passed.');
     fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
     const dialog = screen.getByTestId('votes.detail');
     expect(screen.getByTestId('votes.detail-worked-out').textContent).toContain(
-      'This vote is worked out from the count and who was present.',
+      'This vote is worked out from the result and who was present.',
     );
     expect(dialog.textContent).toContain('This vote is wrong');
     expect(dialog.textContent).not.toContain('recorded');

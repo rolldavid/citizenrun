@@ -75,30 +75,36 @@ export const COUNCIL_VOTES: readonly PersonVoteRow[] = [
   }),
 ];
 
+/** A council vote worked out from its result: no "Approved", for the counts are not the record's. */
+function workedOutVote(n: number, o: Parameters<typeof councilVote>[1]): PersonVoteRow {
+  return {
+    ...councilVote(n, o),
+    voteBasis: 'tally_derived',
+    tallyBasis: 'tally_derived',
+    localLine: null,
+  };
+}
+
 /**
- * Votes of the same council whose record gives only the count (D-1138): worked out from it and from
+ * Votes of the same council whose record gives only the result (D-1138): worked out from it and from
  * who was present, beside one the record names.
  */
 export const WORKED_OUT_VOTES: readonly PersonVoteRow[] = [
-  {
-    ...councilVote(152, {
-      title: 'Purchase of two fixture snow plows',
-      motion: 'Approve the purchase',
-      tally: { yes: 7, no: 0 },
-      back: 0,
-    }),
-    voteBasis: 'tally_derived',
-  },
+  workedOutVote(152, {
+    title: 'Purchase of two fixture snow plows',
+    motion: 'Approve the purchase',
+    tally: { yes: 7, no: 0 },
+    back: 0,
+  }),
   ...COUNCIL_VOTES.slice(2, 3),
   {
-    ...councilVote(125, {
+    ...workedOutVote(125, {
       title: 'Lease of the fixture ferry landing',
       motion: 'Approve the lease',
       tally: { yes: 6, no: 0 },
       back: 28,
     }),
     option: 'absent',
-    voteBasis: 'tally_derived',
   },
 ];
 

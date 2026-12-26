@@ -437,12 +437,12 @@ describe('a vote without a topic', () => {
     expect(before[m.member.slug]).toMatch(/\d/u);
   });
 
-  it('is what a vote worked out from a count is, whatever label its measure has', async () => {
+  it('is what a vote worked out from the result is, whatever label its measure has', async () => {
     await on();
     await turnRecordSwitches(db, testApp.deps.clock, { topicLines: true });
     const other = await councilMemberWithoutTopics();
     const before = await recordReads();
-    // The same measure as a vote its topic lists, on a later roll call that gives only the count.
+    // The same measure as a vote its topic lists, on a later roll call that gives only the result.
     const [labelled] = await db.execute<{ id: string; source_key: string }>(
       sql`select m.id, m.source_key from measures m join roll_calls rc on rc.measure_id = m.id
           where rc.source_key = ${m.localSplitRollCallKey}`,
@@ -454,6 +454,13 @@ describe('a vote without a topic', () => {
       measureVersionId: null,
       notCountedReason: 'no_version',
       voteDate: '2025-07-01',
+      kind: 'passage',
+      contest: 'unanimous',
+      passed: true,
+      yesCount: 7,
+      noCount: 0,
+      result: 'Motion carried unanimously',
+      partyTallies: [{ party: 'democratic', yes: 7, no: 0, other: 0 }],
       voteBasis: 'tally_derived',
     });
     const cast = (person: Person, voteBasis: 'named' | 'tally_derived' | null) =>
@@ -468,6 +475,11 @@ describe('a vote without a topic', () => {
     expect(await read(m.councilMember)).toMatchObject({
       option: 'yes',
       voteBasis: 'tally_derived',
+      // The counts are our arithmetic: marked so, with no "Approved 7-0" and no party's count.
+      tallyBasis: 'tally_derived',
+      localLine: null,
+      partyTallies: null,
+      result: 'Motion carried unanimously',
       topic: null,
       label: null,
       counted: null,
@@ -478,6 +490,8 @@ describe('a vote without a topic', () => {
     await cast(other, 'named');
     expect(await read(other)).toMatchObject({
       voteBasis: 'named',
+      tallyBasis: 'tally_derived',
+      localLine: null,
       topic: { issueId: m.issueId },
     });
 
@@ -494,6 +508,10 @@ describe('a vote without a topic', () => {
       action: 'set',
       value: { target_type: 'member_vote', action: 'set', option: 'no' },
     });
-    expect(await read(m.councilMember)).toMatchObject({ option: 'no', voteBasis: 'named' });
+    expect(await read(m.councilMember)).toMatchObject({
+      option: 'no',
+      voteBasis: 'named',
+      tallyBasis: 'tally_derived',
+    });
   });
 });

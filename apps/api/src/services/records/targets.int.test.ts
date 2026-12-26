@@ -604,7 +604,7 @@ describe('resolveRecordTarget', () => {
       evidenceMeasureKeys: [],
       clockBodyId: null,
     });
-    // Worked out from a count, the vote is under no topic: its page is the one of all votes.
+    // Worked out from the result, the vote is under no topic: its page is the one of all votes.
     const basis = async (value: string | null) => {
       await db.execute(
         sql`update roll_calls set vote_basis = ${value} where source_key = ${m0.rollCallKey}`,

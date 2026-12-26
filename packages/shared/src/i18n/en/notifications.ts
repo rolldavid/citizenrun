@@ -111,8 +111,9 @@ export const notifications = {
       other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
     },
     rowDay: 'Vote of {{date}}.',
-    // A vote the record gives only as a count. It says so first, so a cut push never reads as recorded.
-    workedOut: 'Worked out from the vote count: {{sentence}}',
+    // A vote the record does not name. It says so first, so a cut push never reads as recorded.
+    workedOut: 'Worked out from the result: {{sentence}}',
+    fromAttendance: 'Taken from the attendance: {{sentence}}',
     // The counts hold worked-out votes too, so they claim no record.
     rowMore_one: '{{count}} more new vote.',
     rowMore_other: '{{count}} more new votes.',

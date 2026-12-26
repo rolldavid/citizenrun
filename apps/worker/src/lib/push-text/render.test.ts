@@ -876,10 +876,10 @@ describe('renderPush, registrations, votes and money', () => {
     }
   });
 
-  it('a vote worked out from the count says so first, and is never called recorded', () => {
+  it('a vote worked out from the result says so first, and is never called recorded', () => {
     const vote = { ...voteRow().vote, voteBasis: 'tally_derived' as const };
     expect(renderPush([voteRow({ vote })], ctx).body).toBe(
-      'Worked out from the vote count: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.',
+      'Worked out from the result: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.',
     );
   });
 

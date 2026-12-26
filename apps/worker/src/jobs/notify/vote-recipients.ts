@@ -68,7 +68,7 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 /**
  * The offices of the event's roll calls: for each roll call id in `stats.new_roll_calls[bodyKey]`
  * of the bundle, each current holder (`officeholders.until` null) of an office the body covers
- * (the office rule of T-record_bodies) who has a member vote on it. A vote worked out from a count
+ * (the office rule of T-record_bodies) who has a member vote on it. A vote worked out from the result
  * is on no issue (D-1138). One statement.
  */
 export async function readVoteOffices(

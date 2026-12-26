@@ -477,7 +477,7 @@ describe('presentActivityRow', () => {
       '2 more new votes. Source: rolls.example.test',
     );
     expect(said(voted('yes', { rollCallCount: 2 }))).toContain('1 more new vote. Source');
-    // A vote worked out from a count says so before the name, and never reads as a recorded one.
+    // A vote worked out from the result says so before the name, and never reads as a recorded one.
     const vote = {
       measureNumber: 'H.R. 7',
       measureTitle: 'A fixture measure',
@@ -487,7 +487,7 @@ describe('presentActivityRow', () => {
     } as const;
     const workedOut = presentActivityRow(rowOf(voted('yes', { vote })), t, ctx, 'day');
     expect(saidOf(workedOut?.text)).toBe(
-      'Worked out from the vote count: Fixture Candidate Ortiz voted yes on H.R. 7 "A fixture measure".',
+      'Worked out from the result: Fixture Candidate Ortiz voted yes on H.R. 7 "A fixture measure".',
     );
     expect(strongOf(workedOut?.text)).toEqual(['Fixture Candidate Ortiz']);
     // No sentence without the vote, as while it is held.

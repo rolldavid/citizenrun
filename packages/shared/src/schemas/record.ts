@@ -734,8 +734,10 @@ export const RecordVoteRowSchema = z
     kind: RollCallKindSchema,
     plainWords: RenderedLineSchema.nullable(),
     option: MemberVoteOptionSchema.nullable(),
-    /** `tally_derived`: the record gives the count and not the names, so the vote never reads as recorded. */
+    /** `tally_derived`: the record does not say how each member voted, so the vote never reads as recorded. */
     voteBasis: VoteBasisSchema,
+    /** The roll call's own basis. `tally_derived`: `tallies` are our arithmetic and are never shown, only `result`. */
+    tallyBasis: VoteBasisSchema,
     tallies: TalliesSchema,
     partyTallies: PartyTalliesSchema,
     result: z.string().nullable(),
@@ -836,6 +838,8 @@ export const MeasureDetailSchema = z
         kind: RollCallKindSchema,
         plainWords: RenderedLineSchema.nullable(),
         contest: ContestSchema,
+        /** As on a vote row: `tally_derived` tallies are never shown, only `result`. */
+        tallyBasis: VoteBasisSchema,
         tallies: TalliesSchema,
         partyTallies: PartyTalliesSchema,
         result: z.string().nullable(),

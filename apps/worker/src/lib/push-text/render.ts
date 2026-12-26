@@ -43,7 +43,7 @@ export type PushPersonFacts = { slug: string; name: string };
  */
 export type PushVote = {
   option: string;
-  /** Whether the record names the vote or it is worked out from the count (D-1138). */
+  /** Whether the record names the vote or it is worked out from the result (D-1138). */
   voteBasis: VoteBasis;
   measureIdentifier: string;
   measureTitle: string;
