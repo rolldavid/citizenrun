@@ -1,6 +1,6 @@
 // Minnesota Secretary of State official election results parser (`mn-sos-results`):
 // parses the official 16-column semicolon-delimited static media files (`allracesbycounty.txt`,
-// `local.txt`, `cntyRaces.txt`, and `SDRace.txt`) into `ContestTally` rows, plus the 11-column
+// `local.txt`, `cntyRaces.txt`, and `SDRace.txt`) into `ContestTally` rows, plus the 12-column
 // precinct turnout file (`PctStats.txt`), mapping all 87 county codes (`01`..`87`) to official
 // county names, extracting `(Elect N)` seat counts, placing municipal/school contests by unit
 // code, and splitting partisan contests by party on August primary dates.
@@ -229,8 +229,19 @@ export type MnResultsLayout = {
  */
 export const MN_RESULTS_LAYOUTS: readonly MnResultsLayout[] = [];
 
+/** Contest tally media files downloaded per Minnesota election date folder (`YYYYMMDD/`). */
+export const MN_RESULT_FILES: readonly {
+  readonly fileName: string;
+  readonly fileKind: MnResultsFileKind;
+}[] = [
+  { fileName: 'allracesbycounty.txt', fileKind: 'allracesbycounty' },
+  { fileName: 'local.txt', fileKind: 'local' },
+  { fileName: 'cntyRaces.txt', fileKind: 'cntyRaces' },
+  { fileName: 'SDRace.txt', fileKind: 'SDRace' },
+];
+
 const MN_MEDIA_COLUMNS = 16;
-const MN_PCT_STATS_MIN_COLUMNS = 11;
+const MN_PCT_STATS_COLUMNS = 12;
 const ELECT_COUNT = /\(Elect\s+(?:up\s+to\s+)?([1-9]\d*)\)/iu;
 const LOCALITY_PAREN = /\(((?:City|Town|Village)\s+of\s+[^()]+|[^()]+\s+(?:Twp\.?|Township))\)/iu;
 const SPECIAL_ELECTION_OFFICE = /\bspecial\s+election\b/iu;
@@ -470,13 +481,13 @@ export function parseMnPrecinctStats(text: string): readonly MnPrecinctTurnout[]
   for (const line of lines) {
     const rawCells = line.split(';');
     const cells =
-      rawCells.length > MN_PCT_STATS_MIN_COLUMNS && cleanCell(rawCells.at(-1)) === ''
+      rawCells.length === MN_PCT_STATS_COLUMNS + 1 && cleanCell(rawCells.at(-1)) === ''
         ? rawCells.slice(0, -1)
         : rawCells;
-    if (cells.length < MN_PCT_STATS_MIN_COLUMNS || cells.length > MN_PCT_STATS_MIN_COLUMNS + 1) {
+    if (cells.length !== MN_PCT_STATS_COLUMNS) {
       throw new ResultsFormatError(
         SOURCE_ID,
-        'a precinct stats row does not have the expected semicolon columns',
+        'a precinct stats row does not have the expected 12 semicolon columns',
       );
     }
     const state = cleanCell(cells[0]);
@@ -503,13 +514,15 @@ export function parseMnPrecinctStats(text: string): readonly MnPrecinctTurnout[]
       }
       return value;
     };
-    const registered7am = readNonNeg(cells[4]);
-    const electionDayRegistrations = readNonNeg(cells[5]);
-    const pollingPlaceSignatures = readNonNeg(cells[6]);
-    const acceptedAbsentee = readNonNeg(cells[7]);
-    const federalOnlyAbsentee = readNonNeg(cells[8]);
-    const presidentialOnlyAbsentee = readNonNeg(cells[9]);
-    const totalBallotsCast = readNonNeg(cells[10]);
+    // Column 5 (index 4) is the precinct reporting count/indicator (1); voter and ballot counts follow in columns 6..12.
+    readNonNeg(cells[4]);
+    const registered7am = readNonNeg(cells[5]);
+    const electionDayRegistrations = readNonNeg(cells[6]);
+    const pollingPlaceSignatures = readNonNeg(cells[7]);
+    const acceptedAbsentee = readNonNeg(cells[8]);
+    const federalOnlyAbsentee = readNonNeg(cells[9]);
+    const presidentialOnlyAbsentee = readNonNeg(cells[10]);
+    const totalBallotsCast = readNonNeg(cells[11]);
     const totalRegistered = registered7am + electionDayRegistrations;
     const turnoutPercent =
       totalRegistered > 0 ? Math.round((totalBallotsCast / totalRegistered) * 10_000) / 100 : null;
@@ -834,16 +847,22 @@ export function mnExportFilesForDate(date: string): readonly string[] {
   }
   const year = Number(date.slice(0, 4));
   return year % 2 === 0
-    ? ['allracesbycounty.txt', 'local.txt', 'SDRace.txt']
+    ? ['allracesbycounty.txt', 'local.txt', 'cntyRaces.txt', 'SDRace.txt']
     : ['local.txt', 'cntyRaces.txt', 'SDRace.txt'];
 }
 
-function mnFileKindFromUrl(url: string): MnResultsFileKind {
-  const lower = url.toLowerCase();
-  if (lower.endsWith('/local.txt')) return 'local';
-  if (lower.endsWith('/cntyraces.txt')) return 'cntyRaces';
-  if (lower.endsWith('/sdrace.txt')) return 'SDRace';
-  return 'allracesbycounty';
+function fileKindFromStored(stored: StoredExport): MnResultsFileKind | undefined {
+  const candidates = [
+    (stored.objectKey.split('/').at(-1) ?? '').toLowerCase(),
+    (stored.url.split('/').at(-1) ?? '').toLowerCase(),
+  ];
+  for (const name of candidates) {
+    if (name.endsWith('local.txt')) return 'local';
+    if (name.endsWith('cntyraces.txt')) return 'cntyRaces';
+    if (name.endsWith('sdrace.txt')) return 'SDRace';
+    if (name.endsWith('allracesbycounty.txt')) return 'allracesbycounty';
+  }
+  return undefined;
 }
 
 export const SOURCE: StateResultsSource = {
@@ -854,7 +873,7 @@ export const SOURCE: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   backfillListedDates: true,
-  parserVersion: 3,
+  parserVersion: 4,
 
   listDates(ctx: RunContext): Promise<readonly string[] | null> {
     return Promise.resolve(MN_ELECTION_DATES.filter((date) => date <= ctx.today));
@@ -889,15 +908,17 @@ export const SOURCE: StateResultsSource = {
   },
 
   parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const fileKind = fileKindFromStored(stored);
     return Promise.resolve().then(() => {
       const text = decodeText(raw);
-      const fileKind = mnFileKindFromUrl(stored.url);
       const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
       const firstLine = stripped.split(/\r?\n/u).find((line) => line.trim() !== '');
-      if (firstLine !== undefined && isMnMediaRow(firstLine.split(';'))) {
+      if (fileKind !== undefined && firstLine !== undefined && isMnMediaRow(firstLine.split(';'))) {
         return parseMnMediaFile(text, { date: stored.date, fileKind });
       }
-      return parseMnText(text, MN_RESULTS_LAYOUTS, stored.date);
+      return fileKind === undefined
+        ? parseMnText(text, MN_RESULTS_LAYOUTS, stored.date)
+        : parseMnMediaFile(text, { date: stored.date, fileKind });
     });
   },
 

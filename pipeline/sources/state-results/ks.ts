@@ -248,7 +248,11 @@ export async function parseKsPdf(raw: Uint8Array, date: string): Promise<readonl
         if (asked !== undefined && !sameJudge(asked, read.retained)) {
           throw new ResultsFormatError(SOURCE_ID, 'a retention race names two judges');
         }
-        retained.set(race, read.retained);
+        // Keep the fullest version of the judge's name (e.g. with middle name when present).
+        retained.set(
+          race,
+          asked !== undefined && asked.length > read.retained.length ? asked : read.retained,
+        );
       }
       const party = kind === 'Primary' ? read.party : null;
       const key = `${race}\u0000${party ?? ''}`;
@@ -274,7 +278,13 @@ export async function parseKsPdf(raw: Uint8Array, date: string): Promise<readonl
   if (!titled) {
     throw new ResultsFormatError(SOURCE_ID, 'the PDF is not of the election of its date');
   }
-  return sortTallies([...contests.values()].map((contest) => contest.tally(SOURCE_ID)));
+  return sortTallies(
+    [...contests.values()].map((contest) => {
+      const tally = contest.tally(SOURCE_ID);
+      const judge = retained.get(tally.contestName);
+      return judge === undefined ? tally : { ...tally, retentionCandidate: judge };
+    }),
+  );
 }
 
 /** The results page's files by date; null when the page is not there. */
@@ -291,7 +301,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // The title every file carries (data/sources.yaml `certified_label`).
   certifiedLabel: 'Official Vote Totals',
-  parserVersion: 2,
+  parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     // One request; a refused or failed listing leaves the state's own dates to serve this run.

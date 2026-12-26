@@ -271,6 +271,7 @@ describe('mn-sos-results source', () => {
     expect(mnExportFilesForDate('2026-11-03')).toEqual([
       'allracesbycounty.txt',
       'local.txt',
+      'cntyRaces.txt',
       'SDRace.txt',
     ]);
     expect(mnExportFilesForDate('2025-08-12')).toEqual([
@@ -297,9 +298,53 @@ describe('mn-sos-results source', () => {
     expect(countingFetcher().calls()).toBe(0);
   });
 
+  it('downloads the date folder contest files and parses each stored file by kind', async () => {
+    const localBody = new TextEncoder().encode(
+      'MN;69;;5011;Mayor (City of Duluth);17000;1001;Elena Navarro;;;NP;35;35;14200;100.00;14200\n',
+    );
+    const cntyBody = new TextEncoder().encode(
+      'MN;27;;0410;County Sheriff;;1001;Nadia Al-Mansoor;;;NP;410;410;320000;100.00;320000\n',
+    );
+    const { ctx, fetcher } = tableContext({
+      'https://electionresultsfiles.sos.mn.gov/20261103/local.txt': localBody,
+      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt': cntyBody,
+    });
+    expect(SOURCE.status).toBe('export');
+    expect(SOURCE.severalPerDate).toBe(true);
+    expect(SOURCE.expectedExportUrls?.('2026-11-03')).toEqual([
+      'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
+    ]);
+    const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).toMatchObject({
+      date: '2026-11-03',
+      url: 'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+    });
+    expect(fetcher.calls.map((c) => c.url)).toEqual([
+      'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
+    ]);
+    if (stored === null) throw new Error('expected stored MN export');
+    const parsedLocal = await SOURCE.parseStored?.(stored, localBody);
+    expect(parsedLocal?.[0]).toMatchObject({
+      contestName: 'Mayor (City of Duluth)',
+      jurisdictionText: 'City of Duluth',
+    });
+    expect(countingFetcher().calls()).toBe(0);
+  });
+
   it('resolves through the inventory and matches its data/sources.yaml entry', async () => {
     expect(SOURCE_IDS).toEqual([SOURCE.id]);
-    expect(SOURCE).toMatchObject({ state: 'MN', resolver: 'inventory', parserVersion: 3 });
+    expect(SOURCE).toMatchObject({
+      state: 'MN',
+      resolver: 'inventory',
+      severalPerDate: true,
+      parserVersion: 4,
+    });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MN', results_host: true });
     expect(SOURCE.certifiedLabel).toBe(entry?.certified_label ?? null);
@@ -413,9 +458,9 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
     ].join('\n');
 
     const pctStats = [
-      'MN;19;0010;APPLE VALLEY P-01;2400;120;1310;590;4;0;1904',
-      'MN;19;0015;EAGAN P-01;1800;80;980;420;2;0;1402',
-      'MN;27;0005;MINNEAPOLIS W-1 P-01;3000;200;1750;810;6;2;2568',
+      'MN;19;0010;APPLE VALLEY P-01;1;2400;120;1310;590;4;0;1904',
+      'MN;19;0015;EAGAN P-01;1;1800;80;980;420;2;0;1402',
+      'MN;27;0005;MINNEAPOLIS W-1 P-01;1;3000;200;1750;810;6;2;2568',
     ].join('\n');
 
     const folder = parseMnElectionFolder({
@@ -497,18 +542,32 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
       writeInLead: false,
     });
 
-    const stats = parseMnPrecinctStats('MN;01;0005;AITKIN;1000;50;600;200;0;0;800;');
+    const stats = parseMnPrecinctStats('MN;01;0005;AITKIN;1;1000;50;600;200;0;0;800;');
     expect(stats).toHaveLength(1);
+    expect(stats[0]).toMatchObject({
+      registered7am: 1000,
+      electionDayRegistrations: 50,
+      totalRegistered: 1050,
+      pollingPlaceSignatures: 600,
+      acceptedAbsentee: 200,
+      federalOnlyAbsentee: 0,
+      presidentialOnlyAbsentee: 0,
+      totalBallotsCast: 800,
+    });
     expect(summarizeMnTurnout(stats).statewide.totalBallotsCast).toBe(800);
 
+    // 11-column rows (missing the reporting-indicator column 5) must be rejected.
+    expect(() => parseMnPrecinctStats('MN;01;0005;AITKIN;1000;50;600;200;0;0;800')).toThrow(
+      ResultsFormatError,
+    );
     expect(() => parseMnPrecinctStats('<html>blocked</html>')).toThrow(ResultsFormatError);
-    expect(() => parseMnPrecinctStats('WI;01;0005;AITKIN;1000;50;600;200;0;0;800')).toThrow(
+    expect(() => parseMnPrecinctStats('WI;01;0005;AITKIN;1;1000;50;600;200;0;0;800')).toThrow(
       ResultsFormatError,
     );
-    expect(() => parseMnPrecinctStats('MN;99;0005;AITKIN;1000;50;600;200;0;0;800')).toThrow(
+    expect(() => parseMnPrecinctStats('MN;99;0005;AITKIN;1;1000;50;600;200;0;0;800')).toThrow(
       ResultsFormatError,
     );
-    expect(() => parseMnPrecinctStats('MN;01;0005;AITKIN;bad;50;600;200;0;0;800')).toThrow(
+    expect(() => parseMnPrecinctStats('MN;01;0005;AITKIN;1;bad;50;600;200;0;0;800')).toThrow(
       ResultsFormatError,
     );
   });
