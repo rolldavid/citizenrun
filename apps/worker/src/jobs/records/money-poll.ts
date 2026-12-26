@@ -20,7 +20,8 @@ const MONEY_VERSION = /^\d{8}T\d{6}Z-money$/;
 const HOUR_MS = 3_600_000;
 const STALE_ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_stale
 
-type Pointer = { kind: 'none' } | { kind: 'invalid' } | { kind: 'money'; version: string };
+type Pointer =
+  { kind: 'none' } | { kind: 'invalid' } | { kind: 'money'; version: string; publishedAt: string };
 
 function invalidIndexFile(ctx: JobContext): Pointer {
   // The key only: the file's bytes are never logged.
@@ -60,11 +61,18 @@ async function readPointer(ctx: JobContext): Promise<Pointer> {
     ctx.log.warn('bundle.pointer_invalid', { objectKey: MONEY_POINTER_KEY });
     return { kind: 'invalid' };
   }
-  return { kind: 'money', version: pointer.data.version };
+  return {
+    kind: 'money',
+    version: pointer.data.version,
+    publishedAt: pointer.data.published_at,
+  };
 }
 
 /** Inserts the `loading` row and sends its load when `version` is newer than every real money bundle. */
-async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
+async function startNewer(
+  ctx: JobContext,
+  { version, publishedAt }: { version: string; publishedAt: string },
+): Promise<boolean> {
   // index: data_bundles_version_key. A sample- version sorts above every real one (D-458); a row
   // of any status counts, so a version undone by a reload is never loaded again (D-587).
   const [newest] = await ctx.db.execute<{ v: string | null }>(
@@ -78,8 +86,9 @@ async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
   }
   const bundleId = await ctx.db.transaction(async (tx) => {
     const [row] = await tx.execute<{ id: string }>(
-      sql`insert into data_bundles (id, version, kind, status)
-          values (${newId()}::uuid, ${version}, 'money', 'loading')
+      sql`insert into data_bundles (id, version, kind, status, published_at)
+          values (${newId()}::uuid, ${version}, 'money', 'loading',
+                  ${publishedAt}::timestamptz)
           on conflict (version) do nothing
           returning id`,
       'objects',
@@ -132,7 +141,7 @@ export const moneyPoll: JobDefinition<'money.poll'> = {
     let outcome: 'none' | 'invalid' | 'current' | 'new' =
       pointer.kind === 'none' ? 'none' : 'invalid';
     if (pointer.kind === 'money') {
-      outcome = (await startNewer(ctx, pointer.version)) ? 'new' : 'current';
+      outcome = (await startNewer(ctx, pointer)) ? 'new' : 'current';
     }
     await checkStale(ctx);
     if (outcome === 'new' && pointer.kind === 'money') {

@@ -188,11 +188,11 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: 'nightly',
     missed: 'once',
   },
-  // Every 15 minutes; the next tick comes soon, so a missed one is skipped.
+  // Every 5 minutes (D-1135); the next tick comes soon, so a missed one is skipped.
   {
     id: 'S-bundle.poll',
     queue: 'bundle.poll',
-    cron: '*/15 * * * *',
+    cron: '*/5 * * * *',
     data: {},
     key: '',
     missed: 'skip',
@@ -325,7 +325,7 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'once',
   },
-  // Every 15 minutes, off the quarter hours the bundle poll takes.
+  // Every 15 minutes, off the minutes the bundle polls take.
   {
     id: 'S-models.poll',
     queue: 'models.poll',
@@ -343,11 +343,11 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'once',
   },
-  // Hourly; a weekly money bundle is loaded within the hour of its publication.
+  // Every 10 minutes (D-1135), five minutes from the records poll.
   {
     id: 'S-money.poll',
     queue: 'money.poll',
-    cron: '45 * * * *',
+    cron: '5,15,25,35,45,55 * * * *',
     data: {},
     key: '',
     missed: 'skip',
@@ -397,11 +397,11 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'once',
   },
-  // Hourly; a nightly records bundle is loaded within the hour of its publication.
+  // Every 10 minutes (D-1135), five minutes from the money poll.
   {
     id: 'S-records.poll',
     queue: 'records.poll',
-    cron: '50 * * * *',
+    cron: '*/10 * * * *',
     data: {},
     key: '',
     missed: 'skip',

@@ -320,6 +320,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Bundle loads are waiting',
       body: "A bundle has waited more than 6 hours for an earlier bundle's filing match.",
     },
+    laneLate: {
+      subject: '[{{appName}} {{env}}] New {{lane}} data not live for {{hoursSince}} hours',
+      body: 'A change to the {{lane}} data was published {{hoursSince}} hours ago and is not in the app. The newest edition with it is {{version}}: {{reason}}. The last good data stays loaded.',
+    },
     filingsWithdrawalGate: {
       subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',
       body: "More than 2% of the active candidacies of {{state}} would have become withdrawn in bundle {{bundleId}}, so that state's filings were skipped.",
