@@ -175,32 +175,43 @@ const CLEARABLE = [
   ['county_gov_site'],
 ] as const;
 
+/** The groups a rule over two values may be about: it names no field. */
+const CLEARABLE_TOGETHER = CLEARABLE.filter(
+  ([first]) => first === 'successor_key' || first === 'government_employees_fte',
+);
+
+/** `row` with the fields of `group` empty and without their proofs. */
+function withoutGroup(row: unknown, group: readonly string[]): Record<string, unknown> {
+  const from = row as Record<string, unknown>;
+  const meta = Object.entries((from['field_meta'] ?? {}) as Record<string, unknown>);
+  return {
+    ...from,
+    ...Object.fromEntries(group.filter((name) => name in from).map((name) => [name, null])),
+    field_meta: Object.fromEntries(meta.filter(([name]) => !group.includes(name))),
+  };
+}
+
 /** The unit without the values its schema refuses, where that says nothing false; else null. */
 function withoutWrongValues(row: unknown): KeyedRow | null {
-  let next = row as Record<string, unknown>;
-  for (let step = 0; step < CLEARABLE.length; step += 1) {
+  let next = row;
+  for (;;) {
     const parsed = BJurisdictionSchema.safeParse(next);
     if (parsed.success) return parsed.data;
-    const wrong = new Set(
-      parsed.error.issues.map(({ path }) => (path[0] === 'field_meta' ? path[1] : path[0])),
-    );
-    const groups = CLEARABLE.filter((group) =>
-      wrong.has(undefined)
-        ? // A rule over two values names no field: a count with no year or no proof is the one here.
-          group[0] === 'government_employees_fte'
-        : group.some((field) => wrong.has(field)),
-    );
-    const fields = new Set<string>(groups.flat());
-    if (fields.size === 0) return null;
-    const meta = Object.entries((next['field_meta'] ?? {}) as Record<string, unknown>);
-    next = {
-      ...next,
-      ...Object.fromEntries([...fields].filter((name) => name in next).map((name) => [name, null])),
-      field_meta: Object.fromEntries(meta.filter(([name]) => !fields.has(name))),
-    };
+    const { issues } = parsed.error;
+    const wrong = new Set(issues.map(({ path }) => (path[0] === 'field_meta' ? path[1] : path[0])));
+    const group =
+      CLEARABLE.find((fields) => fields.some((field) => wrong.has(field))) ??
+      // The first of them that leaves fewer rules broken: a sound value is not cleared for another.
+      CLEARABLE_TOGETHER.find((fields) => {
+        const without = BJurisdictionSchema.safeParse(withoutGroup(next, fields));
+        return without.success || without.error.issues.length < issues.length;
+      });
+    if (group === undefined) return null;
+    const without = withoutGroup(next, group);
+    // Clearing it did not help: something else is wrong with it.
+    if (JSON.stringify(without) === JSON.stringify(next)) return null;
+    next = without;
   }
-  const last = BJurisdictionSchema.safeParse(next);
-  return last.success ? last.data : null;
 }
 
 const NO_KEY = '(no key)';

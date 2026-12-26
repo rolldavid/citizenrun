@@ -460,6 +460,31 @@ describe('a unit with a wrong value', () => {
     }
   });
 
+  it('stays without a successor that a rule over two values refuses', () => {
+    const closed = { ended_on: '2025-01-31', field_meta: { ended_on: proof() } };
+    const next = { successor_key: 'census:990002' };
+    const both = { field_meta: { ended_on: proof(), successor_key: proof() } };
+    for (const [wrong, without] of [
+      // No proof, the unit itself, and a unit that is live.
+      [{ ...closed, ...next }, closed],
+      [{ ...closed, ...both, successor_key: unit.source_key }, closed],
+      [{ ...next, field_meta: { successor_key: proof() } }, {}],
+      [{ ...closed, field_meta: both.field_meta }, closed],
+      // Another wrong value costs a sound successor nothing.
+      [{ ...closed, ...next, ...both, government_employees_fte: 5 }, null],
+    ] as const) {
+      const expected =
+        without === null
+          ? { ...unit, ...closed, ...next, ...both, government_employees_fte: null }
+          : { ...unit, ...without, successor_key: null };
+      const { row, cuts } = kept(wrong);
+      expect({ ...row, successor_key: row?.successor_key ?? null }, JSON.stringify(wrong)).toEqual(
+        expected,
+      );
+      expect(cuts).toEqual({ 'jurisdictions wrong value': 1 });
+    }
+  });
+
   it('goes where an empty value would say something else', () => {
     for (const wrong of [
       { ended_on: NO_DAY, field_meta: { ended_on: proof() } },
