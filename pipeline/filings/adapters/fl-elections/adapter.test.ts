@@ -1,21 +1,32 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AllowedFilingRowSchema, CandidacyStatusFromFilingSchema } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { makeFetcher, removeStateDirs, robotsAnswer } from '../../../lib/fetch/test-fakes.ts';
+import type { Scripted } from '../../../lib/fetch/test-fakes.ts';
+import type { TransportRequest } from '../../../lib/fetch/transport.ts';
+import { loadEnv } from '../../../env.ts';
+import { createRunContext } from '../../../lib/runner.ts';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import { captureLogger } from '../../../testing/capture-log.ts';
 import { filingKey } from '../../filing-key.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
+import type { AdapterContext } from '../../types.ts';
 import { flParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import {
   FL_ELECTIONS_COLUMNS,
   FL_ELECTIONS_PERSONAL_COLUMNS,
   FL_LIST_URL,
+  combineFlParts,
   fetchFlList,
   flDistrictText,
+  flDownloadFormBody,
   flElection,
   flElections,
   flLastName,
   flOfficeText,
+  parseFlElectionOptions,
   parseFlList,
 } from './adapter.ts';
 import { FL_ELECTIONS_STATUS, flParty } from './status-map.ts';
@@ -103,15 +114,23 @@ describe('the Florida adapter', () => {
 
   it('the election comes from the election id, and a retention office is a retention', () => {
     expect(flElection('20261103-GEN')).toEqual({ date: '2026-11-03', kind: 'general' });
+    expect(flElection('20270406-S01')).toEqual({ date: '2027-04-06', kind: 'special' });
+    expect(flElection('20270406-S02')).toEqual({ date: '2027-04-06', kind: 'special' });
     expect(flElection('20261131-GEN')).toBeNull();
     expect(flElection('20260818-PRI')).toBeNull();
     expect(flElection('2026-GEN')).toBeNull();
     expect(rowNamed('Sampleton, Blair')?.electionKind).toBe('retention');
     expect(rowNamed('Proofer, Parker')?.electionKind).toBe('retention');
     expect(rowNamed('Fixture, Avery J.')?.electionKind).toBe('general');
+    // Special election rows parse cleanly with kind 'special'.
+    const specialOk = withField(recordOf('Fixture'), 'ElectionID', '20270406-S01');
+    const parsedSpecial = flElections.parse(body([specialOk]), flParseContext);
+    expect([parsedSpecial.rows.length, parsedSpecial.errors]).toEqual([1, 0]);
+    expect(parsedSpecial.rows[0]?.electionKind).toBe('special');
+    expect(parsedSpecial.rows[0]?.row.election_date).toBe('2027-04-06');
     // An election id of a type the list is not known to use is counted, never guessed.
-    const special = withField(recordOf('Fixture'), 'ElectionID', '20270615-SPE');
-    const result = flElections.parse(body([special]), flParseContext);
+    const unknown = withField(recordOf('Fixture'), 'ElectionID', '20270615-SPE');
+    const result = flElections.parse(body([unknown]), flParseContext);
     expect([result.rows.length, result.errors]).toEqual([0, 1]);
   });
 
@@ -348,15 +367,169 @@ describe('the Florida adapter', () => {
     expect([result.rows.length, result.errors]).toEqual([0, 2]);
   });
 
-  it('fetch makes no request and refuses as disallowed', async () => {
-    await expect(fetchFlList()).rejects.toThrow(FilingFetchError);
-    await expect(fetchFlList()).rejects.toMatchObject({ reason: 'disallowed' });
-    expect(flElections).toMatchObject({
-      id: 'fl-elections',
-      state: 'FL',
-      class: 'fragmented',
-      conditional: false,
-      coversLocalOffices: false,
+  describe('live form discovery, part combination and fetch', () => {
+    const FORM_HTML = `
+      <html><body><form method="post" action="downloadcanlist.asp">
+        <select name="elecID">
+          <option value="20261103-GEN">2026 General Election</option>
+          <option value="20270406-S01">2027 Special Election 1</option>
+          <option value="20270406-S02">2027 Special Election 2</option>
+          <option value="20281107-GEN">2028 General Election</option>
+          <option value="20280822-PRI">2028 Primary</option>
+        </select>
+      </form></body></html>`;
+
+    afterEach(async () => {
+      await removeStateDirs();
+    });
+
+    it('discovers open general and special election ids from the download form', () => {
+      expect(parseFlElectionOptions(FORM_HTML, '2026-12-25')).toEqual([
+        '20270406-S01',
+        '20270406-S02',
+        '20281107-GEN',
+      ]);
+      expect(parseFlElectionOptions(FORM_HTML, '2029-01-01')).toEqual([]);
+      expect(Object.fromEntries(new URLSearchParams(flDownloadFormBody('20281107-GEN')))).toEqual({
+        elecID: '20281107-GEN',
+        office: 'All',
+        status: 'All',
+        cantype: 'STA',
+        FormSubmit: 'Download Candidate List',
+      });
+    });
+
+    it('combines election parts and strips personal columns before storing', () => {
+      const first = withField(recordOf('Fixture'), 'ElectionID', '20270406-S01');
+      const second = withField(recordOf('Testcase'), 'ElectionID', '20281107-GEN');
+      const combined = combineFlParts([
+        {
+          url: `${FL_LIST_URL}?elecID=20281107-GEN`,
+          label: '20281107-GEN',
+          fetchedAt: '2026-12-25T09:29:00.000Z',
+          body: body([second]),
+        },
+        {
+          url: `${FL_LIST_URL}?elecID=20270406-S01`,
+          label: '20270406-S01',
+          fetchedAt: '2026-12-25T09:29:00.000Z',
+          body: body([first]),
+        },
+      ]);
+      const text = new TextDecoder('utf-8').decode(combined);
+      expect(text).not.toContain('fixture@example.test');
+      expect(text).not.toContain('123 Fixture St');
+      const result = parseFlList(combined, flParseContext);
+      expect(result.errors).toBe(0);
+      expect(result.rows).toHaveLength(2);
+      expect(result.rows.map((r) => [r.row.election_date, r.electionKind])).toEqual([
+        ['2027-04-06', 'special'],
+        ['2028-11-07', 'general'],
+      ]);
+    });
+
+    it('fetches open elections via POST and stores one combined raw snapshot', async () => {
+      const requested: { method: string; path: string; body: string }[] = [];
+      const specialRow = withField(recordOf('Fixture'), 'ElectionID', '20270406-S01');
+      const generalRow = withField(recordOf('Exampleby'), 'ElectionID', '20281107-GEN');
+      const handler = (req: TransportRequest, url: URL): Scripted => {
+        if (url.pathname === '/robots.txt') {
+          return robotsAnswer(url);
+        }
+        const sent = Buffer.from(req.body ?? new Uint8Array()).toString('utf8');
+        requested.push({ method: req.method, path: url.pathname, body: sent });
+        if (req.method === 'GET' && url.pathname === '/candidates/downloadcanlist.asp') {
+          return {
+            status: 200,
+            headers: { 'content-type': 'text/html; charset=utf-8' },
+            body: FORM_HTML,
+          };
+        }
+        if (req.method === 'POST' && url.pathname === '/candidates/downloadcanlist.asp') {
+          const elecId = new URLSearchParams(sent).get('elecID');
+          const rows =
+            elecId === '20270406-S01'
+              ? [specialRow]
+              : elecId === '20281107-GEN'
+                ? [generalRow]
+                : [];
+          return {
+            status: 200,
+            headers: { 'content-type': 'text/plain; charset=utf-8' },
+            body: new TextDecoder('utf-8').decode(body(rows)),
+          };
+        }
+        return { status: 404, body: 'not found' };
+      };
+      const bucket = createMemoryBucket();
+      const { fetcher } = await makeFetcher({ handler, bucket });
+      const run = createRunContext({
+        env: loadEnv({
+          DATA_BUCKET: 'test',
+          DATA_ENDPOINT: 'https://test.invalid',
+          DATA_REGION: 'us-east-1',
+          DATA_ACCESS_KEY_ID: 'test',
+          DATA_SECRET_ACCESS_KEY: 'test',
+        }),
+        now: new Date('2026-12-25T09:29:00.000Z'),
+        bucket,
+        fetcher,
+        log: captureLogger().log,
+      });
+      const ctx: AdapterContext = { run, parse: flParseContext, previous: null };
+      const snapshot = await fetchFlList(ctx);
+      expect(snapshot.bodyKey).toBe('raw/filings/FL/2026-12-25/fl-elections/092900Z.txt');
+      expect(requested.map((r) => `${r.method} ${r.path}`)).toEqual([
+        'GET /candidates/downloadcanlist.asp',
+        'POST /candidates/downloadcanlist.asp',
+        'POST /candidates/downloadcanlist.asp',
+        'POST /candidates/downloadcanlist.asp',
+      ]);
+      const stored = await bucket.getBytes(snapshot.bodyKey);
+      expect(stored).not.toBeNull();
+      const parsedLive = flElections.parse(stored ?? new Uint8Array(), flParseContext);
+      expect(parsedLive.errors).toBe(0);
+      expect(parsedLive.rows).toHaveLength(2);
+      expectNoPersonalData(parsedLive.rows);
+      expect(flElections).toMatchObject({
+        id: 'fl-elections',
+        state: 'FL',
+        class: 'fragmented',
+        conditional: false,
+        coversLocalOffices: false,
+      });
+      expect(typeof flElections.combineParts).toBe('function');
+    });
+
+    it('fails cleanly when the form lists no open election or returns a challenge', async () => {
+      const bucket = createMemoryBucket();
+      const { fetcher } = await makeFetcher({
+        bucket,
+        handler: (_req, url) =>
+          url.pathname === '/robots.txt'
+            ? robotsAnswer(url)
+            : {
+                status: 200,
+                headers: { 'content-type': 'text/html; charset=utf-8' },
+                body: '<html><select name="elecID"><option value="20241105-GEN">Past</option></select></html>',
+              },
+      });
+      const run = createRunContext({
+        env: loadEnv({
+          DATA_BUCKET: 'test',
+          DATA_ENDPOINT: 'https://test.invalid',
+          DATA_REGION: 'us-east-1',
+          DATA_ACCESS_KEY_ID: 'test',
+          DATA_SECRET_ACCESS_KEY: 'test',
+        }),
+        now: new Date('2026-12-25T09:29:00.000Z'),
+        bucket,
+        fetcher,
+        log: captureLogger().log,
+      });
+      await expect(fetchFlList({ run, parse: flParseContext, previous: null })).rejects.toThrow(
+        FilingFetchError,
+      );
     });
   });
 });

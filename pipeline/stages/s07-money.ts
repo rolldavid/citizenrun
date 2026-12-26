@@ -2,9 +2,9 @@
 // the FEC all-candidates files, as facts on their current officeholder rows. Cash is the summary
 // file's COH_COP, never a sum of transactions. A state with registered finance adapters then adds
 // its officeholders' ending balances, state-level and local (PIPE-state-finance), also never a sum.
-// The stage runs every day (D-945): the FEC files are read on Mondays only (D-324's weekly FEC
-// cadence) and on other days the state's last FEC part is carried; `--due` runs only the finance
-// states inside a report deadline window (data/finance-calendars.yaml) and never reads the FEC files.
+// The stage runs every day: the FEC all-candidates summary files are read on every non-`--due`
+// daily run (0.2 MB); `--due` runs only the finance states inside a report deadline window
+// (data/finance-calendars.yaml), skips the FEC step, and carries the state's last FEC part.
 import { BOfficeSchema, BOfficeholderSchema, BPersonSchema } from '@citizenrun/shared';
 import type { BOfficeholder } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -262,11 +262,6 @@ export function dueFinanceStates(input: {
   return due;
 }
 
-/** True on a Monday in UTC, the day the FEC files are read (D-324). */
-function fecDay(now: Date): boolean {
-  return now.getUTCDay() === 1;
-}
-
 /** Stage 7's money step. */
 export function makeS07Money(deps: S07MoneyDeps = DEFAULT_DEPS): StageModule {
   const adapters = deps.financeAdapters ?? FINANCE_ADAPTERS;
@@ -316,18 +311,7 @@ type FecPart = {
   check: Check | null;
 };
 
-/** True when a state's last output holds an FEC part: its weball_format check passed. */
-function hasFecPart(previous: StageMeta | null): boolean {
-  return (
-    previous?.checks.some((check) => check.name === WEBALL_FORMAT_CHECK && check.passed) ?? false
-  );
-}
-
-/**
- * The FEC part of the state's last output, kept on a day the FEC files are not read: its FEC facts
- * (those whose source is an FEC candidate page), its coverage rows, its FEC dataset entries and its
- * weball_format check. Empty when the state has no output yet.
- */
+/** Stage meta helper: kept for tests that inspect prior FEC checks. */
 async function carriedFecPart(
   ctx: RunContext,
   state: string,
@@ -403,11 +387,10 @@ async function runState(
   opts: Parameters<StageModule['run']>[2],
   deps: S07MoneyDeps,
 ): Promise<StageResult> {
-  // The FEC files are read on Mondays, and on any day the state has no FEC part yet; never by
-  // `--due`. Otherwise the last output's FEC part is kept as it is.
+  // The FEC files are read on every non-`--due` daily run; `--due` carries the last FEC part.
   const previous = await readStageMeta(ctx.bucket, 's07-money', state);
   let fec: FecPart;
-  if (deps.due !== true && (fecDay(ctx.now) || !hasFecPart(previous))) {
+  if (deps.due !== true) {
     const read = await readFecPart(ctx, state, deps);
     if (!('facts' in read)) {
       return { files: [], checks: [read], datasets: {} };

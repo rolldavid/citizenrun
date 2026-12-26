@@ -55,6 +55,28 @@ describe('Colorado historical Open States version notes', () => {
       }),
     ).toHaveLength(7);
   });
+  it('computes 2026 and 2027 regular session years without hardcoding 2023-2025', () => {
+    for (const [session, yy, year] of [
+      ['2026A', '26', '2026'],
+      ['2027A', '27', '2027'],
+    ] as const) {
+      const sUrl = `https://leg.colorado.gov/bills/sb${yy}-012`;
+      const sNotes = notes.slice(0, 7).map((note) => note.replaceAll('2024', year));
+      expect(
+        coloradoVersionDates({
+          ...bill,
+          session,
+          identifier: `SB ${yy}-012`,
+          bodyKey: 'co-senate',
+          sourceUrl: sUrl,
+          sources: [sUrl],
+          versions: versions(sNotes),
+          votes: [`${year}-04-24`, `${year}-05-06`],
+          today: `${year}-12-01`,
+        }),
+      ).toHaveLength(7);
+    }
+  });
   it('holds missing amendment dates, missing stages, ambiguous dates and revisions', () => {
     for (const replacement of [
       notes.filter((n) => !n.startsWith('PA')),

@@ -571,7 +571,8 @@ export const LA_2026_SPECIAL_PROCLAMATIONS: readonly LaSpecialProclamation[] = [
 
 /**
  * Converts verified Louisiana special-election proclamations into `SpecialElectionEntry` records
- * validated by `SpecialElectionEntrySchema`.
+ * validated by `SpecialElectionEntrySchema`. In Louisiana's open primary system the primary comes
+ * first and elects outright on a majority, so `election_date` is `order.primaryDate`.
  */
 export function laProclamationsToSpecialEntries(
   proclamations: readonly LaSpecialProclamation[] = LA_2026_SPECIAL_PROCLAMATIONS,
@@ -581,8 +582,8 @@ export function laProclamationsToSpecialEntries(
     SpecialElectionEntrySchema.parse({
       id: `la-2027-proclamation-${String(order.number)}-jml-${String(order.proclamationYear)}`,
       state: 'LA',
-      election_date: order.generalDate ?? order.primaryDate,
-      primary_date: order.generalDate !== null ? order.primaryDate : null,
+      election_date: order.primaryDate,
+      primary_date: null,
       party: null,
       elects_outright: true,
       term_end: null,
@@ -612,4 +613,21 @@ export function laProclamationsToSpecialEntries(
       notes: null,
     }),
   );
+}
+
+/**
+ * Joins Louisiana's typed special-election proclamations onto the entries loaded from
+ * `data/special-elections.yaml` when expanding or computing deadlines for Louisiana, skipping any
+ * proclamation id already present in the YAML entries.
+ */
+export function mergeLaSpecialEntries(
+  entries: readonly SpecialElectionEntry[],
+  state: string,
+): readonly SpecialElectionEntry[] {
+  if (state !== 'LA') {
+    return entries;
+  }
+  const existingIds = new Set(entries.map((entry) => entry.id));
+  const extra = laProclamationsToSpecialEntries().filter((entry) => !existingIds.has(entry.id));
+  return extra.length === 0 ? entries : [...entries, ...extra];
 }
