@@ -114,7 +114,12 @@ function candidacy(n: number, who: PersonSummary, summary: OfficeSummary): Candi
     partyLabel: NO_PARTY,
     status: 'filed',
     statusHistory: [
-      { status: 'filed', on: '2027-03-02', sourceUrl: 'https://example.test/filings' },
+      {
+        status: 'filed',
+        on: '2027-03-02',
+        dayKnown: true,
+        sourceUrl: 'https://example.test/filings',
+      },
     ],
     filedOn: '2027-03-02',
     sourceUrl: 'https://example.test/filings',

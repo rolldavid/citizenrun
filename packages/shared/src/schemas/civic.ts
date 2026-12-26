@@ -358,7 +358,13 @@ export const CandidacyViewSchema = z
     partyLabel: PartyLabelSchema,
     status: CandidacyStatusSchema,
     statusHistory: z.array(
-      z.object({ status: CandidacyStatusSchema, on: IsoDateSchema, sourceUrl: nullableText }),
+      z.object({
+        status: CandidacyStatusSchema,
+        on: IsoDateSchema,
+        /** False where no source states the day: `on` is then the day the list was read, and is never shown as the day of the status. */
+        dayKnown: z.boolean(),
+        sourceUrl: nullableText,
+      }),
     ),
     filedOn: nullableDate,
     sourceUrl: nullableText,

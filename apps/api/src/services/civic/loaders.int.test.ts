@@ -38,7 +38,7 @@ import {
 import { civicPhotoKey } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { asc, eq, inArray, sql } from 'drizzle-orm';
-import type { OfficeWinLine } from '@citizenrun/shared';
+import type { CandidacyStatus, OfficeWinLine } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -1431,10 +1431,69 @@ describe('loadCandidacyViews', () => {
       electionKind: 'general',
       status: 'filed',
       statusHistory: [
-        { status: 'filed', on: '2027-02-10', sourceUrl: 'https://example.test/fixture-list' },
+        {
+          status: 'filed',
+          on: '2027-02-10',
+          dayKnown: true,
+          sourceUrl: 'https://example.test/fixture-list',
+        },
       ],
       filedOn: '2027-02-10',
     });
+  });
+
+  it('says which days of a history a source states', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const election = await insertElection(db, { officeId: office.id, electionDate: '2026-11-03' });
+    const daysOf = async (
+      statuses: readonly (readonly [CandidacyStatus, string])[],
+      filedOn: string | null,
+    ): Promise<unknown> => {
+      const { id } = await insertCandidacy(db, {
+        electionId: election.id,
+        // The rows as they are stored: nothing in them says whose day it is.
+        statusHistory: statuses.map(([status, on]) => ({ status, on, source_url: null })),
+        filedOn,
+      });
+      const views = await loadCandidacyViews(db, {
+        ids: [id],
+        viewerId: null,
+        now: NOW,
+        ctx: ctx(),
+      });
+      return views.get(id)?.statusHistory.map((entry) => [entry.status, entry.on, entry.dayKnown]);
+    };
+    // A list with no day of its own, read after the election.
+    expect(
+      await daysOf(
+        [
+          ['qualified', '2026-12-20'],
+          ['won', '2026-11-03'],
+        ],
+        null,
+      ),
+    ).toEqual([
+      ['qualified', '2026-12-20', false],
+      ['won', '2026-11-03', true],
+    ]);
+    // A list that states the day of the filing, and a later reading of it.
+    expect(
+      await daysOf(
+        [
+          ['filed', '2026-08-03'],
+          ['on_ballot', '2026-09-20'],
+        ],
+        '2026-08-03',
+      ),
+    ).toEqual([
+      ['filed', '2026-08-03', true],
+      ['on_ballot', '2026-09-20', false],
+    ]);
+    // First seen as qualified: the stated day is the day of the filing.
+    expect(await daysOf([['qualified', '2026-08-03']], '2026-08-03')).toEqual([
+      ['qualified', '2026-08-03', false],
+    ]);
   });
 });
 

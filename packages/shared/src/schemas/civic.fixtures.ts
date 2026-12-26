@@ -948,7 +948,12 @@ export const candidacyViewFusionFixture: CandidacyView = {
   },
   status: 'filed',
   statusHistory: [
-    { status: 'filed', on: '2027-01-12', sourceUrl: 'https://example.test/fixture-list' },
+    {
+      status: 'filed',
+      on: '2027-01-12',
+      dayKnown: true,
+      sourceUrl: 'https://example.test/fixture-list',
+    },
   ],
   filedOn: '2027-01-12',
   sourceUrl: 'https://example.test/fixture-list',

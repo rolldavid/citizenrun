@@ -16,6 +16,7 @@ import {
   roundDiv,
   roundHalfAwayFromZero,
   sendableAddress,
+  statusDayKnown,
   toFieldMeta,
   toPartyLabel,
 } from '@citizenrun/shared';
@@ -1563,9 +1564,10 @@ export async function loadCandidacyViews(
       party: row.party,
       partyLabel: candidacyPartyLabel(row, input.now, input.ctx),
       status: row.status,
-      statusHistory: row.statusHistory.map((entry) => ({
+      statusHistory: row.statusHistory.map((entry, index) => ({
         status: entry.status,
         on: entry.on,
+        dayKnown: statusDayKnown(entry, index, row.filedOn),
         sourceUrl: sendableAddress(entry.source_url ?? null),
       })),
       filedOn: row.filedOn,
