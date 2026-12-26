@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { certifiedTurnovers } from './certified-winners.ts';
 import { LOADER_COLUMNS, nameLiteral, stagedValue } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
@@ -366,17 +367,20 @@ async function futureDeadlines(
   return { c: row?.c ?? 0, d: row?.d ?? 0 };
 }
 
+/** The changed offices of each state; `turnovers` are changed too and only left out of this count. */
 async function officesChanged(
   db: Db | Tx,
   bundleId: string,
   today: string,
   officesLeftOut: boolean,
+  turnovers: readonly string[],
 ): Promise<{ state: string; c: number; d: number }[]> {
   // index: offices_state_rank (state, live offices)
   return db.execute<{ state: string; c: number; d: number }>(
     sql`with m as materialized (${materialChangeQuery(bundleId, today, officesLeftOut)})
         select o.state::text as state,
-               (count(*) filter (where o.id in (select m.office_id from m)))::int as c,
+               (count(*) filter (where o.id in (select m.office_id from m)
+                                   and o.id <> all(${sql.param([...turnovers])}::uuid[])))::int as c,
                count(*)::int as d
         from offices o
         where o.retired_at is null
@@ -433,7 +437,10 @@ export async function evaluateHolds(
     holds.push('future_deadlines');
     detail.future_deadlines = `${String(deadlines.c)} of ${String(deadlines.d)}`;
   }
-  for (const { state, c, d } of await officesChanged(db, bundleId, today, officesLeftOut)) {
+  // A term that began, with a certified winner in the seat, is no sign of a bad edition (D-1135).
+  const turnovers = await certifiedTurnovers(db, bundleId, { today, zone: HOLD_TODAY_ZONE });
+  const changed = await officesChanged(db, bundleId, today, officesLeftOut, turnovers);
+  for (const { state, c, d } of changed) {
     // A state with no live offices is not counted: a first load of a state never holds.
     if (d > 0 && c * 100 > d * OFFICES_CHANGED_PERCENT) {
       const name = `offices_changed:${state}`;
