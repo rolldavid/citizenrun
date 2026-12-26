@@ -732,4 +732,103 @@ describe('verified board sizes', () => {
     expect(councilRef?.seats).toBe(6);
     expect(councilRef?.body_size).toBe(6);
   });
+
+  it('loads 68 Texas Special District Local Laws Code board sizes and graduates placeholder offices cleanly', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const txSpecial = file.sizes.filter(
+      (row) => row.state === 'TX' && row.office_type_id === 'special-district-other',
+    );
+    expect(txSpecial).toHaveLength(68);
+    for (const row of txSpecial) {
+      expect(row.basis).toBe('statute_fixed');
+      expect(row.grade).toBe('A');
+      expect(row.seats).toBeGreaterThanOrEqual(5);
+      expect(row.seats).toBeLessThanOrEqual(9);
+      const src = file.sources[row.source];
+      expect(src).toBeDefined();
+      expect(src?.url).toMatch(
+        /^https:\/\/tcss\.legis\.texas\.gov\/resources\/SD\/htm\/SD\.\d+\.htm$/u,
+      );
+      expect(src?.quote).toBeTruthy();
+    }
+
+    // Held overfull/mixed/appointed districts must not be loaded as statutory elected sizes.
+    const txUnits = new Set(txSpecial.map((row) => row.unit_key));
+    for (const heldUnit of [
+      'census:195172', // Frio Hospital District (9 filed names on 7 seats)
+      'census:140337', // Mesquite Groundwater Conservation District (8 filed names on 5 seats)
+      'census:158009', // Knox County Hospital District (mixed appointed/elected)
+      'census:205520', // Port Mansfield Public Utility District (appointed)
+    ]) {
+      expect(txUnits.has(heldUnit), heldUnit).toBe(false);
+    }
+
+    const txData = verifiedBoardSizesForState(file, 'TX');
+    const out = applyVerifiedBoardSizes({
+      data: txData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'tx-angleton-danbury-hospital-district',
+          slug: 'tx-angleton-danbury-hospital-district',
+          jurisdiction_key: 'census:157191',
+          district_key: 'census:157191',
+          office_type_id: 'special-district-other',
+          title: 'Angleton-Danbury Hospital District Board',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'tx-ballinger-memorial-hospital-district',
+          slug: 'tx-ballinger-memorial-hospital-district',
+          jurisdiction_key: 'census:140514',
+          district_key: 'census:140514',
+          office_type_id: 'special-district-other',
+          title: 'Ballinger Memorial Hospital District Board',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'tx-driftwood-conservation-district',
+          slug: 'tx-driftwood-conservation-district',
+          jurisdiction_key: 'census:249239',
+          district_key: 'census:249239',
+          office_type_id: 'special-district-other',
+          title: 'Driftwood Conservation District Board',
+          placeholder: true,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'tx-angleton-danbury-hospital-district',
+          jurisdiction_key: 'census:157191',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-other',
+        }),
+        sampleRef({
+          slug: 'tx-ballinger-memorial-hospital-district',
+          jurisdiction_key: 'census:140514',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-other',
+        }),
+        sampleRef({
+          slug: 'tx-driftwood-conservation-district',
+          jurisdiction_key: 'census:249239',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-other',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(3);
+    expect(out.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      ['tx-angleton-danbury-hospital-district', false, 9, 9],
+      ['tx-ballinger-memorial-hospital-district', false, 7, 7],
+      ['tx-driftwood-conservation-district', false, 5, 5],
+    ]);
+    const angleton = out.offices.find((o) => o.slug === 'tx-angleton-danbury-hospital-district');
+    expect(angleton?.field_meta['seats']?.source_url).toBe(
+      'https://tcss.legis.texas.gov/resources/SD/htm/SD.1002.htm',
+    );
+    expect(angleton?.field_meta['seats']?.quote).toContain('nine persons elected');
+  });
 });

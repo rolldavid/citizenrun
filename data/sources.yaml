@@ -7271,6 +7271,32 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: tx-sos-unopposed
+  kind: adapter
+  name: Texas qualified county candidate list
+  publisher: Texas Secretary of State
+  url: https://candidate.texas-election.com/Elections/getQualifiedCandidatesInfo.do
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-26
+  basis: Official Texas Secretary of State qualified county candidate listings used to identify unopposed general election winners under Tex. Elec. Code §§ 146.022–146.025; the site disclaimer states no reuse restriction.
+  licence_spdx: null
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [candidate.texas-election.com]
+  results_host: true
+  state: TX
+  fetch_class: adapter
+  fields: [County, Office, Candidate Name, Party, Status]
+  notes: 'Official Texas Secretary of State county candidate listing (cdOfficeType=C) for general elections across all 254 Texas counties, covering County Commissioners (Precincts 1 and 3 in presidential years, Precincts 2 and 4 in gubernatorial years with terms beginning January 1) and county row offices. Under Tex. Elec. Code §§ 146.022–146.025, only declared write-in candidates count and are listed; a single-seat general election contest with exactly one qualified ballot candidate and zero opponents (including declared write-ins) is recorded as an unopposed winner with total_votes null. Write-in-only contests are held, and all personal contact columns (mailing address, phone, email) are dropped on read.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Official qualified county candidate lists published for each general election',
+      every_days: 730,
+    }
+
 - id: ky-sbe-results
   kind: adapter
   name: Kentucky certified statewide election results

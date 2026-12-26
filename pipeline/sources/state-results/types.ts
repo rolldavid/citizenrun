@@ -27,6 +27,8 @@ export type ContestTally = {
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
+  /** True when the contest is a verified unopposed winner with no published vote total. */
+  readonly unopposedNoVotes?: boolean | undefined;
 };
 
 export type StoredExport = {
@@ -99,6 +101,7 @@ export type ResultsSourceId =
   | 'sd-sos-results-leg'
   | 'tn-sos-results'
   | 'tx-sos-results'
+  | 'tx-sos-unopposed'
   | 'tx-tlc-results'
   | 'ut-ltgov-results'
   | 'vt-sos-results'

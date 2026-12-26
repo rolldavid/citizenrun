@@ -108,6 +108,7 @@ import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
 import { SOURCE as txSosResults } from './tx.ts';
+import { SOURCE as txSosUnopposedResults } from './tx-sos-unopposed.ts';
 import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -197,7 +198,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   SC: [scResults],
   SD: SD_SOURCES,
   TN: [tnSosResults],
-  TX: [txSosResults, txTlcResults],
+  TX: [txSosResults, txTlcResults, txSosUnopposedResults],
   UT: [utLtgovResults],
   VA: [vaResults],
   VT: [vtSosResults],
@@ -1508,7 +1509,15 @@ export async function runStateResults(
     {};
   for (const run of runs) {
     for (const row of run.rows) {
-      if (!rows.has(row.source_key)) rows.set(row.source_key, row);
+      const existing = rows.get(row.source_key);
+      if (
+        existing === undefined ||
+        (existing.total_votes === null &&
+          row.total_votes !== null &&
+          (row.certified || !existing.certified))
+      ) {
+        rows.set(row.source_key, row);
+      }
     }
     Object.assign(datasets, run.datasets);
   }
