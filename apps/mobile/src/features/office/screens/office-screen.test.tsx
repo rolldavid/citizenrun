@@ -1036,6 +1036,7 @@ describe('OfficeScreenView', () => {
     for (const [vm, name] of [
       [fixtures.officeLastBallot, 'On the ballot'],
       [fixtures.officeWinAllKnown, 'What it takes to win'],
+      [fixtures.officePresident, 'How it is won'],
     ] as const) {
       draw(vm);
       const target = screen.getByRole('heading', { name }).closest('[tabindex="-1"]');
@@ -2761,6 +2762,11 @@ describe('the office in depth', () => {
     expect(facts.textContent).toContain('Electoral votes to win');
     expect(facts.textContent).toContain('of 538');
     expect(facts.textContent).not.toContain('Votes to win');
+
+    // What the block says is not named as still being collected.
+    const still = screen.getByTestId('office.still-collecting').textContent;
+    expect(still).not.toContain('results');
+    expect(still).not.toContain('what it takes to win');
 
     // The Vice President's page says the two are elected on one ticket.
     draw(fixtures.officeVicePresident);

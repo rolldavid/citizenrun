@@ -1167,6 +1167,24 @@ describe('OfficeMap', () => {
     expect(callsOf('flyTo')[0]?.opts.durationMs).toBe(0);
   });
 
+  it('keeps its size while another page hides it', () => {
+    setViewport(PHONE[0], PHONE[1]);
+    const view = renderWithProviders(<OfficeMap {...officeMapProps()} />);
+    // Mounted under another page it waits: no camera is worked out for a map of no size.
+    layOut(view.container, [0, 0]);
+    expect(mapFake.mountCount()).toBe(0);
+    layOut(view.container, PHONE);
+    ready();
+    const shown = lastProps();
+    expect(shown.maxBounds).not.toEqual(regionMaxBounds('lower48', 0));
+    layOut(view.container, [0, 0]);
+    expect(lastProps().maxBounds).toEqual(shown.maxBounds);
+    expect(lastProps().attributionCompact).toBe(shown.attributionCompact);
+    layOut(view.container, PHONE);
+    expect(mapFake.mountCount()).toBe(1);
+    expect(lastProps().maxBounds).toEqual(shown.maxBounds);
+  });
+
   it("marks nothing as the viewer's: no tag, no outline and no person", () => {
     draw({
       filter: levelFilter('local'),

@@ -24,10 +24,12 @@ export const NOTIFICATION_SETTING_DEFAULTS: Readonly<
   new_filing: { push: true, email: null },
   public_declaration: { push: true, email: null },
   claim_prompt: { push: true, email: null },
-  // Registrations, a holder's votes and new money: push only (D-945, D-948).
+  // Registrations, a holder's votes, new money, results and new holders: push only (D-945, D-948).
   new_registration: { push: true, email: null },
   new_vote: { push: true, email: null },
   new_money: { push: true, email: null },
+  result_certified: { push: true, email: null },
+  holder_changed: { push: true, email: null },
   // The reminder email is opt-in.
   deadline_reminder: { push: true, email: false },
   deadline_changed: { push: true, email: true },
@@ -49,6 +51,8 @@ export const OFFICE_NEWS_TYPES = [
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
 ] as const satisfies readonly SettableNotificationType[];
 
 const OFFICE_NEWS_TYPE_SET: ReadonlySet<string> = new Set(OFFICE_NEWS_TYPES);
@@ -58,6 +62,8 @@ const FOLLOWS_NEW_FILING: ReadonlySet<SettableNotificationType> = new Set([
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
 ]);
 
 /** Whether message pushes show the message text when nothing is stored. */

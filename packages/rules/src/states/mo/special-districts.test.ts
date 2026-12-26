@@ -210,6 +210,29 @@ describe('MO special-district rules', () => {
     expect(ambulance2027?.value).toContain('county clerk');
   });
 
+  it('fire protection district boards carry the $100 statutory filing fee and district headquarters filing location', () => {
+    const fireBoard: OfficeRef = {
+      ...WATER,
+      templateKey: 'fire-protection-district-board',
+      officeTypeId: 'fire-district-board',
+      termYears: 6,
+    };
+    const [track2027] = rules.filingTracks({ office: fireBoard, contest: april('2027-04-06') });
+    expect(track2027?.opensOn?.value).toBe('2026-12-15');
+    expect(track2027?.closesOn.value).toBe('2027-01-05');
+    expect(track2027?.closesTime?.value).toBe('17:00');
+    expect(track2027?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
+    expect(track2027?.fee?.citation.citation).toBe('RSMo 321.130, 321.210, 115.357.1(2)');
+    expect(track2027?.fee?.citation.sourceUrl).toBe(
+      'https://revisor.mo.gov/main/OneSection.aspx?section=321.210',
+    );
+    expect(track2027?.fee?.citation.quote).toContain(
+      'paying a filing fee equal to the amount of a candidate for county office as set forth under section 115.357',
+    );
+    expect(track2027?.whereToFile?.value).toContain('headquarters of the fire protection district');
+    expect(track2027?.whereToFile?.citation.citation).toBe('RSMo 321.130, 321.210');
+  });
+
   it('no track for a contest that is not the April election', () => {
     expect(
       rules.filingTracks({
@@ -252,7 +275,11 @@ describe('MO special-district rules', () => {
     expect(after?.steps.find((s) => s.id === 'file_paperwork')?.note?.quote).toContain(
       'the thirteenth Tuesday prior',
     );
-    expect(rules.runPlan('fire-district-board', 'nonpartisan', '2026-01-05')).toBeNull();
+    const firePlan = rules.runPlan('fire-district-board', 'nonpartisan', '2026-12-01');
+    expect(firePlan?.steps.find((s) => s.id === 'pay_filing_fee')?.note?.ruleCitation).toBe(
+      'RSMo 321.130, 321.210, 115.357.1(2)',
+    );
+    expect(rules.runPlan('library-board', 'nonpartisan', '2026-01-05')).toBeNull();
     expect(rules.runPlan('water-district-board', 'nonpartisan', '2021-08-27')).toBeNull();
   });
 

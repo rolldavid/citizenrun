@@ -488,4 +488,99 @@ describe('Utah official results reader', () => {
       ['Park City', 'Park City Council'],
     ]);
   });
+
+  it('parses the November 2026 live CDN export shape where results is an object wrapping ballotItems', () => {
+    const live2026Export = JSON.stringify({
+      electionName: '2026 General Election',
+      results: {
+        ballotItems: [
+          {
+            id: 'StateHouse01',
+            name: 'US House District 1',
+            voteFor: 1,
+            contestType: 'Candidate',
+            ballotOptions: [
+              { name: 'Blake Moore', voteCount: 162400, politicalParty: 'Republican' },
+              { name: 'Bill Campbell', voteCount: 74100, politicalParty: 'Democratic' },
+            ],
+          },
+        ],
+      },
+      localResults: [
+        {
+          name: 'Wayne',
+          results: {
+            ballotItems: [
+              {
+                id: 'LocalCommA',
+                name: 'County Commission Seat A',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [
+                  { name: 'Dennis Blackburn', voteCount: 1120, politicalParty: 'Republican' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          name: 'Cache',
+          ballotItems: [
+            {
+              id: 'LocalSheriff',
+              name: 'County Sheriff',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Chad Jensen', voteCount: 38200, politicalParty: 'Republican' },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const tallies = parseUtData(Buffer.from(live2026Export, 'utf8'));
+    expect(tallies).toEqual([
+      {
+        contestName: 'County Commission Seat A',
+        jurisdictionText: 'Wayne County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Dennis Blackburn', partyText: 'Republican', votes: 1120, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'County Sheriff',
+        jurisdictionText: 'Cache County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Chad Jensen', partyText: 'Republican', votes: 38200, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'US House District 1',
+        jurisdictionText: null,
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Bill Campbell', partyText: 'Democratic', votes: 74100, writeIn: false },
+          { name: 'Blake Moore', partyText: 'Republican', votes: 162400, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+    ]);
+  });
 });

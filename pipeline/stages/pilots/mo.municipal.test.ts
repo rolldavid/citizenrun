@@ -269,6 +269,18 @@ describe('Missouri municipal family', () => {
       expect(run.expand.officePowers.filter((p) => p.office_key === placeholder.slug)).toEqual([]);
       expect(dates(HOUSTON, title), title).toEqual(EVERY_APRIL);
     }
+    // Cities without a verified local fee or signature source leave both fields null and direct
+    // candidates to ask the city clerk.
+    const houstonApril2027 = electionsOf(
+      run,
+      office(HOUSTON, 'Houston city Council or Board of Aldermen').slug,
+    ).find((e) => e.election_date === '2027-04-06');
+    const houstonTrack = tracksOf(run, houstonApril2027?.source_key ?? '').find(
+      (t) => t.track === 'nonpartisan',
+    );
+    expect(houstonTrack?.fee_cents).toBeNull();
+    expect(houstonTrack?.signatures).toBeNull();
+    expect(houstonTrack?.where_to_file).toContain('ask the city clerk');
   });
 
   it('a town the listing calls a city takes the placeholders, not the trustees', () => {

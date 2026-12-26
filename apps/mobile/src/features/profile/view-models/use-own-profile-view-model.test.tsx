@@ -35,7 +35,7 @@ import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock, setScreenFocused } from '@/test/router-mock';
+import { resetRouterMock, routerModule, setScreenFocused } from '@/test/router-mock';
 
 import { BOOKMARKS_PAGE_SIZE } from '../data/my-bookmarks';
 import { RUNNING_PAGE_SIZE } from '../data/my-declarations';
@@ -348,6 +348,35 @@ describe('useOwnProfileViewModel', () => {
       kind: 'office',
       entry: { office: SAVED, href: '/office/fixture-library-trustee' },
     });
+  });
+
+  it('the address that asks for the following list opens it once', async () => {
+    stub.use([
+      { method: 'GET', path: DECLARATIONS, reply: json(200, RUNNING_PAGE) },
+      { method: 'GET', path: BOOKMARKS, reply: json(200, BOOKMARK_PAGE) },
+      { method: 'GET', path: PROFILE, reply: json(200, OWN) },
+      { method: 'GET', path: FOLLOWING, reply: json(200, { items: [], nextCursor: null }) },
+    ]);
+    routerModule.router.setParams({ list: 'following' });
+    writeMeToCache(queryClient.get(), fixtureMe());
+    const hook = renderHookWithClient(() =>
+      useOwnProfileViewModel({
+        openFollowing: routerModule.useLocalSearchParams()['list'] === 'following',
+      }),
+    );
+    await settle();
+    expect(dataOf(hook.result.current).followList?.which).toBe('following');
+    act(() => {
+      dataOf(hook.result.current).followList?.onClose();
+    });
+    await settle();
+    expect(dataOf(hook.result.current).followList).toBeNull();
+    // Asked for again, it opens again.
+    act(() => {
+      routerModule.router.setParams({ list: 'following' });
+    });
+    await settle();
+    expect(dataOf(hook.result.current).followList?.which).toBe('following');
   });
 
   it("the person's choice holds", async () => {

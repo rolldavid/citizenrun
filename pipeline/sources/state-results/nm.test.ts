@@ -3,13 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
+  NM_OFFICIAL_EIDS,
   NM_RESULTS_COLUMNS,
   NM_SEARCH_URL,
   SOURCE,
   SOURCE_IDS,
   nmDownloadUrl,
   nmEvents,
+  nmOfficialCsvUrl,
   nmResults,
+  parseNmOfficialCsv,
   parseNmText,
 } from './nm.ts';
 import { decodeText } from './read.ts';
@@ -208,5 +211,129 @@ describe('nm-sos-results search page and downloads', () => {
       resolver: 'inventory',
       certifiedLabel: null,
     });
+  });
+
+  it('holds the 8 disputed November 2025 local contests when parsed from the earlier ElectionStats database CSV', () => {
+    const makeDbRow = (
+      contestId: string,
+      officeName: string,
+      districtName: string,
+      candidateName: string,
+      votes: number,
+      seats = 1,
+    ): string =>
+      [
+        contestId,
+        '31',
+        '2025-11-04',
+        'Regular Local Election',
+        '',
+        '',
+        '',
+        '100',
+        officeName,
+        '',
+        '200',
+        'Local',
+        districtName,
+        '300',
+        candidateName,
+        '',
+        '',
+        '400',
+        'County',
+        'Lea',
+        'All',
+        'true',
+        String(seats),
+        '',
+        '',
+        String(votes),
+        '',
+        '',
+        '',
+        '',
+      ].join(',');
+
+    const dbCsv = [
+      NM_RESULTS_COLUMNS.join(','),
+      makeDbRow('1', 'Mayor', 'Jal', 'Stale Jal Winner', 150),
+      makeDbRow('2', 'Mayor', 'Maxwell', 'Stale Maxwell Winner', 45),
+      makeDbRow('3', 'Village Councilor', 'Milan - 600', 'Stale Milan Winner', 210, 2),
+      makeDbRow('4', 'Village Councilor', 'Bosque Farms - 600', 'Stale Bosque Winner', 310, 2),
+      makeDbRow('5', 'Village Councilor', 'Wagon Mound', 'Stale Wagon Mound Winner', 60, 2),
+      makeDbRow(
+        '6',
+        'School Board Member',
+        'Dexter Consolidated Schools',
+        'Stale Dexter Winner',
+        112,
+      ),
+      makeDbRow('7', 'School Board Member', 'Mora Independent Schools', 'Stale Mora Winner', 180),
+      makeDbRow('8', 'School Board Member', 'Texico Municipal Schools', 'Stale Texico Winner', 95),
+      makeDbRow('9', 'Mayor', 'Silver City', 'Confirmed Silver City Winner', 1840),
+    ].join('\n');
+
+    const tallies = parseNmText(dbCsv, '2025-11-04');
+    expect(tallies.map((t) => [t.contestName, t.districtText])).toEqual([['Mayor', 'Silver City']]);
+  });
+
+  it('parses official canvass export 2897 cleanly, prefers it for 2025-11-04, handles recounts, and holds Dexter and Mora', async () => {
+    const officialHeader =
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting';
+    const officialCsv = [
+      `\uFEFF${officialHeader}`,
+      // Confirmed official winner for Jal Mayor (official file wins over database).
+      '101,MAYOR,NON,Local,Jal,1,1,1001,Official Jal Winner,11/26/2025,1,205,52.0,100',
+      '101,MAYOR,NON,Local,Jal,1,2,1002,Runner Up,11/26/2025,1,189,48.0,100',
+      // Confirmed official winner for Texico School Board.
+      '102,SCHOOL BOARD MEMBER,NON,Local,Texico Municipal Schools,2,1,1003,Official Texico Winner,11/26/2025,1,144,54.5,100',
+      '102,SCHOOL BOARD MEMBER,NON,Local,Texico Municipal Schools,2,2,1004,Texico Opponent,11/26/2025,1,120,45.5,100',
+      // Held pending manual review in official file 2897 (Dexter near tie, Mora seat count discrepancy).
+      '103,SCHOOL BOARD MEMBER,NON,Local,Dexter Consolidated Schools,3,1,1005,Dexter A,11/26/2025,1,121,50.2,100',
+      '103,SCHOOL BOARD MEMBER,NON,Local,Dexter Consolidated Schools,3,2,1006,Dexter B,11/26/2025,1,120,49.8,100',
+      '104,SCHOOL BOARD MEMBER,NON,Local,Mora Independent Schools,4,1,1007,Mora A,11/26/2025,2,200,60.0,100',
+      // Recount row with same winner: recount count replaces first count rather than summing.
+      '105,VILLAGE COUNCILOR,NON,Local,Milan,5,1,1008,Milan Recount Winner,11/26/2025,1,240,51.1,100',
+      '105,VILLAGE COUNCILOR,NON,Local,Milan,5,2,1009,Milan Runner Up,11/26/2025,1,230,48.9,100',
+      '105,VILLAGE COUNCILOR,NON,Local,Milan,5,1,1008,Milan Recount Winner,11/26/2025,1,242,51.2,100',
+      '105,VILLAGE COUNCILOR,NON,Local,Milan,5,2,1009,Milan Runner Up,11/26/2025,1,231,48.8,100',
+      // Ballot question skipped.
+      '106,GENERAL OBLIGATION BOND,NON,Local,Jal,6,1,1010,For,11/26/2025,1,300,60.0,100',
+      '106,GENERAL OBLIGATION BOND,NON,Local,Jal,6,2,1011,Against,11/26/2025,1,200,40.0,100',
+    ].join('\n');
+
+    const tallies = parseNmOfficialCsv(officialCsv, '2025-11-04');
+    expect(tallies.map((t) => [t.contestName, t.districtText])).toEqual([
+      ['MAYOR', 'Jal'],
+      ['SCHOOL BOARD MEMBER', 'Texico Municipal Schools'],
+      ['VILLAGE COUNCILOR', 'Milan'],
+    ]);
+    // parseNmText auto-detects the official CSV layout too.
+    expect(parseNmText(officialCsv, '2025-11-04')).toEqual(tallies);
+    expect(votes(find(tallies, 'MAYOR', 'Jal'))).toEqual([
+      ['Official Jal Winner', 205],
+      ['Runner Up', 189],
+    ]);
+    // Recount totals are used without adding them to the initial count.
+    expect(votes(find(tallies, 'VILLAGE COUNCILOR', 'Milan'))).toEqual([
+      ['Milan Recount Winner', 242],
+      ['Milan Runner Up', 231],
+    ]);
+
+    // fetchDate prefers official file 2897 for 2025-11-04 without requesting ElectionStats.
+    const officialUrl = nmOfficialCsvUrl(NM_OFFICIAL_EIDS['2025-11-04'] ?? 2897);
+    expect(officialUrl).toBe(
+      'https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897',
+    );
+    const officialBytes = Buffer.from(officialCsv, 'utf8');
+    const { ctx, fetcher } = scriptedRun((url) => {
+      if (url === officialUrl)
+        return { kind: 'body', contentType: 'text/csv', body: officialBytes };
+      return undefined;
+    });
+    const stored = await nmResults.fetchDate(ctx, '2025-11-04', null);
+    expect(stored).toMatchObject({ date: '2025-11-04', url: officialUrl });
+    expect(fetcher.requests.map((r) => [r.mode, r.url])).toEqual([['download', officialUrl]]);
   });
 });

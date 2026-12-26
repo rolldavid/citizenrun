@@ -513,6 +513,73 @@ describe('the namespace folders', () => {
     }
   });
 
+  it(
+    'the server words join their catalog, and the app may not read them',
+    { timeout: 30_000 },
+    async () => {
+      const office = 'packages/shared/src/i18n/en/office.ts';
+      const server = 'packages/shared/src/i18n/en/server/office.ts';
+      const files = {
+        [office]: "export const office = { news: { row: 'A row.' } };\n",
+        [server]:
+          "export const office = { news: { push_one: 'A push.', push_other: 'Pushes.' } };\n",
+        'apps/mobile/src/features/office/row.ts': "t('office:news.row');\n",
+        'apps/worker/src/push.ts': "t('office:news.push', { count: 1 });\n",
+      };
+      const problemsOf = async (more: Readonly<Record<string, string>>): Promise<Problem[]> => {
+        const root = rootWith({ ...files, ...more });
+        try {
+          return await findProblems(root);
+        } finally {
+          rmSync(root, { recursive: true, force: true });
+        }
+      };
+      expect(await problemsOf({})).toEqual([]);
+      // A key read by the file's namespace, one handed on as a value, and one of a card or a shared
+      // module: the app does not hold the words, so it would draw the key itself.
+      const reads = {
+        'apps/mobile/src/features/office/a.ts':
+          "useTranslation('office');\nt('news.push', { count: 1 });\n",
+        'packages/cards/src/b.ts': "export const LINE = 'office:news.push';\n",
+        'packages/shared/src/web/c.ts': "t('office:news.push_one');\n",
+      };
+      expect(await problemsOf(reads)).toEqual(
+        Object.keys(reads).map((file, index) => ({
+          kind: 'server-key',
+          detail: `${file} reads office:news.push${index === 2 ? '_one' : ''}, which only the server holds`,
+        })),
+      );
+      // A test reads the full catalogs, and may read any key.
+      expect(
+        await problemsOf({ 'apps/mobile/src/a.test.ts': "t('office:news.push_one');\n" }),
+      ).toEqual([]);
+      expect(
+        await problemsOf({
+          'packages/shared/src/i18n/dynamic-keys.ts':
+            "export const DYNAMIC_KEYS = [{ key: 'office:news.push_one', reason: 'fixture' }];\n",
+        }),
+      ).toEqual([
+        {
+          kind: 'server-key',
+          detail:
+            'packages/shared/src/i18n/dynamic-keys.ts reads office:news.push_one, which only the server holds',
+        },
+      ]);
+      // The same key in both files: the app and the server could come to say different things.
+      expect(
+        await problemsOf({
+          [server]:
+            "export const office = { news: { push_one: 'A push.', push_other: 'Pushes.', row: 'B.' } };\n",
+        }),
+      ).toEqual([
+        {
+          kind: 'server-key',
+          detail: 'office:news.row is in the app catalog and in the server one',
+        },
+      ]);
+    },
+  );
+
   it('another namespace without a folder still fails', { timeout: 30_000 }, async () => {
     const root = rootWith({
       'packages/shared/src/i18n/en/ledger.ts':

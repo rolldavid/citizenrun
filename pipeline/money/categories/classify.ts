@@ -47,7 +47,7 @@ export type CategoryResult = {
   readonly method: 'rule' | 'model' | null;
 };
 
-/** A contributor's keyed hash of the normalised name and five-digit ZIP code; never written. */
+/** A contributor's keyed hash of the normalised name alone (floor of five); never written. */
 export type ContributorHash = string & { readonly __brand: 'ContributorHash' };
 
 /** Counts of one pass: rows and cents by method, and counts of texts. Never a text. */
@@ -100,8 +100,6 @@ const REVIEW_CANDIDATES = 10_000;
 const HASH_MEMO_MAX = 1_000_000;
 const SALT_BYTES = 32;
 const PASS_ID = /^[A-Za-z0-9._:-]{1,80}$/;
-const NOT_DIGIT = /\D/g;
-const ZIP_DIGITS = 5;
 
 const NONE: CategoryResult = Object.freeze({ code: null, method: null });
 const RESULTS = new Map<string, CategoryResult>();
@@ -399,11 +397,10 @@ class Classifier implements ContributorClassifier, Sink {
     this.#hasher = (field, text) => this.#hash(field, text);
   }
 
-  hash(name: string, zip: string | null): ContributorHash {
+  hash(name: string): ContributorHash {
     this.#open();
-    const zip5 = zip === null ? '' : zip.replace(NOT_DIGIT, '').slice(0, ZIP_DIGITS);
     const digest = createHmac('sha256', this.#salt)
-      .update(`${normaliseText(name)}|${zip5}`, 'utf8')
+      .update(normaliseText(name), 'utf8')
       .digest('hex');
     return digest as ContributorHash; // a brand: the compiler cannot know a digest is a contributor hash
   }

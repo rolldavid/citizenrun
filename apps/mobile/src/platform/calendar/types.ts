@@ -1,8 +1,11 @@
 import type { PermissionState } from '../shared';
 export type { PermissionState } from '../shared';
 
-/** The four all-day events of a declaration (L-ics kinds). */
-export type CalendarEventKind = 'opens' | 'deadline' | 'petition' | 'election';
+/**
+ * The all-day events of a declaration (L-ics kinds): its four dates, and one for each of its
+ * campaign-finance reports, named by the report's key, which stays the same when the due date moves.
+ */
+export type CalendarEventKind = 'opens' | 'deadline' | 'petition' | 'election' | `report-${string}`;
 
 export type CalendarEventInput = {
   declarationId: string;

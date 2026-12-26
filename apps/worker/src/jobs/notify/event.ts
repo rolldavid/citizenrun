@@ -39,6 +39,15 @@ import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { bundleAllows } from './bundle-wait.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
+import {
+  holderNews,
+  newsFollowerBatch,
+  readTold,
+  resultNews,
+  rowsFor,
+} from './office-news-rows.ts';
+import type { OfficeNews } from './office-news-rows.ts';
+import { editionBefore, groupBy, readCertifiedResults, readNewHolders } from './office-news.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
 import { stillChanged } from './still-changed.ts';
@@ -60,6 +69,7 @@ type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>
 type NewRegistrationEvent = Extract<NotifyEventPayload, { event: 'new_registration' }>;
 type NewVotesEvent = Extract<NotifyEventPayload, { event: 'new_votes' }>;
 type NewMoneyEvent = Extract<NotifyEventPayload, { event: 'new_money' }>;
+type OfficeNewsEvent = Extract<NotifyEventPayload, { event: 'office_news' }>;
 type HelpOfferEvent = Extract<NotifyEventPayload, { event: 'help_offer' }>;
 type ClaimDecidedEvent = Extract<NotifyEventPayload, { event: 'claim_decided' }>;
 
@@ -73,6 +83,7 @@ type DropReason =
   | 'ended'
   | 'recipient_inactive'
   | 'undone'
+  | 'first_load'
   | 'contest_passed'
   | 'not_mine'
   | 'not_ready'
@@ -1391,6 +1402,79 @@ async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> 
   finish(ctx, event, totals);
 }
 
+// The certified results and the new holders of a full load: a row per follower, office and election
+// day, or office and new holder, the newest first. Someone who follows more offices with news than
+// NEWS_PER_PERSON_MAX gets one row of the type, which says how many. A follower is read when their
+// row is written, so one who has unfollowed gets none. Pushes debounced 15 minutes per user and
+// type; no email.
+async function officeNews(payload: OfficeNewsEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { bundleId, event } = payload;
+  if ((await editionBefore(ctx.db, bundleId)) === null) {
+    drop(ctx, event, 'first_load');
+    return;
+  }
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  await tellFollowers(resultNews(bundleId, await readCertifiedResults(ctx.db, { bundleId, now })), {
+    bundleId,
+    ctx,
+    totals,
+  });
+  await tellFollowers(holderNews(bundleId, await readNewHolders(ctx.db, { bundleId, now })), {
+    bundleId,
+    ctx,
+    totals,
+  });
+  finish(ctx, event, totals);
+}
+
+// Writes the news of one type to the followers of its offices, a batch of people at a time, so that
+// each is told of all their offices at once and a count says the true number.
+async function tellFollowers(
+  { type, items }: OfficeNews,
+  { bundleId, ctx, totals }: { bundleId: string; ctx: JobContext; totals: Counts },
+): Promise<void> {
+  const places = groupBy(
+    items.map((item, place) => ({ item, place })),
+    ({ item }) => item.officeId,
+  );
+  const officeIds = [...places.keys()];
+  let counted = 0;
+  let leftOut = 0;
+  let after = FIRST_USER_ID;
+  while (officeIds.length > 0) {
+    const batch = await newsFollowerBatch(ctx.db, officeIds, after);
+    const told = await readTold(ctx.db, {
+      type,
+      bundleId,
+      userIds: batch.map((follower) => follower.userId),
+    });
+    const planned = batch.flatMap((recipient) => {
+      const mine = recipient.officeIds
+        .flatMap((id) => places.get(id) ?? [])
+        .sort((a, b) => a.place - b.place)
+        .map(({ item }) => item);
+      const news = rowsFor(mine, told.get(recipient.userId));
+      if (noticeWanted(recipient.notificationSettings, type)) {
+        counted += news.counted;
+        leftOut += news.leftOut;
+      }
+      return news.rows.map((row) => ({ recipient, row }));
+    });
+    totals.recipients += batch.length;
+    totals.inserted += await writePlanned(ctx, planned, NO_EMAIL);
+    await heartbeat(ctx);
+    const last = batch.at(-1);
+    if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
+      break;
+    }
+    after = last.userId;
+  }
+  // The offices told of only as a number, and those a person was not told of.
+  if (counted + leftOut > 0) {
+    ctx.log.info('notify.event.capped', { notifyEvent: 'office_news', type, counted, leftOut });
+  }
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
@@ -1436,6 +1520,8 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return newVotes(payload, ctx);
       case 'new_money':
         return newMoney(payload, ctx);
+      case 'office_news':
+        return officeNews(payload, ctx, now);
       case 'repost':
         return repost(payload, ctx, now);
       case 'help_offer':

@@ -1614,3 +1614,228 @@
   rule_citation: null
   verified_on: 2026-12-25
   notes: 'Called December 11, 2026; dates verified on official Lauderdale County special election announcement.'
+
+# --- Wisconsin (3 verified municipal special elections) ---
+
+- id: wi-2027-wauwatosa-council-d6
+  state: WI
+  election_date: 2027-04-06
+  primary_date: 2027-02-16
+  party: null
+  elects_outright: true
+  term_end: 2030-04-16
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Wauwatosa'
+    jurisdiction_kind: city
+    seat_label: 'District 6'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-01-05
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Wauwatosa Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://wauwatosacitywi.legistar.com/LegislationDetail.aspx?ID=8311141&GUID=0C334C4C-B383-4C2E-8BF6-3469887465D3
+  quote: 'City of Wauwatosa District 6 alderperson special election on April 6, 2027; primary February 16, 2027; filing closes January 5, 2027 at 5:00 p.m.; term ends April 16, 2030.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Passed November 17, 2026 on official Wauwatosa Legistar legislation detail; an appointee holds the seat until April 20, 2027.'
+
+- id: wi-2027-waukesha-municipal-judge
+  state: WI
+  election_date: 2027-04-06
+  primary_date: 2027-02-16
+  party: null
+  elects_outright: true
+  term_end: 2030-04-30
+  seats: 1
+  target:
+    office_type_id: trial-judge
+    jurisdiction_name: 'Waukesha'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-01-05
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Waukesha Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://waukesha.legistar.com/View.ashx?M=F&ID=16162448&GUID=329526EF-74C4-4A63-80F3-6B78D0EB2804
+  quote: 'City of Waukesha municipal judge special election on April 6, 2027; primary February 16, 2027 if needed; filing closes January 5, 2027 at 5:00 p.m.; term ends April 30, 2030.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Passed December 1, 2026 in official Waukesha Legistar filing; sitting judge serves until March 12, 2027.'
+
+- id: wi-2027-wausau-council-d9
+  state: WI
+  election_date: 2027-04-06
+  primary_date: 2027-02-16
+  party: null
+  elects_outright: true
+  term_end: 2028-04-18
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Wausau'
+    jurisdiction_kind: city
+    seat_label: 'District 9'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-01-05
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Wausau Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://wausauwi.portal.civicclerk.com/event/1984/files
+  quote: 'City of Wausau District 9 alderperson special election on April 6, 2027; primary February 16, 2027; filing deadline January 5, 2027; term ends April 18, 2028.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Passed November 24, 2026; dates from city attorney memo in official CivicClerk packet (closing hour not printed); incumbent serves until December 31, 2026.'
+
+# --- Florida (additional verified municipal special election) ---
+
+- id: fl-2027-howey-in-the-hills-council-seat-4
+  state: FL
+  election_date: 2027-02-16
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Howey-in-the-Hills'
+    jurisdiction_kind: city
+    seat_label: 'Seat 4'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-04
+      closes_on: 2027-01-08
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Town of Howey-in-the-Hills Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://howey.portal.civicclerk.com/event/20/files
+  quote: 'Town of Howey-in-the-Hills Town Council Seat 4 special election on February 16, 2027; qualifying opens January 4, 2027 at 12:00 p.m. and closes January 8, 2027 at 12:00 p.m.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Confirmed from December 14, 2026 official CivicClerk council packet (pages 44-45) and published election notice.'
+
+# --- Minnesota (1 verified municipal special election) ---
+
+- id: mn-2027-st-paul-council-w2
+  state: MN
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'St. Paul'
+    jurisdiction_kind: city
+    seat_label: 'Ward 2'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Ramsey County Elections'
+      basis: scraped
+      rule_citation: null
+  source_url: https://stpaul.legistar.com/MeetingDetail.aspx?LEGID=7828&GID=125&G=EDAB5C5F-1041-4DF4-A894-59E957785E36
+  quote: 'City of St. Paul Ward 2 council member special election on November 2, 2027; adopted under RES 26-1921.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Adopted RES 26-1921 on official St. Paul Legistar meeting page; filing dates not printed in resolution.'
+
+# --- Missouri (1 verified municipal special election) ---
+
+- id: mo-2027-independence-council-d1
+  state: MO
+  election_date: 2027-04-06
+  primary_date: 2027-02-02
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Independence'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Independence Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://independencemo.portal.civicclerk.com/event/3252/files
+  quote: 'City of Independence District 1 council member special election on April 6, 2027; primary February 2, 2027; Ordinance 19857 passed October 5, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Ordinance 19857 passed October 5, 2026 following September 1, 2026 recall; last filing day not printed in packet.'
+
+# --- North Dakota (1 verified municipal special election) ---
+
+- id: nd-2027-mandan-city-commission
+  state: ND
+  election_date: 2027-02-16
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Mandan'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2026-12-14
+      closes_time: '16:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Mandan Auditor'
+      basis: scraped
+      rule_citation: null
+  source_url: https://mandannd.portal.civicclerk.com/event/334/files
+  quote: 'City of Mandan city commissioner special election on February 16, 2027; filing deadline December 14, 2026 at 4:00 p.m.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Passed October 20, 2026 per official Mandan CivicClerk packet timeline.'

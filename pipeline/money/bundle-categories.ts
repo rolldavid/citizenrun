@@ -174,7 +174,7 @@ export async function readCategoriesOutput(
     }
   }
   let giftFigures: ReadonlyMap<string, GiftFigures> | null = null;
-  const giftBytes = await verifiedBytes(ctx, meta, 'gift_figures.json');
+  const giftBytes = await verifiedBytes(ctx, meta, CATEGORY_OUTPUT.giftFigures);
   if (giftBytes !== null) {
     try {
       const parsed = z
@@ -182,7 +182,7 @@ export async function readCategoriesOutput(
         .parse(JSON.parse(Buffer.from(giftBytes).toString('utf8')));
       giftFigures = new Map(Object.entries(parsed));
     } catch {
-      throw new CategoriesOutputInvalid('gift_figures.json');
+      throw new CategoriesOutputInvalid(CATEGORY_OUTPUT.giftFigures);
     }
   }
   const reports: { name: string; bytes: Uint8Array }[] = [];

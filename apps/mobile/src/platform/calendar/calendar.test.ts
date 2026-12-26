@@ -197,8 +197,9 @@ const STORE = 'calendar-v1.json';
 const OWN_CALENDAR = 'Fixture deadlines';
 const DECLARATION_A = '0195d2c4-0000-7000-8000-000000000001';
 const DECLARATION_B = '0195d2c4-0000-7000-8000-000000000002';
-const KINDS: readonly CalendarEventKind[] = ['opens', 'deadline', 'petition', 'election'];
-const DATES: Record<CalendarEventKind, string> = {
+type DateKind = 'opens' | 'deadline' | 'petition' | 'election';
+const KINDS: readonly DateKind[] = ['opens', 'deadline', 'petition', 'election'];
+const DATES: Record<DateKind, string> = {
   opens: '2026-11-02',
   deadline: '2026-11-27',
   petition: '2026-11-20',
@@ -208,7 +209,7 @@ const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug', 'trace'] as co
 
 function plan(
   declarationId: string,
-  dates: Partial<Record<CalendarEventKind, string>> = {},
+  dates: Partial<Record<DateKind, string>> = {},
 ): CalendarEventInput[] {
   return KINDS.map((kind) => ({
     declarationId,
@@ -390,6 +391,37 @@ describe('calendar on phones', () => {
     }
   });
 
+  it('android moves a report whose due date moved, and adds no second one', async () => {
+    const report = (key: string, date: string): CalendarEventInput => ({
+      declarationId: DECLARATION_A,
+      kind: `report-${key}`,
+      date,
+      title: `Fixture report ${key}`,
+      notes: 'Fixture notes',
+      url: null,
+    });
+    const module = on('android');
+    expect(
+      await module.addEvents(
+        [report('zz_q1-2027', '2027-04-15'), report('zz_q2-2027', '2027-07-15')],
+        OWN_CALENDAR,
+      ),
+    ).toEqual({ kind: 'done', added: 2, updated: 0, unchanged: 0 });
+    expect(
+      await module.addEvents(
+        [report('zz_q1-2027', '2027-04-20'), report('zz_q2-2027', '2027-07-15')],
+        OWN_CALENDAR,
+      ),
+    ).toEqual({ kind: 'done', added: 0, updated: 1, unchanged: 1 });
+    expect(db.events.size).toBe(2);
+    expect(Object.keys(storedFile().events).sort()).toEqual([
+      `${DECLARATION_A}:report-zz_q1-2027`,
+      `${DECLARATION_A}:report-zz_q2-2027`,
+    ]);
+    await module.removeDeclarationEvents(DECLARATION_A);
+    expect(db.events.size).toBe(0);
+  });
+
   it('an invalid input writes nothing', async () => {
     const valid = plan(DECLARATION_A);
     const invalid: CalendarEventInput[][] = [
@@ -397,6 +429,8 @@ describe('calendar on phones', () => {
       [...valid.slice(0, 3), { ...at(valid, 3), declarationId: 'not-a-declaration' }],
       [...valid.slice(0, 3), { ...at(valid, 3), title: '' }],
       [...valid.slice(0, 3), { ...at(valid, 3), kind: 'primary' as CalendarEventKind }],
+      [...valid.slice(0, 3), { ...at(valid, 3), kind: 'report-' }],
+      [...valid.slice(0, 3), { ...at(valid, 3), kind: 'report-Not a key' }],
       [...valid.slice(0, 3), { ...at(valid, 3), date: '2027-03-02T00:00:00Z' }],
     ];
     for (const os of ['ios', 'android'] as const) {

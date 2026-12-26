@@ -545,4 +545,110 @@ describe('tracksFor', () => {
       confidence: 'medium',
     });
   });
+
+  it('computes Missouri charter city deadlines, fire district fees, and null unsourced city fees end to end', () => {
+    const mo = rulesFor('MO');
+    if (mo === null) throw new Error('missing MO rules');
+    const baseElection = electionOf(`${COUNCIL_1}|2027-11-02|general|`);
+    const aprilGeneral: BElection = {
+      ...baseElection,
+      source_key: 'mo-city|2027-04-06|general|',
+      election_date: '2027-04-06',
+      kind: 'general',
+      party: null,
+    };
+    const aprilPrimary: BElection = {
+      ...aprilGeneral,
+      source_key: 'mo-kc|2027-04-06|primary|',
+      kind: 'primary',
+    };
+    const cityRef = (
+      jurisdictionKey: string,
+      officeTypeId: 'mayor' | 'city-council',
+    ): OfficeRefRow => ({
+      ...COUNCIL_1_REF,
+      slug: `mo-${jurisdictionKey.replace(':', '-')}-${officeTypeId}`,
+      identity: `${jurisdictionKey}|${officeTypeId}|tiger:place:2900000`,
+      template_key: officeTypeId === 'mayor' ? 'city-mayor-1' : 'city-council-1',
+      office_type_id: officeTypeId,
+      jurisdiction_key: jurisdictionKey,
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:2900000',
+      county_geoid: '29037',
+      partisan: null,
+      schedule: 'mo_muni_april',
+      track_set: 'mo_muni_nonpartisan',
+    });
+    const nonpartisan = (election: BElection, ref: OfficeRefRow) => {
+      const res = tracksFor({
+        election,
+        ref,
+        state: 'MO',
+        rules: mo,
+        now: ZZ_NOW,
+        newestRetrievedOn: null,
+      });
+      expect(res.implausible).toEqual([]);
+      return res.kept.find((t) => t.track === 'nonpartisan');
+    };
+
+    const raymore = nonpartisan(aprilGeneral, cityRef('census:168838', 'city-council'));
+    expect([
+      raymore?.opens_on,
+      raymore?.closes_on,
+      raymore?.closes_time,
+      raymore?.fee_cents,
+      raymore?.signatures,
+    ]).toEqual(['2026-12-08', '2026-12-29', '17:00', 2_000, null]);
+
+    const kcMayor = nonpartisan(aprilPrimary, cityRef('census:186236', 'mayor'));
+    expect([
+      kcMayor?.opens_on,
+      kcMayor?.closes_on,
+      kcMayor?.closes_time,
+      kcMayor?.petition_due,
+      kcMayor?.fee_cents,
+      kcMayor?.signatures,
+    ]).toEqual(['2026-12-08', '2027-01-12', '17:00', '2027-01-12', null, 1_000]);
+
+    const springfield = nonpartisan(aprilGeneral, cityRef('census:168896', 'city-council'));
+    expect([
+      springfield?.opens_on,
+      springfield?.closes_on,
+      springfield?.closes_time,
+      springfield?.petition_due,
+      springfield?.fee_cents,
+      springfield?.signatures,
+    ]).toEqual([null, '2027-01-19', '17:00', '2027-01-19', null, null]);
+
+    const unsourcedCity = nonpartisan(aprilGeneral, cityRef('census:208658', 'city-council'));
+    expect([
+      unsourcedCity?.opens_on,
+      unsourcedCity?.closes_on,
+      unsourcedCity?.fee_cents,
+      unsourcedCity?.signatures,
+    ]).toEqual(['2026-12-15', '2027-01-05', null, null]);
+    expect(unsourcedCity?.where_to_file).toContain('ask the city clerk');
+
+    const fireBoard = nonpartisan(aprilGeneral, {
+      ...COUNCIL_1_REF,
+      slug: 'mo-pacific-fire-protection-district-board',
+      identity: 'census:129759|fire-district-board|county_approx:census:129759',
+      template_key: 'fire-protection-district-board',
+      office_type_id: 'fire-district-board',
+      jurisdiction_key: 'census:129759',
+      jurisdiction_kind: 'special_district',
+      district_key: 'county_approx:census:129759',
+      county_geoid: '29047',
+      partisan: null,
+      schedule: 'mo_district_april',
+      track_set: 'mo_district_nonpartisan',
+    });
+    expect([
+      fireBoard?.opens_on,
+      fireBoard?.closes_on,
+      fireBoard?.closes_time,
+      fireBoard?.fee_cents,
+    ]).toEqual(['2026-12-15', '2027-01-05', '17:00', 10_000]);
+  });
 });

@@ -805,6 +805,53 @@ describe('the wa-pdc queries', () => {
     expect(adapter.report().categoryCents).toEqual({ rule: 60_000, model: 0, none: 10_000 });
   });
 
+  it('uses the committed sources.yaml field list to expose employer, occupation, and position columns', async () => {
+    const reply = [1, 2, 3, 4, 5].map((n) => ({
+      committee_id: '26387',
+      code: 'Individual',
+      contributor_category: 'Individual',
+      contributor_name: `Fixture Person ${String(n)}`,
+      contributor_zip: '00000',
+      contributor_employer_name: 'FIXTURE EMPLOYER REGISTER 1',
+      contributor_occupation: 'FIXTURE OCCUPATION REGISTER 1',
+      amount_sum: '100.00',
+      row_count: '1',
+      last_date: `2024-05-0${String(n)}T00:00:00.000`,
+      last_report: `11000000${String(n)}`,
+    }));
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER REGISTER 1': 'naics-54' });
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({
+        org: '[]',
+        sums: JSON.stringify(reply),
+        localFilers: fixtureText('local-filers.json'),
+      }),
+    ]);
+    // No recordedFields override: reads wa-pdc-contributions directly from data/sources.yaml.
+    const adapter = createWaPdcAdapter({ classifier });
+    const filers = await collect(adapter.filers(context(fetcher)));
+    const council = filers.find((filer) => filer.officeText === 'CITY COUNCIL MEMBER');
+    expect(council?.district).toBe('POSITION 2');
+
+    const rows = await collect(adapter.contributions(context(fetcher), window(['26387'])));
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER REGISTER 1',
+      occupation: 'FIXTURE OCCUPATION REGISTER 1',
+    });
+    expect(rows).toEqual([
+      expect.objectContaining({
+        filerId: '26387',
+        industryKey: 'naics-54',
+        contributorsCapped: 5,
+      }),
+    ]);
+    const selects = fetcher.urls.map((url) => select(new URL(url)) ?? '');
+    expect(selects).toContain(SELECT_SUMS);
+    expect(selects).toContain(SELECT_LOCAL_FILERS);
+  });
+
   it('contributorsCapped counts distinct contributors up to five', () => {
     const base = {
       committee_id: '26387',

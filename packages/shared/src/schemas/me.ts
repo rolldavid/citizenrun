@@ -116,6 +116,8 @@ export const SettableNotificationTypeSchema = z
     'new_registration',
     'new_vote',
     'new_money',
+    'result_certified',
+    'holder_changed',
     'deadline_reminder',
     'deadline_changed',
     'claim_decision',

@@ -31,6 +31,8 @@ export const NotificationTypeSchema = z
     'new_vote',
     'new_money',
     'government_ends',
+    'result_certified',
+    'holder_changed',
   ])
   .meta({ id: 'NotificationType' });
 
@@ -205,6 +207,27 @@ export const NotificationViewSchema = z
       endsOn: z.iso.date(),
       timezone: z.string().nullable(),
       sourceUrl: z.string(),
+    }),
+    // That the results of one election day are certified. Votes and winners are on the office page.
+    // Above 1, `officeCount` makes this row and the next stand for the news of so many followed
+    // offices, and the office named is the newest of them.
+    NotificationCommonSchema.extend({
+      type: z.literal('result_certified'),
+      office: ActivityOfficeRefSchema,
+      electionDate: z.iso.date(),
+      officeCount: z.number().int().min(1),
+      sourceUrl: z.string().nullable(),
+    }),
+    // `since` and its source are read when the row is listed; `moreCount` is how many others took a
+    // seat of the same office with this person.
+    NotificationCommonSchema.extend({
+      type: z.literal('holder_changed'),
+      office: ActivityOfficeRefSchema,
+      person: PersonSummarySchema,
+      since: z.iso.date().nullable(),
+      moreCount: z.number().int().min(0),
+      officeCount: z.number().int().min(1),
+      sourceUrl: z.string().nullable(),
     }),
   ])
   .meta({ id: 'NotificationView' });

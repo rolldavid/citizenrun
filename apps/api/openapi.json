@@ -10842,6 +10842,160 @@
               "timezone",
               "sourceUrl"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "result_certified"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "electionDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "officeCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "electionDate",
+              "officeCount",
+              "sourceUrl"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "holder_changed"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "moreCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "officeCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "since",
+              "moreCount",
+              "officeCount",
+              "sourceUrl"
+            ]
           }
         ]
       },
@@ -19036,6 +19190,105 @@
           "modelUse"
         ]
       },
+      "RunFinanceReportView": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "periodStart": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "periodEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "filedWith": {
+            "type": "string",
+            "enum": [
+              "fec",
+              "state_agency",
+              "local_filing_officer"
+            ]
+          },
+          "agencyName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "citation": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calendarSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calendarAgrees": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,120}$"
+          }
+        },
+        "required": [
+          "name",
+          "dueOn",
+          "periodStart",
+          "periodEnd",
+          "filedWith",
+          "agencyName",
+          "citation",
+          "sourceUrl",
+          "quote",
+          "calendarSourceUrl",
+          "calendarAgrees",
+          "checkedAt",
+          "confidence",
+          "key"
+        ]
+      },
       "RunForOfficeBody": {
         "type": "object",
         "properties": {
@@ -19626,7 +19879,7 @@
           "financeReports": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FinanceReportView"
+              "$ref": "#/components/schemas/RunFinanceReportView"
             }
           }
         },
@@ -20036,6 +20289,8 @@
           "new_registration",
           "new_vote",
           "new_money",
+          "result_certified",
+          "holder_changed",
           "deadline_reminder",
           "deadline_changed",
           "claim_decision",
@@ -21662,7 +21917,7 @@
                 "type"
               ]
             },
-            "maxItems": 19
+            "maxItems": 21
           },
           "messagePreviews": {
             "type": "boolean"

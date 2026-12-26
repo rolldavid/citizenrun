@@ -3,6 +3,7 @@
 // The modes combine and run in that order; each step's failure is logged with its class and makes
 // the command exit 1 without stopping the steps after it. `--build` prints `changed=true` or
 // `changed=false` on standard output as its last line, never through the logger.
+import { BMoneyPersonCycleSchema } from '@citizenrun/shared/kinds';
 import type { ParsedArgs } from '../../lib/args.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
@@ -11,12 +12,14 @@ import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { loadFundingFiles } from '../../lib/data-files-funding.ts';
 import { repoRoot as defaultRepoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { FUNDING_STAGE, MissingInput, requiredFile, requiredMeta } from '../build-inputs.ts';
 import { federalCycles } from '../links.ts';
-import { runCategoriesBuild } from './build.ts';
+import { campaignCommittees, runCategoriesBuild } from './build.ts';
 import { checkCategoryFiles } from './check.ts';
 import { runCategoriesDraft } from './draft.ts';
+import type { GiftFigures } from './gift-figures.ts';
 import { runIncrements } from './increments.ts';
-import { writeBulkReport } from './reports.ts';
+import { writeBulkGiftFigures, writeBulkReport } from './reports.ts';
 import { runBulkPass } from './stream.ts';
 
 export const MONEY_CATEGORIES = 'money-categories';
@@ -108,6 +111,53 @@ function errorClass(error: unknown): string {
   return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
 }
 
+/**
+ * Maps `<cycle>|<committee_id>` -> `money_person_cycles.source_key` for covered federal campaign
+ * committees (P/A) so multiple committees of one campaign count once under the key `withGiftFigures`
+ * looks up. Returns null when `s07-funding` output is absent.
+ */
+async function loadFederalCampaignKeys(
+  ctx: RunContext,
+): Promise<ReadonlyMap<string, string> | null> {
+  try {
+    await requiredMeta(ctx, FUNDING_STAGE);
+    const personCycles = await requiredFile(
+      ctx,
+      FUNDING_STAGE,
+      'money_person_cycles',
+      BMoneyPersonCycleSchema,
+      (row) => row.scope === 'federal',
+    );
+    const out = new Map<string, string>();
+    const sorted = [...personCycles].sort((a, b) =>
+      a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0,
+    );
+    for (const row of sorted) {
+      for (const committeeId of campaignCommittees(row)) {
+        const key = `${String(row.cycle)}|${committeeId}`;
+        if (!out.has(key)) {
+          out.set(key, row.source_key);
+        }
+      }
+    }
+    return out;
+  } catch (error) {
+    if (error instanceof MissingInput) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+function serialiseGiftFigures(
+  figures: ReadonlyMap<string, GiftFigures>,
+): Record<string, GiftFigures> {
+  const kept = [...figures.entries()]
+    .filter(([, value]) => value.gift_donor_count !== null)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(kept);
+}
+
 /** Runs the modes in order; exit 0 when every step succeeded, else 1 (2 when the draft's folder is refused). */
 export async function moneyCategoriesCommand(
   ctx: RunContext,
@@ -154,26 +204,48 @@ export async function moneyCategoriesCommand(
       args.bulk.cycle === null
         ? (deps.cycles ?? loadedFederalCycles(deps.repoRoot))
         : [args.bulk.cycle];
+    let campaignKeys: ReadonlyMap<string, string> | null = null;
+    try {
+      campaignKeys = await loadFederalCampaignKeys(ctx);
+    } catch (error) {
+      fail('bulk:campaign_keys', error);
+    }
     for (const cycle of cycles) {
       try {
+        const campaignKeyOf =
+          campaignKeys === null
+            ? undefined
+            : (cmteId: string): string | null =>
+                campaignKeys.get(`${String(cycle)}|${cmteId}`) ?? null;
         const report = await (deps.bulkPass ?? runBulkPass)(ctx, {
           cycle,
           ifChanged: args.bulk.ifChanged,
           dryRun: args.dryRun,
           files: await categoryFiles(),
+          ...(campaignKeyOf === undefined ? {} : { campaignKeyOf }),
         });
         if (!report.dryRun && report.changed && report.counts !== null && report.edition !== null) {
+          const streamedAt = ctx.now.toISOString();
           await writeBulkReport(ctx.bucket, {
             version: 1,
             cycle,
             edition: report.edition,
-            streamed_at: ctx.now.toISOString(),
+            streamed_at: streamedAt,
             kept_rows: report.counts.keptRows,
             kept_cents: Math.max(0, report.counts.keptCents),
             unknown_rows: report.counts.unknownRows,
             unknown_cents: Math.max(0, report.counts.unknownCents),
             excluded_rows: report.counts.excludedRows,
           });
+          if (report.giftFigures !== undefined && report.giftFigures !== null) {
+            await writeBulkGiftFigures(ctx.bucket, {
+              version: 1,
+              cycle,
+              edition: report.edition,
+              streamed_at: streamedAt,
+              figures: serialiseGiftFigures(report.giftFigures),
+            });
+          }
         }
       } catch (error) {
         fail(`bulk:${String(cycle)}`, error);

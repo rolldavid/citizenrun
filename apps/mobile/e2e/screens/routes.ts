@@ -4453,6 +4453,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-run-run-plan-reports',
+    path: '/dev/screens/office-slug-run/runPlanReports',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-run-run-plan-calendar-added',
     path: '/dev/screens/office-slug-run/runPlanCalendarAdded',
     auth: 'none',
@@ -8228,6 +8233,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'activity-activity-alerts', path: '/dev/screens/activity/activityAlerts', auth: 'none' },
+  {
+    id: 'activity-activity-office-news',
+    path: '/dev/screens/activity/activityOfficeNews',
+    auth: 'none',
+  },
   {
     id: 'activity-activity-reposts',
     path: '/dev/screens/activity/activityReposts',

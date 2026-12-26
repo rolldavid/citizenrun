@@ -29,6 +29,8 @@ import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { FILINGS_STAGE } from '../filings/state-files.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
+import { loadWinnerHolds } from '../lib/data-files.ts';
+import type { WinnerHoldEntry } from '../lib/data-files.ts';
 import { FactSchema, factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { dataDir } from '../lib/paths.ts';
@@ -57,6 +59,7 @@ import {
 import type { Counts, DerivedFact } from './derive/output.ts';
 import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
@@ -86,6 +89,8 @@ export type S10Deps = {
     ctx: RunContext,
     state: string,
   ) => Promise<readonly UnifiedWinnerInput[]>;
+  /** Optional verified person-level winner holds (`data/winner-holds.yaml`) filtered out before `deriveHolders`. */
+  readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
 };
 
 const NATION = 'US';
@@ -483,6 +488,17 @@ export function makeS10Derive(deps: S10Deps): StageModule {
             }
           : undefined;
 
+      const winnerHoldEntries = deps.winnerHolds === undefined ? [] : await deps.winnerHolds();
+      const heldWinners = applyWinnerHolds({
+        state,
+        offices,
+        results: mergedWinners.results,
+        holds: winnerHoldEntries,
+      });
+      if (heldWinners.heldCount > 0) {
+        bump(counts, 'winner_holds_applied', heldWinners.heldCount);
+      }
+
       // Step 1: derived holders.
       const holders = deriveHolders({
         ...(idaho ? { idaho } : {}),
@@ -491,7 +507,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         elections,
         offices,
         termStarts,
-        results: mergedWinners.results,
+        results: heldWinners.results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
@@ -617,4 +633,5 @@ export function makeS10Derive(deps: S10Deps): StageModule {
 export const s10Derive: StageModule = makeS10Derive({
   filingAdapters: FILING_ADAPTERS,
   officeLevels: loadOfficeLevels,
+  winnerHolds: loadWinnerHolds,
 });

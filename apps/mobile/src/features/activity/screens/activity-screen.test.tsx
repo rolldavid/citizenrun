@@ -316,6 +316,7 @@ describe('ActivityScreenView', () => {
         'activityAccountNotices',
         'activityGovernmentEnds',
         'activityAlerts',
+        'activityOfficeNews',
       ]),
     );
     for (const theme of ['light', 'dark'] as const) {

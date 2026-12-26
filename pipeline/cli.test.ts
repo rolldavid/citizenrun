@@ -689,6 +689,21 @@ describe('the command line', () => {
     expect(await main(['money-raw', '--notices', '--committee', 'C00000001'], deps)).toBe(2);
   });
 
+  it('money-conduits --force takes no value and combines with --dry-run', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('environment reached');
+      },
+    });
+    await expect(main(['money-conduits', '--force'], deps)).rejects.toThrow('environment reached');
+    await expect(main(['money-conduits', '--force', '--dry-run'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    expect(await main(['money-conduits', '--force=yes'], deps)).toBe(2);
+    expect(await main(['money-conduits', '--force', '--force'], deps)).toBe(2);
+    expect(await main(['money-links', '--force'], deps)).toBe(2);
+  });
+
   it('lean is registered', async () => {
     expect(commandNames()).toContain('lean');
     expect(defaultCliDeps().stages.lean.id).toBe('s11-lean');

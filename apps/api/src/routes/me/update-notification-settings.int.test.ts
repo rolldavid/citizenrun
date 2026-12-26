@@ -22,7 +22,7 @@ const MINUTE_MS = 60 * SECOND_MS;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // me.write: 30 a minute per user.
 const ME_WRITE_LIMIT = 30;
-// The 16 settable types in the table order of the NotificationSettings shape.
+// The 21 settable types in the table order of the NotificationSettings shape.
 const TABLE_ORDER = [
   'like',
   'comment',
@@ -37,6 +37,8 @@ const TABLE_ORDER = [
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
   'deadline_reminder',
   'deadline_changed',
   'claim_decision',
@@ -111,7 +113,7 @@ describe('PATCH /v1/me/notification-settings', () => {
       email: null,
     });
     expect(await storedOf(userId)).toEqual({});
-    // Every answer lists the 19 types in order, whatever is stored.
+    // Every answer lists the 21 types in order, whatever is stored.
     const changed = await expectSettings(
       await patch({ items: [{ type: 'message', push: false }] }, { auth }),
     );

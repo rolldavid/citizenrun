@@ -489,4 +489,41 @@ describe('Georgia official results reader', () => {
       [null, 'US House of Representatives - District 5'],
     ]);
   });
+
+  it('parses full CDN exports when results is an object wrapping ballotItems', () => {
+    const wrappedExport = JSON.stringify({
+      electionName: '2026 General Election',
+      results: {
+        ballotItems: [
+          {
+            name: 'Governor',
+            voteFor: 1,
+            contestType: 'Candidate',
+            ballotOptions: [{ name: 'Jordan Blake', voteCount: 510000, politicalParty: 'Rep' }],
+          },
+        ],
+      },
+      localResults: [
+        {
+          name: 'Cobb',
+          results: {
+            ballotItems: [
+              {
+                name: 'County Sheriff',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [{ name: 'Taylor Moss', voteCount: 190000, politicalParty: 'Dem' }],
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    const tallies = parseGaData(Buffer.from(wrappedExport, 'utf8'));
+    expect(tallies.map((t) => [t.jurisdictionText, t.contestName])).toEqual([
+      ['Cobb County', 'County Sheriff'],
+      [null, 'Governor'],
+    ]);
+  });
 });

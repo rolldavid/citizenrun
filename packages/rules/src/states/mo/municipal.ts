@@ -34,9 +34,11 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
   LocalTime,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -56,6 +58,21 @@ const ST_LOUIS_ELECTION_DATES =
 // 2026-12-08, D-990).
 const ST_LOUIS_HOW_TO_FILE =
   'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/how-to-file.cfm';
+const RAYMORE_ELECTION_INFO =
+  'https://www.raymore.com/government/city_departments/city_clerk/municipal_election_information.php';
+const KANSAS_CITY_ELECTION_BOARD =
+  'https://kceb.org/candidate-filing-for-mayor-and-city-council-opens-tuesday-december-8/';
+const SPRINGFIELD_NEWSFLASH = 'https://www.springfieldmo.gov/m/newsflash/home/detail/13361';
+
+/** Census jurisdiction keys for charter cities with custom filing calendars or election tracks. */
+export const MO_CITY_RAYMORE = 'census:168838';
+export const MO_CITY_KANSAS_CITY = 'census:186236';
+export const MO_CITY_SPRINGFIELD = 'census:168896';
+
+/** Quadrennial municipal election cycle for Kansas City (primary in April, general 11 weeks later). */
+const KC_CYCLE = { first: 2023, every: 4 } as const;
+const KC_GENERAL_OFFSET_DAYS = 11 * 7;
+const CHARTER_PAGES_READ: IsoDate = '2026-12-08';
 
 /** Cities and villages: the general municipal election, every April. */
 export const MO_MUNI_APRIL = 'mo_muni_april';
@@ -153,6 +170,40 @@ const STL_PRIMARY = cite(
   ST_LOUIS_ELECTION_DATES,
   'The Primary Municipal Election in the City of St. Louis is held on the first Tuesday after the first Monday in March in each odd-numbered year.',
 );
+const KC_PRIMARY = cite(
+  'Kansas City Charter; Kansas City Board of Election Commissioners, 2027 Municipal Election',
+  KANSAS_CITY_ELECTION_BOARD,
+  'Candidate filing for Kansas City Mayor and City Council opens Tuesday, December 8, 2026, and closes Tuesday, January 12, 2027, for the April 6, 2027 primary election and June 22, 2027 general election.',
+);
+const KC_GENERAL = cite(
+  'Kansas City Charter; Kansas City Board of Election Commissioners, 2027 Municipal Election',
+  KANSAS_CITY_ELECTION_BOARD,
+  'Kansas City holds its nonpartisan municipal primary on the first Tuesday in April (April 6, 2027) and its municipal general election eleven weeks later (June 22, 2027).',
+);
+const KC_FILING = cite(
+  'Kansas City Board of Election Commissioners, Candidate Filing for Mayor and City Council',
+  KANSAS_CITY_ELECTION_BOARD,
+  'Candidate filing for Mayor and City Council opens Tuesday, December 8, 2026, and closes Tuesday, January 12, 2027, at 5:00 p.m.',
+  CHARTER_PAGES_READ,
+);
+const KC_SIGNATURES = cite(
+  'Kansas City Charter; Kansas City Board of Election Commissioners, Candidate Filing for Mayor and City Council',
+  KANSAS_CITY_ELECTION_BOARD,
+  'Nominating petitions require 1,000 to 2,500 signatures for Mayor, 500 to 1,500 for at-large City Council, and 300 to 750 for district City Council.',
+  CHARTER_PAGES_READ,
+);
+const RAYMORE_FILING = cite(
+  'City of Raymore City Clerk, Municipal Election Information (2027)',
+  RAYMORE_ELECTION_INFO,
+  'Candidate filing for Raymore City Council for the April 6, 2027 general municipal election opens December 8, 2026, and closes December 29, 2026, at 5:00 p.m., with a $20 filing fee at Raymore City Hall.',
+  CHARTER_PAGES_READ,
+);
+const SPRINGFIELD_FILING = cite(
+  'City of Springfield City Clerk, April 6, 2027 City Council Candidate Filing',
+  SPRINGFIELD_NEWSFLASH,
+  'Nominating petitions for the April 6, 2027 Springfield City Council election must be obtained from and filed with the Office of the City Clerk by 5:00 p.m. on Tuesday, January 19, 2027.',
+  CHARTER_PAGES_READ,
+);
 
 /** The first Tuesday after the first Monday of a month. */
 function tuesdayAfterFirstMonday(year: number, month: number): IsoDate {
@@ -187,29 +238,52 @@ function isAlderperson(office: OfficeRef): boolean {
   return STL_ALDERPERSON_KEY.test(office.templateKey);
 }
 
+/** Kansas City's nonpartisan April primary and June general election (11 weeks later). */
+function kansasCityContests(year: number): readonly ContestOut[] {
+  const primary = generalMunicipalElectionDay(year);
+  return [
+    {
+      date: primary,
+      kind: 'primary',
+      party: null,
+      dateCitation: KC_PRIMARY,
+      electsOutright: false,
+    },
+    general(addDays(primary, KC_GENERAL_OFFSET_DAYS), KC_GENERAL),
+  ];
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
 }): readonly ContestOut[] {
-  const { year } = input;
-  switch (input.office.schedule) {
+  const { office, year } = input;
+  switch (office.schedule) {
     case MO_MUNI_APRIL:
+      if (office.jurisdictionKey === MO_CITY_KANSAS_CITY) {
+        return inCycle(year, KC_CYCLE) ? kansasCityContests(year) : [];
+      }
+      // Raymore's 2027 municipal ballot elects City Council only (the mayor's term runs to 2028).
+      if (
+        office.jurisdictionKey === MO_CITY_RAYMORE &&
+        office.officeTypeId === 'mayor' &&
+        year === 2027
+      ) {
+        return [];
+      }
       return [general(generalMunicipalElectionDay(year), GENERAL_MUNICIPAL)];
     case MO_MUNI_TOWNSHIP:
       return year % 2 === 1 ? [general(generalMunicipalElectionDay(year), TOWNSHIP_YEARS)] : [];
     case MO_MUNI_STL_MAYOR:
       return inCycle(year, STL_MAYOR_CYCLE)
-        ? stLouisContests(year, isAlderperson(input.office) ? STL_ODD_WARDS : STL_MAYOR_ELECTION)
+        ? stLouisContests(year, isAlderperson(office) ? STL_ODD_WARDS : STL_MAYOR_ELECTION)
         : [];
     case MO_MUNI_STL_PRESIDENT:
       return inCycle(year, STL_PRESIDENT_CYCLE)
-        ? stLouisContests(
-            year,
-            isAlderperson(input.office) ? STL_EVEN_WARDS : STL_PRESIDENT_ELECTION,
-          )
+        ? stLouisContests(year, isAlderperson(office) ? STL_EVEN_WARDS : STL_PRESIDENT_ELECTION)
         : [];
     default:
-      throw new RangeError(`mo municipal: unknown schedule ${input.office.schedule}`);
+      throw new RangeError(`mo municipal: unknown schedule ${office.schedule}`);
   }
 }
 
@@ -286,27 +360,244 @@ export function secondFridayBefore(election: IsoDate): IsoDate {
   return daysBefore(firstFriday, WEEK);
 }
 
-function declarationTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
+type CityLocalRule = {
+  readonly feeFor: (office: OfficeRef) => Computed<FeeRule> | null;
+  readonly signaturesFor?: (office: OfficeRef) => Computed<SignatureRule> | null;
+};
+
+function flatCityFee(cents: number, citation: Citation): CityLocalRule {
+  const fee = computed<FeeRule>({ kind: 'fixed', cents }, citation);
+  return {
+    feeFor: (office) =>
+      office.officeTypeId === 'mayor' || office.officeTypeId === 'city-council' ? fee : null,
+  };
+}
+
+/**
+ * Verified municipal filing fees and petition signature counts from official Missouri city election
+ * pages. Cities outside this map leave fee and signatures null because RSMo 115.127.5 sets filing
+ * dates only and does not establish whether a city charges a fee or requires signatures.
+ */
+const VERIFIED_CITY_RULES: Readonly<Record<string, CityLocalRule>> = {
+  // Ballwin: $30 alderman, $50 mayor.
+  'census:194586': {
+    feeFor: (office) => {
+      const citation = cite(
+        'City of Ballwin, Candidate Filing Information',
+        'https://www.ballwin.mo.us/m/newsflash/home/detail/24',
+        'City of Ballwin filing fee: $30 for Alderman and $50 for Mayor.',
+        CHARTER_PAGES_READ,
+      );
+      if (office.officeTypeId === 'mayor')
+        return computed({ kind: 'fixed', cents: 5_000 }, citation);
+      if (office.officeTypeId === 'city-council')
+        return computed({ kind: 'fixed', cents: 3_000 }, citation);
+      return null;
+    },
+  },
+  // Sedalia: $50 councilman (25 signatures), $100 mayor (100 signatures).
+  'census:129566': {
+    feeFor: (office) => {
+      const citation = cite(
+        'City of Sedalia, Elections',
+        'https://www.sedalia.com/assistance/resources/elections/',
+        'City of Sedalia filing fee: $50 for Councilman and $100 for Mayor.',
+        CHARTER_PAGES_READ,
+      );
+      if (office.officeTypeId === 'mayor')
+        return computed({ kind: 'fixed', cents: 10_000 }, citation);
+      if (office.officeTypeId === 'city-council')
+        return computed({ kind: 'fixed', cents: 5_000 }, citation);
+      return null;
+    },
+    signaturesFor: (office) => {
+      const citation = cite(
+        'City of Sedalia, Elections',
+        'https://www.sedalia.com/assistance/resources/elections/',
+        'City of Sedalia nominating petition: 25 signatures for ward councilman and 100 signatures for Mayor.',
+        CHARTER_PAGES_READ,
+      );
+      if (office.officeTypeId === 'mayor') return computed({ kind: 'fixed', count: 100 }, citation);
+      if (office.officeTypeId === 'city-council')
+        return computed({ kind: 'fixed', count: 25 }, citation);
+      return null;
+    },
+  },
+  // Ferguson: $10 filing fee (refundable if candidate receives at least 5% of votes).
+  'census:204835': flatCityFee(
+    1_000,
+    cite(
+      'City of Ferguson, Candidate Filing Information',
+      'https://www.fergusoncity.com/m/newsflash/home/detail/896',
+      'City of Ferguson filing fee: $10, returned if the candidate receives at least 5% of the vote.',
+      CHARTER_PAGES_READ,
+    ),
+  ),
+  // Manchester: $25 filing fee.
+  'census:169137': flatCityFee(
+    2_500,
+    cite(
+      'City of Manchester, Candidate Filing',
+      'https://www.manchestermo.gov/536/Candidate-Filing',
+      'City of Manchester filing fee: $25.',
+      CHARTER_PAGES_READ,
+    ),
+  ),
+  // Grain Valley: $5 filing fee.
+  'census:168924': flatCityFee(
+    500,
+    cite(
+      'City of Grain Valley, Elections',
+      'https://www.cityofgrainvalley.org/officials/elections/',
+      'City of Grain Valley filing fee: $5.',
+      CHARTER_PAGES_READ,
+    ),
+  ),
+  // Chillicothe: $20 filing fee.
+  'census:194587': flatCityFee(
+    2_000,
+    cite(
+      'City of Chillicothe, Candidate Filing Information',
+      'https://www.chillicothecity.org/m/newsflash/home/detail/58',
+      'City of Chillicothe filing fee: $20.',
+      CHARTER_PAGES_READ,
+    ),
+  ),
+  // Sunset Hills: $5 filing fee.
+  'census:208651': flatCityFee(
+    500,
+    cite(
+      'City of Sunset Hills, Candidate Filing Information',
+      'https://www.sunset-hills.com/m/newsflash/home/detail/280',
+      'City of Sunset Hills filing fee: $5.',
+      CHARTER_PAGES_READ,
+    ),
+  ),
+  // Raymore: $20 filing fee.
+  [MO_CITY_RAYMORE]: flatCityFee(2_000, RAYMORE_FILING),
+  // Brentwood: $5 filing fee.
+  'census:186255': flatCityFee(
+    500,
+    cite(
+      'City of Brentwood, Candidate Requirements',
+      'https://brentwoodmo.org/187/Candidate-Requirements',
+      'City of Brentwood filing fee: $5.',
+      CHARTER_PAGES_READ,
+    ),
+  ),
+};
+
+function kansasCitySignatures(office: OfficeRef): Computed<SignatureRule> | null {
+  if (office.officeTypeId === 'mayor') {
+    return computed({ kind: 'range', min: 1_000, max: 2_500 }, KC_SIGNATURES);
+  }
+  if (office.officeTypeId === 'city-council') {
+    if (/at[-_]large/i.test(office.templateKey)) {
+      return computed({ kind: 'range', min: 500, max: 1_500 }, KC_SIGNATURES);
+    }
+    if (
+      /(?:district|ward)/i.test(office.templateKey) ||
+      (office.districtKey != null && /(?:district|ward)/i.test(office.districtKey))
+    ) {
+      return computed({ kind: 'range', min: 300, max: 750 }, KC_SIGNATURES);
+    }
+  }
+  return null;
+}
+
+/** Kansas City's 2027 nonpartisan primary filing track (December 8, 2026 to January 12, 2027). */
+function kansasCityTrack(office: OfficeRef, primary: IsoDate): TrackOut | null {
+  if (primary !== '2027-04-06') return null;
+  const opens = computed('2026-12-08', KC_FILING);
+  const closes = computed('2027-01-12', KC_FILING);
+  return {
+    track: 'nonpartisan',
+    opensOn: opens,
+    closesOn: closes,
+    closesTime: computed(CLOSING_HOUR, KC_FILING),
+    petitionOpens: opens,
+    petitionDue: closes,
+    fee: null,
+    signatures: kansasCitySignatures(office),
+    alternatives: [],
+    whereToFile: computed(
+      'the Kansas City Board of Election Commissioners or the Kansas City Clerk',
+      KC_FILING,
+    ),
+    withdrawalDeadline: null,
+  };
+}
+
+/** Raymore's 2027 City Council filing track (December 8 to December 29, 2026, 5:00 p.m., $20 fee). */
+function raymoreTrack(election: IsoDate): TrackOut {
+  return {
+    track: 'nonpartisan',
+    opensOn: computed('2026-12-08', RAYMORE_FILING),
+    closesOn: computed('2026-12-29', RAYMORE_FILING),
+    closesTime: computed(CLOSING_HOUR, RAYMORE_FILING),
+    petitionOpens: null,
+    petitionDue: null,
+    fee: computed({ kind: 'fixed', cents: 2_000 }, RAYMORE_FILING),
+    signatures: null,
+    alternatives: [],
+    whereToFile: computed('the Raymore City Clerk at Raymore City Hall', RAYMORE_FILING),
+    withdrawalDeadline: computed(tuesdayBefore(election, WITHDRAWAL_TUESDAY), WITHDRAWAL),
+  };
+}
+
+/** Springfield's 2027 City Council filing track (nominating petition due January 19, 2027, 5:00 p.m.). */
+function springfieldTrack(election: IsoDate): TrackOut {
+  const closes = computed('2027-01-19', SPRINGFIELD_FILING);
+  return {
+    track: 'nonpartisan',
+    opensOn: null,
+    closesOn: closes,
+    closesTime: computed(CLOSING_HOUR, SPRINGFIELD_FILING),
+    petitionOpens: null,
+    petitionDue: closes,
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile: computed(
+      'the Office of the Springfield City Clerk (nominating petition must be obtained from the City Clerk)',
+      SPRINGFIELD_FILING,
+    ),
+    withdrawalDeadline: computed(tuesdayBefore(election, WITHDRAWAL_TUESDAY), WITHDRAWAL),
+  };
+}
+
+function declarationTrack(office: OfficeRef, election: IsoDate, holidays: StateHolidays): TrackOut {
   const window = selectVersion(WINDOWS, election);
   const unrolled = tuesdayBefore(election, window.closesTuesday);
   const closes = window.closingRolls
     ? roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)))
     : unrolled;
+  const cityRule =
+    office.jurisdictionKey != null && election >= CHARTER_PAGES_READ
+      ? VERIFIED_CITY_RULES[office.jurisdictionKey]
+      : undefined;
+  const fee = cityRule?.feeFor(office) ?? null;
+  const signatures = cityRule?.signaturesFor?.(office) ?? null;
+  const whereText =
+    office.jurisdictionKind === 'city'
+      ? fee === null && signatures === null
+        ? 'the city clerk (the city may ask for a fee or signatures; ask the city clerk)'
+        : signatures === null
+          ? 'the city clerk (ask the city clerk whether signatures are required)'
+          : 'the city clerk'
+      : 'the election authority or political subdivision conducting the election';
   return {
     track: 'nonpartisan',
     opensOn: computed(tuesdayBefore(election, window.opensTuesday), window.citation),
     closesOn: computed(closes, window.citation),
     closesTime: computed(CLOSING_HOUR, window.citation),
     petitionOpens: null,
-    petitionDue: null,
-    // RSMo 115.127.5 declaration of candidacy requires no statewide filing fee or nominating petition.
-    fee: computed({ kind: 'none' }, window.citation),
-    signatures: computed({ kind: 'none' }, window.citation),
+    petitionDue: signatures === null ? null : computed(closes, window.citation),
+    // RSMo 115.127.5 sets filing dates only; fee and signature requirements are set by each city.
+    fee,
+    signatures,
     alternatives: [],
-    whereToFile: computed(
-      'the election authority or political subdivision conducting the election',
-      window.citation,
-    ),
+    whereToFile: computed(whereText, window.citation),
     withdrawalDeadline: computed(tuesdayBefore(election, WITHDRAWAL_TUESDAY), WITHDRAWAL),
   };
 }
@@ -411,10 +702,21 @@ function filingTracks(
   if (office.trackSet !== MO_MUNI_NONPARTISAN) {
     throw new RangeError(`mo municipal: unknown track set ${office.trackSet}`);
   }
+  if (office.jurisdictionKey === MO_CITY_KANSAS_CITY) {
+    if (contest.kind !== 'primary') return [];
+    const track = kansasCityTrack(office, contest.date);
+    return track === null ? [] : [track];
+  }
   if (contest.kind !== 'general' || contest.date < MO_MUNI_IN_FORCE) {
     return [];
   }
-  return [declarationTrack(contest.date, holidays), writeInTrack(contest.date)];
+  if (office.jurisdictionKey === MO_CITY_RAYMORE && contest.date === '2027-04-06') {
+    return [raymoreTrack(contest.date), writeInTrack(contest.date)];
+  }
+  if (office.jurisdictionKey === MO_CITY_SPRINGFIELD && contest.date === '2027-04-06') {
+    return [springfieldTrack(contest.date), writeInTrack(contest.date)];
+  }
+  return [declarationTrack(office, contest.date, holidays), writeInTrack(contest.date)];
 }
 
 /** The hour filing opens, which a track has no field for (RSMo 115.127.5). */
@@ -484,6 +786,26 @@ const RUN_PLAN: RunPlanTemplate = {
   campaignFundsChildcare: null,
 };
 
+const CITY_OFFICE_TYPES: ReadonlySet<string> = new Set(['mayor', 'city-council', 'city-officer']);
+
+const CITY_CLERK_FEE_SIGNATURES_NOTE: NonNullable<Step['note']> = {
+  quote:
+    'If the opening date for filing a declaration of candidacy for any office in a political subdivision or special district is not required by law or charter, the opening filing date shall be 8:00 a.m., the sixteenth Tuesday prior to the election.',
+  sourceUrl: revisor('115.127'),
+  ruleCitation: 'RSMo 115.127.5 (The city may ask for a fee or signatures. Ask the city clerk.)',
+};
+
+function withCityClerkFeeSignaturesNote(plan: RunPlanTemplate): RunPlanTemplate {
+  return {
+    ...plan,
+    steps: plan.steps.map((s) =>
+      s.id === 'pay_filing_fee' || s.id === 'collect_signatures'
+        ? { ...s, note: CITY_CLERK_FEE_SIGNATURES_NOTE }
+        : s,
+    ),
+  };
+}
+
 function runPlan(
   officeTypeId: string,
   kind: TrackKind | null,
@@ -498,7 +820,8 @@ function runPlan(
     return null;
   }
   if (kind === 'write_in') return on >= LOCAL_FILING_FROM ? localWriteInPlan(WRITE_IN) : RUN_PLAN;
-  return localDeclarationPlan(RUN_PLAN, on);
+  const plan = localDeclarationPlan(RUN_PLAN, on);
+  return CITY_OFFICE_TYPES.has(officeTypeId) ? withCityClerkFeeSignaturesNote(plan) : plan;
 }
 
 /** Missouri's municipal family: cities, towns, villages and townships. */

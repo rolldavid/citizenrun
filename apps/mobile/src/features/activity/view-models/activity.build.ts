@@ -33,6 +33,8 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'claim_prompt':
     case 'claim_decision':
     case 'new_registration':
+    case 'result_certified':
+    case 'holder_changed':
       return true;
     case 'account_notice':
       switch (n.notice) {
@@ -78,6 +80,12 @@ export function activityHref(n: NotificationView): Href | null {
     case 'deadline_changed':
     case 'government_ends':
       return notificationDeepLink({ type: n.type, officeSlug: n.office.slug, generic: false });
+    case 'result_certified':
+    case 'holder_changed':
+      return notificationDeepLink({
+        type: n.type,
+        officeSlug: n.officeCount > 1 ? null : n.office.slug,
+      });
     case 'like':
     case 'comment':
     case 'reply':

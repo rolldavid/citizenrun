@@ -10,6 +10,7 @@ describe('LIMITS', () => {
   it('LIMITS holds the civic, run, social and feed keys', () => {
     expect(Object.keys(LIMITS).sort()).toEqual([
       'aiScreensPerDay',
+      'calendarFollowedOffices',
       'captionChars',
       'claimEvidenceChars',
       'claimsOpen',
@@ -63,6 +64,7 @@ describe('LIMITS', () => {
     expect(LIMITS.commentChars).toBe(1000);
     expect(LIMITS.followListPage).toBe(50);
     expect(LIMITS.followListMaxForOthers).toBe(1000);
+    expect(LIMITS.calendarFollowedOffices).toBe(200);
     expect(LIMITS.reportNoteChars).toBe(1000);
     expect(LIMITS.repostNoteChars).toBe(280);
   });

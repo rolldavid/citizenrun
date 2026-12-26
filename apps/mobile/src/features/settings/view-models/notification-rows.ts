@@ -8,6 +8,8 @@ export type NotificationRowId =
   | 'messages'
   | 'offices'
   | 'money_votes'
+  | 'results'
+  | 'holders'
   | 'deadline_reminder'
   | 'deadline_changed'
   | 'account';
@@ -34,6 +36,8 @@ export const NOTIFICATION_ROWS: readonly NotificationRow[] = [
     emailType: null,
   },
   { id: 'money_votes', types: ['new_money', 'new_vote'], emailType: null },
+  { id: 'results', types: ['result_certified'], emailType: null },
+  { id: 'holders', types: ['holder_changed'], emailType: null },
   { id: 'deadline_reminder', types: ['deadline_reminder'], emailType: 'deadline_reminder' },
   { id: 'deadline_changed', types: ['deadline_changed'], emailType: 'deadline_changed' },
   {

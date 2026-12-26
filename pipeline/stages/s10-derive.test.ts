@@ -881,4 +881,35 @@ describe('s10-derive', () => {
       uncontested_winners_skipped: 1,
     });
   });
+
+  it('applies verified winner holds before deriving holders so held winners are never seated', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const withHolds = makeS10Derive({
+      ...DEPS,
+      winnerHolds: () =>
+        Promise.resolve([
+          {
+            id: 'zz-2024-district-1-hold',
+            state: STATE,
+            office_slug: DISTRICT_1,
+            winner_name: 'Pat Rivera',
+            election_date: '2024-11-05',
+            reason: 'resigned',
+            source_url: 'https://example.test/official-hold',
+            quote: 'Pat Rivera resigned before taking office.',
+            verified_on: '2026-12-26',
+            next_look: '2027-01-15',
+            notes: null,
+          },
+        ]),
+    });
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect((await runStage(withHolds, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toEqual([]);
+    expect(await counts(bucket)).toMatchObject({
+      derived_holders: 0,
+      winner_holds_applied: 1,
+    });
+  });
 });
