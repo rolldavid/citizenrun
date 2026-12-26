@@ -1,7 +1,7 @@
 import { sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
@@ -117,7 +117,8 @@ function SectionFailed({
   onStopped,
   t,
 }: Pick<SectionProps, 'onStopped' | 't'> & { onRetry: () => void }): JSX.Element {
-  useEffect(() => {
+  // In the same drawing as what stands under it.
+  useLayoutEffect(() => {
     onStopped();
   }, [onStopped]);
   return (
