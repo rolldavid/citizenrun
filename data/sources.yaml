@@ -63218,9 +63218,9 @@
   state: MO
   hosts: [www.mopublicnotices.com, api.column.us]
   fetch_class: adapter
-  notes: 'Extracts seats up, ward/district labels, term lengths, filing hours, and non-default opening dates from Missouri municipal, school, township, and special-district public notices matched strictly against Census units.'
-  cadence: weekly
-  schedule: { none: 'Read by the Missouri public notices extractor.' }
+  notes: 'Extracts filing fees, seats up, ward/district labels, term lengths, filing hours, and non-default opening and closing dates from Missouri municipal, school, township, and special-district public notices matched strictly against Census units.'
+  cadence: daily
+  schedule: { workflow: pipeline-crawl-daily.yml, job: reground, cron: '17 4 * * *' }
 
 - id: mo-st-charles-results
   kind: crawl_host
