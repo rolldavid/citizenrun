@@ -671,12 +671,34 @@ describe('matchFilings', () => {
       expect(await runAt(new Date('2027-01-16T11:01:00Z'), crowd(50, 1))).toMatchObject(MATCHED);
     });
 
-    it('what an admin approved does not count, so the next small run passes', async () => {
+    it('after a match an admin approved the day starts again', async () => {
       expect(await runAt(hour(0), crowd(0, 20))).toMatchObject(MATCHED);
       expect(await runAt(hour(1), crowd(20, 20))).toMatchObject(HELD);
       expect(await runAt(hour(2), crowd(20, 20), true)).toMatchObject(MATCHED);
       expect(await runAt(hour(3), crowd(40, 5))).toMatchObject(MATCHED);
-      expect(await runAt(hour(4), crowd(45, 1))).toMatchObject(HELD);
+      expect(await runAt(hour(4), crowd(45, 20))).toMatchObject(MATCHED);
+      expect(await runAt(hour(5), crowd(65, 1))).toMatchObject(HELD);
+    });
+
+    it('a day at its limit takes one more after the approval of what was held', async () => {
+      for (let i = 0; i < 187; i += 1) {
+        await insertCandidacy(db, {
+          electionId: zz.electionId,
+          createdAt: new Date(NOW.getTime() - 86_400_000),
+        });
+      }
+      // 187 in the week before: 80 today.
+      expect(await runAt(hour(0), crowd(0, 80))).toMatchObject(MATCHED);
+      expect(await runAt(hour(1), crowd(80, 20))).toMatchObject(HELD);
+      expect(await runAt(hour(2), crowd(80, 20), true)).toMatchObject(MATCHED);
+      expect(await runAt(hour(3), crowd(100, 1))).toMatchObject(MATCHED);
+    });
+
+    it('an approval of the day before does not move the start of today', async () => {
+      expect(await runAt(hour(0), crowd(0, 1), true)).toMatchObject(MATCHED);
+      expect(await runAt(hour(1), crowd(1, 5))).toMatchObject(MATCHED);
+      expect(await runAt(hour(24), crowd(6, 25))).toMatchObject(MATCHED);
+      expect(await runAt(hour(25), crowd(31, 1))).toMatchObject(HELD);
     });
 
     it('the threshold of the average is of a day too, and today is no part of the average', async () => {

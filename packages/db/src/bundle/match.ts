@@ -615,7 +615,7 @@ type StateBaseline = {
   readonly active: number;
   /** Candidacies created in the 7 days before today. */
   readonly recent: number;
-  /** Those the editions of today created, but for the ones an admin approved. */
+  /** Those the editions of today created since the day's last match an admin approved. */
   readonly today: number;
   readonly openWindows: number;
 };
@@ -624,7 +624,8 @@ const NO_BASELINE: StateBaseline = { active: 0, recent: 0, today: 0, openWindows
 
 // Each state's counts before any write: active candidacies, those created in the 7 days before today
 // and today itself, and the elections with a filing window open today. Today begins at the midnight
-// of DATE_ZONE; a candidacy an admin made, which no edition records, is not counted in it. One
+// of DATE_ZONE and starts again with each match an admin approved, whose own candidacies are left out;
+// a candidacy an admin made, which no edition records, is not counted in it. One
 // statement for every state: a state's own transaction is the only one that changes its counts, and
 // one read per state would walk every office, election and track of the state each time.
 async function stateBaselines(
@@ -640,7 +641,7 @@ async function stateBaselines(
   const startOf = (days: number): SQL =>
     sql`((${ctx.today}::date - ${days}::int)::timestamp at time zone ${DATE_ZONE})`;
   const recent = sql`(c.created_at >= ${startOf(RECENT_DAYS)} and c.created_at < ${startOf(0)})`;
-  const isToday = sql`(c.created_at >= ${startOf(0)}
+  const isToday = sql`(c.created_at >= greatest(${startOf(0)}, (select a.at from approved a))
                        and c.created_at < ${ctx.now.toISOString()}::timestamptz)`;
   // index: elections_pkey; offices_pkey; filing_tracks_closes; bundle_changes_bundle
   const rows = await db.execute<{
@@ -650,7 +651,11 @@ async function stateBaselines(
     today: number;
     open_windows: number;
   }>(
-    sql`with made as materialized (
+    sql`with approved as materialized (
+          select max((b.stats ->> 'matched_at')::timestamptz) as at
+            from data_bundles b
+           where b.kind in ('full', 'filings') and (b.stats ->> 'match_approved')::boolean
+        ), made as materialized (
           select (x.row_key ->> 'id')::uuid as id
             from data_bundles b join bundle_changes x on x.bundle_id = b.id
            where b.kind in ('full', 'filings')
