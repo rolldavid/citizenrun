@@ -631,10 +631,7 @@ const OFFICE: OfficeDetail = {
   winPath: fixtureWinPathNotKnown,
   changedAt: CHECKED_AT,
   fieldMeta: {
-    payAnnualCents: {
-      ...proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
-      cadence: 'daily',
-    },
+    payAnnualCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
     payKind: proof(PAY_SOURCE, 'The treasurer is paid a salary.'),
     payAmountCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
     payPeriod: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
@@ -2941,7 +2938,11 @@ export const officeFilingInWords: OfficeViewModel = ready(
   depthData({
     ...DEPTH_OFFICE,
     whereToFile: FILE_WITH,
-    fieldMeta: { ...DEPTH_OFFICE.fieldMeta, whereToFile: proof(FILING_SOURCE, FILE_WITH) },
+    fieldMeta: {
+      ...DEPTH_OFFICE.fieldMeta,
+      // Read from a page that is checked every day, on time.
+      whereToFile: { ...proof(FILING_SOURCE, FILE_WITH), cadence: 'daily' },
+    },
   }),
 );
 

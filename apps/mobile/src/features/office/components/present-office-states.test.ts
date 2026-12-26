@@ -29,12 +29,19 @@ function contestsOf(vm: OfficeViewModel): ElectorContestView[] {
 
 const PRESIDENT = contestsOf(fixtures.officePresident);
 
-function tableOf(contests: ElectorContestView[], openProof = vi.fn()) {
+/** The page's column on a wide window, and on the narrowest phone. */
+const WIDE = 640;
+const PHONE = 328;
+
+function tableOf(contests: ElectorContestView[], openProof = vi.fn(), width = WIDE) {
   const bind = { onReport: null, onClose: () => undefined };
-  const props: StateResultsProps = presentStateResults(contests, t, ctx, {
-    openProof,
-    proofBind: () => bind,
-  });
+  const props: StateResultsProps = presentStateResults(
+    contests,
+    t,
+    ctx,
+    { openProof, proofBind: () => bind },
+    width,
+  );
   if (props.kind !== 'table') {
     throw new Error('no table');
   }
@@ -71,6 +78,19 @@ describe('the states of a presidential election', () => {
     ]);
   });
 
+  it('say the margin with the winner on a phone, where a fourth column has no room', () => {
+    const { table } = tableOf(PRESIDENT, vi.fn(), PHONE);
+    expect(table.columns.map((column) => column.id)).toEqual(['state', 'votes', 'winner']);
+    expect(Object.values(table.rows[0]?.cells ?? {}).map(said)).toEqual([
+      'Alabama',
+      '9',
+      'Rowan Fixture-Ames, by 0.4 points',
+    ]);
+    // A district with no margin on file names its winner alone.
+    const district = table.rows.find((row) => said(row.cells['state']) === 'Maine, district 1');
+    expect(said(district?.cells['winner'])).not.toContain(', by');
+  });
+
   it('give Maine and Nebraska a row for each district, under the state', () => {
     const all = lines(PRESIDENT);
     const at = all.findIndex(([state]) => state === 'Maine, statewide');
@@ -103,7 +123,8 @@ describe('the states of a presidential election', () => {
       candidates: (PRESIDENT[0]?.candidates ?? []).map((each) => ({ ...each, winner: false })),
     }));
     expect(tableOf([...named, ...PRESIDENT]).table.rows).toHaveLength(56);
-    expect(presentStateResults(next, t, ctx, { openProof: vi.fn(), proofBind: vi.fn() })).toEqual({
+    const page = { openProof: vi.fn(), proofBind: vi.fn() };
+    expect(presentStateResults(next, t, ctx, page, WIDE)).toEqual({
       kind: 'not_known',
       text: 'State results are not known yet.',
     });

@@ -16,10 +16,12 @@ import type { OfficePageActions } from './present-office';
 const UNKNOWN: DisplayValue = { text: null, about: false };
 const words = (text: string): DisplayValue => ({ text, about: false });
 
-// With the names of the states sharing what is left, the four columns fit the narrowest phone.
-const VOTES_WIDTH = size.target + space.x4;
-const WINNER_WIDTH = size.target * 2 + space.x2;
-const MARGIN_WIDTH = size.target + space.x3;
+// The widest word of each column's head fits it. On a phone the names of the states take what is
+// left of three columns; with room for a fourth the winners share it with them.
+const NUMBER_WIDTH = size.target * 2 + space.x1;
+const WINNER_WIDTH = size.target * 2 + space.x1;
+/** From this width of the page's column the margin is a column of its own. */
+const FOUR_COLUMNS = size.target * 10;
 
 export type StateResultsProps =
   | { kind: 'not_known'; text: string }
@@ -33,14 +35,15 @@ function districtOf(contest: ElectorContestView): number {
 /**
  * How each state voted in the newest presidential election that has results, by the name of the
  * state; a state that chooses electors by district has a row for each under its own. The names
- * carry no party and no color. A margin is a column only where one is sent: the Vice President is
- * chosen by the electors alone. Says once that the results are not known where none is on file.
+ * carry no party and no color. The margin is a column of its own where `width` has room for it, else
+ * it goes with the winner; there is none for the Vice President, whom the electors alone choose. Says once that the results are not known where none is on file.
  */
 export function presentStateResults(
   contests: OfficeDetail['electorContests'],
   t: TFunction,
   ctx: CardContext,
   page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+  width: number,
 ): StateResultsProps {
   const counted = contests.filter((contest) =>
     (contest.candidates ?? []).some((candidate) => candidate.winner),
@@ -62,7 +65,8 @@ export function presentStateResults(
       district: districtOf(contest),
     }))
     .sort((a, b) => a.state.localeCompare(b.state, ctx.locale) || a.district - b.district);
-  const withMargin = shown.some((contest) => contest.marginPoints !== null);
+  const roomy = width >= FOUR_COLUMNS;
+  const withMargin = roomy && shown.some((contest) => contest.marginPoints !== null);
   return {
     kind: 'table',
     labels: {
@@ -77,16 +81,20 @@ export function presentStateResults(
           id: 'votes',
           header: t('office:electoral.states.votes'),
           numeric: true,
-          width: VOTES_WIDTH,
+          width: NUMBER_WIDTH,
         },
-        { id: 'winner', header: t('office:electoral.states.winner'), width: WINNER_WIDTH },
+        {
+          id: 'winner',
+          header: t('office:electoral.states.winner'),
+          ...(roomy ? {} : { width: WINNER_WIDTH }),
+        },
         ...(withMargin
           ? [
               {
                 id: 'margin',
                 header: t('office:electoral.states.margin'),
                 numeric: true,
-                width: MARGIN_WIDTH,
+                width: NUMBER_WIDTH,
               },
             ]
           : []),
@@ -99,6 +107,7 @@ export function presentStateResults(
         const said = contest.certified
           ? winner
           : t('office:electoral.states.winnerUnofficial', { name: winner });
+        const points = contest.marginPoints?.toFixed(1) ?? null;
         let place = state;
         if (district > 0) {
           place = t('office:electoral.states.district', { state, number: String(district) });
@@ -110,13 +119,15 @@ export function presentStateResults(
           cells: {
             state: createElement(OfficeResultWords, { text: place }),
             votes: words(formatNumber(contest.electoralVotes, ctx.locale)),
-            winner: createElement(OfficeResultWords, { text: said }),
+            winner: createElement(OfficeResultWords, {
+              text:
+                roomy || points === null
+                  ? said
+                  : t('office:electoral.states.winnerBy', { name: said, points }),
+            }),
             ...(withMargin
               ? {
-                  margin:
-                    contest.marginPoints === null
-                      ? UNKNOWN
-                      : words(contest.marginPoints.toFixed(1)),
+                  margin: points === null ? UNKNOWN : words(points),
                 }
               : {}),
           },

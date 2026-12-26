@@ -19,6 +19,7 @@ import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentElectoral } from './present-office';
 import { presentStateResults } from './present-office-states';
+import { useOfficeFrame } from './use-office-frame';
 
 const TICKET: ViewStyle = { marginTop: space.x3 };
 
@@ -29,13 +30,20 @@ const TICKET: ViewStyle = { marginTop: space.x3 };
  */
 export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
+  const { columnsWidth } = useOfficeFrame();
   const ticketLine = useLineTarget('body');
   const electoral = presentElectoral(data.office, t, ctx, page, data.depth);
   if (electoral === null) {
     return null;
   }
   const { jointTicket } = electoral;
-  const states = presentStateResults(sentOrNull(data.office.electorContests) ?? [], t, ctx, page);
+  const states = presentStateResults(
+    sentOrNull(data.office.electorContests) ?? [],
+    t,
+    ctx,
+    page,
+    columnsWidth,
+  );
   return (
     <View>
       <SectionHeader label={t('office:section.electoral')} />

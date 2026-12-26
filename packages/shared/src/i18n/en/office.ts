@@ -282,6 +282,8 @@ export const office = {
       statewide: '{{state}}, statewide',
       district: '{{state}}, district {{number}}',
       winnerUnofficial: '{{name}}, unofficial',
+      // On a phone the margin goes with the winner.
+      winnerBy: '{{name}}, by {{points}} points',
       wonBy_one: '{{name}}, by {{count, number}} vote',
       wonBy_other: '{{name}}, by {{count, number}} votes',
       row: '{{state}}, {{year}}',
