@@ -26,6 +26,7 @@ import {
   termHasRun,
   termsSince,
   sentOrNull,
+  whereToVoteUrl,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -2578,7 +2579,7 @@ export type FilingProps = {
   /** Null for a seat that is not filled by filing, and where no date is known. */
   deadline: DeadlineBlockProps | null;
   rows: Fact[];
-  /** The official page of the state on where and when to vote; null without one or without a coming vote. */
+  /** The official page of the state on where to vote; null without one, and until a vote is near. */
   whereToVote: { label: string; href: string } | null;
   sources: SourceLinkProps[];
   steps: { label: string; onPress: () => void; testID: string } | null;
@@ -2843,7 +2844,12 @@ export function presentFiling(
   }
 
   const nextVote = nextVoteFact(office, t, ctx, page);
-  const voterInfoUrl = sentOrNull(office.voterInfoUrl);
+  const whereToVote = whereToVoteUrl(
+    sentOrNull(office.voterInfoUrl),
+    officeComingVotes(office, ctx.now),
+    office.jurisdiction.timezone,
+    ctx.now,
+  );
   const rows: Fact[] = [
     filed(
       'filingFeeCents',
@@ -2900,11 +2906,7 @@ export function presentFiling(
       office.partySelection === 'primary_ballot' ? t('office:partySelection.primaryBallot') : null,
     deadline,
     rows: rows.filter(isKnown),
-    // With no coming vote there is no place or hour to look for.
-    whereToVote:
-      nextVote.length === 0 || voterInfoUrl === null
-        ? null
-        : { label: t('office:vote.whereAndWhen'), href: voterInfoUrl },
+    whereToVote: whereToVote === null ? null : { label: t('office:vote.where'), href: whereToVote },
     sources: sourceRows(others, 'filing', t, page).map((row, index) =>
       // A party seat's own source row is the section's first.
       partySeat?.source == null

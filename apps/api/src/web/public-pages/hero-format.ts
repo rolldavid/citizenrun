@@ -22,6 +22,7 @@ import {
   termRunOut,
   outcomeOnFile,
   wereOnBallot,
+  whereToVoteUrl,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -127,7 +128,8 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
 /** The next vote: its kind and day, the same rule and words as the app's page, with its source. */
 function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
-  const [vote] = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  const votes = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  const [vote] = votes;
   if (vote === undefined) {
     return escapeHtml(
       detail.filingStatus === 'no_election' ? t('common:ui.closing.none') : t('common:notKnownYet'),
@@ -139,8 +141,9 @@ function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   if (url !== null && domain !== null) {
     parts.push(heroLink(url, domain, 'os-hero__source'));
   }
-  if (detail.voterInfoUrl !== null) {
-    parts.push(heroLink(detail.voterInfoUrl, t('office:vote.whereAndWhen'), 'os-hero__source'));
+  const where = whereToVoteUrl(detail.voterInfoUrl, votes, detail.jurisdiction.timezone, now);
+  if (where !== null) {
+    parts.push(heroLink(where, t('office:vote.where'), 'os-hero__source'));
   }
   return parts.join(' ');
 }

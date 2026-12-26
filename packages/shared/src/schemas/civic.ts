@@ -1376,9 +1376,9 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    */
   contactPoints: z.array(ContactPointViewSchema).nullable(),
   /**
-   * The official page of the office's state that says where and when to vote (L-voting-page). Null for
-   * a national office, where members of something vote, once the government has ended, and for a state
-   * whose page is not confirmed.
+   * The official page of the office's state that says where to vote (L-voting-page). Null for a
+   * national office, where the page does not tell of the office's vote, once the government has ended,
+   * and for a state whose page is not confirmed.
    */
   voterInfoUrl: nullableText,
   partySelection: PartySelectionSchema.nullable(),

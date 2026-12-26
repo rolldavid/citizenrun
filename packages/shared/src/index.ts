@@ -34,7 +34,7 @@ export * from './run/index.ts';
 export * from './notifications/index.ts';
 export * from './office/index.ts';
 // Server only: the API sends the one address an office needs.
-export { VOTING_PAGES, votingPageOf } from './office/voting-pages.ts';
+export { VOTING_PAGES, VOTING_PAGES_NOT_FOR, votingPageOf } from './office/voting-pages.ts';
 export * from './freshness/index.ts';
 export * from './party/index.ts';
 export * from './data-ops/index.ts';

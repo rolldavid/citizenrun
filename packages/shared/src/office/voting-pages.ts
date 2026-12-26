@@ -1,4 +1,4 @@
-// Where a state says where and when to vote (L-voting-page). For the API alone: off the app's entry.
+// Where a state says where to vote (L-voting-page). For the API alone: off the app's entry.
 
 /**
  * The official page of each state, as data/voting-pages.yaml lists them. A state whose page could not be
@@ -33,7 +33,7 @@ export const VOTING_PAGES: Readonly<Partial<Record<string, string>>> = {
   MS: 'https://myelectionday.sos.state.ms.us/VoterOutreach/Pages/VOSearch.aspx',
   MT: 'https://votemt.gov/',
   NC: 'https://www.ncsbe.gov/voting/vote-person-election-day',
-  ND: 'https://www.sos.nd.gov/elections/voter/voting-north-dakota',
+  ND: 'https://www.sos.nd.gov/elections/voter/voting-north-dakota/where-do-i-vote',
   NE: 'https://www.votercheck.necvr.ne.gov/voterview',
   NH: 'https://www.sos.nh.gov/elections/voters',
   NJ: 'https://www.nj.gov/state/elections/vote-polling-location.shtml',
@@ -58,27 +58,59 @@ export const VOTING_PAGES: Readonly<Partial<Record<string, string>>> = {
 
 /**
  * The offices whose vote no state page tells of: the members of a cooperative, of a party or of a
- * pension fund choose them, or a party's own rules say where.
+ * pension fund choose them, or a party's own rules say where; and the boards of special districts,
+ * which run their own votes.
  */
-const MEMBERS_VOTE: ReadonlySet<string> = new Set([
+const OWN_VOTE: ReadonlySet<string> = new Set([
   'coop-board',
+  'fire-district-board',
+  'hospital-district-board',
   'party-committee',
   'party-precinct-committee',
   'pension-board',
+  'public-power-board',
+  'soil-water-conservation-board',
+  'special-district-other',
+  'transit-board',
+  'water-district-board',
 ]);
 
+const CITY_OFFICES = ['mayor', 'city-council', 'city-officer'] as const;
+
 /**
- * The official page of the office's state that says where and when to vote. Null for a national office,
- * for one whose voters are the members of something, once its government has ended, and for a state
- * with no confirmed page.
+ * The offices whose vote a state's page does not tell of, as `not_for` in data/voting-pages.yaml lists
+ * them with the sentence of the official page that says so.
+ */
+export const VOTING_PAGES_NOT_FOR: Readonly<Partial<Record<string, readonly string[]>>> = {
+  AK: [...CITY_OFFICES, 'school-board'],
+  CO: CITY_OFFICES,
+  DE: ['school-board'],
+  MN: ['township-board', 'township-officer'],
+  MT: ['school-board'],
+  NY: ['school-board'],
+  SD: ['school-board'],
+  WV: CITY_OFFICES,
+};
+
+/**
+ * The official page of the office's state that says where to vote. Null for a national office, for one
+ * whose vote that page does not tell of, once its government has ended, and for a state with no
+ * confirmed page.
  */
 export function votingPageOf(office: {
   readonly state: string;
   readonly officeTypeId: string;
   readonly endedOn: string | null;
 }): string | null {
-  if (office.endedOn !== null || MEMBERS_VOTE.has(office.officeTypeId)) {
+  const { state, officeTypeId } = office;
+  if (
+    office.endedOn !== null ||
+    OWN_VOTE.has(officeTypeId) ||
+    !Object.hasOwn(VOTING_PAGES, state) ||
+    (Object.hasOwn(VOTING_PAGES_NOT_FOR, state) &&
+      VOTING_PAGES_NOT_FOR[state]?.includes(officeTypeId) === true)
+  ) {
     return null;
   }
-  return Object.hasOwn(VOTING_PAGES, office.state) ? (VOTING_PAGES[office.state] ?? null) : null;
+  return VOTING_PAGES[state] ?? null;
 }

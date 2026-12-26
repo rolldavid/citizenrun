@@ -703,18 +703,24 @@ describe('the board and filing', () => {
     expect(one?.line).toBeUndefined();
   });
 
-  it('the way to where and when to vote stands with a coming vote, never without one', () => {
+  it('the way to where to vote stands once a vote is near, never without one', () => {
     const wayOf = (over: Partial<OfficeDetail>) =>
       presentFiling(officeWith(over), t, ctx, pageActions()).whereToVote;
     const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
-    expect(wayOf({ voterInfoUrl })).toEqual({
-      label: 'Where and when to vote',
+    const near = officeWith({}).upcomingElections.map((each) => ({
+      ...each,
+      electionDate: '2027-03-15',
+    }));
+    expect(wayOf({ voterInfoUrl, upcomingElections: near })).toEqual({
+      label: 'Where to vote',
       href: voterInfoUrl,
     });
-    expect(wayOf({ voterInfoUrl: null })).toBeNull();
+    expect(wayOf({ voterInfoUrl: null, upcomingElections: near })).toBeNull();
+    // April 6 is 142 days away.
+    expect(wayOf({ voterInfoUrl })).toBeNull();
     expect(wayOf({ voterInfoUrl, upcomingElections: [], nextElection: null })).toBeNull();
     // An answer from before the field was sent.
-    const older: Partial<OfficeDetail> = officeWith({});
+    const older: Partial<OfficeDetail> = officeWith({ upcomingElections: near });
     delete older.voterInfoUrl;
     expect(presentFiling(older as OfficeDetail, t, ctx, pageActions()).whereToVote).toBeNull();
   });

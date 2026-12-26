@@ -199,10 +199,17 @@ describe('the office facts', () => {
     expect(next('general_runoff', { candidatesCount: 0 })).toBe(
       `Runoff if one is needed, November 2, 2027${source}`,
     );
-    // The state's own page on where and when to vote stands beside it, once and only with a vote.
+    // The state's own page on where to vote stands beside it, once, and only while the vote is near.
     const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
+    const near = { electionDate: '2027-05-04' };
+    expect(next('general', near, { voterInfoUrl })).toBe(
+      `General election, May 4, 2027${source} <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
+    );
+    expect(next('general', near, { voterInfoUrl: null })).toBe(
+      `General election, May 4, 2027${source}`,
+    );
     expect(next('general', {}, { voterInfoUrl })).toBe(
-      `General election, November 2, 2027${source} <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where and when to vote</a>`,
+      `General election, November 2, 2027${source}`,
     );
     expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe(
       'No election scheduled yet.',

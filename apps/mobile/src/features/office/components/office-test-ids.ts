@@ -40,6 +40,7 @@ export const OFFICE_TEST_IDS = {
   resultPeople: 'office.result-people',
   stateResults: 'office.state-results',
   stateResultsOpen: 'office.state-results-open',
+  stateResultsSource: 'office.state-results-source',
   stateResultsNotKnown: 'office.state-results-not-known',
   lean: 'office.lean',
   leanPrimaryDecides: 'office.lean-primary-decides',

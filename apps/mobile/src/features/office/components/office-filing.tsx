@@ -33,7 +33,7 @@ const VOTE_LINE = { role: 'label' } as const;
 
 /**
  * Block 12, "Filing": the deadline with its date, its confidence, its source and the caution,
- * said once; then what filing asks as tiles, and the state's own page on where and when to vote; then the next step onto the ballot and the way to
+ * said once; then what filing asks as tiles, and the state's own page on where to vote; then the next step onto the ballot and the way to
  * every step, where the steps are sent; then the reports a candidate files after filing, each with
  * the day it is due and its source (D-945). A party seat filled at a caucus or a meeting has the
  * sentence that says so in the deadline's place.

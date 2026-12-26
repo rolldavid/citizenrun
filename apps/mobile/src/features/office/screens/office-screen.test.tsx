@@ -2787,14 +2787,16 @@ describe('the office in depth', () => {
     );
   });
 
-  it('one link leads to the page of the state on where and when to vote', () => {
-    draw(fixtures.officeReady);
+  it('one link leads to the page of the state on where to vote, once the vote is near', () => {
+    draw(fixtures.officeFilingInWords);
     const link = screen.getByTestId('office.where-to-vote');
-    expect(link.textContent).toBe('Where and when to vote');
+    expect(link.textContent).toBe('Where to vote');
     expect(link.getAttribute('href')).toBe('https://example.test/fixture-where-to-vote');
     expect(sectionOf(link)).toBe(sectionOf(screen.getByTestId('office.field-electionDate')));
-    draw(fixtures.officePresident);
-    expect(screen.queryByTestId('office.where-to-vote')).toBeNull();
+    for (const none of [fixtures.officeReady, fixtures.officePresident]) {
+      draw(none);
+      expect(screen.queryByTestId('office.where-to-vote')).toBeNull();
+    }
   });
 
   it('how each state voted is closed until it is asked for', () => {
@@ -2804,9 +2806,26 @@ describe('the office in depth', () => {
     const open = screen.getByTestId('office.state-results-open');
     expect(nameOf(open)).toBe('State by state, 2024');
     fireEvent.click(open);
-    const table = screen.getByTestId('office.state-results');
-    expect(within(table).getByText('Nebraska, district 2')).toBeTruthy();
-    expect(within(table).getAllByRole('row')).toHaveLength(57);
+    const list = screen.getByTestId('office.state-results');
+    expect(within(list).getByText('Nebraska, district 2')).toBeTruthy();
+    expect(within(list).getAllByRole('listitem')).toHaveLength(56);
+    expect(within(list).queryAllByRole('button')).toEqual([]);
+    expect(screen.getByTestId('office.state-results-source-0').getAttribute('href')).toBe(
+      'https://example.test/fixture-electoral-results',
+    );
+    // With room the same rows are a table, and at large text they stand in lines again.
+    for (const [textScale, role, count] of [
+      [1, 'row', 57],
+      [1.3, 'listitem', 56],
+    ] as const) {
+      setViewport(...EXPANDED);
+      draw(fixtures.officePresident, { textScale });
+      fireEvent.click(screen.getByTestId('office.state-results-open'));
+      expect(
+        within(screen.getByTestId('office.state-results')).getAllByRole(role),
+        String(textScale),
+      ).toHaveLength(count);
+    }
 
     draw(fixtures.officePresidentStatesNotKnown);
     expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(

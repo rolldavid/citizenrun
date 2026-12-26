@@ -1,74 +1,135 @@
 import type { CardContext } from '@citizenrun/cards';
-import { formatNumber } from '@citizenrun/shared';
+import { STATE_CODES, formatNumber } from '@citizenrun/shared';
 import type { ElectorContestView, OfficeDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { TableProps } from '@/ui/components/table';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList, sourceDomain } from '@/ui/present';
+import { formatList, sourceDomain, sourceLine } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
 import { OfficeResultWords } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { plainProof } from './present-office';
-import type { OfficePageActions } from './present-office';
 
 const UNKNOWN: DisplayValue = { text: null, about: false };
 const words = (text: string): DisplayValue => ({ text, about: false });
 
-// The widest word of each column's head fits it. On a phone the names of the states take what is
-// left of three columns; with room for a fourth the winners share it with them.
+// The widest word of the column's head fits it.
 const NUMBER_WIDTH = size.target * 2 + space.x1;
-const WINNER_WIDTH = size.target * 2 + space.x1;
-/** From this width of the page's column the margin is a column of its own. */
-const FOUR_COLUMNS = size.target * 10;
+
+/** The states that choose electors: the fifty and the District of Columbia, which STATE_CODES lists first. */
+const ELECTOR_STATES: readonly string[] = STATE_CODES.slice(0, 51);
+
+/** One state, or one district of a state that chooses electors by district, in two lines. */
+export type StateLine = { id: string; place: string; votes: string; winner: string };
 
 export type StateResultsProps =
   | { kind: 'not_known'; text: string }
-  | { kind: 'table'; labels: { open: string; close: string }; table: TableProps };
+  | {
+      kind: 'known';
+      labels: { open: string; close: string };
+      /** For a screen with room for its columns. */
+      table: TableProps;
+      /** The same rows in two lines each, for a phone and for larger text. */
+      lines: readonly StateLine[];
+      /** The states with no result on file, said under the rows; null when every state has one. */
+      missing: string | null;
+      /** The pages the results were read from, each once. */
+      sources: readonly { text: string; url: string }[];
+    };
 
 /** 0 for the whole state, else the number of the congressional district. */
 function districtOf(contest: ElectorContestView): number {
   return contest.unit === 'state' ? 0 : Number(contest.unit.slice('cd:'.length));
 }
 
+/** Who won, with what is not settled about it; null where no source on file says. */
+function winnerOf(contest: ElectorContestView, t: TFunction): string | null {
+  const names = (contest.candidates ?? []).filter((each) => each.winner).map((each) => each.name);
+  if (names.length === 0) {
+    return null;
+  }
+  const name = formatList(names, t);
+  if ((contest.fieldMeta.candidates?.conflict ?? []).length > 0) {
+    return t('office:electoral.states.winnerDisputed', { name });
+  }
+  return contest.certified ? name : t('office:electoral.states.winnerUnofficial', { name });
+}
+
+/** Each page the contests cite once, with the earliest day one of them was checked at it. */
+function sourcesOf(
+  contests: readonly ElectorContestView[],
+  t: TFunction,
+  ctx: CardContext,
+): { text: string; url: string }[] {
+  const checked = new Map<string, string | null>();
+  for (const { sourceUrl, checkedAt } of contests) {
+    if (sourceUrl === null || sourceDomain(sourceUrl) === null) {
+      continue;
+    }
+    const known = checked.get(sourceUrl);
+    checked.set(
+      sourceUrl,
+      known === undefined || (known !== null && checkedAt !== null && checkedAt < known)
+        ? checkedAt
+        : checkedAt === null
+          ? null
+          : known,
+    );
+  }
+  return [...checked].map(([url, checkedAt]) => ({
+    url,
+    text:
+      checkedAt === null
+        ? (sourceDomain(url) ?? url)
+        : sourceLine({ sourceUrl: url, checkedAt, ruleCitation: null }, t, ctx),
+  }));
+}
+
 /**
- * How each state voted in the newest presidential election that has results, by the name of the
- * state; a state that chooses electors by district has a row for each under its own. The names
- * carry no party and no color. The margin is a column of its own where `width` has room for it, else
- * it goes with the winner; there is none for the Vice President, whom the electors alone choose. Says once that the results are not known where none is on file.
+ * How each state voted in the newest presidential election that has a winner on file, by the name of
+ * the state. Every contest of that day has its row, so the electoral votes add up: a state that
+ * chooses electors by district has one for each under its own, and one whose winner no source names
+ * says so. The names carry no party and no color. There is no margin for the Vice President, whom the
+ * electors alone choose. Says once that the results are not known where none is on file.
  */
 export function presentStateResults(
   contests: OfficeDetail['electorContests'],
   t: TFunction,
   ctx: CardContext,
-  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
-  width: number,
 ): StateResultsProps {
-  const counted = contests.filter((contest) =>
-    (contest.candidates ?? []).some((candidate) => candidate.winner),
-  );
-  const newest = counted.reduce(
-    (day, each) => (each.electionDate > day ? each.electionDate : day),
-    '',
-  );
+  const newest = contests
+    .filter((contest) => winnerOf(contest, t) !== null)
+    .reduce((day, each) => (each.electionDate > day ? each.electionDate : day), '');
   if (newest === '') {
     return { kind: 'not_known', text: t('office:electoral.states.notKnown') };
   }
+  const nameOf = (state: string): string =>
+    t(`common:state.${state.toLowerCase()}`, { defaultValue: state });
+  const byName = (a: string, b: string): number => a.localeCompare(b, ctx.locale);
   const year = newest.slice(0, 4);
-  const shown = counted.filter((contest) => contest.electionDate === newest);
+  const shown = contests.filter((contest) => contest.electionDate === newest);
   const split = new Set(shown.filter((each) => districtOf(each) > 0).map((each) => each.state));
-  const rows = shown
+  const placeOf = (contest: ElectorContestView): string => {
+    const state = nameOf(contest.state);
+    if (districtOf(contest) > 0) {
+      return t('office:electoral.states.district', { state, number: String(districtOf(contest)) });
+    }
+    return split.has(contest.state) ? t('office:electoral.states.statewide', { state }) : state;
+  };
+  const rows = [...shown]
+    .sort((a, b) => byName(nameOf(a.state), nameOf(b.state)) || districtOf(a) - districtOf(b))
     .map((contest) => ({
-      contest,
-      state: t(`common:state.${contest.state.toLowerCase()}`, { defaultValue: contest.state }),
-      district: districtOf(contest),
-    }))
-    .sort((a, b) => a.state.localeCompare(b.state, ctx.locale) || a.district - b.district);
-  const roomy = width >= FOUR_COLUMNS;
-  const withMargin = roomy && shown.some((contest) => contest.marginPoints !== null);
+      id: contest.id,
+      place: placeOf(contest),
+      votes: contest.electoralVotes,
+      winner: winnerOf(contest, t),
+      points: contest.marginPoints?.toFixed(1) ?? null,
+    }));
+  const withMargin = rows.some((row) => row.points !== null);
+  const absent = ELECTOR_STATES.filter((state) => !shown.some((each) => each.state === state));
   return {
-    kind: 'table',
+    kind: 'known',
     labels: {
       open: t('office:electoral.states.show', { year }),
       close: t('office:electoral.states.hide'),
@@ -83,11 +144,7 @@ export function presentStateResults(
           numeric: true,
           width: NUMBER_WIDTH,
         },
-        {
-          id: 'winner',
-          header: t('office:electoral.states.winner'),
-          ...(roomy ? {} : { width: WINNER_WIDTH }),
-        },
+        { id: 'winner', header: t('office:electoral.states.winner') },
         ...(withMargin
           ? [
               {
@@ -99,68 +156,37 @@ export function presentStateResults(
             ]
           : []),
       ],
-      rows: rows.map(({ contest, state, district }) => {
-        const winner = formatList(
-          (contest.candidates ?? []).filter((each) => each.winner).map((each) => each.name),
-          t,
-        );
-        const said = contest.certified
-          ? winner
-          : t('office:electoral.states.winnerUnofficial', { name: winner });
-        const points = contest.marginPoints?.toFixed(1) ?? null;
-        let place = state;
-        if (district > 0) {
-          place = t('office:electoral.states.district', { state, number: String(district) });
-        } else if (split.has(contest.state)) {
-          place = t('office:electoral.states.statewide', { state });
-        }
-        return {
-          id: contest.id,
-          cells: {
-            state: createElement(OfficeResultWords, { text: place }),
-            votes: words(formatNumber(contest.electoralVotes, ctx.locale)),
-            winner: createElement(OfficeResultWords, {
-              text:
-                roomy || points === null
-                  ? said
-                  : t('office:electoral.states.winnerBy', { name: said, points }),
-            }),
-            ...(withMargin
-              ? {
-                  margin: points === null ? UNKNOWN : words(points),
-                }
-              : {}),
-          },
-          ...(sourceDomain(contest.sourceUrl) === null
-            ? {}
-            : {
-                onPress: () => {
-                  page.openProof(
-                    plainProof(
-                      {
-                        label: t('office:electoral.states.row', { state: place, year }),
-                        value:
-                          contest.marginVotes === null
-                            ? said
-                            : t('office:electoral.states.wonBy', {
-                                name: said,
-                                count: contest.marginVotes,
-                              }),
-                        sourceUrl: contest.sourceUrl,
-                        quote: null,
-                        checkedAt: contest.checkedAt,
-                        confidence: null,
-                      },
-                      t,
-                      ctx,
-                      page.proofBind(null),
-                    ),
-                  );
-                },
-              }),
-        };
-      }),
+      rows: rows.map(({ id, place, votes, winner, points }) => ({
+        id,
+        cells: {
+          state: createElement(OfficeResultWords, { text: place }),
+          votes: words(formatNumber(votes, ctx.locale)),
+          winner: winner === null ? UNKNOWN : createElement(OfficeResultWords, { text: winner }),
+          // Where the winner is not known the row says so once.
+          ...(withMargin
+            ? { margin: points !== null ? words(points) : winner === null ? null : UNKNOWN }
+            : {}),
+        },
+      })),
       testID: OFFICE_TEST_IDS.stateResults,
     },
+    lines: rows.map(({ id, place, votes, winner, points }) => ({
+      id,
+      place,
+      votes: t('office:electoral.states.votesOf', { count: votes }),
+      winner:
+        winner === null
+          ? t('office:electoral.states.winnerNotKnown')
+          : points === null
+            ? winner
+            : t('office:electoral.states.winnerBy', { name: winner, points }),
+    })),
+    missing:
+      absent.length === 0
+        ? null
+        : t('office:electoral.states.missing', {
+            states: formatList(absent.map(nameOf).sort(byName), t),
+          }),
+    sources: sourcesOf(shown, t, ctx),
   };
 }

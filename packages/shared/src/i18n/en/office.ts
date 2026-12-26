@@ -282,11 +282,13 @@ export const office = {
       statewide: '{{state}}, statewide',
       district: '{{state}}, district {{number}}',
       winnerUnofficial: '{{name}}, unofficial',
-      // On a phone the margin goes with the winner.
+      winnerDisputed: '{{name}}, sources differ',
+      // On a phone each state says its electoral votes, and the margin goes with the winner.
+      votesOf_one: '{{count, number}} electoral vote',
+      votesOf_other: '{{count, number}} electoral votes',
       winnerBy: '{{name}}, by {{points}} points',
-      wonBy_one: '{{name}}, by {{count, number}} vote',
-      wonBy_other: '{{name}}, by {{count, number}} votes',
-      row: '{{state}}, {{year}}',
+      winnerNotKnown: 'Winner not known yet',
+      missing: 'No result on file yet for {{states}}.',
       notKnown: 'State results are not known yet.',
     },
   },
@@ -499,7 +501,7 @@ export const office = {
   vote: {
     next: 'Next vote',
     coming: 'Coming votes',
-    whereAndWhen: 'Where and when to vote',
+    where: 'Where to vote',
     kind: {
       primary: 'Primary',
       primaryRunoff: 'Primary runoff',

@@ -350,7 +350,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     grain: 'office',
     upstream: ['data:voting-pages'],
     freshness: 'reference',
-    note: 'The page of the state on where and when to vote; none for the nation, where members vote, or for a state whose page is not confirmed.',
+    note: 'The page of the state on where to vote; none for the nation, where the body runs its own vote, or for a state whose page is not confirmed.',
   }),
   entry('office.contact-points', 'collected', ['ContactPointView#**'], {
     owner: 'pipeline/s09-people',

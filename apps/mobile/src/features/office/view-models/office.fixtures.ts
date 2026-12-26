@@ -2933,10 +2933,25 @@ const FILE_WITH =
   'the county board of elections. For a district that lies in more than one county, file with the ' +
   'board of the county that holds the most of its voters.';
 
+const NEAR_VOTE: ElectionView = {
+  ...ELECTION,
+  electionDate: '2027-03-02',
+  electionDateMeta: proof(FILING_SOURCE, 'The general election is March 2, 2027.'),
+};
+
 // Where to file is a whole text, as a law words it, and of the past results one alone has a turnout.
 export const officeFilingInWords: OfficeViewModel = ready(
   depthData({
     ...DEPTH_OFFICE,
+    // Near enough that the page on where to vote is worth a look.
+    nextElection: {
+      id: ELECTION_ID,
+      electionDate: NEAR_VOTE.electionDate,
+      kind: 'general',
+      party: null,
+    },
+    nextElectionDetail: NEAR_VOTE,
+    upcomingElections: [NEAR_VOTE],
     whereToFile: FILE_WITH,
     fieldMeta: {
       ...DEPTH_OFFICE.fieldMeta,
@@ -3108,13 +3123,19 @@ const BY_DISTRICT: Readonly<Record<string, number>> = { ME: 2, NE: 3 };
 
 type Contest = OfficeDetail['electorContests'][number];
 
-/** One contest with made-up candidates and figures; `index` alone decides them. */
+const POPULAR_TOTAL = 2000000;
+
+/**
+ * One contest of a whole state with made-up candidates and figures; `index` alone decides them. The
+ * votes of a state that splits its electors all stand here, as the record of the electors gives them.
+ */
 function electorContest(
   state: string,
   unit: string,
   electoralVotes: number,
   index: number,
   popular: boolean,
+  districts = 0,
 ): Contest {
   const first = index % 2 === 0;
   const margin = popular ? 1200 + index * 7310 : null;
@@ -3128,14 +3149,17 @@ function electorContest(
     unit,
     allocation: Object.hasOwn(BY_DISTRICT, state) ? 'district' : 'statewide',
     electoralVotes,
-    totalVotes: margin === null ? null : 2000000,
+    totalVotes: margin === null ? null : POPULAR_TOTAL,
     marginVotes: margin,
     marginPoints: margin === null ? null : Math.round(margin / 2000) / 10,
     candidates: names.map((name, at) => ({
       name,
-      party: at === 0 ? 'democratic' : 'republican',
-      votes: null,
-      electoralVotes: first === (at === 0) ? electoralVotes : 0,
+      party: popular ? (at === 0 ? 'democratic' : 'republican') : null,
+      votes:
+        margin === null ? null : (POPULAR_TOTAL + (first === (at === 0) ? margin : -margin)) / 2,
+      // One district goes to the other side.
+      electoralVotes:
+        first === (at === 0) ? electoralVotes + Math.max(0, districts - 1) : Math.min(1, districts),
       winner: first === (at === 0),
     })),
     certified: true,
@@ -3146,7 +3170,10 @@ function electorContest(
   };
 }
 
-/** Every contest of an election, as sent: by state code, then by unit, a district before the state. */
+/**
+ * Every contest of an election, as sent: by state code, then by unit, a district before the state. No
+ * source on file names the winner of a district, so it is sent with no candidates.
+ */
 function electorContestsOf(popular: boolean): Contest[] {
   return STATE_ELECTORS.flatMap(([state, votes], index) => {
     const districts = BY_DISTRICT[state] ?? 0;
@@ -3156,8 +3183,9 @@ function electorContestsOf(popular: boolean): Contest[] {
         totalVotes: null,
         marginVotes: null,
         marginPoints: null,
+        candidates: null,
       })),
-      electorContest(state, 'state', votes - districts, index, popular),
+      electorContest(state, 'state', votes - districts, index, popular, districts),
     ];
   });
 }
