@@ -4680,6 +4680,24 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(txPlaced.holdings).toHaveLength(1);
     expect(txPlaced.holdings[0]?.officeKey).toBe('tx-denton-dem-pct-1001');
     expect(txPlaced.holdings[0]?.rosterParty).toBe('democratic');
+
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const carried = placeDirectoryRows({
+        rows: txRow ? [txRow] : [],
+        units: [txParty],
+        offices: [bodyOfficeOf(txOffice)],
+        refs: [txRef],
+        records: new Map([[txOffice.slug, txOffice]]),
+        outcomes: { 'tx-denton-democratic-precinct-chairs': outcome },
+        retainedChecks: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+        attemptedAt: { 'tx-denton-democratic-precinct-chairs': '2026-12-29T12:00:00.000Z' },
+        checkedAt: '2026-12-29T12:00:00.000Z',
+        today: '2026-12-29',
+      });
+      expect(carried.holdings, outcome).toHaveLength(1);
+      expect(carried.holdings[0]?.carried, outcome).toBe(true);
+      expect(carried.holdings[0]?.proof.checked_at, outcome).toBe('2026-12-23T12:00:00.000Z');
+    }
   });
 
   it('routes statewide prosecutors, Maine anchor-county DAs, Kentucky KACo, Missouri MCTA, Oregon SWCDs, and TX/WA precinct rosters', () => {

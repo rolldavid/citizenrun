@@ -5180,7 +5180,7 @@ export function placeDirectoryRows(input: {
     const districtKey = numbered?.district(row);
     if (
       (texasPrecinct || row.directory === TWIN_FALLS.key) &&
-      (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
+      ((status !== 'ok' && !carried) || checkedAt.slice(0, 10) !== row.read_on)
     ) {
       noteDrop(row, 'directory_out_of_scope');
       continue;
@@ -5393,7 +5393,7 @@ export function placeDirectoryRows(input: {
       (unit?.state !== 'WI' ||
         unit.kind !== 'county' ||
         checkedAt.slice(0, 10) !== row.read_on ||
-        (status !== 'ok' && status !== 'fetch_error' && status !== 'deferred') ||
+        (status !== 'ok' && !carried) ||
         !wiCountyScope(row, input.today) ||
         unitOffices.find(
           (o) =>
@@ -8769,10 +8769,6 @@ async function runRosters(
               ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
               : stored?.payload.retained_checks?.[key];
           const keep =
-            !txChairSource(key) &&
-            !txCountyPartyConfig(key) &&
-            !txPartyBatch3Config(key) &&
-            !txBatch4Config(key) &&
             (interrupted.has(read.kind) ||
               ((isMta(key) || key === IN_AIM.key) && read.kind === 'format') ||
               (key === DC_ANC.key && read.kind === 'not_found')) &&
@@ -8888,14 +8884,7 @@ async function runRosters(
           priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
             ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
             : stored?.payload.retained_checks?.[key];
-        if (
-          shouldKeepPreviousDirectoryRows(previous.length, accepted) &&
-          priorAt !== undefined &&
-          !txChairSource(key) &&
-          !txCountyPartyConfig(key) &&
-          !txPartyBatch3Config(key) &&
-          !txBatch4Config(key)
-        ) {
+        if (shouldKeepPreviousDirectoryRows(previous.length, accepted) && priorAt !== undefined) {
           rows.length = start;
           outcomes[key] = 'format';
           retainedChecks[key] = priorAt;

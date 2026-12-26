@@ -209,6 +209,35 @@ describe('Multnomah elected and appointed precinct members', () => {
     ])
       expect(placeDirectoryRows(bad).holdings).toEqual([]);
   });
+
+  it('retains prior good rows with original check day up to 60 days on failed, format, or not_found reads', () => {
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...args,
+        today: later,
+        checkedAt: later + 'T11:00:00.000Z',
+        attemptedAt: { [key]: later + 'T11:00:00.000Z' },
+        retainedChecks: { [key]: args.checkedAt },
+        outcomes: { [key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(2);
+      for (const h of holdings) {
+        expect(h.carried, outcome).toBe(true);
+        expect(h.proof.checked_at, outcome).toBe(args.checkedAt);
+      }
+    }
+    expect(
+      placeDirectoryRows({
+        ...args,
+        today: '2028-06-20',
+        checkedAt: '2028-06-20T11:00:00.000Z',
+        attemptedAt: { [key]: '2028-06-20T11:00:00.000Z' },
+        retainedChecks: { [key]: args.checkedAt },
+        outcomes: { [key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
+  });
 });
 
 it('joins the actual expansion party units before placing a current county directory', async () => {

@@ -275,14 +275,24 @@ describe('stage 12, forms', () => {
       expect(checks).toMatchObject([{ route: expected, held: true }]);
     }
   });
-  it('holds a changed reviewed original and reports the reason without publishing its bytes', async () => {
-    const { result, fetcher } = await run({
+  it('emits link_only and flags review when a reviewed original changes', async () => {
+    const { result, fetcher, events } = await run({
       answers: answers([[URL_A, { body: formA }]]),
       load: libraryOf([entry('zz-notice', URL_A, { reviewed_sha256: 'a'.repeat(64) })]),
     });
     expect(result.exitCode).toBe(0);
     expect(fetcher.requests).toMatchObject([{ url: URL_A, formPdf: true }]);
-    expect(await rows()).toHaveLength(0);
+    expect(await rows()).toMatchObject([
+      {
+        source_key: `ZZ|${URL_A}`,
+        source_url: URL_A,
+        sha256: sha(formA),
+        status: 'link_only',
+        field_map: null,
+        check_by_hand: true,
+      },
+    ]);
+    expect(events.filter((e) => e.event === 'forms.blank_review_required')).toHaveLength(1);
     const checks = [];
     for await (const item of readStageRows(
       bucket,

@@ -10,6 +10,7 @@ import {
   formatWardLabel,
   kebab,
   populationDeviationPct,
+  settleChangedWardBalance,
   settleInvalidWardShapes,
   wardDistrictsChanged,
 } from './wards.ts';
@@ -671,5 +672,120 @@ describe('wards', () => {
       ['ward:9910001:ward-1', 'Ward 1'],
       ['ward:9910001:ward-2', 'Ward 2'],
     ]);
+  });
+
+  it('holds untested changed ward maps when block sums are missing and keeps last-good shapes on failed balance tests', async () => {
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const unitA: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-unit-a',
+      place_geoid: '9900001',
+      url: 'https://gis.example.gov/unit-a/query?f=geojson',
+    };
+    const unitB: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-unit-b',
+      place_geoid: '9900002',
+      url: 'https://gis.example.gov/unit-b/query?f=geojson',
+    };
+    const unitC: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-unit-c',
+      place_geoid: '9900003',
+      url: 'https://gis.example.gov/unit-c/query?f=geojson',
+    };
+    const { ctx } = scriptedRun((url) =>
+      url === unitA.url || url === unitB.url || url === unitC.url
+        ? { kind: 'body', contentType: 'application/geo+json', body: geojson }
+        : undefined,
+    );
+    const built = await buildWardDistricts(ctx, {
+      entries: [unitA, unitB, unitC],
+      stateFips: '99',
+      placeOwners: new Map([
+        ['9900001', 'census:990001'],
+        ['9900002', 'census:990002'],
+        ['9900003', 'census:990003'],
+      ]),
+      mask: MASK,
+    });
+
+    const prevHash = '1'.repeat(64);
+    const storedFor = (unitGeoid: string): readonly StoredWardDistrict[] =>
+      built.districts
+        .filter((d) => d.key.startsWith(`ward:${unitGeoid}:`))
+        .map((d) => ({
+          key: d.key,
+          jurisdictionKey: d.jurisdictionKey,
+          name: d.name,
+          geometry: { ...d.geometry, geom_hash: prevHash },
+        }));
+    // Unit A and Unit B have stored good shapes; Unit C is brand new with no prior shape.
+    const previousWards = new Map<string, readonly StoredWardDistrict[]>([
+      ['9900001', storedFor('9900001')],
+      ['9900002', storedFor('9900002')],
+    ]);
+
+    // Case 1: Block population file missing (empty sums) holds all untested new maps and keeps stored good shapes.
+    const untested = settleChangedWardBalance(built.districts, new Map(), previousWards);
+    expect(untested.untestedUnits).toEqual(['9900001', '9900002', '9900003']);
+    expect(untested.held).toEqual([]);
+    expect(untested.preserved).toEqual([
+      {
+        layer: 'zz-unit-a',
+        unitGeoid: '9900001',
+        reason: 'balance_untested',
+        previousCount: 2,
+        fetchedCount: 2,
+      },
+      {
+        layer: 'zz-unit-b',
+        unitGeoid: '9900002',
+        reason: 'balance_untested',
+        previousCount: 2,
+        fetchedCount: 2,
+      },
+    ]);
+    // Unit C (no prior shapes) is held back completely; Units A and B keep their previous shapes.
+    expect(untested.kept.map((d) => [d.key, d.preserved, d.geometry.geom_hash])).toEqual([
+      ['ward:9900001:district-1', true, prevHash],
+      ['ward:9900001:district-2', true, prevHash],
+      ['ward:9900002:district-1', true, prevHash],
+      ['ward:9900002:district-2', true, prevHash],
+    ]);
+
+    // Case 2: Block sums present; Unit A passes, Unit B fails (with prior good shapes), Unit C fails (no prior shapes).
+    const sums = new Map([
+      ['ward:9900001:district-1', { p1: 10_200 }],
+      ['ward:9900001:district-2', { p1: 9_800 }], // 4% -> pass
+      ['ward:9900002:district-1', { p1: 14_000 }],
+      ['ward:9900002:district-2', { p1: 6_000 }], // 80% -> fail, keep prior good shape
+      ['ward:9900003:district-1', { p1: 15_000 }],
+      ['ward:9900003:district-2', { p1: 5_000 }], // 100% -> fail, no prior shape -> held
+    ]);
+    const checked = settleChangedWardBalance(built.districts, sums, previousWards);
+    expect(checked.untestedUnits).toEqual([]);
+    expect(checked.held.map((h) => h.unitGeoid)).toEqual(['9900002', '9900003']);
+    expect(checked.preserved).toEqual([
+      {
+        layer: 'zz-unit-b',
+        unitGeoid: '9900002',
+        reason: 'population_unbalanced',
+        previousCount: 2,
+        fetchedCount: 2,
+      },
+    ]);
+    const keptA = checked.kept.filter((d) => d.key.startsWith('ward:9900001:'));
+    const keptB = checked.kept.filter((d) => d.key.startsWith('ward:9900002:'));
+    const keptC = checked.kept.filter((d) => d.key.startsWith('ward:9900003:'));
+    expect(keptA).toHaveLength(2);
+    expect(keptA.every((d) => d.preserved !== true && d.geometry.geom_hash !== prevHash)).toBe(
+      true,
+    );
+    expect(keptB.map((d) => [d.key, d.preserved, d.geometry.geom_hash])).toEqual([
+      ['ward:9900002:district-1', true, prevHash],
+      ['ward:9900002:district-2', true, prevHash],
+    ]);
+    expect(keptC).toEqual([]);
   });
 });

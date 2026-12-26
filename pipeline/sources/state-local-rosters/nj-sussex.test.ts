@@ -178,5 +178,30 @@ describe('Sussex clerk district pairs', () => {
       { units: [unit, unit] },
     ])
       expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
+
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...input,
+        today: later,
+        checkedAt: later + 'T02:00:00Z',
+        attemptedAt: { [SUSSEX_COMMITTEE.key]: later + 'T02:00:00Z' },
+        retainedChecks: { [SUSSEX_COMMITTEE.key]: input.checkedAt },
+        outcomes: { [SUSSEX_COMMITTEE.key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(input.checkedAt);
+    }
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-06-08',
+        checkedAt: '2027-06-08T02:00:00Z',
+        attemptedAt: { [SUSSEX_COMMITTEE.key]: '2027-06-08T02:00:00Z' },
+        retainedChecks: { [SUSSEX_COMMITTEE.key]: input.checkedAt },
+        outcomes: { [SUSSEX_COMMITTEE.key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
   });
 });
