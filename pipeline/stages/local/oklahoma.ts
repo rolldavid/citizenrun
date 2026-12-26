@@ -1,3 +1,4 @@
+import { matchesSubDistrictKey } from '../../lib/district-keys.ts';
 import { isRosterReadKept } from './roster-retention.ts';
 import {
   okCardRole,
@@ -106,15 +107,17 @@ export function oklahomaSeats(input: {
     const ref = refs.get(unit + '|' + role.template);
     // The numbered commission office is exact even without published geometry.
     // Never treat its fallback as a county-wide office or build a new boundary.
-    const boundary = district
-      ? 'parent_fallback:' + unit + ':district-' + district
-      : 'tiger:county:' + source.fips;
+    const boundaryMatches = (key: string | undefined): boolean =>
+      key !== undefined &&
+      (district
+        ? matchesSubDistrictKey(key, unit, 'district-' + district, source.fips)
+        : key === 'tiger:county:' + source.fips);
     if (
       !ref ||
       ref.origin !== 's04-expand' ||
       ref.office_type_id !== role.type ||
       ref.county_geoid !== source.fips ||
-      ref.district_key !== boundary ||
+      !boundaryMatches(ref.district_key) ||
       ref.seats !== 1
     )
       continue;
@@ -123,7 +126,7 @@ export function oklahomaSeats(input: {
       office &&
       !office.placeholder &&
       office.title === source.county + ' ' + role.suffix &&
-      office.district_key === boundary
+      office.district_key === ref.district_key
     )
       result.set(row, { unit, slug: ref.slug });
   }

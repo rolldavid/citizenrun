@@ -737,4 +737,179 @@ describe('resolveResultContest through the contest inventory', () => {
     expect(siteCountyFips('County of Pine', countyUnits)).toBe('42003');
     expect(siteCountyFips('Unknown County', countyUnits)).toBeNull();
   });
+
+  it('routes statewide severalPerDate sources (TX, MT, KY, NJ, MN) to their state contest map while keeping WI and county-scoped sources excluded', () => {
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+    const makeStateContext = (
+      state: ResultsState,
+      slug: string,
+      title: string,
+      officeTypeId: string,
+      districtKey: string,
+    ): ParseContext => ({
+      state,
+      today: '2026-12-01',
+      checkedAt: '2026-12-01T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug,
+          title,
+          jurisdictionKey: `state:${state}`,
+          districtKey,
+          officeTypeId,
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    });
+    const statewideTally = (
+      contestName: string,
+      jurisdictionText: string | null = null,
+    ): ContestTally => ({
+      contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Fixture Candidate A', partyText: 'D', votes: 1200, writeIn: false },
+        { name: 'Fixture Candidate B', partyText: 'R', votes: 1000, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    // TX statewide severalPerDate source reaches TX contest map
+    expect(
+      resolveResultContest(
+        'TX',
+        statewideTally('Governor'),
+        '2026-11-03',
+        URL_OF,
+        makeStateContext('TX', 'tx-governor', 'Governor', 'governor', 'tiger:state:48'),
+        { id: 'tx-sos-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe('tx-governor');
+
+    // MT statewide severalPerDate source reaches MT contest map
+    expect(
+      resolveResultContest(
+        'MT',
+        statewideTally('Governor'),
+        '2026-11-03',
+        URL_OF,
+        makeStateContext('MT', 'mt-governor', 'Governor of Montana', 'governor', 'tiger:state:30'),
+        { id: 'mt-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe('mt-governor');
+
+    // NJ statewide severalPerDate source reaches NJ contest map
+    expect(
+      resolveResultContest(
+        'NJ',
+        statewideTally('Governor'),
+        '2025-11-04',
+        URL_OF,
+        makeStateContext(
+          'NJ',
+          'nj-governor',
+          'Governor of New Jersey',
+          'governor',
+          'tiger:state:34',
+        ),
+        { id: 'nj-dos-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe('nj-governor');
+
+    // MN statewide severalPerDate source reaches MN contest map
+    expect(
+      resolveResultContest(
+        'MN',
+        statewideTally('Governor'),
+        '2026-11-03',
+        URL_OF,
+        makeStateContext(
+          'MN',
+          'mn-governor',
+          'Governor of Minnesota',
+          'governor',
+          'tiger:state:27',
+        ),
+        { id: 'mn-sos-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe('mn-governor');
+
+    // KY statewide severalPerDate source reaches KY contest map when statewide,
+    // but leaves single-county recap tallies off the statewide contest map.
+    const kyCtx = makeStateContext(
+      'KY',
+      'ky-governor',
+      'Governor of Kentucky',
+      'governor',
+      'tiger:state:21',
+    );
+    expect(
+      resolveResultContest(
+        'KY',
+        statewideTally('Governor', null),
+        '2026-11-03',
+        URL_OF,
+        kyCtx,
+        { id: 'ky-sbe-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe('ky-governor');
+    expect(
+      resolveResultContest(
+        'KY',
+        statewideTally('Governor', 'Jefferson County'),
+        '2026-11-03',
+        URL_OF,
+        kyCtx,
+        { id: 'ky-sbe-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      ),
+    ).toBeNull();
+
+    // WI stays excluded so party-only placeholders ("Democratic Candidate") never place.
+    expect(
+      resolveResultContest(
+        'WI',
+        statewideTally('Governor'),
+        '2026-11-03',
+        URL_OF,
+        makeStateContext(
+          'WI',
+          'wi-governor',
+          'Governor of Wisconsin',
+          'governor',
+          'tiger:state:55',
+        ),
+        { id: 'wi-wec-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      ),
+    ).toBeNull();
+
+    // County-scoped sources stay off the statewide contest map.
+    expect(
+      resolveResultContest(
+        'TX',
+        statewideTally('Governor'),
+        '2026-11-03',
+        URL_OF,
+        makeStateContext('TX', 'tx-governor', 'Governor', 'governor', 'tiger:state:48'),
+        { id: 'clarity-enr', resolver: 'inventory', severalPerDate: true, countyScoped: true },
+        emptyInventory,
+      ),
+    ).toBeNull();
+  });
 });

@@ -1304,12 +1304,12 @@
 - state: IN
   source: medsl
   office_pattern: '^(?:.+ )?COUNTY COMMISSIONER$'
-  office_type_id: county-commission
+  office_type_id: county-executive
   unit_kind: county
   unit_from: county
   strip_words: []
-  district_from: district
-  title: 'Commissioner'
+  district_from: none
+  title: 'Board of Commissioners'
 - state: IN
   source: medsl
   office_pattern: '^(?:.+ )?COUNTY TREASURER$'
@@ -1756,7 +1756,7 @@
 - state: NY
   source: medsl
   office_pattern: '^(?:TOWN OF )?(?<unit>.+?),? TOWN JUSTICE$'
-  office_type_id: justice-of-the-peace
+  office_type_id: trial-judge
   unit_kind: township
   unit_from: unit
   strip_words: [town]
@@ -1765,7 +1765,7 @@
 - state: NY
   source: medsl
   office_pattern: '^TOWN OF (?<unit>.+?) JUSTICE$'
-  office_type_id: justice-of-the-peace
+  office_type_id: trial-judge
   unit_kind: township
   unit_from: unit
   strip_words: [town]

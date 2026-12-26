@@ -4,6 +4,7 @@
 // (an office with an election on the row's date wins a tie of several); otherwise the row's office
 // hint is null and the worker's matcher takes it.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { matchesSubDistrictKey, subDistrictLabel } from '../../../lib/district-keys.ts';
 import { senateSeatOfYear } from '../../../sources/state-results/contest-maps/senate.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../types.ts';
@@ -195,7 +196,13 @@ function boardSeat(
     return null;
   }
   const municipal = first.officeTypeId === 'city-council';
-  if (municipal && !offices.some((o) => /^parent_fallback:.*:\d{3}$/u.test(o.districtKey))) {
+  if (
+    municipal &&
+    !offices.some((o) => {
+      const seatLabel = subDistrictLabel(o.districtKey, first.jurisdictionKey);
+      return seatLabel !== null && /^\d{3}$/u.test(seatLabel);
+    })
+  ) {
     return pickOne(bySeat(offices, words), row, parse);
   }
   const unit = parse.jurisdictions.find((j) => j.key === first.jurisdictionKey);
@@ -249,11 +256,10 @@ function boardSeat(
     seat === 'at large' ||
     (seat === '' && !municipal && offices.length === 1);
   const labels = numberedLabels(seat);
-  const prefix = `parent_fallback:${unit.key}:`;
   const matches = offices.filter((office) =>
     whole
       ? board.whole.test(office.districtKey)
-      : labels.some((label) => office.districtKey === prefix + label),
+      : labels.some((label) => matchesSubDistrictKey(office.districtKey, unit.key, label)),
   );
   const [only] = matches;
   if (matches.length !== 1 || only === undefined || only.placeholder) {
@@ -268,10 +274,12 @@ function boardSeat(
   ) {
     return null;
   }
-  const label = whole ? '' : only.districtKey.slice(prefix.length).replace('-', ' ');
+  const rawLabel = whole ? '' : (subDistrictLabel(only.districtKey, unit.key) ?? '');
+  const label = rawLabel.replace('-', ' ');
   const districtOk =
     normaliseOfficeText(district.name) ===
-    normaliseOfficeText(whole ? unit.name : `${unit.name} ${label}`);
+      normaliseOfficeText(whole ? unit.name : `${unit.name} ${label}`) ||
+    (!whole && normaliseOfficeText(district.name) === normaliseOfficeText(label));
   if (!districtOk) {
     return null;
   }

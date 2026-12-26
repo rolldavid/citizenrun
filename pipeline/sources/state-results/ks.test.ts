@@ -97,11 +97,13 @@ describe('ks-sos-results parse', () => {
       ['Kamala D. Harris / Tim Walz', 'D', 544_853],
       ['Robert F. Kennedy Jr./ Nicole Shanahan', 'i', 16_322],
     ]);
-    // A retention race: its choices are YES and NO.
-    expect(votes(contests(list, 'District Court Judge 8-2')[0])).toEqual([
+    // A retention race: its choices are YES and NO, and the judge's name is preserved.
+    const retention82 = contests(list, 'District Court Judge 8-2')[0];
+    expect(votes(retention82)).toEqual([
       ['NO', null, 5_050],
       ['YES', null, 17_688],
     ]);
+    expect(retention82?.retentionCandidate).toBeTruthy();
     // The first page's last race, at the page's foot.
     expect(votes(contests(list, 'Kansas Senate 7')[0])).toEqual([
       ['Dave Dannov', 'R', 16_085],
@@ -169,10 +171,12 @@ describe('ks-sos-results parse', () => {
       '2018-11-06',
     );
     expect(list).toHaveLength(245);
-    expect(votes(contests(list, 'District Court Judge 003-09')[0])).toEqual([
+    const retention0309 = contests(list, 'District Court Judge 003-09')[0];
+    expect(votes(retention0309)).toEqual([
       ['NO', null, 17_344],
       ['YES', null, 44_560],
     ]);
+    expect(retention0309?.retentionCandidate).toBe('Carl William Ossmann');
     expect(sameJudge('Carl William Ossmann', 'Carl Ossmann')).toBe(true);
     expect(sameJudge('Henry W. Green Jr', 'Henry W. Green Jr')).toBe(true);
     expect(sameJudge('Fixture One', 'Fixture Two')).toBe(false);
