@@ -13541,20 +13541,17 @@
   kind: crawl_host
   name: FollowTheMoney
   publisher: FollowTheMoney.org
-  url: https://api.followthemoney.org/
-  terms_url: https://www.followthemoney.org/our-data/api-documentation
-  terms_read_on: '2026-12-25'
-  basis: 'Owner-approved archival API snapshot of historical state campaign totals using a free API key prior to the 2026-12-31 site shutdown; values are marked as compiled by FollowTheMoney, never official.'
+  url: https://www.followthemoney.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
   licence_spdx: null
-  attribution: FollowTheMoney
+  attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'Keyed archival API snapshot (FOLLOWTHEMONEY_API_KEY); compiled totals only, never treated as official state returns.'
-  hosts: [api.followthemoney.org, followthemoney.org, www.followthemoney.org]
-  fetch_class: api
-  cadence: yearly
-  schedule:
-    by_hand: Archival snapshot run before the 2026-12-31 site shutdown via money-ftm-archive
+  notes: 'Linked from the app; never fetched (D-331 rule 6).'
+  hosts: [followthemoney.org, www.followthemoney.org]
+  link_only: true
 
 - id: mn-sos-site
   kind: crawl_host

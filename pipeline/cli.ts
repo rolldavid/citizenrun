@@ -16,7 +16,7 @@ import { createAiClient } from '@citizenrun/ai';
 import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
 import { BJurisdictionSchema, SafeUrlSchema, createLogger } from '@citizenrun/shared';
-import type { LogLevel, Logger, StateCode } from '@citizenrun/shared';
+import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
 import {
@@ -211,13 +211,6 @@ import { s05Deadlines } from './stages/s05-deadlines.ts';
 import { s05FinanceReports } from './stages/s05-finance-reports.ts';
 import { s06Contacts } from './stages/s06-contacts.ts';
 import { s08CampaignLinks } from './campaign/stage.ts';
-import {
-  DEFAULT_FTM_YEARS,
-  createBucketArchiveStore,
-  createFsArchiveStore,
-  readFollowTheMoneyApiKey,
-  runFollowTheMoneyArchive,
-} from './money/followthemoney-archive.ts';
 import { DERIVE_CHECK } from './stages/derive/output.ts';
 import { s10Derive } from './stages/s10-derive.ts';
 import {
@@ -6755,8 +6748,6 @@ const MONEY_SPENDING_PURPOSES_USAGE = 'money-spending-purposes --draft --out <di
 const MONEY_BUNDLE_USAGE =
   'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
-const MONEY_FTM_ARCHIVE_USAGE =
-  'money-ftm-archive (--out <dir> | --bucket-prefix <prefix>) [--state <ST,ST|all>] [--years <YYYY,YYYY>] [--max-requests <n>]';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_EXPORTS_PUSH_USAGE = 'money-exports push --from <dir>';
 const MONEY_EXPORTS_FETCH_USAGE = 'money-exports fetch --out <dir>';
@@ -7078,95 +7069,6 @@ function moneyCommands(): Command[] {
         moneyUsage(args, MONEY_WINDOW_USAGE, ['days'], () => moneyWindowDays(args) !== undefined),
       // One line, `near=true` or `near=false`, on standard output; never through the logger.
       run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
-    },
-    {
-      name: 'money-ftm-archive',
-      usage: MONEY_FTM_ARCHIVE_USAGE,
-      description:
-        'archive FollowTheMoney candidate totals by state and year within daily rate limits (Tier 1 -> Tier 2 -> Tier 3, stamped compiled by FollowTheMoney)',
-      needsFetcher: () => false,
-      leavesNoRecord: () => true,
-      async beforeEnv(args) {
-        const outDir = folderFlag(args, 'out');
-        const bucketPrefix = args.flags.get('bucket-prefix');
-        const yearsRaw = args.flags.get('years');
-        const maxReqRaw = args.flags.get('max-requests');
-        const allowed = new Set(['out', 'bucket-prefix', 'years', 'max-requests']);
-        const hasExactlyOneTarget =
-          (typeof outDir === 'string') !==
-          (typeof bucketPrefix === 'string' && bucketPrefix.trim() !== '');
-        if (
-          args.dryRun ||
-          !hasExactlyOneTarget ||
-          [...args.flags.keys()].some((flag) => !allowed.has(flag))
-        ) {
-          return usageExit(MONEY_FTM_ARCHIVE_USAGE);
-        }
-        const years =
-          yearsRaw === undefined
-            ? DEFAULT_FTM_YEARS
-            : yearsRaw
-                .split(',')
-                .map((part) => Number(part.trim()))
-                .filter((n) => Number.isInteger(n) && n >= 1980 && n <= 2100);
-        if (yearsRaw !== undefined && years.length !== yearsRaw.split(',').length) {
-          return usageExit(MONEY_FTM_ARCHIVE_USAGE);
-        }
-        const maxRequests =
-          maxReqRaw === undefined ? undefined : /^\d+$/u.test(maxReqRaw) ? Number(maxReqRaw) : -1;
-        if (maxRequests !== undefined && maxRequests < 0) {
-          return usageExit(MONEY_FTM_ARCHIVE_USAGE);
-        }
-        const apiKey = readFollowTheMoneyApiKey();
-        if (apiKey === null) {
-          console.error(
-            'FOLLOWTHEMONEY_API_KEY is not set. Add your FollowTheMoney API key to pipeline/.env before running money-ftm-archive.',
-          );
-          return 1;
-        }
-        const archiveStates =
-          args.states === null || args.states === 'all'
-            ? undefined
-            : (args.states as readonly StateCode[]);
-        if (typeof outDir === 'string') {
-          const result = await runFollowTheMoneyArchive({
-            apiKey,
-            store: createFsArchiveStore(outDir),
-            ...(archiveStates === undefined ? {} : { states: archiveStates }),
-            years,
-            ...(maxRequests === undefined ? {} : { maxRequests }),
-          });
-          console.log(JSON.stringify(result, null, 2));
-          return result.status === 'missing_api_key' ? 1 : 0;
-        }
-        return null;
-      },
-      async run(ctx, args) {
-        const prefix = args.flags.get('bucket-prefix') ?? '';
-        const yearsRaw = args.flags.get('years');
-        const years =
-          yearsRaw === undefined
-            ? DEFAULT_FTM_YEARS
-            : yearsRaw
-                .split(',')
-                .map((part) => Number(part.trim()))
-                .filter((n) => Number.isInteger(n) && n >= 1980 && n <= 2100);
-        const maxReqRaw = args.flags.get('max-requests');
-        const maxRequests = maxReqRaw === undefined ? undefined : Number(maxReqRaw);
-        const archiveStates =
-          args.states === null || args.states === 'all'
-            ? undefined
-            : (args.states as readonly StateCode[]);
-        const result = await runFollowTheMoneyArchive({
-          apiKey: readFollowTheMoneyApiKey(),
-          store: createBucketArchiveStore(ctx.bucket, prefix),
-          ...(archiveStates === undefined ? {} : { states: archiveStates }),
-          years,
-          ...(maxRequests === undefined ? {} : { maxRequests }),
-        });
-        console.log(JSON.stringify(result, null, 2));
-        return result.status === 'missing_api_key' ? 1 : 0;
-      },
     },
     {
       name: 'money-state-due',
