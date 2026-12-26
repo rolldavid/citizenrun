@@ -145,7 +145,6 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 5]]),
-      separatePresidingOffices: new Map([[slug, new Set(['mayor'])]]),
       holdings: placed.holdings,
       derived: [],
     });
@@ -261,7 +260,6 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 40]]),
-      separatePresidingOffices: new Map([[slug, new Set(['vice_mayor'])]]),
       holdings: placed.holdings,
       derived: [],
     });
@@ -325,7 +323,6 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 3]]),
-      separatePresidingOffices: new Map([[slug, new Set(['council_president'])]]),
       holdings: withPresident.holdings,
       derived: [],
     });
@@ -334,16 +331,6 @@ describe('overfull council presiding-officer holdback', () => {
       'Nora Caldwell',
       'Tessa Alvarez',
     ]);
-
-    // Without a separate ballot office for Council President / Mayor Pro Tem, never drop a member.
-    const mergedWithoutSeparateOffice = mergeRosterHolders({
-      people: [],
-      officeholders: [],
-      seats: new Map([[slug, 3]]),
-      holdings: withPresident.holdings,
-      derived: [],
-    });
-    expect(mergedWithoutSeparateOffice.officeholders).toHaveLength(0);
 
     // Two-list conflict: newer 3-member list including a Mayor vs older list with a former member
     // must keep the 3 current members (including the Mayor) and drop the former member.
@@ -409,7 +396,6 @@ describe('overfull council presiding-officer holdback', () => {
       people: [],
       officeholders: [],
       seats: new Map([[slug, 3]]),
-      separatePresidingOffices: new Map([[slug, new Set(['mayor'])]]),
       holdings: [...olderList.holdings, ...newerList.holdings],
       derived: [],
     });
@@ -447,6 +433,99 @@ describe('overfull council presiding-officer holdback', () => {
     });
     expect(mergedPlain.officeholders).toHaveLength(0);
     expect(mergedPlain.counts['roster_over_seats']).toBe(4);
+  });
+
+  it('seats a full council when other lists add only its mayor or a presiding officer', () => {
+    const unit = unitFixture('census:370102', 'NC', 'city', 'Fixtureton');
+    const slug = 'nc-fixtureton-city-council';
+    const council: BodyOffice = {
+      slug,
+      jurisdictionKey: unit.source_key,
+      officeTypeId: 'city-council',
+      seats: 5,
+      label: null,
+    };
+    const records = new Map<string, DirectoryOfficeRecord>([
+      [slug, officeRecord(slug, 'Fixtureton City Council', 'city-council', 5)],
+    ]);
+    const five = ['Caleb Foster', 'Devon Brooks', 'Elena Morales', 'Hannah Patel', 'Priya Nair'];
+    const listOf = (
+      directory: string,
+      readOn: string,
+      officer: 'Mayor' | 'Vice Mayor' | null,
+      members: readonly string[],
+    ) =>
+      placeDirectoryRows({
+        rows: [
+          ...(officer === null
+            ? []
+            : [
+                councilDirectoryHolder({
+                  directory,
+                  state: 'NC',
+                  unitName: 'Fixtureton',
+                  officeTitle: officer === 'Mayor' ? 'Mayor' : 'City Council',
+                  role: officer,
+                  fullName: 'Morgan Vance',
+                  sourceUrl: `https://fixture.nc.gov/${directory}`,
+                }),
+              ]),
+          ...members.map((fullName) =>
+            councilDirectoryHolder({
+              directory,
+              state: 'NC',
+              unitName: 'Fixtureton',
+              officeTitle: 'Council Member',
+              role: null,
+              fullName,
+              sourceUrl: `https://fixture.nc.gov/${directory}`,
+            }),
+          ),
+        ],
+        units: [unit],
+        offices: [council],
+        records,
+        checkedAt: `${readOn}T12:00:00.000Z`,
+        today: readOn,
+      }).holdings;
+    const seated = (...lists: ReturnType<typeof listOf>[]) =>
+      mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        seats: new Map([[slug, 5]]),
+        holdings: lists.flat(),
+        derived: [],
+      })
+        .people.map((p) => p.name)
+        .sort();
+
+    // One list with the officer beside the full council, and the same list printed twice.
+    expect(seated(listOf('nc-a', '2026-12-24', 'Mayor', five))).toEqual(five);
+    expect(seated(listOf('nc-a', '2026-12-24', 'Vice Mayor', five))).toEqual(five);
+    expect(
+      seated(
+        listOf('nc-a', '2026-12-24', 'Mayor', five),
+        listOf('nc-b', '2026-11-01', 'Mayor', five),
+      ),
+    ).toEqual(five);
+    // A newer list that names only the mayor, or the mayor and a part of the council.
+    expect(
+      seated(listOf('nc-a', '2026-12-24', 'Mayor', []), listOf('nc-b', '2026-11-01', null, five)),
+    ).toEqual(five);
+    expect(
+      seated(
+        listOf('nc-a', '2026-12-24', 'Mayor', five.slice(0, 3)),
+        listOf('nc-b', '2026-11-01', null, five),
+      ),
+    ).toEqual(five);
+    // Three lists: two agree on more names than there are seats.
+    expect(
+      seated(
+        listOf('nc-a', '2026-12-24', 'Mayor', five),
+        listOf('nc-b', '2026-11-01', 'Mayor', five),
+        listOf('nc-c', '2026-11-01', 'Mayor', five.slice(0, 4)),
+      ),
+    ).toEqual(five);
   });
 });
 
