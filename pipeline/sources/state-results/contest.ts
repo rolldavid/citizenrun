@@ -99,7 +99,27 @@ export type InventoryResolveContext = {
 };
 
 /** The source fields the dispatch reads; a source without `resolver` uses its state's filing map. */
-export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver' | 'severalPerDate'>;
+export type ResultContestSource = Pick<
+  StateResultsSource,
+  'id' | 'resolver' | 'severalPerDate' | 'countyScoped'
+>;
+
+/** True when each stored export of `source` carries only a single county's vote slice. */
+export function isCountyScopedSource(
+  source: Pick<StateResultsSource, 'id' | 'countyScoped'>,
+): boolean {
+  return (
+    source.countyScoped === true ||
+    source.id === 'clarity-enr' ||
+    source.id === 'enhanced-voting' ||
+    source.id.endsWith('-county-results')
+  );
+}
+
+/** Statewide sources excluded from the state contest map (e.g., party-only tallies without candidate names). */
+const CONTEST_MAP_EXCLUDED_SOURCES: ReadonlySet<StateResultsSource['id']> = new Set([
+  'wi-wec-results',
+]);
 
 const MARYLAND_BALLOTS = new Map<
   StateResultsSource['id'],
@@ -589,10 +609,19 @@ function officeOf(
         return null;
       }
       // A contest the inventory does not place (or when no inventory context is passed for a
-      // statewide source) goes to the state's results contest map, when the state has one. A county
-      // site's export holds only its county's votes of such a contest, so a several-per-date
-      // source's is left unplaced.
-      const map = source.severalPerDate === true ? undefined : CONTEST_MAPS[state];
+      // statewide source) goes to the state's results contest map, when the state has one.
+      // County-scoped sources hold only one county's vote slice and stay off the statewide map;
+      // Kentucky mixes single-county recaps into its statewide source so single-county tallies stay
+      // off the statewide map too; Wisconsin stays excluded because its statewide slices carry
+      // party placeholders rather than candidate names.
+      if (
+        isCountyScopedSource(source) ||
+        CONTEST_MAP_EXCLUDED_SOURCES.has(source.id) ||
+        (source.id === 'ky-sbe-results' && tally.jurisdictionText !== null)
+      ) {
+        return null;
+      }
+      const map = CONTEST_MAPS[state];
       return map === undefined
         ? null
         : map(contestRow(state, tally, electionDate, sourceUrl), parse);

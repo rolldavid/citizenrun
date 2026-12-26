@@ -15,7 +15,7 @@ import { presentMapPlaceOffice } from '@/ui/present/present-map-place-office';
 import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
-import { levelWord } from '../map/level-words';
+import { levelOffices, levelWord } from '../map/level-words';
 import { EXPLORE_KINDS } from '../view-models/explore.build';
 import { PLACE_PREVIEW_ROWS } from '../view-models/place-offices.build';
 import type {
@@ -290,7 +290,16 @@ export function presentSheet(
     focusHeading,
   };
   const retryLabel = t('explore:map.retry');
-  const emptyWords = sheet.filtered ? t('explore:map.placeNoMatch') : t('explore:map.sheetEmpty');
+  const emptyWords = sheet.filtered
+    ? t('explore:map.placeNoMatch')
+    : sheet.level === null
+      ? t('explore:map.sheetEmpty')
+      : t('explore:map.placeNoLevel', { offices: levelOffices(sheet.level, t) });
+  // With one level chosen, every level is the way out of an empty place.
+  const everyLevel =
+    sheet.level === null
+      ? null
+      : { label: t('explore:map.showAllLevels'), onPress: sheet.onShowAllLevels };
 
   if (byLevel !== null) {
     const title = sheet.place?.name ?? null;
@@ -347,7 +356,8 @@ export function presentSheet(
             ? 'empty'
             : 'ready',
       emptyText: byLevel.errorCode === null ? emptyWords : errorSentence(byLevel.errorCode, t),
-      retry: byLevel.status === 'error' ? { label: retryLabel, onPress: byLevel.onRetry } : null,
+      retry:
+        byLevel.status === 'error' ? { label: retryLabel, onPress: byLevel.onRetry } : everyLevel,
     };
   }
 
@@ -386,9 +396,11 @@ export function presentSheet(
 
   // A smaller area is the only way out of one that is too large: the same request fails again.
   const retry =
-    errorCode === null || errorCode === 'area_too_large'
-      ? null
-      : { label: retryLabel, onPress: sheet.onRetry };
+    errorCode === null
+      ? everyLevel
+      : errorCode === 'area_too_large'
+        ? null
+        : { label: retryLabel, onPress: sheet.onRetry };
 
   return { ...shared, place, offices: rows, status, emptyText, retry };
 }

@@ -346,7 +346,6 @@ const MAP_PROPS: MapProps = {
   officeTypes: [],
   homeBounds: null,
   sessionViewport: STATE_BOX,
-  level: 'county',
   filter: {
     issueId: null,
     level: null,
@@ -427,6 +426,7 @@ const GRID_DATA: ExploreReadyData = {
   setLocationHref: '/settings/location',
   onModeChange: noop,
   onSelectIssue: noop,
+  onSelectLevel: noop,
   onApplyFilters: noop,
   onClearFilters: noop,
   onRefresh: noop,
@@ -448,6 +448,27 @@ function mapPropsData(props: Partial<MapProps>, map: Partial<ExploreMap> = {}): 
   return mapData({ ...map, props: { ...MAP_PROPS, ...props } });
 }
 
+/** The map mode with one level chosen, by the map's buttons or in Filters (D-1142). */
+function levelData(
+  level: ExplorePlaceGroup['level'],
+  props: Partial<MapProps> = {},
+  map: Partial<ExploreMap> = {},
+): ExploreReadyData {
+  const offices = FIXTURE_EXPLORE_OFFICES.filter((office) => office.level === level);
+  return {
+    ...mapPropsData({ filter: { ...MAP_PROPS.filter, level }, ...props }, map),
+    filters: { ...DEFAULT_EXPLORE_FILTERS, level },
+    activeFilterCount: 1,
+    grid: {
+      ...GRID_DATA.grid,
+      items: cellsOf(offices),
+      status: 'end',
+      source: 'offices',
+    },
+    total: offices.length,
+  };
+}
+
 /** The county the selected fixtures open: the district of the reference card's office. */
 const SELECTION: MapSelection = {
   kind: 'district',
@@ -464,6 +485,8 @@ const SHEET: ExploreMapSheet = {
   place: { name: 'Fixture County', officeCount: 6, position: 1, of: 6 },
   byLevel: null,
   filtered: false,
+  level: null,
+  onShowAllLevels: noop,
   offices: {
     items: FIXTURE_EXPLORE_OFFICES.slice(0, 6).map(entryOf),
     status: 'end',
@@ -622,8 +645,50 @@ export const exploreMapOffline = ready(
 ) satisfies ExploreViewModel;
 
 export const exploreMapZoomIn = ready(
-  mapPropsData({ level: 'local', sessionViewport: { ...STATE_BOX, zoom: 5 } }),
+  levelData('local', { sessionViewport: { ...STATE_BOX, zoom: 5 } }),
 ) satisfies ExploreViewModel;
+
+/** State chosen: the map, its numbers, its pins and the list hold state offices alone. */
+export const exploreLevelState = ready(levelData('state')) satisfies ExploreViewModel;
+
+/** County chosen with a county open: its panel lists the county's own offices alone. */
+export const exploreLevelCountySheet = ready(
+  levelData(
+    'county',
+    { selection: SELECTION },
+    {
+      sheet: {
+        ...SHEET,
+        level: 'county',
+        byLevel: { ...BY_LEVEL, total: 6, groups: BY_LEVEL.groups.slice(0, 1) },
+      },
+    },
+  ),
+) satisfies ExploreViewModel;
+
+/** Special chosen where the place has no such office: the panel says so and offers every level. */
+export const exploreLevelSheetEmpty = ready(
+  levelData(
+    'special',
+    { selection: SELECTION },
+    {
+      sheet: {
+        ...SHEET,
+        level: 'special',
+        byLevel: { ...BY_LEVEL, total: 0, groups: [] },
+        offices: NO_ROWS,
+      },
+    },
+  ),
+) satisfies ExploreViewModel;
+
+/** A level with no office in the list: it says so and offers every level. */
+export const exploreLevelEmpty = ready({
+  ...levelData('special'),
+  mode: 'grid',
+  grid: { ...GRID_DATA.grid, items: [], status: 'end', source: 'offices' },
+  total: 0,
+}) satisfies ExploreViewModel;
 
 export const exploreMapUnsupported = ready({
   ...GRID_DATA,
@@ -785,7 +850,6 @@ const linked = selectionForOffice(linkedOffice, 1);
 export const exploreMapOpenedOnOffice = ready(
   mapPropsData(
     {
-      level: linked.level ?? 'county',
       selection: linked.selection,
       cameraRequest: linked.cameraRequest,
     },
@@ -793,10 +857,7 @@ export const exploreMapOpenedOnOffice = ready(
   ),
 );
 export const exploreMapClearedFromOffice = ready(
-  mapPropsData(
-    { level: linked.level ?? 'county', selection: null, cameraRequest: linked.cameraRequest },
-    { clearedSeq: 1 },
-  ),
+  mapPropsData({ selection: null, cameraRequest: linked.cameraRequest }, { clearedSeq: 1 }),
 );
 
 // Three of the orders of the sort menu: each orders the office list by its score.
@@ -858,6 +919,14 @@ export const exploreFiltersSet = ready({
   pendingTotal: 38,
   grid: { ...GRID_DATA.grid, source: 'offices' },
   total: 38,
+  // The map's buttons stand at the level the filters hold.
+  map: {
+    ...MAP,
+    props: {
+      ...MAP_PROPS,
+      filter: { ...MAP_PROPS.filter, level: 'county', minPayCents: 4000000 },
+    },
+  },
 }) satisfies ExploreViewModel;
 
 /** Too many requests in a short time: what was read stays under the notice. */

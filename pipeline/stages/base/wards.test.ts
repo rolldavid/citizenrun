@@ -3,7 +3,17 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { BoundarySource } from '../../lib/data-files.ts';
 import { scriptedRun } from '../../sources/dataset.fixtures.ts';
-import { GEOJSON, buildWardDistricts, kebab } from './wards.ts';
+import {
+  GEOJSON,
+  buildWardDistricts,
+  filterBalancedWardDistricts,
+  formatWardLabel,
+  kebab,
+  populationDeviationPct,
+  settleInvalidWardShapes,
+  wardDistrictsChanged,
+} from './wards.ts';
+import type { StoredWardDistrict } from './wards.ts';
 import type { MultiPolygonCoords } from './geometry.ts';
 
 const FIXTURE = join(
@@ -412,5 +422,254 @@ describe('wards', () => {
     ]);
     // tiger_cousub makes zero network requests; only stateGeoEntry fetched once.
     expect(fetcher.requests).toHaveLength(1);
+  });
+
+  it('holds back units whose districts fail the 2020 Census population-balance check', async () => {
+    expect(populationDeviationPct([10_200, 9_800, 10_000])).toBe(4);
+    expect(populationDeviationPct([12_500, 7_500])).toBe(50);
+    expect(populationDeviationPct([10_000, 0])).toBeNull();
+    expect(populationDeviationPct([5_000])).toBe(0);
+
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const balancedEntry: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-balanced',
+      place_geoid: '9900001',
+      url: 'https://gis.example.gov/balanced/query?f=geojson',
+    };
+    const staleEntry: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-stale',
+      place_geoid: '9900002',
+      url: 'https://gis.example.gov/stale/query?f=geojson',
+    };
+    const { ctx } = scriptedRun((url) =>
+      url === balancedEntry.url || url === staleEntry.url
+        ? { kind: 'body', contentType: 'application/geo+json', body: geojson }
+        : undefined,
+    );
+    const built = await buildWardDistricts(ctx, {
+      entries: [balancedEntry, staleEntry],
+      stateFips: '99',
+      placeOwners: new Map([
+        ['9900001', 'census:990001'],
+        ['9900002', 'census:990002'],
+      ]),
+      mask: MASK,
+    });
+    expect(built.districts).toHaveLength(4);
+    const sums = new Map([
+      ['ward:9900001:district-1', { p1: 10_300 }],
+      ['ward:9900001:district-2', { p1: 9_700 }], // 6.0% deviation -> pass
+      ['ward:9900002:district-1', { p1: 13_000 }],
+      ['ward:9900002:district-2', { p1: 7_000 }], // 60.0% deviation -> hold
+    ]);
+    const filtered = filterBalancedWardDistricts(built.districts, sums);
+    expect(filtered.kept.map((d) => d.key)).toEqual([
+      'ward:9900001:district-1',
+      'ward:9900001:district-2',
+    ]);
+    expect(filtered.held).toEqual([
+      {
+        unitGeoid: '9900002',
+        districts: 2,
+        totalPopulation: 20_000,
+        deviationPct: 60,
+        maxDeviationPct: 12,
+      },
+    ]);
+  });
+
+  it('preserves last good stored shapes on fetch failure, district loss, or invalid PostGIS geometry', async () => {
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const initial = await runWith({ [ENTRY.url]: geojson }, [ENTRY]);
+    expect(initial.result.districts).toHaveLength(2);
+    const stored: readonly StoredWardDistrict[] = initial.result.districts.map((d) => ({
+      key: d.key,
+      jurisdictionKey: d.jurisdictionKey,
+      name: d.name,
+      geometry: d.geometry,
+    }));
+    const previousWards = new Map<string, readonly StoredWardDistrict[]>([['9999999', stored]]);
+
+    // 1. Source fetch failure keeps the last good shapes and records a preservation alarm.
+    const failedRun = scriptedRun(() => undefined);
+    const afterFetchFail = await buildWardDistricts(failedRun.ctx, {
+      entries: [ENTRY],
+      stateFips: '99',
+      placeOwners: new Map([['9999999', 'census:999999']]),
+      previousWards,
+      mask: MASK,
+    });
+    expect(afterFetchFail.failures).toHaveLength(1);
+    expect(afterFetchFail.preserved).toEqual([
+      {
+        layer: ENTRY.key,
+        unitGeoid: '9999999',
+        reason: 'http_status',
+        previousCount: 2,
+        fetchedCount: 0,
+      },
+    ]);
+    expect(afterFetchFail.districts.map((d) => d.key)).toEqual([
+      'ward:9999999:district-1',
+      'ward:9999999:district-2',
+    ]);
+    expect(afterFetchFail.districts.every((d) => d.preserved === true)).toBe(true);
+
+    // 2. A shrunken response (1 district instead of 2) keeps the last good shapes instead of dropping a district.
+    const parsed = JSON.parse(geojson) as { features: unknown[] };
+    const shrunkenBody = JSON.stringify({ ...parsed, features: parsed.features.slice(0, 1) });
+    const shrunkenRun = scriptedRun((url) =>
+      url === ENTRY.url
+        ? { kind: 'body', contentType: 'application/geo+json', body: shrunkenBody }
+        : undefined,
+    );
+    const afterShrink = await buildWardDistricts(shrunkenRun.ctx, {
+      entries: [ENTRY],
+      stateFips: '99',
+      placeOwners: new Map([['9999999', 'census:999999']]),
+      previousWards,
+      mask: MASK,
+    });
+    expect(afterShrink.preserved).toEqual([
+      {
+        layer: ENTRY.key,
+        unitGeoid: '9999999',
+        reason: 'district_count_dropped',
+        previousCount: 2,
+        fetchedCount: 1,
+      },
+    ]);
+    expect(afterShrink.districts.map((d) => d.key)).toEqual([
+      'ward:9999999:district-1',
+      'ward:9999999:district-2',
+    ]);
+
+    // 3. PostGIS invalid geometry on a ward removes it from remainingInvalid and restores stored shapes.
+    const settled = settleInvalidWardShapes(
+      initial.result.districts,
+      ['ward:9999999:district-1', 'tiger:county:99001'],
+      previousWards,
+    );
+    expect(settled.remainingInvalid).toEqual(['tiger:county:99001']);
+    expect(settled.preserved).toEqual([
+      {
+        layer: ENTRY.key,
+        unitGeoid: '9999999',
+        reason: 'invalid_geometry',
+        previousCount: 2,
+        fetchedCount: 2,
+      },
+    ]);
+    expect(settled.districts.map((d) => d.key)).toEqual([
+      'ward:9999999:district-1',
+      'ward:9999999:district-2',
+    ]);
+
+    // 4. Unchanged shapes report changed=false; changed hashes report changed=true.
+    expect(wardDistrictsChanged(previousWards, initial.result.districts)).toEqual({
+      changed: false,
+      changedUnits: [],
+    });
+    const modified = initial.result.districts.map((d, i) =>
+      i === 0 ? { ...d, geometry: { ...d.geometry, geom_hash: 'f'.repeat(64) } } : d,
+    );
+    expect(wardDistrictsChanged(previousWards, modified)).toEqual({
+      changed: true,
+      changedUnits: ['9999999'],
+    });
+  });
+
+  it('supports unit_map, label_extract, label_map, unit_prefix_length, and ArcGIS pagination', async () => {
+    const romanEntry: BoundarySource = {
+      ...ENTRY,
+      label_extract: 'last_integer',
+      label_map: { '1': 'I', '2': 'II' },
+      label_prefix: 'District ',
+    };
+    expect(formatWardLabel('Council 01', romanEntry)).toBe('District I');
+    expect(formatWardLabel('2', romanEntry)).toBe('District II');
+
+    const page1 = JSON.stringify({
+      type: 'FeatureCollection',
+      exceededTransferLimit: true,
+      features: [
+        {
+          type: 'Feature',
+          properties: { CITY: 'Alpha', WARD: 'Ward 01' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.4],
+                [-80.3, 34.4],
+                [-80.3, 34.7],
+                [-80.6, 34.7],
+                [-80.6, 34.4],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const page2 = JSON.stringify({
+      type: 'FeatureCollection',
+      exceededTransferLimit: false,
+      features: [
+        {
+          type: 'Feature',
+          properties: { CITY: 'Alpha', WARD: 'Ward 02' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.3, 34.4],
+                [-80.0, 34.4],
+                [-80.0, 34.7],
+                [-80.3, 34.7],
+                [-80.3, 34.4],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const multiEntry: BoundarySource = {
+      key: 'zz-paginated-regional',
+      state_fips: '99',
+      unit_field: 'CITY',
+      unit_map: { Alpha: '9910001' },
+      label_field: 'WARD',
+      label_extract: 'last_integer',
+      label_prefix: 'Ward ',
+      paginate: true,
+      url: 'https://gis.example.gov/regional/FeatureServer/0/query?where=1%3D1&f=geojson',
+      publisher: 'Fixture County',
+      licence_text: 'Public domain.',
+      retrieved_on: '2026-12-25',
+      format: 'geojson',
+    };
+    const { ctx, fetcher } = scriptedRun((url) => {
+      if (url === multiEntry.url) {
+        return { kind: 'body', contentType: 'application/geo+json', body: page1 };
+      }
+      if (url.includes('resultOffset=1')) {
+        return { kind: 'body', contentType: 'application/geo+json', body: page2 };
+      }
+      return undefined;
+    });
+    const result = await buildWardDistricts(ctx, {
+      entries: [multiEntry],
+      stateFips: '99',
+      placeOwners: new Map([['9910001', 'census:991001']]),
+      mask: MASK,
+    });
+    expect(result.failures).toEqual([]);
+    expect(fetcher.requests).toHaveLength(2);
+    expect(result.districts.map((d) => [d.key, d.name])).toEqual([
+      ['ward:9910001:ward-1', 'Ward 1'],
+      ['ward:9910001:ward-2', 'Ward 2'],
+    ]);
   });
 });

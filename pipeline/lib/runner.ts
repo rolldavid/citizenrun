@@ -109,7 +109,7 @@ export type StageResult = {
 export type StageOptions = {
   readonly dryRun: boolean; // --dry-run: everything except bucket writes
   readonly out: StageOutput; // the runner's writer: parts, then final names, then _meta.json
-  readonly part?: 'medsl' | 'state' | 'all' | 'websites'; // `results --part`, absent means `all`; `base --part websites` reruns step 10 alone
+  readonly part?: 'medsl' | 'state' | 'all' | 'websites' | 'wards'; // `results --part`, absent means `all`; `base --part websites|wards` reruns that step alone
   readonly refresh?: 'budgets'; // `base --refresh budgets` (PIPE-budgets); absent means the whole stage
 };
 

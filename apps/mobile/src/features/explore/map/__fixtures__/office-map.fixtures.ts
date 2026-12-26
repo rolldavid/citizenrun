@@ -4,6 +4,7 @@ import { ISSUE_IDS, MAP_LEGEND } from '@citizenrun/shared';
 import type { Coverage, Issue, MapMeta, OfficeType } from '@citizenrun/shared';
 
 import type { OfficeMapProps } from '../office-map.types';
+import type { MapFilter } from '../match-count';
 import { NO_FILTER } from './layer-states.fixtures';
 import {
   FIXTURE_FILTER_KEYS,
@@ -147,7 +148,12 @@ function nothing(): void {
   // A callback no test reads.
 }
 
-/** OfficeMap's props for a map on the federal level with nothing selected; a test overrides what it reads. */
+/** The filter with one level chosen and nothing else; null is All. */
+export function levelFilter(level: MapFilter['level']): MapFilter {
+  return { ...NO_FILTER, level };
+}
+
+/** OfficeMap's props for a map on All with nothing selected; a test overrides what it reads. */
 export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapProps {
   return {
     meta: FIXTURE_MAP_META,
@@ -155,7 +161,6 @@ export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapPr
     officeTypes: FIXTURE_OFFICE_TYPES,
     homeBounds: null,
     sessionViewport: null,
-    level: 'federal',
     filter: NO_FILTER,
     impactFilterSet: false,
     myIssuesSet: false,

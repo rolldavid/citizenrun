@@ -47,8 +47,12 @@ const gl = vi.hoisted(() => {
     readonly sources = new Set<string>();
     readonly touchZoomRotate = { disableRotation: vi.fn() };
     readonly keyboard = { disableRotation: vi.fn() };
-    /** What every rendered-feature query answers. */
-    answer: Feature[] = [];
+    /** What every rendered-feature query answers; null: the query throws. */
+    answer: Feature[] | null = [];
+    moving = false;
+    tilesLoaded = true;
+    /** Whether the style's own parts have arrived: its sources, their tiles and its images. */
+    styleLoaded = true;
 
     constructor(options: Record<string, unknown>) {
       if (state.constructorError !== null) throw state.constructorError;
@@ -117,7 +121,32 @@ const gl = vi.hoisted(() => {
 
     queryRenderedFeatures(...args: unknown[]): Feature[] {
       this.calls.push(['queryRenderedFeatures', ...args]);
+      if (this.answer === null) throw new Error('The style is not done loading');
       return this.answer;
+    }
+
+    isMoving(): boolean {
+      return this.moving;
+    }
+
+    areTilesLoaded(): boolean {
+      return this.tilesLoaded;
+    }
+
+    isStyleLoaded(): boolean {
+      return this.styleLoaded;
+    }
+
+    triggerRepaint(): void {
+      this.calls.push(['triggerRepaint']);
+    }
+
+    setPaintProperty(id: string, key: string, value: unknown): void {
+      this.calls.push(['setPaintProperty', id, key, value]);
+    }
+
+    setFilter(id: string, filter: unknown): void {
+      this.calls.push(['setFilter', id, filter]);
     }
 
     setMaxBounds(): void {}
@@ -624,6 +653,79 @@ describe('the web map surface', () => {
       'queryRenderedFeatures',
       { layers: ['cr-pins-hit', 'cr-local-fill-a'] },
     ]);
+  });
+
+  it('says the view is settled once per change, in the first frame with every tile and no move', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onSettled }));
+    fire(glMap, 'render');
+    expect(onSettled).not.toHaveBeenCalled();
+    fire(glMap, 'style.load');
+    glMap.tilesLoaded = false;
+    fire(glMap, 'render');
+    glMap.tilesLoaded = true;
+    glMap.styleLoaded = false;
+    fire(glMap, 'render');
+    glMap.styleLoaded = true;
+    glMap.moving = true;
+    fire(glMap, 'render');
+    expect(onSettled).not.toHaveBeenCalled();
+    glMap.moving = false;
+    // No idle is waited for: a layer that fades without an end keeps the library from it.
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    fire(glMap, 'render');
+    fire(glMap, 'idle');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+
+    // A move ends: a frame is asked for, and that one says it again.
+    glMap.calls.length = 0;
+    fire(glMap, 'moveend');
+    expect(glMap.calls).toContainEqual(['triggerRepaint']);
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(2);
+  });
+
+  it('a layer that fades in place is no change of the view, and another filter is', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const layersAt = (opacity: number, day: number): MapLayerSpec[] => [
+      layer('cr-ring-medium-line', {
+        type: 'circle',
+        filter: ['>', ['get', 'd'], day],
+        paint: { 'circle-stroke-opacity': opacity },
+      }),
+    ];
+    const props = surfaceProps({ onSettled, layers: layersAt(1, 0) });
+    const { glMap, rerender } = await mount(map, props);
+    fire(glMap, 'style.load');
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    for (const opacity of [0.35, 1, 0.35]) {
+      rerender({ ...props, layers: layersAt(opacity, 0) });
+      fire(glMap, 'render');
+    }
+    expect(glMap.calls.filter(([call]) => call === 'setPaintProperty')).toHaveLength(3);
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    rerender({ ...props, layers: layersAt(0.35, 7) });
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(2);
+  });
+
+  it('a read that fails gives null, and a read that finds nothing an empty list', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    const { glMap } = await mount(map, surfaceProps({ handleRef }));
+    const read = (): Promise<unknown> | undefined =>
+      handleRef.current?.queryRenderedFeatures('viewport', ['cr-pins-hit']);
+    expect(await read(), 'before the style').toBeNull();
+    fire(glMap, 'style.load');
+    expect(await read()).toEqual([]);
+    glMap.answer = null;
+    expect(await read()).toBeNull();
+    expect(map.knowsEmptyViews).toBe(true);
   });
 
   it('a click queries only the interactive layers on the map', async () => {

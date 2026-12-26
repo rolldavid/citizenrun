@@ -10,6 +10,7 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
+import { LevelGlyph } from '@/ui/components/level-mark';
 import { motion, useFade, useSpringScale } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { mapStyle, size } from '@/ui/tokens';
@@ -116,11 +117,19 @@ export function SelectedPinMarker({
       </View>
       {/* In a view of its own: on the web a bare drawing paints under the positioned disc before it. */}
       <View>
-        <OfficeGlyphSvg
-          id={illustrationFor(selection.topType)}
-          size={marker * tokens.pin.glyphShare}
-          fill={levels.pinGlyph}
-        />
+        {selection.glyphType === null ? (
+          <LevelGlyph
+            level={selection.level}
+            px={marker * tokens.pin.glyphShare}
+            color={levels.pinGlyph}
+          />
+        ) : (
+          <OfficeGlyphSvg
+            id={illustrationFor(selection.glyphType)}
+            size={marker * tokens.pin.glyphShare}
+            fill={levels.pinGlyph}
+          />
+        )}
       </View>
     </Animated.View>
   );

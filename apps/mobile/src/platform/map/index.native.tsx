@@ -26,7 +26,7 @@ import type { LayoutChangeEvent, NativeSyntheticEvent, ViewProps } from 'react-n
 import { PlatformError } from '@/platform/shared';
 
 import { cameraForBounds, isJump } from './camera-ops';
-import { forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
+import { changesView, forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
 import type { PinnedTransitions } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import type {
@@ -226,8 +226,8 @@ function quietly(call: () => unknown): void {
 
 /**
  * Rendered features of the given layers, one query per id in the order given, so the joined list is topmost
- * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. Any failure
- * gives no features.
+ * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. null after
+ * any failure.
  */
 async function queryLayers(
   view: MapRef,
@@ -236,7 +236,7 @@ async function queryLayers(
   at: ScreenPoint | 'center' | 'viewport',
   layerIds: readonly string[],
   radius: number,
-): Promise<MapFeature[]> {
+): Promise<MapFeature[] | null> {
   const specs = new Map(forPhones(layers).map((spec) => [spec.id, spec]));
   const found: MapFeature[] = [];
   try {
@@ -263,15 +263,22 @@ async function queryLayers(
       for (const feature of features) found.push(toFeature(feature, spec));
     }
   } catch {
-    return [];
+    return null;
   }
   return found;
 }
+
+/** How long the view stays whole before it counts as settled: a change just handed over is drawn by then. */
+const SETTLE_MS = 250;
 
 type Live = {
   onStatus: (status: MapStatus) => void;
   onPress: ((hit: MapHit) => void) | undefined;
   onCameraIdle: ((camera: MapCamera) => void) | undefined;
+  onSettled: (() => void) | undefined;
+  /** Whether something changed since the view was last reported as settled. */
+  unsettled: boolean;
+  settling: ReturnType<typeof setTimeout> | null;
   layers: readonly MapLayerSpec[];
   interactiveLayerIds: readonly string[];
   size: { width: number; height: number };
@@ -309,6 +316,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     onStatus,
     onPress: props.onPress,
     onCameraIdle: props.onCameraIdle,
+    onSettled: props.onSettled,
+    unsettled: true,
+    settling: null,
     layers,
     interactiveLayerIds,
     size,
@@ -320,6 +330,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onStatus = onStatus;
     live.current.onPress = props.onPress;
     live.current.onCameraIdle = props.onCameraIdle;
+    live.current.onSettled = props.onSettled;
     live.current.layers = layers;
     live.current.interactiveLayerIds = interactiveLayerIds;
     live.current.size = size;
@@ -376,7 +387,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       },
       async queryRenderedFeatures(at, layerIds, radius = 0) {
         const view = mapRef.current;
-        if (view === null) return [];
+        if (view === null) return null;
         return queryLayers(view, live.current.size, live.current.layers, at, layerIds, radius);
       },
       flyTo(target, opts) {
@@ -466,19 +477,47 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     const lngLat = lngLatOf(event.nativeEvent.lngLat);
     const view = mapRef.current;
     const layerIds = live.current.interactiveLayerIds;
-    const features: Promise<readonly MapFeature[]> =
+    const features: Promise<readonly MapFeature[] | null> =
       view === null || layerIds.length === 0
         ? Promise.resolve([])
         : queryLayers(view, live.current.size, live.current.layers, point, layerIds, 0);
     void features.then((found) => {
-      live.current.onPress?.({ point, lngLat, features: found });
+      live.current.onPress?.({ point, lngLat, features: found ?? [] });
     });
   };
 
   const onRegionDidChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
     const { center, zoom, bounds } = event.nativeEvent;
+    live.current.unsettled = true;
     live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
   };
+
+  // A frame is whole when every tile it wants is drawn. Whole frames go on while a layer animates, as
+  // the pulse does, so the first one after a change starts the wait and later ones do not put it off.
+  const stopSettling = (): void => {
+    const { current } = live;
+    if (current.settling !== null) clearTimeout(current.settling);
+    current.settling = null;
+  };
+  const onPartFrame = (): void => {
+    live.current.unsettled = true;
+    stopSettling();
+  };
+  const onWholeFrame = (): void => {
+    const { current } = live;
+    if (!current.unsettled || current.settling !== null) return;
+    current.settling = setTimeout(() => {
+      current.settling = null;
+      current.unsettled = false;
+      current.onSettled?.();
+    }, SETTLE_MS);
+  };
+  const drawnLayers = useRef(layers);
+  useEffect(() => {
+    if (changesView(drawnLayers.current, layers)) live.current.unsettled = true;
+    drawnLayers.current = layers;
+  }, [layers]);
+  useEffect(() => stopSettling, []);
 
   // The library's own words are English whatever the app's language. They are hidden with everything
   // in its view, so not where that view holds the credit's button.
@@ -519,6 +558,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         {...(renderMode === 'composited' ? { androidView: 'texture' as const } : {})}
         onPress={onMapPress}
         onRegionDidChange={onRegionDidChange}
+        onDidFinishRenderingFrame={onPartFrame}
+        onDidFinishRenderingFrameFully={onWholeFrame}
         onDidFinishLoadingStyle={onStyleLoaded}
         onDidFailLoadingMap={onLoadFailed}
         ref={mapRef}
@@ -581,6 +622,7 @@ export const map: MapModule = {
   Surface,
   Marker,
   hoverSupported: false,
+  knowsEmptyViews: false,
   keyboardSupported: false,
   ownAttribution: true,
   preload: () => Promise.resolve(),

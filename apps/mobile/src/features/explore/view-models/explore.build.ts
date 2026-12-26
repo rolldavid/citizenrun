@@ -2,6 +2,7 @@
 import { illustrationFor } from '@citizenrun/cards';
 import type {
   ExploreItem,
+  Level,
   LngLatBounds,
   OfficeSummary,
   PersonSummary,
@@ -19,14 +20,15 @@ import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { ExploreListParams } from '../data/use-zip-explore';
-import type { MapLevel } from '../map/layers';
 import type { MapCameraRequest, MapSelection, OfficeMapProps } from '../map/office-map.types';
+import { PLACE_KINDS } from '../map/selection';
 
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
   ExploreCell,
   ExploreFilters,
   ExploreKind,
+  ExploreMap,
   ExploreMapSheet,
   ExploreSearch,
   ExploreSort,
@@ -299,9 +301,37 @@ export function pagedStatusOf(q: {
   return 'ready';
 }
 
-/** The first level of a visit: local with a home area, federal without (PC7B-13). */
-export function initialLevel(home: LngLatBounds | null): MapLevel {
-  return home === null ? 'federal' : 'local';
+/**
+ * D-1142: whether the buttons of the level stand on a map in view. There they are the one control of
+ * the level; anywhere else Filters offers it. A map has them from its first drawing on, also while it
+ * loads and where it failed. `form`: a phone shows the grid or the map, a tablet the
+ * map over the grid until search is open, a desktop always the map beside its list.
+ */
+export function levelIsOnMap(
+  data: {
+    mode: 'grid' | 'map';
+    search: { active: boolean };
+    map: { status: ExploreMap['status']; props: object | null };
+  },
+  form: 'compact' | 'medium' | 'expanded',
+): boolean {
+  if (data.map.props === null || data.map.status === 'unsupported') return false;
+  if (form === 'expanded') return true;
+  return !data.search.active && (form === 'medium' || data.mode === 'map');
+}
+
+/**
+ * D-1142: whether what is selected stays when the level changes. A state, a county, a city or a
+ * township has offices of every level, so its list narrows with the map. A pin, and a district of
+ * one level, goes with a level that is not its own.
+ */
+export function staysSelected(selection: MapSelection | null, level: Level | null): boolean {
+  if (selection?.kind !== 'district') return false;
+  return (
+    level === null ||
+    selection.level === level ||
+    (selection.districtKind !== null && PLACE_KINDS.includes(selection.districtKind))
+  );
 }
 
 /**

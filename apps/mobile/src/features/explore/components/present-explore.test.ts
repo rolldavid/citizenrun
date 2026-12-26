@@ -331,7 +331,7 @@ describe('presentSheet', () => {
     const place = presentSheet(sheet, { issueId: null }, t, ctx, true);
     expect(place.place).toEqual({
       title: 'Fixture County',
-      countLabel: '19 offices a resident can vote for or run for',
+      countLabel: '19 offices cover some or all of this place',
     });
     expect(place.status).toBe('ready');
     expect(place.focusHeading).toBe(true);
@@ -377,7 +377,7 @@ describe('presentSheet', () => {
       t,
       ctx,
     );
-    expect(one.place?.countLabel).toBe('1 office a resident can vote for or run for');
+    expect(one.place?.countLabel).toBe('1 office covers some or all of this place');
     expect(one.groups?.[0]?.heading).toBe('County · 1 office');
     expect(one.groups?.[0]?.more?.label).toBe('Show more');
   });
@@ -431,7 +431,7 @@ describe('presentSheet', () => {
       ctx,
     );
     expect(partial.place?.countLabel).toBe(t('explore:map.placeCountPartial', { count: 19 }));
-    expect(partial.place?.countLabel).not.toBe('19 offices a resident can vote for or run for');
+    expect(partial.place?.countLabel).not.toBe('19 offices cover some or all of this place');
   });
 
   it('a place whose levels are being read is loading, and one the filters empty says so', () => {

@@ -24,7 +24,7 @@ function groupOf(level: Level, rows: readonly PlaceOfficeCount[]): MapPlace['gro
   };
 }
 
-/** The offices a resident of the place can vote for, by level, under the filters of `query` (D-1087). */
+/** The offices whose districts cover some or all of the place, by level, under the filters of `query` (D-1087). */
 export async function getMapPlace(
   deps: Deps,
   input: {

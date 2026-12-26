@@ -116,7 +116,7 @@ function countsOf(place: MapPlace): number[] {
 }
 
 describe('GET /v1/map/places/{districtId}', () => {
-  it('counts what a county resident can vote for, by level', async () => {
+  it('counts the offices that cover some or all of a county, by level', async () => {
     await workOverlaps();
     const place = await placeOf(ids.county);
     expect(place).toMatchObject({ kind: 'county', state: 'ZZ', complete: true, total: 7 });

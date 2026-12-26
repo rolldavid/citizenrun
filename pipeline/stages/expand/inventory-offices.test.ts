@@ -163,34 +163,14 @@ describe('inventoryOffices', () => {
     expect(out.unassigned).toEqual([]);
   });
 
-  it('a placeholder entry office is replaced by its type and inherits template metadata', () => {
-    const board = row(
-      SCHOOL.key,
-      'school-board',
-      null,
-      'Fixture School District Board of Education',
-      {
-        contests: [
-          {
-            source: 'medsl',
-            election_date: '2024-11-05',
-            kind: 'general',
-            office_text: 'FIXTURE SCHOOL DISTRICT BOARD OF EDUCATION',
-            district_text: null,
-            source_url: NEW_URL,
-            magnitude: 4,
-          },
-          {
-            source: 'medsl',
-            election_date: '2022-11-08',
-            kind: 'general',
-            office_text: 'FIXTURE SCHOOL DISTRICT BOARD OF EDUCATION',
-            district_text: null,
-            source_url: OLD_URL,
-            magnitude: 3,
-          },
-        ],
-      },
+  it('a placeholder entry office is replaced by numbered seats and inherits template metadata', () => {
+    const seats = [1, 2, 3, 4, 5].map((n) =>
+      row(
+        SCHOOL.key,
+        'school-board',
+        `District ${String(n)}`,
+        `Fixture School District Board of Education, District ${String(n)}`,
+      ),
     );
     const termStart = { month: 1, day: 1, nth_weekday: null, year_offset: 1 } as const;
     const eligibility = [
@@ -203,7 +183,7 @@ describe('inventoryOffices', () => {
       },
     ];
     const out = plan({
-      rows: [board],
+      rows: seats,
       unitOffices: new Map([
         [
           SCHOOL.key,
@@ -233,15 +213,15 @@ describe('inventoryOffices', () => {
       ]),
     });
     expect(out.replacedPlaceholders).toEqual(['zz-fixture-school-district-school-board']);
-    expect(out.offices.map((o) => [o.slug, o.district_key, o.seats, o.body_size])).toEqual([
-      ['zz-fixture-school-district-board-of-education', 'county_approx:census:990010', 7, 7],
-    ]);
+    expect(out.offices).toHaveLength(5);
     expect(out.offices[0]).toMatchObject({
+      slug: 'zz-fixture-school-district-board-of-education-district-1',
+      district_key: 'parent_fallback:census:990010:district-1',
       term_years: 4,
       term_limit_terms: 2,
       partisan: false,
-      seats: 7,
-      body_size: 7,
+      seats: 1,
+      body_size: 5,
       eligibility,
     });
     expect(out.offices[0]?.field_meta['term_limit_terms']).toEqual({
@@ -255,11 +235,74 @@ describe('inventoryOffices', () => {
       term_years: 4,
       term_start: termStart,
       partisan: false,
-      seats: 7,
-      body_size: 7,
+      seats: 1,
+      body_size: 5,
       schedule: 'zz_school_november',
       track_set: 'zz_school_nonpartisan',
     });
+  });
+
+  it('keeps the template office when the only ballot row names the whole body', () => {
+    const wholeBoard = row(
+      SCHOOL.key,
+      'school-board',
+      null,
+      'Fixture School District Board of Education',
+    );
+    const outPlaceholderEntry = plan({
+      rows: [wholeBoard],
+      unitOffices: new Map([
+        [SCHOOL.key, [office('zz-fixture-school-district-school-board', 'school-board', 'entry')]],
+      ]),
+    });
+    expect(outPlaceholderEntry.replacedPlaceholders).toEqual([]);
+    expect(outPlaceholderEntry.offices).toEqual([]);
+
+    const outUnsizedTemplate = plan({
+      rows: [wholeBoard],
+      unitOffices: new Map([
+        [
+          SCHOOL.key,
+          [
+            {
+              ...office('zz-fixture-school-district-school-board', 'school-board', 'template'),
+              seatCountKnown: false,
+            },
+          ],
+        ],
+      ]),
+    });
+    expect(outUnsizedTemplate.replacedPlaceholders).toEqual([]);
+    expect(outUnsizedTemplate.offices).toEqual([]);
+  });
+
+  it('marks ballot-created whole-body boards as unsized so verified board sizes apply', () => {
+    const wholeBoard = row(
+      SCHOOL.key,
+      'school-board',
+      null,
+      'Fixture School District Board of Education',
+    );
+    const out = plan({
+      rows: [wholeBoard],
+      unitOffices: new Map(),
+    });
+    expect(out.offices).toHaveLength(1);
+    expect(out.offices[0]).toMatchObject({
+      office_type_id: 'school-board',
+      placeholder: false,
+      seats: 1,
+      body_size: null,
+      seats_known: false,
+      seat_count_known: false,
+    });
+    expect(out.refs[0]?.seat_count_known).toBe(false);
+
+    // Single-seat executive offices like mayor stay sized at 1 without seats_known: false.
+    const mayorOut = plan({ rows: [MAYOR], unitOffices: new Map() });
+    expect(mayorOut.offices[0]?.seats).toBe(1);
+    expect(mayorOut.offices[0]?.seats_known).toBeUndefined();
+    expect(mayorOut.offices[0]?.seat_count_known).toBeUndefined();
   });
 
   it('a placeholder entry office stays when the inventory has no row of its type', () => {

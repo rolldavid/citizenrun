@@ -2118,7 +2118,7 @@ export const MapPlaceParamsSchema = z.object({ districtId: z.uuid() });
 
 export type MapPlaceParams = z.infer<typeof MapPlaceParamsSchema>;
 
-/** Every office a resident of a place can vote for, counted by level under the caller's filters (D-1087). */
+/** Every office whose district covers some or all of a place, counted by level under the caller's filters (D-1087). */
 export const MapPlaceSchema = z
   .object({
     district: DistrictRefSchema,

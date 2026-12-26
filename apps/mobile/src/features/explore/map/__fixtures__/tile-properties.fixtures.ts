@@ -116,8 +116,16 @@ export const FIXTURE_OFFICE_TYPES: readonly {
   level: id === 'city-council' ? 'local' : (FIXTURE_LEVELS[index % FIXTURE_LEVELS.length] ?? 'local'),
 }));
 
-/** The sprite's names: one per illustration value (the pin glyph files), plus the dot. */
-export const FIXTURE_SPRITE_NAMES: readonly string[] = [...OFFICE_ART_IDS, 'map-dot'];
+/** The sprite's names: one per illustration value (the pin glyph files), one per level, plus the dot. */
+export const FIXTURE_SPRITE_NAMES: readonly string[] = [
+  ...OFFICE_ART_IDS,
+  'level-federal',
+  'level-state',
+  'level-county',
+  'level-local',
+  'level-special',
+  'map-dot',
+];
 
 /** The filter keys of the fixture tile version: two issues, and profiles of three levels. */
 export const FIXTURE_FILTER_KEYS = {

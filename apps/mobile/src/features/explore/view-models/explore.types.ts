@@ -117,8 +117,12 @@ export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
   /** The place's offices by level; null where the sheet lists one district's offices. */
   byLevel: ExplorePlace | null;
-  /** Whether a filter narrows what the sheet lists. */
+  /** Whether a filter besides the level narrows what the sheet lists. */
   filtered: boolean;
+  /** The one level the sheet lists; null for every level. */
+  level: Level | null;
+  /** Every level again, with the place still selected. */
+  onShowAllLevels: () => void;
   offices: Paged<OfficeEntry>;
   errorCode: ErrorCode | null; // the first page's failure; null otherwise
   onRetry: () => void; // reads the first page again
@@ -182,6 +186,8 @@ export type ExploreReadyData = {
   setLocationHref: Href;
   onModeChange: (mode: 'grid' | 'map') => void;
   onSelectIssue: (issueId: string | null) => void;
+  /** The one level of Explore (D-1142): the map's buttons and Filters both choose it; null for All. */
+  onSelectLevel: (level: Level | null) => void;
   onApplyFilters: (filters: ExploreFilters) => void;
   onClearFilters: () => void;
   onRefresh: () => void;
