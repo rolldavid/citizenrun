@@ -205,7 +205,7 @@ export const common = {
       added_one: 'Added {{count}} date to your calendar.',
       added_other: 'Added {{count}} dates to your calendar.',
       noUpdatesIos:
-        "If a date changes, we'll tell you. Update the event in your calendar yourself.",
+        "If a filing date changes, we'll tell you. Update the event in your calendar yourself.",
       blocked:
         'Calendar access is off for this app. Turn it on in Settings, or download the calendar file.',
       failed: "We couldn't add the dates. Try again, or download the calendar file.",

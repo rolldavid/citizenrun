@@ -323,6 +323,10 @@ describe('RunPlan.financeReports', () => {
       'Pre-primary report',
       'Late quarterly report',
     ]);
+    // Each report's name within the plan, with no due date in it.
+    const keys = plan.financeReports.map((item) => item.key);
+    expect(new Set(keys).size).toBe(3);
+    expect(keys[1]).toBe(`fixture_rule-primary-${primaryDate.slice(0, 4)}`);
   });
 });
 

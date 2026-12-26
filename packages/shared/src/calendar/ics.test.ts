@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { englishT } from '../i18n/format/english-t.fixtures.ts';
 import { eachZone } from '../testing/zones.ts';
 import { buildCalendar } from './ics.ts';
-import type { BuildCalendarInput, CalendarDate, CalendarDeclaration } from './ics.ts';
+import type {
+  BuildCalendarInput,
+  CalendarDate,
+  CalendarDeclaration,
+  CalendarOfficeElection,
+  CalendarReport,
+} from './ics.ts';
 
 const t = englishT();
 const SOURCE = 'https://example.test/fixture-calendar';
@@ -22,24 +28,58 @@ function declaration(change: Partial<CalendarDeclaration> = {}): CalendarDeclara
     deadline: { ...on('2027-03-05'), closesTime: '12:00' },
     petition: on('2027-03-01'),
     election: on('2027-11-02'),
+    electionExpected: false,
+    reports: [],
     changedAt: CHANGED,
     ...change,
   };
 }
 
-function input(declarations: readonly CalendarDeclaration[]): BuildCalendarInput {
+const OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f70';
+
+function followed(change: Partial<CalendarOfficeElection> = {}): CalendarOfficeElection {
+  return {
+    officeId: OFFICE_ID,
+    officeTitle: 'Fixture School Board',
+    officeSlug: 'fixture-school-board',
+    placeName: 'Fixture City',
+    election: on('2027-05-04'),
+    changedAt: CHANGED,
+    ...change,
+  };
+}
+
+function report(change: Partial<CalendarReport> = {}): CalendarReport {
+  return {
+    ...on('2027-10-22'),
+    key: 'zz_pre_general-general-2027',
+    name: 'Pre-general report',
+    disputed: false,
+    changedAt: CHANGED,
+    ...change,
+  };
+}
+
+function input(
+  declarations: readonly CalendarDeclaration[],
+  offices: readonly CalendarOfficeElection[] = [],
+): BuildCalendarInput {
   return {
     t,
     appName: 'Fixture App',
     uidHost: 'example.test',
     officePageBase: 'http://localhost:8080',
     declarations,
+    offices,
   };
 }
 
 /** The body with folded lines joined back. */
-function unfolded(declarations: readonly CalendarDeclaration[]): string {
-  return buildCalendar(input(declarations)).replace(/\r\n[ \t]/g, '');
+function unfolded(
+  declarations: readonly CalendarDeclaration[],
+  offices: readonly CalendarOfficeElection[] = [],
+): string {
+  return buildCalendar(input(declarations, offices)).replace(/\r\n[ \t]/g, '');
 }
 
 /** The lines of the event whose UID ends with `-<kind>@example.test`. */
@@ -186,7 +226,7 @@ describe('L-ics', () => {
     await eachZone(() => {
       const raw = buildCalendar(input([declaration()]));
       const lines = raw.replace(/\r\n[ \t]/g, '').split('\r\n');
-      expect(lines).toContain('X-WR-CALNAME:Fixture App filing dates');
+      expect(lines).toContain('X-WR-CALNAME:Fixture App dates');
       expect(lines).toContain('REFRESH-INTERVAL;VALUE=DURATION:PT12H');
       expect(lines).toContain('X-PUBLISHED-TTL:PT12H');
       expect(raw.replace(/\r\n/g, '')).not.toContain('\n');
@@ -242,6 +282,84 @@ describe('L-ics', () => {
         'UID:0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f61-election@example.test',
       ]);
     });
+  });
+
+  it('a followed office gives its election day, and names neither the follow nor the reader', async () => {
+    await eachZone(() => {
+      const body = unfolded([], [followed()]);
+      expect(count(body, 'BEGIN:VEVENT')).toBe(1);
+      const event = eventOf(body, 'election');
+      expect(event).toContain(`UID:${OFFICE_ID}-election@example.test`);
+      expect(event).toContain('DTSTART;VALUE=DATE:20270504');
+      expect(event).toContain('SUMMARY:Election day: Fixture School Board\\, Fixture City');
+      expect(event).toContain(
+        `DESCRIPTION:${SOURCE}\\nElection days can change. Check the source before you plan on it.`,
+      );
+      expect(event.some((line) => line.startsWith('URL') && line.endsWith(SOURCE))).toBe(true);
+      expect(body.toLowerCase()).not.toContain('follow');
+    });
+    const noSource = unfolded(
+      [],
+      [followed({ election: { date: '2027-05-04', sourceUrl: null } })],
+    );
+    expect(noSource).toContain('http://localhost:8080/office/fixture-school-board');
+  });
+
+  it('a moved election day of a followed office keeps its id and raises its sequence', () => {
+    const before = eventOf(unfolded([], [followed()]), 'election');
+    const after = eventOf(
+      unfolded(
+        [],
+        [followed({ election: on('2027-06-08'), changedAt: '2027-01-11T15:00:00.000Z' })],
+      ),
+      'election',
+    );
+    const line = (lines: string[], name: string) => lines.find((l) => l.startsWith(name));
+    expect(line(after, 'UID:')).toBe(line(before, 'UID:'));
+    expect(after).toContain('DTSTART;VALUE=DATE:20270608');
+    expect(Number(line(after, 'SEQUENCE:')?.slice(9))).toBeGreaterThan(
+      Number(line(before, 'SEQUENCE:')?.slice(9)),
+    );
+  });
+
+  it('the reports of a declaration, each with an id that does not hold its due date', () => {
+    const key = 'zz_pre_general-general-2027';
+    const body = unfolded([declaration({ reports: [report(), report({ key: 'zz_q3-2027' })] })]);
+    expect(count(body, 'BEGIN:VEVENT')).toBe(6);
+    const event = eventOf(body, `report-${key}`);
+    expect(event).toContain(`UID:${ID}-report-${key}@example.test`);
+    expect(event).toContain('DTSTART;VALUE=DATE:20271022');
+    expect(event).toContain(
+      'SUMMARY:Pre-general report due: Fixture County Treasurer\\, Fixture County',
+    );
+    expect(event.find((line) => line.startsWith('DESCRIPTION'))).toBe(
+      `DESCRIPTION:${SOURCE}\\n${t('common:confirmBeforeFiling')}`,
+    );
+    const moved = eventOf(
+      unfolded([
+        declaration({
+          reports: [report({ ...on('2027-10-25'), changedAt: '2027-02-01T00:00:00.000Z' })],
+        }),
+      ]),
+      `report-${key}`,
+    );
+    const sequence = (lines: string[]) =>
+      Number(lines.find((line) => line.startsWith('SEQUENCE:'))?.slice(9));
+    expect(moved).toContain('DTSTART;VALUE=DATE:20271025');
+    expect(sequence(moved)).toBeGreaterThan(sequence(event));
+    // A disputed due date says so.
+    const disputed = unfolded([declaration({ reports: [report({ disputed: true })] })]);
+    expect(eventOf(disputed, `report-${key}`).join('')).toContain(
+      "The agency's own calendar gives another day. Check with the agency.",
+    );
+  });
+
+  it('an expected election day of a declaration says it is not confirmed', () => {
+    const said = 'This day is expected. It is not confirmed yet.';
+    expect(unfolded([declaration()])).not.toContain(said);
+    const body = unfolded([declaration({ electionExpected: true })]);
+    expect(count(body, said)).toBe(1);
+    expect(eventOf(body, 'election').join('')).toContain(said);
   });
 
   it('a bad date throws', () => {
