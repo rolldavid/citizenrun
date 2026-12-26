@@ -962,6 +962,7 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
             relation: 'prior_office',
             years: { from: 2019, to: 2024 },
             votesCast: 2,
+            incomplete: false,
           },
         ],
       },

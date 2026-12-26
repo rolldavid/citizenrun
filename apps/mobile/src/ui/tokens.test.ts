@@ -275,7 +275,7 @@ describe('design tokens equal the reference', () => {
   it('breakpoints', () => {
     expect(breakpoints).toEqual({ medium: 600, expanded: 1024 });
     expect(breakpoints).toEqual(TOKENS_REFERENCE.breakpoints);
-    expect(windowFrom).toEqual({ three: 1440, four: 1800 });
+    expect(windowFrom).toEqual({ three: 1584, four: 1800 });
     expect(Object.keys(size)).not.toContain('contentMax');
     expect(size.pageBlock).toBe(size.officeContent + size.columnGap + size.actionCard);
   });

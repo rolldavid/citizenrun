@@ -698,7 +698,7 @@ export const breakpoints = {
 
 /** Window widths past `expanded` where a grid takes one more tile a row. The shell does not change at them. */
 export const windowFrom = {
-  three: 1440,
+  three: 1584, // the map beside three tiles is 700 wide: the whole country at its first zoom
   four: 1800,
 } as const;
 
@@ -764,25 +764,26 @@ export const mapStyle = {
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point
   collisionPadding: 8,
   controlInset: 12,
-  legendMinWidth: 184,
   noticeMaxWidth: 280,
   // A level's line stands on a casing this much wider than itself.
   levelCasingExtra: 2.5,
   // Local lines are solid at this width under the zoom where their dots can be read.
   localLineFar: 1,
   localDotsFromZoom: 11,
+  // The borders the map draws with every level shown: the larger the place, the wider its line.
+  placeLine: { state: 2, county: 1.25, local: 0.75 },
   precinctLine: 1,
   precinctDash: 2,
   precinctGap: 2,
   labelStateSize: 13,
   labelStateTracking: 0.08,
   labelSelectedSize: 14,
-  // Under this map width the level control shows the chosen level's word alone, and the key stands apart.
-  levelWordsFrom: 480,
+  // From this map width the words of the level control stand beside their glyphs; under it, below them.
+  levelWordsFrom: 560,
+  // From this map width the wide-map button says its words; under it, it is an icon.
+  wideButtonWordsFrom: 480,
   // From this map width the wide-map button stands beside the level control; under it, below the control.
   wideButtonBesideFrom: 700,
-  keySwatch: { width: 28, height: 10 },
-  keySampleHeight: 3,
   panelTop: 64,
 } as const;
 

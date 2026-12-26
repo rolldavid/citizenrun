@@ -85,7 +85,7 @@ describe('SourcesSheet', () => {
             expect(block.style.borderTopWidth, name).toBe('');
             // What it covers, its confidence, and its line in grey meta.
             expect(within(block).getByText(WORDS[source.confidence]), name).toBeTruthy();
-            const line = within(block).getByText(source.line);
+            const line = within(block).getByText(source.line ?? '');
             expect(line.style.fontFamily, name).toBe('PlusJakartaSans-SemiBold');
             expect(line.style.color, name).toBe(written(color[theme].textSecondary));
           }
@@ -203,6 +203,15 @@ describe('SourcesSheet', () => {
       );
       expect(pips).toHaveLength(size.confidencePips);
     }
+  });
+
+  it('a source with nothing to add says its confidence once', () => {
+    setViewport(...COMPACT);
+    const { sources } = STATES.card;
+    const frame = draw({ ...STATES.card, sources: [{ ...sources[0], line: null }] });
+    const proof = blockOf(frame, 'Pay').children[1];
+    expect(proof?.textContent).toBe('High confidence');
+    expect(proof?.children).toHaveLength(1);
   });
 
   it('quote in quotation marks', () => {
@@ -330,8 +339,17 @@ describe('SourcesSheet', () => {
       }, confidence).toThrow('A high or medium confidence source always has its link.');
     }
     errors.mockRestore();
-    // A low confidence source may have none.
+    // A low confidence source may have none, and one whose address is kept back.
     expect(draw(STATES.lowNoLink)).toBeTruthy();
+    cleanup();
+    expect(() => {
+      renderWithProviders(
+        <SourcesSheet
+          {...STATES.page}
+          sources={[{ ...STATES.page.sources[0], url: null, domain: null, withheld: true }]}
+        />,
+      );
+    }).not.toThrow();
   });
 
   it('closes like any sheet', () => {

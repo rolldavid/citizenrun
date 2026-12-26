@@ -2790,6 +2790,121 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ).toBe('census:279003');
   });
 
+  it('places a conservation district by its own name when the row prints a county it is not listed under', () => {
+    const units: BJurisdiction[] = [
+      rowJurisdiction('county:13007', { state: 'GA', kind: 'county', name: 'Baker County' }),
+      rowJurisdiction('county:13205', { state: 'GA', kind: 'county', name: 'Mitchell County' }),
+    ];
+    const district = (key: string, name: string, county: string) => ({
+      source_key: key,
+      state: 'GA',
+      kind: 'special_district' as const,
+      name,
+      county,
+    });
+    const all: readonly DirectoryUnitRef[] = [
+      ...units,
+      district('census:139001', 'Flint River Soil And Water Cons District', 'Mitchell County'),
+      district(
+        'census:139002',
+        'Boiling Springs Fire District (Mitchell County)',
+        'Mitchell County',
+      ),
+      district('census:139003', 'Union Fire District', 'Mitchell County'),
+      district('census:139004', 'Union Fire District 1', 'Baker County'),
+      district('census:139005', 'Union Fire District 2', 'Baker County'),
+      district('census:139006', 'Fire District 7', 'Mitchell County'),
+      district('census:139007', 'Lake Fire District', 'Mitchell County'),
+      district('census:139008', 'Lake Fire District', 'Unlisted County'),
+      district('census:139009', 'Pine Fire District', 'Mitchell County'),
+      district('census:139010', 'Lincoln County Fire District', 'Mitchell County'),
+      district('census:139011', 'Oak County Soil And Water Cons District', 'Mitchell County'),
+      district('census:139012', 'Twin Rivers Conservation District', 'Mitchell County'),
+      district('census:139013', 'Twin Rivers Conservation District', 'Unlisted County'),
+    ];
+    const unitOf = (unit_name: string, county: string) =>
+      matchDirectoryUnit({ unit_name, unit_kind: 'special_district', county }, all);
+
+    expect(unitOf('Flint River Soil and Water Conservation District', 'Mitchell County')).toBe(
+      'census:139001',
+    );
+    expect(unitOf('Flint River Soil and Water Conservation District', 'Baker County')).toBe(
+      'census:139001',
+    );
+    // A name that prints another county is another district.
+    expect(unitOf('Boiling Springs Fire District (Baker County)', 'Baker County')).toBeNull();
+    expect(unitOf('Boiling Springs Fire District', 'Baker County')).toBeNull();
+    // Districts of the row's own county that share the name keep the row ambiguous.
+    expect(unitOf('Union Fire District', 'Baker County')).toBeNull();
+    // A number without a name of its own counts inside one county.
+    expect(unitOf('Fire District 7', 'Baker County')).toBeNull();
+    // Two districts of one name in the state.
+    expect(unitOf('Lake Fire District', 'Baker County')).toBeNull();
+    expect(unitOf('Twin Rivers Conservation District', 'Baker County')).toBeNull();
+    // The listing can lack the fire district the row means: its namesake elsewhere is another one.
+    expect(unitOf('Pine Fire District', 'Baker County')).toBeNull();
+    expect(unitOf('Lincoln Fire District', 'Baker County')).toBeNull();
+    // The word county is part of a name outside the row's county.
+    expect(unitOf('Oak Soil and Water Conservation District', 'Baker County')).toBeNull();
+  });
+
+  it('places a city or school district without a county when the listing has nothing of the county of the row', () => {
+    const units: readonly DirectoryUnitRef[] = [
+      { source_key: 'census:220101', kind: 'county', name: 'Caddo Parish', state: 'LA' },
+      {
+        source_key: 'census:220102',
+        kind: 'city',
+        name: 'Shreveport city',
+        state: 'LA',
+        county: 'Caddo Parish',
+      },
+      { source_key: 'census:220201', kind: 'city', name: 'Baton Rouge city', state: 'LA' },
+      { source_key: 'census:220202', kind: 'city', name: 'Zachary city', state: 'LA' },
+      {
+        source_key: 'census:220203',
+        kind: 'school_district',
+        name: 'Zachary Community School District',
+        state: 'LA',
+      },
+      { source_key: 'census:220204', kind: 'city', name: 'New Orleans city', state: 'LA' },
+      { source_key: 'state:LA', kind: 'state', name: 'Louisiana', state: 'LA' },
+    ];
+    const unitOf = (
+      unit_name: string,
+      unit_kind: Parameters<typeof matchDirectoryUnit>[0]['unit_kind'],
+      county: string,
+    ) => matchDirectoryUnit({ unit_name, unit_kind, county }, units);
+
+    expect(unitOf('Zachary', 'city', 'East Baton Rouge')).toBe('census:220202');
+    expect(unitOf('Baton Rouge', 'city', 'East Baton Rouge')).toBe('census:220201');
+    expect(unitOf('New Orleans', 'city', 'Orleans')).toBe('census:220204');
+    expect(unitOf('Zachary Community School District', 'school_district', 'East Baton Rouge')).toBe(
+      'census:220203',
+    );
+    // A unit with another known county, and a county whose places are known.
+    expect(unitOf('Shreveport', 'city', 'East Baton Rouge')).toBeNull();
+    expect(unitOf('Baton Rouge', 'city', 'Caddo')).toBeNull();
+    // Rows on the county itself and rows without a kind keep the strict rule.
+    expect(unitOf('East Baton Rouge Parish', 'county', 'East Baton Rouge')).toBeNull();
+    expect(unitOf('Louisiana', null, 'East Baton Rouge')).toBeNull();
+    // The listing has the county itself: the city without a county is not known to be in it.
+    expect(
+      matchDirectoryUnit({ unit_name: 'Zachary', unit_kind: 'city', county: 'Orleans' }, [
+        ...units,
+        { source_key: 'census:220301', kind: 'county', name: 'Orleans Parish', state: 'LA' },
+      ]),
+    ).toBeNull();
+    // A county field without a name says nothing.
+    expect(unitOf('Zachary', 'city', '-')).toBeNull();
+    // Two units of one name.
+    expect(
+      matchDirectoryUnit({ unit_name: 'Zachary', unit_kind: 'city', county: 'East Baton Rouge' }, [
+        ...units,
+        { source_key: 'census:220205', kind: 'city', name: 'Zachary city', state: 'LA' },
+      ]),
+    ).toBeNull();
+  });
+
   it('eliminates 51-state unit, party, named-seat, and graduated multi-seat placement drops fail-closed', () => {
     const units: BJurisdiction[] = [
       rowJurisdiction('census:539001', {

@@ -12,10 +12,10 @@ import { Sheet } from '@/ui/components/sheet';
 import { SourceLink } from '@/ui/components/source-link';
 import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
-import { sourceDomain } from '@/ui/present';
+import { eligibilityRequirement, sourceDomain } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
-import { eligibilityRequirement, eligibilityRow } from './present-run-plan';
+import { eligibilityRow } from './present-run-plan';
 import type { EligibilityAnswer } from './present-run-plan';
 import { passFocusOn, SHEET_SCROLL_CONTENT, UNDER, useSheetScroll } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';

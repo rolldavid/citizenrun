@@ -83,7 +83,10 @@ import {
   loadBundleWithholds,
   SPECIAL_ELECTIONS_FILE,
   SpecialElectionsFileSchema,
+  WINNER_HOLDS_FILE,
+  WinnerHoldsFileSchema,
   loadSpecialElections,
+  loadWinnerHolds,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -733,6 +736,7 @@ describe('sourceHostRules', () => {
       'electionresults.nebraska.gov',
       'electionresults.sd.gov',
       'electionresults.sos.mn.gov',
+      'electionresults.sos.nm.gov',
       'electionresults.utah.gov',
       'elections.cdn.sos.ca.gov',
       'elections.clarkcountynv.gov',
@@ -3456,7 +3460,7 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(53);
+    expect(entries).toHaveLength(60);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
   });
@@ -3514,5 +3518,50 @@ describe('campaign finance source register entries', () => {
     expect(wa?.fields).toEqual(
       expect.arrayContaining(['contributor_employer_name', 'contributor_occupation', 'position']),
     );
+  });
+});
+
+describe('data/winner-holds.yaml', () => {
+  it('validates the committed winner holds file and returns frozen entries', async () => {
+    const entries = await loadWinnerHolds();
+    expect(entries).toHaveLength(2);
+    expect(entries.map((entry) => entry.id)).toEqual([
+      'ar-2026-boone-county-assessor',
+      'tx-2026-house-93',
+    ]);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+  });
+
+  it('rejects duplicate ids, unknown reasons, http urls, and missing office identifiers', () => {
+    const valid = [
+      '- id: zz-2026-sample-hold',
+      '  state: ZZ',
+      '  office_slug: zz-sample-coroner',
+      "  winner_name: 'Sample Winner'",
+      "  election_date: '2026-11-03'",
+      '  reason: resigned',
+      '  source_url: https://elections.example.gov/order-2026',
+      "  quote: 'Winner resigned before taking office.'",
+      "  verified_on: '2026-12-26'",
+      "  next_look: '2027-01-15'",
+    ].join('\n');
+    expect(problemsOf(valid, WinnerHoldsFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, WinnerHoldsFileSchema)).not.toEqual([]);
+    expect(problemsOf(valid.replace('resigned', 'rumor'), WinnerHoldsFileSchema)).not.toEqual([]);
+    expect(problemsOf(valid.replace('https://', 'http://'), WinnerHoldsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('  office_slug: zz-sample-coroner\n', ''), WinnerHoldsFileSchema),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when winner-holds.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-winner-holds-'));
+    try {
+      await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
+      expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

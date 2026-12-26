@@ -62,7 +62,8 @@ function candidate(
     !n ||
     m.scope !== 'FL' ||
     m.measure_type !== 'bill' ||
-    !/^202[56]$/.test(year) ||
+    !/^20\d{2}$/.test(year) ||
+    Number(year) < 2025 ||
     fullDate(today) !== today ||
     today.slice(0, 4) < year ||
     m.body_key !== (prefix === 'H' ? 'fl-house' : 'fl-senate') ||

@@ -1,8 +1,9 @@
-// MAP-parity: the 12 layer states of the layer tests (TEST-map-style-parity) and the fixture deps.
+// MAP-parity: the layer states of the layer tests (TEST-map-style-parity) and the fixture deps.
 import { MAP_SOURCE_IDS, mapThemeTokens } from '@citizenrun/shared';
 
 import type { ThemeName } from '@/ui/tokens';
 
+import { pictureOf } from '../layer-ids';
 import type { MapLayerDeps, MapLayerState, MapLevel } from '../layers';
 import { mapLevelTokens } from '../level-tokens';
 import { buildMatchCount } from '../match-count';
@@ -22,6 +23,8 @@ export const NO_FILTER: MapFilter = {
   maxHours: null,
   minEase: null,
   deadlineWithin: null,
+  openSeat: false,
+  voteWithin: null,
 };
 /** One issue chip and a pay floor: the profiles that pass are summed. */
 export const RENT_PAID: MapFilter = {
@@ -34,11 +37,13 @@ export function fixtureMatch(filter: MapFilter): MatchCount {
   return buildMatchCount(filter, FIXTURE_FILTER_KEYS, FIXTURE_TODAY);
 }
 
-function levelState(level: MapLevel): MapLayerState {
+/** The map of one level, or with null of All, before a filter narrows it: a tile version with no keys. */
+function levelState(level: MapLevel | null): MapLayerState {
   const off = { visible: false, shown: false };
   const on = { visible: true, shown: true };
   return {
     levels: {
+      all: pictureOf(level) === 'all' ? on : off,
       federal: level === 'federal' ? on : off,
       state: level === 'state' ? on : off,
       county: level === 'county' ? on : off,
@@ -62,6 +67,16 @@ function onLocal(change: Partial<MapLayerState>): MapLayerState {
 }
 
 export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[] = [
+  { name: 'all', state: levelState(null) },
+  {
+    name: 'all-selected',
+    state: { ...levelState(null), selectedDistrict: { source: 'county', tileId: 101 } },
+  },
+  {
+    // The level as the map draws it: its tiles hold the keys, and only its offices are counted.
+    name: 'county-narrowed',
+    state: { ...levelState('county'), match: fixtureMatch({ ...NO_FILTER, level: 'county' }) },
+  },
   { name: 'federal', state: levelState('federal') },
   { name: 'state', state: levelState('state') },
   { name: 'county', state: levelState('county') },

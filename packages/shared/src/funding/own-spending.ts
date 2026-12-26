@@ -1,7 +1,10 @@
 // L-money-lines for a campaign's own spending (D-942 O-O, D-948, D-949): what the person's own
 // campaign filers spent in a period, by purpose, beside the filers' own summary figures. Spending is
 // its own channel (L-29): it is never added to receipts, to spending by others or to another
-// channel, and a purpose's subtotal sums that purpose's lines of the one channel only.
+// channel, and a purpose's subtotal sums that purpose's lines of the one channel only. Money moved
+// to the person's own other committees is not spent. Beside the organisations paid, no sum here
+// covers fewer than five people (INV-75).
+import { spendingAgreement } from './own-spending-agreement.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
 import type { MoneyChannel, OwnSpending } from '../schemas/funding.ts';
@@ -26,7 +29,16 @@ export type OwnSpendingLineInput = {
   totalsAgreement: TotalsAgreement;
   through: string | null;
   sourceUrl: string;
+  /** What the line's organisations were paid, as the answer lists them beside this line. */
+  organisationCents: number;
+  /** The people the line paid: none known, fewer than five, or five and more. */
+  people: PeoplePaid;
+  /** The part that went to the person's own other committees, and its payments. */
+  movedCents: number;
+  movedCount: number;
 };
+
+export type PeoplePaid = 'none' | 'few' | 'five_or_more';
 
 /** What the lines are rendered for: the person's name and the period. */
 export type OwnSpendingContext = { name: string; cycle: number };
@@ -89,7 +101,46 @@ function disbursementLink(stored: string): ReceiptLink | null {
   return { label: line('money.link_own_spending', {}), url: stored, host: parsed.host };
 }
 
-type PurposeSum = { cents: number; count: number; basis: SpendingBasis };
+type SpentLine = Pick<
+  OwnSpendingLineInput,
+  'amountCents' | 'movedCents' | 'organisationCents' | 'people'
+>;
+
+/** Whether the line less its organisations is what fewer than five people were paid. */
+export function hidesFewPeople(l: SpentLine): boolean {
+  return l.people === 'few' && l.amountCents - l.movedCents > l.organisationCents;
+}
+
+/** Whether a sum of the lines may stand beside their organisations: its rest is nobody's or five people's. */
+export function coversFivePeople(lines: readonly SpentLine[]): boolean {
+  return !lines.some(hidesFewPeople) || lines.some((l) => l.people === 'five_or_more');
+}
+
+type PurposeSum = {
+  cents: number;
+  count: number;
+  basis: SpendingBasis;
+  lines: OwnSpendingLineInput[];
+};
+
+/**
+ * The purposes whose sum may not stand beside their organisations, with the smallest purpose that paid
+ * five people or more; empty when every purpose may stand alone.
+ */
+function purposesToJoin(
+  ordered: ReadonlyArray<[SpendingPurpose, PurposeSum]>,
+): Set<SpendingPurpose> {
+  const joined = new Set(ordered.flatMap(([p, sum]) => (coversFivePeople(sum.lines) ? [] : [p])));
+  if (joined.size > 0) {
+    const [cover] = ordered
+      .filter(([, sum]) => sum.lines.some((l) => l.people === 'five_or_more'))
+      .sort((a, b) => a[1].cents - b[1].cents || purposeIndex(a[0]) - purposeIndex(b[0]));
+    if (cover !== undefined) {
+      joined.add(cover[0]);
+    }
+  }
+  return joined;
+}
 
 /** The purposes in display order: cents descending, then the vocabulary's order; not_categorised last. */
 function comparePurposes(
@@ -112,6 +163,12 @@ function comparePurposes(
  * no summary, else `agrees`. A summary above the itemised total gives the not-itemised line; a
  * conflict gives the conflict line, its figures those of the conflicting filers only, so it never
  * sets one filer's itemised payments against another filer's summary.
+ *
+ * Money moved to the person's own other committees is in no purpose and not in `totalCents`. A
+ * purpose that paid fewer than five people is in `joined`, with others until the sum covers five
+ * people; where no purpose paid five, the whole is null. Where the conflicting filers or the others
+ * would not cover five people, the agreement and its line are of the period's sums: there is never
+ * one without the other.
  */
 export function ownSpendingLines(
   lines: readonly OwnSpendingLineInput[],
@@ -124,18 +181,23 @@ export function ownSpendingLines(
     assertWhole(l.amountCents, 'amountCents');
     assertWhole(l.count, 'count');
     assertWhole(l.filerItemisedCents, 'filerItemisedCents');
+    assertWhole(l.organisationCents, 'organisationCents');
+    assertWhole(l.movedCents, 'movedCents');
     if (l.secondSourceCents !== null) {
       assertWhole(l.secondSourceCents, 'secondSourceCents');
     }
   }
+  if (!coversFivePeople(lines)) {
+    return null;
+  }
   const filers = filersOf(lines);
-  let totalCents = 0;
+  let itemisedCents = 0;
   let secondSourceCents: number | null = 0;
   let agreement: TotalsAgreement = 'agrees';
   let conflictTotal = 0;
   let conflictSecond = 0;
   for (const filer of filers.values()) {
-    totalCents += filer.itemisedCents;
+    itemisedCents += filer.itemisedCents;
     secondSourceCents =
       secondSourceCents === null || filer.secondSourceCents === null
         ? null
@@ -147,14 +209,30 @@ export function ownSpendingLines(
     }
   }
 
+  const totalCents = itemisedCents - lines.reduce((sum, l) => sum + l.movedCents, 0);
+  const conflicting = (l: OwnSpendingLineInput): boolean =>
+    filers.get(l.filerId)?.agreement === 'conflict';
+  if (
+    !coversFivePeople(lines.filter(conflicting)) ||
+    !coversFivePeople(lines.filter((l) => !conflicting(l)))
+  ) {
+    // The conflicting filers have no line of their own: the period is judged by its two sums.
+    conflictTotal = itemisedCents;
+    conflictSecond = secondSourceCents ?? 0;
+    agreement = spendingAgreement(itemisedCents, secondSourceCents);
+  }
+
   const purposes = new Map<SpendingPurpose, PurposeSum>();
   for (const l of lines) {
+    const cents = l.amountCents - l.movedCents;
+    const count = l.count - l.movedCount;
     const sum = purposes.get(l.purpose);
     if (sum === undefined) {
-      purposes.set(l.purpose, { cents: l.amountCents, count: l.count, basis: l.basis });
+      purposes.set(l.purpose, { cents, count, basis: l.basis, lines: [l] });
     } else {
-      sum.cents += l.amountCents;
-      sum.count += l.count;
+      sum.cents += cents;
+      sum.count += count;
+      sum.lines.push(l);
       // A purpose any filer grouped by its written purpose says so.
       if (l.basis === 'purpose_map') {
         sum.basis = 'purpose_map';
@@ -162,6 +240,10 @@ export function ownSpendingLines(
     }
   }
   const ordered = [...purposes.entries()].filter(([, s]) => s.cents > 0).sort(comparePurposes);
+  const toJoin = purposesToJoin(ordered);
+  const joined = ordered.filter(([purpose]) => toJoin.has(purpose));
+  const joinedCents = joined.reduce((sum, [, s]) => sum + s.cents, 0);
+  const joinedCount = joined.reduce((sum, [, s]) => sum + s.count, 0);
 
   let through: string | null = null;
   for (const l of lines) {
@@ -195,8 +277,8 @@ export function ownSpendingLines(
     secondSourceCents,
     agreement,
     notItemised:
-      secondSourceCents !== null && secondSourceCents > totalCents
-        ? line('money.own_spending_not_itemised', { cents: secondSourceCents - totalCents })
+      secondSourceCents !== null && secondSourceCents > itemisedCents
+        ? line('money.own_spending_not_itemised', { cents: secondSourceCents - itemisedCents })
         : null,
     conflict:
       agreement === 'conflict'
@@ -205,16 +287,29 @@ export function ownSpendingLines(
             secondSourceCents: conflictSecond,
           })
         : null,
-    lines: ordered.map(([purpose, sum]) => ({
-      purpose,
-      cents: sum.cents,
-      count: sum.count,
-      basis: sum.basis,
-      line: line(
-        sum.basis === 'purpose_map' ? 'money.own_spending_line_mapped' : 'money.own_spending_line',
-        { purpose, cents: sum.cents, count: sum.count },
-      ),
-    })),
+    joined:
+      joined.length === 0
+        ? null
+        : {
+            purposes: joined.map(([purpose]) => purpose),
+            cents: joinedCents,
+            count: joinedCount,
+            line: line('money.own_spending_joined', { cents: joinedCents, count: joinedCount }),
+          },
+    lines: ordered
+      .filter(([purpose]) => !toJoin.has(purpose))
+      .map(([purpose, sum]) => ({
+        purpose,
+        cents: sum.cents,
+        count: sum.count,
+        basis: sum.basis,
+        line: line(
+          sum.basis === 'purpose_map'
+            ? 'money.own_spending_line_mapped'
+            : 'money.own_spending_line',
+          { purpose, cents: sum.cents, count: sum.count },
+        ),
+      })),
     through,
     links,
   };

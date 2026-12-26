@@ -218,6 +218,7 @@ const CAPITAL_LABELS: FaceRow = {
     'cards:fact.filingCloses',
     'cards:fact.nextElection',
     'cards:sticker.openSeat',
+    'cards:sticker.likelyOpenSeat',
     'cards:sticker.nobodyRan',
     'cards:sticker.wonBy_one',
     'cards:sticker.wonBy_other',

@@ -1151,8 +1151,6 @@ describe('derived facts', () => {
           { ...holderFact(sourced.source_key, 'not_running', true), meta: derivedProof },
           { ...holderFact(sourced.source_key, 'term_limited', false), meta: derivedProof },
           { ...holderFact(sourced.source_key, 'term_end', '2031-01-06'), meta: derivedProof },
-          // Stage 8's incumbency fact on this holder wins over the derived one.
-          { ...holderFact(listed.source_key, 'not_running', true), meta: derivedProof },
           {
             ...holderFact('zz-gone|legistar:fixtureville:9|', 'not_running', true),
             meta: derivedProof,
@@ -1163,7 +1161,11 @@ describe('derived facts', () => {
       filings: {
         sources: [],
         failures: [],
-        facts: [{ ...holderFact(listed.source_key, 'not_running', false), origin: 's08-filings' }],
+        // Lists that flag no incumbent, one of them also worked out: neither is a fact of a source.
+        facts: [sourced, listed].map((each) => ({
+          ...holderFact(each.source_key, 'not_running', true),
+          origin: 's08-filings' as const,
+        })),
       },
     };
     const state = assemble(inputs(input)).states[0];
@@ -1199,9 +1201,8 @@ describe('derived facts', () => {
     });
     const untouched = state?.rows.officeholders.find((row) => row.source_key === listed.source_key);
     expect(untouched).toMatchObject({ not_running: null, field_meta: {} });
-    // The office fact reaches the merge as an ordinary fact, with no stored proof of its own,
-    // after stage 8's.
-    expect(state?.facts).toEqual([...(input.filings?.facts ?? []), vacancy]);
+    // The office fact reaches the merge as an ordinary fact, with no stored proof of its own.
+    expect(state?.facts).toEqual([vacancy]);
     expect(state?.counts['fact_row_missing']).toBe(1);
   });
 

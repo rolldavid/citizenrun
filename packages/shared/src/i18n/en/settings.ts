@@ -77,7 +77,11 @@ export const settings = {
     social: 'Likes, comments, replies, reposts and new followers',
     tagsHelp: 'Tags and offers of help',
     messages: 'Messages',
-    offices: "New filings and people who say they're running",
+    offices: "New filings, registrations and people who say they're running",
+    officesHelper: 'For offices you follow or run for. Also asks if a filing is\u00a0yours.',
+    moneyVotes: 'New money and votes',
+    moneyVotesHelper:
+      'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',
     deadlineReminder: 'Filing deadline reminders',
     deadlineReminderHelper: 'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     deadlineChanged: 'A deadline or requirement changed',

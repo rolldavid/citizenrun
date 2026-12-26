@@ -36,10 +36,15 @@ const PICTURE = { height: 756, inset: 54 } as const;
 /** The drawing's square and the shape's, each centered, with the room under it. */
 const DRAWING = { size: 540, foot: 22 } as const;
 const DISTRICT = { size: 454, foot: 65 } as const;
+/** The same above the pill of an open seat, which has the picture's foot. */
+const DRAWING_OPEN = { size: 400, foot: 172 } as const;
+const DISTRICT_OPEN = { size: 340, foot: 202 } as const;
 /** The issue's tile and the icon on it. */
 const ISSUE = { size: 130, icon: 82 } as const;
 /** The pill at the picture's top right: its height, and the room inside its ends. */
 const PILL = { height: 130, padding: 39 } as const;
+/** The top of the pill at the picture's foot. */
+const OPEN_TOP = PICTURE.height - 26 - PILL.height;
 /**
  * The words under the picture: the title's cap top from the picture's foot, what its line step adds
  * to its size, and the step from its last line to the line under it. The more lines, the closer they
@@ -81,22 +86,25 @@ function centeredBaseline(middle: number, size: number): number {
   return middle + (CAP_HEIGHT * size) / 2;
 }
 
-/** One line in a pill at the top right of a tile's picture. */
+/** One line in a pill on a tile's picture: at its top right, or at its foot from the left. */
 export function CornerPill(props: {
   text: string;
   face: 'medium' | 'label';
   fill: string;
   ink: string;
+  corner?: 'topRight' | 'bottomLeft';
 }): JSX.Element {
-  const { text, face, fill, ink } = props;
+  const { text, face, fill, ink, corner = 'topRight' } = props;
   const size = CANVAS.type.gridTile.words;
   const width = measureText(text, { face, size }) + 2 * PILL.padding;
-  const x = CANVAS.width - PICTURE.inset - width;
+  const top = corner === 'topRight';
+  const x = top ? CANVAS.width - PICTURE.inset - width : PICTURE.inset;
+  const y = top ? PICTURE.inset : OPEN_TOP;
   return (
     <>
       <Rect
         x={round1(x)}
-        y={PICTURE.inset}
+        y={y}
         width={round1(width)}
         height={PILL.height}
         fill={fill}
@@ -104,7 +112,7 @@ export function CornerPill(props: {
       />
       <CanvasText
         x={x + PILL.padding}
-        y={centeredBaseline(PICTURE.inset + PILL.height / 2, size)}
+        y={centeredBaseline(y + PILL.height / 2, size)}
         face={face}
         size={size}
         fill={ink}
@@ -182,18 +190,21 @@ export function TileTitle(props: { title: TileTitleLayout; fill: string }): JSX.
 /** The drawing, whole, or the district's shape in the drawings' own two blues. */
 function Picture(props: {
   picture: OfficeThumbModel['picture'];
+  /** Whether the pill of an open seat stands under it. */
+  open: boolean;
   ground: string;
   colors: CanvasColors;
   gradientId: string;
 }): JSX.Element {
-  const { picture, ground, colors, gradientId } = props;
+  const { picture, open, ground, colors, gradientId } = props;
   if (picture.kind === 'drawing') {
+    const { size, foot } = open ? DRAWING_OPEN : DRAWING;
     return (
       <OfficeArt
         id={picture.illustrationId}
-        x={(CANVAS.width - DRAWING.size) / 2}
-        y={PICTURE.height - DRAWING.foot - DRAWING.size}
-        size={DRAWING.size}
+        x={(CANVAS.width - size) / 2}
+        y={PICTURE.height - foot - size}
+        size={size}
         roles={artRoles(colors, ground)}
         gradientId={gradientId}
       />
@@ -201,6 +212,7 @@ function Picture(props: {
   }
   // The gradient is written in the shape's own units, corner to corner as in a drawing.
   const { width, height } = outlineViewBox(picture.outline.bbox);
+  const { size, foot } = open ? DISTRICT_OPEN : DISTRICT;
   return (
     <>
       <LinearGradientDef
@@ -211,9 +223,9 @@ function Picture(props: {
       <DistrictShape
         svg={picture.outline.svg}
         bbox={picture.outline.bbox}
-        x={(CANVAS.width - DISTRICT.size) / 2}
-        y={PICTURE.height - DISTRICT.foot - DISTRICT.size}
-        size={DISTRICT.size}
+        x={(CANVAS.width - size) / 2}
+        y={PICTURE.height - foot - size}
+        size={size}
         fill={paintOf(gradientId)}
       />
     </>
@@ -309,7 +321,13 @@ export function OfficeThumb(props: KindProps<'office'>): JSX.Element {
     <Frame width={width}>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
       <Rect x={0} y={0} width={CANVAS.width} height={PICTURE.height} fill={ground} />
-      <Picture picture={model.picture} ground={ground} colors={colors} gradientId={`${id}a`} />
+      <Picture
+        picture={model.picture}
+        open={model.open !== null}
+        ground={ground}
+        colors={colors}
+        gradientId={`${id}a`}
+      />
       {issueId === null || issue === undefined ? null : (
         <>
           <Rect
@@ -337,9 +355,29 @@ export function OfficeThumb(props: KindProps<'office'>): JSX.Element {
           ink={model.date.soon ? colors.onHighlight : colors.text}
         />
       )}
+      {model.open === null ? null : (
+        <CornerPill
+          text={model.open}
+          face="medium"
+          fill={colors.surface}
+          ink={colors.text}
+          corner="bottomLeft"
+        />
+      )}
       <TileTitle title={title} fill={colors.text} />
       <Place model={model} baseline={title.under} colors={colors} />
       {model.figure === null ? null : <Figure figure={model.figure} colors={colors} />}
+      {model.missing === null ? null : (
+        <CanvasText
+          x={TILE_MARGIN}
+          y={TILE_FOOT}
+          face={TILE_WORDS.face}
+          size={TILE_WORDS.size}
+          fill={colors.textSecondary}
+        >
+          {model.missing}
+        </CanvasText>
+      )}
     </Frame>
   );
 }

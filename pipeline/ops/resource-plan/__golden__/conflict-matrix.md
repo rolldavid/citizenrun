@@ -63,22 +63,22 @@ Schedule overlaps are counted over the 52 weeks from
 | fec-api-key | pipeline-base.yml#finance-links | pipeline-filings.yml#national | schedule_overlap | unsafe | 2027-01-04T08:29:00.000Z | 364 |
 | fec-api-key | pipeline-base.yml#finance-links | pipeline-money.yml#daily | schedule_overlap | unsafe | 2027-01-04T08:29:00.000Z | 364 |
 | fec-api-key | pipeline-base.yml#finance-links | pipeline-money.yml#dispatch | separate_groups | dispatcher |  |  |
-| fec-api-key | pipeline-base.yml#finance-links | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T08:29:00.000Z | 52 |
+| fec-api-key | pipeline-base.yml#finance-links | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T08:29:00.000Z | 364 |
 | fec-api-key | pipeline-base.yml#finance-links | pipeline-results.yml#spike-fec-selftest | separate_groups | dispatcher |  |  |
 | fec-api-key | pipeline-base.yml#people | (itself) | run_group | serialized |  |  |
 | fec-api-key | pipeline-base.yml#people | pipeline-filings.yml#national | schedule_overlap | unsafe | 2027-01-04T05:41:00.000Z | 364 |
 | fec-api-key | pipeline-base.yml#people | pipeline-money.yml#daily | schedule_overlap | unsafe | 2027-01-04T05:41:00.000Z | 364 |
 | fec-api-key | pipeline-base.yml#people | pipeline-money.yml#dispatch | separate_groups | dispatcher |  |  |
-| fec-api-key | pipeline-base.yml#people | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T05:41:00.000Z | 52 |
+| fec-api-key | pipeline-base.yml#people | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T05:41:00.000Z | 364 |
 | fec-api-key | pipeline-base.yml#people | pipeline-results.yml#spike-fec-selftest | separate_groups | dispatcher |  |  |
 | fec-api-key | pipeline-filings.yml#national | (itself) | run_group | serialized |  |  |
 | fec-api-key | pipeline-filings.yml#national | pipeline-money.yml#daily | schedule_overlap | unsafe | 2027-01-04T10:29:00.000Z | 1820 |
 | fec-api-key | pipeline-filings.yml#national | pipeline-money.yml#dispatch | separate_groups | dispatcher |  |  |
-| fec-api-key | pipeline-filings.yml#national | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T10:29:00.000Z | 156 |
+| fec-api-key | pipeline-filings.yml#national | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T06:29:00.000Z | 1456 |
 | fec-api-key | pipeline-filings.yml#national | pipeline-results.yml#spike-fec-selftest | separate_groups | dispatcher |  |  |
 | fec-api-key | pipeline-money.yml#daily | (itself) | run_group | serialized |  |  |
 | fec-api-key | pipeline-money.yml#daily | pipeline-money.yml#dispatch | run_group | serialized |  |  |
-| fec-api-key | pipeline-money.yml#daily | pipeline-results.yml#money | schedule_overlap | unsafe | 2027-01-04T11:37:00.000Z | 52 |
+| fec-api-key | pipeline-money.yml#daily | pipeline-results.yml#money | separate_groups | dispatcher |  |  |
 | fec-api-key | pipeline-money.yml#daily | pipeline-results.yml#spike-fec-selftest | separate_groups | dispatcher |  |  |
 | fec-api-key | pipeline-money.yml#dispatch | (itself) | run_group | serialized |  |  |
 | fec-api-key | pipeline-money.yml#dispatch | pipeline-results.yml#money | separate_groups | dispatcher |  |  |
@@ -185,4 +185,4 @@ Schedule overlaps are counted over the 52 weeks from
 
 | Resource | Unsafe pairs | Repair |
 | --- | --- | --- |
-| fec-api-key | 10 | one pace for the key across runners; until then the dispatcher starts one FEC job at a time (D-1025 item 3) |
+| fec-api-key | 9 | one pace for the key across runners; until then the dispatcher starts one FEC job at a time (D-1025 item 3) |

@@ -991,3 +991,82 @@ export function diffStatuteSectionHashes(
     },
   };
 }
+
+/** Alerts collapsed by law line (`state`, `citation`, `matchedDate`, `triggerPhrase`, `sourceUrl`). */
+export type LawWatchGroup = {
+  readonly state: string;
+  readonly citation: string;
+  readonly sourceUrl: string;
+  readonly matchedDate: IsoDate;
+  readonly triggerPhrase: QuoteDateCue;
+  readonly daysUntil: number;
+  readonly count: number;
+  readonly paths: readonly string[];
+  readonly snippet: string;
+};
+
+/**
+ * Groups quote-date cliff alerts by distinct law line and target date so a single statutory
+ * deadline cited by dozens of template entries prints once with its affected count.
+ */
+export function groupQuoteDateAlerts(alerts: readonly QuoteDateAlert[]): readonly LawWatchGroup[] {
+  const byLine = new Map<
+    string,
+    {
+      readonly state: string;
+      readonly citation: string;
+      readonly sourceUrl: string;
+      readonly matchedDate: IsoDate;
+      readonly triggerPhrase: QuoteDateCue;
+      readonly daysUntil: number;
+      readonly paths: string[];
+      readonly snippet: string;
+    }
+  >();
+  for (const alert of alerts) {
+    const key = [
+      alert.state,
+      alert.citation,
+      alert.sourceUrl,
+      alert.matchedDate,
+      alert.triggerPhrase,
+    ].join('|');
+    const existing = byLine.get(key);
+    if (existing !== undefined) {
+      existing.paths.push(alert.path);
+    } else {
+      byLine.set(key, {
+        state: alert.state,
+        citation: alert.citation,
+        sourceUrl: alert.sourceUrl,
+        matchedDate: alert.matchedDate,
+        triggerPhrase: alert.triggerPhrase,
+        daysUntil: alert.daysUntil,
+        paths: [alert.path],
+        snippet: alert.snippet,
+      });
+    }
+  }
+  return [...byLine.values()]
+    .map((group) => ({
+      ...group,
+      count: group.paths.length,
+      paths: [...group.paths].sort(byteOrder),
+    }))
+    .sort(
+      (a, b) =>
+        a.daysUntil - b.daysUntil ||
+        byteOrder(a.matchedDate, b.matchedDate) ||
+        byteOrder(a.state, b.state) ||
+        byteOrder(a.citation, b.citation) ||
+        byteOrder(a.triggerPhrase, b.triggerPhrase),
+    );
+}
+
+/** Formats grouped law-watch alerts as concise one-line summaries for CI logs. */
+export function formatLawWatchGroups(groups: readonly LawWatchGroup[]): readonly string[] {
+  return groups.map(
+    (group) =>
+      `${group.state} ${group.matchedDate} (in ${String(group.daysUntil)}d, ${group.triggerPhrase}, x${String(group.count)}) ${group.citation}`,
+  );
+}

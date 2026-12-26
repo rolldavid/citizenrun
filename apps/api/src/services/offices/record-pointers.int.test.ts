@@ -13,6 +13,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { earlyInMinute } from '../funding/testing/routes.ts';
 import {
   insertCoveredCycle,
@@ -81,7 +82,7 @@ describe('officeFundingPointer', () => {
     expect(
       await officeFundingPointer(testApp.deps.db, ON, {
         id: office.id,
-        level: 'federal',
+        moneyScope: 'federal',
         today: today(),
       }),
     ).toEqual({ cycle: 2026 });
@@ -92,7 +93,7 @@ describe('officeFundingPointer', () => {
     expect(
       await officeFundingPointer(testApp.deps.db, ON, {
         id: office.id,
-        level: 'state',
+        moneyScope: 'ZZ',
         today: today(),
       }),
     ).toBeNull();
@@ -112,7 +113,7 @@ describe('officeFundingPointer', () => {
     await insertCoveredCycle(db, earlyRef, { cycle: 2024, windowFirstCycle: 2024 });
     await insertCoveredCycle(db, earlyRef, { windowFirstCycle: 2024, campaignReportFiled: false });
     expect(
-      await officeFundingPointer(db, ON, { id: office.id, level: 'federal', today: today() }),
+      await officeFundingPointer(db, ON, { id: office.id, moneyScope: 'federal', today: today() }),
     ).toEqual({ cycle: null });
   });
 
@@ -126,7 +127,7 @@ describe('officeFundingPointer', () => {
       status: 'withdrawn',
     });
     expect(
-      await officeFundingPointer(db, ON, { id: office.id, level: 'federal', today: today() }),
+      await officeFundingPointer(db, ON, { id: office.id, moneyScope: 'federal', today: today() }),
     ).toEqual({ cycle: 2026 });
   });
 
@@ -166,7 +167,7 @@ describe('officeFundingPointer', () => {
     expect(
       await officeFundingPointer(testApp.deps.db, OFF, {
         id: office.id,
-        level: 'federal',
+        moneyScope: 'federal',
         today: today(),
       }),
     ).toBeNull();
@@ -185,8 +186,14 @@ describe('officeFundingPointer, state offices', () => {
     ]),
   };
 
-  function pointer(ctx: RecordContext, id: string, level = 'state') {
-    return officeFundingPointer(testApp.deps.db, ctx, { id, level, today: today() });
+  async function pointer(ctx: RecordContext, id: string, level = 'state') {
+    const { db } = testApp.deps;
+    const [office] = await db.execute<{ state: string }>(
+      sql`select state::text as state from offices where id = ${id}::uuid`,
+      'objects',
+    );
+    const moneyScope = await officeMoneyScopeOf(db, ctx, { id, level, state: office?.state ?? '' });
+    return officeFundingPointer(db, ctx, { id, moneyScope, today: today() });
   }
 
   it('a state office in a loaded state scope gives every person the same pointer', async () => {

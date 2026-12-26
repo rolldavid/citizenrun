@@ -107,6 +107,24 @@ export function durationOf(tokenMs: number, reducedMotion: boolean): number {
   return reducedMotion ? 0 : tokenMs;
 }
 
+/** The part of a view its edges may shift by and still show the same: a few points of a phone's map. */
+const SAME_VIEW_SHARE = 0.01;
+
+type View = Pick<MapViewport, 'bounds' | 'zoom'>;
+
+/** Whether two views show the same but for a sliver at the edges, as when the map's box grew by a pixel. */
+export function isSameView(before: View, after: View): boolean {
+  const [west, south, east, north] = before.bounds;
+  const [nextWest, nextSouth, nextEast, nextNorth] = after.bounds;
+  const across = Math.max(Math.abs(nextWest - west), Math.abs(nextEast - east));
+  const up = Math.max(Math.abs(nextSouth - south), Math.abs(nextNorth - north));
+  return (
+    Math.abs(after.zoom - before.zoom) <= SAME_VIEW_SHARE &&
+    across <= Math.abs(east - west) * SAME_VIEW_SHARE &&
+    up <= Math.abs(north - south) * SAME_VIEW_SHARE
+  );
+}
+
 export function boundsCentre(bounds: LngLatBounds): LngLat {
   const [west, south, , north] = bounds;
   return [(west + eastOf(bounds)) / 2, (south + north) / 2];

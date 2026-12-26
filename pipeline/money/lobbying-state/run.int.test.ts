@@ -179,6 +179,8 @@ describe('state lobbying run on the object store', () => {
       StateLobbyingReportSchema,
     );
     expect(report?.rows).toEqual({ employer_year: 2, official_employment: 1, official_benefit: 0 });
+    // The fixture state has no list of official hosts: every row is stored and none can be sent.
+    expect(report?.rows_not_sendable).toBe(3);
     expect(await bucket.head(`${PREFIX}${STATE_LOBBYING_CONFLICTS_FILE}`)).not.toBeNull();
     const finals = first.writes.filter((key) => key.startsWith(PREFIX));
     expect(finals.at(-1)).toBe(META_KEY);

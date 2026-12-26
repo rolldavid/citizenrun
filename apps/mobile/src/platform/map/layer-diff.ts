@@ -98,6 +98,19 @@ export function diffLayers(
   return ops;
 }
 
+const OPACITY_KEY_END = '-opacity';
+
+/**
+ * Whether `next` can put anything else in view than `prev`. An opacity alone cannot: a query finds a
+ * faded layer's features as before. So a layer that fades in place without an end (MAP-pulse) is no
+ * change of the view.
+ */
+export function changesView(prev: readonly MapLayerSpec[], next: readonly MapLayerSpec[]): boolean {
+  return diffLayers(prev, next).some(
+    (op) => op.op !== 'paint' || !op.key.endsWith(OPACITY_KEY_END),
+  );
+}
+
 /** Phones skip the web-only layers (the hover layers). */
 export function forPhones(layers: readonly MapLayerSpec[]): MapLayerSpec[] {
   return layers.filter((spec) => !spec.webOnly);

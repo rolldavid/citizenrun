@@ -127,6 +127,38 @@ describe('CARD-new-filing', () => {
     expect(altText({ ...data, office }, t, ctx)).toContain('filed for County Treasurer 🙂, ');
   });
 
+  it('a day beside the tag is the day of what the tag says', () => {
+    const qualified = withCandidacy({
+      status: 'qualified',
+      statusHistory: [
+        { status: 'filed', on: '2026-11-09', dayKnown: true, sourceUrl: null },
+        { status: 'qualified', on: '2026-12-20', dayKnown: false, sourceUrl: null },
+      ],
+    });
+    expect(buildNewFilingModel(qualified, t, ctx)?.middle).toMatchObject({
+      tag: 'Qualified',
+      date: null,
+    });
+    // The alt text says the filing, and its day.
+    expect(altTextSentences(qualified, t, ctx)[0]).toMatch(
+      / filed for .*, on November 9, 2026\.$/u,
+    );
+  });
+
+  it('a candidacy that began as a committee has no day of filing', () => {
+    // Its stored day is the day the committee was registered.
+    const began = withCandidacy({
+      statusHistory: [
+        { status: 'committee_registered', on: '2026-10-05', dayKnown: true, sourceUrl: null },
+        { status: 'filed', on: '2026-11-12', dayKnown: false, sourceUrl: null },
+      ],
+      filedOn: '2026-10-05',
+    });
+    expect(buildNewFilingModel(began, t, ctx)?.middle).toMatchObject({ tag: 'Filed', date: null });
+    expect(altText(began, t, ctx)).not.toContain('October 5');
+    expect(factsOf(began).sources[0]).toBe('Filings: elections.fixture.test.');
+  });
+
   it('the day it was filed is beside the tag, or nothing is', () => {
     expect(
       buildNewFilingModel(withCandidacy({ filedOn: '2026-10-30' }), t, ctx)?.middle,
@@ -176,22 +208,23 @@ describe('CARD-new-filing', () => {
   });
 
   it('the source line names the publisher and the newest status date', () => {
-    // The newest status is the last entry, whatever day it was filed.
-    const qualified = withCandidacy({
-      status: 'qualified',
+    // The status is the last entry, whatever day it was filed.
+    const won = withCandidacy({
+      status: 'won',
       statusHistory: [
-        { status: 'filed', on: '2026-11-09', sourceUrl: null },
-        { status: 'qualified', on: '2026-11-12', sourceUrl: null },
+        { status: 'filed', on: '2026-11-09', dayKnown: true, sourceUrl: null },
+        { status: 'won', on: '2026-11-12', dayKnown: true, sourceUrl: null },
       ],
     });
     // One character more in the date, and the host gives way: the line stays within its 39.
-    expect(factsOf(qualified).sources).toEqual([
+    expect(factsOf(won).sources).toEqual([
       'Filings: fixture.test, Nov 12.',
       'Confirm with your election office.',
     ]);
     // A date of another year prints its year, and the publisher gives way to it.
     const lastYear = withCandidacy({
-      statusHistory: [{ status: 'filed', on: '2025-12-30', sourceUrl: null }],
+      statusHistory: [{ status: 'filed', on: '2025-12-30', dayKnown: true, sourceUrl: null }],
+      filedOn: '2025-12-30',
     });
     expect(factsOf(lastYear).sources[0]).toBe('Filings: fixture.test, Dec 30, 2025.');
     // A long host is shortened so the date is never cut.
@@ -199,7 +232,7 @@ describe('CARD-new-filing', () => {
       sourceUrl: 'https://filings.fixture-county-board-of-elections.test/candidates',
     });
     expect(factsOf(longHost).sources[0]).toBe('Filings: fixture-county-board-…, Nov 9.');
-    for (const input of [data, qualified, lastYear, longHost]) {
+    for (const input of [data, won, lastYear, longHost]) {
       for (const line of factsOf(input).sources) {
         expect(Array.from(line).length, line).toBeLessThanOrEqual(39);
       }
@@ -217,12 +250,30 @@ describe('CARD-new-filing', () => {
     ).toBe('Public filings, Nov 9.');
   });
 
-  it('with no status entry the line takes the day it was filed, and with neither it is left off', () => {
+  it('the source line never takes the day the list was read', () => {
+    // The list was read on Dec 20 and names no day for the status.
+    const statusHistory: CandidacyView['statusHistory'] = [
+      { status: 'qualified', on: '2026-12-20', dayKnown: false, sourceUrl: null },
+    ];
+    const read = { status: 'qualified', statusHistory } as const;
+    expect(factsOf(withCandidacy({ ...read, filedOn: '2026-11-09' })).sources[0]).toBe(
+      'Filings: elections.fixture.test, Nov 9.',
+    );
+    expect(factsOf(withCandidacy({ ...read, filedOn: null })).sources[0]).toBe(
+      'Filings: elections.fixture.test.',
+    );
+    expect(factsOf(withCandidacy({ ...read, filedOn: null, sourceUrl: null })).sources[0]).toBe(
+      'Public filings.',
+    );
+  });
+
+  it('with no status entry the line takes the day it was filed, and with neither it names the source alone', () => {
     expect(factsOf(withCandidacy({ statusHistory: [], filedOn: '2026-11-02' })).sources).toEqual([
       'Filings: elections.fixture.test, Nov 2.',
       'Confirm with your election office.',
     ]);
     expect(factsOf(withCandidacy({ statusHistory: [], filedOn: null })).sources).toEqual([
+      'Filings: elections.fixture.test.',
       'Confirm with your election office.',
     ]);
   });

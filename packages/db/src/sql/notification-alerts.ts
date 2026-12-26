@@ -28,8 +28,8 @@ export type AlertVote = {
 
 export type AlertMoney = {
   totalReceiptsCents: number;
-  /** The period's `through`, else the day the total was checked. */
-  asOf: string;
+  /** The period's `through`; null where the reports state none. The day they were read is no such day. */
+  asOf: string | null;
   candidateIds: readonly string[];
   stateSiteUrl: string | null;
 };
@@ -127,13 +127,13 @@ export async function readAlertMoney(
     scope: string;
     cycle: number;
     total: number | string;
-    as_of: string;
+    as_of: string | null;
     candidate_ids: string[];
     state_site_url: string | null;
   }>(
     sql`/* alert-new-money */
         select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
-               coalesce(pc.through, (pc.checked_at at time zone 'UTC')::date)::text as as_of,
+               pc.through::text as as_of,
                pc.candidate_ids, ms.state_site_url
         from unnest(${sql.param(refs.map((ref) => ref.personId))}::uuid[],
                     ${sql.param(refs.map((ref) => ref.scope))}::text[],

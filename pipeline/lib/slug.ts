@@ -481,6 +481,36 @@ export function applyOfficeSlugTransfers(
   return next;
 }
 
+/**
+ * The transfers stage 4 recorded in its office references (`slug_from`), as they still hold: the
+ * registry gives the slug to the old identity alone, that identity is no office of `offices`, the
+ * new one has no slug yet, and no other office claims the slug.
+ */
+export function recordedOfficeSlugTransfers(
+  registry: SlugRegistry,
+  offices: readonly {
+    readonly identity: string;
+    readonly slug: string;
+    readonly slug_from?: string | undefined;
+  }[],
+): readonly OfficeSlugTransfer[] {
+  const alive = new Set(offices.map((office) => office.identity));
+  const claims = new Map<string, number>();
+  for (const { slug } of offices) claims.set(slug, (claims.get(slug) ?? 0) + 1);
+  const holders = new Map<string, number>();
+  for (const slug of registry.values()) holders.set(slug, (holders.get(slug) ?? 0) + 1);
+  return offices.flatMap(({ identity, slug, slug_from: from }) =>
+    from !== undefined &&
+    registry.get(from) === slug &&
+    holders.get(slug) === 1 &&
+    !alive.has(from) &&
+    !registry.has(identity) &&
+    claims.get(slug) === 1
+      ? [{ fromIdentity: from, toIdentity: identity, slug }]
+      : [],
+  );
+}
+
 /** Assigns office slugs, preserving addresses across strictly 1-to-1 replacements. */
 export function assignOfficeSlugs(
   registry: SlugRegistry,

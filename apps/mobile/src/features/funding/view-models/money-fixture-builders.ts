@@ -903,6 +903,7 @@ export function lobbyingLine(o: {
   const parties = { organization: o.organization, person: o.person, period: o.year };
   return {
     key: o.key,
+    state: 'WA',
     kind: 'official_benefit',
     year: o.year,
     employerName: o.organization,

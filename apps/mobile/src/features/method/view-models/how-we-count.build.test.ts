@@ -9,9 +9,10 @@ import {
   howWeCountStatus,
   methodPart,
   methodReadOf,
-  newestStatusCycle,
   parseMethodAnchor,
+  placesOf,
   statusCount,
+  statusCycles,
   toTopicListState,
   topicOfAnchor,
 } from './how-we-count.build';
@@ -33,6 +34,7 @@ const BASE: MoneyMethod = {
     shortListSpendingMinCents: 1_000_000,
     typeBreakdownMinBp: 500,
   },
+  places: [],
   platforms: [],
   filersByStatus: [],
   notShown: [],
@@ -63,14 +65,21 @@ const NOT_FOUND: ReadOutcome<unknown> = { kind: 'notFound' };
 const FAILED: ReadOutcome<unknown> = { kind: 'error', code: 'internal' };
 const DATA: ReadOutcome<unknown> = { kind: 'data', data: BASE };
 
-describe('newestStatusCycle', () => {
-  it('reads the greatest cycle among the status rows', () => {
-    expect(newestStatusCycle(WITH_ROWS)).toBe(2026);
+describe('statusCycles', () => {
+  it('gives the periods of the status rows, newest first, each once', () => {
+    expect(statusCycles(WITH_ROWS)).toEqual([2026, 2024]);
   });
 
-  it("falls back to rule M's periods, else null", () => {
-    expect(newestStatusCycle(BASE)).toBe(2026);
-    expect(newestStatusCycle({ ...BASE, ruleM: { ...BASE.ruleM, cycles: [] } })).toBeNull();
+  it("falls back to rule M's periods, else none", () => {
+    expect(statusCycles(BASE)).toEqual([2026, 2024]);
+    expect(statusCycles({ ...BASE, ruleM: { ...BASE.ruleM, cycles: [] } })).toEqual([]);
+  });
+});
+
+describe('placesOf', () => {
+  it('gives the places sent, and null for an older answer that has none', () => {
+    expect(placesOf(BASE)).toEqual([]);
+    expect(placesOf({})).toBeNull();
   });
 });
 
@@ -175,8 +184,8 @@ describe('methodPart', () => {
 });
 
 describe('anchors parse', () => {
-  it('accepts the sixteen anchors, with or without one leading #', () => {
-    expect(METHOD_ANCHORS).toHaveLength(16);
+  it('accepts the nineteen anchors, with or without one leading #', () => {
+    expect(METHOD_ANCHORS).toHaveLength(19);
     for (const anchor of METHOD_ANCHORS) {
       expect(parseMethodAnchor(anchor)).toBe(anchor);
       expect(parseMethodAnchor(`#${anchor}`)).toBe(anchor);

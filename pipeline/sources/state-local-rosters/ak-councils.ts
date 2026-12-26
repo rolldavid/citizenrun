@@ -22,9 +22,9 @@ export const AK_COUNCILS = {
 };
 const DEFAULT_AS_OF = '2026-12-09';
 const MIN_AS_OF_MS = Date.parse('2025-01-01T00:00:00Z');
-// End review of this release after 90 days. The service updates irregularly
-// by community. Its December release follows the 2026 regular municipal elections.
-export const akCouncilPeriod = (day: string) => day >= DEFAULT_AS_OF && day < '2027-03-09';
+// The service updates irregularly by community. Its December release follows the 2026 regular
+// municipal elections. There is no last day here: each row ends with its own term year.
+export const akCouncilPeriod = (day: string) => day >= DEFAULT_AS_OF;
 
 const attributes = z.object({
   CommunityName: z.string().nullable(),

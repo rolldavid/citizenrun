@@ -1,5 +1,6 @@
 import type { IssueId, RecordCoverage, Rubric, TopicMoneyList } from '@citizenrun/shared';
-import type { FilerStatus, MoneyMethod } from '@citizenrun/shared/api';
+import { STATE_CODES } from '@citizenrun/shared';
+import type { FilerStatus, MoneyMethod, MoneyPlace } from '@citizenrun/shared/api';
 import {
   MEDIAN_MIN_CAMPAIGNS,
   ROW_FLOOR_CENTS,
@@ -56,6 +57,108 @@ function notShownItem(name: string, key: string, differenceBp: number | null) {
   };
 }
 
+/** The states whose campaign money the fixture has not loaded. */
+const STATES_WITHOUT = new Set(
+  'AL AK DE FL IL IN ME MS MO MT NE NV NH NM OH OK OR RI SD TN'.split(' '),
+);
+const TERRITORIES = new Set(['PR', 'GU', 'VI', 'AS', 'MP']);
+
+function placeItem(
+  over: Partial<MoneyPlace> & Pick<MoneyPlace, 'scope' | 'level' | 'status'>,
+): MoneyPlace {
+  const loaded = over.status === 'loaded';
+  return {
+    name: null,
+    system: null,
+    cycles: loaded ? [2026, 2024, 2022] : [],
+    through: loaded ? '2026-10-15' : null,
+    checkedAt: loaded ? '2026-11-20T09:00:00.000Z' : null,
+    linked: loaded ? true : null,
+    siteUrl: `https://${over.scope.toLowerCase()}.example.org/campaign-money`,
+    ...over,
+  };
+}
+
+/** Every place as the API sends them: federal, the 50 states and DC, then two local places. */
+const PLACES: MoneyPlace[] = [
+  placeItem({ scope: 'federal', level: 'federal', status: 'loaded', cycles: [2026, 2024] }),
+  ...STATE_CODES.filter((code) => !TERRITORIES.has(code)).map((code) =>
+    placeItem({
+      scope: code,
+      level: 'state',
+      status: code === 'NC' ? 'not_shown' : STATES_WITHOUT.has(code) ? 'not_known' : 'loaded',
+      // One place where the reports are loaded and nobody is linked to them, with no last day.
+      ...(code === 'AR' ? { linked: false, through: null } : {}),
+    }),
+  ),
+  placeItem({
+    scope: 'CA-SF',
+    level: 'local',
+    status: 'loaded',
+    system: 'Fixture City Ethics Commission',
+    cycles: [2024],
+  }),
+  placeItem({
+    scope: 'TX-DAL',
+    level: 'local',
+    status: 'loaded',
+    system: 'Fixture City Open Data Office',
+    cycles: [2023],
+    linked: false,
+  }),
+];
+
+const GROUP_NAMES = ['Farming', 'Mining', 'Construction', 'Insurance', 'Health care', 'Education'];
+
+const DONOR_CATEGORIES: NonNullable<MoneyMethod['donorCategories']> = {
+  schemeVersion: 'fixture-1',
+  categories: [
+    ...Array.from({ length: 21 }, (_each, index) => ({
+      code: `naics-${String(index + 11)}`,
+      kind: 'industry' as const,
+      name: `Fixture industry ${String(index + 1)}: ${GROUP_NAMES[index % GROUP_NAMES.length] ?? ''}`,
+      basisCode: String(index + 11),
+      basisUrl: 'https://industry-codes.example.org/',
+    })),
+    {
+      code: 'ig-labor',
+      kind: 'interest_group',
+      name: 'Fixture labor unions',
+      basisCode: 'L',
+      basisUrl: 'https://committee-codes.example.org/',
+    },
+    {
+      code: 'st-retired',
+      kind: 'status',
+      name: 'Fixture retired',
+      basisCode: 'occupation',
+      basisUrl: 'https://committee-codes.example.org/',
+    },
+  ],
+  split: [2026, 2024].flatMap((cycle) => [
+    {
+      scope: 'federal',
+      cycle,
+      givers: 'individuals' as const,
+      ruleBp: cycle === 2024 ? 6_150 : 5_900,
+      modelBp: 950,
+      reviewBp: 0,
+      filedCodeBp: 0,
+      notClassifiedBp: cycle === 2024 ? 2_900 : 3_150,
+    },
+    {
+      scope: 'federal',
+      cycle,
+      givers: 'committees' as const,
+      ruleBp: 0,
+      modelBp: 0,
+      reviewBp: 640,
+      filedCodeBp: 7_810,
+      notClassifiedBp: 1_550,
+    },
+  ]),
+};
+
 const MONEY: MoneyMethod = {
   ruleM: {
     directCents: 50_000_000,
@@ -72,6 +175,7 @@ const MONEY: MoneyMethod = {
     shortListSpendingMinCents: SHORT_LIST_SPENDING_MIN_CENTS,
     typeBreakdownMinBp: TYPE_BREAKDOWN_MIN_BP,
   },
+  places: PLACES,
   platforms: [
     {
       key: 'fec:C00000101',
@@ -95,15 +199,37 @@ const MONEY: MoneyMethod = {
   ],
   topics: null,
   loaded: { version: '2026-11-20.1', loadedAt: '2026-11-20T09:00:00.000Z' },
-  donorCategories: null,
+  donorCategories: DONOR_CATEGORIES,
 };
 
 const ALL_UNKNOWN: MoneyMethod = {
   ...MONEY,
   filersByStatus: [],
+  places: PLACES.filter((place) => place.level === 'state').map((place) =>
+    placeItem({ scope: place.scope, level: 'state', status: 'not_known' }),
+  ),
   platforms: [],
   notShown: [],
   loaded: null,
+  donorCategories: null,
+};
+
+/** Every list longer than its first rows, and four periods to choose from. */
+const LONG_MONEY: MoneyMethod = {
+  ...MONEY,
+  filersByStatus: [2026, 2024, 2022, 2020].flatMap((cycle) =>
+    MONEY.filersByStatus.map((row) => ({ ...row, cycle, count: row.count + 2026 - cycle })),
+  ),
+  notShown: [2026, 2024].flatMap((cycle) =>
+    Array.from({ length: 23 }, (_each, index) => ({
+      ...notShownItem(
+        `Fixture Committee ${String(cycle)}-${String(index + 1)}`,
+        `fec:C${String(cycle)}${String(index).padStart(4, '0')}`,
+        310 + index,
+      ),
+      cycle,
+    })),
+  ),
 };
 
 // The record part and the topic lists. Every name is invented; counts are 5 or more.
@@ -535,6 +661,8 @@ export const howWeCountStale = readyWith(MONEY, {}, true);
 // The topic lists and the record part.
 
 export const howWeCountFull = readyWith(MONEY_WITH_TOPICS, FULL_PARTS);
+
+export const howWeCountLongLists = readyWith(LONG_MONEY);
 
 export const howWeCountMoneyOnly = readyWith({ ...MONEY, topics: null });
 

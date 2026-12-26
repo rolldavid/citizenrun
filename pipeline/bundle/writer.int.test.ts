@@ -536,7 +536,29 @@ describe('the bundle writer', () => {
     await expectNothingPublished(bucket);
   });
 
-  it('a slug collision fails slug_unique', async () => {
+  it("a collision of a person's slug fails slug_unique", async () => {
+    const { bucket, deps } = await setup();
+    const ctx = await context(bucket, T1);
+    const people = (await loadStageRows(ctx, 's02-known', 'ZZ', 'people', BPersonSchema)) ?? [];
+    const taken = people[0]?.slug ?? '';
+    expect(taken).not.toBe('');
+    await saveSlugRegistry(bucket, 'people', new Map([['bioguide:Z999999', taken]]));
+    const { lines, log } = captureLogger();
+    const result = await runBundle({ ...ctx, log }, NO_RERUN, deps);
+    expect(result).toEqual({ status: 'stopped', reason: 'checks_failed', failed: ['slug_unique'] });
+    await expectNothingPublished(bucket);
+    expect([...(await loadSlugRegistry(bucket, 'people')).keys()]).toEqual(['bioguide:Z999999']);
+    // The stopped line counts the failures by slug kind and never names a person's slug.
+    const stopped = lines.find((line) => line.parsed['event'] === 'bundle.stopped');
+    expect(stopped?.parsed).toMatchObject({
+      reason: 'checks_failed',
+      failed: ['slug_unique'],
+      checks: [{ check: 'slug_unique', count: 1, kinds: { 'people.taken': 1 } }],
+    });
+    expect(stopped?.raw).not.toContain(taken);
+  });
+
+  it("an office's slug collision leaves the office out with an alarm", async () => {
     const { bucket, deps } = await setup();
     const ctx = await context(bucket, T1);
     const refs =
@@ -550,19 +572,17 @@ describe('the bundle writer', () => {
     );
     const { lines, log } = captureLogger();
     const result = await runBundle({ ...ctx, log }, NO_RERUN, deps);
-    expect(result).toEqual({ status: 'stopped', reason: 'checks_failed', failed: ['slug_unique'] });
-    await expectNothingPublished(bucket);
-    expect([...(await loadSlugRegistry(bucket, 'offices')).keys()]).toEqual([
-      'state:ZZ|another-office|state:ZZ',
+    expect(result.status).toBe('published');
+    const alarms = lines.filter((line) => line.parsed['event'] === 'bundle.office_left_out_alarm');
+    expect(alarms.map((line) => line.parsed)).toMatchObject([
+      { slug: taken.replaceAll('-', ' '), held_by: 'state:ZZ|another office|state:ZZ' },
     ]);
-    // The stopped line counts the failures by slug kind and never names a slug.
-    const stopped = lines.find((line) => line.parsed['event'] === 'bundle.stopped');
-    expect(stopped?.parsed).toMatchObject({
-      reason: 'checks_failed',
-      failed: ['slug_unique'],
-      checks: [{ check: 'slug_unique', count: 1, kinds: { 'offices.taken': 1 } }],
-    });
-    expect(stopped?.raw).not.toContain(taken);
+    const offices = await bundleRows(bucket, '20261126T160000Z-full', 'offices', BOfficeSchema);
+    expect(offices.length).toBeGreaterThan(0);
+    expect(offices.some((office) => office.slug === taken)).toBe(false);
+    const registry = await loadSlugRegistry(bucket, 'offices');
+    expect(registry.get('state:ZZ|another-office|state:ZZ')).toBe(taken);
+    expect(registry.has(refs[0]?.identity ?? '')).toBe(false);
   });
 
   it('a registered person whose source adds a middle initial keeps its slug', async () => {

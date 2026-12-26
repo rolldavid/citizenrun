@@ -52,7 +52,7 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'new_vote':
       return n.vote !== null;
     case 'new_money':
-      return n.totalReceiptsCents !== null && n.asOf !== null;
+      return n.totalReceiptsCents !== null;
     default:
       // A type this build does not know (admin_alert among them, D-801) is not drawn.
       return false;

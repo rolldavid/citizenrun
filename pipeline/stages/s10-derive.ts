@@ -29,6 +29,8 @@ import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { FILINGS_STAGE } from '../filings/state-files.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
+import { loadWinnerHolds } from '../lib/data-files.ts';
+import type { WinnerHoldEntry } from '../lib/data-files.ts';
 import { FactSchema, factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { dataDir } from '../lib/paths.ts';
@@ -55,8 +57,9 @@ import {
   isCurrentHolder,
 } from './derive/output.ts';
 import type { Counts, DerivedFact } from './derive/output.ts';
-import { termLimited } from './derive/term-limited.ts';
+import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
@@ -65,6 +68,7 @@ import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
+import { loadSeatVotes } from './shared/seat-votes.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -85,6 +89,8 @@ export type S10Deps = {
     ctx: RunContext,
     state: string,
   ) => Promise<readonly UnifiedWinnerInput[]>;
+  /** Optional verified person-level winner holds (`data/winner-holds.yaml`) filtered out before `deriveHolders`. */
+  readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
 };
 
 const NATION = 'US';
@@ -163,6 +169,7 @@ function filingSources(
       id: adapter.id,
       covers,
       full,
+      rowErrors: carried?.snapshot.parse_errors ?? 0,
       url: carried?.snapshot.url ?? null,
       fetchedAt: carried?.snapshot.fetched_at ?? null,
       rows: carried?.rows ?? [],
@@ -174,6 +181,7 @@ function filingSources(
       id: carried.snapshot.source,
       covers: new Set(),
       full: true,
+      rowErrors: carried.snapshot.parse_errors,
       url: carried.snapshot.url,
       fetchedAt: carried.snapshot.fetched_at,
       rows: carried.rows,
@@ -480,6 +488,17 @@ export function makeS10Derive(deps: S10Deps): StageModule {
             }
           : undefined;
 
+      const winnerHoldEntries = deps.winnerHolds === undefined ? [] : await deps.winnerHolds();
+      const heldWinners = applyWinnerHolds({
+        state,
+        offices,
+        results: mergedWinners.results,
+        holds: winnerHoldEntries,
+      });
+      if (heldWinners.heldCount > 0) {
+        bump(counts, 'winner_holds_applied', heldWinners.heldCount);
+      }
+
       // Step 1: derived holders.
       const holders = deriveHolders({
         ...(idaho ? { idaho } : {}),
@@ -488,7 +507,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         elections,
         offices,
         termStarts,
-        results: mergedWinners.results,
+        results: heldWinners.results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
@@ -500,10 +519,13 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       // Step 2: not running, over every current holder.
       const allPeople = new Map(people);
       for (const person of holders.people) allPeople.set(person.source_key, person);
-      const stage8 = new Set(
+      const unflagged = new Map(
         filings.facts
           .filter((fact) => fact.table === 'officeholders' && fact.field === 'not_running')
-          .map((fact) => fact.key),
+          .map(({ key, evidence }) => [
+            key,
+            { url: evidence.source_url, checkedAt: evidence.checked_at },
+          ]),
       );
       const running = notRunning({
         today: ctx.today,
@@ -514,7 +536,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         holders: [...sourced, ...holders.officeholders],
         people: allPeople,
         sources: filingSources(state, filings, nationFailures, deps.filingAdapters),
-        stage8,
+        unflagged,
       });
 
       // Step 3: term-limited, from the histories the holders' keys name.
@@ -526,16 +548,34 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         .filter((client): client is string => client !== null);
       const histories = await loadHistories(ctx, state, [...clients, ...vacancyClients]);
       for (const name of histories.absent) absent.add(name);
+      const choiceDays = new Map<string, Set<string>>();
+      for (const held of [...elections, ...results]) {
+        if (held.kind !== 'general') continue;
+        const days = choiceDays.get(held.office_key) ?? new Set();
+        choiceDays.set(held.office_key, days.add(held.election_date));
+      }
+      const winsOf = winsByName(
+        mergedWinners.results,
+        offices.filter((office) => coverageLevel(levels.get(office.office_type_id)) !== 'local'),
+      );
+      const lostBy = wonByAnother(
+        seatVotesOf(await loadSeatVotes(ctx, state), mergedWinners.results, offices),
+      );
       const limited = termLimited(
         {
           today: ctx.today,
           offices,
+          choiceDays: (office) => [...(choiceDays.get(office.slug) ?? [])],
+          termStarts,
           holders: sourced,
-          history: (holder, termYears) =>
+          state,
+          history: (holder, asked) =>
             termHistory(
-              { personKey: holder.person_key, termYears, today: ctx.today },
+              { personKey: holder.person_key, today: ctx.today, ...asked },
               histories.sources,
             ),
+          wins: (holder) => winsOf(people.get(holder.person_key)),
+          wonByAnother: (holder) => lostBy(people.get(holder.person_key)),
         },
         ctx.now,
       );
@@ -593,4 +633,5 @@ export function makeS10Derive(deps: S10Deps): StageModule {
 export const s10Derive: StageModule = makeS10Derive({
   filingAdapters: FILING_ADAPTERS,
   officeLevels: loadOfficeLevels,
+  winnerHolds: loadWinnerHolds,
 });

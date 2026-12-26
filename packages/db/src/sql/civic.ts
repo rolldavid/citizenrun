@@ -33,8 +33,12 @@ import { declarations } from '../schema/social.ts';
 import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
+import { votesWithinSql } from './next-votes.ts';
+import { openOfficeIdsSql, openOfficesSql, openSeatSql } from './open-seat.ts';
+import type { OpenSeatReason } from './open-seat.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
 import { withBoundedReads } from './search.ts';
+import { personTakenDown } from './taken-down.ts';
 import { visibleUser } from './visibility.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
@@ -73,18 +77,6 @@ export function activeElections(e: ElectionsTable): SQL {
 export function activePeople(p: PeopleTable): SQL {
   return sql`(${p.retiredAt} is null and ${p.mergedInto} is null and not ${p.rosterOnly}
     and not ${personTakenDown(sql`${p.id}`)})`;
-}
-
-/**
- * SQL: true when a whole-row takedown keeps the person `<personId>` out (T-suppressions, D-1124).
- * Unlike one retired for another reason they have no page, and no list, count or name shows them. A
- * claimed page stays until its claim is settled. The few takedowns are read once per statement.
- */
-export function personTakenDown(personId: SQL): SQL {
-  // index: suppressions_target_key; people_source_key_key
-  return sql`(${personId} in (
-    select td.id from suppressions sx join people td on td.source_key = sx.target_key
-    where sx.target_table = 'people' and sx.field = '*' and td.claimed_by is null))`;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -193,6 +185,8 @@ export type OfficeSummaryRow = {
   overall: number | null;
   /** offices.pay_sort_cents and pay_sort_basis (L-pay-rank); null before J-score.offices writes them. */
   paySortCents: number | null;
+  /** offices.term_years: with the pay shown, the pay of one term. */
+  termYears: number | null;
   paySortBasis: 'annual' | 'up_to' | null;
   /** offices.pay_factor, confidence_factor, relevance_basis, retention_only as J-score.offices stored them. */
   payFactor: number | null;
@@ -209,6 +203,8 @@ export type OfficeSummaryRow = {
   electionCandidates: OfficeElectionCandidateRow[];
   /** The latest election_date of the office's non-retired elections. */
   lastElectionDate: string | null;
+  /** The elections still to come whose day a source states, the soonest first, each with the stored proof of its day. */
+  comingElections: { electionDate: string; kind: ElectionKind; proof: unknown }[];
   following: boolean;
   bookmarked: boolean;
   /** The viewer's open declaration on the office (`declarations_one_open`); null for a null viewer. */
@@ -242,10 +238,8 @@ export type OfficeSummaryRow = {
     cashOnHandCents: number | null;
     cashAsOf: string | null;
   } | null;
-  /** bool_or of term_limited over the current holders up next. */
-  upNextTermLimited: boolean | null;
-  /** bool_or of not_running over the current holders up next. */
-  upNextNotRunning: boolean | null;
+  /** Why the seat up next is known to be open (openSeatSql); null where it is not known to be. */
+  openSeat: OpenSeatReason | null;
   /** The newest general result (step 8b): results.id, or null when the office has none; every lastResult column is then null. */
   lastResultId: string | null;
   lastResultElectionDate: string | null;
@@ -291,6 +285,8 @@ export type OfficeSummaryRow = {
   retentionTurnoutBasis: 'registered' | 'adults' | null;
   retentionTurnoutDenominator: number | null;
   retentionTurnoutSourceUrl: string | null;
+  /** The second count, as lastResultTurnoutConflict: no exact share of either is stated. */
+  retentionTurnoutConflict: TurnoutRegistration | null;
   retentionTurnoutCheckedAt: string | null;
   /** The President and the Vice President only (D-943); null on every other office. The date of offices.next_election_id. */
   electoralElectionDate: string | null;
@@ -438,6 +434,7 @@ type OfficeSummaryDbRow = Omit<
   | 'payMinCents'
   | 'payMinAnnualCents'
   | 'hoursPerWeek'
+  | 'termYears'
   | 'filingFeeCents'
   | 'costToRunCents'
   | 'ease'
@@ -459,6 +456,7 @@ type OfficeSummaryDbRow = Omit<
   | 'retentionTurnoutBasis'
   | 'retentionTurnoutDenominator'
   | 'retentionTurnoutSourceUrl'
+  | 'retentionTurnoutConflict'
   | 'retentionTurnoutCheckedAt'
 > & {
   payAnnualCents: NumericText | null;
@@ -468,6 +466,7 @@ type OfficeSummaryDbRow = Omit<
   payMinCents: NumericText | null;
   payMinAnnualCents: NumericText | null;
   hoursPerWeek: NumericText | null;
+  termYears: NumericText | null;
   filingFeeCents: NumericText | null;
   costToRunCents: NumericText | null;
   ease: NumericText | null;
@@ -670,6 +669,7 @@ export async function officeSummaryRows(
           (${opportunitySql(impact, 'o')})::float8 as "opportunityExact",
           (${overallSql(opportunitySql(impact, 'o'), 'o')})::float8 as "overallExact",
           o.pay_sort_cents as "paySortCents",
+          o.term_years as "termYears",
           o.pay_sort_basis as "paySortBasis",
           o.pay_factor::float8 as "payFactor",
           o.confidence_factor::float8 as "confidenceFactor",
@@ -682,6 +682,13 @@ export async function officeSummaryRows(
           (select max(e3.election_date) from elections e3
             where e3.office_id = o.id and e3.retired_at is null
               and ${electionStandsSql('e3', 'j')})::text as "lastElectionDate",
+          (select coalesce(jsonb_agg(jsonb_build_object(
+                    'electionDate', e4.election_date, 'kind', e4.kind,
+                    'proof', e4.field_meta -> 'election_date') order by e4.election_date, e4.id), '[]'::jsonb)
+           from elections e4
+           where e4.office_id = o.id and e4.retired_at is null and e4.election_date >= ${today}
+             and e4.field_meta ? 'election_date'
+             and ${electionStandsSql('e4', 'j')}) as "comingElections",
           exists (select 1 from follows f
             where f.follower_id = ${viewer} and f.target_type = 'office' and f.target_id = o.id) as "following",
           exists (select 1 from bookmarks b
@@ -697,8 +704,7 @@ export async function officeSummaryRows(
           fh.field_meta as "featuredHolderFieldMeta",
           fh.cash_on_hand_cents as "featuredHolderCashOnHandCents",
           fh.cash_as_of::text as "featuredHolderCashAsOf",
-          os.term_limited as "upNextTermLimited",
-          os.not_running as "upNextNotRunning",
+          ${openSeatSql(input.now)} as "openSeat",
           lr.id as "lastResultId",
           lr.election_date::text as "lastResultElectionDate",
           lr.total_votes as "lastResultTotalVotes",
@@ -846,13 +852,6 @@ export async function officeSummaryRows(
           limit 1
         ) fh on true
         left join lateral (
-          select bool_or(oh.term_limited) as term_limited, bool_or(oh.not_running) as not_running
-          from officeholders oh
-          where oh.office_id = o.id and oh.until is null and ${ended.inTerm} and ${stands}
-            and (${singleSeat} or oh.seat_up_next = true)
-            and not ${personTakenDown(sql`oh.person_id`)}
-        ) os on true
-        left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
                  r.certified, r.source_url, r.checked_at
           from results r
@@ -946,6 +945,7 @@ export async function officeSummaryRows(
       retentionTurnoutBasis: retention.lastResultTurnoutBasis,
       retentionTurnoutDenominator: retention.lastResultTurnoutDenominator,
       retentionTurnoutSourceUrl: retention.lastResultTurnoutSourceUrl,
+      retentionTurnoutConflict: retention.lastResultTurnoutConflict,
       retentionTurnoutCheckedAt: retention.lastResultTurnoutCheckedAt,
       featuredHolderCashOnHandCents,
       winLineHolder:
@@ -963,6 +963,7 @@ export async function officeSummaryRows(
       payMinCents: nullable(row.payMinCents, toSafeInteger),
       payMinAnnualCents: nullable(row.payMinAnnualCents, toSafeInteger),
       hoursPerWeek: nullable(row.hoursPerWeek, toNumber),
+      termYears: nullable(row.termYears, toNumber),
       filingFeeCents: nullable(row.filingFeeCents, toSafeInteger),
       costToRunCents: nullable(row.costToRunCents, toSafeInteger),
       ease: nullable(row.ease, toNumber),
@@ -1058,6 +1059,10 @@ export type OfficeListFilters = {
   minImpact?: number | null;
   /** `ease` at least this; absent is no filter. */
   minEase?: number | null;
+  /** Only offices whose seat is known to be open at this moment (openSeatSql); absent is no filter. */
+  openAt?: Date | null;
+  /** Only offices whose next vote is within `days` days of `now`, on their own day; absent is no filter. */
+  voteWithin?: { now: Date; days: number } | null;
   q: string | null;
   /** Leave out the offices of this user's districts (L-explore-mix's state phase); absent is no filter. */
   excludeDistrictsOf?: string | null;
@@ -1105,7 +1110,7 @@ export type OfficeListSet = {
   mineDistrictIds?: readonly string[] | null;
   districtId: string | null;
   includeContained: boolean;
-  /** Every district a resident of this place can be in (placeDistrictsSql); absent is not given. */
+  /** Every district that covers some or all of this place (placeDistrictsSql); absent is not given. */
   placeId?: string | null;
   jurisdictionId: string | null;
   state: string | null;
@@ -1301,7 +1306,7 @@ function labelPointIn(box: LabelPointBox): SQL {
 }
 
 /**
- * The districts a resident of the place can be in: the place, every district that overlaps it, and
+ * The districts that cover some or all of the place: the place, every district that overlaps it, and
  * every district with no boundary that is drawn through one of these, marked approximate (D-1087). The
  * nation's too.
  */
@@ -1441,6 +1446,15 @@ export function officeListFilterSql(
   const minEase = filters.minEase ?? null;
   if (minEase !== null) {
     parts.push(sql`o.ease >= ${minEase}::numeric`);
+  }
+  const openAt = filters.openAt ?? null;
+  if (openAt !== null) {
+    // Joined to the open offices, which are worked out once.
+    parts.push(sql`o.id in (${openOfficeIdsSql(openAt)})`);
+  }
+  const voteWithin = filters.voteWithin ?? null;
+  if (voteWithin !== null) {
+    parts.push(sql`o.id in (${votesWithinSql(voteWithin)})`);
   }
   if (filters.q !== null) {
     // index: offices_search, offices_title_near
@@ -1663,13 +1677,42 @@ export function narrows(filters: OfficeListFilters): boolean {
     filters.maxHours !== null ||
     filters.deadlineWithinDays !== null ||
     (filters.minImpact ?? null) !== null ||
-    (filters.minEase ?? null) !== null
+    (filters.minEase ?? null) !== null ||
+    (filters.voteWithin ?? null) !== null ||
+    asksOpen(filters)
   );
+}
+
+/**
+ * Whether the list asks for open seats alone, which are so few that a walk of a sort's index would
+ * read thousands of offices to find none: the page is read from them at once.
+ */
+export function asksOpen(filters: OfficeListFilters): boolean {
+  return (filters.openAt ?? null) !== null;
+}
+
+/**
+ * Whether the typed words have a read of their own. Of open seats alone they do not: the words are
+ * tested on those few offices, which are worked out once.
+ */
+export function readsWords(filters: OfficeListFilters): boolean {
+  return filters.q !== null && !asksOpen(filters);
 }
 
 /** Whether the walk of a sort's index answers every filter of the list. */
 export function onlyIssues(filters: OfficeListFilters): boolean {
   return filters.q === null && !narrows({ ...filters, issueIds: null });
+}
+
+/**
+ * The offices a whole list is read from, and the filters left to test on them: the open offices
+ * themselves where the list asks for those alone.
+ */
+export function listSource(filters: OfficeListFilters): { from: SQL; tests: OfficeListFilters } {
+  const openAt = filters.openAt ?? null;
+  return openAt === null
+    ? { from: sql`offices`, tests: filters }
+    : { from: openOfficesSql(openAt), tests: { ...filters, openAt: null } };
 }
 
 /** The office's type and jurisdiction, each joined only for a filter that reads it. */
@@ -1680,6 +1723,9 @@ export function filterJoins(filters: OfficeListFilters): SQL {
                     ${filters.jurisdictionKinds === null ? sql`` : jurisdiction}`;
 }
 
+/** Which opening order a list begins with: the whole list's, or the one of a level of government alone. */
+export type OpeningOf = { level: string | null };
+
 type RankedPageInput = {
   states: readonly string[];
   filters: OfficeListFilters;
@@ -1689,8 +1735,8 @@ type RankedPageInput = {
   todayPagoPago: string;
   after: OfficeListAfter;
   limit: number;
-  /** Leave out the offices of the opening order, which came before these. */
-  pastOpening?: boolean;
+  /** Leave out the offices of this opening order, which came before these. */
+  pastOpening?: OpeningOf;
 };
 
 /** What every listed office of the ranked path passes, besides its state, the filters and the cursor. */
@@ -1701,25 +1747,34 @@ function listedSql(input: RankedPageInput): SQL[] {
     ...(input.sort === 'deadline'
       ? [sql`o.next_filing_deadline >= ${input.todayPagoPago}::date`]
       : []),
-    ...(input.pastOpening === true
-      ? [sql`not exists (select from office_opening_order w where w.office_id = o.id)`]
-      : []),
+    ...(input.pastOpening === undefined
+      ? []
+      : [
+          sql`not exists (select from ${openingRowsSql(input.pastOpening)} w where w.office_id = o.id)`,
+        ]),
   ];
 }
 
+/** The rows (place, office_id) of an opening order. */
+function openingRowsSql({ level }: OpeningOf): SQL {
+  return level === null
+    ? sql`office_opening_order`
+    : sql`(select l.place, l.office_id from office_level_order l where l.level = ${level})`;
+}
+
 /**
- * The offices of the opening order (L-office-list) after `place`, at most `limit`, with their places. An
+ * The offices of an opening order (L-office-list) after `place`, at most `limit`, with their places. An
  * office retired since the last scoring run is left out.
  */
 export async function officeOpeningPage(
   db: Db | Tx,
-  input: { place: number; limit: number },
+  input: OpeningOf & { place: number; limit: number },
 ): Promise<(OfficeListRow & { place: number })[]> {
-  // index: office_opening_order_pkey, offices_pkey, jurisdictions_pkey
+  // index: office_opening_order_pkey, office_level_order_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<OfficeListDbRow & { place: number }>(
     sql`select o.id, (o.rank_base::float8)::text as k, false as p, w.place,
                o.next_filing_deadline::text as "nextFilingDeadline", j.timezone, null::int as total
-        from office_opening_order w
+        from ${openingRowsSql(input)} w
         join offices o on o.id = w.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where w.place > ${input.place}::int and o.retired_at is null and not o.placeholder
@@ -1801,12 +1856,13 @@ function narrowedPageSql(
 ): SQL {
   const { filters, todayPagoPago } = input;
   const minImpact = filters.minImpact ?? null;
+  const source = listSource(filters);
   const where = sql.join(
     [
       sql`o.state = any(${sql.param(input.states)}::char(2)[])`,
       ...listedSql(input),
       ...officeListFilterSql(
-        { ...filters, minImpact: null, q: null },
+        { ...source.tests, minImpact: null, q: readsWords(filters) ? null : filters.q },
         todayPagoPago,
         impactOf(viewer),
       ),
@@ -1824,7 +1880,7 @@ function narrowedPageSql(
                             o.term_factor,
                             ${key.order ?? sql`null::text`} as sk,
                             ${key.cmp ?? sql`null`}::text as k
-                     from offices o
+                     from ${source.from} o
                      ${filterJoins(filters)}
                      where ${where}
                      order by ${key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`}
@@ -1986,7 +2042,7 @@ async function walkedPage(
   viewer: OfficeListViewer,
 ): Promise<OfficeListDbRow[] | null> {
   const { filters, sort, limit } = input;
-  if (!isScoreSort(sort) || (input.after !== null && input.after.k === null)) {
+  if (!isScoreSort(sort) || asksOpen(filters) || (input.after !== null && input.after.k === null)) {
     return null;
   }
   const bound = boundExpr(sort);
@@ -2063,7 +2119,7 @@ export async function officeListRankedPage(
       return toOfficeListRows(walked, key);
     }
   }
-  if (input.filters.q !== null) {
+  if (readsWords(input.filters)) {
     // A full page of the first offices is the page. Otherwise the matches are few, or sort late.
     const first = isScoreSort(input.sort)
       ? []

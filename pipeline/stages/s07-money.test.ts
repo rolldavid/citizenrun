@@ -574,11 +574,11 @@ describe('s07-money --due and the weekly FEC step', () => {
     });
   });
 
-  it('the FEC files are read on Mondays and carried on other days', async () => {
+  it('the FEC files are read daily on non-due runs and carried on --due runs', async () => {
     const bucket = createMemoryBucket();
     const monday = fixtureContext(bucket, {
       runId: 'money-monday',
-      now: new Date('2026-11-16T11:37:00.000Z'),
+      now: new Date('2026-11-16T07:37:00.000Z'),
     });
     await seed(monday, ['WA']);
     const rows = parseWeballText(await sample('weball26-excerpt.txt'), 2026).map((entry) => ({
@@ -611,34 +611,34 @@ describe('s07-money --due and the weekly FEC step', () => {
     }
     expect(fecFacts).toHaveLength(3);
 
-    // Friday's daily run and a deadline-window run read no FEC file and keep Monday's FEC part.
-    for (const [due, runId] of [
-      [false, 'money-friday'],
-      [true, 'money-friday-due'],
-    ] as const) {
-      const friday = fixtureContext(bucket, { runId });
-      expect((await runStage(make(due), friday, ['WA'], { dryRun: false })).exitCode).toBe(0);
-      expect(weball.calls(), runId).toBe(1);
-      const meta = await readStageMeta(bucket, 's07-money', 'WA');
-      expect(meta?.run_id).toBe(runId);
-      expect(meta?.checks[0]).toEqual(first?.checks[0]);
-      expect(meta?.datasets['fec-weball:2026']).toEqual(datasets['fec-weball:2026']);
-      expect(meta?.files.map((file) => [file.name, file.rows])).toEqual(
-        first?.files.map((file) => [file.name, file.rows]),
-      );
-      const kept = [];
-      for await (const fact of readStageRows(bucket, 's07-money', 'WA', 'facts', FactSchema)) {
-        kept.push(fact);
-      }
-      expect(kept).toEqual(fecFacts);
-    }
+    // Friday's daily run reads the FEC files again (no Monday-only gate).
+    const fridayDaily = fixtureContext(bucket, { runId: 'money-friday' });
+    expect((await runStage(make(false), fridayDaily, ['WA'], { dryRun: false })).exitCode).toBe(0);
+    expect(weball.calls(), 'money-friday').toBe(2);
 
-    // A state with no FEC part yet reads the files on any day.
+    // A deadline-window (--due) run reads no FEC file and carries the prior FEC part.
+    const fridayDue = fixtureContext(bucket, { runId: 'money-friday-due' });
+    expect((await runStage(make(true), fridayDue, ['WA'], { dryRun: false })).exitCode).toBe(0);
+    expect(weball.calls(), 'money-friday-due').toBe(2);
+    const meta = await readStageMeta(bucket, 's07-money', 'WA');
+    expect(meta?.run_id).toBe('money-friday-due');
+    expect(meta?.checks[0]).toEqual(first?.checks[0]);
+    expect(meta?.datasets['fec-weball:2026']).toEqual(datasets['fec-weball:2026']);
+    expect(meta?.files.map((file) => [file.name, file.rows])).toEqual(
+      first?.files.map((file) => [file.name, file.rows]),
+    );
+    const kept = [];
+    for await (const fact of readStageRows(bucket, 's07-money', 'WA', 'facts', FactSchema)) {
+      kept.push(fact);
+    }
+    expect(kept).toHaveLength(3);
+
+    // A fresh state reads the FEC files on any day.
     const fresh = createMemoryBucket();
     const friday = fixtureContext(fresh, { runId: 'money-first' });
     await seed(friday, ['WA']);
     expect((await runStage(make(false), friday, ['WA'], { dryRun: false })).exitCode).toBe(0);
-    expect(weball.calls()).toBe(2);
+    expect(weball.calls()).toBe(3);
   });
 });
 

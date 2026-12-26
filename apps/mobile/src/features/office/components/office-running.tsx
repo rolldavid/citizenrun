@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { TrackRecordBlock } from '@/features/track-record';
+import { trackRecordOf } from '@/lib/view-models/listed-money';
 import { Button } from '@/ui/components/button';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -114,6 +115,7 @@ export function OfficeRunning({
           {running.rows.map((row, index) => {
             const listed = data.candidates.entries[index];
             const candidacy = listed?.candidacy;
+            const figures = candidacy !== undefined && trackRecordOf(candidacy) !== null;
             return (
               // Every row has the same id: the filing is what tells one from the next.
               <Fragment key={candidacy?.id ?? index}>
@@ -139,8 +141,18 @@ export function OfficeRunning({
                     candidacyId={listed.candidacy.id}
                   />
                 )}
-                <OfficeRecordPointer item={candidacy} slug={candidacy?.person.slug} t={t} />
-                <OfficeFundingPointer item={candidacy} slug={candidacy?.person.slug} t={t} />
+                <OfficeRecordPointer
+                  item={candidacy}
+                  slug={candidacy?.person.slug}
+                  underFigures={figures}
+                  t={t}
+                />
+                <OfficeFundingPointer
+                  item={candidacy}
+                  slug={candidacy?.person.slug}
+                  underFigures={figures}
+                  t={t}
+                />
               </Fragment>
             );
           })}

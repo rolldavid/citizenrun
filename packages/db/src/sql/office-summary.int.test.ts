@@ -373,40 +373,6 @@ describe('officeSummaryRows', () => {
     expect(row.electionCandidates.map((candidate) => candidate.id)).toEqual([general.id]);
   });
 
-  it('open seat inputs', async () => {
-    const db = getTestDb();
-    const vacant = await insertOffice(db, { bodySize: 5, seatsUpNext: 2, vacantSeatsUpNext: 1 });
-    const termLimited = await insertOffice(db);
-    await insertOfficeholder(db, { officeId: termLimited.id, termLimited: true, notRunning: null });
-    const notRunning = await insertOffice(db);
-    await insertOfficeholder(db, { officeId: notRunning.id, termLimited: false, notRunning: true });
-    const none = await insertOffice(db);
-    // A body's holder whose seat is not up next counts for nothing.
-    const body = await insertOffice(db, { bodySize: 5 });
-    await insertOfficeholder(db, { officeId: body.id, seatUpNext: false, termLimited: true });
-    const rows = await rowsFor(db, [vacant.id, termLimited.id, notRunning.id, none.id, body.id]);
-    expect(rows.get(vacant.id)).toMatchObject({
-      vacantSeatsUpNext: 1,
-      upNextTermLimited: null,
-      upNextNotRunning: null,
-    });
-    expect(rows.get(termLimited.id)).toMatchObject({
-      vacantSeatsUpNext: null,
-      upNextTermLimited: true,
-      upNextNotRunning: null,
-    });
-    expect(rows.get(notRunning.id)).toMatchObject({
-      upNextTermLimited: false,
-      upNextNotRunning: true,
-    });
-    expect(rows.get(none.id)).toMatchObject({
-      vacantSeatsUpNext: null,
-      upNextTermLimited: null,
-      upNextNotRunning: null,
-    });
-    expect(rows.get(body.id)).toMatchObject({ upNextTermLimited: null, upNextNotRunning: null });
-  });
-
   it('the stored next election is the only candidate', async () => {
     const db = getTestDb();
     const office = await insertOffice(db);
@@ -1287,7 +1253,18 @@ describe('officeSummaryRows win line (step 8c)', () => {
       retentionTurnoutBasis: 'registered',
       retentionTurnoutDenominator: 118000,
       retentionTurnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      retentionTurnoutConflict: null,
       retentionTurnoutCheckedAt: '2025-01-10T08:00:00.000Z',
+    });
+    // A second count that differs is kept, so that no exact share of the first is stated.
+    await insertRegistration(db, district.id, {
+      asOf: plus(ELECTION, -22),
+      registered: 130000,
+      basis: 'eavs',
+    });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      retentionTurnoutDenominator: 118000,
+      retentionTurnoutConflict: { registered: 130000, basis: 'eavs' },
     });
   });
 

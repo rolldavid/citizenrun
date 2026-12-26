@@ -752,10 +752,8 @@ describe('topic lines of a state official (TEST-topic-lines, INV-78)', () => {
       details.push(PersonDetailSchema.parse(await (await read(person.id, '')).json()));
     }
     expect(details.map((detail) => detail.positions)).toEqual([null, null]);
-    expect(details.map((detail) => detail.trackRecord.votes.status)).toEqual([
-      'known',
-      'not_known',
-    ]);
+    // The colleague's votes are on file and not shown: nothing is said of them.
+    expect(details.map((detail) => detail.trackRecord.votes.status)).toEqual(['known', 'off']);
   });
 
   it('a former member and a rival in one uncovered race get the same kinds of lines', async () => {

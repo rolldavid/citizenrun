@@ -7,6 +7,7 @@ import {
   akCouncilRows,
   readAkCouncils,
 } from '../../sources/state-local-rosters/ak-councils.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
 import { directoryHolderOf, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import { StoredDirectoriesSchema } from './state.ts';
 import { akCouncilSeats } from './ak-councils.ts';
@@ -395,7 +396,124 @@ describe('Alaska city council directory', () => {
         akCouncilSeats({ ...input, read: { ...read, payload: { ...read.payload, rows } } }),
       ).toEqual([]);
     }
-    expect(akCouncilRows({ features: features() }, '2027-03-09')).toBeNull();
+  });
+  it('keeps reading after March 2027 and lets each term year end its own row', () => {
+    expect(akCouncilRows({ features: features() }, '2026-12-08')).toBeNull();
+    expect(akCouncilRows({ features: features() }, '2027-03-09')).toHaveLength(7);
+    const autumn = akCouncilRows({ features: features() }, '2027-10-15');
+    expect(autumn?.map((r) => r.termEnd)).toEqual(['2028', '2029', '2028', '2029']);
+    expect(akCouncilSeats({ ...fixture(), now: new Date('2027-03-09') })).toHaveLength(7);
+    // An older read kept past October 2027 no longer seats the terms that ended.
+    expect(
+      akCouncilSeats({ ...fixture(), now: new Date('2027-10-15') }).map((h) => h.name),
+    ).toEqual(['Bailey Sample', 'Casey Tester', 'Eli Practice', 'Jules Test']);
+  });
+  it('places a city whose list writes its name in another case', () => {
+    const rows = (
+      akCouncilRows(
+        {
+          features: features('McGrath').map((f) => ({
+            attributes: { ...f.attributes, EntityName: 'City of Mcgrath' },
+          })),
+        },
+        day,
+      ) ?? []
+    )
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    expect(rows).toHaveLength(7);
+    const base = fixture(),
+      unit = { ...base.unit, name: 'McGrath city' };
+    const holdings = akCouncilSeats({
+      ...base,
+      units: [unit],
+      read: { ...base.read, payload: { ...base.read.payload, rows } },
+    });
+    expect(holdings).toHaveLength(7);
+    expect(holdings[0]?.proof.quote).toContain('City of Mcgrath');
+  });
+  it('holds back only the city of a bad row and logs it without a name of a person', () => {
+    const base = fixture();
+    const otherUnit = {
+      ...base.unit,
+      name: 'Sample city',
+      source_key: 'census:990124',
+      census_id: '990124',
+    };
+    const otherBoard = {
+      ...base.board,
+      slug: 'ak-sample-council',
+      source_key: 'ak-sample-council',
+      title: 'Sample city City Council',
+      jurisdiction_key: otherUnit.source_key,
+      district_key: 'tiger:place:0200002',
+    };
+    const otherRef = {
+      ...base.ref,
+      slug: otherBoard.slug,
+      jurisdiction_key: otherUnit.source_key,
+      district_key: otherBoard.district_key,
+    };
+    const others = ['Harper Second', 'Indigo Second', 'Jordan Second'];
+    const good = base.read.payload.rows;
+    const sample = (
+      akCouncilRows(
+        {
+          features: features('Sample', 3).map((f, i) => ({
+            attributes: { ...f.attributes, OfficialName: others[i] ?? '' },
+          })),
+        },
+        day,
+      ) ?? []
+    )
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const seats = (rows: typeof good) => {
+      const { log, lines } = captureLogger();
+      const holdings = akCouncilSeats({
+        ...base,
+        units: [base.unit, otherUnit],
+        refs: [base.ref, otherRef],
+        records: new Map([
+          [base.board.slug, base.board],
+          [otherBoard.slug, otherBoard],
+        ]),
+        read: { ...base.read, payload: { ...base.read.payload, rows } },
+        log,
+      });
+      return { holdings, lines };
+    };
+    const whole = seats([...good, ...sample]);
+    expect(whole.holdings).toHaveLength(10);
+    expect(whole.lines).toEqual([]);
+
+    // A receipt that no longer matches, a row without a name and an unknown office title.
+    for (const patch of [{ quote: 'Changed' }, { name: null }, { office_title: 'Clerk' }]) {
+      const { holdings, lines } = seats([
+        ...good,
+        ...sample.map((r, i) => (i === 0 ? { ...r, ...patch } : r)),
+      ]);
+      expect(holdings).toHaveLength(7);
+      expect(new Set(holdings.map((h) => h.officeKey))).toEqual(new Set([base.board.slug]));
+      expect(lines.map((l) => l.parsed)).toMatchObject([
+        {
+          level: 'warn',
+          event: 'local.ak_councils_held',
+          state: 'AK',
+          rows: 3,
+          offices: ['Sample city City Council'],
+        },
+      ]);
+      expect(lines[0]?.raw).not.toMatch(/Harper|Indigo|Jordan|Second/);
+    }
+
+    // One person on two councils: neither city is seated on that evidence.
+    const twice = seats([...good, ...sample, ...sample.map((r) => ({ ...r, unit_name: 'Third' }))]);
+    expect(twice.holdings).toHaveLength(7);
+    expect(twice.lines[0]?.parsed).toMatchObject({
+      rows: 6,
+      offices: ['Sample city City Council'],
+    });
   });
   it('retains comma-suffix members and dotted/apostrophe cities while failing closed on collisions', () => {
     const suffixed = features("St. Mary's", 7).map((f, i) =>

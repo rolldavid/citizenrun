@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FixtureBaseSchema, FixtureDetailSchema } from './__fixtures__/zz-schemas.fixtures.ts';
 import { leafPaths } from './leaf-paths.ts';
+import type { Leaf } from './leaf-paths.ts';
 
 // The pinned leaves of the fixture schemas, worked out by hand: `<shape> <kind> <key>`.
 const PINNED = [
@@ -50,6 +51,18 @@ describe('leafPaths', () => {
     expect(leaves.find((leaf) => leaf.path === 'FixtureDetail.viewer.following')?.component).toBe(
       'FixtureDetail',
     );
+  });
+
+  it('gives inherited keys to a base that no root reaches, once it is named', () => {
+    const roots = [{ name: 'FixtureDetail', schema: FixtureDetailSchema }];
+    const componentOf = (leaves: readonly Leaf[], path: string): string | undefined =>
+      leaves.find((leaf) => leaf.path === path)?.component;
+    expect(componentOf(leafPaths(roots), 'FixtureDetail.title')).toBe('FixtureDetail');
+    const named = leafPaths(roots, [FixtureBaseSchema]);
+    expect(componentOf(named, 'FixtureDetail.title')).toBe('FixtureBase');
+    expect(componentOf(named, 'FixtureDetail.viewer.following')).toBe('FixtureDetail');
+    // It gives a name and no leaf.
+    expect(named.every((leaf) => leaf.path.startsWith('FixtureDetail.'))).toBe(true);
   });
 
   it('keeps a proof block whole as one evidence leaf', () => {

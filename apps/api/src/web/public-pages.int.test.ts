@@ -21,12 +21,14 @@ import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import { PUBLIC_HERO_CSS, PublicPageDataSchema, formatDate } from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
 import { slideDesign } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadPersonDetail } from '../services/people/get-person.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { escapeHtml, isSafeHref } from './escape.ts';
-import { officeImageMeta } from './og.ts';
+import { officeImageMeta, personPreviewStatus } from './og.ts';
 import { pageContextOf } from './public-pages/context.ts';
 import type * as Summary from './public-pages/summary.ts';
 
@@ -42,12 +44,13 @@ const RENDER_TIMEOUT_MS = 120_000;
 const COOKIE_NAME = '__Host-os_session';
 const ORIGIN = 'https://app.example.test';
 const DATA_BLOCK = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
+const STRUCTURED = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 const SOURCE_URL = 'https://www.sos.example.test/calendar';
 const NOINDEX_META = '<meta name="robots" content="noindex">';
 const INDEX_META = '<meta name="robots" content="index">';
 const FACT_TERMS = [
   'Pay',
-  'Next election',
+  'Next vote',
   'Filing deadline',
   'Filing fee',
   'Signatures required',
@@ -129,6 +132,15 @@ function withoutKeys(
   keys: readonly string[],
 ): Record<string, unknown> {
   return Object.fromEntries(Object.entries(body).filter(([key]) => !keys.includes(key)));
+}
+
+/** The structured data of a page, all of it in the head: one block, or none. */
+function structuredOf(html: string): unknown {
+  const blocks = [...html.matchAll(STRUCTURED)];
+  expect(blocks.length).toBeLessThanOrEqual(1);
+  expect([...headOf(html).matchAll(STRUCTURED)]).toHaveLength(blocks.length);
+  const text = blocks[0]?.[1];
+  return text === undefined ? null : (JSON.parse(text) as unknown);
 }
 
 function headOf(html: string): string {
@@ -481,10 +493,64 @@ describe('the office page', () => {
     expect(data.route === 'office' ? data.data.title : null).toBe(title);
   });
 
+  it('the head states the office and whoever holds it in their term, whatever they are called', async () => {
+    const db = testApp.deps.db;
+    const title = 'Fixture </script><script>alert(1)</script> Clerk $& $`';
+    const office = await countyOffice({ title });
+    const holder = await insertPerson(db, { name: 'Fixture <!-- Holder </script>' });
+    const former = await insertPerson(db, { name: 'Fixture Former' });
+    await insertOfficeholder(db, { officeId: office.id, personId: holder.id, since: '2023-01-02' });
+    // Its last day is past and nothing says who holds the seat since.
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: former.id,
+      since: '2019-01-02',
+      termEnd: '2023-01-01',
+    });
+    const result = await page(`/office/${office.slug}`);
+    expect(result.html).not.toContain('<script>alert');
+    expect(structuredOf(result.html)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      url: `${ORIGIN}/office/${office.slug}`,
+      mainEntity: {
+        '@type': 'GovernmentOrganization',
+        name: 'Fixture County',
+        areaServed: { '@type': 'AdministrativeArea', name: 'Fixture County, ZZ' },
+        member: [
+          {
+            '@type': 'OrganizationRole',
+            roleName: title,
+            // The factory's row has no proof of the day, so the head states none.
+            member: {
+              '@type': 'Person',
+              name: holder.name,
+              url: `${ORIGIN}/c/${holder.slug}`,
+            },
+          },
+        ],
+      },
+    });
+
+    const mine = structuredOf((await page(`/c/${holder.slug}`)).html);
+    expect(mine).toMatchObject({
+      url: `${ORIGIN}/c/${holder.slug}`,
+      mainEntity: { '@type': 'Person', name: holder.name, memberOf: [{ roleName: title }] },
+    });
+    const theirs = structuredOf((await page(`/c/${former.slug}`)).html);
+    expect(theirs).toMatchObject({ mainEntity: { '@type': 'Person', name: 'Fixture Former' } });
+    expect(JSON.stringify(theirs)).not.toContain('OrganizationRole');
+    // The policy that every page carries names no new script.
+    const policy = result.headers.get('content-security-policy');
+    expect(policy).toBe((await page('/office/nope')).headers.get('content-security-policy'));
+    expect(policy).not.toMatch(/script-src[^;]*'unsafe-inline'/u);
+  });
+
   it('a retired office is noindex', async () => {
     const office = await countyOffice({ retiredAt: testApp.deps.clock.now() });
     const result = await page(`/office/${office.slug}`);
     expect(result.status).toBe(200);
+    expect(structuredOf(result.html)).toBeNull();
     expect(headOf(result.html)).toContain(NOINDEX_META);
     expect(headOf(result.html)).not.toContain(INDEX_META);
   });
@@ -524,6 +590,100 @@ describe('the candidate page', () => {
         expect(written.toLowerCase(), word).not.toContain(word);
       }
     }
+  });
+
+  it('a holder whose old race still says filed is named by the seat, in head, hero and preview', async () => {
+    const db = testApp.deps.db;
+    const seat = await countyOffice({ title: 'County Treasurer' });
+    const raceIn = async (days: number) => {
+      const { person } = await candidateOf('filed');
+      await db.execute(sql`update elections set election_date = ${day(days)}::date
+        where id = (select election_id from candidacies where person_id = ${person.id}::uuid)`);
+      await insertOfficeholder(db, { officeId: seat.id, personId: person.id, since: '2023-01-02' });
+      return person;
+    };
+    const cases = [
+      {
+        person: await raceIn(-30),
+        status: 'holds',
+        office: 'County Treasurer',
+        said: 'holds the office of',
+      },
+      { person: await raceIn(30), status: 'filed', office: 'County Clerk', said: 'filed for' },
+    ] as const;
+    for (const { person, status, office, said } of cases) {
+      const { html } = await page(`/c/${person.slug}`);
+      const place = `${office}, Fixture County, ZZ`;
+      expect(metaContent(html, 'name', 'description'), status).toBe(
+        escapeHtml(`${person.name} ${said} ${place}.`),
+      );
+      const hero = heroOf(html);
+      expect(hero, status).toContain(`<p class="os-hero__subtitle">${place}</p>`);
+      // The days of the old race are not said under the seat.
+      expect(hero.includes('os-hero__timeline'), status).toBe(status === 'filed');
+      const detail = await loadPersonDetail(testApp.deps, {
+        idOrSlug: person.id,
+        viewerId: null,
+        now: testApp.deps.clock.now(),
+        publicPage: true,
+      });
+      if (detail === null) throw new Error('the person has a page');
+      expect(personPreviewStatus(detail, testApp.deps.clock.now())).toMatchObject({
+        status,
+        office: { title: office },
+      });
+    }
+  });
+
+  it('the timeline says a day only where a source states it', async () => {
+    const db = testApp.deps.db;
+    const office = await countyOffice();
+    const held = day(-50);
+    const election = await insertElection(db, { officeId: office.id, electionDate: held }, ctx());
+    const person = await insertPerson(db);
+    await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status: 'won',
+      // The list was read after the vote and names no day for its candidates.
+      statusHistory: [
+        { status: 'qualified', on: day(-3), source_url: null },
+        { status: 'won', on: held, source_url: null },
+      ],
+    });
+    const hero = heroOf((await page(`/c/${person.slug}`)).html);
+    expect(hero).toContain(
+      `<ol class="os-hero__timeline"><li>Qualified</li><li>Won, ${formatDate(held, 'en', 'medium')}</li></ol>`,
+    );
+  });
+
+  it('the day of a filing stands over the timeline where no status shows it, and never twice', async () => {
+    const db = testApp.deps.db;
+    const office = await countyOffice();
+    const election = await insertElection(
+      db,
+      { officeId: office.id, electionDate: day(60) },
+      ctx(),
+    );
+    const filed = day(-90);
+    const words = formatDate(filed, 'en', 'medium');
+    const heroWith = async (status: 'filed' | 'on_ballot'): Promise<string> => {
+      const person = await insertPerson(db);
+      await insertCandidacy(db, {
+        personId: person.id,
+        electionId: election.id,
+        status,
+        statusHistory: [{ status, on: filed, source_url: null }],
+        filedOn: filed,
+      });
+      return heroOf((await page(`/c/${person.slug}`)).html);
+    };
+    expect(await heroWith('on_ballot')).toContain(
+      `<p class="os-hero__subtitle">Filed ${words}</p><ol class="os-hero__timeline"><li>On the ballot</li></ol>`,
+    );
+    const once = await heroWith('filed');
+    expect(once).toContain(`<ol class="os-hero__timeline"><li>Filed, ${words}</li></ol>`);
+    expect(once.split(words)).toHaveLength(2);
   });
 
   it('a credited photo shows in the hero, not the preview', async () => {
@@ -611,6 +771,10 @@ describe('the candidate page', () => {
     expect(heroOf((await page(`/c/${safe.person.slug}`)).html)).toContain(
       '<p class="os-hero__link"><a href="https://x.example.test/a" rel="nofollow noopener noreferrer">x.example.test</a></p>',
     );
+    // As in the app: who the person is and their links, then the timeline.
+    const hero = heroOf((await page(`/c/${safe.person.slug}`)).html);
+    expect(hero.indexOf('os-hero__subtitle')).toBeLessThan(hero.indexOf('os-hero__link'));
+    expect(hero.indexOf('os-hero__link')).toBeLessThan(hero.indexOf('os-hero__timeline'));
     const unsafePage = await page(`/c/${unsafe.person.slug}`);
     expect(heroOf(unsafePage.html)).not.toContain('os-hero__link');
     expect(heroOf(unsafePage.html)).not.toContain('someone@');

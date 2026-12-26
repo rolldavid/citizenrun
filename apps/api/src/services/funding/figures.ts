@@ -1,5 +1,5 @@
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
-import { MoneyCoverageSchema } from '@citizenrun/shared';
+import { MoneyCoverageSchema, sendableAddress } from '@citizenrun/shared';
 import type {
   MoneyCoverage,
   MoneyGifts,
@@ -37,9 +37,9 @@ export function coverageOf(stored: string): MoneyCoverage {
   return parsed.success ? parsed.data : 'not_covered';
 }
 
-/** A stored page link a reader may follow: https only. */
+/** A stored page link a reader may follow: https only (rule 11), and never one that holds personal data (D-084). */
 export function httpsOrNull(url: string | null | undefined): string | null {
-  return url?.startsWith('https://') === true ? url : null;
+  return url?.startsWith('https://') === true ? sendableAddress(url) : null;
 }
 
 function noReportOf(pc: MoneyPersonCycleRow): NoReport | null {

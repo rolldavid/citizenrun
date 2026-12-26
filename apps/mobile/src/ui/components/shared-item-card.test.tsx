@@ -271,9 +271,14 @@ describe('SharedItemCard', () => {
     const second = within(box).getByText('closes Fri, Nov 27');
     expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(chevrons(box)).toHaveLength(1);
-    // Never more than two lines.
-    const three = draw({ ...STATES.office, lines: ['One line', 'Two lines', 'Three lines'] });
-    expect(within(three).queryByText('Three lines')).toBeNull();
+    // A third line is drawn and in the link's name, and never a fourth.
+    const lines = ['One line', 'Two lines', 'Three lines', 'Four lines'];
+    const three = draw({ ...STATES.office, lines });
+    expect(within(three).getByText('Three lines')).toBeDefined();
+    expect(within(three).queryByText('Four lines')).toBeNull();
+    expect(three.getAttribute('aria-label')).toBe(
+      'County Treasurer. One line. Two lines. Three lines',
+    );
 
     // The long lines wrap: nothing is cut at any text size.
     for (const scale of [1, 1.3]) {

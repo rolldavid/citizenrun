@@ -11,6 +11,7 @@ import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { loadSpecialElections } from '../lib/data-files.ts';
+import { mergeLaSpecialEntries } from '../sources/la-proclamations.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
 import { RULES_PLAUSIBLE, draftDeadlines, placeholderSlugs } from './deadlines/deadlines-state.ts';
 import { calendarInput } from './shared/calendar-input.ts';
@@ -86,7 +87,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         ...(await stagePlaceholders(ctx, 's02-known', state)),
       ]);
       const { newestRetrievedOn } = await rulesFixtureInfo(repoRoot(), state);
-      const specialElections = (await loadSpecialElections()).filter(
+      const specialElections = mergeLaSpecialEntries(await loadSpecialElections(), state).filter(
         (entry) => entry.state === state,
       );
       const draft = draftDeadlines({

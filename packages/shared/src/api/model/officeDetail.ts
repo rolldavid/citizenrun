@@ -33,8 +33,10 @@ import type { OfficeDetailImpactMode } from './officeDetailImpactMode.ts';
 import type { OfficeDetailIncomingWinners } from './officeDetailIncomingWinners.ts';
 import type { OfficeDetailIssueRelevanceItem } from './officeDetailIssueRelevanceItem.ts';
 import type { OfficeDetailIssuesItem } from './officeDetailIssuesItem.ts';
+import type { OfficeDetailLastBallot } from './officeDetailLastBallot.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
 import type { OfficeDetailNextElection } from './officeDetailNextElection.ts';
+import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
@@ -96,6 +98,10 @@ export interface OfficeDetail {
   payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
+  termPayCents: number | null;
+  /** @nullable */
+  effectiveHourlyCents: number | null;
+  /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
   /** @nullable */
@@ -129,6 +135,8 @@ export interface OfficeDetail {
   votesEstimated: boolean | null;
   /** @nullable */
   nextElection: OfficeDetailNextElection;
+  /** @nullable */
+  nextVote: OfficeDetailNextVote;
   filingDeadline: LocalDeadline | null;
   filingStatus: FilingStatus;
   /** @nullable */
@@ -179,10 +187,6 @@ export interface OfficeDetail {
   /** @nullable */
   payChangeNote: string | null;
   /** @nullable */
-  termPayCents: number | null;
-  /** @nullable */
-  effectiveHourlyCents: number | null;
-  /** @nullable */
   whereToFile: string | null;
   /** @nullable */
   bodyPageUrl: string | null;
@@ -190,6 +194,8 @@ export interface OfficeDetail {
   contactUrl: string | null;
   /** @nullable */
   contactPoints: ContactPointView[] | null;
+  /** @nullable */
+  voterInfoUrl: string | null;
   partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;
@@ -220,6 +226,8 @@ export interface OfficeDetail {
   holdersNotKnown: number;
   /** @nullable */
   incomingWinners: OfficeDetailIncomingWinners;
+  /** @nullable */
+  lastBallot: OfficeDetailLastBallot;
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

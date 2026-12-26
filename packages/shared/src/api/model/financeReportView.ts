@@ -22,7 +22,8 @@ export interface FinanceReportView {
   /** @nullable */
   agencyName: string | null;
   citation: string;
-  sourceUrl: string;
+  /** @nullable */
+  sourceUrl: string | null;
   /** @nullable */
   quote: string | null;
   /** @nullable */

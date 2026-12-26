@@ -14,6 +14,7 @@ import { useOfficeFundingPointer } from './funding-pointer-loader';
 export function OfficeFundingPointer({
   item,
   slug,
+  underFigures,
   t,
 }: {
   item:
@@ -23,6 +24,8 @@ export function OfficeFundingPointer({
       } & MaybeTrackRecord)
     | undefined;
   slug: string | undefined;
+  /** Their figures stand right above the line. */
+  underFigures: boolean;
   t: TFunction;
 }): JSX.Element | null {
   const parts = useOfficeFundingPointer(
@@ -31,5 +34,5 @@ export function OfficeFundingPointer({
   if (item === undefined || slug === undefined || parts === null) {
     return null;
   }
-  return <parts.FundingPointerLine item={item} slug={slug} t={t} />;
+  return <parts.FundingPointerLine item={item} slug={slug} underFigures={underFigures} t={t} />;
 }
