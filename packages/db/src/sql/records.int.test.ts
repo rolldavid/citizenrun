@@ -35,7 +35,6 @@ import {
   fixedSeatOfficesOf,
   issueFamilies,
   personExecutiveSummary,
-  pairsWithVotes,
   personLabelledVotes,
   personVotePlace,
   personVotesPage,
@@ -311,7 +310,11 @@ describe('the office rule and the bodies of people', () => {
     const person = refOf(await insertPerson(db));
     await insertRecordBodyMember(db, { body, person, complete: false, rollCallsLinked: 90 });
     await insertRecordBodyMember(db, { body: other, person });
-    expect(await bodyMembers(db, [person.id], [body.id])).toEqual([
+    const { members, withVotes } = await bodyMembers(db, [
+      { personId: person.id, bodyId: body.id },
+    ]);
+    expect(withVotes.size).toBe(0);
+    expect(members).toEqual([
       {
         bodyId: body.id,
         personId: person.id,
@@ -613,7 +616,7 @@ describe('all votes of a person', () => {
     expect(paged.length).toBeGreaterThan(400);
   });
 
-  it('says which pairs of person and body have a stored vote', async () => {
+  it('says which pairs with no membership that counts have a vote the list shows', async () => {
     const db = getTestDb();
     const [one, two] = [refOf(await insertRecordBody(db)), refOf(await insertRecordBody(db))];
     const person = refOf(await insertPerson(db));
@@ -626,10 +629,26 @@ describe('all votes of a person', () => {
       identifier: 'H.R. 6',
     });
     const pairs = [one, two].map((body) => ({ personId: person.id, bodyId: body.id }));
-    expect([...(await pairsWithVotes(db, pairs))]).toEqual([`${person.id}|${one.id}`]);
-    const counted = countingDb(db);
-    expect((await pairsWithVotes(counted.db, [])).size).toBe(0);
-    expect(counted.executes()).toBe(0);
+    expect(await bodyMembers(db, pairs)).toEqual({
+      members: [],
+      withVotes: new Set([`${person.id}|${one.id}`]),
+    });
+    // A membership that counts no roll call says as little; one that does speaks for itself.
+    await insertRecordBodyMember(db, {
+      body: one,
+      person,
+      rollCallsInService: 0,
+      rollCallsLinked: 0,
+      votesCast: 0,
+    });
+    const empty = await bodyMembers(db, pairs);
+    expect(empty.members).toHaveLength(1);
+    expect(empty.withVotes.size).toBe(1);
+    await db.execute(
+      sql`update record_body_members
+          set roll_calls_in_service = 1, roll_calls_linked = 1, votes_cast = 1`,
+    );
+    expect((await bodyMembers(db, pairs)).withVotes.size).toBe(0);
   });
 });
 
@@ -708,8 +727,7 @@ describe('claims and families', () => {
       expect(await recordBodies(db, { ids: [] })).toEqual([]);
       expect(await seatBodiesOf(db, [])).toEqual([]);
       expect(await candidacyBodiesOf(db, [])).toEqual([]);
-      expect(await bodyMembers(db, [], [newId()])).toEqual([]);
-      expect(await bodyMembers(db, [person.id], [])).toEqual([]);
+      expect((await bodyMembers(db, [])).members).toEqual([]);
       expect(
         await personLabelledVotes(db, { personId: person.id, bodyIds: [], issueId: null }),
       ).toEqual([]);

@@ -176,22 +176,15 @@ describe('recordSectionsOf', () => {
   it('fifty people cost a fixed number of statements', async () => {
     const ctx = await recordsOn();
     const ids = [f.member.id];
-    const covered = await captureStatements(() => recordSectionsOf(db, ctx, ids));
-    expect(covered.statements.length).toBeLessThanOrEqual(6);
-    const seat = async () => {
+    const one = await captureStatements(() => recordSectionsOf(db, ctx, ids));
+    for (let i = 0; i < 49; i += 1) {
       const person = await insertPerson(db);
       await insertOfficeholder(db, { personId: person.id, officeId: f.officeId });
       ids.push(person.id);
-    };
-    // One statement more for the members with no roll call counted: whether a vote is stored.
-    await seat();
-    const two = await captureStatements(() => recordSectionsOf(db, ctx, ids));
-    expect(two.statements.length).toBe(covered.statements.length + 1);
-    for (let i = 0; i < 48; i += 1) {
-      await seat();
     }
     const fifty = await captureStatements(() => recordSectionsOf(db, ctx, ids));
-    expect(fifty.statements.length).toBe(two.statements.length);
+    expect(fifty.statements.length).toBe(one.statements.length);
+    expect(fifty.statements.length).toBeLessThanOrEqual(6);
     expect(fifty.result.size).toBe(50);
     // The new members have no member row yet.
     expect(fifty.result.get(ids[1] ?? '')?.coverage).toBe('no_votes_yet');

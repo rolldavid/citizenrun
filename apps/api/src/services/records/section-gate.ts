@@ -1,10 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
-import {
-  bodyMembers,
-  pairsWithVotes,
-  priorMembershipsOf,
-  recordBodies,
-} from '@citizenrun/db/records';
+import { bodyMembers, priorMembershipsOf, recordBodies } from '@citizenrun/db/records';
 import type { BodyMemberRow, PriorMembershipRow, RecordBodyRow } from '@citizenrun/db/records';
 import { displayPersonName } from '@citizenrun/shared';
 import type { PersonRecordCoverage } from '@citizenrun/shared';
@@ -214,29 +209,13 @@ export async function recordSectionsOf(
   if (ids.length === 0) {
     return sections;
   }
-  const votesBodyIds = new Set<string>();
-  for (const scope of current.values()) {
-    if (scope.via === 'seat') {
-      scope.bodyIds
-        .filter((id) => shownVotesBody(ctx, bodyById.get(id)))
-        .forEach((id) => votesBodyIds.add(id));
-    }
-  }
-  const memberRows = await bodyMembers(tx, ids, [...votesBodyIds]);
-  const memberOf = new Map(memberRows.map((row) => [`${row.personId}|${row.bodyId}`, row]));
-  // "No votes yet" is never said of a person whose votes the section lists: a stored vote outside the
-  // days or the roll calls the member row counts makes the member's data incomplete, not empty.
-  const noVotesYet = ids.flatMap((personId) => {
+  const seatPairs = ids.flatMap((personId) => {
     const shown = current.get(personId);
     return (shown?.via === 'seat' ? shown.bodyIds : [])
-      .filter(
-        (bodyId) =>
-          votesBodyIds.has(bodyId) &&
-          memberCoverageOf(memberOf.get(`${personId}|${bodyId}`)) === 'no_votes_yet',
-      )
+      .filter((bodyId) => shownVotesBody(ctx, bodyById.get(bodyId)))
       .map((bodyId) => ({ personId, bodyId }));
   });
-  const voted = await pairsWithVotes(tx, noVotesYet);
+  const { members: memberRows, withVotes } = await bodyMembers(tx, seatPairs);
   const people = await peopleFacts(tx, ids);
   for (const personId of ids) {
     const person = people.get(personId);
@@ -261,10 +240,13 @@ export async function recordSectionsOf(
     );
     const memberCoverage = new Map(
       shownBodies.map((body): [string, MemberCoverage] => {
-        const own = memberCoverageOf(members.get(body.id));
+        // "No votes yet" is never said of a person whose votes the section lists: a stored vote outside
+        // the days or the roll calls the member row counts makes the data incomplete, not empty.
         return [
           body.id,
-          own === 'no_votes_yet' && voted.has(`${personId}|${body.id}`) ? 'incomplete' : own,
+          withVotes.has(`${personId}|${body.id}`)
+            ? 'incomplete'
+            : memberCoverageOf(members.get(body.id)),
         ];
       }),
     );

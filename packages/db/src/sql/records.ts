@@ -362,25 +362,49 @@ type BodyMemberDbRow = {
   votes_cast: number;
 };
 
-/** The memberships of the people in the bodies; no statement when either list is empty. */
+/** A person in a body. */
+export type PersonBody = { personId: string; bodyId: string };
+
+type BodyPairDbRow = {
+  person_id: string;
+  body_id: string;
+  member: boolean;
+  has_votes: boolean;
+} & Omit<BodyMemberDbRow, 'person_id' | 'body_id'>;
+
+/**
+ * The memberships of the given pairs, and in `withVotes` (each as `<person id>|<body id>`) the pairs
+ * without a membership that counts roll calls and yet with a vote the list of all votes shows: one on
+ * a measure with a readable title. One statement; none for no pairs.
+ */
 export async function bodyMembers(
   db: Db | Tx,
-  personIds: readonly string[],
-  bodyIds: readonly string[],
-): Promise<BodyMemberRow[]> {
-  if (personIds.length === 0 || bodyIds.length === 0) {
-    return [];
+  pairs: readonly PersonBody[],
+): Promise<{ members: BodyMemberRow[]; withVotes: Set<string> }> {
+  if (pairs.length === 0) {
+    return { members: [], withVotes: new Set() };
   }
-  // index: record_body_members_person
-  const rows = await db.execute<BodyMemberDbRow>(
-    sql`select body_id, person_id, first_day, last_day, is_current, roll_calls_in_service,
-               roll_calls_linked, complete, votes_cast
-        from record_body_members
-        where person_id = any(${sql.param([...personIds])}::uuid[])
-          and body_id = any(${sql.param([...bodyIds])}::uuid[])`,
+  // index: record_body_members_person, member_votes_person, roll_calls primary key, measures primary key
+  const rows = await db.execute<BodyPairDbRow>(
+    sql`select w.person_id, w.body_id, bm.person_id is not null as member, bm.first_day, bm.last_day,
+               bm.is_current, bm.roll_calls_in_service, bm.roll_calls_linked, bm.complete, bm.votes_cast,
+               case when coalesce(bm.roll_calls_in_service, 0) > 0 then false
+                    else exists (select 1 from member_votes mv
+                                 join roll_calls rc on rc.id = mv.roll_call_id
+                                 join measures m on m.id = rc.measure_id
+                                 where mv.person_id = w.person_id and rc.body_id = w.body_id
+                                   and ${readableTitleSql('m')}) end as has_votes
+        from unnest(${sql.param(pairs.map((pair) => pair.personId))}::uuid[],
+                    ${sql.param(pairs.map((pair) => pair.bodyId))}::uuid[]) as w(person_id, body_id)
+        left join record_body_members bm on bm.person_id = w.person_id and bm.body_id = w.body_id`,
     'objects',
   );
-  return rows.map(memberRowOf);
+  return {
+    members: rows.filter((row) => row.member).map(memberRowOf),
+    withVotes: new Set(
+      rows.filter((row) => row.has_votes).map((row) => `${row.person_id}|${row.body_id}`),
+    ),
+  };
 }
 
 function memberRowOf(row: BodyMemberDbRow): BodyMemberRow {
@@ -869,32 +893,6 @@ export async function personVotePlace(
     'objects',
   );
   return row === undefined ? null : { date: dateText(row.vote_date) ?? '', key: q.rollCallKey };
-}
-
-/**
- * Of the given person and body pairs, those with a stored vote on a measure with a readable title,
- * each as `<person id>|<body id>`: the pairs the list of all votes has a row for.
- */
-export async function pairsWithVotes(
-  db: Db | Tx,
-  pairs: readonly { personId: string; bodyId: string }[],
-): Promise<Set<string>> {
-  if (pairs.length === 0) {
-    return new Set();
-  }
-  // index: member_votes_person, roll_calls primary key, measures primary key
-  const rows = await db.execute<{ person_id: string; body_id: string }>(
-    sql`select w.person_id, w.body_id
-        from unnest(${sql.param(pairs.map((pair) => pair.personId))}::uuid[],
-                    ${sql.param(pairs.map((pair) => pair.bodyId))}::uuid[]) as w(person_id, body_id)
-        where exists (select 1 from member_votes mv
-                      join roll_calls rc on rc.id = mv.roll_call_id
-                      join measures m on m.id = rc.measure_id
-                      where mv.person_id = w.person_id and rc.body_id = w.body_id
-                        and ${readableTitleSql('m')})`,
-    'objects',
-  );
-  return new Set(rows.map((row) => `${row.person_id}|${row.body_id}`));
 }
 
 /** How many roll calls personLabelledVotes lists for the person, each counted once. */
