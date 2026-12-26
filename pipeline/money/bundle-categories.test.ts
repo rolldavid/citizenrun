@@ -450,7 +450,7 @@ describe('the federal split and the bundle inputs', () => {
       donor_categories: SCHEME,
       money_category_breakdowns: [personIndividuals(VERSION)],
       'category_split.json': FIXTURE_SPLIT,
-      'gift_figures.json': { [federalRow.source_key]: figures },
+      'gift_figures.json': { [federalRow.source_key]: figures } as unknown as readonly unknown[],
     });
     const output = await readCategoriesOutput(ctx, meta);
     expect(output?.giftFigures?.get(federalRow.source_key)).toEqual(figures);
