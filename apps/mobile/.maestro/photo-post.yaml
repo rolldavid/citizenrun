@@ -58,7 +58,7 @@ onFlowComplete:
 - tapOn:
     id: 'post.caption-field'
 - inputText: Fixture caption from the photo post flow.
-- hideKeyboard
+- runFlow: subflows/close-caption-keyboard.yaml
 - tapOn:
     id: 'post.tag-row'
 # The office's title, read from the local stack the flow runs against.

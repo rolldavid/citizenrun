@@ -37,11 +37,7 @@ export function CreateScreenView({
     <ScreenVisit>
       <CreateFrame vm={vm} behind={behind} takesOver={takesOver}>
         {studio.parts !== null ? (
-          <studio.parts.CreateStudio
-            vm={vm}
-            onClose={vm.presentation === 'dialog' ? vm.onBack : null}
-            {...(still === undefined ? {} : { still })}
-          />
+          <studio.parts.CreateStudio vm={vm} {...(still === undefined ? {} : { still })} />
         ) : studio.failed ? (
           <StudioFailed vm={vm} onRetry={studio.retry} />
         ) : (

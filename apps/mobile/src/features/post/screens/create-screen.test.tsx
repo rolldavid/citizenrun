@@ -206,26 +206,29 @@ describe('CreateScreenView', () => {
   it.each([
     ['createStartDialog', 'post.close'],
     ['createDialogDetails', 'post.back'],
+    ['createDialogDetails', 'post.close'],
     ['createDetails', 'post.back'],
+    ['createDetails', 'post.close'],
   ] as const)(
     '%s has its way out while the studio loads and when it cannot be fetched',
     (name, wayOut) => {
-      const onBack = vi.fn();
+      const onWayOut = vi.fn();
       const onRetry = vi.fn();
-      const vm = { ...fixture(name), onBack };
+      const handler = wayOut === 'post.close' ? 'onLeave' : 'onBack';
+      const vm = { ...fixture(name), [handler]: onWayOut };
       const [width, height] = vm.presentation === 'dialog' ? EXPANDED : COMPACT;
       setViewport(width, height);
 
       const waiting = renderWithProviders(<StudioWaiting vm={vm} />);
       expect(screen.getAllByRole('progressbar')).toHaveLength(1);
       fireEvent.click(screen.getByTestId(wayOut));
-      expect(onBack).toHaveBeenCalledTimes(1);
+      expect(onWayOut).toHaveBeenCalledTimes(1);
       waiting.unmount();
 
       renderWithProviders(<StudioFailed vm={vm} onRetry={onRetry} />);
       expect(screen.queryByRole('progressbar')).toBeNull();
       fireEvent.click(screen.getByTestId(wayOut));
-      expect(onBack).toHaveBeenCalledTimes(2);
+      expect(onWayOut).toHaveBeenCalledTimes(2);
       fireEvent.click(screen.getByTestId('post.studio-retry'));
       expect(onRetry).toHaveBeenCalledTimes(1);
     },
@@ -421,6 +424,48 @@ describe('CreateScreenView', () => {
     }
   });
 
+  it.each([
+    ['createStartDialog', EXPANDED],
+    ['createTextTyping', EXPANDED],
+    ['createTextSelected', MEDIUM],
+    ['createPhotoOne', MEDIUM],
+    ['createPreparing', EXPANDED],
+    ['createDialogDetails', EXPANDED],
+    ['createDialogDetails', MEDIUM],
+    ['createDetailsVideo', EXPANDED],
+  ] as const)('one press outside %s leaves, as the X does', async (name, viewport) => {
+    const never = vi.fn();
+    const onLeave = vi.fn();
+    const vm = withStudio(name, { onEndTyping: never, onSelectBox: never });
+    await draw({ ...vm, presentation: 'dialog', onBack: never, onLeave }, {}, viewport);
+    fireEvent.click(screen.getByTestId('post.create-dialog-scrim'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('post.close'));
+    expect(onLeave).toHaveBeenCalledTimes(2);
+    expect(never).not.toHaveBeenCalled();
+  });
+
+  it('on a phone the first stage leaves by the tabs, the slides by Back, and the details by an X', async () => {
+    const onLeave = vi.fn();
+    await draw(fixture('createStart'));
+    expect(screen.queryByTestId('post.close')).toBeNull();
+    await draw(fixture('createPhotoOne'));
+    expect(screen.queryByTestId('post.close')).toBeNull();
+    expect(screen.getByTestId('post.back')).toBeDefined();
+    await draw({ ...fixture('createDetails'), onLeave });
+    fireEvent.click(screen.getByTestId('post.close'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('the header leaves the focus in the words typed on a slide or in the caption', async () => {
+    await draw({ ...fixture('createTextTyping'), presentation: 'dialog' });
+    expect(fireEvent.mouseDown(screen.getByTestId('post.close'))).toBe(false);
+    await draw(fixture('createDialogDetails'));
+    expect(fireEvent.mouseDown(screen.getByTestId('post.close'))).toBe(false);
+    await draw({ ...fixture('createTextIdle'), presentation: 'dialog' });
+    expect(fireEvent.mouseDown(screen.getByTestId('post.close'))).toBe(true);
+  });
+
   it('next is busy while the slides are drawn', async () => {
     const onNext = vi.fn();
     await draw({ ...fixture('createPreparing'), onNext });
@@ -499,6 +544,13 @@ describe('CreateScreenView', () => {
     expect(onBack).not.toHaveBeenCalled();
     await draw(as('createTextIdle'));
     pressEscape();
+    expect(onBack).toHaveBeenCalledTimes(1);
+    // With nothing to lose there is nothing to step through.
+    const onLeave = vi.fn();
+    await draw({ ...as('createTextNew'), losesNothing: true, onLeave });
+    pressEscape(screen.getByTestId('post.canvas-typing'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onEndTyping).toHaveBeenCalledTimes(1);
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
@@ -734,14 +786,17 @@ describe('CreateScreenView', () => {
 
   it('the question standing over the dialog does not close it', async () => {
     const onBack = vi.fn();
-    const details = { ...fixture('createDialogDetails'), onBack };
+    const onLeave = vi.fn();
+    const details = { ...fixture('createDialogDetails'), onBack, onLeave };
     const { redraw } = await draw(details);
     redraw({ ...details, confirmDiscard: true });
     expect(screen.getByTestId('post.discard-dialog')).toBeTruthy();
-    expect(onBack).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('post.create-dialog-scrim'));
+    expect(onLeave).not.toHaveBeenCalled();
     redraw(details);
     fireEvent.click(screen.getByTestId('post.create-dialog-scrim'));
-    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onBack).not.toHaveBeenCalled();
   });
 
   it('a stage change in the dialog leaves the focus in the dialog, at the start of the stage', async () => {

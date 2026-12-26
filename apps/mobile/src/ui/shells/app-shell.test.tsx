@@ -9,7 +9,6 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { ShortcutProvider, useShortcut } from '@/ui/shortcuts';
 import { color, size } from '@/ui/tokens';
 
 import { AppShell, ShellLayout, useShell } from './app-shell';
@@ -209,17 +208,17 @@ describe('AppShell', () => {
     drawShell(signedIn);
     const icons = screen.getByRole('navigation', { name: 'Main' });
     expect(within(icons).getAllByRole('link')).toHaveLength(6);
-    // Search, Post and the account menu.
-    expect(within(icons).getAllByRole('button')).toHaveLength(3);
+    // Post and the account menu.
+    expect(within(icons).getAllByRole('button')).toHaveLength(2);
     expect(railItems().every((item) => icons.contains(item))).toBe(true);
-    expect(railItems()).toHaveLength(8);
+    expect(railItems()).toHaveLength(7);
     // Icons alone: the item is named for a screen reader and shows no word.
     expect(within(icons).queryByText('Home')).toBeNull();
 
     setViewport(...EXPANDED);
     drawShell(signedIn);
     const labeled = screen.getByRole('navigation', { name: 'Main' });
-    expect(railItems()).toHaveLength(8);
+    expect(railItems()).toHaveLength(7);
     expect(within(labeled).getByText('Home')).toBeDefined();
   });
 
@@ -315,26 +314,6 @@ describe('AppShell', () => {
     view.rerender(shell(VISITOR));
     view.rerender(shell(ACCOUNT));
     expect(onMount).toHaveBeenCalledTimes(1);
-  });
-
-  it('Search in the rail does what the / key does', () => {
-    const onSlash = vi.fn();
-    function Shortcut(): JSX.Element {
-      useShortcut({ key: '/', description: 'Search', handler: onSlash });
-      return content;
-    }
-    for (const [width, height] of [MEDIUM, EXPANDED]) {
-      setViewport(width, height);
-      draw(
-        <ShortcutProvider subscribeKeyDown={() => () => undefined}>
-          <AppShell {...STATES.signedIn}>
-            <Shortcut />
-          </AppShell>
-        </ShortcutProvider>,
-      );
-      fireEvent.click(screen.getByTestId('shell.rail-search'));
-    }
-    expect(onSlash).toHaveBeenCalledTimes(2);
   });
 
   it('marks the active item', () => {
@@ -681,7 +660,6 @@ describe('AppShell', () => {
     expect(names).toEqual([
       'Skip to content',
       'Home',
-      'Search',
       'Explore',
       'Post',
       'Activity, 12 unread',
@@ -704,7 +682,6 @@ describe('AppShell', () => {
     expect(ids).toEqual([
       'shell.skip-link',
       'shell.rail-home',
-      'shell.rail-search',
       'shell.rail-explore',
       'shell.rail-post',
       'shell.rail-activity',
@@ -736,7 +713,7 @@ describe('AppShell', () => {
       [...moving.querySelectorAll<HTMLElement>('*')].map((part) => part.style.transform),
     ).toContain(MOVED);
     fireEvent.keyUp(moving, { key: 'Enter' });
-    expect(railItems()).toHaveLength(8);
+    expect(railItems()).toHaveLength(7);
     for (const part of screen.getByTestId('shell.rail').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
     }

@@ -2,13 +2,14 @@ import { motion } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { useContext, useRef } from 'react';
 import type { JSX, ReactElement } from 'react';
-import { AccessibilityInfo, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, TextInput, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import { navigatorOptionsCalls, setNavigators, setScreenFocused } from '@/test/router';
+import * as motionModule from '@/ui/motion';
 import { ambientTouch, clearOncePerItem, useScreenFocused } from '@/ui/motion';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
@@ -19,12 +20,14 @@ import { emitReselect } from '@/ui/shells/reselect';
 import { layoutFor, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { color, gutter, rule, size, space } from '@/ui/tokens';
 
+import { fakeKeyboard } from './__fixtures__/on-screen-keyboard';
 import { BannerSlotContext } from './banner';
 import { Hero } from './hero';
 import { InteractionPreview } from './pressable';
 import { Screen, ScreenVisit, useScreenScrollProps, useScreenTop } from './screen';
 import type { ScreenProps } from './screen';
 import { GROUND, PREVIEW, STATES } from './screen.fixtures';
+import { Sheet } from './sheet';
 import { Text } from './text';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -1463,6 +1466,63 @@ describe('a hero at the top of a screen (C-Hero)', () => {
     expect(covers()[0]?.style.backgroundColor).toBe(written(color.light.bg));
     scrollTo(0);
     expect(covers()).toHaveLength(0);
+  });
+});
+
+describe('a field low on a page, over an on-screen keyboard', () => {
+  const keyboard = fakeKeyboard();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    keyboard.install();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  /** Puts the focus in the field that stands 900 down the page, and opens the keyboard at 500. */
+  function type(): HTMLElement {
+    const area = scrollOf('probe.screen');
+    const boxOf = (top: number, height: number): DOMRect => new DOMRect(0, top, 320, height);
+    vi.spyOn(area, 'getBoundingClientRect').mockReturnValue(boxOf(100, 400));
+    const inner = area.firstElementChild;
+    if (inner === null) throw new Error('the scroll area has no content');
+    vi.spyOn(inner, 'getBoundingClientRect').mockReturnValue(boxOf(100, 2000));
+    const field = screen.getByTestId('probe.field');
+    vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(boxOf(900, 40));
+    act(() => {
+      field.focus();
+    });
+    keyboard.tell('keyboardWillShow', 500, 300);
+    keyboard.tell('keyboardDidShow', 500, 300);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    return area;
+  }
+
+  it('comes into view with room under it', () => {
+    vi.spyOn(motionModule, 'useReducedMotion').mockReturnValue(true);
+    draw(
+      <Screen testID="probe.screen" appBar={null}>
+        <TextInput testID="probe.field" />
+      </Screen>,
+    );
+    expect(type().scrollTop).toBe(940 + space.x6 - 500);
+  });
+
+  it('leaves the page where it is when the field stands in a sheet opened from it', () => {
+    vi.spyOn(motionModule, 'useReducedMotion').mockReturnValue(true);
+    draw(
+      <Screen testID="probe.screen" appBar={null}>
+        <Sheet open={true} onClose={vi.fn()} label="Probe" testID="probe.sheet">
+          <TextInput testID="probe.field" />
+        </Sheet>
+      </Screen>,
+    );
+    expect(type().scrollTop).toBe(0);
   });
 });
 

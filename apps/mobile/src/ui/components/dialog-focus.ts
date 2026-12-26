@@ -176,6 +176,23 @@ function keepTabInWindow(host: HTMLElement): () => void {
 }
 
 /**
+ * A pointer that presses the scrim, the view after the frame, leaves the focus where it is: a dialog
+ * that stays after all, as one that asks first does, is as it was. Gives back what stops listening.
+ */
+function keepFocusOnScrimPress(host: HTMLElement): () => void {
+  const onDown = (event: MouseEvent): void => {
+    const scrim = frameIn(host)?.nextElementSibling;
+    if (isElement(scrim) && isElement(event.target) && scrim.contains(event.target)) {
+      event.preventDefault();
+    }
+  };
+  host.addEventListener('mousedown', onDown);
+  return () => {
+    host.removeEventListener('mousedown', onDown);
+  };
+}
+
+/**
  * Takes the focus the modal keeps on its own box round the window, which it does when nothing in the
  * window can hold one: that box has no name and shows no ring, so the frame has the focus instead.
  * Gives back what stops listening.
@@ -273,12 +290,14 @@ export function useDialogFocus(): DialogFocus {
         const release = keepTabInWindow(host);
         const leave = takeFocusFromModal(host);
         const unwatch = keepFocusThroughArrivals(host);
+        const forget = keepFocusOnScrimPress(host);
         const openedOn = inView.current;
         letGo = () => {
           letGo = () => undefined;
           release();
           leave();
           unwatch();
+          forget();
           held = null;
           if (inView.current === openedOn) return;
           const page = host.ownerDocument;

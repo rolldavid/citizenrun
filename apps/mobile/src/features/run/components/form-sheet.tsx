@@ -1,12 +1,13 @@
 import { formatDate } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { TextInputInstance, ViewStyle } from 'react-native';
 
 import type { FormSource, RunPlanFill } from '@/features/run/view-models/run-plan.types';
 import { Button } from '@/ui/components/button';
 import { Checkbox } from '@/ui/components/checkbox';
+import { FormScroll } from '@/ui/components/form-scroll';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
@@ -242,7 +243,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
     >
       {view === null ? null : (
         <View style={isSheet ? FILLS : null}>
-          <ScrollView
+          <FormScroll
             style={scroller}
             contentContainerStyle={SHEET_SCROLL_CONTENT}
             keyboardShouldPersistTaps="handled"
@@ -317,7 +318,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
                 </View>
               ) : null}
             </View>
-          </ScrollView>
+          </FormScroll>
           {failure === null && made === null ? null : (
             <View style={OUTCOME}>
               {failure}
