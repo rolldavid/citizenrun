@@ -1186,6 +1186,8 @@ describe('applyPlausibility: past elections from the results history', () => {
       yes_votes: null,
       no_votes: null,
       retained: null,
+      takes_office_on: null,
+      takes_office_basis: null,
       candidates: null,
       certified: true,
       source_url: FIXTURE_URL,

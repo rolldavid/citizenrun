@@ -55,4 +55,27 @@ describe('la-mayors', () => {
     const bad = parseLouisianaMunicipalMayors('Col1,Col2\nFoo,Bar', '2026-12-22');
     expect(bad.kind).toBe('format');
   });
+
+  it('keeps mayors whose term ended within 60 days only when the town has no current mayor row', () => {
+    const csv = [
+      '"OfficeTitle","OfficeTitleDescription","FirstName","LastName","Suffix","Address","City","State","Zip","Phone","Party","Race","Gender","ExpDate","Parish"',
+      '"Mayor","City of Crowley","Alex","Ended","","1 Main St.","Crowley","LA","70527","(337) 555-0100","Republican","White","Male","12/31/2026","ACADIA"',
+      '"Mayor","Town of Church Point","Blair","Outgoing","","2 Main St.","Church Point","LA","70525","(337) 555-0101","Democrat","White","Male","12/31/2026","ACADIA"',
+      '"Mayor","Town of Church Point","Casey","Incoming","","3 Main St.","Church Point","LA","70525","(337) 555-0102","Republican","White","Female","12/31/2030","ACADIA"',
+    ].join('\n');
+    const jan15 = parseLouisianaMunicipalMayors(csv, '2027-01-15');
+    expect(jan15.kind).toBe('ok');
+    if (jan15.kind !== 'ok') return;
+    expect(jan15.rows).toHaveLength(2);
+    expect(jan15.rows.find((r) => r.unit.name === 'Crowley')?.holder?.full).toBe('Alex Ended');
+    expect(jan15.rows.find((r) => r.unit.name === 'Church Point')?.holder?.full).toBe(
+      'Casey Incoming',
+    );
+    // Past 60 days: Crowley drops, Church Point stays.
+    const mar05 = parseLouisianaMunicipalMayors(csv, '2027-03-05');
+    expect(mar05.kind).toBe('ok');
+    if (mar05.kind !== 'ok') return;
+    expect(mar05.rows).toHaveLength(1);
+    expect(mar05.rows[0]?.holder?.full).toBe('Casey Incoming');
+  });
 });

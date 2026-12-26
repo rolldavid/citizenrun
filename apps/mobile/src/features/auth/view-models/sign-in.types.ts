@@ -19,6 +19,8 @@ export type SignInViewModel = {
   providersBusy: boolean;
   appleButton: Bound<AppleSignInButtonProps> | null;
   googleButton: Bound<GoogleSignInButtonProps> | null;
+  /** Whether the buttons offered are drawn: each draws nothing until the server's first answer. */
+  providersDrawn: boolean;
   notice: {
     code: ErrorCode | 'provider_unavailable' | 'generic'; // SCR-sign-in
     retryAfterSeconds: number | null;

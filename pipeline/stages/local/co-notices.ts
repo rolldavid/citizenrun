@@ -15,8 +15,11 @@ import {
   NoticeEvidence,
   NoticeLink,
   isCurrentNotice,
+  noticeElectionDates,
   noticeName,
   noticeQuote,
+  noticeSeatHold,
+  noticeSeatTermEnd,
   noticeUrl,
   parseCoNotice,
   parseCoNoticeLinks,
@@ -225,12 +228,23 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
     !isCurrentNotice(n, row.link, target.county, day)
   )
     return [];
+  const dates = noticeElectionDates(n);
   const out: RosterHolding[] = [];
   const url = noticeUrl(row.link.id);
   for (const member of n.members) {
     const p = personOf(member.name),
       quote = noticeQuote(n, member);
     if (!p || looksPersonal(quote) || looksPersonal(url)) return [];
+    const hold = noticeSeatHold(n, member, day);
+    if (hold.status === 'expired') continue;
+    const proof = {
+      source_url: url,
+      quote,
+      confidence: 'medium' as const,
+      checked_at: row.checked,
+    };
+    const termEnd = noticeSeatTermEnd(n, member);
+    const beforeStatedElection = dates !== null && day <= dates.election;
     out.push({
       kind: 'special_district',
       officeKey: target.office,
@@ -241,12 +255,13 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
       suffix: p.suffix,
       seatLabel: null,
       since: null,
-      termEnd: null,
+      termEnd,
+      ...(hold.status === 'held' ? { termEndedOn: hold.termEndedOn, termEndedProof: proof } : {}),
       website: null,
       sinceProof: null,
-      termEndProof: null,
-      ...(member.up === null ? {} : { seatUpNext: member.up }),
-      proof: { source_url: url, quote, confidence: 'medium', checked_at: row.checked },
+      termEndProof: termEnd === null ? null : proof,
+      ...(member.up === null || !beforeStatedElection ? {} : { seatUpNext: member.up }),
+      proof,
     });
   }
   return out;

@@ -40,6 +40,9 @@ export const OFFICE_TEST_IDS = {
   holderEntrenched: 'office.holder-entrenched',
   holdersNotKnown: 'office.holders-not-known',
   seatsNotKnown: 'office.seats-not-known',
+  /** Base of one id per winner who does not hold the office yet, from 1. */
+  incoming: 'office.incoming',
+  incomingSource: 'office.incoming-source',
   payLaw: 'office.pay-law',
   officialLink: 'office.official-link',
   /** Around the official contact points; and the base of one id per row, by its kind and place. */

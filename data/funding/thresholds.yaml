@@ -197,6 +197,18 @@
     $1,000 or more is exempt from full itemised campaign finance reports.
   statute_citation: Md. Election Law 13-202, 13-304, 13-305
   source_url: https://elections.maryland.gov/campaign_finance/index.html
+- scope: MI
+  agency_name: Michigan Bureau of Elections
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    Under MCL 169.224(6), a candidate committee that qualifies for the $1,000 Reporting
+    Waiver by certifying it will neither receive nor spend more than $1,000 for an
+    election is exempt from pre-election and post-election campaign statements; non-exempt
+    committees itemise all contributions from the first dollar under MCL 169.226(1)(e).
+  statute_citation: MCL 169.224(6), 169.226(1)(e)
+  source_url: https://www.michigan.gov/sos/elections/disclosure/cfr
 - scope: MN
   agency_name: Minnesota Campaign Finance and Public Disclosure Board
   registration_threshold_cents: 75000
@@ -274,6 +286,17 @@
     waiver affidavit in place of a full itemised campaign finance report.
   statute_citation: 25 P.S. 3244(a), 3246(a), (b)(1)-(2)
   source_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
+- scope: SC
+  agency_name: South Carolina State Ethics Commission
+  registration_threshold_cents: 50000
+  filing_exemption_cents: 50000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under S.C. Code Ann. 8-13-1308(A), a candidate must file an initial campaign
+    disclosure report within ten days after receiving or expending $500 or more;
+    candidates below $500 are exempt from periodic campaign finance reports.
+  statute_citation: S.C. Code Ann. 8-13-1308(A), (F)(1)
+  source_url: https://ethics.sc.gov/
 - scope: TX
   agency_name: Texas Ethics Commission
   registration_threshold_cents: 0
@@ -295,6 +318,16 @@
     threshold) and Texas Ethics Commission itemisation rules ($110 per reporting period).
   statute_citation: Austin City Code 2-2-21; Tex. Elec. Code 254.031(a)(1), 254.181
   source_url: https://www.austintexas.gov/department/campaign-finance-reports
+- scope: TX-DAL
+  agency_name: City of Dallas Office of the City Secretary
+  registration_threshold_cents: 0
+  filing_exemption_cents: 108000
+  itemisation_threshold_cents: 11000
+  no_report_explanation: >-
+    Dallas municipal candidates follow Texas modified-reporting rules ($1,080 election
+    threshold) and Texas Ethics Commission itemisation rules ($110 per reporting period).
+  statute_citation: Dallas City Code Ch. 15A; Tex. Elec. Code 254.031(a)(1), 254.181
+  source_url: https://citysecretary2.dallascityhall.com/
 - scope: UT
   agency_name: Utah Office of the Lieutenant Governor
   registration_threshold_cents: 0

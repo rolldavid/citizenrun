@@ -45,6 +45,7 @@ import {
 } from './declared-runners.ts';
 import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
+import { loadIncomingWinners } from './incoming-winners.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
@@ -589,6 +590,7 @@ export async function loadOfficeDetail(
     fundingPointer,
     financeReports,
     contactPoints,
+    incomingWinners,
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
@@ -626,6 +628,7 @@ export async function loadOfficeDetail(
     ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     loadContactPoints(db, summary),
+    loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     winParts,
     positionsRead,
   ]);
@@ -665,6 +668,7 @@ export async function loadOfficeDetail(
       officeholders: holders.officeholders,
       holderParties: holders.parties,
       holdersNotKnown: holders.notKnown,
+      incomingWinners,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,

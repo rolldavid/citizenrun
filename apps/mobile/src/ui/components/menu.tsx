@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
 import type { IconName } from '@/ui/icons';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
@@ -15,6 +14,7 @@ import type { PopoverPlacement } from './popover-placement';
 import { Pressable } from './pressable';
 import { Sheet } from './sheet';
 import { Text } from './text';
+import { useKeptForm } from './use-kept-form';
 
 export type MenuProps = {
   open: boolean;
@@ -98,7 +98,6 @@ export function Menu({
   label,
   testID,
 }: MenuProps): JSX.Element | null {
-  const layout = useBreakpoint();
   const rows = useRef<(ViewInstance | null)[]>([]);
   // The row that holds the focus, and alone takes the Tab key.
   const [active, setActive] = useState(0);
@@ -138,7 +137,7 @@ export function Menu({
     }
   }
 
-  const compact = layout.breakpoint === 'compact';
+  const compact = useKeptForm(open);
   const panel = form === 'panel' && !compact;
   const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
   const position = Math.max(0, enabled.indexOf(active));

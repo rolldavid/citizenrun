@@ -347,6 +347,20 @@ describe('OH results contest map', () => {
     expect(resolveOffice(row('Mayor, City of Columbus'), PARSE)).toBe('oh-col-mayor');
     expect(resolveOffice(row('Columbus City Council District 4'), PARSE)).toBe('oh-col-d4');
     expect(resolveOffice(row('Cleveland City Council Ward 11'), PARSE)).toBe('oh-clev-w11');
+    expect(
+      resolveOffice(
+        row('County Commissioner - Franklin County FTC 01/02/2027 (Vote for 1)', {
+          jurisdiction_text: 'Franklin County',
+        }),
+        PARSE,
+      ),
+    ).toBe('oh-frk-comm');
+    expect(
+      resolveOffice(
+        row('Columbus City Council District 4 UTE 12/31/2027 (Vote for not more than 1)'),
+        PARSE,
+      ),
+    ).toBe('oh-col-d4');
   });
 
   it('resolves Ohio SOS county-suffixed and Court of Appeals District-N spreadsheet headings', () => {

@@ -216,8 +216,32 @@ describe('Senate tie-breakers', () => {
         'senate:119:1:15',
         'senate:119:1:372',
       ]),
-    ).toEqual({ status: 'refused' });
+    ).toEqual({ status: 'refused', tieBreakers: [], unavailable: 0 });
     expect(refused.requests).toHaveLength(1);
     expect(await fetchSenateTieBreaker(ctx, 'senate:119:1:372')).toMatchObject({ kind: 'ok' });
+  });
+
+  it('returns answers already read when a refusal happens partway through the requested order', async () => {
+    const xml = await tieText();
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [senateXmlUrl(119, 1, 372)]: { body: xml, contentType: 'text/xml' },
+      [senateXmlUrl(119, 1, 15)]: { kind: 'challenge', status: 403 },
+      [senateXmlUrl(119, 1, 10)]: { body: xml, contentType: 'text/xml' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const read = await readSenateTieBreakers(ctx, [
+      'senate:119:1:372',
+      'senate:119:1:15',
+      'senate:119:1:10',
+    ]);
+    expect(read.status).toBe('refused');
+    expect(read.tieBreakers?.map((tie) => tie.voteNumber)).toEqual([372]);
+    expect(read.unavailable).toBe(0);
+    // Stops immediately at the refusal on 15 and does not request 10.
+    expect(fetcher.requests.map((req) => req.url)).toEqual([
+      senateXmlUrl(119, 1, 372),
+      senateXmlUrl(119, 1, 15),
+    ]);
   });
 });

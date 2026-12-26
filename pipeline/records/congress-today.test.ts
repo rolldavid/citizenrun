@@ -93,19 +93,21 @@ async function run(opts: {
   measures?: RecordsMeasureRow[];
   bucket?: MemoryBucket;
   runId?: string;
+  now?: Date;
 }): Promise<Run> {
+  const now = opts.now ?? NOW;
   const bucket = opts.bucket ?? createMemoryBucket();
   if (opts.bucket === undefined) {
     const seedCtx = fixtureContext({
       bucket,
       fetcher: todayFetcher(bucket, () => undefined),
-      now: NOW,
+      now,
       runId: 'seed-run',
     });
     await seedPrior(seedCtx, opts.prior ?? priorRows(), opts.measures ?? []);
   }
   const fetcher = todayFetcher(bucket, opts.answer);
-  const ctx = fixtureContext({ bucket, fetcher, now: NOW, runId: opts.runId ?? 'today-run' });
+  const ctx = fixtureContext({ bucket, fetcher, now, runId: opts.runId ?? 'today-run' });
   const outcome = await congressToday(ctx, { method: stubMethod(), dryRun: false });
   return { ...outcome, bucket, fetcher };
 }
@@ -400,6 +402,147 @@ describe('congressToday', () => {
       expect(r.house).toBe(0);
       expect(urls(r.fetcher, 'https://clerk.house.gov/')).toEqual([clerkUrl(119, 2, 286)]);
       expect((await report(r.bucket)).counts['today_clerk_parse_error_us_house']).toBe(1);
+    },
+    CASE_MS,
+  );
+
+  it(
+    'skips a Speaker election-by-name roll and continues reading the next House roll call',
+    async () => {
+      const s = await saved();
+      const speakerRoll = `<?xml version="1.0" encoding="UTF-8"?>
+<rollcall-vote>
+  <vote-metadata>
+    <congress>119</congress>
+    <session>2nd</session>
+    <rollcall-num>286</rollcall-num>
+    <vote-question>Election of the Speaker</vote-question>
+    <vote-type>YEA-AND-NAY</vote-type>
+    <vote-result>Johnson (LA)</vote-result>
+    <action-date>08-Dec-2026</action-date>
+    <vote-desc>Election of the Speaker</vote-desc>
+    <vote-totals>
+      <totals-by-candidate>
+        <candidate>Johnson (LA)</candidate>
+        <candidate-total>1</candidate-total>
+      </totals-by-candidate>
+    </vote-totals>
+  </vote-metadata>
+  <vote-data>
+    <recorded-vote><legislator name-id="A000001">Member A</legislator><vote>Johnson (LA)</vote></recorded-vote>
+  </vote-data>
+</rollcall-vote>`;
+      const nextRoll = s.clerk286.replace(
+        '<rollcall-num>286</rollcall-num>',
+        '<rollcall-num>287</rollcall-num>',
+      );
+      const r = await run({
+        answer: dayAnswers(s, (url) => {
+          if (url === clerkUrl(119, 2, 286)) return xml(speakerRoll);
+          if (url === clerkUrl(119, 2, 287)) return xml(nextRoll);
+          if (url === clerkUrl(119, 2, 288)) return xml(ERROR_BODY);
+          return undefined;
+        }),
+      });
+      expect(r.house).toBe(1);
+      expect(r.changed).toBe(true);
+      expect(urls(r.fetcher, 'https://clerk.house.gov/')).toEqual([
+        clerkUrl(119, 2, 286),
+        clerkUrl(119, 2, 287),
+        clerkUrl(119, 2, 288),
+      ]);
+      const rows = await outputRows(r.bucket, 'roll_calls', RecordsRollCallRowSchema);
+      expect(rows.some((row) => row.source_key === 'house:119:2:287')).toBe(true);
+      expect((await report(r.bucket)).counts['today_clerk_candidate_election_us_house']).toBe(1);
+    },
+    CASE_MS,
+  );
+
+  it(
+    'raises an alarm when the Senate site refuses twice in a row and clears it once readable',
+    async () => {
+      const s = await saved();
+      const bucket = createMemoryBucket();
+      const seedCtx = fixtureContext({
+        bucket,
+        fetcher: todayFetcher(bucket, () => undefined),
+        now: NOW,
+        runId: 'seed-alarm',
+      });
+      await seedPrior(seedCtx, [...priorRows(), priorRollCall('senate:119:2:279')]);
+      const refuseSenate = dayAnswers(s, (url) => {
+        if (url === clerkUrl(119, 2, 286)) return xml(ERROR_BODY);
+        if (url === voteMenuUrl(119, 2))
+          return { kind: 'error', status: 403, reason: 'http_status' };
+        return undefined;
+      });
+      const first = await run({ bucket, answer: refuseSenate });
+      expect(first.senate).toBe('refused');
+      expect(first.alarm).toBe(false);
+
+      const second = await run({ bucket, answer: refuseSenate });
+      expect(second.senate).toBe('refused');
+      expect(second.alarm).toBe(true);
+      expect(second.alarmReasons).toContain('senate_refused_twice');
+
+      const recovered = await run({
+        bucket,
+        answer: dayAnswers(s, (url) =>
+          url === clerkUrl(119, 2, 286) ? xml(ERROR_BODY) : undefined,
+        ),
+      });
+      expect(recovered.senate).toBe(0);
+      expect(recovered.alarm).toBe(false);
+    },
+    CASE_MS,
+  );
+
+  it(
+    'raises senate_votes_missing only for unfetched votes from the day before yesterday or older',
+    async () => {
+      const s = await saved();
+      const afterMidnightUtc = new Date('2026-12-08T00:30:00.000Z');
+      const menuWithDate = (voteDate: string) =>
+        `<?xml version="1.0" encoding="UTF-8"?>
+<vote_summary>
+  <congress>119</congress>
+  <session>2</session>
+  <congress_year>2026</congress_year>
+  <votes>
+    <vote><vote_number>282</vote_number><vote_date>${voteDate}</vote_date></vote>
+  </votes>
+</vote_summary>`;
+
+      // An evening vote dated yesterday (07-Dec) that is temporarily unavailable on the first run
+      // after midnight UTC (08-Dec) must not raise the alarm.
+      const yesterdayMissing = await run({
+        now: afterMidnightUtc,
+        prior: [...priorRows(), priorRollCall('senate:119:2:279')],
+        answer: dayAnswers(s, (url) => {
+          if (url === clerkUrl(119, 2, 286)) return xml(ERROR_BODY);
+          if (url === voteMenuUrl(119, 2)) return xml(menuWithDate('07-Dec'));
+          if (url === senateXmlUrl(119, 2, 282))
+            return { kind: 'error', status: 503, reason: 'http_status' };
+          return undefined;
+        }),
+      });
+      expect(yesterdayMissing.alarm).toBe(false);
+      expect(yesterdayMissing.alarmReasons).not.toContain('senate_votes_missing');
+
+      // An unfetched vote dated day-before-yesterday (06-Dec) does raise senate_votes_missing.
+      const twoDaysOldMissing = await run({
+        now: afterMidnightUtc,
+        prior: [...priorRows(), priorRollCall('senate:119:2:279')],
+        answer: dayAnswers(s, (url) => {
+          if (url === clerkUrl(119, 2, 286)) return xml(ERROR_BODY);
+          if (url === voteMenuUrl(119, 2)) return xml(menuWithDate('06-Dec'));
+          if (url === senateXmlUrl(119, 2, 282))
+            return { kind: 'error', status: 503, reason: 'http_status' };
+          return undefined;
+        }),
+      });
+      expect(twoDaysOldMissing.alarm).toBe(true);
+      expect(twoDaysOldMissing.alarmReasons).toContain('senate_votes_missing');
     },
     CASE_MS,
   );

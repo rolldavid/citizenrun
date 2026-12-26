@@ -1,7 +1,8 @@
 import { LIMITS } from '@citizenrun/shared';
+import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
-import type { FocusEvent, ViewStyle } from 'react-native';
+import type { FocusEvent, TextInputInstance, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, size, space } from '@/ui/tokens';
@@ -13,6 +14,7 @@ import { RadioGroup } from './radio-group';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { TextField } from './text-field';
+import { useKeptForm } from './use-kept-form';
 
 export type ReportSheetProps = {
   open: boolean;
@@ -28,6 +30,9 @@ export type ReportSheetProps = {
   onDetailChange: (value: string) => void;
   /** "Add details (optional)" */
   detailLabel: string;
+  /** The field of the details takes the focus as it is drawn, in place of the first reason. */
+  detailTakesFocus?: boolean;
+  onDetailFocusChange?: (focused: boolean) => void;
   submitLabel: string;
   onSubmit: () => void;
   busy: boolean;
@@ -64,9 +69,9 @@ const DONE: ViewStyle = { marginTop: space.x3 };
  * kept clear round the frame, the frame's own padding, the sheet's heading, the button under the
  * form and, when the report was refused, the notice over that button.
  */
-function useScrollArea(refused: boolean): ViewStyle {
+function useScrollArea(open: boolean, refused: boolean): ViewStyle {
   const layout = useBreakpoint();
-  if (layout.breakpoint === 'compact') {
+  if (useKeptForm(open)) {
     return SHRINKS;
   }
   const chrome =
@@ -109,6 +114,8 @@ export function ReportSheet({
   detail,
   onDetailChange,
   detailLabel,
+  detailTakesFocus = false,
+  onDetailFocusChange,
   submitLabel,
   onSubmit,
   busy,
@@ -118,7 +125,19 @@ export function ReportSheet({
   links,
   testID,
 }: ReportSheetProps): JSX.Element {
-  const scroller = useScrollArea(error !== null);
+  const field = useRef<TextInputInstance>(null);
+  useEffect(() => {
+    if (!detailTakesFocus) return undefined;
+    // After every layer that opened or left in this change has placed the focus: a sheet over a
+    // dialog that opened with it gets it only once the dialog has let it go.
+    const timer = setTimeout(() => {
+      field.current?.focus();
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [detailTakesFocus]);
+  const scroller = useScrollArea(open, error !== null);
   if (sent !== null) {
     // The sheet's own heading would say the question again: what was sent is the heading now.
     return (
@@ -206,6 +225,8 @@ export function ReportSheet({
             onChangeText={onDetailChange}
             maxLength={LIMITS.reportNoteChars}
             showCount={true}
+            ref={field}
+            {...(onDetailFocusChange === undefined ? {} : { onFocusChange: onDetailFocusChange })}
             testID={`${testID}-detail`}
           />
         </View>

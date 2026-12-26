@@ -8,6 +8,7 @@
 // A failing client turns its body `failed` with no derived rows (PC12B-52), never stale rows; the
 // client state is written last. Logs carry counts, body keys and client slugs only.
 import { gunzipSync } from 'node:zlib';
+import { z } from 'zod';
 import { storeText } from '../crawlers/text-store.ts';
 import { RECORDS_PREFIXES, bucketKeys, versionMapPrefix } from '../lib/bucket.ts';
 import { aliasNameKey, loadRecordsFiles } from '../lib/data-files-records.ts';
@@ -50,6 +51,8 @@ import { readClientsState, writeClientsState } from './local-state.ts';
 import type { LegistarClientsState } from './local-state.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
+import { readOpenDataWorksVotes } from './open-data-works-votes.ts';
+import type { OdwBodyLinkContext, OdwVotesPackState } from './open-data-works-votes.ts';
 import { reviewedPriorOffice } from './prior-office.ts';
 import {
   LocalBodyStatusRowSchema,
@@ -120,7 +123,168 @@ export type LocalRunOptions = {
   readonly discoveryBudget?: number;
   /** Tests only: the records files; the repository's by default. */
   readonly files?: LoadedRecordsFiles;
+  /**
+   * Whether to collect Open Data Works local governing-body votes alongside direct clients.
+   * Defaults to `true` for live runs (`opts.files === undefined`) and `false` for fixture runs
+   * unless explicitly enabled.
+   */
+  readonly includeOdw?: boolean;
 };
+
+const OdwVotesStateSchema = z.strictObject({
+  meetingsContentSha256: z.string().nullable(),
+  directoryContentSha256: z.string().nullable(),
+  lastBuildDate: z.string().nullable(),
+});
+
+function odwVotesStateKey(): string {
+  return `${RECORDS_PREFIXES.state}odw-votes-state.json`;
+}
+
+async function readOdwVotesState(ctx: RunContext): Promise<OdwVotesPackState | null> {
+  return ctx.bucket.getJson(odwVotesStateKey(), OdwVotesStateSchema);
+}
+
+async function writeOdwVotesState(ctx: RunContext, state: OdwVotesPackState): Promise<void> {
+  await ctx.bucket.putJson(odwVotesStateKey(), state, OdwVotesStateSchema);
+}
+
+/**
+ * Collects Open Data Works local governing-body votes for the requested states and returns extra
+ * `BodyResult` entries per state for bodies not already covered by an OK direct client.
+ * Never fails the run when Open Data Works is unreachable or unchanged.
+ */
+async function collectOdwStateBodies(
+  ctx: RunContext,
+  files: LoadedRecordsFiles,
+  people: PeopleFacts,
+  states: readonly string[],
+  directOkBodyKeys: ReadonlySet<string>,
+): Promise<{
+  readonly byState: ReadonlyMap<string, BodyResult[]>;
+  readonly nextState: OdwVotesPackState | null;
+}> {
+  const stateSet = new Set(states);
+  const bodiesByGov = new Map<string, OdwBodyLinkContext>();
+  const bodyEntryByGov = new Map<string, RecordsBodyEntry>();
+
+  for (const body of localBodies(files)) {
+    if (body.state === null || !stateSet.has(body.state)) continue;
+    if (body.jurisdiction === null || !body.jurisdiction.startsWith('census:')) continue;
+    const pid6 = body.jurisdiction.slice('census:'.length);
+    if (!/^\d{6}$/u.test(pid6)) continue;
+    const holders = people.currentOffices({
+      officeTypeIds: body.office_type_ids,
+      state: body.state,
+      jurisdiction: body.jurisdiction,
+    });
+    const allowed = new Set(holders.keys());
+    for (const link of reviewedPriorOffice(files.priorOffice)) {
+      if (link.body === body.key) allowed.add(link.person);
+    }
+    const aliases = files.aliases.get(body.state) ?? null;
+    bodiesByGov.set(pid6, {
+      governmentId: pid6,
+      clientSlug: body.legistar_client ?? `odw-${pid6}`,
+      aliases,
+      allowed,
+      holders: [...holders.entries()].map(([person, office]) => ({
+        person,
+        name: people.nameOf(person),
+        lastName: people.lastNameOf(person),
+        since: people.currentSince(person, office),
+      })),
+    });
+    bodyEntryByGov.set(pid6, body);
+  }
+
+  const previousState = await readOdwVotesState(ctx);
+  let read;
+  try {
+    read = await readOpenDataWorksVotes(ctx, { previousState, bodies: bodiesByGov });
+  } catch (error) {
+    ctx.log.warn('records_local.odw_error', {
+      error: error instanceof Error ? error.name : 'unknown',
+    });
+    return { byState: new Map(), nextState: null };
+  }
+
+  if (read.kind === 'unchanged') {
+    ctx.log.info('records_local.odw_unchanged', { build_date: read.buildDate });
+    return { byState: new Map(), nextState: null };
+  }
+  if (read.kind !== 'ok') {
+    ctx.log.warn('records_local.odw_skipped', { kind: read.kind });
+    return { byState: new Map(), nextState: null };
+  }
+
+  const byState = new Map<string, BodyResult[]>();
+  for (const [govId, output] of read.result.byGovernment) {
+    if (directOkBodyKeys.has(output.bodyKey)) continue;
+    const configured = bodyEntryByGov.get(govId);
+    const derivedState =
+      configured?.state ??
+      (() => {
+        const prefix = output.bodyKey
+          .slice('legistar:'.length, 'legistar:'.length + 2)
+          .toUpperCase();
+        return stateSet.has(prefix) ? prefix : null;
+      })();
+    if (derivedState === null || !stateSet.has(derivedState)) continue;
+
+    const slug = output.bodyKey.slice('legistar:'.length);
+    const bodyEntry: RecordsBodyEntry = configured ?? {
+      key: output.bodyKey,
+      name: `Open Data Works ${slug}`,
+      tier: 'local',
+      scope: derivedState,
+      state: derivedState,
+      office_type_ids: ['city-council', 'county-commission'],
+      jurisdiction: `census:${govId}`,
+      legistar_client: slug,
+      source: 'legistar',
+      screen: null,
+      clerk_contact_url: null,
+      coverage: 'votes',
+      coverage_reason: null,
+      stage_target: 'listed',
+      window_from: '2020-01-01',
+      minutes_url: null,
+      official_hosts: ['opendataworks.org'],
+      sort: 90_000,
+    };
+
+    const result: BodyResult = {
+      body: bodyEntry,
+      status: statusRow(bodyEntry, slug, null, { status: 'ok' }, output.counts, []),
+      rows: {
+        rollCalls: output.rollCalls,
+        memberVotes: output.memberVotes,
+        service: [],
+        measures: [],
+        versions: [],
+        selection: [],
+        personMatches: [],
+      },
+      snapshot: { items: [], votes: output.sourceVotes, matters: [] },
+      stateObjects: null,
+      clientState: null,
+      counts: output.counts,
+    };
+    const list = byState.get(derivedState) ?? [];
+    list.push(result);
+    byState.set(derivedState, list);
+  }
+
+  ctx.log.info('records_local.odw_merged', {
+    build_date: read.buildDate,
+    governments: read.result.byGovernment.size,
+    roll_calls: read.result.rollCalls.length,
+    member_votes: read.result.memberVotes.length,
+  });
+
+  return { byState, nextState: read.state };
+}
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -1015,12 +1179,29 @@ export async function runRecordsLocal(
 
   // 4 and 5. Status and derived rows, per state in body order.
   const results = new Map<string, StateResult>();
+  const directOkBodyKeys = new Set<string>();
   for (const state of states) {
     const bodies: BodyResult[] = [];
     for (const work of works.filter((entry) => entry.body.state === state)) {
-      bodies.push(await bodyResult(ctx, files, people, previous.get(state), work));
+      const res = await bodyResult(ctx, files, people, previous.get(state), work);
+      if (res.status.status === 'ok') directOkBodyKeys.add(res.body.key);
+      bodies.push(res);
     }
     results.set(state, { state, bodies });
+  }
+
+  // 5b. Open Data Works local governing-body votes pack for uncovered bodies in the requested states.
+  const includeOdw = opts.includeOdw ?? opts.files === undefined;
+  let nextOdwState: OdwVotesPackState | null = null;
+  if (includeOdw) {
+    const odw = await collectOdwStateBodies(ctx, files, people, states, directOkBodyKeys);
+    nextOdwState = odw.nextState;
+    for (const [state, extraBodies] of odw.byState) {
+      const existing = results.get(state);
+      if (existing !== undefined && extraBodies.length > 0) {
+        results.set(state, { state, bodies: [...existing.bodies, ...extraBodies] });
+      }
+    }
   }
 
   // 6. Write each state's output, then its version maps and selections; last the client state.
@@ -1044,6 +1225,9 @@ export async function runRecordsLocal(
       }
     }
     await writeClientsState(ctx, next);
+    if (nextOdwState !== null && !ctx.bucket.dryRun) {
+      await writeOdwVotesState(ctx, nextOdwState);
+    }
   }
   return {
     files: summaries.flatMap((summary) => summary.files),

@@ -1,0 +1,140 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0b54b1e5-580d-44bd-b255-23d975e87ab9",
+  "prevIds": [
+    "4740058a-9cc9-47b8-9e50-f07505aae889"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "results",
+        "takes_office_on"
+      ],
+      "writes": [
+        "s|col|public.results.takes_office_on",
+        "n|col|public.results.takes_office_on",
+        "e|col|public.results.takes_office_on"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "results",
+        "takes_office_basis"
+      ],
+      "writes": [
+        "s|col|public.results.takes_office_basis",
+        "n|col|public.results.takes_office_basis",
+        "e|col|public.results.takes_office_basis"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "results"
+      ],
+      "writes": [
+        "s|ck|public.results.results_takes_office_basis_check",
+        "n|ck|public.results.results_takes_office_basis_check",
+        "e|ck|public.results.results_takes_office_basis_check",
+        "n|con|public.results.results_takes_office_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public",
+        "n|col|public.results.takes_office_basis"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "results"
+      ],
+      "writes": [
+        "s|ck|public.results.results_takes_office_on_check",
+        "n|ck|public.results.results_takes_office_on_check",
+        "e|ck|public.results.results_takes_office_on_check",
+        "n|con|public.results.results_takes_office_on_check"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public",
+        "n|col|public.results.takes_office_on",
+        "n|col|public.results.takes_office_basis"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "takes_office_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "takes_office_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "results_takes_office_basis_check",
+        "value": "\"takes_office_basis\" in ('cited_term_start', 'window_start', 'unknown_start')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "results_takes_office_on_check",
+        "value": "(\"takes_office_on\" is not null) = (\"takes_office_basis\" is not distinct from 'cited_term_start')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -30,6 +30,7 @@ import type { OfficeDetailFieldMeta } from './officeDetailFieldMeta.ts';
 import type { OfficeDetailHeadlineIssue } from './officeDetailHeadlineIssue.ts';
 import type { OfficeDetailImpactInputs } from './officeDetailImpactInputs.ts';
 import type { OfficeDetailImpactMode } from './officeDetailImpactMode.ts';
+import type { OfficeDetailIncomingWinners } from './officeDetailIncomingWinners.ts';
 import type { OfficeDetailIssueRelevanceItem } from './officeDetailIssueRelevanceItem.ts';
 import type { OfficeDetailIssuesItem } from './officeDetailIssuesItem.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
@@ -217,6 +218,8 @@ export interface OfficeDetail {
   officeholders: OfficeDetailOfficeholdersItem[];
   /** @minimum 0 */
   holdersNotKnown: number;
+  /** @nullable */
+  incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

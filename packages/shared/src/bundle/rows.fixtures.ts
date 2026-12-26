@@ -340,6 +340,8 @@ const results: BResult = {
   certified: true,
   source_url: 'https://example.test/fixture-results',
   checked_at: FIXTURE_CHECKED_AT,
+  takes_office_on: null,
+  takes_office_basis: null,
 };
 
 /** A retention row (O-E): yes and no votes, their sum, whether the judge was retained; no winner, margin or candidates. */
@@ -362,6 +364,8 @@ export const RETENTION_RESULT_FIXTURE: BResult = {
   certified: true,
   source_url: 'https://example.test/fixture-results',
   checked_at: FIXTURE_CHECKED_AT,
+  takes_office_on: null,
+  takes_office_basis: null,
 };
 
 const powerPhrases: BPowerPhrases = {

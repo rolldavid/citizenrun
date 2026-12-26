@@ -874,3 +874,30 @@ describe('Select', () => {
     }
   });
 });
+
+describe('an open list and a window that changes its width', () => {
+  it('stays the list it opened as', () => {
+    for (const [from, to] of [
+      [
+        [390, 844],
+        [844, 390],
+      ],
+      [
+        [844, 390],
+        [390, 844],
+      ],
+    ] as const) {
+      setViewport(from[0], from[1]);
+      fireEvent.click(drawState('chosen'));
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      const list = document.querySelector('[role="radiogroup"], [role="listbox"]');
+      expect(list).not.toBeNull();
+      for (const [width, height] of [to, from]) {
+        setViewport(width, height);
+        expect(document.querySelector('[role="radiogroup"], [role="listbox"]')).toBe(list);
+      }
+    }
+  });
+});

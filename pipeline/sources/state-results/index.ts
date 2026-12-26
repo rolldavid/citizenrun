@@ -77,7 +77,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
-import { SOURCE as mtResults } from './mt.ts';
+import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
@@ -86,6 +86,7 @@ import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
+import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
@@ -115,6 +116,7 @@ import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
@@ -178,14 +180,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults],
   MN: [mnSosResults],
   MO: [moSosResults],
-  MT: [mtResults],
+  MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],
-  NV: [nvSosResults],
+  NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
@@ -200,7 +202,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
-  WI: [wiWecResults],
+  WI: [wiWecResults, wiDaneCountyResults],
   WV: [wvSosResults],
   WY: [wySosResults],
 };

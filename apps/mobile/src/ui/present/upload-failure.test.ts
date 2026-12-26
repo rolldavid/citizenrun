@@ -14,6 +14,7 @@ const CODES: readonly UploadFailureCode[] = [
   'photos_blocked',
   'camera_denied',
   'camera_blocked',
+  'camera_failed',
   'unsupported_format',
   'photo_too_large',
   'video_too_long',
@@ -52,6 +53,9 @@ describe('uploadFailureText', () => {
     );
     expect(uploadFailureText('camera_blocked', t)).toBe(
       'Camera access is off for this app. Turn it on in Settings.',
+    );
+    expect(uploadFailureText('camera_failed', t)).toBe(
+      "We couldn't use the camera. Choose a photo or video you already have.",
     );
     expect(uploadFailureText('links_not_allowed', t)).toBe("New accounts can't include links yet.");
     expect(uploadFailureText('tag_not_allowed', t)).toBe("You can't tag that account.");

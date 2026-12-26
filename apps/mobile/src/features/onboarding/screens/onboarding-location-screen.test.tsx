@@ -445,3 +445,31 @@ describe('OnboardingLocationScreenView', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('a window that changes its width', () => {
+  it('keeps the field of the address, and the focus in it', () => {
+    for (const [first, ...rest] of [
+      [
+        [390, 844],
+        [844, 390],
+        [390, 844],
+      ],
+      [
+        [1440, 900],
+        [390, 844],
+        [820, 1180],
+      ],
+    ] as const) {
+      setViewport(first[0], first[1]);
+      draw(fixtures.locationSuggestions);
+      const field = screen.getByRole('combobox');
+      field.focus();
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(screen.getByRole('combobox'), String(width)).toBe(field);
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+    setViewport(1024, 768);
+  });
+});

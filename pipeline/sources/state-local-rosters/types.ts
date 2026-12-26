@@ -265,7 +265,7 @@ export type DirectorySource = {
   readonly url: string;
   readonly hosts: readonly string[];
   readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json';
-  readonly cadence: 'weekly' | 'on_publication';
+  readonly cadence: 'weekly' | 'monthly' | 'on_publication';
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];
   /** Why the directory is read the way it is, in one or two sentences. */

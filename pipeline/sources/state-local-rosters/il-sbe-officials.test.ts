@@ -298,4 +298,62 @@ describe('Illinois State Board of Elections PDF readers', () => {
       ['David Kim', 'Republican', 'Adams County Republican Party'],
     ]);
   });
+
+  it('parses multi-line county party officer blocks, reads two-line footer dates, and refuses single-party multi-county books', () => {
+    const pages = [
+      linesToPage([
+        'Illinois State Board of Elections',
+        'Adams County',
+        'Democrat',
+        'County Central Committee Officers',
+        'Chairman',
+        'Quincy, Il 62301',
+        'Laura Bennett Precinct: Quincy 12',
+        'Secretary',
+        ',',
+        'Vacant',
+        'Treasurer',
+        'Quincy, Illinois 62301',
+        'Samuel Ortega',
+        'Republican',
+        'Chairman',
+        'Quincy, IL 62301',
+        'Elena Novak',
+        'July 15,',
+        '2026',
+      ]),
+    ];
+
+    const parsed = parseIlSbePartyPages(pages, {
+      sourceUrl: IL_SBE_PARTY_PDF_URL,
+      readOn: '2026-12-25',
+    });
+
+    expect(parsed.asOf).toBe('2026-07-15');
+    expect(parsed.vacant).toBe(1);
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.party])).toEqual([
+      ['Adams County Democratic Party', 'County Party Chair', 'Laura Bennett', 'Democratic'],
+      ['Adams County Democratic Party', 'Treasurer', 'Samuel Ortega', 'Democratic'],
+      ['Adams County Republican Party', 'County Party Chair', 'Elena Novak', 'Republican'],
+    ]);
+
+    // A multi-county book that yields only one party must be refused (never publish mislabeled parties)
+    const singlePartyMultiCounty = parseIlSbePartyPages(
+      [
+        linesToPage([
+          'Adams County',
+          'Republican',
+          'Elena Novak Precinct: Quincy 1',
+          'Sangamon County',
+          'Republican',
+          'David Kim Precinct: Capital 2',
+        ]),
+      ],
+      { sourceUrl: IL_SBE_PARTY_PDF_URL, readOn: '2026-12-25' },
+    );
+    expect(singlePartyMultiCounty.rows).toEqual([]);
+    expect(singlePartyMultiCounty.unread.some((u) => u.includes('single_party_book_refused'))).toBe(
+      true,
+    );
+  });
 });

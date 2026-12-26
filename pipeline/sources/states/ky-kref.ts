@@ -116,6 +116,15 @@ export const KY_OFFICES: Readonly<Record<string, KyOffice>> = {
   'COURT OF APPEALS JUDGE': { code: 'COA', chamber: null, officeType: 'state-appellate-judge' },
 };
 
+/** Specific office keys that disambiguate Kentucky statewide offices sharing one office type. */
+const KY_STATEWIDE_OFFICE_KEYS: Readonly<Record<string, string>> = {
+  'AUDITOR OF PUBLIC ACCOUNTS': 'auditor',
+  'COMMISSIONER OF AGRICULTURE': 'agriculture-commissioner',
+  'SUPREME COURT JUDGE': 'supreme-court',
+  'SUPREME COURT JUSTICE': 'supreme-court',
+  'COURT OF APPEALS JUDGE': 'court-of-appeals',
+};
+
 /** Every column read from every row; the contributor's name only as an organisation's or for the count. */
 export const KY_EXPORT_COLUMNS = [
   'From Organization Name',
@@ -290,6 +299,13 @@ export const kyKrefProfile: StateAdapterProfile = {
   termYears: null,
   statewideOfficeOf(officeText): string | null {
     return officeOf(officeText)?.officeType ?? null;
+  },
+  statewideOfficeKeyOf(officeText): string | null {
+    if (officeText === null) return null;
+    const text = officeText.replace(/\s+/gu, ' ').trim().toUpperCase();
+    return Object.hasOwn(KY_STATEWIDE_OFFICE_KEYS, text)
+      ? (KY_STATEWIDE_OFFICE_KEYS[text] ?? null)
+      : null;
   },
   // The export lists each item of each statement as last filed and marks no amendment.
   duplicateRule: 'none',

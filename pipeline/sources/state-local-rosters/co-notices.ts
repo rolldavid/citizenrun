@@ -216,19 +216,77 @@ export function personOf(raw: string) {
   return key ? { ...p, key } : null;
 }
 
+/** Shared 60-day turnover hold after a Colorado special district regular election. */
+export const CO_NOTICE_HOLD_DAYS = 60;
+
+export type NoticeSeatHold =
+  | { readonly status: 'current' }
+  | { readonly status: 'held'; readonly termEndedOn: string }
+  | { readonly status: 'expired' };
+
+/**
+ * Resolves the notice's filing date, upcoming regular election date, and the following biennial
+ * regular election date (two years later, e.g. 2027-05-04 -> 2029-05-08), or null when invalid.
+ */
+export function noticeElectionDates(n: NoticeEvidence): {
+  readonly written: string;
+  readonly election: string;
+  readonly followingElection: string;
+} | null {
+  const written = dateOf(n.dated);
+  const election = dateOf(n.election);
+  if (!written || !election || nextRegular(written) !== election) return null;
+  const followingElection = regularSpecialDistrictElection(Number(election.slice(0, 4)) + 2);
+  return { written, election, followingElection };
+}
+
+/**
+ * Exact statutory regular-election term end for one board member on a Colorado SDA notice:
+ * seats marked up on the next ballot end on `election` (e.g. 2027-05-04), seats marked not up
+ * run to the following regular election (e.g. 2029-05-08), and unmarked seats stay null.
+ */
+export function noticeSeatTermEnd(
+  n: NoticeEvidence,
+  member: NoticeEvidence['members'][number],
+): string | null {
+  const dates = noticeElectionDates(n);
+  if (!dates) return null;
+  if (member.up === true) return dates.election;
+  if (member.up === false) return dates.followingElection;
+  return null;
+}
+
+/**
+ * Evaluates whether a single Colorado SDA board seat is current, within the 60-day turnover hold
+ * following its regular election, or expired on `day`. Seats marked `No` (not up on the stated
+ * election ballot) remain current until the following regular election (e.g. 2029-05-08).
+ */
+export function noticeSeatHold(
+  n: NoticeEvidence,
+  member: NoticeEvidence['members'][number],
+  day: string,
+  holdDays: number = CO_NOTICE_HOLD_DAYS,
+): NoticeSeatHold {
+  const dates = noticeElectionDates(n);
+  if (!dates || dates.written > day) return { status: 'expired' };
+  if (member.up === false) {
+    return day <= dates.followingElection ? { status: 'current' } : { status: 'expired' };
+  }
+  if (day <= dates.election) return { status: 'current' };
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${dates.election}T00:00:00.000Z`)) /
+    86_400_000;
+  return elapsed <= holdDays
+    ? { status: 'held', termEndedOn: dates.election }
+    : { status: 'expired' };
+}
+
 export function isCurrentNotice(n: NoticeEvidence, link: NoticeLink, county: string, day: string) {
-  const written = dateOf(n.dated),
-    date = dateOf(n.election);
-  if (
-    !written ||
-    !date ||
-    written > day ||
-    date <= day ||
-    date !== nextRegular(day) ||
-    nextRegular(written) !== date ||
-    Date.parse(day) - Date.parse(written) > 366 * 86400000
-  )
+  const dates = noticeElectionDates(n);
+  if (!dates || dates.written > day) return false;
+  if (!n.members.some((member) => noticeSeatHold(n, member, day).status !== 'expired')) {
     return false;
+  }
   const named = n.county
     .replace(/\bCity and County of /giu, '')
     .split(/\s*(?:,|&|\/|\band\b)\s*/iu)

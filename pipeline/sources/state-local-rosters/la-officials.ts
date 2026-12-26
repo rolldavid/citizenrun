@@ -576,9 +576,18 @@ type CandidateRow = {
   readonly seatDedupKey: string | null;
 };
 
+const LA_TERM_END_HOLD_DAYS = 60;
+
+function laHoldFloor(today: string): string {
+  const ms = Date.parse(`${today}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return today;
+  return new Date(ms - LA_TERM_END_HOLD_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
+
 /**
  * Parses one Louisiana Secretary of State Office Export CSV into sitting-incumbent
- * `DirectoryRow` records. Returns `null` when the CSV header does not match the expected schema.
+ * `DirectoryRow` records, keeping terms ended within 60 days so the placer can apply the shared
+ * turnover hold. Returns `null` when the CSV header does not match the expected schema.
  */
 export function parseLaOfficeCsv(
   endpoint: LaOfficeEndpoint,
@@ -610,6 +619,7 @@ export function parseLaOfficeCsv(
     return null;
   }
 
+  const holdFloor = laHoldFloor(today);
   const candidates: CandidateRow[] = [];
   let unread = 0;
 
@@ -627,7 +637,7 @@ export function parseLaOfficeCsv(
     const parishRaw = words(cells[14] ?? '');
 
     const termEnd = parseLaExpDate(expRaw);
-    if (termEnd === null || termEnd < today) {
+    if (termEnd === null || termEnd < holdFloor) {
       unread += 1;
       continue;
     }
@@ -682,16 +692,24 @@ export function parseLaOfficeCsv(
       groups.set(candidate.seatDedupKey, list);
     }
     for (const list of groups.values()) {
-      list.sort((a, b) => a.termEnd.localeCompare(b.termEnd));
-      const earliest = list[0];
-      if (!earliest) continue;
-      const sameEarliest = list.filter((item) => item.termEnd === earliest.termEnd);
-      if (sameEarliest.length === 1) {
-        resolved.push(earliest.row);
+      // Use a recently ended row only when the seat has no current row; otherwise a current
+      // incumbent or incoming winner always wins (earliest non-expired termEnd first).
+      const current = list.filter((item) => item.termEnd >= today);
+      const pool = current.length > 0 ? current : list;
+      pool.sort((a, b) =>
+        current.length > 0
+          ? a.termEnd.localeCompare(b.termEnd)
+          : b.termEnd.localeCompare(a.termEnd),
+      );
+      const chosen = pool[0];
+      if (!chosen) continue;
+      const sameChosen = pool.filter((item) => item.termEnd === chosen.termEnd);
+      if (sameChosen.length === 1) {
+        resolved.push(chosen.row);
       } else {
-        unread += sameEarliest.length;
+        unread += sameChosen.length;
       }
-      unread += list.length - sameEarliest.length;
+      unread += list.length - sameChosen.length;
     }
   } else {
     for (const candidate of candidates) {
