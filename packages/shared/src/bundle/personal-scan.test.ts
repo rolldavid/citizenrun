@@ -29,6 +29,11 @@ describe('personalHits', () => {
     for (const url of [
       'https://example.test/?to=fixture%40example.test',
       'https://example.test/?to=fixture%2540example%252Etest',
+      'https://example.test/?to=fixture%252525252540example.test',
+      // The wide sign, as it stands and escaped.
+      'https://example.test/?to=fixture\uff20example.test',
+      'https://example.test/?to=fixture%EF%BC%A0example.test',
+      'https://example.test/?to=fixture%25EF%25BC%25A0example.test',
     ]) {
       expect(fields('office_pay_years', { source_url: url }), url).toEqual(['source_url']);
     }
@@ -45,6 +50,7 @@ describe('personalHits', () => {
       '?tel=919+555+0100',
       '?tel=919%252D555%252D0100',
       '?tel=919%E2%80%93555%E2%80%930100',
+      '?tel=919\u2212555\u22120100',
       'call-919_555_0100',
       'tel919-555-0100',
       '919/555-0100',

@@ -1,4 +1,5 @@
 import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts';
+import { plainText } from './address-text.ts';
 import { EMAIL, looksPersonal } from './personal-data.ts';
 
 // The personal-data scan of a full bundle's rows (D-084): the loader's gate and the bundle writer run
@@ -64,13 +65,6 @@ function isOfficialPage(
 /** The id of a document (a UUID): its digits are no phone number. */
 const DOCUMENT_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
-/** A dash other than the hyphen, escaped once or more. */
-const ESCAPED_DASH = /%(?:25)*e2%(?:25)*80%(?:25)*9[0-5]/gi;
-/** A no-break space, escaped once or more. */
-const ESCAPED_SPACE = /%(?:25)*c2%(?:25)*a0/gi;
-/** Any other sign, escaped once or more (`%40`, `%2540`). */
-const ESCAPED_SIGN = /%(?:25)*([0-7][0-9a-f])/gi;
-
 /** What may stand between the groups of a written phone number. */
 const GAP = String.raw`[\s._~+(),:/\u2010-\u2015-]{1,3}`;
 const NARROW_GAP = String.raw`[\s+()\u2010-\u2015-]{1,3}`;
@@ -93,14 +87,10 @@ const WRITTEN_PHONE = new RegExp(
 
 /**
  * True when the address of an official page holds an email address or a written phone number, read as a
- * browser shows it: what is escaped is unescaped first.
+ * reader understands it (`plainText`). `sendableAddress` keeps back all of these and more.
  */
 export function pageAddressLooksPersonal(url: string): boolean {
-  const read = url
-    .replace(ESCAPED_DASH, '-')
-    .replace(ESCAPED_SPACE, ' ')
-    .replace(ESCAPED_SIGN, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16)))
-    .replace(DOCUMENT_ID, 'id');
+  const read = plainText(url).replace(DOCUMENT_ID, 'id');
   return EMAIL.test(read) || WRITTEN_PHONE.test(read);
 }
 
