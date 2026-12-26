@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { personTakenDown } from './civic.ts';
+import { personTakenDown } from './taken-down.ts';
 import { executiveNotWithdrawn } from './records-executive.ts';
 import type { ExecutiveActionLink, ExecutiveActionListRow } from './records-executive.ts';
 

@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import {
+  asksOpen,
   filterJoins,
   LIST_WALK_BATCH,
   officeListFilterSql,
@@ -299,7 +300,7 @@ export async function rankedNarrowedPage(
   const { sort, states, filters, cursor, todayPagoPago } = input;
   let floor: number | null = null;
   // The offices with no value come after every bound, so a page among them starts with the set.
-  if (cursor === null || cursor.k !== null) {
+  if (!asksOpen(filters) && (cursor === null || cursor.k !== null)) {
     // No cursor: an office after it may have a bound well above it.
     const walked = await walkedOffices(
       db,

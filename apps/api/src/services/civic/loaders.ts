@@ -149,19 +149,6 @@ function outlineOf(row: OfficeSummaryRow): OfficeSummary['outline'] {
   return { svg: row.districtOutlineSvg, bbox: [minX, minY, maxX, maxY] };
 }
 
-function openSeatOf(row: OfficeSummaryRow): OfficeSummary['openSeat'] {
-  if (row.vacantSeatsUpNext !== null && row.vacantSeatsUpNext >= 1) {
-    return 'vacant';
-  }
-  if (row.upNextTermLimited === true) {
-    return 'term_limited';
-  }
-  if (row.upNextNotRunning === true) {
-    return 'not_running';
-  }
-  return null;
-}
-
 /** The newest general result (L-office-summary step 8b); null when the office has none. */
 function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
   if (row.lastResultId === null || row.lastResultElectionDate === null) {
@@ -599,9 +586,6 @@ function toOfficeSummary(
     seatsKnown: row.seatsKnown,
     bodySize: row.bodySize,
     seatsUpNext: row.seatsUpNext,
-    // From the pay shown, as J-score.offices stores them for the orders by them.
-    termPayCents: termPayCents(row.payAnnualCents, row.termYears),
-    effectiveHourlyCents: effectiveHourlyCents(row.payAnnualCents, row.hoursPerWeek),
     payAnnualCents: row.payAnnualCents,
     payKind: pay.payKind,
     payAmountCents: pay.payAmountCents,
@@ -615,6 +599,9 @@ function toOfficeSummary(
     payMinAnnualCents: payMinCents === null ? null : row.payMinAnnualCents,
     // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
     paySort: { cents: row.paySortCents, basis: row.paySortBasis },
+    // From the pay shown, as J-score.offices stores them for the orders by them.
+    termPayCents: termPayCents(row.payAnnualCents, row.termYears),
+    effectiveHourlyCents: effectiveHourlyCents(row.payAnnualCents, row.hoursPerWeek),
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,
@@ -647,7 +634,7 @@ function toOfficeSummary(
     featuredHolderTermEnd,
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
-    openSeat: row.endedOn === null ? openSeatOf(row) : null,
+    openSeat: row.openSeat,
     lastResult: lastResultOf(row),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
