@@ -50,7 +50,8 @@ jobs:
           STATES: ${{ inputs.states || 'all' }}
         run: |
           pnpm run pipeline crawl-daily --plan-out "$RUNNER_TEMP/plan.json" --states "$STATES"
-          echo "shards=$(jq -c '[.shards[].key]' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          # Start the longest shards first so big states do not queue behind short ones.
+          echo "shards=$(jq -c '[.shards | sort_by(-(.estimated_minutes // 0))[].key]' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
 
   crawl:
     needs: plan

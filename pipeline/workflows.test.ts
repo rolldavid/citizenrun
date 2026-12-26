@@ -5311,3 +5311,88 @@ describe('pipeline-crawl-registered.yml', () => {
     );
   });
 });
+
+describe('pipeline-crawl-daily.yml', () => {
+  const daily = workflow('pipeline-crawl-daily.yml');
+
+  it('orders planned shards longest first by estimated_minutes and keeps plan order on ties', () => {
+    const plan = job(daily, 'plan');
+    expect(plan.outputs).toEqual({ shards: '${{ steps.plan.outputs.shards }}' });
+    const step = plan.steps.find((entry) => entry.id === 'plan');
+    expect(step?.env).toEqual({ STATES: "${{ inputs.states || 'all' }}" });
+    const script = step?.run ?? '';
+    expect(script).not.toContain('${{');
+
+    const mixed = runStatesPlanScript(
+      script,
+      { STATES: 'all' },
+      JSON.stringify({
+        shards: [
+          { key: 'AK-0', estimated_minutes: 0 },
+          { key: 'AL-0', estimated_minutes: 15 },
+          { key: 'CA-0', estimated_minutes: 85 },
+          { key: 'FL-0', estimated_minutes: 45 },
+          { key: 'NC-0', estimated_minutes: 15 },
+          { key: 'TX-0', estimated_minutes: 134 },
+          { key: 'TX-1', estimated_minutes: 85 },
+          { key: 'WY-0', estimated_minutes: 5 },
+        ],
+      }),
+    );
+    try {
+      expect(mixed.args).toEqual([
+        'run',
+        'pipeline',
+        'crawl-daily',
+        '--plan-out',
+        join(mixed.dir, 'plan.json'),
+        '--states',
+        'all',
+      ]);
+      expect(mixed.output).toBe(
+        'shards=["TX-0","CA-0","TX-1","FL-0","AL-0","NC-0","WY-0","AK-0"]\n',
+      );
+    } finally {
+      rmSync(mixed.dir, { recursive: true, force: true });
+    }
+
+    const fallback = runStatesPlanScript(
+      script,
+      { STATES: 'AK,CA,TX' },
+      JSON.stringify({
+        shards: [{ key: 'AK-0' }, { key: 'CA-0', estimated_minutes: null }, { key: 'TX-0' }],
+      }),
+    );
+    try {
+      expect(fallback.output).toBe('shards=["AK-0","CA-0","TX-0"]\n');
+    } finally {
+      rmSync(fallback.dir, { recursive: true, force: true });
+    }
+
+    const empty = runStatesPlanScript(script, { STATES: 'all' }, JSON.stringify({ shards: [] }));
+    try {
+      expect(empty.output).toBe('shards=[]\n');
+    } finally {
+      rmSync(empty.dir, { recursive: true, force: true });
+    }
+
+    const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
+    const injected = runStatesPlanScript(
+      script,
+      { STATES: hostile },
+      JSON.stringify({ shards: [] }),
+    );
+    try {
+      expect(injected.args[6]).toBe(hostile);
+      expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+    } finally {
+      rmSync(injected.dir, { recursive: true, force: true });
+    }
+
+    expect(job(daily, 'crawl').strategy).toEqual({
+      matrix: { shard: '${{ fromJSON(needs.plan.outputs.shards) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+  });
+});
