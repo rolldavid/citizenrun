@@ -34,6 +34,10 @@ import { dayNumber } from './output.ts';
 export type TermHistory = {
   readonly consecutive: number;
   readonly lifetime: number;
+  /** The first day of the unbroken run; null when not known. */
+  readonly runStart: string | null;
+  /** How many of the run's counted terms are an ended role shorter than half a term. */
+  readonly shortRoles: number;
   readonly sourceUrl: string;
   readonly checkedAt: string;
 };
@@ -59,6 +63,8 @@ export type HistorySources = {
   readonly legistar: ReadonlyMap<string, LegistarClientState>;
 };
 
+type Counted = Pick<TermHistory, 'consecutive' | 'lifetime' | 'runStart' | 'shortRoles'>;
+
 const DAYS_PER_YEAR = 365.25;
 const BIOGUIDE_KEY = /^bioguide:([A-Z]\d{6})$/;
 const OPENSTATES_KEY = /^openstates:(ocd-person\/[0-9a-f-]{36})$/;
@@ -71,6 +77,11 @@ function termsIn(days: number, termYears: number): number {
   return Math.max(1, Math.round(days / (termYears * DAYS_PER_YEAR)));
 }
 
+/** Whether an ended span of `days` is a part of a term too short to have been one. */
+function isShort(days: number, termYears: number): boolean {
+  return days < (termYears * DAYS_PER_YEAR) / 2;
+}
+
 function sameSeat(a: CongressTerm, b: CongressTerm): boolean {
   return (
     a.type === b.type && a.state === b.state && (a.type === 'sen' || a.district === b.district)
@@ -78,7 +89,7 @@ function sameSeat(a: CongressTerm, b: CongressTerm): boolean {
 }
 
 /** Each Congress term entry of the current seat is one term. */
-function congressHistory(member: CongressMember): { consecutive: number; lifetime: number } | null {
+function congressHistory(member: CongressMember): Counted | null {
   const current = member.terms[member.terms.length - 1];
   if (current === undefined) return null;
   const lifetime = member.terms.filter((term) => sameSeat(term, current)).length;
@@ -96,7 +107,8 @@ function congressHistory(member: CongressMember): { consecutive: number; lifetim
     consecutive += 1;
     next = previous;
   }
-  return { consecutive, lifetime };
+  // Each entry is a term as the source counts it.
+  return { consecutive, lifetime, runStart: next.start, shortRoles: 0 };
 }
 
 function roleTerms(role: LegislatorRole, termYears: number, today: string): number {
@@ -110,7 +122,7 @@ function openStatesHistory(
   person: LegislatorRoles,
   termYears: number,
   today: string,
-): { consecutive: number; lifetime: number } | null {
+): Counted | null {
   const ordered = [...person.roles].sort((a, b) =>
     (a.startDate ?? '') < (b.startDate ?? '')
       ? -1
@@ -132,6 +144,7 @@ function openStatesHistory(
     .filter(seat)
     .reduce((sum, role) => sum + roleTerms(role, termYears, today), 0);
   let consecutive = roleTerms(current, termYears, today);
+  let shortRoles = 0;
   let first = current;
   for (let i = at - 1; i >= 0; i -= 1) {
     const previous = ordered[i];
@@ -145,9 +158,16 @@ function openStatesHistory(
       break;
     }
     consecutive += roleTerms(previous, termYears, today);
+    // Of a role with no first day nothing says that it was a whole term.
+    if (
+      previous.startDate === null ||
+      isShort(dayNumber(previous.endDate) - dayNumber(previous.startDate), termYears)
+    ) {
+      shortRoles += 1;
+    }
     first = previous;
   }
-  return { consecutive, lifetime };
+  return { consecutive, lifetime, runStart: first.startDate, shortRoles };
 }
 
 type Span = { start: string; end: string; current: boolean };
@@ -161,7 +181,7 @@ function legistarHistory(
   personId: string,
   termYears: number,
   today: string,
-): { consecutive: number; lifetime: number } | null {
+): Counted | null {
   const own = records
     .filter(
       (record) =>
@@ -193,6 +213,7 @@ function legistarHistory(
   const count = (span: Span) => termsIn(dayNumber(span.end) - dayNumber(span.start), termYears);
   const lifetime = spans.slice(0, at + 1).reduce((sum, span) => sum + count(span), 0);
   let consecutive = count(current);
+  let shortRoles = 0;
   let first = current;
   for (let i = at - 1; i >= 0; i -= 1) {
     const previous = spans[i];
@@ -200,9 +221,10 @@ function legistarHistory(
       break;
     }
     consecutive += count(previous);
+    if (isShort(dayNumber(previous.end) - dayNumber(previous.start), termYears)) shortRoles += 1;
     first = previous;
   }
-  return { consecutive, lifetime };
+  return { consecutive, lifetime, runStart: first.start, shortRoles };
 }
 
 /**

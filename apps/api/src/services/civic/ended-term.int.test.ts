@@ -113,9 +113,10 @@ const NOON = 'T17:00:00.000Z';
 
 describe('a term that ended with no successor on file', () => {
   it.each([
-    ['the day before the last day', `2027-01-03${NOON}`],
-    ['the last day itself', `2027-01-04${NOON}`],
-  ])('%s: the holder is in their term', async (_name, at) => {
+    ['the day before the last day', `2027-01-03${NOON}`, 'not_running'],
+    // The next term begins on this day, so what the holder said of running opens nothing any more.
+    ['the last day itself', `2027-01-04${NOON}`, null],
+  ])('%s: the holder is in their term', async (_name, at, openSeat) => {
     const held = await seat();
     const read = await readAt(at, held);
     expect(read.office.officeholders).toMatchObject([
@@ -126,7 +127,7 @@ describe('a term that ended with no successor on file', () => {
       featuredOfficeholder: { name: NAME },
       featuredHolderTermEndedOn: null,
       holdersNotKnown: 0,
-      openSeat: 'not_running',
+      openSeat,
     });
     expect(read.seat).toMatchObject({ current: true, termEndedOn: null });
     expect(read.seat?.fieldMeta.termEndedOn).toBeUndefined();

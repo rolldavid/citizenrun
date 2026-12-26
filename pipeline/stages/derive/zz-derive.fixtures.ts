@@ -172,7 +172,7 @@ export function fixtureRows() {
     office(SHERIFF, { office_type_id: 'sheriff', term_years: 4 }),
     office(COUNCIL_2, {
       office_type_id: 'city-council',
-      term_years: 2,
+      term_years: 1,
       term_limit_terms: 2,
       field_meta: {
         term_limit_terms: proof({ rule_citation: 'Fixture City Charter 2-1' }),

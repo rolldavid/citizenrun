@@ -12,8 +12,19 @@ export const TILE_VERSION_CACHE_MS = 60_000;
 /** The current version when no row is current (D-445); it fails the version pattern. */
 const NO_CURRENT_VERSION = 'none';
 
-/** The current version and the filter keys of its tiles; null keys with a version made before they existed. */
-export type CurrentTiles = { version: string; filterKeys: TileFilterKeys | null };
+/**
+ * The current version, the filter keys of its tiles (null with a version made before they existed),
+ * and the moment it was made: its keys and every tile of it judge what is open at that one.
+ */
+export type CurrentTiles = {
+  version: string;
+  filterKeys: TileFilterKeys | null;
+  madeAt: Date;
+};
+
+type VersionRow = Omit<CurrentTiles, 'madeAt'> & { madeAt: Date | string };
+
+const versionOf = (row: VersionRow): CurrentTiles => ({ ...row, madeAt: new Date(row.madeAt) });
 
 type Cached = { value: CurrentTiles; expiresAt: number };
 
@@ -30,12 +41,16 @@ export async function currentTiles(deps: Deps): Promise<CurrentTiles> {
   if (cached !== undefined && deps.clock.now().getTime() < cached.expiresAt) {
     return cached.value;
   }
-  const rows = await deps.db.execute<CurrentTiles>(
+  const rows = await deps.db.execute<VersionRow>(
     // index: tile_versions_one_current
-    sql`select version, filter_keys as "filterKeys" from tile_versions where status = 'current'`,
+    sql`select version, filter_keys as "filterKeys", created_at as "madeAt"
+        from tile_versions where status = 'current'`,
     'objects',
   );
-  const value = rows[0] ?? { version: NO_CURRENT_VERSION, filterKeys: null };
+  const value =
+    rows[0] === undefined
+      ? { version: NO_CURRENT_VERSION, filterKeys: null, madeAt: deps.clock.now() }
+      : versionOf(rows[0]);
   remember(deps, value);
   return value;
 }
@@ -45,7 +60,8 @@ export async function currentTileVersion(deps: Deps): Promise<string> {
   return (await currentTiles(deps)).version;
 }
 
-export type ResolvedTileVersion = { status: 'current' | 'retired'; current: string };
+/** `madeAt` is the current version's own moment. */
+export type ResolvedTileVersion = { status: 'current' | 'retired'; current: string; madeAt: Date };
 
 /**
  * Resolves a requested version (already matching TILE_VERSION_PATTERN): the current one, or a
@@ -56,23 +72,26 @@ export async function resolveTileVersion(
   deps: Deps,
   requested: string,
 ): Promise<ResolvedTileVersion> {
-  const current = await currentTileVersion(deps);
+  const { version: current, madeAt } = await currentTiles(deps);
   if (current !== NO_CURRENT_VERSION && requested === current) {
-    return { status: 'current', current };
+    return { status: 'current', current, madeAt };
   }
-  const rows = await deps.db.execute<{ status: string; filterKeys: TileFilterKeys | null }>(
+  const rows = await deps.db.execute<VersionRow & { status: string }>(
     // index: tile_versions_version_key
-    sql`select status, filter_keys as "filterKeys" from tile_versions where version = ${requested}::text`,
+    sql`select version, status, filter_keys as "filterKeys", created_at as "madeAt"
+        from tile_versions where version = ${requested}::text`,
     'objects',
   );
-  const status = rows[0]?.status;
-  if (status === 'current') {
+  const row = rows[0];
+  const status = row?.status;
+  if (row !== undefined && status === 'current') {
     // The cached value is stale: the requested version became current since it was read.
-    remember(deps, { version: requested, filterKeys: rows[0]?.filterKeys ?? null });
-    return { status: 'current', current: requested };
+    const { version, filterKeys, madeAt: made } = versionOf(row);
+    remember(deps, { version, filterKeys, madeAt: made });
+    return { status: 'current', current: version, madeAt: made };
   }
   if (status === 'retired' && current !== NO_CURRENT_VERSION) {
-    return { status: 'retired', current };
+    return { status: 'retired', current, madeAt };
   }
   throw new ApiError('not_found');
 }

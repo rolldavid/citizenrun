@@ -1,3 +1,4 @@
+import { personToolsStateSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   bodyMembers,
@@ -87,25 +88,15 @@ export function memberCoverageOf(row: BodyMemberRow | undefined): MemberCoverage
  * The people's own facts and the state whose candidate tools apply to each (L-person-resolve rule
  * 4). A roster-only person has no profile (D-316), so none is returned.
  */
-async function peopleFacts(tx: Db | Tx, ids: readonly string[]): Promise<Map<string, PersonDbRow>> {
-  // PB-13, as toolsStateOf: the latest candidacy's office, else a current seat's, first by `since`.
-  // index: people_pkey, candidacies_person_election_key (person prefix), officeholders_person
+async function peopleFacts(
+  tx: Db | Tx,
+  ids: readonly string[],
+  now: Date | undefined,
+): Promise<Map<string, PersonDbRow>> {
+  // index: people_pkey; and those of personToolsStateSql
   const rows = await tx.execute<PersonDbRow>(
     sql`select p.id, p.source_key, p.slug, p.name, p.claimed_by,
-               coalesce(
-                 (select o.state::text
-                  from candidacies c
-                  join elections e on e.id = c.election_id
-                  join offices o on o.id = e.office_id
-                  where c.person_id = p.id
-                  order by e.election_date desc, c.id
-                  limit 1),
-                 (select o.state::text
-                  from officeholders oh
-                  join offices o on o.id = oh.office_id
-                  where oh.person_id = p.id and oh.until is null
-                  order by oh.since nulls last, oh.id
-                  limit 1)) as tools_state
+               ${personToolsStateSql(sql`p.id`, now)} as tools_state
         from people p
         where p.id = any(${sql.param([...ids])}::uuid[]) and not p.roster_only`,
     'objects',
@@ -263,7 +254,7 @@ async function readSections(
     return { sections, scopes: new Map(), bodyById: new Map(), priorRows: [], held: [] };
   }
   const uniqueIds = [...new Set(personIds)];
-  const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, uniqueIds);
+  const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, uniqueIds, ctx.now);
   // The scope read returns every body a scope names, so the seat bodies need no read of their own.
   const bodyById = new Map(scopeBodies.map((body) => [body.id, body]));
   // The seats and candidacies that show, by their own scope's lists rule.
@@ -298,7 +289,7 @@ async function readSections(
       .map((bodyId) => ({ personId, bodyId }));
   });
   const { members: memberRows, withVotes } = await bodyMembers(tx, seatPairs);
-  const people = await peopleFacts(tx, ids);
+  const people = await peopleFacts(tx, ids, ctx.now);
   for (const personId of ids) {
     const person = people.get(personId);
     const priorBodies = priorOf.get(personId) ?? [];

@@ -526,10 +526,18 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         .filter((client): client is string => client !== null);
       const histories = await loadHistories(ctx, state, [...clients, ...vacancyClients]);
       for (const name of histories.absent) absent.add(name);
+      const choiceDays = new Map<string, Set<string>>();
+      for (const held of [...elections, ...results]) {
+        if (held.kind !== 'general') continue;
+        const days = choiceDays.get(held.office_key) ?? new Set();
+        choiceDays.set(held.office_key, days.add(held.election_date));
+      }
       const limited = termLimited(
         {
           today: ctx.today,
           offices,
+          choiceDays: (office) => [...(choiceDays.get(office.slug) ?? [])],
+          termStarts,
           holders: sourced,
           history: (holder, termYears) =>
             termHistory(

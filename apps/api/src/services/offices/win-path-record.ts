@@ -147,7 +147,7 @@ async function holderViews(
   const shownSections = new Map([...sections].filter(([, section]) => currentOfficeShown(section)));
   const missing = ids.filter((id) => !shownSections.has(id));
   const scopes: ReadonlyMap<string, unknown> =
-    missing.length === 0 ? new Map<string, unknown>() : await recordScopesOf(db, missing);
+    missing.length === 0 ? new Map<string, unknown>() : await recordScopesOf(db, missing, ctx.now);
   for (const id of ids) {
     const section = shownSections.get(id);
     if (section === undefined) {

@@ -9,6 +9,7 @@ import {
   insertDistrictFallback,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   insertUser,
   setOfficeIssues,
   setUserIssues,
@@ -134,6 +135,29 @@ describe('GET /v1/map/places/{districtId}', () => {
       approximate: 1,
       types: [{ officeTypeId: 'water-district-board', count: 1, approximate: 1 }],
     });
+  });
+
+  it('counts the seats known to be open, the same as the list of the place', async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    await db.execute(
+      sql`update offices set vacant_seats_up_next = 1 where office_type_id = 'city-council'`,
+    );
+    const [sheriff] = await db.execute<{ id: string }>(
+      sql`select id from offices where office_type_id = 'sheriff'`,
+      'objects',
+    );
+    await insertOfficeholder(db, { officeId: sheriff?.id ?? '', termLimited: true });
+    const place = await placeOf(ids.county, { openSeat: 'true' });
+    expect(place.total).toBe(2);
+    // Federal, state, county, local and special.
+    expect(countsOf(place)).toEqual([0, 0, 1, 1, 0]);
+    const listed = await listOf({ place: ids.county, openSeat: 'true' });
+    expect(listed.items.map((item) => [item.officeTypeId, item.openSeat]).sort()).toEqual([
+      ['city-council', 'vacant'],
+      ['sheriff', 'term_limited'],
+    ]);
+    expect((await placeOf(ids.county, { openSeat: 'false' })).total).toBe(7);
   });
 
   it('answers a city and a state the same way', async () => {

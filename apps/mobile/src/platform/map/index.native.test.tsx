@@ -189,6 +189,9 @@ function mapProp(name: string): unknown {
   return props[name];
 }
 
+/** Where the map is, as its region events carry it. */
+const REGION = { center: [-78.64, 35.78], zoom: 9.5, bounds: [-79.5, 35.2, -77.8, 36.3] };
+
 /** One of the map's event callbacks, as the library would call it. */
 function mapEvent(name: string): (event?: unknown) => void {
   const callback = mapProp(name);
@@ -436,6 +439,83 @@ describe('the phone map surface', () => {
       frame(true);
       drawn.unmount();
       run(1000);
+      expect(onSettled).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('the start of a move is said for a finger and a flight, once, and not for a change that is over at once', async () => {
+    const map = await load();
+    const onMoveStart = vi.fn();
+    render(<map.Surface {...surfaceProps({ onMoveStart })} />);
+    const will = (animated: boolean, userInteraction: boolean): void => {
+      act(() => {
+        mapEvent('onRegionWillChange')({ nativeEvent: { ...REGION, animated, userInteraction } });
+      });
+    };
+    const did = (): void => {
+      act(() => {
+        mapEvent('onRegionDidChange')({ nativeEvent: REGION });
+      });
+    };
+    // The box of the map changed.
+    will(false, false);
+    did();
+    expect(onMoveStart).not.toHaveBeenCalled();
+    // Android reports a drag twice: the finger, then the camera.
+    will(false, true);
+    will(false, true);
+    expect(onMoveStart).toHaveBeenCalledTimes(1);
+    did();
+    will(true, false);
+    expect(onMoveStart).toHaveBeenCalledTimes(2);
+  });
+
+  it('says nothing is settled while the map moves', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    vi.useFakeTimers();
+    try {
+      render(<map.Surface {...surfaceProps({ onSettled, settleAgain: true })} />);
+      const wait = (ms: number): void => {
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      };
+      const drag = { nativeEvent: { ...REGION, animated: false, userInteraction: true } };
+      const frames = (): void => {
+        mapEvent('onDidFinishRenderingFrame')();
+        for (let ms = 0; ms < 2000; ms += 50) {
+          mapEvent('onDidFinishRenderingFrameFully')();
+          wait(50);
+        }
+      };
+      // A wait under way ends with the start of the move.
+      mapEvent('onDidFinishRenderingFrameFully')();
+      wait(100);
+      act(() => {
+        mapEvent('onRegionWillChange')(drag);
+      });
+      wait(1000);
+      frames();
+      expect(onSettled).not.toHaveBeenCalled();
+      act(() => {
+        mapEvent('onRegionDidChange')(drag);
+      });
+      mapEvent('onDidFinishRenderingFrameFully')();
+      wait(250);
+      expect(onSettled).toHaveBeenCalledTimes(1);
+      // iOS reports no end of a flight that a touch stopped; a press shows that it is over.
+      act(() => {
+        mapEvent('onRegionWillChange')({ nativeEvent: { ...REGION, animated: true } });
+      });
+      act(() => {
+        mapEvent('onPress')({ nativeEvent: { point: [1, 1], lngLat: [-78.64, 35.78] } });
+      });
+      mapEvent('onDidFinishRenderingFrame')();
+      mapEvent('onDidFinishRenderingFrameFully')();
+      wait(250);
       expect(onSettled).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();

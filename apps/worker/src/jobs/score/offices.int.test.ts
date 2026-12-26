@@ -800,6 +800,48 @@ describe('J-score.offices', () => {
     });
   });
 
+  it('a holder or a vacancy opens the seat only until voters have chosen who follows', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const voted = async (
+      vacantSeatsUpNext: number,
+      holder: Parameters<typeof insertOfficeholder>[1],
+    ) => {
+      const { officeId } = await insertScoredOffice(db, {
+        office: { vacantSeatsUpNext, fieldMeta: { vacant_seats_up_next: meta('vacancy') } },
+        elections: [
+          { date: days.daysAgo(50), turnoutClass: 'midterm_general' },
+          { date: days.daysAhead(400), turnoutClass: 'presidential_general' },
+        ],
+      });
+      await insertOfficeholder(db, { ...holder, officeId });
+      return officeId;
+    };
+    const sat = { since: days.daysAgo(3000) };
+    const offices = {
+      limited: await voted(0, { ...sat, termLimited: true }),
+      leaving: await voted(0, { ...sat, notRunning: true }),
+      filled: await voted(1, { until: days.daysAgo(60) }),
+      came: await voted(0, { since: days.daysAgo(10), termLimited: true }),
+      empty: await voted(1, { until: days.daysAgo(10) }),
+    };
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const said = await Promise.all(
+      Object.entries(offices).map(async ([name, id]) => {
+        const { known, value, source_url } = row(await storedScores(id), 'open_seat');
+        return [name, known, value, source_url];
+      }),
+    );
+    expect(said).toEqual([
+      ['limited', false, null, null],
+      ['leaving', false, null, null],
+      ['filled', false, null, null],
+      ['came', true, 1, null],
+      ['empty', true, 1, 'https://example.test/fixture-vacancy'],
+    ]);
+  });
+
   it("a not-running holder up next gives open_seat 1 with the holder's proof", async () => {
     const db = getTestDb();
     const clock = new FakeClock();

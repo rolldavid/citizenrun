@@ -453,6 +453,22 @@ describe('campaignLinks', () => {
     ]);
   });
 
+  it('a committee for a later year elsewhere does not take the donate link of the race stood in now', async () => {
+    const db = testApp.deps.db;
+    const { person } = await candidateWithLinks();
+    const jurisdiction = await insertJurisdiction(db, { state: 'ZX' });
+    const office = await insertOffice(db, { jurisdictionId: jurisdiction.id });
+    const later = await insertElection(db, { officeId: office.id, electionDate: '2032-11-02' });
+    await insertCandidacy(db, {
+      personId: person.id,
+      electionId: later.id,
+      status: 'committee_registered',
+    });
+    await db.update(stateRules).set({ candidateTools: false }).where(eq(stateRules.state, 'ZX'));
+    const kinds = (await personDetail(person.id)).campaignLinks.map((item) => item.kind);
+    expect(kinds).toEqual(['website', 'website', 'donate', 'volunteer']);
+  });
+
   it('a person with no tools state gets the website only; a person with no link is left out', async () => {
     const db = testApp.deps.db;
     const person = await insertPerson(db);
@@ -464,7 +480,7 @@ describe('campaignLinks', () => {
         link(person.id, 'donate', 'https://example.test/fixture-donate'),
       ]);
     testApp.resetStatementCount();
-    const loaded = await loadCampaignLinks(db, { ids: [person.id, bare.id] });
+    const loaded = await loadCampaignLinks(db, { ids: [person.id, bare.id], now: NOW });
     expect(testApp.statementCount()).toBe(1);
     expect(loaded.get(person.id)?.map((entry) => entry.view.kind)).toEqual(['website']);
     expect(loaded.has(bare.id)).toBe(false);

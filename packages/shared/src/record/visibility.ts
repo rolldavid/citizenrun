@@ -17,8 +17,13 @@ type PersonRecordCoverage =
 /** The switches, scope rules and money scopes a request reads once (the record context). */
 export type RecordContext = {
   /**
-   * `disclosuresOn` is `disclosures_on`, `lobbyingOn` the switch of the state lobbying rows; a
-   * context built without one reads it as off.
+   * The moment of the request, which says which race of a candidate is the one they stand in now; a
+   * context built without it follows their newest candidacy.
+   */
+  now?: Date;
+  /**
+   * `disclosuresOn` is `disclosures_on`, `lobbyingOn` is `lobbying_on`; a context built without one
+   * reads it as off.
    */
   switches: {
     fundingOn: boolean;
