@@ -46,6 +46,7 @@ const HOLDER: Holder = {
 };
 const SEAT: Seat = {
   office: officeRefFixture,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2024-12-02',
   until: null,
@@ -203,6 +204,21 @@ describe('officeStructuredData', () => {
     expect(kept).not.toMatch(/isBasedOn|javascript/u);
   });
 
+  it.each([
+    ['coop', 'Organization'],
+    ['party', 'Organization'],
+    ['nation', 'GovernmentOrganization'],
+    ['state', 'GovernmentOrganization'],
+    ['county', 'GovernmentOrganization'],
+    ['city', 'GovernmentOrganization'],
+    ['township', 'GovernmentOrganization'],
+    ['school_district', 'GovernmentOrganization'],
+    ['special_district', 'GovernmentOrganization'],
+  ] as const)("calls the body of an office of kind %s by schema.org's %s", (kind, type) => {
+    const jurisdiction = { ...officeDetailFixture.jurisdiction, kind };
+    expect(office({ jurisdiction })).toMatchObject({ mainEntity: { '@type': type } });
+  });
+
   it('gives a person with no page of their own no address', () => {
     const text = JSON.stringify(
       office({
@@ -288,6 +304,19 @@ describe('personStructuredData', () => {
       }),
     ).toEqual(NAME_ONLY);
   });
+
+  it.each([
+    ['coop', 'Organization'],
+    ['party', 'Organization'],
+    ['special_district', 'GovernmentOrganization'],
+  ] as const)(
+    "calls the body of a seat of kind %s by schema.org's %s",
+    (jurisdictionKind, type) => {
+      expect(person({ seats: [{ ...SEAT, jurisdictionKind }] })).toMatchObject({
+        mainEntity: { memberOf: [{ memberOf: { '@type': type, name: 'Fixture County' } }] },
+      });
+    },
+  );
 
   it('is nothing for a person whose page is retired', () => {
     expect(person({ seats: [SEAT], retiredAt: '2027-01-01T00:00:00.000Z' })).toBeNull();

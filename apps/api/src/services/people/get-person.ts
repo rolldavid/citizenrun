@@ -16,6 +16,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
+  JurisdictionKind,
   PartyLabel,
   PersonCandidacyView,
   PersonDetail,
@@ -90,6 +91,7 @@ type SeatRow = {
   title: string;
   state: string;
   jurisdictionName: string;
+  jurisdictionKind: JurisdictionKind;
   retiredAt: string | null;
   partisan: boolean | null;
   /** officeholders.field_meta as stored: the proof of the seat's dates. */
@@ -173,6 +175,7 @@ async function readSeats(
                o.title,
                o.state::text as state,
                j.name as "jurisdictionName",
+               j.kind as "jurisdictionKind",
                to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
                o.partisan,
                o.field_meta -> 'partisan' as "partisanMeta",
@@ -195,6 +198,7 @@ async function readSeats(
       jurisdictionName: row.jurisdictionName,
       retiredAt: row.retiredAt,
     },
+    jurisdictionKind: row.jurisdictionKind,
     seatLabel: row.seatLabel,
     since: row.since,
     until: row.until,

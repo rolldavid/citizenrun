@@ -74,6 +74,7 @@ const DEPUTY: OfficeRef = {
 
 const TREASURER_SEAT: Seat = {
   office: TREASURER,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2019-01-01',
   until: null,
@@ -89,6 +90,7 @@ const TREASURER_SEAT: Seat = {
 
 const DEPUTY_SEAT: Seat = {
   office: DEPUTY,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2015-01-01',
   until: '2018-12-31',
@@ -720,6 +722,7 @@ const DANA_BASE: PersonDetail = {
   seats: [
     {
       office: COUNCIL,
+      jurisdictionKind: 'city',
       seatLabel: null,
       since: '2024-01-01',
       until: null,
@@ -1141,6 +1144,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
       seats: [
         {
           office: APPEALS_COURT,
+          jurisdictionKind: 'state',
           seatLabel: null,
           since: '2014-01-06',
           until: null,
@@ -1256,6 +1260,7 @@ export const personPresident: PersonViewModel = ready(
       seats: [
         {
           office: PRESIDENT,
+          jurisdictionKind: 'nation',
           seatLabel: null,
           since: '2025-01-20',
           until: null,

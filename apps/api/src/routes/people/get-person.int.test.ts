@@ -127,6 +127,7 @@ describe('GET /v1/people/:idOrSlug', () => {
           jurisdictionName: expect.any(String),
           retiredAt: null,
         },
+        jurisdictionKind: 'county',
         seatLabel: null,
         since: '2021-01-04',
         until: null,

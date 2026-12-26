@@ -14456,6 +14456,9 @@
                 "office": {
                   "$ref": "#/components/schemas/OfficeRef"
                 },
+                "jurisdictionKind": {
+                  "$ref": "#/components/schemas/JurisdictionKind"
+                },
                 "seatLabel": {
                   "type": [
                     "string",
@@ -14583,6 +14586,7 @@
               },
               "required": [
                 "office",
+                "jurisdictionKind",
                 "seatLabel",
                 "since",
                 "until",

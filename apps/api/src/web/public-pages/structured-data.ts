@@ -7,7 +7,13 @@ import {
   termEndOf,
   termRunOut,
 } from '@citizenrun/shared';
-import type { FieldMeta, NameProof, OfficeDetail, PersonDetail } from '@citizenrun/shared';
+import type {
+  FieldMeta,
+  JurisdictionKind,
+  NameProof,
+  OfficeDetail,
+  PersonDetail,
+} from '@citizenrun/shared';
 
 export type StructuredDataContext = {
   /** The page's own address, as its canonical link has it. */
@@ -42,9 +48,12 @@ function pageOf(
   };
 }
 
-function governmentOf(name: string, state: string): object {
+/** The bodies that elect their officers and are no government: a cooperative and a party. */
+const NO_GOVERNMENT: readonly JurisdictionKind[] = ['coop', 'party'];
+
+function bodyOf(kind: JurisdictionKind, name: string, state: string): object {
   return {
-    '@type': 'GovernmentOrganization',
+    '@type': NO_GOVERNMENT.includes(kind) ? 'Organization' : 'GovernmentOrganization',
     name,
     areaServed: { '@type': 'AdministrativeArea', name: officePlace(name, state) },
   };
@@ -131,7 +140,7 @@ export function officeStructuredData(
   return pageOf(
     ctx,
     {
-      ...governmentOf(jurisdiction.name, jurisdiction.state),
+      ...bodyOf(jurisdiction.kind, jurisdiction.name, jurisdiction.state),
       member: members.length === 0 ? [role] : members,
     },
     sources,
@@ -168,7 +177,7 @@ export function personStructuredData(
         roleName: office.title,
         url: `${ctx.origin}/office/${office.slug}`,
         ...term.dates,
-        memberOf: governmentOf(office.jurisdictionName, office.state),
+        memberOf: bodyOf(seat.jurisdictionKind, office.jurisdictionName, office.state),
       };
     });
   return pageOf(

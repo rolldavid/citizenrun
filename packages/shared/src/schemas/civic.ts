@@ -1907,6 +1907,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
   seats: z.array(
     z.object({
       office: OfficeRefSchema,
+      /** What kind of body the seat's office belongs to: a cooperative and a party are no government. */
+      jurisdictionKind: JurisdictionKindSchema,
       seatLabel: nullableText,
       since: nullableDate,
       until: nullableDate,

@@ -979,6 +979,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
         jurisdictionName: 'Fixture County',
         retiredAt: null,
       },
+      jurisdictionKind: 'school_district',
       seatLabel: 'Seat 2',
       since: '2023-01-02',
       until: null,
