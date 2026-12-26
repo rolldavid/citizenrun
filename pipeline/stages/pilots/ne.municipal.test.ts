@@ -397,20 +397,20 @@ describe('Nebraska statute pass, municipal', () => {
         nth_weekday: { n: 4, weekday: 'mon' },
       });
     }
-    for (const key of ['first-class-mayor', 'second-class-mayor']) {
+    for (const key of [
+      'first-class-mayor',
+      'second-class-mayor',
+      'first-class-city-council',
+      'second-class-city-council',
+      'village-board-of-trustees',
+    ]) {
       expect(entry(key).term_start?.value, key).toEqual({
         kind: 'window',
         not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
         not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
       });
     }
-    for (const key of [
-      'lincoln-mayor',
-      'lincoln-city-council',
-      'first-class-city-council',
-      'second-class-city-council',
-      'village-board-of-trustees',
-    ]) {
+    for (const key of ['lincoln-mayor', 'lincoln-city-council']) {
       expect(entry(key).term_start, key).toBeNull();
     }
     expect(entry('township-board').term_start?.value).toEqual({

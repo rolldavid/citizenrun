@@ -310,6 +310,11 @@ describe('New York counties family rules', () => {
     expect([2025, 2026, 2027, 2028].filter((y) => evenYearActElects(odd, y))).toEqual([
       2025, 2026, 2028,
     ]);
+    // An annual probe cycle (every: 1) must terminate and report every year in cycle.
+    const annual = { first: 2024, every: 1, citation: anchor };
+    expect([2024, 2025, 2026, 2027].filter((y) => evenYearActElects(annual, y))).toEqual([
+      2024, 2025, 2026, 2027,
+    ]);
   });
 
   it("New York City's county officers are elected in odd years on their cited cycles", () => {

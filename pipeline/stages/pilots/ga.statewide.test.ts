@@ -591,15 +591,16 @@ describe('Georgia statute pass, statewide', () => {
       throw new Error('no term start for the commission seat');
     }
     expect([seat.source_url, termStartDate(seat.value, 2026)]).toEqual([TITLE_46, '2027-01-01']);
-    // The Governor-elect is installed "at the next session of the General Assembly" (art. V, § I,
-    // ¶ II), a day no rule states, and the other executives serve the Governor's term: none.
-    const gov = byKey.get('governor');
-    expect(gov?.term_start?.value).toEqual({
+    // State transition schedule: statewide constitutional officers are inaugurated on Tuesday,
+    // January 12, 2027 (second Tuesday in January).
+    const secondTueJan = {
       month: 1,
       day: null,
-      nth_weekday: { n: 2, weekday: 'mon' },
+      nth_weekday: { n: 2, weekday: 'tue' },
       year_offset: 1,
-    });
+    };
+    const gov = byKey.get('governor');
+    expect(gov?.term_start?.value).toEqual(secondTueJan);
     expect(gov?.roster_url).toBe('https://gov.georgia.gov/');
     for (const key of [
       'lieutenant-governor',
@@ -609,7 +610,7 @@ describe('Georgia statute pass, statewide', () => {
       'commissioner-of-insurance',
       'commissioner-of-labor',
     ]) {
-      expect(byKey.get(key)?.term_start, key).toBeNull();
+      expect(byKey.get(key)?.term_start?.value, key).toEqual(secondTueJan);
     }
   });
 });

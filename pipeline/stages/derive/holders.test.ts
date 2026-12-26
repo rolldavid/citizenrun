@@ -2024,4 +2024,88 @@ describe('derived holders', () => {
       value: 'republican',
     });
   });
+
+  it('holds an election-day autumn winner through March 2 when no successor result is loaded, unless stated vacant', () => {
+    const ELECTION_DAY_START: TermStartRule = {
+      kind: 'days_after_election',
+      days: 0,
+      nth_weekday: null,
+    };
+    const seat = office('tn-state-representative-district-1', {
+      office_type_id: 'state-house',
+      term_years: 2,
+    });
+    const win2024 = result(seat.slug, '2024-11-05', {
+      candidates: [{ name: 'Alex Chen', party: null, votes: 4200, winner: true }],
+      checked_at: '2024-12-01T00:00:00.000Z',
+    });
+    const termStarts = new Map([[seat.slug, ELECTION_DAY_START]]);
+
+    // Without a 2026 result, the 2024 winner stays held past Jan 5 all the way through March 2, 2027.
+    for (const today of ['2026-12-26', '2027-01-05', '2027-02-22', '2027-03-02']) {
+      const held = deriveHolders(input({ today, offices: [seat], results: [win2024], termStarts }));
+      expect(
+        held.people.map((p) => p.name),
+        today,
+      ).toEqual(['Alex Chen']);
+      expect(held.officeholders, today).toHaveLength(1);
+      expect(held.officeholders[0]?.term_ended_on, today).toBe('2026-11-05');
+      expect(held.counts['derived_held_turnover'], today).toBe(1);
+    }
+
+    // On March 3, 2027 (61 days after Jan 1), the hold expires.
+    const expired = deriveHolders(
+      input({ today: '2027-03-03', offices: [seat], results: [win2024], termStarts }),
+    );
+    expect(expired.officeholders).toEqual([]);
+    expect(expired.counts).toEqual({});
+
+    // A stated vacancy still empties the seat even inside the hold window.
+    const vacant = deriveHolders(
+      input({
+        today: '2027-01-15',
+        offices: [seat],
+        results: [win2024],
+        termStarts,
+        vacantOffices: new Set([seat.slug]),
+      }),
+    );
+    expect(vacant.officeholders).toEqual([]);
+    expect(vacant.counts['seat_empty']).toBe(1);
+
+    // Spring-election terms still count 60 days from their own spring term end, not Jan 1 next year.
+    const springRule: TermStartRule = {
+      kind: 'days_after_election',
+      days: 15,
+      nth_weekday: null,
+    };
+    const springSeat = office('ok-city-council-ward-1', {
+      office_type_id: 'city-council',
+      term_years: 4,
+    });
+    const springWin = result(springSeat.slug, '2023-04-04', {
+      candidates: [{ name: 'Jordan Lee', party: null, votes: 900, winner: true }],
+      checked_at: '2023-04-20T00:00:00.000Z',
+    });
+    const springStarts = new Map([[springSeat.slug, springRule]]);
+    const springHeld = deriveHolders(
+      input({
+        today: '2027-06-18',
+        offices: [springSeat],
+        results: [springWin],
+        termStarts: springStarts,
+      }),
+    );
+    expect(springHeld.officeholders).toHaveLength(1);
+    expect(springHeld.officeholders[0]?.term_ended_on).toBe('2027-04-19');
+    const springExpired = deriveHolders(
+      input({
+        today: '2027-06-19',
+        offices: [springSeat],
+        results: [springWin],
+        termStarts: springStarts,
+      }),
+    );
+    expect(springExpired.officeholders).toEqual([]);
+  });
 });

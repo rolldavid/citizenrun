@@ -118,6 +118,22 @@ statewide:
       quote: Each judge shall hold office for six years.
       citation: R.C. 2503.03
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'fixed'
+          month: 1
+          day: 1
+          year_offset: 1
+        not_after:
+          kind: 'fixed'
+          month: 1
+          day: 2
+          year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2503.03'
+      quote: 'The term of one of such judges shall commence on the first day of January next after his election and the term of the other judge shall commence on the second day of January next after his election.'
+      citation: 'R.C. 2503.03'
     schedule: oh_judicial
     track_set: oh_judicial
     partisan:

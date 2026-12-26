@@ -555,6 +555,36 @@ export function seatClaim(
   return { state: 'seated', from: safeStart, to: safeEnd, basis: 'unknown_start' };
 }
 
+/**
+ * Earliest date from which the 60-day no-winner turnover hold counts down for an expired cohort.
+ * Autumn-election terms that begin in October, November, or December count from at least January 1
+ * of the year after the successor election so missing autumn results hold through March 2 instead
+ * of blanking in January or February.
+ */
+function noWinnerHoldAnchor(
+  result: BResult,
+  generals: readonly BResult[],
+  termYears: number | null,
+  expiredEnd: string,
+  nextRegularElectionDate?: string | null,
+): string {
+  if (termYears === null) return expiredEnd;
+  const electionMonth = Number(result.election_date.slice(5, 7));
+  if (electionMonth < 10) return expiredEnd;
+  const defaultEndYear = Number.isInteger(termYears)
+    ? cycleYearOf(result, generals) + termYears
+    : Number(addYears(result.election_date, termYears).slice(0, 4));
+  const nextYear =
+    nextRegularElectionDate !== undefined &&
+    nextRegularElectionDate !== null &&
+    nextRegularElectionDate > result.election_date
+      ? Number(nextRegularElectionDate.slice(0, 4))
+      : null;
+  const voteYear = nextYear !== null && nextYear < defaultEndYear ? nextYear : defaultEndYear;
+  const jan1AfterVote = `${String(voteYear + 1)}-01-01`;
+  return expiredEnd > jan1AfterVote ? expiredEnd : jan1AfterVote;
+}
+
 /** Computes the end date and basis for a result whose claim has expired. */
 function expiredClaimEnd(
   result: BResult,
@@ -1118,7 +1148,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               pending !== null &&
               (pending.takesOfficeOn === null || input.today < pending.takesOfficeOn) &&
               elapsed <= UNKNOWN_START_HOLD_DAYS;
-            const withinNoWinnerHold = pending === null && elapsed <= DERIVED_TURNOVER_HOLD_DAYS;
+            const holdAnchor = noWinnerHoldAnchor(
+              candidateResult,
+              electing,
+              office.term_years,
+              expired.end,
+              nextRegularElectionDate,
+            );
+            const noWinnerElapsed = dayNumber(input.today) - dayNumber(holdAnchor);
+            const withinNoWinnerHold =
+              pending === null && noWinnerElapsed <= DERIVED_TURNOVER_HOLD_DAYS;
             if (waitingForPending || withinNoWinnerHold) {
               heldCandidates.push({
                 result: candidateResult,

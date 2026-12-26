@@ -788,7 +788,9 @@ describe('Ohio statute pass, county', () => {
       expect(termStartDate(commStart.value, 2026, { seatLabel: 'Seat 2' })).toBe('2027-01-02');
       expect(termStartDate(commStart.value, 2026, { seatLabel: 'Seat 3' })).toBe('2027-01-03');
     }
-    expect(countyEntry('cuyahoga-county-executive').term_start).toBeNull();
-    expect(countyEntry('cuyahoga-council-district-1').term_start).toBeNull();
+    // Cuyahoga County Charter 2.01, 3.02: Executive and Council begin on January 1.
+    const jan1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    expect(countyEntry('cuyahoga-county-executive').term_start?.value).toEqual(jan1After);
+    expect(countyEntry('cuyahoga-council-district-1').term_start?.value).toEqual(jan1After);
   });
 });
