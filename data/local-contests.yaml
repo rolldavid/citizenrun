@@ -5277,10 +5277,10 @@
   district_from: seat
   title: 'Council'
 
-# --- ID (enhanced-voting: city councils) ---
+# --- ID (enhanced-voting: city councils and aldermen) ---
 - state: ID
   source: enhanced-voting
-  office_pattern: '^(?i:(?<unit>.+?) (?:city )?council(?: \d seats?)?(?:,| -)?(?: (?:seat|district|position) ?#?(?<seat>\d{1,2}))?)$'
+  office_pattern: '^(?i:(?:city of )?(?<unit>.+?) (?:(?:city )?council(?: \d seats?)?|alderm[ae]n)(?:,| -)?(?: (?:seat|district|position) ?#?(?<seat>\d{1,2}))?)$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit

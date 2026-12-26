@@ -632,6 +632,99 @@ function officeOf(
 }
 
 /**
+ * Resolves single-county Montana `CTYALL` results through the MT contest map while enforcing
+ * strict county containment (never placing statewide, legislative, or multi-county district court
+ * contests from a single county's partial returns).
+ */
+function resolveMtCountyContest(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+  inventory: InventoryResolveContext | null,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'MT' ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    electionDate > parse.today ||
+    tally.jurisdictionText === null
+  ) {
+    return null;
+  }
+  const foldedCounty = foldUnitName(tally.jurisdictionText, COUNTY_STRIP_WORDS);
+  if (foldedCounty === '') return null;
+  const countyMatches = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'county' && foldUnitName(unit.name, COUNTY_STRIP_WORDS) === foldedCounty,
+  );
+  const countyUnit = countyMatches.length === 1 ? countyMatches[0] : undefined;
+  const bsbUnit =
+    foldedCounty === 'silver bow'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'butte-silver bow')
+      : undefined;
+  const adlUnit =
+    foldedCounty === 'deer lodge'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'anaconda-deer lodge')
+      : undefined;
+  if (countyUnit === undefined && bsbUnit === undefined && adlUnit === undefined) {
+    return null;
+  }
+  const officeSlug = resolveMt(contestRow('MT', tally, electionDate, sourceUrl), parse);
+  if (officeSlug === null) return null;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (office === undefined || office.jurisdictionKey === 'state:MT') {
+    return null;
+  }
+  const directMatch =
+    (countyUnit !== undefined && office.jurisdictionKey === countyUnit.key) ||
+    (bsbUnit !== undefined && office.jurisdictionKey === bsbUnit.key) ||
+    (adlUnit !== undefined && office.jurisdictionKey === adlUnit.key);
+  if (!directMatch) {
+    if (inventory === null) return null;
+    const countyFips = siteCountyFips(tally.jurisdictionText, inventory.units);
+    if (countyFips === null) return null;
+    const unit = inventory.units.find((u) => u.key === office.jurisdictionKey && u.active);
+    if (
+      unit === undefined ||
+      unit.countyGeoids.length !== 1 ||
+      unit.countyGeoids[0] !== countyFips
+    ) {
+      return null;
+    }
+  }
+  const party = contestPartyOf('MT', tally.partyText);
+  const elections = parse.elections.filter(
+    (election) => election.officeSlug === officeSlug && election.date === electionDate,
+  );
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+    const special = elections.find((e) => e.kind === 'special' && e.party === null);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: special?.key ?? null,
+    };
+  }
+  const [only] = elections;
+  const chosen =
+    elections.length === 1 ? only : elections.find((election) => election.party === party);
+  if (chosen !== undefined) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  const kind = kindFromSource('MT', tally, electionDate, parse, source.id);
+  if (kind === null) return null;
+  const partyKind = kind === 'primary' || kind === 'primary_runoff';
+  return {
+    officeSlug,
+    kind,
+    party: partyKind ? party : null,
+    electionKey: null,
+  };
+}
+
+/**
  * The office, kind, party and election key of a tally; null when the source's resolver places it
  * on no office or on a placeholder. `source` picks the resolver (absent: the state's filing contest
  * map); an `inventory` source needs `inventory`, and places nothing without it.
@@ -647,6 +740,9 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
+  }
+  if (source?.id === 'mt-county-results' && state === 'MT') {
+    return resolveMtCountyContest(tally, electionDate, sourceUrl, parse, source, inventory);
   }
   if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {
     const primary = districtPrimary(state, tally, electionDate, sourceUrl, parse, source);
