@@ -7,6 +7,7 @@ export {
   effectiveOpeningDate,
   openingKnown,
 } from './opening-schedule.ts';
+export { filingDay, shownStatusDay, statusDay, statusDayKnown } from './status-day.ts';
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './term.ts';
 export { isValidTimeZone } from './zone.ts';
 export { addBusinessDays } from './business-days.ts';
