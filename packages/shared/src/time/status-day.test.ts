@@ -3,6 +3,7 @@ import {
   candidacyTimeline,
   filingDay,
   shownStatusDay,
+  statedFiledOn,
   statusDay,
   statusDayKnown,
 } from './status-day.ts';
@@ -103,6 +104,24 @@ describe('statusDay', () => {
       { status: 'withdrawn', on: FILED, dayKnown: true },
     ] as const;
     expect(statusDay({ status: 'withdrawn', filedOn: null, statusHistory: history })).toBe(FILED);
+  });
+});
+
+describe('statedFiledOn', () => {
+  const of = (source: string, first: 'withdrawn' | 'filed' | 'committee_registered') =>
+    statedFiledOn({ source, filedOn: FILED, statusHistory: [{ status: first }] });
+
+  it('takes no registration of a campaign for the filing of one that withdrew', () => {
+    expect(of('wa-finance', 'withdrawn')).toBeNull();
+  });
+
+  it('keeps the day a candidate list states for a filing since withdrawn', () => {
+    expect(of('la-sos', 'withdrawn')).toBe(FILED);
+  });
+
+  it('leaves the day of a registration, which its own status tells apart', () => {
+    expect(of('wa-finance', 'committee_registered')).toBe(FILED);
+    expect(statedFiledOn({ source: 'wa-finance', filedOn: FILED, statusHistory: [] })).toBe(FILED);
   });
 });
 

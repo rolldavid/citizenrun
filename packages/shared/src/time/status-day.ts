@@ -54,6 +54,30 @@ export function filingDay(candidacy: {
   return candidacy.statusHistory[0]?.status === 'committee_registered' ? null : candidacy.filedOn;
 }
 
+/** The lists of campaign-finance agencies: the day each states is the day a campaign registered. */
+const REGISTRATION_SOURCES: ReadonlySet<string> = new Set([
+  'co-tracer-candidates',
+  'tx-finance',
+  'wa-finance',
+]);
+
+/**
+ * The `filedOn` to send for a stored candidacy, whose stored day came from the list that `source`
+ * names. A campaign first read as withdrawn from a list of registrations has the day it registered
+ * there and nothing in its history that says so: it is sent without a day. One first read as
+ * registered keeps its day, which its first status tells from a filing (`filingDay`).
+ */
+export function statedFiledOn(candidacy: {
+  readonly source: string;
+  readonly filedOn: string | null;
+  readonly statusHistory: readonly { readonly status: CandidacyStatus }[];
+}): string | null {
+  return candidacy.statusHistory[0]?.status === 'withdrawn' &&
+    REGISTRATION_SOURCES.has(candidacy.source)
+    ? null
+    : candidacy.filedOn;
+}
+
 /** What a candidacy's timeline shows: the statuses in their order, and the filing beside them. */
 export type CandidacyTimeline = {
   /** The day of the filing where no step shows it; null where one does or no list states it. */

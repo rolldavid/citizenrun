@@ -11,6 +11,7 @@ export {
   candidacyTimeline,
   filingDay,
   shownStatusDay,
+  statedFiledOn,
   statusDay,
   statusDayKnown,
 } from './status-day.ts';

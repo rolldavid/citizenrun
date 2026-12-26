@@ -16,6 +16,7 @@ import {
   roundDiv,
   roundHalfAwayFromZero,
   sendableAddress,
+  statedFiledOn,
   statusDayKnown,
   toFieldMeta,
   toPartyLabel,
@@ -1417,6 +1418,8 @@ type CandidacyDbRow = {
   status: CandidacyStatus;
   statusHistory: { status: CandidacyStatus; on: string; source_url?: string | null }[];
   filedOn: string | null;
+  /** The list the candidacy was first read from; its stored day is that list's. */
+  source: string;
   sourceUrl: string | null;
   /** parties.name of party; null when no row names it. */
   partyName: string | null;
@@ -1501,6 +1504,7 @@ export async function loadCandidacyViews(
                c.status,
                c.status_history as "statusHistory",
                c.filed_on::text as "filedOn",
+               c.source,
                c.source_url as "sourceUrl",
                pa.name as "partyName",
                (select ${isoInstant(sql`max(cf.last_seen_at)`)}
@@ -1570,7 +1574,7 @@ export async function loadCandidacyViews(
         dayKnown: statusDayKnown(entry, index, row.filedOn),
         sourceUrl: sendableAddress(entry.source_url ?? null),
       })),
-      filedOn: row.filedOn,
+      filedOn: statedFiledOn(row),
       sourceUrl: sendableAddress(row.sourceUrl),
       campaignLinks: candidacyLinks(links.get(row.personId), row.id),
     });

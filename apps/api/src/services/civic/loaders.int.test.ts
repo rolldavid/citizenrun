@@ -1495,6 +1495,30 @@ describe('loadCandidacyViews', () => {
       ['qualified', '2026-08-03', false],
     ]);
   });
+
+  it('gives no day of filing to a withdrawn campaign known from its registration alone', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const election = await insertElection(db, { officeId: office.id, electionDate: '2026-11-03' });
+    const filedOnFrom = async (source: string): Promise<unknown> => {
+      const { id } = await insertCandidacy(db, {
+        electionId: election.id,
+        source,
+        status: 'withdrawn',
+        statusHistory: [{ status: 'withdrawn', on: '2026-01-05', source_url: null }],
+        filedOn: '2026-01-05',
+      });
+      const views = await loadCandidacyViews(db, {
+        ids: [id],
+        viewerId: null,
+        now: NOW,
+        ctx: ctx(),
+      });
+      return views.get(id)?.filedOn;
+    };
+    expect(await filedOnFrom('wa-finance')).toBeNull();
+    expect(await filedOnFrom('la-sos')).toBe('2026-01-05');
+  });
 });
 
 describe('party labels', () => {
