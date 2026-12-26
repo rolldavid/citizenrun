@@ -79,6 +79,7 @@ export const OFFICE_TEST_IDS = {
   power: 'office.power',
   /** Base: one id per person who holds the office. */
   holder: 'office.holder',
+  holderLeaving: 'office.holder-leaving',
   /** The row of a person who filed; every such row has this id. */
   candidateRow: 'office.candidate-row',
   /** The `more` button of a filed candidate's row; every such row has this id. */

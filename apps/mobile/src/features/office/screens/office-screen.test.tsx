@@ -2655,6 +2655,18 @@ describe('the office in depth', () => {
     expect(within(sheet).queryByTestId('office.proof-sheet-report')).toBeNull();
   });
 
+  it('a holder at the term limit says so beside the row, and opens how it is known', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeTermLimited);
+    const [holder] = dataOf(fixtures.officeTermLimited).office.officeholders;
+    const line = screen.getByTestId(`office.holder-leaving-${holder?.person.id ?? ''}`);
+    expect(line.textContent).toContain('Term limit reached: cannot run for the next term');
+    fireEvent.click(line);
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(sheet.textContent).toContain('Fixture Code § 12-4');
+    expect(sheet.textContent).toContain('Low confidence');
+  });
+
   it('a result row opens the proof sheet', { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officeDepthReady);

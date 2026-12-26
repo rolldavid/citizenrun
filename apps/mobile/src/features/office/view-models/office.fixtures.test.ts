@@ -118,6 +118,7 @@ describe('the office fixtures', () => {
         'officePartyConflict',
         'officeFusion',
         'officeDerivedFacts',
+        'officeTermLimited',
         'officeDisputedPay',
         'officeRetention',
         'officeJudgePartisan',

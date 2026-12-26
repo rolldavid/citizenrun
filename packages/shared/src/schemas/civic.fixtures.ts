@@ -1085,6 +1085,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       seatUpNext: null,
       termLimited: null,
       notRunning: null,
+      leaving: null,
       cashOnHandCents: null,
       cashAsOf: null,
       cashSourceUrl: null,

@@ -8246,6 +8246,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-term-limited',
+    path: '/dev/screens/office-slug/officeTermLimited',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-disputed-pay',
     path: '/dev/screens/office-slug/officeDisputedPay',
     auth: 'none',

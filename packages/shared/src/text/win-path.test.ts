@@ -310,7 +310,7 @@ describe('winPathSentences votes', () => {
       'About 4,523 votes should win it next time, based on the last result.',
       'Ease 46 of 100 (high confidence).',
       'The primary decides this one.',
-      'The incumbent cannot run again.',
+      'The incumbent has reached the term limit.',
     ]);
   });
 

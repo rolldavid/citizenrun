@@ -117,6 +117,10 @@ export const office = {
     notKnown_other: '{{count}} holders not known yet',
     // Of an office one person holds.
     notKnownOne: 'Holder not known yet',
+    // Known not to be in the next race for the seat: the limit, the holder's word, or the list of who filed.
+    termLimited: 'Term limit reached: cannot run for the next term',
+    notRunning: 'Is not running again',
+    notFiled: 'Not on the list of candidates for the next vote',
     // Votes and money that are not known, said once under the holders. Plain where it is so of all.
     bothNotKnown: 'Recorded votes and campaign money not known yet',
     bothNotKnownOf_one: 'Recorded votes and campaign money of {{count}} holder not known yet',
@@ -792,7 +796,7 @@ export const office = {
       easeLow: 'Ease {{ease}} of 100 (low confidence).',
       primaryDecides: 'The primary decides this one.',
       openVacant: 'The seat is vacant.',
-      openTermLimited: 'The incumbent cannot run again.',
+      openTermLimited: 'The incumbent has reached the term limit.',
       openNotRunning: 'The incumbent is not running.',
     },
     money: {

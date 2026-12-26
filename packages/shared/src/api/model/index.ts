@@ -471,6 +471,8 @@ export * from './officeDetailNextElection.ts';
 export * from './officeDetailOfficeholdersItem.ts';
 export * from './officeDetailOfficeholdersItemFieldMeta.ts';
 export * from './officeDetailOfficeholdersItemFundingPointer.ts';
+export * from './officeDetailOfficeholdersItemLeaving.ts';
+export * from './officeDetailOfficeholdersItemLeavingReason.ts';
 export * from './officeDetailOfficeholdersItemNameProof.ts';
 export * from './officeDetailOfficeholdersItemNameProofDerivedRule.ts';
 export * from './officeDetailOfficeholdersItemRecordPointer.ts';

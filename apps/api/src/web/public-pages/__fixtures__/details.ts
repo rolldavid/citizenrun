@@ -313,6 +313,7 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     seatUpNext: null,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,

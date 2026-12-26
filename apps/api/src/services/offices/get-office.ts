@@ -50,11 +50,14 @@ import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
 import { loadLastBallot } from './last-ballot.ts';
+import { loadLeaving } from './leaving.ts';
+import type { HolderSays } from './leaving.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import {
   buildOfficeDetail,
   holderNameProof,
   officeholderFieldMeta,
+  officeholderLeavingMeta,
   seatsWithHolderNotKnown,
 } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
@@ -311,6 +314,9 @@ type HolderRow = {
   cashOnHandCents: number | null;
   cashAsOf: string | null;
   cashSourceUrl: string | null;
+  first: string | null;
+  last: string | null;
+  suffix: string | null;
   party: string | null;
   ownSites: string[];
   governmentSites: string[];
@@ -328,6 +334,8 @@ async function readOfficeholders(
 ): Promise<{
   officeholders: OfficeholderInput[];
   parties: Array<string | null>;
+  /** What the rows say of the next race, by person id; empty for nearly every office. */
+  says: Map<string, HolderSays>;
   termLongOver: number;
 }> {
   const today = officeTodaySql(sql`j.timezone`, input.now);
@@ -349,6 +357,9 @@ async function readOfficeholders(
                oh.cash_on_hand_cents::float8 as "cashOnHandCents",
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
+               p.first_name as first,
+               p.last_name as last,
+               p.suffix,
                p.party,
                ${ownSitesSql(sql`oh.person_id`)} as "ownSites",
                ${GOVERNMENT_SITES_SQL} as "governmentSites"
@@ -374,6 +385,7 @@ async function readOfficeholders(
     now: input.now,
     ctx: input.ctx,
   });
+  const says = new Map<string, HolderSays>();
   const officeholders = rows.flatMap((row) => {
     const person = persons.get(row.personId);
     if (person === undefined) {
@@ -385,7 +397,11 @@ async function readOfficeholders(
       ownSites: row.ownSites,
       governmentSites: row.governmentSites,
     });
-    for (const column of [...proof.invalid, ...name.invalid]) {
+    const leaving = officeholderLeavingMeta(row.fieldMeta, row, input.now);
+    if (leaving.termLimited !== null || leaving.notRunning !== null) {
+      says.set(row.personId, { ...leaving, first: row.first, last: row.last, suffix: row.suffix });
+    }
+    for (const column of [...proof.invalid, ...name.invalid, ...leaving.invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
     return [
@@ -410,6 +426,7 @@ async function readOfficeholders(
   return {
     officeholders,
     parties: rows.map((row) => row.party),
+    says,
     termLongOver: read.length - rows.length,
   };
 }
@@ -626,6 +643,7 @@ export async function loadOfficeDetail(
     contactPoints,
     incomingWinners,
     lastBallot,
+    leaving,
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
@@ -665,6 +683,14 @@ export async function loadOfficeDetail(
     loadContactPoints(db, summary),
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
+    people.then(([{ officeholders, says }]) =>
+      loadLeaving(db, {
+        office: { ...summary, id: officeId },
+        today,
+        holders: officeholders,
+        says,
+      }),
+    ),
     winParts,
     positionsRead,
   ]);
@@ -710,6 +736,7 @@ export async function loadOfficeDetail(
         holders: new Set(holders.officeholders.map(({ person }) => person.id)).size,
         termLongOver: holders.termLongOver,
       }),
+      leaving,
       incomingWinners,
       lastBallot,
       candidates: candidates.candidates,

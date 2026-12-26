@@ -12240,6 +12240,28 @@
                     "null"
                   ]
                 },
+                "leaving": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "term_limited",
+                        "not_running"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "meta"
+                  ]
+                },
                 "cashOnHandCents": {
                   "type": [
                     "integer",
@@ -12325,6 +12347,7 @@
                 "seatUpNext",
                 "termLimited",
                 "notRunning",
+                "leaving",
                 "cashOnHandCents",
                 "cashAsOf",
                 "cashSourceUrl",

@@ -183,6 +183,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     seatUpNext: true,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
@@ -2701,12 +2702,27 @@ export const officeDerivedFacts: OfficeViewModel = ready(
       termEnd: '2029-01-01',
       termEndedOn: null,
       notRunning: true,
+      leaving: { reason: 'not_running', meta: derivedProof('no_filing_after_close') },
       fieldMeta: { since: derivedProof('result_winner'), termEnd: derivedProof('result_cycle') },
     }),
     featuredHolderSince: '2025-01-06',
     featuredHolderTermEnd: '2029-01-01',
     featuredHolderTermEndedOn: null,
     openSeat: 'not_running',
+  }),
+);
+
+// The holder has reached the limit of terms, counted from the terms on file under the law.
+export const officeTermLimited: OfficeViewModel = ready(
+  depthData({
+    ...withDepthHolder({
+      termLimited: true,
+      leaving: {
+        reason: 'term_limited',
+        meta: { ...derivedProof('term_count'), ruleCitation: 'Fixture Code § 12-4' },
+      },
+    }),
+    openSeat: 'term_limited',
   }),
 );
 

@@ -1497,6 +1497,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
+      /**
+       * Why this holder is not in the next race for their seat, with its proof. Null where nothing says
+       * so, and once voters have chosen who follows: never "they run".
+       */
+      leaving: z
+        .object({ reason: z.enum(['term_limited', 'not_running']), meta: FieldMetaSchema })
+        .nullable(),
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,

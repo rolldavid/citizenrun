@@ -1912,6 +1912,8 @@ export type HolderRow = {
   proof: FieldProofProps | null;
   /** "Faces a retention vote on Nov 7, 2028."; null where the holder faces none. */
   retention: string | null;
+  /** That the holder is not in the next race for the seat, over its own footing; null where nothing says so. */
+  leaving: SourceLinkProps | null;
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -2257,6 +2259,41 @@ function holderParts(
   };
 }
 
+/**
+ * That a holder has reached the term limit, or is not running, as one line that opens its source.
+ * The answer sends it only while it speaks for the next vote on the seat. Where no source holds the
+ * holder's own word, only what the list of candidates shows is said.
+ */
+function leavingLine(
+  holder: Holder,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+): SourceLinkProps | null {
+  const leaving = sentOrNull(holder.leaving);
+  const proof = proofOf(leaving?.meta);
+  if (leaving === null || proof === null) {
+    return null;
+  }
+  const { reason, meta } = leaving;
+  let said: string;
+  if (reason === 'term_limited') {
+    said = t('office:holder.termLimited');
+  } else {
+    said = meta.derived === undefined ? t('office:holder.notRunning') : t('office:holder.notFiled');
+  }
+  return {
+    confidence: meta.confidence,
+    text: said,
+    onPress: () => {
+      page.openProof(
+        presentFieldProof(holder.person.name, said, proof, t, ctx, page.proofBind(null)),
+      );
+    },
+    testID: `${OFFICE_TEST_IDS.holderLeaving}-${holder.person.id}`,
+  };
+}
+
 /** Every holder as the same row, in the order sent. */
 export function presentHolders(
   office: OfficeDetail,
@@ -2285,6 +2322,7 @@ export function presentHolders(
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
     return {
+      leaving: leavingLine(holder, t, ctx, page),
       person: row,
       line:
         footing === null || line === null

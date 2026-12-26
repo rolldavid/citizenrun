@@ -1546,6 +1546,63 @@ describe('the office in depth', () => {
     expect(tile(null)).toBeUndefined();
   });
 
+  it('a holder who is not in the next race says so in one line over its source', () => {
+    const leavingOf = (
+      vm: OfficeViewModel,
+      change: Partial<
+        NonNullable<OfficeReadyData['office']['officeholders'][number]['leaving']>
+      > = {},
+    ) => {
+      const data = dataOf(vm);
+      const page = pageActions();
+      const holders = data.officeholders.map((item) => ({
+        ...item,
+        holder: {
+          ...item.holder,
+          leaving: item.holder.leaving === null ? null : { ...item.holder.leaving, ...change },
+        },
+      }));
+      const [row] = presentHolders(data.office, holders, t, ctx, page, data.depth);
+      row?.leaving?.onPress();
+      return { row, sheet: page.openProof.mock.calls[0]?.[0] };
+    };
+    const limited = leavingOf(fixtures.officeTermLimited);
+    expect(limited.row?.leaving).toMatchObject({
+      confidence: 'low',
+      text: 'Term limit reached: cannot run for the next term',
+    });
+    expect(limited.sheet).toMatchObject({
+      label: 'Carol Wynn',
+      value: 'Term limit reached: cannot run for the next term',
+      derived: 'Worked out by counting the terms served against the limit set by law.',
+      ruleCitation: 'Fixture Code § 12-4',
+      confidence: 'Low confidence',
+    });
+    // Read from who filed, it is not the holder's word.
+    const listed = leavingOf(fixtures.officeDerivedFacts);
+    expect(listed.row?.leaving?.text).toBe('Not on the list of candidates for the next vote');
+    const { derived: _derived, ...meta } =
+      dataOf(fixtures.officeDerivedFacts).office.officeholders[0]?.leaving?.meta ??
+      expect.fail('the fixture says why the holder leaves');
+    const own = leavingOf(fixtures.officeDerivedFacts, {
+      meta: { ...meta, quote: 'I will not run again.' },
+    });
+    expect(own.row?.leaving?.text).toBe('Is not running again');
+    expect(own.sheet?.sources[0]).toMatchObject({
+      quote: 'I will not run again.',
+      checked: 'Checked Nov 9, 2026',
+    });
+    // A row that says a holder is limited, without the answer's word on the next vote, says nothing.
+    const data = dataOf(fixtures.officeDepthReady);
+    const silent = data.officeholders.map((item) => ({
+      ...item,
+      holder: { ...item.holder, termLimited: true, notRunning: true },
+    }));
+    expect(
+      presentHolders(data.office, silent, t, ctx, pageActions(), data.depth)[0]?.leaving,
+    ).toBeNull();
+  });
+
   it('everyone who ran in a past election', () => {
     const { office } = DEPTH;
     const [newest] = office.results;
@@ -1915,7 +1972,7 @@ describe('the office in depth', () => {
       ['law.example.test', 'Last confirmed Oct 2, 2026, not confirmed since'],
     ]);
     expect(proof.sources[1]?.value).toBe(
-      'In office since Jan 1, 2023. Worked out from the term length set by law.',
+      'In office since Jan 1, 2023. Worked out by counting the terms served against the limit set by law.',
     );
     expect(rows[0]?.person.note).toBe('Last confirmed Oct 2.');
   });
