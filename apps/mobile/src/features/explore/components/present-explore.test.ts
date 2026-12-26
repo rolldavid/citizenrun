@@ -349,6 +349,33 @@ describe('presentSheet', () => {
     });
   });
 
+  it('a row says why its seat is open and the value of the order in force, in both lists', () => {
+    const [first] = flat.offices.items;
+    if (first === undefined) throw new Error('the fixture has no office');
+    const office = { ...first.office, openSeat: 'vacant', effectiveHourlyCents: 2543 } as const;
+    const entry = { ...first, office };
+    const linesOf = (sort: ExploreMapSheet['sort']): string[] => {
+      const listed = { ...flat, sort, offices: { ...flat.offices, items: [entry] } };
+      const { byLevel } = sheetOf(exploreMapSelected);
+      if (byLevel === null) throw new Error('the fixture has no groups');
+      const groups = byLevel.groups.slice(0, 1).map((group) => ({ ...group, offices: [entry] }));
+      const grouped = { ...listed, byLevel: { ...byLevel, groups } };
+      return [
+        ...presentSheet(listed, { issueId: null }, t, ctx).offices,
+        ...(presentSheet(grouped, { issueId: null }, t, ctx).groups?.[0]?.offices ?? []),
+      ].map((row) => row.line);
+    };
+    const hourly = linesOf('pay_hourly');
+    expect(hourly).toHaveLength(2);
+    for (const line of hourly) {
+      expect(line).toContain(' · Open: seat is vacant · about $25 an hour');
+    }
+    for (const line of linesOf('opportunity')) {
+      expect(line).toContain('Open: seat is vacant');
+      expect(line).not.toContain('an hour');
+    }
+  });
+
   it('a place of one office is counted in the singular', () => {
     const one = presentSheet(
       { ...flat, place: { name: null, officeCount: 1, position: 1, of: 1 } },

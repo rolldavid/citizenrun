@@ -1648,6 +1648,20 @@ describe('ExploreScreenView', () => {
       expect(onSelectSort).not.toHaveBeenCalled();
     });
 
+    it('opens on the order in force, and the arrows go on from there', async () => {
+      draw(fixtures.exploreSortPayHourly, EXPANDED);
+      const menu = open();
+      const [first] = within(menu).getAllByRole('radio');
+      // A window gives its first focus to its first view that takes one.
+      first?.focus();
+      const chosen = screen.getByTestId('explore.sort-pay_hourly');
+      await waitFor(() => {
+        expect(document.activeElement).toBe(chosen);
+      });
+      fireEvent.keyDown(chosen, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(screen.getByTestId('explore.sort-pay_term'));
+    });
+
     it('a sorted grid names its order and counts no filter', () => {
       for (const [vm, words] of [
         [fixtures.exploreSortEasiest, 'Sort: Easiest to win'],

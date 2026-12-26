@@ -61,6 +61,19 @@ function SortRows({
   const sorts = groups.flatMap((group) => group.sorts);
   // The one row in the Tab order; the menu opens on the chosen one.
   const [active, setActive] = useState(() => Math.max(0, sorts.indexOf(chosen)));
+  const entered = useRef(false);
+  const onRowFocus = (index: number): void => {
+    const isEntry = !entered.current;
+    entered.current = true;
+    if (isEntry && index !== active) {
+      // The window gives its first focus to its first view that takes one, not to the Tab stop.
+      queueMicrotask(() => {
+        rows.current[active]?.focus();
+      });
+      return;
+    }
+    setActive(index);
+  };
   const onKeyDown = (event: KeyGroupKey): void => {
     const next = menuRowAfterKey(event.key, active, sorts.length);
     if (next === null) return;
@@ -101,6 +114,9 @@ function SortRows({
                 feedback="fill"
                 radius={radius.tile}
                 focusable={index === active}
+                onFocusChange={(focused) => {
+                  if (focused) onRowFocus(index);
+                }}
                 testID={`${EXPLORE_TEST_IDS.sort}-${sort}`}
                 onPress={() => {
                   onChoose(sort);

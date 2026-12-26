@@ -899,10 +899,7 @@ function knownFirst(
   read: (office: OfficeSummary) => number | null,
   offices: readonly OfficeSummary[],
 ): readonly OfficeSummary[] {
-  return [
-    ...sortedBy(read, offices),
-    ...offices.filter((office) => read(office) === null && office.payKind !== 'none'),
-  ];
+  return [...sortedBy(read, offices), ...offices.filter((office) => read(office) === null)];
 }
 
 const HOURLY_WEEKS = 52;
