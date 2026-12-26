@@ -40,10 +40,11 @@ export const ctBooks = [
 export type CtBook = (typeof ctBooks)[number];
 export const ctDate = '2026-09-22';
 // Registrars of voters elected in November 2026 take office January 6, 2027 (CGS § 9-190a).
-// Town clerks are elected in odd-numbered municipal years (May 2027 for Union, November 2027 otherwise).
+// Town clerks elected in odd-numbered municipal years take office July 1, 2027 in Union (May election)
+// and January 3, 2028 in November-election towns (CGS § 9-189).
 export const CT_REGISTRAR_TERM_END = '2027-01-05';
-export const CT_UNION_CLERK_TERM_END = '2027-04-30';
-export const CT_TOWN_CLERK_TERM_END = '2027-10-31';
+export const CT_UNION_CLERK_TERM_END = '2027-06-30';
+export const CT_TOWN_CLERK_TERM_END = '2028-01-02';
 
 export function ctTermEnd(book: CtBook | string, town?: string): string {
   const key = typeof book === 'string' ? book : book.key;
@@ -89,7 +90,7 @@ export function ctOfficer(
   // Neither deputy registrars nor assistants have the listed registrar title.
   if (
     !ctPeriod(day, book) ||
-    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day >= '2027-05-01') ||
+    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day > CT_UNION_CLERK_TERM_END) ||
     !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(town) ||
     !(tag === 'Elec' || tag === 'Re-e' || (book.size === 2 && tag === 'Appo')) ||
     !holder?.first ||

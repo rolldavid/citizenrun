@@ -497,10 +497,11 @@ describe('Ohio Judicial Conference directory', () => {
       '2027-04-10',
       { directory: digest(cycleFacts), changes: digest([changes]) },
     );
+    // Parser keeps live CP1, CA, and P1 rows after April 2027 so post-turnover updates and re-elected judges remain readable.
     expect(parsedApr?.some((r) => r.unit.name === 'Midterm County' && r.role === 'CP1')).toBe(true);
     expect(parsedApr?.some((r) => r.unit.name === 'Mixed County' && r.role === 'CP1')).toBe(true);
     expect(parsedApr?.some((r) => r.role === 'CA')).toBe(true);
-    expect(parsedApr?.some((r) => r.role === 'P1')).toBe(false);
+    expect(parsedApr?.some((r) => r.role === 'P1')).toBe(true);
 
     const storedRows =
       parse(cycleFacts)
@@ -571,12 +572,96 @@ describe('Ohio Judicial Conference directory', () => {
       [staggeredAppealOffice.slug]: [null, null],
     });
 
-    // Apr 10, 2027 (day 61 after Feb 8): 2026-only Feb 9 and Probate expire; mid-term, mixed-cycle CP, and staggered CA remain seated cleanly.
+    // Apr 10, 2027 (day 61 after Feb 8): stale Dec 21 read expires 2026-only Feb 9 and Probate; mid-term, mixed-cycle CP, and staggered CA remain seated cleanly.
     expect(byKey(ohSeats({ ...cycleInput, now: new Date('2027-04-10T12:00:00.000Z') }))).toEqual({
       [midtermOffice.slug]: [null],
       [mixedOffice.slug]: [null, null],
       [staggeredAppealOffice.slug]: [null, null],
     });
+
+    // Fresh reads after handover start days:
+    // - A newly appearing judge name is treated as current (unmarked) immediately.
+    // - An unchanged prior judge name stays held during the 60-day transition window, and is kept unmarked once a fresh read after day 60 still prints it.
+    const parseOnDay = (rowsData: string[][], readDay: string) =>
+      ohCourtRows(
+        '<table><tr><th>Judge Name</th><th>Court</th><th>Address</th><th>Phone &amp; Fax</th><th>County</th><th>Jurisdiction</th></tr>' +
+          rowsData
+            .map(
+              ([name = '', place = '', county = '', code = '']) =>
+                `<tr><td>${name}</td><td>${place}</td><td>100 Court Sq</td><td>555-0100</td><td>${county}</td><td>${code}</td></tr>`,
+            )
+            .join('') +
+          '</table>',
+        '<p>' + changes + '</p>',
+        readDay,
+        { directory: digest(rowsData), changes: digest([changes]) },
+      )
+        ?.map(directoryHolderOf)
+        .filter((r) => !!r) ?? [];
+
+    const freshInputOn = (rowsData: string[][], readDay: string) => {
+      const readAt = `${readDay}T12:00:00.000Z`;
+      return {
+        ...cycleInput,
+        now: new Date(readAt),
+        priorRows: storedRows,
+        read: {
+          state: 'OH',
+          source: 'directories' as const,
+          read_at: readAt,
+          read_on: readDay,
+          payload: StoredDirectoriesSchema.parse({
+            rows: parseOnDay(rowsData, readDay),
+            outcomes: { [key]: 'ok' },
+            attempted_at: { [key]: readAt },
+          }),
+        },
+      };
+    };
+
+    const byNameAndMark = (list: ReturnType<typeof ohSeats>, slug: string) =>
+      list.filter((h) => h.officeKey === slug).map((h) => [h.name, h.termEndedOn ?? null] as const);
+
+    // Jan 15, 2027: new judge in the Jan 1 office (Upjan County) is unmarked immediately, while unchanged prior judge remains held.
+    const jan15Facts = cycleFacts.map((row) =>
+      row[0] === 'Hon. Casey Jan' ? ['Hon. Devon Newjan', ...row.slice(1)] : row,
+    );
+    const jan15 = ohSeats(freshInputOn(jan15Facts, '2027-01-15'));
+    expect(byNameAndMark(jan15, upJanOffice.slug)).toEqual([
+      ['Devon Newjan', null],
+      ['Jordan Jan', '2026-12-31'],
+    ]);
+
+    // Feb 20, 2027: new judges in Feb 9 Common Pleas (Upfeb County) and Probate (P1) are unmarked immediately.
+    const feb20NewFacts = jan15Facts.map((row) => {
+      if (row[0] === 'Hon. Avery Feb') return ['Hon. Robin Newfeb', ...row.slice(1)];
+      if (row[0] === 'Hon. Quinn Probate') return ['Hon. Ellis Newprob', ...row.slice(1)];
+      return row;
+    });
+    const feb20New = ohSeats(freshInputOn(feb20NewFacts, '2027-02-20'));
+    expect(byNameAndMark(feb20New, upFebOffice.slug)).toEqual([['Robin Newfeb', null]]);
+    expect(byNameAndMark(feb20New, probateOffice.slug)).toEqual([['Ellis Newprob', null]]);
+
+    // Feb 20, 2027: unchanged prior Feb 9 Common Pleas and Probate judges stay held during the 60-day transition window.
+    const feb20Same = ohSeats(freshInputOn(jan15Facts, '2027-02-20'));
+    expect(byNameAndMark(feb20Same, upFebOffice.slug)).toEqual([['Avery Feb', '2027-02-08']]);
+    expect(byNameAndMark(feb20Same, probateOffice.slug)).toEqual([['Quinn Probate', '2027-02-08']]);
+
+    // Mar 2, 2027 (day 61 after Dec 31): a fresh read still printing both the new and continuing Jan 1 judges keeps both unmarked.
+    const mar2Fresh = ohSeats(freshInputOn(jan15Facts, '2027-03-02'));
+    expect(byNameAndMark(mar2Fresh, upJanOffice.slug)).toEqual([
+      ['Devon Newjan', null],
+      ['Jordan Jan', null],
+    ]);
+
+    // Apr 12, 2027 (day 63 after Feb 8): a fresh read still printing Feb 9 Common Pleas and Probate (P1) keeps both new and continuing names unmarked.
+    const apr12New = ohSeats(freshInputOn(feb20NewFacts, '2027-04-12'));
+    expect(byNameAndMark(apr12New, upFebOffice.slug)).toEqual([['Robin Newfeb', null]]);
+    expect(byNameAndMark(apr12New, probateOffice.slug)).toEqual([['Ellis Newprob', null]]);
+
+    const apr12Same = ohSeats(freshInputOn(jan15Facts, '2027-04-12'));
+    expect(byNameAndMark(apr12Same, upFebOffice.slug)).toEqual([['Avery Feb', null]]);
+    expect(byNameAndMark(apr12Same, probateOffice.slug)).toEqual([['Quinn Probate', null]]);
   });
 
   it('accepts full 88-county directory updates, holds only the named county/court, and holds same-name judges across the whole table', () => {

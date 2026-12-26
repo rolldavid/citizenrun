@@ -218,9 +218,43 @@ describe('Connecticut municipal registers', () => {
   it('rejects altered proofs, retained rows without checks, stale reads, and holds registrars past January 6', () => {
     const f = fixture(),
       { read } = f;
-    for (const today of ['2026-12-19', '2027-12-31'])
+    for (const today of ['2026-12-19', '2028-03-03'])
       expect(ctHoldings({ ...f, today })).toEqual([]);
     expect(ctHoldings({ ...f, today: '2026-12-28' })).toHaveLength(3);
+    // Regular November-election town clerks stay current through 2028-01-02 (term starts Jan 3, 2028),
+    // enter the 60-day hold on 2028-01-03 through 2028-03-02, and expire on 2028-03-03.
+    const jan2_2028 = ctHoldings({ ...f, today: '2028-01-02' });
+    expect(jan2_2028.map((h) => [h.officeKey, h.termEndedOn ?? null])).toEqual([[clerk.key, null]]);
+    const jan3_2028 = ctHoldings({ ...f, today: '2028-01-03' });
+    expect(jan3_2028.map((h) => [h.officeKey, h.termEndedOn ?? null])).toEqual([
+      [clerk.key, '2028-01-02'],
+    ]);
+    const mar2_2028 = ctHoldings({ ...f, today: '2028-03-02' });
+    expect(mar2_2028.map((h) => [h.officeKey, h.termEndedOn ?? null])).toEqual([
+      [clerk.key, '2028-01-02'],
+    ]);
+    // Union town clerk (May election) stays current through 2027-06-30 (term starts Jul 1, 2027),
+    // enters the 60-day hold on 2027-07-01 through 2027-08-29, and expires on 2027-08-30.
+    const unionFixture = fixture('Union');
+    expect(
+      ctHoldings({ ...unionFixture, today: '2027-06-30' }).map((h) => [
+        h.officeKey,
+        h.termEndedOn ?? null,
+      ]),
+    ).toEqual([[clerk.key, null]]);
+    expect(
+      ctHoldings({ ...unionFixture, today: '2027-07-01' }).map((h) => [
+        h.officeKey,
+        h.termEndedOn ?? null,
+      ]),
+    ).toEqual([[clerk.key, '2027-06-30']]);
+    expect(
+      ctHoldings({ ...unionFixture, today: '2027-08-29' }).map((h) => [
+        h.officeKey,
+        h.termEndedOn ?? null,
+      ]),
+    ).toEqual([[clerk.key, '2027-06-30']]);
+    expect(ctHoldings({ ...unionFixture, today: '2027-08-30' })).toEqual([]);
     // January 6 registrar turnover holds both registrars for 60 days with termEndedOn while town clerk stays current.
     const jan6 = ctHoldings({ ...f, today: '2027-01-06' });
     expect(jan6).toHaveLength(3);
@@ -256,8 +290,10 @@ describe('Connecticut municipal registers', () => {
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-01')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).not.toBeNull();
-    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-05-01')).toBeNull();
-    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-11-01')).toBeNull();
+    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-06-30')).not.toBeNull();
+    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-07-01')).toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2028-01-02')).not.toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2028-01-03')).toBeNull();
     expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
     expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).toBeNull();
     for (const change of [

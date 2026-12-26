@@ -3361,6 +3361,7 @@ import {
   StoredJudgesSchema,
   mergeById,
   readClientState,
+  readRosterSnapshot,
   readRosterState,
   readingOrder,
   rosterDue,
@@ -6774,14 +6775,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     let next: BOfficeholder = { ...row, field_meta: meta };
     if (holding !== null) {
-      // When an official page read after a held member's term end still names that member, or a
-      // newer holding for the same member carries a later term end, clear the ended mark before
-      // over-seat resolution so a re-elected member is never dropped.
+      // When an official page or fresh non-carried directory read after a held member's term end
+      // still names that member, or a newer holding for the same member carries a later term end,
+      // clear the ended mark before over-seat resolution so a re-elected member is never dropped.
       const heldEndedOn = next.term_ended_on ?? null;
       if (
         heldEndedOn !== null &&
         (holding.termEndedOn ?? null) === null &&
-        (((holding.kind === 'body_page' || holding.kind === 'roster_page') &&
+        ((!holding.carried &&
+          (holding.kind === 'body_page' ||
+            holding.kind === 'roster_page' ||
+            holding.kind === 'directory') &&
+          (holding.termEnd === null || holding.termEnd > heldEndedOn) &&
           holding.proof.checked_at.slice(0, 10) > heldEndedOn) ||
           (holding.termEnd !== null && holding.termEnd > heldEndedOn))
       ) {
@@ -7722,11 +7727,15 @@ async function refreshed<T>(
   due: (stored: RosterRead<T> | null) => boolean | Promise<boolean>,
   read: (stored: RosterRead<T> | null) => Promise<T | null>,
   dryRun: boolean,
-): Promise<{ readonly read: RosterRead<T> | null; readonly fresh: boolean }> {
+): Promise<{
+  readonly read: RosterRead<T> | null;
+  readonly fresh: boolean;
+  readonly previous: RosterRead<T> | null;
+}> {
   const stored = await readRosterState(ctx, state, source, schema);
-  if (!(await due(stored))) return { read: stored, fresh: false };
+  if (!(await due(stored))) return { read: stored, fresh: false, previous: stored };
   const payload = await read(stored);
-  if (payload === null) return { read: stored, fresh: false };
+  if (payload === null) return { read: stored, fresh: false, previous: stored };
   const next: RosterRead<T> = {
     state,
     source,
@@ -7735,7 +7744,7 @@ async function refreshed<T>(
     payload,
   };
   if (!dryRun) await writeRosterState(ctx, next, schema);
-  return { read: next, fresh: true };
+  return { read: next, fresh: true, previous: stored };
 }
 
 type CharterReader = Pick<LocalRosterDeps, 'charters' | 'refreshDays'>;
@@ -9466,10 +9475,45 @@ async function runRosters(
         ...holdings.map((h) => h.officeKey),
       ]),
     };
+    let ohPriorRows: DirectoryHolder[] | undefined;
+    if (state === 'OH') {
+      const prior: DirectoryHolder[] = [];
+      if (directories.previous !== null) {
+        for (const row of directories.previous.payload.rows) {
+          if (row.directory === OH_COURTS.key) prior.push(row);
+        }
+      }
+      const year = Number(ctx.today.slice(0, 4));
+      const currentMonth = ctx.today.slice(0, 7);
+      const periods = Number.isInteger(year)
+        ? [`${String(year - 1)}-12`, `${String(year)}-01`, `${String(year)}-02`]
+        : [];
+      for (const period of periods) {
+        if (period > currentMonth) continue;
+        const snap = await readRosterSnapshot(
+          ctx,
+          period,
+          'OH',
+          'directories',
+          StoredDirectoriesSchema,
+        );
+        if (snap !== null) {
+          for (const row of snap.payload.rows) {
+            if (row.directory === OH_COURTS.key) prior.push(row);
+          }
+        }
+      }
+      if (prior.length > 0) ohPriorRows = prior;
+    }
     const found =
       state === 'CO'
         ? [...coSeats(courtInput), ...coDenverSeats(courtInput)]
-        : { AR: arCircuitSeats, WV: wvSeats, OH: ohSeats, KY: kyCourtSeats }[state](courtInput);
+        : state === 'OH'
+          ? ohSeats({
+              ...courtInput,
+              ...(ohPriorRows !== undefined ? { priorRows: ohPriorRows } : {}),
+            })
+          : { AR: arCircuitSeats, WV: wvSeats, KY: kyCourtSeats }[state](courtInput);
     counts[state.toLowerCase() + '_courts_supplemental'] = found.length;
     appendAll(holdings, found);
   }

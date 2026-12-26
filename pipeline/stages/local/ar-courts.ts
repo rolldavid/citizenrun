@@ -6,7 +6,6 @@ import {
   circuitHoldPeriod,
   circuitJudge,
   circuitPeriod,
-  circuitTermEnd,
 } from '../../sources/state-local-rosters/ar-courts.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -21,6 +20,19 @@ type Input = {
   blocked: ReadonlySet<string>;
   areas: readonly Area[];
 };
+
+/**
+ * Resolves the statutory term-end date (`YYYY-MM-DD`) for a matched Arkansas circuit judge
+ * office from its template stagger groups, or `null` when the office mixes election cycles
+ * or carries no stagger groups so mid-term divisions stay unmarked without expiring.
+ */
+export function arCircuitOfficeTermEnd(r: OfficeRefRow): string | null {
+  if (r.stagger.length === 0) return null;
+  if (r.stagger.every((g) => (2026 - g.first) % g.every === 0)) return '2026-12-31';
+  if (r.stagger.every((g) => (2028 - g.first) % g.every === 0)) return '2028-12-31';
+  if (r.stagger.every((g) => (2030 - g.first) % g.every === 0)) return '2030-12-31';
+  return null;
+}
 
 function scope(area: Area, input: Input) {
   const id = area.id.slice('court-circuit-'.length);
@@ -44,7 +56,7 @@ function scope(area: Area, input: Input) {
   if (refs.length !== (extra ? 2 : 1)) return null;
   const size = refs.reduce((n, r) => n + r.seats, 0);
   if (size < 1 || size > 17 || (extra && size !== extra.total)) return null;
-  const offices = new Map<string, string>();
+  const offices = new Map<string, OfficeRefRow>();
   for (let i = 1; i <= size; i++) {
     const separate = extra?.numbers.includes(i) ? extra : null;
     const template = 'circuit-judge-district-' + id + (separate?.suffix ?? '');
@@ -78,7 +90,7 @@ function scope(area: Area, input: Input) {
       r.body_size !== r.seats
     )
       return null;
-    offices.set('Division ' + String(i), r.slug);
+    offices.set('Division ' + String(i), r);
   }
   return offices;
 }
@@ -123,7 +135,7 @@ function verify(row: DirectoryHolder, day: string) {
 function bench(
   area: Area,
   rows: DirectoryHolder[],
-  offices: Map<string, string>,
+  offices: Map<string, OfficeRefRow>,
   day: string,
   today: string,
 ) {
@@ -131,10 +143,10 @@ function bench(
     arCounties.filter((c) => area.counties.includes(c.fips)).map((c) => c.name),
   );
   if (!counties.size || counties.size !== area.counties.length) return null;
-  const active = new Map<string, string>();
-  for (const [seat, slug] of offices) {
-    if (evaluateLocalTermHold(circuitTermEnd(area.name, seat), today).status !== 'expired') {
-      active.set(seat, slug);
+  const active = new Map<string, OfficeRefRow>();
+  for (const [seat, ref] of offices) {
+    if (evaluateLocalTermHold(arCircuitOfficeTermEnd(ref), today).status !== 'expired') {
+      active.set(seat, ref);
     }
   }
   if (!active.size) return null;
@@ -142,11 +154,7 @@ function bench(
   const seen = new Set<string>();
   for (const row of rows) {
     if (row.body_name !== area.name && !counties.has(row.unit_name)) continue;
-    if (
-      row.body_name === area.name &&
-      row.seat &&
-      evaluateLocalTermHold(circuitTermEnd(area.name, row.seat), today).status === 'expired'
-    )
+    if (row.body_name === area.name && row.seat && offices.has(row.seat) && !active.has(row.seat))
       continue;
     const key = verify(row, day);
     if (
@@ -216,19 +224,19 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
     if (!group || [...group.values()].some((r) => conflicts.has(nameKey(r.first, r.last) ?? '')))
       continue;
     for (const [seat, row] of group) {
-      const officeKey = offices.get(seat);
-      if (!officeKey || !row.name || input.blocked.has(officeKey)) continue;
+      const ref = offices.get(seat);
+      if (!ref || !row.name || input.blocked.has(ref.slug)) continue;
       const proof = {
         source_url: row.source_url,
         quote: row.quote,
         confidence: 'medium' as const,
         checked_at: at,
       };
-      const hold = evaluateLocalTermHold(circuitTermEnd(area.name, seat), today);
+      const hold = evaluateLocalTermHold(arCircuitOfficeTermEnd(ref), today);
       result.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),
-        officeKey,
+        officeKey: ref.slug,
         name: row.name,
         first: row.first,
         last: row.last,

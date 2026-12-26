@@ -21,6 +21,8 @@ type Input = {
   units: readonly BJurisdiction[];
   areas: readonly { id: string; name: string; counties: readonly string[] }[];
   blocked: ReadonlySet<string>;
+  /** Earlier stored Ohio court directory rows used to distinguish newly seated names from pre-turnover incumbents. */
+  priorRows?: readonly DirectoryHolder[];
 };
 
 function verified(row: DirectoryHolder, day: string) {
@@ -256,13 +258,32 @@ export function ohSeats(input: Input): RosterHolding[] {
     if (counties.has(r.county_geoid) && counties.get(r.county_geoid) !== county) return [];
     counties.set(r.county_geoid, county);
   }
+  const priorSeenByCourt = new Map<string, Map<string, string>>();
+  for (const row of input.priorRows ?? []) {
+    if (row.directory !== key || !row.office_title) continue;
+    const id = nameKey(row.first, row.last);
+    if (!id) continue;
+    let courtSeen = priorSeenByCourt.get(row.office_title);
+    if (courtSeen === undefined) {
+      courtSeen = new Map<string, string>();
+      priorSeenByCourt.set(row.office_title, courtSeen);
+    }
+    const existing = courtSeen.get(id);
+    if (existing === undefined || row.read_on < existing) {
+      courtSeen.set(id, row.read_on);
+    }
+  }
   const byCourt = new Map<string, DirectoryHolder[]>(),
     seen = new Set<string>(),
     bad = new Set<string>();
   for (const row of payload.rows) {
     if (row.directory !== key || !row.office_title) continue;
     const codeTermEnd = ohCodeTermEnd(row.role ?? '');
-    if (codeTermEnd !== null && evaluateLocalTermHold(codeTermEnd, today).status === 'expired')
+    if (
+      codeTermEnd !== null &&
+      day <= codeTermEnd &&
+      evaluateLocalTermHold(codeTermEnd, today).status === 'expired'
+    )
       continue;
     const id = verified(row, day);
     if (!id) bad.add(row.office_title);
@@ -290,9 +311,30 @@ export function ohSeats(input: Input): RosterHolding[] {
       continue;
     const termEnd = ohOfficeTermEnd(r, group[0]?.role ?? '');
     const hold = evaluateLocalTermHold(termEnd, today);
-    if (hold.status === 'expired') continue;
+    const priorCourt = priorSeenByCourt.get(t.court);
     for (const row of group) {
       if (!row.name) continue;
+      const id = nameKey(row.first, row.last);
+      const priorSeenOn = id ? priorCourt?.get(id) : undefined;
+      const seenBeforeHandover =
+        termEnd !== null && priorSeenOn !== undefined && priorSeenOn <= termEnd;
+      const firstAppearedAfterStart =
+        termEnd !== null &&
+        day > termEnd &&
+        !seenBeforeHandover &&
+        (!check.carried || priorCourt !== undefined);
+      const freshAfterHoldWindow =
+        termEnd !== null &&
+        !check.carried &&
+        evaluateLocalTermHold(termEnd, day).status === 'expired';
+      let rowTermEndedOn: string | null = null;
+      if (hold.status === 'expired') {
+        if (!firstAppearedAfterStart && !freshAfterHoldWindow) continue;
+      } else if (hold.status === 'held') {
+        if (!firstAppearedAfterStart) {
+          rowTermEndedOn = hold.termEndedOn;
+        }
+      }
       const proof = {
         source_url: row.source_url,
         quote: row.quote,
@@ -311,7 +353,7 @@ export function ohSeats(input: Input): RosterHolding[] {
         seatLabel: null,
         since: null,
         termEnd: null,
-        ...(hold.status === 'held' ? { termEndedOn: hold.termEndedOn, termEndedProof: proof } : {}),
+        ...(rowTermEndedOn !== null ? { termEndedOn: rowTermEndedOn, termEndedProof: proof } : {}),
         sinceProof: null,
         termEndProof: null,
         website: null,

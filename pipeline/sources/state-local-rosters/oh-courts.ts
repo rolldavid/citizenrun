@@ -82,7 +82,7 @@ const transition = new Set([
 
 export function ohJudge(county: string, court: string, code: string, full: string, day: string) {
   if (
-    !ohCourtHoldPeriod(day, code) ||
+    !ohCourtHoldPeriod(day) ||
     transition.has(court) ||
     !/^[A-Za-z]+(?: [A-Za-z]+)* County$/.test(county) ||
     !/^[A-Za-z .-]+(?:Court|Court of Appeals)$/.test(court) ||
@@ -181,7 +181,6 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
 
   const rows: DirectoryRow[] = [];
   for (const [name = '', court = '', county = '', code = ''] of facts) {
-    if (!ohCourtHoldPeriod(day, code)) continue;
     if (named(county, court)) {
       excluded.add(court);
       continue;
