@@ -69,6 +69,9 @@ const MAX_ESCAPES = 5;
 const MAP_KEY_MS = 400;
 const PINS_KEYS = 4;
 const BORDER_KEYS = 10;
+/** One beat of the pins' rings (`motion.duration.mapPulse`), and how many moves are made between beats. */
+const PULSE_MS = 1400;
+const MOVES_WHILE_FADING = 4;
 
 /**
  * The seeded stack's facts this journey reads. `claimedPerson` is null only when the sample holds no
@@ -775,6 +778,13 @@ test.describe('with no account', () => {
       await page.getByTestId(explore.level.id('special')).click();
       await press('=', PINS_KEYS);
       await expect(empty, 'no special district is near').toBeVisible();
+      // The first fade starts one beat after the pins are drawn. From then on each move ends while one
+      // is under way: the line goes with the move, and each time it is said again.
+      await page.waitForTimeout(2 * PULSE_MS);
+      for (let move = 1; move <= MOVES_WHILE_FADING; move += 1) {
+        await press('ArrowUp', 1);
+        await expect(empty, `said again after move ${String(move)}`).toBeVisible();
+      }
 
       // The county the view lies in has offices of its own: nothing is said, and nothing comes later.
       await page.getByTestId(explore.level.id('county')).click();
