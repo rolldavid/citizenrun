@@ -21,3 +21,8 @@ export function renderHookWithClient<Result, Props>(
       : renderHook(hook, { wrapper: Wrapper, initialProps: options.initialProps });
   return Object.assign(rendered, { client });
 }
+
+/** What it holds, inside a QueryClientProvider holding the query-client fake's client of this test. */
+export function WithTestClient({ children }: { children: ReactNode }): JSX.Element {
+  return <QueryClientProvider client={queryClient.get()}>{children}</QueryClientProvider>;
+}

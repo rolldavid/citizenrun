@@ -87,22 +87,30 @@ export function createI18n(options?: I18nOptions): i18n {
   return instance;
 }
 
-/** Loads the record, funding and method catalogs once, and adds them to every instance made so far. */
+/**
+ * Loads the record, funding and method catalogs once, and adds them to every instance made so far.
+ * A try that fails is forgotten, so the next one asks again.
+ */
 export function loadRecordCatalogs(): Promise<void> {
-  loading ??= import('./record-catalogs.ts').then((loaded) => {
-    const catalogs: Records = {
-      record: loaded.record,
-      funding: loaded.funding,
-      method: loaded.method,
-    };
-    records = catalogs;
-    for (const instance of waiting) {
-      for (const [namespace, catalog] of Object.entries(catalogs)) {
-        instance.addResourceBundle('en', namespace, catalog, true, true);
+  loading ??= import('./record-catalogs.ts')
+    .then((loaded) => {
+      const catalogs: Records = {
+        record: loaded.record,
+        funding: loaded.funding,
+        method: loaded.method,
+      };
+      records = catalogs;
+      for (const instance of waiting) {
+        for (const [namespace, catalog] of Object.entries(catalogs)) {
+          instance.addResourceBundle('en', namespace, catalog, true, true);
+        }
       }
-    }
-    waiting.clear();
-  });
+      waiting.clear();
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
   return loading;
 }
 

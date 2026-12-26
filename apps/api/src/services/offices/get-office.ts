@@ -53,6 +53,7 @@ import { loadLastBallot } from './last-ballot.ts';
 import { loadLeaving } from './leaving.ts';
 import type { HolderSays } from './leaving.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
+import { listedResultsSql } from './listed-results.ts';
 import {
   buildOfficeDetail,
   holderNameProof,
@@ -72,9 +73,8 @@ import { buildWinPathRecord } from './win-path-record.ts';
 // E-OFF-01: the office page. The summary keys come from L-office-summary; the page's own reads run
 // in parallel, each on a pooled connection of its own. Nothing is written.
 
-// PB-38: the most upcoming elections and results a page lists.
+// PB-38: the most upcoming elections a page lists.
 const UPCOMING_ELECTIONS_MAX = 10;
-const RESULTS_MAX = 10;
 // The candidates a page lists before the full list.
 const PAGE_CANDIDATES_MAX = 20;
 
@@ -282,13 +282,8 @@ async function readElections(
 }
 
 async function readResults(db: Db, officeId: string): Promise<ResultView[]> {
-  // index: results_contest_key (backward)
   const rows = await db.execute<{ id: string }>(
-    sql`select r.id
-        from results r
-        where r.office_id = ${officeId}::uuid
-        order by r.election_date desc, r.kind desc, r.party desc nulls first
-        limit ${RESULTS_MAX}`,
+    listedResultsSql(sql`${officeId}::uuid`),
     'objects',
   );
   const views = await loadResultViews(db, { ids: rows.map((row) => row.id) });

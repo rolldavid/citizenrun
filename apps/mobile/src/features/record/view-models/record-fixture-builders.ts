@@ -382,6 +382,7 @@ export const SENATE_SEAT: PersonDetail['seats'][number] = {
     jurisdictionName: 'Fixture State',
     retiredAt: null,
   },
+  jurisdictionKind: 'state',
   seatLabel: null,
   since: '2023-01-09',
   until: null,

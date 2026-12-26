@@ -11,6 +11,7 @@ import {
   insertOfficeholder,
   insertPerson,
   insertRateCounter,
+  insertResult,
   insertUser,
   setUserIssues,
 } from '@citizenrun/db/testing';
@@ -126,6 +127,7 @@ describe('GET /v1/people/:idOrSlug', () => {
           jurisdictionName: expect.any(String),
           retiredAt: null,
         },
+        jurisdictionKind: 'county',
         seatLabel: null,
         since: '2021-01-04',
         until: null,
@@ -361,6 +363,65 @@ describe('GET /v1/people/:idOrSlug', () => {
       office: { id: office.id },
       person: { id: person.id },
     });
+  });
+
+  it('a race says whether its office lists its result, by the contest and never by a name', async () => {
+    const { db } = testApp.deps;
+    const person = await insertPerson(db);
+    const office = await insertOffice(db);
+    const other = await insertOffice(db);
+    const raceOn = async (
+      officeId: string,
+      electionDate: string,
+      kind: 'general' | 'primary',
+      party: string | null = null,
+    ): Promise<string> => {
+      const election = await insertElection(db, { officeId, electionDate, kind, party });
+      const race = await insertCandidacy(db, { personId: person.id, electionId: election.id });
+      return race.id;
+    };
+    const counted = await raceOn(office.id, '2025-11-04', 'general');
+    const primary = await raceOn(office.id, '2025-05-06', 'primary', 'democratic');
+    const otherParty = await raceOn(office.id, '2023-05-02', 'primary', 'democratic');
+    const elsewhere = await raceOn(other.id, '2025-11-04', 'general');
+    const upcoming = await raceOn(office.id, '2027-11-02', 'general');
+    const old = await raceOn(office.id, '2003-11-04', 'general');
+    // Each names someone else, or no one: the name says nothing about whose race it was.
+    await insertResult(db, { officeId: office.id, electionDate: '2025-11-04', kind: 'general' });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2025-05-06',
+      kind: 'primary',
+      party: 'democratic',
+    });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2023-05-02',
+      kind: 'primary',
+      party: 'republican',
+    });
+    await insertResult(db, { officeId: office.id, electionDate: '2003-11-04', kind: 'general' });
+    const onFile = async (): Promise<Record<string, boolean>> =>
+      Object.fromEntries(
+        (await detailOf(person.slug)).candidacies.map((race) => [race.id, race.resultOnFile]),
+      );
+    expect(await onFile()).toEqual({
+      [counted]: true,
+      [primary]: true,
+      [otherParty]: false,
+      [elsewhere]: false,
+      [upcoming]: false,
+      [old]: true,
+    });
+    // The office's page lists the ten newest: a result it does not list is no place to lead to.
+    for (let year = 2005; year <= 2019; year += 2) {
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: `${String(year)}-11-05`,
+        kind: 'general',
+      });
+    }
+    expect(await onFile()).toMatchObject({ [counted]: true, [old]: false });
   });
 
   it('of two races on one day the one the person is on the ballot for comes first', async () => {

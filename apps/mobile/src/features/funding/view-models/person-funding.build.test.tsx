@@ -52,6 +52,7 @@ const TREASURER: PersonDetail['seats'][number] = {
     jurisdictionName: 'Fixture Wren County',
     retiredAt: null,
   },
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2019-01-01',
   until: null,
@@ -211,6 +212,7 @@ describe('the person row', () => {
       filedOn: null,
       sourceUrl: null,
       campaignLinks: [],
+      resultOnFile: false,
       ...over,
     };
   };
