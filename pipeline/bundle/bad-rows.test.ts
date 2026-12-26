@@ -25,6 +25,7 @@ import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readFallbackHistory } from './fallback.ts';
 import { accept, changeEdition } from './testing/editions.ts';
+import { person } from './testing/rows.ts';
 import {
   rewriteStageOutput,
   writeZzNationOutputs,
@@ -328,7 +329,7 @@ describe('a state that falls back to its last accepted edition', () => {
     expect(both[1]).toContain('website with personal data');
   }, 60_000);
 
-  it('has no holder whose term has ended since, unless the row says how it ended', async () => {
+  it('keeps a holder for sixty days after the term, then only the person, unless the row says how it ended', async () => {
     const { bucket, deps } = await setup();
     await runBundle(await context(bucket, FIRST), RUN, deps);
     const own = (await rowsOf(bucket, FIRST_EDITION, 'officeholders', BOfficeholderSchema)).filter(
@@ -337,12 +338,21 @@ describe('a state that falls back to its last accepted edition', () => {
     const base = own.find((row) => row.person_key === SENATOR);
     if (base === undefined) expect.fail('no such holder');
     const seats: Record<string, Partial<Record<'term_end' | 'until', string>>> = {
-      ended: { term_end: '2026-11-26' },
-      sitting: { term_end: '2026-11-27' },
-      left: { term_end: '2026-11-26', until: '2026-11-20' },
+      last: { term_end: '2026-11-26' }, // the last day in office
+      held: { term_end: '2026-09-27' },
+      ended: { term_end: '2026-09-26' },
+      left: { term_end: '2026-09-26', until: '2026-09-20' },
     };
     const label = (name: string) => `Fixture ${name}`;
+    // Each has this seat and no other.
+    const key = (name: string) => `fixture:${name}`;
     await changeEdition(bucket, FIRST_EDITION, {
+      people: (rows) => [
+        ...rows,
+        ...Object.keys(seats).map((name) => ({
+          ...person(key(name), { slug: `fixture-${name}-00000001` }),
+        })),
+      ],
       officeholders: (rows) => [
         ...rows,
         ...Object.entries(seats).map(([name, days]) => ({
@@ -350,7 +360,8 @@ describe('a state that falls back to its last accepted edition', () => {
           ...days,
           term_ended_on: null,
           field_meta: {},
-          source_key: `${base.office_key}|${SENATOR}|${label(name)}`,
+          source_key: `${base.office_key}|${key(name)}|${label(name)}`,
+          person_key: key(name),
           seat_label: label(name),
         })),
       ],
@@ -361,13 +372,14 @@ describe('a state that falls back to its last accepted edition', () => {
     });
     const after = await rowsOf(bucket, NEXT_EDITION, 'officeholders', BOfficeholderSchema);
     const labels = after.map((row) => row.seat_label).filter((name) => name?.startsWith('Fixture'));
-    expect(labels.sort()).toEqual([label('left'), label('sitting')]);
+    expect(labels.sort()).toEqual([label('held'), label('last'), label('left')]);
     const { checks } = await manifestOf(bucket, NEXT_EDITION);
     expect(checks.find((check) => check.name === 'rows_cut')?.detail).toContain(
-      'officeholders holder whose term has ended: 1',
+      'officeholders holder long past the end of the term: 1',
     );
     const people = await rowsOf(bucket, NEXT_EDITION, 'people', BPersonSchema);
-    expect(people.some((row) => row.source_key === SENATOR)).toBe(true);
+    const theirs = people.map((row) => row.source_key).filter((own) => own.startsWith('fixture:'));
+    expect(theirs).toEqual(expect.arrayContaining(Object.keys(seats).map(key)));
   }, 60_000);
 
   it('raises the alarm on the third day, although a night had no edition, and forgets it once fresh', async () => {

@@ -58,6 +58,7 @@ import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { evaluateLocalTermHold } from '../stages/derive/local-term-hold.ts';
 import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
@@ -368,11 +369,13 @@ export function splitEditionByState(
 }
 
 /** What is counted of a holder an older edition can no longer speak for. */
-export const ENDED_TERM_CUT = 'holder whose term has ended';
+export const ENDED_TERM_CUT = 'holder long past the end of the term';
 
 /**
- * The rows of an older edition without the holders whose term has ended by `today` while the row
- * states no end: who followed them is not known there. A stated end stays, for it is a fact.
+ * The rows of an older edition without the holders whose `term_end` is so long past on `today` that a
+ * fresh row would no longer name them (`evaluateLocalTermHold`): who holds the seat is not known there.
+ * Until then the holder stays, who may have been elected again. A stated end stays, for it is a fact.
+ * Only the holding goes, never its person.
  */
 export function withoutEndedTerms(
   rows: AssembledRows,
@@ -381,17 +384,31 @@ export function withoutEndedTerms(
 ): AssembledRows {
   const officeholders = rows.officeholders.filter(
     ({ term_end: end, term_ended_on: endedOn, until }) =>
-      (end ?? null) === null || (end ?? '') > today || until !== null || (endedOn ?? null) !== null,
+      until !== null ||
+      (endedOn ?? null) !== null ||
+      evaluateLocalTermHold(end ?? null, today).status !== 'expired',
   );
   addCut(cuts, 'officeholders', ENDED_TERM_CUT, rows.officeholders.length - officeholders.length);
   return { ...rows, officeholders };
 }
 
 /**
+ * The people of an edition with no office and no committee in it: those whose last holding went, now
+ * or in an edition before. No state is known of them, so none can lose them by falling back.
+ */
+export function seatlessPeople(rows: AssembledRows): ReadonlySet<string> {
+  const seated = new Set(rows.officeholders.map((row) => row.person_key));
+  for (const row of rows.committee_memberships ?? []) seated.add(row.person_key);
+  return new Set(rows.people.map((row) => row.source_key).filter((key) => !seated.has(key)));
+}
+
+/**
  * The rows of `failedStates` in the accepted edition, repaired and scanned as fresh rows are, with what
  * refers to a row left out gone: an older writer may have let through what the loader now refuses. The
- * holders whose term has ended by `today` are not among them (`withoutEndedTerms`). A person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state
- * that loses too much of its accepted rows by it (`settleScopes`): there is nothing older to take.
+ * holders long past the end of their term on `today` are not among them (`withoutEndedTerms`), and
+ * their people are, with those who had no seat before (`seatlessPeople`). A person left out keeps the
+ * seat by the row `fresh` has of the same person. `failures` names a state that loses too much of its
+ * accepted rows by it (`settleScopes`): there is nothing older to take.
  */
 export function soundAcceptedRows(
   accepted: AssembledRows,
@@ -409,10 +426,22 @@ export function soundAcceptedRows(
   const cuts: RowCuts = new Map();
   const split = splitEditionByState(accepted);
   const otherPeople = new Map(fresh.people.map((person) => [person.source_key, person]));
-  const scopes = [...failedStates].sort(byteOrder).map((state) => {
+  const seatless = seatlessPeople(accepted);
+  const scopes = [...failedStates].sort(byteOrder).map((state, at) => {
     const all = emptyRows();
     for (const table of STATE_TABLES) {
       (all as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
+    }
+    if (at === 0) {
+      all.people = [...all.people, ...accepted.people.filter((p) => seatless.has(p.source_key))];
+      all.person_aliases = [
+        ...all.person_aliases,
+        ...accepted.person_aliases.filter((row) => seatless.has(row.person_key)),
+      ];
+      all.campaign_links = [
+        ...(all.campaign_links ?? []),
+        ...(accepted.campaign_links ?? []).filter((row) => seatless.has(row.subject_key)),
+      ];
     }
     const before = withoutEndedTerms(all, today, cuts);
     const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
@@ -441,17 +470,16 @@ export function soundAcceptedRows(
 }
 
 /**
- * Replaces every row belonging to `failedStates` in `next` with the corresponding rows from
- * `accepted`, preserving all other states' fresh rows. When a person holds offices in both a
- * failed state and a good state, the good state's copy wins.
+ * Replaces every row belonging to `failedStates` in `next` with `older`, the rows of those states
+ * alone (`soundAcceptedRows`), preserving all other states' fresh rows. When a person holds offices in
+ * both a failed state and a good state, the good state's copy wins.
  */
 export function applyStateFallbacks(
   next: AssembledRows,
-  accepted: AssembledRows,
+  older: AssembledRows,
   failedStates: ReadonlySet<string>,
 ): AssembledRows {
   if (failedStates.size === 0) return next;
-  const acceptedSplit = splitEditionByState(accepted);
   const nextSplit = splitEditionByState(next);
   const out: AssembledRows = { ...next };
 
@@ -466,12 +494,8 @@ export function applyStateFallbacks(
       }
     }
     const merged = new Map<string, KeyedRow>();
-    // Insert accepted rows for failed states first so good-state rows overwrite on shared people.
-    for (const state of [...failedStates].sort(byteOrder)) {
-      for (const row of acceptedSplit.get(table)?.get(state) ?? []) {
-        merged.set(row.source_key, row);
-      }
-    }
+    // Insert the older rows first so good-state rows overwrite on shared people.
+    for (const row of (older[table] ?? []) as readonly KeyedRow[]) merged.set(row.source_key, row);
     for (const row of nextList) {
       if (inGood.has(row.source_key) || !inFailed.has(row.source_key)) {
         merged.set(row.source_key, row);

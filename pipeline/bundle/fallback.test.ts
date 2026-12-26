@@ -16,7 +16,9 @@ import {
   acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
+  soundAcceptedRows,
 } from './fallback.ts';
+import { district, holder, jurisdiction, office, person } from './testing/rows.ts';
 
 function stateRows(state: string, suffix: string, sharedPersonName: string): AssembledRows {
   const rows = emptyRows();
@@ -195,6 +197,60 @@ function mergeTwo(a: AssembledRows, b: AssembledRows): AssembledRows {
   return out;
 }
 
+describe('the holders of an older edition', () => {
+  const SEAT = 'ca-us-house-12';
+  const REP = 'fixture:rep';
+  const failed = new Set(['CA']);
+  const edition = (termEnd: string): AssembledRows => ({
+    ...emptyRows(),
+    jurisdictions: [jurisdiction('state:CA', { kind: 'state', state: 'CA' })],
+    districts: [district('tiger:cd:0612', { jurisdiction_key: 'state:CA' })],
+    offices: [office(SEAT, { jurisdiction_key: 'state:CA', district_key: 'tiger:cd:0612' })],
+    people: [person(REP)],
+    person_aliases: [
+      BPersonAliasSchema.parse({
+        source_key: `${REP}|Fixture Rep`,
+        person_key: REP,
+        alias: 'Fixture Rep',
+      }),
+    ],
+    officeholders: [holder(SEAT, REP, { term_end: termEnd })],
+  });
+  const night = (accepted: AssembledRows, fresh: AssembledRows, today: string) => {
+    const older = soundAcceptedRows(accepted, failed, fresh, today);
+    expect(older.failures).toEqual([]);
+    return applyStateFallbacks(fresh, older.rows, failed);
+  };
+
+  it('keep a member who was elected again on the last day of the old term and after it', () => {
+    for (const today of ['2027-01-02', '2027-01-03', '2027-01-04']) {
+      const after = night(edition('2027-01-03'), edition('2029-01-03'), today);
+      expect(after.officeholders, today).toMatchObject([
+        { person_key: REP, term_end: '2027-01-03', until: null },
+      ]);
+      expect(after.people, today).toHaveLength(1);
+    }
+  });
+
+  it('stay for sixty days after the term, and only the holding goes then, on every later night too', () => {
+    const last = night(edition('2027-01-03'), emptyRows(), '2027-03-04');
+    expect(last.officeholders).toHaveLength(1);
+    // No worked-out mark that the term ended: the row says what its source said.
+    expect(last.officeholders[0]?.term_ended_on ?? null).toBeNull();
+    let after = last;
+    for (const today of ['2027-03-05', '2027-03-06', '2027-03-07']) {
+      after = night(after, emptyRows(), today);
+      expect(after.officeholders, today).toEqual([]);
+      expect(
+        after.people.map((row) => row.source_key),
+        today,
+      ).toEqual([REP]);
+      expect(after.person_aliases, today).toHaveLength(1);
+      expect(after.offices, today).toHaveLength(1);
+    }
+  });
+});
+
 describe('per-state bundle fallback', () => {
   it('replaces a failed state with accepted rows while preserving fresh rows of other states and multi-state people', () => {
     const accepted = mergeTwo(
@@ -206,7 +262,10 @@ describe('per-state bundle fallback', () => {
       stateRows('WA', 'fresh', 'Shared Fresh'),
     );
 
-    const spliced = applyStateFallbacks(next, accepted, new Set(['LA']));
+    const failed = new Set(['LA']);
+    const older = soundAcceptedRows(accepted, failed, next, '2026-12-28');
+    expect(older.failures).toEqual([]);
+    const spliced = applyStateFallbacks(next, older.rows, failed);
 
     expect(spliced.offices.find((o) => o.source_key === 'la-governor')?.title).toBe(
       'LA Governor accepted',

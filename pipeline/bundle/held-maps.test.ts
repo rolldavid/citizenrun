@@ -2,7 +2,7 @@
 import { rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { BundleManifestSchema, partsBehindOf } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BOffice, BOfficeholder } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice, BOfficeholder, BPerson } from '@citizenrun/shared';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -86,6 +86,14 @@ describe('the rows of a held map', () => {
     expect(back.rows.officeholders.map((row) => row.office_key)).toEqual([SEAT]);
     expect(back.rows.people.map((row) => row.name)).toEqual(['Fixture Older']);
     expect(back.geometry.map((row) => row.source_key)).toEqual([ED, 'tiger:state:36']);
+    // Who had no seat any more in the older edition comes back too: of what state is not known.
+    const { rows: before } = accepted;
+    const seatless = { ...before, people: [...before.people, person('fixture:seatless')] };
+    const all = restore({ ...accepted, rows: seatless });
+    expect(all.ok && all.rows.people.map((row) => row.source_key)).toEqual([
+      'fixture:both',
+      'fixture:seatless',
+    ]);
     const known = restore(accepted, fresh, ['fixture:both']);
     expect(known.ok && known.rows.people).toEqual([]);
     expect(known.ok && known.rows.officeholders).toHaveLength(1);
@@ -269,7 +277,7 @@ describe('an edition with a held map', () => {
       officeholders: (rows) => [
         ...rows,
         { ...holder(SEAT, 'fixture:sits') },
-        { ...holder(SEAT, 'fixture:past', { term_end: '2026-12-22' }) },
+        { ...holder(SEAT, 'fixture:past', { term_end: '2026-10-22' }) },
       ],
     });
     await accept(bucket, V1);
@@ -287,7 +295,11 @@ describe('an edition with a held map', () => {
     const seated = (await file<BOfficeholder>('officeholders')).filter(
       (row) => row.office_key === SEAT,
     );
+    // Sixty-one days after the term the holding goes, and the person stays.
     expect(seated.map((row) => row.person_key)).toEqual(['fixture:sits']);
+    const past = async (from: typeof file) =>
+      (await from<BPerson>('people')).filter((row) => row.source_key === 'fixture:past');
+    expect(await past(file)).toHaveLength(1);
     const names = manifest.checks.map((check) => check.name);
     expect(names).toContain('precinct_map_held:NY-city');
     expect(names).not.toContain('state_fallback:NY');
@@ -299,7 +311,10 @@ describe('an edition with a held map', () => {
     );
     expect(shapes.map((row) => row.source_key)).toEqual([ED, 'tiger:state:36']);
     // A night without an edition, and the map still fails.
+    // It is built on the edition in which that person has no seat any more.
+    await accept(bucket, manifest.version);
     const third = await run('2026-12-24T18:00:00.000Z');
+    expect(await past(third.file)).toHaveLength(1);
     expect(partsBehindOf(third.manifest.checks)).toEqual({ 'NY-city': 3 });
     expect(await readFallbackHistory(bucket)).toMatchObject({
       states: {},

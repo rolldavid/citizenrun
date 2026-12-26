@@ -7,7 +7,7 @@ import { TX_26P } from '../sources/tx-precincts.ts';
 import { WA_MAP } from '../sources/wa-precincts.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
-import { withoutEndedTerms } from './fallback.ts';
+import { seatlessPeople, withoutEndedTerms } from './fallback.ts';
 import type { AcceptedEdition } from './fallback.ts';
 import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
@@ -85,7 +85,9 @@ function rowsOfMap(map: PrecinctMap, rows: AssembledRows): AssembledRows {
   const elections = rows.elections.filter((row) => seats.has(row.office_key));
   const choices = keys(elections);
   const officeholders = rows.officeholders.filter((row) => seats.has(row.office_key));
-  const holders = new Set(officeholders.map((row) => row.person_key));
+  // Those without any seat too: a holding of the map that went earlier may have been their last.
+  const holders = new Set(seatlessPeople(rows));
+  for (const row of officeholders) holders.add(row.person_key);
   return {
     ...emptyRows(),
     districts,

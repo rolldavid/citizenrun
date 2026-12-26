@@ -262,6 +262,80 @@ describe('the material change of an officeholder', { timeout: TWO_LOADS_MS }, ()
   });
 });
 
+describe('the many holders of one state whose old terms went', { timeout: TWO_LOADS_MS }, () => {
+  /** Twenty offices with a holder each, the last of them a chamber of a hundred more. */
+  function chamber(): FixtureRows {
+    const files = zzBundle({ today: TODAY, offices: 20 });
+    const office = files.offices?.[19];
+    const [holder] = files.officeholders ?? [];
+    const [person] = files.people ?? [];
+    if (office === undefined || holder === undefined || person === undefined) {
+      throw new Error('No office in the fixture.');
+    }
+    Object.assign(office, { seats: 101, body_size: 101 });
+    for (let at = 1; at <= 100; at += 1) {
+      const key = `${String(person.source_key)}-member-${String(at)}`;
+      const seat = `Seat ${String(at)}`;
+      files.people?.push({
+        ...person,
+        source_key: key,
+        slug: `${String(person.slug)}-member-${String(at)}`,
+        photo: null,
+        origin: { created_by: 'bundle', key, datasets: ['census-gus'] },
+      });
+      files.officeholders?.push({
+        ...holder,
+        source_key: officeholderKey(String(office.source_key), key, null),
+        office_key: office.source_key,
+        person_key: key,
+        seat_label: seat,
+      });
+    }
+    return files;
+  }
+
+  /** The second load, without the holders of the first `gone` offices and with their people. */
+  async function without(gone: number) {
+    const db = getTestDb();
+    const files = chamber();
+    expect((await loadFixture(db, input(0, files), { now: NOW })).result.status).toBe('loaded');
+    const next = structuredClone(files);
+    next.officeholders?.splice(0, gone);
+    const { result } = await loadFixture(db, input(1, next), { now: LATER });
+    const [row] = await db.execute<{ retired: number; seatless: number }>(
+      sql`select count(*) filter (where p.retired_at is not null)::int as retired,
+                 count(*) filter (where not exists (
+                   select 1 from officeholders h where h.person_id = p.id))::int as seatless
+          from people p where p.origin ->> 'created_by' = 'bundle'`,
+      'objects',
+    );
+    return { result, people: row };
+  }
+
+  it('loads up to a fifth of its offices, and retires none of the people', async () => {
+    const { result, people } = await without(4);
+    expect(result.status).toBe('loaded');
+    expect(result.stats.holds).toEqual([]);
+    expect(people).toEqual({ retired: 0, seatless: 4 });
+  });
+
+  it('waits for a decision over a fifth, and changes nothing before', async () => {
+    const { result, people } = await without(5);
+    expect(result.status).toBe('held');
+    expect(result.stats.holds).toEqual(['offices_changed:ZZ']);
+    expect(people).toEqual({ retired: 0, seatless: 0 });
+  });
+
+  it('is refused over a twentieth of all holders', async () => {
+    const { result, people } = await without(7);
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([
+      { name: 'shrink:officeholders', passed: false, detail: 'rows 113 of live 120' },
+    ]);
+    expect(people).toEqual({ retired: 0, seatless: 0 });
+  });
+});
+
 /** A re-check's proof, dated the day of the second load. */
 const RECHECK_PROOF = {
   source_url: 'https://example.test/fixture-notice',
