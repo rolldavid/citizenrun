@@ -542,6 +542,7 @@ describe('runStateResults', () => {
       'nv-clark-results',
       'nv-sos-results',
       'ny-nyc-boe-results',
+      'ny-otsego-results',
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',
