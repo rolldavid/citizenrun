@@ -734,6 +734,7 @@ describe('sourceHostRules', () => {
       'electionresults.dcboe.org',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
+      'electionresults.ri.gov',
       'electionresults.sd.gov',
       'electionresults.sos.mn.gov',
       'electionresults.sos.nm.gov',
