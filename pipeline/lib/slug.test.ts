@@ -13,6 +13,7 @@ import {
   loadSlugRegistry,
   officeIdentity,
   planOfficeSlugTransfers,
+  recordedOfficeSlugTransfers,
   saveSlugRegistry,
 } from './slug.ts';
 
@@ -568,6 +569,25 @@ describe('1-to-1 office slug preservation', () => {
         },
       ]),
     ).toEqual([]);
+  });
+
+  it('takes a recorded transfer only while the registry gives the slug to the old identity alone', () => {
+    const offices = [
+      { identity: 'new', slug: 'zz-alpha-council', slug_from: 'old' },
+      { identity: 'other', slug: 'zz-alpha-mayor' },
+    ];
+    const taken = (entries: readonly (readonly [string, string])[]) =>
+      recordedOfficeSlugTransfers(new Map(entries), offices);
+    const old = ['old', 'zz-alpha-council'] as const;
+    expect(taken([old])).toEqual([
+      { fromIdentity: 'old', toIdentity: 'new', slug: 'zz-alpha-council' },
+    ]);
+    // Done by an earlier edition, or held by another identity by now.
+    expect(taken([['new', 'zz-alpha-council']])).toEqual([]);
+    expect(taken([['third', 'zz-alpha-council']])).toEqual([]);
+    expect(taken([old, ['third', 'zz-alpha-council']])).toEqual([]);
+    // The new identity has a slug of its own.
+    expect(taken([old, ['new', 'zz-alpha-council-2']])).toEqual([]);
   });
 
   it('ignores older retired registry entries that were absent from the prior published bundle', () => {
