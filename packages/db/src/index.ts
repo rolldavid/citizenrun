@@ -151,6 +151,7 @@ export {
   governmentEndedOnSql,
   governmentEndSourceSql,
 } from './sql/ended-government.ts';
+export { raceStoodInSql } from './sql/person-race.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
 export { listedNotificationSql } from './sql/listed-notifications.ts';
