@@ -4,7 +4,7 @@
  */
 import { APIConnectionError, APIError, APIUserAbortError } from '@anthropic-ai/sdk';
 
-export type UsageLimitScope = 'workspace' | 'organization' | 'tier';
+export type UsageLimitScope = 'workspace' | 'organization' | 'tier' | 'credit_balance';
 
 /** The provider refused for a spend limit: a normal state, never retried (D-283). */
 export class UsageLimitError extends Error {
@@ -47,6 +47,35 @@ export class UnknownModelPrice extends Error {
 const WORKSPACE_LIMIT = 'You have reached your specified workspace API usage limits';
 const ORGANIZATION_LIMIT = 'You have reached your specified API usage limits';
 const TIER_LIMIT_CODE = 'enforced_spend_limit_reached';
+const CREDIT_BALANCE_LOW = 'Your credit balance is too low to access the Anthropic API';
+
+function nestedErrorField(outer: unknown, field: 'message' | 'type' | 'code'): string {
+  if (typeof outer !== 'object' || outer === null) {
+    return '';
+  }
+  const inner = (outer as { readonly error?: unknown }).error;
+  const record =
+    typeof inner === 'object' && inner !== null
+      ? (inner as Readonly<Record<string, unknown>>)
+      : (outer as Readonly<Record<string, unknown>>);
+  const value = record[field];
+  return typeof value === 'string' ? value : '';
+}
+
+/** True when the provider rejected the API key as wrong or revoked (401 or 403). */
+export function isAuthFailure(err: unknown): err is ProviderError {
+  return err instanceof ProviderError && (err.status === 401 || err.status === 403);
+}
+
+/** True when the provider answered 404 (the batch does not exist in this workspace). */
+export function isNotFoundError(err: unknown): err is ProviderError {
+  return err instanceof ProviderError && err.status === 404;
+}
+
+/** True when a provider call failed without an HTTP response (timeout / dropped connection). */
+export function isTimeoutError(err: unknown): err is ProviderError {
+  return err instanceof ProviderError && err.status === null && err.retryable;
+}
 
 /** Maps an error thrown by the SDK to a usage-limit error or a provider error (D-283). */
 export function classifyProviderError(err: unknown): UsageLimitError | ProviderError {
@@ -63,18 +92,30 @@ export function classifyProviderError(err: unknown): UsageLimitError | ProviderE
     return new ProviderError(null, false, null);
   }
   const status = err.status;
-  const errorType = typeof err.type === 'string' ? err.type : null;
-  const message = typeof err.apiMessage === 'string' ? err.apiMessage : '';
-  if (status === 400 && errorType === 'invalid_request_error') {
-    if (message.startsWith(WORKSPACE_LIMIT)) {
+  const rawBody: unknown = err.error;
+  const errorType =
+    typeof err.type === 'string' ? err.type : nestedErrorField(rawBody, 'type') || null;
+  const message =
+    typeof err.apiMessage === 'string' ? err.apiMessage : nestedErrorField(rawBody, 'message');
+  const errorCode =
+    typeof err.errorCode === 'string' ? err.errorCode : nestedErrorField(rawBody, 'code');
+
+  if (status === 400) {
+    if (message.includes(WORKSPACE_LIMIT)) {
       return new UsageLimitError('workspace');
     }
-    if (message.startsWith(ORGANIZATION_LIMIT)) {
+    if (message.includes(ORGANIZATION_LIMIT)) {
       return new UsageLimitError('organization');
     }
   }
-  if (status === 429 && err.errorCode === TIER_LIMIT_CODE) {
+  if (status === 429 && errorCode === TIER_LIMIT_CODE) {
     return new UsageLimitError('tier');
+  }
+  if (
+    (status >= 400 && status < 500 && message.includes(CREDIT_BALANCE_LOW)) ||
+    (status === 402 && errorType === 'billing_error')
+  ) {
+    return new UsageLimitError('credit_balance');
   }
   const retryable = status === 429 || status >= 500;
   return new ProviderError(status, retryable, errorType);
