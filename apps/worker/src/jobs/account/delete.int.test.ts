@@ -176,6 +176,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   office_issues: 'civic data loaded from public records',
   office_power_tops: 'civic data loaded from public records',
   office_opening_order: 'civic data loaded from public records',
+  offices_to_score: 'ids of offices that wait for the scoring job',
   search_words: 'the words of the office names, from public records',
   elections: 'civic data loaded from public records',
   filing_tracks: 'civic data loaded from public records',

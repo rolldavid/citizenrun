@@ -1055,7 +1055,7 @@ describe("a filed candidate's row", () => {
     });
     expect(REYES.candidacy.status).toBe('withdrawn');
     expect(presentCandidateRow(REYES, t, ctx, null).tag).toEqual({
-      label: 'Withdrew',
+      label: 'No longer running',
       variant: 'outline',
     });
     // Every status is a word in one of the tag's two looks, the one the shared presenter gives.

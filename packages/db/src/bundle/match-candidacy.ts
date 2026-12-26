@@ -320,7 +320,8 @@ export async function attachFiling(
     personId: string;
     electionId: string;
     matchConfidence: number | null;
-    now: Date;
+    /** When the filing was seen: the time its list was read, or now. */
+    seenAt: Date;
     today: string;
     record: ChangeRecorder | null;
     log?: Logger;
@@ -371,7 +372,7 @@ export async function attachFiling(
   await tx.execute(
     sql`insert into candidacy_filings (filing_key, candidacy_id, source, status, source_url, last_seen_at)
         values (${filing.filingKey}, ${candidacyId}::uuid, ${filing.source}, ${raw.status},
-                ${raw.source_url}, ${input.now.toISOString()}::timestamptz)`,
+                ${raw.source_url}, ${input.seenAt.toISOString()}::timestamptz)`,
   );
   await record?.({
     table: 'candidacy_filings',

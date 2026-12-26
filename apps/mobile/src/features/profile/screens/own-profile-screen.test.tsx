@@ -978,7 +978,9 @@ describe('The claimed state and the people who offered to help', () => {
         claimed: { href: '/c/dana-okafor', currentStatus: 'withdrawn' },
       }),
     );
-    expect(within(screen.getByTestId('profile.header')).getByText('Withdrew')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('profile.header')).getByText('No longer running'),
+    ).toBeTruthy();
 
     draw(fixtures.ownProfileRunning);
     expect(screen.queryByTestId('profile.claimed-link')).toBeNull();

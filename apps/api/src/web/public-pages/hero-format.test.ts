@@ -220,7 +220,7 @@ describe('the office facts', () => {
       qualified: 'Fixture Person, qualified',
       on_ballot: 'Fixture Person, on the ballot',
       advanced: 'Fixture Person, advanced',
-      withdrawn: 'Fixture Person, withdrew',
+      withdrawn: 'Fixture Person, no longer running',
       disqualified: 'Fixture Person, disqualified',
       won: 'Fixture Person, won',
       lost: 'Fixture Person, lost',
@@ -264,7 +264,7 @@ describe('the hero helpers', () => {
       'Registered a campaign committee, Jan 12, 2027',
     );
     expect(timelineLine('on_ballot', '2027-01-12', t)).toBe('On the ballot, Jan 12, 2027');
-    expect(timelineLine('withdrawn', '2027-01-12', t)).toBe('Withdrew, Jan 12, 2027');
+    expect(timelineLine('withdrawn', '2027-01-12', t)).toBe('No longer running, Jan 12, 2027');
     expect(timelineLine('won', '2027-01-12', t)).toBe('Won, Jan 12, 2027');
   });
 

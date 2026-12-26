@@ -29,6 +29,12 @@ export type {
   TrackKind,
   TrackValues,
 } from './change-diff.ts';
+export {
+  NOT_SCORED_COLUMNS,
+  SCORED_OFFICE_META,
+  SCORE_LIST_KEY,
+  queueChangedOffices,
+} from './changed-offices.ts';
 export { retireEndedOffices } from './ended-offices.ts';
 export { refreshPowerSearch } from './power-search.ts';
 export {

@@ -26,6 +26,7 @@ import {
   fullSource,
   noticeEnqueue,
   noticeJobs,
+  readNow,
   stageFilings,
   zzElection,
 } from './match.fixtures.ts';
@@ -40,6 +41,8 @@ const NOW = new Date('2027-01-15T18:00:00Z');
 const LATER = new Date('2027-01-16T18:00:00Z');
 const ELECTION_DATE = '2027-11-02';
 const LIST_URL = 'https://example.test/zz-list';
+/** The read of the next day: a filing is gone once the reads of two days lack it. */
+const NEXT_READ = '2027-01-16T05:00:00.000Z';
 
 let db: Db;
 let zz: ZzElection;
@@ -86,10 +89,11 @@ async function run(
   rows: readonly BFiling[],
   options: { sources?: readonly FilingSourceEntry[]; approved?: boolean; now?: Date } = {},
 ): Promise<{ bundleId: string; result: MatchResult }> {
-  const bundleId = await bundleWith(rows, options.sources ?? []);
+  const now = options.now ?? NOW;
+  const bundleId = await bundleWith(rows, options.sources ?? readNow(rows, now));
   const result = await matchFilings(db, bundleId, {
     approved: options.approved ?? true,
-    now: options.now ?? NOW,
+    now,
     enqueue: enqueue(),
   });
   return { bundleId, result };
@@ -327,8 +331,14 @@ describe('matchFilings', () => {
       state: 'WA',
       raw: { jurisdiction_text: 'Fixture Wa County' },
     });
+    const dayBefore = await run(runners(1, 485), { sources: [fullSource('zz-list', 'ZZ', 485)] });
+    expect(dayBefore.result.failedGates).toEqual([]);
     const { bundleId, result } = await run([...runners(1, 485), waRow], {
-      sources: [fullSource('zz-list', 'ZZ', 485), fullSource('zz-list', 'WA', 1)],
+      sources: [
+        fullSource('zz-list', 'ZZ', 485, NEXT_READ),
+        fullSource('zz-list', 'WA', 1, NEXT_READ),
+      ],
+      now: LATER,
     });
     expect(result.failedGates).toEqual(['withdrawal:ZZ']);
     expect(result.status).toBe('matched');
@@ -349,7 +359,11 @@ describe('matchFilings', () => {
 
   it('a snapshot missing 3 of 100 is not rejected', async () => {
     await bulkCandidacies(100);
-    const { result } = await run(runners(1, 97), { sources: [fullSource('zz-list', 'ZZ', 97)] });
+    await run(runners(1, 97), { sources: [fullSource('zz-list', 'ZZ', 97)] });
+    const { result } = await run(runners(1, 97), {
+      sources: [fullSource('zz-list', 'ZZ', 97, NEXT_READ)],
+      now: LATER,
+    });
     expect(result.failedGates).toEqual([]);
     expect(result.match).toMatchObject({ known: 97, gone: 3 });
     expect(
@@ -360,21 +374,34 @@ describe('matchFilings', () => {
       'objects',
     );
     expect(history?.status_history).toEqual([
-      { status: 'withdrawn', on: TODAY, source_url: LIST_URL },
+      { status: 'withdrawn', on: '2027-01-16', source_url: LIST_URL, absent: true },
     ]);
   });
 
   it('a missing source sets nothing gone, and neither does a source marked none', async () => {
-    await bulkCandidacies(5);
+    await bulkCandidacies(2);
     await run([], { sources: [fullSource('zz-other', 'ZZ', 0)] });
     await run([], {
-      sources: [{ source: 'zz-list', state: 'ZZ', snapshot: 'none', fetched_at: null, rows: 0 }],
+      sources: [
+        {
+          source: 'zz-list',
+          state: 'ZZ',
+          snapshot: 'none',
+          fetched_at: null,
+          rows: 0,
+          complete: false,
+        },
+      ],
     });
     expect(
       await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
     ).toBe(0);
-    const { result } = await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
-    expect(result.match.gone).toBe(5);
+    await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    const { result } = await run([], {
+      sources: [fullSource('zz-list', 'ZZ', 0, NEXT_READ)],
+      now: LATER,
+    });
+    expect(result.match.gone).toBe(2);
   });
 
   it('a filing of a past election is never marked gone', async () => {
@@ -387,7 +414,11 @@ describe('matchFilings', () => {
       window: 'none',
     });
     await bulkCandidacies(2, past.electionId);
-    const { result } = await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    const { result } = await run([], {
+      sources: [fullSource('zz-list', 'ZZ', 0, NEXT_READ)],
+      now: LATER,
+    });
     expect(result.match.gone).toBe(0);
     expect(
       await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
@@ -639,7 +670,8 @@ describe('matchFilings', () => {
     /** A run at `now`, whose candidacies the database would otherwise date by its own clock. */
     async function runAt(now: Date, rows: readonly BFiling[], approved = false) {
       const before = await db.execute<{ id: string }>(sql`select id from candidacies`, 'objects');
-      const ran = await run(rows, { approved, now });
+      // Each run brings new filings only, so its list is not one that was read in full.
+      const ran = await run(rows, { approved, now, sources: [] });
       await db.execute(
         sql`update candidacies set created_at = ${now.toISOString()}::timestamptz
             where id <> all(${sql.param(before.map(({ id }) => id))}::uuid[])`,
@@ -722,10 +754,15 @@ describe('matchFilings', () => {
     });
 
     it('the stop on removals is as it was in a quiet state', async () => {
-      await bulkCandidacies(40);
-      const { result } = await run(runners(1, 20), {
-        sources: [fullSource('zz-list', 'ZZ', 20)],
+      await bulkCandidacies(80);
+      await run(runners(1, 60), {
+        sources: [fullSource('zz-list', 'ZZ', 60)],
         approved: false,
+      });
+      const { result } = await run(runners(1, 60), {
+        sources: [fullSource('zz-list', 'ZZ', 60, NEXT_READ)],
+        approved: false,
+        now: LATER,
       });
       expect(result.failedGates).toEqual(['withdrawal:ZZ']);
       expect(result.holds).toEqual([]);
@@ -810,7 +847,10 @@ describe('matchFilings', () => {
       sql`select filing_key, resolution, decided_by, resolved_at::text, features from unmatched_filings order by filing_key`,
       'objects',
     );
-    const first = await run([open, rejected, resolved]);
+    const READ = '2027-01-15T05:00:00.000Z';
+    const first = await run([open, rejected, resolved], {
+      sources: [fullSource('zz-list', 'ZZ', 3, READ)],
+    });
     expect(first.result.match).toEqual({
       known: 3,
       matched: 0,
@@ -822,6 +862,12 @@ describe('matchFilings', () => {
     });
     const candidacy = await candidacyOf(resolved.filing_key);
     expect(candidacy).toMatchObject({ person_id: person, match_confidence: '1' });
+    // The list was read before it was loaded, and that read is the last sight of the filing.
+    expect(
+      await count(sql`select count(*)::int as n from candidacy_filings
+                      where filing_key = ${resolved.filing_key}
+                        and last_seen_at = ${READ}::timestamptz`),
+    ).toBe(1);
     expect(await candidacyOf(open.filing_key)).toBeUndefined();
     expect(await candidacyOf(rejected.filing_key)).toBeUndefined();
     expect(
@@ -942,6 +988,7 @@ describe('matchFilings', () => {
           source_url: LIST_URL,
           last_seen_at: expect.stringMatching(/^2027-01-15T18:00:00/) as unknown,
           gone_at: null,
+          missed_at: null,
         },
       },
       { table_name: 'people', row_key: { id: freshPerson }, op: 'insert', before: null },

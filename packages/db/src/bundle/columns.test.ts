@@ -120,7 +120,13 @@ describe('the loader columns', () => {
     const names = (table: LoaderTable): string[] =>
       LOADER_COLUMNS[table].map((column) => column.name);
     expect(names('candidacies')).toEqual(['status', 'status_history']);
-    expect(names('candidacy_filings')).toEqual(['status', 'source_url', 'last_seen_at', 'gone_at']);
+    expect(names('candidacy_filings')).toEqual([
+      'status',
+      'source_url',
+      'last_seen_at',
+      'gone_at',
+      'missed_at',
+    ]);
     expect(names('declarations')).toEqual(['ended_at']);
     expect(names('unmatched_filings')).toEqual([
       'filing_key',

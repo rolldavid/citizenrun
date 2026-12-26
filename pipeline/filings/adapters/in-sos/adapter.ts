@@ -271,7 +271,8 @@ function parseGeneralSheet(
       seenSectionHeader = true;
       continue;
     }
-    if (!seenSectionHeader) {
+    // Above the first header stand titles and notes, which name no candidate.
+    if (!seenSectionHeader && third === '') {
       continue;
     }
     out.push({

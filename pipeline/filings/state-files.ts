@@ -11,7 +11,7 @@ import {
   SlugSchema,
   StateCodeSchema,
 } from '@citizenrun/shared';
-import type { BFiling } from '@citizenrun/shared';
+import type { BFiling, FilingsRead } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -42,6 +42,15 @@ export const SourceSnapshotSchema = z.strictObject({
   party_labels: LabelsSchema,
   status_labels: LabelsSchema,
   run_id: RunIdSchema,
+  /** Whether a filing it lacks is not on the list (isComplete); absent from an older record. */
+  complete: z.boolean().optional(),
+  /** When the first read of the list was that no complete one has followed; absent when this one is. */
+  incomplete_since: IsoInstantSchema.optional(),
+  /** The filings it has and no status is true of, by filingHash, for a key has a name; absent when none. */
+  unstated: z
+    .array(z.string().regex(/^[0-9a-f]{16}$/))
+    .max(10_000)
+    .optional(),
 });
 export type SourceSnapshot = z.infer<typeof SourceSnapshotSchema>;
 
@@ -81,12 +90,35 @@ export const PublishedFileSchema = z.record(
 );
 export type PublishedFile = z.infer<typeof PublishedFileSchema>;
 
-/** `pipeline-state/filings/<source>.parts.json`: a multi-part source's part labels by URL. */
+/**
+ * `pipeline-state/filings/<source>.parts.json`: a multi-part source's part labels by URL, or by
+ * `<url>#<label>` for a source whose parts share one URL.
+ */
 export const PartsFileSchema = z.record(
-  z.string().min(1).max(2048),
+  z.string().min(1).max(2600),
   z.strictObject({ label: z.string().max(500).nullable(), seen_at: IsoInstantSchema }),
 );
 export type PartsFile = z.infer<typeof PartsFileSchema>;
+
+/**
+ * `pipeline-state/filings/<source>.last-read.json`: the last read that found the list as its last
+ * `full` snapshot has it, which writes no snapshot. A file of its own, so that no failed read and no
+ * run of another source touches it (D-1140).
+ */
+export const LastReadSchema = z.strictObject({
+  read_at: IsoInstantSchema,
+  /** The body the read confirmed: the record says nothing of another one. */
+  raw_sha256: Hex64Schema,
+  /** As the snapshot's, for this read. */
+  complete: z.boolean().optional(),
+  incomplete_since: IsoInstantSchema.optional(),
+});
+
+/** Sources that list only the filings of their last days: one they no longer have is not gone. */
+const ROLLING_SOURCES: ReadonlySet<string> = new Set(['fec-f2', 'ok-filings']);
+/** How long a part of a list that no longer answers is waited for before it counts as taken down. */
+const PART_WAIT_DAYS = 14;
+const DAY_MS = 86_400_000;
 
 /** The three files a source keeps under the state's stage output. */
 export type SourceFileKind = 'rows' | 'facts' | 'snapshot';
@@ -200,17 +232,152 @@ export async function readParts(bucket: DataBucket, source: string): Promise<Par
   return (await bucket.readIndexFile(bucketKeys.filingsParts(source), PartsFileSchema)) ?? {};
 }
 
-/** Merges `parts` into the source's parts.json: each URL's label and the time it was seen. */
+/**
+ * Merges `parts` into the source's parts.json: each URL's label and the time it was seen. With
+ * `sharedUrl` the parts are told apart by their labels.
+ */
 export async function mergeParts(
   bucket: DataBucket,
   source: string,
   parts: readonly { url: string; label: string | null; seenAt: string }[],
+  opts: { readonly sharedUrl?: boolean } = {},
 ): Promise<void> {
-  const merged: PartsFile = { ...(await readParts(bucket, source)) };
+  const shared = opts.sharedUrl === true;
+  const urls = new Set(parts.map((part) => part.url));
+  // An entry by the bare URL is of the code before this one: it names no one part.
+  const merged: PartsFile = Object.fromEntries(
+    Object.entries(await readParts(bucket, source)).filter(([key]) => !shared || !urls.has(key)),
+  );
   for (const part of parts) {
-    merged[part.url] = { label: part.label, seen_at: part.seenAt };
+    const key = shared ? `${part.url}#${part.label ?? ''}` : part.url;
+    merged[key] = { label: part.label, seen_at: part.seenAt };
   }
   await bucket.putJson(bucketKeys.filingsParts(source), merged, PartsFileSchema);
+}
+
+/**
+ * Whether a read is proof of who is not on the list: every row was read, no part seen in the
+ * PART_WAIT_DAYS before it is missing, and the source lists more than its latest filings. A fetch
+ * records each part it reads (mergeParts); a body from the archive names its own.
+ */
+export async function isComplete(
+  bucket: DataBucket,
+  source: string,
+  input: {
+    readonly errors: number;
+    /** When the read began. */
+    readonly startedAt: Date;
+    readonly parts?: readonly string[];
+  },
+): Promise<boolean> {
+  if (input.errors > 0 || ROLLING_SOURCES.has(source)) {
+    return false;
+  }
+  const started = input.startedAt.getTime();
+  return !Object.entries(await readParts(bucket, source)).some(([url, part]) => {
+    const seen = Date.parse(part.seen_at);
+    return (
+      seen < started &&
+      seen >= started - PART_WAIT_DAYS * DAY_MS &&
+      input.parts?.includes(url) !== true
+    );
+  });
+}
+
+/**
+ * When the first read was that no complete one has followed: this one, at `at`, or an earlier one that the
+ * list's last record tells of. Undefined for a complete read and for a source no read of which can be.
+ */
+export async function incompleteSince(
+  bucket: DataBucket,
+  source: string,
+  read: { readonly complete: boolean; readonly at: string },
+  last: SourceSnapshot | null,
+  now: Date,
+): Promise<string | undefined> {
+  if (read.complete || ROLLING_SOURCES.has(source)) {
+    return undefined;
+  }
+  const before = last === null ? null : await lastReadOf(bucket, last, now);
+  return before?.incompleteSince ?? read.at;
+}
+
+/** A filing key as the matcher remembers it (FILING_HASH): the first 16 hex digits of its SHA-256. */
+export function filingHash(key: string): string {
+  return sha256(Buffer.from(key, 'utf8')).slice(0, 16);
+}
+
+/** Records that the source was read at `readAt` and its body was that of this SHA-256. */
+export async function writeLastRead(
+  bucket: DataBucket,
+  source: string,
+  input: {
+    readonly readAt: string;
+    readonly rawSha256: string;
+    readonly complete: boolean;
+    readonly incompleteSince?: string | undefined;
+  },
+): Promise<void> {
+  await bucket.putJson(
+    bucketKeys.filingsLastRead(source),
+    {
+      read_at: input.readAt,
+      raw_sha256: input.rawSha256,
+      complete: input.complete,
+      ...(input.incompleteSince === undefined ? {} : { incomplete_since: input.incompleteSince }),
+    },
+    LastReadSchema,
+  );
+}
+
+/** When a list was last read, and whether that read proves who is not on it. */
+export type LastRead = {
+  readonly at: string;
+  readonly complete: boolean;
+  readonly incompleteSince?: string | undefined;
+};
+
+/**
+ * The last read of a snapshot's list: its fetch, or a later one that found it unchanged. A record later
+ * than `now` is of a clock ahead of this one and says nothing.
+ */
+export async function lastReadOf(
+  bucket: DataBucket,
+  snapshot: Pick<
+    SourceSnapshot,
+    'source' | 'fetched_at' | 'raw_sha256' | 'complete' | 'incomplete_since'
+  >,
+  now: Date,
+): Promise<LastRead> {
+  const read = await bucket.readIndexFile(
+    bucketKeys.filingsLastRead(snapshot.source),
+    LastReadSchema,
+  );
+  return read?.raw_sha256 === snapshot.raw_sha256 &&
+    Date.parse(read.read_at) > Date.parse(snapshot.fetched_at) &&
+    Date.parse(read.read_at) <= now.getTime()
+    ? {
+        at: read.read_at,
+        complete: read.complete === true,
+        incompleteSince: read.incomplete_since,
+      }
+    : {
+        at: snapshot.fetched_at,
+        complete: snapshot.complete === true,
+        incompleteSince: snapshot.incomplete_since,
+      };
+}
+
+/** What the last read of a snapshot's list proves, for the manifest of an edition that carries it. */
+export function provenBy(
+  snapshot: Pick<SourceSnapshot, 'parse_errors' | 'unstated'>,
+  { complete, incompleteSince: since }: LastRead,
+): FilingsRead {
+  return {
+    complete,
+    incomplete: since === undefined ? null : { since, bad_rows: snapshot.parse_errors },
+    unstated: snapshot.unstated ?? [],
+  };
 }
 
 /** A source's snapshot record, or null when absent or invalid. */

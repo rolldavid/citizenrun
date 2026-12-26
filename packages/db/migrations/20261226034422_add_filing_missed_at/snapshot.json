@@ -1,0 +1,48 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6147baa6-da03-4536-bf8a-52a250b48fb8",
+  "prevIds": [
+    "447b00f1-a49f-4152-b07a-7b879b15844e",
+    "89561ea6-8aae-4faa-a63c-95df2c884e3b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "candidacy_filings",
+        "missed_at"
+      ],
+      "writes": [
+        "s|col|public.candidacy_filings.missed_at",
+        "n|col|public.candidacy_filings.missed_at",
+        "e|col|public.candidacy_filings.missed_at"
+      ],
+      "reads": [
+        "n|tbl|public.candidacy_filings",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "candidacy_filings",
+        "name": "missed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

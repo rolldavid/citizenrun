@@ -140,6 +140,7 @@ export async function readKyParts(
       ctx.run.bucket,
       sourceId,
       parts.map((part) => ({ url: part.url, label: part.label, seenAt: fetchedAt })),
+      { sharedUrl: true },
     );
   }
   return parts;

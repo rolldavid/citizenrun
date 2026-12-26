@@ -146,3 +146,85 @@ export const BundleManifestSchema = z
     'sample and real versions mixed',
   );
 export type BundleManifest = z.infer<typeof BundleManifestSchema>;
+
+/**
+ * The name of the entry of `checks` that says the read behind a `filing_sources` entry was complete,
+ * so that a filing it lacks is not on the list. Without the entry the read proves nobody absent
+ * (D-1145).
+ */
+export function filingsReadCheck(source: string, state: string): string {
+  return `filings_read:${source}:${state}`;
+}
+
+/** Since when no read of a list was complete, and the rows of the last one that could not be read. */
+export const IncompleteReadsSchema = z.strictObject({
+  since: IsoInstantSchema,
+  bad_rows: z.int().min(0),
+});
+export type IncompleteReads = z.infer<typeof IncompleteReadsSchema>;
+
+/** What the read behind a `filing_sources` entry proves. */
+export type FilingsRead = {
+  /** That a filing it lacks is not on the list. */
+  readonly complete: boolean;
+  readonly incomplete: IncompleteReads | null;
+  /** The filings it has and no status is true of, each by the first 16 hex digits of its key's SHA-256. */
+  readonly unstated: readonly string[];
+};
+
+/** The hashes in one entry of `checks`, whose detail has at most 2,000 characters. */
+const UNSTATED_PER_CHECK = 100;
+const FilingHashSchema = z.string().regex(/^[0-9a-f]{16}$/);
+
+const incompleteCheck = (source: string, state: string): string =>
+  `filings_incomplete:${source}:${state}`;
+const unstatedCheck = (source: string, state: string): string =>
+  `filings_unstated:${source}:${state}:`;
+
+/** The entries of `checks` for one read; every one has passed, as an edition with a failed one is refused. */
+export function filingsReadChecks(
+  source: string,
+  state: string,
+  { complete, incomplete, unstated }: FilingsRead,
+): BundleManifest['checks'] {
+  const checks: BundleManifest['checks'] = [];
+  if (complete) {
+    checks.push({ name: filingsReadCheck(source, state), passed: true, detail: 'complete' });
+  } else if (incomplete !== null) {
+    const detail = JSON.stringify(IncompleteReadsSchema.parse(incomplete));
+    checks.push({ name: incompleteCheck(source, state), passed: true, detail });
+  }
+  for (let start = 0; start < unstated.length; start += UNSTATED_PER_CHECK) {
+    checks.push({
+      name: `${unstatedCheck(source, state)}${String(start / UNSTATED_PER_CHECK)}`,
+      passed: true,
+      detail: unstated.slice(start, start + UNSTATED_PER_CHECK).join(','),
+    });
+  }
+  return checks;
+}
+
+/** What `checks` says of the read of one list (filingsReadChecks); an entry it cannot read says nothing. */
+export function filingsReadOf(
+  checks: BundleManifest['checks'],
+  source: string,
+  state: string,
+): FilingsRead {
+  const passed = checks.filter((check) => check.passed);
+  const detailOf = (name: string) => passed.find((check) => check.name === name)?.detail;
+  let incomplete: IncompleteReads | null = null;
+  try {
+    const detail: unknown = JSON.parse(detailOf(incompleteCheck(source, state)) ?? 'null');
+    incomplete = IncompleteReadsSchema.safeParse(detail).data ?? null;
+  } catch {
+    // Not one of ours.
+  }
+  return {
+    complete: detailOf(filingsReadCheck(source, state)) !== undefined,
+    incomplete,
+    unstated: passed
+      .filter((check) => check.name.startsWith(unstatedCheck(source, state)))
+      .flatMap((check) => check.detail.split(','))
+      .filter((hash) => FilingHashSchema.safeParse(hash).success),
+  };
+}

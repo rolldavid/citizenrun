@@ -210,6 +210,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   office_issues: { none: 'rebuilt from office powers by the scoring job' },
   office_power_tops: { none: 'rebuilt from office powers by the scoring job' },
   office_opening_order: { none: 'rebuilt from the scores by the scoring job' },
+  offices_to_score: { none: 'emptied by the scoring job' },
   search_words: { none: 'the words of the office names, never by age' },
   bundle_changes: { rules: ['N8'] },
   field_reports: { rules: ['N12'] },

@@ -66,13 +66,19 @@ export async function withCivicLock<T>(db: Db, fn: () => Promise<T>): Promise<Ci
   }
 }
 
-/** The busy path every holder uses: log civic_lock.busy at info with the job name, re-send the same payload with startAfter 120, return. */
+/**
+ * The busy path every holder uses: log civic_lock.busy at info with the job name, re-send the same
+ * payload with startAfter 120, return. `singletonKey` only on a stately queue, where a job of the key
+ * already waiting does the same work.
+ */
 export async function deferForCivicLock<N extends JobName>(
   ctx: JobContext,
   name: N,
   payload: JobPayload<N>,
+  opts: { singletonKey?: string } = {},
 ): Promise<void> {
   ctx.log.info('civic_lock.busy', { job: name });
-  // No singleton key: a key would drop the re-send while this job is still active.
-  await ctx.enqueue(name, payload, { startAfter: BUSY_RETRY_SECONDS });
+  // No singleton key unless asked for: on the other queues a key would drop the re-send while this job
+  // is still active.
+  await ctx.enqueue(name, payload, { startAfter: BUSY_RETRY_SECONDS, ...opts });
 }

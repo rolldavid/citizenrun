@@ -39,6 +39,7 @@ import {
   BundlePointerSchema,
   COUNTY_SITE_REVISION,
   FILE_FIRST_REVISION,
+  filingsReadChecks,
   personalHits,
 } from '@citizenrun/shared';
 import type {
@@ -1130,18 +1131,23 @@ export async function runBundle(
   // The rows of a state that fell back are older than its list: they prove nothing gone (D-1140).
   const filingRowsOf = (of: { readonly source: string; readonly state: string }) =>
     filingRows.filter((row) => row.source === of.source && row.state === of.state);
-  const filingSources = carried.map(({ snapshot, rows: own, listed }) => {
+  const filingSources = carried.map(({ snapshot, rows: own, listed, readAt }) => {
     const fellBack = fallenBackStates.has(snapshot.state);
     return {
       source: snapshot.source,
       state: snapshot.state,
       snapshot: fellBack || own.length < listed ? ('none' as const) : ('full' as const),
-      fetched_at: snapshot.fetched_at,
+      fetched_at: readAt,
       rows: fellBack ? filingRowsOf(snapshot).length : own.length,
     };
   });
   const incomplete = await incompleteSources(ctx, filingSources);
-  checks.push(...incomplete.checks);
+  checks.push(
+    ...incomplete.checks,
+    ...carried.flatMap(({ snapshot: { source, state }, proven }, at) =>
+      filingSources[at]?.snapshot === 'full' ? filingsReadChecks(source, state, proven) : [],
+    ),
+  );
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(
     rows.forms,

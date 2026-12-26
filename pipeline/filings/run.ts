@@ -19,7 +19,7 @@ import {
   filingRowLooksPersonal,
   looksPersonal,
 } from '@citizenrun/shared';
-import type { BFiling } from '@citizenrun/shared';
+import type { BFiling, FilingsRead } from '@citizenrun/shared';
 import { z } from 'zod';
 import { publishFilingsBundle, revisionWritesFilings } from '../bundle/filings-bundle.ts';
 import type { FilingsBundleSource, PublishResult } from '../bundle/filings-bundle.ts';
@@ -53,6 +53,11 @@ import {
   FILINGS_STAGE,
   SourceFailureSchema,
   SourceSnapshotSchema,
+  isComplete,
+  filingHash,
+  incompleteSince,
+  lastReadOf,
+  provenBy,
   metaFileName,
   readAttempts,
   readFilingsMeta,
@@ -64,6 +69,7 @@ import {
   sortFilings,
   sourceFileName,
   writeAttempts,
+  writeLastRead,
 } from './state-files.ts';
 import type { AttemptsFile, SourceFailure, SourceFileKind, SourceSnapshot } from './state-files.ts';
 import { FilingFetchError, FilingFormatError, NONE_REASONS, isMultiPartSource } from './types.ts';
@@ -315,12 +321,13 @@ export async function openWindowsByState(
  * The rows of a parse (step 5): each keyed and checked with BFilingSchema; a row that fails, and
  * the second and later rows with an equal key, are dropped and counted. Facts of kept rows only.
  * A national adapter's row takes the state of its `jurisdiction_text`, which must be one of the 50
- * states or DC; any other row is dropped and counted.
+ * states or DC; any other row is dropped and counted. `unstated` has the filings no status is
+ * true of, by filingHash.
  */
 export function buildFilingRows(
   adapter: Pick<FilingAdapter, 'id' | 'state'>,
   result: ParseResult,
-): { rows: BFiling[]; facts: Fact[]; dropped: number } {
+): { rows: BFiling[]; facts: Fact[]; dropped: number; unstated: string[] } {
   const rows: BFiling[] = [];
   const facts: Fact[] = [];
   const seen = new Set<string>();
@@ -365,7 +372,15 @@ export function buildFilingRows(
     rows.push(checked.data);
     appendAll(facts, parsed.facts);
   }
-  return { rows, facts, dropped };
+  const unstated: string[] = [];
+  for (const parts of result.unstated ?? []) {
+    try {
+      unstated.push(filingHash(filingKey({ state: adapter.state, source: adapter.id, ...parts })));
+    } catch {
+      dropped += 1;
+    }
+  }
+  return { rows, facts, dropped, unstated: unstated.sort(byteOrder) };
 }
 
 /**
@@ -431,7 +446,13 @@ async function fromArchive(ctx: RunContext, adapter: FilingAdapter): Promise<Arc
 }
 
 type Fetched =
-  | { kind: 'body'; body: Uint8Array; snapshot: RawSnapshot }
+  | {
+      kind: 'body';
+      body: Uint8Array;
+      snapshot: RawSnapshot;
+      /** Of a body from the archive: the parts it was built from. */
+      parts?: readonly string[];
+    }
   | { kind: 'not_modified' }
   | { kind: 'none'; reason: NoneReason; detail: string; errorMessage?: string };
 
@@ -809,21 +830,49 @@ async function runSource(
   };
 
   const national = state === NATIONAL_STATE;
-  const previous =
+  const last =
     attempt !== undefined && (attempt.outcome === 'full' || attempt.outcome === 'not_modified')
-      ? previousOf(
-          national
-            ? await nationalSnapshot(ctx, source)
-            : await readSourceSnapshot(ctx.bucket, state, source),
-        )
+      ? national
+        ? await nationalSnapshot(ctx, source)
+        : await readSourceSnapshot(ctx.bucket, state, source)
       : null;
+  const previous = previousOf(last);
+  /** The list's last record, also when a read since then failed. */
+  const recorded =
+    last ??
+    (national
+      ? await nationalSnapshot(ctx, source)
+      : await readSourceSnapshot(ctx.bucket, state, source));
   const response = await fetchSource(ctx, adapter, parse, previous, opts);
   if (response.kind === 'none') {
     const extra: Record<string, string> =
       response.errorMessage !== undefined ? { errorMessage: response.errorMessage } : {};
     return fail(response.reason, response.detail, { rows: 0, errors: 0 }, [], extra);
   }
+  /** The list was read and is as its last snapshot has it. A body built from the bucket is no read. */
+  const recordUnchanged = async (): Promise<void> => {
+    if (last !== null && !opts.dryRun && !isNoticeAdapter(source)) {
+      const readAt = ctx.now.toISOString();
+      const complete = await isComplete(ctx.bucket, source, {
+        errors: last.parse_errors,
+        startedAt: ctx.now,
+      });
+      await writeLastRead(ctx.bucket, source, {
+        readAt,
+        rawSha256: last.raw_sha256,
+        complete,
+        incompleteSince: await incompleteSince(
+          ctx.bucket,
+          source,
+          { complete, at: readAt },
+          last,
+          ctx.now,
+        ),
+      });
+    }
+  };
   const notModified = async (): Promise<SourceRun> => {
+    await recordUnchanged();
     await recordAttempt('not_modified');
     const outcome = outcomeOf('not_modified');
     log(outcome, { body: 'unchanged' });
@@ -831,6 +880,8 @@ async function runSource(
   };
   let fetched: Extract<Fetched, { kind: 'body' }>;
   let original: BFiling[] | null = null;
+  /** Whether the body is the stored one of an unchanged list that had rows no reader could read. */
+  let reread = false;
   if (
     response.kind === 'not_modified' ||
     (!opts.fromArchive &&
@@ -838,41 +889,47 @@ async function runSource(
       previous !== null &&
       (await keptAsUnchanged(ctx, response.snapshot, previous)))
   ) {
-    if (
-      !adapter.recheckPlacement ||
-      national ||
-      opts.dryRun ||
-      opts.fromArchive ||
-      !previous ||
-      adapter.class !== 'single_file'
-    )
+    const unread = last !== null && last.parse_errors > 0;
+    const rechecked =
+      adapter.recheckPlacement === true && !national && adapter.class === 'single_file';
+    if (previous === null || opts.dryRun || opts.fromArchive || !(unread || rechecked)) {
       return notModified();
-    // A 304 confirms the list, not the mapping. Keep the original receipt and timestamp.
-    // Never adopt a different archive, a mismatched digest or a failed source as current.
-    const stored = await readSourceRows(ctx.bucket, state, source);
-    const body = await ctx.bucket.getBytes(previous.rawKey);
-    if (
-      !stored ||
-      stored.snapshot.raw_key !== previous.rawKey ||
-      stored.snapshot.raw_sha256 !== previous.sha256 ||
-      !body ||
-      sha256(body) !== previous.sha256
-    ) {
-      return fail('fetch_failed', 'unverified placement input', { rows: 0, errors: 0 });
     }
-    original = stored.rows;
-    fetched = {
+    const storedBody = (at: string, body: Uint8Array): typeof fetched => ({
       kind: 'body',
       body,
       snapshot: {
         bodyKey: previous.rawKey,
         sha256: previous.sha256,
-        fetchedAt: previous.fetchedAt,
+        fetchedAt: at,
         url: previous.url,
         etag: previous.etag,
         lastModified: previous.lastModified,
       },
-    };
+    });
+    const body = await ctx.bucket.getBytes(previous.rawKey);
+    const verified = body !== null && sha256(body) === previous.sha256 ? body : null;
+    if (unread && verified !== null) {
+      // The reader may know the rows now that it could not read before.
+      reread = true;
+      fetched = storedBody(ctx.now.toISOString(), verified);
+    } else if (!rechecked) {
+      return notModified();
+    } else {
+      // A 304 confirms the list, not the mapping. Keep the original receipt and timestamp.
+      // Never adopt a different archive, a mismatched digest or a failed source as current.
+      const stored = await readSourceRows(ctx.bucket, state, source);
+      if (
+        !stored ||
+        stored.snapshot.raw_key !== previous.rawKey ||
+        stored.snapshot.raw_sha256 !== previous.sha256 ||
+        verified === null
+      ) {
+        return fail('fetch_failed', 'unverified placement input', { rows: 0, errors: 0 });
+      }
+      original = stored.rows;
+      fetched = storedBody(previous.fetchedAt, verified);
+    }
   } else fetched = response;
 
   let result: ParseResult;
@@ -931,9 +988,30 @@ async function runSource(
     ctx.log.info('filings.placement_updated', { state, source, rows });
   }
   const digest = rowsSha256(built.rows);
+  if (reread && errors === last?.parse_errors && digest === last.rows_sha256) {
+    return notModified();
+  }
   const changed = published[source]?.rows_sha256 !== digest;
   let files: FileEntry[] = [];
   let byState: Map<string, FileEntry[]> | undefined;
+  const complete = await isComplete(
+    ctx.bucket,
+    source,
+    fetched.parts === undefined
+      ? { errors, startedAt: ctx.now }
+      : { errors, startedAt: new Date(fetched.snapshot.fetchedAt), parts: fetched.parts },
+  );
+  const since = await incompleteSince(
+    ctx.bucket,
+    source,
+    { complete, at: fetched.snapshot.fetchedAt },
+    recorded,
+    ctx.now,
+  );
+  const { unstated } = built;
+  if (unstated.length > 0) {
+    ctx.log.info('filings.rows_unstated', { state, source, rows: unstated.length });
+  }
   const record = {
     source,
     snapshot: 'full' as const,
@@ -947,6 +1025,9 @@ async function runSource(
     party_labels: cleanLabels(result.partyLabels),
     status_labels: cleanLabels(result.statusLabels),
     run_id: ctx.runId,
+    complete,
+    ...(since === undefined ? {} : { incomplete_since: since }),
+    ...(unstated.length === 0 ? {} : { unstated }),
   };
   if (!opts.dryRun && national) {
     byState = await writeNationalSource(ctx, {
@@ -966,6 +1047,9 @@ async function runSource(
       checks,
       startedAt,
     });
+  }
+  if (original !== null) {
+    await recordUnchanged();
   }
   // Each key of the snapshot not seen before is recorded with the snapshot's fetch time (D-945).
   const newKeys = opts.dryRun
@@ -1147,7 +1231,14 @@ export type ReadSource = {
   readonly source: string;
   readonly state: string;
   readonly national: boolean;
-  readonly parts: readonly { state: string; rows: BFiling[]; snapshot: SourceSnapshot }[];
+  readonly parts: readonly {
+    state: string;
+    rows: BFiling[];
+    snapshot: SourceSnapshot;
+    /** When the list was last read (lastReadOf), and what that read proves. */
+    readAt: string;
+    proven: FilingsRead;
+  }[];
 };
 
 /** The rows of a source as its stage outputs hold them; null when a file is missing or differs. */
@@ -1157,14 +1248,21 @@ async function readSource(
   state: string,
 ): Promise<ReadSource | null> {
   const national = state === NATIONAL_STATE;
-  const parts: { state: string; rows: BFiling[]; snapshot: SourceSnapshot }[] = [];
+  const parts: ReadSource['parts'][number][] = [];
   // A national source is one full source in every state (one `filing_sources` entry each).
   for (const each of national ? NATIONAL_ROW_STATES : [state]) {
     const read = await readSourceRows(ctx.bucket, each, source);
     if (read === null) {
       return null;
     }
-    parts.push({ state: each, rows: read.rows, snapshot: read.snapshot });
+    const lastRead = await lastReadOf(ctx.bucket, read.snapshot, ctx.now);
+    parts.push({
+      state: each,
+      rows: read.rows,
+      snapshot: read.snapshot,
+      readAt: lastRead.at,
+      proven: provenBy(read.snapshot, lastRead),
+    });
   }
   return { source, state, national, parts };
 }
@@ -1229,7 +1327,8 @@ export async function publishSources(
     read.parts.map((part) => ({
       source: read.source,
       state: part.state,
-      fetchedAt: part.snapshot.fetched_at,
+      fetchedAt: part.readAt,
+      proven: part.proven,
       rows: part.rows,
       ...(read.national ? { national: true } : {}),
     })),

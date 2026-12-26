@@ -367,6 +367,39 @@ describe('the Virginia adapter', () => {
     expect(() => combineVaParts([])).toThrow(FilingFormatError);
   });
 
+  it('a candidate table under a header it does not know counts as an unreadable row', async () => {
+    const known = Buffer.from(
+      page(VA_COLUMNS, LOCAL.slice(0, 1), 'November 3, 2026 - Local Offices'),
+    ).toString('utf8');
+    const table = (header: readonly string[]) =>
+      `<table><tr>${header.map((cell) => `<th>${cell}</th>`).join('')}</tr><tr><td>x</td></tr></table>`;
+    const read = (html: string) =>
+      vaElections.parse(
+        combineVaParts([
+          part(LOCAL_URL, null, Buffer.from(known.replace('</body>', `${html}</body>`))),
+        ]),
+        vaParseContext,
+      );
+    expect(known).toContain('</body>');
+    expect(read(table(['Locality', 'Seat', 'Candidate']))).toMatchObject({ errors: 1 });
+    // A table of something else is no list.
+    expect(read(table(['Office hours', 'Phone', 'Fax']))).toMatchObject({ errors: 0 });
+
+    const sheet = (name: string, header: readonly string[]) => ({
+      name,
+      rows: [['A title of the candidate list'], [...header], ['a', 'b', 'c']],
+    });
+    const workbook = await writeXlsx([
+      sheet('Known', ['Office', 'District', 'Candidate Name']),
+      sheet('Renamed', ['Contested seat', 'District', 'Candidate Name']),
+      sheet('Help', ['Column', 'Meaning', 'Example']),
+    ]);
+    const records: string[][] = parseCsv(
+      Buffer.from(combineVaParts([part(HD20_XLSX_URL, 'List', workbook)])).toString('utf8'),
+    );
+    expect(records.slice(1).map((record) => field(record, 'Candidate Name'))).toEqual(['c', '']);
+  });
+
   it('a part with no label takes the page heading', () => {
     const local = part(
       LOCAL_URL,
@@ -402,6 +435,50 @@ describe('the Virginia adapter', () => {
       vaParseContext,
     );
     expect([disagreeing.rows.length, disagreeing.errors]).toEqual([1, 1]);
+  });
+
+  it('an officer a city shares with a county is one filing, placed in the county', () => {
+    const galax = vaParseContext.offices.find((office) => office.slug === 'va-galax-city-sheriff');
+    if (galax === undefined) {
+      throw new Error('the context has no shared office');
+    }
+    const parse = {
+      ...vaParseContext,
+      jurisdictions: [
+        ...vaParseContext.jurisdictions,
+        { key: 'census:212133', kind: 'county', name: 'Grayson County', parentKey: null },
+      ],
+      offices: [
+        ...vaParseContext.offices,
+        { ...galax, slug: 'va-grayson-county-sheriff', jurisdictionKey: 'census:212133' },
+      ],
+    };
+    const listed = (locality: string, office = 'Sheriff') =>
+      withField(
+        withField(withField(recordOf('Edward A. Payne Jr.'), 'Locality', locality), 'District', ''),
+        'Office Title',
+        office,
+      );
+    const [city, county] = [listed('GALAX CITY'), listed('GRAYSON COUNTY')];
+    for (const order of [
+      [city, county, city, county],
+      [county, city],
+    ]) {
+      const shared = vaElections.parse(body(order), parse);
+      expect(shared.errors).toBe(0);
+      expect(shared.rows.map(({ officeHint, row }) => [officeHint, row.jurisdiction_text])).toEqual(
+        [['va-grayson-county-sheriff', null]],
+      );
+    }
+    // Two counties have two officers, so two people of one name are not taken for one.
+    const apart = vaElections.parse(body([county, listed('BLAND COUNTY')]), {
+      ...parse,
+      offices: [
+        ...parse.offices,
+        { ...galax, slug: 'va-bland-county-sheriff', jurisdictionKey: 'census:114507' },
+      ],
+    });
+    expect([apart.rows.length, apart.errors]).toEqual([1, 1]);
   });
 
   it('reads a row cut short after its allow-listed cells, and counts a misaligned one', () => {

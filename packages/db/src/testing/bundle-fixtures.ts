@@ -12,6 +12,7 @@ import {
   electionKey,
   filingKey,
   filingTrackKey,
+  filingsReadChecks,
   givenNameAliasKey,
   officeholderKey,
   officePowerKey,
@@ -26,6 +27,7 @@ import type {
   BContactPoint,
   BFiling,
   BundleManifest,
+  FilingsRead,
   Logger,
 } from '@citizenrun/shared';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
@@ -66,6 +68,8 @@ export type FixtureBundleInput = {
   files: FixtureRows;
   /** The manifest's filing_sources; default none. */
   filingSources?: BundleManifest['filing_sources'];
+  /** What the read of a source proves, by its id; default a complete read with nothing else to say. */
+  filingReads?: Readonly<Record<string, Partial<FilingsRead>>>;
   geometry?: {
     version: string;
     states: Record<string, Record<string, unknown>[]>;
@@ -292,6 +296,19 @@ export async function writeFixtureBundle(
     files,
     assets,
     filing_sources: [...(input.filingSources ?? [])],
+    checks: [
+      ...FIXTURE_CHECKS,
+      ...(input.filingSources ?? [])
+        .filter((read) => read.snapshot === 'full')
+        .flatMap((read) =>
+          filingsReadChecks(read.source, read.state, {
+            complete: true,
+            incomplete: null,
+            unstated: [],
+            ...input.filingReads?.[read.source],
+          }),
+        ),
+    ],
     ...input.manifest,
   };
   const checked = BundleManifestSchema.safeParse(built);
@@ -388,14 +405,14 @@ export function fixtureSurname(n: number): string {
 export function fixtureFilingSource(
   source: string,
   rows: number,
-  options: { state?: string; snapshot?: 'full' | 'none' } = {},
+  options: { state?: string; snapshot?: 'full' | 'none'; fetchedAt?: string } = {},
 ): BundleManifest['filing_sources'][number] {
   const snapshot = options.snapshot ?? 'full';
   return {
     source,
     state: options.state ?? 'ZZ',
     snapshot,
-    fetched_at: snapshot === 'full' ? '2027-01-15T05:00:00.000Z' : null,
+    fetched_at: snapshot === 'full' ? (options.fetchedAt ?? '2027-01-15T05:00:00.000Z') : null,
     rows,
   };
 }

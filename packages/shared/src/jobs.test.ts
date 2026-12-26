@@ -586,7 +586,7 @@ describe('the job list', () => {
     expect(schema.safeParse({ scope: 'offices', officeIds: ['not-a-uuid'] }).success).toBe(false);
   });
 
-  it('a score.offices payload is every office with a reason, and nothing else', () => {
+  it('a score.offices payload is every office with a reason, or those a load listed', () => {
     const schema = JOB_PAYLOADS['score.offices'];
     for (const reason of ['nightly', 'bundle', 'revert', 'manual']) {
       expect(schema.safeParse({ scope: 'all', reason }).success, reason).toBe(true);
@@ -595,6 +595,12 @@ describe('the job list', () => {
     expect(schema.safeParse({ scope: 'all', reason: 'weekly' }).success).toBe(false);
     expect(schema.safeParse({ scope: 'all' }).success).toBe(false);
     expect(schema.safeParse({ scope: 'all', reason: 'nightly', extra: 1 }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'offices', reason: 'bundle' }).success).toBe(true);
+    // The list is a table: one in a payload would be lost with a send the queue drops.
+    expect(
+      schema.safeParse({ scope: 'offices', reason: 'bundle', officeIds: [SAMPLE_ID] }).success,
+    ).toBe(false);
+    expect(schema.safeParse({ scope: 'offices', reason: 'nightly' }).success).toBe(false);
   });
 
   it('the tiles.prewarm payload', () => {
@@ -973,7 +979,12 @@ describe('the filings jobs', () => {
   });
 
   it('the bundle order and withdrawal gate alert kinds', () => {
-    for (const kind of ['bundle_blocked', 'filings_withdrawal_gate']) {
+    for (const kind of [
+      'bundle_blocked',
+      'filings_missing',
+      'filings_incomplete',
+      'filings_withdrawal_gate',
+    ]) {
       expect(OpsAlertKindSchema.safeParse(kind).success).toBe(true);
     }
     expect(

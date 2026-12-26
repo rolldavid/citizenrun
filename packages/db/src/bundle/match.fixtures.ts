@@ -82,9 +82,25 @@ export async function stageResult(
   );
 }
 
-/** A full source entry of the manifest's filing_sources. */
-export function fullSource(source: string, state = 'ZZ', rows = 0): FilingSourceEntry {
-  return { source, state, snapshot: 'full', fetched_at: '2027-01-15T05:00:00.000Z', rows };
+/** A full source entry of the manifest's filing_sources, read at `fetchedAt`. */
+export function fullSource(
+  source: string,
+  state = 'ZZ',
+  rows = 0,
+  fetchedAt = '2027-01-15T05:00:00.000Z',
+): FilingSourceEntry {
+  return { source, state, snapshot: 'full', fetched_at: fetchedAt, rows, complete: true };
+}
+
+/** The entries of a manifest whose lists were all read in full at `now`: one per source and state. */
+export function readNow(rows: readonly BFiling[], now: Date): FilingSourceEntry[] {
+  const counts = new Map<string, FilingSourceEntry>();
+  for (const { source, state } of rows) {
+    const key = `${source}|${state}`;
+    const rowsSoFar = counts.get(key)?.rows ?? 0;
+    counts.set(key, fullSource(source, state, rowsSoFar + 1, now.toISOString()));
+  }
+  return [...counts.values()];
 }
 
 export type FixtureFilingOverrides = {

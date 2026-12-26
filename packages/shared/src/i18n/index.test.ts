@@ -40,6 +40,17 @@ describe('createI18n', () => {
     expect(Object.keys(ERROR_CODES)).not.toContain('generic');
   });
 
+  it('says of nobody that they withdrew', () => {
+    // A list tells who is no longer on it, not why.
+    expect(JSON.stringify(RESOURCES)).not.toMatch(/withdrew/iu);
+    const { t } = createI18n();
+    expect([
+      t('common:candidacy.withdrawn'),
+      t('profile:status.withdrawn'),
+      t('profile:timeline.status.withdrawn'),
+    ]).toEqual(Array(3).fill('No longer running'));
+  });
+
   it("defaults appName to the brand's display name", () => {
     expect(createI18n().services.interpolator.interpolate('{{appName}}', {}, 'en', {})).toBe(
       BRAND.displayName,

@@ -6,6 +6,7 @@ import { fakeAdapter, filingsRunContext, memoryBucket } from '../testing/filings
 import { FilingSidecarSchema, newestArchivedSnapshot } from './raw-snapshot.ts';
 import { FilingsSeedError, archiveCapture, seedFilings } from './seed.ts';
 import type { SeedManifest } from './seed.ts';
+import { readParts } from './state-files.ts';
 import { FilingFormatError } from './types.ts';
 import type { FilingAdapter, MultiPartSource, RawPart } from './types.ts';
 
@@ -150,6 +151,18 @@ describe('seedFilings', () => {
     expect(sidecar?.parts).toEqual(['https://example.test/b', 'https://example.test/a']);
     expect(sidecar?.seeded?.archived).toBe(false);
     expect(sidecar?.url).toBe('https://example.test/a');
+    expect(Object.keys(await readParts(bucket, 'zz-parts'))).toEqual(
+      manifest.parts.map((part) => part.url),
+    );
+    // Parts of one address are told apart by their labels.
+    const url = 'https://example.test/one';
+    const parts = manifest.parts.map((part) => ({ ...part, url }));
+    const other = filingsRunContext({ bucket: memoryBucket(), now: NOW });
+    await seedFilings(other, multi(), { ...manifest, parts });
+    expect(Object.keys(await readParts(other.bucket, 'zz-parts'))).toEqual([
+      `${url}#B`,
+      `${url}#A`,
+    ]);
   });
 
   it('refuses a capture that does not match, a future fetch, several parts of a single file, a bad body and a stored key', async () => {

@@ -386,6 +386,7 @@ export const bucketKeys = Object.freeze({
   formsState: (st: string) => `pipeline-state/forms/${state(st)}.json`,
   filingsAttempts: () => 'pipeline-state/filings/attempts.json',
   filingsPublished: () => 'pipeline-state/filings/published.json',
+  filingsLastRead: (source: string) => `pipeline-state/filings/${slug(source)}.last-read.json`,
   filingsParts: (source: string) => `pipeline-state/filings/${slug(source)}.parts.json`,
   resultsState: (st: string, d: string) => `pipeline-state/results/${state(st)}/${date(d)}.json.gz`,
   aiBatchPending: (run: string, n: number) => {

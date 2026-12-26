@@ -450,6 +450,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['source_url', 'text'],
     ['last_seen_at', 'timestamptz'],
     ['gone_at', 'timestamptz'],
+    ['missed_at', 'timestamptz'],
   ),
   unmatched_filings: cols(
     ['filing_key', 'text'],

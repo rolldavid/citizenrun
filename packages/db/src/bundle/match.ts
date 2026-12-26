@@ -9,6 +9,7 @@ import type {
   JobPayload,
   LinearModelFile,
   Logger,
+  MatchCandidate,
   NicknamePairs,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -34,8 +35,9 @@ import { resolveElection, resolveOffice } from './match-office.ts';
 import type { OfficeResolution } from './match-office.ts';
 import { filingName, loadNicknamePairs, poolCandidates } from './match-person.ts';
 import { readStagedFilings } from './match-staged.ts';
-import type { StagedFiling } from './match-staged.ts';
-import { candidacyStatusFromFilings } from './match-status.ts';
+import type { FilingSourceEntry, StagedFiling } from './match-staged.ts';
+import { candidacyStatusFromFilings, historyWith } from './match-status.ts';
+import type { StatusStep } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
 import { applyTakedowns } from './takedown.ts';
 import { electionStandsSql } from '../sql/ended-government.ts';
@@ -69,6 +71,10 @@ export type MatchResult = {
   readonly status: 'matched' | 'held';
   readonly holds: readonly string[];
   readonly failedGates: readonly string[];
+  /** The lists that lack a tenth of their filings or more and are not held. */
+  readonly lacking: readonly ListLacking[];
+  /** The lists without a complete read for INCOMPLETE_DAYS or more that no edition told of lately. */
+  readonly incomplete: readonly ListIncomplete[];
   readonly match: MatchCounts;
   /** The filing matcher the run found: anything but active leaves D-291's rules (L-matcher-model). */
   readonly matcher: {
@@ -88,11 +94,50 @@ const ACTIVE_STATUSES: readonly CandidacyStatus[] = [
 ];
 const WITHDRAWN_SHARE_MAX = 0.02; // D-328
 const WITHDRAWN_ROWS_MAX = 10; // D-328
+/** A list that lacks at least LACKING_ROWS_MIN filings and more than one in SHRUNK_PART has shrunk. */
+const SHRUNK_PART = 4; // D-1145
+const LACKING_ROWS_MIN = 3; // D-1140
+/** One that lacks as many and at least one in NOTED_PART is told of, and counts. */
+const NOTED_PART = 10; // D-1145
+/** The least time between the two reads that withdraw a filing, beside their two days. */
+const MISS_HOURS_MIN = 12; // D-1140
+/** The hold of a shrunken list: `missing_filings:<source>:<ST>`. */
+const SHRUNK_HOLD = 'missing_filings';
+/** A list held once holds no other edition for this long, so one alert tells of it. */
+const HOLD_QUIET_DAYS = 7; // D-1140
+/** How long the approval of a held list waits for the next edition that has its source. */
+const APPROVAL_DAYS = 2; // D-1140
+/** How long a list may be without a complete read, and how long after it was told of it is told of again. */
+const INCOMPLETE_DAYS = 7; // D-1145
+/** Statuses a list prints of someone who runs no more. */
+const ENDED_STATUSES: readonly CandidacyStatus[] = ['withdrawn', 'disqualified'];
+const DAY_MS = 86_400_000;
+/** The state of a list that spans states. */
+const NATIONAL_STATE = 'US';
 const RECENT_DAYS = 7; // PIPE-loader-hold-revert
 const NEW_CANDIDACY_RATIO = 3; // PIPE-loader-hold-revert
 /** The new candidacies a state may have in a day: a quiet one's first are no sign of a bad list (D-1135). */
 const NEW_CANDIDACIES_FLOOR = 25;
 const NOTICE_DELAY_SECONDS = 1800; // J-filings.match
+
+/** What a held list lacked: when it was read, and its filings as FILING_HASH. */
+type Lacking = { readonly at: string; readonly filings: readonly string[] };
+/** A list that lacks a tenth of its filings or more, and is not held. */
+export type ListLacking = {
+  readonly source: string;
+  readonly state: string;
+  readonly missing: number;
+  readonly known: number;
+};
+
+/** A list no read of the last `days` was complete of; `badRows` is 0 when a part of it is missing. */
+export type ListIncomplete = {
+  readonly source: string;
+  /** NATIONAL_STATE for a list of several states. */
+  readonly state: string;
+  readonly badRows: number;
+  readonly days: number;
+};
 
 type RunContext = {
   readonly bundleId: string;
@@ -103,6 +148,8 @@ type RunContext = {
   readonly log: Logger | undefined;
   readonly pairs: NicknamePairs;
   readonly matcher: LinearModelFile | null;
+  /** What each approved list lacked when it was held, by the name of its hold. */
+  readonly approvedLists: ReadonlyMap<string, readonly Lacking[]>;
 };
 
 type StateCounts = Omit<MatchCounts, 'results_closed'>;
@@ -118,7 +165,8 @@ class StateRollback extends Error {
   }
 }
 
-type KnownFiling = { filing_key: string; candidacy_id: string };
+/** `changed` is false for a filing the bundle's row says nothing about (updateKnownFilings). */
+type KnownFiling = { filing_key: string; candidacy_id: string; changed: boolean };
 type KnownUnmatched = {
   id: string;
   filing_key: string;
@@ -146,22 +194,72 @@ async function suppressedKeys(tx: Tx, ctx: RunContext, state: string): Promise<S
   return new Set(rows.map((r) => r.key));
 }
 
-// Rule 1 for every known key of the state at once: status, source_url and last_seen_at updated,
-// gone_at cleared, each recorded with the old values. Suppressed keys are left alone.
+/** Whether filing `f` is remembered as missed: a filing seen since then is not, whichever code saw it. */
+const MISSED = sql`(f.missed_at is not null and f.missed_at > f.last_seen_at)`;
+
+/** Filing `f` as a held edition remembers it: its key has a name in it, and the stats keep none. */
+const FILING_HASH = sql`left(encode(sha256(convert_to(f.filing_key, 'UTF8')), 'hex'), 16)`;
+
+/**
+ * A list that was read at `at`: its rows are proof of what they have, and when the read was complete of
+ * what they lack. Those of any other source of the bundle (`snapshot: 'none'`, no time, or other rows
+ * than its entry counts) can be of an earlier edition, so they show neither.
+ */
+type FullRead = {
+  readonly source: string;
+  readonly at: string;
+  readonly complete: boolean;
+  /** The filings it has and no status is true of (D-1145). */
+  readonly unstated: readonly string[];
+};
+
+function fullReadsOf(
+  rows: readonly StagedFiling[],
+  entries: readonly FilingSourceEntry[],
+): { reads: FullRead[]; differing: FullRead[] } {
+  const staged = new Map<string, number>();
+  for (const row of rows) {
+    staged.set(row.source, (staged.get(row.source) ?? 0) + 1);
+  }
+  const reads: FullRead[] = [];
+  const differing: FullRead[] = [];
+  for (const { source, fetched_at: at, rows: counted, complete, unstated = [] } of entries) {
+    if (at !== null) {
+      const read = { source, at, complete, unstated };
+      ((staged.get(source) ?? 0) === counted ? reads : differing).push(read);
+    }
+  }
+  return { reads, differing };
+}
+
+// Rule 1 for every known key of the state at once: status, source_url and last_seen_at (the time of
+// the read, never that of its load) updated, gone_at and missed_at cleared, each recorded with the old
+// values. Suppressed keys are left alone, and so are a filing of a source that was not read in full and
+// one that a later read of its source than this bundle's already saw or lacked: an older row neither
+// brings anyone back nor takes anyone off (D-1145).
 async function updateKnownFilings(
   tx: Tx,
   ctx: RunContext,
   state: string,
+  reads: readonly FullRead[],
 ): Promise<readonly KnownFiling[]> {
   const b = sql`${ctx.bundleId}::uuid`;
+  const now = sql`${ctx.now.toISOString()}::timestamptz`;
   // index: bundle_rows_key; candidacy_filings_pkey; suppressions_target_key
   return tx.execute<KnownFiling>(
-    sql`with prev as (
+    sql`with reads as materialized (
+          select r.source, least(r.at, ${now}) as at
+          from unnest(${sql.param(reads.map((read) => read.source))}::text[],
+                      ${sql.param(reads.map((read) => read.at))}::timestamptz[]) as r(source, at)
+        ), prev as (
           select distinct on (f.filing_key)
                  f.filing_key, f.candidacy_id, f.status, f.source_url, f.last_seen_at, f.gone_at,
-                 s.data -> 'raw' as raw
+                 f.missed_at, s.data -> 'raw' as raw,
+                 reads.at,
+                 coalesce(reads.at >= greatest(f.last_seen_at, f.missed_at), false) as seen
           from staging.bundle_rows s
           join candidacy_filings f on f.filing_key = s.source_key
+          left join reads on reads.source = f.source
           where s.bundle_id = ${b} and s.file = 'filings' and s.data ->> 'state' = ${state}
             and not exists (select 1 from suppressions x
                             where x.target_table = 'candidacies' and x.target_key = f.filing_key
@@ -170,20 +268,23 @@ async function updateKnownFilings(
         ), upd as (
           update candidacy_filings f
              set status = prev.raw ->> 'status', source_url = prev.raw ->> 'source_url',
-                 last_seen_at = ${ctx.now.toISOString()}::timestamptz, gone_at = null
+                 last_seen_at = prev.at, gone_at = null, missed_at = null
             from prev
-           where f.filing_key = prev.filing_key
+           where f.filing_key = prev.filing_key and prev.seen
           returning f.filing_key
         ), changes as (
           insert into bundle_changes (bundle_id, table_name, row_key, op, before)
           select ${b}, 'candidacy_filings', jsonb_build_object('filing_key', prev.filing_key),
                  'update',
                  jsonb_build_object('status', prev.status, 'source_url', prev.source_url,
-                                    'last_seen_at', prev.last_seen_at, 'gone_at', prev.gone_at)
+                                    'last_seen_at', prev.last_seen_at, 'gone_at', prev.gone_at,
+                                    'missed_at', prev.missed_at)
           from prev
+          where prev.seen
           returning 1
         )
-        select prev.filing_key, prev.candidacy_id::text as candidacy_id
+        select prev.filing_key, prev.candidacy_id::text as candidacy_id,
+               prev.seen as changed
         from prev
         order by prev.filing_key`,
     'objects',
@@ -238,6 +339,12 @@ type StateWork = {
   created: Set<string>;
   /** Of `created`, those rule 3 inserted: the hold counts these. */
   createdByMatch: number;
+  /** Candidacies whose filing an admin approved as missing. */
+  approved: Set<string>;
+  /** When each list that was read in full was read. */
+  readAt: ReadonlyMap<string, Date>;
+  /** Who runs by a filing that their list lacks at this read, as runsKey; read when first needed. */
+  lacked: () => Promise<ReadonlySet<string>>;
 };
 
 type Caches = {
@@ -327,6 +434,7 @@ async function reapply(
       decidedBy: null,
       features: null,
       now: ctx.now,
+      seenAt: work.readAt.get(row.source) ?? ctx.now,
       recordChange: record,
     });
     if (applied.candidacyId !== null) {
@@ -362,7 +470,7 @@ async function attach(
     personId,
     electionId,
     matchConfidence: confidence,
-    now: ctx.now,
+    seenAt: work.readAt.get(row.source) ?? ctx.now,
     today: ctx.today,
     record,
     ...(ctx.log === undefined ? {} : { log: ctx.log }),
@@ -380,6 +488,66 @@ async function attach(
     aliases.push(`${nickname} ${row.raw.last_name}`);
   }
   await insertAliases(tx, personId, aliases, record);
+}
+
+/** Someone who runs in an election by a filing of a source. */
+function runsKey(source: string, electionId: string, personId: string): string {
+  return `${source}|${electionId}|${personId}`;
+}
+
+// The people the reads lack who run in elections to come, as runsKey.
+async function lackedPeople(
+  tx: Tx,
+  ctx: RunContext,
+  state: string,
+  reads: readonly FullRead[],
+): Promise<ReadonlySet<string>> {
+  const found = new Set<string>();
+  for (const { source, at, unstated } of reads) {
+    // index: candidacy_filings_source; bundle_rows_key
+    const rows = await tx.execute<{ person_id: string; election_id: string }>(
+      sql`select c.person_id::text as person_id, c.election_id::text as election_id
+            from ${filingsOfSource(ctx, state, source)}
+             and ${RUNNING} and ${lackedBy(ctx, readTime(ctx, at), unstated)}`,
+      'objects',
+    );
+    for (const row of rows) {
+      found.add(runsKey(source, row.election_id, row.person_id));
+    }
+  }
+  return found;
+}
+
+// Those of the candidates with the filing's last name who run in the same election and whom this read of
+// its list lacks: the filing may be theirs under another first name, so an admin is asked before anyone
+// is made a second candidate or shown as withdrawn (D-1145). Nobody when the filing's person runs there
+// already.
+async function renamedFrom(
+  tx: Tx,
+  row: StagedFiling,
+  electionId: string,
+  candidates: readonly MatchCandidate[],
+  personId: string | null,
+  work: StateWork,
+): Promise<readonly MatchCandidate[]> {
+  const sameLast = candidates.filter(
+    (c) => c.sameLast && !c.notSamePerson && c.personId !== personId,
+  );
+  if (sameLast.length === 0) {
+    return [];
+  }
+  const lacked = await work.lacked();
+  const found = sameLast.filter((c) => lacked.has(runsKey(row.source, electionId, c.personId)));
+  if (found.length === 0 || personId === null) {
+    return found;
+  }
+  // index: candidacies_person_election_key
+  const runs = await tx.execute(
+    sql`select 1 from candidacies
+        where person_id = ${personId}::uuid and election_id = ${electionId}::uuid`,
+    'objects',
+  );
+  return runs.length > 0 ? [] : found;
 }
 
 // Rules 2 and 3 for a key seen for the first time: office, election, person, candidacy.
@@ -442,6 +610,32 @@ async function matchNewKey(
     }
     return;
   }
+  const matched = decision.decision === 'match' ? decision : null;
+  const renamed = await renamedFrom(
+    tx,
+    row,
+    election.electionId,
+    candidates,
+    matched?.personId ?? null,
+    work,
+  );
+  if (renamed.length > 0) {
+    const scores = [
+      ...(matched === null ? [] : [[matched.personId, matched.confidence] as const]),
+      ...renamed.map((c) => [c.personId, c.nameSim] as const),
+    ];
+    const suggested = scores.map(([personId, score]) => ({
+      person_id: personId,
+      office_id: office.officeId,
+      election_id: election.electionId,
+      score,
+      reasons: ['name_similar_in_jurisdiction'],
+    }));
+    if (await insertUnmatched(tx, row, 'queue', suggested, record)) {
+      work.counts.queued += 1;
+    }
+    return;
+  }
   let named: NamedPerson;
   if (decision.decision === 'match') {
     named = await personAfterMoves(tx, decision.personId, row.filing_key, record);
@@ -495,44 +689,193 @@ async function matchNewKey(
   );
 }
 
-// Rule 4 for one full source of the state: filings of elections today or later that the snapshot
-// lacks get gone_at, each recorded. A held election's filings are never marked gone (D-328).
+/** The name of the hold of a shrunken list. */
+function shrunkHold(source: string, state: string): string {
+  return `${SHRUNK_HOLD}:${source}:${state}`;
+}
+
+/** Whether filing `f` is of someone who runs: one printed as withdrawn tells nothing of a list (D-1145). */
+const RUNNING = sql`f.status <> all(${sql.param([...ENDED_STATUSES])}::text[])`;
+
+/** What one read of a source says about the filings of elections to come it had, without those gone. */
+type ReadOfSource = {
+  /** All the read lacks, also of those who run no more. */
+  lacking: number;
+  /** Those of the running candidates. */
+  known: number;
+  /** Those the read lacks and an earlier one had, without the approved. */
+  missing: number;
+  /** Those of them an approval covers. */
+  approved: number;
+  /** The missing, as FILING_HASH. */
+  filings: string[];
+};
+
+// Whether an approval covers filing `f`: the edition it was given for lacked the filing, and no read
+// since then had it. So it says nothing of any other filing, and nothing more once the list is whole
+// again (D-1145).
+function approvedFiling(ctx: RunContext, state: string, source: string): SQL {
+  const pairs = (ctx.approvedLists.get(shrunkHold(source, state)) ?? []).flatMap(
+    ({ at, filings }) => filings.map((filing) => ({ at, filing })),
+  );
+  return sql`exists (
+    select 1 from unnest(${sql.param(pairs.map((pair) => pair.filing))}::text[],
+                         ${sql.param(pairs.map((pair) => pair.at))}::timestamptz[]) as a(filing, at)
+    where a.filing = ${FILING_HASH} and f.last_seen_at <= a.at)`;
+}
+
+// The filings `f` of one source and state whose election is today or later and which are not gone.
+function filingsOfSource(ctx: RunContext, state: string, source: string): SQL {
+  return sql`candidacy_filings f
+        join candidacies c on c.id = f.candidacy_id
+        join elections e on e.id = c.election_id
+       where f.source = ${source} and f.gone_at is null and starts_with(f.filing_key, ${`${state}|`})
+         and e.election_date >= ${ctx.today}::date`;
+}
+
+// Whether a read at `read` lacks filing `f`: the bundle has no row of it, the read says of none that it
+// has no status, and it was last seen before.
+function lackedBy(ctx: RunContext, read: SQL, unstated: readonly string[]): SQL {
+  return sql`(f.last_seen_at < ${read}
+    and ${FILING_HASH} <> all(${sql.param([...unstated])}::text[]) and not exists (
+    select 1 from staging.bundle_rows s
+    where s.bundle_id = ${ctx.bundleId}::uuid and s.file = 'filings'
+      and s.source_key = f.filing_key))`;
+}
+
+/** The time of a read as SQL: a clock ahead of this one never dates it later than its load. */
+function readTime(ctx: RunContext, at: string): SQL {
+  return sql`least(${at}::timestamptz, ${ctx.now.toISOString()}::timestamptz)`;
+}
+
+async function readOfSource(
+  tx: Tx,
+  ctx: RunContext,
+  state: string,
+  { source, at, unstated }: Omit<FullRead, 'complete'>,
+): Promise<ReadOfSource> {
+  // index: candidacy_filings_source; bundle_rows_key
+  const [row] = await tx.execute<ReadOfSource>(
+    sql`with known as materialized (
+          select ${FILING_HASH} as filing, ${RUNNING} as running,
+                 ${lackedBy(ctx, readTime(ctx, at), unstated)} as missing,
+                 ${approvedFiling(ctx, state, source)} as approved
+            from ${filingsOfSource(ctx, state, source)}
+        )
+        select count(*) filter (where missing)::int as lacking,
+               count(*) filter (where running)::int as known,
+               count(*) filter (where running and missing and not approved)::int as missing,
+               count(*) filter (where running and missing and approved)::int as approved,
+               coalesce(array_agg(filing) filter (where running and missing and not approved), '{}')
+                 as filings
+        from known`,
+    'objects',
+  );
+  return row ?? { lacking: 0, known: 0, missing: 0, approved: 0, filings: [] };
+}
+
+// Rule 4 for one list that was read completely. A filing of an election today or later that the read
+// lacks is only remembered as missed (missed_at, the time of the read); it gets gone_at when a second
+// such read, of a later day of DATE_ZONE and at least MISS_HOURS_MIN later, lacks it too (D-1140). So two
+// editions with one read, or with two reads of one day, count once, and a filing seen in between starts
+// again. A read that is not later than the last sight of a filing says nothing about it. A filing is not
+// gone while the list has a row nothing was made of that can be the same person: an admin is asked about
+// them, or the names are the same (D-1145). Every write is recorded. A held election's filings are never
+// marked gone (D-328). A list that has shrunk counts for nothing until an admin approves it; then what it
+// lacked is gone at once. Returns the list when it waits for that or is to be told of.
 async function markGone(
   tx: Tx,
   ctx: RunContext,
   state: string,
-  source: string,
+  list: FullRead,
   work: StateWork,
-): Promise<void> {
+): Promise<{ held?: Lacking; noted?: ListLacking }> {
+  const { source, at, unstated } = list;
+  const { filings, ...found } = await readOfSource(tx, ctx, state, list);
+  if (found.lacking === 0) {
+    return {};
+  }
+  const rest = found.known - found.approved;
+  const many = found.missing >= LACKING_ROWS_MIN;
+  const shrunk = many && found.missing * SHRUNK_PART > rest;
+  if (shrunk) {
+    ctx.log?.warn('filings.list_shrunk', { state, source, ...found });
+  }
   const b = sql`${ctx.bundleId}::uuid`;
-  // index: candidacy_filings_source; bundle_rows_key
-  const gone = await tx.execute<{ candidacy_id: string }>(
-    sql`with gone as (
-          update candidacy_filings f set gone_at = ${ctx.now.toISOString()}::timestamptz
-            from candidacies c join elections e on e.id = c.election_id
-           where f.candidacy_id = c.id and f.source = ${source} and f.gone_at is null
-             and starts_with(f.filing_key, ${`${state}|`})
-             and e.election_date >= ${ctx.today}::date
-             and not exists (select 1 from staging.bundle_rows s
-                             where s.bundle_id = ${b} and s.file = 'filings'
-                               and s.source_key = f.filing_key)
-          returning f.filing_key, f.candidacy_id, f.status, f.source_url, f.last_seen_at
+  const now = sql`${ctx.now.toISOString()}::timestamptz`;
+  const read = readTime(ctx, at);
+  const dayOf = (time: SQL): SQL => sql`(${time} at time zone ${DATE_ZONE})::date`;
+  const second = sql`(${MISSED} and ${dayOf(sql`f.missed_at`)} < ${dayOf(read)}
+                      and ${read} - f.missed_at >= make_interval(hours => ${MISS_HOURS_MIN}::int))`;
+  const nameOf = (key: SQL): SQL => sql`lower(regexp_replace(${key}, '^.*[|]', ''))`;
+  // index: candidacy_filings_source; bundle_rows_key; unmatched_filings_filing_key_key
+  const written = await tx.execute<{ candidacy_id: string; gone: boolean; approved: boolean }>(
+    sql`with unplaced as materialized (
+          select ${nameOf(sql`u.filing_key`)} as name, u.suggested,
+                 lower(s.data -> 'raw' ->> 'first_name') as first_name,
+                 lower(s.data -> 'raw' ->> 'last_name') as last_name
+            from staging.bundle_rows s
+            join unmatched_filings u on u.filing_key = s.source_key
+           where s.bundle_id = ${b} and s.file = 'filings' and u.source = ${source}
+             and u.resolution is distinct from 'rejected'
+             and not exists (select 1 from candidacy_filings k where k.filing_key = u.filing_key)
+        ), lacking as materialized (
+          select f.filing_key, f.status, f.source_url, f.last_seen_at, f.missed_at, ${MISSED} as missed,
+                 ${approvedFiling(ctx, state, source)} as approved, ${second} as second,
+                 exists (
+                   select 1 from unplaced u
+                   where u.name = ${nameOf(sql`f.filing_key`)}
+                      or (u.first_name = lower(c.first_name) and u.last_name = lower(c.last_name))
+                      or u.suggested @> jsonb_build_array(jsonb_build_object(
+                           'person_id', c.person_id, 'election_id', c.election_id))) as unplaced
+            from ${filingsOfSource(ctx, state, source)} and ${lackedBy(ctx, read, unstated)}
+        ), marked as (
+          select l.*, (l.approved or l.second) and not l.unplaced as due from lacking l
+           where l.approved or not ${shrunk}::boolean
+        ), upd as (
+          update candidacy_filings f
+             set missed_at = case when l.missed then f.missed_at else ${read} end,
+                 gone_at = case when l.due then ${now} end
+            from marked l
+           where f.filing_key = l.filing_key and (l.due or not l.missed)
+          returning f.filing_key, f.candidacy_id, f.gone_at is not null as gone, l.approved
         ), changes as (
           insert into bundle_changes (bundle_id, table_name, row_key, op, before)
-          select ${b}, 'candidacy_filings', jsonb_build_object('filing_key', gone.filing_key),
+          select ${b}, 'candidacy_filings', jsonb_build_object('filing_key', l.filing_key),
                  'update',
-                 jsonb_build_object('status', gone.status, 'source_url', gone.source_url,
-                                    'last_seen_at', gone.last_seen_at, 'gone_at', null)
-          from gone
+                 jsonb_build_object('status', l.status, 'source_url', l.source_url,
+                                    'last_seen_at', l.last_seen_at, 'gone_at', null,
+                                    'missed_at', l.missed_at)
+          from upd join lacking l on l.filing_key = upd.filing_key
           returning 1
         )
-        select gone.candidacy_id::text as candidacy_id from gone`,
+        select upd.candidacy_id::text as candidacy_id, upd.gone, upd.approved from upd`,
     'objects',
   );
-  for (const g of gone) {
-    work.touched.add(g.candidacy_id);
+  // One missed for the first time changes no status, so its candidacy is not touched.
+  const gone = written.filter((row) => row.gone);
+  for (const row of gone) {
+    work.touched.add(row.candidacy_id);
+    if (row.approved) {
+      work.approved.add(row.candidacy_id);
+    }
   }
   work.counts.gone += gone.length;
+  if (written.length > 0) {
+    ctx.log?.info('filings.missing', {
+      state,
+      source,
+      missed: written.length - gone.length,
+      gone: gone.length,
+    });
+  }
+  if (shrunk) {
+    const readAt = new Date(Math.min(Date.parse(at), ctx.now.getTime())).toISOString();
+    return { held: { at: readAt, filings } };
+  }
+  return many && found.missing * NOTED_PART >= rest
+    ? { noted: { source, state, missing: found.missing, known: rest } }
+    : {};
 }
 
 type StatusChange = { id: string; from: CandidacyStatus; to: CandidacyStatus };
@@ -585,7 +928,12 @@ async function recomputeStatuses(
         own.map((f) => ({ status: f.status, goneAt: f.gone ? ctx.now : null })),
       );
       finalStatus.set(c.id, next);
-      if (next === c.status) {
+      const absent = next === 'withdrawn' && !own.some((f) => !f.gone && f.status === next);
+      const last = Array.isArray(c.status_history)
+        ? (c.status_history.at(-1) as Partial<StatusStep> | undefined)
+        : undefined;
+      // A withdrawal by absence that a source now states is one of that source from here on.
+      if (next === c.status && !(next === 'withdrawn' && !absent && last?.absent === true)) {
         continue;
       }
       // The source of the change: a present filing that states it, else the latest filing.
@@ -593,10 +941,15 @@ async function recomputeStatuses(
         own.find((f) => !f.gone && f.status === next)?.source_url ??
         own[0]?.source_url ??
         c.source_url;
-      const entry = { status: next, on: ctx.today, source_url: source };
+      const history = historyWith(c.status_history, {
+        status: next,
+        on: ctx.today,
+        source_url: source,
+        ...(absent ? { absent } : {}),
+      });
       await tx.execute(
         sql`update candidacies
-            set status = ${next}, status_history = status_history || ${JSON.stringify([entry])}::jsonb
+            set status = ${next}, status_history = ${JSON.stringify(history)}::jsonb
             where id = ${c.id}::uuid`,
       );
       await record({
@@ -605,7 +958,9 @@ async function recomputeStatuses(
         op: 'update',
         before: { status: c.status, status_history: c.status_history },
       });
-      changes.push({ id: c.id, from: c.status, to: next });
+      if (next !== c.status) {
+        changes.push({ id: c.id, from: c.status, to: next });
+      }
     }
   }
   return { changes, finalStatus };
@@ -777,23 +1132,43 @@ async function matchState(
   ctx: RunContext,
   state: string,
   rows: readonly StagedFiling[],
-  fullSources: readonly string[],
+  fullSources: readonly FilingSourceEntry[],
   baseline: StateBaseline,
-): Promise<{ counts: StateCounts; notified: number }> {
+): Promise<{
+  counts: StateCounts;
+  notified: number;
+  /** A list has other rows than its entry counts, and lacks some that are known. */
+  differs: boolean;
+  /** What the lists lack that have shrunk and wait for an admin, by the names of their holds. */
+  shrunk: ReadonlyMap<string, Lacking>;
+  lacking: readonly ListLacking[];
+}> {
   const record = changeRecorderFor(tx, ctx.bundleId);
+  const { reads, differing } = fullReadsOf(rows, fullSources);
   const caches: Caches = { offices: new Map(), elections: new Map() };
+  let lackedNow: Promise<ReadonlySet<string>> | undefined;
   const work: StateWork = {
     counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0, skipped: 0 },
     touched: new Set(),
     created: new Set(),
     createdByMatch: 0,
+    approved: new Set(),
+    readAt: new Map(
+      reads.map(({ source, at }) => [
+        source,
+        new Date(Math.min(Date.parse(at), ctx.now.getTime())),
+      ]),
+    ),
+    lacked: () => (lackedNow ??= lackedPeople(tx, ctx, state, reads)),
   };
   const suppressed = await suppressedKeys(tx, ctx, state);
-  const knownFilings = await updateKnownFilings(tx, ctx, state);
+  const knownFilings = await updateKnownFilings(tx, ctx, state, reads);
   const knownKeys = new Set<string>();
   for (const k of knownFilings) {
     knownKeys.add(k.filing_key);
-    work.touched.add(k.candidacy_id);
+    if (k.changed) {
+      work.touched.add(k.candidacy_id);
+    }
   }
   for (const ids of chunk([...work.touched].sort(), ID_CHUNK)) {
     await reviveNamed(tx, ids, record);
@@ -831,12 +1206,38 @@ async function matchState(
     }
     await matchNewKey(tx, ctx, row, work, record, caches);
   }
-  for (const source of fullSources) {
-    await markGone(tx, ctx, state, source, work);
+  const shrunk = new Map<string, Lacking>();
+  const lacking: ListLacking[] = [];
+  for (const read of reads.filter(({ complete }) => complete)) {
+    const { held, noted } = await markGone(tx, ctx, state, read, work);
+    if (held !== undefined) {
+      shrunk.set(shrunkHold(read.source, state), held);
+    }
+    if (noted !== undefined) {
+      lacking.push(noted);
+    }
+  }
+  let differs = false;
+  for (const { source, unstated } of differing) {
+    // Whichever read these rows are of, someone is to know when the edition lacks some.
+    const at = ctx.now.toISOString();
+    const { missing, known } = await readOfSource(tx, ctx, state, {
+      source,
+      at,
+      unstated,
+    });
+    if (missing > 0) {
+      ctx.log?.warn('filings.rows_differ', { state, source, missing, known });
+      differs = true;
+    }
   }
   const { changes, finalStatus } = await recomputeStatuses(tx, ctx, work.touched, record);
   const withdrawn = changes.filter(
-    (c) => c.to === 'withdrawn' && ACTIVE_STATUSES.includes(c.from) && !work.created.has(c.id),
+    (c) =>
+      c.to === 'withdrawn' &&
+      ACTIVE_STATUSES.includes(c.from) &&
+      !work.created.has(c.id) &&
+      !work.approved.has(c.id),
   ).length;
   if (withdrawn > WITHDRAWN_SHARE_MAX * baseline.active && withdrawn > WITHDRAWN_ROWS_MAX) {
     throw new StateRollback('withdrawal');
@@ -851,7 +1252,93 @@ async function matchState(
     throw new StateRollback('hold');
   }
   const notified = await enqueueNotices(tx, ctx, work.created, finalStatus, changes);
-  return { counts: work.counts, notified };
+  return { counts: work.counts, notified, differs, shrunk, lacking };
+}
+
+// What the admins' approvals of shrunken lists cover, and the holds that need no other for now: those an
+// edition of the last days was held for and no admin has approved. An approval is the log's own row
+// (E-ADM-04) and covers what the edition it was given for lacked (approvedFiling); a revert ends it.
+async function shrunkListsSeen(
+  db: Db,
+  bundleId: string,
+  now: Date,
+): Promise<{ approved: ReadonlyMap<string, readonly Lacking[]>; held: ReadonlySet<string> }> {
+  const since = (days: number): SQL =>
+    sql`${now.toISOString()}::timestamptz - make_interval(days => ${days}::int)`;
+  const holdsIn = (value: SQL): SQL =>
+    sql`jsonb_array_elements_text(case when jsonb_typeof(${value}) = 'array' then ${value}
+                                       else '[]'::jsonb end) as h(name)`;
+  const approvalOfBundle = sql`a.target ->> 'type' = 'data_bundle' and a.action = 'bundle.approve'
+                               and a.target ->> 'id' = b.id::text`;
+  // index: admin_actions_target; data_bundles_pkey
+  const rows = await db.execute<{ name: string; lacking: Lacking | null }>(
+    sql`select h.name, b.stats -> 'lists_lacking' -> h.name as lacking
+          from admin_actions a
+          join data_bundles b on ${approvalOfBundle}
+          cross join ${holdsIn(sql`a.target -> 'holds'`)}
+         where a.created_at >= ${since(APPROVAL_DAYS)}
+           and jsonb_typeof(b.stats -> 'lists_lacking' -> h.name) = 'object'
+           and not exists (select 1 from admin_actions r
+                           where r.target ->> 'type' = 'data_bundle' and r.action = 'bundle.revert'
+                             and r.created_at >= a.created_at)
+        union all
+        select distinct h.name, null::jsonb
+          from data_bundles b, ${holdsIn(sql`b.stats -> 'holds'`)}
+         where b.kind in ('full', 'filings') and b.id <> ${bundleId}::uuid
+           and coalesce(b.loaded_at, b.created_at) >= ${since(HOLD_QUIET_DAYS)}
+           and starts_with(h.name, ${`${SHRUNK_HOLD}:`})
+           and not exists (select 1 from admin_actions a where ${approvalOfBundle})`,
+    'objects',
+  );
+  const approved = new Map<string, Lacking[]>();
+  const held = new Set<string>();
+  for (const { name, lacking } of rows) {
+    if (lacking === null) {
+      held.add(name);
+    } else {
+      approved.set(name, [...(approved.get(name) ?? []), lacking]);
+    }
+  }
+  return { approved, held };
+}
+
+// The lists of the bundle that no read of the last INCOMPLETE_DAYS was complete of, one entry a list, but
+// none an edition of those days told of. Which one told of a list is in its stats, so that a week is one.
+async function incompleteLists(
+  db: Db,
+  sources: readonly FilingSourceEntry[],
+  now: Date,
+): Promise<readonly ListIncomplete[]> {
+  const found = new Map<string, ListIncomplete>();
+  for (const { source, state, snapshot, incomplete } of sources) {
+    const days = Math.floor((now.getTime() - Date.parse(incomplete?.since ?? '')) / DAY_MS);
+    if (snapshot !== 'full' || !incomplete || !(days >= INCOMPLETE_DAYS)) {
+      continue;
+    }
+    const other = found.get(source);
+    found.set(source, {
+      source,
+      state: other === undefined || other.state === state ? state : NATIONAL_STATE,
+      badRows: incomplete.bad_rows,
+      days,
+    });
+  }
+  if (found.size === 0) {
+    return [];
+  }
+  // index: none (data_bundles has one row an edition)
+  const told = await db.execute<{ source: string }>(
+    sql`select distinct l.key as source
+          from data_bundles b, jsonb_each_text(b.stats -> 'lists_incomplete') l
+         where b.kind in ('full', 'filings')
+           and l.value::timestamptz > ${now.toISOString()}::timestamptz
+                                      - make_interval(days => ${INCOMPLETE_DAYS}::int)`,
+    'objects',
+  );
+  for (const { source } of told) {
+    found.delete(source);
+  }
+  return [...found.values()].sort((a, b) => byCode(a.source, b.source));
 }
 
 // Byte order of the state codes and keys.
@@ -878,6 +1365,7 @@ export async function matchFilings(
   const pairs = await loadNicknamePairs(db);
   // Once per run and outside the state transactions: every state decides with the same matcher.
   const active = await readActiveMatcher(db);
+  const lists = await shrunkListsSeen(db, bundleId, opts.now);
   const ctx: RunContext = {
     bundleId,
     now: opts.now,
@@ -887,13 +1375,14 @@ export async function matchFilings(
     log: opts.log,
     pairs,
     matcher: active.status === 'active' ? active.model : null,
+    approvedLists: lists.approved,
   };
-  const fullByState = new Map<string, string[]>();
+  const fullByState = new Map<string, FilingSourceEntry[]>();
   for (const s of sources) {
     if (s.snapshot === 'full') {
       const list = fullByState.get(s.state) ?? [];
-      if (!list.includes(s.source)) {
-        list.push(s.source);
+      if (!list.some((entry) => entry.source === s.source)) {
+        list.push(s);
       }
       fullByState.set(s.state, list);
     }
@@ -915,6 +1404,8 @@ export async function matchFilings(
     skipped: 0,
   };
   const holds: string[] = [];
+  const listsLacking: Record<string, Lacking> = {};
+  const lacking: ListLacking[] = [];
   const failedGates: string[] = [];
   let notified = 0;
   await db.transaction((tx) => applyTakedowns(tx, { now: opts.now }));
@@ -927,7 +1418,7 @@ export async function matchFilings(
           ctx,
           state,
           rowsByState.get(state) ?? [],
-          [...(fullByState.get(state) ?? [])].sort(byCode),
+          [...(fullByState.get(state) ?? [])].sort((x, y) => byCode(x.source, y.source)),
           baselines.get(state) ?? NO_BASELINE,
         ),
       );
@@ -938,6 +1429,18 @@ export async function matchFilings(
       totals.gone += outcome.counts.gone;
       totals.skipped += outcome.counts.skipped;
       notified += outcome.notified;
+      if (outcome.differs) {
+        // The state's rows are kept, but someone is to look at the list, as with too many withdrawals.
+        failedGates.push(`withdrawal:${state}`);
+      }
+      // The rest of the edition is in place either way; the hold is how an admin is asked, once.
+      for (const [name, lacked] of outcome.shrunk) {
+        if (!lists.held.has(name)) {
+          holds.push(name);
+          listsLacking[name] = lacked;
+        }
+      }
+      lacking.push(...outcome.lacking);
     } catch (error) {
       if (!(error instanceof StateRollback)) {
         throw error;
@@ -953,10 +1456,13 @@ export async function matchFilings(
     await analyzeMatchedTables(db);
   }
   totals.results_closed = await closeFromResults(db, bundleId, { now: opts.now, today });
+  const incomplete = await incompleteLists(db, sources, opts.now);
   await recordOutcome(db, bundleId, {
     now: opts.now,
+    incomplete,
     approved: opts.approved,
     holds,
+    listsLacking,
     failedGates,
     totals,
     notified,
@@ -965,6 +1471,8 @@ export async function matchFilings(
     status: holds.length > 0 ? 'held' : 'matched',
     holds,
     failedGates,
+    lacking,
+    incomplete,
     match: totals,
     matcher: matcherOutcome(active),
   };
@@ -976,8 +1484,10 @@ async function recordOutcome(
   bundleId: string,
   outcome: {
     now: Date;
+    incomplete: readonly ListIncomplete[];
     approved: boolean;
     holds: readonly string[];
+    listsLacking: Readonly<Record<string, Lacking>>;
     failedGates: readonly string[];
     totals: MatchCounts;
     notified: number;
@@ -991,13 +1501,27 @@ async function recordOutcome(
                         from jsonb_array_elements(${gates}::jsonb) g
                         where not coalesce(stats -> 'gates', '[]'::jsonb)
                                   @> jsonb_build_array(g))`;
+  const told = Object.fromEntries(
+    outcome.incomplete.map(({ source }) => [source, outcome.now.toISOString()]),
+  );
   await db.transaction(async (tx) => {
+    if (outcome.incomplete.length > 0) {
+      await tx.execute(
+        sql`update data_bundles
+            set stats = coalesce(stats, '{}'::jsonb) || jsonb_build_object(
+                  'lists_incomplete', coalesce(stats -> 'lists_incomplete', '{}'::jsonb) ||
+                    ${JSON.stringify(told)}::jsonb)
+            where id = ${bundleId}::uuid`,
+      );
+    }
     if (outcome.holds.length > 0) {
       const holds = JSON.stringify(outcome.holds);
       await tx.execute(
         sql`update data_bundles
             set status = 'held',
                 stats = coalesce(stats, '{}'::jsonb) || jsonb_build_object(
+                  'lists_lacking', coalesce(stats -> 'lists_lacking', '{}'::jsonb) ||
+                    ${JSON.stringify(outcome.listsLacking)}::jsonb,
                   'holds', coalesce(stats -> 'holds', '[]'::jsonb) ||
                     (select coalesce(jsonb_agg(h), '[]'::jsonb)
                      from jsonb_array_elements(${holds}::jsonb) h

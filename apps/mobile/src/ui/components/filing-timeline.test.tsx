@@ -158,7 +158,10 @@ describe('FilingTimeline', () => {
     ]);
     expect(ALL.fullPath.steps.map((step) => step.reached)).toEqual([true, true, true, true, true]);
     expect(STATES.lost.steps.map((step) => step.status)).toEqual(['filed', 'qualified', 'lost']);
-    expect(STATES.withdrawn.steps.map((step) => step.label)).toEqual(['Filed', 'Withdrew']);
+    expect(STATES.withdrawn.steps.map((step) => step.label)).toEqual([
+      'Filed',
+      'No longer running',
+    ]);
     expect(STATES.disqualified.steps.map((step) => step.status)).toEqual(['filed', 'disqualified']);
     expect(STATES.advanced.steps.map((step) => step.status)).toEqual(['filed', 'advanced']);
     expect(STATES.committeeOnly.steps.map((step) => step.status)).toEqual(['committee_registered']);

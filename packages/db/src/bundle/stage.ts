@@ -1,4 +1,4 @@
-import { BGeometrySchema, civicId, personalFields } from '@citizenrun/shared';
+import { BGeometrySchema, civicId, filingsReadOf, personalFields } from '@citizenrun/shared';
 import type { BGeometry, BundleManifest } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -264,14 +264,18 @@ async function checkDeferredRows(
 /**
  * PIPE-loader step 2: one staged row per entry of the manifest's filing_sources,
  * `file` 'filing_sources', `line` its index, `id` null, `source_key` `<source>|<state>`, `data` the
- * entry, so J-filings.match reads from staging which sources are `full`. Returns the rows staged.
+ * entry with what the manifest's checks say of its read (filingsReadOf), so J-filings.match reads from
+ * staging which sources are `full` and what each read proves. Returns the rows staged.
  */
 export async function stageFilingSources(
   db: Db,
   bundleId: string,
   manifest: BundleManifest,
 ): Promise<number> {
-  const entries = manifest.filing_sources;
+  const entries = manifest.filing_sources.map((entry) => ({
+    ...entry,
+    ...filingsReadOf(manifest.checks, entry.source, entry.state),
+  }));
   for (let start = 0; start < entries.length; start += STAGE_BATCH_ROWS) {
     const batch = entries.slice(start, start + STAGE_BATCH_ROWS);
     await db.execute(

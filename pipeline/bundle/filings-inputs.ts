@@ -3,7 +3,7 @@
 // file checked against its `_meta.json` entry, and the source's failure records for the coverage.
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import type { BFiling } from '@citizenrun/shared';
+import type { BFiling, FilingsRead } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -11,7 +11,9 @@ import type { RunContext } from '../lib/runner.ts';
 import {
   FILINGS_STAGE,
   SourceFailureSchema,
+  lastReadOf,
   metaFileName,
+  provenBy,
   readFilingsMeta,
   readSourceRows,
   sourceFileKey,
@@ -23,6 +25,10 @@ import { appendAll } from '../lib/arrays.ts';
 export type CarriedSource = {
   readonly snapshot: SourceSnapshot;
   readonly rows: readonly BFiling[];
+  /** When its list was last read (lastReadOf): for the manifest's `filing_sources` alone. */
+  readonly readAt: string;
+  /** What that read proves: for the manifest's `checks` alone. */
+  readonly proven: FilingsRead;
 };
 
 export type StateFilings = {
@@ -109,7 +115,13 @@ export async function readStateFilings(ctx: RunContext, state: string): Promise<
       ctx.log.warn('bundle.filings_source_unreadable', { source, state });
       continue;
     }
-    sources.push({ snapshot: read.snapshot, rows: read.rows });
+    const lastRead = await lastReadOf(ctx.bucket, read.snapshot, ctx.now);
+    sources.push({
+      snapshot: read.snapshot,
+      rows: read.rows,
+      readAt: lastRead.at,
+      proven: provenBy(read.snapshot, lastRead),
+    });
     appendAll(facts, sourceFacts);
   }
   return { sources, facts, failures };

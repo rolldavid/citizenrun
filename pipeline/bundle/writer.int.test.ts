@@ -1664,6 +1664,27 @@ describe('the bundle writer at revision 3', () => {
     expect(state?.reported['conflicts_measured']).toBe(1);
   });
 
+  it('a source read again unchanged has the time of that read, and nothing else moves', async () => {
+    const { bucket, deps } = await setupR3();
+    const again = await runList(bucket, FILED_2, [
+      listAdapter('zz-alpha', ['Fixture Alpha One', 'Fixture Alpha Two']),
+    ]);
+    expect(again.outcomes[0]).toMatchObject({ outcome: 'not_modified' });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R3);
+    expect(manifest.filing_sources).toEqual([
+      { source: 'zz-alpha', state: 'ZZ', snapshot: 'full', fetched_at: FILED_2, rows: 2 },
+      { source: 'zz-beta', state: 'ZZ', snapshot: 'full', fetched_at: FILED_1, rows: 1 },
+    ]);
+    expect(
+      manifest.checks.filter((check) => check.name.startsWith('filings_read:')).map((c) => c.name),
+    ).toEqual(['filings_read:zz-alpha:ZZ', 'filings_read:zz-beta:ZZ']);
+    const coverage = CoverageStatsSchema.parse(await json(bucket, bucketKeys.coverage(R3)));
+    expect(coverage.states['ZZ']?.filing_adapters).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'zz-alpha', last_full_at: FILED_1 })]),
+    );
+  });
+
   it('a source whose newest run failed is carried with its last full rows', async () => {
     const { bucket, deps } = await setupR3();
     const failed = await runList(bucket, FILED_2, [listAdapter('zz-alpha', 'challenge')]);

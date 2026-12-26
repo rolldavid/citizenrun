@@ -168,8 +168,9 @@ describe('the Nebraska statewide candidate filing list', () => {
 
   it('gives allow-listed rows on the general election, with no personal data', () => {
     const result = neSos.parse(LIST, EMPTY);
-    // The two "Did Not Submit by Deadline" petitions have no status that means them.
-    expect(result.errors).toBe(2);
+    // The two "Did Not Submit by Deadline" petitions were read, and no status means them.
+    expect(result.errors).toBe(0);
+    expect(result.unstated).toHaveLength(2);
     expect(result.rows).toHaveLength(15);
     for (const filing of result.rows) {
       expect(AllowedFilingRowSchema.parse(filing.row)).toEqual(filing.row);

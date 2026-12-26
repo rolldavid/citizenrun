@@ -9,8 +9,9 @@ import {
   BundlePointerSchema,
   filesOfRevision,
   filingRowLooksPersonal,
+  filingsReadChecks,
 } from '@citizenrun/shared';
-import type { BFiling, BundleManifest } from '@citizenrun/shared';
+import type { BFiling, BundleManifest, FilingsRead } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -28,6 +29,8 @@ export type FilingsBundleSource = {
   readonly source: string;
   readonly state: string;
   readonly fetchedAt: string;
+  /** What the read proves (provenBy). */
+  readonly proven: FilingsRead;
   readonly rows: readonly BFiling[];
   /**
    * One state's part of a national source (`state` 'US' in its adapter): `published.json` keeps one
@@ -205,6 +208,9 @@ export async function publishFilingsBundle(
       { name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` },
       ...(cuts.size > 0 ? [rowCutsCheck(cuts)] : []),
       ...incomplete.checks,
+      ...ordered.flatMap(({ source, state, proven }, at) =>
+        filingSources[at]?.snapshot === 'full' ? filingsReadChecks(source, state, proven) : [],
+      ),
     ],
     filing_sources: filingSources,
     two_source_fields: 0,

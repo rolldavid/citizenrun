@@ -349,7 +349,7 @@ describe('presentPersonRow', () => {
       label: 'Committee registered',
       variant: 'outline',
     });
-    expect(tagOf('withdrawn')).toEqual({ label: 'Withdrew', variant: 'outline' });
+    expect(tagOf('withdrawn')).toEqual({ label: 'No longer running', variant: 'outline' });
     expect(tagOf('disqualified')).toEqual({ label: 'Disqualified', variant: 'outline' });
     expect(tagOf('lost')).toEqual({ label: 'Lost', variant: 'outline' });
     // A status a newer server sends is shown as sent, in the quiet form.
@@ -605,7 +605,7 @@ describe('presentPersonRow', () => {
       ).tag;
     // The status of the person the account owns, drawn as a candidate's row draws it.
     expect(tagOf(claimed, 'filed')).toEqual({ label: 'Filed', variant: 'solid' });
-    expect(tagOf(claimed, 'withdrawn')).toEqual({ label: 'Withdrew', variant: 'outline' });
+    expect(tagOf(claimed, 'withdrawn')).toEqual({ label: 'No longer running', variant: 'outline' });
     // A status nobody handed over is not made up.
     expect(tagOf(claimed)).toBeNull();
     expect(tagOf(claimed, null)).toBeNull();

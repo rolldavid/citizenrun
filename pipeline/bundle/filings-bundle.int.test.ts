@@ -61,7 +61,8 @@ function source(
   names: readonly string[],
   fetchedAt = '2027-05-04T09:00:00.000Z',
 ): FilingsBundleSource {
-  return { source: id, state, fetchedAt, rows: rowsOf(state, id, names) };
+  const proven = { complete: true, incomplete: null, unstated: [] };
+  return { source: id, state, fetchedAt, proven, rows: rowsOf(state, id, names) };
 }
 
 async function keys(bucket: DataBucket, prefix: string): Promise<string[]> {
@@ -165,7 +166,10 @@ describe('publishFilingsBundle', () => {
       states: ['ZZ'],
       assets: [],
       datasets: {},
-      checks: [{ name: 'personal_data', passed: true, detail: 'rows 2' }],
+      checks: [
+        { name: 'personal_data', passed: true, detail: 'rows 2' },
+        { name: 'filings_read:zz-alpha:ZZ', passed: true, detail: 'complete' },
+      ],
       filing_sources: [
         {
           source: 'zz-alpha',
@@ -385,6 +389,7 @@ describe('publishFilingsBundle', () => {
       source: 'fec',
       state,
       fetchedAt,
+      proven: { complete: false, incomplete: null, unstated: [] },
       rows: all.filter((row) => row.state === state),
       national: true,
     });
@@ -408,6 +413,8 @@ describe('publishFilingsBundle', () => {
       { source: 'fec', state: 'NC', snapshot: 'full', fetched_at: fetchedAt, rows: 1 },
       { source: 'fec', state: 'WA', snapshot: 'full', fetched_at: fetchedAt, rows: 1 },
     ]);
+    // The read proves nobody absent, in any state, and no check fails for it.
+    expect(manifest.checks.map((check) => check.name)).toEqual(['personal_data']);
     // published.json keeps one entry for the national source: state US, every state's rows.
     expect((await readPublished(bucket))['fec']).toEqual({
       state: 'US',
