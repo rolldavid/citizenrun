@@ -506,6 +506,7 @@ describe('runStateResults', () => {
       'ca-sos-results',
       'clarity-enr',
       'co-sos-results',
+      'ct-ctems-results',
       'ct-sots-results',
       'dc-boe-certified-results',
       'de-sos-results',

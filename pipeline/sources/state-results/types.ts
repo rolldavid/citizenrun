@@ -70,6 +70,7 @@ export type ResultsSourceId =
   | 'al-sos-results'
   | 'ar-results'
   | 'az-sos-results'
+  | 'ct-ctems-results'
   | 'ct-sots-results'
   | 'de-sos-results'
   | 'ga-sos-results'

@@ -42,6 +42,7 @@ import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
 import { isCountyScopedSource, resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
+import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
 import { SOURCE as deSosResults } from './de.ts';
@@ -161,7 +162,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AZ: [azSosResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
-  CT: [ctSotsResults],
+  CT: [ctSotsResults, ctCtemsResults],
   DC: [dcBoeResults],
   DE: [deSosResults],
   FL: [flDosResults],
