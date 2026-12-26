@@ -105,6 +105,14 @@ describe('withoutFewGivers', () => {
       ...PERIOD,
       individualItemisedCents: null,
     });
+    expect(
+      withoutFewGivers({ ...PERIOD, homeStateCents: 7, placeMinDonors: 5 }, 'itemised'),
+    ).toEqual({
+      ...PERIOD,
+      individualItemisedCents: null,
+      homeStateCents: null,
+      placeMinDonors: null,
+    });
     expect(withoutFewGivers({ ...PERIOD, giftCount: 7 }, 'individuals')).toEqual({
       ...PERIOD,
       individualItemisedCents: null,

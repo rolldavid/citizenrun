@@ -1044,8 +1044,8 @@ async function buildState(
     below_zero: 0,
   };
   let unknownCodes = 0;
-  // A local scope's breakdowns are not stored (the breakdown key and table take a state or
-  // federal scope only): its covered person windows are counted as withheld.
+  // A local scope's breakdowns are not written yet (a loader before CAMPAIGN_FIGURES_REVISION refuses
+  // them): its covered person windows are counted as withheld.
   const breakdownScope = !isLocalScope(state);
   if (!breakdownScope) {
     breakdownCounts['withheld_local_scope'] = personCycles.filter(

@@ -77,6 +77,8 @@ const CIVIC_FILES: Readonly<Partial<Record<MoneyKindFileName, CivicTable>>> = {
   money_win_benchmarks: 'money_win_benchmarks',
   money_spending_lines: 'money_spending_lines',
   money_spending_payees: 'money_spending_payees',
+  money_reports: 'money_reports',
+  money_seat_cycles: 'money_seat_cycles',
   label_changes: 'label_changes',
 };
 
@@ -294,6 +296,10 @@ export function moneyRowKeyMatches(file: MoneyKindFileName, row: Row): boolean {
       case 'money_spending_lines':
       case 'money_spending_payees':
         // The row schemas tie source_key to spendingLineKey, and a payee's key to its line's.
+        return true;
+      case 'money_reports':
+      case 'money_seat_cycles':
+        // The row schemas tie source_key to moneyReportKey and seatCycleKey of the row's fields.
         return true;
     }
   } catch {

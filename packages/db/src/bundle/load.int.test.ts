@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import {
+  CAMPAIGN_FIGURES_REVISION,
+  COUNTY_SITE_REVISION,
   LOADER_SCHEMA_REVISION,
   civicId,
   createLogger,
@@ -1610,6 +1612,33 @@ describe('loadBundle at schema revision 1', () => {
     expect(result.stats.gates[0]?.detail).toBe(
       `schema_revision ${String(LOADER_SCHEMA_REVISION + 1)} above ${String(LOADER_SCHEMA_REVISION)}`,
     );
+  });
+
+  it('a bundle of revision 38 and one of 39 load, and only the later says what a budget is', async () => {
+    const db = getTestDb();
+    const stored = () =>
+      db.execute<{ basis: string | null; cents: number }>(
+        sql`select budget_basis as basis, budget_cents::float8 as cents from jurisdictions
+            where budget_cents is not null`,
+        'objects',
+      );
+    const files = zzBundle({ today: TODAY });
+    const unit = rowsOf(files, 'jurisdictions')[0];
+    if (unit === undefined) {
+      throw new Error('No fixture unit.');
+    }
+    unit.budget_cents = 0;
+    unit.budget_year = 2024;
+    const earlier = { ...input(0, files), manifest: { schema_revision: COUNTY_SITE_REVISION } };
+    expect((await loadFixture(db, earlier, { now: NOW })).result.status).toBe('loaded');
+    expect(await stored()).toEqual([{ basis: null, cents: 0 }]);
+    unit.budget_basis = 'census_total_expenditure';
+    const later = { ...input(1, files), manifest: { schema_revision: CAMPAIGN_FIGURES_REVISION } };
+    const { bundleId, result } = await loadFixture(db, later, { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await stored()).toEqual([{ basis: 'census_total_expenditure', cents: 0 }]);
+    await revertBundle(db, bundleId, THIRD);
+    expect(await stored()).toEqual([{ basis: null, cents: 0 }]);
   });
 
   it('display bands 0 to 2 keep shared edges', async () => {

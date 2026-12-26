@@ -48,8 +48,11 @@ export async function loadDisputedPeriods(
   };
 }
 
-/** Every stored figure of a person-cycle, whichever of them a read selects. */
-const FIGURES = [
+/**
+ * Every stored figure of a person-cycle, and of a report or a seat's campaign that a read lays beside
+ * one, whichever of them a read selects.
+ */
+export const FIGURES = [
   'totalReceiptsCents',
   'committeeMoneyCents',
   'typeBreakdown',
@@ -70,6 +73,20 @@ const FIGURES = [
   'giftMedianCents',
   'giftThrough',
   'smallDonorCents',
+  'totalSpentCents',
+  'candidateLoansRepaidCents',
+  'cashOnHandCents',
+  'debtsCents',
+  'balancesAsOf',
+  'coveredFrom',
+  'placeBaseCents',
+  'homeStateCents',
+  'homeDistrictCents',
+  'districtUnsureCents',
+  'placeGiftCount',
+  'placeMinDonors',
+  'receiptsCents',
+  'spentCents',
 ] as const;
 
 /**

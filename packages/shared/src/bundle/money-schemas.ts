@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  CAMPAIGN_FIGURES_REVISION,
   DONOR_CATEGORIES_REVISION,
   FieldMetaMapSchema,
   IsoDateSchema,
@@ -30,7 +31,6 @@ import {
   GroupKeySchema,
   HostPatternSchema,
   IssueIdSchema,
-  MoneyScopeSchema,
   NonNegCentsSchema,
   OfficeKeySchema,
   PersonKeySchema,
@@ -61,8 +61,8 @@ const inList = <T extends string>(value: T | null, list: readonly T[]) =>
 
 const SLUG = '[a-z0-9]+(-[a-z0-9]+)*';
 const ORG_KEY = new RegExp(`^org:${SLUG}$`);
-/** The scope of a donor entity, money scope, finance link, receipt or person cycle: `federal`, a state, or
- *  a local scope `<ST>-<LOCAL>`; the breakdown and benchmark rows keep MoneyScopeSchema (federal or a state). */
+/** The scope of a money row: `federal`, a state, or a local scope `<ST>-<LOCAL>`; a breakdown and a
+ *  benchmark row may be local from CAMPAIGN_FIGURES_REVISION. */
 const ScopeSchema = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 
 export const BEntityGroupSchema = z.strictObject({
@@ -381,6 +381,8 @@ export const BMoneyScopeSchema = z
     category_split: CategorySplitSchema.nullable().optional(),
     // From GIFT_FIGURES_REVISION: the page of the law behind the scope's itemisation thresholds.
     itemisation_rule_url: SafeUrlSchema.nullable().optional(),
+    // From CAMPAIGN_FIGURES_REVISION: the newest day the source itself changed one of the files read.
+    source_changed_on: IsoDateSchema.nullable().optional(),
   })
   .refine(
     (s) => (s.category_split ?? []).every((entry) => s.cycles.includes(entry.cycle)),
@@ -979,6 +981,11 @@ export const PlatformTotalsSchema = z
 /** The least number of different donors a gift figure of a person cycle rests on (D-1117). */
 export const GIFT_DONOR_FLOOR = 5;
 
+/** The least number of named gifts the place shares of a person cycle rest on. */
+export const PLACE_GIFT_FLOOR = 100;
+/** The least number of different donors behind every part of the place shares that holds money (INV-75). */
+export const PLACE_DONOR_FLOOR = 5;
+
 /** Why no campaign report is on file for a person in a period (D-1110). */
 export const NO_REPORT_REASONS = [
   'office_exempt',
@@ -1044,6 +1051,24 @@ export const BMoneyPersonCycleSchema = z
     no_report_reason: z.enum(NO_REPORT_REASONS).nullable().optional(),
     no_report_threshold_cents: PositiveCentsSchema.nullable().optional(),
     no_report_url: SafeUrlSchema.nullable().optional(),
+    // From CAMPAIGN_FIGURES_REVISION, each absent in an earlier bundle, which loads it as null. A null
+    // is not given by the source; a filed zero is 0. Spending is without money moved to the campaign's
+    // own other committees. Cash is as filed, so it may be below zero, and stands with its day.
+    total_spent_cents: NonNegCentsSchema.nullable().optional(),
+    candidate_loans_repaid_cents: NonNegCentsSchema.nullable().optional(),
+    cash_on_hand_cents: CentsSchema.nullable().optional(),
+    debts_cents: NonNegCentsSchema.nullable().optional(),
+    balances_as_of: IsoDateSchema.nullable().optional(),
+    covered_from: IsoDateSchema.nullable().optional(), // the first day the figures cover; `through` is the last
+    // The named gifts whose giver's state is filed: all of them, those from the campaign's own state and,
+    // of those, the ones from its own district and the ones whose district cannot be told (both null
+    // where the district is not looked at). Set together, from PLACE_GIFT_FLOOR gifts.
+    place_base_cents: PositiveCentsSchema.nullable().optional(),
+    home_state_cents: NonNegCentsSchema.nullable().optional(),
+    home_district_cents: NonNegCentsSchema.nullable().optional(),
+    district_unsure_cents: NonNegCentsSchema.nullable().optional(),
+    place_gift_count: z.int().min(PLACE_GIFT_FLOOR).nullable().optional(),
+    place_min_donors: z.int().min(PLACE_DONOR_FLOOR).nullable().optional(), // fewest donors in a part that holds money
     coverage: z.enum([
       'covered',
       'no_committee_link',
@@ -1138,6 +1163,38 @@ export const BMoneyPersonCycleSchema = z
       !federal || (p.small_donor_cents ?? null) === null,
       'money_person_cycles_small_donor_check',
     );
+    check(
+      ctx,
+      ((p.balances_as_of ?? null) === null) ===
+        ((p.cash_on_hand_cents ?? null) === null && (p.debts_cents ?? null) === null),
+      'money_person_cycles_balances_check',
+    );
+    check(
+      ctx,
+      (p.covered_from ?? null) === null ||
+        p.through === null ||
+        (p.covered_from ?? '') <= p.through,
+      'covered_from must not be after through',
+    );
+    const place = [
+      p.place_base_cents ?? null,
+      p.home_state_cents ?? null,
+      p.place_gift_count ?? null,
+      p.place_min_donors ?? null,
+    ];
+    const district = p.home_district_cents ?? null;
+    const unsure = p.district_unsure_cents ?? null;
+    check(
+      ctx,
+      place.every((figure) => figure === null)
+        ? district === null && unsure === null
+        : place.every((figure) => figure !== null) &&
+            (p.place_gift_count ?? 0) >= (p.place_min_donors ?? 0) &&
+            (p.home_state_cents ?? 0) <= (p.place_base_cents ?? 0) &&
+            (district === null) === (unsure === null) &&
+            (district ?? 0) + (unsure ?? 0) <= (p.home_state_cents ?? 0),
+      'money_person_cycles_place_check',
+    );
     const reason = p.no_report_reason ?? null;
     const threshold = p.no_report_threshold_cents ?? null;
     const lawUrl = p.no_report_url ?? null;
@@ -1203,18 +1260,22 @@ export function winBenchmarkMedianCents(amounts: readonly number[]): number | nu
 /**
  * B-money_win_benchmarks (T-money_win_benchmarks, D-943): what winners of an office type usually
  * raise, per state or nationally. `winner_person_cycles` names the person cycles of the bundle
- * whose totals the median rests on, so money_gate_17 recomputes it; it is not stored.
+ * whose totals the medians rest on, so money_gate_17 recomputes them; it is not stored.
  */
 export const BMoneyWinBenchmarkSchema = z
   .strictObject({
     source_key: SourceKeySchema, // <scope>|<office_type_id>|<state or US>|<newest cycle>
-    scope: MoneyScopeSchema,
+    scope: ScopeSchema,
     office_type_id: RefIdSchema,
     state: StateCodeSchema.nullable(), // null for a national group
     level: LevelSchema,
-    cycles: z.array(CycleSchema).min(1).max(2), // newest first
+    cycles: z.array(WindowYearSchema).min(1).max(2), // newest first; even for `federal`
     sample: z.int().min(0),
     median_receipts_cents: NonNegCentsSchema.nullable(),
+    // From CAMPAIGN_FIGURES_REVISION, each absent in an earlier bundle, which loads it as null: how many
+    // of the winners named have a spending total, and its median.
+    spent_sample: z.int().min(0).nullable().optional(),
+    median_spent_cents: NonNegCentsSchema.nullable().optional(),
     group_level: z.enum(['state', 'national']),
     winner_person_cycles: z.array(SourceKeySchema).max(5000),
     checked_at: IsoInstantSchema,
@@ -1242,6 +1303,15 @@ export const BMoneyWinBenchmarkSchema = z
       (b.median_receipts_cents === null) === b.sample < WIN_BENCHMARK_SAMPLE_FLOOR,
       'money_win_benchmarks_median_check',
     );
+    const spentSample = b.spent_sample ?? null;
+    check(
+      ctx,
+      (spentSample ?? 0) <= b.sample &&
+        ((b.median_spent_cents ?? null) === null) ===
+          (spentSample ?? 0) < WIN_BENCHMARK_SAMPLE_FLOOR,
+      'money_win_benchmarks_spent_check',
+    );
+    check(ctx, b.scope !== 'federal' || b.cycles.every(isEvenCycle), 'a federal cycle is even');
     check(
       ctx,
       b.cycles.every((cycle, i) => i === 0 || cycle < (b.cycles[i - 1] ?? 0)),
@@ -1637,6 +1707,147 @@ export const BDonorCategorySchema = z.strictObject({
 });
 export type BDonorCategory = z.infer<typeof BDonorCategorySchema>;
 
+/** The filer of a campaign figure: an FEC committee of the `federal` scope, or a state filer of any other. */
+function campaignFilerFits(r: {
+  scope: string;
+  filer_kind: 'fec_committee' | 'state_filer';
+  fec_committee_id: string | null;
+  state_filer_id: string | null;
+}): boolean {
+  const federal = r.scope === 'federal';
+  return r.filer_kind === 'fec_committee'
+    ? federal && r.fec_committee_id !== null && r.state_filer_id === null
+    : !federal && r.fec_committee_id === null && r.state_filer_id !== null;
+}
+
+/** The source key of a report: `<fec or scope>:<cycle>:<filer id>:report:<first day>:<last day>`. */
+export function moneyReportKey(p: {
+  scope: string;
+  cycle: number;
+  filerId: string;
+  coverageFrom: string;
+  coverageThrough: string;
+}): string {
+  const head = p.scope === 'federal' ? 'fec' : p.scope;
+  return `${head}:${String(p.cycle)}:${p.filerId}:report:${p.coverageFrom}:${p.coverageThrough}`;
+}
+
+/**
+ * B-money_reports (T-money_reports): what one report of a person's own campaign says, one row per
+ * filer and days covered, from its newest version. The amounts are of those days alone, as filed, so
+ * one may be below zero; null is not given by the source, and a filed zero is 0.
+ */
+export const BMoneyReportSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    scope: ScopeSchema,
+    cycle: WindowYearSchema,
+    filer_kind: z.enum(['fec_committee', 'state_filer']),
+    fec_committee_id: FecCommitteeIdSchema.nullable(),
+    state_filer_id: StateFilerIdSchema.nullable(),
+    report_name: text(80).nullable(),
+    coverage_from: IsoDateSchema,
+    coverage_through: IsoDateSchema,
+    filed_on: IsoDateSchema.nullable(),
+    receipts_cents: CentsSchema.nullable(),
+    spent_cents: CentsSchema.nullable(),
+    cash_on_hand_cents: CentsSchema.nullable(), // on coverage_through
+    debts_cents: NonNegCentsSchema.nullable(), // on coverage_through
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((r, ctx) => {
+    check(ctx, r.scope !== 'federal' || isEvenCycle(r.cycle), 'money_reports_cycle_check');
+    check(ctx, campaignFilerFits(r), 'money_reports_filer_check');
+    check(ctx, r.coverage_from <= r.coverage_through, 'money_reports_days_check');
+    check(
+      ctx,
+      r.receipts_cents !== null ||
+        r.spent_cents !== null ||
+        r.cash_on_hand_cents !== null ||
+        r.debts_cents !== null,
+      'money_reports_amounts_check',
+    );
+    check(ctx, r.source_url.startsWith('https://'), 'money_reports_source_url_check');
+    check(
+      ctx,
+      r.source_key ===
+        moneyReportKey({
+          scope: r.scope,
+          cycle: r.cycle,
+          filerId: r.fec_committee_id ?? r.state_filer_id ?? '',
+          coverageFrom: r.coverage_from,
+          coverageThrough: r.coverage_through,
+        }),
+      'source_key must be moneyReportKey of the row',
+    );
+  });
+export type BMoneyReport = z.infer<typeof BMoneyReportSchema>;
+
+/** The source key of a seat's campaign: `<scope>|<office key>|<election date>|<filer id>`. */
+export function seatCycleKey(p: {
+  scope: string;
+  officeKey: string;
+  electionDate: string;
+  filerId: string;
+}): string {
+  return `${p.scope}|${p.officeKey}|${p.electionDate}|${p.filerId}`;
+}
+
+/**
+ * B-money_seat_cycles (T-money_seat_cycles): what a campaign for a seat raised and spent in the period
+ * of a decided election, for the campaign of each winner and of the runner-up. The votes are the
+ * result's. `person_key` is null for a campaign whose person is not in the data. No rank of people
+ * (L-49): `finish` is the result of one election.
+ */
+export const BMoneySeatCycleSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    scope: ScopeSchema,
+    cycle: WindowYearSchema,
+    office_key: OfficeKeySchema,
+    election_date: IsoDateSchema,
+    finish: z.enum(['winner', 'runner_up']),
+    person_key: PersonKeySchema.nullable(),
+    filer_kind: z.enum(['fec_candidate', 'state_filer']),
+    fec_candidate_id: FecCandidateIdSchema.nullable(),
+    state_filer_id: StateFilerIdSchema.nullable(),
+    total_receipts_cents: NonNegCentsSchema.nullable(),
+    total_spent_cents: NonNegCentsSchema.nullable(),
+    through: IsoDateSchema.nullable(),
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((r, ctx) => {
+    const federal = r.scope === 'federal';
+    check(ctx, !federal || isEvenCycle(r.cycle), 'money_seat_cycles_cycle_check');
+    check(
+      ctx,
+      r.filer_kind === 'fec_candidate'
+        ? federal && r.fec_candidate_id !== null && r.state_filer_id === null
+        : !federal && r.fec_candidate_id === null && r.state_filer_id !== null,
+      'money_seat_cycles_filer_check',
+    );
+    check(
+      ctx,
+      r.total_receipts_cents !== null || r.total_spent_cents !== null,
+      'money_seat_cycles_amounts_check',
+    );
+    check(ctx, r.source_url.startsWith('https://'), 'money_seat_cycles_source_url_check');
+    check(
+      ctx,
+      r.source_key ===
+        seatCycleKey({
+          scope: r.scope,
+          officeKey: r.office_key,
+          electionDate: r.election_date,
+          filerId: r.fec_candidate_id ?? r.state_filer_id ?? '',
+        }),
+      'source_key must be seatCycleKey of the row',
+    );
+  });
+export type BMoneySeatCycle = z.infer<typeof BMoneySeatCycleSchema>;
+
 /** One line of a breakdown: a published category and its cents (12a section 4). */
 export const CategoryLineSchema = z.strictObject({
   code: DonorCategoryCodeSchema,
@@ -1652,7 +1863,7 @@ export const CategoryLineSchema = z.strictObject({
 export const BMoneyCategoryBreakdownSchema = z
   .strictObject({
     source_key: SourceKeySchema,
-    scope: MoneyScopeSchema,
+    scope: ScopeSchema,
     cycle: WindowYearSchema,
     subject_kind: z.enum(['person', 'committee']),
     person_key: PersonKeySchema.nullable(),
@@ -1768,7 +1979,8 @@ export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileNameR7]: z.ZodType } =
  * from STATE_LOBBYING_REVISION, state_lobbying_rows after the topic lists, then, from
  * DONOR_CATEGORIES_REVISION, donor_categories and money_category_breakdowns, then, from
  * WIN_BENCHMARKS_REVISION, money_win_benchmarks, then, from SPENDING_LINES_REVISION,
- * money_spending_lines and money_spending_payees.
+ * money_spending_lines and money_spending_payees, then, from CAMPAIGN_FIGURES_REVISION, money_reports
+ * and money_seat_cycles.
  */
 export const MONEY_KIND_FILES = [
   'entity_groups',
@@ -1790,6 +2002,8 @@ export const MONEY_KIND_FILES = [
   'money_win_benchmarks',
   'money_spending_lines',
   'money_spending_payees',
+  'money_reports',
+  'money_seat_cycles',
   'label_changes',
   'override_resolutions',
   'record_report_resolutions',
@@ -1803,6 +2017,8 @@ export const MONEY_FILE_FIRST_REVISION: Readonly<Partial<Record<MoneyKindFileNam
   money_win_benchmarks: WIN_BENCHMARKS_REVISION,
   money_spending_lines: SPENDING_LINES_REVISION,
   money_spending_payees: SPENDING_LINES_REVISION,
+  money_reports: CAMPAIGN_FIGURES_REVISION,
+  money_seat_cycles: CAMPAIGN_FIGURES_REVISION,
 };
 /** The strict row schema of every money file the loader reads. */
 export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodType } = {
@@ -1813,4 +2029,6 @@ export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodT
   money_win_benchmarks: BMoneyWinBenchmarkSchema,
   money_spending_lines: BMoneySpendingLineSchema,
   money_spending_payees: BMoneySpendingPayeeSchema,
+  money_reports: BMoneyReportSchema,
+  money_seat_cycles: BMoneySeatCycleSchema,
 };

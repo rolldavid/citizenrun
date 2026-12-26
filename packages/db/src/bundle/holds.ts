@@ -80,6 +80,12 @@ const MATERIAL_RESULT_COLUMNS = [
   'certified',
 ] as const;
 
+/** The candidates of a result without the person a winner is, which changes nothing a reader sees. */
+const candidatesAsShown = (candidates: SQL): SQL => sql`
+  case when jsonb_typeof(${candidates}) = 'array'
+       then array(select c.v - 'person_key'
+                  from jsonb_array_elements(${candidates}) with ordinality as c(v, i) order by c.i) end`;
+
 /** The office columns whose change is material (T-offices). */
 const MATERIAL_OFFICE_COLUMNS = [
   'title',
@@ -124,7 +130,8 @@ function columnTypeOf(table: LoaderTable, name: string) {
 /**
  * `(<live recorded columns>) is distinct from (<staged values>)` over a table's LOADER_COLUMNS but
  * `source_key` (the join key), or over `only` when given; a reference column takes its resolved id
- * from `refs`, and `retired_at` compares "is retired" with false (a staged row is live).
+ * from `refs`, `retired_at` compares "is retired" with false (a staged row is live), and a result's
+ * candidates compare without their person keys.
  */
 function recordedDiffers(
   table: LoaderTable,
@@ -143,6 +150,11 @@ function recordedDiffers(
     if (name === 'retired_at') {
       left.push(sql`${liveValue} is not null`);
       right.push(sql`false`);
+      continue;
+    }
+    if (table === 'results' && name === 'candidates') {
+      left.push(candidatesAsShown(liveValue));
+      right.push(candidatesAsShown(stagedValue(staged, name, type)));
       continue;
     }
     left.push(liveValue);

@@ -42,6 +42,8 @@ export const MONEY_LOOKUPS: Readonly<Record<MoneyKindFileName, readonly MoneyKin
   money_win_benchmarks: ['money_person_cycles'],
   money_spending_lines: ['finance_filer_links', 'money_scopes'],
   money_spending_payees: ['money_spending_lines'],
+  money_reports: ['finance_filer_links', 'money_scopes'],
+  money_seat_cycles: ['money_scopes'],
   label_changes: ['donor_entities'],
   override_resolutions: [],
   record_report_resolutions: [],
@@ -59,6 +61,7 @@ const WAITING_FILES = [
   'money_person_cycles',
   'state_lobbying_rows',
   'money_category_breakdowns',
+  'money_seat_cycles',
 ] as const satisfies readonly MoneyKindFileName[];
 
 export type UnchangedMoneyFiles = {

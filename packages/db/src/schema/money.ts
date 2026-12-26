@@ -22,8 +22,8 @@ import { people } from './people.ts';
 import { issues, officeTypes } from './reference.ts';
 
 // The funding tables (T-entity_groups to T-issue_money_lists, T-state_lobbying_rows, T-donor_categories,
-// T-money_category_breakdowns, T-money_win_benchmarks, T-money_spending_lines and
-// T-money_spending_payees). Not re-exported by schema/index.ts:
+// T-money_category_breakdowns, T-money_win_benchmarks, T-money_spending_lines,
+// T-money_spending_payees, T-money_reports and T-money_seat_cycles). Not re-exported by schema/index.ts:
 // they are reached only through the records entry (CTL-109). Every table is loaded from a `money`
 // bundle; ids are civicId(table, source_key), except the composite-key `donor_entity_names` and
 // `money_filings`, keyed by the file number.
@@ -325,6 +325,8 @@ export const moneyScopes = pgTable(
     categorySplit: jsonb('category_split'),
     /** The page of the law behind the scope's itemisation thresholds; null before it (D-1117). */
     itemisationRuleUrl: text('itemisation_rule_url'),
+    /** The newest day the source itself changed one of the files read; null when it does not say. */
+    sourceChangedOn: date('source_changed_on', { mode: 'string' }),
   },
   (table) => [
     unique('money_scopes_source_key_key').on(table.sourceKey),
@@ -872,6 +874,23 @@ export const moneyPersonCycles = pgTable(
     noReportReason: text('no_report_reason'),
     noReportThresholdCents: bigint('no_report_threshold_cents', { mode: 'number' }),
     noReportUrl: text('no_report_url'),
+    // The campaign's own spending, loans paid back to the candidate, and what it held and owed on one
+    // day, as filed: null is not given, zero is a filed zero, and cash may be below zero.
+    totalSpentCents: bigint('total_spent_cents', { mode: 'number' }),
+    candidateLoansRepaidCents: bigint('candidate_loans_repaid_cents', { mode: 'number' }),
+    cashOnHandCents: bigint('cash_on_hand_cents', { mode: 'number' }),
+    debtsCents: bigint('debts_cents', { mode: 'number' }),
+    balancesAsOf: date('balances_as_of', { mode: 'string' }),
+    /** The first day the figures cover; `through` is the last. */
+    coveredFrom: date('covered_from', { mode: 'string' }),
+    // The named gifts by the giver's place, set together, from 100 gifts and from five donors behind
+    // every part that holds money (INV-75).
+    placeBaseCents: bigint('place_base_cents', { mode: 'number' }),
+    homeStateCents: bigint('home_state_cents', { mode: 'number' }),
+    homeDistrictCents: bigint('home_district_cents', { mode: 'number' }),
+    districtUnsureCents: bigint('district_unsure_cents', { mode: 'number' }),
+    placeGiftCount: integer('place_gift_count'),
+    placeMinDonors: integer('place_min_donors'),
   },
   (table) => [
     foreignKey({
@@ -965,6 +984,25 @@ export const moneyPersonCycles = pgTable(
         and no_report_url is not null and no_report_url like 'https://%'
         and (no_report_threshold_cents is null or no_report_threshold_cents > 0)
         and (no_report_reason not in ('declared_under', 'none_on_file') or no_report_threshold_cents is not null))`,
+    ),
+    check(
+      'money_person_cycles_campaign_check',
+      sql`total_spent_cents >= 0 and candidate_loans_repaid_cents >= 0 and debts_cents >= 0`,
+    ),
+    check(
+      'money_person_cycles_balances_check',
+      sql`(balances_as_of is null) = (cash_on_hand_cents is null and debts_cents is null)`,
+    ),
+    check(
+      'money_person_cycles_place_check',
+      sql`(num_nonnulls(place_base_cents, home_state_cents, home_district_cents, district_unsure_cents,
+        place_gift_count, place_min_donors) = 0)
+    or (num_nonnulls(place_base_cents, home_state_cents, place_gift_count, place_min_donors) = 4
+        and num_nonnulls(home_district_cents, district_unsure_cents) in (0, 2)
+        and place_base_cents > 0 and home_state_cents between 0 and place_base_cents
+        and coalesce(home_district_cents, 0) >= 0 and coalesce(district_unsure_cents, 0) >= 0
+        and coalesce(home_district_cents, 0) + coalesce(district_unsure_cents, 0) <= home_state_cents
+        and place_gift_count >= 100 and place_min_donors >= 5 and place_gift_count >= place_min_donors)`,
     ),
     index('money_person_cycles_election')
       .on(table.electionId, table.cycle)
@@ -1301,7 +1339,10 @@ export const moneyCategoryBreakdowns = pgTable(
       foreignColumns: [donorEntities.id],
     }),
     unique('money_category_breakdowns_source_key_key').on(table.sourceKey),
-    check('money_category_breakdowns_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_category_breakdowns_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'money_category_breakdowns_subject_check',
       sql`(subject_kind = 'person' and person_id is not null and entity_id is null)
@@ -1363,6 +1404,9 @@ export const moneyWinBenchmarks = pgTable(
     cycles: integer('cycles').array().notNull(),
     sample: integer('sample').notNull(),
     medianReceiptsCents: bigint('median_receipts_cents', { mode: 'number' }),
+    /** How many of the winners have a spending total, and its median; null when not looked at. */
+    spentSample: integer('spent_sample'),
+    medianSpentCents: bigint('median_spent_cents', { mode: 'number' }),
     groupLevel: text('group_level').notNull(),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
@@ -1375,7 +1419,10 @@ export const moneyWinBenchmarks = pgTable(
     }),
     unique('money_win_benchmarks_source_key_key').on(table.sourceKey),
     unique('money_win_benchmarks_group_key').on(table.scope, table.officeTypeId, table.state),
-    check('money_win_benchmarks_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_win_benchmarks_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'money_win_benchmarks_group_check',
       sql`group_level in ('state', 'national') and ((group_level = 'national') = (state is null))`,
@@ -1384,6 +1431,11 @@ export const moneyWinBenchmarks = pgTable(
       'money_win_benchmarks_median_check',
       sql`(median_receipts_cents is null) = (sample < 5) and sample >= 0
     and (median_receipts_cents is null or median_receipts_cents >= 0)`,
+    ),
+    check(
+      'money_win_benchmarks_spent_check',
+      sql`(median_spent_cents is null) = (coalesce(spent_sample, 0) < 5)
+    and coalesce(spent_sample, 0) >= 0 and coalesce(median_spent_cents, 0) >= 0`,
     ),
     check('money_win_benchmarks_cycles_check', sql`cardinality(cycles) between 1 and 2`),
   ],
@@ -1511,3 +1563,136 @@ export const moneySpendingPayees = pgTable(
 
 export type MoneySpendingPayeeRow = typeof moneySpendingPayees.$inferSelect;
 export type NewMoneySpendingPayeeRow = typeof moneySpendingPayees.$inferInsert;
+
+/**
+ * What one report of a person's own campaign says of the days it covers, per filer, from its newest
+ * version (T-money_reports). As filed: an amount of a period may be below zero, and null is not given.
+ * Replaced by each money bundle that lists the file.
+ */
+export const moneyReports = pgTable(
+  'money_reports',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    scope: text('scope').notNull(),
+    cycle: integer('cycle').notNull(),
+    filerKind: text('filer_kind').notNull(),
+    fecCommitteeId: text('fec_committee_id'),
+    stateFilerId: text('state_filer_id'),
+    reportName: text('report_name'),
+    coverageFrom: date('coverage_from', { mode: 'string' }).notNull(),
+    coverageThrough: date('coverage_through', { mode: 'string' }).notNull(),
+    filedOn: date('filed_on', { mode: 'string' }),
+    receiptsCents: bigint('receipts_cents', { mode: 'number' }),
+    spentCents: bigint('spent_cents', { mode: 'number' }),
+    /** Cash and debts on the last day covered. */
+    cashOnHandCents: bigint('cash_on_hand_cents', { mode: 'number' }),
+    debtsCents: bigint('debts_cents', { mode: 'number' }),
+    sourceUrl: text('source_url').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('money_reports_source_key_key').on(table.sourceKey),
+    check(
+      'money_reports_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
+    check(
+      'money_reports_cycle_check',
+      sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
+    ),
+    check(
+      'money_reports_filer_check',
+      sql`(filer_kind = 'fec_committee' and scope = 'federal' and fec_committee_id is not null
+        and fec_committee_id ~ '^C[0-9]{8}$' and state_filer_id is null)
+    or (filer_kind = 'state_filer' and scope <> 'federal' and fec_committee_id is null and state_filer_id is not null)`,
+    ),
+    check('money_reports_name_check', sql`char_length(report_name) between 1 and 80`),
+    check('money_reports_days_check', sql`coverage_from <= coverage_through`),
+    check(
+      'money_reports_amounts_check',
+      sql`num_nonnulls(receipts_cents, spent_cents, cash_on_hand_cents, debts_cents) > 0
+    and coalesce(debts_cents, 0) >= 0`,
+    ),
+    check('money_reports_source_url_check', sql`source_url like 'https://%'`),
+    index('money_reports_fec')
+      .on(table.fecCommitteeId, table.cycle)
+      .where(sql`fec_committee_id is not null`),
+    index('money_reports_state')
+      .on(table.scope, table.stateFilerId, table.cycle)
+      .where(sql`state_filer_id is not null`),
+  ],
+);
+
+export type MoneyReportRow = typeof moneyReports.$inferSelect;
+export type NewMoneyReportRow = typeof moneyReports.$inferInsert;
+
+/**
+ * What each winner's and the runner-up's campaign raised and spent in the period of a decided election
+ * of a seat (T-money_seat_cycles). The votes are the result's. No rank of people (L-49). Replaced by
+ * each money bundle that lists the file.
+ */
+export const moneySeatCycles = pgTable(
+  'money_seat_cycles',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    scope: text('scope').notNull(),
+    cycle: integer('cycle').notNull(),
+    officeId: uuid('office_id').notNull(),
+    electionDate: date('election_date', { mode: 'string' }).notNull(),
+    finish: text('finish').notNull(),
+    /** Null for a campaign whose person is not in the data. */
+    personId: uuid('person_id'),
+    filerKind: text('filer_kind').notNull(),
+    fecCandidateId: text('fec_candidate_id'),
+    stateFilerId: text('state_filer_id'),
+    totalReceiptsCents: bigint('total_receipts_cents', { mode: 'number' }),
+    totalSpentCents: bigint('total_spent_cents', { mode: 'number' }),
+    through: date('through', { mode: 'string' }),
+    sourceUrl: text('source_url').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'money_seat_cycles_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }),
+    foreignKey({
+      name: 'money_seat_cycles_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    unique('money_seat_cycles_source_key_key').on(table.sourceKey),
+    check(
+      'money_seat_cycles_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
+    check(
+      'money_seat_cycles_cycle_check',
+      sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
+    ),
+    check('money_seat_cycles_finish_check', sql`finish in ('winner', 'runner_up')`),
+    check(
+      'money_seat_cycles_filer_check',
+      sql`(filer_kind = 'fec_candidate' and scope = 'federal' and fec_candidate_id is not null and state_filer_id is null)
+    or (filer_kind = 'state_filer' and scope <> 'federal' and fec_candidate_id is null and state_filer_id is not null)`,
+    ),
+    check(
+      'money_seat_cycles_amounts_check',
+      sql`num_nonnulls(total_receipts_cents, total_spent_cents) > 0
+    and coalesce(total_receipts_cents, 0) >= 0 and coalesce(total_spent_cents, 0) >= 0`,
+    ),
+    check('money_seat_cycles_source_url_check', sql`source_url like 'https://%'`),
+    index('money_seat_cycles_office').on(table.officeId, table.electionDate),
+    index('money_seat_cycles_person')
+      .on(table.personId)
+      .where(sql`person_id is not null`),
+  ],
+);
+
+export type MoneySeatCycleRow = typeof moneySeatCycles.$inferSelect;
+export type NewMoneySeatCycleRow = typeof moneySeatCycles.$inferInsert;

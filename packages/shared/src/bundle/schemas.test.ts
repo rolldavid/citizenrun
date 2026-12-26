@@ -24,6 +24,7 @@ import {
   BResultSchema,
   BSearchSynonymSchema,
   BZipCentroidSchema,
+  BUDGET_BASES,
 } from './schemas.ts';
 import {
   BUNDLE_SCHEMA_REVISION,
@@ -727,9 +728,37 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 38 and the loader accepts it', () => {
+  it('the writer sends revision 38 and the loader reads up to 39', () => {
     expect(BUNDLE_SCHEMA_REVISION).toBe(38);
-    expect(LOADER_SCHEMA_REVISION).toBe(38);
+    expect(LOADER_SCHEMA_REVISION).toBe(39);
+  });
+
+  it('a budget_basis says what a budget is, and stands only beside one', () => {
+    const row = ROW_FIXTURES.jurisdictions;
+    const parse = (change: Record<string, unknown>) =>
+      BJurisdictionSchema.safeParse({ ...row, ...change }).success;
+    const budget = { budget_cents: 0, budget_year: 2024 };
+    for (const budget_basis of [...BUDGET_BASES, null]) {
+      expect(parse({ ...budget, budget_basis }), String(budget_basis)).toBe(true);
+    }
+    expect(parse(budget)).toBe(true);
+    expect(parse({ ...budget, budget_basis: 'estimate' })).toBe(false);
+    const none = { budget_cents: null, budget_year: null };
+    expect(parse({ ...none, budget_basis: null })).toBe(true);
+    expect(parse({ ...none, budget_basis: 'adopted_budget' })).toBe(false);
+  });
+
+  it('a result names the person of a winner, never of another candidate', () => {
+    const candidate = { name: 'Fixture Winner', party: null, votes: 10, winner: true };
+    const parse = (change: Record<string, unknown>) =>
+      BResultSchema.safeParse({
+        ...ROW_FIXTURES.results,
+        candidates: [{ ...candidate, ...change }],
+      }).success;
+    expect(parse({})).toBe(true);
+    expect(parse({ person_key: 'fixture:person-1' })).toBe(true);
+    expect(parse({ person_key: 'fixture:person-1', winner: false })).toBe(false);
+    expect(parse({ person_key: '' })).toBe(false);
   });
 
   it('a county_gov_site is a bare .gov address or nothing', () => {

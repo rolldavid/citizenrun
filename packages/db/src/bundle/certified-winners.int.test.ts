@@ -335,6 +335,26 @@ describe('an office with a certified winner and another change', { timeout: TIME
     expect(await holdsOf(rows, seated(change(rows), FIVE))).toEqual(HELD);
   });
 
+  /** `rows` whose five results have each candidate as `change` makes it. */
+  const candidatesOf = (rows: FixtureRows, change: (candidate: Row) => Row): FixtureRows =>
+    edit(rows, 'results', inFive, (row) => ({ candidates: (row.candidates as Row[]).map(change) }));
+
+  it('does not count when its winner only gains a person key', async () => {
+    const rows = before();
+    const named = candidatesOf(rows, (candidate) =>
+      candidate.winner === true ? { ...candidate, person_key: personKey(1) } : candidate,
+    );
+    expect(await holdsOf(rows, seated(named, FIVE))).toEqual([]);
+  });
+
+  it('counts when a candidate has another number of votes', async () => {
+    const rows = before();
+    const recounted = candidatesOf(rows, (candidate) =>
+      candidate.winner === true ? candidate : { ...candidate, votes: 401 },
+    );
+    expect(await holdsOf(rows, seated(recounted, FIVE))).toEqual(HELD);
+  });
+
   it('counts: a filing track it loses', async () => {
     // Three more tracks an election, so that the five lost are too few for the shrink gate.
     const plain = before();

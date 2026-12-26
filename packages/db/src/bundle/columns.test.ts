@@ -307,6 +307,10 @@ describe('the loader columns', () => {
     expect(columnType('jurisdictions', 'county_gov_site')).toBe('text');
   });
 
+  it('records what a budget figure is', () => {
+    expect(columnType('jurisdictions', 'budget_basis')).toBe('text');
+  });
+
   it("records the proof of a person's party", () => {
     const person = LOADER_COLUMNS.people.map((column) => [column.name, column.type]);
     expect(person).toEqual(expect.arrayContaining([['field_meta', 'jsonb']]));

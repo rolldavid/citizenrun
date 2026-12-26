@@ -91,9 +91,9 @@ export function staged(bundleId: string, file: MoneyKindFileName): SQL {
 
 /** The files whose rows may name a person key, and are skipped while it is pending (F9). */
 const PERSON_KEY_FILES = sql`('finance_filer_links', 'money_person_cycles', 'state_lobbying_rows',
-                              'money_category_breakdowns')`;
+                              'money_category_breakdowns', 'money_seat_cycles')`;
 
-/** The distinct person keys of the staged finance links, person cycles, state lobbying rows and category breakdowns. */
+/** The distinct person keys the staged rows of PERSON_KEY_FILES name. */
 export async function stagedPersonKeys(db: Db | Tx, bundleId: string): Promise<string[]> {
   const rows = await db.execute<{ key: string }>(
     sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
@@ -124,8 +124,7 @@ export const RECEIPT_FILERS = sql`
     ('state_filer:' || (r.data ->> 'state_filer_id'))) as k(filer)`;
 
 /**
- * Deletes from staging the links, person cycles, state lobbying rows and category breakdowns
- * whose person key is pending, and every staged receipt that has a matching staged link and whose matching links are
+ * Deletes from staging the rows of PERSON_KEY_FILES whose person key is pending, and every staged receipt that has a matching staged link and whose matching links are
  * all pending (found before the links are deleted). Returns how many rows were skipped.
  */
 export async function skipPendingRows(
@@ -290,6 +289,10 @@ export async function checkReferences(
       from ${staged(b, 'money_win_benchmarks')} x
       where not exists (select 1 from office_types t where t.id = x.data ->> 'office_type_id')
     union all
+    select 'money_seat_cycles', x.line, nullif(x.data ->> 'scope', ''), 'office'
+      from ${staged(b, 'money_seat_cycles')} x
+      where not exists (select 1 from offices o where o.source_key = x.data ->> 'office_key')
+    union all
     select 'money_person_cycles', x.line, nullif(x.data ->> 'scope', ''),
       case
         when x.data ->> 'office_key' is not null
@@ -305,7 +308,8 @@ export async function checkReferences(
     union all
     select x.file, x.line, nullif(x.data ->> 'scope', ''), ${personNamespace}
       from staging.money_records_rows x
-      where x.bundle_id = ${b}::uuid and x.file in ('finance_filer_links', 'money_person_cycles')
+      where x.bundle_id = ${b}::uuid
+        and x.file in ('finance_filer_links', 'money_person_cycles', 'money_seat_cycles')
         and (x.data ->> 'person_key') = any(${unknown}::text[])
     union all
     select 'money_person_cycles', x.line, nullif(x.data ->> 'scope', ''), 'merged_person'

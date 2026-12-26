@@ -185,6 +185,39 @@ describe("the material change of an office's number of seats", { timeout: TWO_LO
   });
 });
 
+type FixtureCandidate = { winner: boolean; person_key?: string };
+
+describe('the person key beside a winner', { timeout: TWO_LOADS_MS }, () => {
+  /** A second load after one of four offices with a result each, whose candidates `edit` changes. */
+  async function secondResults(edit: (candidate: FixtureCandidate) => void) {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, offices: 4, results: 1 });
+    expect((await loadFixture(db, input(0, files), { now: NOW })).result.status).toBe('loaded');
+    const next = structuredClone(files);
+    for (const row of next.results ?? []) {
+      (row.candidates as FixtureCandidate[]).forEach(edit);
+    }
+    return (await loadFixture(db, input(1, next), { now: LATER })).result;
+  }
+
+  it('is stored with the result, and holds nothing', async () => {
+    const result = await secondResults((candidate) => {
+      if (candidate.winner) {
+        candidate.person_key = 'fixture:person-1';
+      }
+    });
+    expect(result.status).toBe('loaded');
+    expect(result.stats.holds).toEqual([]);
+    const stored = await getTestDb().execute<{ winner: boolean; key: string | null }>(
+      sql`select (c ->> 'winner')::boolean as winner, c ->> 'person_key' as key
+          from results, jsonb_array_elements(candidates) as c`,
+      'objects',
+    );
+    expect(stored.some((row) => row.winner)).toBe(true);
+    expect(stored.every((row) => (row.key === 'fixture:person-1') === row.winner)).toBe(true);
+  });
+});
+
 describe('the material change of an officeholder', { timeout: TWO_LOADS_MS }, () => {
   it('filling since and term_end is not a material change', async () => {
     const result = await secondLoad((rows) => {

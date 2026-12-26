@@ -12,6 +12,8 @@ import {
   BMoneyWinBenchmarkSchema,
   BStateLobbyingRowSchema,
   GIFT_DONOR_FLOOR,
+  PLACE_DONOR_FLOOR,
+  PLACE_GIFT_FLOOR,
   WIN_BENCHMARK_SAMPLE_FLOOR,
   categoryBreakdownKey,
   winBenchmarkMedianCents,
@@ -490,7 +492,7 @@ export async function moneyGate06(c: MoneyGateContext): Promise<MoneyGateResult>
 const GIFT_FIGURES = sql`num_nonnulls(p.data ->> 'gift_donor_count', p.data ->> 'gift_count',
   p.data ->> 'gift_cents', p.data ->> 'gift_median_cents', p.data ->> 'gift_through')`;
 
-/** money_gate_07: nothing rests on fewer than five individuals, a person cycle's gift figures included, and a small group links only to the committee's FEC page. */
+/** money_gate_07: nothing rests on fewer than five individuals, a person cycle's gift figures and place shares included, and a small group links only to the committee's FEC page. */
 export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult> {
   const query = sql`
     select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
@@ -512,6 +514,10 @@ export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult>
        or (p.data ->> 'gift_count')::numeric < (p.data ->> 'gift_donor_count')::numeric
        or (p.data ->> 'gift_cents')::numeric <= 0
        or (p.data ->> 'gift_median_cents')::numeric <= 0
+       or ((p.data ->> 'place_base_cents' is not null or p.data ->> 'home_state_cents' is not null
+            or p.data ->> 'home_district_cents' is not null or p.data ->> 'district_unsure_cents' is not null)
+           and (coalesce((p.data ->> 'place_min_donors')::numeric, 0) < ${PLACE_DONOR_FLOOR}::int
+                or coalesce((p.data ->> 'place_gift_count')::numeric, 0) < ${PLACE_GIFT_FLOOR}::int))
     union all
     select 'money_filers', f.line from ${rows(c, 'money_filers')} f
     where (f.data ->> 'receipts_individual_contributors')::numeric < 5
@@ -1132,7 +1138,13 @@ export async function moneyGate16(c: MoneyGateContext): Promise<MoneyGateResult>
 }
 
 /** A staged person cycle a benchmark's winner names: what money_gate_17 reads of it. */
-type WinnerCycle = { scope: string; cycle: number; coverage: string; total: string | null };
+type WinnerCycle = {
+  scope: string;
+  cycle: number;
+  coverage: string;
+  total: string | null;
+  spent: string | null;
+};
 
 /** The clause of money_gate_17 a staged win benchmark fails first, or null. */
 function benchmarkClause(data: unknown, cycles: ReadonlyMap<string, WinnerCycle>): string | null {
@@ -1153,6 +1165,7 @@ function benchmarkClause(data: unknown, cycles: ReadonlyMap<string, WinnerCycle>
   }
   const row = parsed.data;
   const totals: number[] = [];
+  const spent: number[] = [];
   for (const key of row.winner_person_cycles) {
     const cycle = cycles.get(key);
     if (cycle === undefined) {
@@ -1167,9 +1180,20 @@ function benchmarkClause(data: unknown, cycles: ReadonlyMap<string, WinnerCycle>
       return 'a winner is not a covered total of its scope and cycles';
     }
     totals.push(Number(cycle.total));
+    if (cycle.spent !== null) {
+      spent.push(Number(cycle.spent));
+    }
   }
   if (row.median_receipts_cents !== winBenchmarkMedianCents(totals)) {
     return 'the median does not recompute';
+  }
+  const spentSample = row.spent_sample ?? null;
+  if (
+    spentSample !== null &&
+    (spentSample !== spent.length ||
+      (row.median_spent_cents ?? null) !== winBenchmarkMedianCents(spent))
+  ) {
+    return 'the spending median does not recompute';
   }
   return null;
 }
@@ -1178,7 +1202,8 @@ function benchmarkClause(data: unknown, cycles: ReadonlyMap<string, WinnerCycle>
  * money_gate_17 `win_benchmarks` (D-943): every staged win benchmark parses; its median is null
  * exactly when its sample is under five; every winner it names is a staged person cycle, covered,
  * with a total, in its scope and cycles; and its median equals the arithmetic of medianCents
- * (12c 4.15) over those totals. The detail names lines and the first clause, never a key.
+ * (12c 4.15) over those totals. A spending sample is the number of those winners with a spending
+ * total, and its median the same arithmetic over them. The detail names lines and the first clause, never a key.
  */
 export async function moneyGate17(c: MoneyGateContext): Promise<MoneyGateResult> {
   const named = await c.db.execute<{
@@ -1187,9 +1212,11 @@ export async function moneyGate17(c: MoneyGateContext): Promise<MoneyGateResult>
     cycle: number;
     coverage: string;
     total: string | null;
+    spent: string | null;
   }>(
     sql`select p.source_key as key, p.data ->> 'scope' as scope, (p.data ->> 'cycle')::int as cycle,
-               p.data ->> 'coverage' as coverage, p.data ->> 'total_receipts_cents' as total
+               p.data ->> 'coverage' as coverage, p.data ->> 'total_receipts_cents' as total,
+               p.data ->> 'total_spent_cents' as spent
         from ${rows(c, 'money_person_cycles')} p
         where p.source_key in (
           select jsonb_array_elements_text(w.data -> 'winner_person_cycles')
@@ -1199,7 +1226,13 @@ export async function moneyGate17(c: MoneyGateContext): Promise<MoneyGateResult>
   const cycles = new Map<string, WinnerCycle>(
     named.map((row) => [
       row.key,
-      { scope: row.scope, cycle: row.cycle, coverage: row.coverage, total: row.total },
+      {
+        scope: row.scope,
+        cycle: row.cycle,
+        coverage: row.coverage,
+        total: row.total,
+        spent: row.spent,
+      },
     ]),
   );
   const failures: GateFailure[] = [];
@@ -1298,7 +1331,9 @@ type SpendFailure = {
  * of its filer's staged lines in the period; its `totals_agreement` is what the spending rule of
  * L-money-agreement gives for its figures; its `source_url` is on the scope's money hosts. Every
  * staged payee names a staged line with a name that holds no personal data and has no person's
- * `LAST, FIRST` shape (D-1060 item 2), and a line's payees sum to no more than its amount. Each
+ * `LAST, FIRST` shape (D-1060 item 2), and a line's payees sum to no more than its amount. Every
+ * staged report resolves such a link too, and the `source_url` of a report and of a seat's campaign
+ * is on the scope's money hosts. Each
  * failure names the line's source key and its clause, never an amount.
  */
 export async function moneyGate18(c: MoneyGateContext): Promise<MoneyGateResult> {
@@ -1395,6 +1430,42 @@ export async function moneyGate18(c: MoneyGateContext): Promise<MoneyGateResult>
       break;
     }
     after = last.line;
+  }
+  for (const file of ['money_reports', 'money_seat_cycles'] as const) {
+    after = 0;
+    for (;;) {
+      const page = await pageOf<{
+        key: string;
+        scope: string;
+        cycle: number;
+        filer: string | null;
+        url: string;
+      }>(
+        c,
+        file,
+        sql`s.source_key as key, s.data ->> 'scope' as scope, (s.data ->> 'cycle')::int as cycle,
+            coalesce(s.data ->> 'fec_committee_id', s.data ->> 'state_filer_id') as filer,
+            s.data ->> 'source_url' as url`,
+        after,
+      );
+      for (const row of page) {
+        // A past campaign of a seat may have no link: its person need not be in the data.
+        if (
+          file === 'money_reports' &&
+          !own.has(spendFiler(row.scope, row.cycle, row.filer ?? ''))
+        ) {
+          fail(file, row.line, `${row.key}: no own campaign link of its filer and period`);
+        }
+        if (!hostAllowed(row.url, hostsOf(row.scope))) {
+          fail(file, row.line, `${row.key}: source_url is off the money hosts`);
+        }
+      }
+      const last = page.at(-1);
+      if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+        break;
+      }
+      after = last.line;
+    }
   }
   for (const [key, sum] of payeeSums) {
     const line = amounts.get(key);

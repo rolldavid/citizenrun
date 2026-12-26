@@ -42,6 +42,8 @@ export const FEATURE_TABLES: readonly string[] = [
   'money_win_benchmarks',
   'money_spending_lines',
   'money_spending_payees',
+  'money_reports',
+  'money_seat_cycles',
   'person_quotes',
   'person_replies',
   'record_scope_rules',

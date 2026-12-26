@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  CAMPAIGN_FIGURES_REVISION,
   DONOR_CATEGORIES_REVISION,
   LOADER_SCHEMA_REVISION,
   SPENDING_LINES_REVISION,
@@ -36,7 +37,11 @@ import {
   BMoneyWinBenchmarkSchema,
   BMoneySpendingLineSchema,
   BMoneySpendingPayeeSchema,
+  BMoneyReportSchema,
+  BMoneySeatCycleSchema,
   GIFT_DONOR_FLOOR,
+  moneyReportKey,
+  seatCycleKey,
   NO_REPORT_REASONS,
   spendingLineKey,
   WIN_BENCHMARK_SAMPLE_FLOOR,
@@ -605,6 +610,7 @@ describe('key sets equal the columns', () => {
         'checked_at',
         'category_split',
         'itemisation_rule_url',
+        'source_changed_on',
       ],
     ],
     [
@@ -764,6 +770,18 @@ describe('key sets equal the columns', () => {
         'no_report_reason',
         'no_report_threshold_cents',
         'no_report_url',
+        'total_spent_cents',
+        'candidate_loans_repaid_cents',
+        'cash_on_hand_cents',
+        'debts_cents',
+        'balances_as_of',
+        'covered_from',
+        'place_base_cents',
+        'home_state_cents',
+        'home_district_cents',
+        'district_unsure_cents',
+        'place_gift_count',
+        'place_min_donors',
         'coverage',
         'through',
         'checked_at',
@@ -782,6 +800,8 @@ describe('key sets equal the columns', () => {
         'cycles',
         'sample',
         'median_receipts_cents',
+        'spent_sample',
+        'median_spent_cents',
         'group_level',
         'winner_person_cycles',
         'checked_at',
@@ -1817,6 +1837,8 @@ describe('the money kind file list', () => {
       'money_win_benchmarks',
       'money_spending_lines',
       'money_spending_payees',
+      'money_reports',
+      'money_seat_cycles',
       ...MONEY_FILES_R7.slice(MONEY_FILES_R7.indexOf('issue_money_lists') + 1),
     ]);
   });
@@ -1829,7 +1851,12 @@ describe('the money kind file list', () => {
       money_win_benchmarks: WIN_BENCHMARKS_REVISION,
       money_spending_lines: SPENDING_LINES_REVISION,
       money_spending_payees: SPENDING_LINES_REVISION,
+      money_reports: CAMPAIGN_FIGURES_REVISION,
+      money_seat_cycles: CAMPAIGN_FIGURES_REVISION,
     });
+    expect(CAMPAIGN_FIGURES_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
+    expect(KindFileNameSchema.safeParse('money_reports').success).toBe(true);
+    expect(KindFileNameSchema.safeParse('money_seat_cycles').success).toBe(true);
     expect(SPENDING_LINES_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
     expect(KindFileNameSchema.safeParse('money_spending_lines').success).toBe(true);
     expect(KindFileNameSchema.safeParse('money_spending_payees').success).toBe(true);
@@ -1902,6 +1929,7 @@ describe('the win benchmark row (D-943)', () => {
       [{ median_receipts_cents: null }, 'money_win_benchmarks_median_check'],
       [{ source_key: 'federal|us-house|ZZ|2022' }, 'source_key must be winBenchmarkKey of the row'],
       [{ group_level: 'national' }, 'money_win_benchmarks_group_check'],
+      [{ cycles: [2025], source_key: 'federal|us-house|ZZ|2025' }, 'a federal cycle is even'],
       [
         { cycles: [2022, 2024], source_key: 'federal|us-house|ZZ|2022' },
         'cycles must be newest first, each once',
@@ -2570,6 +2598,25 @@ describe('local scopes', () => {
     source_url: 'https://money.example.test/report/1',
     filer_status: 'complete',
   };
+  const LOCAL_BREAKDOWN = {
+    source_key: `${LOCAL}|2025|person|bioguide:X000001|committees`,
+    cycle: 2025,
+    subject_kind: 'person',
+    person_key: 'bioguide:X000001',
+    entity_key: null,
+    givers: 'committees',
+    withheld: null,
+    base_cents: 0,
+    lines: [],
+    smaller_cents: null,
+    smaller_includes_not_classified: false,
+    not_classified_cents: 0,
+    agreement: 'no_second_source',
+    second_source_cents: null,
+    scheme_version: 'fixture-1',
+    source_url: 'https://money.example.test/report/1',
+    checked_at: AT,
+  };
   const rows: [string, z.ZodType, Record<string, unknown>][] = [
     ['donor_entities', BDonorEntitySchema, localDonor],
     ['money_scopes', BMoneyScopeSchema, { ...STATE_SCOPE, source_key: LOCAL, scope: LOCAL }],
@@ -2583,6 +2630,21 @@ describe('local scopes', () => {
       'money_person_cycles',
       BMoneyPersonCycleSchema,
       { ...STATE_PERSON_CYCLE, source_key: `bioguide:X000001|${LOCAL}|2025`, scope: LOCAL },
+    ],
+    [
+      'money_win_benchmarks',
+      BMoneyWinBenchmarkSchema,
+      {
+        ...BENCHMARK,
+        source_key: `${LOCAL}|us-house|ZZ|2025`,
+        scope: LOCAL,
+        cycles: [2025, 2021],
+      },
+    ],
+    [
+      'money_category_breakdowns',
+      BMoneyCategoryBreakdownSchema,
+      { ...LOCAL_BREAKDOWN, scope: LOCAL },
     ],
   ];
 
@@ -2611,4 +2673,281 @@ describe('local scopes', () => {
     expect(messages(BFinanceFilerLinkSchema, STATE_FINANCE_LINK)).toEqual([]);
     expect(messages(BMoneyPersonCycleSchema, STATE_PERSON_CYCLE)).toEqual([]);
   });
+});
+
+const CAMPAIGN = {
+  total_spent_cents: 4_000_000,
+  candidate_loans_repaid_cents: 0,
+  cash_on_hand_cents: 1_000_000,
+  debts_cents: 0,
+  balances_as_of: '2026-06-30',
+  covered_from: '2025-01-01',
+};
+const PLACE = {
+  place_base_cents: 1_000_000,
+  home_state_cents: 600_000,
+  home_district_cents: 200_000,
+  district_unsure_cents: 100_000,
+  place_gift_count: 100,
+  place_min_donors: 5,
+};
+const REPORT = {
+  source_key: 'fec:2026:C99999903:report:2026-04-01:2026-06-30',
+  scope: 'federal',
+  cycle: 2026,
+  filer_kind: 'fec_committee',
+  fec_committee_id: 'C99999903',
+  state_filer_id: null,
+  report_name: 'July quarterly',
+  coverage_from: '2026-04-01',
+  coverage_through: '2026-06-30',
+  filed_on: '2026-07-15',
+  receipts_cents: 500_000,
+  spent_cents: 400_000,
+  cash_on_hand_cents: 100_000,
+  debts_cents: 0,
+  source_url: 'https://www.fec.gov/data/committee/C99999903/?cycle=2026',
+  checked_at: AT,
+};
+const SEAT = {
+  source_key: 'federal|fixture-office|2024-11-05|H0ZZ00000',
+  scope: 'federal',
+  cycle: 2024,
+  office_key: 'fixture-office',
+  election_date: '2024-11-05',
+  finish: 'winner',
+  person_key: 'bioguide:X000001',
+  filer_kind: 'fec_candidate',
+  fec_candidate_id: 'H0ZZ00000',
+  state_filer_id: null,
+  total_receipts_cents: 5_000_000,
+  total_spent_cents: 4_000_000,
+  through: '2024-12-31',
+  source_url: 'https://www.fec.gov/data/candidate/H0ZZ00000/?cycle=2024',
+  checked_at: AT,
+};
+
+describe('the campaign figures of a period (CAMPAIGN_FIGURES_REVISION)', () => {
+  it('a period with them parses, federal, state and local, and one of an earlier revision without', () => {
+    for (const row of [PERSON_CYCLE, STATE_PERSON_CYCLE]) {
+      expect(messages(BMoneyPersonCycleSchema, row)).toEqual([]);
+      expect(
+        messages(BMoneyPersonCycleSchema, { ...row, ...CAMPAIGN, ...PLACE, covered_from: null }),
+      ).toEqual([]);
+    }
+  });
+
+  it('a filed zero stays zero, cash may be below zero, and nothing else may', () => {
+    const zero = { ...CAMPAIGN, total_spent_cents: 0, cash_on_hand_cents: 0 };
+    expect(BMoneyPersonCycleSchema.parse({ ...PERSON_CYCLE, ...zero })).toMatchObject(zero);
+    expect(
+      messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...CAMPAIGN, cash_on_hand_cents: -1 }),
+    ).toEqual([]);
+    for (const field of ['total_spent_cents', 'candidate_loans_repaid_cents', 'debts_cents']) {
+      expect(
+        BMoneyPersonCycleSchema.safeParse({ ...PERSON_CYCLE, ...CAMPAIGN, [field]: -1 }).success,
+        field,
+      ).toBe(false);
+    }
+  });
+
+  failsWith([
+    [
+      'money_person_cycles_balances_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, cash_on_hand_cents: 0 },
+    ],
+    [
+      'money_person_cycles_balances_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, balances_as_of: '2026-06-30' },
+    ],
+    [
+      'covered_from must not be after through',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, covered_from: '2026-07-01' },
+    ],
+    [
+      'money_person_cycles_place_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, ...PLACE, home_state_cents: 1_000_001 },
+    ],
+    [
+      'money_person_cycles_place_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, ...PLACE, home_district_cents: 500_001 },
+    ],
+    [
+      'money_person_cycles_place_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, ...PLACE, district_unsure_cents: null },
+    ],
+    [
+      'money_person_cycles_place_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, home_district_cents: 0 },
+    ],
+    [
+      'money_person_cycles_place_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, ...PLACE, place_min_donors: null },
+    ],
+  ]);
+
+  it('the place shares rest on 100 gifts and on five donors in every part', () => {
+    const few = { ...PLACE, home_district_cents: null, district_unsure_cents: null };
+    expect(messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...few })).toEqual([]);
+    for (const change of [{ place_gift_count: 99 }, { place_min_donors: 4 }]) {
+      expect(
+        BMoneyPersonCycleSchema.safeParse({ ...PERSON_CYCLE, ...PLACE, ...change }).success,
+      ).toBe(false);
+    }
+  });
+
+  it('a scope says the day its source changed, or nothing', () => {
+    const parse = (source_changed_on: unknown) =>
+      BMoneyScopeSchema.safeParse({ ...STATE_SCOPE, source_changed_on }).success;
+    expect([undefined, null, '2026-06-30', '30 June'].map(parse)).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('a spending median rests on five winners who have a spending total', () => {
+    const spent = { spent_sample: 5, median_spent_cents: 20_000_000 };
+    expect(messages(BMoneyWinBenchmarkSchema, { ...BENCHMARK, ...spent })).toEqual([]);
+    expect(
+      messages(BMoneyWinBenchmarkSchema, {
+        ...BENCHMARK,
+        spent_sample: 4,
+        median_spent_cents: null,
+      }),
+    ).toEqual([]);
+    for (const change of [
+      { spent_sample: 4 },
+      { spent_sample: 6 },
+      { spent_sample: null },
+      { median_spent_cents: null },
+    ]) {
+      expect(
+        messages(BMoneyWinBenchmarkSchema, { ...BENCHMARK, ...spent, ...change }),
+        JSON.stringify(change),
+      ).toEqual(['money_win_benchmarks_spent_check']);
+    }
+  });
+});
+
+describe('the report and seat rows (CAMPAIGN_FIGURES_REVISION)', () => {
+  const stateFiler = {
+    filer_kind: 'state_filer',
+    state_filer_id: 'FIX001',
+    scope: 'ZZ-TOWN',
+  };
+
+  it('a federal and a local row of each parse, and the keys are theirs', () => {
+    expect(messages(BMoneyReportSchema, REPORT)).toEqual([]);
+    expect(messages(BMoneySeatCycleSchema, SEAT)).toEqual([]);
+    const report = {
+      ...REPORT,
+      ...stateFiler,
+      cycle: 2025,
+      fec_committee_id: null,
+      source_key: moneyReportKey({
+        scope: 'ZZ-TOWN',
+        cycle: 2025,
+        filerId: 'FIX001',
+        coverageFrom: REPORT.coverage_from,
+        coverageThrough: REPORT.coverage_through,
+      }),
+    };
+    expect(report.source_key).toBe('ZZ-TOWN:2025:FIX001:report:2026-04-01:2026-06-30');
+    expect(messages(BMoneyReportSchema, report)).toEqual([]);
+    const seat = {
+      ...SEAT,
+      ...stateFiler,
+      cycle: 2025,
+      fec_candidate_id: null,
+      person_key: null,
+      source_key: seatCycleKey({
+        scope: 'ZZ-TOWN',
+        officeKey: SEAT.office_key,
+        electionDate: SEAT.election_date,
+        filerId: 'FIX001',
+      }),
+    };
+    expect(messages(BMoneySeatCycleSchema, seat)).toEqual([]);
+  });
+
+  it('an amount of a report may be zero or below, and one of the four is enough', () => {
+    expect(
+      messages(BMoneyReportSchema, {
+        ...REPORT,
+        receipts_cents: -100,
+        spent_cents: 0,
+        cash_on_hand_cents: null,
+        debts_cents: null,
+      }),
+    ).toEqual([]);
+  });
+
+  failsWith([
+    [
+      'money_reports_cycle_check',
+      BMoneyReportSchema,
+      { ...REPORT, cycle: 2025, source_key: REPORT.source_key.replace('2026', '2025') },
+    ],
+    [
+      'money_reports_filer_check',
+      BMoneyReportSchema,
+      { ...REPORT, scope: 'ZZ', source_key: REPORT.source_key.replace('fec', 'ZZ') },
+    ],
+    [
+      'money_reports_filer_check',
+      BMoneyReportSchema,
+      { ...REPORT, fec_committee_id: null, source_key: REPORT.source_key.replace('C99999903', '') },
+    ],
+    [
+      'money_reports_days_check',
+      BMoneyReportSchema,
+      {
+        ...REPORT,
+        coverage_from: '2026-07-01',
+        source_key: REPORT.source_key.replace('04-01', '07-01'),
+      },
+    ],
+    [
+      'money_reports_amounts_check',
+      BMoneyReportSchema,
+      {
+        ...REPORT,
+        receipts_cents: null,
+        spent_cents: null,
+        cash_on_hand_cents: null,
+        debts_cents: null,
+      },
+    ],
+    [
+      'source_key must be moneyReportKey of the row',
+      BMoneyReportSchema,
+      { ...REPORT, coverage_through: '2026-06-29' },
+    ],
+    ['money_seat_cycles_cycle_check', BMoneySeatCycleSchema, { ...SEAT, cycle: 2023 }],
+    [
+      'money_seat_cycles_filer_check',
+      BMoneySeatCycleSchema,
+      { ...SEAT, scope: 'ZZ', source_key: SEAT.source_key.replace('federal', 'ZZ') },
+    ],
+    [
+      'money_seat_cycles_amounts_check',
+      BMoneySeatCycleSchema,
+      { ...SEAT, total_receipts_cents: null, total_spent_cents: null },
+    ],
+    [
+      'source_key must be seatCycleKey of the row',
+      BMoneySeatCycleSchema,
+      { ...SEAT, office_key: 'fixture-office-2' },
+    ],
+  ]);
 });

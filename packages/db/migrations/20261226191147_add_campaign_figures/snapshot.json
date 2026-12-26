@@ -1,0 +1,1861 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c62bec89-e7bd-488b-9ba5-ec387a85e6e7",
+  "prevIds": [
+    "ebb25978-063f-4036-833f-506edcac370a",
+    "5a486259-7864-4b25-a7a6-57e0f4e8b8b9",
+    "f6fe6777-f8b2-48d4-9ac2-d80cffaf30de",
+    "36ff0f5b-84db-46e1-be5c-a1cdd08d9719"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_reports"
+      ],
+      "writes": [
+        "s|tbl|public.money_reports",
+        "n|tbl|public.money_reports",
+        "e|tbl|public.money_reports",
+        "n|rel|public.money_reports",
+        "n|type|public.money_reports",
+        "n|rel|public.money_reports_pkey",
+        "n|rel|public.money_reports_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_seat_cycles"
+      ],
+      "writes": [
+        "s|tbl|public.money_seat_cycles",
+        "n|tbl|public.money_seat_cycles",
+        "e|tbl|public.money_seat_cycles",
+        "n|rel|public.money_seat_cycles",
+        "n|type|public.money_seat_cycles",
+        "n|rel|public.money_seat_cycles_pkey",
+        "n|rel|public.money_seat_cycles_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jurisdictions",
+        "budget_basis"
+      ],
+      "writes": [
+        "s|col|public.jurisdictions.budget_basis",
+        "n|col|public.jurisdictions.budget_basis",
+        "e|col|public.jurisdictions.budget_basis"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "total_spent_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.total_spent_cents",
+        "n|col|public.money_person_cycles.total_spent_cents",
+        "e|col|public.money_person_cycles.total_spent_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "candidate_loans_repaid_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.candidate_loans_repaid_cents",
+        "n|col|public.money_person_cycles.candidate_loans_repaid_cents",
+        "e|col|public.money_person_cycles.candidate_loans_repaid_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "cash_on_hand_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.cash_on_hand_cents",
+        "n|col|public.money_person_cycles.cash_on_hand_cents",
+        "e|col|public.money_person_cycles.cash_on_hand_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "debts_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.debts_cents",
+        "n|col|public.money_person_cycles.debts_cents",
+        "e|col|public.money_person_cycles.debts_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "balances_as_of"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.balances_as_of",
+        "n|col|public.money_person_cycles.balances_as_of",
+        "e|col|public.money_person_cycles.balances_as_of"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "covered_from"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.covered_from",
+        "n|col|public.money_person_cycles.covered_from",
+        "e|col|public.money_person_cycles.covered_from"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "place_base_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.place_base_cents",
+        "n|col|public.money_person_cycles.place_base_cents",
+        "e|col|public.money_person_cycles.place_base_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "home_state_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.home_state_cents",
+        "n|col|public.money_person_cycles.home_state_cents",
+        "e|col|public.money_person_cycles.home_state_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "home_district_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.home_district_cents",
+        "n|col|public.money_person_cycles.home_district_cents",
+        "e|col|public.money_person_cycles.home_district_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "district_unsure_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.district_unsure_cents",
+        "n|col|public.money_person_cycles.district_unsure_cents",
+        "e|col|public.money_person_cycles.district_unsure_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "place_gift_count"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.place_gift_count",
+        "n|col|public.money_person_cycles.place_gift_count",
+        "e|col|public.money_person_cycles.place_gift_count"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "place_min_donors"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.place_min_donors",
+        "n|col|public.money_person_cycles.place_min_donors",
+        "e|col|public.money_person_cycles.place_min_donors"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_scopes",
+        "source_changed_on"
+      ],
+      "writes": [
+        "s|col|public.money_scopes.source_changed_on",
+        "n|col|public.money_scopes.source_changed_on",
+        "e|col|public.money_scopes.source_changed_on"
+      ],
+      "reads": [
+        "n|tbl|public.money_scopes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_win_benchmarks",
+        "spent_sample"
+      ],
+      "writes": [
+        "s|col|public.money_win_benchmarks.spent_sample",
+        "n|col|public.money_win_benchmarks.spent_sample",
+        "e|col|public.money_win_benchmarks.spent_sample"
+      ],
+      "reads": [
+        "n|tbl|public.money_win_benchmarks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_win_benchmarks",
+        "median_spent_cents"
+      ],
+      "writes": [
+        "s|col|public.money_win_benchmarks.median_spent_cents",
+        "n|col|public.money_win_benchmarks.median_spent_cents",
+        "e|col|public.money_win_benchmarks.median_spent_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_win_benchmarks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_reports",
+        "money_reports_fec"
+      ],
+      "writes": [
+        "s|idx|public.money_reports_fec",
+        "n|idx|public.money_reports_fec",
+        "e|idx|public.money_reports_fec",
+        "n|rel|public.money_reports_fec"
+      ],
+      "reads": [
+        "n|tbl|public.money_reports",
+        "n|sch|public",
+        "n|col|public.money_reports.fec_committee_id",
+        "n|col|public.money_reports.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_reports",
+        "money_reports_state"
+      ],
+      "writes": [
+        "s|idx|public.money_reports_state",
+        "n|idx|public.money_reports_state",
+        "e|idx|public.money_reports_state",
+        "n|rel|public.money_reports_state"
+      ],
+      "reads": [
+        "n|tbl|public.money_reports",
+        "n|sch|public",
+        "n|col|public.money_reports.scope",
+        "n|col|public.money_reports.state_filer_id",
+        "n|col|public.money_reports.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_seat_cycles",
+        "money_seat_cycles_office"
+      ],
+      "writes": [
+        "s|idx|public.money_seat_cycles_office",
+        "n|idx|public.money_seat_cycles_office",
+        "e|idx|public.money_seat_cycles_office",
+        "n|rel|public.money_seat_cycles_office"
+      ],
+      "reads": [
+        "n|tbl|public.money_seat_cycles",
+        "n|sch|public",
+        "n|col|public.money_seat_cycles.office_id",
+        "n|col|public.money_seat_cycles.election_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_seat_cycles",
+        "money_seat_cycles_person"
+      ],
+      "writes": [
+        "s|idx|public.money_seat_cycles_person",
+        "n|idx|public.money_seat_cycles_person",
+        "e|idx|public.money_seat_cycles_person",
+        "n|rel|public.money_seat_cycles_person"
+      ],
+      "reads": [
+        "n|tbl|public.money_seat_cycles",
+        "n|sch|public",
+        "n|col|public.money_seat_cycles.person_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_seat_cycles"
+      ],
+      "writes": [
+        "s|fk|public.money_seat_cycles.money_seat_cycles_office_id_fkey",
+        "n|fk|public.money_seat_cycles.money_seat_cycles_office_id_fkey",
+        "e|fk|public.money_seat_cycles.money_seat_cycles_office_id_fkey",
+        "n|con|public.money_seat_cycles.money_seat_cycles_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_seat_cycles",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.money_seat_cycles.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_seat_cycles"
+      ],
+      "writes": [
+        "s|fk|public.money_seat_cycles.money_seat_cycles_person_id_fkey",
+        "n|fk|public.money_seat_cycles.money_seat_cycles_person_id_fkey",
+        "e|fk|public.money_seat_cycles.money_seat_cycles_person_id_fkey",
+        "n|con|public.money_seat_cycles.money_seat_cycles_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_seat_cycles",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.money_seat_cycles.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "jurisdictions"
+      ],
+      "writes": [
+        "s|ck|public.jurisdictions.jurisdictions_budget_basis_check",
+        "n|ck|public.jurisdictions.jurisdictions_budget_basis_check",
+        "e|ck|public.jurisdictions.jurisdictions_budget_basis_check",
+        "n|con|public.jurisdictions.jurisdictions_budget_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.budget_basis"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_campaign_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_campaign_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_campaign_check",
+        "n|con|public.money_person_cycles.money_person_cycles_campaign_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.total_spent_cents",
+        "n|col|public.money_person_cycles.candidate_loans_repaid_cents",
+        "n|col|public.money_person_cycles.debts_cents"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_balances_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_balances_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_balances_check",
+        "n|con|public.money_person_cycles.money_person_cycles_balances_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.balances_as_of",
+        "n|col|public.money_person_cycles.cash_on_hand_cents",
+        "n|col|public.money_person_cycles.debts_cents"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_place_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_place_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_place_check",
+        "n|con|public.money_person_cycles.money_person_cycles_place_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.place_base_cents",
+        "n|col|public.money_person_cycles.home_state_cents",
+        "n|col|public.money_person_cycles.home_district_cents",
+        "n|col|public.money_person_cycles.district_unsure_cents",
+        "n|col|public.money_person_cycles.place_gift_count",
+        "n|col|public.money_person_cycles.place_min_donors"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_win_benchmarks"
+      ],
+      "writes": [
+        "s|ck|public.money_win_benchmarks.money_win_benchmarks_spent_check",
+        "n|ck|public.money_win_benchmarks.money_win_benchmarks_spent_check",
+        "e|ck|public.money_win_benchmarks.money_win_benchmarks_spent_check",
+        "n|con|public.money_win_benchmarks.money_win_benchmarks_spent_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_win_benchmarks",
+        "n|sch|public",
+        "n|col|public.money_win_benchmarks.median_spent_cents",
+        "n|col|public.money_win_benchmarks.spent_sample"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_category_breakdowns"
+      ],
+      "writes": [
+        "s|ck|public.money_category_breakdowns.money_category_breakdowns_scope_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_category_breakdowns",
+        "n|sch|public",
+        "n|col|public.money_category_breakdowns.scope",
+        "e|col|public.money_category_breakdowns.scope"
+      ],
+      "sqlHash": "de4c1510a4e4cbb2"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_win_benchmarks"
+      ],
+      "writes": [
+        "s|ck|public.money_win_benchmarks.money_win_benchmarks_scope_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_win_benchmarks",
+        "n|sch|public",
+        "n|col|public.money_win_benchmarks.scope",
+        "e|col|public.money_win_benchmarks.scope"
+      ],
+      "sqlHash": "29f3e618d6efc112"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_reports",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_seat_cycles",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "budget_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "total_spent_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "candidate_loans_repaid_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "cash_on_hand_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "debts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "balances_as_of",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "covered_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "place_base_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "home_state_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "home_district_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "district_unsure_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "place_gift_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "place_min_donors",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "filer_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "fec_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "state_filer_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "report_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "coverage_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "coverage_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "filed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "receipts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "spent_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "cash_on_hand_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "debts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "source_changed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "election_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "finish",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "filer_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "fec_candidate_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "state_filer_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "total_receipts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "total_spent_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "spent_sample",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "median_spent_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_fec",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "fec_committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "fec_committee_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_state",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "state_filer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "state_filer_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "election_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "person_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_budget_basis_check",
+        "value": "\"budget_basis\" in ('census_total_expenditure', 'school_total_expenditure', 'adopted_budget', 'state_report')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_campaign_check",
+        "value": "total_spent_cents >= 0 and candidate_loans_repaid_cents >= 0 and debts_cents >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_balances_check",
+        "value": "(balances_as_of is null) = (cash_on_hand_cents is null and debts_cents is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_place_check",
+        "value": "(num_nonnulls(place_base_cents, home_state_cents, home_district_cents, district_unsure_cents,\n        place_gift_count, place_min_donors) = 0)\n    or (num_nonnulls(place_base_cents, home_state_cents, place_gift_count, place_min_donors) = 4\n        and num_nonnulls(home_district_cents, district_unsure_cents) in (0, 2)\n        and place_base_cents > 0 and home_state_cents between 0 and place_base_cents\n        and coalesce(home_district_cents, 0) >= 0 and coalesce(district_unsure_cents, 0) >= 0\n        and coalesce(home_district_cents, 0) + coalesce(district_unsure_cents, 0) <= home_state_cents\n        and place_gift_count >= 100 and place_min_donors >= 5 and place_gift_count >= place_min_donors)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_cycle_check",
+        "value": "cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_filer_check",
+        "value": "(filer_kind = 'fec_committee' and scope = 'federal' and fec_committee_id is not null\n        and fec_committee_id ~ '^C[0-9]{8}$' and state_filer_id is null)\n    or (filer_kind = 'state_filer' and scope <> 'federal' and fec_committee_id is null and state_filer_id is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_name_check",
+        "value": "char_length(report_name) between 1 and 80",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_days_check",
+        "value": "coverage_from <= coverage_through",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_amounts_check",
+        "value": "num_nonnulls(receipts_cents, spent_cents, cash_on_hand_cents, debts_cents) > 0\n    and coalesce(debts_cents, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_reports",
+        "name": "money_reports_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_cycle_check",
+        "value": "cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_finish_check",
+        "value": "finish in ('winner', 'runner_up')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_filer_check",
+        "value": "(filer_kind = 'fec_candidate' and scope = 'federal' and fec_candidate_id is not null and state_filer_id is null)\n    or (filer_kind = 'state_filer' and scope <> 'federal' and fec_candidate_id is null and state_filer_id is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_amounts_check",
+        "value": "num_nonnulls(total_receipts_cents, total_spent_cents) > 0\n    and coalesce(total_receipts_cents, 0) >= 0 and coalesce(total_spent_cents, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_seat_cycles",
+        "name": "money_seat_cycles_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_spent_check",
+        "value": "(median_spent_cents is null) = (coalesce(spent_sample, 0) < 5)\n    and coalesce(spent_sample, 0) >= 0 and coalesce(median_spent_cents, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"money_category_breakdowns\",\"money_category_breakdowns_scope_check\"]",
+      "set": {
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"money_win_benchmarks\",\"money_win_benchmarks_scope_check\"]",
+      "set": {
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'"
+      }
+    }
+  ]
+}

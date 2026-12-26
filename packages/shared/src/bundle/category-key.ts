@@ -7,9 +7,10 @@
 const KEY_MAX = 600; // SourceKeySchema
 const YEAR_MIN = 1976;
 const YEAR_MAX = 2100;
-const STATE = /^[A-Z]{2}$/;
+/** A state, or a local scope `<ST>-<LOCAL>` of one. */
+const STATE = /^[A-Z]{2}(?:-[A-Z0-9]{2,8})?$/;
 const ENTITY_KEY =
-  /^(?:fec:C\d{8}|org:[a-z0-9]+(?:-[a-z0-9]+)*|state:[A-Z]{2}:[a-z0-9]+(?:-[a-z0-9]+)*)$/;
+  /^(?:fec:C\d{8}|org:[a-z0-9]+(?:-[a-z0-9]+)*|state:[A-Z]{2}(?:-[A-Z0-9]{2,8})?:[a-z0-9]+(?:-[a-z0-9]+)*)$/;
 const ENTITY_KEY_MAX = 200;
 
 export const CATEGORY_SUBJECT_KINDS = ['person', 'committee'] as const;
@@ -64,7 +65,7 @@ export function categoryBreakdownKey(
   givers: CategoryGivers,
 ): string {
   if (!isScope(scope)) {
-    fail('a money scope is federal or an upper-case state code');
+    fail('a money scope is federal, an upper-case state code or a local scope of a state');
   }
   if (!isScopeCycle(scope, cycle)) {
     fail('the cycle does not fit the scope');

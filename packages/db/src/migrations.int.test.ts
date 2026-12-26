@@ -910,6 +910,7 @@ const EXPECTED_OBJECTS = {
     'jurisdictions_kind_check',
     'jurisdictions_state_check',
     'jurisdictions_website_check',
+    'jurisdictions_budget_basis_check',
     'jurisdictions_county_gov_site_check',
     'districts_level_check',
     'districts_geometry_quality_check',
@@ -5080,6 +5081,10 @@ describe('the win benchmarks migration', () => {
     scratchFolders.push(held);
     cpSync(own, held, { recursive: true });
     rmSync(own, { recursive: true, force: true });
+    // The previous head: every migration that sorts before this one.
+    for (const name of names.filter((other) => other > (ours[0] ?? ''))) {
+      rmSync(join(folder, name), { recursive: true, force: true });
+    }
     const url = await createScratchDatabase();
     await runMigrations(url, { migrationsFolder: folder });
     const client = await connectHarnessClient(url, 'os-test-migrations');
@@ -6069,5 +6074,178 @@ describe('the lobbying switch migration', () => {
           on conflict (key) do nothing`,
     );
     expect(await stored()).toEqual([{ enabled: true, message: null }]);
+  });
+});
+
+describe('the campaign figures migration', () => {
+  const NEW_COLUMNS = `num_nonnulls(total_spent_cents, candidate_loans_repaid_cents, cash_on_hand_cents,
+    debts_cents, balances_as_of, covered_from, place_base_cents, home_state_cents, home_district_cents,
+    district_unsure_cents, place_gift_count, place_min_donors)`;
+
+  it(
+    'applies over rows the previous code wrote, which it still writes, and rewrites no table',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_campaign_figures'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const tables = [
+        'jurisdictions',
+        'money_category_breakdowns',
+        'money_person_cycles',
+        'money_scopes',
+        'money_win_benchmarks',
+      ];
+      const filesOf = async (): Promise<unknown[]> =>
+        (
+          await client.query(
+            `select relname, relfilenode from pg_class where relname = any($1) and relkind = 'r'
+             order by relname`,
+            [tables],
+          )
+        ).rows;
+      // The previous code's inserts, which name none of the new columns.
+      const insertAll = async (personId: string, cycle: number, state: string) => {
+        await client.query(
+          `insert into money_person_cycles (id, source_key, person_id, scope, cycle, role,
+             window_first_cycle, linked_committees, candidate_ids, candidate_ids_checked,
+             campaign_report_filed, coverage, through, checked_at)
+           values ($1::uuid, $2, $3::uuid, 'federal', $4, 'officeholder', $4, '[]'::jsonb,
+                   '{}'::text[], false, false, 'covered', '2026-03-31', now())`,
+          [newId(), `fixture:people:campaign|federal|${String(cycle)}`, personId, cycle],
+        );
+        await client.query(
+          `insert into money_win_benchmarks (id, source_key, scope, office_type_id, state, level,
+             cycles, sample, median_receipts_cents, group_level, checked_at)
+           values ($1::uuid, $2, 'federal', 'us-house', $3, 'federal', '{2026}', 5, 100, 'state', now())`,
+          [newId(), `federal|us-house|${state}|2026`, state],
+        );
+        await client.query(
+          `insert into jurisdictions (id, source_key, kind, name, state, budget_cents, budget_year)
+           values ($1::uuid, $2, 'city', 'Fixture City', $3, 0, 2024)`,
+          [newId(), `fixture:${state}`, state],
+        );
+      };
+      try {
+        const personId = newId();
+        await client.query(
+          `insert into people (id, source_key, name, slug)
+           values ($1::uuid, 'fixture:people:campaign', 'Fixture Person', 'fixture-person-campaign')`,
+          [personId],
+        );
+        await client.query(
+          `insert into office_types (id, name, level, electorate, illustration)
+           values ('us-house', 'Fixture House', 'federal', 'public', 'fixture') on conflict do nothing`,
+        );
+        await insertAll(personId, 2024, 'YY');
+        const before = await filesOf();
+        expect(before).toHaveLength(tables.length);
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        expect(await filesOf()).toEqual(before);
+        await insertAll(personId, 2026, 'ZZ');
+        const stored = await client.query(
+          `select ${NEW_COLUMNS}::int as n from money_person_cycles
+           union all select num_nonnulls(spent_sample, median_spent_cents)::int from money_win_benchmarks
+           union all select num_nonnulls(budget_basis)::int from jurisdictions
+                     where source_key in ('fixture:YY', 'fixture:ZZ')`,
+        );
+        expect(stored.rows).toEqual(Array.from({ length: 6 }, () => ({ n: 0 })));
+        const unchecked = await client.query<{ conname: string }>(
+          `select conname from pg_constraint
+           where conrelid = any($1::regclass[]) and not convalidated order by conname`,
+          [[...tables, 'money_reports', 'money_seat_cycles']],
+        );
+        // Not read under the migration's lock: no row has a value in either column yet.
+        expect(unchecked.rows.map((row) => row.conname)).toEqual([
+          'jurisdictions_budget_basis_check',
+          'jurisdictions_county_gov_site_check',
+        ]);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+
+  async function refusedBy(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    return databaseError(caught)?.constraint ?? null;
+  }
+
+  it('the checks of the new columns take a filed zero and no figure by halves', async () => {
+    const db = getTestDb();
+    const place = {
+      placeBaseCents: 1_000,
+      homeStateCents: 600,
+      homeDistrictCents: 200,
+      districtUnsureCents: 0,
+      placeGiftCount: 100,
+      placeMinDonors: 5,
+    };
+    await insertMoneyPersonCycle(db, {
+      totalSpentCents: 0,
+      cashOnHandCents: -1,
+      debtsCents: 0,
+      balancesAsOf: '2026-03-31',
+      ...place,
+    });
+    await insertMoneyPersonCycle(db, {
+      ...place,
+      homeDistrictCents: null,
+      districtUnsureCents: null,
+    });
+    const bad: [Parameters<typeof insertMoneyPersonCycle>[1], string][] = [
+      [{ totalSpentCents: -1 }, 'money_person_cycles_campaign_check'],
+      [{ candidateLoansRepaidCents: -1 }, 'money_person_cycles_campaign_check'],
+      [{ cashOnHandCents: 0 }, 'money_person_cycles_balances_check'],
+      [{ balancesAsOf: '2026-03-31' }, 'money_person_cycles_balances_check'],
+      [{ ...place, placeMinDonors: 4 }, 'money_person_cycles_place_check'],
+      [{ ...place, placeMinDonors: null }, 'money_person_cycles_place_check'],
+      [{ ...place, placeGiftCount: 99 }, 'money_person_cycles_place_check'],
+      [{ ...place, homeStateCents: 1_001 }, 'money_person_cycles_place_check'],
+      [{ ...place, homeDistrictCents: null }, 'money_person_cycles_place_check'],
+      [{ ...place, districtUnsureCents: 401 }, 'money_person_cycles_place_check'],
+      [{ homeDistrictCents: 0 }, 'money_person_cycles_place_check'],
+    ];
+    for (const [overrides, constraint] of bad) {
+      expect(
+        await refusedBy(insertMoneyPersonCycle(db, overrides)),
+        JSON.stringify(overrides),
+      ).toBe(constraint);
+    }
+    await insertMoneyWinBenchmark(db, { spentSample: 5, medianSpentCents: 0, scope: 'ZZ-TOWN' });
+    for (const overrides of [
+      { spentSample: 4, medianSpentCents: 1 },
+      { spentSample: 5, medianSpentCents: null },
+      { spentSample: null, medianSpentCents: 1 },
+      { spentSample: -1, medianSpentCents: null },
+    ]) {
+      expect(
+        await refusedBy(insertMoneyWinBenchmark(db, { state: 'YY', ...overrides })),
+        JSON.stringify(overrides),
+      ).toBe('money_win_benchmarks_spent_check');
+    }
+    const { id } = await insertJurisdiction(db);
+    const basis = (value: string) =>
+      db.execute(sql`update jurisdictions set budget_basis = ${value} where id = ${id}::uuid`);
+    await basis('adopted_budget');
+    expect(await refusedBy(basis('estimate'))).toBe('jurisdictions_budget_basis_check');
   });
 });

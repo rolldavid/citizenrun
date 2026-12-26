@@ -50,6 +50,7 @@ export const jurisdictions = pgTable(
     censusActive: boolean('census_active'),
     endedOn: date('ended_on', { mode: 'string' }), // D-1111: the government's last day
     successorId: uuid('successor_id'), // D-1111: the government that took its place
+    budgetBasis: text('budget_basis'), // what budget_cents is, null when not said
     countyGovSite: text('county_gov_site'), // D-1140: the .gov name registered to the unit's county
     labelPoint: point4326('label_point'),
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
@@ -75,6 +76,10 @@ export const jurisdictions = pgTable(
     ),
     check('jurisdictions_state_check', sql`${table.state} ~ '^[A-Z]{2}$'`),
     check('jurisdictions_website_check', sql`${table.website} like 'https://%'`),
+    check(
+      'jurisdictions_budget_basis_check',
+      sql`${table.budgetBasis} in ('census_total_expenditure', 'school_total_expenditure', 'adopted_budget', 'state_report')`,
+    ),
     check(
       'jurisdictions_county_gov_site_check',
       sql`${table.countyGovSite} ~ '^https://[a-z0-9-]+[.]gov/$'`,

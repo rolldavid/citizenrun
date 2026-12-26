@@ -51,6 +51,18 @@ export function personCycleRow(over: Partial<MoneyPersonCycleRow> = {}): MoneyPe
     noReportReason: null,
     noReportThresholdCents: null,
     noReportUrl: null,
+    totalSpentCents: null,
+    candidateLoansRepaidCents: null,
+    cashOnHandCents: null,
+    debtsCents: null,
+    balancesAsOf: null,
+    coveredFrom: null,
+    placeBaseCents: null,
+    homeStateCents: null,
+    homeDistrictCents: null,
+    districtUnsureCents: null,
+    placeGiftCount: null,
+    placeMinDonors: null,
     ...over,
   };
 }

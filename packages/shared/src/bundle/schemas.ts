@@ -34,6 +34,15 @@ function sourced(
   return proof !== undefined && proof.source_url !== null;
 }
 
+/** What a unit's budget figure is (T-jurisdictions). */
+export const BUDGET_BASES = [
+  'census_total_expenditure',
+  'school_total_expenditure',
+  'adopted_budget',
+  'state_report',
+] as const;
+export type BudgetBasis = (typeof BUDGET_BASES)[number];
+
 const BJurisdictionObject = z.strictObject({
   source_key: SourceKeySchema,
   kind: z.enum([
@@ -77,6 +86,9 @@ const BJurisdictionObject = z.strictObject({
     .regex(/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gov\/$/)
     .nullable()
     .optional(),
+  // What budget_cents is: a census figure of what the unit or its schools spent, a budget the unit
+  // adopted, or a figure of the state's own finance report. Null when not said.
+  budget_basis: z.enum(BUDGET_BASES).nullable().optional(),
   field_meta: FieldMetaMapSchema,
 });
 export const BJurisdictionSchema = BJurisdictionObject.refine(
@@ -99,6 +111,10 @@ export const BJurisdictionSchema = BJurisdictionObject.refine(
       (j.successor_key ?? null) === null ||
       ((j.ended_on ?? null) !== null && j.successor_key !== j.source_key),
     'a successor_key names another government, and only for one that ended',
+  )
+  .refine(
+    (j) => (j.budget_basis ?? null) === null || j.budget_cents !== null,
+    'a budget_basis only beside a budget_cents',
   );
 export type BJurisdiction = z.infer<typeof BJurisdictionSchema>;
 
@@ -482,12 +498,16 @@ export const BResultSchema = z
     retained: z.boolean().nullable().default(null),
     candidates: z
       .array(
-        z.strictObject({
-          name: text(200),
-          party: PartySchema.nullable(),
-          votes: z.int().min(0),
-          winner: z.boolean(),
-        }),
+        z
+          .strictObject({
+            name: text(200),
+            party: PartySchema.nullable(),
+            votes: z.int().min(0),
+            winner: z.boolean(),
+            // The person the pipeline proved the winner is. A key of nobody in the data links nothing.
+            person_key: SourceKeySchema.optional(),
+          })
+          .refine((c) => c.winner || c.person_key === undefined, 'person_key only beside a winner'),
       )
       .max(200)
       .nullable(),

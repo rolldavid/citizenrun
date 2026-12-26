@@ -38,6 +38,8 @@ describe('categoryBreakdownKey', () => {
     const cases = [
       ['federal', 2020, 'person', 'zz-p', 'committees'],
       ['TX', 2023, 'committee', 'org:fixture-org', 'individuals'],
+      ['ZZ-TOWN', 2025, 'person', 'zz-p', 'individuals'],
+      ['ZZ-TOWN', 2025, 'committee', 'state:ZZ-TOWN:fixture-pac', 'committees'],
     ] as const;
     for (const [scope, cycle, subjectKind, subjectKey, givers] of cases) {
       const key = categoryBreakdownKey(scope, cycle, subjectKind, subjectKey, givers);
@@ -52,6 +54,11 @@ describe('categoryBreakdownKey', () => {
   });
 
   it('refuses a part that does not fit', () => {
+    for (const scope of ['ZZ-', 'ZZ-A', 'zz-town', 'ZZ-ABCDEFGHI']) {
+      expect(() => categoryBreakdownKey(scope, 2025, 'person', 'p', 'individuals')).toThrow(
+        RangeError,
+      );
+    }
     expect(() => categoryBreakdownKey('us', 2026, 'person', 'p', 'individuals')).toThrow(
       RangeError,
     );

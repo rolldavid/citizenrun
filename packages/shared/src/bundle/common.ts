@@ -34,7 +34,11 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r35 the contact_points file (D-1125),
  *  r36 the result's takes_office_on and takes_office_basis (D-1134),
  *  r37 the records kind's vote_basis of a roll call and of a member vote (D-1138),
- *  r38 the jurisdiction's county_gov_site (D-1140). */
+ *  r38 the jurisdiction's county_gov_site (D-1140),
+ *  r39 the campaign and place figures of a person cycle, the winners' median spending, the files
+ *  money_reports and money_seat_cycles, money_scopes.source_changed_on, local scopes on the breakdown
+ *  and benchmark rows, the jurisdiction's budget_basis and the winner's person_key on a result.
+ *  The loader reads a new revision before the writer sends it (D-702). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
 export const WIN_BENCHMARKS_REVISION = 28;
@@ -48,9 +52,10 @@ export const CONTACT_POINTS_REVISION = 35;
 export const RESULT_FIRST_DAY_REVISION = 36;
 export const VOTE_BASIS_REVISION = 37;
 export const COUNTY_SITE_REVISION = 38;
+export const CAMPAIGN_FIGURES_REVISION = 39;
 export const BUNDLE_SCHEMA_REVISION = COUNTY_SITE_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
-export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
+export const LOADER_SCHEMA_REVISION = CAMPAIGN_FIGURES_REVISION;
 
 // Refuses U+0000 to U+001F and U+007F; a code-unit check, because no lint rule may be disabled (D-804).
 const noControl = (s: string) => {

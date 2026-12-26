@@ -6,6 +6,8 @@ import {
   KindBundleStatsSchema,
   MONEY_KIND_FILES,
   categoryBreakdownKey,
+  moneyReportKey,
+  seatCycleKey,
 } from '@citizenrun/shared/kinds';
 import { personCycleKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
@@ -20,6 +22,7 @@ import {
   insertPerson,
 } from '../testing/index.ts';
 import {
+  FIXTURE_CAMPAIGN,
   FIXTURE_CHECKED_AT,
   FIXTURE_GIVER,
   TOTALS_AGREE,
@@ -30,6 +33,7 @@ import {
 } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureRows } from './__fixtures__/money/build.ts';
 import {
+  FIXTURE_OFFICE_KEY,
   MONEY_LOAD_NOW,
   firstFailedGate,
   insertMoneyWorld,
@@ -149,6 +153,56 @@ function everyFile(): Required<MoneyFixtureRows> {
     ],
     money_spending_lines: spending.money_spending_lines,
     money_spending_payees: spending.money_spending_payees,
+    money_reports: [
+      {
+        source_key: moneyReportKey({
+          scope: 'federal',
+          cycle: 2026,
+          filerId: FIXTURE_CAMPAIGN,
+          coverageFrom: '2026-01-01',
+          coverageThrough: '2026-03-31',
+        }),
+        scope: 'federal',
+        cycle: 2026,
+        filer_kind: 'fec_committee',
+        fec_committee_id: FIXTURE_CAMPAIGN,
+        state_filer_id: null,
+        report_name: null,
+        coverage_from: '2026-01-01',
+        coverage_through: '2026-03-31',
+        filed_on: null,
+        receipts_cents: 100,
+        spent_cents: 0,
+        cash_on_hand_cents: null,
+        debts_cents: null,
+        source_url: `https://www.fec.gov/data/committee/${FIXTURE_CAMPAIGN}/?cycle=2026`,
+        checked_at: FIXTURE_CHECKED_AT,
+      },
+    ],
+    money_seat_cycles: [
+      {
+        source_key: seatCycleKey({
+          scope: 'federal',
+          officeKey: FIXTURE_OFFICE_KEY,
+          electionDate: '2024-11-05',
+          filerId: 'H9ZZ00001',
+        }),
+        scope: 'federal',
+        cycle: 2024,
+        office_key: FIXTURE_OFFICE_KEY,
+        election_date: '2024-11-05',
+        finish: 'winner',
+        person_key: world.personA,
+        filer_kind: 'fec_candidate',
+        fec_candidate_id: 'H9ZZ00001',
+        state_filer_id: null,
+        total_receipts_cents: 100,
+        total_spent_cents: 0,
+        through: null,
+        source_url: 'https://www.fec.gov/data/candidate/H9ZZ00001/?cycle=2024',
+        checked_at: FIXTURE_CHECKED_AT,
+      },
+    ],
     override_resolutions: [],
     record_report_resolutions: [],
   };

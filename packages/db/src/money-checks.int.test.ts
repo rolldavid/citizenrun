@@ -1513,6 +1513,10 @@ describe('the donor category tables', () => {
       categoryScratchFolders.push(held);
       cpSync(own, held, { recursive: true });
       rmSync(own, { recursive: true, force: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other > (ours[0] ?? ''))) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
 
       const name = `os_t_mcat_${randomBytes(3).toString('hex')}`;
       const { databaseUrl } = harnessSettings();

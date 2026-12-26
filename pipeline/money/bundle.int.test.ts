@@ -10,7 +10,9 @@ import {
   EqualTreatmentSchema,
   KindManifestSchema,
   KindPointerSchema,
+  MONEY_FILE_FIRST_REVISION,
 } from '@citizenrun/shared/kinds';
+import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { PromoteArtifactSchema } from '../bundle/promote-artifact.ts';
 import { bucketKeys, equalTreatmentKey } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -323,6 +325,11 @@ describe('runMoneyBundle', () => {
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
     expect(BUNDLE_SCHEMA_REVISION).toBe(38);
+    // The files of a later revision are not written before the loader that reads them is live (D-702).
+    const written = manifest.files.map((file) => file.name as MoneyKindFileName);
+    expect(
+      written.filter((name) => (MONEY_FILE_FIRST_REVISION[name] ?? 0) > BUNDLE_SCHEMA_REVISION),
+    ).toEqual([]);
     // The money kind's state lobbying file is a revision this build writes and loads (DL-S26).
     expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const pointer = KindPointerSchema.parse(

@@ -108,6 +108,12 @@ const ITEMISED = [
   'giftCents',
   'giftMedianCents',
   'giftThrough',
+  'placeBaseCents',
+  'homeStateCents',
+  'homeDistrictCents',
+  'districtUnsureCents',
+  'placeGiftCount',
+  'placeMinDonors',
 ] as const;
 const INDIVIDUALS = [...ITEMISED, 'individualUnitemisedCents'] as const;
 const INDIVIDUALS_AND_OWN = [

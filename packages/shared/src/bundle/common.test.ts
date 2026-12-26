@@ -17,7 +17,8 @@ describe('bundle common schemas', () => {
   it('schema constants', () => {
     expect(BUNDLE_SCHEMA_VERSION).toBe(1);
     expect(BUNDLE_SCHEMA_REVISION).toBe(38);
-    expect(LOADER_SCHEMA_REVISION).toBe(38);
+    // The loader reads a revision before the writer sends it (D-702).
+    expect(LOADER_SCHEMA_REVISION).toBe(39);
   });
 
   describe('the derived mark', () => {

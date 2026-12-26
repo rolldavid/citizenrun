@@ -37,6 +37,8 @@ export type CivicTable =
   | 'money_win_benchmarks'
   | 'money_spending_lines'
   | 'money_spending_payees'
+  | 'money_reports'
+  | 'money_seat_cycles'
   | 'record_bodies'
   | 'issue_families'
   | 'measures'

@@ -105,6 +105,8 @@ export const MONEY_LIVE_TABLES = [
   'state_lobbying_rows',
   'money_spending_lines',
   'money_spending_payees',
+  'money_reports',
+  'money_seat_cycles',
   'label_changes',
   'record_reports',
   'record_holds',

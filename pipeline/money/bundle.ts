@@ -505,6 +505,10 @@ function encodeAll(
 ): Encoded[] {
   const out: Encoded[] = [];
   for (const name of MONEY_KIND_FILES) {
+    // Not written yet: the loader that reads them goes live first (D-702).
+    if (name === 'money_reports' || name === 'money_seat_cycles') {
+      continue;
+    }
     if (name === 'money_spending_lines' || name === 'money_spending_payees') {
       if (spending !== null) {
         const list = name === 'money_spending_lines' ? spending.lines : spending.payees;
