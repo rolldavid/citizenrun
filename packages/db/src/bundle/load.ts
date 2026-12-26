@@ -315,10 +315,9 @@ async function countChanges(
 }
 
 /**
- * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's changed
- * offices put on the scoring list with their score.offices job, the filings.match job of a bundle
- * with a filings or results file, the stats and status, the staged rows dropped but those
- * J-filings.match reads (steps 9 to 11).
+ * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's
+ * score.offices job, the filings.match job of a bundle with a filings or results file, the stats and
+ * status, the staged rows dropped but those J-filings.match reads (steps 9 to 11).
  */
 async function record(
   db: Db,
@@ -346,11 +345,9 @@ async function record(
       await opts.enqueue('score.issues', { scope: 'offices', officeIds }, { tx });
     }
     if (prepared.manifest.kind === 'full') {
-      // The offices of this load wait in a table with those of earlier loads, so it loses nothing when
-      // the queue drops this send because one is waiting (PIPE-loader). Sent for no office too: the
-      // map is pre-warmed after it.
-      const offices = await queueChangedOffices(tx, prepared.bundleId);
-      opts.log?.info('bundle.offices_to_score', { bundleId: prepared.bundleId, offices });
+      // The offices wait in a table since the merge, so this load loses nothing when the queue drops
+      // the send because one is waiting (PIPE-loader). Sent for no office too: the map is pre-warmed
+      // after it.
       await opts.enqueue(
         'score.offices',
         { scope: 'offices', reason: 'bundle' },
@@ -524,6 +521,11 @@ export async function loadBundle(
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
     // After the last write of an office: a title correction locks its office first, then its words.
     await addOfficeWords(tx, upserted.searched);
+    if (prepared.manifest.kind === 'full') {
+      // With the rows, so a load that ends before its record leaves no changed office unscored.
+      const offices = await queueChangedOffices(tx, bundleId);
+      opts.log?.info('bundle.offices_to_score', { bundleId, offices });
+    }
     // Written with the rows, so it tells that they are in place however the load ends (D-1115).
     await tx.execute(
       sql`update data_bundles set loaded_at = ${opts.now.toISOString()}::timestamptz

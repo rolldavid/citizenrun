@@ -284,7 +284,8 @@ describe('loadBundle', () => {
     ).rejects.toThrow('fixture failure after the scoring sends');
     expect(await fixtureJobs(db, 'score.offices')).toEqual([]);
     expect(await fixtureJobs(db, 'score.issues')).toEqual([]);
-    expect(await count('offices_to_score')).toBe(0);
+    // The rows are in place, so their offices wait for the next scoring, whichever load sends it.
+    expect(await count('offices_to_score')).toBe(20);
     const [bundle] = await query<{ status: string }>(
       sql`select status from data_bundles where id = ${bundleId}::uuid`,
     );
