@@ -497,7 +497,8 @@ export function presentPersonOfficeRow(
   const { office } = named;
   const held = named.running ? -1 : data.seats.findIndex((each) => each.seat.current);
   const seat = data.seats[held];
-  const [newest] = data.person.candidacies;
+  // The race that names the office: `presentPersonOffice` takes the same one.
+  const race = currentRace(data.person, ctx.now) ?? data.person.candidacies[0];
   let subtitle: string;
   let note: string | null = null;
   if (seat !== undefined) {
@@ -506,10 +507,10 @@ export function presentPersonOfficeRow(
     note = sentOrNull(seat.seat.termEndedOn) === null ? null : presented.note;
   } else {
     subtitle =
-      newest === undefined
+      race === undefined
         ? office.jurisdictionName
         : t('profile:timeline.election', {
-            date: formatDate(newest.electionDate, ctx.locale, 'medium'),
+            date: formatDate(race.electionDate, ctx.locale, 'medium'),
           });
   }
   return {

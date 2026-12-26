@@ -1,3 +1,4 @@
+import { currentRace } from '@citizenrun/shared';
 import type {
   DeclarationView,
   OfficeSummary,
@@ -78,16 +79,19 @@ export function supportersFor(
   });
 }
 
-/** The claimed state, from UserProfile.claimedPerson and, once loaded, E-PPL-01's newest candidacy. */
+/** The claimed state, from UserProfile.claimedPerson and, once loaded, E-PPL-01's race stood in now, else its newest. */
 export function claimedFor(
   profile: UserProfile | null,
   person: PersonDetail | null,
+  now: Date,
 ): OwnProfileReady['claimed'] {
   if (profile === null || profile.claimedPerson === null) return null;
-  // Candidacies come newest election first, so the first is the current one.
   return {
     href: `/c/${profile.claimedPerson.slug}`,
-    currentStatus: person?.candidacies[0]?.status ?? null,
+    currentStatus:
+      person === null
+        ? null
+        : ((currentRace(person, now) ?? person.candidacies[0])?.status ?? null),
   };
 }
 
