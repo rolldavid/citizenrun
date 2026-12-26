@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
@@ -40,7 +40,8 @@ export type ProblemKind =
   | 'advocacy'
   | 'caution'
   | 'wording'
-  | 'missing-locale-key';
+  | 'missing-locale-key'
+  | 'server-key';
 
 export type Problem = { kind: ProblemKind; detail: string };
 
@@ -48,6 +49,11 @@ export type SourceText = { path: string; text: string };
 
 const I18N_DIR = 'packages/shared/src/i18n';
 const CATALOG_DIR = `${I18N_DIR}/en`;
+/** The folder of a locale's words that only the server writes; the app's entry leaves them out. */
+const SERVER_FOLDER = 'server';
+/** The code the app is built from: none of it reads a word only the server holds. */
+const APP_ROOTS = ['apps/mobile/', 'packages/cards/', 'packages/shared/'] as const;
+const TEST_FILE = /\.test\.tsx?$/;
 /** The locales a catalog folder may hold; English is the source, the others are checked when present. */
 const LOCALES = ['en', 'es'] as const;
 type Locale = (typeof LOCALES)[number];
@@ -194,10 +200,9 @@ export function catalogsFrom(record: Readonly<Record<string, object>>): Catalogs
   );
 }
 
-/** Loads every catalog file of a locale's folder; the namespace is the file name. */
-export async function loadCatalogs(root: string, locale: Locale = 'en'): Promise<Catalogs> {
+/** Loads the catalog files of one folder; the namespace is the file name. */
+async function loadFolder(dir: string): Promise<Catalogs> {
   const catalogs: Catalogs = new Map();
-  const dir = join(root, I18N_DIR, locale);
   const files = readdirSync(dir)
     .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
     .sort();
@@ -214,6 +219,76 @@ export async function loadCatalogs(root: string, locale: Locale = 'en'): Promise
     );
   }
   return catalogs;
+}
+
+/** The words of a locale that only the server writes, by namespace. */
+export async function loadServerCatalogs(root: string, locale: Locale = 'en'): Promise<Catalogs> {
+  const dir = join(root, I18N_DIR, locale, SERVER_FOLDER);
+  return existsSync(dir) ? await loadFolder(dir) : new Map();
+}
+
+/** Every catalog of a locale, each with the words only the server writes. */
+export async function loadCatalogs(root: string, locale: Locale = 'en'): Promise<Catalogs> {
+  const catalogs = await loadFolder(join(root, I18N_DIR, locale));
+  for (const [namespace, words] of await loadServerCatalogs(root, locale)) {
+    catalogs.set(namespace, new Map([...(catalogs.get(namespace) ?? []), ...words]));
+  }
+  return catalogs;
+}
+
+/**
+ * The words only the server holds that the app's code reads, where the app would draw the key
+ * itself, and the keys both hold. A key counts as read by a `t` call and by any text that writes it
+ * with its namespace. The tests run over the full catalogs. Pure.
+ */
+export function serverWordProblems(
+  app: Catalogs,
+  server: Catalogs,
+  files: readonly SourceText[],
+  dynamicKeys: readonly string[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const reads = (file: string, id: string): void => {
+    problems.push({
+      kind: 'server-key',
+      detail: `${file} reads ${id}, which only the server holds`,
+    });
+  };
+  const isServerKey = (id: string): boolean => {
+    const { namespace, key } = splitKey(id);
+    const held = namespace ?? DEFAULT_NAMESPACE;
+    return [key, `${key}_one`, `${key}_other`].some(
+      (form) => server.get(held)?.has(form) === true && app.get(held)?.has(form) !== true,
+    );
+  };
+  const appFiles = files.filter(
+    ({ path }) => APP_ROOTS.some((folder) => path.startsWith(folder)) && !TEST_FILE.test(path),
+  );
+  for (const file of appFiles) {
+    const written = [...file.text.matchAll(/\b[a-z][a-zA-Z]*:[a-z][\w.]*/g)].map(([id]) => id);
+    const called = collectUses([file]).map(
+      ({ namespace, key }) => `${namespace ?? DEFAULT_NAMESPACE}:${key}`,
+    );
+    for (const id of new Set([...written, ...called])) {
+      if (isServerKey(id)) {
+        reads(file.path, id);
+      }
+    }
+  }
+  for (const id of dynamicKeys.filter(isServerKey)) {
+    reads(DYNAMIC_KEYS_FILE, id);
+  }
+  for (const [namespace, words] of server) {
+    for (const key of words.keys()) {
+      if (app.get(namespace)?.has(key) === true) {
+        problems.push({
+          kind: 'server-key',
+          detail: `${namespace}:${key} is in the app catalog and in the server one`,
+        });
+      }
+    }
+  }
+  return problems;
 }
 
 const DynamicKeysSchema = z.object({
@@ -669,15 +744,22 @@ export async function findProblems(root: string): Promise<Problem[]> {
     path,
     text: readFileSync(join(root, path), 'utf8'),
   }));
+  const dynamicKeys = await loadDynamicKeys(root);
   const problems = checkCatalogs(
     catalogs,
     collectUses(files),
     Object.keys(ERROR_CODES),
     BRAND_FORBIDDEN,
-    {
-      features: folders(join(root, FEATURES_DIR)),
-      dynamicKeys: await loadDynamicKeys(root),
-    },
+    { features: folders(join(root, FEATURES_DIR)), dynamicKeys },
+  );
+  problems.push(
+    ...serverWordProblems(
+      await loadFolder(join(root, CATALOG_DIR)),
+      await loadServerCatalogs(root),
+      // A key's own text in the dynamic list is reported with the list, once.
+      files.filter(({ path }) => path !== DYNAMIC_KEYS_FILE),
+      dynamicKeys,
+    ),
   );
   // A second locale holds every key but those of FALLBACK_TO_ENGLISH, and its record, funding and
   // method catalogs pass the same key forms and scan.

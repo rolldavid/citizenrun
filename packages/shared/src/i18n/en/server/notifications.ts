@@ -1,0 +1,327 @@
+export const notifications = {
+  message: {
+    photo: 'Sent a photo.',
+    shared: 'Shared a card.',
+    generic: 'Sent you a message.',
+  },
+  email: {
+    footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
+    footerAddress: '{{appName}}, {{postalAddress}}',
+    footerUnsubscribe: 'Unsubscribe from these emails',
+    footerSettings: 'Manage notifications in Settings',
+    recordGoLive: {
+      subject: 'Votes of the {{body}} now appear on {{appName}}',
+      body: 'Recorded floor votes of members of the {{body}} now appear on {{appName}}, each with a link to the official record. How votes are selected and counted is published at {{methodUrl}}. Any vote, tag or count can be disputed, with a link to the official record, at {{disputeUrl}}, or by writing to {{supportEmail}}. Every member of the {{body}} and its clerk receive this same notice.',
+    },
+    committeeListed: {
+      subject: '{{committee}} is on a topic list on {{appName}}',
+      body: '{{committee}} is on the list for the topic "{{topicName}}" on {{appName}}. {{basisSentence}} A committee reaches a list only by its own name, its own published words, or the published words of the organization its FEC registration names. The basis can be disputed at {{disputeUrl}}, or by writing to {{supportEmail}}. Every listed committee receives this same notice.',
+    },
+  },
+  like: {
+    pushMany_one: '{{actor}} and {{count, number}} other person liked your posts.',
+    pushMany_other: '{{actor}} and {{count, number}} other people liked your posts.',
+  },
+  comment: {
+    pushMany_one: '{{actor}} and {{count, number}} other person commented on your posts.',
+    pushMany_other: '{{actor}} and {{count, number}} other people commented on your posts.',
+  },
+  reply: {
+    pushMany_one: '{{actor}} and {{count, number}} other person replied to your comments.',
+    pushMany_other: '{{actor}} and {{count, number}} other people replied to your comments.',
+  },
+  repost: {
+    pushMany_one: '{{actor}} and {{count, number}} other person reposted your posts.',
+    pushMany_other: '{{actor}} and {{count, number}} other people reposted your posts.',
+  },
+  publicDeclaration: {
+    grouped_one:
+      "{{actor}} and {{count, number}} other person say they're running for {{office}}. Not verified.",
+    grouped_other:
+      "{{actor}} and {{count, number}} other people say they're running for {{office}}. Not verified.",
+    pushMany_one:
+      "{{actor}} and {{count, number}} other person say they're running for offices you follow. Not verified.",
+    pushMany_other:
+      "{{actor}} and {{count, number}} other people say they're running for offices you follow. Not verified.",
+    generic: "Someone says they're running for an office you're running for. Not verified.",
+  },
+  newFiling: {
+    grouped_one: '{{count}} person filed for {{office}}.',
+    grouped_other: '{{count}} people filed for {{office}}.',
+    pushMany_one: '{{count}} new filing in offices you follow.',
+    pushMany_other: '{{count}} new filings in offices you follow.',
+    generic: "Someone filed for an office you're running for.",
+  },
+  newRegistration: {
+    single: '{{person}} registered to run for {{office}}.',
+    grouped_one: '{{count}} candidate registered to run for {{office}}.',
+    grouped_other: '{{count}} candidates registered to run for {{office}}.',
+    generic: "Someone registered to run for an office you're running for.",
+  },
+  newVote: {
+    grouped_one: 'New votes by {{count}} official you follow.',
+    grouped_other: 'New votes by {{count}} officials you follow.',
+  },
+  newMoney: {
+    grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
+    grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
+  },
+  resultCertified: {
+    title: 'Results are in',
+    single: 'The {{date}} election for {{office}} has certified results.',
+  },
+  holderChanged: {
+    title: 'New in office',
+    single: '{{person}}, {{office}}.',
+    more_one: '{{person}} and {{count}} more person, {{office}}.',
+    more_other: '{{person}} and {{count}} more people, {{office}}.',
+  },
+  claimPrompt: {
+    generic: "Someone filed for an office you're running for. Is this you?",
+  },
+  deadlineReminder: {
+    title: 'Filing deadline',
+    body_one: 'Filing for {{office}} closes in {{count}} day.',
+    body_other: 'Filing for {{office}} closes in {{count}} days.',
+    bodyToday: 'Filing for {{office}} closes today.',
+    generic_one: "A filing deadline for an office you're running for is in {{count}} day.",
+    generic_other: "A filing deadline for an office you're running for is in {{count}} days.",
+    genericToday: "A filing deadline for an office you're running for is today.",
+  },
+  deadlineChanged: {
+    title: 'Filing details changed',
+    generic: "Filing details changed for an office you're running for. Check your run plan.",
+  },
+  governmentEnds: {
+    title: 'A government ends',
+    ends: 'The government of {{office}} ends on {{date}}. No later election will be held.',
+    ended: 'The government of {{office}} ended on {{date}}. No one can run for this office.',
+    generic: "The government of an office you're running for has an end date. Check your run plan.",
+  },
+  accountNotice: {
+    suspendedContentPolicy:
+      'Your account is suspended for breaking the content policy. To appeal, email {{supportEmail}}.',
+    suspendedSpam: 'Your account is suspended for spam. To appeal, email {{supportEmail}}.',
+    suspendedImpersonation:
+      'Your account is suspended for impersonation. To appeal, email {{supportEmail}}.',
+    suspendedCopyright:
+      'Your account is suspended after repeated copyright notices. To appeal, email {{supportEmail}}.',
+    suspendedUnder18:
+      'Your account is suspended because {{appName}} is for adults only. To appeal, email {{supportEmail}}.',
+    suspendedLegal: 'Your account is suspended. To appeal, email {{supportEmail}}.',
+    linksApproved: 'The new links for {{person}} are now on the profile.',
+    linksRejected:
+      'The links you sent for {{person}} were not approved. The earlier links stay on the profile.',
+  },
+  adminAlert: {
+    childSafetyReport: 'A child-safety report needs review now.',
+    intimateImageReport: 'An intimate-image report needs review now.',
+    intimateImageRequest:
+      'A removal request for an intimate image arrived and must be decided within 48 hours.',
+    threatReport: 'A report of a threat needs review.',
+    autoHidden: 'Content was hidden after three reports and needs review.',
+    reportSla: 'A report is close to the 24-hour decision target.',
+    removalDue: 'A removal request is close to its deadline.',
+    removalOverdue: 'A removal request is past its deadline.',
+    cybertipTask: 'A CyberTipline report still needs to be filed for a legal hold.',
+    recordReportDue: 'A record report is close to its decision deadline.',
+    recordReportOverdue: 'A record report is past its decision deadline.',
+  },
+  emailSigninMethod: {
+    subject: 'A sign-in method was added to your {{appName}} account',
+    bodyApple: 'Sign in with Apple was added to your account on {{date}}.',
+    bodyGoogle: 'Sign in with Google was added to your account on {{date}}.',
+    bodyEmail: 'Sign-in with an email code was added to your account on {{date}}.',
+    notYou: "If this wasn't you, email {{supportEmail}} right away.",
+  },
+  emailAccountDeleted: {
+    subject: 'Your {{appName}} account has been deleted',
+    body: 'Your account, posts, messages and other data have been deleted.',
+    retained:
+      'We keep only what the law or our policy requires: reports you filed with your name removed, moderation records, and material preserved under a legal hold. Backups age out within 27 days.',
+  },
+  emailDeadlineReminder: {
+    subject_one: 'Filing for {{office}} closes in {{count}} day',
+    subject_other: 'Filing for {{office}} closes in {{count}} days',
+    subjectToday: 'Filing for {{office}} closes today',
+    subjectGeneric_one: "A filing deadline for an office you're running for is in {{count}} day",
+    subjectGeneric_other: "A filing deadline for an office you're running for is in {{count}} days",
+    date: 'The filing deadline is {{date}}.',
+    time: 'Filing closes at {{time}}.',
+    timeUnknown: 'The closing time is not known yet.',
+    confidenceHigh: 'Confidence: high. Two sources agree.',
+    confidenceMedium: 'Confidence: medium. One source with the exact text.',
+    confidenceLow: 'Confidence: low. A default from the law or an estimate.',
+    source: 'Source: {{url}}',
+    genericBody: 'Open {{appName}} to see the deadline, its source and how sure we are of it.',
+    caution: 'Confirm with your election office.',
+    cta: 'Open your run plan',
+    why: "You get this email because you turned on deadline emails for offices you're running for.",
+  },
+  emailDeadlineChanged: {
+    subject: 'The filing details for {{office}} changed',
+    subjectGeneric: "Filing details changed for an office you're running for",
+    intro: 'The official filing details for {{office}} changed since we last checked.',
+    introGeneric:
+      "The official filing details for an office you're running for changed since we last checked.",
+    changedElectionDate: 'The election date changed.',
+    changedOpensOn: 'The date filing opens changed.',
+    changedClosesOn: 'The filing deadline changed.',
+    changedClosesTime: 'The filing closing time changed.',
+    changedPetitionOpens: 'The date petitions can start changed.',
+    changedPetitionDue: 'The petition due date changed.',
+    changedFeeCents: 'The filing fee changed.',
+    changedSignatures: 'The number of signatures required changed.',
+    changedWhereToFile: 'Where to file changed.',
+    changedEligibility: 'The eligibility rules changed.',
+    changedFormStatus: 'A filing form changed.',
+    caution: 'Confirm with your election office.',
+    cta: 'See what changed',
+    why: "You get this email because you're running for this office.",
+  },
+  emailGovernmentEnds: {
+    subjectEnds: 'The government of {{office}} ends on {{date}}',
+    subjectEnded: 'The government of {{office}} ended on {{date}}',
+    subjectGeneric: "The government of an office you're running for has an end date",
+    genericBody: 'Open {{appName}} to see the date, its source and your run plan.',
+    source: 'Source: {{url}}',
+    caution: 'Confirm with your election office.',
+    cta: 'Open your run plan',
+    why: "You get this email because you're running for this office.",
+  },
+  emailAccountNotice: {
+    subjectSuspended: 'Your {{appName}} account is suspended',
+    subjectRestored: 'Your {{appName}} account has been restored',
+  },
+  emailAdminAlert: {
+    cta: 'Open the admin queue',
+  },
+  emailRemovalOutcome: {
+    subject: 'Your removal request {{number}}',
+    upheld: 'We reviewed your request {{number}} and removed the content.',
+    rejected:
+      'We reviewed your request {{number}} and did not remove the content. To ask again, reply to this email.',
+  },
+  opsAlert: {
+    jobFailed: {
+      subject: '[{{appName}} {{env}}] A job failed three times: {{queue}}',
+      body: 'Job {{jobId}} on {{queue}} failed three times with {{errorClass}}. Further failures of this queue within the hour are not emailed.',
+    },
+    dumpStale: {
+      subject: '[{{appName}} {{env}}] No recent database backup',
+      body: 'The newest database dump is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}.',
+    },
+    connectionsHigh: {
+      subject: '[{{appName}} {{env}}] Database connections at {{count}}',
+      body: '{{count}} of {{max}} database connections are in use. The budget is in the infrastructure runbook.',
+    },
+    dbSizeHigh: {
+      subject: '[{{appName}} {{env}}] The database passed 15 GB',
+      body: 'The database is {{gb}} GB, {{pct}} of the volume.',
+    },
+    dbLoggingPaused: {
+      subject: '[{{appName}} {{env}}] Feed logging paused: {{flag}}',
+      body: 'The database reached {{pct}} of the volume, so {{flag}} was turned off. Turn it back on in the admin app-flags screen once space is freed.',
+    },
+    partitionMissing: {
+      subject: "[{{appName}} {{env}}] Next month's partition is missing: {{table}}",
+      body: "partitions.ensure could not create next month's partition of {{table}}. Inserts fail at the turn of the month without it.",
+    },
+    bundleStale: {
+      subject: '[{{appName}} {{env}}] No new data bundle for {{hoursSince}} hours',
+      body: 'No full data bundle has loaded for {{hoursSince}} hours. Check the pipeline workflows.',
+    },
+    bundleRejected: {
+      subject: '[{{appName}} {{env}}] Bundle {{version}} rejected',
+      body: 'Bundle {{version}} failed the gate {{gate}}. The last good data stays loaded.',
+    },
+    bundleHeld: {
+      subject: '[{{appName}} {{env}}] Bundle {{version}} waits for approval',
+      body: 'Bundle {{version}} crossed a hold threshold. Approve or reject it in the Bundles screen.',
+    },
+    bundleBlocked: {
+      subject: '[{{appName}} {{env}}] Bundle loads are waiting',
+      body: "A bundle has waited more than 6 hours for an earlier bundle's filing match.",
+    },
+    laneLate: {
+      subject: '[{{appName}} {{env}}] New {{lane}} data not live for {{hoursSince}} hours',
+      body: 'A change to the {{lane}} data was published {{hoursSince}} hours ago and is not in the app. The newest edition with it is {{version}}: {{reason}}. The last good data stays loaded.',
+    },
+    filingsWithdrawalGate: {
+      subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',
+      body: "More than 2% of the active candidacies of {{state}} would have become withdrawn in bundle {{bundleId}}, so that state's filings were skipped.",
+    },
+    modelRejected: {
+      subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',
+      body: 'The model failed registration: {{reason}}.',
+    },
+    costProjection: {
+      subject: '[{{appName}} {{env}}] Cost projection over threshold: {{line}}',
+      body: '{{line}} is at {{value}} and projected at {{projected}}, over its threshold of {{threshold}}.',
+      bodyStorage:
+        'The buckets hold {{value}} GB, projected to cost {{projected}} a month, over the threshold of {{threshold}} a month.',
+      bodyUploadGrowth:
+        'Uploads in the last 24 hours came to {{value}} GB, projected at {{projected}} GB a month, over the threshold of {{threshold}} GB a month.',
+      bodyEmailMonth:
+        '{{value}} emails were sent so far this month (UTC), projected at {{projected}} for the month, at or over the threshold of {{threshold}} emails a month.',
+      bodyEmailDay:
+        '{{value}} emails were sent yesterday (UTC), at or over the threshold of {{threshold}} emails a day.',
+      bodySigninCeiling:
+        '{{value}} sign-in code emails were sent in one UTC day, at or over the threshold of {{threshold}} a day.',
+      bodyGeocoding:
+        '{{value}} geocoding requests were made so far this month (UTC), projected at {{projected}} for the month, at or over the threshold of {{threshold}} requests a month.',
+      bodyGeocodingDay:
+        '{{value}} geocoding requests were made yesterday (UTC), at or over the threshold of {{threshold}} requests a day.',
+      bodyTileBuilds:
+        '{{value}} map tiles were built yesterday (UTC), over the threshold of {{threshold}} tiles a day.',
+      bodyLabels:
+        'The labels spend settled this month (UTC) is {{value}}, at or over 80% of the monthly cap of {{threshold}}.',
+      bodyAiWorker:
+        "The worker's AI spend this month (UTC) is {{value}}, projected at {{projected}} for the month, over the threshold of {{threshold}}.",
+    },
+    pushCredentials: {
+      subject: '[{{appName}} {{env}}] Push credentials rejected',
+      body: "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
+    },
+    visitorReadingHigh: {
+      subject: '[{{appName}} {{env}}] Visitors are reading far more than usual',
+      bodyList:
+        'Visitors without an account have been sent {{value}} rows of lists and search results today (UTC). A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular. Until midnight UTC, each address without an account may read less than usual.',
+      bodyPage:
+        'Visitors without an account have opened {{value}} units of office, candidate and record pages today (UTC); one page is 5 units. A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular. Until midnight UTC, each address without an account may read less than usual.',
+    },
+    readsDegraded: {
+      subject: '[{{appName}} {{env}}] Public pages are showing old or empty lists',
+      bodyLastGood:
+        'In {{minutes}} minutes of today (UTC) the database was too busy to answer a public list of offices, so visitors got its last answer, up to an hour old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is read.last_good.',
+      bodyLanding:
+        'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old and its strip of posts empty. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
+    },
+    legalHoldExpiring: {
+      subject: '[{{appName}} {{env}}] A legal hold reached its end date',
+      body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',
+    },
+    moderationDigest: {
+      subject: '[{{appName}} {{env}}] Moderation queue',
+      body: 'Open reports: {{reports}}. Held media: {{heldMedia}}. Held text: {{heldText}}. Pending claims: {{claims}}. Unmatched filings: {{filings}}. Field reports: {{fieldReports}}. Removal requests: {{removals}}. Pending links: {{links}}. Record reports: {{recordReports}}. Overdue record reports: {{recordReportsOverdue}}. Active record holds: {{recordHolds}}.',
+    },
+    stuckItems: {
+      subject: '[{{appName}} {{env}}] Items need attention: {{what}}',
+      body: '{{count}} items of {{what}} were stuck or overdue.',
+    },
+    dataDigest: {
+      subject: '[{{appName}} {{env}}] Data collection: the week since {{since}}',
+      intro: 'What the data pipeline ran since {{since}}, what broke, and what still waits on you.',
+      failures: 'Runs that failed or did not start: {{total}}',
+      newBlockers: 'New things the pipeline cannot collect on its own: {{total}}',
+      cleared: 'Things that cleared, such as sources that came back: {{total}}',
+      received: 'Files you saved that arrived: {{total}}',
+      ownerItems:
+        'Waiting on you: {{open}} open, {{emailed}} emailed and waiting for an answer, {{received}} received and not loaded yet',
+      line: '- {{line}}',
+      more: '- and {{more}} more',
+      none: 'Nothing new.',
+      link: 'Everything is on the Data page: {{link}}',
+    },
+  },
+} as const;
