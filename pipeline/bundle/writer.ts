@@ -126,6 +126,7 @@ import {
   partAges,
   readAcceptedEdition,
   readFallbackHistory,
+  settledHistory,
   soundAcceptedRows,
   writeFallbackHistory,
 } from './fallback.ts';
@@ -889,8 +890,10 @@ export async function runBundle(
     }
   }
   const acceptedLoads = opts.kind === 'full' ? await currentLoads(ctx.bucket, deps.clock) : null;
-  const fallbackHistory =
+  const storedHistory: StateFallbackHistory =
     opts.kind === 'full' ? await readFallbackHistory(ctx.bucket) : { states: {} };
+  // A part is no longer behind once the loader has taken an edition with it fresh.
+  const fallbackHistory = settledHistory(storedHistory, acceptedFullVersion(acceptedLoads));
   if (opts.kind === 'full' && stateFailures.size > 0) {
     const prePolicy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
     const acceptedVer = acceptedFullVersion(acceptedLoads);
@@ -1211,9 +1214,10 @@ export async function runBundle(
   const fallenBackStates = new Set<string>();
   // A state this edition does not carry keeps the first day of its fallback.
   const carriedStates = new Set(states.map(({ state }) => state));
-  const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today, (state) =>
-    carriedStates.has(state),
-  );
+  const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today, {
+    version: fullVersion,
+    as: (state) => (carriedStates.has(state) ? 'fresh' : 'absent'),
+  });
   // The maps of a state that falls back whole are as they were.
   const maps = partAges(
     fallbackHistory.maps ?? {},
@@ -1223,9 +1227,13 @@ export async function runBundle(
         .map((held) => [held.map.name, [held.rule]]),
     ),
     ctx.today,
-    (name) => {
-      const state = name.slice(0, 2);
-      return carriedStates.has(state) && !stateFailures.has(state);
+    {
+      version: fullVersion,
+      as: (name) => {
+        const state = name.slice(0, 2);
+        if (stateFailures.has(state)) return 'older';
+        return carriedStates.has(state) ? 'fresh' : 'absent';
+      },
     },
   );
   const nextFallbackHistory: StateFallbackHistory = {
@@ -2071,7 +2079,7 @@ export async function runBundle(
         await writePublished(ctx.bucket, published);
       }
       await incomplete.save();
-      if (hasFallbacks(nextFallbackHistory) || hasFallbacks(fallbackHistory)) {
+      if (hasFallbacks(nextFallbackHistory) || hasFallbacks(storedHistory)) {
         await writeFallbackHistory(ctx.bucket, nextFallbackHistory);
       }
     }

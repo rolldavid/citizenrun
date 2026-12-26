@@ -86,6 +86,11 @@ export const StateFallbackEntrySchema = z.strictObject({
   last_day: IsoDateSchema,
   consecutive_days: z.int().min(1),
   reasons: z.array(z.string().min(1).max(200)).max(20),
+  /**
+   * The first full edition written with the part fresh again. The entry stands until the loader has
+   * taken that one or a later one: the app shows the older rows until then.
+   */
+  fresh_in: z.string().min(1).max(60).optional(),
 });
 
 export const StateFallbackHistorySchema = z.strictObject({
@@ -118,6 +123,21 @@ export function hasFallbacks({ states, maps = {} }: StateFallbackHistory): boole
   return Object.keys(states).length + Object.keys(maps).length > 0;
 }
 
+/** The history without what the accepted full edition `version` carries fresh again. */
+export function settledHistory(
+  { states, maps }: StateFallbackHistory,
+  version: string | null,
+): StateFallbackHistory {
+  // The time a version starts with orders them.
+  const open = (entries: FallbackEntries): FallbackEntries =>
+    Object.fromEntries(
+      Object.entries(entries).filter(
+        ([, { fresh_in: fresh }]) => fresh === undefined || version === null || version < fresh,
+      ),
+    );
+  return { states: open(states), ...(maps === undefined ? {} : { maps: open(maps) }) };
+}
+
 /** Stores since when each state that falls back does so. */
 export async function writeFallbackHistory(
   bucket: DataBucket,
@@ -137,21 +157,36 @@ export type FallbackPolicyDecision = {
 
 type FallbackEntries = StateFallbackHistory['states'];
 
+/** How the edition `version` has a part of the country: fresh, by older rows, or not at all. */
+export type Carried = {
+  readonly version: string;
+  readonly as: (name: string) => 'fresh' | 'older' | 'absent';
+};
+
 /**
- * How long each of `behind` has been so. The first day stays until an edition carries the part fresh
- * again: a night without an edition does not start the count again, and a part this edition does not
- * carry (`carried`) stays as it was.
+ * How long each of `behind` has been so. The first day stays until the loader has taken an edition
+ * that carries the part fresh again (`settledHistory`): a night without an edition, or with one the
+ * loader refuses, does not start the count again, and a part this edition does not carry stays as it
+ * was.
  */
 export function partAges(
   before: FallbackEntries,
   behind: ReadonlyMap<string, readonly string[]>,
   today: string,
-  carried: (name: string) => boolean = () => true,
+  carried?: Carried,
 ): { readonly entries: FallbackEntries; readonly days: ReadonlyMap<string, number> } {
   const days = new Map<string, number>();
-  const entries: FallbackEntries = Object.fromEntries(
-    Object.entries(before).filter(([name]) => !behind.has(name) && !carried(name)),
-  );
+  const entries: FallbackEntries = {};
+  for (const [name, entry] of Object.entries(before)) {
+    const { fresh_in: freshIn, ...older } = entry;
+    const as = carried?.as(name) ?? 'absent';
+    entries[name] =
+      as === 'absent' || carried === undefined
+        ? entry
+        : as === 'older'
+          ? older
+          : { ...older, fresh_in: freshIn ?? carried.version };
+  }
   for (const name of [...behind.keys()].sort(byteOrder)) {
     const reasons = [...new Set(behind.get(name) ?? [])].sort(byteOrder).slice(0, 20);
     const firstDay = before[name]?.first_day ?? today;
@@ -177,7 +212,7 @@ export function evaluateFallbackPolicy(
   history: StateFallbackHistory,
   failedStates: ReadonlyMap<string, readonly string[]>,
   today: string,
-  carried?: (state: string) => boolean,
+  carried?: Carried,
 ): FallbackPolicyDecision {
   const { entries, days } = partAges(history.states, failedStates, today, carried);
   const tooManyStates = failedStates.size > MAX_FALLBACK_STATES;

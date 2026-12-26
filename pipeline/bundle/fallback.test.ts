@@ -16,6 +16,7 @@ import {
   acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
+  settledHistory,
   soundAcceptedRows,
 } from './fallback.ts';
 import { district, holder, jurisdiction, office, person } from './testing/rows.ts';
@@ -328,10 +329,14 @@ describe('per-state bundle fallback', () => {
     expect(day3.exceededStates).toEqual(['LA']);
     expect(day3.streaks.get('LA')).toBe(3);
 
-    // A healthy day clears LA's streak so a later failure restarts at day 1.
-    const healthy = evaluateFallbackPolicy(day2.nextHistory, new Map(), '2026-12-30');
-    expect(healthy.nextHistory.states).toEqual({});
-    const restarted = evaluateFallbackPolicy(healthy.nextHistory, failLa, '2026-12-31');
+    // An accepted healthy day clears LA's streak so a later failure restarts at day 1.
+    const healthy = evaluateFallbackPolicy(day2.nextHistory, new Map(), '2026-12-30', {
+      version: '20261230T100000Z-full',
+      as: () => 'fresh',
+    });
+    const settled = settledHistory(healthy.nextHistory, '20261230T100000Z-full');
+    expect(settled.states).toEqual({});
+    const restarted = evaluateFallbackPolicy(settled, failLa, '2026-12-31');
     expect(restarted.allowed).toBe(true);
     expect(restarted.exceededStates).toEqual([]);
     expect(restarted.streaks.get('LA')).toBe(1);
@@ -356,11 +361,37 @@ describe('per-state bundle fallback', () => {
       new Map([['LA', ['calendar_stale:LA']]]),
       '2026-12-28',
     );
-    const without = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-29', () => false);
+    const without = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-29', {
+      version: '20261229T100000Z-full',
+      as: () => 'absent',
+    });
     expect(without.nextHistory).toEqual(nextHistory);
     expect(without.exceededStates).toEqual([]);
-    const fresh = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-29', () => true);
-    expect(fresh.nextHistory.states).toEqual({});
+  });
+
+  it('counts on from the first day until the loader has taken an edition with the state fresh', () => {
+    const failLa = new Map([['LA', ['calendar_stale:LA']]]);
+    const fresh = (day: number) => ({
+      version: `202612${String(day)}T100000Z-full`,
+      as: () => 'fresh' as const,
+    });
+    const { nextHistory } = evaluateFallbackPolicy({ states: {} }, failLa, '2026-12-27');
+    const one = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-28', fresh(28));
+    const two = evaluateFallbackPolicy(one.nextHistory, new Map(), '2026-12-29', fresh(29));
+    expect(two.nextHistory.states['LA']).toMatchObject({
+      first_day: '2026-12-27',
+      fresh_in: '20261228T100000Z-full',
+    });
+    // Neither was loaded, or it is not known whether one was: the app still has the older rows.
+    for (const accepted of ['20261227T100000Z-full', null]) {
+      const open = settledHistory(two.nextHistory, accepted);
+      const again = evaluateFallbackPolicy(open, failLa, '2026-12-30');
+      expect(again.streaks.get('LA')).toBe(4);
+      expect(again.nextHistory.states['LA']).not.toHaveProperty('fresh_in');
+    }
+    // The second was, though the first was refused.
+    const settled = settledHistory(two.nextHistory, '20261229T100000Z-full');
+    expect(evaluateFallbackPolicy(settled, failLa, '2026-12-30').streaks.get('LA')).toBe(1);
   });
 
   it('uses the last known accepted full version even when the load receipt is stale', () => {

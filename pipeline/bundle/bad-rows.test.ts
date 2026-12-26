@@ -382,7 +382,7 @@ describe('a state that falls back to its last accepted edition', () => {
     expect(theirs).toEqual(expect.arrayContaining(Object.keys(seats).map(key)));
   }, 60_000);
 
-  it('raises the alarm on the third day, although a night had no edition, and forgets it once fresh', async () => {
+  it('raises the alarm on the third day, although a night had no edition, and forgets it once the loader has a fresh one', async () => {
     const { bucket, deps } = await setup();
     await runBundle(await context(bucket, FIRST), RUN, deps);
     const failing = await fallingBack(bucket, deps, FIRST_EDITION);
@@ -403,7 +403,46 @@ describe('a state that falls back to its last accepted edition', () => {
       behind: {},
       alarmed: false,
     });
+    // The loader refuses that edition, and the app keeps the older rows: the days run on.
+    expect((await readFallbackHistory(bucket)).states).toMatchObject({
+      ZZ: { first_day: '2026-11-26', fresh_in: '20261129T170000Z-full' },
+    });
+    const again = await fallingBack(bucket, deps, FIRST_EDITION);
+    expect(await on('2026-11-30', again)).toEqual({ behind: { ZZ: 5 }, alarmed: true });
+    // It takes the next fresh one.
+    expect(await on('2026-12-01', { ...failing, runStage })).toMatchObject({ behind: {} });
+    await accept(bucket, '20261201T170000Z-full');
+    expect(await on('2026-12-02', { ...failing, runStage })).toMatchObject({ behind: {} });
     expect((await readFallbackHistory(bucket)).states).toEqual({});
+  }, 120_000);
+
+  it('falls back a second night to an edition that had already fallen back, with the same rows', async () => {
+    const { bucket, deps } = await setup(['Fixture Alpha One']);
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    expect(await runBundle(await context(bucket, NEXT), RUN, failing)).toMatchObject({
+      status: 'published',
+    });
+    await accept(bucket, NEXT_EDITION);
+    const second = await context(bucket, '2026-11-27T17:00:00.000Z');
+    expect(await runBundle(second, RUN, failing)).toMatchObject({ status: 'published' });
+    const third = '20261127T170000Z-full';
+    const { checks } = await manifestOf(bucket, third);
+    expect(checks.find((check) => check.name === 'state_fallback:ZZ')?.detail).toContain(
+      `version=${NEXT_EDITION} consecutive_days=2`,
+    );
+    expect((await readFallbackHistory(bucket)).states['ZZ']?.first_day).toBe('2026-11-26');
+    for (const [name, schema] of [
+      ['jurisdictions', BJurisdictionSchema],
+      ['offices', BOfficeSchema],
+      ['officeholders', BOfficeholderSchema],
+      ['people', BPersonSchema],
+      ['filings', BFilingSchema],
+    ] as const) {
+      const rows = await rowsOf<unknown>(bucket, FIRST_EDITION, name, schema);
+      expect(rows.length, name).toBeGreaterThan(0);
+      expect(await rowsOf<unknown>(bucket, third, name, schema), name).toEqual(rows);
+    }
   }, 90_000);
 
   it('writes its older filings as no complete list, and lets the next filings run publish the newer', async () => {
