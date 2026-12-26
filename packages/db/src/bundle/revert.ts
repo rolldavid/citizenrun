@@ -22,6 +22,7 @@ import { retireRefusedContactPoints } from './contact-points.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
+import { readEverythingNext } from './read-everything.ts';
 import { columnSuppressed } from './suppressions.ts';
 import { applyTakedowns } from './takedown.ts';
 import { officesKept, peopleKept } from './upsert.ts';
@@ -418,6 +419,7 @@ export async function revertTogether(
     await tx.execute(
       sql`update data_bundles set status = 'reverted', loaded_at = null where id = any(${bundles})`,
     );
+    await readEverythingNext(tx);
     return { keptCandidacies };
   });
 }

@@ -32,6 +32,7 @@ import type {
   ListPersonExecutiveActionsParams,
   ListPersonQuotesParams,
   ListPersonRecordVotesParams,
+  ListPersonVotesParams,
   MeasureDetail,
   PersonDocuments,
   PersonIssueLens,
@@ -39,6 +40,7 @@ import type {
   PersonRecord,
   PersonReply,
   PersonService,
+  PersonVoteRowPage,
   PutPersonReplyBody,
   RecordCoverage,
   RecordReportCreated,
@@ -1873,6 +1875,321 @@ export function useGetPersonRecord<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetPersonRecordQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonVotesUrl = (id: string, params?: ListPersonVotesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/people/${id}/record/votes?${stringifiedParams}`
+    : `/v1/people/${id}/record/votes`;
+};
+
+export const listPersonVotes = async (
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonVoteRowPage> => {
+  return apiFetch<PersonVoteRowPage>(getListPersonVotesUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPersonVotesInfiniteQueryKey = (id: string, params?: ListPersonVotesParams) => {
+  return ['infinite', `/v1/people/${id}/record/votes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonVotesQueryKey = (id: string, params?: ListPersonVotesParams) => {
+  return [`/v1/people/${id}/record/votes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonVotesInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    ListPersonVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonVotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPersonVotesInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    QueryKey,
+    ListPersonVotesParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listPersonVotes(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    TError,
+    TData,
+    QueryKey,
+    ListPersonVotesParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPersonVotesInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPersonVotes>>
+>;
+export type ListPersonVotesInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    ListPersonVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListPersonVotesParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonVotesParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonVotes>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    ListPersonVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonVotesParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonVotes>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    ListPersonVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonVotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonVotes>>,
+    ListPersonVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonVotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonVotesInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonVotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPersonVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonVotes>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPersonVotesQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPersonVotes>>> = ({ signal }) =>
+    listPersonVotes(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listPersonVotes>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListPersonVotesQueryResult = NonNullable<Awaited<ReturnType<typeof listPersonVotes>>>;
+export type ListPersonVotesQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonVotes<
+  TData = Awaited<ReturnType<typeof listPersonVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListPersonVotesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonVotes>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonVotes>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonVotes<
+  TData = Awaited<ReturnType<typeof listPersonVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonVotes>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonVotes>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonVotes<
+  TData = Awaited<ReturnType<typeof listPersonVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonVotes>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonVotes<
+  TData = Awaited<ReturnType<typeof listPersonVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonVotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonVotes>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonVotesQueryOptions(id, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

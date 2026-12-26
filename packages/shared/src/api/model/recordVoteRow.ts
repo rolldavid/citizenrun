@@ -14,6 +14,8 @@ import type { RecordVoteRowPlainWords } from './recordVoteRowPlainWords.ts';
 import type { RecordVoteRowReadFrom } from './recordVoteRowReadFrom.ts';
 import type { RecordVoteRowSourceLine } from './recordVoteRowSourceLine.ts';
 import type { RecordVoteRowTallies } from './recordVoteRowTallies.ts';
+import type { RecordVoteRowTallyBasis } from './recordVoteRowTallyBasis.ts';
+import type { RecordVoteRowVoteBasis } from './recordVoteRowVoteBasis.ts';
 import type { ReportTarget } from './reportTarget.ts';
 import type { RollCallKind } from './rollCallKind.ts';
 
@@ -28,6 +30,8 @@ export interface RecordVoteRow {
   kind: RollCallKind;
   plainWords: RecordVoteRowPlainWords;
   option: MemberVoteOption | null;
+  voteBasis: RecordVoteRowVoteBasis;
+  tallyBasis: RecordVoteRowTallyBasis;
   tallies: RecordVoteRowTallies;
   /** @nullable */
   partyTallies: RecordVoteRowPartyTalliesItem[] | null;

@@ -11,6 +11,7 @@ export type { RecordsLoadOptions, RecordsLoadResult } from './bundle/load-record
 export * from './sql/funding.ts';
 export * from './sql/money-categories.ts';
 export * from './sql/records.ts';
+export * from './sql/vote-facts.ts';
 export * from './sql/record-surface.ts';
 export * from './sql/records-executive.ts';
 export * from './sql/records-issues.ts';

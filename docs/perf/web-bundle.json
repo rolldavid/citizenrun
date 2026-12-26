@@ -21,6 +21,7 @@
     "c/[slug]/record/[issueId]",
     "c/[slug]/record/actions",
     "c/[slug]/record/index",
+    "c/[slug]/record/votes",
     "committees/[fecId]",
     "corrections",
     "how-we-count",
@@ -64,6 +65,7 @@
         "c/[slug]/record/index",
         "c/[slug]/record/[issueId]",
         "c/[slug]/record/actions",
+        "c/[slug]/record/votes",
         "measures/[slug]",
         "c/[slug]/funding",
         "committees/[fecId]",
@@ -77,6 +79,7 @@
         "c/[slug]/record/index",
         "c/[slug]/record/[issueId]",
         "c/[slug]/record/actions",
+        "c/[slug]/record/votes",
         "measures/[slug]"
       ]
     },
@@ -86,6 +89,7 @@
         "c/[slug]/record/index",
         "c/[slug]/record/[issueId]",
         "c/[slug]/record/actions",
+        "c/[slug]/record/votes",
         "measures/[slug]"
       ]
     },
@@ -110,6 +114,7 @@
     "apps/mobile/src/features/record/components/person-record-page.tsx",
     "apps/mobile/src/features/record/components/record-actions-page.tsx",
     "apps/mobile/src/features/record/components/record-issue-page.tsx",
+    "apps/mobile/src/features/record/components/record-votes-page.tsx",
     "apps/mobile/src/features/dev/"
   ],
   "settled": {
@@ -206,6 +211,11 @@
     "c/[slug]/record/actions": {
       "bytes": 925000,
       "date": "2026-12-24",
+      "question": "D-822"
+    },
+    "c/[slug]/record/votes": {
+      "bytes": 926000,
+      "date": "2026-12-25",
       "question": "D-822"
     },
     "c/[slug]/record/index": {
@@ -439,6 +449,12 @@
       "common": 545043,
       "route": 625,
       "total": 923977
+    },
+    "c/[slug]/record/votes": {
+      "entry": 370710,
+      "common": 539812,
+      "route": 695,
+      "total": 911217
     },
     "committees/[fecId]": {
       "entry": 378309,

@@ -627,6 +627,70 @@ describe('GET /c/:slug/record/actions', () => {
   });
 });
 
+describe('GET /c/:slug/record/votes', () => {
+  let f: RecordFixture;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(app.deps.db);
+    resetRecordContextCache();
+  });
+
+  function votesPath(slug = f.member.slug): string {
+    return `/c/${slug}/record/votes`;
+  }
+
+  async function recordsOn(): Promise<void> {
+    await turnRecordSwitches(app.deps.db, app.deps.clock, { records: true, lists: { US: 'on' } });
+  }
+
+  it('records off is 404', async () => {
+    await notFoundPage(await get(votesPath()));
+  });
+
+  it('answers 200 with noindex and the first page of the logged-out read as its data block', async () => {
+    await recordsOn();
+    const html = await okPage(await get(votesPath()));
+    expect(headOf(html)).toContain('<meta name="robots" content="noindex">');
+    expect(headOf(html)).toContain(
+      `<link rel="canonical" href="${new URL(testPublicUrl(undefined)).origin}${votesPath()}">`,
+    );
+    const data = pageData(html);
+    expect(data.route).toBe('person_record_votes');
+    expect(data.params).toEqual({ slug: f.member.slug });
+    expect(data.data).toEqual(await logOut(`/v1/people/${f.member.id}/record/votes?limit=20`));
+    const items = data.route === 'person_record_votes' ? data.data.items : [];
+    expect(items.some((row) => row.topic?.issueId === f.issueId)).toBe(true);
+    expect(items.some((row) => row.topic === null)).toBe(true);
+  });
+
+  it('a production app still answers it noindex', async () => {
+    await recordsOn();
+    const html = await productionPage(votesPath());
+    expect(headOf(html)).toContain('<meta name="robots" content="noindex">');
+  });
+
+  it('an upper-case slug and a merged person 301 to the page of all votes', async () => {
+    await recordsOn();
+    const upper = await get(votesPath(f.member.slug.toUpperCase()));
+    expect(upper.status).toBe(301);
+    expect(upper.headers.get('location')).toBe(votesPath());
+    expect(upper.headers.get('cache-control')).toBe('no-store');
+    await insertPerson(app.deps.db, { slug: 'fixture-merged-away', mergedInto: f.member.id });
+    const merged = await get(votesPath('fixture-merged-away'));
+    expect(merged.status).toBe(301);
+    expect(merged.headers.get('location')).toBe(votesPath());
+  });
+
+  it('an unknown person, a roster-only person and a scope whose lists is off are 404', async () => {
+    await recordsOn();
+    await notFoundPage(await get(votesPath('no-such-fixture-person')));
+    await insertPerson(app.deps.db, { slug: 'fixture-roster-only', rosterOnly: true });
+    await notFoundPage(await get(votesPath('fixture-roster-only')));
+    await turnRecordSwitches(app.deps.db, app.deps.clock, { lists: { US: 'off' } });
+    await notFoundPage(await get(votesPath()));
+  });
+});
+
 describe('the method pages with records on', () => {
   beforeEach(async () => {
     await insertRecordFixture(app.deps.db);

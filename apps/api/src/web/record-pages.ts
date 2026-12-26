@@ -1,5 +1,5 @@
-// The record pages (E-RWEB-01 to E-RWEB-08, D-949): the shell for everyone, indexed (all but
-// E-RWEB-08, which is `noindex`), with head tags
+// The record pages (E-RWEB-01 to E-RWEB-09, D-949): the shell for everyone, indexed (all but
+// E-RWEB-08 and E-RWEB-09, which are `noindex`), with head tags
 // from the meta builders and a page-data block holding the exact logged-out body of the screen's
 // `/v1` read, rebuilt on every request under the switches, holds and overrides in force. The
 // values come from the funding, record and people services only; nothing here reads a table.
@@ -29,7 +29,7 @@ import { listPersonExecutiveActions } from '../services/records/executive-action
 import { buildMeasureDetail } from '../services/records/measures.ts';
 import { buildPersonRecord } from '../services/records/person-record.ts';
 import { buildRubric } from '../services/records/rubric.ts';
-import { buildVoteRowsPage } from '../services/records/votes.ts';
+import { buildPersonVotesPage, buildVoteRowsPage } from '../services/records/votes.ts';
 import {
   issueExists,
   measurePageIdentifier,
@@ -61,6 +61,10 @@ const VOTES_FIRST_PAGE = { bodyKey: null, group: 'votes', cursor: null, limit: 2
 const ACTIONS_FIRST_PAGE = { kind: null, cursor: null, limit: 20 } as const;
 // The fourth segment of E-RWEB-08's path; no issue id of the reference list is this word.
 const ACTIONS_SEGMENT = 'actions';
+// The first page of E-REC-16, as the screen reads it (E-RWEB-09).
+const ALL_VOTES_FIRST_PAGE = { vote: null, cursor: null, limit: 20 } as const;
+// The fourth segment of E-RWEB-09's path; no issue id is this word either.
+const ALL_VOTES_SEGMENT = 'votes';
 
 type PageInput = { deps: Deps; now: Date; t: TFunction; origin: string };
 
@@ -153,9 +157,13 @@ async function methodPagesVisible(input: PageInput): Promise<boolean> {
 
 /**
  * Which page under `/c/:slug/record` a path names: the Record section (E-RWEB-05), one issue's
- * votes (E-RWEB-06) or the executive actions (E-RWEB-08).
+ * votes (E-RWEB-06), the executive actions (E-RWEB-08) or all votes (E-RWEB-09).
  */
-type RecordView = { kind: 'record' } | { kind: 'issue'; issueId: string } | { kind: 'actions' };
+type RecordView =
+  | { kind: 'record' }
+  | { kind: 'issue'; issueId: string }
+  | { kind: 'actions' }
+  | { kind: 'all_votes' };
 
 /** The sub-path of a record view, for its canonical path and its redirects. */
 function recordRest(view: RecordView): string {
@@ -166,6 +174,8 @@ function recordRest(view: RecordView): string {
       return `/record/${view.issueId}`;
     case 'actions':
       return `/record/${ACTIONS_SEGMENT}`;
+    case 'all_votes':
+      return `/record/${ALL_VOTES_SEGMENT}`;
   }
 }
 
@@ -267,7 +277,39 @@ async function actionsPage(
 }
 
 /**
- * The answer for a record or measure path (E-RWEB-05 to E-RWEB-08): a redirect or not found as the
+ * E-RWEB-09: the page of all votes, `noindex`, whose data block is the logged-out body of
+ * E-REC-16's first page.
+ */
+async function allVotesPage(
+  input: PageInput,
+  gate: { id: string; slug: string; name: string },
+): Promise<RecordPageResult> {
+  const page = await buildPersonVotesPage(input.deps.db, await readContext(input), {
+    id: gate.id,
+    ...ALL_VOTES_FIRST_PAGE,
+  });
+  if (page === 'not_found') {
+    return NOT_FOUND;
+  }
+  const path = `/c/${gate.slug}${recordRest({ kind: 'all_votes' })}`;
+  return {
+    kind: 'page',
+    meta: {
+      ...recordPageMeta({ name: gate.name, path }, input.t, input.origin),
+      robots: 'noindex',
+    },
+    data: {
+      v: 1,
+      route: 'person_record_votes',
+      params: { slug: gate.slug },
+      mode: 'placeholder',
+      data: page,
+    },
+  };
+}
+
+/**
+ * The answer for a record or measure path (E-RWEB-05 to E-RWEB-09): a redirect or not found as the
  * gate answered, else the page whose data block is the logged-out body of E-REC-01, E-REC-02's
  * first page, E-REC-12's first page or E-REC-03 (D-949), built with no viewer under the switches,
  * holds and overrides in force.
@@ -285,6 +327,9 @@ async function subjectPage(
   const { view } = gate;
   if (view.kind === 'actions') {
     return actionsPage(input, gate);
+  }
+  if (view.kind === 'all_votes') {
+    return allVotesPage(input, gate);
   }
   const ctx = await readContext(input);
   const record = await buildPersonRecord(input.deps.db, input.deps, ctx, {
@@ -432,6 +477,10 @@ export async function resolveRecordPage(input: PageInput, path: string): Promise
     // E-RWEB-08 before E-RWEB-06: `actions` is the executive actions page, never an issue id.
     if (segments.length === 4 && issueId === ACTIONS_SEGMENT) {
       return subjectPage(input, await recordPersonGate(input, second, { kind: 'actions' }));
+    }
+    // E-RWEB-09, as the line above: `votes` is the page of all votes.
+    if (segments.length === 4 && issueId === ALL_VOTES_SEGMENT) {
+      return subjectPage(input, await recordPersonGate(input, second, { kind: 'all_votes' }));
     }
     if (segments.length === 4 && issueId !== undefined) {
       return subjectPage(input, await recordPersonGate(input, second, { kind: 'issue', issueId }));

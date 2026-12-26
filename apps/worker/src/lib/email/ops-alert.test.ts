@@ -425,6 +425,18 @@ describe('renderOpsAlert', () => {
         expect(part, kind).not.toContain('opsAlert');
       }
     }
+    const late = renderOpsAlert(
+      {
+        kind: 'lane_late',
+        values: { lane: 'people', hoursSince: 4, version, reason: 'rejected by references' },
+        env: 'staging',
+      },
+      t,
+    );
+    expect(late.subject).toContain('New people data not live for 4 hours');
+    expect(late.text).toContain(
+      `The newest edition with it is ${version}: rejected by references.`,
+    );
     expect(
       renderOpsAlert({ kind: 'bundle_stale', values: { hoursSince: 49 }, env: 'staging' }, t).text,
     ).toContain('No full data bundle has loaded for 49 hours.');

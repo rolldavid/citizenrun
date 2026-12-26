@@ -10,6 +10,7 @@
 // the date's year. The presidential ticket, a straight-party line and a ballot question name no
 // office of the state and place nothing.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { isSubUnitDistrictKey } from '../../../lib/district-keys.ts';
 import {
   resolveOffice as resolveListOffice,
   scCountyKey,
@@ -198,7 +199,7 @@ function resolveScMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
     );
   }
   return pickOne(
-    offices.filter((office) => !office.districtKey.startsWith('parent_fallback:')),
+    offices.filter((office) => !isSubUnitDistrictKey(office.districtKey)),
     row,
     parse,
   );

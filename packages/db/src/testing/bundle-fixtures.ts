@@ -372,6 +372,18 @@ export function fixtureFilingRow(input: FixtureFilingInput = {}): BFiling {
   };
 }
 
+/** The `n`th of a list of surnames that resemble each other in nothing. */
+export function fixtureSurname(n: number): string {
+  // Letters of a hash, so that no two are alike enough for the match to take one for the other.
+  const hash = createHash('sha256')
+    .update(`fixture-surname-${String(n)}`)
+    .digest('hex');
+  const letters = Array.from(hash.slice(0, 9), (digit) =>
+    String.fromCharCode(97 + Number.parseInt(digit, 16)),
+  ).join('');
+  return letters.charAt(0).toUpperCase() + letters.slice(1);
+}
+
 /** A `full` entry of a manifest's filing_sources. */
 export function fixtureFilingSource(
   source: string,

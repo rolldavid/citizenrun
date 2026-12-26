@@ -42,6 +42,8 @@ export const BundleStatsSchema = z.object({
       skipped: z.number().int().optional(),
     })
     .nullable(),
+  /** Whether an admin approved the match, so that its new candidacies count towards no hold (D-1135). */
+  match_approved: z.boolean().optional(),
   /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
   pending_links: z.number().int().optional(),
   /**
@@ -49,6 +51,14 @@ export const BundleStatsSchema = z.object({
    * still has them. Only contact_points has such rows (D-1125); absent without the file.
    */
   refused_rows: z.record(z.string(), z.record(z.string(), z.number().int())).optional(),
+  /** The checksum of every file of a full bundle, by name; what the next load compares (D-1135). */
+  source_files: z.record(z.string(), z.string()).optional(),
+  /** What the load read beside the bundle, as one hash (loaderState, D-1135). */
+  source_state: z.string().optional(),
+  /** Set on an edition that is loading: it is not to record source_state (readEverythingNext, D-1135). */
+  read_everything_next: z.boolean().optional(),
+  /** The files left out because the live edition had the same (D-1135); absent when none was. */
+  skipped_files: z.array(z.string()).optional(),
 });
 export type BundleStats = z.infer<typeof BundleStatsSchema>;
 

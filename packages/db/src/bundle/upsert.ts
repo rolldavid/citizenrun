@@ -44,6 +44,8 @@ export type UpsertContext = {
   bundleId: string;
   now: Date;
   files: ReadonlySet<FullFile>;
+  /** Whether the office file is left out as unchanged, so its offices are the live ones (D-1135). */
+  officesLeftOut: boolean;
   photos: ReadonlyMap<string, PhotoPlacement>;
   progress?: (step: string, counts?: Record<string, number>) => void;
 };
@@ -62,7 +64,7 @@ const PHOTO_COLUMNS = [
 ] as const;
 
 /** `today` is the load's Pacific/Pago_Pago calendar day, the one the holds read. */
-type Bound = { b: SQL; now: SQL; today: SQL };
+type Bound = { b: SQL; now: SQL; today: SQL; officesLeftOut: boolean };
 
 const id = (name: string): SQL => sql`${sql.identifier(name)}`;
 
@@ -82,7 +84,10 @@ type UpsertSpec = {
   set?: Readonly<Record<string, SQL>>;
   /** Columns left out of the change test. */
   notCompared?: readonly string[];
-  /** A further condition under which an unchanged row is still written. */
+  /**
+   * A further condition under which an unchanged row is still written: the columns of `set` alone. Its
+   * check times wait like those of any row whose facts stay (D-1119).
+   */
   orWhere?: SQL;
   /** The whole change test, replacing the default, over the live row `t` and the incoming row's alias. */
   where?: (incoming: string) => SQL;
@@ -125,18 +130,29 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     keys.includes(name) ? null : written(name, 'src'),
   );
   // Whether a new or differing row is written now, or waits because its check times are all that moved.
-  const ready =
+  const own =
     spec.where === undefined
       ? sql.join(
           [
             isNew,
-            ...(spec.orWhere === undefined ? [] : [spec.orWhere]),
             ...(spec.lastChecked === undefined ? [] : [sql`(${spec.lastChecked})`]),
             writesDiffering(table, compared, (name) => resolved(name, 'src')),
           ],
           sql` or `,
         )
       : sql`true`;
+  // A row written for `orWhere` alone keeps its live values, and only the columns of `set` move.
+  const verdict =
+    spec.orWhere === undefined
+      ? sql`select w.own as ready, w.own from (select (${own}) as own offset 0) w`
+      : sql`select w.own or (${spec.orWhere}) as ready, w.own from (select (${own}) as own offset 0) w`;
+  const taken = (name: string): SQL =>
+    spec.orWhere === undefined
+      ? sql`case when v.ready then src.${id(name)} end`
+      : sql`case when v.own then src.${id(name)} when v.ready then t.${id(name)} end`;
+  const touched = changedBeforeObject(table, 't', (name) => spec.set?.[name] ?? null);
+  const before =
+    spec.orWhere === undefined ? prior : sql`case when v.own then ${prior} else ${touched} end`;
   // ON CONFLICT DO UPDATE locks every conflicting row, even one its WHERE then leaves alone: that
   // dirties the row's page and logs it. So only the rows to write reach the insert.
   // The prior values are taken in the same read of the live row that finds it differing. `offset 0`
@@ -147,10 +163,10 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     todo as materialized (
       select ${list([
         ...keys.map((key) => sql`src.${id(key)}`),
-        ...nonKey.map((name) => sql`case when v.ready then src.${id(name)} end as ${id(name)}`),
-      ])}, v.ready, case when v.ready and not (${isNew}) then ${prior} end as prior_values
+        ...nonKey.map((name) => sql`${taken(name)} as ${id(name)}`),
+      ])}, v.ready, case when v.ready and not (${isNew}) then ${before} end as prior_values
       from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
-      cross join lateral (select (${ready}) as ready offset 0) v
+      cross join lateral (${verdict} offset 0) v
       where ${isNew} or ${differs('src')}),
     up as (
       insert into ${id(table)} as t (${columns})
@@ -415,8 +431,31 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
 }
 
 /**
- * The offices whose children a full child file replaces: staged, retired by this load, named by a
- * staged child row, or retired earlier with a government whose passed last day this load took back
+ * The office file is left out as unchanged (D-1135): an office whose holders or results changed is
+ * marked as officesStep marks it, and nothing else of it is written.
+ */
+async function touchChangedOffices(tx: Tx, bound: Bound): Promise<void> {
+  const { b, now } = bound;
+  const changedAt = sql`greatest(t.changed_at, ${now})`;
+  // index: load_changed_offices_pkey; offices_pkey
+  await run(
+    tx,
+    sql`with prior as (
+        select t.id, ${changedBeforeObject('offices', 't', (name) => (name === 'changed_at' ? changedAt : null))} as before
+        from offices t join load_changed_offices c on c.office_id = t.id),
+      up as (
+        update offices t set changed_at = ${changedAt}, updated_at = greatest(t.updated_at, ${now})
+        from prior where t.id = prior.id
+        returning t.id)
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${b}, 'offices', ${rowKeyObject('offices', 'up')}, 'update', prior.before
+      from up join prior on prior.id = up.id`,
+  );
+}
+
+/**
+ * The offices whose children a full child file replaces: staged (every live one when the load leaves
+ * the office file out as unchanged), retired by this load, named by a staged child row, or retired earlier with a government whose passed last day this load took back
  * or moved to a day later than today. The last are offices merely absent from the edition again, so
  * nothing kept for the end stays.
  */
@@ -425,8 +464,11 @@ function officeParents(
   child: 'office_powers' | 'office_pay_years' | 'officeholders',
 ): SQL {
   const { b, today } = bound;
+  const offices = bound.officesLeftOut
+    ? sql`select o.id from offices o where o.retired_at is null`
+    : sql`select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'offices'`;
   // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key; offices_jurisdiction
-  return sql`select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'offices'
+  return sql`${offices}
     union select (c.row_key ->> 'id')::uuid from bundle_changes c
           where c.bundle_id = ${b} and c.table_name = 'offices' and c.op = 'retire'
     union select o.id from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
@@ -1282,6 +1324,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     b: sql`${ctx.bundleId}::uuid`,
     now: sql`${ctx.now.toISOString()}::timestamptz`,
     today: sql`${today}::date`,
+    officesLeftOut: ctx.officesLeftOut,
   };
   const has = (file: FullFile): boolean => ctx.files.has(file);
   // A utility statement takes no parameters: create first, then fill with an insert that does.
@@ -1291,7 +1334,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   );
   await run(
     tx,
-    sql`insert into load_changed_offices (office_id, state) ${materialChangeQuery(ctx.bundleId, today)}`,
+    sql`insert into load_changed_offices (office_id, state) ${materialChangeQuery(ctx.bundleId, today, ctx.officesLeftOut)}`,
   );
   await run(
     tx,
@@ -1316,6 +1359,8 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   if (has('offices')) {
     await officesStep(tx, bound);
     ctx.progress?.('offices_complete');
+  } else if (ctx.officesLeftOut) {
+    await touchChangedOffices(tx, bound);
   }
   if (has('office_powers')) {
     await officePowersStep(tx, bound);

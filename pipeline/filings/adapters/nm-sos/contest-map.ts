@@ -7,6 +7,7 @@
 // by the filing county's own offices. A row no rule places, or that several offices fit, keeps a
 // null hint and the worker's matcher takes it.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { isSubUnitDistrictKey, matchesSubDistrictKey } from '../../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../types.ts';
 
@@ -282,8 +283,8 @@ function placeOn(
       return n === null
         ? null
         : pickOne(
-            ofType.filter(
-              (office) => office.districtKey === `parent_fallback:state:NM:district-${n}`,
+            ofType.filter((office) =>
+              matchesSubDistrictKey(office.districtKey, 'state:NM', `district-${n}`),
             ),
             row,
             parse,
@@ -351,9 +352,8 @@ function placeInCounty(
       return n === null
         ? null
         : pickOne(
-            inCounty.filter(
-              (office) =>
-                office.districtKey === `parent_fallback:${county}:district-${String(Number(n))}`,
+            inCounty.filter((office) =>
+              matchesSubDistrictKey(office.districtKey, county, `district-${String(Number(n))}`),
             ),
             row,
             parse,
@@ -361,7 +361,7 @@ function placeInCounty(
     }
     case 'commission_at_large':
       return pickOne(
-        inCounty.filter((office) => !office.districtKey.startsWith('parent_fallback:')),
+        inCounty.filter((office) => !isSubUnitDistrictKey(office.districtKey)),
         row,
         parse,
       );

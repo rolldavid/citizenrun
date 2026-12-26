@@ -727,9 +727,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 36 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(36);
-    expect(LOADER_SCHEMA_REVISION).toBe(36);
+  it('the schema revision is 37 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(37);
+    expect(LOADER_SCHEMA_REVISION).toBe(37);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {

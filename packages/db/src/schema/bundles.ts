@@ -32,6 +32,12 @@ export const dataBundles = pgTable(
     loadedAt: timestamp('loaded_at', { withTimezone: true, mode: 'date' }),
     /** Set when undo records of rows still in place were deleted: the bundle can no longer be reverted. */
     changesPurgedAt: timestamp('changes_purged_at', { withTimezone: true, mode: 'date' }),
+    /** When the edition was published, as its pointer says; null for one that no poll found. */
+    publishedAt: timestamp('published_at', { withTimezone: true, mode: 'date' }),
+    /** When its last load began to read it. */
+    loadStartedAt: timestamp('load_started_at', { withTimezone: true, mode: 'date' }),
+    /** For each lane the edition brings, a hash of its files and the date of its oldest source (D-1135). */
+    lanes: jsonb('lanes').$type<Record<string, { files: string; oldest_source: string | null }>>(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [

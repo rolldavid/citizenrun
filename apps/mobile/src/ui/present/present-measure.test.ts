@@ -58,6 +58,7 @@ function rollCall(over: Partial<RollCall> = {}): RollCall {
     kind: 'passage',
     plainWords: null,
     contest: 'contested',
+    tallyBasis: 'named',
     tallies: { yes: 31, no: 18, present: 2, notVoting: 3 },
     partyTallies: [
       { party: 'Fixture Party A', yes: 12, no: 14 },
@@ -382,6 +383,20 @@ describe('presentMeasure', () => {
       expect(['vote', 'option', 'person', 'member', 'personId']).not.toContain(key);
     }
     expect(JSON.stringify(made)).not.toMatch(/Voted|Did not vote|Absent/);
+  });
+
+  it('a roll call worked out from its result gives the result alone', () => {
+    const [made] = presentMeasure(
+      measure({
+        rollCalls: [
+          rollCall({ tallyBasis: 'tally_derived', contest: 'lopsided', result: 'Adopted' }),
+        ],
+      }),
+      t,
+      ctx,
+    ).rollCalls;
+    expect(made).toMatchObject({ tally: 'Result: Adopted.', partyTallies: null, markers: [] });
+    expect(JSON.stringify(made)).not.toMatch(/\d+ yes|\d+ no/u);
   });
 
   it('changes go through presentCorrection', () => {

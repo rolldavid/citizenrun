@@ -37,6 +37,7 @@ type OpsAlertName =
   | 'bundleRejected'
   | 'bundleHeld'
   | 'bundleBlocked'
+  | 'laneLate'
   | 'filingsWithdrawalGate'
   | 'modelRejected'
   | 'pushCredentials'
@@ -135,6 +136,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.bundleBlocked.subject', options),
         body: t('notifications:opsAlert.bundleBlocked.body', options),
+      };
+    case 'lane_late':
+      return {
+        subject: t('notifications:opsAlert.laneLate.subject', options),
+        body: t('notifications:opsAlert.laneLate.body', options),
       };
     case 'filings_withdrawal_gate':
       return {

@@ -237,6 +237,13 @@ describe('J-money.load', () => {
       .lines.map((entry) => entry.raw)
       .join('\n');
     expect(raw).not.toMatch(/fec:|C9999|H9ZZ|https?:\/\//);
+    // The record of the edition: its one lane, and when the load began (D-1135).
+    const [record] = await getTestDb().execute<{ lanes: string[]; started: boolean }>(
+      sql`select array(select jsonb_object_keys(lanes)) as lanes, load_started_at is not null as started
+          from data_bundles where id = ${bundleId}::uuid`,
+      'objects',
+    );
+    expect(record).toEqual({ lanes: ['money'], started: true });
     // After a load the queue holds no other job (INV-73).
     expect(await allJobs()).toEqual([]);
   });

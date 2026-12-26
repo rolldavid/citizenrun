@@ -215,7 +215,7 @@ describe('RecordSectionScreenView', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     const names = Object.keys(fixtures);
-    expect(names).toHaveLength(55);
+    expect(names).toHaveLength(59);
     expect(names).toEqual(expect.arrayContaining([...COVERAGE_AND_PRIOR_OFFICE]));
     for (const name of names) {
       const vm = FIXTURES[name] ?? null;
@@ -1304,5 +1304,51 @@ describe('RecordSectionScreenView', () => {
       'Co-chair, Fixture Subcommittee on Rail.',
     ]);
     expect(within(screen.getByTestId('record.footers')).getByText(NEWER)).toBeDefined();
+  });
+
+  it('the newest votes stand after the topics, with a rule between two and the way to all of them', () => {
+    const vm = readyOf(fixture('recordVotesBoth'));
+    draw(vm);
+    const block = screen.getByTestId('record.all-votes');
+    const { votes } = vm.data;
+    if (votes?.status !== 'ready') {
+      throw new Error('the fixture lists votes');
+    }
+    expect(within(block).getAllByTestId(/^record\.all-votes-row-\d$/u)).toHaveLength(
+      votes.rows.length,
+    );
+    const lastTopic = screen.getByTestId(
+      `record.topic-${String(vm.data.record.topics.length - 1)}`,
+    );
+    expect(lastTopic.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(screen.getByTestId('record.all-votes-all').getAttribute('href')).toBe(votes.href);
+    votes.rows.forEach((row, n) => {
+      expect(screen.queryByTestId(`record.all-votes-topic-${String(n)}`) === null).toBe(
+        row.topic === null,
+      );
+    });
+  });
+
+  it('a person whose votes have no topic has the section, their body and the votes', () => {
+    draw(fixture('recordVotesNoTopic'));
+    expect(section().textContent).toContain('Fixture Town Council');
+    expect(section().textContent).toContain('Approved 7-0.');
+    expect(section().textContent).not.toMatch(/no votes/iu);
+    expect(screen.queryByTestId('record.topic-0')).toBeNull();
+    // The row's detail opens over the section.
+    fireEvent.click(screen.getByTestId('record.all-votes-row-0-receipt'));
+    expect(screen.getByTestId('record.all-votes-detail').textContent).toContain('2025-140');
+  });
+
+  it('the newest votes while they load, and when they fail', () => {
+    draw(fixture('recordVotesLoading'));
+    expect(screen.getByTestId('record.all-votes-loading').getAttribute('aria-busy')).toBe('true');
+    const vm = readyOf(fixture('recordVotesFailed'));
+    const onRetry = vi.fn<() => void>();
+    draw(withData(vm, { votes: { status: 'failed', code: 'internal', onRetry } }));
+    fireEvent.click(screen.getByTestId('record.all-votes-retry'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    draw(withData(vm, { votes: { status: 'failed', code: null, onRetry } }));
+    expect(screen.getByTestId('record.all-votes').textContent).toContain('No connection.');
   });
 });
