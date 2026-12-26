@@ -304,20 +304,14 @@ describe('WA pilot expansion', () => {
 
   it('offices whose election years no source gives have no contest and are counted (D-923)', () => {
     // Written by hand from the template: four- and six-year terms on the two-year schedules with no
-    // stagger group (RCW 29A.04.321, 29A.04.330 give the day, not the office's years), a port
-    // commissioner with no stated term, and the public utility district commissioners.
+    // stagger group and not elected in part, a port commissioner with no stated term, and the
+    // public utility district commissioners. School, fire, water/sewer, cemetery, park, code-city
+    // and town boards elect part of the board every odd year (`elected_in_part: true`).
     const unknown: Record<string, number> = {
       'county-commissioner': 3,
       'thurston-county-commissioner': 5,
-      'school-director': 15,
-      'fire-commissioner': 18,
-      'water-sewer-commissioner': 5,
-      'cemetery-commissioner': 3,
-      'park-commissioner': 1,
-      'town-council': 1,
       'town-mayor': 1,
       'town-treasurer': 1,
-      'code-city-council': 5,
       'municipal-council': 2,
       'municipal-mayor': 7,
       'port-commissioner': 18,
@@ -336,10 +330,14 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(94);
+    expect(run.expand.counts['election_years_unknown']).toBe(46);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
-    expect(electionsOf(run, director?.slug ?? '')).toEqual([]);
+    expect(
+      electionsOf(run, director?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date),
+    ).toEqual(['2025-11-04', '2027-11-02', '2029-11-06']);
   });
 
   it('precinct committee officers stand on the even-year primary', () => {

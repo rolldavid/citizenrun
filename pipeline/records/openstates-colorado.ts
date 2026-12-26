@@ -38,7 +38,8 @@ export function coloradoVersionDates(input: {
     input;
   if (
     !session ||
-    !/^202[345]A$/.test(session) ||
+    !/^20\d{2}A$/.test(session) ||
+    Number(session.slice(0, 4)) < 2023 ||
     !/^(HB \d{2}-[1-9]\d{3}|SB \d{2}-\d{3})$/.test(identifier) ||
     identifier.slice(3, 5) !== session.slice(2, 4) ||
     bodyKey !== (identifier.startsWith('HB') ? 'co-house' : 'co-senate') ||

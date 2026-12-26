@@ -10,6 +10,7 @@ import {
   BLOCKED_RETRY_MS,
   BLOCKED_RETRY_TIERS_MS,
   RATE_LIMIT_RETRY_MS,
+  SENATE_REFUSAL_RETRY_MS,
   HOST_MIN_GAP_MS,
   blockedRetryMs,
   DOCQUERY_POSTED_PATH,
@@ -37,44 +38,44 @@ import {
 import type { HostRegistryFile } from './hosts.ts';
 import { EMPTY_RULES, makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const T0 = Date.parse('2026-11-26T12:00:00.000Z');
 const iso = (ms: number) => new Date(ms).toISOString();
 
 describe('blocked hosts are marked, not evaded', () => {
-  it('applies daily refusal cooldown (1d) and resets on ok', async () => {
+  it('applies 20-hour refusal cooldown (and 90 minutes for Senate LIS) and resets on ok', async () => {
     const bucket = createMemoryBucket();
     const registry = new HostRegistry(bucket);
     await registry.load();
     expect(registry.isBlocked('a.example.test', T0)).toBe(false);
-    expect(BLOCKED_RETRY_TIERS_MS).toEqual([1 * DAY_MS]);
+    expect(BLOCKED_RETRY_TIERS_MS).toEqual([COOLDOWN_MS]);
 
-    // 1st block -> 1 day
+    // 1st block -> 20 hours
     registry.markBlocked('a.example.test', 403, 'challenge', iso(T0));
     await registry.save();
     const reloaded = new HostRegistry(bucket);
     await reloaded.load();
     expect(reloaded.blockedHosts()).toEqual(['a.example.test']);
     expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(1);
-    expect(reloaded.isBlocked('a.example.test', T0 + DAY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('A.Example.Test', T0 + DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('a.example.test', T0 + COOLDOWN_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('A.Example.Test', T0 + COOLDOWN_MS)).toBe(false);
 
-    // 2nd consecutive block -> 1 day (probed daily)
-    const t2 = T0 + DAY_MS;
+    // 2nd consecutive block -> 20 hours
+    const t2 = T0 + COOLDOWN_MS;
     reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t2));
     expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(2);
-    expect(reloaded.isBlocked('a.example.test', t2 + DAY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('a.example.test', t2 + DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('a.example.test', t2 + COOLDOWN_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('a.example.test', t2 + COOLDOWN_MS)).toBe(false);
 
-    // 3rd consecutive block -> 1 day
-    const t3 = t2 + DAY_MS;
+    // 3rd consecutive block -> 20 hours
+    const t3 = t2 + COOLDOWN_MS;
     reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t3));
     expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(3);
-    expect(reloaded.isBlocked('a.example.test', t3 + DAY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('a.example.test', t3 + DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('a.example.test', t3 + COOLDOWN_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('a.example.test', t3 + COOLDOWN_MS)).toBe(false);
 
-    // 4th and subsequent consecutive blocks -> capped at 1 day
-    const t4 = t3 + DAY_MS;
+    // 4th and subsequent consecutive blocks -> capped at 20 hours
+    const t4 = t3 + COOLDOWN_MS;
     reloaded.markBlocked('a.example.test', 403, 'challenge', iso(t4));
     expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(4);
     expect(reloaded.isBlocked('a.example.test', t4 + BLOCKED_RETRY_MS - 1)).toBe(true);
@@ -86,7 +87,15 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(reloaded.isBlocked('a.example.test', t5 + BLOCKED_RETRY_MS - 1)).toBe(true);
     expect(reloaded.isBlocked('a.example.test', t5 + BLOCKED_RETRY_MS)).toBe(false);
 
-    // Clean ok resets the host and restarts daily cooldown on a future block.
+    // Senate LIS uses a 90-minute refusal cooldown so 2-hourly Congress vote runs recover promptly.
+    reloaded.markBlocked('www.senate.gov', 403, 'challenge', iso(t5));
+    expect(SENATE_REFUSAL_RETRY_MS).toBe(90 * 60 * 1000);
+    expect(blockedRetryMs('challenge', 1, 'www.senate.gov')).toBe(SENATE_REFUSAL_RETRY_MS);
+    expect(blockedRetryMs('first_request_403', 3, 'WWW.SENATE.GOV')).toBe(SENATE_REFUSAL_RETRY_MS);
+    expect(reloaded.isBlocked('www.senate.gov', t5 + SENATE_REFUSAL_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('www.senate.gov', t5 + SENATE_REFUSAL_RETRY_MS)).toBe(false);
+
+    // Clean ok resets the host and restarts 20h cooldown on a future block.
     const tOk = t5 + BLOCKED_RETRY_MS;
     reloaded.markOk('a.example.test', 200, iso(tOk));
     await reloaded.save();
@@ -99,12 +108,12 @@ describe('blocked hosts are marked, not evaded', () => {
       last_checked_at: iso(tOk),
       reason: null,
     });
-    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(tOk + DAY_MS));
+    reloaded.markBlocked('a.example.test', 403, 'challenge', iso(tOk + COOLDOWN_MS));
     expect(reloaded.entry('a.example.test')?.consecutive_blocks).toBe(1);
-    expect(reloaded.isBlocked('a.example.test', tOk + 2 * DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('a.example.test', tOk + 2 * COOLDOWN_MS)).toBe(false);
   });
 
-  it('keeps 6h for repeated_429 and probes refusal entries daily (1d)', async () => {
+  it('keeps 6h for repeated_429 and probes refusal entries after 20 hours', async () => {
     const bucket = createMemoryBucket();
     const at = iso(T0);
     await bucket.putJson(
@@ -138,12 +147,13 @@ describe('blocked hosts are marked, not evaded', () => {
     const reloaded = new HostRegistry(bucket);
     await reloaded.load();
     expect(RATE_LIMIT_RETRY_MS).toBe(6 * 60 * 60 * 1000);
-    expect(BLOCKED_RETRY_MS).toBe(1 * DAY_MS);
+    expect(BLOCKED_RETRY_MS).toBe(COOLDOWN_MS);
     expect(blockedRetryMs('repeated_429')).toBe(RATE_LIMIT_RETRY_MS);
     expect(blockedRetryMs('repeated_429', 10)).toBe(RATE_LIMIT_RETRY_MS);
-    expect(blockedRetryMs('first_request_403', 1)).toBe(1 * DAY_MS);
-    expect(blockedRetryMs('challenge', 2)).toBe(1 * DAY_MS);
-    expect(blockedRetryMs('challenge', 3)).toBe(1 * DAY_MS);
+    expect(blockedRetryMs('repeated_429', 1, 'www.senate.gov')).toBe(RATE_LIMIT_RETRY_MS);
+    expect(blockedRetryMs('first_request_403', 1)).toBe(COOLDOWN_MS);
+    expect(blockedRetryMs('challenge', 2)).toBe(COOLDOWN_MS);
+    expect(blockedRetryMs('challenge', 3)).toBe(COOLDOWN_MS);
     expect(blockedRetryMs('challenge', 4)).toBe(BLOCKED_RETRY_MS);
     expect(blockedRetryMs(null, 4)).toBe(BLOCKED_RETRY_MS);
 
@@ -152,16 +162,16 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(reloaded.isBlocked('forbidden.example.test', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
     expect(reloaded.isBlocked('walled.example.test', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
 
-    // At 6 hours repeated_429 lifts; refusal entries stay blocked until 1 day.
+    // At 6 hours repeated_429 lifts; refusal entries stay blocked until 20 hours.
     expect(reloaded.isBlocked('query.wikidata.org', T0 + RATE_LIMIT_RETRY_MS)).toBe(false);
     expect(reloaded.isBlocked('QUERY.WIKIDATA.ORG', T0 + RATE_LIMIT_RETRY_MS)).toBe(false);
     expect(reloaded.isBlocked('forbidden.example.test', T0 + RATE_LIMIT_RETRY_MS)).toBe(true);
     expect(reloaded.isBlocked('walled.example.test', T0 + RATE_LIMIT_RETRY_MS)).toBe(true);
 
-    expect(reloaded.isBlocked('forbidden.example.test', T0 + DAY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('walled.example.test', T0 + DAY_MS - 1)).toBe(true);
-    expect(reloaded.isBlocked('forbidden.example.test', T0 + DAY_MS)).toBe(false);
-    expect(reloaded.isBlocked('walled.example.test', T0 + DAY_MS)).toBe(false);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + COOLDOWN_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('walled.example.test', T0 + COOLDOWN_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + COOLDOWN_MS)).toBe(false);
+    expect(reloaded.isBlocked('walled.example.test', T0 + COOLDOWN_MS)).toBe(false);
   });
 
   it('lifts stale block marks on plain-GET reenabled hosts while keeping fresh or unrelated blocks', async () => {

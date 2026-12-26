@@ -27,7 +27,14 @@ import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { writeStageOutput } from '../testing/filings.ts';
-import { CRAWL_HOSTS_IN_FLIGHT, dueStates, makeS06Crawl, sortedStateCodes } from './s06-crawl.ts';
+import {
+  CRAWL_HOSTS_IN_FLIGHT,
+  crawlNeedsRetry,
+  dueStates,
+  makeS06Crawl,
+  orderCrawlSites,
+  sortedStateCodes,
+} from './s06-crawl.ts';
 
 const ALL = PIPELINE_STATES.map((row) => row.code);
 
@@ -56,6 +63,112 @@ describe('the crawl rotation', () => {
     }
     expect(seen).toHaveLength(51);
     expect(new Set(seen)).toEqual(new Set(ALL));
+  });
+
+  it('marks states cut off by time limit or stale for 7+ days for next-day retry', () => {
+    const wednesday = new Date('2026-11-18T06:11:00.000Z');
+    const baseMeta = {
+      stage: 's06-crawl' as const,
+      state: 'CA',
+      run_id: 'run-1',
+      started_at: '2026-11-17T06:11:00.000Z',
+      finished_at: '2026-11-17T11:41:00.000Z',
+      git_sha: null,
+      files: [],
+      checks: [{ name: 'crawl', passed: true, detail: 'over_budget=0 over_budget_bodies=0' }],
+      datasets: {},
+    };
+    expect(crawlNeedsRetry(null, wednesday)).toBe(false);
+    expect(crawlNeedsRetry(baseMeta, wednesday)).toBe(false);
+    // Cut-off sites -> due the very next day.
+    expect(
+      crawlNeedsRetry(
+        {
+          ...baseMeta,
+          checks: [
+            {
+              name: 'crawl',
+              passed: true,
+              detail: 'crawled=50 over_budget=12 over_budget_bodies=0',
+            },
+          ],
+        },
+        wednesday,
+      ),
+    ).toBe(true);
+    // Cut-off bodies -> due the very next day.
+    expect(
+      crawlNeedsRetry(
+        {
+          ...baseMeta,
+          checks: [{ name: 'crawl', passed: true, detail: 'over_budget=0 over_budget_bodies=4' }],
+        },
+        wednesday,
+      ),
+    ).toBe(true);
+    // Last finished crawl 7+ days ago (e.g. weekly runner died) -> due immediately.
+    expect(
+      crawlNeedsRetry({ ...baseMeta, finished_at: '2026-11-10T06:11:00.000Z' }, wednesday),
+    ).toBe(true);
+    // dueStates includes retry states alongside weekday and open-window states.
+    const withRetry = dueStates(ALL, new Set(), wednesday, new Set(['CA']));
+    expect(withRetry).toContain('CA');
+  });
+
+  it('orders sites by urgency first, then never-checked / oldest checked_at first, then population', () => {
+    const base = ZZ_JURISDICTIONS[2];
+    if (!base) throw new Error('missing fixture jurisdiction');
+    const makeSite = (key: string, pop: number) => ({
+      ...base,
+      source_key: key,
+      population: pop,
+      website: `https://${key}.example.gov/`,
+    });
+    const urgent = makeSite('census:1', 10_000);
+    const recentBig = makeSite('census:2', 500_000);
+    const olderSmall = makeSite('census:3', 5_000);
+    const neverChecked = makeSite('census:4', 1_000);
+    const urgency = new Map<string, number | null>([
+      [urgent.source_key, 10],
+      [recentBig.source_key, 30],
+      [olderSmall.source_key, 30],
+      [neverChecked.source_key, 30],
+    ]);
+    const index = new Map<string, PageIndexRow>([
+      [
+        'https://census:2.example.gov/',
+        {
+          url: 'https://census:2.example.gov/',
+          jurisdiction_key: recentBig.source_key,
+          kind: 'html',
+          checked_at: '2026-12-24T06:11:00.000Z',
+          raw_sha256: null,
+          text_sha256: null,
+          selected: false,
+          reason: 'not_selected',
+        },
+      ],
+      [
+        'https://census:3.example.gov/',
+        {
+          url: 'https://census:3.example.gov/',
+          jurisdiction_key: olderSmall.source_key,
+          kind: 'html',
+          checked_at: '2026-12-10T06:11:00.000Z',
+          raw_sha256: null,
+          text_sha256: null,
+          selected: false,
+          reason: 'not_selected',
+        },
+      ],
+    ]);
+    const ordered = orderCrawlSites([recentBig, olderSmall, neverChecked, urgent], urgency, index);
+    expect(ordered.map((j) => j.source_key)).toEqual([
+      urgent.source_key,
+      neverChecked.source_key,
+      olderSmall.source_key,
+      recentBig.source_key,
+    ]);
   });
 });
 

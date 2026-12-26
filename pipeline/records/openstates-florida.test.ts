@@ -135,6 +135,55 @@ describe('Florida legislative bill posting dates', () => {
     expect(counts).toMatchObject({ fl_version_reads: 2, fl_version_bills: 2, fl_version_dates: 6 });
     expect(row.version.version_date).toBeNull();
   });
+  it('accepts 2027 regular session bills without hardcoding 2025-2026', async () => {
+    const row = bill('801');
+    row.measure.session = '2027';
+    row.measure.source_url = 'https://flsenate.gov/Session/Bill/2027/801/ByCategory';
+    row.raw.sources = [row.measure.source_url];
+    row.vote.session = '2027';
+    row.vote.vote_date = '2027-04-20';
+    const counts: Record<string, number> = {};
+    const html2027 = page('801')
+      .replaceAll('(2025)', '(2027)')
+      .replaceAll('/2025/', '/2027/')
+      .replace('12/12/2024', '12/12/2026')
+      .replace('3/3/2025', '3/3/2027')
+      .replace('5/1/2025', '5/1/2027');
+    const bytes = Buffer.from(html2027);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const result = await floridaVersionEvidence(
+      {
+        today: '2027-06-01',
+        bucket: { getBytes: () => Promise.resolve(bytes) },
+        fetcher: {
+          fetch: (req) =>
+            Promise.resolve({
+              kind: 'ok' as const,
+              status: 200,
+              finalUrl: req.url,
+              contentType: 'text/html; charset=utf-8',
+              cacheKey: 'cache',
+              sha256,
+              bytes: bytes.length,
+              etag: null,
+              lastModified: null,
+            }),
+        },
+      },
+      {
+        counts,
+        measures: [row.measure],
+        versions: new Map([[row.key, row.version]]),
+        bills: new Map([[row.key.slice('openstates:'.length), row.raw]]),
+        rolls: [row.vote],
+      },
+      { now: () => 0, sleep: () => Promise.resolve() },
+    );
+    expect(result.get(row.key)?.url).toBe(
+      'https://www.flsenate.gov/Session/Bill/2027/801/ByVersion',
+    );
+    expect(result.get(row.key)?.dates).toHaveLength(3);
+  });
   it('rejects missing, revised, mismatched, duplicate and simultaneous documents', async () => {
     for (const [from, to] of [
       ['Enrolled', 'Engrossed'],

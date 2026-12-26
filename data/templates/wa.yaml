@@ -1514,6 +1514,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.27.090
+          quote: three at one election and two at the next succeeding biennial election
+          citation: RCW 35.27.090
       - key: spokane-mayor
         office_type: mayor
         applies_to:
@@ -2118,6 +2123,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35A.12.040
+          quote: Thereafter the requisite number of councilmembers shall be elected biennially as the terms of their predecessors expire and shall serve for terms of four years
+          citation: RCW 35A.12.040
       - key: municipal-council
         office_type: city-council
         applies_to:
@@ -2272,6 +2282,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.343&full=true
+          quote: Terms of school directors shall be staggered
+          citation: RCW 28A.343.030
       - key: seattle-school-director
         office_type: school-board
         applies_to:
@@ -6035,6 +6050,11 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.14&full=true
+          quote: 'The terms of office of the initial fire commissioners shall be staggered as follows: (1) The person who is elected receiving the greatest number of votes shall be elected to a six-year term'
+          citation: RCW 52.14.060
   - key: water-sewer-district
     enabling_statute:
       value: Title 57 RCW
@@ -6122,6 +6142,11 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12&full=true
+          quote: Staggering of the terms of office for the initial district commissioners
+          citation: RCW 57.12.030
   - key: public-hospital-district
     enabling_statute:
       value: Chapter 70.44 RCW
@@ -6462,6 +6487,11 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.69&full=true
+          quote: Except for the initial commissioners, all commissioners shall be elected to staggered four-year terms of office
+          citation: RCW 36.69.090
   - key: cemetery-district
     enabling_statute:
       value: Chapter 68.52 RCW
@@ -6545,6 +6575,11 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=68.52.220
+          quote: Staggering of terms of office must be accomplished as follows
+          citation: RCW 68.52.220
   - key: library-district
     enabling_statute:
       value: Chapter 27.12 RCW
