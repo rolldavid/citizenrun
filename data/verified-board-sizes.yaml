@@ -61094,6 +61094,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110035
     office_type_id: city-council
@@ -61103,6 +61104,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110036
     office_type_id: city-council
@@ -61112,6 +61114,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110037
     office_type_id: city-council
@@ -61121,6 +61124,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110038
     office_type_id: city-council
@@ -61130,6 +61134,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110039
     office_type_id: city-council
@@ -61139,6 +61144,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110040
     office_type_id: city-council
@@ -61148,6 +61154,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 MEMBERDISTRI (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110044
     office_type_id: city-council
@@ -61157,6 +61164,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110050
     office_type_id: city-council
@@ -61166,6 +61174,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110051
     office_type_id: city-council
@@ -61175,6 +61184,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110054
     office_type_id: city-council
@@ -61184,6 +61194,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110055
     office_type_id: city-council
@@ -61193,6 +61204,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110056
     office_type_id: city-council
@@ -61202,6 +61214,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110059
     office_type_id: city-council
@@ -61211,6 +61224,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110060
     office_type_id: city-council
@@ -61220,6 +61234,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110061
     office_type_id: city-council
@@ -61229,6 +61244,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110062
     office_type_id: city-council
@@ -61238,6 +61254,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110063
     office_type_id: city-council
@@ -61247,6 +61264,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110065
     office_type_id: city-council
@@ -61256,6 +61274,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2023 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110067
     office_type_id: city-council
@@ -61265,6 +61284,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110069
     office_type_id: city-council
@@ -61274,6 +61294,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110071
     office_type_id: city-council
@@ -61283,6 +61304,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110072
     office_type_id: city-council
@@ -61292,6 +61314,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110076
     office_type_id: city-council
@@ -61310,6 +61333,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110082
     office_type_id: city-council
@@ -61319,6 +61343,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 AL 1 seats 4y; 2022 MEMBERWARDA 1 seats 4y; 2022 MEM (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110083
     office_type_id: city-council
@@ -61328,6 +61353,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 4y; 2025 AL 4 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110085
     office_type_id: city-council
@@ -61346,6 +61372,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 1 seats 4y; 2023 DISTRICT01 1 seats 4y; 2023 DIST (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110088
     office_type_id: city-council
@@ -61355,6 +61382,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110092
     office_type_id: city-council
@@ -61364,6 +61392,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110093
     office_type_id: city-council
@@ -61373,6 +61402,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110094
     office_type_id: city-council
@@ -61382,6 +61412,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110095
     office_type_id: city-council
@@ -61391,6 +61422,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110096
     office_type_id: city-council
@@ -61400,6 +61432,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110097
     office_type_id: city-council
@@ -61409,6 +61442,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110098
     office_type_id: city-council
@@ -61418,6 +61452,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2026 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110099
     office_type_id: city-council
@@ -61427,6 +61462,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110100
     office_type_id: city-council
@@ -61436,6 +61472,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2024 AL 3 seats 4y; 2026 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110101
     office_type_id: city-council
@@ -61445,6 +61482,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110102
     office_type_id: city-council
@@ -61454,6 +61492,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110105
     office_type_id: city-council
@@ -61463,6 +61502,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 4y; 2025 AL 4 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110106
     office_type_id: city-council
@@ -61472,6 +61512,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 3: 2023 AL 3 seats 4y; 2025 AL 2 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:110110
     office_type_id: city-council
@@ -61481,6 +61522,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2024 AL 2 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110111
     office_type_id: city-council
@@ -61490,6 +61532,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110112
     office_type_id: city-council
@@ -61499,6 +61542,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110113
     office_type_id: city-council
@@ -61508,6 +61552,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110116
     office_type_id: city-council
@@ -61517,6 +61562,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110117
     office_type_id: city-council
@@ -61526,6 +61572,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110121
     office_type_id: city-council
@@ -61535,6 +61582,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110123
     office_type_id: city-council
@@ -61544,6 +61592,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:110125
     office_type_id: city-council
@@ -61553,6 +61602,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:117962
     office_type_id: school-board
@@ -61868,6 +61918,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2023 AL 4 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131693
     office_type_id: city-council
@@ -61877,6 +61928,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131694
     office_type_id: city-council
@@ -61886,6 +61938,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131695
     office_type_id: city-council
@@ -61895,6 +61948,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131696
     office_type_id: city-council
@@ -61904,6 +61958,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131697
     office_type_id: city-council
@@ -61913,6 +61968,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131698
     office_type_id: city-council
@@ -61922,6 +61978,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131700
     office_type_id: city-council
@@ -61931,6 +61988,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131701
     office_type_id: city-council
@@ -61940,6 +61998,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131702
     office_type_id: city-council
@@ -61949,6 +62008,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131703
     office_type_id: city-council
@@ -61958,6 +62018,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 5y; 2024 AL 2 seats 4y; 2026 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131704
     office_type_id: city-council
@@ -61967,6 +62028,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131705
     office_type_id: city-council
@@ -61976,6 +62038,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131706
     office_type_id: city-council
@@ -61985,6 +62048,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131707
     office_type_id: city-council
@@ -61994,6 +62058,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 WARD02 1 seats 4y; 2022 WARD05 1 seats 4y; 2023 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131708
     office_type_id: city-council
@@ -62003,6 +62068,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131709
     office_type_id: city-council
@@ -62012,6 +62078,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 6 seats 4y; 2025 AL 6 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131710
     office_type_id: city-council
@@ -62021,6 +62088,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131711
     office_type_id: city-council
@@ -62030,6 +62098,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131712
     office_type_id: city-council
@@ -62039,6 +62108,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 4y; 2025 AL 4 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131713
     office_type_id: city-council
@@ -62048,6 +62118,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131714
     office_type_id: city-council
@@ -62057,6 +62128,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 EASTWARD 1 seats 4y; 2021 WESTWARD 1 seats 4y; 2023 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131715
     office_type_id: city-council
@@ -62066,6 +62138,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131718
     office_type_id: city-council
@@ -62075,6 +62148,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2025 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131719
     office_type_id: city-council
@@ -62084,6 +62158,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131720
     office_type_id: city-council
@@ -62093,6 +62168,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 1 seats 4y; 2023 AL 3 seats 4y; 2025 AL 1 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131722
     office_type_id: city-council
@@ -62102,6 +62178,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131723
     office_type_id: city-council
@@ -62111,6 +62188,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131724
     office_type_id: city-council
@@ -62120,6 +62198,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131725
     office_type_id: city-council
@@ -62129,6 +62208,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131726
     office_type_id: city-council
@@ -62138,6 +62218,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131728
     office_type_id: city-council
@@ -62147,6 +62228,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131729
     office_type_id: city-council
@@ -62156,6 +62238,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131730
     office_type_id: city-council
@@ -62165,6 +62248,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131731
     office_type_id: city-council
@@ -62174,6 +62258,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131732
     office_type_id: city-council
@@ -62183,6 +62268,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131733
     office_type_id: city-council
@@ -62192,6 +62278,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 WARD01 1 seats 4y; 2021 WARD03 1 seats 4y; 2023 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131734
     office_type_id: city-council
@@ -62201,6 +62288,7 @@ sizes:
     derived_from: 'vote_for x term in force now 10, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats (+ 1 mayor)'
     arrangement: at_large
     grade: B
+    mayor_in_number: true
   - state: NC
     unit_key: census:131735
     office_type_id: city-council
@@ -62210,6 +62298,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131736
     office_type_id: city-council
@@ -62219,6 +62308,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131737
     office_type_id: city-council
@@ -62228,6 +62318,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2025 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131740
     office_type_id: city-council
@@ -62237,6 +62328,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131741
     office_type_id: city-council
@@ -62246,6 +62338,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131742
     office_type_id: city-council
@@ -62255,6 +62348,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 4y; 2025 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131745
     office_type_id: city-council
@@ -62264,6 +62358,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131746
     office_type_id: city-council
@@ -62273,6 +62368,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131747
     office_type_id: city-council
@@ -62282,6 +62378,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131749
     office_type_id: city-council
@@ -62291,6 +62388,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131750
     office_type_id: city-council
@@ -62300,6 +62398,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131751
     office_type_id: city-council
@@ -62309,6 +62408,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131752
     office_type_id: city-council
@@ -62318,6 +62418,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131753
     office_type_id: city-council
@@ -62327,6 +62428,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131754
     office_type_id: city-council
@@ -62336,6 +62438,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131755
     office_type_id: city-council
@@ -62345,6 +62448,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131756
     office_type_id: city-council
@@ -62354,6 +62458,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2026 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131757
     office_type_id: city-council
@@ -62363,6 +62468,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2026 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131758
     office_type_id: city-council
@@ -62372,6 +62478,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131759
     office_type_id: city-council
@@ -62381,6 +62488,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2023 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131760
     office_type_id: city-council
@@ -62390,6 +62498,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2026 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131761
     office_type_id: city-council
@@ -62399,6 +62508,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131762
     office_type_id: city-council
@@ -62408,6 +62518,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131763
     office_type_id: city-council
@@ -62417,6 +62528,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131764
     office_type_id: city-council
@@ -62426,6 +62538,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131765
     office_type_id: city-council
@@ -62435,6 +62548,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131768
     office_type_id: city-council
@@ -62444,6 +62558,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131770
     office_type_id: city-council
@@ -62453,6 +62568,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2020 AL 2 seats 4y; 2022 AL 2 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131771
     office_type_id: city-council
@@ -62462,6 +62578,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2020 AL 2 seats 4y; 2022 AL 2 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131772
     office_type_id: city-council
@@ -62471,6 +62588,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131773
     office_type_id: city-council
@@ -62480,6 +62598,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131774
     office_type_id: city-council
@@ -62489,6 +62608,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131778
     office_type_id: city-council
@@ -62498,6 +62618,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131779
     office_type_id: city-council
@@ -62507,6 +62628,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2022 WARD01 2 seats 2y; 2022 WARD02 2 seats 2y; 2022 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131780
     office_type_id: city-council
@@ -62516,6 +62638,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2023 DISTRICT01 1 seats 4y; 2023 DISTRICT02 1 seats 4y; 2 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131781
     office_type_id: city-council
@@ -62525,6 +62648,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131782
     office_type_id: city-council
@@ -62534,6 +62658,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131783
     office_type_id: city-council
@@ -62543,6 +62668,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:131784
     office_type_id: city-council
@@ -62552,6 +62678,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:139452
     office_type_id: city-council
@@ -62561,6 +62688,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:139453
     office_type_id: city-council
@@ -62570,6 +62698,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:139454
     office_type_id: city-council
@@ -62579,6 +62708,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:139455
     office_type_id: city-council
@@ -62588,6 +62718,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:139457
     office_type_id: city-council
@@ -62597,6 +62728,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:139458
     office_type_id: city-council
@@ -62606,6 +62738,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 WARD02 1 seats 4y; 2021 WARD04 1 seats 4y; 2024 AL 1 (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:160436
     office_type_id: school-board
@@ -63020,6 +63153,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171127
     office_type_id: city-council
@@ -63029,6 +63163,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171128
     office_type_id: city-council
@@ -63038,6 +63173,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171129
     office_type_id: city-council
@@ -63047,6 +63183,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171130
     office_type_id: city-council
@@ -63056,6 +63193,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171131
     office_type_id: city-council
@@ -63065,6 +63203,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171133
     office_type_id: city-council
@@ -63074,6 +63213,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171134
     office_type_id: city-council
@@ -63083,6 +63223,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171135
     office_type_id: city-council
@@ -63092,6 +63233,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171136
     office_type_id: city-council
@@ -63101,6 +63243,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171137
     office_type_id: city-council
@@ -63110,6 +63253,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2025 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171139
     office_type_id: city-council
@@ -63119,6 +63263,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171140
     office_type_id: city-council
@@ -63128,6 +63273,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 WARD01 2 seats 4y; 2021 WARD02 1 seats 4y; 2023 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171141
     office_type_id: city-council
@@ -63137,6 +63283,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171142
     office_type_id: city-council
@@ -63146,6 +63293,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171143
     office_type_id: city-council
@@ -63155,6 +63303,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171144
     office_type_id: city-council
@@ -63164,6 +63313,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171145
     office_type_id: city-council
@@ -63173,6 +63323,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171146
     office_type_id: city-council
@@ -63182,6 +63333,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171147
     office_type_id: city-council
@@ -63191,6 +63343,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171148
     office_type_id: city-council
@@ -63200,6 +63353,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 DISTRICT01 2 seats 4y; 2023 DISTRICT01 1 seats 4y; 2 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171150
     office_type_id: city-council
@@ -63209,6 +63363,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171151
     office_type_id: city-council
@@ -63218,6 +63373,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171152
     office_type_id: city-council
@@ -63227,6 +63383,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171154
     office_type_id: city-council
@@ -63236,6 +63393,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171155
     office_type_id: city-council
@@ -63245,6 +63403,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 5y; 2024 AL 3 seats 4y; 2026 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171157
     office_type_id: city-council
@@ -63254,6 +63413,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171158
     office_type_id: city-council
@@ -63263,6 +63423,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171159
     office_type_id: city-council
@@ -63272,6 +63433,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171160
     office_type_id: city-council
@@ -63281,6 +63443,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171161
     office_type_id: city-council
@@ -63290,6 +63453,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171162
     office_type_id: city-council
@@ -63299,6 +63463,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171163
     office_type_id: city-council
@@ -63308,6 +63473,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171164
     office_type_id: city-council
@@ -63317,6 +63483,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171165
     office_type_id: city-council
@@ -63326,6 +63493,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171166
     office_type_id: city-council
@@ -63335,6 +63503,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 1 seats 4y; 2023 AL 2 seats 4y; 2025 AL 1 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171167
     office_type_id: city-council
@@ -63344,6 +63513,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171168
     office_type_id: city-council
@@ -63353,6 +63523,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171169
     office_type_id: city-council
@@ -63362,6 +63533,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171170
     office_type_id: city-council
@@ -63371,6 +63543,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171171
     office_type_id: city-council
@@ -63380,6 +63553,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171172
     office_type_id: city-council
@@ -63389,6 +63563,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171173
     office_type_id: city-council
@@ -63398,6 +63573,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2022 DISTRICT01 2 seats 4y; 2022 DISTRICT02 1 seats 4y; 2 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171174
     office_type_id: city-council
@@ -63407,6 +63583,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 4y; 2025 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171175
     office_type_id: city-council
@@ -63416,6 +63593,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171176
     office_type_id: city-council
@@ -63425,6 +63603,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2022 AL 4 seats 2y; 2024 AL 4 seats 2y; 2026 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171177
     office_type_id: city-council
@@ -63434,6 +63613,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2024 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171178
     office_type_id: city-council
@@ -63443,6 +63623,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2024 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171179
     office_type_id: city-council
@@ -63452,6 +63633,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 AL 3 seats 4y; 2024 AL 2 seats 4y; 2026 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171181
     office_type_id: city-council
@@ -63461,6 +63643,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171182
     office_type_id: city-council
@@ -63470,6 +63653,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2025 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171183
     office_type_id: city-council
@@ -63479,6 +63663,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171184
     office_type_id: city-council
@@ -63488,6 +63673,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171185
     office_type_id: city-council
@@ -63497,6 +63683,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171186
     office_type_id: city-council
@@ -63506,6 +63693,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171187
     office_type_id: city-council
@@ -63515,6 +63703,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171188
     office_type_id: city-council
@@ -63524,6 +63713,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171189
     office_type_id: city-council
@@ -63533,6 +63723,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171190
     office_type_id: city-council
@@ -63542,6 +63733,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171191
     office_type_id: city-council
@@ -63551,6 +63743,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2022 WARD03 1 seats 4y; 2022 WARD04 1 seats 4y; 2023 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171193
     office_type_id: city-council
@@ -63560,6 +63753,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171194
     office_type_id: city-council
@@ -63569,6 +63763,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 3y; 2025 AL 2 seats 3 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171195
     office_type_id: city-council
@@ -63578,6 +63773,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171197
     office_type_id: city-council
@@ -63587,6 +63783,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 MEMBERWARD01 1 seats 4y; 2021 MEMBERWARD03 1 seats 4 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171200
     office_type_id: city-council
@@ -63596,6 +63793,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 MEMBERWARD02 1 seats 4y; 2021 MEMBERWARD05 1 seats 4 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171201
     office_type_id: city-council
@@ -63605,6 +63803,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171202
     office_type_id: city-council
@@ -63614,6 +63813,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171203
     office_type_id: city-council
@@ -63623,6 +63823,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171204
     office_type_id: city-council
@@ -63632,6 +63833,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171205
     office_type_id: city-council
@@ -63641,6 +63843,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171206
     office_type_id: city-council
@@ -63650,6 +63853,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171208
     office_type_id: city-council
@@ -63659,6 +63863,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 1 seats 4y; 2023 AL 3 seats 4y; 2025 AL 1 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171209
     office_type_id: city-council
@@ -63668,6 +63873,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171210
     office_type_id: city-council
@@ -63677,6 +63883,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171211
     office_type_id: city-council
@@ -63686,6 +63893,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171212
     office_type_id: city-council
@@ -63695,6 +63903,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2023 WARD01 1 seats 4y; 2023 WARD02 1 seats 4y; 2023 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171213
     office_type_id: city-council
@@ -63704,6 +63913,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171216
     office_type_id: city-council
@@ -63713,6 +63923,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 DISTRICT01 1 seats 4y; 2021 DISTRICT02 1 seats 4y; 2 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171217
     office_type_id: city-council
@@ -63722,6 +63933,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171218
     office_type_id: city-council
@@ -63731,6 +63943,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171219
     office_type_id: city-council
@@ -63740,6 +63953,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 4y; 2025 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171220
     office_type_id: city-council
@@ -63749,6 +63963,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171221
     office_type_id: city-council
@@ -63758,6 +63973,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171222
     office_type_id: city-council
@@ -63767,6 +63983,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171223
     office_type_id: city-council
@@ -63776,6 +63993,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171224
     office_type_id: city-council
@@ -63785,6 +64003,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2024 AL 3 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171225
     office_type_id: city-council
@@ -63794,6 +64013,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171226
     office_type_id: city-council
@@ -63803,6 +64023,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171227
     office_type_id: city-council
@@ -63812,6 +64033,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171228
     office_type_id: city-council
@@ -63821,6 +64043,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171230
     office_type_id: city-council
@@ -63830,6 +64053,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171231
     office_type_id: city-council
@@ -63839,6 +64063,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 1 seats 4y; 2023 MEMBERDISTRICT01 2 seats 4y; 202 (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171235
     office_type_id: city-council
@@ -63848,6 +64073,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171236
     office_type_id: city-council
@@ -63857,6 +64083,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171237
     office_type_id: city-council
@@ -63866,6 +64093,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171238
     office_type_id: city-council
@@ -63875,6 +64103,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171239
     office_type_id: city-council
@@ -63884,6 +64113,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171240
     office_type_id: city-council
@@ -63893,6 +64123,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171244
     office_type_id: city-council
@@ -63902,6 +64133,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171245
     office_type_id: city-council
@@ -63911,6 +64143,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171246
     office_type_id: city-council
@@ -63920,6 +64153,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171247
     office_type_id: city-council
@@ -63929,6 +64163,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171249
     office_type_id: city-council
@@ -63938,6 +64173,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171250
     office_type_id: city-council
@@ -63947,6 +64183,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171251
     office_type_id: city-council
@@ -63956,6 +64193,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171252
     office_type_id: city-council
@@ -63965,6 +64203,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171255
     office_type_id: city-council
@@ -63974,6 +64213,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2026 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171256
     office_type_id: city-council
@@ -63983,6 +64223,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2026 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171257
     office_type_id: city-council
@@ -63992,6 +64233,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171258
     office_type_id: city-council
@@ -64001,6 +64243,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171260
     office_type_id: city-council
@@ -64010,6 +64253,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171261
     office_type_id: city-council
@@ -64019,6 +64263,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 WARD03 1 seats 4y; 2021 WARD04 1 seats 4y; 2021 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171262
     office_type_id: city-council
@@ -64028,6 +64273,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 4y; 2025 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171263
     office_type_id: city-council
@@ -64037,6 +64283,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171264
     office_type_id: city-council
@@ -64046,6 +64293,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171265
     office_type_id: city-council
@@ -64055,6 +64303,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171267
     office_type_id: city-council
@@ -64064,6 +64313,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2024 AL 2 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171268
     office_type_id: city-council
@@ -64073,6 +64323,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2024 AL 2 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171269
     office_type_id: city-council
@@ -64082,6 +64333,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171270
     office_type_id: city-council
@@ -64091,6 +64343,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171271
     office_type_id: city-council
@@ -64100,6 +64353,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 WARD02 1 seats 4y; 2021 WARD03 1 seats 4y; 2023 AL 1 (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171272
     office_type_id: city-council
@@ -64109,6 +64363,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171273
     office_type_id: city-council
@@ -64118,6 +64373,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171274
     office_type_id: city-council
@@ -64127,6 +64383,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171276
     office_type_id: city-council
@@ -64136,6 +64393,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171277
     office_type_id: city-council
@@ -64145,6 +64403,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171279
     office_type_id: city-council
@@ -64154,6 +64413,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2023 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171281
     office_type_id: city-council
@@ -64163,6 +64423,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171282
     office_type_id: city-council
@@ -64172,6 +64433,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171283
     office_type_id: city-council
@@ -64181,6 +64443,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171284
     office_type_id: city-council
@@ -64190,6 +64453,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171285
     office_type_id: city-council
@@ -64199,6 +64463,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2024 AL 3 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171286
     office_type_id: city-council
@@ -64208,6 +64473,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2024 AL 2 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171288
     office_type_id: city-council
@@ -64217,6 +64483,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171289
     office_type_id: city-council
@@ -64226,6 +64493,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171291
     office_type_id: city-council
@@ -64235,6 +64503,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171292
     office_type_id: city-council
@@ -64244,6 +64513,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171293
     office_type_id: city-council
@@ -64253,6 +64523,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171295
     office_type_id: city-council
@@ -64262,6 +64533,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171297
     office_type_id: city-council
@@ -64271,6 +64543,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171298
     office_type_id: city-council
@@ -64280,6 +64553,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171299
     office_type_id: city-council
@@ -64289,6 +64563,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171301
     office_type_id: city-council
@@ -64298,6 +64573,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171308
     office_type_id: city-council
@@ -64307,6 +64583,7 @@ sizes:
     derived_from: 'vote_for x term in force now 7, two years earlier 7: 2021 AL 3 seats 4y; 2023 AL 4 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171309
     office_type_id: city-council
@@ -64316,6 +64593,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171311
     office_type_id: city-council
@@ -64325,6 +64603,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 AL 1 seats 2y; 2022 DISTRICT01 1 seats 2y; 2022 DIST (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171312
     office_type_id: city-council
@@ -64334,6 +64613,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171313
     office_type_id: city-council
@@ -64343,6 +64623,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171314
     office_type_id: city-council
@@ -64352,6 +64633,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:171315
     office_type_id: city-council
@@ -64361,6 +64643,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:183716
     office_type_id: city-council
@@ -64370,6 +64653,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186746
     office_type_id: county-commission
@@ -64433,6 +64717,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186773
     office_type_id: city-council
@@ -64442,6 +64727,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186775
     office_type_id: city-council
@@ -64451,6 +64737,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186779
     office_type_id: city-council
@@ -64460,6 +64747,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186780
     office_type_id: city-council
@@ -64469,6 +64757,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2022 AL 1 seats 4y; 2022 FOURTHWARD 1 seats 4y; 2022 THIR (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186781
     office_type_id: city-council
@@ -64478,6 +64767,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186782
     office_type_id: city-council
@@ -64487,6 +64777,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2022 AL 3 seats 2y; 2024 AL 3 seats 2y; 2026 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186786
     office_type_id: city-council
@@ -64496,6 +64787,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 MEMBERWARD02 1 seats 4y; 2021 MEMBERWARD05 1 seats 4 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186790
     office_type_id: city-council
@@ -64505,6 +64797,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186795
     office_type_id: city-council
@@ -64514,6 +64807,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186796
     office_type_id: city-council
@@ -64523,6 +64817,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186797
     office_type_id: city-council
@@ -64532,6 +64827,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186801
     office_type_id: city-council
@@ -64541,6 +64837,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2026 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186802
     office_type_id: city-council
@@ -64550,6 +64847,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:186807
     office_type_id: city-council
@@ -64559,6 +64857,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:188457
     office_type_id: school-board
@@ -64649,6 +64948,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191042
     office_type_id: city-council
@@ -64658,6 +64958,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 LEWISTONDISTRICT 1 seats 4y; 2021 WOODVILLEDISTRICT (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191043
     office_type_id: city-council
@@ -64667,6 +64968,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191044
     office_type_id: city-council
@@ -64676,6 +64978,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191045
     office_type_id: city-council
@@ -64685,6 +64988,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2023 AL 4 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191047
     office_type_id: city-council
@@ -64694,6 +64998,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 AL 5 seats 2y; 2024 AL 5 seats 2y; 2026 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191048
     office_type_id: city-council
@@ -64703,6 +65008,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191049
     office_type_id: city-council
@@ -64712,6 +65018,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191050
     office_type_id: city-council
@@ -64721,6 +65028,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2022 WARD01 1 seats 4y; 2022 WARD03 1 seats 4y; 2022 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191051
     office_type_id: city-council
@@ -64730,6 +65038,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2024 AL 3 seats 2y; 2026 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191052
     office_type_id: city-council
@@ -64739,6 +65048,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191053
     office_type_id: city-council
@@ -64748,6 +65058,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:191055
     office_type_id: city-council
@@ -64766,6 +65077,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2020 AL 3 seats 4y; 2022 AL 3 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:192180
     office_type_id: city-council
@@ -64775,6 +65087,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193805
     office_type_id: county-commission
@@ -64802,6 +65115,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193808
     office_type_id: city-council
@@ -64811,6 +65125,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 2 seats 4y; 2023 AL 1 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193809
     office_type_id: city-council
@@ -64820,6 +65135,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193810
     office_type_id: city-council
@@ -64829,6 +65145,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193812
     office_type_id: city-council
@@ -64838,6 +65155,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2026 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193814
     office_type_id: city-council
@@ -64847,6 +65165,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193815
     office_type_id: city-council
@@ -64856,6 +65175,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193816
     office_type_id: city-council
@@ -64865,6 +65185,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2023 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193817
     office_type_id: city-council
@@ -64874,6 +65195,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2022 MEMBERDISTRICT01 1 seats 4y; 2022 MEMBERDISTRICT02 1 (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193818
     office_type_id: city-council
@@ -64883,6 +65205,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193819
     office_type_id: city-council
@@ -64892,6 +65215,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2024 AL 3 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193820
     office_type_id: city-council
@@ -64901,6 +65225,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:193821
     office_type_id: city-council
@@ -64910,6 +65235,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194502
     office_type_id: county-commission
@@ -65018,6 +65344,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194728
     office_type_id: city-council
@@ -65027,6 +65354,7 @@ sizes:
     derived_from: 'vote_for x term in force now 8, two years earlier 8: 2022 1STWARD 2 seats 2y; 2022 2NDWARD 2 seats 2y; 2022 3R (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194729
     office_type_id: city-council
@@ -65036,6 +65364,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194730
     office_type_id: city-council
@@ -65045,6 +65374,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 DISTRICTA 1 seats 4y; 2022 DISTRICTB 1 seats 4y; 202 (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194733
     office_type_id: city-council
@@ -65054,6 +65384,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194734
     office_type_id: city-council
@@ -65063,6 +65394,7 @@ sizes:
     derived_from: 'vote_for x term in force now 7, two years earlier 7: 2020 AL 4 seats 4y; 2022 AL 3 seats 4y; 2024 AL 4 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194737
     office_type_id: city-council
@@ -65072,6 +65404,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194738
     office_type_id: city-council
@@ -65081,6 +65414,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 1 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194739
     office_type_id: city-council
@@ -65099,6 +65433,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 WARD01 1 seats 4y; 2021 WARD02 1 seats 4y; 2021 WARD (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194742
     office_type_id: city-council
@@ -65108,6 +65443,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:194939
     office_type_id: county-commission
@@ -65126,6 +65462,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202285
     office_type_id: school-board
@@ -65207,6 +65544,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202300
     office_type_id: city-council
@@ -65216,6 +65554,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202301
     office_type_id: city-council
@@ -65225,6 +65564,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202304
     office_type_id: city-council
@@ -65234,6 +65574,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 1 seats 4y; 2023 DISTRICT01 2 seats 4y; 2023 DIST (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202305
     office_type_id: city-council
@@ -65243,6 +65584,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202306
     office_type_id: city-council
@@ -65252,6 +65594,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:202307
     office_type_id: city-council
@@ -65261,6 +65604,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:203522
     office_type_id: school-board
@@ -65342,6 +65686,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 EASTEND 1 seats 4y; 2021 WESTEND 1 seats 4y; 2023 EA (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205059
     office_type_id: city-council
@@ -65351,6 +65696,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205060
     office_type_id: city-council
@@ -65360,6 +65706,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2025 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205061
     office_type_id: city-council
@@ -65369,6 +65716,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2020 AL 3 seats 4y; 2024 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205062
     office_type_id: city-council
@@ -65378,6 +65726,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205063
     office_type_id: city-council
@@ -65387,6 +65736,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205064
     office_type_id: city-council
@@ -65396,6 +65746,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205065
     office_type_id: city-council
@@ -65405,6 +65756,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205066
     office_type_id: city-council
@@ -65414,6 +65766,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205067
     office_type_id: city-council
@@ -65423,6 +65776,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205068
     office_type_id: city-council
@@ -65432,6 +65786,7 @@ sizes:
     derived_from: 'vote_for x term in force now 7, two years earlier 7: 2021 AL 4 seats 4y; 2023 AL 3 seats 4y; 2025 AL 4 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205070
     office_type_id: city-council
@@ -65441,6 +65796,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205071
     office_type_id: city-council
@@ -65450,6 +65806,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205075
     office_type_id: city-council
@@ -65459,6 +65816,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 2 seats 4y; 2023 AL 1 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205076
     office_type_id: city-council
@@ -65468,6 +65826,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205077
     office_type_id: city-council
@@ -65477,6 +65836,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205081
     office_type_id: city-council
@@ -65486,6 +65846,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2026 AL 5 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205082
     office_type_id: city-council
@@ -65495,6 +65856,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205083
     office_type_id: city-council
@@ -65504,6 +65866,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2024 AL 3 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205084
     office_type_id: city-council
@@ -65513,6 +65876,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:205085
     office_type_id: city-council
@@ -65522,6 +65886,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:207460
     office_type_id: school-board
@@ -65630,6 +65995,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208941
     office_type_id: city-council
@@ -65639,6 +66005,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2023 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208942
     office_type_id: city-council
@@ -65648,6 +66015,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208944
     office_type_id: city-council
@@ -65657,6 +66025,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208945
     office_type_id: city-council
@@ -65666,6 +66035,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208946
     office_type_id: city-council
@@ -65675,6 +66045,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 1 seats 4y; 2023 AL 2 seats 4y; 2025 AL 1 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208947
     office_type_id: city-council
@@ -65684,6 +66055,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 4y; 2025 AL 3 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208948
     office_type_id: city-council
@@ -65693,6 +66065,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208950
     office_type_id: city-council
@@ -65702,6 +66075,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208952
     office_type_id: city-council
@@ -65711,6 +66085,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208953
     office_type_id: city-council
@@ -65720,6 +66095,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208956
     office_type_id: city-council
@@ -65729,6 +66105,7 @@ sizes:
     derived_from: 'vote_for x term in force now 7, two years earlier 7: 2022 AL 1 seats 4y; 2022 DISTRICT01 1 seats 4y; 2022 DIST (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208958
     office_type_id: city-council
@@ -65738,6 +66115,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208961
     office_type_id: city-council
@@ -65747,6 +66125,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208962
     office_type_id: city-council
@@ -65756,6 +66135,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208966
     office_type_id: city-council
@@ -65765,6 +66145,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208967
     office_type_id: city-council
@@ -65774,6 +66155,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208968
     office_type_id: city-council
@@ -65783,6 +66165,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2024 AL 2 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208969
     office_type_id: city-council
@@ -65792,6 +66175,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 DISTRICT01 1 seats 4y; 2021 DISTRICT04 1 seats 4y; 2 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208970
     office_type_id: city-council
@@ -65810,6 +66194,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208973
     office_type_id: city-council
@@ -65819,6 +66204,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208974
     office_type_id: city-council
@@ -65828,6 +66214,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208975
     office_type_id: city-council
@@ -65837,6 +66224,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208977
     office_type_id: city-council
@@ -65846,6 +66234,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208978
     office_type_id: city-council
@@ -65855,6 +66244,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208980
     office_type_id: city-council
@@ -65864,6 +66254,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208981
     office_type_id: city-council
@@ -65873,6 +66264,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2026 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208982
     office_type_id: city-council
@@ -65882,6 +66274,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208983
     office_type_id: city-council
@@ -65891,6 +66284,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208984
     office_type_id: city-council
@@ -65900,6 +66294,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208985
     office_type_id: city-council
@@ -65909,6 +66304,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208986
     office_type_id: city-council
@@ -65918,6 +66314,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2024 AL 2 seats 4y; 2026 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208987
     office_type_id: city-council
@@ -65927,6 +66324,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208988
     office_type_id: city-council
@@ -65936,6 +66334,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208989
     office_type_id: city-council
@@ -65945,6 +66344,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208991
     office_type_id: city-council
@@ -65954,6 +66354,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208992
     office_type_id: city-council
@@ -65963,6 +66364,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 1 seats 4y; 2022 MEMBEREASTDI (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208995
     office_type_id: city-council
@@ -65972,6 +66374,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208996
     office_type_id: city-council
@@ -65981,6 +66384,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208997
     office_type_id: city-council
@@ -65990,6 +66394,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:208998
     office_type_id: city-council
@@ -65999,6 +66404,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 3 seats 4y; 2022 AL 2 seats 4y; 2024 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211405
     office_type_id: county-commission
@@ -66017,6 +66423,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 4y; 2025 AL 5 seats 4y (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211408
     office_type_id: city-council
@@ -66026,6 +66433,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211803
     office_type_id: city-council
@@ -66035,6 +66443,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2026 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211804
     office_type_id: city-council
@@ -66044,6 +66453,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211805
     office_type_id: city-council
@@ -66053,6 +66463,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211808
     office_type_id: city-council
@@ -66062,6 +66473,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2022 MEMBERDISTRICT01 1 seats 4y; 2022 MEMBERDISTRICT03 1 (+ 1 mayor)'
     arrangement: district
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:211809
     office_type_id: city-council
@@ -66071,6 +66483,7 @@ sizes:
     derived_from: 'vote_for x term in force now 3, two years earlier 3: 2021 AL 3 seats 2y; 2023 AL 3 seats 2y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:212079
     office_type_id: county-commission
@@ -66089,6 +66502,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:212081
     office_type_id: city-council
@@ -66098,6 +66512,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:212213
     office_type_id: city-council
@@ -66107,6 +66522,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:212214
     office_type_id: city-council
@@ -66116,6 +66532,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:212218
     office_type_id: city-council
@@ -66161,6 +66578,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:212980
     office_type_id: city-council
@@ -66170,6 +66588,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:213138
     office_type_id: city-council
@@ -66179,6 +66598,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:213198
     office_type_id: school-board
@@ -66197,6 +66617,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:213309
     office_type_id: school-board
@@ -66215,6 +66636,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2020 AL 2 seats 4y; 2022 AL 2 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:215228
     office_type_id: city-council
@@ -66224,6 +66646,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:215229
     office_type_id: city-council
@@ -66233,6 +66656,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 DISTRICT01 1 seats 4y; 2021 DISTRICT02 1 seats 4y; 2 (+ 1 mayor)'
     arrangement: mixed
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:215232
     office_type_id: city-council
@@ -66242,6 +66666,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 5 seats 2y; 2023 AL 5 seats 2y; 2025 AL 5 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:215233
     office_type_id: city-council
@@ -66251,6 +66676,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2020 AL 2 seats 4y; 2022 AL 3 seats 4y; 2024 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:215234
     office_type_id: city-council
@@ -66260,6 +66686,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:219558
     office_type_id: city-council
@@ -66269,6 +66696,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 2 seats 4y; 2023 AL 2 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:221120
     office_type_id: city-council
@@ -66278,6 +66706,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:221121
     office_type_id: city-council
@@ -66287,6 +66716,7 @@ sizes:
     derived_from: 'vote_for x term in force now 6, two years earlier 6: 2021 AL 3 seats 4y; 2023 AL 3 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:221122
     office_type_id: city-council
@@ -66296,6 +66726,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 3 seats 4y; 2023 AL 2 seats 4y; 2025 AL 3 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:224109
     office_type_id: city-council
@@ -66305,6 +66736,7 @@ sizes:
     derived_from: 'vote_for x term in force now 5, two years earlier 5: 2021 AL 2 seats 4y; 2023 AL 3 seats 4y; 2025 AL 2 seats 4 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: NC
     unit_key: census:228312
     office_type_id: city-council
@@ -66314,6 +66746,7 @@ sizes:
     derived_from: 'vote_for x term in force now 4, two years earlier 4: 2021 AL 4 seats 2y; 2023 AL 4 seats 2y; 2025 AL 4 seats 2 (+ 1 mayor)'
     arrangement: at_large
     grade: A
+    mayor_in_number: true
   - state: ND
     unit_key: census:110199
     office_type_id: city-council

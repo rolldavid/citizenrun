@@ -77,9 +77,54 @@ const ORDINAL_WORDS: Readonly<Record<string, string>> = {
 };
 const LABEL_ORDINAL_WORD =
   /^(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
+const CARDINAL_WORDS: Readonly<Record<string, string>> = {
+  ONE: '1',
+  TWO: '2',
+  THREE: '3',
+  FOUR: '4',
+  FIVE: '5',
+  SIX: '6',
+  SEVEN: '7',
+  EIGHT: '8',
+  NINE: '9',
+  TEN: '10',
+  ELEVEN: '11',
+  TWELVE: '12',
+};
+const LABEL_CARDINAL_WORD =
+  /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)$/;
+const COMPASS_DIRECTIONS: Readonly<Record<string, string>> = {
+  NORTH: 'NORTH',
+  SOUTH: 'SOUTH',
+  EAST: 'EAST',
+  WEST: 'WEST',
+  NORTHEAST: 'NORTHEAST',
+  'NORTH EAST': 'NORTHEAST',
+  'NORTH-EAST': 'NORTHEAST',
+  NORTHWEST: 'NORTHWEST',
+  'NORTH WEST': 'NORTHWEST',
+  'NORTH-WEST': 'NORTHWEST',
+  SOUTHEAST: 'SOUTHEAST',
+  'SOUTH EAST': 'SOUTHEAST',
+  'SOUTH-EAST': 'SOUTHEAST',
+  SOUTHWEST: 'SOUTHWEST',
+  'SOUTH WEST': 'SOUTHWEST',
+  'SOUTH-WEST': 'SOUTHWEST',
+  CENTRAL: 'CENTRAL',
+};
+const LABEL_DIRECTIONAL =
+  /^(NORTH[- ]?EAST|NORTH[- ]?WEST|SOUTH[- ]?EAST|SOUTH[- ]?WEST|NORTH|SOUTH|EAST|WEST|CENTRAL)\s+(WARD|DISTRICT|DIST\.?|PRECINCT|PCT\.?|ZONE|AREA|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|END)$/;
+const LABEL_DIRECTIONAL_AFTER =
+  /^(WARD|DISTRICT|DIST\.?|PRECINCT|PCT\.?|ZONE|AREA|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?)\s+(NORTH[- ]?EAST|NORTH[- ]?WEST|SOUTH[- ]?EAST|SOUTH[- ]?WEST|NORTH|SOUTH|EAST|WEST|CENTRAL)$/;
 function expandLabelKind(raw: string): string {
   const clean = raw.replace(/\.$/u, '');
   return LABEL_ABBREV[clean] ?? clean;
+}
+function normalizeSeatNumber(raw: string): string {
+  return /^\d+$/.test(raw) ? String(Number(raw)) : raw;
+}
+function normalizeCompass(raw: string): string {
+  return COMPASS_DIRECTIONS[raw] ?? raw;
 }
 /**
  * The kind words a seat label may start with; a template district label is compared without it.
@@ -534,17 +579,34 @@ function readLabel(
   if (LABEL_NUMBER.test(label) || LABEL_LETTER.test(label)) {
     return { label };
   }
+  const cardinalWord = LABEL_CARDINAL_WORD.exec(label);
+  if (cardinalWord?.[1] !== undefined && cardinalWord[2] !== undefined) {
+    const num = CARDINAL_WORDS[cardinalWord[2]];
+    if (num !== undefined) return { label: `${expandLabelKind(cardinalWord[1])} ${num}` };
+  }
+  const directionalAfter = LABEL_DIRECTIONAL_AFTER.exec(label);
+  if (directionalAfter?.[1] !== undefined && directionalAfter[2] !== undefined) {
+    return {
+      label: `${normalizeCompass(directionalAfter[2])} ${expandLabelKind(directionalAfter[1])}`,
+    };
+  }
+  const directional = LABEL_DIRECTIONAL.exec(label);
+  if (directional?.[1] !== undefined && directional[2] !== undefined) {
+    return { label: `${normalizeCompass(directional[1])} ${expandLabelKind(directional[2])}` };
+  }
   const word = LABEL_WORD.exec(label);
   if (word?.[1] !== undefined && word[2] !== undefined) {
-    return { label: `${expandLabelKind(word[1])} ${word[2]}` };
+    return { label: `${expandLabelKind(word[1])} ${normalizeSeatNumber(word[2])}` };
   }
   const compound = LABEL_COMPOUND_POSITION.exec(label);
   if (compound?.[1] !== undefined && compound[2] !== undefined && compound[3] !== undefined) {
-    return { label: `${expandLabelKind(compound[1])} ${compound[2]} POSITION ${compound[3]}` };
+    return {
+      label: `${expandLabelKind(compound[1])} ${normalizeSeatNumber(compound[2])} POSITION ${normalizeSeatNumber(compound[3])}`,
+    };
   }
   const ordinalNum = LABEL_ORDINAL_NUM.exec(label);
   if (ordinalNum?.[1] !== undefined && ordinalNum[2] !== undefined) {
-    return { label: `${expandLabelKind(ordinalNum[2])} ${ordinalNum[1]}` };
+    return { label: `${expandLabelKind(ordinalNum[2])} ${normalizeSeatNumber(ordinalNum[1])}` };
   }
   const ordinalWord = LABEL_ORDINAL_WORD.exec(label);
   if (ordinalWord?.[1] !== undefined && ordinalWord[2] !== undefined) {
@@ -640,7 +702,7 @@ function seatToken(key: string): string {
 
 /** A title's label part: its text after the last comma, when that is a seat label. */
 const TITLE_LABEL =
-  /,\s*((?:ward|district|dist\.?|position|pos\.?|seat|zone|area|post|place|division|div\.?|region|subdistrict|group|precinct|trustee area)\s+[0-9a-z]{1,4}|\d{1,3})$/iu;
+  /,\s*((?:ward|district|dist\.?|position|pos\.?|seat|zone|area|post|place|division|div\.?|region|subdistrict|group|precinct|trustee area)\s+[0-9a-z]{1,4}|(?:north[- ]?east|north[- ]?west|south[- ]?east|south[- ]?west|north|south|east|west|central)\s+(?:ward|district|dist\.?|precinct|pct\.?|zone|area|division|div\.?|region|subdistrict|end)|\d{1,3})$/iu;
 
 /**
  * The seat label key of an office: the label of a by-district seat's district, else its title's

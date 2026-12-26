@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assignOfficeSlugs, assignSlugs } from '../../lib/slug.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
+import { verifiedBoardSizesForState } from './board-sizes.ts';
 import { inventoryOffices } from './inventory-offices.ts';
 import type { InventoryOfficesInput, InventoryUnitOffice } from './inventory-offices.ts';
 import type { ExpandUnit } from './units.ts';
@@ -426,5 +427,125 @@ describe('inventoryOffices', () => {
     });
     expect(out.replacedPlaceholders).toEqual(['zz-fixture-school-district']);
     expect(out.offices.map((o) => o.slug)).toEqual(['zz-fixture-school-district']);
+  });
+
+  it('preserves a step-3 city-council placeholder when the inventory only has a mayor contest', () => {
+    const out = plan({
+      rows: [MAYOR],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+    });
+    expect(out.replacedPlaceholders).toEqual([]);
+    expect(out.offices.map((o) => [o.slug, o.office_type_id, o.seats])).toEqual([
+      ['zz-fixture-city-mayor', 'mayor', 1],
+    ]);
+  });
+
+  it('sizes an at-large row beside numbered ward seats from the remaining verified board size without wiping ward offices', () => {
+    const atLargeCouncil = row(CITY.key, 'city-council', null, 'Fixture City City Council');
+    const verifiedBoardSizes = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/charter', quote: 'Eight council members.' }],
+        sizes: [
+          {
+            state: 'ZZ',
+            unit_key: CITY.key,
+            office_type_id: 'city-council',
+            seats: 8,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'mixed',
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'ZZ',
+    );
+    const out = plan({
+      rows: [
+        COUNCIL('District 1'),
+        COUNCIL('District 2'),
+        COUNCIL('District 3'),
+        COUNCIL('District 4'),
+        COUNCIL('District 5'),
+        atLargeCouncil,
+      ],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+      verifiedBoardSizes,
+    });
+    expect(out.replacedPlaceholders).toEqual(['zz-fixture-city']);
+    expect(out.offices).toHaveLength(6);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.seats_known])).toEqual([
+      ['zz-fixture-city-city-council', 3, 8, undefined],
+      ['zz-fixture-city-city-council-district-1', 1, 8, undefined],
+      ['zz-fixture-city-city-council-district-2', 1, 8, undefined],
+      ['zz-fixture-city-city-council-district-3', 1, 8, undefined],
+      ['zz-fixture-city-city-council-district-4', 1, 8, undefined],
+      ['zz-fixture-city-city-council-district-5', 1, 8, undefined],
+    ]);
+    expect(out.offices[0]?.field_meta['seats']).toEqual({
+      source_url: 'https://example.gov/charter',
+      quote: 'Eight council members.',
+      confidence: 'medium',
+      checked_at: CHECKED,
+    });
+    expect(out.refs.find((r) => r.slug === 'zz-fixture-city-city-council')).toMatchObject({
+      seats: 3,
+      body_size: 8,
+    });
+  });
+
+  it('respects mayor_in_number when computing remaining at-large seats beside numbered wards', () => {
+    const atLargeCouncil = row(CITY.key, 'city-council', null, 'Fixture City City Council');
+    const verifiedBoardSizes = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/charter' }],
+        sizes: [
+          {
+            state: 'ZZ',
+            unit_key: CITY.key,
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'mixed',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+        ],
+        removals: [],
+      },
+      'ZZ',
+    );
+    const out = plan({
+      rows: [
+        COUNCIL('Ward 1'),
+        COUNCIL('Ward 2'),
+        COUNCIL('Ward 3'),
+        COUNCIL('Ward 4'),
+        atLargeCouncil,
+        MAYOR,
+      ],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+      verifiedBoardSizes,
+    });
+    // Effective council size is 7 - 1 = 6; 4 ward seats + 2 at-large seats = 6.
+    const atLarge = out.offices.find((o) => o.slug === 'zz-fixture-city-city-council');
+    expect(atLarge?.seats).toBe(2);
+    expect(atLarge?.body_size).toBe(6);
+    const wards = out.offices.filter((o) => o.slug.includes('ward-'));
+    expect(wards).toHaveLength(4);
+    for (const ward of wards) {
+      expect(ward.seats).toBe(1);
+      expect(ward.body_size).toBe(6);
+    }
   });
 });

@@ -11,6 +11,8 @@ import { pickBoardSizeFromInventory } from '../contests/inventory.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { effectiveVerifiedBoardSize } from './board-sizes.ts';
+import type { StateVerifiedBoardSizes } from './board-sizes.ts';
 import type { FallbackPlan } from './offices.ts';
 import type { ExpandUnit } from './units.ts';
 
@@ -59,6 +61,10 @@ export type InventoryOfficesInput = {
   readonly checkedAt: string;
   /** Stage 1's ward district keys (`ward:<place GEOID>:<label>`). */
   readonly wards: ReadonlySet<string>;
+  /** Verified per-unit board sizes and removals for the state (used to size mixed boards). */
+  readonly verifiedBoardSizes?: StateVerifiedBoardSizes;
+  /** Units where an official election result or explicit override names a mayor contest. */
+  readonly electedMayorUnits?: ReadonlySet<string>;
   readonly assignSlugs: (
     requests: readonly OfficeSlugRequest[],
     options?: { readonly retiredIdentities?: ReadonlySet<string> },
@@ -138,11 +144,24 @@ function chooseRows(input: InventoryOfficesInput): {
     const existing = input.unitOffices.get(unitKey) ?? [];
     const stepThree = existing.filter((o) => o.placeholder && !o.fromPlaceholderEntry);
     if (stepThree.length > 0) {
-      // (1) A unit step 3 gives a placeholder: every row, and no placeholder.
+      // (1) A unit step 3 gives a placeholder: every row, and replace each placeholder unless it is
+      // a `city-council` placeholder with no `city-council` inventory row (a mayor contest alone
+      // never drops the council).
+      const hasCouncilRow = rows.some((row) => row.office_type_id === 'city-council');
+      const replaceable = stepThree.filter(
+        (o) => o.officeTypeId !== 'city-council' || hasCouncilRow,
+      );
       const inherited =
-        stepThree.length === 1 && stepThree[0]?.partisan != null ? stepThree[0] : null;
-      for (const row of rows) chosen.push({ row, unit, replacedEntry: inherited });
-      replaced.push(...stepThree.map((o) => o.slug));
+        replaceable.length === 1 && replaceable[0]?.partisan != null ? replaceable[0] : null;
+      for (const row of rows) {
+        chosen.push({
+          row,
+          unit,
+          replacedEntry:
+            inherited !== null && row.office_type_id === inherited.officeTypeId ? inherited : null,
+        });
+      }
+      replaced.push(...replaceable.map((o) => o.slug));
       continue;
     }
     // (2) A `placeholder: true` or `seat_count_known: false` template office of type T is kept when
@@ -239,11 +258,28 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     { retiredIdentities },
   );
   const rowsByUnitType = new Map<string, InventoryRow[]>();
+  const unitsWithMayor = new Set<string>();
   for (const { row } of chosen) {
     const key = `${row.jurisdiction_key}|${row.office_type_id}`;
     const list = rowsByUnitType.get(key) ?? [];
     list.push(row);
     rowsByUnitType.set(key, list);
+    if (row.office_type_id === 'mayor') {
+      unitsWithMayor.add(row.jurisdiction_key);
+    }
+  }
+  for (const [unitKey, existingOffices] of input.unitOffices) {
+    for (const office of existingOffices) {
+      if (office.officeTypeId !== 'mayor' || replacedSet.has(office.slug)) continue;
+      const unsized = office.placeholder || office.seatCountKnown === false;
+      const removal = input.verifiedBoardSizes?.removals.get(`${unitKey}|mayor`);
+      const refusedBoardChosen =
+        removal !== undefined &&
+        removal.reason === 'chosen_by_the_board' &&
+        (input.electedMayorUnits?.has(unitKey) ?? false);
+      if (unsized && removal !== undefined && !refusedBoardChosen) continue;
+      unitsWithMayor.add(unitKey);
+    }
   }
   const offices: BOffice[] = [];
   const refs: OfficeRefRow[] = [];
@@ -271,18 +307,61 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     const inheritedTemplateKey = replacedEntry?.templateKey ?? null;
     const inheritedTermStart = replacedEntry?.termStart ?? null;
     const inheritedEligibility = replacedEntry?.eligibility ?? null;
-    const unitTypeRows = rowsByUnitType.get(`${row.jurisdiction_key}|${row.office_type_id}`) ?? [
-      row,
-    ];
-    const hasLabelledSibling = unitTypeRows.some((sibling) => sibling.label !== null);
+    const unitTypeKey = `${row.jurisdiction_key}|${row.office_type_id}`;
+    const unitTypeRows = rowsByUnitType.get(unitTypeKey) ?? [row];
+    const numberedCount = unitTypeRows.filter((sibling) => sibling.label !== null).length;
+    const hasLabelledSibling = numberedCount > 0;
+    const hasAtLargeSibling = unitTypeRows.some((sibling) => sibling.label === null);
     const legalPick =
       replacedEntry?.legalSizes !== undefined
         ? pickBoardSizeFromInventory(unitTypeRows, replacedEntry.legalSizes, {
             cycleElections: inheritedTermYears === 3 ? 3 : 2,
           })
         : null;
-    const resolvedSeats = row.label === null && legalPick !== null ? legalPick.size : 1;
-    const resolvedBodySize = legalPick !== null ? legalPick.size : null;
+    const verifiedEntry = input.verifiedBoardSizes?.sizes.get(unitTypeKey);
+    const verifiedSize =
+      verifiedEntry !== undefined
+        ? effectiveVerifiedBoardSize(verifiedEntry, unitsWithMayor.has(row.jurisdiction_key))
+        : null;
+    let resolvedSeats = 1;
+    let resolvedBodySize: number | null = null;
+    let sizeProof: {
+      readonly source_url: string;
+      readonly quote: string | null;
+      readonly confidence: 'low' | 'medium';
+      readonly checked_at: string;
+    } | null = null;
+    if (hasLabelledSibling) {
+      const minTotalSeats = hasAtLargeSibling ? numberedCount + 1 : numberedCount;
+      if (verifiedEntry !== undefined && verifiedSize !== null && verifiedSize >= minTotalSeats) {
+        resolvedBodySize = verifiedSize;
+        resolvedSeats = row.label === null ? verifiedSize - numberedCount : 1;
+        sizeProof = {
+          source_url: verifiedEntry.sourceUrl,
+          quote: verifiedEntry.quote,
+          confidence: verifiedEntry.quote === null ? 'low' : 'medium',
+          checked_at: input.checkedAt,
+        };
+      } else if (legalPick !== null && legalPick.size >= minTotalSeats) {
+        resolvedBodySize = legalPick.size;
+        resolvedSeats = row.label === null ? legalPick.size - numberedCount : 1;
+        sizeProof = {
+          source_url: legalPick.sourceUrl,
+          quote: null,
+          confidence: 'low',
+          checked_at: input.checkedAt,
+        };
+      }
+    } else if (legalPick !== null) {
+      resolvedSeats = row.label === null ? legalPick.size : 1;
+      resolvedBodySize = legalPick.size;
+      sizeProof = {
+        source_url: legalPick.sourceUrl,
+        quote: null,
+        confidence: 'low',
+        checked_at: input.checkedAt,
+      };
+    }
     const unsizedWholeBoard =
       row.label === null &&
       !hasLabelledSibling &&
@@ -295,13 +374,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         if (entryMeta !== undefined) inheritedMeta[field] = entryMeta;
       }
     }
-    if (legalPick !== null) {
-      const sizeProof = {
-        source_url: legalPick.sourceUrl,
-        quote: null,
-        confidence: 'low' as const,
-        checked_at: input.checkedAt,
-      };
+    if (sizeProof !== null) {
       inheritedMeta['body_size'] = sizeProof;
       if (row.label === null) {
         inheritedMeta['seats'] = sizeProof;

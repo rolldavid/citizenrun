@@ -133,6 +133,10 @@ describe('verified board sizes', () => {
           (r.basis === 'statute_fixed' || r.basis === 'statute_strong_default'),
       ),
     ).toEqual([]);
+    // Verified NC councils whose listed size includes the mayor are flagged with mayor_in_number.
+    expect(file.sizes.filter((r) => r.state === 'NC' && r.mayor_in_number === true)).toHaveLength(
+      433,
+    );
   });
 
   it('graduates matching unsized offices, removes obsolete blanks, and never alters sized offices', () => {
@@ -731,5 +735,149 @@ describe('verified board sizes', () => {
     const councilRef = out.officeRefs.find((r) => r.slug === 'wa-olympia-city-council');
     expect(councilRef?.seats).toBe(6);
     expect(councilRef?.body_size).toBe(6);
+  });
+
+  it('subtracts 1 when mayor_in_number is true and the unit has an elected mayor, and keeps seats unchanged otherwise', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.ncsbe.gov/results-data' }],
+        sizes: [
+          {
+            state: 'NC',
+            unit_key: 'census:110034',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'at_large',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+          {
+            state: 'NC',
+            unit_key: 'census:110094',
+            office_type_id: 'city-council',
+            seats: 6,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'at_large',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+          {
+            state: 'NC',
+            unit_key: 'census:110999',
+            office_type_id: 'city-council',
+            seats: 1,
+            basis: 'official_source',
+            source: 0,
+            arrangement: 'at_large',
+            grade: 'A',
+            mayor_in_number: true,
+          },
+        ],
+        removals: [],
+      },
+      'NC',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        // Unit 110034 has an elected mayor -> 5 - 1 = 4 council seats.
+        sampleOffice({
+          source_key: 'nc-haw-river-mayor',
+          slug: 'nc-haw-river-mayor',
+          jurisdiction_key: 'census:110034',
+          office_type_id: 'mayor',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'nc-haw-river-council',
+          slug: 'nc-haw-river-council',
+          jurisdiction_key: 'census:110034',
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+        // Unit 110094 has NO separate mayor office -> stays at 6 (never lowered before mayor exists).
+        sampleOffice({
+          source_key: 'nc-taylortown-council',
+          slug: 'nc-taylortown-council',
+          jurisdiction_key: 'census:110094',
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+        // Unit 110999 has seats: 1 with mayor -> floored at minimum 1.
+        sampleOffice({
+          source_key: 'nc-tiny-mayor',
+          slug: 'nc-tiny-mayor',
+          jurisdiction_key: 'census:110999',
+          office_type_id: 'mayor',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'nc-tiny-council',
+          slug: 'nc-tiny-council',
+          jurisdiction_key: 'census:110999',
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'nc-haw-river-mayor',
+          jurisdiction_key: 'census:110034',
+          office_type_id: 'mayor',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'nc-haw-river-council',
+          jurisdiction_key: 'census:110034',
+          office_type_id: 'city-council',
+        }),
+        sampleRef({
+          slug: 'nc-taylortown-council',
+          jurisdiction_key: 'census:110094',
+          office_type_id: 'city-council',
+        }),
+        sampleRef({
+          slug: 'nc-tiny-mayor',
+          jurisdiction_key: 'census:110999',
+          office_type_id: 'mayor',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'nc-tiny-council',
+          jurisdiction_key: 'census:110999',
+          office_type_id: 'city-council',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(3);
+    expect(out.skippedMayorOverlap).toBe(0);
+    expect(out.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      ['nc-haw-river-mayor', false, 1, 1],
+      ['nc-haw-river-council', false, 4, 4],
+      ['nc-taylortown-council', false, 6, 6],
+      ['nc-tiny-mayor', false, 1, 1],
+      ['nc-tiny-council', false, 1, 1],
+    ]);
+    expect(out.officeRefs.map((r) => [r.slug, r.seats, r.body_size])).toEqual([
+      ['nc-haw-river-mayor', 1, 1],
+      ['nc-haw-river-council', 4, 4],
+      ['nc-taylortown-council', 6, 6],
+      ['nc-tiny-mayor', 1, 1],
+      ['nc-tiny-council', 1, 1],
+    ]);
   });
 });
