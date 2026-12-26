@@ -21,6 +21,9 @@ import {
 } from './office.fixtures';
 import type { OfficeReadyData, OfficeSections, OfficeViewModel } from './office.types';
 
+/** The time the fixtures are read at. */
+const NOW = new Date('2026-11-15T17:00:00.000Z');
+
 function dataOf(vm: OfficeViewModel): OfficeReadyData {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');
   return vm.data;
@@ -38,7 +41,7 @@ function sectionsWith(vm: OfficeViewModel, change: Partial<OfficeDetail>): Offic
     onTogglePart: noop,
     onTogglePerson: noop,
   });
-  return officeSectionsOf({ office, depth: officeDepthOf(office), win, run });
+  return officeSectionsOf({ office, depth: officeDepthOf(office), win, run, now: NOW });
 }
 
 const READY = dataOf(officeReady).sections;
@@ -130,6 +133,21 @@ describe('each section', () => {
     const caucus = dataOf(officePartySelection).sections.byId.filing;
     expect(caucus.missing).not.toContain('filingDeadline');
     expect(caucus.known).toContain('partySelection');
+  });
+
+  it('lacks neither the day of a vote on file nor the day filing closed once it has closed', () => {
+    const closed = {
+      nextElection: null,
+      nextElectionDetail: null,
+      filingStatus: 'closed',
+    } as const;
+    const { known, missing } = sectionsWith(officeReady, closed).byId.filing;
+    expect(known).toContain('electionDate');
+    expect(missing).not.toContain('electionDay');
+    expect(missing).not.toContain('filingDeadline');
+    // With no vote on file, its day is what is still collected.
+    const none = sectionsWith(officeReady, { ...closed, upcomingElections: [] });
+    expect(none.byId.filing.missing).toContain('electionDay');
   });
 
   it('never holds and lacks the same thing twice over the page', () => {

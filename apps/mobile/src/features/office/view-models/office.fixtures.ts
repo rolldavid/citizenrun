@@ -60,6 +60,7 @@ import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './offi
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
 // of Fixture Wren County in the state ZZ, its holder Carol Wynn and the candidates Dana Okafor and
 // Luis Marrero. The screens render them at 2026-11-15T17:00:00.000Z, so day counts stay fixed.
+const OFFICE_NOW = new Date('2026-11-15T17:00:00.000Z');
 
 const noop = (): void => undefined;
 
@@ -112,9 +113,6 @@ const LOW_NO_LINK: FieldMeta = {
   conflict: null,
 };
 
-/** The instant the fixture people's labels are read at; none has a dated source. */
-const FIXTURE_PARTY_NOW = new Date('2026-11-15T17:00:00.000Z');
-
 function person(id: string, slug: string, name: string, party: string | null): PersonSummary {
   return {
     id,
@@ -127,7 +125,7 @@ function person(id: string, slug: string, name: string, party: string | null): P
       officePartisan: undefined,
       names: new Map(),
       proof: { sourceUrl: null, checkedAt: null, conflict: false },
-      now: FIXTURE_PARTY_NOW,
+      now: OFFICE_NOW,
     }),
     photo: null,
     photoCredit: null,
@@ -640,7 +638,7 @@ const OFFICE: OfficeDetail = {
 const DECLARATION_ID = '01890000-0000-7000-8000-000000000141';
 const CRUZ_PERSON_ID = '01890000-0000-7000-8000-000000000142';
 /** Noon in New York on the day the fixtures are written for. */
-const FIXTURE_DAY = Date.parse('2026-11-15T17:00:00.000Z');
+const FIXTURE_DAY = OFFICE_NOW.getTime();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The same time of day, this many days before the fixture day. */
@@ -717,6 +715,7 @@ const officeReadyData: OfficeReadyData = {
     depth: officeDepth,
     win: officeWinPath.win,
     run: officeWinPath.run,
+    now: OFFICE_NOW,
   }),
   actions: {
     ...runStateFor(OFFICE, true),
@@ -799,13 +798,14 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
       depth,
-      contact: officeContactOf(data.office, FIXTURE_PARTY_NOW),
+      contact: officeContactOf(data.office, OFFICE_NOW),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
         depth,
         win: winPath.win,
         run: winPath.run,
+        now: OFFICE_NOW,
       }),
       where,
       actions: { ...data.actions, ...runStateFor(data.office, true) },

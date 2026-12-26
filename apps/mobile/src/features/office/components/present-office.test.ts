@@ -626,7 +626,7 @@ describe('the board and filing', () => {
       ['Filing fee', '$50'],
       ['Signatures', '25'],
       ['Where to file', OFFICE.whereToFile],
-      ['Election day', 'Tuesday, April 6, 2027'],
+      ['Next vote', 'Tuesday, April 6, 2027'],
       ['Cost to run', '$6,950'],
     ]);
     // The cost to run is an estimate: it reads "about" and opens no source.
@@ -654,6 +654,74 @@ describe('the board and filing', () => {
     expect(filing.deadline).toBeNull();
     expect(filing.steps).toBeNull();
     expect(filing.rows.some((row) => row.key === 'electionDate')).toBe(false);
+  });
+
+  it('the next vote stands on the page also once filing has closed', () => {
+    const page = pageActions();
+    const closed = officeWith({
+      nextElection: null,
+      nextElectionDetail: null,
+      filingDeadline: null,
+      filingStatus: 'closed',
+    });
+    const tile = presentFiling(closed, t, ctx, page).rows.find((row) => row.key === 'electionDate');
+    expect(tile).toMatchObject({
+      label: 'Next vote',
+      value: { text: 'Tuesday, April 6, 2027' },
+      line: 'General election',
+      mark: null,
+    });
+    tile?.onPress?.();
+    expect(page.openProof).toHaveBeenCalledWith(
+      expect.objectContaining({ label: 'General election', value: 'Tuesday, April 6, 2027' }),
+    );
+    expect(
+      presentHero({ ...dataOf(fixtures.officeReady), office: closed }, t, ctx, page).lines,
+    ).toEqual(['Fixture Wren County, ZZ', 'General election, Apr 6, 2027']);
+  });
+
+  it('a day that was worked out is said as expected, with what it was worked out from', () => {
+    const [vote] = OFFICE.upcomingElections;
+    if (vote?.electionDateMeta == null) throw new Error('expected a vote with a source');
+    const office = officeWith({
+      upcomingElections: [
+        {
+          ...vote,
+          electionDateMeta: {
+            ...vote.electionDateMeta,
+            confidence: 'low',
+            derived: { rule: 'result_cycle', inputCount: 1 },
+          },
+        },
+      ],
+    });
+    const tile = presentFiling(office, t, ctx, pageActions()).rows.find(
+      (row) => row.key === 'electionDate',
+    );
+    expect(tile?.value.text).toBe('Expected Tuesday, April 6, 2027');
+    expect(tile?.mark?.text).toBe('General election. From an election result.');
+    expect(
+      presentHero({ ...dataOf(fixtures.officeReady), office }, t, ctx, pageActions()).lines[1],
+    ).toBe('General election, expected Apr 6, 2027');
+  });
+
+  it('several coming votes open one list, each with its source', () => {
+    const [vote] = OFFICE.upcomingElections;
+    if (vote === undefined) throw new Error('expected a vote');
+    const page = pageActions();
+    const office = officeWith({
+      upcomingElections: [
+        { ...vote, id: 'fixture-primary', kind: 'primary', electionDate: '2027-02-02' },
+        vote,
+      ],
+    });
+    const tile = presentFiling(office, t, ctx, page).rows.find((row) => row.key === 'electionDate');
+    expect(tile).toMatchObject({ value: { text: 'Tuesday, February 2, 2027' }, line: 'Primary' });
+    tile?.onPress?.();
+    expect(page.openSources).toHaveBeenCalledWith('Coming votes', [
+      expect.objectContaining({ covers: 'Primary, Tuesday, February 2, 2027' }),
+      expect.objectContaining({ covers: 'General election, Tuesday, April 6, 2027' }),
+    ]);
   });
 
   it('the tracks of the next election', () => {
@@ -699,7 +767,11 @@ describe('labels and sources', () => {
       expect(label).not.toContain('office:');
       expect(label).not.toContain('_');
     }
-    const keys = [...Object.keys(pageFieldMeta(OFFICE)), 'partySelection', 'electorateCount'];
+    const keys = [
+      ...Object.keys(pageFieldMeta(OFFICE, ctx.now)),
+      'partySelection',
+      'electorateCount',
+    ];
     expect(keys).toContain('budget');
     expect(keys).toContain('electionDate');
     for (const key of keys) {
@@ -713,7 +785,7 @@ describe('labels and sources', () => {
   it('the page lists each distinct source once', () => {
     const sources = presentPageSources(OFFICE, t, ctx);
     const links = new Set(
-      Object.values(pageFieldMeta(OFFICE)).flatMap((proof) =>
+      Object.values(pageFieldMeta(OFFICE, ctx.now)).flatMap((proof) =>
         proof === undefined || proof.sourceUrl === null ? [] : [proof.sourceUrl],
       ),
     );
@@ -1181,8 +1253,8 @@ describe('the office in depth', () => {
     const capped = { ...data.office, payMaxCents: 6_000_000, payMaxPeriod: 'year' as const };
     const over = presentPay(capped, t, ctx, pageActions(), data.depth);
     expect(JSON.stringify(over)).not.toContain('30,000');
-    expect(pageFieldMeta(data.office).payMinCents).toBeDefined();
-    expect(pageFieldMeta(capped).payMinCents).toBeUndefined();
+    expect(pageFieldMeta(data.office, ctx.now).payMinCents).toBeDefined();
+    expect(pageFieldMeta(capped, ctx.now).payMinCents).toBeUndefined();
   });
 
   it('pay and maximum', () => {
@@ -1345,9 +1417,10 @@ describe('the office in depth', () => {
 
     // The filing section names the next election as what it is, and the holder's row says it.
     const filing = presentFiling(data.office, t, ctx, pageActions(), data.depth);
-    expect(filing.rows.find((each) => each.key === 'electionDate')?.value.text).toBe(
-      'Retention election, Tuesday, November 7, 2028',
-    );
+    expect(filing.rows.find((each) => each.key === 'electionDate')).toMatchObject({
+      value: { text: 'Tuesday, November 7, 2028' },
+      line: 'Retention vote',
+    });
     const holders = presentHolders(
       data.office,
       data.officeholders,

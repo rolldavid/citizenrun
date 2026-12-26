@@ -1,0 +1,113 @@
+import { assertNever } from '../errors.ts';
+import { formatDate } from '../i18n/format/date.ts';
+import type { DateStyle } from '../i18n/format/date.ts';
+import type { TFunction } from '../i18n/format/t-function.ts';
+import type { ElectionView } from '../schemas/civic.ts';
+
+type VoteFacts = Pick<
+  ElectionView,
+  'electionDate' | 'electionDateMeta' | 'kind' | 'candidatesCount'
+>;
+
+/** One day on which voters decide on an office, by its kind. */
+export type ComingVote<E extends VoteFacts = ElectionView> = {
+  election: E;
+  /** The day was worked out from past elections: it is expected, not set. */
+  expected: boolean;
+  /** A runoff with nobody in it yet: it is held only where the vote before it settles nothing. */
+  ifNeeded: boolean;
+};
+
+const isRunoff = (kind: ElectionView['kind']): boolean =>
+  kind === 'primary_runoff' || kind === 'general_runoff';
+
+/**
+ * Every day on which voters decide on an office from `today` on, the soonest first: the races, whose
+ * first is `nextVoteOf`, and the votes to keep a holder, each after a race of its day. The parties'
+ * primaries of one day are one. A day no source states is left out, and so is a vote after the last
+ * day of the office's government.
+ */
+export function comingVotesOf<E extends VoteFacts>(
+  elections: readonly E[],
+  /** The office's own calendar day, YYYY-MM-DD: the day of a vote still counts. */
+  today: string,
+  /** The last day of the office's government; null while it has none. */
+  endedOn: string | null = null,
+): ComingVote<E>[] {
+  const votes = new Map<string, ComingVote<E>>();
+  for (const election of elections) {
+    const { electionDate, electionDateMeta, kind, candidatesCount } = election;
+    if (
+      electionDateMeta === null ||
+      electionDate < today ||
+      (endedOn !== null && electionDate > endedOn)
+    ) {
+      continue;
+    }
+    const key = `${electionDate} ${kind}`;
+    const known = votes.get(key);
+    const ifNeeded = isRunoff(kind) && candidatesCount === 0;
+    if (known === undefined) {
+      votes.set(key, { election, expected: electionDateMeta.derived !== undefined, ifNeeded });
+    } else {
+      known.ifNeeded &&= ifNeeded;
+    }
+  }
+  const order = ({ election }: ComingVote<E>): string =>
+    `${election.electionDate} ${election.kind === 'retention' ? '1' : '0'}`;
+  // The sort is stable: of two races on one day, the first as they are given.
+  return [...votes.values()].sort((a, b) =>
+    order(a) === order(b) ? 0 : order(a) < order(b) ? -1 : 1,
+  );
+}
+
+/** What voters do on the day, in words: "General election", "Retention vote". */
+export function voteKindText(kind: ElectionView['kind'], t: TFunction): string {
+  switch (kind) {
+    case 'primary':
+      return t('office:vote.kind.primary');
+    case 'primary_runoff':
+      return t('office:vote.kind.primaryRunoff');
+    case 'general':
+      return t('office:vote.kind.general');
+    case 'general_runoff':
+      return t('office:vote.kind.generalRunoff');
+    case 'special':
+      return t('office:vote.kind.special');
+    case 'retention':
+      return t('office:vote.kind.retention');
+    default:
+      return assertNever(kind);
+  }
+}
+
+/** The kind of a coming vote, with the words of a runoff that may not be held. */
+export function comingVoteKind(vote: ComingVote<VoteFacts>, t: TFunction): string {
+  const kind = voteKindText(vote.election.kind, t);
+  return vote.ifNeeded ? t('office:vote.ifNeeded', { kind }) : kind;
+}
+
+/** The day of a coming vote where it stands alone; one that was worked out is said as expected. */
+export function comingVoteDay(
+  vote: ComingVote<VoteFacts>,
+  t: TFunction,
+  locale: string,
+  style: DateStyle,
+): string {
+  const date = formatDate(vote.election.electionDate, locale, style);
+  return vote.expected ? t('office:vote.dayExpected', { date }) : t('office:vote.day', { date });
+}
+
+/** A coming vote as one line, the same on the app's page and the public page: the kind, then the day. */
+export function comingVoteLine(
+  vote: ComingVote<VoteFacts>,
+  t: TFunction,
+  locale: string,
+  style: DateStyle,
+): string {
+  const words = {
+    kind: comingVoteKind(vote, t),
+    date: formatDate(vote.election.electionDate, locale, style),
+  };
+  return vote.expected ? t('office:vote.lineExpected', words) : t('office:vote.line', words);
+}

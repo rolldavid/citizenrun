@@ -2,6 +2,8 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  comingVoteLine,
+  comingVotesOf,
   contactLinkLabel,
   dealLine,
   formatDate,
@@ -9,6 +11,7 @@ import {
   formatMoney,
   formatNumber,
   isAbout,
+  localDateTimeIn,
   officePlace,
   partyLabel,
   payMinimum,
@@ -118,28 +121,21 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
   return parts.join(' ');
 }
 
-function electionFact(detail: OfficeDetail, t: TFunction): string {
-  const election = detail.nextElection;
-  if (election === null) {
-    return escapeHtml(t('common:ui.closing.none'));
+/** The next vote: its kind and day, the same rule and words as the app's page, with its source. */
+function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
+  const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
+  const [vote] = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  if (vote === undefined) {
+    return escapeHtml(
+      detail.filingStatus === 'no_election' ? t('common:ui.closing.none') : t('common:notKnownYet'),
+    );
   }
-  const date = formatDate(election.electionDate, LOCALE, 'long');
-  switch (election.kind) {
-    case 'primary':
-      return escapeHtml(t('office:publicPage.electionPrimary', { date }));
-    case 'primary_runoff':
-      return escapeHtml(t('office:publicPage.electionPrimaryRunoff', { date }));
-    case 'general':
-      return escapeHtml(t('office:publicPage.electionGeneral', { date }));
-    case 'general_runoff':
-      return escapeHtml(t('office:publicPage.electionGeneralRunoff', { date }));
-    case 'special':
-      return escapeHtml(t('office:publicPage.electionSpecial', { date }));
-    case 'retention':
-      return escapeHtml(t('office:publicPage.electionRetention', { date }));
-    default:
-      return assertNever(election.kind);
-  }
+  const line = escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'));
+  const url = vote.election.electionDateMeta?.sourceUrl ?? null;
+  const domain = url === null ? null : sourceDomain(url);
+  return url === null || domain === null
+    ? line
+    : `${line} ${heroLink(url, domain, 'os-hero__source')}`;
 }
 
 function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {
@@ -366,7 +362,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
   );
   return [
     { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
-    { term: t('office:publicPage.factNextElection'), definition: electionFact(detail, t) },
+    { term: t('office:publicPage.factNextVote'), definition: nextVoteFact(detail, t, now) },
     { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t) },
     { term: t('office:publicPage.factFee'), definition: feeFact(detail, t) },
     { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },

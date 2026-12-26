@@ -3,6 +3,9 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
   assertNever,
+  comingVoteDay,
+  comingVoteKind,
+  comingVoteLine,
   contactLinkLabel,
   daysUntil,
   filingWindowState,
@@ -40,6 +43,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
+import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
 import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
@@ -148,6 +152,8 @@ type FactMark = NonNullable<FactTileProps['mark']>;
  */
 export type Fact = FactRowProps & {
   key: string;
+  /** The caption of a value with no mark. */
+  line?: string | null;
   mark?: FactMark | null;
   proof?: FieldProofProps | null;
 };
@@ -345,12 +351,12 @@ export function reportFieldLabel(field: FieldReportField, t: TFunction): string 
 }
 
 /**
- * Every proof of the page, by field: the office's own, the budget's and the election date's. A
- * value that is not known has no entry, nor has a legal minimum the page does not show.
+ * Every proof of the page, by field: the office's own, the budget's and that of the day of the next
+ * vote. A value that is not known has no entry, nor has a legal minimum the page does not show.
  */
-export function pageFieldMeta(office: OfficeDetail): Proofs {
-  const { budget, nextElectionDetail } = office;
-  const electionDate = nextElectionDetail?.electionDateMeta ?? null;
+export function pageFieldMeta(office: OfficeDetail, now: Date): Proofs {
+  const { budget } = office;
+  const electionDate = officeComingVotes(office, now)[0]?.election.electionDateMeta ?? null;
   const { payMinCents, ...own } = office.fieldMeta;
   return {
     ...own,
@@ -875,13 +881,15 @@ export function presentHero(
     },
   );
   const place = placeLine(office, t);
-  // The election by its kind and date; with none, a line only where the office says why there is none.
+  // The next vote by its kind and day, also once filing has closed; with none, a line only where the
+  // office says why there is none.
+  const [vote] = officeComingVotes(office, ctx.now);
   const election =
-    office.nextElection !== null ||
-    office.filingStatus === 'no_election' ||
-    office.filingStatus === 'closed'
-      ? model.electionLine
-      : null;
+    vote !== undefined
+      ? comingVoteLine(vote, t, ctx.locale, 'medium')
+      : office.filingStatus === 'no_election' || office.filingStatus === 'closed'
+        ? model.electionLine
+        : null;
 
   let holder: HeroProps['holder'] = null;
   if (office.openSeat !== null) {
@@ -935,7 +943,7 @@ export function presentHero(
   // The deadline is on the page at every width, in this tile or in the filing section.
   fields.push('filingDeadline');
   // One entry per distinct source, each naming what it stands behind.
-  const entries = entriesFor(pageFieldMeta(office), unique(fields), t, ctx);
+  const entries = entriesFor(pageFieldMeta(office, ctx.now), unique(fields), t, ctx);
   return {
     pill: { label: model.kicker.label, issueId: model.kicker.issueId },
     title: office.title,
@@ -1418,7 +1426,7 @@ export function presentPay(
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
 ): PayProps {
-  const proofs = pageFieldMeta(office);
+  const proofs = pageFieldMeta(office, ctx.now);
   const meta = office.fieldMeta;
   const pay = payOf(office);
   const max = payMaxOf(depth);
@@ -1815,7 +1823,12 @@ export function presentBudget(
     mark: footing?.mark ?? null,
     proof: footing?.proof ?? null,
     ...(footing === null ? {} : { onPress: footing.onPress }),
-    sources: sourceRows(entriesFor(pageFieldMeta(office), ['budget'], t, ctx), 'budget', t, page),
+    sources: sourceRows(
+      entriesFor(pageFieldMeta(office, ctx.now), ['budget'], t, ctx),
+      'budget',
+      t,
+      page,
+    ),
   };
 }
 
@@ -2442,7 +2455,7 @@ function partySeatOf(
       return assertNever(office.partySelection);
   }
   const proof = office.fieldMeta.partySelection ?? null;
-  const entries = entriesFor(pageFieldMeta(office), ['partySelection'], t, ctx);
+  const entries = entriesFor(pageFieldMeta(office, ctx.now), ['partySelection'], t, ctx);
   const title = fieldLabel('partySelection', t);
   return {
     sentence,
@@ -2464,6 +2477,73 @@ function partySeatOf(
   };
 }
 
+/**
+ * The next vote as a tile: its day, with what is voted on under it. One coming vote opens the
+ * footing of its day; several open the list of them all, each with its source.
+ */
+function nextVoteFact(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): Fact[] {
+  const votes = officeComingVotes(office, ctx.now);
+  const [next] = votes;
+  if (next === undefined) {
+    return [];
+  }
+  const kind = comingVoteKind(next, t);
+  const value = words(comingVoteDay(next, t, ctx.locale, 'weekday'));
+  const label = t('office:vote.next');
+  const day = (sent: string | null): string | null =>
+    sent !== null && ISO_DATE.test(sent) ? formatDate(sent, ctx.locale, 'weekday') : sent;
+  const footing = footingOf(
+    'electionDate',
+    kind,
+    value.text,
+    proofOf(next.election.electionDateMeta),
+    t,
+    ctx,
+    page,
+    day,
+  );
+  const row: Fact = {
+    key: 'electionDate',
+    label,
+    value,
+    line: kind,
+    testID: `${OFFICE_TEST_IDS.field}-electionDate`,
+  };
+  if (footing === null) {
+    return [row];
+  }
+  // The caption of a day that was worked out, disputed or past its target names the vote first.
+  const mark =
+    footing.mark === null
+      ? null
+      : { ...footing.mark, text: t('office:vote.marked', { kind, mark: footing.mark.text }) };
+  if (votes.length === 1) {
+    return [{ ...row, ...footing, mark }];
+  }
+  const entries = votes.flatMap((vote) =>
+    presentSources(
+      { electionDate: vote.election.electionDateMeta ?? undefined },
+      [{ field: 'electionDate', label: comingVoteLine(vote, t, ctx.locale, 'weekday') }],
+      t,
+      ctx,
+    ).map((entry) => ({ ...entry, id: vote.election.id })),
+  );
+  return [
+    {
+      ...row,
+      mark,
+      onPress: () => {
+        page.openSources(t('office:vote.coming'), entries);
+      },
+    },
+  ];
+}
+
 /** Filing: the deadline with its four parts, the facts a person acts on, and the way to the steps. */
 export function presentFiling(
   office: OfficeDetail,
@@ -2472,7 +2552,7 @@ export function presentFiling(
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
 ): FilingProps {
-  const proofs = pageFieldMeta(office);
+  const proofs = pageFieldMeta(office, ctx.now);
   /** A filing fact with a proof of its own opens it. */
   const filed = (
     field: string,
@@ -2521,18 +2601,6 @@ export function presentFiling(
     deadline = block.state === 'unknown' ? null : block;
   }
 
-  const electionDate = office.nextElection?.electionDate ?? null;
-  const electionDay =
-    electionDate === null ? null : formatDate(electionDate, ctx.locale, 'weekday');
-  let electionDayWords: string | null = null;
-  if (electionDay !== null) {
-    // A date that stands alone is still a catalog string, so a language can set it its own way. A
-    // vote to keep the holder is named as one: nobody files against a judge who stands for it.
-    electionDayWords =
-      office.nextElection?.kind === 'retention'
-        ? t('office:filing.retentionDay', { date: electionDay })
-        : t('office:filing.electionDay', { date: electionDay });
-  }
   const rows: Fact[] = [
     filed(
       'filingFeeCents',
@@ -2550,13 +2618,7 @@ export function presentFiling(
       claimAs(signatures),
     ),
     filed('whereToFile', words(office.whereToFile), depth.proofs['whereToFile']),
-    filed(
-      'electionDate',
-      words(electionDayWords),
-      proofOf(office.nextElectionDetail?.electionDateMeta),
-      (sent) =>
-        sent !== null && ISO_DATE.test(sent) ? formatDate(sent, ctx.locale, 'weekday') : sent,
-    ),
+    ...nextVoteFact(office, t, ctx, page),
     // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
     {
       key: 'costToRunCents',
@@ -3003,7 +3065,7 @@ export function presentPageSources(
   t: TFunction,
   ctx: CardContext,
 ): SourceEntry[] {
-  return entriesFor(pageFieldMeta(office), PAGE_FIELDS, t, ctx);
+  return entriesFor(pageFieldMeta(office, ctx.now), PAGE_FIELDS, t, ctx);
 }
 
 export type RunningProps = {

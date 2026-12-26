@@ -2131,7 +2131,7 @@ describe('OfficeScreenView', () => {
     expect(hero.getAttribute('role')).toBeNull();
     expect(hero.textContent).toContain('Property taxes');
     expect(hero.textContent).toContain('Fixture Wren County, ZZ');
-    expect(hero.textContent).toContain('Election Apr 6, 2027');
+    expect(hero.textContent).toContain('General election, Apr 6, 2027');
     // The drawing beside the title is skipped by a screen reader: the words say the office.
     const drawing = heading.parentElement?.parentElement?.querySelector('svg');
     expect(drawing?.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -2892,7 +2892,7 @@ describe('the office in depth', () => {
     expect(nameOf(row)).toContain('Nonpartisan');
     expect(sectionOf(row).textContent).toContain('Faces a retention vote on Nov 7, 2028.');
     expect(screen.getByTestId('office.field-electionDate').textContent).toContain(
-      'Retention election, Tuesday, November 7, 2028',
+      'Tuesday, November 7, 2028 Retention vote',
     );
   });
 
