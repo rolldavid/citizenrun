@@ -657,6 +657,35 @@ describe('the candidate page', () => {
     );
   });
 
+  it('the day of a filing stands over the timeline where no status shows it, and never twice', async () => {
+    const db = testApp.deps.db;
+    const office = await countyOffice();
+    const election = await insertElection(
+      db,
+      { officeId: office.id, electionDate: day(60) },
+      ctx(),
+    );
+    const filed = day(-90);
+    const words = formatDate(filed, 'en', 'medium');
+    const heroWith = async (status: 'filed' | 'on_ballot'): Promise<string> => {
+      const person = await insertPerson(db);
+      await insertCandidacy(db, {
+        personId: person.id,
+        electionId: election.id,
+        status,
+        statusHistory: [{ status, on: filed, source_url: null }],
+        filedOn: filed,
+      });
+      return heroOf((await page(`/c/${person.slug}`)).html);
+    };
+    expect(await heroWith('on_ballot')).toContain(
+      `<p class="os-hero__subtitle">Filed ${words}</p><ol class="os-hero__timeline"><li>On the ballot</li></ol>`,
+    );
+    const once = await heroWith('filed');
+    expect(once).toContain(`<ol class="os-hero__timeline"><li>Filed, ${words}</li></ol>`);
+    expect(once.split(words)).toHaveLength(2);
+  });
+
   it('a credited photo shows in the hero, not the preview', async () => {
     const { person } = await candidateOf('filed', {
       photoKey: 'people/fixture-photo.jpg',

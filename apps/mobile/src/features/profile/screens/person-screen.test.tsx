@@ -2696,6 +2696,28 @@ describe('The candidate profile', () => {
     ).not.toBe(0);
   });
 
+  it('the day of a filing stands under the election where no step shows it', () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personClaimed);
+    const candidacies = base.person.candidacies.map((candidacy) => ({
+      ...candidacy,
+      status: 'on_ballot' as const,
+      statusHistory: [
+        { status: 'on_ballot' as const, on: '2027-05-04', dayKnown: false, sourceUrl: null },
+      ],
+      filedOn: '2027-05-04',
+    }));
+    draw(
+      withData(fixtures.personClaimed, {
+        person: { ...base.person, candidacies: candidacies.slice(0, 1) },
+      }),
+    );
+    openTab('filings');
+    const timeline = screen.getByTestId('person.timeline');
+    expect(within(timeline).getAllByText('Filed May 4, 2027')).toHaveLength(1);
+    expect(within(timeline).getByRole('listitem').textContent).toBe('On the ballot');
+  });
+
   it('retired: the notice and no actions', () => {
     setViewport(...COMPACT);
     draw(fixtures.personRetired);

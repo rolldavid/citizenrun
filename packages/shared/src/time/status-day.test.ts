@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { filingDay, shownStatusDay, statusDay, statusDayKnown } from './status-day.ts';
+import {
+  candidacyTimeline,
+  filingDay,
+  shownStatusDay,
+  statusDay,
+  statusDayKnown,
+} from './status-day.ts';
 
 const READ = '2026-12-20'; // The day the loader read the list.
 const FILED = '2026-08-03'; // The day the list states for the filing.
@@ -97,5 +103,58 @@ describe('statusDay', () => {
       { status: 'withdrawn', on: FILED, dayKnown: true },
     ] as const;
     expect(statusDay({ status: 'withdrawn', filedOn: null, statusHistory: history })).toBe(FILED);
+  });
+});
+
+describe('candidacyTimeline', () => {
+  type Entry = Parameters<typeof candidacyTimeline>[0]['statusHistory'][number];
+  const of = (filedOn: string | null, statusHistory: readonly Entry[]) =>
+    candidacyTimeline({ filedOn, statusHistory });
+  const onBallot = { status: 'on_ballot', on: FILED, dayKnown: false } as const;
+
+  it('gives the day of the filing on its own where no status shows it', () => {
+    expect(of(FILED, [onBallot])).toEqual({
+      filed: FILED,
+      steps: [{ status: 'on_ballot', day: null }],
+    });
+    expect(of(FILED, [])).toEqual({ filed: FILED, steps: [] });
+  });
+
+  it('gives it once where the filing is a status of its own', () => {
+    const filed = { status: 'filed', on: FILED, dayKnown: true } as const;
+    expect(of(FILED, [filed, onBallot])).toEqual({
+      filed: null,
+      steps: [
+        { status: 'filed', day: FILED },
+        { status: 'on_ballot', day: null },
+      ],
+    });
+    // The status was read later than the day its list states, or the answer does not say.
+    for (const entry of [
+      { status: 'filed', on: READ, dayKnown: false },
+      { status: 'filed', on: FILED },
+    ] as const) {
+      expect(of(FILED, [entry])).toEqual({ filed: null, steps: [{ status: 'filed', day: FILED }] });
+    }
+  });
+
+  it('gives it to neither of two filings it cannot tell apart', () => {
+    const again = { status: 'filed', on: READ, dayKnown: false } as const;
+    const withdrawn = { status: 'withdrawn', on: READ, dayKnown: false } as const;
+    expect(of(FILED, [again, withdrawn, again])).toEqual({
+      filed: FILED,
+      steps: [
+        { status: 'filed', day: null },
+        { status: 'withdrawn', day: null },
+        { status: 'filed', day: null },
+      ],
+    });
+  });
+
+  it('gives none where no list states one, nor for a registered committee', () => {
+    expect(of(null, [onBallot]).filed).toBeNull();
+    expect(
+      of(FILED, [{ status: 'committee_registered', on: FILED, dayKnown: true }, onBallot]).filed,
+    ).toBeNull();
   });
 });

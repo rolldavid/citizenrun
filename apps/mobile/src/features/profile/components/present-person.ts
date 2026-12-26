@@ -1,12 +1,12 @@
 import {
   SOURCE_URL_MAX,
+  candidacyTimeline,
   formatDate,
   parseSafeUrl,
   termEndOf,
   termHasRun,
   termRunOut,
   sentOrNull,
-  shownStatusDay,
 } from '@citizenrun/shared';
 import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -99,6 +99,8 @@ export type PresentedCandidacy = {
   officeTitle: string;
   officeHref: string;
   electionLine: string;
+  /** The day of the filing, where no step of the timeline shows it; null otherwise. */
+  filedLine: string | null;
   /** The way to the office's results, where they list this race's; null where they do not. */
   results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
@@ -343,11 +345,18 @@ export function presentCandidacy(
   const officeHref = `/office/${candidacy.office.slug}`;
   // Each date is the calendar date as the list writes it, with its weekday: no date is built.
   const date = formatDate(candidacy.electionDate, ctx.locale, 'weekday');
+  const timeline = candidacyTimeline(candidacy);
   return {
     id: candidacy.id,
     officeTitle: candidacy.office.title,
     officeHref,
     electionLine: t('profile:timeline.election', { date }),
+    filedLine:
+      timeline.filed === null
+        ? null
+        : t('profile:timeline.filedOn', {
+            date: formatDate(timeline.filed, ctx.locale, 'medium'),
+          }),
     results:
       sentOrNull(candidacy.resultOnFile) === true
         ? {
@@ -357,15 +366,12 @@ export function presentCandidacy(
             label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
           }
         : null,
-    steps: candidacy.statusHistory.map((entry) => {
-      const day = shownStatusDay(entry);
-      return {
-        status: entry.status,
-        label: timelineStatusLabel(entry.status, t),
-        date: day === null ? null : t('common:date', { date: day }),
-        reached: true,
-      };
-    }),
+    steps: timeline.steps.map(({ status, day }) => ({
+      status,
+      label: timelineStatusLabel(status, t),
+      date: day === null ? null : t('common:date', { date: day }),
+      reached: true,
+    })),
     source: source === null ? null : { href: source.url, domain: source.domain },
   };
 }

@@ -175,6 +175,8 @@ export const profile = {
   },
   timeline: {
     election: 'Election on {{date}}',
+    // Only where no step of the timeline shows the day.
+    filedOn: 'Filed {{date}}',
     results: 'See the results',
     resultsOf: 'See the results for {{office}}, {{date}}',
     source: 'Source: {{domain}}',

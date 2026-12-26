@@ -73,6 +73,11 @@ function CandidacyGroup({ candidacy, onReport, t, ctx }: GroupProps): JSX.Elemen
           <Text role="caption" tone="secondary">
             {shown.electionLine}
           </Text>
+          {shown.filedLine === null ? null : (
+            <Text role="caption" tone="secondary">
+              {shown.filedLine}
+            </Text>
+          )}
         </View>
         {onReport === null ? null : (
           // The menu's anchor: a view of the button's own size, which a phone keeps in its tree.

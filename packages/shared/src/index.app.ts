@@ -86,7 +86,7 @@ export { SOURCE_CREDITS } from './legal/source-credits.ts';
 export * from './num/index.ts';
 export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './time/days-until.ts';
 export type { LocalDateTime } from './time/days-until.ts';
-export { filingDay, shownStatusDay, statusDay } from './time/status-day.ts';
+export { candidacyTimeline, filingDay, shownStatusDay, statusDay } from './time/status-day.ts';
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';

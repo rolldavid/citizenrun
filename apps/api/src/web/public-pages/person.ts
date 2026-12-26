@@ -1,5 +1,5 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
-import { formatDate, personPageMeta, personStanding, shownStatusDay } from '@citizenrun/shared';
+import { candidacyTimeline, formatDate, personPageMeta, personStanding } from '@citizenrun/shared';
 import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -175,14 +175,18 @@ export async function personPage(
     subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
   // The days of a race stand only under the office of that race.
-  const timeline =
-    race === null
+  const days = race === null ? null : candidacyTimeline(race);
+  const filed =
+    days === null || days.filed === null
       ? ''
-      : `<ol class="os-hero__timeline">${race.statusHistory
-          .map(
-            (entry) =>
-              `<li>${escapeHtml(timelineLine(entry.status, shownStatusDay(entry), t))}</li>`,
-          )
+      : `<p class="os-hero__subtitle">${escapeHtml(
+          t('profile:timeline.filedOn', { date: formatDate(days.filed, 'en', 'medium') }),
+        )}</p>`;
+  const timeline =
+    days === null
+      ? ''
+      : `${filed}<ol class="os-hero__timeline">${days.steps
+          .map(({ status, day }) => `<li>${escapeHtml(timelineLine(status, day, t))}</li>`)
           .join('')}</ol>`;
   const domain = detail.website === null ? null : sourceDomain(detail.website);
   const link =

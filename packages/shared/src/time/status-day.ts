@@ -54,6 +54,32 @@ export function filingDay(candidacy: {
   return candidacy.statusHistory[0]?.status === 'committee_registered' ? null : candidacy.filedOn;
 }
 
+/** What a candidacy's timeline shows: the statuses in their order, and the filing beside them. */
+export type CandidacyTimeline = {
+  /** The day of the filing where no step shows it; null where one does or no list states it. */
+  readonly filed: string | null;
+  /** Each status with the day to show, or null. */
+  readonly steps: readonly { readonly status: CandidacyStatus; readonly day: string | null }[];
+};
+
+/**
+ * The days a candidacy's timeline shows. The day of the filing is shown once: with the step of the
+ * filing where the history has exactly one, else on its own.
+ */
+export function candidacyTimeline(candidacy: {
+  readonly filedOn: string | null;
+  readonly statusHistory: readonly StatusEntry[];
+}): CandidacyTimeline {
+  const filed = filingDay(candidacy);
+  const once = candidacy.statusHistory.filter((entry) => entry.status === 'filed').length === 1;
+  const steps = candidacy.statusHistory.map((entry) => ({
+    status: entry.status,
+    day: shownStatusDay(entry) ?? (once && entry.status === 'filed' ? filed : null),
+  }));
+  const shown = steps.some((step) => step.status === 'filed' && step.day === filed);
+  return { filed: shown ? null : filed, steps };
+}
+
 /**
  * The day a candidacy came to the status it has: for one that is filed the day it was filed, else the
  * day of the last entry of its history with that status. Null where no source states it.

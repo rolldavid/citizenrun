@@ -492,6 +492,21 @@ describe('presentCandidacy', () => {
     ]);
   });
 
+  it('says the day of the filing under the election where no step shows it, and never twice', () => {
+    const entry = { on: '2026-05-04', sourceUrl: null } as const;
+    const shownWith = (status: 'on_ballot' | 'filed', dayKnown: boolean) =>
+      presentCandidacy(
+        { ...base, filedOn: '2026-05-04', statusHistory: [{ ...entry, status, dayKnown }] },
+        t,
+        CTX,
+      );
+    expect(shownWith('on_ballot', false).filedLine).toBe('Filed May 4, 2026');
+    const own = shownWith('filed', true);
+    expect(own.filedLine).toBeNull();
+    expect(own.steps[0]?.date).toBe('Monday, May 4, 2026');
+    expect(presentCandidacy({ ...base, filedOn: null }, t, CTX).filedLine).toBeNull();
+  });
+
   it('shows only the day of a win or a loss from an answer that does not say which it knows', () => {
     const older = READ_LATE.map(({ dayKnown: _unsent, ...entry }) => entry);
     const shown = presentCandidacy(
