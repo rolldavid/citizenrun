@@ -195,10 +195,7 @@ describe('Texas current party precinct directories', () => {
       { rows: [{ ...saved, source_url: txChairPage(harris) }] },
       { rows: [{ ...saved, quote: saved.quote.replace('APPOINTED', 'RESIGNED') }] },
       { today: '2026-12-28' },
-      {
-        outcomes: { [bexar.key]: 'fetch_error' },
-        retainedChecks: { [bexar.key]: input.checkedAt },
-      },
+      { outcomes: { [bexar.key]: 'fetch_error' } },
       {
         rows: [{ ...saved, read_on: '2026-12-29' }],
         today: '2027-01-02',
@@ -206,6 +203,44 @@ describe('Texas current party precinct directories', () => {
       },
     ])
       expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
+
+    // Carried rows with a fresh header stamp remain placed on days 8 and 60 and expire on day 61.
+    const freshRead = txChairRows(bexar, html.replace('9.3.2026', '12.21.2026'), csv, today);
+    const freshRow = freshRead.kind === 'ok' && freshRead.rows[1];
+    const freshSaved = freshRow && directoryHolderOf(freshRow);
+    if (!freshSaved) throw Error('no fresh saved chair');
+    const freshInput = { ...input, rows: [freshSaved] };
+    expect(
+      placeDirectoryRows({
+        ...freshInput,
+        today: '2026-12-28',
+        checkedAt: '2026-12-28T06:00:00Z',
+        attemptedAt: { [bexar.key]: input.checkedAt },
+      }).holdings,
+    ).toEqual([]);
+    for (const dayCheck of ['2026-12-29', '2027-02-19'] as const) {
+      const carried = placeDirectoryRows({
+        ...freshInput,
+        today: dayCheck,
+        checkedAt: dayCheck + 'T06:00:00Z',
+        attemptedAt: { [bexar.key]: dayCheck + 'T06:00:00Z' },
+        retainedChecks: { [bexar.key]: input.checkedAt },
+        outcomes: { [bexar.key]: 'fetch_error' },
+      });
+      expect(carried.holdings, dayCheck).toHaveLength(1);
+      expect(carried.holdings[0]?.carried, dayCheck).toBe(true);
+      expect(carried.holdings[0]?.proof.checked_at, dayCheck).toBe(input.checkedAt);
+    }
+    expect(
+      placeDirectoryRows({
+        ...freshInput,
+        today: '2027-02-20',
+        checkedAt: '2027-02-20T06:00:00Z',
+        attemptedAt: { [bexar.key]: '2027-02-20T06:00:00Z' },
+        retainedChecks: { [bexar.key]: input.checkedAt },
+        outcomes: { [bexar.key]: 'fetch_error' },
+      }).holdings,
+    ).toEqual([]);
     for (const delta of [
       { district_key: 'tiger:vtd:48029001002' },
       { district_key: 'precinct:TX:48029:291001' },

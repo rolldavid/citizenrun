@@ -67,6 +67,7 @@ export function texasChairUnit(
   row: ChairRow,
   units: readonly Pick<BJurisdiction, 'name' | 'source_key' | 'state' | 'kind'>[],
   today: string,
+  carried = false,
 ): string | null {
   if (
     row.directory !== TX_DEMOCRATIC_CHAIRS.key ||
@@ -78,7 +79,7 @@ export function texasChairUnit(
     !reviewed(today) ||
     !reviewed(row.read_on) ||
     row.read_on > today ||
-    !(Date.parse(today) - Date.parse(row.read_on) <= 7 * 86_400_000)
+    !(Date.parse(today) - Date.parse(row.read_on) <= (carried ? 60 : 7) * 86_400_000)
   )
     return null;
   const found = units.filter(

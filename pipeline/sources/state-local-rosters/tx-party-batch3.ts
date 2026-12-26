@@ -164,6 +164,7 @@ export function txPartyBatch3Unit(
   row: DirectoryHolder,
   units: readonly Pick<BJurisdiction, 'source_key' | 'state' | 'kind' | 'name'>[],
   today: string,
+  carried = false,
 ): string | null {
   const cfg = txPartyBatch3Config(row.directory);
   if (
@@ -182,7 +183,7 @@ export function txPartyBatch3Unit(
     !txCountyPartyPeriod(today) ||
     !txCountyPartyPeriod(row.read_on) ||
     row.read_on > today ||
-    !(Date.parse(today) - Date.parse(row.read_on) <= 7 * 86_400_000)
+    !(Date.parse(today) - Date.parse(row.read_on) <= (carried ? 60 : 7) * 86_400_000)
   )
     return null;
 

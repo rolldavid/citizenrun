@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { directoryHolderOf } from '../../stages/s09-local.ts';
 import {
   extractDallasGopPdfUrl,
   extractTarrantSheetCsvUrl,
@@ -9,6 +10,7 @@ import {
   TX_PARTY_BATCH6_SOURCES,
   txBatch6District,
   txBatch6Title,
+  txBatch6Unit,
 } from './tx-party-batch6.ts';
 
 describe('tx-party-batch6', () => {
@@ -111,6 +113,22 @@ describe('tx-party-batch6', () => {
         seat: '0101',
       } as Parameters<typeof txBatch6District>[0]),
     ).toBe('precinct:TX:48181:1810101');
+    const saved = directoryHolderOf(first);
+    expect(saved).not.toBeNull();
+    if (!saved) return;
+    const graysonUnits = [
+      {
+        source_key: 'party:TX:48181:republican',
+        state: 'TX',
+        kind: 'party' as const,
+        name: 'Grayson County Republican Party',
+      },
+    ];
+    expect(txBatch6Unit(saved, graysonUnits, '2026-12-29')).toBe('party:TX:48181:republican');
+    expect(txBatch6Unit(saved, graysonUnits, '2026-12-30')).toBeNull();
+    expect(txBatch6Unit(saved, graysonUnits, '2026-12-30', true)).toBe('party:TX:48181:republican');
+    expect(txBatch6Unit(saved, graysonUnits, '2027-02-20', true)).toBe('party:TX:48181:republican');
+    expect(txBatch6Unit(saved, graysonUnits, '2027-02-21', true)).toBeNull();
   });
 
   it('parses Hays GOP precinct chair cards and skips vacant cards', () => {
