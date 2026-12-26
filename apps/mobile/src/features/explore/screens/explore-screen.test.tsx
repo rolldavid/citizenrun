@@ -575,6 +575,24 @@ describe('ExploreScreenView', () => {
     expect(onClearFilters).toHaveBeenCalledTimes(2);
   });
 
+  it('says that no seat is known to be open where the open ones are asked for', () => {
+    const none = fixtures.exploreNoResults;
+    const openAt = (level: 'local' | null) => {
+      const { filters } = readyOf(none).data;
+      draw(withData(none, { filters: { ...filters, openSeat: true, level } }), COMPACT);
+      gridAt(COMPACT[0]);
+      expect(
+        screen.getByRole('heading', { name: 'No seat here is known to be open.' }),
+      ).toBeTruthy();
+    };
+    openAt(null);
+    expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear)).toBeTruthy();
+    // A level on the map still offers every level.
+    openAt('local');
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyAllLevels)).toBeTruthy();
+  });
+
   it("says the offices are the whole country's and offers to set a location", () => {
     draw(fixtures.exploreLocationOff);
     gridAt(COMPACT[0]);

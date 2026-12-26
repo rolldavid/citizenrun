@@ -183,13 +183,17 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       />
     );
   }
-  const { level } = data.filters;
+  const { level, openSeat } = data.filters;
   if (level !== null) {
     return (
       <EmptyState
         kind="empty"
         art="chair"
-        title={t('explore:levelEmpty.title', { offices: levelOffices(level, t) })}
+        title={
+          openSeat
+            ? t('explore:empty.openSeat')
+            : t('explore:levelEmpty.title', { offices: levelOffices(level, t) })
+        }
         body={t('explore:levelEmpty.body')}
         action={{
           label: t('explore:map.showAllLevels'),
@@ -203,11 +207,12 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
     );
   }
   const offices = data.grid.source === 'offices' || data.filters.show.office;
+  const title = offices ? t('explore:empty.title') : t('explore:search.empty');
   return (
     <EmptyState
       kind="empty"
       art="chair"
-      title={offices ? t('explore:empty.title') : t('explore:search.empty')}
+      title={openSeat ? t('explore:empty.openSeat') : title}
       body={t('explore:empty.body')}
       action={{
         label: t('explore:empty.clear'),

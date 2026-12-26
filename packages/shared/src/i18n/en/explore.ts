@@ -103,6 +103,7 @@ export const explore = {
   },
   empty: {
     title: 'No offices match.',
+    openSeat: 'No seat here is known to be open.',
     body: 'Try fewer filters or a wider area.',
     clear: 'Clear filters',
   },
