@@ -11658,6 +11658,12 @@
                     "null"
                   ]
                 },
+                "sourceWithheld": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
                 "confidence": {
                   "type": "string",
                   "enum": [

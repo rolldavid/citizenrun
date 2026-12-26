@@ -1003,6 +1003,7 @@
     "OfficeDetail.powers[].quote~ string office.powers",
     "OfficeDetail.powers[].relevance literal office.powers",
     "OfficeDetail.powers[].sourceUrl~ string office.powers",
+    "OfficeDetail.powers[].sourceWithheld? literal office.powers",
     "OfficeDetail.raceOutside.candidates[].cycle~ number funding.race-outside",
     "OfficeDetail.raceOutside.candidates[].name string person.name",
     "OfficeDetail.raceOutside.candidates[].none~.template enum record.links",

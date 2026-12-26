@@ -540,21 +540,20 @@ export function plainProof(
     quote: string | null;
     checkedAt: string | null;
     confidence: Confidence | null;
+    /** The answer says that the source is known and its address kept back. */
+    sourceWithheld?: boolean;
   },
   t: TFunction,
   ctx: CardContext,
   bind: FieldProofBind,
 ): FieldProofProps {
   const host = sourceDomain(input.sourceUrl);
-  // Only a default goes without a source, and it is never sure: a surer value has one that is kept back.
-  const withheld =
-    input.sourceUrl === null && input.confidence !== null && input.confidence !== 'low';
   return {
     label: input.label,
     value: input.value,
     sources: [
       {
-        publisher: host ?? noAddressWords(withheld, t),
+        publisher: host ?? noAddressWords(input.sourceWithheld === true, t),
         url: host === null ? null : input.sourceUrl,
         quote: input.quote,
         checked:
@@ -1705,6 +1704,7 @@ export function presentControls(
         quote: power.quote,
         checkedAt: power.checkedAt,
         confidence: power.confidence,
+        sourceWithheld: power.sourceWithheld === true,
       },
       t,
       ctx,

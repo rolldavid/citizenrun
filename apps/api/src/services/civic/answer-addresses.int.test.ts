@@ -534,6 +534,7 @@ describe('the addresses of an office answer and a person answer', () => {
           },
         ],
       },
+      powers: [{ sourceUrl: null, sourceWithheld: true }],
       financeReports: [{ name: 'Fixture report', sourceUrl: null, confidence: 'high' }],
       lastResult: {
         turnoutConflict: { registered: expect.any(Number) as number, sourceUrl: null },

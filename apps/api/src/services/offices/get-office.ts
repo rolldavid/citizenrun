@@ -7,6 +7,7 @@ import {
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
+  addressOf,
   FieldMetaRowSchema,
   holdersUpNext,
   localDateTimeIn,
@@ -212,7 +213,7 @@ async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['power
         order by op.relevance desc, p.name`,
     'objects',
   );
-  return rows.map((row) => ({ ...row, sourceUrl: sendableAddress(row.sourceUrl) }));
+  return rows.map((row) => ({ ...row, ...addressOf(row.sourceUrl) }));
 }
 
 async function readIssueRelevance(

@@ -507,14 +507,24 @@ describe('what it controls, and the budget', () => {
     if (first === undefined) {
       throw new Error('the fixture has a power');
     }
-    const publisherOf = (confidence: 'high' | 'low'): string | undefined => {
+    const publisherOf = (
+      confidence: 'high' | 'low',
+      withheld: { sourceWithheld?: true } = {},
+    ): string | undefined => {
       const page = pageActions();
-      const office = officeWith({ powers: [{ ...first, sourceUrl: null, confidence }] });
+      const office = officeWith({
+        powers: [{ ...first, sourceUrl: null, confidence, ...withheld }],
+      });
       presentControls(office, READY.issues, t, ctx, page)[0]?.onPress();
       return vi.mocked(page.openProof).mock.calls[0]?.[0].sources[0]?.publisher;
     };
-    expect(publisherOf('high')).toBe('Address not shown because it holds personal details');
-    expect(publisherOf('low')).toBe('A default value with no source yet');
+    // The answer says which it is, however sure the power is.
+    for (const confidence of ['high', 'low'] as const) {
+      expect(publisherOf(confidence, { sourceWithheld: true }), confidence).toBe(
+        'Address not shown because it holds personal details',
+      );
+      expect(publisherOf(confidence), confidence).toBe('A default value with no source yet');
+    }
   });
 
   it('no powers', () => {

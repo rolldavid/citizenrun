@@ -549,6 +549,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'OfficeDetail#powers[].relevance',
       'OfficeDetail#powers[].quote',
       'OfficeDetail#powers[].sourceUrl',
+      'OfficeDetail#powers[].sourceWithheld',
       'OfficeDetail#powers[].confidence',
       'OfficeDetail#powers[].checkedAt',
     ],
