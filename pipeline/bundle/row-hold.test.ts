@@ -358,6 +358,30 @@ describe('the rows that go with a row left out', () => {
     expect(cuts.size).toBe(0);
   });
 
+  it('count against the scopes that took them when it is more than one, and against no other', () => {
+    const gone = ['fixture:gone-a', 'fixture:gone-b'];
+    const [first, second] = gone.map((key, at) =>
+      heldScope(`Z${String(at)}`, rowsWith({ people: [person(key, { name: 'PO Box 12' })] })),
+    );
+    // Each of the two takes 11 of the nation's rows, and neither more than the limit.
+    const aliases = gone.flatMap((key) =>
+      Array.from({ length: 11 }, (_, at) => alias(key, `Fixture ${String(at)}`)),
+    );
+    const nation = heldScope('US', rowsWith({ person_aliases: aliases }));
+    const sound = heldScope('ZY', rowsWith({ people: [person('fixture:in-zy')] }));
+    // This one left a person out of whom the nation says nothing.
+    const other = heldScope(
+      'ZX',
+      rowsWith({ people: [person('fixture:in-zx', { name: 'PO Box 14' })] }),
+    );
+    if (first === undefined || second === undefined) expect.fail('no two scopes');
+    const reason = 'rows_held_exceeded:person_aliases:US';
+    expect(settleScopes([sound, first, other, second, nation]).failures).toEqual([
+      { state: 'Z0', reason },
+      { state: 'Z1', reason },
+    ]);
+  });
+
   it('are counted for filing tracks with the election that lost one', () => {
     const own = election('zz-board', '2027-11-02');
     const tracks = [

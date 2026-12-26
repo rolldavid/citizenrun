@@ -589,19 +589,35 @@ export function settleScopes(
       const over = scopes.flatMap((scope, at) =>
         out.has(scope.state)
           ? []
-          : filesOverLimit(scope.before, rows[at] ?? scope.rows).map(
-              (file) => `rows_held_exceeded:${file}:${scope.state}`,
-            ),
+          : filesOverLimit(scope.before, rows[at] ?? scope.rows).map((file) => ({
+              scope,
+              at,
+              file,
+            })),
       );
       return { rows, over };
     };
+    const reasonOf = ({ scope, file }: { readonly scope: HeldScope; readonly file: string }) =>
+      `rows_held_exceeded:${file}:${scope.state}`;
     const { rows, over } = settle(standing);
-    const before = out.size;
     if (over.length > 0) {
       // Whose row it was that took too many of another scope with it.
-      const blamed = standing.map((scope) => ({ scope, over: settle([scope]).over }));
-      for (const each of blamed) fail(each.scope, each.over);
-      if (out.size === before) for (const each of standing) fail(each, over);
+      const each = standing.map((scope) => ({ scope, alone: settle([scope]) }));
+      let blamed = each.map(({ scope, alone }) => ({ scope, files: alone.over }));
+      if (blamed.every(({ files }) => files.length === 0)) {
+        // No one of them did it alone: those that took any of them, and no other scope.
+        blamed = each.map(({ scope, alone }) => ({
+          scope,
+          files: over.filter(
+            ({ at, file }) =>
+              (lostRows(own[at] ?? scope.rows, alone.rows[at] ?? scope.rows).get(file) ?? 0) > 0,
+          ),
+        }));
+      }
+      const known = out.size;
+      for (const { scope, files } of blamed) fail(scope, files.map(reasonOf));
+      // Should none be found, the scopes that lost the rows fail themselves, so that this ends.
+      if (out.size === known) for (const each of over) fail(each.scope, [reasonOf(each)]);
       continue;
     }
     const cuts: RowCuts = new Map();
