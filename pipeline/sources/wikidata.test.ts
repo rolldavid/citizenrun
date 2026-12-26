@@ -8,10 +8,13 @@ import {
   currentHolders,
   holdersQuery,
   parsePastHoldings,
+  parsePersonLabels,
   parsePersonMedia,
   pastHolderRows,
   pastHoldings,
   pastHoldingsQuery,
+  personLabels,
+  personLabelsQuery,
   personMedia,
   personMediaQuery,
   statementReference,
@@ -347,5 +350,44 @@ describe('personMedia', () => {
     const fetched = await personMedia(s09Context(bucket, fetcher), ['Q9990002', 'Q9990001']);
     expect(fetched.size).toBe(2);
     expect(() => personMediaQuery(['bad'])).toThrow(WikidataQidError);
+  });
+});
+
+describe('personLabels', () => {
+  it('queries and parses English labels and Wikipedia titles, dropping bare Q-id labels', async () => {
+    const query = personLabelsQuery(['Q887111', 'Q256334']);
+    expect(query).toContain('VALUES ?person { wd:Q887111 wd:Q256334 }');
+    expect(query).toContain('wikibase:language "en,mul"');
+    const answer = {
+      results: {
+        bindings: [
+          {
+            person: { value: `${ENTITY}Q887111` },
+            personLabel: { value: 'Fixture Prior Michigan' },
+            article: { value: 'https://en.wikipedia.org/wiki/Fixture_Prior_Michigan' },
+          },
+          {
+            person: { value: `${ENTITY}Q256334` },
+            personLabel: { value: 'Q256334' },
+          },
+        ],
+      },
+    };
+    const parsed = parsePersonLabels(answer);
+    expect(parsed.size).toBe(1);
+    expect(parsed.get('Q887111')).toEqual({
+      personQid: 'Q887111',
+      label: 'Fixture Prior Michigan',
+      enwikiTitle: 'Fixture Prior Michigan',
+    });
+
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, () => ({
+      body: JSON.stringify(answer),
+      contentType: 'application/sparql-results+json',
+    }));
+    const fetched = await personLabels(s09Context(bucket, fetcher), ['Q887111', 'Q256334']);
+    expect(fetched.get('Q887111')?.label).toBe('Fixture Prior Michigan');
+    expect(() => personLabelsQuery(['not-a-qid'])).toThrow(WikidataQidError);
   });
 });
