@@ -204,6 +204,23 @@ describe('officeSourceLines', () => {
     ]);
   });
 
+  it('a sure value whose address is kept back says the day it was checked, not that it is unsure', () => {
+    const kept = proof({ sourceUrl: null, sourceWithheld: true });
+    const lines = officeSourceLines(
+      office({
+        payAnnualCents: 5290000,
+        filingDeadline: DEADLINE,
+        fieldMeta: { payAnnualCents: kept, filingDeadline: kept },
+      }),
+      t,
+      ctx,
+    );
+    expect(lines).toEqual([
+      { field: 'pay', line: 'Pay: checked Nov 9.' },
+      { field: 'filing', line: 'Filing: checked Nov 9.' },
+    ]);
+  });
+
   it('a low proof with a link still says low confidence', () => {
     const lines = officeSourceLines(
       office({ payKind: 'none', fieldMeta: { payAnnualCents: proof({ confidence: 'low' }) } }),
