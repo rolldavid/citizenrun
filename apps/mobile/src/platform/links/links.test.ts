@@ -331,6 +331,7 @@ describe('links', () => {
       kind,
       value,
       desk: 'main_office',
+      alsoElections: false,
       sourceUrl: 'https://town.example.test/contact',
       checkedOn: '2026-12-20',
     });

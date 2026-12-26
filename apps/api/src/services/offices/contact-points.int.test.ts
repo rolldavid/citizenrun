@@ -101,6 +101,7 @@ describe('the contact points on an office page', () => {
       kind: 'office_mailbox',
       value: 'council@town.example.test',
       desk: 'clerk',
+      alsoElections: false,
       sourceUrl: 'https://town.example.test/contact',
       checkedOn: '2026-12-20',
     });
@@ -155,6 +156,24 @@ describe('the contact points on an office page', () => {
     const points = await pointsOf(office.id);
     expect(points).toHaveLength(CONTACT_POINTS_PER_KIND);
     expect(points?.at(-1)?.desk).toBe('elections');
+  });
+
+  it('name the elections office with the clerk whose number it shares', async () => {
+    const { db } = testApp.deps;
+    const county = await insertJurisdiction(db, { kind: 'county', name: 'Fixture County' });
+    const office = await insertOffice(db, {
+      jurisdictionId: county.id,
+      officeTypeId: 'county-treasurer',
+    });
+    const unit = { ownerKind: 'unit', jurisdictionId: county.id, officeId: null };
+    await add(unit);
+    await add({ ...unit, desk: 'clerk', value: '(336) 555-3001' });
+    await add({ ...unit, desk: 'elections', value: '(336) 555-3001' });
+    const points = await pointsOf(office.id);
+    expect(points?.map((point) => [point.desk, point.alsoElections])).toEqual([
+      ['main_office', false],
+      ['clerk', true],
+    ]);
   });
 
   it("a unit's many desks leave room for its other contacts", async () => {

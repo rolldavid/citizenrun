@@ -24,15 +24,22 @@ const LINK_KINDS: ReadonlySet<ContactPointView['kind']> = new Set([
 
 const ELECTIONS = 'elections';
 
+/** A stored row, before it is known whether the elections office shares its value. */
+export type ContactPointRow = Omit<ContactPointView, 'alsoElections'>;
+
+const reachesElections = (view: ContactPointView): boolean =>
+  view.desk === ELECTIONS || view.alsoElections;
+
 /**
- * The first `max` rows, in their order. An elections desk that lies beyond them takes the place of
- * the last one that is no elections desk: whoever wants to run needs it (D-1144).
+ * The first `max` entries, in their order. One of the elections office that lies beyond them takes
+ * the place of the last one that is not: whoever wants to run needs it (D-1144).
  */
-function cutAt(rows: readonly ContactPointView[], max: number): ContactPointView[] {
-  const beyond = rows.slice(max).filter((row) => row.desk === ELECTIONS).length;
-  let leaves = rows.slice(0, max).filter((row) => row.desk !== ELECTIONS).length - beyond;
-  return rows.filter((row, at) => {
-    if (row.desk === ELECTIONS) {
+function cutAt(views: readonly ContactPointView[], max: number): ContactPointView[] {
+  const first = views.slice(0, max);
+  const beyond = views.slice(max).filter(reachesElections).length;
+  let leaves = first.filter((view) => !reachesElections(view)).length - beyond;
+  return views.filter((view, at) => {
+    if (reachesElections(view)) {
       return true;
     }
     leaves -= 1;
@@ -40,37 +47,41 @@ function cutAt(rows: readonly ContactPointView[], max: number): ContactPointView
   });
 }
 
-/** At most CONTACT_POINTS_PER_KIND of each owner and kind; `rows` come with those beside each other. */
-function cutKinds(rows: readonly ContactPointView[]): ContactPointView[] {
+/** At most CONTACT_POINTS_PER_KIND of each owner and kind. */
+function cutKinds(views: readonly ContactPointView[]): ContactPointView[] {
   const groups = new Map<string, ContactPointView[]>();
-  for (const row of rows) {
-    const key = `${row.ownerKind} ${row.kind}`;
-    groups.set(key, [...(groups.get(key) ?? []), row]);
+  for (const view of views) {
+    const key = `${view.ownerKind} ${view.kind}`;
+    groups.set(key, [...(groups.get(key) ?? []), view]);
   }
   return [...groups.values()].flatMap((group) => cutAt(group, CONTACT_POINTS_PER_KIND));
 }
 
 /**
- * The rows as the page shows them: a value once, under its nearest owner; a link only as a safe one;
- * at most CONTACT_POINTS_PER_KIND of a kind and CONTACT_POINTS_MAX in all, the elections desk always
- * among them. `rows` come nearest owner first and a kind in the order of its desks' use.
+ * The rows as the page shows them: a value once, under its nearest owner and its first desk, which
+ * says so when the elections office shares it (D-1146); a link only as a safe one; at most
+ * CONTACT_POINTS_PER_KIND of a kind and CONTACT_POINTS_MAX in all, the elections office always among
+ * them. `rows` come nearest owner first and a kind in the order of its desks' use.
  */
-export function contactPointViews(rows: readonly ContactPointView[]): ContactPointView[] {
-  const seen = new Set<string>();
-  const views: ContactPointView[] = [];
-  for (const row of cutKinds(rows)) {
+export function contactPointViews(rows: readonly ContactPointRow[]): ContactPointView[] {
+  const views = new Map<string, ContactPointView>();
+  for (const row of rows) {
     const key = `${row.kind} ${row.value.toLowerCase()}`;
     const sourceUrl = parseSafeUrl(row.sourceUrl, SOURCE_URL_MAX)?.url;
     const value = LINK_KINDS.has(row.kind)
       ? parseSafeUrl(row.value, SOURCE_URL_MAX)?.url
       : row.value;
-    if (seen.has(key) || sourceUrl === undefined || value === undefined) {
+    if (sourceUrl === undefined || value === undefined) {
       continue;
     }
-    seen.add(key);
-    views.push({ ...row, value, sourceUrl });
+    const seen = views.get(key);
+    if (seen === undefined) {
+      views.set(key, { ...row, value, sourceUrl, alsoElections: false });
+    } else if (row.desk === ELECTIONS && seen.desk !== ELECTIONS) {
+      seen.alsoElections = true;
+    }
   }
-  return cutAt(views, CONTACT_POINTS_MAX);
+  return cutAt(cutKinds([...views.values()]), CONTACT_POINTS_MAX);
 }
 
 /**
@@ -95,7 +106,7 @@ export async function loadContactPoints(
     return null;
   }
   // index: contact_points_office; contact_points_jurisdiction
-  const rows = await db.execute<ContactPointView>(
+  const rows = await db.execute<ContactPointRow>(
     sql`select r.owner_kind as "ownerKind", r.kind, r.value, r.desk,
                r.source_page as "sourceUrl", r.checked_at::text as "checkedOn"
         from (
