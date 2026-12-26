@@ -49,6 +49,7 @@ export const NOT_SCORED_COLUMNS = {
     'website',
     'budget_cents',
     'budget_year',
+    'budget_basis',
     'government_employees_fte',
     'government_employees_year',
     'census_active',

@@ -299,6 +299,12 @@ describe('the offices of a load', () => {
         rowOf(next, file, office(n)[file === 'districts' ? 'district_key' : 'jurisdiction_key']);
       place(28, 'districts')['population_18'] = 40_000;
       place(29, 'jurisdictions')['timezone'] = 'America/Chicago';
+      // 13: what the budget of its place is, which no score reads.
+      Object.assign(place(13, 'jurisdictions'), {
+        budget_cents: 100_000_000,
+        budget_year: 2024,
+        budget_basis: 'census_total_expenditure',
+      });
       next.district_registrations = [
         {
           source_key: `${String(office(30)['district_key'])}|2026-11-01|state_statistics`,
