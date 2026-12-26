@@ -130,6 +130,21 @@ describe('buildOfficeThumb', () => {
     });
   });
 
+  it('says the day of the next vote in place of the filing day where it is asked to', () => {
+    const vote = { electionDate: '2027-04-06', kind: 'primary', expected: false } as const;
+    const pillOf = (nextVote: OfficeSummary['nextVote']): OfficeThumbModel['date'] => {
+      const model = buildOfficeThumb(dataWith({ nextVote }), t, ctx, 'opportunity', 'vote');
+      expect(thumbFitProblems(model)).toEqual([]);
+      return model.date;
+    };
+    expect(pillOf(vote)).toEqual({ text: 'Votes Apr 6', soon: false });
+    expect(pillOf({ ...vote, expected: true })?.text).toBe('Vote expected Apr 6');
+    // A vote a year off names its year.
+    expect(pillOf({ ...vote, electionDate: '2027-11-02' })?.text).toBe('Votes Nov 2, 2027');
+    expect(pillOf(null)).toBeNull();
+    expect(thumbOf(dataWith({ nextVote: vote })).date?.text).not.toContain('Votes');
+  });
+
   it('an open seat says which of the three it is, and nothing where it is not known to be', () => {
     const openOf = (openSeat: OfficeSummary['openSeat']): string | null =>
       thumbOf(dataWith({ openSeat })).open;
@@ -525,7 +540,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(27);
+    expect(Object.keys(cards.thumb)).toHaveLength(29);
   });
 });
 

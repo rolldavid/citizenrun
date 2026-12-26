@@ -283,6 +283,31 @@ describe('presentExploreCell', () => {
     );
   });
 
+  it('says the day of the vote where the grid is of the votes to come, and only there', () => {
+    const base = entryOf(0);
+    const entryWith = (nextVote: OfficeSummary['nextVote']): OfficeEntry => ({
+      ...base,
+      office: { ...base.office, openSeat: 'vacant', nextVote },
+    });
+    const vote = { electionDate: '2026-11-03', kind: 'primary', expected: false } as const;
+    const plain = presentExploreCell(entryWith(vote), t, ctx, colors);
+    expect(JSON.stringify([plain.altText, plain.row, plain.canvas.props])).not.toContain('Votes');
+    const cell = presentExploreCell(entryWith(vote), t, ctx, colors, 'opportunity', true);
+    expect(cell.row.lines[2]).toBe('Votes Nov 3 · Open: seat is vacant');
+    expect(cell.altText).toBe(`${plain.altText} Votes Nov 3.`);
+    expect(cell.canvas.props).toMatchObject({
+      model: { date: { text: 'Votes Nov 3', soon: false } },
+    });
+    const guess = entryWith({ ...vote, expected: true });
+    expect(presentExploreCell(guess, t, ctx, colors, 'opportunity', true).altText).toContain(
+      'Vote expected Nov 3.',
+    );
+    // No known day: nothing is said, and no filing day stands in for it.
+    const none = presentExploreCell(entryWith(null), t, ctx, colors, 'opportunity', true);
+    expect(none.canvas.props).toMatchObject({ model: { date: null } });
+    expect(none.altText).toBe(plain.altText);
+  });
+
   it('keeps the cell of an office it has seen', () => {
     const present = exploreCellPresenter(t, ctx, colors);
     const entry = entryOf(1);

@@ -110,6 +110,9 @@ export const cards = {
     daysDate_one: '{{count}} day · {{date}}',
     daysDate_other: '{{count}} days · {{date}}',
     closes: 'Closes {{date}}',
+    // The day of the next vote, in place of the filing day where a list is of the votes to come.
+    votes: 'Votes {{date}}',
+    votesExpected: 'Vote expected {{date}}',
     captionYears_one: 'year',
     captionYears_other: 'years',
     filed: 'Filed',

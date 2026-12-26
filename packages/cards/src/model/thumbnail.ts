@@ -54,7 +54,10 @@ export type ThumbModel =
       issueId: string | null;
       picture: { kind: 'drawing'; illustrationId: string } | { kind: 'district'; outline: Outline };
       tint: ThumbTint;
-      /** When filing closes; null when it has closed or no date is known. `soon`: seven days or fewer. */
+      /**
+       * When filing closes, or in a list of the votes to come the day of the vote; null when filing has
+       * closed or no date is known. `soon`: filing closes in seven days or fewer.
+       */
       date: { text: string; soon: boolean } | null;
       /** The office title, or what stands for a title the face cannot draw. */
       title: string;
@@ -331,6 +334,30 @@ function dateOf(office: OfficeSummary, t: TFunction, ctx: CardContext): OfficeTh
   };
 }
 
+/** The day of the office's next vote, said as expected where it is worked out; null where none is known. */
+export function nextVoteText(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const vote = office.nextVote;
+  if (vote === null) {
+    return null;
+  }
+  const daysOff = (Date.parse(vote.electionDate) - ctx.now.getTime()) / 86_400_000;
+  const style = daysOff >= YEAR_FROM_DAYS ? 'medium' : 'short';
+  const date = formatDate(vote.electionDate, ctx.locale, style);
+  return vote.expected
+    ? t('cards:thumb.votesExpected', { date })
+    : t('cards:thumb.votes', { date });
+}
+
+/** The pill of a list that is of the votes to come: the vote's day in place of the filing day. */
+function voteDateOf(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): OfficeThumbModel['date'] {
+  const text = nextVoteText(office, t, ctx);
+  return text === null ? null : { text, soon: false };
+}
+
 /** True when the drawing of an office's type was made for that type, and not lent by another. */
 function hasOwnDrawing(officeTypeId: string): boolean {
   return illustrationFor(officeTypeId) === officeTypeId;
@@ -351,14 +378,15 @@ function tintOf(office: OfficeSummary): ThumbTint {
 }
 
 /**
- * The office thumbnail of one office, in a list ordered by `sort`. Pure: reads no clock; the date
- * comes from ctx.now.
+ * The office thumbnail of one office, in a list ordered by `sort`. `date`: which day the pill says, of
+ * the filing or of the next vote. Pure: reads no clock; the date comes from ctx.now.
  */
 export function buildOfficeThumb(
   data: RunAgainstData,
   t: TFunction,
   ctx: CardContext,
   sort: OfficeSort = 'opportunity',
+  date: 'filing' | 'vote' = 'filing',
 ): OfficeThumbModel {
   const { office } = data;
   const place = placeText(office, t);
@@ -367,7 +395,7 @@ export function buildOfficeThumb(
     issueId: leadIssueId(office),
     picture: pictureOf(office),
     tint: tintOf(office),
-    date: dateOf(office, t, ctx),
+    date: date === 'vote' ? voteDateOf(office, t, ctx) : dateOf(office, t, ctx),
     title: officeTitleText(office, t),
     level: office.level,
     place: place === '' ? levelLabel(office.level, t) : place,

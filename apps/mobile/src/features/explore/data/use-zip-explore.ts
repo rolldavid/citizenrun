@@ -61,6 +61,7 @@ export type ExploreListParams = Pick<
   | 'maxHours'
   | 'deadlineWithin'
   | 'openSeat'
+  | 'voteWithin'
   | 'minImpact'
   | 'minEase'
   | 'level'

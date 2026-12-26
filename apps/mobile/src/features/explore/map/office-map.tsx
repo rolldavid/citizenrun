@@ -76,7 +76,7 @@ import { mapLevelTokens } from './level-tokens';
 import { useLevelPhrases } from './level-words';
 import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
-import { mapKnowsOpenSeats, matchCountOf, matchLevelsOf } from './match-count';
+import { mapKnowsNextVotes, mapKnowsOpenSeats, matchCountOf, matchLevelsOf } from './match-count';
 import {
   PLACE_KINDS,
   buildNeighbourRing,
@@ -932,7 +932,17 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const empty = level !== null && emptyFor === filter && !loading && notice !== 'offline';
   const bordersLater = notice === 'zoomIn' && level !== null && selection === null && !empty;
   const promptShown = prompted && !empty;
+  // Tiles made before they told a fact: gone with the first version that does.
   const openNotOnMap = filter.openSeat && !mapKnowsOpenSeats(meta.filterKeys);
+  const voteNotOnMap = filter.voteWithin !== null && !mapKnowsNextVotes(meta.filterKeys);
+  const tilesNote =
+    openNotOnMap && voteNotOnMap
+      ? t('explore:map.openSeatVoteNotOnMap')
+      : openNotOnMap
+        ? t('explore:map.openSeatNotOnMap')
+        : voteNotOnMap
+          ? t('explore:map.voteNotOnMap')
+          : null;
   const onlyLevel = Object.entries(filter).every(
     ([key, value]) => key === 'level' || value === null || value === false,
   );
@@ -1182,7 +1192,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               />
             </View>
           ) : null}
-          {promptShown || bordersLater || impactFilterSet || myIssuesSet || openNotOnMap ? (
+          {promptShown || bordersLater || impactFilterSet || myIssuesSet || tilesNote !== null ? (
             <View
               // A drag that starts on the note moves the map under it.
               pointerEvents="none"
@@ -1212,9 +1222,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
                       : t('explore:map.myIssuesNotOnMap')}
                 </Text>
               ) : null}
-              {openNotOnMap ? (
+              {tilesNote !== null ? (
                 <Text role="caption" tone="secondary" testID="explore.map-open-note">
-                  {t('explore:map.openSeatNotOnMap')}
+                  {tilesNote}
                 </Text>
               ) : null}
             </View>

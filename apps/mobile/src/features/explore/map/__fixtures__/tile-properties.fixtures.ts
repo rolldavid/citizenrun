@@ -139,4 +139,9 @@ export const FIXTURE_FILTER_KEYS = {
   profiles: ['l0000.1', 'l2112.1', 'c1101.2', 's3000.3'],
   days: [`${String(FIXTURE_TODAY + 10)}.l2112.1`, `${String(FIXTURE_TODAY + 60)}.c1101.2`],
   open: [`${String(FIXTURE_TODAY + 10)}.l2112.1`, '0.c1101.2'],
+  // <vote day>.<seat>.<deadline day>.<profile>
+  votes: [
+    `${String(FIXTURE_TODAY + 25)}.1.${String(FIXTURE_TODAY + 10)}.l2112.1`,
+    `${String(FIXTURE_TODAY + 80)}.0.0.c1101.2`,
+  ],
 };

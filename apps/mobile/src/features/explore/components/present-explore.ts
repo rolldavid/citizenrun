@@ -3,6 +3,7 @@
 import {
   ThumbnailCanvas,
   buildOfficeThumb,
+  nextVoteText,
   openSeatText,
   orderValueText,
   runAgainstAltText,
@@ -175,6 +176,30 @@ export function presentSortOption(sort: ExploreSort, hasIssues: boolean, t: TFun
   }
 }
 
+/** The order in force in a word, for a button with no room for its name; null for the order a list starts in. */
+export function presentSortShort(sort: ExploreSort, t: TFunction): string | null {
+  switch (sort) {
+    case 'opportunity':
+      return null;
+    case 'overall':
+      return t('explore:sort.short.overall');
+    case 'impact':
+      return t('explore:sort.short.impact');
+    case 'ease':
+      return t('explore:sort.short.ease');
+    case 'pay':
+      return t('explore:sort.short.pay');
+    case 'pay_term':
+      return t('explore:sort.short.payTerm');
+    case 'pay_hourly':
+      return t('explore:sort.short.payHourly');
+    case 'deadline':
+      return t('explore:sort.short.deadline');
+    default:
+      return assertNever(sort);
+  }
+}
+
 /** What an order goes by, for the ones a name alone does not explain; null for the others. */
 export function presentSortHelp(sort: ExploreSort, t: TFunction): string | null {
   switch (sort) {
@@ -243,16 +268,22 @@ function rowOrderValue(
   return sort === 'pay' ? null : orderValueText(office, sort, t, ctx);
 }
 
-/** What a row says besides its pay and its dates: why its seat is open, and the value of the order in force. */
+/**
+ * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, why
+ * its seat is open, and the value of the order in force.
+ */
 function rowFacts(
   office: OfficeSummary,
   sort: ExploreSort,
+  byVote: boolean,
   t: TFunction,
   ctx: CardContext,
 ): string[] {
-  return [openSeatText(office, t), rowOrderValue(office, sort, t, ctx)].filter(
-    (part) => part !== null,
-  );
+  return [
+    byVote ? nextVoteText(office, t, ctx) : null,
+    openSeatText(office, t),
+    rowOrderValue(office, sort, t, ctx),
+  ].filter((part) => part !== null);
 }
 
 /**
@@ -267,6 +298,8 @@ export function presentExploreCell(
   colors: CanvasColors,
   /** The order the grid is in: the cell shows the value it goes by. */
   sort: ExploreSort = 'opportunity',
+  /** The grid is of the votes to come: the cell says the day of its vote. */
+  byVote = false,
 ): ExploreGridCell {
   const { office } = entry;
   // An office that comes from a list has no stage result with it.
@@ -278,17 +311,22 @@ export function presentExploreCell(
   const value = rowOrderValue(office, sort, t, ctx);
   const alt = runAgainstAltText(data, t, ctx);
   const row = presentRowCard(office, t, ctx);
-  const facts = rowFacts(office, sort, t, ctx);
+  const facts = rowFacts(office, sort, byVote, t, ctx);
+  const vote = byVote ? nextVoteText(office, t, ctx) : null;
   return {
     kind: 'canvas',
     id: office.id,
     // The grid gives the thumbnail its cell's width.
     canvas: createElement(ThumbnailCanvas, {
-      model: buildOfficeThumb(data, t, ctx, sort),
+      model: buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing'),
       colors,
       width: 0,
     }),
-    altText: value === null ? alt : `${alt} ${t('explore:sort.value', { value })}`,
+    altText: [
+      alt,
+      ...(vote === null ? [] : [`${vote}.`]),
+      ...(value === null ? [] : [t('explore:sort.value', { value })]),
+    ].join(' '),
     href: entry.href,
     row: {
       ...row,
@@ -308,6 +346,7 @@ export function exploreCellPresenter(
   ctx: CardContext,
   colors: CanvasColors,
   sort: ExploreSort = 'opportunity',
+  byVote = false,
 ): (entry: OfficeEntry) => ExploreGridCell {
   const kept = new Map<string, { entry: OfficeEntry; cell: ExploreGridCell }>();
   return (entry) => {
@@ -320,7 +359,7 @@ export function exploreCellPresenter(
     ) {
       return before.cell;
     }
-    const cell = presentExploreCell(entry, t, ctx, colors, sort);
+    const cell = presentExploreCell(entry, t, ctx, colors, sort, byVote);
     kept.set(office.id, { entry, cell });
     return cell;
   };
@@ -399,7 +438,7 @@ export function presentSheet(
           title,
           t,
           ctx,
-          rowFacts(entry.office, sheet.sort, t, ctx),
+          rowFacts(entry.office, sheet.sort, sheet.byVote, t, ctx),
         ),
       ),
       loading: group.loading,
@@ -451,7 +490,7 @@ export function presentSheet(
 
   const rows = offices.items.map((entry) => {
     const plain = presentMapSheetOffice(entry.office, t, ctx);
-    const facts = rowFacts(entry.office, sheet.sort, t, ctx);
+    const facts = rowFacts(entry.office, sheet.sort, sheet.byVote, t, ctx);
     const row = { ...plain, line: [plain.line, ...facts].join(BETWEEN) };
     const level = { id: entry.office.level, label: levelWord(entry.office.level, t) };
     return colorBy.issueId === null

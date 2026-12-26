@@ -8,9 +8,11 @@ import {
   MATCH_LEVEL_CODES,
   MATCH_LEVEL_PREFIX,
   MATCH_OPEN_PREFIX,
+  MATCH_VOTE_PREFIX,
   countKey,
   parseMatchDay,
   parseMatchProfile,
+  parseMatchVote,
 } from '@citizenrun/shared';
 import type { Level, MatchProfile, TileFilterKeys } from '@citizenrun/shared';
 
@@ -33,6 +35,8 @@ export type MapFilter = {
   deadlineWithin: number | null;
   /** Only offices whose seat is known to be open. */
   openSeat: boolean;
+  /** Only offices whose next vote is known and within this many days. */
+  voteWithin: number | null;
 };
 
 /** The filters the map cannot apply, for the screen to say so: a person's Impact is not in a tile, which is the same for everyone. */
@@ -63,6 +67,7 @@ export function mapFilterOf(filters: ExploreFilters, selectedIssueId: string | n
     minEase: filters.minEase,
     deadlineWithin: filters.deadlineWithin,
     openSeat: filters.openSeat,
+    voteWithin: filters.voteWithin,
   };
 }
 
@@ -119,9 +124,18 @@ export function mapKnowsOpenSeats(keys: TileFilterKeys | undefined): boolean {
   return keys?.open !== undefined;
 }
 
+/** Whether the tiles tell the next votes: a version made before they were counted does not. */
+export function mapKnowsNextVotes(keys: TileFilterKeys | undefined): boolean {
+  return keys?.votes !== undefined;
+}
+
 /** The filter without what the tiles cannot answer: the map then draws by the rest, and says so. */
 function answered(filter: MapFilter, keys: TileFilterKeys | undefined): MapFilter {
-  return filter.openSeat && !mapKnowsOpenSeats(keys) ? { ...filter, openSeat: false } : filter;
+  return {
+    ...filter,
+    openSeat: filter.openSeat && mapKnowsOpenSeats(keys),
+    voteWithin: mapKnowsNextVotes(keys) ? filter.voteWithin : null,
+  };
 }
 
 /** The tile properties whose sum is the filter's count; null when one property alone cannot be summed (no filter). */
@@ -135,7 +149,7 @@ export function matchKeysOf(
   // never counted as one of it.
   if (need === null) return filter.level === null ? null : [levelKeyOf(filter.level)];
   const attributes = need.pay > 0 || need.hours > 0 || need.ease > 0 || filter.fitsDayJob;
-  const { deadlineWithin } = filter;
+  const { deadlineWithin, voteWithin } = filter;
   const inTime = (day: number): boolean =>
     deadlineWithin === null || (day >= today && day <= today + deadlineWithin);
   const byDay = (texts: readonly string[], prefix: string): string[] =>
@@ -145,6 +159,22 @@ export function matchKeysOf(
         return entry !== null && inTime(entry.day) && passes(entry.profile, filter, need);
       })
       .map((text) => `${prefix}${text}`);
+  // A next vote's key carries its seat, its deadline day and its profile, so one family answers every filter.
+  if (voteWithin !== null && keys.votes !== undefined) {
+    return keys.votes
+      .filter((text) => {
+        const entry = parseMatchVote(text);
+        return (
+          entry !== null &&
+          entry.voteDay >= today &&
+          entry.voteDay <= today + voteWithin &&
+          (!filter.openSeat || entry.open) &&
+          inTime(entry.day) &&
+          passes(entry.profile, filter, need)
+        );
+      })
+      .map((text) => `${MATCH_VOTE_PREFIX}${text}`);
+  }
   // An open seat's key carries its deadline day and its profile, so one family answers every filter.
   if (filter.openSeat && keys.open !== undefined) return byDay(keys.open, MATCH_OPEN_PREFIX);
   if (deadlineWithin !== null) return byDay(keys.days, MATCH_DAY_PREFIX);
@@ -172,7 +202,8 @@ function isSet(filter: MapFilter): boolean {
     filter.maxHours !== null ||
     filter.minEase !== null ||
     filter.deadlineWithin !== null ||
-    filter.openSeat
+    filter.openSeat ||
+    filter.voteWithin !== null
   );
 }
 

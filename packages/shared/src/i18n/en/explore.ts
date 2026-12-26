@@ -63,6 +63,16 @@ export const explore = {
     payHourlyHelp: 'An estimate, from the hours a week',
     // The end of a tile's name for a screen reader, in an order whose value the tile shows.
     value: 'In this order: {{value}}.',
+    // The order in force on a phone's button: a word of its name above, which a screen reader says whole.
+    short: {
+      overall: 'Overall',
+      impact: 'Impact',
+      ease: 'Easiest',
+      pay: 'Pay',
+      payTerm: 'Term',
+      payHourly: 'Per hour',
+      deadline: 'Filing',
+    },
   },
   filters: {
     button: 'Filters',
@@ -74,6 +84,8 @@ export const explore = {
     minPay: 'Minimum pay',
     fitsDayJob: 'Fits around a job',
     deadline: 'Filing closes within',
+    voteWithin: 'Next vote within',
+    voteNote: 'Offices with no known vote day are left out.',
     openSeat: 'Open seat',
     openSeatNote:
       'The seat is vacant, its holder has reached the term limit by our count, or its holder is not on the list of candidates. Other seats may be open too: these are the ones known.',
@@ -171,6 +183,9 @@ export const explore = {
     wideEscHint: 'Esc',
     impactNotOnMap: 'The map does not use the Impact filter. The list does.',
     openSeatNotOnMap: 'The map does not use the Open seat filter yet. The list does.',
+    voteNotOnMap: 'The map does not use the Next vote filter yet. The list does.',
+    openSeatVoteNotOnMap:
+      'The map does not use the Open seat and Next vote filters yet. The list does.',
     myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
     myIssuesImpactNotOnMap:
       'The map shows offices for every issue and does not use the Impact filter. The list does both.',
