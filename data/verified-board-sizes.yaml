@@ -50537,7 +50537,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -50771,7 +50771,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -50897,7 +50897,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -52724,7 +52724,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -52859,7 +52859,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -53993,7 +53993,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -54002,7 +54002,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -54128,7 +54128,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -54263,7 +54263,7 @@ sizes:
     seats: 5
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:3 2022:2 2024:4 2026:2; one at-large and four wards)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:3 2022:2 2024:4 2026:2; one at-large and four wards)'
     arrangement: mixed
     grade: A
   - state: MN
@@ -54308,7 +54308,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -54443,7 +54443,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -54524,7 +54524,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:1 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:1 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -54587,7 +54587,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -55217,7 +55217,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -55631,7 +55631,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -55928,7 +55928,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -56126,7 +56126,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     arrangement: at_large
     grade: A
   - state: MN
@@ -114142,7 +114142,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:4 2020:3 2022:4 2024:3 2026:4)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:4 2020:3 2022:4 2024:3 2026:4)'
     grade: A
   - state: MN
     unit_key: census:204747
@@ -136172,7 +136172,7 @@ sizes:
     seats: 6
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:4 2023:2 2025:4)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:4 2023:2 2025:4)'
     grade: A
   - state: MN
     unit_key: census:167486
@@ -136180,7 +136180,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:212202
@@ -136188,7 +136188,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:212884
@@ -136196,7 +136196,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:212883
@@ -136204,7 +136204,7 @@ sizes:
     seats: 8
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:4 2020:4 2022:4 2024:4 2026:4)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:4 2020:4 2022:4 2024:4 2026:4)'
     grade: A
   - state: MN
     unit_key: census:212203
@@ -136212,7 +136212,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:167602
@@ -136220,7 +136220,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:194556
@@ -136228,7 +136228,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:194665
@@ -136236,7 +136236,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 782
-    derived_from: "Council seats on Minnesota SOS ballots (2023:2 2025:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2023:2 2025:2)'
     grade: A
   - state: MN
     unit_key: census:128763
@@ -136244,7 +136244,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2021:2 2023:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2021:2 2023:2 2026:2)'
     grade: A
   - state: MN
     unit_key: census:167489
@@ -136252,7 +136252,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     grade: A
   - state: MN
     unit_key: census:167463
@@ -136260,7 +136260,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     grade: A
   - state: MN
     unit_key: census:106906
@@ -136268,7 +136268,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2024:2 2026:2)'
     grade: A
   - state: MN
     unit_key: census:128684
@@ -136276,7 +136276,7 @@ sizes:
     seats: 4
     basis: official_source
     source: 365
-    derived_from: "Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2026:2)"
+    derived_from: 'Council seats on Minnesota SOS ballots (2018:2 2020:2 2022:2 2026:2)'
     grade: A
 removals:
   - state: AL
