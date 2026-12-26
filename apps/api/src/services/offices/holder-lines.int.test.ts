@@ -4,6 +4,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertSuppression,
   insertResult,
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema, PersonDetailSchema } from '@citizenrun/shared';
@@ -86,6 +87,8 @@ describe("the proof of a holder's name", () => {
       confidence: 'high',
       checkedAt: '2027-01-04T09:00:00.000Z',
       stale: false,
+      derivedRule: null,
+      disputed: false,
     };
     expect((await officeAt(office.id)).officeholders[0]?.nameProof).toEqual(proof);
     expect((await personAt(slug)).seats[0]?.nameProof).toEqual(proof);
@@ -100,6 +103,38 @@ describe("the proof of a holder's name", () => {
       expect(body, path).not.toContain('Fixture Lane');
       expect(body, path).not.toContain('555-0100');
     }
+  });
+
+  it("is null where it is the person's own site, on both pages", async () => {
+    const { db } = testApp.deps;
+    const office = await council(await city(), { seats: 1 });
+    const { id, slug } = await insertPerson(db, {
+      name: 'Dale Pike',
+      website: 'https://www.dalepike.example.test/',
+    });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: id,
+      since: '2023-01-02',
+      fieldMeta: { person: { ...NAME_META, source_url: 'https://dalepike.example.test/about' } },
+    });
+    expect((await officeAt(office.id)).officeholders[0]?.nameProof).toBeNull();
+    expect((await personAt(slug)).seats[0]?.nameProof).toBeNull();
+  });
+
+  it('has no address where the address holds personal data', async () => {
+    const office = await council(await city(), { seats: 1 });
+    const slug = await hold(office.id, {
+      fieldMeta: {
+        person: { ...NAME_META, source_url: `${ROSTER}?by=dale%2540alder.example` },
+        since: { ...NAME_META, source_url: `${ROSTER}?by=dale%40alder.example` },
+      },
+    });
+    const [holder] = (await officeAt(office.id)).officeholders;
+    expect(holder?.nameProof).toMatchObject({ sourceUrl: null, stale: false });
+    expect(holder?.fieldMeta.since).toMatchObject({ sourceUrl: null, confidence: 'low' });
+    expect(await text(`/v1/people/${slug}`)).not.toContain('alder.example?by');
+    expect(await text(`/v1/people/${slug}`)).not.toContain('dale%');
   });
 
   it('is null where none is stored, and for a seat the person no longer holds', async () => {
@@ -130,7 +165,37 @@ describe('the seats nobody is known to hold', () => {
       await hold(stated.id);
     }
     expect((await officeAt(stated.id)).holdersNotKnown).toBe(2);
-    expect(await text(`/office/${stated.slug}`)).toContain('2 seats not known yet');
+    expect(await text(`/office/${stated.slug}`)).toContain('2 holders not known yet');
+  });
+
+  it('a person who was taken down leaves a seat like any other nobody is on file for', async () => {
+    const { db } = testApp.deps;
+    const pages: string[] = [];
+    for (const removed of [true, false]) {
+      const office = await council(await city(), { seats: 3, bodySize: 3 });
+      await hold(office.id, { fieldMeta: { person: NAME_META } });
+      if (removed) {
+        const { id, sourceKey } = await insertPerson(db, { name: 'Ivy Stone' });
+        await insertOfficeholder(db, {
+          officeId: office.id,
+          personId: id,
+          since: '2023-01-02',
+          fieldMeta: { person: NAME_META },
+        });
+        expect((await officeAt(office.id)).holdersNotKnown).toBe(1);
+        await insertSuppression(db, { targetTable: 'people', targetKey: sourceKey, field: '*' });
+      }
+      const read = await officeAt(office.id);
+      expect(read.officeholders.map(({ person }) => person.name)).toEqual(['Dale Pike']);
+      expect(read.holdersNotKnown).toBe(2);
+      const page = await text(`/office/${office.slug}`);
+      expect(page).not.toContain('Ivy Stone');
+      pages.push(/Who holds it now.*?<\/li>|Who holds it now.*?<\/div>/su.exec(page)?.[0] ?? page);
+    }
+    // Nothing on the page tells the two gaps apart but the address of the holder.
+    const [taken, never] = pages.map((page) => page.replaceAll(/dale-pike[\w-]*/gu, 'holder'));
+    expect(taken).toContain('2 holders not known yet');
+    expect(taken).toBe(never);
   });
 
   it('a council split by ward, or one of unknown size, counts no seat nobody is on file for', async () => {

@@ -193,7 +193,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.featured).toBeNull();
     expect(personPreviewStatus(read.person).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
-    expect(read.officePage).toContain('Not known yet');
+    expect(read.officePage).toContain('Holder not known yet');
     expect(read.personPage).not.toContain('holds the office of');
     expect(subtitleOf(read.personPage)).toBe('');
   });

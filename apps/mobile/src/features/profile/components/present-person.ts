@@ -24,6 +24,7 @@ import type { SourceLinkProps } from '@/ui/components/source-link';
 import { formatList } from '@/ui/present/list';
 import { presentFactMark, presentFieldProof } from '@/ui/present/present-field-proof';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
+import { besideName, presentNameLine, presentNameProof } from '@/ui/present/present-name-proof';
 import { presentPartyFacts, presentPartyProof } from '@/ui/present/present-party';
 import type { PartyTags } from '@/ui/present/present-party';
 import { presentPosition } from '@/ui/present/present-position';
@@ -467,16 +468,17 @@ export function presentSeatSource(
   const ctx = seatCtx(item, pageCtx);
   const ended = seatEndSource(item, facts, t, ctx, bind);
   const name = facts?.name ?? null;
-  if (name === null || name.meta === null) {
+  const text = name === null ? null : presentNameLine(name, t, ctx);
+  if (name === null || text === null) {
     return ended;
   }
   const { office } = item.seat;
-  const proof = presentFieldProof(t('profile:seat.holder'), office.title, name, t, ctx, bind);
+  const proof = presentNameProof(t('profile:seat.holder'), office.title, name, t, ctx, bind);
   const last = ended?.proof ?? null;
   return {
     // One quiet line: how sure the source is stands in the footing it opens.
     confidence: null,
-    text: sourceLine(name.meta, t, ctx),
+    text,
     testID: `${PERSON_TEST_IDS.seatSource}-${office.slug}`,
     proof:
       last === null
@@ -485,16 +487,21 @@ export function presentSeatSource(
             ...proof,
             sources: [
               ...proof.sources,
-              ...last.sources.map((source) => ({
-                ...source,
-                value:
-                  source.value ??
-                  t('common:ui.factRow.label', { label: last.label, value: last.value }),
-              })),
+              // The name's own words stand over it, so the last day keeps what is true of it alone.
+              ...besideName(
+                {
+                  ...last,
+                  sources: last.sources.map((source) => ({
+                    ...source,
+                    value:
+                      source.value ??
+                      t('common:ui.factRow.label', { label: last.label, value: last.value }),
+                  })),
+                },
+                t,
+              ).sources,
             ],
-            derived: last.derived,
-            disputed: last.disputed,
-            stale: proof.stale ?? last.stale,
+            disputed: proof.disputed ?? last.disputed,
           },
   };
 }

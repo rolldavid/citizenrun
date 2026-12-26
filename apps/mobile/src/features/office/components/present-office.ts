@@ -63,22 +63,27 @@ import type { SourceLinkProps } from '@/ui/components/source-link';
 import { toDisplayValue } from '@/ui/display-value';
 import type { DisplayValue } from '@/ui/display-value';
 import {
-  checkedOn,
+  besideName,
   deadlineDate,
   deadlineInputOfElection,
   formatList,
+  isFromResult,
   issueShortName,
   presentDeadlineBlock,
   presentFactMark,
   presentFieldProof,
+  presentNameLine,
+  presentNameProof,
   presentOfficeToggles,
   presentPartyProof,
   presentPersonRow,
   presentRunSlot,
   presentSources,
   proofDayWords,
+  sheetDayWords,
   sourceDomain,
   sourceLine,
+  staleDayOf,
 } from '@/ui/present';
 import type { FieldProofBind, SourceEntry } from '@/ui/present';
 
@@ -551,7 +556,7 @@ export function plainProof(
         checked:
           input.checkedAt === null
             ? t('office:sources.checkedNotKnown')
-            : checkedOn(input.checkedAt, t, ctx),
+            : sheetDayWords([input.checkedAt], false, t, ctx),
         value: null,
       },
     ],
@@ -1960,7 +1965,9 @@ function saying(part: FieldProofProps, said: string): FieldProofProps {
 /**
  * The footing of a holder's row as one sheet: the name, the party, the day the holder took the seat
  * and the day the term ends, each with its own source and what that source says. The confidence is
- * the least sure of them. Null where none of them has a proof. `named` is the source of the name.
+ * the least sure of them. Under the name stands only what is true of the name: how old another part
+ * is, and how it was worked out, stands with that part's source (D-1140). Null where none of them has
+ * a proof. `parts` are the same apart, for a line that stands for several holders.
  */
 function holderProof(
   office: OfficeDetail,
@@ -1970,7 +1977,7 @@ function holderProof(
   t: TFunction,
   ctx: CardContext,
   page: Pick<OfficePageActions, 'proofBind'>,
-): { proof: FieldProofProps; named: HolderLine['named'] } | null {
+): { proof: FieldProofProps; parts: Record<'name' | 'term' | 'party', FieldProofProps[]> } | null {
   const bind = page.proofBind(null);
   const day = (sent: string | null): string =>
     sent === null
@@ -1978,18 +1985,22 @@ function holderProof(
       : ISO_DATE.test(sent)
         ? formatDate(sent, ctx.locale, 'medium')
         : sent;
-  const parts: FieldProofProps[] = [];
+  const apart: Record<'name' | 'term' | 'party', FieldProofProps[]> = {
+    name: [],
+    term: [],
+    party: [],
+  };
   const partyName = fieldLabel('party', t);
   const holderName = fieldLabel('holder', t);
   const party = presentPartyProof(partyName, each.party, t, ctx, bind);
   if (party !== null) {
-    parts.push(
+    apart.party.push(
       saying(party, t('common:ui.factRow.label', { label: partyName, value: party.value })),
     );
   }
   if (each.since.value !== null && each.since.proof !== null) {
     const said = t('office:holder.sinceDate', { date: day(each.since.value) });
-    parts.push(
+    apart.term.push(
       saying(presentFieldProof(holderName, said, each.since.proof, t, ctx, bind, day), said),
     );
   }
@@ -2000,15 +2011,15 @@ function holderProof(
       each.termEndedOn.value !== null || termOver(office, termEnd, ctx)
         ? t('office:holder.ran', { end })
         : t('office:holder.until', { end });
-    parts.push(saying(presentFieldProof(holderName, said, endProof, t, ctx, bind, day), said));
+    apart.term.push(saying(presentFieldProof(holderName, said, endProof, t, ctx, bind, day), said));
   }
-  let named: HolderLine['named'] = null;
+  let parts = [...apart.party, ...apart.term];
   if (each.name !== null) {
-    const said = t('office:holder.named');
-    const part = saying(presentFieldProof(holderName, name, each.name, t, ctx, bind), said);
-    named = part.sources[0] ?? null;
+    const own = presentNameProof(holderName, name, each.name, t, ctx, bind);
+    apart.name.push(own);
+    parts = parts.map((part) => besideName(part, t));
     // The sheet prints a citation with its first source, so a part that has one keeps that place.
-    parts.splice(parts[0] === undefined || parts[0].ruleCitation === null ? 0 : 1, 0, part);
+    parts.splice(parts[0] === undefined || parts[0].ruleCitation === null ? 0 : 1, 0, own);
   }
   const [first] = parts;
   if (first === undefined) {
@@ -2043,7 +2054,7 @@ function holderProof(
     stale: firstOf((part) => part.stale),
     ...bind,
   };
-  return { proof, named };
+  return { proof, parts: apart };
 }
 
 /**
@@ -2055,11 +2066,20 @@ function holderSourceLine(
   termEnd: string | null,
   t: TFunction,
   ctx: CardContext,
-): Omit<HolderLine, 'named'> | null {
-  const name = each.name?.meta ?? null;
-  if (name !== null) {
+): Omit<HolderLine, 'parts'> | null {
+  const { name } = each;
+  const text = name === null ? null : presentNameLine(name, t, ctx);
+  if (name !== null && name.meta !== null && text !== null) {
     // One quiet line: how sure the source is stands in the footing it opens.
-    return { kind: 'name', confidence: null, text: sourceLine(name, t, ctx) };
+    return {
+      kind: isFromResult(name) ? 'result' : 'name',
+      confidence: null,
+      text,
+      reads: [name.meta],
+      stale: name.stale,
+      // A disputed name is kept apart by its footing, which says so.
+      alone: false,
+    };
   }
   const metas: Record<string, FieldMeta> = {};
   const since = each.since.value === null ? null : (each.since.proof?.meta ?? null);
@@ -2080,7 +2100,19 @@ function holderSourceLine(
     ctx,
   );
   if (entry !== undefined) {
-    return { kind: 'term', confidence: entry.confidence, text: entry.line };
+    const reads = Object.values(metas);
+    return {
+      kind: 'term',
+      confidence: entry.confidence,
+      text: entry.line,
+      reads,
+      stale: reads.some((meta) => meta.stale),
+      // Dates of two sites, or of which only one is late, are not what another row says.
+      alone:
+        new Set(
+          reads.map((meta) => `${String(sourceDomain(meta.sourceUrl))} ${String(meta.stale)}`),
+        ).size > 1,
+    };
   }
   const { sourceUrl, proof } = each.party;
   const asOf = proof?.asOf ?? null;
@@ -2088,14 +2120,15 @@ function holderSourceLine(
     return null;
   }
   // A party read from a roster carries its source and its day, and no confidence.
+  const read = { sourceUrl, checkedAt: asOf, ruleCitation: null };
+  const stale = proof?.stale === true;
   return {
     kind: 'party',
     confidence: null,
-    text: sourceLine(
-      { sourceUrl, quote: null, confidence: 'high', checkedAt: asOf, ruleCitation: null },
-      t,
-      ctx,
-    ),
+    text: sourceLine({ ...read, stale }, t, ctx),
+    reads: [read],
+    stale,
+    alone: false,
   };
 }
 
@@ -2111,8 +2144,8 @@ function holderParts(
   testID: string,
   t: TFunction,
   ctx: CardContext,
-  /** The line under the row says that the source is past its target, so the note does not. */
-  agedByLine = false,
+  /** The day the line under the row says a late name was last confirmed: the note does not repeat it. */
+  saidDay: string | null = null,
 ): { row: PersonRowProps; termEnd: string | null } {
   const { holder, entry } = item;
   const row = presentPersonRow(
@@ -2178,10 +2211,13 @@ function holderParts(
           : t('office:holder.until', { end });
   }
   // One caption for the dates: the term's where the row states it, else the day the seat was taken.
-  const mark =
-    presentFactMark(termEnd === null || each === undefined ? null : termEndProof(each), t, ctx) ??
-    presentFactMark(holder.since === null ? null : (each?.since.proof ?? null), t, ctx);
-  const aged = mark?.kind === 'stale' && agedByLine;
+  const dates = [
+    termEnd === null || each === undefined ? null : termEndProof(each),
+    holder.since === null ? null : (each?.since.proof ?? null),
+  ];
+  const marked = dates.find((proof) => presentFactMark(proof, t, ctx) !== null) ?? null;
+  const mark = presentFactMark(marked, t, ctx);
+  const aged = mark?.kind === 'stale' && marked !== null && staleDayOf(marked, ctx) === saidDay;
   const notes = [
     ended ? t('common:termEnded') : null,
     row.note ?? null,
@@ -2212,7 +2248,7 @@ export function presentHolders(
       `${OFFICE_TEST_IDS.holder}-${holder.person.id}`,
       t,
       ctx,
-      each?.name?.stale === true,
+      each === undefined || each.name === null ? null : staleDayOf(each.name, ctx),
     );
     const footing =
       each === undefined
@@ -2222,7 +2258,10 @@ export function presentHolders(
     const retentionNext = each?.retentionNext ?? null;
     return {
       person: row,
-      line: footing === null || line === null ? null : { ...line, named: footing.named },
+      line:
+        footing === null || line === null
+          ? null
+          : { ...line, parts: footing.parts[line.kind === 'result' ? 'name' : line.kind] },
       proof: footing?.proof ?? null,
       retention:
         retentionNext === null
@@ -2639,6 +2678,16 @@ function trackRows(track: FilingTrack, t: TFunction, ctx: CardContext): Fact[] {
   ];
 }
 
+/** Whether a fact of a filing step that was read with the step itself is past its target (D-945). */
+function trackStale(track: FilingTrack): boolean {
+  return Object.values(track.fieldMeta).some(
+    (meta) =>
+      meta?.stale === true &&
+      meta.checkedAt === track.checkedAt &&
+      meta.sourceUrl === track.sourceUrl,
+  );
+}
+
 /** The filing steps of the next election: each track with its dates, its facts and its source. */
 export function presentTracks(
   election: ElectionView | null,
@@ -2658,6 +2707,7 @@ export function presentTracks(
         checkedAt: track.checkedAt,
         // Names the statute where the date is computed from one and no page states it.
         ruleCitation: track.ruleCitation,
+        stale: trackStale(track),
       },
       t,
       ctx,

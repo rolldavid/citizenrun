@@ -55,7 +55,15 @@ export function sourceLine(
   t: TFunction,
   ctx: ProofCtx,
 ): string {
-  const day = proofDayWords(meta, t, ctx);
+  return sourceDayLine(meta, proofDayWords(meta, t, ctx), t);
+}
+
+/** The same with the day already in words. */
+export function sourceDayLine(
+  meta: Pick<SourceProof, 'sourceUrl' | 'ruleCitation'>,
+  day: string,
+  t: TFunction,
+): string {
   const domain = sourceDomain(meta.sourceUrl);
   if (domain !== null) {
     return t('common:source.lineDay', { domain, day });

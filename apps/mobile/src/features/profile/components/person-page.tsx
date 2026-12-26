@@ -1,6 +1,6 @@
 import { sentOrNull } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
@@ -144,18 +144,15 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const t = usePersonT();
   const locale = usePersonLocale();
   // Whoever holds an office has their days of proof by its clock, so "today" ends when its day does
-  // (D-1140). Without one the page never says today.
+  // (D-1140). Without one, or with no zone on file for it, the page never says today.
   const seat = vm.data.seats.find((each) => each.seat.current)?.seat;
-  const zone = seat === undefined ? undefined : sentOrNull(seat.timezone);
-  const nextDay = useMemo(
-    () => (zone === undefined ? undefined : (from: Date): Date => nextDayIn(zone, from)),
+  const zone = seat === undefined ? null : sentOrNull(seat.timezone);
+  const nextDay = useCallback(
+    (from: Date): Date | null => (zone === null ? null : nextDayIn(zone, from)),
     [zone],
   );
   const now = useNow(nextDay);
-  const ctx = useMemo<PresentCtx>(
-    () => (zone === undefined ? { locale, now } : { locale, now, zone }),
-    [locale, now, zone],
-  );
+  const ctx = useMemo<PresentCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
   const expanded = layout.breakpoint === 'expanded';

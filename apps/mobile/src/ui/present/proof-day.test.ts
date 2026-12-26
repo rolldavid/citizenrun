@@ -40,8 +40,12 @@ describe('the day of proof', () => {
   it('a day stored without a time is that day on every clock', () => {
     expect(words('2026-12-20T00:00:00.000Z')).toBe('Checked Dec 20');
     expect(words('2026-12-20')).toBe('Checked Dec 20');
-    expect(words('2026-12-25T00:00:00.000Z')).toBe('Checked today');
     expect(words('2026-12-24T00:00:00.000Z')).toBe('Checked Dec 24');
+    // Nothing says at what hour, so it is never called today.
+    expect(words('2026-12-25T00:00:00.000Z')).toBe('Checked Dec 25');
+    expect(words('2026-12-25')).toBe('Checked Dec 25');
+    // The day of a check in UTC can be tomorrow's by the office's clock, and is never printed so.
+    expect(words('2026-12-26')).toBe('Checked Dec 25');
   });
 
   it('past its target it was last confirmed, even on its own day', () => {
@@ -49,8 +53,10 @@ describe('the day of proof', () => {
     expect(words('2026-12-25T15:00:00.000Z', NEW_YORK, true)).toBe('Last confirmed Dec 25');
   });
 
-  it('an office with no zone on file is read by the zone the calendar rule falls back to', () => {
-    expect(words('2026-12-25T05:00:00.000Z', { ...NEW_YORK, zone: null })).toBe('Checked today');
+  it('an office with no zone on file prints the UTC day and never says today', () => {
+    const unknown = { ...NEW_YORK, zone: null };
+    expect(words('2026-12-25T05:00:00.000Z', unknown)).toBe('Checked Dec 25');
+    expect(words('2026-12-26T01:59:00.000Z', unknown)).toBe('Checked Dec 26');
   });
 
   it('a page with no office prints the UTC day and never says today', () => {

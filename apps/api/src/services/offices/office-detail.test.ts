@@ -854,18 +854,51 @@ describe('buildOfficeDetail', () => {
       confidence: PROOF.confidence,
       checkedAt: PROOF.checked_at,
       stale: expect.any(Boolean) as boolean,
+      derivedRule: null,
+      disputed: true,
     });
     const detail = buildOfficeDetail(
       input({ officeholders: [{ ...holder(person()), nameProof: proof }] }),
     );
     expect(detail.officeholders[0]?.nameProof).toEqual(proof);
     expect(JSON.stringify(detail)).not.toContain('Fixture Lane');
+    expect(JSON.stringify(detail)).not.toContain('Fixture Rival');
     expect(Object.keys(NameProofSchema.shape)).toEqual([
       'sourceUrl',
       'confidence',
       'checkedAt',
       'stale',
+      'derivedRule',
+      'disputed',
     ]);
+  });
+
+  it('a name worked out from a result says so', () => {
+    const person = {
+      ...PROOF,
+      confidence: 'low',
+      derived: { rule: 'result_winner', inputs: ['fixture|2024'] },
+    };
+    expect(holderNameProof({ person }, { now: NOW }).proof).toMatchObject({
+      derivedRule: 'result_winner',
+      disputed: false,
+    });
+  });
+
+  it("a person's own site is no proof that they hold the office", () => {
+    const at = (source_url: string, ownSites: string[]) =>
+      holderNameProof({ person: { ...PROOF, source_url } }, { now: NOW, ownSites }).proof;
+    const own = ['https://www.fixture-holder.example/'];
+    expect(at('https://fixture-holder.example/about', own)).toBeNull();
+    expect(at('https://news.fixture-holder.example/2027', own)).toBeNull();
+    expect(at('https://alder.example.test/council', own)).not.toBeNull();
+    expect(at('https://notfixture-holder.example/about', own)).not.toBeNull();
+    // A page below somebody else's host is that page and what is under it, not the host.
+    const page = ['https://social.example/fixture-holder'];
+    expect(at('https://social.example/fixture-holder/about', page)).toBeNull();
+    expect(at('https://social.example/alder-council', page)).not.toBeNull();
+    // The site a government gives whoever holds the office is no site of the person's own.
+    expect(at('https://holder.alder.gov/', ['https://holder.alder.gov'])).not.toBeNull();
   });
 
   it('a name read longer ago than its target is stale, and one with no proof that parses has none', () => {

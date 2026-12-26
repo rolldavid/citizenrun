@@ -22,6 +22,7 @@ import type { Deps } from '../../deps.ts';
 import { toProfilePhoto } from '../../lib/media.ts';
 import { civicReadContextOf, loadCampaignLinks, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
+import { ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
@@ -89,6 +90,7 @@ type SeatRow = {
   governmentEndedMeta: unknown;
   /** offices.field_meta.partisan as stored. */
   partisanMeta: unknown;
+  ownSites: string[];
 };
 
 const ORIGINS = ['bundle', 'filing', 'admin'] as const;
@@ -164,7 +166,8 @@ async function readSeats(
                j.name as "jurisdictionName",
                to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
                o.partisan,
-               o.field_meta -> 'partisan' as "partisanMeta"
+               o.field_meta -> 'partisan' as "partisanMeta",
+               ${ownSitesSql(sql`oh.person_id`)} as "ownSites"
         from officeholders oh
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -228,7 +231,10 @@ function seatNameProof(
   row: SeatRow,
   input: { now: Date; ctx: CivicReadContext },
 ): PersonDetail['seats'][number]['nameProof'] {
-  const { proof, invalid } = holderNameProof(row.fieldMeta, { now: input.now });
+  const { proof, invalid } = holderNameProof(row.fieldMeta, {
+    now: input.now,
+    ownSites: row.ownSites,
+  });
   for (const column of invalid) {
     input.ctx.log.warn('civic.field_meta_invalid', { column });
   }

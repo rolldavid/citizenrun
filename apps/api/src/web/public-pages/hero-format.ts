@@ -13,6 +13,7 @@ import {
   partyLabel,
   payMinimum,
   payMinimumSentence,
+  holdersNotKnownText,
   seatsNotKnown,
 } from '@citizenrun/shared';
 import type {
@@ -301,14 +302,12 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
  */
 function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
   const ended = detail.ended !== null;
-  const notKnown = ended ? 0 : detail.holdersNotKnown;
+  const notKnown = holdersNotKnownText(detail, ended ? 0 : detail.holdersNotKnown, t);
   const parts = [...names];
-  if (names.length === 0) {
-    parts.push(
-      notKnown > 0 ? t('office:publicPage.holderNotKnown') : t('office:publicPage.noneListed'),
-    );
-  } else if (notKnown > 0) {
-    parts.push(t('office:publicPage.holdersNotKnown', { count: notKnown }));
+  if (notKnown !== null) {
+    parts.push(notKnown);
+  } else if (names.length === 0) {
+    parts.push(t('office:publicPage.noneListed'));
   }
   const holders = parts.join(', ');
   if (!seatsNotKnown(detail)) {

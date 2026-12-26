@@ -180,9 +180,13 @@ export function OfficePage({
 }): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
-  // The days of proof are the office's own, so "today" ends when the office's day does (D-1140).
+  // The days of proof are the office's own, so "today" ends when the office's day does (D-1140). With
+  // no zone on file the page never says today.
   const zone = vm.data.office.jurisdiction.timezone;
-  const nextDay = useCallback((from: Date): Date => nextDayIn(zone, from), [zone]);
+  const nextDay = useCallback(
+    (from: Date): Date | null => (zone === null ? null : nextDayIn(zone, from)),
+    [zone],
+  );
   const now = useNow(nextDay);
   const ctx = useMemo<ProofCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const scrollRef = useRef<ScrollViewInstance>(null);

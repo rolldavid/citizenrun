@@ -230,19 +230,19 @@ describe('presentFieldProof', () => {
 
   it('stale', () => {
     const aged = proof({ stale: true, asOf: '2026-03-02' });
-    expect(presentFieldProof('Pays', '$52,900 a year', aged, t, ctx, BIND).stale).toBe(
-      'Last confirmed Mar 2, 2026, not confirmed since. Checked daily.',
-    );
-    // With no cadence sent the sentence stops at the age.
-    expect(
-      presentFieldProof('Pays', '$52,900 a year', { ...aged, cadence: null }, t, ctx, BIND).stale,
-    ).toBe('Last confirmed Mar 2, 2026, not confirmed since.');
+    const shown = presentFieldProof('Pays', '$52,900 a year', aged, t, ctx, BIND);
+    // The day stands once, with the source it was read from, and how often it is checked under all.
+    expect(shown.sources[0]?.checked).toBe('Last confirmed Mar 2, 2026, not confirmed since');
+    expect(shown).toMatchObject({ stale: null, cadence: 'Checked daily' });
     // A fresh value says nothing of its age.
-    expect(presentFieldProof('Pays', '$52,900 a year', proof(), t, ctx, BIND).stale).toBeNull();
+    const fresh = presentFieldProof('Pays', '$52,900 a year', proof(), t, ctx, BIND);
+    expect(fresh.stale).toBeNull();
+    expect(fresh.sources[0]?.checked).toBe('Checked Nov 9, 2026');
     // With no date of its own the day it was checked is its age.
     expect(
-      presentFieldProof('Pays', '$1', proof({ stale: true, asOf: null }), t, ctx, BIND).stale,
-    ).toBe('Last confirmed Nov 9, 2026, not confirmed since. Checked daily.');
+      presentFieldProof('Pays', '$1', proof({ stale: true, asOf: null }), t, ctx, BIND).sources[0]
+        ?.checked,
+    ).toBe('Last confirmed Nov 9, 2026, not confirmed since');
   });
 
   it('a proof with no source of its own lists what other sources say, and no confidence', () => {

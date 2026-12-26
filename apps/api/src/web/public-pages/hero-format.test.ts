@@ -103,6 +103,15 @@ describe('the office facts', () => {
     );
   });
 
+  it('says how many holders are not known in the words of the app', () => {
+    const who = (over: Partial<OfficeDetail>) => fact('Who holds it now', { ...over });
+    const one = { officeholders: [holderFixture(personSummaryFixture)], seats: 3 };
+    expect(who({ ...one, holdersNotKnown: 2 })).toBe('Fixture Person, 2 holders not known yet');
+    expect(who({ ...one, holdersNotKnown: 1 })).toBe('Fixture Person, 1 holder not known yet');
+    expect(who({ seats: 3, holdersNotKnown: 3 })).toBe('3 holders not known yet');
+    expect(who({ seats: 1, holdersNotKnown: 1 })).toBe('Holder not known yet');
+  });
+
   it('speaks of an ended office in the past, and of nothing as still looked for (D-1111)', () => {
     const who = (over: Partial<OfficeDetail>) =>
       fact('Who held it last', {

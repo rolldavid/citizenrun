@@ -148,8 +148,9 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
   .meta({ id: 'FieldMeta' });
 
 /**
- * Where a holder's name was read (D-1140): the page, the day and how sure it is. It has no quote,
- * and no key says that one is stored: a quote can hold the text of the page round the name.
+ * Where a holder's name was read (D-1140): the page, the day, how sure it is, and whether it was
+ * worked out or is disputed. It has no quote, and no key says that one is stored: a quote can hold
+ * the text of the page round the name. Of another source nothing is sent but that it differs.
  */
 export const NameProofSchema = z.object({
   sourceUrl: HttpsSourceUrlSchema.nullable(),
@@ -157,6 +158,10 @@ export const NameProofSchema = z.object({
   checkedAt: InstantSchema,
   /** Past the target of the holders at read time (PIPE-freshness, D-945); never stored. */
   stale: z.boolean(),
+  /** The rule that worked the name out, such as from an election result; null where a page names the holder. */
+  derivedRule: z.enum(DERIVED_RULES).nullable(),
+  /** Another source names somebody else. */
+  disputed: z.boolean(),
 });
 
 export type NameProof = z.infer<typeof NameProofSchema>;

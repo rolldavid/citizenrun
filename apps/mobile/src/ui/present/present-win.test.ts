@@ -281,7 +281,9 @@ describe('presentWinPath', () => {
       'ballot',
     );
     expect(stale.mark).toEqual({ kind: 'stale', text: 'Last confirmed Nov 9.' });
-    expect(stale.proof?.stale).toContain('Nov 9, 2026');
+    expect(stale.proof?.sources[0]?.checked).toBe(
+      'Last confirmed Nov 9, 2026, not confirmed since',
+    );
     // A second source disagrees on the deadline: each is named in the sheet.
     const disputed = partOf(
       present(

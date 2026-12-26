@@ -287,7 +287,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(58);
+    expect(Object.keys(FIXTURES)).toHaveLength(59);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -854,7 +854,7 @@ describe('PersonScreenView', () => {
       'read too long ago',
       fixtures.personNameAged,
       'wrencounty.example. Last confirmed Oct 12.',
-      'Last confirmed Oct 12, 2026, not confirmed since.',
+      'Last confirmed Oct 12, 2026, not confirmed since',
     ],
     [
       'read on the current day of the office',
@@ -883,6 +883,37 @@ describe('PersonScreenView', () => {
       expect(sheet.textContent).toContain('High confidence');
       if (aged !== null) expect(sheet.textContent).toContain(aged);
     }
+  });
+
+  it('a name worked out from a result is not said to be read from a page that names the holder', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personNameResult);
+    const source = screen.getByTestId('person.term-source-county-treasurer-wren');
+    expect(nameOf(source)).toBe('From the election result. Checked Nov 10.');
+    fireEvent.click(source);
+    const sheet = screen.getByTestId('common.field-proof-sheet').textContent;
+    expect(sheet).toContain('Worked out from an election result.');
+    expect(sheet).toContain('Named as the winner');
+    expect(sheet).not.toContain('Named as the holder');
+  });
+
+  it('a seat whose office has no zone on file never says that its name was read today', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personNameChecked;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const seats = vm.data.seats.map((each) => ({
+      ...each,
+      seat: { ...each.seat, timezone: null },
+    }));
+    cleanup();
+    renderWithProviders(
+      <NowOverrideContext.Provider value={new Date('2026-11-10T17:00:00.000Z')}>
+        <PersonScreenView vm={{ ...vm, data: { ...vm.data, seats } }} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(nameOf(screen.getByTestId('person.term-source-county-treasurer-wren'))).toBe(
+      'wrencounty.example. Checked Nov 10.',
+    );
   });
 
   it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {

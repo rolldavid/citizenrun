@@ -13,6 +13,7 @@ import type {
 import type {
   DerivedFrom,
   DerivedRule,
+  HeldName,
   OfficeDepth,
   PartyFacts,
   PersonDepth,
@@ -48,6 +49,11 @@ const KIND_BY_RULE: Readonly<Record<DerivedRule, DerivedFrom['kind']>> = {
   term_count: 'term_length',
 };
 
+/** The API names the rule and how many rows it read, not the year or the row's link. */
+function derivedFromOf(rule: DerivedRule): DerivedFrom {
+  return { kind: KIND_BY_RULE[rule], rule, year: null, sourceUrl: null };
+}
+
 /** The proof of one value from its FieldMeta; null when the value has none. */
 export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
   if (meta === null || meta === undefined) {
@@ -56,11 +62,7 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
   const { derived } = meta;
   return {
     meta,
-    derivedFrom:
-      derived === undefined
-        ? null
-        : // The API names the rule and how many rows it read, not the year or the row's link.
-          { kind: KIND_BY_RULE[derived.rule], rule: derived.rule, year: null, sourceUrl: null },
+    derivedFrom: derived === undefined ? null : derivedFromOf(derived.rule),
     // How often a source is checked is not sent yet.
     cadence: null,
     conflict:
@@ -77,11 +79,11 @@ export function proofOf(meta: FieldMeta | null | undefined): Proof | null {
 }
 
 /** The proof of a holder's name (D-1140). It has no quote; an answer without the key has no proof. */
-function nameProofOf(sent: NameProof | null | undefined, held: boolean): Proof | null {
+function nameProofOf(sent: NameProof | null | undefined, held: boolean): HeldName | null {
   if (sent === null || sent === undefined) {
     return null;
   }
-  const { sourceUrl, confidence, checkedAt } = sent;
+  const { sourceUrl, confidence, checkedAt, derivedRule, disputed } = sent;
   const asOf = checkedAt.slice(0, 10);
   // Nobody looks again for who holds a seat that closed, so its day is no longer late.
   const stale = held && sent.stale;
@@ -97,11 +99,12 @@ function nameProofOf(sent: NameProof | null | undefined, held: boolean): Proof |
       secondSourceUrl: null,
       conflict: null,
     },
-    derivedFrom: null,
+    derivedFrom: derivedRule === null ? null : derivedFromOf(derivedRule),
     cadence: null,
     conflict: null,
     asOf,
     stale,
+    disputed,
   };
 }
 

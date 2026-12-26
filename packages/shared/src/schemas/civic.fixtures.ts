@@ -868,6 +868,8 @@ const NAME_PROOF: NameProof = {
   confidence: 'high',
   checkedAt: '2027-01-15T10:00:00.000Z',
   stale: true,
+  derivedRule: null,
+  disputed: false,
 };
 
 // The term end disagrees with a second source, which is kept beside it (D-944).

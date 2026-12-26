@@ -1,9 +1,9 @@
 export { formatList } from './list';
 export { issueShortName } from './issue-short-name';
 export { presentOfficeToggles, presentRunSlot } from './present-run-slot';
-export { proofDayWords } from './proof-day';
+export { dayOfCheck, oldestCheck, proofDayWords, sheetDayWords } from './proof-day';
 export type { ProofCtx } from './proof-day';
-export { presentSources, sourceDomain, sourceLine } from './present-sources';
+export { presentSources, sourceDayLine, sourceDomain, sourceLine } from './present-sources';
 export type { SourceEntry, SourceProof } from './present-sources';
 export {
   deadlineConflictText,
@@ -22,7 +22,8 @@ export {
   presentPartyTags,
 } from './present-party';
 export type { PartyTags, PartyTagsInput } from './present-party';
-export { checkedOn, presentFactMark, presentFieldProof } from './present-field-proof';
+export { presentFactMark, presentFieldProof, staleDayOf } from './present-field-proof';
+export { besideName, isFromResult, presentNameLine, presentNameProof } from './present-name-proof';
 export type { FieldProofBind } from './present-field-proof';
 export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';

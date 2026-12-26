@@ -149,7 +149,7 @@ export const STATES = {
     },
     testID: 'gallery.field-proof-sheet-no-source',
   },
-  // A value past its freshness target: the sheet says how old it is and how often it is checked.
+  // A value past its freshness target: its source says since when, the sheet how often it is checked.
   stale: {
     proof: {
       label: 'Pays',
@@ -159,7 +159,7 @@ export const STATES = {
           publisher: 'wrencounty.example',
           url: BUDGET,
           quote: 'The treasurer is paid $52,900 a year.',
-          checked: 'Checked Mon, Mar 2, 2026',
+          checked: 'Last confirmed Mon, Mar 2, 2026, not confirmed since',
           value: null,
         },
       ],
@@ -169,7 +169,7 @@ export const STATES = {
       derived: null,
       ruleCitation: null,
       disputed: null,
-      stale: 'Last confirmed Mon, Mar 2, 2026, not confirmed since. Checked daily.',
+      stale: null,
       onReport: noop,
       onClose: noop,
     },
@@ -203,7 +203,7 @@ export const STATES = {
       derived: 'Worked out from the term length set by law.',
       ruleCitation: 'Fixture Charter of Wren County, article 12, section 4, as amended in 2019',
       disputed: 'These sources disagree. We show both until one is corrected.',
-      stale: 'Last confirmed Mon, Oct 12, 2026, not confirmed since. Checked daily.',
+      stale: 'Last confirmed Mon, Oct 12, 2026, not confirmed since.',
       onReport: noop,
       onClose: noop,
     },

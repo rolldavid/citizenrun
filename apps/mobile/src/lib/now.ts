@@ -18,8 +18,8 @@ export type NextChange = (now: Date) => Date | null;
 // The longest day a clock change makes, and an hour more.
 const LONGEST_DAY = 26 * 3_600_000;
 
-/** The start of the next calendar day in a zone, to the millisecond; the zone is read as an office's is. */
-export function nextDayIn(zone: string | null, now: Date): Date {
+/** The start of the next calendar day in a zone, to the millisecond. */
+export function nextDayIn(zone: string, now: Date): Date {
   const today = localDateTimeIn(zone, now).date;
   let before = now.getTime();
   let after = before + LONGEST_DAY;

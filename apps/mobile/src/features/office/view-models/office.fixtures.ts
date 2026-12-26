@@ -1589,6 +1589,8 @@ const READ_ON_THE_DAY: HolderName = {
   confidence: 'high',
   checkedAt: '2026-11-15T09:00:00.000Z',
   stale: false,
+  derivedRule: null,
+  disputed: false,
 };
 const READ_LONG_AGO: HolderName = {
   ...READ_ON_THE_DAY,
@@ -1614,6 +1616,21 @@ export const officeNameChecked: OfficeViewModel = heldBy([
 /** The holder's name was read longer ago than its target. */
 export const officeNameAged: OfficeViewModel = heldBy([
   { ...CAROL_HOLDER, nameProof: READ_LONG_AGO },
+]);
+
+/** The holder's name was worked out from who won: no page names them as the holder. */
+export const officeNameResult: OfficeViewModel = heldBy([
+  {
+    ...CAROL_HOLDER,
+    nameProof: {
+      sourceUrl: 'https://results.example.test/fixture-wren-2022',
+      confidence: 'low',
+      checkedAt: '2026-11-13T09:00:00.000Z',
+      stale: false,
+      derivedRule: 'result_winner',
+      disputed: false,
+    },
+  },
 ]);
 
 const COUNCIL_FIRST = ['Ines', 'Marek', 'Odile', 'Tomas', 'Yara', 'Piers'];
@@ -1647,6 +1664,34 @@ export const officeCouncil: OfficeViewModel = heldBy(COUNCIL, {
   holdersNotKnown: 3,
   entrenched: null,
 });
+
+/** The day a name of a council was read: its rows are refreshed on three different days. */
+const readOn = (place: number): HolderName => ({
+  ...READ_ON_THE_DAY,
+  checkedAt: `2026-11-${['15', '14', '13'][place % 3] ?? '15'}T09:00:00.000Z`,
+});
+
+/** The same council of 33, its names read from one page on three days. */
+export const officeCouncilDays: OfficeViewModel = heldBy(
+  COUNCIL.map((each, place) => ({ ...each, nameProof: readOn(place) })),
+  {
+    title: 'County Council',
+    seats: 33,
+    bodySize: 33,
+    seatsUpNext: 11,
+    holdersNotKnown: 3,
+    entrenched: null,
+  },
+);
+
+/** A board of six from one page: five names read on three days, and one past its target. */
+export const officeBoardDays: OfficeViewModel = heldBy(
+  COUNCIL.slice(0, 6).map((each, place) => ({
+    ...each,
+    nameProof: place === 3 ? READ_LONG_AGO : readOn(place),
+  })),
+  { title: 'County Board', seats: 6, bodySize: 6, seatsUpNext: 3, entrenched: null },
+);
 
 /**
  * A council of seven: four names from one page, one from another, one with no source, one seat with

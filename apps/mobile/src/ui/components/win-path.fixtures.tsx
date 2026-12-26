@@ -224,7 +224,10 @@ export const STATES = {
         mark: { kind: 'stale', text: 'Last confirmed Mon, Aug 3.' },
         proof: {
           ...BALLOT_PROOF,
-          stale: 'Last confirmed Mon, Aug 3, 2026, not confirmed since. Checked daily.',
+          sources: BALLOT_PROOF.sources.map((source) => ({
+            ...source,
+            checked: 'Last confirmed Mon, Aug 3, 2026, not confirmed since',
+          })),
         },
       },
     ],

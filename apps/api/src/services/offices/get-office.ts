@@ -36,6 +36,7 @@ import {
   loadResultViews,
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
+import { ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { personPositions } from '../people/positions.ts';
 import {
@@ -304,6 +305,7 @@ type HolderRow = {
   cashAsOf: string | null;
   cashSourceUrl: string | null;
   party: string | null;
+  ownSites: string[];
 };
 
 /**
@@ -339,7 +341,8 @@ async function readOfficeholders(
                oh.cash_on_hand_cents::float8 as "cashOnHandCents",
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
-               p.party
+               p.party,
+               ${ownSitesSql(sql`oh.person_id`)} as "ownSites"
         from officeholders oh
         join people p on p.id = oh.person_id
         join offices o on o.id = oh.office_id
@@ -368,7 +371,7 @@ async function readOfficeholders(
       return [];
     }
     const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
-    const name = holderNameProof(row.fieldMeta, { now: input.now });
+    const name = holderNameProof(row.fieldMeta, { now: input.now, ownSites: row.ownSites });
     for (const column of [...proof.invalid, ...name.invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }

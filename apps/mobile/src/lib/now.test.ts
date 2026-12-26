@@ -24,12 +24,12 @@ describe('msUntilNextLocalMidnight', () => {
 
 describe('nextDayIn', () => {
   it("is the first moment of the zone's next day, across the changes of its clock", () => {
-    const next = (zone: string | null, now: string): string =>
+    const next = (zone: string, now: string): string =>
       nextDayIn(zone, new Date(now)).toISOString();
     expect(next('America/New_York', '2026-12-25T17:00:00.000Z')).toBe('2026-12-26T05:00:00.000Z');
     expect(next('Pacific/Honolulu', '2026-12-26T05:00:00.000Z')).toBe('2026-12-26T10:00:00.000Z');
-    expect(next(null, '2026-12-26T04:59:59.999Z')).toBe('2026-12-26T05:00:00.000Z');
-    expect(next(null, '2026-12-26T05:00:00.000Z')).toBe('2026-12-27T05:00:00.000Z');
+    expect(next('America/New_York', '2026-12-26T04:59:59.999Z')).toBe('2026-12-26T05:00:00.000Z');
+    expect(next('America/New_York', '2026-12-26T05:00:00.000Z')).toBe('2026-12-27T05:00:00.000Z');
     // A day of 25 hours, and one of 23.
     expect(next('America/New_York', '2026-11-01T04:00:00.000Z')).toBe('2026-11-02T05:00:00.000Z');
     expect(next('America/New_York', '2027-03-14T05:00:00.000Z')).toBe('2027-03-15T04:00:00.000Z');

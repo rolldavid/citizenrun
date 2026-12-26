@@ -33,7 +33,7 @@ export { leanLabel } from './text/lean-label.ts';
 export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
-export { seatsNotKnown } from './text/seats-known.ts';
+export { holdersNotKnownText, seatsNotKnown } from './text/seats-known.ts';
 export { sentOrNull } from './text/sent-or-null.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export type { DealInput } from './text/deal-line.ts';

@@ -1,22 +1,42 @@
 import { assertNever } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { FieldMeta, TFunction } from '@citizenrun/shared';
 
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { SourceLinkProps } from '@/ui/components/source-link';
-import { formatList } from '@/ui/present';
+import {
+  formatList,
+  oldestCheck,
+  proofDayWords,
+  sheetDayWords,
+  sourceDayLine,
+  sourceDomain,
+} from '@/ui/present';
+import type { ProofCtx } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { fieldLabel } from './present-office';
 import type { HolderRow } from './present-office';
 
-/** What a holder's source line stands behind: the name, else the dates in office, else the party. */
-export type HolderLineKind = 'name' | 'term' | 'party';
+/**
+ * What a holder's source line stands behind: the name, read from a page that names the holder or
+ * worked out from a result, else the dates in office, else the party.
+ */
+export type HolderLineKind = 'name' | 'result' | 'term' | 'party';
+
+/** One reading of a page. */
+type Read = Pick<FieldMeta, 'sourceUrl' | 'checkedAt' | 'ruleCitation'>;
 
 export type HolderLine = Pick<SourceLinkProps, 'confidence' | 'text'> & {
   kind: HolderLineKind;
-  /** The entry of the footing that is the source of the name; null where no proof of it is sent. */
-  named: FieldProofProps['sources'][number] | null;
+  /** The readings the line stands on. */
+  reads: readonly Read[];
+  /** The line's source is past its target. */
+  stale: boolean;
+  /** The line is of this row alone, whatever the others say. */
+  alone: boolean;
+  /** What the footing says of the line's own facts, and of nothing else in the row. */
+  parts: readonly FieldProofProps[];
 };
 
 export type HolderSources = {
@@ -28,22 +48,30 @@ export type HolderSources = {
 
 const SURE = { low: 0, medium: 1, high: 2 } as const;
 
-type Sourced = { row: HolderRow; line: HolderLine; proof: FieldProofProps };
+type Sourced = { row: HolderRow; line: HolderLine; proof: FieldProofProps; first: Read };
 
 /** "Names: ..." where the line stands for every row, else "4 of 6 names: ...". */
-function sharedText(
-  kind: HolderLineKind,
-  count: number,
-  total: number,
-  source: string,
-  t: TFunction,
-): string {
+function sharedText(group: readonly Sourced[], total: number, t: TFunction, ctx: ProofCtx): string {
+  const [head, ...rest] = group.flatMap(({ line }) => line.reads.map((read) => read.checkedAt));
+  const [one] = group;
+  if (head === undefined || one === undefined) {
+    return '';
+  }
+  const { kind, stale } = one.line;
+  const count = group.length;
   const all = count === total;
+  // One day for them all: the oldest, so nothing is said to be read later than it was.
+  const day = proofDayWords({ checkedAt: oldestCheck(head, rest, ctx), stale }, t, ctx);
+  const source = sourceDayLine(one.first, day, t);
   switch (kind) {
     case 'name':
       return all
         ? t('office:holder.names', { source })
         : t('office:holder.namesSome', { count, total, source });
+    case 'result':
+      return all
+        ? t('office:holder.results', { day })
+        : t('office:holder.resultsSome', { count, total, day });
     case 'term':
       return all
         ? t('office:holder.terms', { source })
@@ -57,103 +85,130 @@ function sharedText(
   }
 }
 
+/** The least sure of the lines of a group; null where one of them states none. */
+function leastSure(group: readonly Sourced[]): SourceLinkProps['confidence'] {
+  let least: SourceLinkProps['confidence'] = null;
+  for (const { line } of group) {
+    if (line.confidence !== null && (least === null || SURE[line.confidence] < SURE[least])) {
+      least = line.confidence;
+    }
+  }
+  return least;
+}
+
 /**
- * The footing of a source several holders share: each page once, with the day it was read, and the
- * names it was read for where it is not the page of them all. The confidence is the least of theirs.
- * What a page says of one person (the quoted text) is on that person's own page.
+ * The footing of a source several holders share: each page once with the days it was read, and the
+ * names it was read for where it is not the page of them all. It says of them only what is true of
+ * each: what else is known of one of them is on that person's own page (D-1140).
  */
-function sharedProof(group: readonly Sourced[], t: TFunction): FieldProofProps | null {
-  const [first] = group;
-  if (first === undefined) {
+function sharedProof(
+  group: readonly Sourced[],
+  t: TFunction,
+  ctx: ProofCtx,
+): FieldProofProps | null {
+  const [one] = group;
+  if (one === undefined) {
     return null;
   }
-  type Source = FieldProofProps['sources'][number];
-  const named = new Map<string, { source: Source; rows: Set<HolderRow> }>();
-  const also = new Map<string, Source>();
-  const keyOf = (source: Source): string => JSON.stringify([source.url, source.checked]);
-  for (const { row, line, proof } of group) {
-    for (const source of proof.sources) {
-      const key = keyOf(source);
-      if (line.named !== null && source !== line.named) {
-        also.set(key, source);
-        continue;
+  type Page = { url: string | null; checks: [string, ...string[]]; rows: Set<HolderRow> };
+  const pages = new Map<string | null, Page>();
+  for (const { row, line } of group) {
+    for (const { sourceUrl, checkedAt } of line.reads) {
+      const url = sourceDomain(sourceUrl) === null ? null : sourceUrl;
+      const known = pages.get(url);
+      if (known === undefined) {
+        pages.set(url, { url, checks: [checkedAt], rows: new Set([row]) });
+      } else {
+        known.checks.push(checkedAt);
+        known.rows.add(row);
       }
-      const known = named.get(key) ?? { source, rows: new Set() };
-      known.rows.add(row);
-      named.set(key, known);
     }
   }
-  let least = first.proof;
-  for (const { proof } of group) {
-    const { confidenceLevel: level } = proof;
+  const parts = group.flatMap(({ line }) => line.parts);
+  let least: FieldProofProps | null = null;
+  for (const part of parts) {
     if (
-      level !== undefined &&
-      (least.confidenceLevel === undefined || SURE[level] < SURE[least.confidenceLevel])
+      part.confidenceLevel !== undefined &&
+      (least?.confidenceLevel === undefined ||
+        SURE[part.confidenceLevel] < SURE[least.confidenceLevel])
     ) {
-      least = proof;
+      least = part;
     }
   }
-  const derived = [...new Set(group.flatMap(({ proof }) => proof.derived ?? []))];
+  const [first] = parts;
+  const { confidenceLevel: _own, ...proof } = one.proof;
+  const derived = first?.derived ?? null;
   return {
-    ...first.proof,
-    confidence: least.confidence,
-    ...(least.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
+    ...proof,
     label: fieldLabel('holder', t),
     value: t('office:holder.people', { count: group.length }),
-    sources: [
-      ...[...named.values()].map(({ source, rows }) => ({
-        ...source,
-        quote: null,
-        value:
-          rows.size === group.length
-            ? null
-            : formatList(
-                [...rows].flatMap(({ person }) => person.name ?? []),
-                t,
-              ),
-      })),
-      ...[...also.entries()]
-        .filter(([key]) => !named.has(key))
-        .map(([, source]) => ({ ...source, quote: null, value: t('office:holder.alsoRead') })),
-    ],
-    derived: derived.length === 0 ? null : derived.join(' '),
-    stale: group.map(({ proof }) => proof.stale).find((text) => text !== null) ?? null,
+    sources: [...pages.values()].map(({ url, checks, rows }) => ({
+      publisher: sourceDomain(url) ?? t('common:proof.noSource'),
+      url,
+      quote: null,
+      checked: sheetDayWords(checks, one.line.stale, t, ctx),
+      value:
+        rows.size === group.length
+          ? null
+          : formatList(
+              [...rows].flatMap(({ person }) => person.name ?? []),
+              t,
+            ),
+    })),
+    confidence: least?.confidence ?? null,
+    ...(least?.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
+    derived: parts.every((part) => part.derived === derived) ? derived : null,
+    ruleCitation: parts.every((part) => part.ruleCitation === first?.ruleCitation)
+      ? (first?.ruleCitation ?? null)
+      : null,
+    stale: null,
+    disputed: null,
   };
 }
 
 /**
- * The source lines of the list of holders. A line that several rows share, the same source read on
- * the same day, is said once under the list, with how many of the rows it stands for where that is
- * not all of them. A row keeps a line of its own where its source is no other row's, and where its
- * sources disagree.
+ * The source lines of the list of holders. Rows whose names stand on one site share one line under
+ * the list, whatever days they were read on: it has the oldest day, and how many of the rows it
+ * stands for where that is not all of them. Names from election results share one line too, from
+ * whatever pages. A name past its target never shares a line with one that is not, and a row keeps a
+ * line of its own where no other row has its source, and where its sources disagree.
  */
 export function presentHolderSources(
   rows: readonly HolderRow[],
   t: TFunction,
+  ctx: ProofCtx,
   openProof: (proof: FieldProofProps) => void,
 ): HolderSources {
   const groups = new Map<string, Sourced[]>();
   for (const row of rows) {
     const { line, proof } = row;
-    if (line !== null && proof !== null && proof.disputed === null) {
-      const key = JSON.stringify([line.kind, line.confidence, line.text]);
-      groups.set(key, [...(groups.get(key) ?? []), { row, line, proof }]);
+    const first = line?.reads[0];
+    if (line === null || first === undefined || proof === null) {
+      continue;
+    }
+    if (!line.alone && proof.disputed === null) {
+      const site = sourceDomain(first.sourceUrl);
+      const key = JSON.stringify([
+        line.kind,
+        line.stale,
+        ...(line.kind === 'result' ? [] : [site, site === null ? first.ruleCitation : null]),
+      ]);
+      groups.set(key, [...(groups.get(key) ?? []), { row, line, proof, first }]);
     }
   }
   const shared: SourceLinkProps[] = [];
   const covered = new Set<HolderRow>();
   for (const group of groups.values()) {
-    const [first] = group;
-    const proof = sharedProof(group, t);
-    if (first === undefined || proof === null || group.length < 2) {
+    const proof = sharedProof(group, t, ctx);
+    if (proof === null || group.length < 2) {
       continue;
     }
     for (const { row } of group) {
       covered.add(row);
     }
     shared.push({
-      confidence: first.line.confidence,
-      text: sharedText(first.line.kind, group.length, rows.length, first.line.text, t),
+      confidence: leastSure(group),
+      text: sharedText(group, rows.length, t, ctx),
       onPress: () => {
         openProof(proof);
       },

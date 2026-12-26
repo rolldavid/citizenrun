@@ -444,6 +444,8 @@ const NAME_READ = {
   confidence: 'high' as const,
   checkedAt: '2026-11-10T09:00:00.000Z',
   stale: false,
+  derivedRule: null,
+  disputed: false,
 };
 /** The name of the seat's holder was read on the office's current day. */
 export const personNameChecked = ready(
@@ -461,6 +463,27 @@ export const personNameAged = ready(
         {
           ...TREASURER_SEAT,
           nameProof: { ...NAME_READ, checkedAt: '2026-10-12T09:00:00.000Z', stale: true },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+/** The name was worked out from who won the last election. */
+export const personNameResult = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          nameProof: {
+            ...NAME_READ,
+            sourceUrl: 'https://results.example.test/fixture-wren-2022',
+            confidence: 'low',
+            derivedRule: 'result_winner',
+          },
         },
         DEPUTY_SEAT,
       ],

@@ -1,4 +1,4 @@
-import { assertNever, formatDate } from '@citizenrun/shared';
+import { assertNever } from '@citizenrun/shared';
 import type { FieldMeta, TFunction } from '@citizenrun/shared';
 
 import type { Cadence, DerivedFrom, Proof } from '@/lib/view-models/depth.types';
@@ -6,7 +6,7 @@ import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 
 import { sourceDomain } from './present-sources';
-import { checkedToday, dayOfCheck, proofDate } from './proof-day';
+import { dayOfCheck, proofDate, sheetDayWords } from './proof-day';
 import type { ProofCtx } from './proof-day';
 
 /** What a page binds a field proof to: how it closes, and how a mistake in it is reported. */
@@ -14,15 +14,6 @@ export type FieldProofBind = Pick<FieldProofProps, 'onOpenSource' | 'onReport' |
 
 type ProofSource = FieldProofProps['sources'][number];
 type FactMark = NonNullable<FactTileProps['mark']>;
-
-/** "Checked today", or "Checked Nov 9, 2026": the day a source was read, always with its year. */
-export function checkedOn(checkedAt: string, t: TFunction, ctx: ProofCtx): string {
-  return checkedToday(checkedAt, ctx)
-    ? t('common:proof.checkedToday')
-    : t('common:proof.checked', {
-        date: formatDate(dayOfCheck(checkedAt, ctx), ctx.locale, 'medium'),
-      });
-}
 
 function confidenceWords(confidence: FieldMeta['confidence'], t: TFunction): string {
   switch (confidence) {
@@ -104,7 +95,7 @@ function isDisputed(proof: Proof): boolean {
 function asOfDay(proof: Proof, ctx: ProofCtx): string | null {
   const { asOf, meta } = proof;
   if (meta === null) {
-    return asOf;
+    return asOf === null ? null : dayOfCheck(asOf, ctx);
   }
   // The API sends the UTC day of the check where the source states none.
   return asOf === null || asOf === meta.checkedAt.slice(0, 10)
@@ -112,21 +103,25 @@ function asOfDay(proof: Proof, ctx: ProofCtx): string | null {
     : asOf;
 }
 
+/** The day a value past its target was last confirmed; null for any other. */
+export function staleDayOf(proof: Proof, ctx: ProofCtx): string | null {
+  return proof.stale ? asOfDay(proof, ctx) : null;
+}
+
 /** One source of the sheet. A link that is not https is read as no link, and named as none. */
 function sourceOf(
   sourceUrl: string | null,
   quote: string | null,
-  checkedAt: string,
+  checked: string,
   value: string | null,
   t: TFunction,
-  ctx: ProofCtx,
 ): ProofSource {
   const host = sourceDomain(sourceUrl);
   return {
     publisher: host ?? t('common:proof.noSource'),
     url: host === null ? null : sourceUrl,
     quote,
-    checked: checkedOn(checkedAt, t, ctx),
+    checked,
     value,
   };
 }
@@ -134,8 +129,9 @@ function sourceOf(
 /**
  * C-FieldProofSheet's props for one value (D-943 item 5): the value's own source with its quote and
  * the day it was checked, then every source that says something else with what it says; the
- * confidence in words, how often the source is checked, how the value was worked out, and how old
- * it is where it is past its target (D-945). Nothing is settled here: where sources differ, each is
+ * confidence in words, how often the source is checked, and how the value was worked out. A value
+ * past its target says so once, with the day of its own source (D-945, D-1140); `stale` is that
+ * sentence only where the value has no source to stand under. Nothing is settled here: where sources differ, each is
  * named with its own value (D-944). `claimText` words a disagreeing source's value where it is
  * stored as a key; without it the value is printed as sent.
  */
@@ -150,25 +146,18 @@ export function presentFieldProof(
 ): FieldProofProps {
   const { meta } = proof;
   const disputed = isDisputed(proof);
+  const staleDay = staleDayOf(proof, ctx);
+  const late = staleDay === null ? null : sheetDayWords([staleDay], true, t, ctx);
   const sources: ProofSource[] = [];
   if (meta !== null) {
-    sources.push(
-      sourceOf(meta.sourceUrl, meta.quote, meta.checkedAt, disputed ? value : null, t, ctx),
-    );
+    const checked = late ?? sheetDayWords([meta.checkedAt], false, t, ctx);
+    sources.push(sourceOf(meta.sourceUrl, meta.quote, checked, disputed ? value : null, t));
   }
   for (const claim of proof.conflict ?? []) {
-    sources.push(sourceOf(claim.sourceUrl, null, claim.checkedAt, claimText(claim.value), t, ctx));
+    const checked = sheetDayWords([claim.checkedAt], false, t, ctx);
+    sources.push(sourceOf(claim.sourceUrl, null, checked, claimText(claim.value), t));
   }
   const cadence = proof.cadence === null ? null : cadenceWords(proof.cadence, t);
-  const staleDay = proof.stale ? asOfDay(proof, ctx) : null;
-  let stale: string | null = null;
-  if (staleDay !== null) {
-    const date = formatDate(staleDay, ctx.locale, 'medium');
-    stale =
-      cadence === null
-        ? t('common:proof.staleNoCadence', { date })
-        : t('common:proof.stale', { date, cadence });
-  }
   return {
     label,
     value,
@@ -179,7 +168,7 @@ export function presentFieldProof(
     derived: proof.derivedFrom === null ? null : derivedWords(proof.derivedFrom, t),
     ruleCitation: meta?.ruleCitation ?? null,
     disputed: disputed && sources.length >= 2 ? t('common:proof.disputed') : null,
-    stale,
+    stale: meta === null ? late : null,
     ...bind,
   };
 }
@@ -196,7 +185,7 @@ export function presentFactMark(proof: Proof | null, t: TFunction, ctx: ProofCtx
   if (isDisputed(proof)) {
     return { kind: 'disputed', text: t('common:mark.disputed') };
   }
-  const staleDay = proof.stale ? asOfDay(proof, ctx) : null;
+  const staleDay = staleDayOf(proof, ctx);
   if (staleDay !== null) {
     return {
       kind: 'stale',

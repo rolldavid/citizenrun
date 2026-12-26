@@ -984,7 +984,7 @@ describe('OfficeScreenView', () => {
     const lines = screen.getAllByTestId(/^office\.holder-sources-/u);
     expect(lines).toHaveLength(1);
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 3 seats is not known yet.',
+      '3 holders not known yet',
     );
     fireEvent.click(lines[0] as HTMLElement);
     const sheet = screen.getByTestId('office.proof-sheet');
@@ -998,7 +998,7 @@ describe('OfficeScreenView', () => {
       'Elected, term begins on Jan 5, 2027',
     );
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 1 seat is not known yet.',
+      '1 holder not known yet',
     );
   });
 
@@ -1017,15 +1017,13 @@ describe('OfficeScreenView', () => {
 
     draw(fixtures.officeHoldersNotKnown);
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 2 seats is not known yet.',
+      '2 holders not known yet',
     );
     expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
 
     // With nobody listed the block still stands, and says so; nobody is there to be entrenched.
     draw(fixtures.officeNobodyKnown);
-    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
-      'Who holds 1 seat is not known yet.',
-    );
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe('Holder not known yet');
     expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
 
     // An office with neither link has no block for them.

@@ -12154,13 +12154,31 @@
                     },
                     "stale": {
                       "type": "boolean"
+                    },
+                    "derivedRule": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "result_cycle",
+                        "result_winner",
+                        "no_filing_after_close",
+                        "term_count",
+                        null
+                      ]
+                    },
+                    "disputed": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "sourceUrl",
                     "confidence",
                     "checkedAt",
-                    "stale"
+                    "stale",
+                    "derivedRule",
+                    "disputed"
                   ]
                 },
                 "termEndedOn": {
@@ -14352,13 +14370,31 @@
                     },
                     "stale": {
                       "type": "boolean"
+                    },
+                    "derivedRule": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "result_cycle",
+                        "result_winner",
+                        "no_filing_after_close",
+                        "term_count",
+                        null
+                      ]
+                    },
+                    "disputed": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "sourceUrl",
                     "confidence",
                     "checkedAt",
-                    "stale"
+                    "stale",
+                    "derivedRule",
+                    "disputed"
                   ]
                 },
                 "current": {

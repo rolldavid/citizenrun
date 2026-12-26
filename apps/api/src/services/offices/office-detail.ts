@@ -29,6 +29,7 @@ import type {
   ResultView,
   TrackRecord,
 } from '@citizenrun/shared';
+import { isOnSite } from '../civic/own-site.ts';
 import { provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
@@ -377,27 +378,31 @@ export function officeholderFieldMeta(
 
 /**
  * Where one officeholder's name was read, from the `person` entry of its stored `field_meta`
- * (D-1140): the page, the day and the confidence, each named here, so the stored quote and any key
- * a later edition adds stay behind. Null with no entry; `invalid` names an entry that did not parse.
+ * (D-1140): the page, the day, the confidence, the rule that worked it out and whether another
+ * source differs, each named here, so the stored quotes, whoever the other source names and any key
+ * a later edition adds stay behind. Null with no entry, and where the page is of one of the
+ * person's own sites; `invalid` names an entry that did not parse.
  */
 export function holderNameProof(
   stored: unknown,
-  read: { now: Date },
+  read: { now: Date; ownSites?: readonly string[] },
 ): { proof: NameProof | null; invalid: string[] } {
   const { entries, invalid } = fieldMetaEntries(stored, [['name', 'person', true]], {
     table: 'officeholders',
-    ...read,
+    now: read.now,
   });
   const meta = entries.name;
   return {
     proof:
-      meta === undefined
+      meta === undefined || isOnSite(meta.sourceUrl, read.ownSites ?? [])
         ? null
         : {
             sourceUrl: meta.sourceUrl,
             confidence: meta.confidence,
             checkedAt: meta.checkedAt,
             stale: meta.stale,
+            derivedRule: meta.derived?.rule ?? null,
+            disputed: meta.conflict !== null,
           },
     invalid,
   };

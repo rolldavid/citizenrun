@@ -41,6 +41,8 @@ export const common = {
     lineDay: '{{domain}}. {{day}}.',
     lineRuleDay: '{{citation}}. {{day}}.',
     lineNoLinkDay: 'No link to the source. {{day}}.',
+    // A holder's name worked out from who won: no page names the holder.
+    lineResult: 'From the election result. {{day}}.',
     lineChecked: '{{domain}}. {{checked}}',
     lineRuleChecked: '{{citation}}. {{checked}}',
     lineNoLinkChecked: 'No link to the source. {{checked}}',
@@ -387,9 +389,16 @@ export const common = {
     checkedToday: 'Checked today',
     lastConfirmed: 'Last confirmed {{date}}',
     checkedRange: 'Checked {{from}} to {{to}}.',
+    checkedDays: 'Checked {{from}} to {{to}}',
     noSource: 'A default value with no source yet',
     report: 'Report a mistake',
     disputed: 'These sources disagree. We show both until one is corrected.',
+    holderNamed: 'Named as the holder',
+    // The name was worked out from a result: no page says that this person holds the office.
+    holderWon: 'Named as the winner',
+    holderDisputed: 'Sources differ on who holds this office.',
+    // A date in the sheet of a name, with how it was worked out: "Term ends Jan 4, 2027. Worked out ..."
+    workedOut: '{{said}}. {{derived}}',
     derived: {
       result: 'Worked out from the {{year}} result.',
       resultUndated: 'Worked out from an election result.',
@@ -406,8 +415,8 @@ export const common = {
       onPublication: 'Checked when the source publishes',
       yearly: 'Updated each year',
     },
-    stale: 'Last confirmed {{date}}, not confirmed since. {{cadence}}.',
-    staleNoCadence: 'Last confirmed {{date}}, not confirmed since.',
+    stale: 'Last confirmed {{date}}, not confirmed since',
+    staleDays: 'Last confirmed {{from}} to {{to}}, not confirmed since',
     someStale: 'Some facts are out of date ·',
   },
   mark: {

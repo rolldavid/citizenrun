@@ -1,4 +1,4 @@
-import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { holdersNotKnownText, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -47,9 +47,13 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
   const ended = sentOrNull(data.office.endedOn) !== null;
-  const notKnown = sentOrNull(data.office.holdersNotKnown) ?? 0;
+  const notKnown = holdersNotKnownText(
+    data.office,
+    ended ? 0 : (sentOrNull(data.office.holdersNotKnown) ?? 0),
+    t,
+  );
   const holders = presentHolders(data.office, data.officeholders, t, ctx, page, data.depth);
-  const sources = presentHolderSources(holders, t, page.openProof);
+  const sources = presentHolderSources(holders, t, ctx, page.openProof);
   const incoming = presentIncoming(data.office, t, ctx, page);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
@@ -133,10 +137,10 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           </Text>
         </View>
       ) : null}
-      {ended || notKnown === 0 ? null : (
+      {notKnown === null ? null : (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holdersNotKnown}>
-            {t('office:holder.notKnown', { count: notKnown })}
+            {notKnown}
           </Text>
         </View>
       )}
