@@ -184,6 +184,8 @@ export type OfficeSummaryRow = {
   /** Impact × ease ÷ 100, unrounded; null when either is null. Never sent. */
   opportunityExact: number | null;
   /** impactExact as sent: rounded half away from zero (PB-04, L-rounding). */
+  /** offices.term_years: with the pay shown, the pay of one term. */
+  termYears: number | null;
   impact: number | null;
   /** opportunityExact as sent. */
   opportunity: number | null;
@@ -427,6 +429,7 @@ function toTurnoutRegistrations(value: StoredTurnoutRegistration[] | null): Turn
     };
   });
 }
+  | 'termYears'
 
 // The columns node-pg returns as text (bigint, numeric, jsonb ->>), converted once here.
 type OfficeSummaryDbRow = Omit<
@@ -457,6 +460,7 @@ type OfficeSummaryDbRow = Omit<
   | 'lastResultConflict'
   | keyof TurnoutDenominator
   | 'retentionTurnoutBasis'
+  termYears: NumericText | null;
   | 'retentionTurnoutDenominator'
   | 'retentionTurnoutSourceUrl'
   | 'retentionTurnoutCheckedAt'
@@ -659,6 +663,7 @@ export async function officeSummaryRows(
           d.id as "districtId",
           d.tile_id as "districtTileId",
           d.name as "districtName",
+          o.term_years as "termYears",
           d.level as "districtLevel",
           d.geometry_quality as "districtGeometryQuality",
           d.outline_svg as "districtOutlineSvg",
@@ -944,6 +949,7 @@ export async function officeSummaryRows(
       }),
       lastResultConflict: false,
       retentionTurnoutBasis: retention.lastResultTurnoutBasis,
+      termYears: nullable(row.termYears, toNumber),
       retentionTurnoutDenominator: retention.lastResultTurnoutDenominator,
       retentionTurnoutSourceUrl: retention.lastResultTurnoutSourceUrl,
       retentionTurnoutCheckedAt: retention.lastResultTurnoutCheckedAt,

@@ -11093,6 +11093,18 @@
             ]
           },
           "fitsDayJob": {
+          "termPayCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effectiveHourlyCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
             "$ref": "#/components/schemas/FitsDayJob"
           },
           "fullTime": {
@@ -11483,18 +11495,6 @@
           "payChangeNote": {
             "type": [
               "string",
-              "null"
-            ]
-          },
-          "termPayCents": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "effectiveHourlyCents": {
-            "type": [
-              "integer",
               "null"
             ]
           },
@@ -12447,6 +12447,8 @@
           "filingFeeCents",
           "costToRunCents",
           "ease",
+          "termPayCents",
+          "effectiveHourlyCents",
           "easeConfidence",
           "impact",
           "impactMode",
@@ -12482,8 +12484,6 @@
           "benefits",
           "meetingTimes",
           "payChangeNote",
-          "termPayCents",
-          "effectiveHourlyCents",
           "whereToFile",
           "bodyPageUrl",
           "contactUrl",
@@ -12976,6 +12976,18 @@
             ]
           },
           "fitsDayJob": {
+          "termPayCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effectiveHourlyCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
             "$ref": "#/components/schemas/FitsDayJob"
           },
           "fullTime": {
@@ -13307,6 +13319,8 @@
           "filingFeeCents",
           "costToRunCents",
           "ease",
+          "termPayCents",
+          "effectiveHourlyCents",
           "easeConfidence",
           "impact",
           "impactMode",

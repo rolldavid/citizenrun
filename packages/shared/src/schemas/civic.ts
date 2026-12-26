@@ -772,6 +772,13 @@ export const OfficeSummarySchema = z
     payMinAnnualCents: nullableInt,
     /** offices.pay_sort_cents and pay_sort_basis: what the pay sorts and the combined rank read (L-pay-rank). */
     paySort: PaySortSchema,
+    /** Annual pay times the term, what `pay_term` sorts by; null unless both are known. */
+    termPayCents: nullableInt,
+    /**
+     * Annual pay by the hours a week, what `pay_hourly` sorts by; null unless both are known. The
+     * hours are an estimate, so it is always shown with "about".
+     */
+    effectiveHourlyCents: nullableInt,
     hoursPerWeek: z.number().nullable(),
     fitsDayJob: FitsDayJobSchema.nullable(),
     fullTime: z.boolean().nullable(),
@@ -1328,8 +1335,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   benefits: z.array(BenefitSchema).nullable(),
   meetingTimes: z.array(MeetingTimeSchema).nullable(),
   payChangeNote: nullableText,
-  termPayCents: nullableInt,
-  effectiveHourlyCents: nullableInt,
   whereToFile: nullableText,
   /** The official page of the governing body, with its proof in `fieldMeta`; null without one (D-1110). */
   bodyPageUrl: nullableText,

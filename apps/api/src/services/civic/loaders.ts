@@ -4,6 +4,7 @@ import {
   BallotTrackSchema,
   civicId,
   displayPersonName,
+  effectiveHourlyCents,
   electoralVotesToWin,
   FALLBACK_TIME_ZONE,
   fieldFamily,
@@ -14,6 +15,7 @@ import {
   localDateTimeIn,
   roundDiv,
   roundHalfAwayFromZero,
+  termPayCents,
   toFieldMeta,
   toPartyLabel,
 } from '@citizenrun/shared';
@@ -597,6 +599,9 @@ function toOfficeSummary(
     seatsKnown: row.seatsKnown,
     bodySize: row.bodySize,
     seatsUpNext: row.seatsUpNext,
+    // From the pay shown, as J-score.offices stores them for the orders by them.
+    termPayCents: termPayCents(row.payAnnualCents, row.termYears),
+    effectiveHourlyCents: effectiveHourlyCents(row.payAnnualCents, row.hoursPerWeek),
     payAnnualCents: row.payAnnualCents,
     payKind: pay.payKind,
     payAmountCents: pay.payAmountCents,

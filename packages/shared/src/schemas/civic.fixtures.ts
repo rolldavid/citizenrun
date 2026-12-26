@@ -479,6 +479,8 @@ export const officeSummaryFixture: OfficeSummary = {
   payMinPeriod: null,
   payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
+  termPayCents: null,
+  effectiveHourlyCents: null,
   hoursPerWeek: null,
   fitsDayJob: null,
   fullTime: null,
