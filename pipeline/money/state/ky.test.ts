@@ -39,12 +39,14 @@ import {
   KY_SEARCH_PAGE,
   KY_TEXT_COLUMNS,
   KY_UNCLASSIFIED,
+  KyExportFailed,
   KyFieldsChanged,
   KyKrefError,
   KySourceNotCleared,
   KySourceRefused,
   bisectKyDateRange,
   cleanAmount,
+  isClosedUnavailableKyElection,
   kyElectionTypesUrl,
   kyExportUrl,
   kyFilerOf,
@@ -1087,5 +1089,103 @@ describe('the ky-kref entry, the saved files and the contributor classifier', ()
     expect(rows).toHaveLength(1);
     expect(seenUrls.some((u) => u.includes('MinimalDate=01%2F01%2F2000'))).toBe(true);
     expect(seenUrls.some((u) => u.includes('MinimalDate=11%2F01%2F'))).toBe(true);
+  });
+
+  it('skips closed 2019 exports returning 500 or 504 without retrying or failing the run', async () => {
+    expect(isClosedUnavailableKyElection('2019-11-05')).toBe(true);
+    expect(isClosedUnavailableKyElection('2019-05-21')).toBe(true);
+    expect(isClosedUnavailableKyElection('2020-11-03')).toBe(false);
+
+    for (const status of [500, 504] as const) {
+      const base = fakeFetcher();
+      const seenUrls: string[] = [];
+      const fetcherWith2019 = {
+        ...base,
+        stream: async (
+          req: FetchRequest,
+          consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
+        ): Promise<StreamResult> => {
+          seenUrls.push(req.url);
+          if (req.url === KY_ELECTION_DATES_URL) {
+            const payload = Buffer.from(JSON.stringify(['11/5/2019', '11/3/2026']), 'utf8');
+            await consume(Readable.from([payload]), {
+              status: 200,
+              contentType: 'application/json',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: payload.length,
+            });
+            return {
+              kind: 'streamed',
+              finalUrl: req.url,
+              status: 200,
+              bytes: payload.length,
+              aborted: false,
+            };
+          }
+          if (req.url === kyElectionTypesUrl('2019-11-05')) {
+            const payload = Buffer.from(JSON.stringify(['GENERAL']), 'utf8');
+            await consume(Readable.from([payload]), {
+              status: 200,
+              contentType: 'application/json',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: payload.length,
+            });
+            return {
+              kind: 'streamed',
+              finalUrl: req.url,
+              status: 200,
+              bytes: payload.length,
+              aborted: false,
+            };
+          }
+          if (req.url === kyOfficesUrl('2019-11-05', 'GENERAL')) {
+            const payload = Buffer.from(JSON.stringify(['GOVERNOR']), 'utf8');
+            await consume(Readable.from([payload]), {
+              status: 200,
+              contentType: 'application/json',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: payload.length,
+            });
+            return {
+              kind: 'streamed',
+              finalUrl: req.url,
+              status: 200,
+              bytes: payload.length,
+              aborted: false,
+            };
+          }
+          if (req.url.includes('ElectionDate=11%2F05%2F2019')) {
+            return { kind: 'error', status, reason: 'http_status' };
+          }
+          return base.stream(req, consume);
+        },
+      };
+      const { filers } = await run({ fetcher: fetcherWith2019 });
+      expect(filers.length).toBeGreaterThan(0);
+      const export2019Calls = seenUrls.filter((u) => u.includes('ElectionDate=11%2F05%2F2019'));
+      expect(export2019Calls).toHaveLength(1);
+      expect(export2019Calls[0]).not.toContain('MinimalDate=');
+    }
+
+    const failing2026 = fakeFetcher();
+    const fetcher500On2026 = {
+      ...failing2026,
+      stream: async (
+        req: FetchRequest,
+        consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> => {
+        if (req.url.includes('ElectionDate=11%2F03%2F2026')) {
+          return { kind: 'error', status: 500, reason: 'http_status' };
+        }
+        return failing2026.stream(req, consume);
+      },
+    };
+    await expect(run({ fetcher: fetcher500On2026 })).rejects.toThrow(KyExportFailed);
   });
 });

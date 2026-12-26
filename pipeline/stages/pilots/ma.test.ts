@@ -507,6 +507,30 @@ describe('Massachusetts statute pass, merged', () => {
     );
     expect(register?.term_start?.value).toEqual(FIRST_WEDNESDAY_NEXT_YEAR);
     expect(register?.term_start?.citation).toBe('M.G.L. c. 217, § 4');
+    const countyOffices = run.template.template.government_types.flatMap((g) => g.offices);
+    const dukesComm = countyOffices.find((o) => o.key === 'dukes-county-commissioner');
+    expect(dukesComm?.term_start?.value).toEqual(FIRST_WEDNESDAY_NEXT_YEAR);
+    expect(dukesComm?.term_start?.citation).toBe('M.G.L. c. 34, § 4');
+    const firstBusinessDay = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'weekend_or_holiday',
+      year_offset: 1,
+    };
+    const barnstableComm = countyOffices.find((o) => o.key === 'barnstable-regional-commissioner');
+    expect(barnstableComm?.term_start?.value).toEqual(firstBusinessDay);
+    expect(barnstableComm?.term_start?.citation).toBe('Barnstable County Home Rule Charter § 3-9');
+    const delegates = countyOffices.filter((o) =>
+      o.key.startsWith('barnstable-assembly-delegate-'),
+    );
+    expect(delegates).toHaveLength(15);
+    for (const delegate of delegates) {
+      expect(delegate.term_start?.value, delegate.key).toEqual(firstBusinessDay);
+      expect(delegate.term_start?.citation, delegate.key).toBe(
+        'Barnstable County Home Rule Charter § 2-1(c)',
+      );
+    }
   });
 
   it("municipal: Boston's mayor and Nantucket's town clerk", () => {

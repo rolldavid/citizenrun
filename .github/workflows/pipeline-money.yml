@@ -376,7 +376,7 @@ jobs:
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '27 13 * * *' && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

@@ -41,6 +41,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -116,6 +125,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -191,6 +209,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -266,6 +293,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -341,6 +377,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -416,6 +461,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -491,6 +545,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -566,6 +629,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -641,6 +713,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -716,6 +797,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -791,6 +881,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -866,6 +965,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -941,6 +1049,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1016,6 +1133,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1091,6 +1217,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1166,6 +1301,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1241,6 +1385,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1316,6 +1469,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1391,6 +1553,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1466,6 +1637,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1541,6 +1721,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1616,6 +1805,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1691,6 +1889,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1766,6 +1973,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1841,6 +2057,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1916,6 +2141,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -1991,6 +2225,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2066,6 +2309,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2141,6 +2393,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2216,6 +2477,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2291,6 +2561,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2366,6 +2645,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2441,6 +2729,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2516,6 +2813,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2591,6 +2897,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2666,6 +2981,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2741,6 +3065,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2816,6 +3149,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2891,6 +3233,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -2966,6 +3317,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3041,6 +3401,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3116,6 +3485,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3191,6 +3569,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3266,6 +3653,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3341,6 +3737,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_nonpartisan
         partisan:
@@ -3416,6 +3821,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_nonpartisan
         partisan:
@@ -3491,6 +3905,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_nonpartisan
         partisan:
@@ -3566,6 +3989,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_nonpartisan
         partisan:
@@ -3641,6 +4073,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_nonpartisan
         partisan:
@@ -3716,6 +4157,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3791,6 +4241,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3866,6 +4325,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -3941,6 +4409,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4016,6 +4493,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4091,6 +4577,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4166,6 +4661,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4241,6 +4745,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4316,6 +4829,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4391,6 +4913,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:
@@ -4466,6 +4997,15 @@ government_types:
           quote: The term of office for a county commissioner is 4 years, except when a person is elected to fill an unexpired term, in which case it is for the remainder of the unexpired term.
           citation: 30-A M.R.S. §62(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+          quote: shall hold office until the first day of January following the next biennial election
+          citation: 30-A M.R.S. §63
         schedule: me_county_commission
         track_set: me_county_partisan
         partisan:

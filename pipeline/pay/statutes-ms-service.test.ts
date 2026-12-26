@@ -71,7 +71,10 @@ it('keeps the MS county election commission rules together in all five districts
     expect(pay.columns.pay_amount_cents).toBeNull();
     expect(pay.columns.pay_max_cents).toBeNull();
     expect(pay.columns.pay_annual_cents).toBeNull();
-    expect(compute(new Date('2027-01-01T00:00:00Z')).serviceSchedule).toBeUndefined();
+    expect(compute(new Date('2027-01-01T00:00:00Z')).serviceSchedule?.schedule).toMatchObject({
+      review_through: '2027-12-31',
+    });
+    expect(compute(new Date('2028-01-01T00:00:00Z')).serviceSchedule).toBeUndefined();
   }
   expect(matched).toEqual(
     [1, 2, 3, 4, 5].map((i) => 'election-commissioner-district-' + String(i)),

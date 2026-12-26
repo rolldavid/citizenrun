@@ -13,7 +13,7 @@ const rate = { kind: 'entitlement', period: 'day', citation };
 const schedule = {
   source_url: url,
   effective_from: '2025-07-01',
-  review_through: '2026-12-31',
+  review_through: '2027-12-31',
   base: {
     ...rate,
     amount_cents: 11000,
@@ -190,8 +190,20 @@ describe('conditional service rates', () => {
         },
       ]).serviceSchedule,
     ).toBeUndefined();
-    for (const at of ['2026-12-21T11:00Z', '2026-12-24T16:00Z', '2027-01-01T00:00Z'])
+    for (const at of ['2026-12-21T11:00Z', '2026-12-24T16:00Z', '2028-01-01T00:00Z'])
       expect(join([row], {}, new Date(at)).serviceSchedule).toBeUndefined();
+    const fresh2027 = new Date('2027-01-01T00:00:00Z');
+    const row2027: StatutePayRow = {
+      ...row,
+      grounded: Object.fromEntries(
+        Object.entries(row.grounded).map(([part, proof]) => [
+          part,
+          { ...proof, checked_at: '2026-12-31T13:00:00.000Z' },
+        ]),
+      ),
+    };
+    expect(join([row2027], {}, fresh2027).serviceSchedule?.schedule).toEqual(schedule);
+    expect(join([row2027], {}, new Date('2028-01-01T00:00:00Z')).serviceSchedule).toBeUndefined();
   });
   it('does not attach to other roles, ambiguous entries, or a withdrawn or altered source', async () => {
     const row = await checked();

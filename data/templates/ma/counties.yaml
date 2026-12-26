@@ -826,7 +826,16 @@ government_types:
           quote: The executive powers of the Cape Cod regional government shall be exercised by a board of regional commissioners consisting of three members. Regional commissioners shall be elected for terms of four years each, so arranged that nearly an equal number of such terms as is possible shall be elected at each biennial state election. The provisions of section one hundred fifty-eight of chapter fifty-four of the General Laws shall apply to such elections.
           citation: Barnstable County Home Rule Charter § 3-1(a)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: Upon the election of a successor by the voters, such person shall forthwith assume the duties of the office and shall serve as a member of the board of regional commissioners for the period between the election and the organization of the government on the first business day in January following, in addition to the term for which elected.
+          citation: Barnstable County Home Rule Charter § 3-9
         schedule: ma_county_state
         track_set: ma_county_party
         partisan:
@@ -887,7 +896,17 @@ government_types:
           quote: The seven-member Commission serves as the legislative body of County government. Commissioners are chosen in county-wide elections, No more than two commissioners can be residents of the same island town. Commissioners serve for two years.
           citation: Dukes County Commissioners, General Information
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: wed
+            year_offset: 1
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter34/Section4
+          quote: Except in Nantucket and Suffolk counties, there shall be elected in each county, as provided in section one hundred and fifty-eight of chapter fifty-four, for terms of four years beginning the first Wednesday of January following their election and until their successors are qualified, three county commissioners, who shall be sworn before entering upon their duties, and shall annually, at their first meeting after the first Wednesday of January, choose by ballot a chairman.
+          citation: M.G.L. c. 34, § 4
         schedule: ma_county_state
         track_set: ma_county_party
         partisan:
@@ -953,7 +972,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1010,7 +1038,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1067,7 +1104,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1124,7 +1170,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1181,7 +1236,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1238,7 +1302,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1295,7 +1368,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1352,7 +1434,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1409,7 +1500,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1466,7 +1566,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1523,7 +1632,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1580,7 +1698,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1637,7 +1764,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1694,7 +1830,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
@@ -1751,7 +1896,16 @@ government_types:
           quote: Delegates shall be elected for terms of two years each at the biennial state election.
           citation: Barnstable County Home Rule Charter § 2-1(c)
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf
+          quote: The term of office for delegates shall begin on the first business day in January in the year following the year in which elected
+          citation: Barnstable County Home Rule Charter § 2-1(c)
         schedule: ma_county_state
         track_set: ma_county_assembly
         partisan:
