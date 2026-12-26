@@ -604,7 +604,8 @@ describe('resolveRecordTarget', () => {
       evidenceMeasureKeys: [],
       clockBodyId: null,
     });
-    // A vote the person did not cast does not exist; nor does a title-only measure's vote show.
+    // A vote the person did not cast does not exist. A title-only measure's vote is under no topic:
+    // it shows among all votes, and only while its measure has a title of its own.
     expect((await record('member_vote', `${measure(6).rollCallKey}|${f.member.key}`))?.exists).toBe(
       false,
     );
@@ -613,12 +614,21 @@ describe('resolveRecordTarget', () => {
           where m.source_key = ${f.titleOnlyMeasureKey}`,
       'objects',
     );
-    const titleVote = await record(
-      'member_vote',
-      `${titleRollCall?.source_key ?? ''}|${f.member.key}`,
+    const rollCallKey = titleRollCall?.source_key ?? '';
+    const titleKey = `${rollCallKey}|${f.member.key}`;
+    const allVotes = `/c/${f.member.slug}/record/votes?vote=${encodeURIComponent(rollCallKey)}`;
+    expect(await record('member_vote', titleKey)).toMatchObject({
+      exists: true,
+      shows: true,
+      itemUrl: allVotes,
+    });
+    expect((await resolveItemUrl(db, RECORD_ON, `${ORIGIN}${allVotes}`, ORIGIN))?.targetKey).toBe(
+      titleKey,
     );
-    expect(titleVote?.exists).toBe(true);
-    expect(titleVote?.shows).toBe(false);
+    await db.execute(
+      sql`update measures set title = identifier where source_key = ${f.titleOnlyMeasureKey}`,
+    );
+    expect(await record('member_vote', titleKey)).toMatchObject({ exists: true, shows: false });
   });
 
   it('resolves a measure label to its measure, body hosts and body clock', async () => {

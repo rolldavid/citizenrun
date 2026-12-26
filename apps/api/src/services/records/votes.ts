@@ -1,9 +1,20 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { issueFamilies, personLabelledVotes } from '@citizenrun/db/records';
-import type { FamilyRow, LabelledVoteRow, RecordBodyRow } from '@citizenrun/db/records';
+import {
+  issueFamilies,
+  personLabelledVotes,
+  personVotesPage,
+  rollCallPlace,
+} from '@citizenrun/db/records';
+import type {
+  FamilyRow,
+  LabelledVoteRow,
+  RecordBodyRow,
+  RollCallVoteRow,
+} from '@citizenrun/db/records';
 import type {
   NotCountedReason,
   Page,
+  PersonVoteRow,
   RecordTier,
   RecordVoteRow,
   RenderedLine,
@@ -30,7 +41,8 @@ import type { RecordSection } from './section-gate.ts';
 
 // A person's roll-call rows on one topic (E-REC-02): one row per roll call and issue, the label it
 // shows chosen from the stored labels, the vote and the label as the holds and overrides in force
-// leave them, newest first (PC12C-40). Every count a row says it is part of is recomputed.
+// leave them, newest first (PC12C-40). Every count a row says it is part of is recomputed. And all of
+// a person's votes (E-REC-16): the same rows, with a plain one for a vote whose measure has no label.
 
 export type ShownRow = LabelledVoteRow & { labelOnVotedVersion: boolean };
 
@@ -157,9 +169,8 @@ export function familyIndex(families: readonly FamilyRow[]): Map<string, FamilyR
 }
 
 /**
- * The one local-specific line of a row (D-584 item 9): a local body's unanimous item that passed
- * reads "Approved yes-no". A local roll call with no dissent reaches a bundle only when its matter
- * matched the salience list, so such a row is a unanimous high-salience item. Null otherwise.
+ * The one local-specific line of a row (D-584 item 9, D-1137): a local body's unanimous vote that
+ * passed reads "Approved yes-no", whatever its matter and with or without a label. Null otherwise.
  */
 export function localLineOf(row: {
   tier: RecordTier;
@@ -195,7 +206,6 @@ export function sourceLineOf(row: {
 /** What one row needs beside itself to be sent. */
 export type RowBuildContext = {
   section: RecordSection;
-  issueId: string;
   bodies: ReadonlyMap<string, { body: RecordBodyRow; directed: boolean }>;
   changes: RecordReadChanges;
   families: ReadonlyMap<string, FamilyRow>;
@@ -223,8 +233,16 @@ function labelFacts(
   return { yesMeans: row.yesMeans, familyKey, clean: row.clean };
 }
 
-/** One row as sent (12c `RecordVoteRow`), the holds and overrides in force applied. */
-export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
+/**
+ * One row as sent (12c `RecordVoteRow`), the holds and overrides in force applied. A row with no
+ * label of its own (`null`) sends the vote and its roll call alone: no label, no effect, no counted
+ * flag and no reason, in the group of ordinary votes.
+ */
+export function voteRowOut(
+  row: RollCallVoteRow,
+  labelled: ShownRow | null,
+  rc: RowBuildContext,
+): RecordVoteRow {
   const { section, changes } = rc;
   const shownBody = rc.bodies.get(row.bodyId);
   if (shownBody === undefined) {
@@ -244,43 +262,45 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
       : voteOverride?.action === 'set'
         ? voteOverride.option
         : row.option;
-  const facts = labelFacts(row, changes, rc.families);
+  const facts = labelled === null ? null : labelFacts(labelled, changes, rc.families);
   const showsLabel = !(voteHeld || voteWithdrawn || measureHeld || labelWithdrawn);
-  const family = facts.familyKey === null ? undefined : rc.families.get(facts.familyKey);
+  const familyKey = facts?.familyKey ?? null;
+  const family = familyKey === null ? undefined : rc.families.get(familyKey);
   // An effect reads as a vote on the measure's text, so only a passage or fast-track row, whose yes
   // is a yes on the measure, carries one; a point-of-order or procedural row never does.
   const decidingRow = row.kind === 'passage' || row.kind === 'fast_track';
   const effectShown =
     directed &&
     decidingRow &&
-    row.status === 'audited' &&
-    facts.clean === 'clean' &&
-    (row.textBasis === 'whole' || row.textBasis === 'abstract') &&
+    labelled?.status === 'audited' &&
+    facts?.clean === 'clean' &&
+    (labelled.textBasis === 'whole' || labelled.textBasis === 'abstract') &&
     facts.yesMeans !== null &&
-    row.labelOnVotedVersion &&
+    labelled.labelOnVotedVersion &&
     family !== undefined;
-  const label: RecordVoteRow['label'] = showsLabel
-    ? {
-        status: row.status,
-        issueId: row.issueId,
-        familyId: facts.familyKey,
-        quote: row.quote,
-        quoteSource: row.quoteSource,
-        method: row.method,
-        confidence: 'medium',
-        effect:
-          effectShown && facts.yesMeans !== null
-            ? rowEffect(facts.yesMeans, {
-                effect: family.effectPhrase,
-                reverse: family.reversePhrase,
-              })
-            : null,
-      }
-    : null;
+  const label: RecordVoteRow['label'] =
+    showsLabel && labelled !== null
+      ? {
+          status: labelled.status,
+          issueId: labelled.issueId,
+          familyId: familyKey,
+          quote: labelled.quote,
+          quoteSource: labelled.quoteSource,
+          method: labelled.method,
+          confidence: 'medium',
+          effect:
+            effectShown && facts.yesMeans !== null
+              ? rowEffect(facts.yesMeans, {
+                  effect: family.effectPhrase,
+                  reverse: family.reversePhrase,
+                })
+              : null,
+        }
+      : null;
   const storedReason = storedReasonOf(row.notCountedReason);
   let counted: boolean | null = null;
   let notCountedReason: NotCountedReason | null = null;
-  if (directed) {
+  if (directed && labelled !== null && facts !== null) {
     counted = rc.counted.get(row.bodyId)?.has(row.rollCallKey) === true;
     if (!counted) {
       // A countable roll call the member did not vote yes or no on, or one a hold or override took
@@ -292,11 +312,11 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
           yesCount: row.yesCount,
           noCount: row.noCount,
           label: {
-            status: row.status,
+            status: labelled.status,
             yesMeans: facts.yesMeans,
             clean: facts.clean,
-            binding: row.binding,
-            textBasis: row.textBasis,
+            binding: labelled.binding,
+            textBasis: labelled.textBasis,
           },
         },
         body.auditStatus,
@@ -338,7 +358,7 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
     label,
     counted,
     notCountedReason,
-    group: rowGroup(row),
+    group: labelled === null ? 'votes' : rowGroup(labelled),
     textChanged: storedReason === 'text_changed',
     localLine: localLineOf({
       tier: body.tier,
@@ -367,13 +387,42 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
       targetKey: voteKey,
       personSlug: section.person.slug,
       committeeFecId: null,
-      issueId: row.issueId,
+      issueId: labelled?.issueId ?? null,
     }),
   };
 }
 
 /** The cursor of E-REC-02: the last row's date and roll-call key. */
 const VotesCursorSchema = z.strictObject({ d: z.iso.date(), k: z.string().min(1).max(200) });
+
+type CountedRollCalls = ReadonlyMap<string, ReadonlySet<string>>;
+const NONE_COUNTED: CountedRollCalls = new Map();
+
+/** By issue, then body id: the roll calls the person's claims in the directed bodies still count. */
+async function countedByIssue(
+  tx: Db | Tx,
+  section: RecordSection,
+  directedIds: readonly string[],
+  families: ReadonlyMap<string, FamilyRow>,
+): Promise<ReadonlyMap<string, CountedRollCalls>> {
+  const byIssue = new Map<string, Map<string, Set<string>>>();
+  if (directedIds.length === 0) {
+    return byIssue;
+  }
+  const { id: personId, key: personKey } = section.person;
+  const claims =
+    (await loadShownClaims(tx, [{ personId, personKey, bodyIds: directedIds }], families)).get(
+      personId,
+    ) ?? [];
+  for (const { claim, countedRollCallKeys } of claims) {
+    const byBody = byIssue.get(claim.issueId) ?? new Map<string, Set<string>>();
+    const keys = byBody.get(claim.bodyId) ?? new Set<string>();
+    countedRollCallKeys.forEach((key) => keys.add(key));
+    byBody.set(claim.bodyId, keys);
+    byIssue.set(claim.issueId, byBody);
+  }
+  return byIssue;
+}
 
 export type VoteRowsInput = {
   id: string;
@@ -438,25 +487,10 @@ export async function buildVoteRowsPage(
     personKeys: [section.person.key],
     quoteKeys: [],
   });
-  const counted = new Map<string, Set<string>>();
-  if (directedIds.length > 0 && rows.length > 0) {
-    const claims =
-      (
-        await loadShownClaims(
-          tx,
-          [{ personId: section.person.id, personKey: section.person.key, bodyIds: directedIds }],
-          families,
-        )
-      ).get(section.person.id) ?? [];
-    for (const shown of claims) {
-      if (shown.claim.issueId !== input.issueId) {
-        continue;
-      }
-      const set = counted.get(shown.claim.bodyId) ?? new Set<string>();
-      shown.countedRollCallKeys.forEach((key) => set.add(key));
-      counted.set(shown.claim.bodyId, set);
-    }
-  }
+  const counted =
+    (rows.length === 0 ? null : await countedByIssue(tx, section, directedIds, families))?.get(
+      input.issueId,
+    ) ?? NONE_COUNTED;
   const remaining =
     after === null
       ? rows
@@ -467,7 +501,6 @@ export async function buildVoteRowsPage(
   const page = remaining.slice(0, input.limit);
   const rc: RowBuildContext = {
     section,
-    issueId: input.issueId,
     bodies: shownBodies,
     changes,
     families,
@@ -475,9 +508,127 @@ export async function buildVoteRowsPage(
   };
   const last = page.at(-1);
   return {
-    items: page.map((row) => voteRowOut(row, rc)),
+    items: page.map((row) => voteRowOut(row, row, rc)),
     nextCursor:
       remaining.length > input.limit && last !== undefined
+        ? encodeCursor(VotesCursorSchema, { d: last.voteDate, k: last.rollCallKey })
+        : null,
+  };
+}
+
+/**
+ * The one row a roll call shows in the list of all votes, by roll call id: of the rows its topics
+ * list (`chooseRows`), the one whose label is on the voted version, the lowest family sort first;
+ * else the one of the newest labelled version. The list writes a vote once, so it picks no label a
+ * topic does not show.
+ */
+export function chooseOneRow(lines: readonly LabelledVoteRow[]): Map<string, ShownRow> {
+  const chosen = new Map<string, ShownRow>();
+  for (const row of [...chooseRows(lines).values()].flat()) {
+    const other = chosen.get(row.rollCallId);
+    const wins =
+      other === undefined ||
+      (row.labelOnVotedVersion === other.labelOnVotedVersion
+        ? (row.labelOnVotedVersion ? byFamily(row, other) : byNewestVersion(row, other)) < 0
+        : row.labelOnVotedVersion);
+    if (wins) {
+      chosen.set(row.rollCallId, row);
+    }
+  }
+  return chosen;
+}
+
+export type PersonVotesInput = {
+  id: string;
+  /** A roll-call key: the first page starts at this vote when the list holds it. */
+  vote: string | null;
+  cursor: string | null;
+  limit: number;
+};
+
+/**
+ * E-REC-16: one page of all of a person's votes in the bodies the section shows, one row per roll
+ * call, or `not_found` when the section does not show. A label is read for the page's rows alone
+ * and never decides whether a vote is listed. Writes nothing; a fixed number of statements.
+ */
+export async function buildPersonVotesPage(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  input: PersonVotesInput,
+): Promise<Page<PersonVoteRow> | 'not_found'> {
+  const after = input.cursor === null ? null : decodeCursor(VotesCursorSchema, input.cursor);
+  const section = await resolveRecordSection(tx, ctx, input.id);
+  if (section === 'not_found') {
+    return 'not_found';
+  }
+  const bodies = [...section.bodies, ...section.priorBodies.map((prior) => prior.body)];
+  const shownBodies = new Map(
+    bodies.map((body) => [body.id, { body, directed: bodyStageShown(ctx, body) === 'directed' }]),
+  );
+  const personId = section.person.id;
+  const bodyIds = [...shownBodies.keys()];
+  // One row more than the page says whether another page follows.
+  const read = (place: Pick<Parameters<typeof personVotesPage>[1], 'after' | 'from'>) =>
+    personVotesPage(tx, { personId, bodyIds, ...place, limit: input.limit + 1 });
+  let rows: RollCallVoteRow[];
+  if (after !== null) {
+    rows = await read({ after: { date: after.d, key: after.k } });
+  } else {
+    const from = input.vote === null ? null : await rollCallPlace(tx, input.vote);
+    rows = await read({ from });
+    if (from !== null && rows[0]?.rollCallKey !== from.key) {
+      rows = await read({}); // the list does not hold the vote: it starts at the newest
+    }
+  }
+  const page = rows.slice(0, input.limit);
+  if (page.length === 0) {
+    return { items: [], nextCursor: null };
+  }
+
+  const labels = chooseOneRow(
+    await personLabelledVotes(tx, {
+      personId,
+      bodyIds,
+      issueId: null,
+      rollCallIds: page.map((row) => row.rollCallId),
+    }),
+  );
+  const familyRows = await issueFamilies(tx);
+  const families = familyIndex(familyRows);
+  const topicNames = new Map(familyRows.map((family) => [family.issueId, family.issueTopicName]));
+  const changes = await loadRecordChanges(tx, {
+    measureKeys: page.map((row) => row.measureKey),
+    memberVoteKeys: page.map((row) => voteKeyOf(row.rollCallKey, section.person.key)),
+    claimKeys: [],
+    personKeys: [section.person.key],
+    quoteKeys: [],
+  });
+  const directedIds = [...shownBodies.values()]
+    .filter((shown) => shown.directed)
+    .map((shown) => shown.body.id);
+  const counted =
+    labels.size === 0 ? null : await countedByIssue(tx, section, directedIds, families);
+
+  const last = page.at(-1);
+  return {
+    items: page.map((row) => {
+      const labelled = labels.get(row.rollCallId) ?? null;
+      const out = voteRowOut(row, labelled, {
+        section,
+        bodies: shownBodies,
+        changes,
+        families,
+        counted: (labelled && counted?.get(labelled.issueId)) ?? NONE_COUNTED,
+      });
+      const issueId = out.label?.issueId ?? null;
+      const name = issueId === null ? undefined : topicNames.get(issueId);
+      return {
+        ...out,
+        topic: issueId === null || name === undefined ? null : { issueId, name },
+      };
+    }),
+    nextCursor:
+      rows.length > input.limit && last !== undefined
         ? encodeCursor(VotesCursorSchema, { d: last.voteDate, k: last.rollCallKey })
         : null,
   };

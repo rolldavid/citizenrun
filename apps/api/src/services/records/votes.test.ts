@@ -1,6 +1,6 @@
 import type { LabelledVoteRow } from '@citizenrun/db/records';
 import { describe, expect, it } from 'vitest';
-import { chooseRows, localLineOf, rowGroup, sourceLineOf } from './votes.ts';
+import { chooseOneRow, chooseRows, localLineOf, rowGroup, sourceLineOf } from './votes.ts';
 
 // The row chooser of E-REC-02 step 2: which label of an issue a roll call's row shows.
 
@@ -152,6 +152,25 @@ describe('chooseRows', () => {
       'house:200:1:3',
     ]);
     expect(rows.get('taxes')).toHaveLength(1);
+  });
+});
+
+describe('chooseOneRow', () => {
+  it('writes a roll call once: the label on the voted version, then the lowest family sort', () => {
+    const chosen = chooseOneRow([
+      labelled({ labelId: 'other-version', labelVersionId: 'v-old', familySort: 0 }),
+      labelled({ labelId: 'second', issueId: 'health', familySort: 3 }),
+      labelled({ labelId: 'first', familySort: 2 }),
+      labelled({ labelId: 'elsewhere', rollCallId: 'rc-2', rollCallKey: 'house:200:1:2' }),
+    ]);
+    expect([...chosen].map(([id, row]) => [id, row.labelId])).toEqual([
+      ['rc-1', 'first'],
+      ['rc-2', 'elsewhere'],
+    ]);
+  });
+
+  it('chooses none where there is no label', () => {
+    expect(chooseOneRow([]).size).toBe(0);
   });
 });
 

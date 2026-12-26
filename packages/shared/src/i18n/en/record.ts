@@ -267,6 +267,16 @@ export const record = {
       tabLarger: 'Larger or mixed bills',
       none: 'No listed votes on this topic.',
     },
+    allVotes: {
+      title: 'All votes',
+      pageTitle: 'All votes of {{name}}',
+      note: 'Votes as recorded, newest first. A vote with no topic is not part of any count.',
+      all: 'See all votes',
+      topic: 'Topic: {{topic}}',
+      empty: 'No votes are listed for this person yet.',
+      fromVote: 'This list starts at the vote the link names.',
+      newest: 'Start at the newest vote',
+    },
     vote: {
       measure: '{{identifier}} "{{title}}"',
       meta: '{{date, date}} · {{body}}',
@@ -274,6 +284,7 @@ export const record = {
       receipt: 'Official record · {{host}}',
       receiptOpen: 'Sources for this vote',
       measurePage: 'The measure and its labels',
+      measureOnly: 'The measure',
       minutesQuote: 'In the minutes',
     },
     option: {

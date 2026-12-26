@@ -770,6 +770,18 @@ export type RecordVoteRow = z.infer<typeof RecordVoteRowSchema>;
 export const RecordVoteRowPageSchema = pageSchema(RecordVoteRowSchema, 'RecordVoteRowPage');
 export type RecordVoteRowPage = z.infer<typeof RecordVoteRowPageSchema>;
 
+/**
+ * One row of all of a person's votes (E-REC-16): the row the vote has in its topic, or one with no
+ * label when its measure has none. `topic` is the topic the row's label puts it under.
+ */
+export const PersonVoteRowSchema = RecordVoteRowSchema.extend({
+  topic: z.object({ issueId: z.string(), name: z.string() }).nullable(),
+}).meta({ id: 'PersonVoteRow' });
+export type PersonVoteRow = z.infer<typeof PersonVoteRowSchema>;
+
+export const PersonVoteRowPageSchema = pageSchema(PersonVoteRowSchema, 'PersonVoteRowPage');
+export type PersonVoteRowPage = z.infer<typeof PersonVoteRowPageSchema>;
+
 /** The measure page (E-REC-03): versions, labels, roll calls and the change log; no member list. */
 export const MeasureDetailSchema = z
   .object({
@@ -971,6 +983,17 @@ export const PersonRecordVotesQuerySchema = z.object({
   limit: RecordLimitSchema,
 });
 export type PersonRecordVotesQuery = z.infer<typeof PersonRecordVotesQuerySchema>;
+
+/**
+ * The query of `GET /v1/people/:id/record/votes` (E-REC-16). `vote` is a roll-call key: the first
+ * page starts at that vote when the list holds it.
+ */
+export const PersonVotesQuerySchema = z.object({
+  vote: z.string().min(1).max(200).optional(),
+  cursor: z.string().max(512).optional(),
+  limit: RecordLimitSchema,
+});
+export type PersonVotesQuery = z.infer<typeof PersonVotesQuerySchema>;
 
 /** The path of `GET /v1/measures/:idOrSlug` (E-REC-03): a uuid or a measure slug. */
 export const MeasureParamsSchema = z.object({

@@ -12,6 +12,7 @@ import { listOfficeExecutiveActionsRoute } from './list-office-executive-actions
 import { listPersonExecutiveActionsRoute } from './list-person-executive-actions.ts';
 import { listPersonQuotesRoute } from './list-person-quotes.ts';
 import { listPersonRecordVotesRoute } from './list-person-record-votes.ts';
+import { listPersonVotesRoute } from './list-person-votes.ts';
 import { personRecordRoutes } from './person-record-routes.ts';
 
 // The person-record sub-router (E-REC-01, E-REC-02, E-REC-08, E-REC-11, E-REC-12, E-REC-13,
@@ -58,6 +59,7 @@ describe('the person-record sub-router', () => {
       [
         getPersonRecordRoute,
         listPersonRecordVotesRoute,
+        listPersonVotesRoute,
         listPersonQuotesRoute,
         getPersonDocumentsRoute,
         listPersonExecutiveActionsRoute,
@@ -75,6 +77,7 @@ describe('the person-record sub-router', () => {
     for (const path of [
       `/v1/people/${id}/record`,
       `/v1/people/${id}/record/${ISSUE_IDS[0]}/votes`,
+      `/v1/people/${id}/record/votes`,
       `/v1/people/${id}/quotes`,
       `/v1/people/${id}/documents`,
       `/v1/people/${id}/executive-actions`,

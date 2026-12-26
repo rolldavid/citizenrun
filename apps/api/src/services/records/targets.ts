@@ -3,6 +3,7 @@ import {
   activeOverridesFor,
   claimsWithEvidence,
   moneyScopeRow,
+  readableTitleSql,
   recordBodies,
 } from '@citizenrun/db/records';
 import type { ActiveOverrideRow, TargetRef } from '@citizenrun/db/records';
@@ -657,6 +658,7 @@ type MemberVoteDbRow = {
   measure_key: string | null;
   measure_slug: string | null;
   identifier: string | null;
+  titled: boolean;
   person_id: string;
   person_slug: string;
   voted: boolean;
@@ -675,7 +677,8 @@ async function resolveMemberVote(
   // index: roll_calls_source_key_key, people_source_key_key, member_votes primary key
   const [row] = await tx.execute<MemberVoteDbRow>(
     sql`select rc.id as roll_call_id, rc.body_id, rc.vote_date::text as vote_date, rc.measure_id, m.source_key as measure_key,
-               m.slug as measure_slug, m.identifier, p.id as person_id, p.slug as person_slug,
+               m.slug as measure_slug, m.identifier,
+               coalesce(${readableTitleSql('m')}, false) as titled, p.id as person_id, p.slug as person_slug,
                exists (select 1 from member_votes mv
                        where mv.roll_call_id = rc.id and mv.person_id = p.id) as voted,
                b.scope, b.stage, b.audit_status, b.official_hosts,
@@ -695,8 +698,9 @@ async function resolveMemberVote(
   const labelled = labels.some(
     (label) => label.status !== 'withdrawn' && label.method !== 'title_only',
   );
+  // A vote is listed under its topic, or with a readable title among all votes (E-REC-16).
   const section =
-    labelled && shownStage(ctx, { ...row, id: row.body_id }) !== 'off'
+    (labelled || row.titled) && shownStage(ctx, { ...row, id: row.body_id }) !== 'off'
       ? await sectionOf(tx, ctx, row.person_id)
       : undefined;
   const shows =
@@ -724,7 +728,8 @@ async function resolveMemberVote(
       targetKey,
       personSlug: row.person_slug,
       committeeFecId: null,
-      issueId,
+      // With no label that lists it under a topic, the vote stands on the page of all votes.
+      issueId: labelled ? issueId : null,
       measureSlug: null,
     }),
     issueId,

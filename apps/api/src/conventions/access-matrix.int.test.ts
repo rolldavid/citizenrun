@@ -119,11 +119,12 @@ const FUNDING_PUBLIC_ROUTES = [
   'GET /v1/people/:id/money/rows',
 ];
 
-// The level and policy of each record route (E-REC-01 to E-REC-04, E-REC-07 to E-REC-13, and
-// E-FND-05): operation id, x-route.auth and x-route.rateLimit.
+// The level and policy of each record route (E-REC-01 to E-REC-04, E-REC-07 to E-REC-13,
+// E-REC-16, and E-FND-05): operation id, x-route.auth and x-route.rateLimit.
 const RECORD_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['getPersonRecord', 'optional', 'record.read'],
   ['listPersonRecordVotes', 'optional', 'record.read'],
+  ['listPersonVotes', 'optional', 'record.read'],
   ['getMeasure', 'optional', 'record.read'],
   ['getRubric', 'optional', 'record.read'],
   ['getRecordCoverage', 'optional', 'record.read'],
@@ -135,7 +136,7 @@ const RECORD_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['deletePersonReply', 'onboarded', 'record.reply'],
   ['getTopicMoneyList', 'optional', 'funding.read'],
 ];
-// The logged-out routes the record feature adds: the ten reads, and no write.
+// The logged-out routes the record feature adds: the eleven reads, and no write.
 const RECORD_PUBLIC_ROUTES = [
   'GET /v1/measures/:idOrSlug',
   'GET /v1/money/topics/:issueId',
@@ -145,6 +146,7 @@ const RECORD_PUBLIC_ROUTES = [
   'GET /v1/people/:id/quotes',
   'GET /v1/people/:id/record',
   'GET /v1/people/:id/record/:issueId/votes',
+  'GET /v1/people/:id/record/votes',
   'GET /v1/records/coverage',
   'GET /v1/rubric',
 ];
@@ -270,6 +272,7 @@ const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   listCorrections: RECORD_IP_RULE,
   getPersonRecord: RECORD_IP_RULE,
   listPersonRecordVotes: RECORD_IP_RULE,
+  listPersonVotes: RECORD_IP_RULE,
   getMeasure: RECORD_IP_RULE,
   getRubric: RECORD_IP_RULE,
   getRecordCoverage: RECORD_IP_RULE,
