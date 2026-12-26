@@ -59,7 +59,7 @@ describe('winner holds before holder derivation', () => {
       seats: 1,
       term_years: 4,
     });
-    const appointeePerson = person('local:ar-boone:brandi-kernodle', 'Brandi Kernodle');
+    const appointeePerson = person('local:ar-boone:brandi-kernodle', { name: 'Brandi Kernodle' });
     // Sourced appointee read in December without a since date (the exact case that otherwise gets replaced).
     const appointeeHolder = holder(assessor.slug, appointeePerson.source_key, {
       since: null,
