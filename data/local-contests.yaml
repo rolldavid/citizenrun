@@ -4801,7 +4801,7 @@
   title: 'Mayor'
 - state: NC
   source: nc-enrs
-  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+?) (?:(?:CITY|TOWN|VILLAGE) )?(?:BOARD OF )?(?:COMMISSIONERS?|COUNCIL(?: ?(?:MEMBERS?|MAN|MEN|PERSON|WOMAN))?|ALDERM[AE]N|TRUSTEES?)(?: AT[- ]LARGE)?(?: (?:WARD|DISTRICT) [0-9A-Z]{1,4})?$'
+  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+?) (?:(?:CITY|TOWN|VILLAGE) )?(?:BOARD OF (?:TOWN )?)?(?:COMMISSIONERS?|COUNCIL(?: ?(?:MEMBERS?|M[AE]N|PERSONS?|WOM[AE]N))?|ALDERM[AE]N|TRUSTEES?)(?: AT[- ]LARGE)?(?: (?:(?:WARD|DISTRICT|DIST\.?|SEAT|AREA) (?:(?:NORTH|SOUTH)[- ]?(?:EAST|WEST)|[0-9A-Z]{1,9})(?: SEAT [0-9A-Z]{1,4})?|(?:\d{1,3}(?:ST|ND|RD|TH)|(?:NORTH|SOUTH)[- ]?(?:EAST|WEST)|[A-Z]{4,9}) (?:WARD|DISTRICT|DIST\.?|SEAT|AREA|END)))?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit

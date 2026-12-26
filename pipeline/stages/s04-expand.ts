@@ -64,6 +64,7 @@ import {
   loadVerifiedBoardSizes,
   verifiedBoardSizesForState,
 } from './expand/board-sizes.ts';
+import type { StateVerifiedBoardSizes } from './expand/board-sizes.ts';
 import {
   CHARTER_EXPAND_COUNTS,
   applyBodyPagePlaceholders,
@@ -376,6 +377,7 @@ async function applyInventory(
     readonly transfers: OfficeSlugTransfer[];
     readonly pay: PayInputs;
     readonly now: Date;
+    readonly verifiedBoardSizes: StateVerifiedBoardSizes;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -495,6 +497,8 @@ async function applyInventory(
     wards: new Set(
       frame.districts.map((d) => d.source_key).filter((key) => key.startsWith('ward:')),
     ),
+    verifiedBoardSizes: frame.verifiedBoardSizes,
+    electedMayorUnits,
     assignSlugs: assignInventorySlugs,
   });
 
@@ -956,6 +960,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           wholeUnitVoters.add(`${row.jurisdiction_key}|${row.office_type}`);
         }
       }
+      const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
       // Steps 2 to 3a. `listed`: ballot offices whose slugs step 2 gives to no other office.
       const expandWith = async (listed: readonly string[]) => {
         const slugTransfers: OfficeSlugTransfer[] = [];
@@ -1006,6 +1011,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           transfers: slugTransfers,
           pay,
           now: ctx.now,
+          verifiedBoardSizes,
         });
         return { output, inventory, slugTransfers };
       };
@@ -1054,7 +1060,6 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         }
       }
       // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
-      const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
       const boardSized = applyVerifiedBoardSizes({
         data: verifiedBoardSizes,
         offices: chartered.output.offices,
