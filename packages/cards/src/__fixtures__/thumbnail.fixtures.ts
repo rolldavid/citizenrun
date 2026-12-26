@@ -60,7 +60,9 @@ export const THUMBNAIL_FIXTURES: Readonly<
     | 'farDeadline'
     | 'unpaid'
     | 'nothingKnown'
-    | 'largeFigure',
+    | 'largeFigure'
+    | 'openDrawing'
+    | 'openDistrict',
     RunAgainstData
   >
 > = {
@@ -211,6 +213,40 @@ export const THUMBNAIL_FIXTURES: Readonly<
     filingStatus: 'not_open_yet',
     headlineIssueId: 'healthcare',
     issues: [{ issueId: 'healthcare', relevance: 3 }],
+  }),
+  // A seat known to be open, with the longest of the three reasons, under a drawing.
+  openDrawing: dataFor({
+    ...FIXTURE_OFFICE,
+    id: 'fixture-office-8',
+    slug: 'fixture-city-council-ward-5',
+    title: 'City Council, Ward 5',
+    officeTypeId: 'city-council',
+    level: 'local',
+    payKind: 'salary',
+    payAnnualCents: 1840000,
+    filingDeadline: { date: '2026-11-27', time: null, timezone: ZONE },
+    filingStatus: 'open',
+    headlineIssueId: 'property-taxes',
+    openSeat: 'not_running',
+    fieldMeta: { payAnnualCents: HIGH_PROOF },
+  }),
+  // And under the shape of its district.
+  openDistrict: dataFor({
+    ...FIXTURE_OFFICE,
+    id: 'fixture-office-9',
+    slug: 'fixture-state-house-42',
+    title: 'State House, District 42',
+    officeTypeId: 'state-house',
+    level: 'state',
+    ...NO_PAY,
+    votesToWin: 548,
+    votesEstimated: true,
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+    headlineIssueId: 'wages-workers',
+    issues: [{ issueId: 'wages-workers', relevance: 3 }],
+    outline: POSTER_FIXTURES.sleeperUncontested.data.office.outline,
+    openSeat: 'vacant',
   }),
 };
 

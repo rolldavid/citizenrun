@@ -1,5 +1,5 @@
 import { createI18n } from '@citizenrun/shared';
-import type { FieldMeta, OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { FieldMeta, OfficeSort, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   FIXTURE_CTX,
@@ -124,7 +124,96 @@ describe('buildOfficeThumb', () => {
       title: 'County Treasurer',
       level: 'county',
       place: 'Fixture Wren County, ZZ',
+      open: null,
       figure: { before: null, value: '$52,900', after: 'a year' },
+      missing: null,
+    });
+  });
+
+  it('an open seat says which of the three it is, and nothing where it is not known to be', () => {
+    const openOf = (openSeat: OfficeSummary['openSeat']): string | null =>
+      thumbOf(dataWith({ openSeat })).open;
+    expect(openOf('vacant')).toBe('Open: seat is vacant');
+    expect(openOf('term_limited')).toBe('Open: term limit reached');
+    expect(openOf('not_running')).toBe('Open: holder not running');
+    expect(openOf(null)).toBeNull();
+  });
+
+  describe('the value of the order the grid is in', () => {
+    const footOf = (
+      sort: OfficeSort,
+      overrides: Partial<OfficeSummary>,
+    ): Pick<OfficeThumbModel, 'figure' | 'missing'> => {
+      const model = buildOfficeThumb(dataWith(overrides), t, ctx, sort);
+      expect(thumbFitProblems(model), sort).toEqual([]);
+      return { figure: model.figure, missing: model.missing };
+    };
+    const figure = (before: string | null, value: string, after: string | null) => ({
+      figure: { before, value, after },
+      missing: null,
+    });
+    const missing = (words: string) => ({ figure: null, missing: words });
+
+    it('pay over a term, with "about" where a proof is weak', () => {
+      const term = { payAnnualCents: 5290000, termPayCents: 21160000 };
+      expect(footOf('pay_term', term)).toEqual(figure(null, '$211,600', 'a term'));
+      for (const fieldMeta of [{ payAnnualCents: PROOF.low }, { termYears: PROOF.low }]) {
+        expect(footOf('pay_term', { ...term, fieldMeta })).toEqual(
+          figure('about', '$211,600', 'a term'),
+        );
+      }
+      expect(footOf('pay_term', { termPayCents: null })).toEqual(missing('Term pay not known yet'));
+      expect(footOf('pay_term', { termPayCents: 0 })).toEqual(figure(null, 'Unpaid', null));
+    });
+
+    it('pay per hour is always "about", in whole dollars', () => {
+      // The hours are an estimate, so the best proof of the pay makes it no more exact.
+      const fieldMeta = { payAnnualCents: PROOF.high, hoursPerWeek: PROOF.high };
+      const hourly = (cents: number | null) =>
+        footOf('pay_hourly', { effectiveHourlyCents: cents, fieldMeta });
+      expect(hourly(2543)).toEqual(figure('about', '$25', 'an hour'));
+      expect(hourly(2550)).toEqual(figure('about', '$26', 'an hour'));
+      expect(hourly(40)).toEqual(figure('about', '$0.40', 'an hour'));
+      expect(hourly(null)).toEqual(missing('Hourly pay not known yet'));
+    });
+
+    it('an answer from before the fields were sent says they are not known', () => {
+      const older = dataWith({});
+      const office: Partial<OfficeSummary> = { ...older.office };
+      delete office.termPayCents;
+      delete office.effectiveHourlyCents;
+      const data = { ...older, office: office as OfficeSummary };
+      expect(buildOfficeThumb(data, t, ctx, 'pay_term').missing).toBe('Term pay not known yet');
+      expect(buildOfficeThumb(data, t, ctx, 'pay_hourly').missing).toBe('Hourly pay not known yet');
+    });
+
+    it('pay a year keeps the office’s own figure, else the most the law allows', () => {
+      expect(footOf('pay', {})).toEqual(figure(null, '$52,900', 'a year'));
+      const none = { ...NO_PAY, fieldMeta: {} };
+      expect(footOf('pay', { ...none, paySort: { cents: 240000, basis: 'up_to' } })).toEqual(
+        figure('up to', '$2,400', 'a year'),
+      );
+      // Not the votes to win, which would pass for what the list goes by.
+      expect(footOf('pay', { ...none, paySort: { cents: null, basis: null } })).toEqual(
+        missing('Pay not known yet'),
+      );
+    });
+
+    it('a score is named and out of 100', () => {
+      const scores = { impactMode: 'personal', overall: 62, impact: 40, ease: 71 } as const;
+      expect(footOf('overall', scores)).toEqual(figure('Overall', '62', 'of 100'));
+      expect(footOf('impact', scores)).toEqual(figure('Impact', '40', 'of 100'));
+      expect(footOf('ease', scores)).toEqual(figure('Ease', '71', 'of 100'));
+      expect(footOf('overall', { ...scores, overall: null })).toEqual(missing('Not scored yet'));
+      // Zero is a score.
+      expect(footOf('impact', { ...scores, impact: 0 })).toEqual(figure('Impact', '0', 'of 100'));
+    });
+
+    it('a score by one issue is not what the list goes by, so it is not shown as it', () => {
+      const scores = { impactMode: 'single_issue', overall: 62, impact: 40 } as const;
+      for (const sort of ['overall', 'impact'] as const) {
+        expect(footOf(sort, scores)).toEqual(footOf('opportunity', scores));
+      }
     });
   });
 
@@ -380,6 +469,9 @@ describe('buildOfficeThumb', () => {
       'captionMeeting',
       'captionDay',
       'captionVotes',
+      'captionTerm',
+      'captionHour',
+      'captionScore',
       'captionYears_one',
       'captionYears_other',
     ]);
@@ -389,6 +481,9 @@ describe('buildOfficeThumb', () => {
         captionYear: '$999.9K',
         captionMonth: '$99,999',
         captionVotes: '99.9M',
+        captionTerm: '$9,999,999',
+        captionHour: '$9,999',
+        captionScore: '100',
         captionYears_one: '1',
         captionYears_other: '99',
       }[key];
@@ -409,7 +504,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(14);
+    expect(Object.keys(cards.thumb)).toHaveLength(27);
   });
 });
 
