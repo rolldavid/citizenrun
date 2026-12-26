@@ -11,6 +11,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
+import { isCalendarDate } from '../../lib/calendar-date.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import { personNames } from '../civic/person-summary.ts';
@@ -49,20 +50,6 @@ export const CandidacyCursorSchema = z.object({
   ]),
   i: z.uuid(),
 });
-
-/** Whether `text` is a real `YYYY-MM-DD` date from year 1000 on, which the database casts. */
-function isCalendarDate(text: string): boolean {
-  const [year, month, day] = text.split('-').map(Number);
-  if (year === undefined || month === undefined || day === undefined || year < 1000) {
-    return false;
-  }
-  const instant = new Date(Date.UTC(year, month - 1, day));
-  return (
-    instant.getUTCFullYear() === year &&
-    instant.getUTCMonth() === month - 1 &&
-    instant.getUTCDate() === day
-  );
-}
 
 type CandidacyKey = [string, number, string];
 

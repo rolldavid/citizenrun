@@ -1,4 +1,4 @@
-import type { MeasureDetail, RecordVoteRow } from '@citizenrun/shared';
+import type { MeasureDetail, PersonVoteRow, RecordVoteRow } from '@citizenrun/shared';
 
 import {
   DANA,
@@ -147,6 +147,8 @@ export function voteRow(o: VoteRowInput = {}): RecordVoteRow {
     kind: 'passage',
     plainWords: null,
     option: 'yes',
+    voteBasis: 'named',
+    tallyBasis: 'named',
     tallies,
     partyTallies: partyTallies(tallies.yes, tallies.no),
     result: 'Passed',
@@ -178,6 +180,23 @@ export function voteRow(o: VoteRowInput = {}): RecordVoteRow {
   };
 }
 
+/** A row of all of a person's votes under its topic: the same row, with the topic's name. */
+export function votedOnTopic(o: VoteRowInput = {}): PersonVoteRow {
+  const { topic: t = TOPIC_A } = o;
+  return { ...voteRow(o), topic: { issueId: t.issueId, name: t.name } };
+}
+
+/** A row of all of a person's votes with no topic: no label, no effect and no counted flag. */
+export function votedWithNoTopic(o: VoteRowInput = {}): PersonVoteRow {
+  const { person = DANA } = o;
+  const row = voteRow({ counted: null, ...o, label: null });
+  return {
+    ...row,
+    topic: null,
+    itemUrl: `/c/${person.slug}/record/votes?vote=${encodeURIComponent(row.rollCallKey)}`,
+  };
+}
+
 type RollCall = MeasureDetail['rollCalls'][number];
 
 /** One roll call of a measure page: passage of ZZ n's introduced text, counted, unless stated. */
@@ -191,6 +210,7 @@ export function rollCall(o: Partial<RollCall> & { n?: number } = {}): RollCall {
     kind: 'passage',
     plainWords: null,
     contest: 'contested',
+    tallyBasis: 'named',
     tallies,
     partyTallies: partyTallies(tallies.yes, tallies.no),
     result: 'Passed',

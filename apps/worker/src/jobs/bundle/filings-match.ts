@@ -1,6 +1,11 @@
 import { matchFilings } from '@citizenrun/db';
 import type { MatchResult } from '@citizenrun/db';
-import { BundleRestageError, bucketReader, restageForMatch } from '@citizenrun/db/bundle';
+import {
+  BundleRestageError,
+  bucketReader,
+  restageForMatch,
+  skippedFilesOf,
+} from '@citizenrun/db/bundle';
 import type { BundleReader } from '@citizenrun/db/bundle';
 import type { JobPayload, FilingMatchReceipt } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -57,7 +62,8 @@ async function stagedCounts(ctx: JobContext, bundleId: string): Promise<Map<stri
 /**
  * Step 3: the unlogged staging table loses its rows in a crash. When the staged counts differ from
  * the manifest's, the bundle's match files are staged again with the loader's checks; files that no
- * longer match their manifest are a permanent failure.
+ * longer match their manifest are a permanent failure. A file the load left out as unchanged has no
+ * staged rows and is not read again (D-1135).
  */
 async function ensureStaged(ctx: JobContext, row: BundleRow): Promise<void> {
   const reader: BundleReader = bucketReader(
@@ -66,10 +72,11 @@ async function ensureStaged(ctx: JobContext, row: BundleRow): Promise<void> {
   );
   const manifest = await reader.readManifest('manifest.json');
   const staged = await stagedCounts(ctx, row.id);
+  const skipped = await skippedFilesOf(ctx.db, row.id);
   const expected = new Map<string, number>([['filing_sources', manifest.filing_sources.length]]);
   for (const name of MATCH_FILE_NAMES) {
     const file = manifest.files.find((entry) => entry.name === name);
-    expected.set(name, file?.rows ?? 0);
+    expected.set(name, skipped.has(name) ? 0 : (file?.rows ?? 0));
   }
   const differs = [...expected].some(([file, rows]) => (staged.get(file) ?? 0) !== rows);
   if (!differs) {

@@ -71,10 +71,20 @@ async function rulesOf(db: Db | Tx, bundleId: string | null, now: Date): Promise
 
 /**
  * The holders and candidates the bundle names for the offices of each unit that has a staged contact
- * point, so that no quote that names one is taken. They are compared with and never written.
+ * point, so that no quote that names one is taken. They are compared with and never written. The
+ * offices are the live ones when the load leaves the office file out (D-1135).
  */
-async function peopleOf(db: Db, bundleId: string): Promise<Map<string, string[]>> {
+async function peopleOf(
+  db: Db,
+  bundleId: string,
+  officesLeftOut: boolean,
+): Promise<Map<string, string[]>> {
   const b = sql`${bundleId}::uuid`;
+  const offices = officesLeftOut
+    ? sql`select o.source_key as office_key, j.source_key as unit
+          from offices o join jurisdictions j on j.id = o.jurisdiction_id`
+    : sql`select o.source_key as office_key, o.data ->> 'jurisdiction_key' as unit
+          from staging.bundle_rows o where o.bundle_id = ${b} and o.file = 'offices'`;
   // index: bundle_rows_key; offices_source_key_key; jurisdictions_pkey
   const rows = await db.execute<{ unit: string; names: string[] }>(
     sql`with units as (
@@ -103,9 +113,8 @@ async function peopleOf(db: Db, bundleId: string): Promise<Map<string, string[]>
           where r.bundle_id = ${b} and r.file in ('results', 'elector_contests'))
         select u.unit, array_agg(distinct n.name) as names
         from named n
-        join staging.bundle_rows o on o.bundle_id = ${b} and o.file = 'offices'
-          and o.source_key = n.office_key
-        join units u on u.unit = o.data ->> 'jurisdiction_key'
+        join (${offices}) o on o.office_key = n.office_key
+        join units u on u.unit = o.unit
         where n.name is not null
         group by u.unit`,
     'objects',
@@ -197,8 +206,9 @@ export async function refuseContactPoints(
   bundleId: string,
   report: StageReport,
   now: Date,
+  officesLeftOut = false,
 ): Promise<Record<string, number>> {
-  const people = await peopleOf(db, bundleId);
+  const people = await peopleOf(db, bundleId, officesLeftOut);
   const set = contactPointSet<number>(await rulesOf(db, bundleId, now));
   const refused = new Map<number, ContactPointProblem>();
   const units = new Map<number, string>();

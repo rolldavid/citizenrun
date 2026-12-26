@@ -734,7 +734,7 @@ describe('the queue registry', () => {
         ['S-cost.check', '50 9 * * *', 'once'],
         ['S-cleanup.retention.hourly', '5 * * * *', 'skip'],
         ['S-cleanup.retention.nightly', '15 7 * * *', 'once'],
-        ['S-bundle.poll', '*/15 * * * *', 'skip'],
+        ['S-bundle.poll', '*/5 * * * *', 'skip'],
         ['S-db.size-check', '25 * * * *', 'skip'],
         ['S-field-reports.export', '30 5 * * *', 'once'],
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
@@ -751,13 +751,13 @@ describe('the queue registry', () => {
         ['S-ml.export', '30 10 * * 0', 'once'],
         ['S-models.poll', '7,22,37,52 * * * *', 'skip'],
         ['S-sitemap.build', '20 8 * * 1', 'once'],
-        ['S-money.poll', '45 * * * *', 'skip'],
+        ['S-money.poll', '5,15,25,35,45,55 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
         ['S-record-reports.sla', '15 * * * *', 'skip'],
         ['S-data-ops.ingest', '35 * * * *', 'skip'],
         ['S-data-ops.digest', '5 13 * * 1', 'once'],
-        ['S-records.poll', '50 * * * *', 'skip'],
+        ['S-records.poll', '*/10 * * * *', 'skip'],
       ]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
@@ -1233,7 +1233,7 @@ describe('the bundle job queues and schedules', () => {
       expect(found).toEqual([
         {
           name: 'bundle.poll',
-          cron: '*/15 * * * *',
+          cron: '*/5 * * * *',
           data: {},
           key: '',
           timezone: 'UTC',
@@ -2339,7 +2339,7 @@ describe('the money queues and schedule', () => {
     }
   });
 
-  it('the hourly money poll is scheduled and the load is not', async () => {
+  it('the money poll is scheduled every 10 minutes and the load is not', async () => {
     const boss = await startBoss();
     try {
       await registerSchedules(boss, testLogger());
@@ -2357,7 +2357,7 @@ describe('the money queues and schedule', () => {
       expect(found).toEqual([
         {
           name: 'money.poll',
-          cron: '45 * * * *',
+          cron: '5,15,25,35,45,55 * * * *',
           data: {},
           key: '',
           timezone: 'UTC',
@@ -2742,7 +2742,7 @@ describe('the records queues and schedule', () => {
     }
   });
 
-  it('the hourly records poll is scheduled and the load is not', async () => {
+  it('the records poll is scheduled every 10 minutes and the load is not', async () => {
     const boss = await startBoss();
     try {
       await registerSchedules(boss, testLogger());
@@ -2760,7 +2760,7 @@ describe('the records queues and schedule', () => {
       expect(found).toEqual([
         {
           name: 'records.poll',
-          cron: '50 * * * *',
+          cron: '*/10 * * * *',
           data: {},
           key: '',
           timezone: 'UTC',

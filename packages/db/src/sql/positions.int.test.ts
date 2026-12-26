@@ -322,6 +322,19 @@ describe('personPositionRows', () => {
     expect(withheld.statements).toHaveLength(2);
   });
 
+  it('a vote worked out from the result is under no issue', async () => {
+    const s = await setup();
+    await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-01-10' });
+    await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-02-10' });
+    await s.db.execute(
+      sql`update roll_calls set vote_basis = 'tally_derived' where vote_date = '2025-02-10'`,
+    );
+    const rows = await personPositionRows(s.db, { people: [personOf(s)], issueIds: [ISSUE_A] });
+    expect(rows.facts).toMatchObject([
+      { issueId: ISSUE_A, listedCount: 1, votes: 1, latest: { date: '2025-01-10' } },
+    ]);
+  });
+
   it('a row on an untagged measure is not counted', async () => {
     const s = await setup();
     await vote(s, { family: null, date: '2025-01-10' });
@@ -382,5 +395,10 @@ describe('personPositionRows', () => {
     expect(theirs?.cites).toEqual([]);
     expect(theirs?.currentTiers).toEqual([]);
     expect(rows.summaries).toHaveLength(2);
+
+    // A vote worked out from the result is no cite.
+    await s.db.execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
+    const after = await personPositionRows(s.db, { people: [personOf(s)], issueIds: [ISSUE_A] });
+    expect(after.summaries.map((row) => row.cites)).toEqual([[]]);
   });
 });

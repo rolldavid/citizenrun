@@ -41,6 +41,7 @@ export { ID_CHUNK, chunk } from './chunk.ts';
 export {
   FUTURE_DEADLINES_MIN,
   FUTURE_DEADLINES_PERCENT,
+  HOLD_TODAY_ZONE,
   OFFICES_CHANGED_PERCENT,
 } from './holds.ts';
 export type { ColumnType, LoaderTable } from './columns.ts';

@@ -243,9 +243,9 @@ describe('J-notify.push over several loads of one day', () => {
   }
 
   it.each([
-    [[1, 1], '1 more new recorded vote.'],
-    [[3, 1], '3 more new recorded votes.'],
-    [[2, 4, 3], '8 more new recorded votes.'],
+    [[1, 1], '1 more new vote.'],
+    [[3, 1], '3 more new votes.'],
+    [[2, 4, 3], '8 more new votes.'],
   ])('loads of %j votes count the shown votes of the person named', async (counts, words) => {
     const userId = await recipient();
     await insertVoteLoads(db(), { userId, now: new Date(DAY), counts });

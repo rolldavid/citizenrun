@@ -58,7 +58,7 @@ async function recordsOn(): Promise<RecordContext> {
 describe('memberCoverageOf', () => {
   beforeEach(listedFixture);
 
-  it('no member row reads no_votes_yet and an incomplete row incomplete', async () => {
+  it('no votes stored reads no_votes_yet, stored ones no row counts and an incomplete row incomplete', async () => {
     const ctx = await recordsOn();
     expect(memberCoverageOf(undefined)).toBe('no_votes_yet');
     await db.execute(
@@ -68,15 +68,43 @@ describe('memberCoverageOf', () => {
     await db.execute(sql`delete from record_body_members where person_id = ${f.other.id}::uuid`);
     const sections = await recordSectionsOf(db, ctx, [f.member.id, f.other.id]);
     expect(sections.get(f.member.id)?.coverage).toBe('incomplete');
-    expect(sections.get(f.other.id)?.coverage).toBe('no_votes_yet');
     await db.execute(
       sql`update record_body_members
           set complete = true, roll_calls_in_service = 0, roll_calls_linked = 0, votes_cast = 0
           where person_id = ${f.member.id}::uuid`,
     );
-    expect((await recordSectionsOf(db, ctx, [f.member.id])).get(f.member.id)?.coverage).toBe(
-      'no_votes_yet',
+    const coverages = async () => {
+      const read = await recordSectionsOf(db, ctx, [f.member.id, f.other.id]);
+      return [f.member.id, f.other.id].map((id) => [
+        read.get(id)?.coverage,
+        read.get(id)?.memberCoverage.get(f.bodyId),
+      ]);
+    };
+    // Their votes are listed, so "no votes yet" would be untrue.
+    expect(await coverages()).toEqual([
+      ['incomplete', 'incomplete'],
+      ['incomplete', 'incomplete'],
+    ]);
+    // With no measure that has a title the list is empty, so nothing is said to be incomplete.
+    const titles = await db.execute<{ id: string; title: string }>(
+      sql`select id, title from measures`,
+      'objects',
     );
+    await db.execute(sql`update measures set title = identifier`);
+    expect(await coverages()).toEqual([
+      ['no_votes_yet', 'no_votes_yet'],
+      ['no_votes_yet', 'no_votes_yet'],
+    ]);
+    for (const { id, title } of titles) {
+      await db.execute(sql`update measures set title = ${title} where id = ${id}::uuid`);
+    }
+    expect((await coverages())[0]).toEqual(['incomplete', 'incomplete']);
+    await db.execute(sql`delete from position_claim_evidence`);
+    await db.execute(sql`delete from member_votes`);
+    expect(await coverages()).toEqual([
+      ['no_votes_yet', 'no_votes_yet'],
+      ['no_votes_yet', 'no_votes_yet'],
+    ]);
   });
 });
 

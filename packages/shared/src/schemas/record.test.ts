@@ -4,7 +4,7 @@ import { limitLine } from '../funding/limit.ts';
 import type { LimitLine } from '../funding/limit.ts';
 import { medianLine } from '../funding/median.ts';
 import type { MedianLine } from '../funding/median.ts';
-import { ROLL_CALL_READ_FROM } from '../bundle/records-schemas.ts';
+import { ROLL_CALL_READ_FROM, VOTE_BASIS } from '../bundle/records-schemas.ts';
 import { FORBIDDEN_RECORD_KEYS } from '../record/forbidden-keys.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
@@ -452,6 +452,8 @@ const VOTE_ROW: RecordVoteRow = {
   kind: 'passage',
   plainWords: null,
   option: 'yes',
+  voteBasis: 'named',
+  tallyBasis: 'named',
   tallies: { yes: 60, no: 40, present: null, notVoting: null },
   partyTallies: [{ party: 'Democratic', yes: 30, no: 10 }],
   result: 'Passed',
@@ -630,6 +632,13 @@ describe('the record read shapes', () => {
     ).toBe(false);
   });
 
+  it('a vote row says whether the record names the vote', () => {
+    expect(RecordVoteRowSchema.shape.voteBasis.options).toEqual(VOTE_BASIS);
+    expect(RecordVoteRowSchema.safeParse({ ...VOTE_ROW, voteBasis: undefined }).success).toBe(
+      false,
+    );
+  });
+
   it('a vote row says where its roll call was read from', () => {
     expect(RecordVoteRowSchema.shape.readFrom.options).toEqual(ROLL_CALL_READ_FROM);
     const minutes = {
@@ -653,6 +662,7 @@ describe('the record read shapes', () => {
       kind: 'passage',
       plainWords: null,
       contest: 'contested',
+      tallyBasis: 'named',
       tallies: { yes: 3, no: 1, present: null, notVoting: null },
       partyTallies: null,
       result: 'Passed',

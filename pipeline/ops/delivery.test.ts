@@ -1,4 +1,4 @@
-import type { BundleLoadStatus } from '@citizenrun/shared';
+import type { BundleLoadStatus, BundleManifest } from '@citizenrun/shared';
 import {
   BUNDLE_LOAD_STATUS_KEY,
   BUNDLE_SCHEMA_REVISION,
@@ -166,6 +166,77 @@ describe('daily data delivery', () => {
     expect(report.warnings).toContain('Bundle file results withheld until 2027-01-07');
     expect(report.markdown).toContain('Withheld bundle file · results · expires 2027-01-07');
     expect(report.markdown).toContain('Withheld file · results · rows=46469,expires=2027-01-07');
+  });
+
+  it('gives each lane its own line, and names the one the app does not have', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    const older = '20261101T000000Z-full';
+    const put = (version: string, people: string) =>
+      bucket.putJson(
+        bucketKeys.bundleFile(version, 'manifest.json'),
+        {
+          format: 'citizenrun-bundle',
+          kind: 'full',
+          version,
+          schema_version: BUNDLE_SCHEMA_VERSION,
+          schema_revision: BUNDLE_SCHEMA_REVISION,
+          created_at: now,
+          git_sha: '0'.repeat(40),
+          geometry_version: '20261101T000000Z-geometry',
+          tiger_vintage: null,
+          states: ['TN'],
+          files: [
+            { name: 'offices', sha256: 'a'.repeat(64) },
+            { name: 'people', sha256: people.repeat(64) },
+          ].map((file) => ({
+            ...file,
+            state: null,
+            path: `${file.name}.ndjson.gz`,
+            bytes: 1,
+            rows: 1,
+          })),
+          assets: [],
+          datasets: {
+            fixture: {
+              edition: '2026',
+              downloaded_on: '2026-10-31',
+              source_url: 'https://example.test/fixture',
+            },
+          },
+          checks: [],
+          filing_sources: [],
+          two_source_fields: 0,
+          coverage_path: `../../${bucketKeys.coverage(version)}`,
+          attribution_path: 'ATTRIBUTION.md',
+        } as BundleManifest,
+        BundleManifestSchema,
+      );
+    await put(older, 'b');
+    await put(FIXTURE_VERSION, 'c');
+    const loadedAt = '2026-11-01T04:01:00.000Z';
+    await bucket.putJson<BundleLoadStatus>(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: now,
+        loads: [
+          {
+            kind: 'full',
+            latest: FIXTURE_VERSION,
+            status: 'rejected',
+            failed_gate: 'references',
+            active: { version: older, loaded_at: loadedAt, rows: {} },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+    const { markdown } = await deliverySummary(bucket, snapshot, defaultOpts);
+    const lanes = markdown.split('\n').filter((line) => line.startsWith('  - Lane '));
+    expect(lanes).toHaveLength(2);
+    expect(lanes[0]).toMatch(/^ {2}- Lane calendar · oldest source 2026-10-31 · published /);
+    expect(lanes[0]).toContain(`unchanged since the edition loaded ${loadedAt}`);
+    expect(lanes[1]).toMatch(/^ {2}- Lane people .* · not live · rejected by references$/);
   });
 
   it('separates unknown publications and missing worker evidence from measured zeros', async () => {

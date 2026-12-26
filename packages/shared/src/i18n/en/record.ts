@@ -52,7 +52,7 @@ export const record = {
     composition_procedural_other:
       '{{count}} measures decided only on procedural votes are listed, not counted.',
     footer_recorded_only:
-      'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+      'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
     footer_one_part:
       'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
     no_votes_yet: 'No votes in this office yet.',
@@ -179,6 +179,7 @@ export const record = {
       sentDue: 'A decision is due by {{date, date}}.',
       form: 'Report a problem with the correction form',
       vote: 'This vote is recorded wrongly',
+      voteWorkedOut: 'This vote is wrong',
       label: 'The topic or direction of this measure is wrong',
       claimHelper: 'To report one vote or one measure, use Report a problem on its row.',
     },
@@ -267,6 +268,16 @@ export const record = {
       tabLarger: 'Larger or mixed bills',
       none: 'No listed votes on this topic.',
     },
+    allVotes: {
+      title: 'All votes',
+      pageTitle: 'All votes of {{name}}',
+      note: 'Newest first. A vote with no topic is not counted under any topic.',
+      all: 'See all votes',
+      topic: 'Topic: {{topic}}',
+      empty: 'No votes are listed for this person yet.',
+      fromVote: 'This list starts at the vote the link names.',
+      newest: 'Start at the newest vote',
+    },
     vote: {
       measure: '{{identifier}} "{{title}}"',
       meta: '{{date, date}} · {{body}}',
@@ -274,7 +285,15 @@ export const record = {
       receipt: 'Official record · {{host}}',
       receiptOpen: 'Sources for this vote',
       measurePage: 'The measure and its labels',
+      measureOnly: 'The measure',
       minutesQuote: 'In the minutes',
+      // A roll call worked out from its result: its counts are ours, so the result stands alone.
+      resultOnly: 'Result: {{result}}.',
+      workedOut: 'The record does not say how each member voted.',
+      workedOutHow:
+        'The record does not say how each member voted. This vote is worked out from the result and who was present.',
+      workedOutAttendance:
+        'The record does not say how each member voted. The absence is taken from the attendance.',
     },
     option: {
       yes: 'Voted yes',
@@ -284,6 +303,16 @@ export const record = {
       absent: 'Absent',
       excused: 'Excused',
       not_voting: 'Did not vote',
+    },
+    // The same options where the vote is worked out and not named: the words never stand alone.
+    optionWorkedOut: {
+      yes: 'Voted yes, worked out from the result',
+      no: 'Voted no, worked out from the result',
+      present: 'Voted present, worked out from the result',
+      abstain: 'Abstained, worked out from the result',
+      absent: 'Absent, taken from the attendance',
+      excused: 'Excused, taken from the attendance',
+      not_voting: 'Did not vote, worked out from the result',
     },
     counted: { yes: 'Counted under our rules.' },
     notCounted: {

@@ -110,6 +110,13 @@ beforeAll(async () => {
   await loadPersonRecordPage();
 }, 60_000);
 
+/** The fixtures of Lee Fixture, whose person row has no office line. */
+const NO_OFFICE_LINE: ReadonlySet<string> = new Set([
+  'recordDocumentsOnly',
+  'recordNoRecordedVotes',
+  'recordVotesNoTopic',
+]);
+
 describe('PersonRecordScreenView', () => {
   it('renders every fixture', () => {
     const errors = vi.spyOn(console, 'error');
@@ -136,6 +143,8 @@ describe('PersonRecordScreenView', () => {
       'recordLensAll',
       'recordLensNoIssues',
       'recordDepthTextScale',
+      'recordVotesBoth',
+      'recordVotesNoTopic',
     ]);
     // The officeholders of the executive fixtures: each under their own office.
     const executives: Readonly<Record<string, readonly [string, string, string]>> = {
@@ -157,7 +166,7 @@ describe('PersonRecordScreenView', () => {
         if (vm.status === 'ready') {
           const person = screen.getByTestId('record.person');
           expect(person.textContent, at).toContain(vm.data.person.name);
-          if (name === 'recordDocumentsOnly' || name === 'recordNoRecordedVotes') {
+          if (NO_OFFICE_LINE.has(name)) {
             expect(vm.data.person.line, at).toBeNull();
             expect(person.textContent, at).toBe('Lee Fixture');
             expect(person.getAttribute('href'), at).toBe('/c/lee-fixture');

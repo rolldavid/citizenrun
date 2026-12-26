@@ -402,6 +402,8 @@ export const rollCalls = pgTable(
     // D-942 O-Q: where the roll call was read from, and for a minutes row its grounded vote sentence.
     readFrom: text('read_from').notNull().default('structured'),
     sourceQuote: text('source_quote'),
+    /** Whether the record names who voted how; null reads as `named` (D-1138). */
+    voteBasis: text('vote_basis').$type<'named' | 'tally_derived'>(),
   },
   (table) => [
     foreignKey({
@@ -471,6 +473,7 @@ export const rollCalls = pgTable(
     and (not_counted_reason is distinct from 'no_version' or measure_version_id is null)`,
     ),
     check('roll_calls_source_url_check', sql`source_url like 'https://%'`),
+    check('roll_calls_vote_basis_check', sql`vote_basis in ('named', 'tally_derived')`),
     check('roll_calls_read_from_check', sql`read_from in ('structured', 'minutes')`),
     check(
       'roll_calls_source_quote_check',
@@ -496,6 +499,8 @@ export const memberVotes = pgTable(
     rollCallId: uuid('roll_call_id').notNull(),
     personId: uuid('person_id').notNull(),
     option: text('option').notNull(),
+    /** Whether the record names the vote or it is worked out from the result; null: as the roll call. */
+    voteBasis: text('vote_basis').$type<'named' | 'tally_derived'>(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -515,6 +520,7 @@ export const memberVotes = pgTable(
       sql`option in (
     'yes', 'no', 'present', 'abstain', 'absent', 'excused', 'not_voting')`,
     ),
+    check('member_votes_vote_basis_check', sql`vote_basis in ('named', 'tally_derived')`),
     index('member_votes_person').on(table.personId, table.rollCallId),
   ],
 );
