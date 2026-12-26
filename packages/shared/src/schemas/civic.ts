@@ -369,6 +369,14 @@ export const CandidacyViewSchema = z
 
 export type CandidacyView = z.infer<typeof CandidacyViewSchema>;
 
+/** A race on its person's own page. */
+export const PersonCandidacyViewSchema = CandidacyViewSchema.extend({
+  /** The results of the race's office list the result of this contest, by its day, kind and party. */
+  resultOnFile: z.boolean(),
+}).meta({ id: 'PersonCandidacyView' });
+
+export type PersonCandidacyView = z.infer<typeof PersonCandidacyViewSchema>;
+
 /**
  * The one Funding pointer of a person listed on an office page, and a person's own Funding key:
  * the default period shared, or null; the whole value is null while Funding does not show.
@@ -1930,7 +1938,7 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       partyLabel: PartyLabelSchema,
     }),
   ),
-  candidacies: z.array(CandidacyViewSchema),
+  candidacies: z.array(PersonCandidacyViewSchema),
   /** The person's live campaign links; donate and volunteer only where candidate tools are on (D-095). */
   campaignLinks: z.array(CampaignLinkViewSchema),
   /**

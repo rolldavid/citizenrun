@@ -992,7 +992,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
       partyLabel: partyLabelNonpartisanFixture,
     },
   ],
-  candidacies: [candidacyViewFusionFixture],
+  candidacies: [{ ...candidacyViewFusionFixture, resultOnFile: false }],
   campaignLinks: [],
   record: null,
   funding: null,

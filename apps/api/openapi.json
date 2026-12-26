@@ -14133,6 +14133,115 @@
           "basis"
         ]
       },
+      "PersonCandidacyView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeRef"
+          },
+          "electionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "electionDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "electionKind": {
+            "$ref": "#/components/schemas/ElectionKind"
+          },
+          "electionParty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partyLabel": {
+            "$ref": "#/components/schemas/PartyLabel"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CandidacyStatus"
+          },
+          "statusHistory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/CandidacyStatus"
+                },
+                "on": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "on",
+                "sourceUrl"
+              ]
+            }
+          },
+          "filedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "campaignLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignLinkView"
+            }
+          },
+          "resultOnFile": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "office",
+          "electionId",
+          "electionDate",
+          "electionKind",
+          "electionParty",
+          "party",
+          "partyLabel",
+          "status",
+          "statusHistory",
+          "filedOn",
+          "sourceUrl",
+          "campaignLinks",
+          "resultOnFile"
+        ]
+      },
       "PersonDetail": {
         "type": "object",
         "properties": {
@@ -14491,7 +14600,7 @@
           "candidacies": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CandidacyView"
+              "$ref": "#/components/schemas/PersonCandidacyView"
             }
           },
           "campaignLinks": {

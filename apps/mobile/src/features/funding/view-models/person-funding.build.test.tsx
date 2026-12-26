@@ -211,6 +211,7 @@ describe('the person row', () => {
       filedOn: null,
       sourceUrl: null,
       campaignLinks: [],
+      resultOnFile: false,
       ...over,
     };
   };

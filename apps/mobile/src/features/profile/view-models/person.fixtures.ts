@@ -5,7 +5,7 @@ import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 import type {
-  CandidacyView,
+  PersonCandidacyView,
   FieldMeta,
   OfficeRef,
   PersonDetail,
@@ -576,7 +576,7 @@ const COMMISSIONER: OfficeRef = {
   retiredAt: null,
 };
 
-type Candidacy = CandidacyView;
+type Candidacy = PersonCandidacyView;
 
 const ELECTION_IDS: Readonly<Record<string, string>> = {
   '2027-11-02': '01890000-0000-7000-8000-000000000401',
@@ -607,6 +607,7 @@ function candidacy(input: {
   electionKind: Candidacy['electionKind'];
   history: Candidacy['statusHistory'];
   sourceUrl: string | null;
+  resultOnFile?: boolean;
 }): Candidacy {
   const last = input.history[input.history.length - 1];
   const filed = input.history.find((step) => step.status === 'filed');
@@ -625,6 +626,7 @@ function candidacy(input: {
     filedOn: filed?.on ?? null,
     sourceUrl: input.sourceUrl,
     campaignLinks: [],
+    resultOnFile: input.resultOnFile ?? false,
   };
 }
 
@@ -779,6 +781,7 @@ const DANA: PersonDetail = {
         { status: 'lost', on: '2022-11-08', sourceUrl: null },
       ],
       sourceUrl: null,
+      resultOnFile: true,
     }),
   ],
 };

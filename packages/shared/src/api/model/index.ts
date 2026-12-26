@@ -542,6 +542,8 @@ export * from './payMaxPeriod.ts';
 export * from './payPeriod.ts';
 export * from './paySort.ts';
 export * from './paySortBasis.ts';
+export * from './personCandidacyView.ts';
+export * from './personCandidacyViewStatusHistoryItem.ts';
 export * from './personDetail.ts';
 export * from './personDetailClaimedBy.ts';
 export * from './personDetailFieldMeta.ts';
