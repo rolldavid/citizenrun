@@ -134,7 +134,10 @@ describe('the people of the last ballot on an office page', () => {
     await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
     await runs(await election({ kind: 'primary', electionDate: '2026-06-02' }), 'Wren Tate');
     await runs(await election({ kind: 'retention' }), 'Bea Quill');
-    await runs(await election({ kind: 'special', retiredAt: new Date('2026-10-01T12:00:00.000Z') }), 'Cora Finch');
+    await runs(
+      await election({ kind: 'special', retiredAt: new Date('2026-10-01T12:00:00.000Z') }),
+      'Cora Finch',
+    );
     expect(names(await lastBallot(DAY_AFTER))).toEqual(['Wren Tate']);
   });
 
