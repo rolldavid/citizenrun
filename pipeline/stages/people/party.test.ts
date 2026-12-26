@@ -86,6 +86,8 @@ function result(over: Partial<BResult> & Pick<BResult, 'election_date' | 'candid
     yes_votes: null,
     no_votes: null,
     retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
     certified: true,
     source_url: MEDSL_URL,
     checked_at: '2026-11-20T00:00:00.000Z',

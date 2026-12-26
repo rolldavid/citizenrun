@@ -772,8 +772,10 @@ describe('the raw export registers', () => {
       },
     ]);
     const changed = await runPay(bucket, true);
-    expect(changed.rows).toHaveLength(0);
     expect(changed.counts['pay_varies:ca-gcc-raw-export-school']).toBe(1);
+    expect(changed.counts['register_preserved_on_zero:ca-gcc-raw-export-school']).toBe(1);
+    expect(changed.counts['matched_units:ca-gcc-raw-export-school']).toBe(0);
+    expect(changed.rows).toEqual(result.rows);
     await seed(bucket, '2025', [{ name: 'k12.csv', body: exportCsv(2024, [fixture]) }]);
     expect((await runPay(bucket, true)).counts['register_failed:ca-gcc-raw-export-school']).toBe(1);
   });

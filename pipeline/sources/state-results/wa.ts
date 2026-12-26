@@ -32,6 +32,47 @@ const VOTEWA_CLIENT = 'washington';
 const HISTORY_FROM = '2018-01-01';
 const WA_ENHANCED_FROM = '2026-01-01';
 
+/** Verified 2018–2025 Washington primary and general election dates published on legacy VoteWA. */
+export const WA_LEGACY_DATES: readonly string[] = Object.freeze([
+  '2018-08-07',
+  '2018-11-06',
+  '2019-08-06',
+  '2019-11-05',
+  '2020-08-04',
+  '2020-11-03',
+  '2021-08-03',
+  '2021-11-02',
+  '2022-08-02',
+  '2022-11-08',
+  '2023-08-01',
+  '2023-11-07',
+  '2024-08-06',
+  '2024-11-05',
+  '2025-08-05',
+  '2025-11-04',
+]);
+
+/** Ballot-measure choice strings in Washington county exports (never elected offices). */
+const WA_MEASURE_CHOICE =
+  /^(?:yes|no|approved|rejected|approve|reject|for|against|maintained|repealed|in favor of|opposed to|levy[\s.]+(?:yes|no)|bonds?[\s.]+(?:yes|no)|(?:yes|no)\s+on\b.*)$/iu;
+
+const WA_WRITEIN_CHOICE = /^write[- ]?ins?$/iu;
+
+function isWaMeasureChoices(choices: ReadonlySet<string>): boolean {
+  if (choices.size === 0) return false;
+  let sawMeasureChoice = false;
+  for (const choice of choices) {
+    if (WA_WRITEIN_CHOICE.test(choice)) continue;
+    if (!WA_MEASURE_CHOICE.test(choice)) return false;
+    sawMeasureChoice = true;
+  }
+  return sawMeasureChoice;
+}
+
+function normalizeWaCandidateKey(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/gu, ' ');
+}
+
 export const WA_JURISDICTION_URL = `${VOTEWA_HOST_URL}/results/public/api/jurisdictions/${VOTEWA_CLIENT}`;
 
 const TextsSchema = z
@@ -144,7 +185,11 @@ function isJsonBytes(raw: Uint8Array): boolean {
   return raw[i] === 0x7b;
 }
 
-/** Parses one legacy "All Counties" CSV: each race summed over its counties. */
+/**
+ * Parses one legacy "All Counties" CSV: separates county-level contests with identical titles
+ * (such as `Sheriff` across counties), joins multi-county races only when counties share named
+ * candidates, and skips ballot measures (`Yes`/`No`, `Approved`/`Rejected`, `Levy Yes`/`Levy No`).
+ */
 export function parseWaText(text: string): readonly ContestTally[] {
   let rows: string[][];
   try {
@@ -165,33 +210,126 @@ export function parseWaText(text: string): readonly ContestTally[] {
   ) {
     throw new ResultsFormatError(SOURCE_ID, 'the export has a header the reader does not know');
   }
-  const contests = new Map<string, ContestAccumulator>();
-  for (const [county, race, candidate, party, votes, , jurisdictionName] of body) {
+
+  type WaSliceRow = {
+    readonly county: string;
+    readonly choice: string;
+    readonly partyText: string | null;
+    readonly votes: number;
+  };
+  type WaCountySlice = {
+    readonly county: string;
+    readonly rows: WaSliceRow[];
+    readonly namedCandidates: Set<string>;
+    readonly rawChoices: Set<string>;
+  };
+
+  const byRaceAndJuris = new Map<
+    string,
+    { readonly contestName: string; readonly counties: Map<string, WaCountySlice> }
+  >();
+
+  for (const [rawCounty, race, candidate, party, votes, , jurisdictionName] of body) {
     const contestName = (race ?? '').trim();
     if (contestName === '') {
       throw new ResultsFormatError(SOURCE_ID, 'a row names no race');
     }
+    const county = (rawCounty ?? '').trim();
     const juris = (jurisdictionName ?? '').trim();
-    const key = `${contestName}\u0000${juris}`;
-    let contest = contests.get(key);
-    if (contest === undefined) {
-      contest = new ContestAccumulator(contestName, {
+    const bucketKey = `${contestName}\u0000${juris}`;
+    let bucket = byRaceAndJuris.get(bucketKey);
+    if (bucket === undefined) {
+      bucket = { contestName, counties: new Map() };
+      byRaceAndJuris.set(bucketKey, bucket);
+    }
+    let slice = bucket.counties.get(county);
+    if (slice === undefined) {
+      slice = { county, rows: [], namedCandidates: new Set(), rawChoices: new Set() };
+      bucket.counties.set(county, slice);
+    }
+    const decodedChoice = decodeHtmlEntities(candidate ?? '').trim();
+    const parsedVotes = countCell(SOURCE_ID, votes) ?? 0;
+    slice.rows.push({
+      county,
+      choice: decodedChoice,
+      partyText: partyCell(party),
+      votes: parsedVotes,
+    });
+    if (decodedChoice !== '') {
+      slice.rawChoices.add(decodedChoice);
+      if (!WA_WRITEIN_CHOICE.test(decodedChoice) && !WA_MEASURE_CHOICE.test(decodedChoice)) {
+        slice.namedCandidates.add(normalizeWaCandidateKey(decodedChoice));
+      }
+    }
+  }
+
+  const tallies: ContestTally[] = [];
+  for (const { contestName, counties } of byRaceAndJuris.values()) {
+    const slices = [...counties.values()].filter((slice) => !isWaMeasureChoices(slice.rawChoices));
+    if (slices.length === 0) continue;
+
+    // Group county slices into connected components whenever two counties share at least one named candidate.
+    const parent = slices.map((_, idx) => idx);
+    const find = (i: number): number => {
+      let cur = i;
+      while (parent[cur] !== cur) {
+        parent[cur] = parent[parent[cur] ?? cur] ?? cur;
+        cur = parent[cur] ?? cur;
+      }
+      return cur;
+    };
+    const unite = (a: number, b: number): void => {
+      const ra = find(a);
+      const rb = find(b);
+      if (ra !== rb) parent[rb] = ra;
+    };
+
+    const byCandidate = new Map<string, number>();
+    for (let i = 0; i < slices.length; i += 1) {
+      const slice = slices[i];
+      if (slice === undefined) continue;
+      for (const cand of slice.namedCandidates) {
+        const prev = byCandidate.get(cand);
+        if (prev === undefined) {
+          byCandidate.set(cand, i);
+        } else {
+          unite(prev, i);
+        }
+      }
+    }
+
+    const components = new Map<number, WaCountySlice[]>();
+    for (let i = 0; i < slices.length; i += 1) {
+      const slice = slices[i];
+      if (slice === undefined) continue;
+      const root = find(i);
+      const group = components.get(root) ?? [];
+      group.push(slice);
+      components.set(root, group);
+    }
+
+    for (const group of components.values()) {
+      const contest = new ContestAccumulator(contestName, {
         districtText: null,
         partyText: null,
         electionLabel: null,
       });
-      contests.set(key, contest);
+      for (const slice of group) {
+        for (const item of slice.rows) {
+          contest.add({
+            choice: item.choice,
+            namedWriteIn: null,
+            partyText: item.partyText,
+            votes: item.votes,
+            place: item.county || null,
+            magnitude: null,
+          });
+        }
+      }
+      tallies.push(contest.tally(SOURCE_ID));
     }
-    contest.add({
-      choice: decodeHtmlEntities(candidate ?? ''),
-      namedWriteIn: null,
-      partyText: partyCell(party),
-      votes: countCell(SOURCE_ID, votes) ?? 0,
-      place: (county ?? '').trim() || null,
-      magnitude: null,
-    });
   }
-  return sortTallies([...contests.values()].map((contest) => contest.tally(SOURCE_ID)));
+  return sortTallies(tallies);
 }
 
 /** Parses one VoteWA Enhanced Voting `/data` JSON export into statewide tallies. */
@@ -217,19 +355,21 @@ export const waResults: StateResultsSource = {
   state: 'WA',
   status: 'export',
   resolver: 'inventory',
-  parserVersion: 2,
+  parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+    const combined = new Set<string>(WA_LEGACY_DATES);
     try {
       const elections = await runElections(ctx);
-      if (elections === null || elections.length === 0) return null;
-      return [...new Set(elections.map((election) => election.date))]
-        .filter((date) => date >= HISTORY_FROM)
-        .sort();
+      for (const election of elections ?? []) {
+        if (election.date >= HISTORY_FROM) {
+          combined.add(election.date);
+        }
+      }
     } catch (error) {
-      if (error instanceof ResultsFetchError) return null;
-      throw error;
+      if (!(error instanceof ResultsFetchError)) throw error;
     }
+    return [...combined].sort();
   },
 
   async fetchDate(

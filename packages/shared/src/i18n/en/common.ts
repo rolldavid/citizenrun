@@ -170,6 +170,7 @@ export const common = {
     camera: {
       denied: 'Allow camera access to take photos and videos.',
       blocked: 'Camera access is off for this app. Turn it on in Settings.',
+      failed: "We couldn't use the camera. Choose a photo or video you already have.",
     },
     map: {
       loadFailed: "The map didn't load.",
@@ -551,7 +552,6 @@ export const common = {
       activity: 'Activity',
       messages: 'Messages',
       profile: 'Profile',
-      search: 'Search',
       method: 'How we count',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',

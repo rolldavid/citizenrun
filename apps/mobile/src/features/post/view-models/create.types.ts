@@ -41,6 +41,7 @@ export type CreateFailure =
   | 'photos_blocked'
   | 'camera_denied'
   | 'camera_blocked'
+  | 'camera_failed' // the camera did not open, as on a device without one
   | 'unsupported_format'
   | 'photo_too_large'
   | 'video_too_long'
@@ -98,7 +99,9 @@ export type CreateViewModel = {
   onNext: () => void;
   onCaptionChange: (text: string) => void; // only to save the draft
   onPost: (caption: string) => void;
-  onBack: () => void; // with unsaved work it sets confirmDiscard (rule 7)
+  losesNothing: boolean; // SCR-create: leaving now would lose nothing, and asks nothing (rule 7)
+  onBack: () => void; // one stage back; from the first editing stage, and from a video, it is onLeave
+  onLeave: () => void; // SCR-create: out of the post, from any stage; with work it sets confirmDiscard (rule 7)
   onDiscard: () => void;
   onKeepEditing: () => void; // SCR-create: closes rule 7's question
   onAddMore: (() => void) | null; // SCR-create: C-MediaStrip's add cell; null with a video or 10 photos

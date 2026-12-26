@@ -593,6 +593,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'tacoma-council-at-large': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
   'tacoma-council-district': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
   'code-city-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35A.33.135, 35A.63.100
+  'first-class-city-council': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'], // RCW 35.22.280, 35.63.080
+  'municipal-council': ['zoning-land-use'], // RCW 35.63.080
   'school-director': ['school-governance'], // RCW 28A.400.010
   'seattle-school-director': ['school-governance'],
   'pud-commissioner': ['public-power-governance'], // RCW 54.24.080

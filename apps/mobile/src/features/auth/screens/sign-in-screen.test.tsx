@@ -439,6 +439,38 @@ describe('SignInScreenView', () => {
     expect(isDisabled(button(EMAIL))).toBe(false);
   });
 
+  it('"or" stands only beside a button that is drawn', () => {
+    setViewport(390, 844);
+    const divided = (): boolean => screen.queryByText('or') !== null;
+    // The server has not answered: both buttons are offered, and neither can be drawn yet.
+    for (const vm of [
+      fixtures.signInMethods,
+      fixtures.signInMethodsNoApple,
+      fixtures.signInAppleFirst,
+      fixtures.signInGoogleFirst,
+    ]) {
+      draw({ ...vm, providersDrawn: false });
+      expect(divided()).toBe(false);
+      expect(field('auth.email-field')).toBeTruthy();
+      draw(vm);
+      expect(divided()).toBe(true);
+    }
+    draw(fixtures.signInMethodsEmailOnly);
+    expect(divided()).toBe(false);
+  });
+
+  it('an address half typed stays as the buttons come', () => {
+    hold({ ...fixtures.signInMethods, providersDrawn: false });
+    const input = field('auth.email-field');
+    input.focus();
+    type('auth.email-field', 'a@exam');
+    redraw(fixtures.signInMethods);
+    expect(screen.getByText('or')).toBeTruthy();
+    expect(field('auth.email-field')).toBe(input);
+    expect(input.value).toBe('a@exam');
+    expect(document.activeElement).toBe(input);
+  });
+
   it('without Apple only Google and email are drawn', () => {
     const root = draw(fixtures.signInMethodsNoApple);
     expect(waysIn(root)).toEqual(['auth.email-field', EMAIL, 'auth.google-button']);
@@ -590,10 +622,18 @@ describe('SignInScreenView', () => {
     expect(line()).toBe(
       'No email after a few minutes? Check your spam folder, go back and use Apple, or try again tomorrow.',
     );
+    const emailOnly =
+      'No email after a few minutes? Check your spam folder, or try again tomorrow.';
     draw({ ...fixtures.signInCode, appleButton: null, googleButton: null });
-    expect(line()).toBe(
-      'No email after a few minutes? Check your spam folder, or try again tomorrow.',
-    );
+    expect(line()).toBe(emailOnly);
+    // Nor one whose button is not there to go back to.
+    draw({
+      ...fixtures.signInCode,
+      appleButton: fixtures.signInMethods.appleButton,
+      googleButton: fixtures.signInMethods.googleButton,
+      providersDrawn: false,
+    });
+    expect(line()).toBe(emailOnly);
   });
 
   it('wrong clears the boxes', () => {
@@ -987,5 +1027,38 @@ describe('SignInScreenView', () => {
     expect(button('auth.state-select')).toBeTruthy();
     expect(button('auth.state-continue')).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: STEP })).toBeTruthy();
+  });
+});
+
+describe('a window that changes its width', () => {
+  afterEach(() => {
+    setViewport(1024, 768);
+  });
+
+  it('keeps the address that is being typed, and the focus in its field', () => {
+    for (const sizes of [
+      [
+        [390, 844],
+        [844, 390],
+        [390, 844],
+      ],
+      [
+        [1440, 900],
+        [390, 844],
+        [1440, 900],
+      ],
+    ] as const) {
+      setViewport(sizes[0][0], sizes[0][1]);
+      draw(fixtures.signInMethods);
+      const field = screen.getByTestId<HTMLInputElement>('auth.email-field');
+      fireEvent.change(field, { target: { value: 'person@example.test' } });
+      field.focus();
+      for (const [width, height] of sizes.slice(1)) {
+        setViewport(width, height);
+        expect(screen.getByTestId('auth.email-field'), String(width)).toBe(field);
+        expect(field.value).toBe('person@example.test');
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
   });
 });

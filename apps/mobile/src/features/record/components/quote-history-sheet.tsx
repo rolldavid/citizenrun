@@ -13,6 +13,7 @@ import { OwnWords } from '@/ui/components/own-words';
 import { Rule } from '@/ui/components/rule';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import type { ReportControl } from '@/ui/present/present-funding';
 import { presentOwnWords } from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
@@ -51,9 +52,9 @@ const QUIET = {
  * form the frame grows with what it holds, so the area stops at the window's height less the
  * frame's own padding, the sheet's heading and the room kept clear round the frame.
  */
-function useScrollArea(): ViewStyle {
+function useScrollArea(open: boolean): ViewStyle {
   const layout = useBreakpoint();
-  if (layout.breakpoint === 'compact') {
+  if (useKeptForm(open)) {
     return SHRINKS;
   }
   const chrome = layout.gutter * 2 + space.x6 * 2 + space.x12 * 2;
@@ -96,7 +97,7 @@ export function QuoteHistorySheet({
   onOpenLink: (url: string) => void;
 }): JSX.Element {
   const { t: words, record: t, report: reportT, ctx } = useRecordWords();
-  const area = useScrollArea();
+  const area = useScrollArea(history.issueId !== null);
   const { quotes } = history;
   const { status, onEndReached } = quotes;
 

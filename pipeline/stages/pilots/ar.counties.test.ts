@@ -132,6 +132,7 @@ function expectedOffices(county: string, districts: number): Row[] {
     [`${county} Assessor`, 'county-assessor', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
     [`${county} Clerk`, 'county-clerk', 1, true],
+    [`${county} Constable`, 'county-row-other', 1, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Judge`, 'county-executive', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
@@ -224,6 +225,7 @@ describe('Arkansas counties fragment', () => {
       'justices-of-the-peace-11',
       'justices-of-the-peace-hempstead',
       'justices-of-the-peace-9',
+      'constable',
     ]);
     expect(new Set(offices.map((o) => o.schedule))).toEqual(
       new Set([AR_COUNTY_PARTISAN, AR_COUNTY_QUADRENNIAL]),
@@ -248,9 +250,8 @@ describe('Arkansas counties fragment', () => {
     ]);
     expect(arCountiesPart.trackSets).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
     expect(whole.template.county_pay).toBe('local');
-    // One placeholder entry, the county clerk's. None for the constables: they share
-    // county-row-other with the circuit clerk, coroner and surveyor, so PIPE-expand step 2 would
-    // give no county a placeholder office for them.
+    // One placeholder entry, the county clerk's. Constables use seat_count_known: false so each
+    // county expands an office for township constables whose count varies locally.
     expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
       'county-clerk',
     ]);

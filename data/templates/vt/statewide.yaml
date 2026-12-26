@@ -41,6 +41,16 @@ statewide:
       quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
       citation: 'Vt. Const. ch. II, § 49'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The General Assembly shall meet biennially on the first Wednesday next after the first Monday of January'
+      citation: 'Vt. Const. ch. II, §§ 7, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'
     partisan:
@@ -107,7 +117,7 @@ statewide:
         citation: 'Vt. Const. ch. II, § 54'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://governor.vermont.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null
@@ -137,6 +147,16 @@ statewide:
       quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
       citation: 'Vt. Const. ch. II, § 49'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The General Assembly shall meet biennially on the first Wednesday next after the first Monday of January'
+      citation: 'Vt. Const. ch. II, §§ 7, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'
     partisan:
@@ -264,6 +284,16 @@ statewide:
       quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
       citation: 'Vt. Const. ch. II, § 49'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The General Assembly shall meet biennially on the first Wednesday next after the first Monday of January'
+      citation: 'Vt. Const. ch. II, §§ 7, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'
     partisan:

@@ -60,6 +60,7 @@ import {
   repeatedScopedWinners,
   suspiciousWinnerReason,
 } from './winner-guard.ts';
+import { expandJointGovernorTallies } from './ticket-split.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
@@ -76,7 +77,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
-import { SOURCE as mtResults } from './mt.ts';
+import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
@@ -85,6 +86,7 @@ import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
+import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
@@ -114,6 +116,7 @@ import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
@@ -177,14 +180,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults],
   MN: [mnSosResults],
   MO: [moSosResults],
-  MT: [mtResults],
+  MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],
-  NV: [nvSosResults],
+  NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
@@ -199,7 +202,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
-  WI: [wiWecResults],
+  WI: [wiWecResults, wiDaneCountyResults],
   WV: [wvSosResults],
   WY: [wySosResults],
 };
@@ -650,7 +653,18 @@ function rowsOfDate(input: {
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
   for (const item of input.exports) {
-    for (const tally of item.tallies) {
+    const expanded = expandJointGovernorTallies(item.tallies);
+    if (expanded.refused > 0) {
+      counts.contests += expanded.refused;
+      counts.unplaced.unresolved += expanded.refused;
+      counts.unmapped += expanded.refused;
+      ctx.log.warn('results_export.unsplit_ticket', {
+        state,
+        source: input.source.id,
+        refused: expanded.refused,
+      });
+    }
+    for (const tally of expanded.tallies) {
       counts.contests += 1;
       bumpYear(input.years, date, 'contests');
       const contest = resolveResultContest(
@@ -791,7 +805,12 @@ function rowsOfDate(input: {
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
-      else counts.tooMany += 1;
+      else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
+      else {
+        counts.mapped -= 1;
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+      }
       bumpYear(input.years, date, 'skipped');
       return;
     }

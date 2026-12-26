@@ -242,6 +242,100 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: eugene-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Eugene city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.eugene-or.gov/DocumentCenter/View/2654/Eugene-Charter-of-2002
+            quote: A mayor shall be elected in 2004 and every fourth year thereafter for a term of four years, and shall serve until a successor is elected and qualified.
+            citation: Eugene City Charter ch. III, § 7
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.eugene-or.gov/DocumentCenter/View/2654/Eugene-Charter-of-2002
+          quote: A mayor shall be elected in 2004 and every fourth year thereafter for a term of four years, and shall serve until a successor is elected and qualified.
+          citation: Eugene City Charter ch. III, § 7
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: https://www.eugene-or.gov/DocumentCenter/View/2654/Eugene-Charter-of-2002
+          quote: A mayor shall be elected in 2004 and every fourth year thereafter for a term of four years, and shall serve until a successor is elected and qualified.
+          citation: Eugene City Charter ch. III, § 7
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+          quote: County Judge who exercises judicial functions, Mayor, City Councilor, Municipal Judge
+          citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: salem-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Salem city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council
+            quote: The Mayor is elected at-large by the voters of the city for a two-year term.
+            citation: Salem City Charter § 7
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council
+          quote: The Mayor is elected at-large by the voters of the city for a two-year term.
+          citation: Salem City Charter § 7
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council
+          quote: The Mayor is elected at-large by the voters of the city for a two-year term.
+          citation: Salem City Charter § 7
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+          quote: County Judge who exercises judicial functions, Mayor, City Councilor, Municipal Judge
+          citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: city-council
         office_type: city-council
         applies_to: null

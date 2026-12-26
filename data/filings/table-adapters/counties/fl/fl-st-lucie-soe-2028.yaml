@@ -25,15 +25,18 @@ columns:
   office: office
   status: status
 name_format: first_last
+presence_status: filed
 status_map:
   'Prefiled': filed
   'Filed': filed
+  'Incumbent': filed
   'Qualified': qualified
   'Unopposed': qualified
   'Elected': qualified
   'Runoff': advanced
   'Withdrawn': withdrawn
   'Redesignated': withdrawn
+  'Now files with State of Florida': withdrawn
   'Did not Qualify': disqualified
 contest_rules:
   - id: city-council-fort-pierce

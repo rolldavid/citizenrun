@@ -100,6 +100,9 @@ function withoutStatutePass<
     job_restrictions: [],
     eligibility: entry.eligibility.filter((item) => !PASS_ELIGIBILITY_VALUES.has(item.value)),
   };
+  if (copy['key'] === 'governor' && 'roster_url' in copy) {
+    copy['roster_url'] = null;
+  }
   delete copy['term_start'];
   return copy as T; // the same shape with the pass's fields emptied
 }
@@ -491,8 +494,16 @@ describe('California statute pass, statewide', () => {
     }
     // The executive officers hold office "from the Monday after January 1 following the election"
     // (Cal. Const. art. V, §§ 2, 11), a day the rule's form cannot state: none is written.
+    expect(entry('governor').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'mon',
+      year_offset: 1,
+    });
+    expect(entry('governor').term_start?.citation).toBe('Cal. Const. art. V, § 2');
+    expect(entry('governor').roster_url).toBe('https://www.gov.ca.gov/');
     for (const key of [
-      'governor',
       'lieutenant-governor',
       'attorney-general',
       'secretary-of-state',

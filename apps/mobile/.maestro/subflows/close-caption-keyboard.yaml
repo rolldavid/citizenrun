@@ -1,0 +1,15 @@
+# Closes the keyboard over Create's last stage. On iOS hideKeyboard is a short swipe from the middle
+# of the screen, where Post may be, so there a tap beside the field closes it, as a person's does.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: 'post.create-author'

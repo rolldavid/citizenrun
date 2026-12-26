@@ -1,16 +1,18 @@
 import type { JSX } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { FormScroll } from './form-scroll';
 import { Notice } from './notice';
 import { RadioGroup } from './radio-group';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { TextField } from './text-field';
+import { useKeptForm } from './use-kept-form';
 
 export type RecordReportSheetProps = {
   open: boolean;
@@ -67,9 +69,9 @@ const DONE: ViewStyle = { marginTop: space.x3 };
  * form the frame grows with what it holds, so the area stops at the window's height less the
  * frame's own padding, the sheet's heading and the room kept clear round the frame.
  */
-function useScrollArea(): ViewStyle {
+function useScrollArea(open: boolean): ViewStyle {
   const layout = useBreakpoint();
-  if (layout.breakpoint === 'compact') {
+  if (useKeptForm(open)) {
     return SHRINKS;
   }
   const chrome = layout.gutter * 2 + space.x6 * 2 + space.x12;
@@ -117,7 +119,7 @@ export function RecordReportSheet({
   sent,
   testID,
 }: RecordReportSheetProps): JSX.Element {
-  const scroller = useScrollArea();
+  const scroller = useScrollArea(open);
   const incomplete = reason === null || source.value.trim() === '';
 
   return (
@@ -134,7 +136,7 @@ export function RecordReportSheet({
               </Text>
             </View>
           </View>
-          <ScrollView
+          <FormScroll
             style={scroller}
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
@@ -199,7 +201,7 @@ export function RecordReportSheet({
                 testID={`${testID}-send`}
               />
             </View>
-          </ScrollView>
+          </FormScroll>
         </>
       ) : (
         <View style={SENT}>

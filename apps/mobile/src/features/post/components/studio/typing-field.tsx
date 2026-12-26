@@ -71,6 +71,7 @@ export function TypingField({
   label,
   onChange,
   onEscape,
+  waits,
   testID,
 }: {
   box: StudioBox;
@@ -87,6 +88,8 @@ export function TypingField({
   onChange: (text: string) => void;
   /** Null where something above the field hears the key. */
   onEscape: (() => void) | null;
+  /** True while a question stands over the studio. */
+  waits: boolean;
   testID: string;
 }): JSX.Element {
   // A box that is new rises into its place (MO-box-add); one that has words is there already.
@@ -159,6 +162,7 @@ export function TypingField({
           placeholder={placeholder}
           label={label}
           onEscape={onEscape}
+          waits={waits}
           color={color}
           style={{
             ...FIELD,

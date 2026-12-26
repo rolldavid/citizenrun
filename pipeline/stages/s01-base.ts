@@ -133,6 +133,7 @@ import { runBlockSums } from './base/block-sums.ts';
 import type { BlockSum } from './base/block-sums.ts';
 import { BUDGET_COUNTER, stateBudgets, writeBudgetConflicts } from './base/budgets.ts';
 import type { Budget, StateBudgets } from './base/budgets.ts';
+import { collectAndWritePublicDetail } from './base/public-detail.ts';
 import { Coverage, CoverageRowSchema } from './base/coverage.ts';
 import { TOTAL_EXPENDITURE_CITATION } from './base/finance-items.ts';
 import {
@@ -196,8 +197,13 @@ import {
   unitKind,
 } from './base/listing.ts';
 import type { Check, UnitKind } from './base/listing.ts';
-import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.ts';
-import type { AcsIndex, DistrictPopulation } from './base/population.ts';
+import {
+  SCHOOL_DISTRICT_LAYERS,
+  acsIndex,
+  acsPopulation,
+  blockSumPopulation,
+} from './base/population.ts';
+import type { AcsIndex, DistrictPopulation, JurisdictionPopulation } from './base/population.ts';
 import {
   registryDistrictRow,
   registryDistricts,
@@ -1285,6 +1291,22 @@ export async function runState(
   );
   const stateBudget = stateGovernmentBudget(finance, fips, ctx.now);
   recordBudgets(ctx, state, budgeted, stateBudget, coverage, checks);
+  // Exact 1-to-1 TIGER school-district populations for jurisdiction population backfill.
+  const districtByKey = new Map(districts.map((district) => [district.source_key, district]));
+  const joinCountByDistrict = new Map<string, number>();
+  for (const key of exactByPid6.values()) {
+    joinCountByDistrict.set(key, (joinCountByDistrict.get(key) ?? 0) + 1);
+  }
+  const schoolPopulationOf = (pid6: string): JurisdictionPopulation | null => {
+    const ref = joined.joins.get(pid6);
+    if (ref === undefined || !SCHOOL_DISTRICT_LAYERS.has(ref.layer)) return null;
+    const key = districtKey(ref.layer, ref.geoid);
+    if (joinCountByDistrict.get(key) !== 1) return null;
+    const district = districtByKey.get(key);
+    const meta = district?.field_meta['population'];
+    if (district === undefined || district.population === null || meta === undefined) return null;
+    return { population: district.population, meta };
+  };
   let parentUnmatched = 0;
   const jurisdictions: BJurisdiction[] = [];
   for (const unit of units) {
@@ -1308,6 +1330,7 @@ export async function runState(
         register,
         budget: budgeted.budgets.get(pid6) ?? null,
         label: labelOf(exactByPid6.get(pid6)),
+        districtPopulation: unit.kind === 'school_district' ? schoolPopulationOf(pid6) : null,
         checkedAt,
       }),
     );
@@ -1357,6 +1380,12 @@ export async function runState(
     files.push(await opts.out.writeRows(VTD_COUNTIES_FILE, precincts.counties));
   }
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
+  const publicDetail = await collectAndWritePublicDetail(ctx, {
+    state,
+    fips,
+    pid6s: loaded,
+    finance,
+  });
   const used: [string, string][] = [
     [LISTING_DATASET, LISTING_EDITION],
     [TIGER_DATASET, TIGER_EDITION],
@@ -1370,6 +1399,7 @@ export async function runState(
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
   for (const [dataset, edition] of aspep.used) used.push([dataset, edition]);
   for (const [dataset, edition] of comptroller.used) used.push([dataset, edition]);
+  for (const [dataset, edition] of publicDetail.employmentUsed) used.push([dataset, edition]);
   if (dotgovEdition !== null) used.push([DOTGOV_DATASET, dotgovEdition]);
   for (const [dataset, edition] of precincts?.used ?? []) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
@@ -1634,9 +1664,16 @@ export async function refreshBudgets(
     }
   }
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
+  const publicDetail = await collectAndWritePublicDetail(ctx, {
+    state,
+    fips,
+    pid6s: new Set(units.map((u) => u.pid6)),
+    finance,
+  });
   const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
   Object.assign(datasets, datasetEntries(ctx, finance.used));
   Object.assign(datasets, datasetEntries(ctx, comptroller.used));
+  Object.assign(datasets, datasetEntries(ctx, publicDetail.employmentUsed));
   return { files, checks, datasets };
 }
 

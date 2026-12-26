@@ -135,4 +135,20 @@ describe('Florida special district Notices of General Election parser', () => {
 
     expect(built?.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
+
+  it('leaves bodySize null when only a single election year was read for a district', () => {
+    const only2026 = parseFlNoticeText(SAMPLE_2026_HIL_TEXT, {
+      countyCode: 'HIL',
+      electionYear: 2026,
+      sourceUrl: 'https://files.floridados.gov/media/710702/2026_nge_hil_english.pdf',
+    });
+    const built = buildFlSpecialDistrictSeatPlan(only2026, { readOn: '2026-12-24' });
+    expect(built).not.toBeNull();
+    expect(built?.rows.length).toBeGreaterThan(0);
+    // Alva Fire has 4 seats in 2026 and Arlington has 4 members in 2026, but without 2024
+    // neither has both staggered cycles, so bodySize must stay null.
+    for (const row of built?.rows ?? []) {
+      expect(row.bodySize, `${row.unit.name} ${row.seat ?? ''}`).toBeNull();
+    }
+  });
 });

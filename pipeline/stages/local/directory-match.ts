@@ -17,7 +17,7 @@ export type DirectoryUnitRef = Pick<BJurisdiction, 'source_key' | 'kind' | 'name
 
 /** Minimal office record fields required for exact and canonical row-officer matching. */
 export type DirectoryOfficeRecord = Pick<BOffice, 'title' | 'placeholder'> &
-  Partial<Pick<BOffice, 'district_key' | 'partisan'>>;
+  Partial<Pick<BOffice, 'district_key' | 'partisan' | 'seat_count_known'>>;
 
 // ---------------------------------------------------------------------------------------------
 // 1. Unit-name & jurisdiction normalization
@@ -241,6 +241,7 @@ function specialDistrictNumberlessStem(name: string): string {
 const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
   sd: 'school district',
   isd: 'independent school district',
+  cisd: 'consolidated independent school district',
   usd: 'unified school district',
   cusd: 'community unit school district',
   ccsd: 'community consolidated school district',
@@ -1655,7 +1656,11 @@ export function matchCanonicalRowOfficer(input: {
     if (input.seat === null && candidates[0].label !== null) {
       return { listed: 'seat_unknown' };
     }
-    return { slug: candidates[0].slug, seat: candidates[0].label };
+    const singleRecord = input.records.get(candidates[0].slug);
+    return {
+      slug: candidates[0].slug,
+      seat: candidates[0].label ?? (singleRecord?.seat_count_known === false ? input.seat : null),
+    };
   }
   return { listed: 'seat_unknown' };
 }

@@ -80,10 +80,10 @@ describe('Nevada district and appellate bases', () => {
   });
 
   it.each([
-    ['district-court-judge-2-department-1', 'trial-judge', '2027-03-31', '2027-04-01'],
+    ['district-court-judge-2-department-1', 'trial-judge', '2027-01-03', '2027-01-04'],
     ['court-of-appeals-department-1', 'state-appellate-judge', '2028-12-31', '2029-01-01'],
   ])(
-    'holds %s pay until replacement and expires after the hold window',
+    'applies %s pay through its statutory end date and clears expired rates on %s',
     (key, type, last, next) => {
       const { columns, meta } = rate(key, type, last);
       const proof = meta['pay_annual_cents'];
@@ -119,7 +119,7 @@ describe('Nevada district and appellate bases', () => {
     expect(rate('district-court-judges-1', 'state-appellate-judge').columns.pay_kind).toBeNull();
   });
 
-  it('holds Supreme Court Seats B and D past 2027-01-04 until replacement while keeping Seats A and E through 2028-12-31', async () => {
+  it('ends Supreme Court Seats B and D on 2027-01-03 while keeping Seats A and E through 2028-12-31', async () => {
     const { template } = await fragmentTemplateForTest(
       join(import.meta.dirname, '../../data/templates/nv/courts.yaml'),
     );
@@ -131,15 +131,17 @@ describe('Nevada district and appellate bases', () => {
         true,
       );
       expect(cachedPayInForce(pay, '2027-01-04', pay.amount_cents, 'state-appellate-judge')).toBe(
-        true,
-      );
-      expect(cachedPayInForce(pay, '2027-04-01', pay.amount_cents, 'state-appellate-judge')).toBe(
         false,
       );
       expect(
+        cachedPayInForce(pay, '2027-01-04', pay.amount_cents, 'state-appellate-judge', {
+          allowCarryForward: true,
+        }),
+      ).toBe(false);
+      expect(
         cachedPayInForce(
           { ...pay, source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html' },
-          '2027-01-04',
+          '2027-01-03',
           pay.amount_cents,
           'state-appellate-judge',
         ),
@@ -147,7 +149,7 @@ describe('Nevada district and appellate bases', () => {
       expect(
         cachedPayInForce(
           { ...pay, source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html' },
-          '2027-04-01',
+          '2027-01-04',
           pay.amount_cents,
           'state-appellate-judge',
         ),

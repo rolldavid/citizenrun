@@ -61,7 +61,9 @@ export const NY_LOBBY_JCOPE_UNREGISTERED = 'jcope_not_registered';
 export const NY_LOBBY_FIELDS_CHANGED = 'ny_lobby_fields_changed';
 /** Report ids per grouped query of the client reports, and of the bi-monthly reports. */
 export const NY_LOBBY_CLIENT_CHUNK = 4000;
-export const NY_LOBBY_BIMONTHLY_CHUNK = 1000;
+export const NY_LOBBY_BIMONTHLY_CHUNK = 300;
+/** Report ids per grouped query of bi-monthly lobbying target and bill rows. */
+export const NY_LOBBY_TARGET_CHUNK = 300;
 /** A range no wider than this that still does not answer fails its dataset. */
 export const NY_LOBBY_MIN_CHUNK = 125;
 /** Rows per page of the itemized-expense query (`$limit`). */
@@ -118,6 +120,22 @@ const BIMONTHLY_COLUMNS = [
   'reimbursed_expenses',
 ] as const;
 
+/** Bi-monthly columns grouped over 300-id ranges to extract legislator and bill targets without timing out. */
+export const NY_LOBBY_TARGET_COLUMNS = [
+  'form_submission_id',
+  'reporting_year',
+  'reporting_period',
+  'principal_lobbyist_name',
+  'contractual_client_name',
+  'beneficial_client_name',
+  'level_of_government',
+  'lobbying_focus_type',
+  'focus_identifying_number',
+  'government_body',
+  'party_name',
+  'monitoring_only',
+] as const;
+
 /** The former client set's columns read per report; nothing else is asked for. */
 const JCOPE_CLIENT_COLUMNS = [
   'client_name',
@@ -146,7 +164,7 @@ const JCOPE_LOCAL_LEVEL = 'L';
 // Every column a query names must be one of the dataset's registered `fields`.
 const NAMED_COLUMNS: Readonly<Record<NyDataset, readonly string[]>> = {
   [NY_LOBBY_CLIENT]: [...CLIENT_GROUP, ...DETAIL_COLUMNS, 'unique_id'],
-  [NY_LOBBY_BIMONTHLY]: BIMONTHLY_COLUMNS,
+  [NY_LOBBY_BIMONTHLY]: [...new Set([...BIMONTHLY_COLUMNS, ...NY_LOBBY_TARGET_COLUMNS])],
   [NY_LOBBY_JCOPE_CLIENT]: JCOPE_CLIENT_COLUMNS,
   [NY_LOBBY_JCOPE_BIMONTHLY]: JCOPE_BIMONTHLY_GROUP,
 };
@@ -190,6 +208,20 @@ const BimonthlyRowSchema = z.looseObject({
   compensation: Num.optional(),
   reimbursed_expenses: Num.optional(),
 });
+const TargetRowSchema = z.looseObject({
+  form_submission_id: Num,
+  reporting_year: Num,
+  reporting_period: Text.optional(),
+  principal_lobbyist_name: Text.optional(),
+  contractual_client_name: Text.optional(),
+  beneficial_client_name: Text.optional(),
+  level_of_government: Text.optional(),
+  lobbying_focus_type: Text.optional(),
+  focus_identifying_number: Text.optional(),
+  government_body: Text.optional(),
+  party_name: Text.optional(),
+  monitoring_only: Text.optional(),
+});
 const JcopeClientRowSchema = z.looseObject({
   client_name: Text.optional(),
   csr_third_party_name: Text.optional(),
@@ -218,9 +250,47 @@ export type NyLobbyOptions = {
   readonly sources?: () => Promise<readonly SourceEntry[]>;
   readonly clientChunk?: number;
   readonly bimonthlyChunk?: number;
+  readonly targetChunk?: number;
   readonly minChunk?: number;
   readonly pageRows?: number;
 };
+
+/** One deduplicated client-to-legislator or client-to-bill lobbying target row from t9kf-dqbc. */
+export type NyLobbyTargetRow = {
+  readonly employerId: string;
+  readonly employerNameAsFiled: string;
+  readonly year: number;
+  readonly sessionYear: number;
+  readonly targetKind: 'legislator' | 'bill';
+  readonly targetName: string;
+  readonly billNumber: string | null;
+  readonly focusType: string | null;
+  readonly governmentBody: string | null;
+  readonly monitoringOnly: boolean;
+  readonly sourceUrl: string;
+};
+
+const STAFF_TARGET_CUE =
+  /\b(?:STAFF|AIDE|COUNSEL|CHIEF OF STAFF|DIRECTOR|SECRETARY|CLERK|INTERN|ASSISTANT|ANALYST|OFFICE OF)\b/iu;
+const LEGISLATOR_BODY_CUE = /\b(?:SENATE|ASSEMBLY|LEGISLATURE|SENATOR|ASSEMBLYMEMBER)\b/iu;
+const BILL_NUMBER_PATTERN = /\b([AS]\.?\s*0*\d{1,6}[A-Z]?)\b/iu;
+
+/** True when a lobbied party label names staff rather than an elected legislator. */
+export function isNyLobbyStaffTarget(partyName: string): boolean {
+  return STAFF_TARGET_CUE.test(partyName);
+}
+
+/** Normalizes a New York bill identifier (e.g. "S. 1234A" -> "S1234A"); null when absent. */
+export function normalizeNyBillNumber(raw: string | undefined): string | null {
+  const match = BILL_NUMBER_PATTERN.exec(oneLine(raw));
+  if (match?.[1] === undefined) return null;
+  return match[1].replace(/[.\s]+/gu, '').toUpperCase();
+}
+
+/** Public Socrata row link for one bi-monthly filing. */
+export function nyBimonthlyReportUrl(formId: number): string {
+  return `https://${HOST}/resource/t9kf-dqbc.json?form_submission_id=${String(formId)}`;
+}
 
 type Opened = { readonly socrataId: string; readonly entry: SourceEntry; readonly edition: string };
 
@@ -365,10 +435,19 @@ function sumOrNull(values: readonly (number | null)[]): number | null {
     : values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 }
 
+export type NyLobbyAdapter = StateLobbyingAdapter & {
+  /**
+   * Streams deduplicated client-to-legislator and client-to-bill targets from the bi-monthly
+   * dataset using 300-id grouped Socrata ranges with adaptive splitting on timeout.
+   */
+  lobbyingTargets(ctx: RunContext, years: readonly number[]): AsyncIterable<NyLobbyTargetRow>;
+};
+
 /** New York's adapter; one per run (`report()` counts this instance's requests). */
-export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAdapter {
+export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): NyLobbyAdapter {
   const clientChunk = opts.clientChunk ?? NY_LOBBY_CLIENT_CHUNK;
   const bimonthlyChunk = opts.bimonthlyChunk ?? NY_LOBBY_BIMONTHLY_CHUNK;
+  const targetChunk = opts.targetChunk ?? NY_LOBBY_TARGET_CHUNK;
   const minChunk = opts.minChunk ?? NY_LOBBY_MIN_CHUNK;
   const pageRows = opts.pageRows ?? NY_LOBBY_PAGE_ROWS;
   const datasets: Record<string, StageResult['datasets'][string]> = {};
@@ -1113,6 +1192,145 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
         }
       }
       yield* records;
+    },
+
+    async *lobbyingTargets(ctx, years): AsyncIterable<NyLobbyTargetRow> {
+      const window = split(years);
+      if (window.current.length === 0) return;
+      const wanted = new Set(window.current);
+      const latest = new Map<string, number>();
+      type RawTarget = {
+        readonly formId: number;
+        readonly amendKey: string;
+        readonly employerId: string;
+        readonly employerName: string;
+        readonly year: number;
+        readonly focusType: string | null;
+        readonly billNumber: string | null;
+        readonly governmentBody: string | null;
+        readonly partyName: string | null;
+        readonly monitoringOnly: boolean;
+      };
+      const rawTargets: RawTarget[] = [];
+
+      await scan(
+        ctx,
+        NY_LOBBY_BIMONTHLY,
+        { select: NY_LOBBY_TARGET_COLUMNS, group: NY_LOBBY_TARGET_COLUMNS },
+        targetChunk,
+        Math.min(...window.current),
+        (raw) => {
+          const parsed = TargetRowSchema.safeParse(raw);
+          const year = parsed.success ? Number(parsed.data.reporting_year) : NaN;
+          if (!wanted.has(year)) return;
+          if (!parsed.success || !FORM_ID.test(parsed.data.form_submission_id)) {
+            drop('target_unreadable');
+            return;
+          }
+          const row = parsed.data;
+          if (municipalOnly(row.level_of_government)) {
+            drop('target_municipal_only');
+            return;
+          }
+          const client = filedName(row.contractual_client_name);
+          if (client === '') {
+            drop('target_no_client');
+            return;
+          }
+          const filerHash = createHash('sha256')
+            .update(fold(row.principal_lobbyist_name))
+            .digest('hex')
+            .slice(0, 16);
+          const formId = Number(row.form_submission_id);
+          const keyOf = [
+            filerHash,
+            fold(client),
+            fold(row.beneficial_client_name),
+            String(year),
+            fold(row.reporting_period),
+          ].join('|');
+          if ((latest.get(keyOf) ?? -1) < formId) latest.set(keyOf, formId);
+          rawTargets.push({
+            formId,
+            amendKey: keyOf,
+            employerId: nyEmployerId(client),
+            employerName: client,
+            year,
+            focusType: verbatim(row.lobbying_focus_type, 100),
+            billNumber: normalizeNyBillNumber(row.focus_identifying_number),
+            governmentBody: verbatim(row.government_body, 120),
+            partyName: verbatim(row.party_name, 160),
+            monitoringOnly: oneLine(row.monitoring_only).toLowerCase() === 'yes',
+          });
+        },
+      );
+
+      const emitted = new Set<string>();
+      const out: NyLobbyTargetRow[] = [];
+      for (const item of rawTargets) {
+        if (latest.get(item.amendKey) !== item.formId) {
+          drop('target_superseded');
+          continue;
+        }
+        const sessionYear = item.year % 2 === 1 ? item.year : item.year - 1;
+        if (item.billNumber !== null) {
+          const billKey = `${item.employerId}|${String(item.year)}|bill|${item.billNumber}`;
+          if (!emitted.has(billKey)) {
+            emitted.add(billKey);
+            out.push({
+              employerId: item.employerId,
+              employerNameAsFiled: item.employerName,
+              year: item.year,
+              sessionYear,
+              targetKind: 'bill',
+              targetName: item.billNumber,
+              billNumber: item.billNumber,
+              focusType: item.focusType,
+              governmentBody: item.governmentBody,
+              monitoringOnly: item.monitoringOnly,
+              sourceUrl: nyBimonthlyReportUrl(item.formId),
+            });
+          }
+        }
+        if (item.partyName !== null) {
+          if (isNyLobbyStaffTarget(item.partyName)) {
+            drop('target_staff_skipped');
+            continue;
+          }
+          const isLegTarget =
+            LEGISLATOR_BODY_CUE.test(item.governmentBody ?? '') ||
+            LEGISLATOR_BODY_CUE.test(item.partyName);
+          if (!isLegTarget) {
+            drop('target_non_legislator');
+            continue;
+          }
+          const memberKey = `${item.employerId}|${String(item.year)}|leg|${fold(item.partyName)}`;
+          if (!emitted.has(memberKey)) {
+            emitted.add(memberKey);
+            out.push({
+              employerId: item.employerId,
+              employerNameAsFiled: item.employerName,
+              year: item.year,
+              sessionYear,
+              targetKind: 'legislator',
+              targetName: item.partyName,
+              billNumber: item.billNumber,
+              focusType: item.focusType,
+              governmentBody: item.governmentBody,
+              monitoringOnly: item.monitoringOnly,
+              sourceUrl: nyBimonthlyReportUrl(item.formId),
+            });
+          }
+        }
+      }
+      out.sort(
+        (a, b) =>
+          a.year - b.year ||
+          (a.employerId < b.employerId ? -1 : a.employerId > b.employerId ? 1 : 0) ||
+          (a.targetKind < b.targetKind ? -1 : a.targetKind > b.targetKind ? 1 : 0) ||
+          (a.targetName < b.targetName ? -1 : a.targetName > b.targetName ? 1 : 0),
+      );
+      yield* out;
     },
 
     async changed(ctx): Promise<boolean> {

@@ -60,6 +60,16 @@ export function isTextSlide(item: CreateMediaItem): boolean {
   return item.slide != null && item.slide.background !== null;
 }
 
+/**
+ * True when leaving would lose nothing a person made: no photo, no video and no word. How an empty
+ * slide looks, its color, its font or its shape, is a press or two and no work.
+ */
+export function losesNothing(media: readonly CreateMediaItem[]): boolean {
+  return media.every(
+    (item) => isTextSlide(item) && item.slide?.boxes.every((box) => box.text.trim() === ''),
+  );
+}
+
 /** The canvas of a text slide in the post's one ratio. */
 export function textSlideSize(ratio: CreateState['ratio']): { width: number; height: number } {
   return slideSizes[ratio];

@@ -67,8 +67,8 @@ const ACCOUNT_STATES = STATE_NAMES.filter((state) => STATES[state].viewer.kind =
 /** The id of the count on the Messages item. */
 const MESSAGES_BADGE = 'messages.unread-badge';
 
-const ITEMS = ['home', 'search', 'explore', 'post', 'activity', 'messages', 'profile'] as const;
-const NAMES = ['Home', 'Search', 'Explore', 'Post', 'Activity', 'Messages', 'Profile'];
+const ITEMS = ['home', 'explore', 'post', 'activity', 'messages', 'profile'] as const;
+const NAMES = ['Home', 'Explore', 'Post', 'Activity', 'Messages', 'Profile'];
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const MOVED = 'scale(0.96)';
@@ -431,11 +431,10 @@ describe('Rail', () => {
     expect(alone.parentElement?.style.alignItems).toBe('center');
   });
 
-  it('Post and Search are buttons and the rest are links', () => {
+  it('Post is a button and the rest are links', () => {
     for (const state of ['labeledHome', 'iconsHome'] as const) {
       const rail = drawState(state);
       expect(within(rail).getByRole('button', { name: 'Post' }), state).toBe(item('post'));
-      expect(within(rail).getByRole('button', { name: 'Search' }), state).toBe(item('search'));
       expect(
         within(rail)
           .getAllByRole('link')
@@ -753,20 +752,13 @@ describe('Rail', () => {
     expect(onNavigate).toHaveBeenCalledWith('profile');
   });
 
-  it('Search asks for the search and shows its key', () => {
-    const onSearch = vi.fn();
-    const onNavigate = vi.fn();
-    drawRail({ onSearch, onNavigate });
-    fireEvent.click(item('search'));
-    expect(onSearch).toHaveBeenCalledTimes(1);
-    expect(onNavigate).not.toHaveBeenCalled();
-    // The key is a hint for the eye: the row's name stays its word.
-    expect(item('search').getAttribute('aria-label')).toBe('Search');
-    expect(within(item('search')).getByText('/').getAttribute('aria-hidden')).toBe('true');
-    drawRail({ variant: 'icons', onSearch });
-    expect(within(item('search')).queryByText('/')).toBeNull();
-    fireEvent.click(item('search'));
-    expect(onSearch).toHaveBeenCalledTimes(2);
+  it('has no row for search, which Explore and the / key hold', () => {
+    for (const state of STATE_NAMES) {
+      const rail = drawState(state);
+      expect(within(rail).queryByTestId('shell.rail-search'), state).toBeNull();
+      expect(within(rail).queryByText('/'), state).toBeNull();
+      expect(within(rail).queryByText('Search'), state).toBeNull();
+    }
   });
 
   it('a visitor has what works without an account and one prompt', () => {
@@ -776,7 +768,6 @@ describe('Rail', () => {
       [...rail.querySelectorAll('[data-testid]')].map((part) => part.getAttribute('data-testid')),
     ).toEqual([
       'shell.rail-explore',
-      'shell.rail-search',
       'shell.rail-method',
       'shell.rail-sign-up',
       'shell.rail-log-in',
@@ -804,7 +795,6 @@ describe('Rail', () => {
     drawRail({ ...STATES.labeledVisitor, viewer: { ...VISITOR, onHowWeCount: null } });
     expect(screen.queryByTestId('shell.rail-method')).toBeNull();
     expect(item('explore')).toBeDefined();
-    expect(item('search')).toBeDefined();
   });
 
   it('names every row from the catalogs the app starts with', () => {
@@ -881,7 +871,7 @@ describe('Rail', () => {
       for (const name of ITEMS) {
         const target = item(name);
         expect(target.getAttribute('role'), `${state} ${name}`).toBe(
-          name === 'post' || name === 'search' ? 'button' : 'link',
+          name === 'post' ? 'button' : 'link',
         );
         expect(target.getAttribute('aria-label'), `${state} ${name}`).toMatch(/^[A-Z]/);
         expect(target.tabIndex, `${state} ${name}`).toBe(0);

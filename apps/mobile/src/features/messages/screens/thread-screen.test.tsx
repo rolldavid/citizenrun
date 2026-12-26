@@ -1323,3 +1323,26 @@ describe('ThreadScreenPreview and MessagesSplitPreview', () => {
     expect(screen.queryByTestId('messages.thread')).toBeNull();
   });
 });
+
+describe('a window that changes its width', () => {
+  it('keeps the message that is being typed, and the focus in its field', async () => {
+    const list = inboxFixtures.inboxReady;
+    for (const [first, ...rest] of [
+      [COMPACT, EXPANDED, COMPACT],
+      [EXPANDED, COMPACT, EXPANDED],
+    ] as const) {
+      await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, first);
+      const field = screen.getByTestId<HTMLTextAreaElement>('messages.composer');
+      fireEvent.change(field, { target: { value: 'Not sent yet' } });
+      act(() => {
+        field.focus();
+      });
+      for (const [width, height] of rest) {
+        setViewport(width, height);
+        expect(screen.getByTestId('messages.composer'), String(width)).toBe(field);
+        expect(field.value).toBe('Not sent yet');
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
+});

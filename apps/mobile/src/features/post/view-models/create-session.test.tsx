@@ -365,6 +365,74 @@ describe('Create on a phone, over a session', () => {
   });
 });
 
+/** The field a text is typed in. */
+const typed = () => screen.getByTestId<HTMLTextAreaElement>('post.canvas-typing');
+
+/** Opens a text slide, and types in it. */
+async function startText(words = ''): Promise<void> {
+  press('post.starter-1');
+  await screen.findByTestId('post.canvas-typing');
+  if (words !== '') fireEvent.change(typed(), { target: { value: words } });
+}
+
+async function untilNotAsked(): Promise<void> {
+  await vi.waitFor(() => {
+    expect(has('post.discard-dialog')).toBe(false);
+  });
+}
+
+describe('leaving Create on a phone', () => {
+  it('Back on a slide with no words goes Home at once', async () => {
+    await open();
+    await startText();
+    press('post.back');
+    expect(has('post.discard-dialog')).toBe(false);
+    expect(routerCalls).toHaveLength(1);
+    expect(has('post.file-input')).toBe(true);
+  });
+
+  it("so does the system's Back", async () => {
+    await open();
+    await startText();
+    act(() => {
+      expect(linksFake.pressBack()).toBe(true);
+    });
+    expect(has('post.discard-dialog')).toBe(false);
+    expect(routerCalls).toHaveLength(1);
+    expect(has('post.file-input')).toBe(true);
+  });
+
+  it('Back asks once about words, and keeping them goes on typing', async () => {
+    await open();
+    await startText('Town hall');
+    press('post.back');
+    expect(has('post.discard-dialog')).toBe(true);
+    act(() => {
+      typed().blur();
+    });
+    press('post.keep');
+    await untilNotAsked();
+    expect(typed().value).toBe('Town hall');
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(typed());
+    });
+    press('post.back');
+    press('post.discard');
+    expect(routerCalls).toHaveLength(1);
+    expect(has('post.file-input')).toBe(true);
+  });
+
+  it('the X of the details asks, and its answer closes the whole post', async () => {
+    await open();
+    await toDetails(1);
+    press('post.close');
+    expect(has('post.discard-dialog')).toBe(true);
+    press('post.discard');
+    expect(routerCalls).toHaveLength(1);
+    expect(has('post.file-input')).toBe(true);
+  });
+});
+
 describe('Create in its dialog, over a session', () => {
   type Shown = { open: boolean; behind: boolean };
   let shown: Shown = { open: true, behind: false };
@@ -460,6 +528,106 @@ describe('Create in its dialog, over a session', () => {
     act(() => refused.onEdit?.());
     show({ open: true, behind: false });
     await expectTheRefusedOne();
+  });
+
+  async function openDialog(): Promise<void> {
+    renderWithProviders(
+      <QueryClientProvider client={queryClient.get()}>
+        <ToastHost>
+          <Owner />
+        </ToastHost>
+      </QueryClientProvider>,
+    );
+    await screen.findByTestId('post.studio');
+  }
+  const pressEscape = (): void => {
+    const target = document.activeElement ?? document.body;
+    fireEvent.keyDown(target, { key: 'Escape' });
+    fireEvent.keyUp(target, { key: 'Escape' });
+  };
+  const WAYS = [
+    [
+      'a press outside',
+      () => {
+        press('post.create-dialog-scrim');
+      },
+    ],
+    [
+      'the X',
+      () => {
+        press('post.close');
+      },
+    ],
+  ] as const;
+
+  it.each([
+    ...WAYS,
+    ['Escape', pressEscape],
+    [
+      'Back',
+      () => {
+        press('post.back');
+      },
+    ],
+  ] as const)('%s leaves a slide with no words at once', async (_way, go) => {
+    await openDialog();
+    await startText();
+    go();
+    expect(closed).toBe(1);
+    expect(has('post.create-dialog')).toBe(false);
+    expect(has('post.discard-dialog')).toBe(false);
+  });
+
+  it.each(WAYS)('%s asks once about words, and keeping them goes on typing', async (_way, go) => {
+    await openDialog();
+    await startText('Town hall');
+    go();
+    expect(has('post.discard-dialog')).toBe(true);
+    expect(closed).toBe(0);
+    press('post.keep');
+    await untilNotAsked();
+    expect(typed().value).toBe('Town hall');
+    go();
+    press('post.discard');
+    expect(closed).toBe(1);
+    expect(has('post.create-dialog')).toBe(false);
+    // The next one starts afresh.
+    show({ open: true, behind: false });
+    expect(await screen.findByTestId('post.file-input')).toBeDefined();
+  });
+
+  it.each(WAYS)('%s asks once about a photo, on its slide and on the details', async (_way, go) => {
+    await openDialog();
+    await choosePhoto(1);
+    go();
+    press('post.keep');
+    await untilNotAsked();
+    press('post.crop-confirm');
+    await screen.findByTestId('post.caption-field');
+    fireEvent.change(caption(), { target: { value: 'As typed' } });
+    go();
+    press('post.keep');
+    await untilNotAsked();
+    expect(caption().value).toBe('As typed');
+    go();
+    press('post.discard');
+    expect(closed).toBe(1);
+    expect(has('post.create-dialog')).toBe(false);
+  });
+
+  it('a caption written for a slide whose words went stays as the draft', async () => {
+    await openDialog();
+    await startText('Town hall');
+    press('post.crop-confirm');
+    await screen.findByTestId('post.caption-field');
+    fireEvent.change(caption(), { target: { value: 'A caption' } });
+    press('post.back');
+    fireEvent.keyDown(await screen.findByTestId('post.canvas-box-0'), { key: 'Delete' });
+    press('post.close');
+    expect(closed).toBe(1);
+    show({ open: true, behind: false });
+    await toDetails(1);
+    expect(caption().value).toBe('A caption');
   });
 
   it('closes for good when the post being made is discarded and no other waits', async () => {

@@ -700,8 +700,18 @@ describe('New Hampshire statute pass, merged', () => {
       'RSA 655:7 (N.H. Const. pt. 2, art. 29)',
       'RSA 655:8 (N.H. Const. pt. 2, art. 14)',
     ]);
-    // RSA 653:10 sends the start to the Constitution, which was not read: none is written.
-    expect(template.statewide[0]?.term_start ?? null).toBeNull();
+    // N.H. Const. pt. II, art. 42: first Wednesday after the first Tuesday of January (on or after
+    // January 2); elected in 2026, in office on 6 January 2027.
+    const govStart = template.statewide[0]?.term_start ?? null;
+    expect(govStart?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(govStart?.citation).toBe('N.H. Const. pt. II, art. 42');
+    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-06');
   });
 
   it("counties: the convention's budget leaves the commissioners a share, and Coos zones", () => {

@@ -1217,6 +1217,76 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'road-commissioner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?:Hickman|Haywood) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Road Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: 'constable'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?:Hickman|Haywood) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   # The county officers of the three metropolitan governments, which the listing holds as city units.
   - key: 'municipality'
     offices:

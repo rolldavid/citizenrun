@@ -2128,6 +2128,65 @@ government_types:
           source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35A.12.040
           quote: Thereafter the requisite number of councilmembers shall be elected biennially as the terms of their predecessors expire and shall serve for terms of four years
           citation: RCW 35A.12.040
+      - key: first-class-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^(?:Aberdeen|Bellingham|Bremerton|Everett|Kelso|Richland|Seattle|Vancouver|Yakima) city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: (2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;
+            citation: RCW 35.22.280(2)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: (7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof
+            citation: RCW 35.22.280(7)
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.
+            citation: RCW 35.63.080(1)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the county, district, municipality or other subdivision of the office
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+          - kind: other
+            value: citizen of the United States and of Washington
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: municipal-council
         office_type: city-council
         applies_to:
@@ -2151,7 +2210,12 @@ government_types:
           source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
           quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.
+            citation: RCW 35.63.080(1)
         pay:
           local: true
         pay_range: null

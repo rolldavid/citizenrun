@@ -400,23 +400,27 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     return;
   }
   const floor = uuidFloor(new Date(now.getTime() - PUSH_GROUP_WINDOW_MS));
-  // index: notifications_user
-  const found = await ctx.db.execute<{
-    id: string;
-    type: string;
-    actor_id: string | null;
-    target: unknown;
-    group_key: string | null;
-  }>(
-    sql`select n.id, n.type, n.actor_id, n.target, n.group_key
-        from notifications n
-        where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
-          and n.pushed_at is null and n.read_at is null
-          and ${listedNotificationSql(recipient.id)}
-        order by n.id desc
-        limit ${PUSH_GROUP_MAX_ROWS}`,
-    'objects',
-  );
+  const found = await ctx.db.transaction(async (tx) => {
+    // Compiling this statement took a hundred times longer than running it.
+    await tx.execute(sql`select set_config('jit', 'off', true)`);
+    // index: notifications_user
+    return tx.execute<{
+      id: string;
+      type: string;
+      actor_id: string | null;
+      target: unknown;
+      group_key: string | null;
+    }>(
+      sql`select n.id, n.type, n.actor_id, n.target, n.group_key
+          from notifications n
+          where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
+            and n.pushed_at is null and n.read_at is null
+            and ${listedNotificationSql(recipient.id)}
+          order by n.id desc
+          limit ${PUSH_GROUP_MAX_ROWS}`,
+      'objects',
+    );
+  });
   if (found.length === 0) {
     return;
   }

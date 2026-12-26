@@ -452,7 +452,16 @@ export function parseLaParishLists(raw: Uint8Array, parse: ParseContext): ParseR
   let errors = 0;
   const partyLabels = new Set<string>();
   const statusLabels = new Set<string>();
-  const seen = new Map<string, string>();
+  const seen = new Map<
+    string,
+    {
+      readonly serialized: string;
+      readonly parishlessKey: string;
+      readonly parishName: string | null;
+      readonly index: number;
+      readonly explicitJurisdiction: boolean;
+    }
+  >();
   const rows: ParsedFiling[] = [];
 
   for (const record of data) {
@@ -513,6 +522,7 @@ export function parseLaParishLists(raw: Uint8Array, parse: ParseContext): ParseR
       continue;
     }
 
+    const explicitJurisdiction = laParishJurisdiction(district, null) !== null;
     const row: AllowedFilingRow = {
       name,
       ...nameParts(name, 'last_first'),
@@ -540,14 +550,42 @@ export function parseLaParishLists(raw: Uint8Array, parse: ParseContext): ParseR
       facts: [],
     };
     const serialized = JSON.stringify(entry);
+    const parishlessKey = JSON.stringify({
+      ...entry,
+      row: { ...row, jurisdiction_text: null },
+    });
     const existing = seen.get(key);
     if (existing !== undefined) {
-      if (existing !== serialized) {
-        errors += 1;
+      if (existing.serialized === serialized) {
+        continue;
       }
+      // A candidate for a multi-parish race appears on every covered parish's export; the only
+      // difference between rows is the fallback parish name injected from the export request.
+      if (
+        existing.parishlessKey === parishlessKey &&
+        existing.parishName !== parishName &&
+        !existing.explicitJurisdiction &&
+        !explicitJurisdiction
+      ) {
+        const kept = rows[existing.index];
+        if (kept !== undefined && kept.row.jurisdiction_text !== null) {
+          rows[existing.index] = {
+            ...kept,
+            row: { ...kept.row, jurisdiction_text: null },
+          };
+        }
+        continue;
+      }
+      errors += 1;
       continue;
     }
-    seen.set(key, serialized);
+    seen.set(key, {
+      serialized,
+      parishlessKey,
+      parishName,
+      index: rows.length,
+      explicitJurisdiction,
+    });
     rows.push(entry);
   }
 

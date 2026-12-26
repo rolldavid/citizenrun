@@ -44,6 +44,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:
@@ -100,7 +110,7 @@ statewide:
         citation: 'Ark. Const. art. 6, § 11'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://governor.arkansas.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null
@@ -134,6 +144,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:
@@ -224,6 +244,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:
@@ -314,6 +344,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:
@@ -409,6 +449,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:
@@ -499,6 +549,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:
@@ -589,6 +649,16 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Limited to two (2) four-year terms Amendment 73, §1'
       citation: 'Ark. Const. amend. 73, § 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 9
+        weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+      quote: 'The General Assembly shall meet at the seat of government every two years, on the second Monday in January, until said time be altered by law.'
+      citation: 'Ark. Const. art. 5, § 5; art. 6, § 3 (inauguration on the Tuesday following the second Monday in January)'
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
     partisan:

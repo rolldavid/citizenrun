@@ -19,6 +19,7 @@ import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { appliesTo } from '../expand/offices.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -111,6 +112,7 @@ const ADDED_COUNTY_KEYS = [
   'cook-board-of-review-1',
   'cook-board-of-review-2',
   'cook-board-of-review-3',
+  'coroner',
 ];
 const MOVED_TOWNSHIP_KEYS = ['township-assessor'];
 
@@ -126,7 +128,7 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'county-clerk': ['body_size', 'stagger', 'pay'],
   'county-treasurer': ['body_size', 'stagger', 'pay'],
   'states-attorney': ['eligibility', 'pay'],
-  recorder: ['body_size', 'stagger', 'pay'],
+  recorder: ['applies_to', 'body_size', 'stagger', 'pay'],
   'cook-county-board': ['schedule', 'pay'],
   'county-board': ['pay'],
   'township-assessor': ['applies_to', 'body_size', 'stagger', 'pay'],
@@ -271,7 +273,7 @@ describe('Illinois counties fragment', () => {
       const completed = [...(COMPLETED[key] ?? []), ...STATUTE_PASS_FIELDS];
       for (const field of Object.keys(before) as (keyof OfficeEntry)[]) {
         if (completed.includes(field)) {
-          if (field !== 'schedule') {
+          if (field !== 'schedule' && field !== 'applies_to') {
             // A completed field was null or empty in the single file.
             expect([null, []], `${key}.${field}`).toContainEqual(before[field]);
           }
@@ -323,14 +325,13 @@ describe('Illinois counties fragment', () => {
         ['President of the Cook County Board of Commissioners', 'county-executive', 1, false],
       ].sort(byTitle),
     );
-    // DeKalb County (population 101,335): the general offices, the recorder (60,000 or more), the
-    // auditor (over 70,000 and under 3,000,000) and the county board's placeholder.
+    // DeKalb County (population 101,335): the general offices and the county board's placeholder;
+    // DeKalb has no separate elected recorder or county auditor in the Illinois county officers book.
     expect(familyOffices(DEKALB_COUNTY, COUNTY_KEYS)).toEqual([
-      ['DeKalb County Auditor', 'county-row-other', 1, false],
       ['DeKalb County Board', 'county-commission', 1, true],
       ['DeKalb County Clerk', 'county-clerk', 1, false],
       ['DeKalb County Clerk of the Circuit Court', 'county-row-other', 1, false],
-      ['DeKalb County Recorder', 'county-row-other', 1, false],
+      ['DeKalb County Coroner', 'county-row-other', 1, false],
       ['DeKalb County Sheriff', 'sheriff', 1, false],
       ["DeKalb County State's Attorney", 'district-attorney', 1, false],
       ['DeKalb County Treasurer', 'county-treasurer', 1, false],
@@ -364,11 +365,10 @@ describe('Illinois counties fragment', () => {
     ]) {
       expect(electionDates(COOK_COUNTY, title), title).toEqual([...ELECTED_2026, ...elected2030]);
     }
-    // 1980 and every 4 years (2A-13, 2A-14, 2A-15, 2A-21): 2028.
+    // 1980 and every 4 years (2A-15, 2A-18, 2A-21): 2028.
     for (const title of [
-      'DeKalb County Recorder',
-      'DeKalb County Auditor',
       'DeKalb County Clerk of the Circuit Court',
+      'DeKalb County Coroner',
       "DeKalb County State's Attorney",
     ]) {
       expect(electionDates(DEKALB_COUNTY, title), title).toEqual(ELECTED_2028);
@@ -410,6 +410,46 @@ describe('Illinois counties fragment', () => {
       'independent',
       'write_in',
     ]);
+  });
+
+  it('excludes counties without a separate elected recorder or auditor from those templates', () => {
+    const fragment = parseYaml(fragmentText, 'counties.yaml') as FragmentShape;
+    const countyEntries = entries(fragment.government_types, 'county');
+    const recorder = countyEntries.get('recorder');
+    const auditor = countyEntries.get('county-auditor');
+    expect(recorder).toBeDefined();
+    expect(auditor).toBeDefined();
+    if (recorder === undefined || auditor === undefined) return;
+
+    const noRecorder = [
+      'Adams County',
+      'Champaign County',
+      'Cook County',
+      'DeKalb County',
+      'Kendall County',
+      'Lake County',
+      'Madison County',
+      'McHenry County',
+      'McLean County',
+      'Peoria County',
+      'Tazewell County',
+      'Williamson County',
+      'Winnebago County',
+    ];
+    for (const name of noRecorder) {
+      expect(appliesTo(recorder, 'county.recorder', name, 150_000), name).toBe(false);
+    }
+    for (const name of ['DuPage County', 'Kane County', 'Will County', 'Sangamon County']) {
+      expect(appliesTo(recorder, 'county.recorder', name, 150_000), name).toBe(true);
+    }
+
+    const noAuditor = ['DeKalb County', 'Kendall County', 'Lake County', 'Peoria County'];
+    for (const name of noAuditor) {
+      expect(appliesTo(auditor, 'county.county-auditor', name, 150_000), name).toBe(false);
+    }
+    for (const name of ['Champaign County', 'DuPage County', 'Kane County', 'Madison County']) {
+      expect(appliesTo(auditor, 'county.county-auditor', name, 150_000), name).toBe(true);
+    }
   });
 });
 
@@ -572,8 +612,6 @@ describe('Illinois statute pass, county', () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     expect(defaults.get('county-row-other')).toBeUndefined();
     const rowExpectations: readonly [string, string, number, string][] = [
-      ['DeKalb County Recorder', 'property-tax-levy', 1, '35 ILCS 200/31-15(a)'],
-      ['DeKalb County Auditor', 'public-fund-investment', 2, '55 ILCS 5/3-1005(a)'],
       [
         'DeKalb County Clerk of the Circuit Court',
         'public-fund-investment',
@@ -591,6 +629,21 @@ describe('Illinois statute pass, county', () => {
         title,
       ).toEqual([[power, relevance]]);
     }
+    // Recorder and county-auditor entries still carry their cited statutory powers for counties
+    // that elect those offices.
+    const countyEntries = merged.template.template.government_types
+      .filter((t) => t.key === 'county')
+      .flatMap((t) => t.offices);
+    expect(
+      countyEntries
+        .find((o) => o.key === 'recorder')
+        ?.powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([['property-tax-levy', 1, '35 ILCS 200/31-15(a)']]);
+    expect(
+      countyEntries
+        .find((o) => o.key === 'county-auditor')
+        ?.powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([['public-fund-investment', 2, '55 ILCS 5/3-1005(a)']]);
     // A default the statutes do not grant is not kept beside the statute rows: the clerk's
     // election-rules-enforcement, the board's wage standards and bargaining.
     expect([...(defaults.get('county-clerk')?.keys() ?? [])]).toContain(

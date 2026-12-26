@@ -337,8 +337,26 @@ describe('MI municipal part', () => {
     expect([
       petition?.closesOn.citation.citation,
       petition?.fee?.value,
-      petition?.signatures,
-    ]).toEqual(['MCL 168.381(4)', { kind: 'none' }, null]);
+      petition?.signatures?.value,
+      petition?.signatures?.citation.citation,
+    ]).toEqual([
+      'MCL 168.381(4)',
+      { kind: 'none' },
+      { kind: 'range', min: 6, max: 20 },
+      'MCL 168.544f',
+    ]);
+
+    const [largeVillage] = rules.filingTracks({
+      office: { ...VILLAGE_TRUSTEES, population: 15_000 },
+      contest: general('2026-11-03'),
+    });
+    expect(largeVillage?.signatures?.value).toEqual({ kind: 'range', min: 40, max: 100 });
+
+    const [unknownVillage] = rules.filingTracks({
+      office: { ...VILLAGE_TRUSTEES, population: null },
+      contest: general('2026-11-03'),
+    });
+    expect(unknownVillage?.signatures).toBeNull();
   });
 
   it("Detroit's officers are elected in 2013 and every fourth year", () => {

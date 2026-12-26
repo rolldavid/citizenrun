@@ -2538,6 +2538,7 @@ export function ownSiteBase(
   opts: {
     readonly aliases?: readonly AliasEntry[];
     readonly presiding?: readonly PresidingOfficerEntry[];
+    readonly roster?: readonly RosterMember[];
   } = {},
 ): Omit<OwnSiteContext, 'url'> {
   const memberships = new Map<string, RawMembership[]>();
@@ -2585,7 +2586,7 @@ export function ownSiteBase(
       dumpLinks: context.names,
       aliases: combinedAliases,
       memberships,
-      roster,
+      roster: [...roster, ...(opts.roster ?? [])],
     }),
     from,
   };
@@ -2880,7 +2881,6 @@ export async function runOpenstatesDaily(
       });
     }
   }
-
   // Run the state's own-site reader whenever a registered parser exists, even alongside the API key.
   const parserId = daily.own_source.parser;
   const parser = parserId === null ? null : ownSiteParser(parserId);

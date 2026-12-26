@@ -218,7 +218,7 @@ function fakeSession(
     lookupError?: FormExportError;
     events?: string[];
     /** An export's bytes by the office text searched, in place of the fixture's. */
-    exportBytes?: (office: string) => Uint8Array | undefined;
+    exportBytes?: (office: string, side: 'export' | 'expenditures') => Uint8Array | undefined;
   } = {},
 ): { session: FormSession; calls: SessionCalls } {
   const calls: SessionCalls = { exports: [], lookups: [], events: opts.events ?? [], closed: 0 };
@@ -255,6 +255,10 @@ function fakeSession(
       )
         ? 'expenditures'
         : 'export';
+      const own = opts.exportBytes?.(ncOfficeText(office), side);
+      if (own !== undefined) {
+        return Promise.resolve({ bytes: own, finalUrl: NC_EXPORT_URL });
+      }
       if (side === 'expenditures') {
         // Only the chambers have an expenditure fixture; another office answers the header alone.
         const bytes =
@@ -262,10 +266,6 @@ function fakeSession(
             ? fixtureBytes(`zz-${side}-${office}.csv`)
             : headerOnly(`zz-${side}-house.csv`);
         return Promise.resolve({ bytes, finalUrl: NC_EXPORT_URL });
-      }
-      const own = opts.exportBytes?.(ncOfficeText(office));
-      if (own !== undefined) {
-        return Promise.resolve({ bytes: own, finalUrl: NC_EXPORT_URL });
       }
       const name = exportFixture(office);
       // An office with no fixture answers an export of the header alone.
@@ -396,7 +396,7 @@ function harness(
     lookupError?: FormExportError;
     bucket?: MemoryBucket;
     events?: string[];
-    exportBytes?: (office: string) => Uint8Array | undefined;
+    exportBytes?: (office: string, side: 'export' | 'expenditures') => Uint8Array | undefined;
   } = {},
 ): Harness {
   const fetcher = fakeFetcher(opts.robots);
@@ -1582,6 +1582,18 @@ describe('the nc-sbe-cf Council of State', () => {
     );
     expect(dropped['committee_two_offices']).toBe(1);
     expect(dropped['committee_two_chambers']).toBeUndefined();
+    // Contributions keep only the chosen office's rows and do not double-count the duplicate row.
+    const rows = await collect(h.adapter.contributions(h.ctx, windowOf([filer.filerId])));
+    const own = keptRows().filter(
+      (row) => row.filerId === filer.filerId && row.date >= WINDOW.from && row.date <= WINDOW.to,
+    );
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(
+      own.reduce((sum, row) => sum + row.amountCents, 0),
+    );
+    const after = Object.fromEntries(
+      h.adapter.report().rowsDropped.map((r) => [r.reason, r.count]),
+    );
+    expect(after['duplicate_office_export']).toBe(1);
   });
 });
 
@@ -1811,6 +1823,30 @@ describe('the nc-sbe-cf expenditures', () => {
     expect(out.report.rows.unreadable).toBe(1);
     // A report id without the board's group id links to the scope's site.
     expect(out.lines.every((line) => line.source_url === testScope.state_site_url)).toBe(true);
+  });
+
+  it('a committee appearing in both chamber expenditure exports keeps only one chamber and does not double-count', async () => {
+    const lines = fixtureText('zz-expenditures-house.csv')
+      .replace(/^\uFEFF/u, '')
+      .split(/\r?\n/u);
+    // Row 4 is the amended in-window row of STA-FIXH01-C-001 (2 kept rows in House vs 1 in Senate).
+    const houseKeptRow = lines[3] ?? '';
+    const duplicatedSenate = `${fixtureText('zz-expenditures-senate.csv').replace(/\r?\n?$/u, '')}\n${houseKeptRow}\n`;
+    const baseline = await expenditureRows();
+    const h = harness({
+      exportBytes: (office, side) =>
+        side === 'expenditures' && office === NC_OFFICE_TEXT.senate
+          ? new TextEncoder().encode(duplicatedSenate)
+          : undefined,
+    });
+    const rows = await collect(readExpenditures(h, windowOf(SPEND_FILERS)));
+    expect(rows.map((row) => [row.filerId, row.reportId, row.date, row.amountCents])).toEqual(
+      baseline.rows.map((row) => [row.filerId, row.reportId, row.date, row.amountCents]),
+    );
+    expect(h.adapter.report().rowsDropped).toContainEqual({
+      reason: 'duplicate_office_export',
+      count: 1,
+    });
   });
 
   it('expenditures are refused before the session opens when the source is not cleared, and for a window of another rule', async () => {

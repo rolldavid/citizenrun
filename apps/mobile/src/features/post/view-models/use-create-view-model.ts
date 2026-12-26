@@ -25,7 +25,7 @@ import { nextPostDraft, postUpload, usePostUpload } from '../data/post-upload';
 import type { PostUploadJob } from '../data/post-upload';
 import { useTagSearch } from '../data/tag-search';
 
-import { createReducer, initialCreateState, isTextSlide } from './create.machine';
+import { createReducer, initialCreateState, isTextSlide, losesNothing } from './create.machine';
 import type { CreateEvent, CreateState } from './create.machine';
 import type {
   ChosenTag,
@@ -297,7 +297,10 @@ export function useCreateViewModel(input: {
           send({ type: 'denied', source, state: outcome.state });
           return;
         case 'failed':
-          send({ type: 'failure', failure: 'prepare_failed' });
+          send({
+            type: 'failure',
+            failure: source === 'camera' ? 'camera_failed' : 'prepare_failed',
+          });
           return;
         case 'cancelled':
         case 'unsupported':
@@ -603,30 +606,51 @@ export function useCreateViewModel(input: {
     [me, online, paused, send, startUpload, uploadBusy],
   );
 
-  const onBack = useCallback(() => {
-    if (live.current.stage === 'pick') {
-      leave();
-      return;
-    }
-    edit({ type: 'leaveEditor' });
-    send({ type: 'back' });
-  }, [edit, leave, send]);
-
-  const onDiscard = useCallback(() => {
+  /** Ends this post: what it holds is let go, and the person leaves. */
+  const end = useCallback(() => {
     // Slides still being made for the details are not made any more.
     preparation.current?.abort();
-    cancelDraftTimer();
-    pendingDraft.current = null;
     releasePrepared();
     releasePicked([...pickedById.current.keys()]);
-    storage.remove('draft:post');
     live.current = initialCreateState;
     setState(initialCreateState);
     showUi(initialStudioUi);
     // A refused post that waits for the place opens in it: the person stays here.
     if (!postUpload.isWantedBack()) leave();
     onEnded.current?.();
-  }, [cancelDraftTimer, leave, releasePicked, releasePrepared, showUi]);
+  }, [leave, releasePicked, releasePrepared, showUi]);
+
+  const onDiscard = useCallback(() => {
+    cancelDraftTimer();
+    pendingDraft.current = null;
+    storage.remove('draft:post');
+    end();
+  }, [cancelDraftTimer, end]);
+
+  const tagged = tags.length > 0;
+  const onLeave = useCallback(() => {
+    const { stage, media } = live.current;
+    if (stage === 'pick') {
+      leave();
+    } else if (!tagged && losesNothing(media)) {
+      // A caption written on the way stays as the draft, as it does on the first stage.
+      flushDraft();
+      end();
+    } else {
+      // Typing and the selection stay as they are under the question.
+      send({ type: 'askDiscard' });
+    }
+  }, [end, flushDraft, leave, send, tagged]);
+
+  const onBack = useCallback(() => {
+    const { stage, media } = live.current;
+    if (stage !== 'details' || media.some((item) => item.kind === 'video')) {
+      onLeave();
+      return;
+    }
+    edit({ type: 'leaveEditor' });
+    send({ type: 'back' });
+  }, [edit, onLeave, send]);
 
   useEffect(() => {
     mounted.current = true;
@@ -749,7 +773,9 @@ export function useCreateViewModel(input: {
     onNext,
     onCaptionChange,
     onPost,
+    losesNothing: !tagged && losesNothing(state.media),
     onBack,
+    onLeave,
     onDiscard,
     onKeepEditing,
     onAddMore: canAddMore ? addMore : null,

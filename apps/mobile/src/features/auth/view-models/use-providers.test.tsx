@@ -17,6 +17,7 @@ import { PlatformNotReadyError } from '@/platform/shared';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { authFake } from '@/test/platform/auth';
+import { queryClientFake } from '@/test/platform/query-client';
 
 import type { SignInIntent } from '../data/sign-in-requests';
 
@@ -206,6 +207,37 @@ describe('useProviders', () => {
     await settle();
     expect(current?.appleButton).toBeNull();
     expect(current?.googleButton).toBeNull();
+  });
+
+  it('says its buttons are drawn only once the server has answered', async () => {
+    const answer: { ok: boolean } = { ok: false };
+    stub.use([
+      {
+        method: 'POST',
+        path: '/v1/auth/nonce',
+        reply: (_request, index) =>
+          answer.ok
+            ? json(200, nonceResult(index + 1, inTenMinutes()))
+            : apiError(503, 'unavailable'),
+      },
+    ]);
+    const view = render(<Harness intent="sign_in" />);
+    await until(() => {
+      expect(current?.appleButton).not.toBeNull();
+      expect(nonceRequests()).toHaveLength(1);
+    });
+    await settle();
+    expect(current?.drawn).toBe(false);
+    expect(view.container.innerHTML).toBe('');
+
+    answer.ok = true;
+    act(() => {
+      queryClientFake.setFocused(true);
+    });
+    await until(() => {
+      expect(current?.drawn).toBe(true);
+      expect(lastAppleProps().disabled).toBe(false);
+    });
   });
 
   it('asks for a nonce and binds its hash', async () => {

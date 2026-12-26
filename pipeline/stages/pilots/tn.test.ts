@@ -267,11 +267,11 @@ describe('Tennessee, the merged template', () => {
       ],
       ['state-house', 'tn_state_federal', 'tn_partisan', [['A', 2, 2022]]],
     ]);
-    // The county type: the counties family's 17 entries and the courts family's 8 Shelby County
+    // The county type: the counties family's 19 entries and the courts family's 8 Shelby County
     // courts; the municipal type's 17 and the counties family's 6 metropolitan county officers; the
     // school district type's 2.
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
-      ['county', 'county', 25],
+      ['county', 'county', 27],
       ['municipality', 'city', 23],
       ['school-district', 'school_district', 2],
     ]);
@@ -708,8 +708,17 @@ describe('Tennessee statute pass, merged', () => {
       ['state-education-policy', 1, CODE_BILL(2023), true],
       ['state-legislation', 2, LEG_MANUAL, true],
     ]);
-    // Art. II, secs. 3 and 8 fix no day a member or the Governor takes office: none written.
-    expect(entry(r, 'governor').term_start).toBeNull();
+    // Tenn. Code Ann. § 8-1-101: first Saturday following January 14 (on or after January 15);
+    // elected in 2026, in office on 16 January 2027.
+    expect(entry(r, 'governor').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 15,
+      weekday: 'sat',
+      year_offset: 1,
+    });
+    expect(entry(r, 'governor').term_start?.citation).toBe('Tenn. Code Ann. § 8-1-101');
+    expect(startIn(r, 'governor', 2026)).toBe('2027-01-16');
     // Art. II, secs. 5a and 6a (a qualified voter of the district) and sec. 26 with sec. 10 (no
     // other office), added to each chamber.
     for (const chamber of ['state-senate', 'state-house'] as const) {

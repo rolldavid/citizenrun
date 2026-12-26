@@ -1329,6 +1329,37 @@ describe('loadBundle at schema revision 1', () => {
     });
   });
 
+  it('the first day of a winner is loaded, changed alone and restored by a revert', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 1 });
+    // The rows of an earlier revision, which name neither value.
+    await loadFixture(db, input(0, files), { now: NOW });
+    const key = String(rowsOf(files, 'results')[0]?.source_key);
+    const read = () =>
+      query<{ on: string | null; basis: string | null }>(
+        sql`select takes_office_on::text as on, takes_office_basis as basis
+            from results where source_key = ${key}`,
+      );
+    expect(await read()).toEqual([{ on: null, basis: null }]);
+    const next = structuredClone(files);
+    const row = rowsOf(next, 'results')[0];
+    Object.assign(row ?? {}, {
+      takes_office_on: '2027-01-05',
+      takes_office_basis: 'cited_term_start',
+    });
+    const second = await loadFixture(db, input(1, next), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    expect(await read()).toEqual([{ on: '2027-01-05', basis: 'cited_term_start' }]);
+    const changes = (await changesOf(second.bundleId)).filter((c) => c.table_name === 'results');
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({
+      op: 'update',
+      before: { takes_office_on: null, takes_office_basis: null },
+    });
+    await revertBundle(db, second.bundleId, THIRD);
+    expect(await read()).toEqual([{ on: null, basis: null }]);
+  });
+
   it('results are never removed by a load', async () => {
     const db = getTestDb();
     const files = zzBundle({ today: TODAY, results: 1 });

@@ -61,8 +61,8 @@ export const WV_DOWNLOAD_LIST_URL = `${WV_API}/AccessReport/getDataDownloadDataL
 export const WV_CANDIDATES_URL = `${WV_API}/Committee/getPublicCandidatesCommitteeDataList`;
 /** The storage bucket host serving the agency's yearly contribution CSVs. */
 export const WV_FILE_HOST = 'wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com';
-/** Page size requested per grid call. */
-export const WV_PAGE_SIZE = 1000;
+/** Page size requested per grid call; large enough to avoid server-side page overlap. */
+export const WV_PAGE_SIZE = 5000;
 /** Maximum number of grid pages fetched for one list. */
 export const WV_PAGES_MAX = 20;
 export const WV_LIST_MAX_BYTES = 50_000_000;
@@ -756,8 +756,10 @@ export function makeWvSosAdapter(deps: WvAdapterDeps = {}): WvSosAdapter {
     url: string,
     keys: readonly string[],
     what: string,
+    idKey: string,
   ): Promise<Record<string, unknown>[]> => {
     const items: Record<string, unknown>[] = [];
+    const seen = new Set<string>();
     for (let page = 1; page <= WV_PAGES_MAX; page += 1) {
       const parsed = parseWvPage(
         await text(ctx, url, JSON.stringify({ pageNumber: page, pageSize: WV_PAGE_SIZE })),
@@ -765,12 +767,19 @@ export function makeWvSosAdapter(deps: WvAdapterDeps = {}): WvSosAdapter {
       if (parsed === null) {
         throw new WvFieldsChanged(WV_DATASET_ID, what);
       }
+      let added = 0;
       for (const item of parsed.items) {
         const missing = missingKey(item, keys);
         if (missing !== null) throw new WvFieldsChanged(WV_DATASET_ID, `${what}.${missing}`);
+        const id = stringOf(item[idKey]);
+        if (id !== null) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+        }
         items.push(item);
+        added += 1;
       }
-      if (parsed.items.length === 0 || items.length >= parsed.total) return items;
+      if (parsed.items.length === 0 || added === 0 || items.length >= parsed.total) return items;
     }
     throw new WvExportFailed('too_many_pages');
   };
@@ -821,12 +830,24 @@ export function makeWvSosAdapter(deps: WvAdapterDeps = {}): WvSosAdapter {
       today = ctx.today;
       const recorded = entry.fields ?? null;
       const filers = new Map<string, StateFiler>();
-      for (const item of await grid(ctx, WV_CANDIDATES_URL, WV_CANDIDATE_KEYS, 'candidates')) {
+      for (const item of await grid(
+        ctx,
+        WV_CANDIDATES_URL,
+        WV_CANDIDATE_KEYS,
+        'candidates',
+        'entityId',
+      )) {
         const filer = wvFilerOf(item);
         if (filer !== null && !filers.has(filer.filerId)) filers.set(filer.filerId, filer);
       }
       const listed: WvDownload[] = [];
-      for (const item of await grid(ctx, WV_DOWNLOAD_LIST_URL, WV_DOWNLOAD_KEYS, 'downloads')) {
+      for (const item of await grid(
+        ctx,
+        WV_DOWNLOAD_LIST_URL,
+        WV_DOWNLOAD_KEYS,
+        'downloads',
+        'id',
+      )) {
         const download = wvDownloadOf(item);
         if (download === null) throw new WvFieldsChanged(WV_DATASET_ID, 'downloads');
         listed.push(download);

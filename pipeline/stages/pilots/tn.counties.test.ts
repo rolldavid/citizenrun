@@ -158,6 +158,8 @@ const COUNTY_OWN_KEYS = [
   'shelby-general-sessions-court-clerk',
   'hamilton-criminal-court-clerk',
   'hamilton-juvenile-court-clerk',
+  'road-commissioner',
+  'constable',
 ] as const;
 
 function clerks(county: string, names: readonly string[]): [string, string, number, boolean][] {

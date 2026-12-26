@@ -622,7 +622,7 @@ describe('Connecticut statute pass, statewide', () => {
     // appointment of the judges the Governor nominates (art. V, § 2).
     for (const type of ['state-senate', 'state-house'] as const) {
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
       expect(
@@ -703,13 +703,23 @@ describe('Connecticut statute pass, statewide', () => {
     expect(trb?.source_url).toBe(CHAP('167a'));
     expect(trb?.citation).toBe('Conn. Gen. Stat. § 10-183l(a)(2)');
     expect(trb ? termStartDate(trb.value, 2025) : null).toBe('2025-07-01');
+    const govStart = mergedEntry('governor').term_start;
+    expect(govStart?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 3,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(govStart ? termStartDate(govStart.value, 2026) : null).toBe('2027-01-06');
+    expect(mergedEntry('governor').roster_url).toBe('https://portal.ct.gov/governor');
     expect(fragment.template.statewide.map((e) => [e.key, e.term_start === null])).toEqual([
-      ['governor', true],
-      ['lieutenant-governor', true],
-      ['secretary-of-the-state', true],
-      ['treasurer', true],
-      ['comptroller', true],
-      ['attorney-general', true],
+      ['governor', false],
+      ['lieutenant-governor', false],
+      ['secretary-of-the-state', false],
+      ['treasurer', false],
+      ['comptroller', false],
+      ['attorney-general', false],
       ['teachers-retirement-board-active-teachers', false],
       ['teachers-retirement-board-retired-and-active-teachers', true],
       ['teachers-retirement-board-bargaining-unit-teacher', true],

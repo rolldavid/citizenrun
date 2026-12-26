@@ -1,6 +1,6 @@
 import { formatDate } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -60,12 +60,25 @@ function handleRefused(check: ProfileData['handle']['check']): boolean {
   return check === 'checking' || check === 'taken' || check === 'reserved' || check === 'invalid';
 }
 
+export type SettingsProfileScreenProps = {
+  /** Told whether the page holds a change that is not saved, each time that changes. */
+  onUnsaved?: ((unsaved: boolean) => void) | undefined;
+  /** What the back control does, where the page stands at the address of the list. */
+  onBack?: (() => void) | undefined;
+};
+
 /**
  * SCR-settings-profile: the photo, name, bio, link and handle. The photo is saved by its own
  * buttons; the Save bar holds the text and the handle, and waits until one of them differs from
  * the profile.
  */
-export function SettingsProfileScreenView({ vm }: { vm: SettingsProfileViewModel }): JSX.Element {
+export function SettingsProfileScreenView({
+  vm,
+  onUnsaved,
+  onBack,
+}: {
+  vm: SettingsProfileViewModel;
+} & SettingsProfileScreenProps): JSX.Element {
   const { t, i18n } = useTranslation(SETTINGS_NAMESPACES);
   const [typed, setTyped] = useState<Typed | null>(null);
 
@@ -187,13 +200,19 @@ export function SettingsProfileScreenView({ vm }: { vm: SettingsProfileViewModel
     return changes.body !== null || changes.handle !== null;
   };
 
+  const changed = vm.status === 'ready' && unsaved(vm.data);
+  useEffect(() => {
+    onUnsaved?.(changed);
+  }, [onUnsaved, changed]);
+
   return (
     <SettingsFrame
       state={vm}
       title={t('settings:row.profile')}
       parentHref="/settings"
+      onBack={onBack}
       firstGroup={null}
-      unsaved={vm.status === 'ready' && unsaved(vm.data)}
+      unsaved={changed}
       testID="settings.profile"
       footer={(data, stale) => (
         <SettingsFooter
@@ -268,13 +287,13 @@ export function SettingsProfileScreenView({ vm }: { vm: SettingsProfileViewModel
   );
 }
 
-export function SettingsProfileScreen(): JSX.Element {
+export function SettingsProfileScreen(props: SettingsProfileScreenProps): JSX.Element {
   const { t } = useTranslation(['common', 'settings']);
   const vm = useSettingsProfileViewModel();
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('settings:row.profile') })}</head.Title>
-      <SettingsProfileScreenView vm={vm} />
+      <SettingsProfileScreenView vm={vm} {...props} />
     </>
   );
 }

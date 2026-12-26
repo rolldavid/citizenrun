@@ -220,7 +220,7 @@ describe('Colorado transparency notices', () => {
       notice.replace('Drew Sample', 'Drew Sample omit@example.test'),
     ])
       expect(parseCoNotice(bad, link, 'Adams', today).kind).not.toBe('ok');
-    expect(parseCoNotice(notice, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
+    expect(parseCoNotice(notice, link, 'Adams', '2029-05-09').kind).not.toBe('ok');
   });
   it('keeps the original role and suffix evidence but only the name as holder, also on a cached read', async () => {
     const { ctx } = harness({}, new Date(at));
@@ -290,7 +290,7 @@ describe('Colorado transparency notices', () => {
     const marked = notice.replace('Drew Sample', 'Drew Sample, Secretary');
     expect(parseCoNotice(marked.replace('Vacant', ''), link, 'Adams', today).kind).not.toBe('ok');
     expect(parseCoNotice(marked, link, 'Eagle', today).kind).not.toBe('ok');
-    expect(parseCoNotice(marked, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
+    expect(parseCoNotice(marked, link, 'Adams', '2029-05-09').kind).not.toBe('ok');
     for (const valid of [
       'Drew Sample, Chairman',
       'Drew Sample, Vice-Chair',
@@ -483,5 +483,63 @@ describe('Colorado transparency notices', () => {
         source_url: noticeUrl(link.id),
       },
     });
+  });
+
+  it('keeps board members past the January rollover, May 4 2027 election, June 2027 hold, and through May 8 2029 for continuing seats', async () => {
+    const runOn = async (day: string, html = notice) => {
+      const { ctx } = harness({}, new Date(day + 'T10:00:00.000Z'));
+      return coloradoNotices(ctx, input, true, page(html));
+    };
+
+    // January 2027 (> 366 days after 2026-01-14): no cliff drops sitting board members.
+    const jan2027 = await runOn('2027-01-20');
+    expect(jan2027.counts).toMatchObject({ ok: 1, offices: 1, holders: 4 });
+    expect(jan2027.holdings.map((h) => [h.name, h.termEnd, h.termEndedOn ?? null])).toEqual([
+      ['Avery Example', '2027-05-04', null],
+      ['Drew Sample', '2029-05-08', null],
+      ['Jamie Baker', null, null],
+      ['Riley Wilson', '2027-05-04', null],
+    ]);
+
+    // May 4, 2027 (election day): notice and all seats remain current.
+    const may2027 = await runOn('2027-05-04');
+    expect(may2027.counts).toMatchObject({ ok: 1, offices: 1, holders: 4 });
+    expect(may2027.holdings.every((h) => h.termEndedOn === undefined)).toBe(true);
+
+    // June 3, 2027 (no blanket cutoff): Yes seats are in the 60-day hold; No seat stays current.
+    const june2027 = await runOn('2027-06-03');
+    expect(june2027.counts).toMatchObject({ ok: 1, offices: 1, holders: 4 });
+    expect(june2027.holdings.map((h) => [h.name, h.termEnd, h.termEndedOn ?? null])).toEqual([
+      ['Avery Example', '2027-05-04', '2027-05-04'],
+      ['Drew Sample', '2029-05-08', null],
+      ['Jamie Baker', null, '2027-05-04'],
+      ['Riley Wilson', '2027-05-04', '2027-05-04'],
+    ]);
+
+    // July 4, 2027 (61 days after May 4): Yes and Unknown seats expire, while No seat stays current.
+    const july2027 = await runOn('2027-07-04');
+    expect(july2027.counts).toMatchObject({ ok: 1, offices: 1, holders: 1 });
+    expect(july2027.holdings.map((h) => [h.name, h.termEnd, h.termEndedOn ?? null])).toEqual([
+      ['Drew Sample', '2029-05-08', null],
+    ]);
+
+    // A notice whose seats are all up in May 2027 expires once the 60-day hold ends.
+    const allYesNotice = notice
+      .replace(
+        'No, this office will not be on the next regular election ballot',
+        'Yes, this office will be on the next regular election ballot',
+      )
+      .replace('Unknown', 'Yes, this office will be on the next regular election ballot');
+    expect(parseCoNotice(allYesNotice, link, 'Adams', '2027-07-03').kind).toBe('ok');
+    expect(parseCoNotice(allYesNotice, link, 'Adams', '2027-07-04').kind).toBe('dates');
+
+    // May 8, 2029: continuing No seat stays current through the following regular election, then expires.
+    const may2029 = await runOn('2029-05-08');
+    expect(may2029.counts).toMatchObject({ ok: 1, offices: 1, holders: 1 });
+    expect(may2029.holdings.map((h) => [h.name, h.termEnd])).toEqual([
+      ['Drew Sample', '2029-05-08'],
+    ]);
+    const afterMay2029 = await runOn('2029-05-09');
+    expect(afterMay2029.counts).toMatchObject({ dates: 1, offices: 0, holders: 0 });
   });
 });

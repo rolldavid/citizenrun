@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import type { ReportControl } from '@/ui/present/present-funding';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
@@ -16,6 +15,7 @@ import { Popover } from './popover';
 import { Pressable } from './pressable';
 import { Sheet } from './sheet';
 import { Text } from './text';
+import { useKeptForm } from './use-kept-form';
 import { UnderReview } from './under-review';
 
 export type FamilyLinesProps = {
@@ -80,7 +80,7 @@ export function FamilyLines({
 }: FamilyLinesProps): JSX.Element | null {
   const sideLine = useRef<ViewInstance>(null);
   const [open, setOpen] = useState(false);
-  const layout = useBreakpoint();
+  const isSheet = useKeptForm(open);
   const close = (): void => {
     setOpen(false);
   };
@@ -187,7 +187,7 @@ export function FamilyLines({
           )}
         </View>
       )}
-      {!opens ? null : layout.breakpoint === 'compact' ? (
+      {!opens ? null : isSheet ? (
         <Sheet
           open={open}
           onClose={close}

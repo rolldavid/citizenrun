@@ -2,7 +2,7 @@
 // County (48209) with the state's own rules module (PIPE-state-pilots, D-080's scope). Expected
 // values are written by hand from the template, the captured listing and the published fixtures.
 import { join } from 'node:path';
-import { txRules } from '@citizenrun/rules/states/tx';
+import { TX_NOVEMBER_SPECIAL_DISTRICTS, txRules } from '@citizenrun/rules/states/tx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
@@ -145,6 +145,7 @@ describe('the Texas pilot expansion', () => {
     ).toEqual([
       ['county-assessor', 'Travis County Tax Assessor-Collector'],
       ['county-clerk', 'Travis County Clerk'],
+      ['county-row-other', 'Travis County Constable'],
       ['county-row-other', 'Travis County District Clerk'],
       ['county-row-other', 'Travis County Surveyor'],
       ['county-treasurer', 'Travis County Treasurer'],
@@ -159,7 +160,7 @@ describe('the Texas pilot expansion', () => {
         .map((o) => [o.title, o.seats, o.district_key, o.placeholder])
         .sort(),
     ).toEqual([['Travis County Justice of the Peace', 1, 'tiger:county:48453', true]]);
-    expect(offices).toHaveLength(13);
+    expect(offices).toHaveLength(14);
   });
 
   it('Hays County follows the cut rule', () => {
@@ -209,10 +210,13 @@ describe('the Texas pilot expansion', () => {
     expect(unsizedWater).toHaveLength(1);
     for (const o of sizedWater) {
       expect([o.seats, o.term_years, o.partisan], o.title).toEqual([5, 4, false]);
+      const expectedDates = TX_NOVEMBER_SPECIAL_DISTRICTS.has(o.jurisdiction_key)
+        ? ['2026-11-03', '2028-11-07']
+        : MAY_EVEN;
       expect(
         electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
         o.title,
-      ).toEqual(MAY_EVEN.map((date) => [date, 'general', null]));
+      ).toEqual(expectedDates.map((date) => [date, 'general', null]));
     }
     for (const o of unsizedWater) {
       expect([o.seats, o.term_years, o.partisan], o.title).toEqual([1, null, null]);
@@ -793,6 +797,7 @@ describe('the merged template expands each family unit', () => {
       [`${county} County Commissioner, Precinct 2`, 'county-commission', 1, false],
       [`${county} County Commissioner, Precinct 3`, 'county-commission', 1, false],
       [`${county} County Commissioner, Precinct 4`, 'county-commission', 1, false],
+      [`${county} County Constable`, 'county-row-other', 1, false],
       [`${county} County District Clerk`, 'county-row-other', 1, false],
       [`${county} County Judge`, 'county-executive', 1, false],
       [`${county} County Justice of the Peace`, 'trial-judge', 1, true],

@@ -27,6 +27,7 @@ export function CreateDialogHost({
     presentation: 'dialog',
     studio: { stage: 'start' },
     onBack: onClose,
+    onLeave: onClose,
   };
   return (
     <OnDemandDialog

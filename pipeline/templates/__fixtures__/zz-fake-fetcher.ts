@@ -11,7 +11,12 @@ import { createRunContext } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
 
 export type FakeAnswer =
-  | { readonly body: Uint8Array | string; readonly contentType: string }
+  | {
+      readonly body: Uint8Array | string;
+      readonly contentType: string;
+      readonly etag?: string | null;
+      readonly lastModified?: string | null;
+    }
   | Exclude<FetchResult, { kind: 'ok' }>;
 
 export type FakeFetcher = Fetcher & { readonly requests: FetchRequest[] };
@@ -20,41 +25,56 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
   'text/html': 'html',
   'application/pdf': 'pdf',
   'text/plain': 'txt',
+  'application/zip': 'zip',
 };
 
 /** Answers each URL from `answers`; a URL the table does not hold is a network error. */
 export function fakeFetcher(bucket: DataBucket, answers: Readonly<Record<string, FakeAnswer>>): FakeFetcher {
   const requests: FetchRequest[] = [];
+  const answerFor = async (req: FetchRequest, explicitKey?: string): Promise<FetchResult> => {
+    requests.push(req);
+    const answer = answers[req.url];
+    if (answer === undefined) {
+      return { kind: 'error', status: null, reason: 'network' };
+    }
+    if ('kind' in answer) {
+      return answer;
+    }
+    const etag = answer.etag ?? null;
+    const lastModified = answer.lastModified ?? null;
+    if (
+      req.conditional !== undefined &&
+      ((req.conditional.etag !== null && etag !== null && req.conditional.etag === etag) ||
+        (req.conditional.lastModified !== null &&
+          lastModified !== null &&
+          req.conditional.lastModified === lastModified))
+    ) {
+      return { kind: 'not_modified', finalUrl: req.url };
+    }
+    const bytes = typeof answer.body === 'string' ? new TextEncoder().encode(answer.body) : answer.body;
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const media = answer.contentType.split(';')[0]?.trim() ?? '';
+    const cacheKey = explicitKey ?? bucketKeys.rawCache(sha256, EXTENSIONS[media] ?? 'bin');
+    await bucket.putBytes(cacheKey, bytes, answer.contentType);
+    return {
+      kind: 'ok',
+      finalUrl: req.url,
+      status: 200,
+      contentType: answer.contentType,
+      etag,
+      lastModified,
+      sha256,
+      bytes: bytes.byteLength,
+      cacheKey,
+    };
+  };
   return {
     requests,
-    async fetch(req) {
-      requests.push(req);
-      const answer = answers[req.url];
-      if (answer === undefined) {
-        return { kind: 'error', status: null, reason: 'network' };
-      }
-      if ('kind' in answer) {
-        return answer;
-      }
-      const bytes = typeof answer.body === 'string' ? new TextEncoder().encode(answer.body) : answer.body;
-      const sha256 = createHash('sha256').update(bytes).digest('hex');
-      const media = answer.contentType.split(';')[0]?.trim() ?? '';
-      const cacheKey = bucketKeys.rawCache(sha256, EXTENSIONS[media] ?? 'bin');
-      await bucket.putBytes(cacheKey, bytes, answer.contentType);
-      return {
-        kind: 'ok',
-        finalUrl: req.url,
-        status: 200,
-        contentType: answer.contentType,
-        etag: null,
-        lastModified: null,
-        sha256,
-        bytes: bytes.byteLength,
-        cacheKey,
-      };
+    fetch(req) {
+      return answerFor(req);
     },
-    download() {
-      return Promise.reject(new Error('the fake fetcher downloads nothing'));
+    download(req, key) {
+      return answerFor(req, key);
     },
     stream() {
       return Promise.reject(new Error('the fake fetcher streams nothing'));

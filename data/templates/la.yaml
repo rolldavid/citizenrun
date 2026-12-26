@@ -1196,6 +1196,53 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: municipal-chief-of-police
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?!(?:Baton Rouge|Lafayette|New Orleans|Shreveport|Lake Charles|Monroe|Alexandria|Bossier City|Kenner) city$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Chief of Police'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=88318'
+            quote: 'The mayor and chief of police in all municipalities shall be elected at large.'
+            citation: 'La. R.S. 33:381(B)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: la_no_public_election
+        track_set: la_qualifying
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, or employment by the state or by the same political subdivision'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office.'
+            citation: 'R.S. 42:63(D)'
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: school-board
     kind: school_district
     unit_type_codes: null

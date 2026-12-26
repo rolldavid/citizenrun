@@ -203,7 +203,7 @@ describe('Kansas municipal family', () => {
 
   it('the unified government takes its commission', () => {
     const districts = Array.from({ length: 8 }, (_, i): Row => [
-      `Kansas City city Commission, District ${String(i + 1)}`,
+      `Kansas City Commission, District ${String(i + 1)}`,
       'city-council',
       1,
       false,
@@ -211,8 +211,8 @@ describe('Kansas municipal family', () => {
     expect(rows(KANSAS_CITY)).toEqual(
       [
         ...districts,
-        ['Kansas City city Commission, At-Large', 'city-council', 2, false] as Row,
-        ['Kansas City city Mayor/CEO', 'mayor', 1, false] as Row,
+        ['Kansas City Commission, At-Large', 'city-council', 2, false] as Row,
+        ['Kansas City Mayor/CEO', 'mayor', 1, false] as Row,
       ].sort(byTitle),
     );
     // The plan sets the terms and years (K.S.A. 12-344(c)), not read: no contest.
@@ -383,18 +383,8 @@ describe('Kansas statute pass, municipal', () => {
       'overland-park-city-council',
       COUNCIL,
     ],
-    [
-      KANSAS_CITY,
-      'Kansas City city Commission, District 3',
-      'kansas-city-commission-district',
-      COUNCIL,
-    ],
-    [
-      KANSAS_CITY,
-      'Kansas City city Commission, At-Large',
-      'kansas-city-commission-at-large',
-      COUNCIL,
-    ],
+    [KANSAS_CITY, 'Kansas City Commission, District 3', 'kansas-city-commission-district', COUNCIL],
+    [KANSAS_CITY, 'Kansas City Commission, At-Large', 'kansas-city-commission-at-large', COUNCIL],
     [LECOMPTON, 'Lecompton city City Council', 'third-class-city-council', COUNCIL],
     // 14-201 and 15-204: the mayor appoints the marshal-chief of police with the council's consent.
     [EUDORA, 'Eudora city Mayor', 'second-class-mayor', [['police-jail-budget', 1]]],
@@ -530,7 +520,7 @@ describe('Kansas statute pass, municipal', () => {
     // unquoted; so does the second-class city treasurer (`city-officer`, not a core type).
     for (const [unit, title, type] of [
       [OVERLAND_PARK, 'Overland Park city Mayor', 'mayor'],
-      [KANSAS_CITY, 'Kansas City city Mayor/CEO', 'mayor'],
+      [KANSAS_CITY, 'Kansas City Mayor/CEO', 'mayor'],
       [EUDORA, 'Eudora city City Treasurer', 'city-officer'],
     ] as const) {
       const rows = powersOf(unit, title);

@@ -150,6 +150,8 @@ type FilerView = {
   readonly chamber: Chamber | null;
   /** The statewide office type its office text names; null for any other office. */
   readonly officeType: string | null;
+  /** Optional specific statewide office key when two offices share one `officeType`. */
+  readonly officeSubKey: string | null;
   /**
    * The local office its office and jurisdiction texts name: the office type, the jurisdiction
    * key its name resolves to (null when none or two do) and its compared district label.
@@ -219,14 +221,61 @@ function sameSeat(person: StatePerson, view: FilerView): boolean {
   );
 }
 
-/** A statewide person's office type is the one the filer's office text names. */
+/**
+ * Recognised office-key patterns that distinguish statewide offices sharing one broad
+ * `office_type_id` (such as Lt. Governor vs Auditor, Controller vs Treasurer, Land vs Railroad
+ * Commissioner, or Supreme Court vs Court of Appeals).
+ */
+const STATEWIDE_OFFICE_SUBKEY_PATTERNS: readonly (readonly [string, RegExp])[] = [
+  ['lieutenant-governor', /(?:^|[-:])(?:lieutenant|lt)-governor(?:$|-)/u],
+  ['auditor', /(?:^|[-:])(?:state-)?auditor(?:$|-)/u],
+  ['controller', /(?:^|[-:])(?:state-)?controller(?:$|-)/u],
+  ['treasurer', /(?:^|[-:])(?:state-)?treasurer(?:$|-)/u],
+  ['comptroller', /(?:^|[-:])(?:state-)?comptroller(?:$|-)/u],
+  ['board-of-equalization', /(?:^|[-:])board-of-equalization(?:$|-)/u],
+  ['land-commissioner', /(?:^|[-:])(?:general-)?land-commissioner(?:$|-)/u],
+  ['railroad-commissioner', /(?:^|[-:])railroad-commission(?:er)?(?:$|-)/u],
+  [
+    'agriculture-commissioner',
+    /(?:^|[-:])(?:commissioner-of-agriculture|agriculture-commissioner)(?:$|-)/u,
+  ],
+  ['tax-commissioner', /(?:^|[-:])tax-commissioner(?:$|-)/u],
+  [
+    'superintendent-of-public-instruction',
+    /(?:^|[-:])superintendent-of-public-instruction(?:$|-)/u,
+  ],
+  ['court-of-criminal-appeals', /(?:^|[-:])court-of-criminal-appeals(?:$|-)/u],
+  ['court-of-appeals', /(?:^|[-:])(?:court-of-appeals|appeals-court)(?:$|-)/u],
+  ['supreme-court', /(?:^|[-:])supreme-court(?:$|-)/u],
+];
+
+function statewideSubKeyOf(officeKey: string): string | null {
+  const lower = officeKey.toLowerCase();
+  for (const [subKey, pattern] of STATEWIDE_OFFICE_SUBKEY_PATTERNS) {
+    if (pattern.test(lower)) {
+      return subKey;
+    }
+  }
+  return null;
+}
+
+/** A statewide person's office type (and specific sub-key when disambiguated) is the filer's. */
 function sameStatewideOffice(person: StatePerson, view: FilerView): boolean {
-  return (
-    person.chamber === null &&
-    person.officeTypeId !== undefined &&
-    view.officeType !== null &&
-    view.officeType === person.officeTypeId
-  );
+  if (
+    person.chamber !== null ||
+    person.officeTypeId === undefined ||
+    view.officeType === null ||
+    view.officeType !== person.officeTypeId
+  ) {
+    return false;
+  }
+  if (view.officeSubKey !== null) {
+    const personSubKey = statewideSubKeyOf(person.officeKey);
+    if (personSubKey !== null && personSubKey !== view.officeSubKey) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** A person of a local office: one whose office has a jurisdiction key. */
@@ -317,6 +366,7 @@ function satisfiesTier(
       // Never cross office groups when the filer's office group is known.
       if (person.chamber !== null && view.officeType !== null) return false;
       if (person.chamber === null && view.chamber !== null) return false;
+      if (isLocalPerson(person) && view.officeType !== null) return false;
       return fullNameMatch(person, view);
     case 'name_office_district_unique':
       return (
@@ -398,6 +448,7 @@ export function proposeLinks(input: {
         filer,
         chamber: profile.chamberOf(filer.officeText),
         officeType: profile.statewideOfficeOf?.(filer.officeText) ?? null,
+        officeSubKey: profile.statewideOfficeKeyOf?.(filer.officeText) ?? null,
         local:
           local === null
             ? null
@@ -629,6 +680,7 @@ export function usedLinks(input: {
   noFiler: readonly string[];
   entries: readonly LinksFileEntry[];
   filers: ReadonlyMap<string, StateFiler>;
+  today?: string;
 }): { links: UsedLink[]; queue: StateLinkQueueItem[]; counts: Record<string, number> } {
   const counts: Record<string, number> = Object.fromEntries(
     USED_LINK_COUNTS.map((key) => [key, 0]),
@@ -651,6 +703,10 @@ export function usedLinks(input: {
 
   const candidates = new Map<string, UsedLink>();
   const absent: StateLinkQueueItem[] = [];
+  const ongoingReviewed = new Map<
+    string,
+    { personKey: string; filerId: string; reviewedOn: string | null; committeeName: string }
+  >();
   for (const entry of stateEntries) {
     const filerId = entry.state_filer_id;
     if (entry.decision !== 'link' || filerId === null) {
@@ -668,7 +724,8 @@ export function usedLinks(input: {
       });
       continue;
     }
-    candidates.set(tripleKey(entry.person, filerId, entry.cycle), {
+    const key = tripleKey(entry.person, filerId, entry.cycle);
+    candidates.set(key, {
       personKey: entry.person,
       filerId,
       cycle: entry.cycle,
@@ -676,6 +733,47 @@ export function usedLinks(input: {
       reviewedOn: entry.decided_on,
       committeeName: filer.candidateName,
     });
+    // Under two_year_dated, a reviewed committee with no election year applies across every
+    // two-year period up to today so ongoing committees do not stop at the last reviewed cycle.
+    if (
+      input.rule === 'two_year_dated' &&
+      input.today !== undefined &&
+      filer.electionYear === null &&
+      entry.cycle % 2 === 0 &&
+      !noLink.has(key)
+    ) {
+      const pairKey = JSON.stringify([entry.person, filerId]);
+      const prev = ongoingReviewed.get(pairKey);
+      const bestReviewedOn =
+        prev === undefined || prev.reviewedOn === null || entry.decided_on > prev.reviewedOn
+          ? entry.decided_on
+          : prev.reviewedOn;
+      ongoingReviewed.set(pairKey, {
+        personKey: entry.person,
+        filerId,
+        reviewedOn: bestReviewedOn,
+        committeeName: filer.candidateName,
+      });
+    }
+  }
+  if (input.rule === 'two_year_dated' && input.today !== undefined && ongoingReviewed.size > 0) {
+    const cycles = datedCyclesSince(cycleOfDate(input.today));
+    for (const reviewed of ongoingReviewed.values()) {
+      for (const cycle of cycles) {
+        const key = tripleKey(reviewed.personKey, reviewed.filerId, cycle);
+        covered.add(key);
+        if (!candidates.has(key) && !noLink.has(key)) {
+          candidates.set(key, {
+            personKey: reviewed.personKey,
+            filerId: reviewed.filerId,
+            cycle,
+            method: 'state_rule',
+            reviewedOn: reviewed.reviewedOn,
+            committeeName: reviewed.committeeName,
+          });
+        }
+      }
+    }
   }
   for (const p of input.proposals) {
     if (p.outcome !== 'unique_name_match') {

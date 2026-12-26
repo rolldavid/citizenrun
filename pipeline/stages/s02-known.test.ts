@@ -202,7 +202,7 @@ describe('buildKnownBodies', () => {
       const powers = out.officePowers.filter((p) => p.office_key === office?.slug);
       expect(powers.map((p) => [p.power_id, p.relevance, p.confidence, p.quote])).toEqual([
         ['state-health-law', 2, 'low', null],
-        ['state-legislation', 2, 'low', null],
+        ['state-legislation', 3, 'low', null],
       ]);
     }
     expect(out.counts.legislators).toBe(100);

@@ -585,6 +585,7 @@ const OFFICE: OfficeDetail = {
   electorContests: [],
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
+  incomingWinners: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -1106,6 +1107,7 @@ export const officeGaps: OfficeViewModel = ready({
     bodySize: 3,
     seatsUpNext: null,
     holdersNotKnown: 0,
+    incomingWinners: null,
     boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1361,6 +1363,7 @@ export const officeBoard: OfficeViewModel = ready({
     bodySize: 7,
     seatsUpNext: 3,
     holdersNotKnown: 0,
+    incomingWinners: null,
     boardControl: {
       seats: 1,
       bodySize: 7,
@@ -1386,6 +1389,7 @@ export const officeSeatsNotKnown: OfficeViewModel = ready({
     bodySize: 7,
     seatsUpNext: 3,
     holdersNotKnown: 0,
+    incomingWinners: null,
     boardControl: {
       seats: null,
       bodySize: 7,
@@ -1575,6 +1579,54 @@ export const officeHoldersNotKnown: OfficeViewModel = (() => {
     })),
   });
 })();
+
+const RESULT_PAGE = 'https://results.example.test/fixture-wren-2026';
+const ELECTED = {
+  names: ['Fern Okafor'],
+  takesOfficeOn: '2027-01-05',
+  electionDate: '2026-11-03',
+  sourceUrl: RESULT_PAGE,
+  checkedAt: CHECKED_AT,
+};
+
+/** Someone else than the holder was elected, and the first day is still ahead. */
+export const officeIncoming: OfficeViewModel = ready(withOffice({ incomingWinners: ELECTED }));
+
+/** The same after the first day: the winner is not among the holders yet. */
+export const officeIncomingBegan: OfficeViewModel = ready(
+  withOffice({ incomingWinners: { ...ELECTED, takesOfficeOn: '2026-11-09' } }),
+);
+
+/** A board with three winners who do not sit on it yet, and no first day on file. */
+export const officeIncomingBoard: OfficeViewModel = ready({
+  ...withOffice({
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    officeholders: BOARD_HOLDERS,
+    incomingWinners: {
+      ...ELECTED,
+      names: ['Fern Okafor', 'Maximiliana Featherstonehaugh-Villanueva', 'Teodoro Reyes Jr.'],
+      takesOfficeOn: null,
+    },
+  }),
+  officeholders: BOARD_HOLDERS.map((each) => ({
+    holder: each,
+    entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+  })),
+});
+
+/** Nobody is on file as the holder, and the winner is known. */
+export const officeIncomingAlone: OfficeViewModel = ready({
+  ...withOffice({
+    officeholders: [],
+    featuredOfficeholder: null,
+    featuredHolderSince: null,
+    entrenched: null,
+    incomingWinners: ELECTED,
+  }),
+  officeholders: [],
+});
 
 export const officeApproximate: OfficeViewModel = ready(
   withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),

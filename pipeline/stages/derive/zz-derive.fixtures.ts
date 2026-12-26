@@ -85,6 +85,8 @@ export function result(officeKey: string, date: string, extra: Partial<BResult> 
     yes_votes: null,
     no_votes: null,
     retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
     candidates: [
       { name: 'Pat Q. Rivera', party: null, votes: 1200, winner: true },
       { name: 'Robin Hale', party: null, votes: 800, winner: false },

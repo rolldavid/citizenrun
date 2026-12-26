@@ -229,8 +229,9 @@ const TRIPLE_PATTERN =
 
 /**
  * Reconstructs ordered single-column lines from a 2-up (side-by-side 3-column) PDF page using
- * text item coordinates: full-width headings stay at top, then the left half is read top-to-bottom
- * followed by the right half top-to-bottom.
+ * text item coordinates. Keeps each office heading in its own column at its exact vertical
+ * position so multi-office pages never misassign left-column rows under a right-column or
+ * mid-column heading; only single headings whose tokens straddle `midX` are kept whole.
  */
 export function gaDcaPageLines(items: readonly PdfTextItem[], splitX?: number): string[] {
   const nonEmpty = items.filter((item) => item.str.trim() !== '');
@@ -244,60 +245,59 @@ export function gaDcaPageLines(items: readonly PdfTextItem[], splitX?: number): 
   }
   const midX = splitX ?? (minX + maxX) / 2;
 
-  const groupRows = (subset: readonly PdfTextItem[]): string[] => {
-    const byY = new Map<number, PdfTextItem[]>();
-    for (const item of subset) {
-      // Bucket items within 2pt vertically onto the same printed row.
-      const yKey = Math.round(item.y / 2) * 2;
-      const row = byY.get(yKey);
-      if (row === undefined) {
-        byY.set(yKey, [item]);
-      } else {
-        row.push(item);
-      }
-    }
-    return [...byY.entries()]
-      .sort(([a], [b]) => b - a)
-      .map(([, row]) =>
-        row
-          .sort((a, b) => a.x - b.x)
-          .map((item) => item.str.trim())
-          .join(' '),
-      );
-  };
-
-  // Detect full-page heading rows (rows at the top whose combined text matches a heading).
-  const allRows = groupRows(nonEmpty);
-  const headingLines: string[] = [];
-  const bodyItems: PdfTextItem[] = [];
-  const headingYs = new Set<number>();
+  const joinRow = (row: readonly PdfTextItem[]): string =>
+    [...row]
+      .sort((a, b) => a.x - b.x)
+      .map((item) => item.str.trim())
+      .join(' ');
 
   const byYAll = new Map<number, PdfTextItem[]>();
   for (const item of nonEmpty) {
+    // Bucket items within 2pt vertically onto the same printed row.
     const yKey = Math.round(item.y / 2) * 2;
     const row = byYAll.get(yKey);
     if (row === undefined) byYAll.set(yKey, [item]);
     else row.push(item);
   }
+
+  const leftRows: [number, string][] = [];
+  const rightRows: [number, string][] = [];
+
   for (const [yKey, row] of [...byYAll.entries()].sort(([a], [b]) => b - a)) {
-    const line = row
-      .sort((a, b) => a.x - b.x)
-      .map((item) => item.str.trim())
-      .join(' ');
-    if (matchGaDcaHeading(line) !== null || HEADER_NOISE.test(line)) {
-      headingYs.add(yKey);
-      headingLines.push(line);
+    const leftItems = row.filter((item) => item.x < midX);
+    const rightItems = row.filter((item) => item.x >= midX);
+
+    if (leftItems.length > 0 && rightItems.length > 0) {
+      const leftText = joinRow(leftItems);
+      const rightText = joinRow(rightItems);
+      const fullText = joinRow(row);
+      const leftHasData = new RegExp(TRIPLE_PATTERN.source, 'i').test(leftText);
+      const rightHasData = new RegExp(TRIPLE_PATTERN.source, 'i').test(rightText);
+
+      // Keep a centered heading or page title whole when its tokens straddle the column split.
+      if (
+        !leftHasData &&
+        !rightHasData &&
+        matchGaDcaHeading(leftText) === null &&
+        matchGaDcaHeading(rightText) === null &&
+        (matchGaDcaHeading(fullText) !== null || HEADER_NOISE.test(fullText))
+      ) {
+        leftRows.push([yKey, fullText]);
+        continue;
+      }
+
+      leftRows.push([yKey, leftText]);
+      rightRows.push([yKey, rightText]);
+    } else if (leftItems.length > 0) {
+      leftRows.push([yKey, joinRow(leftItems)]);
+    } else if (rightItems.length > 0) {
+      rightRows.push([yKey, joinRow(rightItems)]);
     }
   }
-  for (const item of nonEmpty) {
-    const yKey = Math.round(item.y / 2) * 2;
-    if (!headingYs.has(yKey)) bodyItems.push(item);
-  }
 
-  if (bodyItems.length === 0) return allRows;
-  const left = bodyItems.filter((item) => item.x < midX);
-  const right = bodyItems.filter((item) => item.x >= midX);
-  return [...headingLines, ...groupRows(left), ...groupRows(right)];
+  leftRows.sort(([a], [b]) => b - a);
+  rightRows.sort(([a], [b]) => b - a);
+  return [...leftRows.map(([, line]) => line), ...rightRows.map(([, line]) => line)];
 }
 
 /**

@@ -85,6 +85,14 @@
     "jsdom": "31.0.1"
   },
   "expo": {
+    "autolinking": {
+      "ios": {
+        "buildFromSource": [
+          "expo-image",
+          "expo-image-manipulator"
+        ]
+      }
+    },
     "install": {
       "exclude": [
         "@expo/ui",

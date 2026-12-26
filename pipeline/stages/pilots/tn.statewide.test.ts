@@ -344,7 +344,7 @@ describe('Tennessee statute pass, statewide', () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     // The Governor's one national default (state-legislation at 2) is carried with its quote, so
     // the pass drops nothing the default gave.
-    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 3]]);
     expect(governorEntry().powers.find((p) => p.power === 'state-legislation')?.relevance).toBe(2);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const type of CHAMBERS) {
@@ -356,7 +356,7 @@ describe('Tennessee statute pass, statewide', () => {
         ['state-health-law', 2],
       ]);
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
     }
@@ -421,7 +421,15 @@ describe('Tennessee statute pass, statewide', () => {
     // inaugurated during the organizational session, "at which session, if in order" (art. II,
     // § 8), which opens on the second Tuesday in January and lasts up to fifteen days, so no day
     // is fixed.
-    expect(governorEntry().term_start).toBeNull();
+    expect(governorEntry().term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 15,
+      weekday: 'sat',
+      year_offset: 1,
+    });
+    expect(governorEntry().term_start?.citation).toBe('Tenn. Code Ann. § 8-1-101');
+    expect(governorEntry().roster_url).toBe('https://www.tn.gov/governor.html');
     for (const type of CHAMBERS) {
       expect(chamber(type).term_start, type).toBeNull();
     }

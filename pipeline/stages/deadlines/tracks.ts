@@ -246,7 +246,8 @@ export function tracksFor(input: TrackInput): TrackResult {
   const implausible: { sourceKey: string; rule: ImplausibleRule }[] = [];
   const review = state === 'OH' ? ohioMunicipalReview(ref, election) : null;
   for (const proposed of outs) {
-    const out = review === null ? proposed : reviewedMunicipalTrack(review, proposed);
+    const out =
+      review === null ? proposed : reviewedMunicipalTrack(review, proposed, ref, election);
     if (out === null) continue;
     const sourceKey = `${election.source_key}|${out.track}`;
     const openingNotSet = isOpeningNotSet(out.opensOn);

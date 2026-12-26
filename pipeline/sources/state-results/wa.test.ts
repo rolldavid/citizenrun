@@ -6,6 +6,7 @@ import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 import {
   WA_JURISDICTION_URL,
+  WA_LEGACY_DATES,
   WA_RESULTS_COLUMNS,
   allCountiesCsvUrl,
   parseWaEnhancedData,
@@ -30,9 +31,12 @@ function race(list: readonly ContestTally[], name: string): ContestTally {
 }
 
 describe('wa-results parse', () => {
-  it('reads the saved file', async () => {
+  it('reads the saved file, skips ballot measures, and joins shared multi-county candidate races', async () => {
     const list = await waResults.parse(bytes('20250805_AllCounties.csv'), '2025-08-05');
-    expect(list).toHaveLength(303);
+    // Ballot measures (levies, propositions) are excluded from candidate tallies.
+    expect(list.some((t) => t.contestName.includes('LAMONT SCHOOL DISTRICT - 264'))).toBe(false);
+    expect(list.length).toBeGreaterThan(200);
+    expect(list.length).toBeLessThan(303);
     // Hand-checked against the file.
     const sheriff = race(list, 'Wahkiakum County Sheriff');
     expect(sheriff).toMatchObject({
@@ -44,16 +48,46 @@ describe('wa-results parse', () => {
       ['John Mason', 1454, false],
       ['Josh Grasseth', 259, false],
     ]);
-    // A district in two counties: Adams's and Whitman's rows are one race.
-    const levy = race(
-      list,
-      'LAMONT SCHOOL DISTRICT - 264 Replacement Educational Programs and Operation Levy',
-    );
-    expect(levy.jurisdictionText).toBeNull();
-    expect(levy.candidates.map((c) => [c.name, c.votes])).toEqual([
-      ['Levy No', 16],
-      ['Levy Yes', 29],
+    // A multi-county candidate contest (King + Pierce) shares candidates and joins into one race.
+    const milton = race(list, 'CITY OF MILTON Mayor');
+    expect(milton.jurisdictionText).toBeNull();
+    expect(milton.candidates.map((c) => c.name)).toEqual([
+      'Bruce White',
+      'Megan Sheridan',
+      'Steve Whitaker',
     ]);
+  });
+
+  it('keeps distinct single-county races separate when they share a generic title', () => {
+    const csv = [
+      '"County","Race","Candidate","Party","Votes","PercentageOfTotalVotes","JurisdictionName"',
+      '"Adams","Sheriff","Alpha Candidate","(Prefers Republican Party)","1200","60","County"',
+      '"Adams","Sheriff","Beta Candidate","(Prefers Democratic Party)","800","40","County"',
+      '"Benton","Sheriff","Gamma Candidate","(Prefers Republican Party)","5400","55","County"',
+      '"Benton","Sheriff","Delta Candidate","(Prefers Democratic Party)","4400","45","County"',
+      '"King","Multi-County School Director","Shared Candidate"," ","900","100","School"',
+      '"Snohomish","Multi-County School Director","Shared Candidate"," ","400","100","School"',
+      '"Clallam","Fire District 3 Levy","YES"," ","500","50","Fire"',
+      '"Clallam","Fire District 3 Levy","NO"," ","500","50","Fire"',
+    ].join('\n');
+    const tallies = parseWaText(csv);
+    const sheriffs = tallies.filter((t) => t.contestName === 'Sheriff');
+    expect(sheriffs).toHaveLength(2);
+    expect(sheriffs.map((t) => t.jurisdictionText)).toEqual(['Adams', 'Benton']);
+    expect(sheriffs[0]?.candidates.map((c) => c.name)).toEqual([
+      'Alpha Candidate',
+      'Beta Candidate',
+    ]);
+    expect(sheriffs[1]?.candidates.map((c) => c.name)).toEqual([
+      'Delta Candidate',
+      'Gamma Candidate',
+    ]);
+    const school = race(tallies, 'Multi-County School Director');
+    expect(school.jurisdictionText).toBeNull();
+    expect(school.candidates).toEqual([
+      { name: 'Shared Candidate', partyText: null, votes: 1300, writeIn: false },
+    ]);
+    expect(tallies.some((t) => t.contestName.includes('Levy'))).toBe(false);
   });
 
   it('an aggregated write-in line is no candidate', async () => {
@@ -163,7 +197,11 @@ describe('wa-results Enhanced Voting (2026+)', () => {
       [waElectionDataUrl('20261103')]: enc.encode(dataJson(true)),
     });
     expect(parseWaJurisdiction(enc.encode(jurisdictionJson))).toHaveLength(2);
-    expect(await waResults.listDates(ctx)).toEqual(['2026-08-04', '2026-11-03']);
+    expect(await waResults.listDates(ctx)).toEqual([
+      ...WA_LEGACY_DATES,
+      '2026-08-04',
+      '2026-11-03',
+    ]);
     const stored = await waResults.fetchDate(ctx, '2026-11-03', null);
     expect(stored?.url).toBe(waElectionDataUrl('20261103'));
     expect(fetcher.calls.map((c) => c.url)).toEqual([

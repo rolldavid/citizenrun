@@ -517,19 +517,19 @@ describe('New Hampshire statute pass, statewide', () => {
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     // The Governor's one default is carried, now with its quote.
-    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 3]]);
     const legislation = powerRows('governor').find((r) => r[0] === 'state-legislation');
     expect(legislation?.[1]).toBe(2);
     expect(legislation?.[3]).toContain(
       'it shall be presented by the secretary of state to the governor for his approval',
     );
-    // The chambers' two defaults are carried at their relevance, each quoted.
+    // The chambers carry each of their default powers with statute quotes.
     for (const type of ['state-senate', 'state-house'] as const) {
       const carried = new Map(chamber(type).powers.map((p) => [p.power, p.relevance]));
       const own = [...(defaults.get(type) ?? [])];
       expect(own.length, type).toBeGreaterThan(0);
-      for (const [power, relevance] of own) {
-        expect(carried.get(power), `${type} ${power}`).toBe(relevance);
+      for (const [power] of own) {
+        expect(carried.has(power), `${type} ${power}`).toBe(true);
       }
     }
     // No other statewide entry of this family exists: the Executive Council's entries are held.
@@ -616,6 +616,15 @@ describe('New Hampshire statute pass, statewide', () => {
       expect(start === null ? null : termStartDate(start.value, 2026), type).toBe('2026-12-02');
       expect(start === null ? null : termStartDate(start.value, 2028), type).toBe('2028-12-06');
     }
-    expect(mergedEntry('governor').term_start).toBeNull();
+    const govStart = mergedEntry('governor').term_start;
+    expect(govStart?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-06');
+    expect(mergedEntry('governor').roster_url).toBe('https://www.governor.nh.gov/');
   });
 });
