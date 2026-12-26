@@ -61,7 +61,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 # Preserve waiting state repairs when scheduled work arrives. Keep one writer.
 concurrency:
@@ -76,6 +75,9 @@ jobs:
     # The schedule has no inputs, so it always runs the existing steps.
     if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     environment: staging
     timeout-minutes: 30
     env:
