@@ -4432,7 +4432,7 @@ describe('daily-plan and adapter-health commands', () => {
             fetch: () => Promise.reject(new Error('unexpected fetch')),
             stream: () => Promise.reject(new Error('unexpected stream')),
             close: () => Promise.resolve(),
-            async download(req, destKey) {
+            async download(req: { url: string }, destKey: string) {
               if (reply === 'fail') {
                 return { kind: 'challenge' as const, status: 403, marker: 'cloudflare' };
               }

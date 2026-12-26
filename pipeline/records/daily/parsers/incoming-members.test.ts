@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../../../lib/bucket.ts';
 import { fixtureContext } from '../../../owner-saves/__fixtures__/zz-fixtures.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
-import type { DailyRecordsFile } from '../files.ts';
+import type { DailyRecordsFile } from '../../daily-file.ts';
 import {
   applySessionHandover,
   buildIncomingRoster,
