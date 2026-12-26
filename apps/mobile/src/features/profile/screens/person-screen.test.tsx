@@ -1290,6 +1290,24 @@ describe('PersonScreenView', () => {
     // One busy indicator is announced; the other blocks are out of a screen reader's way.
     expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
   });
+
+  it('loading keeps the place of the office over the posts where no column stands beside them', () => {
+    for (const [viewport, held] of [
+      [COMPACT, true],
+      [MEDIUM, true],
+      [EXPANDED, false],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      cleanup();
+      draw(fixtures.personLoading);
+      const place = screen.queryByTestId('person.loading-over-posts');
+      expect(place !== null, String(viewport[0])).toBe(held);
+      if (place === null) continue;
+      expect(place.getAttribute('aria-hidden')).toBe('true');
+      const grid = screen.getByTestId('person.post-grid');
+      expect(place.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    }
+  });
 });
 
 describe('Funding on the person page', () => {

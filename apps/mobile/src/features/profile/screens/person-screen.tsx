@@ -27,6 +27,10 @@ const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 const LOADING_TOP: ViewStyle = { paddingTop: space.x3 };
 const LOADING_TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
 const LOADING_GRID: ViewStyle = { paddingTop: space.x8, paddingBottom: space.x12 };
+const LOADING_GRID_UNDER_OFFICE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+const LOADING_NOTES: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
+const LOADING_TABS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x3 };
+const LOADING_SOURCE: ViewStyle = { height: size.target, justifyContent: 'center' };
 /** Back from a person's page: where the viewer came from, or Home on a direct load. */
 function leave(): void {
   goBack('/');
@@ -54,10 +58,33 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
+/**
+ * What stands between the header and the posts where no column stands beside them: the notes, the
+ * main action, the tabs, and the office with the line of its source.
+ */
+function OverPostsLoading(): JSX.Element {
+  return (
+    <View {...QUIET_BLOCK} testID={PERSON_TEST_IDS.loadingOverPosts}>
+      <View style={LOADING_NOTES}>
+        <Skeleton shape="line" lines={2} />
+      </View>
+      <Skeleton shape="block" height={size.button} />
+      <View style={LOADING_TABS}>
+        <Skeleton shape="block" height={size.target} />
+      </View>
+      <Skeleton shape="block" height={size.listRowMin} />
+      <View style={LOADING_SOURCE}>
+        <Skeleton shape="line" />
+      </View>
+    </View>
+  );
+}
+
 /** The page while it loads: blocks in the shape of the header, then of the first posts. */
 function PersonLoading(): JSX.Element {
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
+  const expanded = layout.breakpoint === 'expanded';
   return (
     <Screen
       width="page"
@@ -73,8 +100,9 @@ function PersonLoading(): JSX.Element {
     >
       <View style={compact ? LOADING_TOP : LOADING_TOP_NO_BAR}>
         <HeaderLoading avatar="candidate" />
+        {expanded ? null : <OverPostsLoading />}
       </View>
-      <View style={LOADING_GRID}>
+      <View style={expanded ? LOADING_GRID : LOADING_GRID_UNDER_OFFICE}>
         <PostGridLoading quiet={true} testID={PERSON_TEST_IDS.postGrid} />
       </View>
     </Screen>

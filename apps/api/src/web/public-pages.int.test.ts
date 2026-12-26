@@ -611,6 +611,10 @@ describe('the candidate page', () => {
     expect(heroOf((await page(`/c/${safe.person.slug}`)).html)).toContain(
       '<p class="os-hero__link"><a href="https://x.example.test/a" rel="nofollow noopener noreferrer">x.example.test</a></p>',
     );
+    // As in the app: who the person is and their links, then the timeline.
+    const hero = heroOf((await page(`/c/${safe.person.slug}`)).html);
+    expect(hero.indexOf('os-hero__subtitle')).toBeLessThan(hero.indexOf('os-hero__link'));
+    expect(hero.indexOf('os-hero__link')).toBeLessThan(hero.indexOf('os-hero__timeline'));
     const unsafePage = await page(`/c/${unsafe.person.slug}`);
     expect(heroOf(unsafePage.html)).not.toContain('os-hero__link');
     expect(heroOf(unsafePage.html)).not.toContain('someone@');

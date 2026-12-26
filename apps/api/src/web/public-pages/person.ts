@@ -185,8 +185,8 @@ export async function personPage(
     `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
     subtitle +
     wholePhotoFigure(detail, t) +
-    timeline +
     link +
+    timeline +
     '</div>';
   return publicPageResult({
     meta,
