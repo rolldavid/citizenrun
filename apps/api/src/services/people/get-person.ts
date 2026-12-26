@@ -25,7 +25,11 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
-import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
+import {
+  holderNameProof,
+  officeholderFieldMeta,
+  partyLabelInOffice,
+} from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
@@ -186,6 +190,7 @@ async function readSeats(
     termEndedOn: row.termEndedOn,
     governmentEndedOn: row.governmentEndedOn,
     fieldMeta: seatProofs(row, input),
+    nameProof: row.current ? seatNameProof(row, input) : null,
     current: row.current,
     partyLabel: partyLabelInOffice(
       input.partyLabel,
@@ -216,6 +221,18 @@ function seatProofs(
     return proof.entries;
   }
   return { ...proof.entries, governmentEndedOn };
+}
+
+/** Where the name of whoever holds the seat was read; a stored proof that does not parse is logged and left out. */
+function seatNameProof(
+  row: SeatRow,
+  input: { now: Date; ctx: CivicReadContext },
+): PersonDetail['seats'][number]['nameProof'] {
+  const { proof, invalid } = holderNameProof(row.fieldMeta, { now: input.now });
+  for (const column of invalid) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column });
+  }
+  return proof;
 }
 
 /** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */

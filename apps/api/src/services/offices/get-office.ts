@@ -47,7 +47,7 @@ import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
-import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
+import { buildOfficeDetail, holderNameProof, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
@@ -353,7 +353,8 @@ async function readOfficeholders(
       return [];
     }
     const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
-    for (const column of proof.invalid) {
+    const name = holderNameProof(row.fieldMeta, { now: input.now });
+    for (const column of [...proof.invalid, ...name.invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
     return [
@@ -365,6 +366,7 @@ async function readOfficeholders(
         termEnd: row.termEnd,
         termEndedOn: row.termEndedOn,
         fieldMeta: proof.entries,
+        nameProof: name.proof,
         seatUpNext: row.seatUpNext,
         termLimited: row.termLimited,
         notRunning: row.notRunning,

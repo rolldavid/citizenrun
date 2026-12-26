@@ -60,6 +60,7 @@ const TREASURER: PersonDetail['seats'][number] = {
   termEndedOn: null,
   governmentEndedOn: null,
   fieldMeta: {},
+  nameProof: null,
   current: true,
   partyLabel: PARTY,
 };

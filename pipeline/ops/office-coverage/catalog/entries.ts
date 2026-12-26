@@ -1136,7 +1136,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   ),
   proof(
     'holder.proof',
-    ['OfficeDetail#officeholders[].fieldMeta.**', 'PersonDetail#seats[].fieldMeta.**'],
+    [
+      'OfficeDetail#officeholders[].fieldMeta.**',
+      'OfficeDetail#officeholders[].nameProof.**',
+      'PersonDetail#seats[].fieldMeta.**',
+      'PersonDetail#seats[].nameProof.**',
+    ],
     {
       ...HOLDER,
       upstream: ['officeholders.field_meta'],

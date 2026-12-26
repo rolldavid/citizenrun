@@ -20,6 +20,7 @@ import type {
   EndedGovernment,
   FieldMeta,
   FinanceReportView,
+  NameProof,
   OfficeDetail,
   OfficeSummary,
   PartyLabel,
@@ -372,6 +373,34 @@ export function officeholderFieldMeta(
     ],
     { table: 'officeholders', ...read },
   );
+}
+
+/**
+ * Where one officeholder's name was read, from the `person` entry of its stored `field_meta`
+ * (D-1140): the page, the day and the confidence, each named here, so the stored quote and any key
+ * a later edition adds stay behind. Null with no entry; `invalid` names an entry that did not parse.
+ */
+export function holderNameProof(
+  stored: unknown,
+  read: { now: Date },
+): { proof: NameProof | null; invalid: string[] } {
+  const { entries, invalid } = fieldMetaEntries(stored, [['name', 'person', true]], {
+    table: 'officeholders',
+    ...read,
+  });
+  const meta = entries.name;
+  return {
+    proof:
+      meta === undefined
+        ? null
+        : {
+            sourceUrl: meta.sourceUrl,
+            confidence: meta.confidence,
+            checkedAt: meta.checkedAt,
+            stale: meta.stale,
+          },
+    invalid,
+  };
 }
 
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */

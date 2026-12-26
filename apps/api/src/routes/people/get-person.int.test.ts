@@ -133,6 +133,7 @@ describe('GET /v1/people/:idOrSlug', () => {
         termEndedOn: null,
         governmentEndedOn: null,
         fieldMeta: {},
+        nameProof: null,
         timezone: null,
         current: true,
         // The office's partisan is not known, so the seat keeps the person's own party (D-944).

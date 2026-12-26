@@ -16,6 +16,7 @@ import {
   FieldMetaSchema,
   InstantSchema,
   MediaSchema,
+  NameProofSchema,
   pageSchema,
   sourcedSchema,
 } from './common.ts';
@@ -1478,6 +1479,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         termEnd: FieldMetaSchema.optional(),
         termEndedOn: FieldMetaSchema.optional(),
       }),
+      /** Where the name was read and when; null when no proof of it is stored (D-1140). */
+      nameProof: NameProofSchema.nullable(),
       /** As OfficeSummary.featuredHolderTermEndedOn, for this holder. */
       termEndedOn: nullableDate,
       /** The day this holder's government ended, for one who held the office on that day; else null (D-1111). */
@@ -1907,6 +1910,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
         termEndedOn: FieldMetaSchema.optional(),
         governmentEndedOn: FieldMetaSchema.optional(),
       }),
+      /** As an office's holder has it; null for a seat that is not `current` (D-1140). */
+      nameProof: NameProofSchema.nullable(),
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */
       partyLabel: PartyLabelSchema,

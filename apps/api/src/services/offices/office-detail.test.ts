@@ -1,4 +1,5 @@
 import {
+  NameProofSchema,
   NOT_KNOWN_TRACK_RECORD,
   OfficeDetailSchema,
   toFieldMeta,
@@ -16,7 +17,12 @@ import type {
   WinRecordPart,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { buildOfficeDetail, officeholderFieldMeta, partyLabelInOffice } from './office-detail.ts';
+import {
+  buildOfficeDetail,
+  holderNameProof,
+  officeholderFieldMeta,
+  partyLabelInOffice,
+} from './office-detail.ts';
 import type {
   OfficeDetailInput,
   OfficeDetailRow,
@@ -87,6 +93,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
+    nameProof: null,
     seatUpNext: null,
     termLimited: null,
     notRunning: null,
@@ -785,6 +792,7 @@ describe('buildOfficeDetail', () => {
         termEnd: '2027-01-04',
         termEndedOn: null,
         fieldMeta: proof.entries,
+        nameProof: null,
         seatUpNext: null,
         termLimited: null,
         notRunning: null,
@@ -821,6 +829,58 @@ describe('buildOfficeDetail', () => {
         { now: NOW },
       ),
     ).toEqual({ entries: {}, invalid: [] });
+  });
+
+  it("a holder's name has its page, day and confidence, and never the stored quote", () => {
+    const stored = {
+      ...PROOF,
+      quote: 'Fixture Holder, 12 Fixture Lane, 555-0100',
+      second_source_url: 'https://example.test/fixture-second',
+      conflict: [
+        {
+          value: 'Fixture Rival',
+          source_url: 'https://example.test/fixture-other',
+          quote: 'Fixture Rival, 14 Fixture Lane',
+          checked_at: PROOF.checked_at,
+        },
+      ],
+    };
+    const { proof, invalid } = holderNameProof({ person: stored }, { now: NOW });
+    expect(invalid).toEqual([]);
+    expect(proof).toEqual({
+      sourceUrl: PROOF.source_url,
+      confidence: PROOF.confidence,
+      checkedAt: PROOF.checked_at,
+      stale: expect.any(Boolean) as boolean,
+    });
+    const detail = buildOfficeDetail(
+      input({ officeholders: [{ ...holder(person()), nameProof: proof }] }),
+    );
+    expect(detail.officeholders[0]?.nameProof).toEqual(proof);
+    expect(JSON.stringify(detail)).not.toContain('Fixture Lane');
+    expect(Object.keys(NameProofSchema.shape)).toEqual([
+      'sourceUrl',
+      'confidence',
+      'checkedAt',
+      'stale',
+    ]);
+  });
+
+  it('a name read longer ago than its target is stale, and one with no proof that parses has none', () => {
+    const at = (now: string) =>
+      holderNameProof(
+        { person: { ...PROOF, checked_at: '2027-02-01T10:00:00.000Z' } },
+        { now: new Date(now) },
+      ).proof?.stale;
+    // The target of a day, and the four days a stored check may lag.
+    expect(at('2027-02-06T10:00:00.000Z')).toBe(false);
+    expect(at('2027-02-06T10:00:01.000Z')).toBe(true);
+    expect(holderNameProof({}, { now: NOW })).toEqual({ proof: null, invalid: [] });
+    expect(holderNameProof(null, { now: NOW })).toEqual({ proof: null, invalid: [] });
+    expect(holderNameProof({ person: { bad: 1 } }, { now: NOW })).toEqual({
+      proof: null,
+      invalid: ['person'],
+    });
   });
 
   it('an official link is sent with its proof only, and never a contact link for a judge', () => {

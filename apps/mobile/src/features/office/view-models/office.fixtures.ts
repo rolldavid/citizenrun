@@ -181,6 +181,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
+    nameProof: null,
     seatUpNext: true,
     termLimited: null,
     notRunning: null,

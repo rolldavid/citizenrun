@@ -12131,6 +12131,38 @@
                     }
                   }
                 },
+                "nameProof": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2048,
+                      "pattern": "^https:\\/\\/"
+                    },
+                    "confidence": {
+                      "$ref": "#/components/schemas/Confidence"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "stale": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sourceUrl",
+                    "confidence",
+                    "checkedAt",
+                    "stale"
+                  ]
+                },
                 "termEndedOn": {
                   "type": [
                     "string",
@@ -12242,6 +12274,7 @@
                 "since",
                 "termEnd",
                 "fieldMeta",
+                "nameProof",
                 "termEndedOn",
                 "until",
                 "seatUpNext",
@@ -14296,6 +14329,38 @@
                     }
                   }
                 },
+                "nameProof": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2048,
+                      "pattern": "^https:\\/\\/"
+                    },
+                    "confidence": {
+                      "$ref": "#/components/schemas/Confidence"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "stale": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sourceUrl",
+                    "confidence",
+                    "checkedAt",
+                    "stale"
+                  ]
+                },
                 "current": {
                   "type": "boolean"
                 },
@@ -14313,6 +14378,7 @@
                 "termEndedOn",
                 "governmentEndedOn",
                 "fieldMeta",
+                "nameProof",
                 "current",
                 "partyLabel"
               ]

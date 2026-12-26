@@ -147,6 +147,20 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
   })
   .meta({ id: 'FieldMeta' });
 
+/**
+ * Where a holder's name was read (D-1140): the page, the day and how sure it is. It has no quote,
+ * and no key says that one is stored: a quote can hold the text of the page round the name.
+ */
+export const NameProofSchema = z.object({
+  sourceUrl: HttpsSourceUrlSchema.nullable(),
+  confidence: ConfidenceComponent,
+  checkedAt: InstantSchema,
+  /** Past the target of the holders at read time (PIPE-freshness, D-945); never stored. */
+  stale: z.boolean(),
+});
+
+export type NameProof = z.infer<typeof NameProofSchema>;
+
 /** The wire `fieldMeta` map, keyed by the camelCase field name; a null value has no entry (D-439). */
 export const FieldMetaWireMapSchema = z
   .record(z.string(), FieldMetaSchema)
