@@ -1,5 +1,6 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { stateByCode } from '../../lib/states.ts';
+import { isTxStateManagedSchoolDistrict } from '../../sources/tx-state-managed-school-districts.ts';
 import type { BodyMemberRow } from './bodies.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 
@@ -51,7 +52,8 @@ export function schoolBoardOffice(
     row.seats !== ref.seats ||
     row.body_size !== ref.body_size ||
     !row.title.startsWith(unit.name + ' ') ||
-    !BOARD_SUFFIX.test(row.title.slice(unit.name.length + 1))
+    !BOARD_SUFFIX.test(row.title.slice(unit.name.length + 1)) ||
+    isTxStateManagedSchoolDistrict({ state, unitName: unit.name })
   )
     return false;
   return true;

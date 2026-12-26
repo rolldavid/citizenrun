@@ -1565,7 +1565,7 @@ export async function runBundle(
       filing_sources: carried.map((source) => ({
         source: source.snapshot.source,
         state: source.snapshot.state,
-        snapshot: 'full' as const,
+        snapshot: source.snapshot.snapshot,
         fetched_at: source.snapshot.fetched_at,
         rows: source.rows.length,
       })),

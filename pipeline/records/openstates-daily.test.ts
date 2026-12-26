@@ -540,9 +540,37 @@ describe('readDailyBills', () => {
     expect(fetcher.requests).toHaveLength(2);
     expect(read.stop).toBe('budget');
     expect(read.complete).toBe(false);
-    // The second session was not reached, so the cursor cannot pass this run's since.
+    // The first session advances its own bookmark to its last bill while the unreached session
+    // keeps its prior bookmark, preventing multi-session states from looping on the same 40 bills.
+    expect(read.sessionCursors).toEqual({
+      '2026': '2026-12-08T12:00:00.000Z',
+      '2026S1': read.since,
+    });
     expect(read.nextCursor).toBe(read.since);
     expect(read.counts['api_stop_budget']).toBe(1);
+
+    // Committing the per-session bookmarks lets the next run resume session 2026 from its last bill.
+    await writeApiCursor(ctx, 'ZZ', read.nextCursor, read.sessionCursors);
+    const nextRun = context(() => page([], 1, 1));
+    // Copy persisted cursor into the next run's bucket.
+    await writeApiCursor(nextRun.ctx, 'ZZ', read.nextCursor, read.sessionCursors);
+    const resumed = await readDailyBills(nextRun.ctx, {
+      state: 'ZZ',
+      jurisdiction: JURISDICTION,
+      sessions: ['2026', '2026S1'],
+      budget: 2,
+    });
+    if (resumed.skipped !== null) throw new Error('resumed skipped');
+    expect(resumed.complete).toBe(true);
+    expect(
+      nextRun.fetcher.requests.map((r) => {
+        const u = new URL(r.req.url);
+        return [u.searchParams.get('session'), u.searchParams.get('updated_since')];
+      }),
+    ).toEqual([
+      ['2026', '2026-12-08T12:00:00+00:00'],
+      ['2026S1', read.since.replace(/\.000Z$/, '+00:00')],
+    ]);
   });
 
   it('within one session, a stopped read keeps what it read and the cursor follows it', async () => {

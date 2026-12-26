@@ -48,6 +48,7 @@ import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { CharterRecordSchema } from '../sources/corpus-charters.ts';
+import { mergeLaSpecialEntries } from '../sources/la-proclamations.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
 import { electionCheck, readRuleChecks } from '../templates/rule-checks.ts';
 import { calendarReceipts, CALENDAR_EVIDENCE_FILE } from '../templates/calendar-evidence.ts';
@@ -1056,7 +1057,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         newestRetrievedOn: fixtures.newestRetrievedOn,
         results: stateResults,
       });
-      const specialEntries = await loadSpecialElections();
+      const specialEntries = mergeLaSpecialEntries(await loadSpecialElections(), state);
       const specials = buildSpecialElections({
         state,
         entries: specialEntries,

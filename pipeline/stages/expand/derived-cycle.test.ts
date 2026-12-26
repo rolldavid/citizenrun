@@ -131,6 +131,59 @@ describe('derivedCycles', () => {
     ).toBe(0);
   });
 
+  it('a single-seat scheduled office with unknown term derives a 4-year cycle from two regular results 4 years apart and holds vacancy-split seats', () => {
+    const mayor = ref({
+      slug: 'wa-fixture-city-mayor',
+      office_type_id: 'mayor',
+      jurisdiction_kind: 'city',
+      schedule: 'wa_local_odd_year',
+      track_set: 'wa_filing_week',
+      seats: 1,
+      term_years: null,
+    });
+    const mayorResult = (date: string) =>
+      result(date, {
+        source_key: `wa-fixture-city-mayor|${date}|general|`,
+        office_key: 'wa-fixture-city-mayor',
+      });
+
+    // Two regular November generals 4 years apart anchor the 4-year cycle.
+    const derived = derivedCycles({
+      refs: [mayor],
+      results: [mayorResult('2019-11-05'), mayorResult('2023-11-07')],
+    }).get(mayor.slug);
+    expect(derived).toMatchObject({
+      first: 2023,
+      every: 4,
+      result_key: 'wa-fixture-city-mayor|2023-11-07|general|',
+      basis: 'result',
+    });
+
+    // A vacancy vote two years after a regular election produces a 2-year spacing -> held.
+    expect(
+      derivedCycles({
+        refs: [mayor],
+        results: [mayorResult('2021-11-02'), mayorResult('2023-11-07')],
+      }).size,
+    ).toBe(0);
+
+    // Earlier off-rhythm regular vote mixed with a 4-year pair -> held.
+    expect(
+      derivedCycles({
+        refs: [mayor],
+        results: [mayorResult('2019-11-05'), mayorResult('2021-11-02'), mayorResult('2025-11-04')],
+      }).size,
+    ).toBe(0);
+
+    // Multi-seat board with unknown term is not inferred by the single-seat rule.
+    expect(
+      derivedCycles({
+        refs: [{ ...mayor, seats: 5 }],
+        results: [mayorResult('2019-11-05'), mayorResult('2023-11-07')],
+      }).size,
+    ).toBe(0);
+  });
+
   it('a result with no source or no winner anchors nothing', () => {
     expect(
       derivedCycles({ refs: [ref()], results: [result('2024-11-05', { source_url: null })] }).size,

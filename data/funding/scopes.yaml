@@ -15,6 +15,7 @@
   itemisation_threshold_cents: 10000
   itemisation_rule_url: https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/choosing-mini-or-full-reporting
   statewide: true
+  auto_link: true
   local:
     jurisdictions: all
 - scope: TX
@@ -27,6 +28,7 @@
   itemisation_threshold_cents: 11000
   itemisation_rule_url: https://www.ethics.texas.gov/resources/cf/index.php
   statewide: true
+  auto_link: true
 - scope: VA
   topic_lines_live: false
   window_rule: election_cycle_by_chamber
@@ -77,6 +79,7 @@
   itemisation_threshold_cents: 10000
   itemisation_rule_url: https://azsos.gov/elections/campaign-finance-reporting
   statewide: true
+  auto_link: true
 - scope: CA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -106,6 +109,7 @@
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://portal.ct.gov/seec
   statewide: true
+  auto_link: true
 - scope: DC
   topic_lines_live: false
   window_rule: latest_campaign
@@ -127,6 +131,7 @@
   itemisation_threshold_cents: 10000
   itemisation_rule_url: https://ethics.ga.gov/campaign-finance/
   statewide: true
+  auto_link: true
 - scope: HI
   topic_lines_live: false
   window_rule: two_year_dated
@@ -137,6 +142,7 @@
   itemisation_threshold_cents: 10000
   itemisation_rule_url: https://ags.hawaii.gov/campaign/
   statewide: true
+  auto_link: true
   local:
     jurisdictions: all
 - scope: IA
@@ -159,6 +165,7 @@
   itemisation_threshold_cents: 5000
   itemisation_rule_url: https://sunshine.voteidaho.gov/
   statewide: true
+  auto_link: true
 - scope: KS
   topic_lines_live: false
   window_rule: two_year_dated
@@ -179,6 +186,7 @@
   itemisation_threshold_cents: 10000
   itemisation_rule_url: https://kref.ky.gov/Pages/Candidates.aspx
   statewide: true
+  auto_link: true
 - scope: MA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -189,6 +197,7 @@
   itemisation_threshold_cents: 5000
   itemisation_rule_url: https://www.ocpf.us/Home/Index
   statewide: true
+  auto_link: true
 - scope: MD
   topic_lines_live: false
   window_rule: two_year_dated
@@ -199,6 +208,7 @@
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://elections.maryland.gov/campaign_finance/index.html
   statewide: true
+  auto_link: true
 - scope: MI
   topic_lines_live: false
   window_rule: two_year_dated
@@ -219,6 +229,7 @@
   itemisation_threshold_cents: 20000
   itemisation_rule_url: https://cfb.mn.gov/citizen-resources/board-programs/overview/campaign-finance/
   statewide: true
+  auto_link: true
 - scope: ND
   topic_lines_live: false
   window_rule: two_year_dated
@@ -229,6 +240,7 @@
   itemisation_threshold_cents: 20000
   itemisation_rule_url: https://sos.nd.gov/elections/campaign-finance-disclosure
   statewide: true
+  auto_link: true
 - scope: NJ
   topic_lines_live: false
   window_rule: latest_campaign
@@ -259,6 +271,7 @@
   itemisation_threshold_cents: 5000
   itemisation_rule_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
   statewide: true
+  auto_link: true
 - scope: SC
   topic_lines_live: false
   window_rule: two_year_dated
@@ -301,6 +314,7 @@
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://ethics.wi.gov/Pages/CampaignFinance/CampaignFinance.aspx
   statewide: true
+  auto_link: true
 - scope: WV
   topic_lines_live: false
   window_rule: two_year_dated
@@ -311,6 +325,7 @@
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://sos.wv.gov/elections/Pages/CampaignFinance.aspx
   statewide: true
+  auto_link: true
 - scope: WY
   topic_lines_live: false
   window_rule: two_year_dated

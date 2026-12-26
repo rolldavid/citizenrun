@@ -3,6 +3,7 @@ name: pipeline-crawl
 on:
   schedule:
     - cron: '11 6 * * *' # daily; the plan job picks the states due (PIPE-wf-crawl)
+    - cron: '23 22 * * *' # daily: filing forms change guard
     - cron: '37 2 * * 0' # weekly: browser collection (PIPE-collect, D-1005)
     - cron: '43 1 * * 6' # weekly: governing-body discovery (D-1016, D-1017 B1)
   workflow_dispatch:
@@ -113,11 +114,6 @@ jobs:
           CRAWL_MINUTES: ${{ inputs.crawl_minutes || '330' }}
           CRAWL_SCOPE: ${{ inputs.crawl_scope || 'full' }}
         run: pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"
-      - name: Forms change guard
-        if: inputs.crawl_scope != 'registered'
-        run: pnpm run pipeline forms --state "$STATE" --weekly
-        env:
-          STATE: ${{ matrix.state }}
 
   # Production's field-report exports of the last two days, for the job below (PIPE-promote): report
   # ids, office slugs, fields, links and times only, never a message or a user id (D-116).
@@ -180,9 +176,9 @@ jobs:
             pnpm run pipeline field-reports
           fi
 
-  # On-demand filing forms collection for the listed states (or all). Dispatch only.
+  # Daily filing forms collection for all states (and on-demand dispatch for listed states).
   forms:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'forms'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
