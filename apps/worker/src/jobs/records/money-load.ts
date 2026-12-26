@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { recordLoadStart } from '../bundle/edition-lanes.ts';
 import { TOUCH_EVERY_LINES, dataBucketClient } from '../bundle/io.ts';
 import { HEARTBEAT_TOUCH_MS } from '../bundle/load.ts';
 import { alertBundleRejected, emptyKindStats, rejectLoadFailed } from '../bundle/load-failed.ts';
@@ -153,6 +154,7 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   if (payload.mode !== 'reload' && (await supersede(ctx, row))) {
     return;
   }
+  await recordLoadStart(ctx, row);
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':

@@ -177,11 +177,12 @@ async function applyParties(tx: Tx, bundleId: string): Promise<PartyCounts> {
 /** J-bundle.poll's insert: on conflict (version) do nothing; returns the new id or null. */
 export async function insertLoadingBundle(
   tx: Tx,
-  input: { version: string; kind: 'full' | 'filings' },
+  input: { version: string; kind: 'full' | 'filings'; publishedAt?: string },
 ): Promise<string | null> {
   const [row] = await tx.execute<{ id: string }>(
-    sql`insert into data_bundles (id, version, kind, status)
-        values (${newId()}::uuid, ${input.version}, ${input.kind}, 'loading')
+    sql`insert into data_bundles (id, version, kind, status, published_at)
+        values (${newId()}::uuid, ${input.version}, ${input.kind}, 'loading',
+                ${input.publishedAt ?? null}::timestamptz)
         on conflict (version) do nothing
         returning id`,
     'objects',

@@ -13,6 +13,7 @@ import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
+import { recordLoadStart } from './edition-lanes.ts';
 import { dataBucketClient, mediaObjectStore, touchingReader } from './io.ts';
 import { alertBundleRejected, rejectLoadFailed } from './load-failed.ts';
 import { olderFilingsLoading, pendingMatchesBefore } from './match-order.ts';
@@ -122,6 +123,7 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   if (payload.mode !== 'reload' && (await supersede(ctx, row, payload.mode))) {
     return;
   }
+  await recordLoadStart(ctx, row);
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':
