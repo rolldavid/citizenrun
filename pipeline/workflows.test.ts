@@ -1726,10 +1726,11 @@ describe('the stage 6 workflows', () => {
       `${READY} && ${CRAWL_TRIGGER} && needs.plan.outputs.states != '[]'`,
     );
     expect(job(crawl, 'crawl').needs).toBe('plan');
-    // The correction loop runs after a crawl matrix that succeeded, whatever the pull's result.
+    // The correction loop runs after a crawl matrix that ran, whatever its legs' or the pull's
+    // result, and never in a cancelled run.
     expect(job(crawl, 'field-reports').environment).toBe('staging');
     expect(job(crawl, 'field-reports').if).toBe(
-      `\${{ !cancelled() && ${READY} && needs.crawl.result == 'success' }}`,
+      `\${{ !cancelled() && ${READY} && needs.crawl.result != 'skipped' }}`,
     );
     expect(job(crawl, 'field-reports').needs).toEqual(['crawl', 'field-reports-pull']);
   });
