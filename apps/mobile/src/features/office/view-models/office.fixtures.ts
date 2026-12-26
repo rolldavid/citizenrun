@@ -2713,7 +2713,12 @@ export const officeDerivedFacts: OfficeViewModel = ready(
   }),
 );
 
-// The holder has reached the limit of terms, counted from the terms on file under the law.
+const TERM_LIMIT_LAW = proof(
+  'https://example.test/fixture-code-12-4',
+  'No person may serve more than two consecutive terms as county treasurer.',
+);
+
+// By our count the holder has served as many terms as the law allows.
 export const officeTermLimited: OfficeViewModel = ready(
   depthData({
     ...withDepthHolder({
@@ -2724,6 +2729,8 @@ export const officeTermLimited: OfficeViewModel = ready(
       },
     }),
     openSeat: 'term_limited',
+    termLimitTerms: 2,
+    fieldMeta: { ...DEPTH_OFFICE.fieldMeta, termLimitTerms: TERM_LIMIT_LAW },
   }),
 );
 

@@ -2260,15 +2260,73 @@ function holderParts(
 }
 
 /**
+ * How a count of ours was made, and the law it is held against, each with its own source. The day
+ * the holder took the seat stands for the terms: the count's own file is no page a person can read.
+ */
+function termCountSources(
+  office: OfficeDetail,
+  holder: Holder,
+  count: { said: string; meta: FieldMeta },
+  t: TFunction,
+  ctx: CardContext,
+): SheetSource[] {
+  const { since, fieldMeta } = holder;
+  const { termYears, termLimitTerms } = office;
+  const [taken] = presentSources(
+    { since: fieldMeta.since },
+    [{ field: 'since', label: count.said }],
+    t,
+    ctx,
+  );
+  const law = office.fieldMeta.termLimitTerms;
+  const citation = law?.ruleCitation ?? count.meta.ruleCitation;
+  return [
+    {
+      id: 'term-count',
+      quote: null,
+      url: null,
+      domain: null,
+      ...taken,
+      covers: count.said,
+      confidence: count.meta.confidence,
+      line:
+        since === null || termYears === null || termLimitTerms === null
+          ? null
+          : t('office:holder.termCount', {
+              count: termLimitTerms,
+              since: formatDate(since, ctx.locale, 'long'),
+              term: t('office:pay.termValue', { count: termYears }),
+            }),
+    },
+    ...presentSources(
+      { termLimitTerms: law },
+      [
+        {
+          field: 'termLimitTerms',
+          label:
+            citation === null
+              ? t('office:holder.limitLaw')
+              : t('office:holder.limitLawCited', { citation }),
+        },
+      ],
+      t,
+      ctx,
+    ),
+  ];
+}
+
+/**
  * That a holder has reached the term limit, or is not running, as one line that opens its source.
+ * A term limit that no source states is said as the count it is, and opens how it was counted.
  * The answer sends it only while it speaks for the next vote on the seat. Where no source holds the
  * holder's own word, only what the list of candidates shows is said.
  */
 function leavingLine(
+  office: OfficeDetail,
   holder: Holder,
   t: TFunction,
   ctx: CardContext,
-  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+  page: Pick<OfficePageActions, 'openProof' | 'openSources' | 'proofBind'>,
 ): SourceLinkProps | null {
   const leaving = sentOrNull(holder.leaving);
   const proof = proofOf(leaving?.meta);
@@ -2276,6 +2334,21 @@ function leavingLine(
     return null;
   }
   const { reason, meta } = leaving;
+  const testID = `${OFFICE_TEST_IDS.holderLeaving}-${holder.person.id}`;
+  if (reason === 'term_limited' && meta.derived !== undefined) {
+    const said = t('office:holder.termCounted');
+    return {
+      confidence: meta.confidence,
+      text: said,
+      onPress: () => {
+        page.openSources(
+          holder.person.name,
+          termCountSources(office, holder, { said, meta }, t, ctx),
+        );
+      },
+      testID,
+    };
+  }
   let said: string;
   if (reason === 'term_limited') {
     said = t('office:holder.termLimited');
@@ -2290,7 +2363,7 @@ function leavingLine(
         presentFieldProof(holder.person.name, said, proof, t, ctx, page.proofBind(null)),
       );
     },
-    testID: `${OFFICE_TEST_IDS.holderLeaving}-${holder.person.id}`,
+    testID,
   };
 }
 
@@ -2322,7 +2395,7 @@ export function presentHolders(
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
     return {
-      leaving: leavingLine(holder, t, ctx, page),
+      leaving: leavingLine(office, holder, t, ctx, page),
       person: row,
       line:
         footing === null || line === null

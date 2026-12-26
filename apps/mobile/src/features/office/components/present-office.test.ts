@@ -1566,17 +1566,43 @@ describe('the office in depth', () => {
       }));
       const [row] = presentHolders(data.office, holders, t, ctx, page, data.depth);
       row?.leaving?.onPress();
-      return { row, sheet: page.openProof.mock.calls[0]?.[0] };
+      return {
+        row,
+        sheet: page.openProof.mock.calls[0]?.[0],
+        sources: page.openSources.mock.calls[0],
+      };
     };
     const limited = leavingOf(fixtures.officeTermLimited);
-    expect(limited.row?.leaving).toMatchObject({
-      confidence: 'low',
-      text: 'Term limit reached: cannot run for the next term',
+    const counted = 'By our count, has served as many terms in a row as the law allows';
+    expect(limited.row?.leaving).toMatchObject({ confidence: 'low', text: counted });
+    // One tap: how it was counted, from the day the holder took the seat, and the law.
+    expect(limited.sheet).toBeUndefined();
+    expect(limited.sources).toEqual([
+      'Carol Wynn',
+      [
+        expect.objectContaining({
+          covers: counted,
+          confidence: 'low',
+          line: 'In the seat since January 1, 2019: 2 terms of 4 years each.',
+          url: expect.stringContaining('https://'),
+        }),
+        expect.objectContaining({
+          covers: 'The law: Fixture Code § 12-4',
+          quote: 'No person may serve more than two consecutive terms as county treasurer.',
+          url: 'https://example.test/fixture-code-12-4',
+        }),
+      ],
+    ]);
+    // What a source says itself is said flatly, over that source.
+    const { derived: _counted, ...limitMeta } =
+      dataOf(fixtures.officeTermLimited).office.officeholders[0]?.leaving?.meta ??
+      expect.fail('the fixture says why the holder leaves');
+    const stated = leavingOf(fixtures.officeTermLimited, {
+      meta: { ...limitMeta, quote: 'The treasurer may not serve another term.' },
     });
-    expect(limited.sheet).toMatchObject({
+    expect(stated.row?.leaving?.text).toBe('Term limit reached: cannot run for the next term');
+    expect(stated.sheet).toMatchObject({
       label: 'Carol Wynn',
-      value: 'Term limit reached: cannot run for the next term',
-      derived: 'Worked out by counting the terms served against the limit set by law.',
       ruleCitation: 'Fixture Code § 12-4',
       confidence: 'Low confidence',
     });

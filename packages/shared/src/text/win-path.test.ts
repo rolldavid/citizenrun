@@ -310,7 +310,7 @@ describe('winPathSentences votes', () => {
       'About 4,523 votes should win it next time, based on the last result.',
       'Ease 46 of 100 (high confidence).',
       'The primary decides this one.',
-      'The incumbent has reached the term limit.',
+      'By our count, the incumbent has served as many terms in a row as the law allows.',
     ]);
   });
 
@@ -329,7 +329,7 @@ describe('winPathSentences votes', () => {
     const notRunning = withVotes({ ease: null, openSeat: 'not_running' });
     expect(winPathSentences(notRunning, ONE_SEAT, t, LOCALE).votes).toEqual([
       'About 2,200 votes should win it next time (1,100 to 3,300).',
-      'The incumbent is not running.',
+      'The incumbent is not on the list of candidates for the next vote.',
     ]);
   });
 

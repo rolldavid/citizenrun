@@ -130,11 +130,11 @@ describe('office text', () => {
   it('holder lines', () => {
     expect(holderModel(dataOf(officeWith({ openSeat: 'term_limited' })), t, FIXTURE_CTX)).toEqual({
       line1: 'Open seat',
-      line2: 'holder is term-limited',
+      line2: 'term limit, by our count',
     });
     expect(
       holderModel(dataOf(officeWith({ openSeat: 'not_running' })), t, FIXTURE_CTX)?.line2,
-    ).toBe('holder not running');
+    ).toBe('holder not listed to run');
     expect(holderModel(dataOf(officeWith({ openSeat: 'vacant' })), t, FIXTURE_CTX)?.line2).toBe(
       'seat is vacant',
     );

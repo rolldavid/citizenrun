@@ -2660,9 +2660,11 @@ describe('the office in depth', () => {
     draw(fixtures.officeTermLimited);
     const [holder] = dataOf(fixtures.officeTermLimited).office.officeholders;
     const line = screen.getByTestId(`office.holder-leaving-${holder?.person.id ?? ''}`);
-    expect(line.textContent).toContain('Term limit reached: cannot run for the next term');
+    expect(line.textContent).toContain('By our count');
+    expect(line.textContent).toContain('Low confidence');
     fireEvent.click(line);
-    const sheet = screen.getByTestId('office.proof-sheet');
+    const sheet = screen.getByTestId('office.sources-sheet');
+    expect(sheet.textContent).toContain('2 terms of 4 years each');
     expect(sheet.textContent).toContain('Fixture Code § 12-4');
     expect(sheet.textContent).toContain('Low confidence');
   });

@@ -33,8 +33,9 @@ export const cards = {
   },
   holder: {
     openSeat: 'Open seat',
-    notRunning: 'holder not running',
-    termLimited: 'holder is term-limited',
+    // Both are worked out here: from who filed, and from the terms served.
+    notRunning: 'holder not listed to run',
+    termLimited: 'term limit, by our count',
     vacant: 'seat is vacant',
     since: 'holder since {{year}}',
     current: 'current holder',

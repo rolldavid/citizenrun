@@ -397,7 +397,7 @@ describe('feed item checks', () => {
     expect(lines).not.toContain('OPEN SEAT');
     // The status stays where it always is, as the plain holder line.
     expect(lines).toContain('Open seat');
-    expect(lines).toContain('holder not running');
+    expect(lines).toContain('holder not listed to run');
     expect(lines).toContain('$0');
   });
 

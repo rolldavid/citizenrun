@@ -119,6 +119,12 @@ export const office = {
     notKnownOne: 'Holder not known yet',
     // Known not to be in the next race for the seat: the limit, the holder's word, or the list of who filed.
     termLimited: 'Term limit reached: cannot run for the next term',
+    // Counted here from the days in the seat: a count, never a verdict.
+    termCounted: 'By our count, has served as many terms in a row as the law allows',
+    termCount_one: 'In the seat since {{since}}: {{count}} term of {{term}}.',
+    termCount_other: 'In the seat since {{since}}: {{count}} terms of {{term}} each.',
+    limitLaw: 'The law',
+    limitLawCited: 'The law: {{citation}}',
     notRunning: 'Is not running again',
     notFiled: 'Not on the list of candidates for the next vote',
     // Votes and money that are not known, said once under the holders. Plain where it is so of all.
@@ -796,8 +802,9 @@ export const office = {
       easeLow: 'Ease {{ease}} of 100 (low confidence).',
       primaryDecides: 'The primary decides this one.',
       openVacant: 'The seat is vacant.',
-      openTermLimited: 'The incumbent has reached the term limit.',
-      openNotRunning: 'The incumbent is not running.',
+      openTermLimited:
+        'By our count, the incumbent has served as many terms in a row as the law allows.',
+      openNotRunning: 'The incumbent is not on the list of candidates for the next vote.',
     },
     money: {
       raised: '{{name}} raised {{amount}} for the {{cycle}} race.',
