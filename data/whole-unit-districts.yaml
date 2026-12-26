@@ -1,0 +1,407 @@
+# Residency-district boards elected by the whole unit; seats keep their fallback keys with exact whole-unit geometry.
+- state: FL
+  unit_geoid: '12003'
+  office_type: county-commission
+  unit_name: Baker County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12005'
+  office_type: county-commission
+  unit_name: Bay County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12015'
+  office_type: county-commission
+  unit_name: Charlotte County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12017'
+  office_type: county-commission
+  unit_name: Citrus County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12027'
+  office_type: county-commission
+  unit_name: DeSoto County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12029'
+  office_type: county-commission
+  unit_name: Dixie County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12035'
+  office_type: county-commission
+  unit_name: Flagler County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12041'
+  office_type: county-commission
+  unit_name: Gilchrist County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12043'
+  office_type: county-commission
+  unit_name: Glades County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12049'
+  office_type: county-commission
+  unit_name: Hardee County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12053'
+  office_type: county-commission
+  unit_name: Hernando County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12055'
+  office_type: county-commission
+  unit_name: Highlands County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12059'
+  office_type: county-commission
+  unit_name: Holmes County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12061'
+  office_type: county-commission
+  unit_name: Indian River County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12067'
+  office_type: county-commission
+  unit_name: Lafayette County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12069'
+  office_type: county-commission
+  unit_name: Lake County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12071'
+  office_type: county-commission
+  unit_name: Lee County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12075'
+  office_type: county-commission
+  unit_name: Levy County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12077'
+  office_type: county-commission
+  unit_name: Liberty County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12083'
+  office_type: county-commission
+  unit_name: Marion County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12085'
+  office_type: county-commission
+  unit_name: Martin County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12087'
+  office_type: county-commission
+  unit_name: Monroe County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12089'
+  office_type: county-commission
+  unit_name: Nassau County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12091'
+  office_type: county-commission
+  unit_name: Okaloosa County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12093'
+  office_type: county-commission
+  unit_name: Okeechobee County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12101'
+  office_type: county-commission
+  unit_name: Pasco County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12105'
+  office_type: county-commission
+  unit_name: Polk County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12107'
+  office_type: county-commission
+  unit_name: Putnam County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12109'
+  office_type: county-commission
+  unit_name: St. Johns County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12111'
+  office_type: county-commission
+  unit_name: St. Lucie County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12113'
+  office_type: county-commission
+  unit_name: Santa Rosa County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12117'
+  office_type: county-commission
+  unit_name: Seminole County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12119'
+  office_type: county-commission
+  unit_name: Sumter County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12129'
+  office_type: county-commission
+  unit_name: Wakulla County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12131'
+  office_type: county-commission
+  unit_name: Walton County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: FL
+  unit_geoid: '12133'
+  office_type: county-commission
+  unit_name: Washington County
+  source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
+  verified_on: '2026-12-25'
+  note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: MD
+  unit_geoid: '24017'
+  office_type: county-commission
+  unit_name: Charles County
+  source_url: https://elections.maryland.gov/elections/2022/general_results/gen_detail_results_2022_1_bot09.html
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide.
+- state: NC
+  unit_geoid: '37015'
+  office_type: county-commission
+  unit_name: Bertie County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37019'
+  office_type: county-commission
+  unit_name: Brunswick County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37031'
+  office_type: county-commission
+  unit_name: Carteret County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37037'
+  office_type: county-commission
+  unit_name: Chatham County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37039'
+  office_type: county-commission
+  unit_name: Cherokee County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37053'
+  office_type: county-commission
+  unit_name: Currituck County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37055'
+  office_type: county-commission
+  unit_name: Dare County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37079'
+  office_type: county-commission
+  unit_name: Greene County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37089'
+  office_type: county-commission
+  unit_name: Henderson County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37091'
+  office_type: county-commission
+  unit_name: Hertford County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37099'
+  office_type: county-commission
+  unit_name: Jackson County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37101'
+  office_type: county-commission
+  unit_name: Johnston County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37113'
+  office_type: county-commission
+  unit_name: Macon County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37125'
+  office_type: county-commission
+  unit_name: Moore County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37131'
+  office_type: county-commission
+  unit_name: Northampton County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37135'
+  office_type: county-commission
+  unit_name: Orange County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37141'
+  office_type: county-commission
+  unit_name: Pender County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37151'
+  office_type: county-commission
+  unit_name: Randolph County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37161'
+  office_type: county-commission
+  unit_name: Rutherford County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37167'
+  office_type: county-commission
+  unit_name: Stanly County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  unit_geoid: '37185'
+  office_type: county-commission
+  unit_name: Warren County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-25'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.

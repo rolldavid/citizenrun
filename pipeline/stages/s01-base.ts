@@ -210,8 +210,15 @@ import {
   settleRegistryShapes,
 } from './base/registry-boundaries.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
-import { buildWardDistricts } from './base/wards.ts';
-import type { WardDistrict } from './base/wards.ts';
+import {
+  buildWardDistricts,
+  filterBalancedWardDistricts,
+  settleInvalidWardShapes,
+  wardDistrictsChanged,
+  wardEntriesForState,
+  wardUnitFromKey,
+} from './base/wards.ts';
+import type { StoredWardDistrict, WardDistrict } from './base/wards.ts';
 import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
 import type { DiscoveredSite, DiscoveryUnit } from './base/websites.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
@@ -1077,6 +1084,7 @@ export async function runState(
       schoolOwners.set(ref.geoid, unitKey(pid6));
     }
   }
+  const previousWards = await loadPreviousWards(ctx, state);
   const wards = await buildWardDistricts(ctx, {
     entries: boundaries,
     stateFips: fips,
@@ -1084,10 +1092,10 @@ export async function runState(
     countyOwners,
     schoolOwners,
     cousubFeatures: layers.features.get('cousub') ?? [],
+    previousWards: previousWards.byUnit,
     mask,
   });
   coverage.set('ward_layer_failed', wards.failures.length);
-  const wardByKey = new Map<string, WardDistrict>(wards.districts.map((ward) => [ward.key, ward]));
 
   // Special districts of the registry layers (PIPE-registry-boundaries), before the stand-ins.
   const registries = await once(ctx, 'registries', () => loadRegistries());
@@ -1140,7 +1148,41 @@ export async function runState(
       keys: shapes.held.slice(0, INVALID_DETAIL_KEYS),
     });
   }
-  const blockSums = { sums: shapes.sums, invalid: shapes.invalid };
+  const settledWards = settleInvalidWardShapes(
+    wards.districts,
+    shapes.invalid,
+    previousWards.byUnit,
+  );
+  for (const item of settledWards.preserved) {
+    ctx.log.warn('wards.kept_last_good', item);
+  }
+  if (settledWards.droppedUnits.length > 0) {
+    ctx.log.warn('wards.invalid_dropped', {
+      state,
+      units: settledWards.droppedUnits.slice(0, INVALID_DETAIL_KEYS),
+    });
+  }
+  const balancedWards = filterBalancedWardDistricts(settledWards.districts, shapes.sums);
+  if (balancedWards.held.length > 0) {
+    ctx.log.warn('wards.population_unbalanced', {
+      state,
+      held: balancedWards.held.length,
+      units: balancedWards.held.slice(0, INVALID_DETAIL_KEYS).map((h) => ({
+        unit: h.unitGeoid,
+        districts: h.districts,
+        deviationPct: h.deviationPct,
+      })),
+    });
+  }
+  coverage.set(
+    'ward_layer_preserved',
+    (wards.preserved?.length ?? 0) + settledWards.preserved.length,
+  );
+  coverage.set('ward_unit_held_unbalanced', balancedWards.held.length);
+  const wardByKey = new Map<string, WardDistrict>(
+    balancedWards.kept.map((ward) => [ward.key, ward]),
+  );
+  const blockSums = { sums: shapes.sums, invalid: settledWards.remainingInvalid };
   const [wp7] = geometry.checks;
   const invalidKeys = [...blockSums.invalid].sort(byteOrder);
   const geometryPassed =
@@ -2072,6 +2114,324 @@ export async function refreshWebsites(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Ward boundary refresh (`base --part wards`)
+
+/** `base --part wards` for a state with no complete stage 1 output, or for the nation. */
+export class WardRefreshError extends Error {
+  override readonly name = 'WardRefreshError';
+}
+
+const WARD_COVERAGE_COUNTERS: ReadonlySet<string> = new Set([
+  'ward_layer_failed',
+  'ward_layer_preserved',
+  'ward_unit_held_unbalanced',
+  'districts:exact',
+]);
+
+async function loadPreviousWards(
+  ctx: RunContext,
+  state: string,
+): Promise<{
+  readonly byUnit: Map<string, StoredWardDistrict[]>;
+  readonly districtsByKey: Map<string, BDistrict>;
+}> {
+  const byUnit = new Map<string, StoredWardDistrict[]>();
+  const districtsByKey = new Map<string, BDistrict>();
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  if (
+    meta === null ||
+    !meta.files.some((file) => file.name === 'districts') ||
+    !meta.files.some((file) => file.name === 'geometry')
+  ) {
+    return { byUnit, districtsByKey };
+  }
+  const wardDistricts: BDistrict[] = [];
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'districts',
+    BDistrictSchema,
+  )) {
+    if (!row.source_key.startsWith('ward:')) continue;
+    wardDistricts.push(row);
+    districtsByKey.set(row.source_key, row);
+  }
+  if (wardDistricts.length === 0) {
+    return { byUnit, districtsByKey };
+  }
+  const geometryByKey = new Map<string, GeometryRow>();
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'geometry',
+    BGeometrySchema,
+  )) {
+    if (districtsByKey.has(row.source_key)) {
+      geometryByKey.set(row.source_key, row);
+    }
+  }
+  for (const district of wardDistricts) {
+    const unit = wardUnitFromKey(district.source_key);
+    const geometry = geometryByKey.get(district.source_key);
+    if (unit === null || geometry === undefined) continue;
+    const list = byUnit.get(unit) ?? [];
+    list.push({
+      key: district.source_key,
+      jurisdictionKey: district.jurisdiction_key,
+      name: district.name,
+      geometry,
+    });
+    byUnit.set(unit, list);
+  }
+  return { byUnit, districtsByKey };
+}
+
+/**
+ * `base --part wards`: reads the state's registered boundary layers, compares their shapes against
+ * the stored stage 1 `ward:` districts, and rebuilds only what changed. Failed or shrunken layers
+ * keep their last good shapes and log a warning alarm; unbalanced units (>12% deviation) are held.
+ */
+export async function refreshWards(
+  ctx: RunContext,
+  state: string,
+  opts: StageOptions,
+): Promise<StageResult> {
+  if (state === NATION_STATE) {
+    throw new WardRefreshError('the nation has no ward layers to refresh');
+  }
+  const { fips } = stateByCode(state);
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  if (
+    meta === null ||
+    !meta.files.some((file) => file.name === 'districts') ||
+    !meta.files.some((file) => file.name === 'geometry')
+  ) {
+    throw new WardRefreshError(`${state} has no complete stage 1 output`);
+  }
+  const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
+  const stateEntries = wardEntriesForState(boundaries, fips);
+  const previousWards = await loadPreviousWards(ctx, state);
+  if (stateEntries.length === 0 && previousWards.byUnit.size === 0) {
+    const files: StageResult['files'][number][] = [];
+    for (const file of meta.files) {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          readStageRows(ctx.bucket, 's01-base', state, file.name, StoredRowSchema),
+        ),
+      );
+    }
+    return { files, checks: meta.checks, datasets: meta.datasets };
+  }
+
+  const placeOwners = new Map<string, string>();
+  const countyOwners = new Map<string, string>();
+  const schoolOwners = new Map<string, string>();
+  const keptDistricts: BDistrict[] = [];
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'districts',
+    BDistrictSchema,
+  )) {
+    if (!row.source_key.startsWith('ward:')) {
+      keptDistricts.push(row);
+    }
+    const match = TIGER_KEY.exec(row.source_key);
+    if (match === null || row.geometry_quality !== 'exact') continue;
+    const [, layer = '', geoid = ''] = match;
+    if (layer === 'place' || layer === 'concity') {
+      placeOwners.set(geoid, row.jurisdiction_key);
+    } else if (layer === 'county') {
+      countyOwners.set(geoid, row.jurisdiction_key);
+    } else if (SCHOOL_LAYERS.has(layer)) {
+      schoolOwners.set(geoid, row.jurisdiction_key);
+    }
+  }
+
+  const maskKey = await ensureMaskFile(ctx);
+  const mask = await withTemp(ctx, maskKey, (path) => buildLandMask(path, fips));
+  let cousubFeatures: LayerFeature[] = [];
+  if (stateEntries.some((entry) => entry.format === 'tiger_cousub')) {
+    const cousubKey = await ensureLayerFile(ctx, tigerLayer('cousub'), fips);
+    if (cousubKey !== null) {
+      cousubFeatures = (await withTemp(ctx, cousubKey, (path) => readLayer(path, 'cousub')))
+        .features;
+    }
+  }
+  const wards = await buildWardDistricts(ctx, {
+    entries: stateEntries,
+    stateFips: fips,
+    placeOwners,
+    countyOwners,
+    schoolOwners,
+    cousubFeatures,
+    previousWards: previousWards.byUnit,
+    mask,
+  });
+  const diff = wardDistrictsChanged(previousWards.byUnit, wards.districts);
+  if (!diff.changed) {
+    ctx.log.info('wards.refresh_unchanged', {
+      state,
+      layers: stateEntries.length,
+      failed: wards.failures.length,
+      preserved: wards.preserved?.length ?? 0,
+    });
+    const files: StageResult['files'][number][] = [];
+    for (const file of meta.files) {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          readStageRows(ctx.bucket, 's01-base', state, file.name, StoredRowSchema),
+        ),
+      );
+    }
+    return { files, checks: meta.checks, datasets: meta.datasets };
+  }
+
+  const changedUnitSet = new Set(diff.changedUnits);
+  const changedWards = wards.districts.filter((ward) => {
+    const unit = wardUnitFromKey(ward.key);
+    return unit !== null && changedUnitSet.has(unit) && ward.preserved !== true;
+  });
+  const plEdition = meta.datasets[PL_DATASET]?.edition;
+  const blocksKey =
+    plEdition === undefined
+      ? null
+      : bucketKeys.dataset(PL_DATASET, plEdition, `blocks-${state}.ndjson.gz`);
+  const plFileUrl = meta.datasets[PL_DATASET]?.source_url ?? PL_ROOT;
+  let sums: ReadonlyMap<string, BlockSum> = new Map();
+  let invalid: readonly string[] = [];
+  if (
+    changedWards.length > 0 &&
+    blocksKey !== null &&
+    (await ctx.bucket.head(blocksKey)) !== null
+  ) {
+    const sumResult = await runBlockSums(
+      {
+        runId: ctx.runId,
+        blocksKey,
+        districts: changedWards.map((w) => ({ key: w.key, lookupWkbHex: w.lookupWkbHex })),
+      },
+      ctx,
+    );
+    sums = sumResult.sums;
+    invalid = sumResult.invalid;
+  }
+  const settled = settleInvalidWardShapes(wards.districts, invalid, previousWards.byUnit);
+  for (const item of settled.preserved) {
+    ctx.log.warn('wards.kept_last_good', item);
+  }
+  const changedAfterSettle = settled.districts.filter((ward) => {
+    const unit = wardUnitFromKey(ward.key);
+    return unit !== null && changedUnitSet.has(unit) && ward.preserved !== true;
+  });
+  const unchangedAfterSettle = settled.districts.filter(
+    (ward) => !changedAfterSettle.includes(ward),
+  );
+  const balancedChanged =
+    sums.size > 0
+      ? filterBalancedWardDistricts(changedAfterSettle, sums)
+      : { kept: changedAfterSettle, held: [] };
+  if (balancedChanged.held.length > 0) {
+    ctx.log.warn('wards.population_unbalanced', {
+      state,
+      held: balancedChanged.held.length,
+      units: balancedChanged.held.slice(0, INVALID_DETAIL_KEYS).map((h) => ({
+        unit: h.unitGeoid,
+        districts: h.districts,
+        deviationPct: h.deviationPct,
+      })),
+    });
+  }
+  const finalWards = [...unchangedAfterSettle, ...balancedChanged.kept].sort((a, b) =>
+    byteOrder(a.key, b.key),
+  );
+  const checkedAt = ctx.now.toISOString();
+  const nextDistricts: BDistrict[] = [...keptDistricts];
+  for (const ward of finalWards) {
+    const stored = previousWards.districtsByKey.get(ward.key);
+    if (ward.preserved === true && stored !== undefined) {
+      nextDistricts.push(stored);
+      continue;
+    }
+    const unit = wardUnitFromKey(ward.key);
+    if (unit !== null && !changedUnitSet.has(unit) && stored !== undefined) {
+      nextDistricts.push(stored);
+      continue;
+    }
+    const sum = sums.get(ward.key);
+    nextDistricts.push(
+      exactDistrictRow(
+        { key: ward.key, jurisdictionKey: ward.jurisdictionKey, name: ward.name, level: 'local' },
+        ward.geometry.geom_hash,
+        sum === undefined ? null : blockSumPopulation(sum, plFileUrl, checkedAt),
+      ),
+    );
+  }
+  nextDistricts.sort((a, b) => byteOrder(a.source_key, b.source_key));
+
+  const nextGeometry: GeometryRow[] = [];
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'geometry',
+    BGeometrySchema,
+  )) {
+    if (!row.source_key.startsWith('ward:')) {
+      nextGeometry.push(row);
+    }
+  }
+  for (const ward of finalWards) {
+    nextGeometry.push(ward.geometry);
+  }
+  nextGeometry.sort((a, b) => byteOrder(a.source_key, b.source_key));
+
+  const coverage = new Coverage();
+  if (meta.files.some((file) => file.name === 'coverage')) {
+    for await (const row of readStageRows(
+      ctx.bucket,
+      's01-base',
+      state,
+      'coverage',
+      CoverageRowSchema,
+    )) {
+      if (!WARD_COVERAGE_COUNTERS.has(row.name)) coverage.set(row.name, row.value);
+    }
+  }
+  coverage.set('ward_layer_failed', wards.failures.length);
+  coverage.set('ward_layer_preserved', (wards.preserved?.length ?? 0) + settled.preserved.length);
+  coverage.set('ward_unit_held_unbalanced', balancedChanged.held.length);
+  coverage.set(
+    'districts:exact',
+    nextDistricts.filter((d) => d.geometry_quality === 'exact').length,
+  );
+
+  const files: StageResult['files'][number][] = [];
+  for (const file of meta.files) {
+    if (file.name === 'districts') {
+      files.push(await opts.out.writeRows(file.name, nextDistricts));
+    } else if (file.name === 'geometry') {
+      files.push(await opts.out.writeRows(file.name, nextGeometry));
+    } else if (file.name === 'coverage') {
+      files.push(await opts.out.writeRows(file.name, coverage.rows()));
+    } else {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          readStageRows(ctx.bucket, 's01-base', state, file.name, StoredRowSchema),
+        ),
+      );
+    }
+  }
+  return { files, checks: meta.checks, datasets: meta.datasets };
+}
+
+// ---------------------------------------------------------------------------------------------
 // The national run
 
 /** One state's value of a population field and its proof, or a null value when it has none. */
@@ -2324,6 +2684,7 @@ export const s01Base: StageModule = {
   states: () => Promise.resolve(PIPELINE_STATES.map((row) => row.code)),
   run: (ctx, state, opts) => {
     if (opts.part === 'websites') return refreshWebsites(ctx, state, opts);
+    if (opts.part === 'wards') return refreshWards(ctx, state, opts);
     if (opts.refresh === 'budgets') return refreshBudgets(ctx, state, opts);
     return state === 'US' ? runNational(ctx, opts) : runState(ctx, state, opts);
   },
