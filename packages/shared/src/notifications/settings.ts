@@ -38,13 +38,14 @@ export const NOTIFICATION_SETTING_DEFAULTS: Readonly<
 });
 
 /**
- * News of offices, the types of the settings' two rows of it. Their switch is of the notice and not
- * of its push alone: while it is off no row is written, so there is none in Activity either (D-1144).
+ * News of offices. The switch of these types is of the notice and not of its push alone: while it is
+ * off no row is written, so there is none in Activity either (D-1144). `claim_prompt` is not among
+ * them: it asks a person whether a filing is theirs, so its row stays and only its push is switched,
+ * with the row of offices.
  */
 export const OFFICE_NEWS_TYPES = [
   'new_filing',
   'public_declaration',
-  'claim_prompt',
   'new_registration',
   'new_vote',
   'new_money',
@@ -144,7 +145,10 @@ export function noticeWanted(stored: unknown, type: string): boolean {
 
 /**
  * E-ME-16's merge: the update applied to the stored object, then every entry dropped that reads the
- * same when it is not stored. A choice that would change with `new_filing` is therefore kept.
+ * same when it is not stored. A choice that would change with `new_filing` is therefore kept, but for
+ * an app without the switches of registrations, money and votes: its update of `new_filing` names no
+ * `new_registration`. The types that follow `new_filing` then stay as they are stored, and one that
+ * is not stored goes on following it (D-1146).
  */
 export function applyNotificationSettingsUpdate(
   stored: unknown,
@@ -168,11 +172,19 @@ export function applyNotificationSettingsUpdate(
   const newFilingPush =
     current.get('new_filing')?.push ?? NOTIFICATION_SETTING_DEFAULTS.new_filing.push;
 
+  const updated = new Set(update.items?.map((change) => change.type));
+  const olderApp = updated.has('new_filing') && !updated.has('new_registration');
+  const storedFields = readObject(stored);
+
   const sparse: StoredNotificationSettings = {};
   for (const type of SETTABLE_TYPES) {
     const item = current.get(type);
     const defaults = unstored(type, newFilingPush);
-    if (item === undefined || (item.push === defaults.push && item.email === defaults.email)) {
+    const unseen = olderApp && FOLLOWS_NEW_FILING.has(type) && !updated.has(type);
+    const drops = unseen
+      ? !storedFields.has(type)
+      : item?.push === defaults.push && item.email === defaults.email;
+    if (item === undefined || drops) {
       continue;
     }
     // `email` is stored only for the types with an email channel, the only ones whose email is not null.

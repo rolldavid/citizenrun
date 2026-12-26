@@ -50,7 +50,10 @@ describe('the notification rows', () => {
 
   it('the rows of news of offices are the types whose switch keeps the notice itself back', () => {
     const news = NOTIFICATION_ROWS.filter((row) => ['offices', 'money_votes'].includes(row.id));
-    expect(news.flatMap((row) => row.types).sort()).toEqual([...OFFICE_NEWS_TYPES].sort());
+    // "Is this you?" asks the person: it is in the row for its push alone.
+    expect(news.flatMap((row) => row.types).sort()).toEqual(
+      [...OFFICE_NEWS_TYPES, 'claim_prompt'].sort(),
+    );
     expect(pushUpdate('money_votes', false)).toEqual({
       items: [
         { type: 'new_money', push: false },

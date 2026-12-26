@@ -2422,9 +2422,20 @@ describe('J-notify.event new_candidacy', () => {
     await follower(subject.officeId, {
       notificationSettings: { new_filing: { push: false, email: false } },
     });
-    await declarer(subject.officeId, { notificationSettings: { claim_prompt: { push: false } } });
     await run(subject.event);
     expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
+
+  it('"Is this you?" stays in Activity with its push switched off', async () => {
+    const subject = await filed();
+    const runner = await declarer(subject.officeId, {
+      notificationSettings: { new_filing: { push: false }, claim_prompt: { push: false } },
+    });
+    await run(subject.event);
+    expect((await rows()).map((row) => [row.userId, row.type])).toEqual([
+      [runner.id, 'claim_prompt'],
+    ]);
     expect(await peekQueue('notify.push')).toEqual([]);
   });
 

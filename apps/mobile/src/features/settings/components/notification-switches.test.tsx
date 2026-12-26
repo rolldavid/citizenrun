@@ -100,10 +100,10 @@ describe('NotificationSwitches', () => {
 
     // What a switch covers is said under it where the label alone does not.
     expect(screen.getByTestId('settings.notify-offices').textContent).toContain(
-      'For offices you follow or run for.',
+      'For offices you follow or run for, and the alert that asks if a filing is yours.',
     );
     expect(screen.getByTestId('settings.notify-money-votes').textContent).toContain(
-      'What the people in or running for offices you follow raised, and how they voted.',
+      'How people in the offices you follow vote, and what they and the candidates raise.',
     );
     expect(screen.getByTestId('settings.notify-deadline-reminder').textContent).toContain(
       'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',

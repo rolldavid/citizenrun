@@ -215,6 +215,31 @@ describe('an account that chose before the switch was there', () => {
     ).toEqual({ like: { push: false }, new_filing: { push: false } });
   });
 
+  it('an older app, which knows none of the three, moves them with new filings', () => {
+    const items = (push: boolean) => ({
+      items: ['new_filing', 'public_declaration', 'claim_prompt'].map((type) => ({
+        type,
+        push,
+      })) as never,
+    });
+    const off = applyNotificationSettingsUpdate({}, items(false));
+    expect(off).toEqual({
+      new_filing: { push: false },
+      public_declaration: { push: false },
+      claim_prompt: { push: false },
+    });
+    expect(pushes(off)).toEqual([false, false, false]);
+    expect(applyNotificationSettingsUpdate(off, items(true))).toEqual({});
+    // A choice made in a newer app stays.
+    const chosen = applyNotificationSettingsUpdate({ new_vote: { push: false } }, items(false));
+    expect(pushes(chosen)).toEqual([false, false, false]);
+    expect(pushes(applyNotificationSettingsUpdate(chosen, items(true)))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+  });
+
   it("one switch never moves another row's", () => {
     const officesOff = applyNotificationSettingsUpdate(
       {},
@@ -242,7 +267,13 @@ describe('noticeWanted', () => {
     }
     expect(noticeWanted({ new_filing: { push: false } }, 'new_money')).toBe(false);
     // The switch of these is of the push: the row in Activity is their record.
-    for (const type of ['like', 'claim_decision', 'account_notice', 'admin_alert']) {
+    for (const type of [
+      'like',
+      'claim_prompt',
+      'claim_decision',
+      'account_notice',
+      'admin_alert',
+    ]) {
       expect(noticeWanted({ [type]: { push: false } }, type), type).toBe(true);
     }
   });
