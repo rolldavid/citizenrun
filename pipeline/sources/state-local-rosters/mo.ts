@@ -289,11 +289,14 @@ export async function missouriManualDue(
   return outcome === undefined || (outcome === 'refused' && (await manualSave(ctx)) !== null);
 }
 
-export async function readMissouriManual(ctx: RunContext): Promise<DirectoryRead> {
+export async function readMissouriManual(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const { key: directory, url } = MO_MANUAL;
   if (!inManualPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const body = await fetchBody(ctx, url, { class: 'adapter', state: 'MO', maxBytes: MAX_BYTES });
-  // A refusal never triggers another request. A revised live file must still stop the read.
+  // A refusal never triggers another request.
   if (body.kind === 'refused') {
     const save = await manualSave(ctx);
     if (!save) return readFailure(directory, body);
@@ -307,16 +310,25 @@ export async function readMissouriManual(ctx: RunContext): Promise<DirectoryRead
       createHash('sha256').update(bytes).digest('hex') !== EDITION
     )
       return invalid;
-    return readManualPages(
-      await pdfItems(bytes),
-      save.saved_at.slice(0, 10),
-      save.saved_at,
-      ctx.today,
-    );
+    let pages: PdfItem[][];
+    try {
+      pages = await parsePdf(bytes);
+    } catch {
+      return invalid;
+    }
+    return readManualPages(pages, save.saved_at.slice(0, 10), save.saved_at, ctx.today);
   }
   if (body.kind !== 'ok') return readFailure(directory, body);
-  // A new issue or revised file needs a fresh layout review.
-  if (body.finalUrl !== url || createHash('sha256').update(body.bytes).digest('hex') !== EDITION)
+  if (body.finalUrl !== url) return { kind: 'format', directory, url };
+  const digest = createHash('sha256').update(body.bytes).digest('hex');
+  if (digest !== EDITION) {
+    ctx.log.info('local.mo_manual_edition_changed', { directory, digest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(body.bytes);
+  } catch {
     return { kind: 'format', directory, url };
-  return readManualPages(await pdfItems(body.bytes), ctx.today);
+  }
+  return readManualPages(pages, ctx.today);
 }

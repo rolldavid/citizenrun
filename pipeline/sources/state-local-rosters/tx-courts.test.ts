@@ -218,21 +218,43 @@ it('requires the active county, matching FIPS boundary, title, source and capaci
   const heldJan1 = placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings;
   expect(heldJan1).toHaveLength(3);
   expect(heldJan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+  // Fresh reads on Jan 1-10 remain held under the 60-day term hold and expire on Mar 2.
+  const jan5Rows = txConfirmed(courts().personnel, courts().index, current(), '2027-01-05')
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  const heldJan5 = placeDirectoryRows({
+    ...m,
+    rows: jan5Rows,
+    today: '2027-01-05',
+    checkedAt: '2027-01-05T15:00:00.000Z',
+  }).holdings;
+  expect(heldJan5).toHaveLength(3);
+  expect(heldJan5.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+  expect(
+    placeDirectoryRows({
+      ...m,
+      rows: jan5Rows,
+      today: '2027-03-02',
+      checkedAt: '2027-03-02T15:00:00.000Z',
+    }).holdings,
+  ).toEqual([]);
   expect(placeDirectoryRows({ ...m, today: '2027-03-02' }).holdings).toEqual([]);
 });
-it('streams the reviewed edition only and gives district and statutory courts their own stop dates', async () => {
+it('accepts a clerks PDF served one byte longer and keeps reading past January 1', async () => {
   expect(txCourtPeriod('2026-12-31')).toBe(true);
-  expect(txCourtPeriod('2027-01-01')).toBe(false);
+  expect(txCourtPeriod('2027-01-01')).toBe(true);
+  expect(txCourtPeriod('2027-01-10')).toBe(true);
+  expect(txCourtPeriod('2026-12-19')).toBe(false);
   expect(txDistrictCourtPeriod('2027-01-01')).toBe(true);
   expect(txDistrictCourtPeriod('2028-11-06')).toBe(true);
   expect(txDistrictCourtPeriod('2028-11-07')).toBe(false);
   expect(txStatutoryCourtPeriod('2027-01-01')).toBe(true);
   expect(txStatutoryCourtPeriod('2028-11-06')).toBe(true);
   expect(txStatutoryCourtPeriod('2028-11-07')).toBe(false);
-  expect((await readTexasCountyCourts({ today: '2027-01-01' } as RunContext)).kind).toBe(
+  expect((await readTexasCountyCourts({ today: '2026-12-19' } as RunContext)).kind).toBe(
     'not_found',
   );
-  const ctx = {
+  const badCtx = {
     today,
     fetcher: {
       async stream(
@@ -245,5 +267,93 @@ it('streams the reviewed edition only and gives district and statutory courts th
       },
     },
   } as unknown as RunContext;
-  expect(await readTexasCountyCourts(ctx)).toMatchObject({ kind: 'format', directory: TX_COURTS });
+  expect(await readTexasCountyCourts(badCtx)).toMatchObject({
+    kind: 'format',
+    directory: TX_COURTS,
+  });
+
+  // Build a complete 254-county fixture and serve the clerks PDF both at base length and 1 byte longer.
+  const countyNames = Array.from({ length: 254 }, (_, i) => {
+    const a = String.fromCharCode(65 + Math.floor(i / 26));
+    const b = String.fromCharCode(65 + (i % 26));
+    return `Sample${a}${b}`;
+  });
+  const personnelPages = [
+    countyNames.flatMap((c, i) => {
+      const baseY = 10000 - i * 35;
+      return [
+        line(220, baseY + 22, c),
+        line(220, baseY, `County Seat: ${c}`),
+        line(35, baseY - 10, 'County Court'),
+        line(184, baseY - 10, 'Alex Sample'),
+        line(35, baseY - 20, 'County Clerk'),
+        line(184, baseY - 20, 'Avery Example'),
+        line(35, baseY - 30, 'District Clerk'),
+        line(184, baseY - 30, 'Riley Fixture'),
+      ];
+    }),
+  ];
+  const clerkPages = [
+    countyNames.flatMap((c, i) => [
+      line(54, 10000 - i * 10, 'Example, Avery'),
+      line(156, 10000 - i * 10, `Co Clk, ${c}`),
+      line(342, 10000 - i * 10, 'Fixture, Riley'),
+      line(444, 10000 - i * 10, `Dist Clk, ${c}`),
+    ]),
+  ];
+  const sosHtml = (role: 'County Judge' | 'County Clerk', pageNum: number) => {
+    const badge = role === 'County Judge' ? 'County judge' : 'County clerk';
+    const slice = countyNames.slice(pageNum * 50, pageNum === 5 ? 254 : (pageNum + 1) * 50);
+    const holder = role === 'County Judge' ? 'Alex Sample' : 'Avery Example';
+    return (
+      `<h1>Election Officials, Voter Registrars, and Office Holders</h1><select><option value="${badge}">${badge} (254)</option></select>` +
+      slice
+        .map(
+          (c) =>
+            `<div class="election-official-page"><div class="card"><div class="ctop"><span class="badge">${badge}</span></div><h3 class="official-county">${c} County</h3><p class="official-name">${holder}</p><div class="official-title">${role}</div></div></div>`,
+        )
+        .join('')
+    );
+  };
+  const runWithClerksSuffix = async (date: string, suffix: string) => {
+    const personnelToken = Buffer.from('%PDF-personnel');
+    const clerksToken = Buffer.from('%PDF-clerks' + suffix);
+    const ctx = {
+      today: date,
+      log: { info: () => undefined, warn: () => undefined },
+      fetcher: {
+        async stream(
+          req: { url: string; transientStream: boolean },
+          consume: (b: Uint8Array[]) => Promise<void>,
+        ) {
+          let payload: Buffer;
+          if (req.url.endsWith('personnel-by-county.pdf')) payload = personnelToken;
+          else if (req.url.endsWith('district-county-clerks.pdf')) payload = clerksToken;
+          else {
+            const parsedUrl = new URL(req.url);
+            const roleParam = parsedUrl.searchParams.get('role');
+            const pageNum = Number(parsedUrl.searchParams.get('page'));
+            payload = Buffer.from(
+              sosHtml(roleParam === 'County judge' ? 'County Judge' : 'County Clerk', pageNum),
+            );
+          }
+          await consume([payload]);
+          return { kind: 'streamed', status: 200, finalUrl: req.url, aborted: false };
+        },
+      },
+    } as unknown as RunContext;
+    return readTexasCountyCourts(ctx, (bytes) =>
+      Promise.resolve(
+        Buffer.from(bytes).toString('utf8').startsWith('%PDF-clerks') ? clerkPages : personnelPages,
+      ),
+    );
+  };
+  const base = await runWithClerksSuffix('2027-01-05', '');
+  const longer = await runWithClerksSuffix('2027-01-05', '\n');
+  expect(base.kind).toBe('ok');
+  expect(longer.kind).toBe('ok');
+  if (base.kind === 'ok' && longer.kind === 'ok') {
+    expect(longer.rows).toHaveLength(254 * 3);
+    expect(longer.rows).toEqual(base.rows);
+  }
 });

@@ -44,12 +44,13 @@ export const caCountySources = [
   },
 ] as const;
 export type CaCountySource = (typeof caCountySources)[number];
-export const caCountyPeriod = (s: CaCountySource, day: string) =>
-  day >= '2026-12-20' && day < s.stop;
-/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+export const caCountyPeriod = (_s: CaCountySource, day: string) => day >= '2026-12-20';
+export const caCountyTermPeriod = (s: CaCountySource, day: string) =>
+  day >= '2026-12-20' && day <= s.termEnd;
+/** Active term window plus the 60-day post-term-end hold window for pre-turnover listings. */
 export function caCountyHoldPeriod(s: CaCountySource, day: string, holdDays = 60): boolean {
-  if (caCountyPeriod(s, day)) return true;
   if (day < '2026-12-20') return false;
+  if (day <= s.termEnd) return true;
   const elapsed =
     (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${s.termEnd}T00:00:00.000Z`)) / 86_400_000;
   return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;

@@ -145,6 +145,28 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
   const heldJan1 = placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings;
   expect(heldJan1).toHaveLength(2);
   expect(heldJan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+  // Fresh reads on Jan 1-10 remain held under the 60-day term hold and expire on Mar 2.
+  const jan5Book = arJudiciary(judges, clerks);
+  if (!jan5Book) throw new Error('Missing fixture');
+  const jan5Parsed = arProfile(html, site, jan5Book, '2027-01-05');
+  if (jan5Parsed.kind !== 'ok') throw new Error(jan5Parsed.kind);
+  const jan5Rows = jan5Parsed.rows.map(directoryHolderOf).filter((r) => r !== null);
+  const heldJan5 = placeDirectoryRows({
+    ...m,
+    rows: jan5Rows,
+    today: '2027-01-05',
+    checkedAt: '2027-01-05T12:00:00.000Z',
+  }).holdings;
+  expect(heldJan5).toHaveLength(2);
+  expect(heldJan5.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+  expect(
+    placeDirectoryRows({
+      ...m,
+      rows: jan5Rows,
+      today: '2027-03-02',
+      checkedAt: '2027-03-02T12:00:00.000Z',
+    }).holdings,
+  ).toEqual([]);
   for (const change of [
     { rows: rows.concat(rows) },
     { units: [unit, unit] },
@@ -153,24 +175,29 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
   ])
     expect(placeDirectoryRows({ ...m, ...change }).holdings).toEqual([]);
 });
-it('shares the two statewide reads per run and withholds an incomplete directory', async () => {
+it('shares the two statewide reads per run and keeps reading across the January turnover', async () => {
   let calls = 0;
-  const ctx = {
-    today,
-    fetcher: {
-      async stream(
-        req: { url: string; transientStream: boolean },
-        consume: (b: Uint8Array[]) => Promise<void>,
-      ) {
-        calls++;
-        expect(req.transientStream).toBe(true);
-        await consume([Buffer.from(calls === 1 ? judges : clerks)]);
-        return { kind: 'streamed', status: 200, aborted: false, finalUrl: req.url };
+  const makeCtx = (date: string) =>
+    ({
+      today: date,
+      fetcher: {
+        async stream(
+          req: { url: string; transientStream: boolean },
+          consume: (b: Uint8Array[]) => Promise<void>,
+        ) {
+          calls++;
+          expect(req.transientStream).toBe(true);
+          await consume([Buffer.from(calls % 2 === 1 ? judges : clerks)]);
+          return { kind: 'streamed', status: 200, aborted: false, finalUrl: req.url };
+        },
       },
-    },
-  } as unknown as RunContext;
+    }) as unknown as RunContext;
+  const ctx = makeCtx(today);
   expect((await readArkansas(ctx, site)).kind).toBe('format');
   expect((await readArkansas(ctx, site)).kind).toBe('format');
   expect(calls).toBe(2);
-  expect((await readArkansas({ ...ctx, today: '2027-01-01' }, site)).kind).toBe('not_found');
+  expect((await readArkansas(makeCtx('2027-01-01'), site)).kind).toBe('format');
+  expect((await readArkansas(makeCtx('2027-01-10'), site)).kind).toBe('format');
+  expect(calls).toBe(6);
+  expect((await readArkansas(makeCtx('2026-12-19'), site)).kind).toBe('not_found');
 });
