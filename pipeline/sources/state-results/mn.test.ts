@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_LAYOUT } from '../../__fixtures__/state-results/mn/zz-layout.fixtures.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
+import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
 import {
+  MN_ELECTION_DATES,
   MN_MEDIA_FILES,
   MN_RESULTS_LAYOUTS,
   SOURCE,
@@ -14,6 +16,7 @@ import {
   mnContestWinners,
   mnCountyName,
   mnDateFolderUrls,
+  mnExportFilesForDate,
   parseMnElectionFolder,
   parseMnMediaFile,
   parseMnPrecinctStats,
@@ -138,11 +141,11 @@ describe('mn-sos-results parse', () => {
     expect(
       list.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
     ).toEqual([
-      ['County Commissioner District 1', 'Aitkin County', '01', null],
-      ['County Commissioner District 1', 'Anoka County', '01', null],
+      ['County Commissioner District 1', 'Aitkin County', '01', 1],
+      ['County Commissioner District 1', 'Anoka County', '01', 1],
       ['School Board Member (ISD #1) (Elect 4)', 'Aitkin County', '0001', 4],
-      ['State Representative District 1A', 'Aitkin County', '1A', null],
-      ['U.S. Senator', null, null, null],
+      ['State Representative District 1A', 'Aitkin County', '1A', 1],
+      ['U.S. Senator', null, null, 1],
     ]);
 
     const senate = contest(list, 'U.S. Senator', null);
@@ -242,24 +245,75 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
+  it('lists November 2022–2026 and August election dates and fetches their static media files', async () => {
+    const localRow =
+      'MN;62;;5001;Council Member Ward 4 (City of St. Paul);58000;1001;Molly Coleman;;;NP;10;10;3200;58.18;5500\n';
+    const { ctx, fetcher } = tableContext({
+      'https://electionresultsfiles.sos.mn.gov/20250812/local.txt': new TextEncoder().encode(
+        localRow,
+      ),
+    });
+    expect(SOURCE.status).toBe('export');
+    expect(MN_ELECTION_DATES).toEqual([
+      '2022-08-09',
+      '2022-11-08',
+      '2023-08-08',
+      '2023-11-07',
+      '2024-08-13',
+      '2024-11-05',
+      '2025-08-12',
+      '2025-11-04',
+      '2026-08-11',
+      '2026-11-03',
+    ]);
+    expect(await SOURCE.listDates(ctx)).toEqual(
+      MN_ELECTION_DATES.filter((date) => date <= ctx.today),
+    );
+    expect(mnExportFilesForDate('2026-11-03')).toEqual([
+      'allracesbycounty.txt',
+      'local.txt',
+      'SDRace.txt',
+    ]);
+    expect(mnExportFilesForDate('2025-08-12')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+    ]);
+    expect(SOURCE.expectedExportUrls?.('2025-08-12')).toEqual([
+      'https://electionresultsfiles.sos.mn.gov/20250812/local.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/cntyRaces.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/SDRace.txt',
+    ]);
+
+    const stored = await SOURCE.fetchDate(ctx, '2025-08-12', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.url).toBe('https://electionresultsfiles.sos.mn.gov/20250812/local.txt');
+    expect(fetcher.calls.length).toBe(3);
+    if (stored !== null) {
+      const parsed = await SOURCE.parseStored?.(stored, new TextEncoder().encode(localRow));
+      expect(parsed?.map((t) => [t.contestName, t.districtText])).toEqual([
+        ['Council Member Ward 4 (City of St. Paul)', '58000'],
+      ]);
+    }
+    expect(countingFetcher().calls()).toBe(0);
+  });
+
   it('downloads the date folder contest files and parses each stored file by kind', async () => {
     const localBody = new TextEncoder().encode(
       'MN;69;;5011;Mayor (City of Duluth);17000;1001;Elena Navarro;;;NP;35;35;14200;100.00;14200\n',
     );
-    const cntyBody = new TextEncoder().encode(
-      'MN;27;;0410;County Sheriff;;1001;Nadia Al-Mansoor;;;NP;410;410;320000;100.00;320000\n',
+    const sdBody = new TextEncoder().encode(
+      'MN;19;;6003;School Board Member (ISD #196) (Elect 3);0196;1001;Miriam Kovacs;;;NP;40;40;28000;100.00;28000\n',
     );
     const { ctx, fetcher } = tableContext({
       'https://electionresultsfiles.sos.mn.gov/20261103/local.txt': localBody,
-      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt': cntyBody,
+      'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt': sdBody,
     });
     expect(SOURCE.status).toBe('export');
     expect(SOURCE.severalPerDate).toBe(true);
-    expect(await SOURCE.listDates(ctx)).toBeNull();
     expect(SOURCE.expectedExportUrls?.('2026-11-03')).toEqual([
       'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
-      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
     ]);
     const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
@@ -270,7 +324,6 @@ describe('mn-sos-results source', () => {
     expect(fetcher.calls.map((c) => c.url)).toEqual([
       'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
-      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
     ]);
     if (stored === null) throw new Error('expected stored MN export');
@@ -288,7 +341,7 @@ describe('mn-sos-results source', () => {
       state: 'MN',
       resolver: 'inventory',
       severalPerDate: true,
-      parserVersion: 4,
+      parserVersion: 5,
     });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MN', results_host: true });
@@ -308,17 +361,58 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
     expect(() => mnDateFolderUrls('20221108')).toThrow(ResultsFormatError);
   });
 
-  it('extracts (Elect N) seat magnitudes and locality labels without misreading districts', () => {
+  it('extracts (Elect N) seat magnitudes and defaults titles without (Elect N) to 1', () => {
     expect(extractMnMagnitude('School Board Member (ISD #625) (Elect 4)')).toBe(4);
     expect(extractMnMagnitude('City Council Member At Large (Elect up to 3)')).toBe(3);
     expect(extractMnMagnitude('Town Supervisor (Oak Grove Twp) (Elect 2)')).toBe(2);
-    expect(extractMnMagnitude('County Commissioner District 5')).toBeNull();
-    expect(extractMnMagnitude('Mayor (City of Duluth)')).toBeNull();
+    expect(extractMnMagnitude('County Commissioner District 5')).toBe(1);
+    expect(extractMnMagnitude('Mayor (City of Duluth)')).toBe(1);
     expect(extractMnLocalityFromTitle('Mayor (City of Duluth)')).toBe('City of Duluth');
     expect(extractMnLocalityFromTitle('Town Supervisor Seat A (Oak Grove Twp)')).toBe(
       'Oak Grove Twp',
     );
     expect(extractMnLocalityFromTitle('County Sheriff')).toBeNull();
+  });
+
+  it('defaults a title without (Elect N) to magnitude 1 so only the top vote-getter wins even on multi-seat boards', () => {
+    const singleSeatLocal = [
+      'MN;01;;5101;Town Supervisor Seat A (Aitkin Twp);00478;1001;Hannah Solberg;;;NP;1;1;180;60.00;300',
+      'MN;01;;5101;Town Supervisor Seat A (Aitkin Twp);00478;2001;Caleb Lind;;;NP;1;1;120;40.00;300',
+    ].join('\n');
+    const [tally] = parseMnMediaFile(singleSeatLocal, {
+      date: '2026-11-03',
+      fileKind: 'local',
+      unitNames: new Map([['01:00478', 'Aitkin township']]),
+    });
+    expect(tally).toBeDefined();
+    if (tally === undefined) return;
+    expect(tally.magnitude).toBe(1);
+    const resolvedMagnitude = resolveContestMagnitude({
+      tally,
+      seatsUpNext: 3,
+      officeSeats: 5,
+    });
+    expect(resolvedMagnitude).toBe(1);
+    const result = tallyToResult({
+      tally,
+      officeSlug: 'mn-aitkin-township-board-supervisor',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: resolvedMagnitude,
+      electionKey: 'mn-aitkin-township-board-supervisor|2026-11-03|general|',
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: 'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+    });
+    expect('skipped' in result).toBe(false);
+    if ('skipped' in result) return;
+    expect(result.candidates).toEqual([
+      { name: 'Hannah Solberg', party: null, votes: 180, winner: true },
+      { name: 'Caleb Lind', party: null, votes: 120, winner: false },
+    ]);
+    expect(mnContestWinners(tally).winners.map((c) => c.name)).toEqual(['Hannah Solberg']);
   });
 
   it('parses local.txt with city/town MCD code placement and multi-county city aggregation', () => {
@@ -356,8 +450,8 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
       tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
     ).toEqual([
       ['Council Member At Large (Elect 2)', 'Duluth city', '17000', 2],
-      ['Mayor (City of St. Cloud)', 'St. Cloud city', '56896', null],
-      ['Town Supervisor Seat B (Aitkin Twp)', 'Aitkin township', '00478', null],
+      ['Mayor (City of St. Cloud)', 'St. Cloud city', '56896', 1],
+      ['Town Supervisor Seat B (Aitkin Twp)', 'Aitkin township', '00478', 1],
     ]);
 
     const mayor = contest(tallies, 'Mayor (City of St. Cloud)', 'St. Cloud city');
@@ -419,15 +513,15 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
     expect(
       folder.tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
     ).toEqual([
-      ['County Sheriff', 'Hennepin County', null, null],
-      ['County Sheriff', 'Ramsey County', null, null],
+      ['County Sheriff', 'Hennepin County', null, 1],
+      ['County Sheriff', 'Ramsey County', null, 1],
       [
         'School Board Member (ISD #196) (Elect 3)',
         'Rosemount-Apple Valley-Eagan ISD 196',
         '0196',
         3,
       ],
-      ['Soil and Water Supervisor District 2', 'Hennepin County', '02', null],
+      ['Soil and Water Supervisor District 2', 'Hennepin County', '02', 1],
     ]);
 
     const sd = contest(

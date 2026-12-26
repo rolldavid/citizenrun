@@ -344,6 +344,20 @@ describe('kindFromDate and kindFromSource precedence', () => {
         'mn-sos-results',
       ),
     ).toBe('special');
+    // Minnesota August special primary labeled 'Special Primary' stays primary even when its title
+    // begins with 'Special Election for ...'.
+    expect(
+      kindFromSource(
+        'MN',
+        makeTally({
+          contestName: 'Special Election for Council Member Ward 4 (City of St. Cloud)',
+          electionLabel: 'Special Primary',
+        }),
+        '2026-08-11',
+        emptyParse,
+        'mn-sos-results',
+      ),
+    ).toBe('primary');
 
     // 2. Maryland source id beats date (even on legislature-moved 2024-05-14 primary)
     expect(kindFromSource('MD', makeTally(), '2024-05-14', emptyParse, 'md-sbe-results-dem')).toBe(

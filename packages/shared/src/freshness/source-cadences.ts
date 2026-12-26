@@ -616,6 +616,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.mohave.gov/departments/elections/election-dates/',
     'https://www.monroecounty.gov/elections',
     'https://www.montgomerycountymd.gov/',
+    'https://www.mopublicnotices.com/default.aspx',
     'https://www.mswcc.ms.gov/',
     'https://www.mtas.tennessee.edu/charters-codes/charters',
     'https://www.mtnbrook.org/',

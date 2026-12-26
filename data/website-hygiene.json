@@ -614,22 +614,57 @@
   "heldMovedHosts": [
     "adamscountyohio.com",
     "altoonaiowa.com",
+    "auburnmaine.org",
+    "bennington.com",
+    "bloomfieldct.org",
     "brazoriacounty.com",
     "centervillesd.com",
+    "cheshire-ma.com",
     "chestermontana.com",
+    "cityoflynn.net",
     "cityofwestwego.com",
     "clintoncountypubliclibrary.org",
+    "clintonct.com",
     "cobracs.com",
     "cornucopiawisconsin.net",
+    "emilymn.com",
+    "ervingma.com",
     "focol.org",
     "gemcountyrecreation.com",
+    "haverhillnh.com",
+    "hillsboroughnj.org",
+    "irasburgvt.com",
+    "jaspertn.com",
     "kirkvillefire.com",
     "lockharttx.org",
+    "manchester.com",
+    "mendonvt.org",
+    "middlefieldma.net",
+    "neligh.net",
+    "newbraintree.org",
+    "newburghmaine.com",
     "nwmnradio.org",
+    "nyack.org",
+    "oiprd.org",
+    "phelpsny.com",
+    "playandstaycarlyle.com",
+    "ringtownborough.com",
+    "savannaillinois.com",
+    "schwenksvilleboro.org",
+    "searcy.com",
     "shorelinecity.org",
+    "sidneyia.net",
+    "southhaven.com",
+    "springfieldnh.net",
+    "stratfordnh.org",
+    "town-of-orwell.org",
     "townofanthony.org",
+    "townofdeerfieldnh.com",
     "villageofmontourfalls.com",
+    "warrentownship.org",
+    "washingtonma.com",
     "wcdh.org",
+    "westhamptonma.com",
     "yul.org"
   ],
   "govReplacements": [
@@ -1742,13 +1777,6 @@
       "landingUrl": "https://www.cityofforrestcityar.com/"
     },
     {
-      "unitId": "161086",
-      "state": "AR",
-      "kind": "city",
-      "listedHost": "searcy.com",
-      "landingUrl": "https://www.experiencesearcy.com/searcycom"
-    },
-    {
       "unitId": "178026",
       "state": "AR",
       "kind": "school",
@@ -2638,13 +2666,6 @@
       "landingUrl": "https://dubuquecountyiowa.gov/"
     },
     {
-      "unitId": "204466",
-      "state": "IA",
-      "kind": "city",
-      "listedHost": "sidneyia.net",
-      "landingUrl": "http://sinistersidney.com/"
-    },
-    {
       "unitId": "247704",
       "state": "IA",
       "kind": "special",
@@ -2706,13 +2727,6 @@
       "kind": "city",
       "listedHost": "pittsfieldil.org",
       "landingUrl": "https://www.cityofpittsfieldil.gov/"
-    },
-    {
-      "unitId": "103145",
-      "state": "IL",
-      "kind": "special",
-      "listedHost": "savannaillinois.com",
-      "landingUrl": "https://www.spotcow.com/savannaillinois-com/"
     },
     {
       "unitId": "103571",
@@ -2813,13 +2827,6 @@
       "landingUrl": "https://randolphcountyil.gov/"
     },
     {
-      "unitId": "162198",
-      "state": "IL",
-      "kind": "city",
-      "listedHost": "savannaillinois.com",
-      "landingUrl": "https://www.spotcow.com/savannaillinois-com/"
-    },
-    {
       "unitId": "162278",
       "state": "IL",
       "kind": "city",
@@ -2909,13 +2916,6 @@
       "kind": "county",
       "listedHost": "warrencountyil.com",
       "landingUrl": "https://warrencountyil.gov/"
-    },
-    {
-      "unitId": "207774",
-      "state": "IL",
-      "kind": "city",
-      "listedHost": "playandstaycarlyle.com",
-      "landingUrl": "http://carlylelake.com/"
     },
     {
       "unitId": "207789",
@@ -3303,27 +3303,6 @@
       "landingUrl": "https://www.tewksbury.com/"
     },
     {
-      "unitId": "185834",
-      "state": "MA",
-      "kind": "township",
-      "listedHost": "westhamptonma.com",
-      "landingUrl": "http://masslocal.com/westhampton/"
-    },
-    {
-      "unitId": "193469",
-      "state": "MA",
-      "kind": "township",
-      "listedHost": "washingtonma.com",
-      "landingUrl": "http://masslocal.com/washington/"
-    },
-    {
-      "unitId": "208265",
-      "state": "MA",
-      "kind": "township",
-      "listedHost": "ervingma.com",
-      "landingUrl": "http://masslocal.com/erving/"
-    },
-    {
       "unitId": "166423",
       "state": "MD",
       "kind": "city",
@@ -3520,13 +3499,6 @@
       "landingUrl": "https://webbervillemi.com/"
     },
     {
-      "unitId": "166814",
-      "state": "MI",
-      "kind": "city",
-      "listedHost": "southhaven.com",
-      "landingUrl": "https://www.southhaven.org/"
-    },
-    {
       "unitId": "166847",
       "state": "MI",
       "kind": "township",
@@ -3609,13 +3581,6 @@
       "kind": "city",
       "listedHost": "rothsay.org",
       "landingUrl": "https://rothsay.gov/"
-    },
-    {
-      "unitId": "128675",
-      "state": "MN",
-      "kind": "city",
-      "listedHost": "emilymn.com",
-      "landingUrl": "https://sweetsnsuch.com/"
     },
     {
       "unitId": "128891",
@@ -3926,13 +3891,6 @@
       "landingUrl": "https://applecreekschools.org/"
     },
     {
-      "unitId": "130192",
-      "state": "NE",
-      "kind": "city",
-      "listedHost": "neligh.net",
-      "landingUrl": "http://www.nelighnews.com/"
-    },
-    {
       "unitId": "151799",
       "state": "NE",
       "kind": "special",
@@ -3959,13 +3917,6 @@
       "kind": "township",
       "listedHost": "westmorelandnh.com",
       "landingUrl": "https://westmorelandnh.gov/"
-    },
-    {
-      "unitId": "170039",
-      "state": "NH",
-      "kind": "township",
-      "listedHost": "haverhillnh.com",
-      "landingUrl": "https://beangroup.com/new-hampshire/haverhill/"
     },
     {
       "unitId": "170049",
@@ -4001,13 +3952,6 @@
       "kind": "city",
       "listedHost": "buenaboro.org",
       "landingUrl": "https://www.buenaboro.gov/"
-    },
-    {
-      "unitId": "130909",
-      "state": "NJ",
-      "kind": "township",
-      "listedHost": "hillsboroughnj.org",
-      "landingUrl": "https://www.heyboro.com/"
     },
     {
       "unitId": "152281",
@@ -4283,13 +4227,6 @@
       "landingUrl": "https://www.highlandfallsny.gov/"
     },
     {
-      "unitId": "170610",
-      "state": "NY",
-      "kind": "city",
-      "listedHost": "nyack.org",
-      "landingUrl": "https://citydirect.com/"
-    },
-    {
       "unitId": "170723",
       "state": "NY",
       "kind": "township",
@@ -4526,13 +4463,6 @@
       "kind": "city",
       "listedHost": "villageoffonda.org",
       "landingUrl": "https://villageoffonda.ny.gov/"
-    },
-    {
-      "unitId": "204970",
-      "state": "NY",
-      "kind": "city",
-      "listedHost": "phelpsny.com",
-      "landingUrl": "https://www.phelpsbdtc.com/"
     },
     {
       "unitId": "204992",
@@ -4843,13 +4773,6 @@
       "landingUrl": "https://wvboro.com/"
     },
     {
-      "unitId": "112022",
-      "state": "PA",
-      "kind": "city",
-      "listedHost": "schwenksvilleboro.org",
-      "landingUrl": "https://www.prioritycomforthvac.com/"
-    },
-    {
       "unitId": "112356",
       "state": "PA",
       "kind": "special",
@@ -4899,13 +4822,6 @@
       "landingUrl": "https://www.collegetownship.org/171/College-Township-Industrial-Development-"
     },
     {
-      "unitId": "156234",
-      "state": "PA",
-      "kind": "special",
-      "listedHost": "ringtownborough.com",
-      "landingUrl": "https://www.ringtownfuneral.com/"
-    },
-    {
       "unitId": "173744",
       "state": "PA",
       "kind": "county",
@@ -4932,13 +4848,6 @@
       "kind": "city",
       "listedHost": "christianaboro.com",
       "landingUrl": "http://www.christianaboro.org/"
-    },
-    {
-      "unitId": "174273",
-      "state": "PA",
-      "kind": "township",
-      "listedHost": "warrentownship.org",
-      "landingUrl": "https://www.warrentownship.net/"
     },
     {
       "unitId": "174301",
@@ -4981,13 +4890,6 @@
       "kind": "city",
       "listedHost": "eddystoneboro.com",
       "landingUrl": "https://eddystoneborough.org/"
-    },
-    {
-      "unitId": "194875",
-      "state": "PA",
-      "kind": "city",
-      "listedHost": "manchester.com",
-      "landingUrl": "https://mediaoptions.com/brokered-domains/manchester-com/"
     },
     {
       "unitId": "196133",
@@ -5079,13 +4981,6 @@
       "kind": "city",
       "listedHost": "cityofcrooks.net",
       "landingUrl": "https://www.crookssd.gov/"
-    },
-    {
-      "unitId": "113356",
-      "state": "TN",
-      "kind": "city",
-      "listedHost": "jaspertn.com",
-      "landingUrl": "https://marioncountytn.com/news/f/jaspers-tyrants-dont-question-us-or-else"
     },
     {
       "unitId": "134899",
@@ -5646,13 +5541,6 @@
       "kind": "special",
       "listedHost": "ec4arts.org",
       "landingUrl": "https://www.edmondscenterforthearts.org/"
-    },
-    {
-      "unitId": "240183",
-      "state": "WA",
-      "kind": "special",
-      "listedHost": "oiprd.org",
-      "landingUrl": "https://orcasparkandrec.org/"
     },
     {
       "unitId": "115045",

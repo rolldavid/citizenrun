@@ -238,15 +238,25 @@ describe('CT special-districts fragment', () => {
   });
 
   it('elections follow the schedules', () => {
-    // Chapter 105 annual meetings are set in each district's bylaws (no statutory date) and
-    // placeholder offices have no schedule: no election at all.
+    // Chapter 105 annual meetings are set in each district's bylaws (no statutory date) except
+    // verified fixed-date districts such as Norwalk 2nd Tax District (odd-year November).
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
     // Six saved units on chapter 105 boards, five on placeholders, nine on appointed blocks.
     expect(family).toHaveLength(11);
     expect(family.filter((o) => !o.placeholder)).toHaveLength(6);
     expect(family.filter((o) => o.placeholder)).toHaveLength(5);
     for (const office of family) {
-      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+      if (office.jurisdiction_key === NORWALK_SECOND) {
+        expect(
+          electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+          office.title,
+        ).toEqual([
+          ['2027-11-02', 'general', null],
+          ['2029-11-06', 'general', null],
+        ]);
+      } else {
+        expect(electionsOf(run, office.slug), office.title).toEqual([]);
+      }
     }
   });
 

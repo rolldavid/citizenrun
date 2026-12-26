@@ -328,6 +328,8 @@ import {
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
+import { censusListingRowToMoUnit, runMoFilingNoticesDaily } from './sources/mo-public-notices.ts';
+import type { MoCensusUnit } from './sources/mo-public-notices.ts';
 import { loadStageRows } from './stages/shared/stage-io.ts';
 import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
@@ -562,6 +564,8 @@ export type CliDeps = {
   readonly dailyPlan?: (opts: DailyPlanOptions) => Promise<DailyGapPlan>;
   /** `adapter-health`: default local metrics path when `--input` is omitted. */
   readonly adapterHealthDefaultPath?: () => string;
+  /** `mo-filing-notices`: Missouri Census unit table unless loaded from the Census listing. */
+  readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -3172,6 +3176,95 @@ const lawWatchCommand: Command = {
     return Promise.resolve(0);
   },
 };
+
+const MO_FILING_NOTICES_USAGE =
+  'mo-filing-notices [--year <YYYY>] [--since <YYYY-MM-DD>] [--dry-run] [--json]';
+
+async function loadMoCensusUnitsFromBucket(ctx: RunContext): Promise<readonly MoCensusUnit[]> {
+  try {
+    const meta = await readStageMeta(ctx.bucket, 's01-base', 'MO');
+    const edition = meta?.datasets[LISTING_DATASET]?.edition ?? LISTING_EDITION;
+    const units: MoCensusUnit[] = [];
+    for await (const row of readParsedListing(ctx, edition)) {
+      const unit = censusListingRowToMoUnit(row);
+      if (unit !== null) units.push(unit);
+    }
+    return units;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * `mo-filing-notices`: daily caller for Missouri election filing notices on the Column full-text
+ * feed. Extracts unit-scoped filing fees, seats, opening/closing dates, and filing locations,
+ * preserves last-good stored facts on read failure, and raises a stale-read alarm after 3 days
+ * without a good read.
+ */
+function moFilingNoticesCommand(deps: CliDeps): Command {
+  return {
+    name: 'mo-filing-notices',
+    usage: MO_FILING_NOTICES_USAGE,
+    description: 'Fetch and parse Missouri public filing notices for the April election cycle',
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const allowed = new Set(['year', 'since', JSON_SWITCH]);
+      if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+        console.error(`usage: pnpm run pipeline ${MO_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const yearRaw = args.flags.get('year');
+      if (yearRaw !== undefined && !/^20\d{2}$/u.test(yearRaw)) {
+        console.error(`usage: pnpm run pipeline ${MO_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const sinceRaw = args.flags.get('since');
+      if (sinceRaw !== undefined && !isDay(sinceRaw)) {
+        console.error(`usage: pnpm run pipeline ${MO_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const activeFetcher = requireFetcher(fetcher);
+      const yearRaw = args.flags.get('year');
+      const todayMonth = Number(ctx.today.slice(5, 7));
+      const todayYear = Number(ctx.today.slice(0, 4));
+      const targetElectionYear =
+        yearRaw !== undefined ? Number(yearRaw) : todayMonth >= 10 ? todayYear + 1 : todayYear;
+      const since = args.flags.get('since');
+      const censusUnits =
+        deps.moCensusUnits !== undefined
+          ? await deps.moCensusUnits(ctx)
+          : await loadMoCensusUnitsFromBucket(ctx);
+
+      const result = await runMoFilingNoticesDaily(
+        { fetcher: activeFetcher, bucket: ctx.bucket },
+        {
+          censusUnits,
+          targetElectionYear,
+          today: ctx.today,
+          ...(since !== undefined ? { since } : {}),
+          dryRun: args.dryRun,
+        },
+      );
+
+      if (args.flags.has(JSON_SWITCH)) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `mo-filing-notices year=${String(result.targetElectionYear)} ok=${String(result.ok)} stale_alarm=${String(result.staleAlarm)} raw=${String(result.rawFetched)} unique=${String(result.uniqueRaw)} accepted=${String(result.accepted)} stored=${String(result.totalStoredRows)} custom_closing=${String(result.customClosingCount)} capped_twp=${String(result.cappedTownshipCount)} fees=${String(result.feeExtractedCount)} pii_stripped=${String(result.strippedPiiCount)}`,
+        );
+      }
+      if (result.staleAlarm) {
+        console.error(
+          `mo-filing-notices: stale-read alarm — no successful Missouri notice read within ${String(3)} days (last_good_read_at=${result.lastGoodReadAt ?? 'none'})`,
+        );
+      }
+      return result.ok ? 0 : 1;
+    },
+  };
+}
 
 const LOCAL_CYCLES = 'local-cycles';
 const LOCAL_CYCLES_USAGE = 'local-cycles [--check] --state <ST,ST|all> [--dry-run]';
@@ -6885,6 +6978,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payCommand(),
     templatesRegroundCommand,
     lawWatchCommand,
+    moFilingNoticesCommand(deps),
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,

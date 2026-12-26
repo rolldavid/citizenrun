@@ -269,10 +269,11 @@ describe('Minnesota, the merged template', () => {
       ['White Bear township Clerk', 1],
       ['White Bear township Treasurer', 1],
     ]);
-    expect(datesOf(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
+    expect(datesOf(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
     ]);
+    expect(datesOf(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([]);
   });
 
   it('schools: a six-member board, an unsized board and an appointed joint board', () => {
