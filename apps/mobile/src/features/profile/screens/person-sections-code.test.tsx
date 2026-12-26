@@ -37,7 +37,13 @@ vi.mock('@citizenrun/shared', async (importOriginal) => {
 });
 
 beforeAll(async () => {
-  await Promise.all([loadPersonPage(), loadTrackRecordParts()]);
+  await Promise.all([
+    loadPersonPage(),
+    loadTrackRecordParts(),
+    // Read once here, so a case waits for the page and not for the reading of a whole feature.
+    import('@/features/record'),
+    import('@/features/funding'),
+  ]);
 });
 afterEach(() => {
   cleanup();
