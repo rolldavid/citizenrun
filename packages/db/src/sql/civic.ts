@@ -1105,7 +1105,7 @@ export type OfficeListSet = {
   mineDistrictIds?: readonly string[] | null;
   districtId: string | null;
   includeContained: boolean;
-  /** Every district a resident of this place can be in (placeDistrictsSql); absent is not given. */
+  /** Every district that covers some or all of this place (placeDistrictsSql); absent is not given. */
   placeId?: string | null;
   jurisdictionId: string | null;
   state: string | null;
@@ -1301,7 +1301,7 @@ function labelPointIn(box: LabelPointBox): SQL {
 }
 
 /**
- * The districts a resident of the place can be in: the place, every district that overlaps it, and
+ * The districts that cover some or all of the place: the place, every district that overlaps it, and
  * every district with no boundary that is drawn through one of these, marked approximate (D-1087). The
  * nation's too.
  */

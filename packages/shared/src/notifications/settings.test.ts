@@ -3,7 +3,9 @@ import { EMAIL_CHANNEL_TYPES, NotificationSettingsSchema } from '../schemas/me.t
 import {
   MESSAGE_PREVIEWS_DEFAULT,
   NOTIFICATION_SETTING_DEFAULTS,
+  OFFICE_NEWS_TYPES,
   applyNotificationSettingsUpdate,
+  noticeWanted,
   resolveNotificationSetting,
   resolveNotificationSettings,
 } from './settings.ts';
@@ -186,6 +188,93 @@ describe('resolveNotificationSetting', () => {
     for (const item of resolveNotificationSettings(stored).items) {
       expect(resolveNotificationSetting(stored, item.type, 'push')).toBe(item.push);
       expect(resolveNotificationSetting(stored, item.type, 'email')).toBe(item.email === true);
+    }
+  });
+});
+
+describe('an account that chose before the switch was there', () => {
+  const later = ['new_registration', 'new_vote', 'new_money'] as const;
+  const pushes = (stored: unknown) =>
+    later.map((t) => resolveNotificationSetting(stored, t, 'push'));
+
+  it('with news of offices off gets none of the three, and any other account gets them', () => {
+    expect(pushes({ new_filing: { push: false } })).toEqual([false, false, false]);
+    expect(pushes({})).toEqual([true, true, true]);
+    expect(pushes({ public_declaration: { push: false } })).toEqual([true, true, true]);
+    expect(pushes({ new_filing: { push: false }, new_vote: { push: true } })).toEqual([
+      false,
+      true,
+      false,
+    ]);
+  });
+
+  it('another change leaves the stored form as it is', () => {
+    const stored = { new_filing: { push: false } };
+    expect(
+      applyNotificationSettingsUpdate(stored, { items: [{ type: 'like', push: false }] }),
+    ).toEqual({ like: { push: false }, new_filing: { push: false } });
+  });
+
+  it('an older app, which knows none of the three, moves them with new filings', () => {
+    const items = (push: boolean) => ({
+      items: ['new_filing', 'public_declaration', 'claim_prompt'].map((type) => ({
+        type,
+        push,
+      })) as never,
+    });
+    const off = applyNotificationSettingsUpdate({}, items(false));
+    expect(off).toEqual({
+      new_filing: { push: false },
+      public_declaration: { push: false },
+      claim_prompt: { push: false },
+    });
+    expect(pushes(off)).toEqual([false, false, false]);
+    expect(applyNotificationSettingsUpdate(off, items(true))).toEqual({});
+    // A choice made in a newer app stays.
+    const chosen = applyNotificationSettingsUpdate({ new_vote: { push: false } }, items(false));
+    expect(pushes(chosen)).toEqual([false, false, false]);
+    expect(pushes(applyNotificationSettingsUpdate(chosen, items(true)))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+  });
+
+  it("one switch never moves another row's", () => {
+    const officesOff = applyNotificationSettingsUpdate(
+      {},
+      { items: ['new_filing', 'new_registration'].map((type) => ({ type, push: false })) as never },
+    );
+    expect(officesOff).toEqual({
+      new_filing: { push: false },
+      new_vote: { push: true },
+      new_money: { push: true },
+    });
+    expect(pushes(officesOff)).toEqual([false, true, true]);
+    const officesOn = applyNotificationSettingsUpdate(
+      { new_filing: { push: false } },
+      { items: ['new_filing', 'new_registration'].map((type) => ({ type, push: true })) as never },
+    );
+    expect(pushes(officesOn)).toEqual([true, false, false]);
+  });
+});
+
+describe('noticeWanted', () => {
+  it('news of offices only while its switch is on, and any other notice always', () => {
+    for (const type of OFFICE_NEWS_TYPES) {
+      expect(noticeWanted({}, type), type).toBe(true);
+      expect(noticeWanted({ [type]: { push: false } }, type), type).toBe(false);
+    }
+    expect(noticeWanted({ new_filing: { push: false } }, 'new_money')).toBe(false);
+    // The switch of these is of the push: the row in Activity is their record.
+    for (const type of [
+      'like',
+      'claim_prompt',
+      'claim_decision',
+      'account_notice',
+      'admin_alert',
+    ]) {
+      expect(noticeWanted({ [type]: { push: false } }, type), type).toBe(true);
     }
   });
 });

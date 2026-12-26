@@ -17,7 +17,7 @@ import { getMapPlace } from '../../services/explore/map-place.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
-/** `GET /v1/map/places/{districtId}`: the offices a resident of a place can vote for, counted by level (D-1087). A visitor reads it too (D-1088). */
+/** `GET /v1/map/places/{districtId}`: the offices whose districts cover some or all of a place, counted by level (D-1087). A visitor reads it too (D-1088). */
 export const getMapPlaceRoute = defineRoute({
   method: 'get',
   path: '/map/places/{districtId}',

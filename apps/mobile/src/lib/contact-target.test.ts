@@ -9,6 +9,7 @@ const PHONE: ContactPointView = {
   kind: 'phone',
   value: '(336) 555-2368',
   desk: 'main_office',
+  alsoElections: false,
   sourceUrl: 'https://www.wrentown.example/contact',
   checkedOn: '2026-12-20',
 };

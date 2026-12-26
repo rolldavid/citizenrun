@@ -82,6 +82,7 @@ const TREASURER_SEAT: Seat = {
   termEndedOn: null,
   governmentEndedOn: null,
   fieldMeta: {},
+  nameProof: null,
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -96,6 +97,7 @@ const DEPUTY_SEAT: Seat = {
   termEndedOn: null,
   governmentEndedOn: null,
   fieldMeta: {},
+  nameProof: null,
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -437,6 +439,72 @@ const ENDED_SEAT: Seat = {
 export const personTermEnded = ready(
   dataOf({ ...CAROL_WYNN, seats: [ENDED_SEAT, DEPUTY_SEAT] }, true),
 );
+const NAME_READ = {
+  sourceUrl: DEPTH_ROSTER,
+  confidence: 'high' as const,
+  checkedAt: '2026-11-10T09:00:00.000Z',
+  stale: false,
+  derivedRule: null,
+  sourceWithheld: false,
+  disputed: false,
+};
+/** The name of the seat's holder was read on the office's current day. */
+export const personNameChecked = ready(
+  dataOf(
+    { ...CAROL_WYNN, seats: [{ ...TREASURER_SEAT, nameProof: NAME_READ }, DEPUTY_SEAT] },
+    true,
+  ),
+);
+/** Another source names somebody else as the holder. */
+export const personNameDisputed = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        { ...TREASURER_SEAT, nameProof: { ...NAME_READ, confidence: 'medium', disputed: true } },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+/** The name was read longer ago than its target. */
+export const personNameAged = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          nameProof: { ...NAME_READ, checkedAt: '2026-10-12T09:00:00.000Z', stale: true },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+/** The name was worked out from who won the last election. */
+export const personNameResult = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          nameProof: {
+            ...NAME_READ,
+            sourceUrl: 'https://results.example.test/fixture-wren-2022',
+            confidence: 'low',
+            derivedRule: 'result_winner',
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
 /** The same seat once the days it is shown for are over: who holds it is not known. */
 export const personSeatNotKnown = ready(
   dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
@@ -658,6 +726,7 @@ const DANA_BASE: PersonDetail = {
       termEndedOn: null,
       governmentEndedOn: null,
       fieldMeta: {},
+      nameProof: null,
       current: true,
       partyLabel: UNKNOWN_LABEL,
     },
@@ -757,6 +826,44 @@ const ownData: PersonReadyData = {
 function ownWith(owner: Partial<PersonOwner>, person: PersonDetail = DANA_OWN): PersonViewModel {
   return ready({ ...ownData, person, owner: { ...OWNER_BASE, ...owner } });
 }
+
+/** Two offices held at once and one held before, each name read on a site of its own. */
+export const personSeveralOffices = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          termEnd: '2027-01-04',
+          nameProof: NAME_READ,
+        },
+        {
+          ...TREASURER_SEAT,
+          office: COUNCIL,
+          seatLabel: 'Ward 2',
+          since: '2024-01-01',
+          termEnd: '2027-12-31',
+          nameProof: {
+            ...NAME_READ,
+            sourceUrl: 'https://alder-city.example.test/council',
+            checkedAt: '2026-10-30T09:00:00.000Z',
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    true,
+  ),
+);
+
+/** A first race: no office held now or before, and nothing posted. */
+export const personFirstRace: PersonViewModel = ready({
+  ...claimedData,
+  person: { ...DANA, seats: [], candidacies: DANA.candidacies.slice(0, 1) },
+  seats: [],
+  posts: pagedOf([]),
+});
 
 // Unclaimed, from a filing: Follow and "Claim this profile".
 export const personUnclaimed: PersonViewModel = ready(unclaimedData);
@@ -1039,6 +1146,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           termEndedOn: null,
           governmentEndedOn: null,
           fieldMeta: {},
+          nameProof: null,
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1153,6 +1261,7 @@ export const personPresident: PersonViewModel = ready(
           termEndedOn: null,
           governmentEndedOn: null,
           fieldMeta: {},
+          nameProof: null,
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },

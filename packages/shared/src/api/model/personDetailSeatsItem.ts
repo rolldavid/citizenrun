@@ -4,6 +4,7 @@
 import type { OfficeRef } from './officeRef.ts';
 import type { PartyLabel } from './partyLabel.ts';
 import type { PersonDetailSeatsItemFieldMeta } from './personDetailSeatsItemFieldMeta.ts';
+import type { PersonDetailSeatsItemNameProof } from './personDetailSeatsItemNameProof.ts';
 
 export type PersonDetailSeatsItem = {
   office: OfficeRef;
@@ -37,6 +38,8 @@ export type PersonDetailSeatsItem = {
    */
   governmentEndedOn: string | null;
   fieldMeta: PersonDetailSeatsItemFieldMeta;
+  /** @nullable */
+  nameProof: PersonDetailSeatsItemNameProof;
   current: boolean;
   partyLabel: PartyLabel;
 };

@@ -54,7 +54,7 @@ async function office(): Promise<{ id: string; title: string }> {
   return { id: row.id, title: row.title };
 }
 
-// A declarer whose own pushes are off, so the only push jobs are the follower's.
+// A declarer whose own switch is off, so the only rows and push jobs are the follower's.
 async function declare(officeId: string, handle: string): Promise<JobContext> {
   const db = getTestDb();
   const declarer = await insertUser(db, { handle, notificationSettings: PUSH_OFF });
@@ -243,14 +243,14 @@ describe('push batching', () => {
     });
   });
 
-  it('the push setting stops the enqueue', async () => {
+  it('the switch turned off stops the row and the push', async () => {
     const db = getTestDb();
     const { id: officeId } = await office();
     const follower = await insertUser(db, { notificationSettings: PUSH_OFF });
     await insertFollow(db, { followerId: follower.id, targetType: 'office', targetId: officeId });
     await insertPushToken(db, { userId: follower.id });
     await declare(officeId, 'test_a');
-    expect(await rowsOf(follower.id)).toHaveLength(1);
+    expect(await rowsOf(follower.id)).toEqual([]);
     expect(await peekQueue('notify.push')).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import {
   EMAIL_CHANNEL_TYPES,
+  OFFICE_NEWS_TYPES,
   SettableNotificationTypeSchema,
   resolveNotificationSettings,
 } from '@citizenrun/shared';
@@ -22,6 +23,7 @@ const ROW_IDS: readonly NotificationRowId[] = [
   'tags_help',
   'messages',
   'offices',
+  'money_votes',
   'deadline_reminder',
   'deadline_changed',
   'account',
@@ -39,16 +41,25 @@ function withPush(
 }
 
 describe('the notification rows', () => {
-  it('covers every settable type once, but the three whose switches come later', () => {
-    // D-945: the registration, vote and money switches are added with their Activity rows.
-    const later = ['new_money', 'new_registration', 'new_vote'];
+  it('covers every settable type once', () => {
     const covered = NOTIFICATION_ROWS.flatMap((row) => row.types);
     expect(new Set(covered).size).toBe(covered.length);
-    expect([...covered].sort()).toEqual(
-      SettableNotificationTypeSchema.options.filter((type) => !later.includes(type)).sort(),
+    expect([...covered].sort()).toEqual([...SettableNotificationTypeSchema.options].sort());
+    expect(covered).toHaveLength(19);
+  });
+
+  it('the rows of news of offices are the types whose switch keeps the notice itself back', () => {
+    const news = NOTIFICATION_ROWS.filter((row) => ['offices', 'money_votes'].includes(row.id));
+    // "Is this you?" asks the person: it is in the row for its push alone.
+    expect(news.flatMap((row) => row.types).sort()).toEqual(
+      [...OFFICE_NEWS_TYPES, 'claim_prompt'].sort(),
     );
-    expect(covered).toHaveLength(16);
-    expect(SettableNotificationTypeSchema.options).toHaveLength(19);
+    expect(pushUpdate('money_votes', false)).toEqual({
+      items: [
+        { type: 'new_money', push: false },
+        { type: 'new_vote', push: false },
+      ],
+    });
   });
 
   it('lists the rows in the order of the settings table', () => {

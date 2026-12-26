@@ -4,7 +4,7 @@ import type { BodyMemberRow, RecordBodyRow } from '@citizenrun/db/records';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { trackRecordFunding } from '../funding/track-record.ts';
 import { memberCoverageOf } from './section-gate.ts';
-import type { RecordSection } from './section-gate.ts';
+import type { MemberCoverage, RecordSection, RecordStandings } from './section-gate.ts';
 
 // The track record of a listed person: the votes and the campaign money. One rule and one shape for
 // every person (INV-76). The votes come from the Record sections the caller has already read; the
@@ -25,6 +25,7 @@ function trackBodyOf(
   body: RecordBodyRow,
   member: BodyMemberRow,
   relation: TrackRecordBody['relation'],
+  coverage: MemberCoverage,
 ): TrackRecordBody | null {
   const lastDay = member.lastDay ?? body.asOf;
   if (lastDay === null || lastDay < member.firstDay) {
@@ -41,7 +42,10 @@ function trackBodyOf(
     relation,
     years: { from: yearOf(firstDay), to: yearOf(lastDay) },
     // A count the member's coverage does not support is never sent.
-    votesCast: memberCoverageOf(member) === 'covered' ? member.votesCast : null,
+    votesCast: coverage === 'covered' ? member.votesCast : null,
+    // Some of the votes are on file, so "not known" is untrue of them.
+    incomplete:
+      coverage === 'incomplete' && (member.rollCallsLinked > 0 || member.rollCallsInService === 0),
   };
 }
 
@@ -64,20 +68,40 @@ export function sendsRecord(row: {
 function trackBodiesOf(section: RecordSection): TrackRecordBody[] {
   const current = section.bodies.flatMap((body) => {
     const member = section.members.get(body.id);
-    return member === undefined ? [] : [trackBodyOf(body, member, 'current')];
+    const coverage = section.memberCoverage.get(body.id) ?? memberCoverageOf(member);
+    return member === undefined ? [] : [trackBodyOf(body, member, 'current', coverage)];
   });
   const earlier = section.priorBodies.map(({ body, member }) =>
-    trackBodyOf(body, member, 'prior_office'),
+    trackBodyOf(body, member, 'prior_office', memberCoverageOf(member)),
   );
   return [...current, ...earlier].filter((body) => body !== null);
 }
 
-function votesOf(ctx: RecordContext, section: RecordSection | undefined): TrackRecord['votes'] {
+/** Whether the section rests on votes of the person that no body of the track record can say. */
+function holdsVotes(section: RecordSection | undefined): boolean {
+  return (
+    section !== undefined &&
+    (section.priorBodies.length > 0 ||
+      [...section.memberCoverage.values()].some((coverage) => coverage !== 'no_votes_yet'))
+  );
+}
+
+/** A person's votes: `off` for everyone while the switch is off, and for whom nothing is said of. */
+function votesOf(
+  ctx: RecordContext,
+  standings: RecordStandings,
+  personId: string,
+): TrackRecord['votes'] {
   if (!ctx.switches.recordsOn) {
     return { status: 'off', bodies: [] };
   }
+  const section = standings.sections.get(personId);
   const bodies = section === undefined ? [] : trackBodiesOf(section);
-  return { status: bodies.length === 0 ? 'not_known' : 'known', bodies };
+  if (bodies.length > 0) {
+    return { status: 'known', bodies };
+  }
+  const unsaid = standings.votesOff.has(personId) || holdsVotes(section);
+  return { status: unsaid ? 'off' : 'not_known', bodies };
 }
 
 /** The money of a person none was read for: `off` while `funding_on` is off, else not known. */
@@ -87,15 +111,16 @@ function fundingWithout(ctx: RecordContext): TrackRecord['funding'] {
 
 /**
  * Each person's track record, by person id (every id given has an entry): a half is `off` for
- * everyone while its switch is off, and `not_known` for a person with nothing to show. A person on a
- * board roster only has no Funding section, so none is read for them.
+ * everyone while its switch is off, and for a person of whom it is held and not shown or whose
+ * office has none; it is `not_known` for a person nothing is on file for. A person on a board roster
+ * only has no Funding section, so none is read for them.
  */
 export async function loadTrackRecords(
   tx: Db | Tx,
   ctx: RecordContext,
   input: {
     people: readonly { personId: string; rosterOnly: boolean }[];
-    sections: ReadonlyMap<string, RecordSection>;
+    standings: RecordStandings;
   },
 ): Promise<Map<string, TrackRecord>> {
   const withFunding = input.people.filter((person) => !person.rosterOnly);
@@ -106,7 +131,7 @@ export async function loadTrackRecords(
     input.people.map(({ personId }): [string, TrackRecord] => [
       personId,
       {
-        votes: votesOf(ctx, input.sections.get(personId)),
+        votes: votesOf(ctx, input.standings, personId),
         funding: funding.get(personId) ?? fundingWithout(ctx),
       },
     ]),

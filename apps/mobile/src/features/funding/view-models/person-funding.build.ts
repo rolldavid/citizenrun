@@ -1,3 +1,4 @@
+import { personStanding } from '@citizenrun/shared';
 import type { PersonDetail } from '@citizenrun/shared';
 
 import { readApiFailure } from '@/lib/view-models/query';
@@ -21,28 +22,19 @@ export function fundingShownFor(person: PersonDetail): boolean {
   return !person.rosterOnly && person.funding !== null;
 }
 
-/** The seat the person is named as the holder of: one still in term comes first (D-1114). */
-function currentSeat(person: PersonDetail): PersonDetail['seats'][number] | undefined {
-  return person.seats.find((seat) => seat.current);
+/** An office title as data: of the office the person page names them by (D-1146), else null. */
+export function personLineOf(person: PersonDetail, now: Date): string | null {
+  return personStanding(person, now).office?.title ?? null;
 }
 
-/** An office title as data: the newest candidacy's, else the first current seat's, else null. */
-export function personLineOf(person: PersonDetail): string | null {
-  const candidacy = person.candidacies[0];
-  if (candidacy !== undefined) {
-    return candidacy.office.title;
-  }
-  return currentSeat(person)?.office.title ?? null;
-}
-
-export function personFundingPerson(person: PersonDetail): PersonFundingPerson {
+export function personFundingPerson(person: PersonDetail, now: Date): PersonFundingPerson {
   return {
     id: person.id,
     name: person.name,
     slug: person.slug,
     photo: person.photo,
-    line: personLineOf(person),
-    termEnded: person.candidacies.length === 0 && currentSeat(person)?.termEndedOn != null,
+    line: personLineOf(person, now),
+    termEnded: personStanding(person, now).status === 'term_ended',
     href: `/c/${person.slug}`,
   };
 }
@@ -54,6 +46,7 @@ export function personFundingPerson(person: PersonDetail): PersonFundingPerson {
 export function buildPersonFunding(input: {
   person: ViewState<PersonDetail> | { status: 'notFound' };
   section: FundingSectionModel;
+  now: Date;
   bind: Omit<PersonFundingReadyData, 'person' | 'section'>;
 }): PersonFundingViewModel {
   const { person, section } = input;
@@ -65,7 +58,7 @@ export function buildPersonFunding(input: {
   }
   return {
     status: 'ready',
-    data: { person: personFundingPerson(person.data), section, ...input.bind },
+    data: { person: personFundingPerson(person.data, input.now), section, ...input.bind },
     refreshing: person.refreshing,
     stale: person.stale,
   };

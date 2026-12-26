@@ -706,7 +706,20 @@ describe('state scopes, Form 3L rows and platform totals', () => {
         },
       ],
     };
+    // An older API sends no joined sum: its answer is read all the same.
     expect(OwnSpendingSchema.parse(own)).toEqual(own);
+    const joined = {
+      purposes: ['travel' as const, 'events' as const],
+      cents: 90_000,
+      count: 4,
+      line: { template: 'money.own_spending_joined' as const, values: { cents: 90_000, count: 4 } },
+    };
+    for (const each of [null, joined]) {
+      expect(OwnSpendingSchema.safeParse({ ...own, joined: each }).success).toBe(true);
+    }
+    expect(
+      OwnSpendingSchema.safeParse({ ...own, joined: { ...joined, purposes: ['travel'] } }).success,
+    ).toBe(false);
     const [first] = PERSON_MONEY.periods;
     const withOwn = { ...first, ownSpending: own };
     expect(MoneyPeriodSchema.parse(withOwn)).toEqual(withOwn);

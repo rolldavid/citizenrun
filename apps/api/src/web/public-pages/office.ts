@@ -121,7 +121,7 @@ export async function officePage(
     },
     winLineForms(detail, t),
   );
-  const facts = officeFacts(detail, t)
+  const facts = officeFacts(detail, t, now)
     .map((fact) => `<dt>${escapeHtml(fact.term)}</dt><dd>${fact.definition}</dd>`)
     .join('');
   const hero =

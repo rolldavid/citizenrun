@@ -32,6 +32,7 @@ import {
 import type { FamilyLinesInput, RecordContext } from '@citizenrun/shared/record';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { httpsOrNull } from '../funding/figures.ts';
 import { loadShownClaims } from '../records/claims.ts';
 import type { ShownClaim } from '../records/claims.ts';
 import { resolveRecordContext } from '../records/context.ts';
@@ -116,11 +117,6 @@ const NOT_SHOWN: WinRecordPart = {
   recordHref: null,
   checkUrl: null,
 };
-
-/** A stored page link a reader may follow: https only (rule 11). */
-function httpsOrNull(url: string | null | undefined): string | null {
-  return url !== null && url !== undefined && url.startsWith('https://') ? url : null;
-}
 
 /** The host of an official link, lower case. */
 function hostOf(url: string): string {
@@ -414,13 +410,15 @@ function topicOf(t: TopicInput): WinRecordTopic | null {
           return count === null ? [] : [count];
         })
     : [];
+  // Own words stand with their page or not at all.
+  const quoteUrl = httpsOrNull(quote?.sourceUrl);
   const ownWords =
-    quote === undefined
+    quote === undefined || quoteUrl === null
       ? null
       : {
           quote: quote.quote,
-          sourceUrl: quote.sourceUrl,
-          sourceDomain: hostOf(quote.sourceUrl),
+          sourceUrl: quoteUrl,
+          sourceDomain: hostOf(quoteUrl),
           pageDate: quote.pageDate,
         };
   if (listedCount === 0 && latest.length === 0 && ownWords === null && counts.length === 0) {

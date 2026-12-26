@@ -23,6 +23,7 @@ const POINT: ContactPointView = {
   kind: 'phone',
   value: '(336) 555-2368',
   desk: 'main_office',
+  alsoElections: false,
   sourceUrl: 'https://www.wrentown.example/contact',
   checkedOn: '2026-12-20',
 };
@@ -179,6 +180,13 @@ describe('the contact block of an office in words', () => {
     expect(title({})).toBe('Main office');
     expect(title({ desk: 'dispatch_non_emergency' })).toBe('Dispatch, not for emergencies');
     expect(title({ desk: 'a_desk_of_a_later_version' })).toBe('Office');
+    // The number is the elections office's too: the row names both.
+    expect(title({ desk: 'clerk', alsoElections: true })).toBe(
+      "Clerk's office and elections office",
+    );
+    expect(title({ kind: 'hours', value: 'Monday 8:00 AM - 5:00 PM', alsoElections: true })).toBe(
+      'Main office and elections office, hours',
+    );
     expect(title({ kind: 'office_mailbox', value: 'clerk@wrentown.example', desk: 'clerk' })).toBe(
       "Clerk's office",
     );

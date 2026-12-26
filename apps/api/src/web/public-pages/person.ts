@@ -1,5 +1,5 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
-import { personPageMeta } from '@citizenrun/shared';
+import { formatDate, personPageMeta, personStanding } from '@citizenrun/shared';
 import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -21,11 +21,6 @@ import {
   timelineLine,
 } from './hero-format.ts';
 
-/** The office the subtitle names: the newest candidacy's, else the first current seat's. */
-function subtitleOffice(detail: PersonDetail): OfficeRef | null {
-  return detail.candidacies[0]?.office ?? detail.seats.find((seat) => seat.current)?.office ?? null;
-}
-
 /** The seats a government's end closed that the subtitle speaks of: those of its office, or any where it names none. */
 function closedSeats(detail: PersonDetail, office: OfficeRef | null): PersonDetail['seats'] {
   return office === null
@@ -40,6 +35,13 @@ function termEndedIn(detail: PersonDetail, office: OfficeRef): boolean {
   return detail.seats.some(
     (seat) => seat.current && seat.termEndedOn !== null && seat.office.id === office.id,
   );
+}
+
+/** The office line of a person whose term has run out: the day it ran to, else that they are the last known. */
+function ranOutSubtitle(subtitle: string, on: string | null, t: TFunction): string {
+  return on === null
+    ? t('profile:publicPage.subtitleLastKnown', { subtitle })
+    : t('profile:publicPage.subtitleTermRan', { subtitle, date: formatDate(on, 'en', 'medium') });
 }
 
 // The photo with its credit under it (D-333); none without a photo of known size.
@@ -133,6 +135,7 @@ export async function personPage(
   }
   const ctx = pageContextOf(env);
   const { t } = ctx;
+  const standing = personStanding(detail, now);
   // The lines of the sections the page's data carries (D-949), under the same switches and holds.
   const [image, funding, record] = await Promise.all([
     previewImageMeta(deps, { type: 'person', id: detail.id, now }),
@@ -142,11 +145,12 @@ export async function personPage(
   const meta = personPageMeta(
     detail,
     { t, origin: ctx.origin, appStoreId: ctx.appStoreId, image },
-    [funding, record],
+    { standing, lines: [funding, record] },
   );
   const figure = photoFigure(detail, t);
 
-  const office = subtitleOffice(detail);
+  // The hero, the head and the preview image name the person by the same office (D-1144).
+  const { office, race } = standing;
   // A seat that closed with its government is said with its day, whether or not the race that won it
   // is on file (D-1111); only a seat still held or a race for another office comes before it.
   const closed = closedSeatLine(closedSeats(detail, office), t);
@@ -164,14 +168,16 @@ export async function personPage(
     // The mark stands beside the office here as it does in the app (D-1111).
     const words = termEndedIn(detail, office)
       ? t('profile:publicPage.subtitleTermEnded', { subtitle: named })
-      : named;
+      : standing.status === 'term_ran'
+        ? ranOutSubtitle(named, standing.ranTo ?? null, t)
+        : named;
     subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
-  const newest = detail.candidacies[0];
+  // The days of a race stand only under the office of that race.
   const timeline =
-    newest === undefined
+    race === null
       ? ''
-      : `<ol class="os-hero__timeline">${newest.statusHistory
+      : `<ol class="os-hero__timeline">${race.statusHistory
           .map((entry) => `<li>${escapeHtml(timelineLine(entry.status, entry.on, t))}</li>`)
           .join('')}</ol>`;
   const domain = detail.website === null ? null : sourceDomain(detail.website);
@@ -185,8 +191,8 @@ export async function personPage(
     `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
     subtitle +
     wholePhotoFigure(detail, t) +
-    timeline +
     link +
+    timeline +
     '</div>';
   return publicPageResult({
     meta,

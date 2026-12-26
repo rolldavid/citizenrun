@@ -26,8 +26,10 @@ const TERMS = [
   'Filed candidates',
 ];
 
+const NOW = new Date('2027-01-20T17:00:00.000Z');
+
 function facts(overrides: Partial<OfficeDetail>): Map<string, string> {
-  const rows = officeFacts({ ...officeDetailFixture, ...overrides }, t);
+  const rows = officeFacts({ ...officeDetailFixture, ...overrides }, t, NOW);
   return new Map(rows.map((row) => [row.term, row.definition]));
 }
 
@@ -37,7 +39,7 @@ function fact(term: string, overrides: Partial<OfficeDetail>): string {
 
 describe('the office facts', () => {
   it('has the eight terms in order', () => {
-    expect(officeFacts(officeDetailFixture, t).map((row) => row.term)).toEqual(TERMS);
+    expect(officeFacts(officeDetailFixture, t, NOW).map((row) => row.term)).toEqual(TERMS);
   });
 
   it('states the pay with the deal line', () => {
@@ -101,6 +103,38 @@ describe('the office facts', () => {
     expect(who({ officeholders: [holderFixture(junior)] })).toBe(
       'Fixture Person Jr. How many people hold this office is not known yet.',
     );
+  });
+
+  it('names nobody as the holder past the last day of their term without saying so', () => {
+    const who = (over: Partial<OfficeDetail['officeholders'][number]>) =>
+      fact('Who holds it now', {
+        officeholders: [{ ...holderFixture(personSummaryFixture), since: '2023-01-02', ...over }],
+      });
+    const read = { termEnd: fixtureProof('medium') };
+    const ran = 'Fixture Person (term ran to Jan 4, 2027)';
+    expect(who({ termEnd: '2027-01-04', fieldMeta: read })).toBe(ran);
+    expect(who({ termEnd: '2027-01-20', fieldMeta: read })).toBe('Fixture Person');
+    // The mark says more than the day, and a day before the first is another term's.
+    expect(who({ termEnd: '2027-01-04', termEndedOn: '2027-01-04', fieldMeta: read })).toBe(
+      'Fixture Person (term ended, successor not confirmed)',
+    );
+    expect(who({ termEnd: '2022-12-31', fieldMeta: read })).toBe('Fixture Person');
+    // A default with no source states no day; one whose page is kept back does.
+    const none = { ...fixtureProof('low'), sourceUrl: null };
+    expect(who({ termEnd: '2027-01-04', fieldMeta: { termEnd: none } })).toBe(
+      'Fixture Person (last known holder)',
+    );
+    const kept = { ...none, sourceWithheld: true as const };
+    expect(who({ termEnd: '2027-01-04', fieldMeta: { termEnd: kept } })).toBe(ran);
+  });
+
+  it('says how many holders are not known in the words of the app', () => {
+    const who = (over: Partial<OfficeDetail>) => fact('Who holds it now', { ...over });
+    const one = { officeholders: [holderFixture(personSummaryFixture)], seats: 3 };
+    expect(who({ ...one, holdersNotKnown: 2 })).toBe('Fixture Person, 2 holders not known yet');
+    expect(who({ ...one, holdersNotKnown: 1 })).toBe('Fixture Person, 1 holder not known yet');
+    expect(who({ seats: 3, holdersNotKnown: 3 })).toBe('3 holders not known yet');
+    expect(who({ seats: 1, holdersNotKnown: 1 })).toBe('Holder not known yet');
   });
 
   it('speaks of an ended office in the past, and of nothing as still looked for (D-1111)', () => {

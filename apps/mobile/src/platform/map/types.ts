@@ -63,7 +63,10 @@ export type MapErrorCode = 'map.webgl_unavailable' | 'map.style_failed' | 'map.l
 
 export type MapStatus =
   | { kind: 'loading' }
-  | { kind: 'ready'; styleErrors: number } // styleErrors: error events since the style loaded (0 on phones, which report none)
+  // styleErrors: error events since the style loaded, those of the base map too. missing: how many parts of
+  // the caller's own layers the view lacks now; one that comes after all, or that the camera leaves behind,
+  // is no longer counted. Both are 0 on phones, which report no failure.
+  | { kind: 'ready'; styleErrors: number; missing: number }
   | { kind: 'error'; code: MapErrorCode };
 
 /** A rendered feature. `id` is the tile feature id (districts.tile_id, the cluster id, D-052, D-205) or null. */
@@ -127,6 +130,18 @@ export type MapSurfaceProps = {
   onHover?: (hit: MapHit | null) => void;
   /** After any camera move ends: a gesture, a handle call, or a flight the person interrupted by touching the map. */
   onCameraIdle?: (camera: MapCamera) => void;
+  /**
+   * Every tile of the view has arrived, or was refused, and is drawn, and the camera is at rest: what
+   * is then rendered is all there is. Said once after each change: a new style, the end of a camera
+   * move, layers that draw something else. An opacity alone is no change.
+   */
+  onSettled?: () => void;
+  /**
+   * Phones only: while true, later frames say `onSettled` again, at most once a second. A caller sets it
+   * while it shows a view as empty, because the library does not say that a tile came after all, or
+   * that a paused map is drawn again. Default false.
+   */
+  settleAgain?: boolean;
   /** Web only (keyboardSupported): Enter and Escape while the map has keyboard focus. */
   onKeyCommand?: (command: 'select' | 'clear') => void;
 };
@@ -138,12 +153,12 @@ export interface MapHandle {
   removeFeatureState(target: FeatureTarget, key?: string): void;
   /** Rendered features of these layers, topmost first (list `layerIds` topmost first): at a point or the
    *  centre (within `radius` points, default 0), or anywhere in the visible area ('viewport'; `radius` is then
-   *  ignored). */
+   *  ignored). null when the read failed: nothing is then known of what is there. */
   queryRenderedFeatures(
     at: ScreenPoint | 'center' | 'viewport',
     layerIds: readonly string[],
     radius?: number,
-  ): Promise<readonly MapFeature[]>;
+  ): Promise<readonly MapFeature[] | null>;
   // PM-map: camera moves
   /** durationMs 0 jumps (reduced motion, D-201). */
   flyTo(
@@ -178,6 +193,10 @@ export interface MapModule {
   /** True on phones: the library's attribution button cannot take a token color, so a map that shows the
    *  district ramp turns it off (`attributionButton`) and draws the credit itself (D-936). */
   readonly ownAttribution: boolean;
+  /** Whether an empty read of a settled view means that the view holds nothing. True on the web. False on
+   *  phones, where it means only that nothing is showing: their library reports no failed tile, and on
+   *  Android a map that is paused or off the window answers an empty list. */
+  readonly knowsEmptyViews: boolean;
   /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
   preload(): Promise<void>;
 }

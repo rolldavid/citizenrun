@@ -16,6 +16,9 @@ import type { Level, MatchProfile, TileFilterKeys } from '@citizenrun/shared';
 import type { StyleExpression } from '@/platform/map';
 
 import type { ExploreFilters } from '../view-models/explore.types';
+import { LEVEL_ORDER } from './layer-ids';
+import type { MapLevel } from './layer-ids';
+import { PULSE_WITHIN_DAYS } from './map-constants';
 
 /** What narrows the map. `issueId` is the chosen issue chip; with none ("My issues") every office counts. */
 export type MapFilter = {
@@ -39,17 +42,18 @@ export type MatchCount = {
   district: StyleExpression;
   /** The offices of a pin or bubble feature that match. */
   office: StyleExpression;
+  /**
+   * The matching offices of a pin whose filing ends within PULSE_WITHIN_DAYS. Null while nothing
+   * narrows the map: the feature's own soonest day, which is of every office, then says it.
+   */
+  soon: StyleExpression | null;
 };
 
-/** The map's filter from the screen's: the chosen issue, the level control and the filters a tile can answer. */
-export function mapFilterOf(
-  filters: ExploreFilters,
-  selectedIssueId: string | null,
-  level: Level | null,
-): MapFilter {
+/** The map's filter from the screen's: the chosen issue and the filters a tile can answer, the level among them. */
+export function mapFilterOf(filters: ExploreFilters, selectedIssueId: string | null): MapFilter {
   return {
     issueId: selectedIssueId,
-    level,
+    level: filters.level,
     minPayCents: filters.minPayCents,
     fitsDayJob: filters.fitsDayJob,
     maxHours: filters.maxHours,
@@ -97,6 +101,10 @@ function passes(profile: MatchProfile, filter: MapFilter, need: Need): boolean {
   );
 }
 
+function levelKeyOf(level: Level): string {
+  return `${MATCH_LEVEL_PREFIX}${MATCH_LEVEL_CODES[level]}`;
+}
+
 function sumOf(keys: readonly string[]): StyleExpression {
   const parts: StyleExpression[] = keys.map((key) => ['coalesce', ['get', key], 0]);
   return ['+', 0, ...parts];
@@ -109,7 +117,9 @@ export function matchKeysOf(
   today: number,
 ): readonly string[] | null {
   const need = needOf(filter, keys.issues);
-  if (need === null) return null;
+  // A value no key stands for cannot be counted, but the level still can: another level's office is
+  // never counted as one of it.
+  if (need === null) return filter.level === null ? null : [levelKeyOf(filter.level)];
   const attributes = need.pay > 0 || need.hours > 0 || need.ease > 0 || filter.fitsDayJob;
   if (filter.deadlineWithin !== null) {
     const last = today + filter.deadlineWithin;
@@ -127,7 +137,7 @@ export function matchKeysOf(
   }
   // One property holds the whole answer for a level alone and for an issue alone.
   if (!attributes && filter.issueId === null) {
-    return filter.level === null ? [] : [`${MATCH_LEVEL_PREFIX}${MATCH_LEVEL_CODES[filter.level]}`];
+    return filter.level === null ? [] : [levelKeyOf(filter.level)];
   }
   if (!attributes && filter.level === null && filter.issueId !== null) {
     return [countKey(filter.issueId)];
@@ -165,12 +175,23 @@ export function buildMatchCount(
     active: false,
     district: ['coalesce', ['get', 'n'], 0],
     office: ['coalesce', ['get', 'count'], 0],
+    soon: null,
   };
   if (keys === undefined || !isSet(filter)) return every;
   const read = matchKeysOf(filter, keys, today);
   if (read === null) return every;
   const count = sumOf(read);
-  return { active: true, district: count, office: count };
+  const within = Math.min(filter.deadlineWithin ?? PULSE_WITHIN_DAYS, PULSE_WITHIN_DAYS);
+  const soon =
+    needOf(filter, keys.issues) === null
+      ? null
+      : matchKeysOf({ ...filter, deadlineWithin: within }, keys, today);
+  return {
+    active: true,
+    district: count,
+    office: count,
+    soon: soon === null ? null : sumOf(soon),
+  };
 }
 
 /** `whenMatching` for a feature with a matching office, `whenNot` for any other; `whenMatching` alone with no filter. */
@@ -181,6 +202,21 @@ export function fadeUnmatched(
   whenNot: number,
 ): StyleExpression | number {
   return match.active ? ['case', ['>', match[of], 0], whenMatching, whenNot] : whenMatching;
+}
+
+/** The levels of the offices of one feature that pass the filters; none where the tiles do not tell. */
+export function matchLevelsOf(
+  properties: Readonly<Record<string, unknown>>,
+  filter: MapFilter,
+  keys: TileFilterKeys | undefined,
+  today: number,
+): readonly MapLevel[] {
+  if (keys === undefined) return [];
+  return LEVEL_ORDER.filter(
+    (level) =>
+      (filter.level === null || filter.level === level) &&
+      (matchCountOf(properties, { ...filter, level }, keys, today) ?? 0) > 0,
+  );
 }
 
 /** The matching count of one feature's properties, as the expressions count it: for a tooltip or a press. */

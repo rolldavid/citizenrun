@@ -571,16 +571,20 @@ function platformTotalLines(p: PeriodInput): RenderedLine[] {
     });
 }
 
-/** What individuals gave; the itemised amount alone when the unitemised one is not known or not shown. */
+/**
+ * What individuals gave; the itemised amount alone when the unitemised one is not known or not
+ * shown, and nothing when the itemised one is not: small-donor money has a line of its own.
+ */
 function individualsLine(p: PeriodInput): RenderedLine | null {
   const itemizedCents = p.individualItemisedCents;
   const unitemizedCents = shownSmallDonorCents(p.individualUnitemisedCents);
+  if (itemizedCents === null) {
+    return null;
+  }
   if (unitemizedCents !== null) {
     return line('money.individuals_total', { itemizedCents, unitemizedCents, cycle: p.cycle });
   }
-  return itemizedCents === null
-    ? null
-    : line('money.individuals_itemized', { itemizedCents, cycle: p.cycle });
+  return line('money.individuals_itemized', { itemizedCents, cycle: p.cycle });
 }
 
 /** Every line of one period. */

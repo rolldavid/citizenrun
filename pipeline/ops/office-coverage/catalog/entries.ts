@@ -549,6 +549,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'OfficeDetail#powers[].relevance',
       'OfficeDetail#powers[].quote',
       'OfficeDetail#powers[].sourceUrl',
+      'OfficeDetail#powers[].sourceWithheld',
       'OfficeDetail#powers[].confidence',
       'OfficeDetail#powers[].checkedAt',
     ],
@@ -1136,7 +1137,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   ),
   proof(
     'holder.proof',
-    ['OfficeDetail#officeholders[].fieldMeta.**', 'PersonDetail#seats[].fieldMeta.**'],
+    [
+      'OfficeDetail#officeholders[].fieldMeta.**',
+      'OfficeDetail#officeholders[].nameProof.**',
+      'PersonDetail#seats[].fieldMeta.**',
+      'PersonDetail#seats[].nameProof.**',
+    ],
     {
       ...HOLDER,
       upstream: ['officeholders.field_meta'],
@@ -1146,10 +1152,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry('holder.not-known', 'derived', ['OfficeDetail#holdersNotKnown'], {
     owner: 'api/offices',
     grain: 'office',
-    upstream: ['officeholders.term_ended_on', 'jurisdictions.timezone'],
+    upstream: [
+      'offices.seats',
+      'offices.seats_known',
+      'offices.body_size',
+      'offices.vacant_seats_up_next',
+      'officeholders.term_ended_on',
+      'jurisdictions.timezone',
+    ],
     missing: 'always_present',
     dimensions: ['holder'],
-    note: 'Seats whose last holder is no longer named: the term ended and no successor is on file.',
+    note: 'Seats less holders less stated vacancies where the office is a whole body of known size; else the seats whose last holder is no longer named.',
   }),
   entry(
     'holder.cash',
@@ -2036,6 +2049,9 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'OwnSpending#secondSourceCents',
       'OwnSpending#through',
       'OwnSpending#totalCents',
+      'OwnSpendingJoined#cents',
+      'OwnSpendingJoined#count',
+      'OwnSpendingJoined#purposes[]',
       'OwnSpendingLine#basis',
       'OwnSpendingLine#cents',
       'OwnSpendingLine#count',
@@ -2571,6 +2587,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'collected',
     [
       'FieldMeta#sourceUrl',
+      'FieldMeta#sourceWithheld',
       'FieldMeta#quote',
       'FieldMeta#confidence',
       'FieldMeta#checkedAt',

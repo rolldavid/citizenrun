@@ -472,6 +472,31 @@ export async function fixedSeatOfficesOf(
 }
 
 /**
+ * The people with a current seat in an office of any other type than the given ones that no body
+ * covers; no statement for nobody.
+ */
+export async function peopleSeatedOutsideTypes(
+  db: Db | Tx,
+  personIds: readonly string[],
+  officeTypeIds: readonly string[],
+): Promise<Set<string>> {
+  if (personIds.length === 0) {
+    return new Set();
+  }
+  // index: officeholders_person
+  const rows = await db.execute<{ person_id: string }>(
+    sql`select distinct oh.person_id
+        from officeholders oh
+        join offices o on o.id = oh.office_id and o.retired_at is null
+        where oh.person_id = any(${sql.param([...personIds])}::uuid[]) and oh.until is null
+          and not (o.office_type_id = any(${sql.param([...officeTypeIds])}::text[]))
+          and not exists (select 1 from record_bodies b where ${bodyOfficesSql('o', 'b')})`,
+    'objects',
+  );
+  return new Set(rows.map((row) => row.person_id));
+}
+
+/**
  * The office of each person's newest non-withdrawn candidacy, when it is of the given types and no
  * body covers it; no statement when either list is empty.
  */

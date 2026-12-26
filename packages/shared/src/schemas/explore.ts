@@ -60,7 +60,7 @@ export const ListOfficesQuerySchema = z
     state: StateCodeSchema.optional(),
     district: z.uuid().optional(),
     includeContained: BooleanText.optional(),
-    /** Every office a resident of this county, city, township or state can vote for (D-1087). */
+    /** Every office whose district covers some or all of this county, city, township or state (D-1087). */
     place: z.uuid().optional(),
     jurisdiction: z.uuid().optional(),
     issue: z

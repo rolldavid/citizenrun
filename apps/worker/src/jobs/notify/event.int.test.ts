@@ -22,6 +22,7 @@ import {
   repostRow,
   tagRow,
   targetSchemaFor,
+  users,
 } from '@citizenrun/db';
 import {
   captureLogs,
@@ -231,6 +232,19 @@ describe('J-notify.event public_declaration', () => {
     ]);
   });
 
+  it('a recipient whose switch is off gets neither the row nor the push', async () => {
+    const { follower, otherDeclarer, declaration } = await scene();
+    await getTestDb()
+      .update(users)
+      .set({ notificationSettings: { public_declaration: { push: false } } })
+      .where(eq(users.id, follower.id));
+    await run({ event: 'public_declaration', declarationId: declaration.id });
+    expect((await rows()).map((row) => row.userId)).toEqual([otherDeclarer.id]);
+    expect((await peekQueue('notify.push')).map((job) => job.singletonKey)).toEqual([
+      `${otherDeclarer.id}:public_declaration`,
+    ]);
+  });
+
   it('a second run inserts and enqueues nothing', async () => {
     const { declaration } = await scene();
     await run({ event: 'public_declaration', declarationId: declaration.id });
@@ -346,11 +360,8 @@ describe('J-notify.event public_declaration', () => {
   it('a fan-out of 2,500 followers commits in three batches', async () => {
     const db = getTestDb();
     const { id: officeId } = await office();
-    // Their pushes are off, so the case counts rows and batches without 2,500 push jobs.
     await db.execute(
-      sql`insert into users (id, notification_settings)
-          select gen_random_uuid(), '{"public_declaration":{"push":false,"email":false}}'::jsonb
-          from generate_series(1, 2500)`,
+      sql`insert into users (id) select gen_random_uuid() from generate_series(1, 2500)`,
     );
     await db.execute(
       sql`insert into follows (follower_id, target_type, target_id)
@@ -358,7 +369,21 @@ describe('J-notify.event public_declaration', () => {
     );
     const declaration = await publicDeclaration({ officeId });
     const live = await captureLive();
-    await run({ event: 'public_declaration', declarationId: declaration.id });
+    // Counted and not queued: the case is about the rows and their batches.
+    let pushes = 0;
+    const result = await runJob(
+      notifyEvent,
+      { event: 'public_declaration', declarationId: declaration.id },
+      {
+        clock: new FakeClock(NOW),
+        enqueue: () => {
+          pushes += 1;
+          return Promise.resolve(null);
+        },
+      },
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+    expect(pushes).toBe(2500);
     const [count] = await db.execute<{ count: number }>(
       sql`select count(*)::int as count from notifications`,
       'objects',
@@ -2392,13 +2417,25 @@ describe('J-notify.event new_candidacy', () => {
     ]);
   });
 
-  it('a push setting turned off sends no push but keeps the row', async () => {
+  it('a switch turned off sends neither the push nor the row', async () => {
     const subject = await filed();
-    const fan = await follower(subject.officeId, {
+    await follower(subject.officeId, {
       notificationSettings: { new_filing: { push: false, email: false } },
     });
     await run(subject.event);
-    expect((await rows(fan.id)).map((row) => row.type)).toEqual(['new_filing']);
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
+
+  it('"Is this you?" stays in Activity with its push switched off', async () => {
+    const subject = await filed();
+    const runner = await declarer(subject.officeId, {
+      notificationSettings: { new_filing: { push: false }, claim_prompt: { push: false } },
+    });
+    await run(subject.event);
+    expect((await rows()).map((row) => [row.userId, row.type])).toEqual([
+      [runner.id, 'claim_prompt'],
+    ]);
     expect(await peekQueue('notify.push')).toEqual([]);
   });
 
@@ -2443,6 +2480,47 @@ async function followerOf(officeId: string, overrides: Record<string, unknown> =
   return user;
 }
 
+type NewsType = 'new_registration' | 'new_vote' | 'new_money';
+
+/**
+ * One event of news about an office, told to followers with the switch on, off, and turned off
+ * before the switch was there (`new_filing`): only the first gets a row and a push, and once that
+ * switch is off too the waiting push is not sent.
+ */
+async function expectSwitchKept(
+  type: NewsType,
+  officeId: string,
+  event: () => Promise<unknown>,
+): Promise<void> {
+  const db = getTestDb();
+  const on = await followerOf(officeId);
+  await insertPushToken(db, { userId: on.id, timezone: 'America/Chicago' });
+  await followerOf(officeId, { notificationSettings: { [type]: { push: false } } });
+  await followerOf(officeId, { notificationSettings: { new_filing: { push: false } } });
+  // A choice made while the event waits is read when it runs.
+  const waiting = await followerOf(officeId);
+  await db
+    .update(users)
+    .set({ notificationSettings: { [type]: { push: false } } })
+    .where(eq(users.id, waiting.id));
+  await event();
+  expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[on.id, type]]);
+  expect((await pushJobs()).map((job) => job.singletonKey)).toEqual([`${on.id}:${type}`]);
+
+  const payload = { kind: 'group', userId: on.id, type, sessionIds: null } as const;
+  await db
+    .update(users)
+    .set({ notificationSettings: { [type]: { push: false } } })
+    .where(eq(users.id, on.id));
+  const off = new FakePush();
+  await runJob(notifyPush, payload, { clock: new FakeClock(PUSH_DAY), push: off });
+  expect(off.messages).toEqual([]);
+  await db.update(users).set({ notificationSettings: {} }).where(eq(users.id, on.id));
+  const sent = new FakePush();
+  await runJob(notifyPush, payload, { clock: new FakeClock(PUSH_DAY), push: sent });
+  expect(sent.messages).toHaveLength(1);
+}
+
 describe('J-notify.event new_registration', () => {
   async function registered(status = 'committee_registered', bundleId: string | null = null) {
     const db = getTestDb();
@@ -2469,6 +2547,11 @@ describe('J-notify.event new_registration', () => {
     } satisfies NotifyEvent;
     return { officeId: officeRow.id, personId: person.id, candidacyId: candidacy.id, event };
   }
+
+  it('nobody is told whose switch is off, in Activity or by push', async () => {
+    const subject = await registered();
+    await expectSwitchKept('new_registration', subject.officeId, () => run(subject.event));
+  });
 
   it('drops a queued registration after the local election day', async () => {
     const subject = await registered();
@@ -2652,6 +2735,15 @@ describe('J-notify.event new_votes', () => {
     await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
     expect(await rows()).toEqual([]);
     expect(dropReasons()).toEqual(['switch_off']);
+  });
+
+  it('nobody is told whose switch is off, in Activity or by push', async () => {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    const bundle = await recordsBundle([rollCall.id]);
+    await expectSwitchKept('new_vote', w.officeId, () =>
+      run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' }),
+    );
   });
 
   it("a reverted bundle's votes are dropped", async () => {
@@ -2916,6 +3008,14 @@ describe('J-notify.event new_money', () => {
     await run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' });
     expect(await rows()).toEqual([]);
     expect(dropReasons()).toEqual(['switch_off']);
+  });
+
+  it('nobody is told whose switch is off, in Activity or by push', async () => {
+    const w = await moneyWorld();
+    const bundle = await moneyBundle([w.holder]);
+    await expectSwitchKept('new_money', w.holderOffice, () =>
+      run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' }),
+    );
   });
 
   it("a reverted bundle's money is dropped", async () => {

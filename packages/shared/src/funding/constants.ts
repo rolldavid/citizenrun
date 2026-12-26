@@ -4,6 +4,17 @@ export const SMALL_DONOR_LIMIT_CENTS = 20_000;
 /** From this amount a platform's line names its number of gifts and their average (INV-75, D-1120). */
 export const PLATFORM_GIFTS_MIN_CENTS = 10_000_000;
 export const LAWFUL_MAXIMUM_PEOPLE = 4; // L-money-small-group
+/**
+ * What four people may have given a state's candidate. No table of state limits is kept, and some
+ * states have none, so the federal limit of a primary and a general election stands for them.
+ */
+export const STATE_FEW_GIVERS_CENTS = LAWFUL_MAXIMUM_PEOPLE * 350_000 * 2;
+/**
+ * Other income (interest, a refund of a deposit) up to this counts as none beside a few people's money
+ * (D-1146). In the FEC's 2024 file the many small sums lie below it: 327 of 2,218 campaigns had some
+ * other income up to $500, and above that the amounts spread evenly.
+ */
+export const OTHER_INCOME_MARGIN_CENTS = 50_000;
 /** Small-donor money above zero and up to this may come from fewer than five people (INV-75). */
 export const SMALL_DONOR_FEW_PEOPLE_CENTS = LAWFUL_MAXIMUM_PEOPLE * SMALL_DONOR_LIMIT_CENTS;
 /** Individual limit per election, by two-year period (L-money-small-group). */

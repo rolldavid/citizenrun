@@ -1,10 +1,10 @@
-import { formatDate } from '@citizenrun/shared';
 import type { FieldMeta, TFunction } from '@citizenrun/shared';
-import type { CardContext } from '@citizenrun/cards';
 
 import type { SourcesSheetProps } from '@/ui/components/sources-sheet';
 
 import { formatList } from './list';
+import { dayOfCheck, proofDate, proofDayWords } from './proof-day';
+import type { ProofCtx } from './proof-day';
 
 export type SourceEntry = SourcesSheetProps['sources'][number];
 
@@ -14,7 +14,7 @@ export type SourceEntry = SourcesSheetProps['sources'][number];
  */
 export type SourceProof = Pick<
   FieldMeta,
-  'sourceUrl' | 'quote' | 'confidence' | 'checkedAt' | 'ruleCitation'
+  'sourceUrl' | 'quote' | 'confidence' | 'checkedAt' | 'ruleCitation' | 'sourceWithheld'
 > & { stale?: boolean };
 
 type Confidence = FieldMeta['confidence'];
@@ -46,34 +46,32 @@ export function sourceDomain(sourceUrl: string | null): string | null {
 }
 
 /**
- * The date a source was checked, as CARD-region-sources writes it: "Nov 9" in the year of
- * `ctx.now`, "Nov 9, 2026" otherwise, for the UTC date of an ISO instant. Throws RangeError when
- * the instant does not parse.
+ * The text of a source row on a page: "wrencounty.gov. Checked Nov 9.", "Checked today." where the
+ * source was read on the office's current day, or "Last confirmed Nov 9." past the fact's target
+ * (D-1140). The date carries its year when it is not this year.
  */
-function checkedDate(checkedAt: string, ctx: CardContext): string {
-  if (Number.isNaN(Date.parse(checkedAt))) {
-    throw new RangeError('Not an instant.');
-  }
-  const date = checkedAt.slice(0, 10);
-  const sameYear = Number(date.slice(0, 4)) === ctx.now.getUTCFullYear();
-  return formatDate(date, ctx.locale, sameYear ? 'short' : 'medium');
-}
-
-/** The text of a source row on a page: "wrencounty.gov. Checked Nov 9." */
 export function sourceLine(
   meta: Pick<SourceProof, 'sourceUrl' | 'checkedAt' | 'ruleCitation'> & Partial<SourceProof>,
   t: TFunction,
-  ctx: CardContext,
+  ctx: ProofCtx,
 ): string {
-  const date = checkedDate(meta.checkedAt, ctx);
+  return sourceDayLine(meta, proofDayWords(meta, t, ctx), t);
+}
+
+/** The same with the day already in words. */
+export function sourceDayLine(
+  meta: Pick<SourceProof, 'sourceUrl' | 'ruleCitation'>,
+  day: string,
+  t: TFunction,
+): string {
   const domain = sourceDomain(meta.sourceUrl);
   if (domain !== null) {
-    return t('common:source.line', { domain, date });
+    return t('common:source.lineDay', { domain, day });
   }
   // No link to name: a rule the value was computed from, or nothing.
   return meta.ruleCitation === null
-    ? t('common:source.lineNoLink', { date })
-    : t('common:source.lineRule', { citation: meta.ruleCitation, date });
+    ? t('common:source.lineNoLinkDay', { day })
+    : t('common:source.lineRuleDay', { citation: meta.ruleCitation, day });
 }
 
 /**
@@ -85,11 +83,11 @@ function sourceLineOver(
   from: string,
   to: string,
   t: TFunction,
-  ctx: CardContext,
+  ctx: ProofCtx,
 ): string {
   const checked = t('common:proof.checkedRange', {
-    from: checkedDate(from, ctx),
-    to: checkedDate(to, ctx),
+    from: proofDate(dayOfCheck(from, ctx), ctx),
+    to: proofDate(dayOfCheck(to, ctx), ctx),
   });
   const domain = sourceDomain(meta.sourceUrl);
   if (domain !== null) {
@@ -124,23 +122,28 @@ function newestOf(first: Row, rest: readonly Row[]): Row {
 
 /**
  * The line of a page's source row: the source and the day it was checked, or the days from the
- * first check to the last where its facts were checked on different days. It opens with the words
- * that say so when one of its facts is past its freshness target (D-945).
+ * first check to the last where its facts were checked on different days. Where every fact is past
+ * its freshness target since one day, that is the day it was last confirmed; where only some of
+ * them are, or since different days, the line opens with the words that say so (D-945).
  */
-function pageLine(first: Row, rest: readonly Row[], t: TFunction, ctx: CardContext): string {
+function pageLine(first: Row, rest: readonly Row[], t: TFunction, ctx: ProofCtx): string {
+  const rows = [first, ...rest];
   // The oldest check names the source, so the line never claims a later check than its oldest field's.
-  const oldest = oldestOf(first, rest);
-  const newest = newestOf(first, rest);
-  const line =
-    oldest.meta.checkedAt.slice(0, 10) === newest.meta.checkedAt.slice(0, 10)
-      ? sourceLine(oldest.meta, t, ctx)
-      : sourceLineOver(oldest.meta, oldest.meta.checkedAt, newest.meta.checkedAt, t, ctx);
-  return [first, ...rest].some((row) => row.meta.stale === true)
+  const oldest = oldestOf(first, rest).meta;
+  const newest = newestOf(first, rest).meta;
+  const oneDay = dayOfCheck(oldest.checkedAt, ctx) === dayOfCheck(newest.checkedAt, ctx);
+  if (oneDay && rows.every((row) => row.meta.stale === true)) {
+    return sourceLine(oldest, t, ctx);
+  }
+  const line = oneDay
+    ? sourceLine({ ...oldest, stale: false }, t, ctx)
+    : sourceLineOver(oldest, oldest.checkedAt, newest.checkedAt, t, ctx);
+  return rows.some((row) => row.meta.stale === true)
     ? t('common:source.withNote', { note: t('common:proof.someStale'), line })
     : line;
 }
 
-function entryOf(group: Group, t: TFunction, ctx: CardContext): SourceEntry {
+function entryOf(group: Group, t: TFunction, ctx: ProofCtx): SourceEntry {
   const { first, rest } = group;
   const rows = [first, ...rest];
   let confidence = first.meta.confidence;
@@ -162,6 +165,7 @@ function entryOf(group: Group, t: TFunction, ctx: CardContext): SourceEntry {
     // A link that is not https is read as no link.
     url: domain === null ? null : first.meta.sourceUrl,
     domain,
+    ...(first.meta.sourceWithheld === true ? { withheld: true } : {}),
   };
 }
 
@@ -177,7 +181,7 @@ export function presentSources(
   fieldMeta: Readonly<Record<string, SourceProof | undefined>>,
   labels: readonly { field: string; label: string }[],
   t: TFunction,
-  ctx: CardContext,
+  ctx: ProofCtx,
   canvasLines?: readonly CanvasLine[],
 ): SourceEntry[] {
   const proofOf = (field: string): SourceProof | undefined =>

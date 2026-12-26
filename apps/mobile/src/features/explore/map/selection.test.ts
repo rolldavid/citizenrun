@@ -9,8 +9,9 @@ import { pinSizeFor } from './expressions';
 import type { PinOfficeTypes } from './expressions';
 import {
   buildNeighbourRing,
-  districtSelectionFrom,
   featureCentre,
+  fillSelectionFrom,
+  fillUnder,
   labelSelectionFrom,
   placeSelectionFrom,
   resolvePress,
@@ -31,7 +32,14 @@ const TYPES: PinOfficeTypes = [
   { id: 'sheriff', illustration: 'sheriff', level: 'county' },
 ];
 /** No filter set: a pin has no count of matching offices. */
-const ALL: PinContext = { officeTypes: TYPES, level: 'local', matchOf: () => null };
+const ALL: PinContext = {
+  officeTypes: TYPES,
+  pins: { chosen: 'local', narrowed: false },
+  matchOf: () => null,
+};
+function pinsOf(chosen: PinContext['pins']['chosen'], narrowed = false): Pick<PinContext, 'pins'> {
+  return { pins: { chosen, narrowed } };
+}
 /** A filter set: the fixture count of matching offices is the feature's `match` property. */
 const FILTERED: PinContext = {
   ...ALL,
@@ -144,12 +152,34 @@ describe('resolvePress', () => {
 
   it('reads the fill layer of the chosen level', () => {
     const county = district(32, null, 'cr-county-fill');
-    expect(resolvePress(hit([county]), state({ level: 'county' })).kind).toBe('select');
-    expect(resolvePress(hit([county]), state({ level: 'local' })).kind).toBe('clear');
+    expect(resolvePress(hit([county]), state(pinsOf('county'))).kind).toBe('select');
+    expect(resolvePress(hit([county]), state(pinsOf('local'))).kind).toBe('clear');
     const special = district(34, null, 'cr-special-fill', { kind: 'fire' });
-    const outcome = resolvePress(hit([special]), state({ level: 'special' }));
+    const outcome = resolvePress(hit([special]), state(pinsOf('special')));
     if (outcome.kind !== 'select') throw new Error('Expected a selection.');
     expect(outcome.selection).toMatchObject({ level: 'special', districtKind: 'fire' });
+  });
+
+  it('with All a press takes the smallest place drawn under it', () => {
+    const all = state(pinsOf(null));
+    const st = district(1, null, 'cr-state-fill', { kind: 'state' });
+    const county = district(2, null, 'cr-county-fill', { kind: 'county' });
+    const city = district(3, null, 'cr-local-fill', { kind: 'city' });
+    const idOf = (features: readonly MapFeature[]): unknown => {
+      const outcome = resolvePress(hit(features), all);
+      return outcome.kind === 'select' ? [outcome.selection.tileId, outcome.selection.level] : null;
+    };
+    expect(idOf([st])).toEqual([1, 'state']);
+    expect(idOf([st, county])).toEqual([2, 'county']);
+    expect(idOf([st, county, city])).toEqual([3, 'local']);
+    // A district that cannot be selected is no place, and the one round it is.
+    const broken = district(4, null, 'cr-local-fill', { district_id: null });
+    expect(idOf([broken, county])).toEqual([2, 'county']);
+    // A congressional or a special district is not drawn, so it is not pressed.
+    expect(idOf([district(5, null, 'cr-federal-fill'), district(6, null, 'cr-special-fill')])).toBe(
+      null,
+    );
+    expect(fillUnder([st, county], 'state')).toBe(st);
   });
 
   it('a name on the map selects its district, of any level, before the district under it', () => {
@@ -185,7 +215,7 @@ describe('resolvePress', () => {
     });
     // With its own district filled under it, the press keeps that shape for the camera and the ring.
     const itself = district(70, [-79, 35, -78, 36], 'cr-county-fill');
-    const onShape = resolvePress(hit([name, itself]), state({ level: 'county' }));
+    const onShape = resolvePress(hit([name, itself]), state(pinsOf('county')));
     if (onShape.kind !== 'select') throw new Error('Expected a selection.');
     expect(onShape.feature).toBe(itself);
     expect(onShape.selection).toMatchObject({ tileId: 70, name: 'Fixture County' });
@@ -256,10 +286,10 @@ describe('place and district selections', () => {
     const local = pin(44, NEAR);
     expect(placeSelectionFrom(local, ALL)).toMatchObject({
       level: 'local',
-      sizeBucket: pinSizeFor(local.properties, TYPES, 'local'),
+      sizeBucket: pinSizeFor(local.properties, TYPES, ALL.pins),
     });
     expect(placeSelectionFrom(local, ALL)).toMatchObject({ sizeBucket: 'large' });
-    expect(placeSelectionFrom(local, { ...ALL, level: 'county' })).toMatchObject({
+    expect(placeSelectionFrom(local, { ...ALL, ...pinsOf('county') })).toMatchObject({
       sizeBucket: 'medium',
     });
     const county = pin(48, NEAR, { top_type: 'sheriff' });
@@ -267,8 +297,26 @@ describe('place and district selections', () => {
       level: 'county',
       sizeBucket: 'medium',
     });
-    expect(placeSelectionFrom(county, { ...ALL, level: 'county' })).toMatchObject({
+    expect(placeSelectionFrom(county, { ...ALL, ...pinsOf('county') })).toMatchObject({
       level: 'county',
+      sizeBucket: 'large',
+    });
+
+    // With All a pin is of its largest office's level, and no level's pins are larger.
+    expect(placeSelectionFrom(county, { ...ALL, ...pinsOf(null) })).toMatchObject({
+      level: 'county',
+      glyphType: 'sheriff',
+      sizeBucket: 'medium',
+    });
+    // Narrowed to a level, a place's pin is of that level even when its largest office is of another.
+    expect(placeSelectionFrom(county, { ...FILTERED, ...pinsOf('local', true) })).toMatchObject({
+      level: 'local',
+      glyphType: null,
+      sizeBucket: 'large',
+    });
+    expect(placeSelectionFrom(county, { ...FILTERED, ...pinsOf('county', true) })).toMatchObject({
+      level: 'county',
+      glyphType: 'sheriff',
       sizeBucket: 'large',
     });
 
@@ -279,7 +327,7 @@ describe('place and district selections', () => {
 
   it('district selection', () => {
     expect(
-      districtSelectionFrom(district(50, null, 'x', { name: null, n: null }), 'county'),
+      fillSelectionFrom(district(50, null, 'cr-county-fill', { name: null, n: null })),
     ).toEqual({
       kind: 'district',
       districtId: 'fixture-district-50',
@@ -291,9 +339,10 @@ describe('place and district selections', () => {
       outline: null,
     });
     expect(
-      districtSelectionFrom(district(52, null, 'x', { kind: 'township' }), 'local'),
+      fillSelectionFrom(district(52, null, 'cr-local-fill', { kind: 'township' })),
     ).toMatchObject({ districtKind: 'township' });
-    expect(districtSelectionFrom({ ...district(51, null), id: null }, 'local')).toBeNull();
+    expect(fillSelectionFrom({ ...district(51, null), id: null })).toBeNull();
+    expect(fillSelectionFrom(pin(53, NEAR))).toBeNull();
   });
 
   it('featureCentre', () => {
@@ -384,7 +433,6 @@ describe('selectionForOffice', () => {
         bounds: mercatorBoundsToLngLat(outline.bbox),
         maxZoom: 14,
       },
-      level: 'local',
     });
 
     const approx = selectionForOffice(
@@ -395,14 +443,12 @@ describe('selectionForOffice', () => {
       8,
     );
     expect(approx.selection).toMatchObject({ outline, level: 'county' });
-    expect(approx.level).toBe('county');
 
     const special = selectionForOffice(
       fixtureOfficeSummary({ district: { ...ref, level: 'special' }, outline }),
       9,
     );
     expect(special.selection).toMatchObject({ outline, level: 'special' });
-    expect(special.level).toBe('special');
 
     const none = selectionForOffice(fixtureOfficeSummary({ district: ref, outline: null }), 10);
     expect(none.cameraRequest).toBeNull();

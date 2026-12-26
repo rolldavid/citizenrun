@@ -37,6 +37,7 @@ const PUSH_IDS = {
   tags_help: 'settings.notify-tags-help',
   messages: 'settings.notify-messages',
   offices: 'settings.notify-offices',
+  money_votes: 'settings.notify-money-votes',
   deadline_reminder: 'settings.notify-deadline-reminder',
   deadline_changed: 'settings.notify-deadline-changed',
   account: 'settings.notify-account',
@@ -65,7 +66,15 @@ function pushWords(row: NotificationRowId, t: SettingsT): { label: string; helpe
     case 'messages':
       return { label: t('settings:notifications.messages') };
     case 'offices':
-      return { label: t('settings:notifications.offices') };
+      return {
+        label: t('settings:notifications.offices'),
+        helper: t('settings:notifications.officesHelper'),
+      };
+    case 'money_votes':
+      return {
+        label: t('settings:notifications.moneyVotes'),
+        helper: t('settings:notifications.moneyVotesHelper'),
+      };
     case 'deadline_reminder':
       return {
         label: t('settings:notifications.deadlineReminder'),

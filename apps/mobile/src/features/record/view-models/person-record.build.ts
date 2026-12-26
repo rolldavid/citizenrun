@@ -1,3 +1,4 @@
+import { personStanding } from '@citizenrun/shared';
 import type { PersonDetail } from '@citizenrun/shared';
 
 import { readApiFailure } from '@/lib/view-models/query';
@@ -21,28 +22,19 @@ export function recordShownFor(person: PersonDetail): boolean {
   return !person.rosterOnly && person.retiredAt === null && person.record !== null;
 }
 
-/** The seat the person is named as the holder of: one still in term comes first (D-1114). */
-function currentSeat(person: PersonDetail): PersonDetail['seats'][number] | undefined {
-  return person.seats.find((seat) => seat.current);
+/** An office title as data: of the office the person page names them by (D-1146), else null. */
+export function personLine(person: PersonDetail, now: Date): string | null {
+  return personStanding(person, now).office?.title ?? null;
 }
 
-/** An office title as data: the newest candidacy's, else the first current seat's, else null. */
-export function personLine(person: PersonDetail): string | null {
-  const candidacy = person.candidacies[0];
-  if (candidacy !== undefined) {
-    return candidacy.office.title;
-  }
-  return currentSeat(person)?.office.title ?? null;
-}
-
-export function personRecordPerson(person: PersonDetail): PersonRecordPerson {
+export function personRecordPerson(person: PersonDetail, now: Date): PersonRecordPerson {
   return {
     id: person.id,
     name: person.name,
     slug: person.slug,
     photo: person.photo,
-    line: personLine(person),
-    termEnded: person.candidacies.length === 0 && currentSeat(person)?.termEndedOn != null,
+    line: personLine(person, now),
+    termEnded: personStanding(person, now).status === 'term_ended',
     href: `/c/${person.slug}`,
   };
 }
@@ -55,6 +47,7 @@ export function personRecordPerson(person: PersonDetail): PersonRecordPerson {
 export function buildPersonRecord(input: {
   person: ViewState<PersonDetail> | { status: 'notFound' };
   section: RecordSectionModel;
+  now: Date;
   bind: Omit<PersonRecordReadyData, 'person' | 'section'>;
 }): PersonRecordViewModel {
   const { person, section } = input;
@@ -66,7 +59,7 @@ export function buildPersonRecord(input: {
   }
   return {
     status: 'ready',
-    data: { person: personRecordPerson(person.data), section, ...input.bind },
+    data: { person: personRecordPerson(person.data, input.now), section, ...input.bind },
     refreshing: person.refreshing,
     stale: person.stale,
   };

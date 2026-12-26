@@ -1,15 +1,13 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { View } from 'react-native';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
-import { level as levelColor, levelLine, rule } from '@/ui/tokens';
+import { color, level as levelColor, rule, size, space } from '@/ui/tokens';
 
 import { LEVEL_ORDER } from '../layer-ids';
-import type { MapLevel } from '../layer-ids';
-import { LevelControl } from './level-control';
+import type { MapLevel, MapPicture } from '../layer-ids';
+import { LevelControl, offsetShowing } from './level-control';
 import type { LevelControlProps } from './level-control';
-import { LevelKey } from './level-key';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -22,7 +20,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-const WORDS: Readonly<Record<MapLevel, string>> = {
+const CHOICES: readonly MapPicture[] = ['all', ...LEVEL_ORDER];
+const WORDS: Readonly<Record<MapPicture, string>> = {
+  all: 'All',
   federal: 'Federal',
   state: 'State',
   county: 'County',
@@ -33,14 +33,13 @@ const WORDS: Readonly<Record<MapLevel, string>> = {
 function draw(
   change: Partial<LevelControlProps> = {},
   theme: 'light' | 'dark' = 'light',
-): { onLevelChange: ReturnType<typeof vi.fn<(level: MapLevel) => void>> } {
-  const onLevelChange = vi.fn<(level: MapLevel) => void>();
+): { onLevelChange: ReturnType<typeof vi.fn<(level: MapLevel | null) => void>> } {
+  const onLevelChange = vi.fn<(level: MapLevel | null) => void>();
   renderWithProviders(
     <LevelControl
       level="county"
       levels={LEVEL_ORDER}
-      words={true}
-      waiting={[]}
+      beside={true}
       onLevelChange={onLevelChange}
       {...change}
     />,
@@ -49,17 +48,32 @@ function draw(
   return { onLevelChange };
 }
 
-function cell(level: MapLevel): HTMLElement {
+function cell(level: MapPicture): HTMLElement {
   return screen.getByTestId(`explore.level-${level}`);
 }
 
 /** The box that draws a cell's fill and outline: the first element under the radio with a border. */
-function boxOf(level: MapLevel): HTMLElement {
+function boxOf(level: MapPicture): HTMLElement {
   const box = [...cell(level).querySelectorAll<HTMLElement>('*')].find(
     (element) => element.style.borderTopWidth !== '',
   );
   if (box === undefined) throw new Error(`the ${level} cell draws no box`);
   return box;
+}
+
+/**
+ * jsdom lays nothing out, so the handler the page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function emitLayout(
+  element: Element,
+  { x = 0, width, height }: { x?: number; width: number; height: number },
+): void {
+  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+  if (typeof handler !== 'function') throw new Error('the element listens for no layout');
+  Reflect.apply(handler as () => void, element, [
+    { nativeEvent: { layout: { x, y: 0, width, height } } },
+  ]);
 }
 
 /** A color as the page's style object gives it back. */
@@ -68,23 +82,17 @@ function rgb(hex: string): string {
   return `rgb(${channel(1)}, ${channel(3)}, ${channel(5)})`;
 }
 
-/** The line sample of a cell: its last drawing. */
-function sampleOf(level: MapLevel): SVGLineElement {
-  const line = cell(level).querySelector('line');
-  if (line === null) throw new Error(`the ${level} cell draws no line`);
-  return line;
-}
-
 describe('LevelControl', () => {
-  it('offers the five levels as radios, largest area first, with one checked', () => {
+  it('offers All, then the five levels as radios, largest area first, with one checked', () => {
     draw();
     const group = screen.getByRole('radiogroup');
-    expect(group.getAttribute('aria-label')).toBe('District level');
+    expect(group.getAttribute('aria-label')).toBe('Level of government');
     const radios = screen.getAllByRole('radio');
     expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual(
-      LEVEL_ORDER.map((level) => WORDS[level]),
+      CHOICES.map((level) => WORDS[level]),
     );
     expect(radios.map((radio) => radio.getAttribute('aria-checked'))).toEqual([
+      'false',
       'false',
       'false',
       'true',
@@ -99,8 +107,7 @@ describe('LevelControl', () => {
         <LevelControl
           level="state"
           levels={LEVEL_ORDER}
-          words={true}
-          waiting={[]}
+          beside={true}
           onLevelChange={() => undefined}
         />,
         { theme },
@@ -122,64 +129,164 @@ describe('LevelControl', () => {
     }
   });
 
-  it('tells each level by a glyph, a word and a line of its own, never by color alone', () => {
-    draw();
-    const glyphs = new Set<string>();
-    const lines = new Set<string>();
-    for (const level of LEVEL_ORDER) {
-      const drawings = cell(level).querySelectorAll('svg');
-      expect(drawings, level).toHaveLength(2);
-      glyphs.add(drawings[0]?.innerHTML ?? '');
-      const line = sampleOf(level);
-      expect(line.getAttribute('stroke')).toBe(levelColor[level].light);
-      expect(line.getAttribute('stroke-width')).toBe(String(levelLine[level].width));
-      lines.add(
-        [
-          line.getAttribute('stroke-width'),
-          line.getAttribute('stroke-dasharray'),
-          line.getAttribute('stroke-linecap'),
-        ].join('|'),
+  it("marks All the same three ways, in no level's color", () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const { unmount } = renderWithProviders(
+        <LevelControl
+          level={null}
+          levels={LEVEL_ORDER}
+          beside={false}
+          onLevelChange={() => undefined}
+        />,
+        { theme },
       );
-      expect(cell(level).textContent).toBe(WORDS[level]);
+      expect(boxOf('all').style.backgroundColor).toBe(rgb(color[theme].well));
+      expect(boxOf('all').style.borderTopColor).toBe(rgb(color[theme].text));
+      expect(cell('all').getAttribute('aria-checked')).toBe('true');
+      for (const level of LEVEL_ORDER) {
+        expect(cell(level).getAttribute('aria-checked')).toBe('false');
+      }
+      unmount();
     }
-    expect(glyphs.size).toBe(5);
-    expect(lines.size).toBe(5);
   });
 
-  it('on a narrow map only the chosen level shows its word; every level keeps its name', () => {
-    draw({ words: false, level: 'local' });
-    for (const level of LEVEL_ORDER) {
-      expect(cell(level).textContent, level).toBe(level === 'local' ? 'Local' : '');
-      expect(cell(level).getAttribute('aria-label')).toBe(WORDS[level]);
-      expect(cell(level).querySelectorAll('svg')).toHaveLength(2);
+  it('tells each choice by a glyph and a word of its own, never by color alone, and draws no line', () => {
+    for (const beside of [true, false]) {
+      const { unmount } = renderWithProviders(
+        <LevelControl
+          level="local"
+          levels={LEVEL_ORDER}
+          beside={beside}
+          onLevelChange={() => undefined}
+        />,
+      );
+      const glyphs = new Set<string>();
+      for (const choice of CHOICES) {
+        const drawings = cell(choice).querySelectorAll('svg');
+        expect(drawings, choice).toHaveLength(1);
+        glyphs.add(drawings[0]?.innerHTML ?? '');
+        expect(cell(choice).querySelector('line')).toBeNull();
+        expect(cell(choice).textContent).toBe(WORDS[choice]);
+        expect(cell(choice).getAttribute('aria-label')).toBe(WORDS[choice]);
+      }
+      expect(glyphs.size).toBe(CHOICES.length);
+      unmount();
     }
-    // Too narrow for one row, the cells go on to a second.
-    expect(screen.getByRole('radiogroup').style.flexWrap).toBe('wrap');
   });
 
-  it('ends its row with a hairline of room, so rounding never sends the last cell to a second row', () => {
-    draw({ words: false, level: 'local' });
-    const bar = screen.getByRole('radiogroup');
-    const end = bar.lastElementChild;
-    if (!(end instanceof HTMLElement)) throw new Error('the bar is empty');
-    expect(end.getAttribute('role')).toBeNull();
-    // The room comes out of the bar's own inset: the bar is as wide as its cells ask.
-    const inset = (side: string): number =>
-      parseFloat(getComputedStyle(bar).getPropertyValue(side));
-    expect(parseFloat(end.style.width)).toBeGreaterThan(0);
-    expect(inset('padding-left')).toBe(inset('padding-right') + parseFloat(end.style.width));
-    // Where the room itself takes a row, that row has no height and no gap over it.
-    expect(end.style.height).toBe('0px');
-    expect(bar.style.rowGap).toBe('');
+  it('shows the chosen cell whole where the row is wider than its room', () => {
+    // Under neither fade already: the row stays where it is.
+    expect(offsetShowing({ x: 60, width: 50 }, 0, 320)).toBe(0);
+    // Past the end: its end comes into view clear of the fade there.
+    expect(offsetShowing({ x: 400, width: 80 }, 0, 320)).toBe(400 + 80 + size.target - 320);
+    // Before the start: its start comes back, clear of the fade, and never past the row's own start.
+    expect(offsetShowing({ x: 200, width: 80 }, 190, 320)).toBe(200 - size.target);
+    expect(offsetShowing({ x: 3, width: 80 }, 120, 320)).toBe(0);
   });
 
-  it('says of a level whose districts start closer that the map must be zoomed in', () => {
-    draw({ waiting: ['local', 'special'] });
-    expect(cell('local').getAttribute('aria-label')).toBe('Local, zoom in to see it');
-    expect(cell('special').getAttribute('aria-label')).toBe('Special, zoom in to see it');
-    expect(cell('county').getAttribute('aria-label')).toBe('County');
-    // The level can still be chosen.
-    expect(cell('local').getAttribute('aria-disabled')).not.toBe('true');
+  describe('a row wider than its room', () => {
+    const ROOM = 312;
+    const CELL = 80;
+    const fades = (): string[] =>
+      ['before', 'after'].filter((side) => screen.queryByTestId(`explore.level-${side}`) !== null);
+    const scroller = (): HTMLElement => {
+      const row = cell('all').closest<HTMLElement>('[data-testid="explore.level-row"]');
+      if (row === null) throw new Error('the row does not scroll');
+      return row;
+    };
+
+    function layOut(cellWidth: number, room = ROOM): void {
+      const row = scroller();
+      const content = row.firstElementChild;
+      if (!(content instanceof HTMLElement)) throw new Error('the row holds nothing');
+      act(() => {
+        CHOICES.forEach((choice, index) => {
+          const box = cell(choice).closest('[data-testid="explore.level-row"] > * > *');
+          if (box === null) throw new Error('a cell has no box');
+          emitLayout(box, { x: index * cellWidth, width: cellWidth, height: 48 });
+        });
+        emitLayout(row, { width: room, height: 52 });
+        emitLayout(content, { width: cellWidth * CHOICES.length + 2 * space.x1, height: 52 });
+      });
+    }
+
+    function scrollTo(x: number): void {
+      const row = scroller();
+      Object.defineProperty(row, 'scrollLeft', { configurable: true, value: x });
+      vi.useFakeTimers();
+      try {
+        fireEvent.scroll(row);
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it('fades at the end that holds more, and at both in the middle', () => {
+      draw({ beside: false, level: null });
+      expect(fades()).toEqual([]);
+      layOut(CELL);
+      expect(fades()).toEqual(['after']);
+      scrollTo(60);
+      expect(fades()).toEqual(['before', 'after']);
+      scrollTo(CELL * CHOICES.length + 2 * space.x1 - ROOM);
+      expect(fades()).toEqual(['before']);
+    });
+
+    it('has an arrow on the fade that moves the row on, for a pointer alone', () => {
+      const { onLevelChange } = draw({ beside: false, level: null });
+      const moved = vi.fn();
+      Object.defineProperty(scroller(), 'scroll', { configurable: true, value: moved });
+      layOut(CELL);
+      const most = CELL * CHOICES.length + 2 * space.x1 - ROOM;
+      const on = screen.getByTestId('explore.level-after');
+      // The gap between two words can fall on the fade: the arrow is what says that there is more.
+      expect(on.querySelectorAll('svg')).toHaveLength(1);
+      // A keyboard and a reader reach every level in the group itself.
+      expect(on.getAttribute('tabindex')).not.toBe('0');
+      expect(on.closest('[aria-hidden="true"]')).toBeTruthy();
+      expect(screen.getAllByRole('radio')).toHaveLength(CHOICES.length);
+      fireEvent.click(on);
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: most });
+      scrollTo(most);
+      fireEvent.click(screen.getByTestId('explore.level-before'));
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: 0 });
+      expect(onLevelChange).not.toHaveBeenCalled();
+    });
+
+    it('has none where every level fits', () => {
+      draw({ beside: false, level: null });
+      layOut(50);
+      expect(fades()).toEqual([]);
+      // Nor where only the room beside a word is out of sight: a fade would cover the word itself.
+      layOut(50, 50 * CHOICES.length + 2 * space.x1 - space.x2);
+      expect(fades()).toEqual([]);
+      layOut(50, 50 * CHOICES.length + 2 * space.x1 - space.x2 - 1);
+      expect(fades()).toEqual(['after']);
+      // Larger text, or a narrower map, brings it.
+      layOut(CELL);
+      expect(fades()).toEqual(['after']);
+      layOut(CELL, 600);
+      expect(fades()).toEqual([]);
+    });
+
+    it('brings the chosen level into view, clear of the fade', () => {
+      const props = { levels: LEVEL_ORDER, beside: false, onLevelChange: () => undefined };
+      const view = renderWithProviders(<LevelControl {...props} level={null} />);
+      const moved = vi.fn();
+      Object.defineProperty(scroller(), 'scroll', { configurable: true, value: moved });
+      layOut(CELL);
+      expect(moved).not.toHaveBeenCalled();
+      view.rerender(<LevelControl {...props} level="county" />);
+      expect(moved.mock.lastCall?.[0]).toMatchObject({ left: 4 * CELL + size.target - ROOM });
+      // The last one: the row is scrolled to its end, and not past it.
+      view.rerender(<LevelControl {...props} level="special" />);
+      expect(moved.mock.lastCall?.[0]).toMatchObject({
+        left: CELL * CHOICES.length + 2 * space.x1 - ROOM,
+      });
+    });
   });
 
   it('a press chooses a level, and a press on the chosen one does nothing', () => {
@@ -194,7 +301,7 @@ describe('LevelControl', () => {
   it('is one tab stop, and the arrow keys move the choice and the focus with it', () => {
     const { onLevelChange } = draw();
     const group = screen.getByRole('radiogroup');
-    expect(LEVEL_ORDER.filter((level) => cell(level).getAttribute('tabindex') === '0')).toEqual([
+    expect(CHOICES.filter((level) => cell(level).getAttribute('tabindex') === '0')).toEqual([
       'county',
     ]);
     fireEvent.keyDown(group, { key: 'ArrowRight' });
@@ -213,9 +320,16 @@ describe('LevelControl', () => {
   });
 
   it('stops at either end', () => {
-    const first = draw({ level: 'federal' });
+    const first = draw({ level: null });
     fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowLeft' });
     expect(first.onLevelChange).not.toHaveBeenCalled();
+  });
+
+  it('goes from the first level back to All', () => {
+    const { onLevelChange } = draw({ level: 'federal' });
+    fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowLeft' });
+    expect(onLevelChange).toHaveBeenLastCalledWith(null);
+    expect(document.activeElement).toBe(cell('all'));
   });
 
   it('stops at the last level', () => {
@@ -226,64 +340,7 @@ describe('LevelControl', () => {
 
   it('offers only the levels the tiles draw', () => {
     draw({ levels: ['federal', 'state', 'county', 'local'], level: 'local' });
-    expect(screen.getAllByRole('radio')).toHaveLength(4);
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
     expect(screen.queryByTestId('explore.level-special')).toBeNull();
-  });
-});
-
-describe('LevelKey', () => {
-  it('is a closed button until asked, then lists each level with its line over its fill', () => {
-    renderWithProviders(<LevelKey levels={LEVEL_ORDER} waiting={['special']} disabled={false} />);
-    const button = screen.getByTestId('explore.map-key');
-    expect(button.getAttribute('aria-label')).toBe('Levels');
-    expect(screen.queryByRole('list')).toBeNull();
-
-    fireEvent.click(button);
-    const list = screen.getByRole('list');
-    expect(list.getAttribute('aria-label')).toBe('Levels');
-    const rows = screen.getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      'Federal',
-      'State',
-      'County',
-      'Local',
-      'Specialzoom in',
-    ]);
-    rows.forEach((row, index) => {
-      const level = LEVEL_ORDER[index];
-      if (level === undefined) throw new Error('more rows than levels');
-      // The swatch (the fill under the line) and the glyph.
-      expect(row.querySelectorAll('svg')).toHaveLength(2);
-      expect(row.querySelector('rect')?.getAttribute('fill')).toBe(levelColor[level].fillLight);
-      expect(row.querySelector('line')?.getAttribute('stroke')).toBe(levelColor[level].light);
-    });
-
-    fireEvent.click(button);
-    expect(screen.queryByRole('list')).toBeNull();
-  });
-
-  it('Escape closes the list and goes no further', () => {
-    const onKeyDown = vi.fn();
-    renderWithProviders(
-      // A stand-in for the page, which hears the keys the key lets through.
-      <View onKeyDown={onKeyDown}>
-        <LevelKey levels={LEVEL_ORDER} waiting={[]} disabled={false} />
-      </View>,
-    );
-    fireEvent.click(screen.getByTestId('explore.map-key'));
-    fireEvent.keyDown(screen.getByRole('list'), { key: 'Escape' });
-    expect(screen.queryByRole('list')).toBeNull();
-    expect(onKeyDown).not.toHaveBeenCalled();
-    // Closed, the key is the page's again.
-    fireEvent.keyDown(screen.getByTestId('explore.map-key'), { key: 'Escape' });
-    expect(onKeyDown).toHaveBeenCalledTimes(1);
-  });
-
-  it('cannot be opened while the map is loading', () => {
-    renderWithProviders(<LevelKey levels={LEVEL_ORDER} waiting={[]} disabled={true} />);
-    const button = screen.getByTestId('explore.map-key');
-    expect(button.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(button);
-    expect(screen.queryByRole('list')).toBeNull();
   });
 });

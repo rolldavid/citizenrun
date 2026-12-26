@@ -20,6 +20,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, issue, space } from '@/ui/tokens';
 
+import { levelOffices } from '../map/level-words';
 import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types';
 
 import { candidateCellPresenter } from './candidate-cell';
@@ -179,6 +180,25 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
         }
         {...(signUp === null ? {} : { action: signUp })}
         testID={EXPLORE_TEST_IDS.limit}
+      />
+    );
+  }
+  const { level } = data.filters;
+  if (level !== null) {
+    return (
+      <EmptyState
+        kind="empty"
+        art="chair"
+        title={t('explore:levelEmpty.title', { offices: levelOffices(level, t) })}
+        body={t('explore:levelEmpty.body')}
+        action={{
+          label: t('explore:map.showAllLevels'),
+          onPress: () => {
+            data.onSelectLevel(null);
+          },
+          variant: 'secondary',
+          testID: EXPLORE_TEST_IDS.emptyAllLevels,
+        }}
       />
     );
   }

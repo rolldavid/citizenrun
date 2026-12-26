@@ -1,14 +1,15 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { OFFICE_ART_IDS } from '@citizenrun/cards';
+import { LEVEL_GLYPHS, OFFICE_ART_IDS } from '@citizenrun/cards';
 import { MAP_STYLE_PLACEHOLDERS, color, mapRamp } from '@citizenrun/shared';
 import type { BaseStyle, ThemeName } from '@citizenrun/shared';
 import {
   GENERATED_SHAPES,
   buildStyleFile,
   fillForValidation,
+  keepAsPrevious,
   readSpriteInputs,
   spriteInputsHash,
   styleProblems,
@@ -129,8 +130,9 @@ describe('gen:map', () => {
     const retina = Object.keys(await spriteIndex('sprite@2x.json')).sort();
     expect(retina).toEqual(plain);
     // OFFICE_ART_IDS is the exported list of PIN_GLYPHS' keys: the generated map satisfies a record over it.
-    const expected = [...OFFICE_ART_IDS, 'map-dot', 'map-box'].sort();
-    expect(expected).toHaveLength(43);
+    const levels = Object.keys(LEVEL_GLYPHS).map((id) => `level-${id}`);
+    const expected = [...OFFICE_ART_IDS, ...levels, 'map-dot', 'map-box'].sort();
+    expect(expected).toHaveLength(48);
     expect(plain).toEqual(expected);
   });
 
@@ -172,6 +174,11 @@ describe('gen:map', () => {
       expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 24 24"[^>]*>.*<\/svg>\n$/);
       expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
     }
+    for (const [id, glyph] of Object.entries(LEVEL_GLYPHS)) {
+      const shape = GENERATED_SHAPES[`level-${id as keyof typeof LEVEL_GLYPHS}`];
+      expect(shape).toContain(`d="${glyph.d}"`);
+      expect(shape).toContain(`fill-rule="${glyph.rule}"`);
+    }
     expect(GENERATED_SHAPES['map-dot']).toContain('<circle cx="12" cy="12" r="12"/>');
     expect(GENERATED_SHAPES['map-box']).toContain('<rect width="24" height="24"/>');
   });
@@ -187,13 +194,31 @@ describe('gen:map', () => {
     }
   });
 
-  it('sprite inputs are the pin files and the two shapes, in name order', async () => {
+  it('a new sprite keeps the one before it, whole', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'gen-map-previous-'));
+    try {
+      const files = ['sprite.inputs.sha256', 'sprite.json', 'sprite.png', 'sprite@2x.json'];
+      await mkdir(join(dir, 'previous'));
+      await writeFile(join(dir, 'previous/sprite.json'), 'older');
+      for (const file of [...files, 'sprite@2x.png'])
+        await writeFile(join(dir, file), `now ${file}`);
+      await keepAsPrevious(dir);
+      for (const file of [...files, 'sprite@2x.png']) {
+        expect(await readFile(join(dir, 'previous', file), 'utf8'), file).toBe(`now ${file}`);
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('sprite inputs are the pin files and the generated shapes, in name order', async () => {
     const inputs = await readSpriteInputs(PINS_DIR);
     const names = inputs.map((input) => input.name);
     expect(names).toEqual([...names].sort());
     expect(names).toContain('map-dot');
     expect(names).toContain('map-box');
-    expect(names).toHaveLength(43);
+    expect(names).toContain('level-special');
+    expect(names).toHaveLength(48);
   });
 
   it('fillForValidation leaves the original', async () => {

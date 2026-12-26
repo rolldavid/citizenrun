@@ -4058,6 +4058,46 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-name-checked',
+    path: '/dev/screens/office-slug/officeNameChecked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-name-aged',
+    path: '/dev/screens/office-slug/officeNameAged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-name-result',
+    path: '/dev/screens/office-slug/officeNameResult',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-council',
+    path: '/dev/screens/office-slug/officeCouncil',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-council-days',
+    path: '/dev/screens/office-slug/officeCouncilDays',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-council-figures',
+    path: '/dev/screens/office-slug/officeCouncilFigures',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-board-days',
+    path: '/dev/screens/office-slug/officeBoardDays',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-council-mixed',
+    path: '/dev/screens/office-slug/officeCouncilMixed',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-incoming',
     path: '/dev/screens/office-slug/officeIncoming',
     auth: 'none',
@@ -4480,6 +4520,36 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-no-current-seat',
     path: '/dev/screens/c-slug/personNoCurrentSeat',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-name-checked',
+    path: '/dev/screens/c-slug/personNameChecked',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-name-disputed',
+    path: '/dev/screens/c-slug/personNameDisputed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-several-offices',
+    path: '/dev/screens/c-slug/personSeveralOffices',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-first-race',
+    path: '/dev/screens/c-slug/personFirstRace',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-name-aged',
+    path: '/dev/screens/c-slug/personNameAged',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-name-result',
+    path: '/dev/screens/c-slug/personNameResult',
     auth: 'none',
   },
   { id: 'c-slug-person-term-ended', path: '/dev/screens/c-slug/personTermEnded', auth: 'none' },
@@ -5290,6 +5360,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-notifications-notifications-push-blocked',
     path: '/dev/screens/settings-notifications/notificationsPushBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-money-votes-off',
+    path: '/dev/screens/settings-notifications/notificationsMoneyVotesOff',
     auth: 'none',
   },
   {
@@ -6814,6 +6889,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-map-zoom-in',
     path: '/dev/screens/explore/exploreMapZoomIn',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-state',
+    path: '/dev/screens/explore/exploreLevelState',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-county-sheet',
+    path: '/dev/screens/explore/exploreLevelCountySheet',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-sheet-empty',
+    path: '/dev/screens/explore/exploreLevelSheetEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-level-empty',
+    path: '/dev/screens/explore/exploreLevelEmpty',
     auth: 'none',
   },
   {

@@ -390,6 +390,7 @@ export const SENATE_SEAT: PersonDetail['seats'][number] = {
   termEndedOn: null,
   governmentEndedOn: null,
   fieldMeta: {},
+  nameProof: null,
   current: true,
   partyLabel: PARTY_LABEL,
 };

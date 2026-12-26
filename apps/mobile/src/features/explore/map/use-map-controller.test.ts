@@ -5,7 +5,7 @@ import type { LngLatBounds, MapCamera } from '@/platform/map';
 
 import { NO_FILTER, RENT_PAID } from './__fixtures__/layer-states.fixtures';
 import { FIXTURE_FILTER_KEYS } from './__fixtures__/tile-properties.fixtures';
-import type { MapLevel } from './layers';
+import type { MapPicture } from './layers';
 import type { MapFilter } from './match-count';
 import type { MapViewport, OutlineInput } from './office-map.types';
 import {
@@ -38,6 +38,11 @@ vi.mock('@/ui/motion', async () => {
 const RENT: MapFilter = { ...NO_FILTER, issueId: 'rent-housing' };
 const CLIMATE: MapFilter = { ...NO_FILTER, issueId: 'climate' };
 
+/** A filter with one level chosen; null is All. */
+function at(level: MapFilter['level'], filter: MapFilter = NO_FILTER): MapFilter {
+  return { ...filter, level };
+}
+
 /** The clock of these tests: frames are zero-delay timeouts and now reads the fake time. */
 const clock = {
   now: () => new Date(),
@@ -48,8 +53,7 @@ const clock = {
 
 function input(change: Partial<ControllerInput> = {}): ControllerInput {
   return {
-    level: 'federal',
-    filter: NO_FILTER,
+    filter: { ...NO_FILTER, level: 'federal' },
     filterKeys: FIXTURE_FILTER_KEYS,
     selection: null,
     selectionLabel: null,
@@ -68,9 +72,9 @@ function levelsOf(core: MapControllerCore) {
   return core.getSnapshot().layerState.levels;
 }
 
-function visibleLevels(core: MapControllerCore): MapLevel[] {
+function visibleLevels(core: MapControllerCore): MapPicture[] {
   const levels = levelsOf(core);
-  return (Object.keys(levels) as MapLevel[]).filter((level) => levels[level].visible);
+  return (Object.keys(levels) as MapPicture[]).filter((level) => levels[level].visible);
 }
 
 /** Every snapshot the core publishes, in order. */
@@ -112,6 +116,7 @@ describe('MAP-controller', () => {
     const core = make();
     const { layerState, surfaceKey, tooltip, overlay } = core.getSnapshot();
     expect(layerState.levels).toEqual({
+      all: { visible: false, shown: false },
       federal: { visible: true, shown: true },
       state: { visible: false, shown: false },
       county: { visible: false, shown: false },
@@ -119,7 +124,8 @@ describe('MAP-controller', () => {
       special: { visible: false, shown: false },
     });
     expect(layerState.chosen).toBe('federal');
-    expect(layerState.match.active).toBe(false);
+    // The level narrows what is counted, like any filter.
+    expect(layerState.match.active).toBe(true);
     expect(layerState.issueId).toBeNull();
     expect(layerState.pinsShown).toBe(true);
     expect(layerState.pulse).toBe('high');
@@ -132,13 +138,13 @@ describe('MAP-controller', () => {
   it('keeps the same snapshot until something changes', () => {
     const core = make();
     const first = core.getSnapshot();
-    core.update(input({ filter: { ...NO_FILTER }, filterKeys: { ...FIXTURE_FILTER_KEYS } }));
+    core.update(input({ filter: at('federal'), filterKeys: { ...FIXTURE_FILTER_KEYS } }));
     expect(core.getSnapshot()).toBe(first);
   });
 
   it('a level switch passes through three states', () => {
     const core = make();
-    core.update(input({ level: 'state' }));
+    core.update(input({ filter: at('state') }));
     expect(levelsOf(core).state).toEqual({ visible: true, shown: false });
     expect(levelsOf(core).federal).toEqual({ visible: true, shown: true });
     vi.advanceTimersByTime(0);
@@ -151,10 +157,26 @@ describe('MAP-controller', () => {
     expect(visibleLevels(core)).toEqual(['state']);
   });
 
+  it('All is a picture of its own: a level crosses with the borders of places', () => {
+    const core = make({ filter: at(null) });
+    expect(visibleLevels(core)).toEqual(['all']);
+    expect(core.getSnapshot().layerState.chosen).toBeNull();
+    expect(core.getSnapshot().layerState.match.active).toBe(false);
+    core.update(input({ filter: at('county') }));
+    expect(levelsOf(core).all).toEqual({ visible: true, shown: true });
+    expect(levelsOf(core).county).toEqual({ visible: true, shown: false });
+    vi.advanceTimersByTime(300);
+    expect(visibleLevels(core)).toEqual(['county']);
+    core.update(input({ filter: at(null) }));
+    vi.advanceTimersByTime(300);
+    expect(visibleLevels(core)).toEqual(['all']);
+    expect(core.getSnapshot().layerState.chosen).toBeNull();
+  });
+
   it('commits the new level before it is shown', () => {
     const core = make();
     const seen = record(core);
-    core.update(input({ level: 'local' }));
+    core.update(input({ filter: at('local') }));
     vi.advanceTimersByTime(1000);
     expect(seen.map((s) => s.layerState.levels.local)).toEqual([
       { visible: true, shown: false },
@@ -165,9 +187,9 @@ describe('MAP-controller', () => {
 
   it('two switches 100 ms apart', () => {
     const core = make();
-    core.update(input({ level: 'state' }));
+    core.update(input({ filter: at('state') }));
     vi.advanceTimersByTime(100);
-    core.update(input({ level: 'local' }));
+    core.update(input({ filter: at('local') }));
     expect(levelsOf(core).federal.visible).toBe(false);
     vi.advanceTimersByTime(1000);
     expect(visibleLevels(core)).toEqual(['local']);
@@ -176,27 +198,27 @@ describe('MAP-controller', () => {
 
   it('a switch before the next frame still ends on the last level', () => {
     const core = make();
-    core.update(input({ level: 'state' }));
-    core.update(input({ level: 'county' }));
+    core.update(input({ filter: at('state') }));
+    core.update(input({ filter: at('county') }));
     vi.advanceTimersByTime(1000);
     expect(visibleLevels(core)).toEqual(['county']);
     expect(levelsOf(core).county.shown).toBe(true);
   });
 
   it('the special level is a level like the others', () => {
-    const core = make({ level: 'local' });
-    core.update(input({ level: 'special' }));
+    const core = make({ filter: at('local') });
+    core.update(input({ filter: at('special') }));
     vi.advanceTimersByTime(1000);
     expect(visibleLevels(core)).toEqual(['special']);
     expect(core.getSnapshot().layerState.chosen).toBe('special');
   });
 
   it('a filter is applied at once: the map shows what matches it', () => {
-    const core = make({ level: 'local' });
+    const core = make({ filter: at('local') });
     const seen = record(core);
     const before = core.getSnapshot().layerState.levels;
     const timers = vi.getTimerCount();
-    core.update(input({ level: 'local', filter: RENT }));
+    core.update(input({ filter: at('local', RENT) }));
     expect(seen).toHaveLength(1);
     const { layerState } = core.getSnapshot();
     expect(layerState.match.active).toBe(true);
@@ -205,13 +227,14 @@ describe('MAP-controller', () => {
     expect(layerState.levels).toEqual(before);
     expect(vi.getTimerCount()).toBe(timers);
 
-    core.update(input({ level: 'local', filter: RENT_PAID }));
+    core.update(input({ filter: at('local', RENT_PAID) }));
     expect(seen).toHaveLength(2);
     expect(core.getSnapshot().layerState.match).not.toEqual(layerState.match);
-    core.update(input({ level: 'local', filter: CLIMATE }));
+    core.update(input({ filter: at('local', CLIMATE) }));
     expect(core.getSnapshot().layerState.issueId).toBe('climate');
-    core.update(input({ level: 'local', filter: NO_FILTER }));
-    expect(core.getSnapshot().layerState.match.active).toBe(false);
+    core.update(input({ filter: at('local') }));
+    expect(core.getSnapshot().layerState.issueId).toBeNull();
+    expect(core.getSnapshot().layerState.match.active).toBe(true);
     expect(seen).toHaveLength(4);
   });
 
@@ -289,7 +312,7 @@ describe('MAP-controller', () => {
   });
 
   it('selection drives the layers', () => {
-    const core = make({ level: 'local' });
+    const core = make({ filter: at('local') });
     const district = {
       kind: 'district' as const,
       districtId: 'fixture-district-5',
@@ -300,13 +323,13 @@ describe('MAP-controller', () => {
       officeCount: 3,
       outline: null,
     };
-    core.update(input({ level: 'local', selection: district }));
+    core.update(input({ filter: at('local'), selection: district }));
     let { layerState, overlay } = core.getSnapshot();
     expect(layerState.selectedDistrict).toEqual({ source: 'local', tileId: 5 });
     expect(overlay.features).toEqual([]);
 
     const outline = outlineOf([-78.7, 35.7, -78.5, 35.9]);
-    core.update(input({ level: 'local', selection: { ...district, outline } }));
+    core.update(input({ filter: at('local'), selection: { ...district, outline } }));
     ({ layerState, overlay } = core.getSnapshot());
     expect(layerState.selectedDistrict).toBeNull();
     expect(overlay.features.map((f) => [f.properties.kind, f.geometry.type])).toEqual([
@@ -316,7 +339,7 @@ describe('MAP-controller', () => {
     // A district of another level than the chosen one (a name was pressed) is drawn from its own tiles.
     core.update(
       input({
-        level: 'local',
+        filter: at('local'),
         selection: { ...district, level: 'county', districtKind: 'county' },
       }),
     );
@@ -325,7 +348,7 @@ describe('MAP-controller', () => {
     // A precinct is drawn from the precinct tiles.
     core.update(
       input({
-        level: 'local',
+        filter: at('local'),
         selection: { ...district, level: 'special', districtKind: 'precinct' },
       }),
     );
@@ -336,7 +359,7 @@ describe('MAP-controller', () => {
 
     core.update(
       input({
-        level: 'local',
+        filter: at('local'),
         selection: {
           kind: 'place',
           districtId: 'fixture-district-6',
@@ -345,7 +368,7 @@ describe('MAP-controller', () => {
           officeCount: 2,
           matchCount: null,
           officeSlug: null,
-          topType: 'mayor',
+          glyphType: 'mayor',
           level: 'local',
           sizeBucket: 'large',
         },
@@ -357,7 +380,7 @@ describe('MAP-controller', () => {
 
     core.update(
       input({
-        level: 'local',
+        filter: at('local'),
         selection: district,
         selectionLabel: { text: 'Fixture district 5', point: [-78.6, 35.8], below: false },
       }),
@@ -373,9 +396,9 @@ describe('MAP-controller', () => {
   });
 
   it('nothing on the map marks the viewer: the overlay holds only the selection', () => {
-    const core = make({ level: 'local' });
+    const core = make({ filter: at('local') });
     expect(core.getSnapshot().overlay.features).toEqual([]);
-    core.update(input({ level: 'county' }));
+    core.update(input({ filter: at('county') }));
     vi.advanceTimersByTime(1000);
     expect(core.getSnapshot().overlay.features).toEqual([]);
     expect(Object.keys(core.getSnapshot().layerState)).not.toContain('viewerTileIds');
@@ -386,7 +409,7 @@ describe('MAP-controller', () => {
     core.update(input({ reducedMotion: true }));
     expect(core.getSnapshot().surfaceKey).toBe('reduced');
     expect(core.getSnapshot().layerState.reducedMotion).toBe(true);
-    core.update(input({ reducedMotion: true, level: 'state' }));
+    core.update(input({ reducedMotion: true, filter: at('state') }));
     vi.advanceTimersByTime(0);
     vi.advanceTimersByTime(119);
     expect(levelsOf(core).federal.visible).toBe(true);
@@ -396,20 +419,20 @@ describe('MAP-controller', () => {
 
   it('background', () => {
     const core = make({ zoom: 13 });
-    core.update(input({ zoom: 13, level: 'state', filter: RENT }));
+    core.update(input({ zoom: 13, filter: at('state', RENT) }));
     vi.advanceTimersByTime(100);
-    core.update(input({ zoom: 13, level: 'state', filter: CLIMATE, focused: false }));
+    core.update(input({ zoom: 13, filter: at('state', CLIMATE), focused: false }));
     expect(visibleLevels(core)).toEqual(['state']);
     expect(levelsOf(core).state.shown).toBe(true);
     expect(core.getSnapshot().layerState.issueId).toBe('climate');
     expect(core.getSnapshot().layerState.pulse).toBe('high');
     expect(vi.getTimerCount()).toBe(0);
 
-    core.update(input({ zoom: 13, level: 'local', filter: CLIMATE, focused: false }));
+    core.update(input({ zoom: 13, filter: at('local', CLIMATE), focused: false }));
     expect(visibleLevels(core)).toEqual(['local']);
     expect(vi.getTimerCount()).toBe(0);
 
-    core.update(input({ zoom: 13, level: 'local', filter: CLIMATE, focused: true }));
+    core.update(input({ zoom: 13, filter: at('local', CLIMATE), focused: true }));
     expect(vi.getTimerCount()).toBe(2);
   });
 
@@ -456,7 +479,7 @@ describe('MAP-controller', () => {
 
   it('dispose', () => {
     const core = make({ zoom: 13 });
-    core.update(input({ zoom: 13, level: 'state' }));
+    core.update(input({ zoom: 13, filter: at('state') }));
     vi.advanceTimersByTime(0);
     core.hover({ kind: 'bubble', count: 4 }, { x: 1, y: 1 });
     core.cameraIdle({ bounds: [-80, 35, -78, 36], zoom: 13, area: 'lower48' }, () => undefined);
@@ -590,7 +613,7 @@ describe('MAP-first-open-sequence, the core', () => {
   /** The input of a map asked for its first open; a later update passes the same with a change. */
   function firstOpen(change: Partial<ControllerInput> = {}): ControllerInput {
     return input({
-      level: 'local',
+      filter: at('local'),
       firstOpenSequence: true,
       homeBounds: HOME,
       ...change,
@@ -615,6 +638,7 @@ describe('MAP-first-open-sequence, the core', () => {
     const core = open();
     expect(phaseOf(core)).toBe('waiting');
     expect(levelsOf(core)).toEqual({
+      all: { visible: false, shown: false },
       federal: { visible: false, shown: false },
       state: { visible: false, shown: false },
       county: { visible: false, shown: false },
@@ -702,7 +726,7 @@ describe('MAP-first-open-sequence, the core', () => {
     core.flightStarted(C0);
     const timers = vi.getTimerCount();
     const seen = record(core);
-    core.update(firstOpen({ level: 'county' }));
+    core.update(firstOpen({ filter: at('county') }));
     expect(seen).toHaveLength(1);
     expect(levelsOf(core).local).toEqual({ visible: false, shown: false });
     expect(levelsOf(core).county).toEqual({ visible: true, shown: false });
@@ -720,7 +744,7 @@ describe('MAP-first-open-sequence, the core', () => {
     const core = open();
     core.flightStarted(C0);
     core.idle(C1);
-    core.update(firstOpen({ level: 'county' }));
+    core.update(firstOpen({ filter: at('county') }));
     expect(levelsOf(core).county).toEqual({ visible: true, shown: false });
     expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
     vi.advanceTimersByTime(0);

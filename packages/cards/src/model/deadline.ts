@@ -135,6 +135,10 @@ function confidenceLine(track: FilingTrack, t: TFunction, ctx: CardContext): str
         return assertNever(track.confidence);
     }
   };
+  if (track.sourceUrl === null && track.basis === 'scraped') {
+    // Read from a page whose address is kept back: no law is its source, and no publisher is named.
+    return null;
+  }
   // The date was computed from statute when there is no link; a link with no publisher names no one.
   return track.sourceUrl === null
     ? line(t('cards:source.law'))

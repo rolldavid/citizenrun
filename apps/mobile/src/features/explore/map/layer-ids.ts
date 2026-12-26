@@ -2,10 +2,30 @@
 // import of its own, so the journeys read the same list the map is built from (MAP-parity).
 
 export type MapLevel = 'federal' | 'state' | 'county' | 'local' | 'special';
-/** The order of the level control, the key and every list: largest area first, then special. */
+/** The order of the level control and every list: largest area first, then special. */
 export const LEVEL_ORDER: readonly MapLevel[] = ['federal', 'state', 'county', 'local', 'special'];
 /** Layer order, bottom to top: where two levels' lines run together the larger level's is on top. */
 export const MAP_LEVELS: readonly MapLevel[] = ['special', 'local', 'county', 'state', 'federal'];
+/** What the map draws: one level's districts, or with All (D-1142) the borders of places. */
+export type MapPicture = MapLevel | 'all';
+/**
+ * The levels whose places All draws, smallest first: cities, towns and townships, counties, states.
+ * Each appears at the first zoom of its own tiles, so the smallest under a point is the first found.
+ */
+export const PLACE_LEVELS = ['local', 'county', 'state'] as const satisfies readonly MapLevel[];
+
+export function isPlaceLevel(level: MapLevel): level is (typeof PLACE_LEVELS)[number] {
+  return PLACE_LEVELS.some((each) => each === level);
+}
+
+export function placeLineLayerOf(level: (typeof PLACE_LEVELS)[number]): string {
+  return `cr-places-${level}-line`;
+}
+
+/** The picture of the chosen level; a null level is All. */
+export function pictureOf(level: MapLevel | null): MapPicture {
+  return level ?? 'all';
+}
 /**
  * The order sources are handed to the surface (PC7B-49). On a phone the layers of one source are
  * drawn together, so under one anchor this is also the order the layers are drawn in, bottom to top.
@@ -76,7 +96,10 @@ export function dataLayerIds(hover: boolean): string[] {
     'cr-precinct-line',
     'cr-precinct-sel-casing',
     'cr-precinct-sel-line',
-    ...MAP_LEVELS.flatMap((level) => levelLineIds(level, hover)),
+    ...MAP_LEVELS.flatMap((level) => [
+      ...(isPlaceLevel(level) ? [placeLineLayerOf(level)] : []),
+      ...levelLineIds(level, hover),
+    ]),
     'cr-overlay-outline-casing',
     'cr-overlay-outline-line',
     'cr-mask',
@@ -112,10 +135,24 @@ export function isLabelLayer(layerId: string): boolean {
   return LABEL_LAYER_IDS.includes(layerId);
 }
 
+export function fillLayerOf(level: MapLevel): string {
+  return `cr-${level}-fill`;
+}
+
+/** The fill layers a press or a hover reads: the chosen level's, or with All the places', smallest first. */
+export function fillLayersOf(level: MapLevel | null): readonly string[] {
+  return level === null ? PLACE_LEVELS.map(fillLayerOf) : [fillLayerOf(level)];
+}
+
+/** The level whose districts a fill layer draws; null for any other layer. */
+export function fillLevelOf(layerId: string): MapLevel | null {
+  return LEVEL_ORDER.find((level) => fillLayerOf(level) === layerId) ?? null;
+}
+
 /**
  * Ids of the layers a press or a hover is resolved on, topmost first (PM-map rule 7): a pin, a
- * bubble, a name, then the chosen level's district under the point.
+ * bubble, a name, then the district under the point.
  */
-export function interactiveLayerIds(level: MapLevel): string[] {
-  return ['cr-pins-hit', 'cr-bubbles-hit', ...PRESSED_LABEL_IDS, `cr-${level}-fill`];
+export function interactiveLayerIds(level: MapLevel | null): string[] {
+  return ['cr-pins-hit', 'cr-bubbles-hit', ...PRESSED_LABEL_IDS, ...fillLayersOf(level)];
 }

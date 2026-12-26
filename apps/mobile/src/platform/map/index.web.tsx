@@ -18,11 +18,13 @@ import { isJump } from './camera-ops';
 import { applyCameraLimits } from './camera-limits';
 import { hoverChanged, hoverKeyOf } from './hover-change';
 import { keyCommandFor } from './key-commands';
-import { diffLayers, toStyleLayer } from './layer-diff';
+import { changesView, diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
+import { createMissingParts } from './missing-parts';
+import type { MissingParts } from './missing-parts';
 import { createTileRetries } from './tile-retry';
 import type { TileRetries } from './tile-retry';
 import type {
@@ -289,6 +291,10 @@ type Track = {
   /** Errors reported as a failed load; the load step reports `ready` only when none arrives during it. */
   failedLoads: number;
   styleErrors: number;
+  /** What failed and has not come since. */
+  parts: MissingParts;
+  /** The `missing` of the last `ready`. */
+  missing: number;
   styleUrl: string;
   applied: readonly MapLayerSpec[];
   geojson: Map<string, string>;
@@ -298,7 +304,46 @@ type Track = {
   hoverKey: string | null;
   /** The tiles that will be asked for again; null before there is a map. */
   tileRetries: TileRetries | null;
+  /** Whether something changed since the view was last reported as settled. */
+  unsettled: boolean;
 };
+
+/** Something else may be in view from the next frame on, which is asked for in case nothing else does. */
+function markChanged(track: Track, map: GlMap): void {
+  track.unsettled = true;
+  try {
+    map.triggerRepaint();
+  } catch {
+    // Library errors stay inside the module (PM-map).
+  }
+}
+
+/** How many parts of the caller's own layers the view lacks; one where the library cannot be asked. */
+function missingFrom(track: Track, map: GlMap, layers: readonly MapLayerSpec[]): number {
+  try {
+    return track.parts.count({
+      zoom: map.getZoom(),
+      layers,
+      wanted: (sourceId) => {
+        const source = map.getSource(sourceId) as Partial<MapLibre.VectorTileSource> | undefined;
+        const { minzoom = 0, maxzoom = map.getMaxZoom(), tileSize = 512 } = source ?? {};
+        const tiles = map.coveringTiles({ minzoom, maxzoom, tileSize });
+        return { tiles: tiles.map((tile) => tile.canonical), maxzoom };
+      },
+    });
+  } catch {
+    return 1;
+  }
+}
+
+/** Whether the camera is at rest and every tile of the view has arrived or was refused. */
+function isWhole(map: GlMap): boolean {
+  try {
+    return !map.isMoving() && map.areTilesLoaded() && map.isStyleLoaded() === true;
+  } catch {
+    return false;
+  }
+}
 
 function Surface(props: MapSurfaceProps): JSX.Element {
   const {
@@ -326,6 +371,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     ready: false,
     failedLoads: 0,
     styleErrors: 0,
+    parts: createMissingParts(),
+    missing: 0,
     styleUrl,
     applied: [],
     geojson: new Map(),
@@ -333,6 +380,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     webStyleKey: null,
     hoverKey: null,
     tileRetries: null,
+    unsettled: false,
   });
   const [surface, setSurface] = useState<Attached | null>(null);
   // Counts the caller's sources and layers being added on `style.load`; the change effects run again after it.
@@ -352,6 +400,16 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     }
     latest.current.onStatus(status);
   }, []);
+
+  /** Says `ready` again with what is missing now. */
+  const announceReady = useCallback(
+    (map: GlMap): void => {
+      const t = track.current;
+      t.missing = missingFrom(t, map, latest.current.layers);
+      announce({ kind: 'ready', styleErrors: t.styleErrors, missing: t.missing });
+    },
+    [announce],
+  );
 
   /** The caller's layers on the map, in the map's order (D-544). */
   const markLayers = useCallback((map: GlMap, applied: readonly MapLayerSpec[]): void => {
@@ -380,14 +438,14 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     };
 
     /** A failure: before the caller's layers are on the map it is a failed load; after, one more style error. */
-    const fail = (code: 'map.style_failed' | 'map.load_failed'): void => {
+    const fail = (code: 'map.style_failed' | 'map.load_failed', map: GlMap): void => {
       if (!t.ready) {
         t.failedLoads += 1;
         report({ kind: 'error', code });
         return;
       }
       t.styleErrors += 1;
-      report({ kind: 'ready', styleErrors: t.styleErrors });
+      if (!cancelled) announceReady(map);
     };
 
     const run = async (): Promise<void> => {
@@ -493,9 +551,16 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       t.tileRetries = tileRetries;
 
       map.on('error', (event: MapLibre.ErrorEvent) => {
-        if (t.ready) tileRetries.failed(event);
+        if (t.ready) {
+          tileRetries.failed(event);
+          t.parts.failed(event);
+        }
         const url = (event.error as { url?: unknown } | undefined)?.url;
-        fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed');
+        fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed', map);
+      });
+
+      map.on('sourcedata', (event: MapLibre.MapSourceDataEvent) => {
+        if (t.parts.came(event)) markChanged(t, map);
       });
 
       // The library fires no click for a press that moved (a drag), so a drag that ends on a pin
@@ -522,11 +587,22 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       });
 
       map.on('moveend', () => {
+        markChanged(t, map);
         try {
           latest.current.onCameraIdle?.(cameraOf(map));
         } catch {
           // Library errors stay inside the module (PM-map).
         }
+      });
+
+      // Read after a frame, when the sources know which tiles the view wants. Not at `idle`, which
+      // hardly ever comes while a layer fades without an end (MAP-pulse).
+      map.on('render', () => {
+        if (!t.ready || !t.unsettled || !isWhole(map)) return;
+        t.unsettled = false;
+        // The tile came, or the camera left it behind: said first, so the caller reads this view with it.
+        if (missingFrom(t, map, latest.current.layers) !== t.missing) announceReady(map);
+        latest.current.onSettled?.();
       });
 
       // The number of rendered interactive features, for the tests (TC-38).
@@ -566,7 +642,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           }
           for (const op of diffLayers([], current.layers)) applyOp(map, op);
         } catch {
-          fail('map.load_failed');
+          fail('map.load_failed', map);
           return;
         }
         // An error event during the step is a failed load, never a `ready` over it (PM-map).
@@ -574,8 +650,11 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         t.applied = current.layers;
         t.ready = true;
         t.styleErrors = 0;
+        t.parts.clear();
+        t.missing = 0;
         markLayers(map, current.layers);
-        report({ kind: 'ready', styleErrors: 0 });
+        markChanged(t, map);
+        report({ kind: 'ready', styleErrors: 0, missing: 0 });
         if (!cancelled) setLoads((n) => n + 1);
       });
 
@@ -599,7 +678,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       t.webStyleKey = null;
       t.hoverKey = null;
     };
-  }, [announce, markLayers]);
+  }, [announce, announceReady, markLayers]);
 
   // A new style reloads everything; feature state is cleared and the caller re-applies it on `ready` (PM-map).
   useEffect(() => {
@@ -622,17 +701,19 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     const t = track.current;
     if (surface === null || !t.ready) return;
     const ops = diffLayers(t.applied, layers);
+    if (changesView(t.applied, layers)) markChanged(t, surface.map);
     t.applied = layers;
     for (const op of ops) {
       try {
         applyOp(surface.map, op);
       } catch {
         t.styleErrors += 1;
-        announce({ kind: 'ready', styleErrors: t.styleErrors });
+        t.parts.broke();
+        announceReady(surface.map);
       }
     }
     markLayers(surface.map, layers);
-  }, [surface, loads, layers, announce, markLayers]);
+  }, [surface, loads, layers, announceReady, markLayers]);
 
   useEffect(() => {
     const t = track.current;
@@ -647,10 +728,11 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         t.geojson.set(source.id, text);
       } catch {
         t.styleErrors += 1;
-        announce({ kind: 'ready', styleErrors: t.styleErrors });
+        t.parts.broke();
+        announceReady(surface.map);
       }
     }
-  }, [surface, loads, geojsonSources, announce]);
+  }, [surface, loads, geojsonSources, announceReady]);
 
   const [west, south, east, north] = maxBounds ?? [];
   useEffect(() => {
@@ -746,7 +828,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       },
       queryRenderedFeatures(at, layerIds, radius = 0) {
         const t = track.current;
-        if (t.surface === null || !t.ready) return Promise.resolve([]);
+        if (t.surface === null || !t.ready) return Promise.resolve(null);
         const { map } = t.surface;
         try {
           const known = presentLayers(map, layerIds);
@@ -772,7 +854,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           }
           return Promise.resolve(found.map(toFeature));
         } catch {
-          return Promise.resolve([]);
+          return Promise.resolve(null);
         }
       },
       // Every move passes its padding: the library keeps the last one for later moves.
@@ -899,6 +981,7 @@ export const map: MapModule = {
   Surface,
   Marker,
   hoverSupported: true,
+  knowsEmptyViews: true,
   keyboardSupported: true,
   ownAttribution: false,
   // Never rejects: a failed load is the surface's to report.

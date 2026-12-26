@@ -11,6 +11,7 @@ import {
   fieldFamily,
   fieldMetaEntries,
   NOT_KNOWN_TRACK_RECORD,
+  sendableAddress,
   toFieldMeta,
 } from '@citizenrun/shared';
 import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
@@ -22,12 +23,17 @@ import type { Deps } from '../../deps.ts';
 import { toProfilePhoto } from '../../lib/media.ts';
 import { civicReadContextOf, loadCampaignLinks, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
+import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
-import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
+import {
+  holderNameProof,
+  officeholderFieldMeta,
+  partyLabelInOffice,
+} from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
-import { recordSectionsOf } from '../records/section-gate.ts';
+import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
@@ -85,6 +91,8 @@ type SeatRow = {
   governmentEndedMeta: unknown;
   /** offices.field_meta.partisan as stored. */
   partisanMeta: unknown;
+  ownSites: string[];
+  governmentSites: string[];
 };
 
 const ORIGINS = ['bundle', 'filing', 'admin'] as const;
@@ -160,7 +168,9 @@ async function readSeats(
                j.name as "jurisdictionName",
                to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
                o.partisan,
-               o.field_meta -> 'partisan' as "partisanMeta"
+               o.field_meta -> 'partisan' as "partisanMeta",
+               ${ownSitesSql(sql`oh.person_id`)} as "ownSites",
+               ${GOVERNMENT_SITES_SQL} as "governmentSites"
         from officeholders oh
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -186,6 +196,7 @@ async function readSeats(
     termEndedOn: row.termEndedOn,
     governmentEndedOn: row.governmentEndedOn,
     fieldMeta: seatProofs(row, input),
+    nameProof: row.current ? seatNameProof(row, input) : null,
     current: row.current,
     partyLabel: partyLabelInOffice(
       input.partyLabel,
@@ -218,6 +229,22 @@ function seatProofs(
   return { ...proof.entries, governmentEndedOn };
 }
 
+/** Where the name of whoever holds the seat was read; a stored proof that does not parse is logged and left out. */
+function seatNameProof(
+  row: SeatRow,
+  input: { now: Date; ctx: CivicReadContext },
+): PersonDetail['seats'][number]['nameProof'] {
+  const { proof, invalid } = holderNameProof(row.fieldMeta, {
+    now: input.now,
+    ownSites: row.ownSites,
+    governmentSites: row.governmentSites,
+  });
+  for (const column of invalid) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column });
+  }
+  return proof;
+}
+
 /** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */
 function partisanMetaOf(row: SeatRow, input: { now: Date; ctx: CivicReadContext }) {
   if (row.partisan !== false || row.partisanMeta === null || row.partisanMeta === undefined) {
@@ -233,7 +260,23 @@ function partisanMetaOf(row: SeatRow, input: { now: Date; ctx: CivicReadContext 
   return meta;
 }
 
-/** Every candidacy of the person, newest election first; none for an election after its government's last day (D-1111). */
+/**
+ * How far a race of the person came, first to last: of two on one day, the one they are on the ballot
+ * for stands before the one they left (D-1146).
+ */
+const RACE_ORDER: readonly CandidacyView['status'][] = [
+  'won',
+  'advanced',
+  'on_ballot',
+  'qualified',
+  'filed',
+  'committee_registered',
+  'lost',
+  'disqualified',
+  'withdrawn',
+];
+
+/** Every candidacy of the person, newest election first, then by RACE_ORDER and the later filing; none for an election after its government's last day (D-1111). */
 async function readCandidacies(
   db: Db,
   input: { personId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
@@ -244,7 +287,8 @@ async function readCandidacies(
         from candidacies c
         join elections e on e.id = c.election_id
         where c.person_id = ${input.personId}::uuid and ${electionStandsAloneSql('e')}
-        order by e.election_date desc, c.id`,
+        order by e.election_date desc, array_position(${sql.param(RACE_ORDER)}::text[], c.status),
+                 c.filed_on desc nulls last, c.id`,
     'objects',
   );
   const views = await loadCandidacyViews(db, {
@@ -435,10 +479,10 @@ export async function loadPersonDetail(
     return null;
   }
   // The record context and the person's sections are read once for the request.
-  const recordRead = resolveRecordContext(deps, now).then(async (context) => ({
-    context,
-    sections: await recordSectionsOf(db, context, [summary.id]),
-  }));
+  const recordRead = resolveRecordContext(deps, now).then(async (context) => {
+    const standings = await recordStandingsOf(db, context, [summary.id]);
+    return { context, standings, sections: standings.sections };
+  });
   const [detail, seats, candidacies, links, record, trackRecords, funding, positions] =
     await Promise.all([
       readDetail(db, summary.id),
@@ -448,10 +492,10 @@ export async function loadPersonDetail(
       recordRead.then(({ context, sections }) =>
         personRecordKey(db, context, summary.id, sections),
       ),
-      recordRead.then(({ context, sections }) =>
+      recordRead.then(({ context, standings }) =>
         loadTrackRecords(db, context, {
           people: [{ personId: summary.id, rosterOnly: false }],
-          sections,
+          standings,
         }),
       ),
       recordRead.then(({ context }) => personFunding(db, context, summary.id)),
@@ -488,13 +532,13 @@ export async function loadPersonDetail(
     ...summary,
     nameAsFiled: detail.storedName === summary.name ? null : detail.storedName,
     photoLicense: summary.photo === null ? null : detail.photoLicense,
-    photoSourceUrl: summary.photo === null ? null : detail.photoSourceUrl,
+    photoSourceUrl: summary.photo === null ? null : sendableAddress(detail.photoSourceUrl),
     profilePhoto,
     photoSource: candidate.photoSource,
     origin: originOf(detail.origin),
-    website: detail.website,
-    donateUrl: candidate.donateUrl,
-    volunteerUrl: candidate.volunteerUrl,
+    website: sendableAddress(detail.website),
+    donateUrl: sendableAddress(candidate.donateUrl),
+    volunteerUrl: sendableAddress(candidate.volunteerUrl),
     pendingLinks: candidate.pendingLinks,
     fieldMeta: proof.entries,
     seats,

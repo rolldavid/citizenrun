@@ -46,7 +46,10 @@ export function checkedDate(checkedAt: string, ctx: CardContext): string {
 /** `payLaw` is the law behind a legal pay minimum: never the pay's own line (D-1111). */
 type SourceLine = { field: 'pay' | 'payLaw' | 'filing' | 'votes'; line: string };
 
-/** A publisher for a line whose text without it is `rest`: what the line has room for. */
+/**
+ * A publisher for a line whose text without it is `rest`: what the line has room for. Null for a
+ * proof of low confidence, and for a surer one whose address is kept back: its line says the day.
+ */
 function publisherFor(proof: FieldMeta, rest: string): string | null {
   return proof.confidence === 'low'
     ? null
@@ -56,6 +59,9 @@ function publisherFor(proof: FieldMeta, rest: string): string | null {
 function payLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
   const date = checkedDate(proof.checkedAt, ctx);
   const publisher = publisherFor(proof, t('cards:source.pay', { publisher: '', date }));
+  if (publisher === null && proof.confidence !== 'low') {
+    return t('cards:source.payChecked', { date });
+  }
   return publisher === null
     ? t('cards:source.payLow', { date })
     : t('cards:source.pay', { publisher, date });
@@ -64,6 +70,9 @@ function payLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
 function payLawLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
   const date = checkedDate(proof.checkedAt, ctx);
   const publisher = publisherFor(proof, t('cards:source.payLaw', { publisher: '', date }));
+  if (publisher === null && proof.confidence !== 'low') {
+    return t('cards:source.payLawChecked', { date });
+  }
   return publisher === null
     ? t('cards:source.payLawLow', { date })
     : t('cards:source.payLaw', { publisher, date });
@@ -72,6 +81,9 @@ function payLawLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
 function filingLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
   const date = checkedDate(proof.checkedAt, ctx);
   const publisher = publisherFor(proof, t('cards:source.filing', { publisher: '', date }));
+  if (publisher === null && proof.confidence !== 'low') {
+    return t('cards:source.filingChecked', { date });
+  }
   return publisher === null
     ? t('cards:source.filingLow', { date })
     : t('cards:source.filing', { publisher, date });

@@ -11,5 +11,6 @@ export type OfficeLastResultTurnoutConflict = {
   basis: OfficeLastResultTurnoutConflictBasis;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   asOf: string;
-  sourceUrl: string;
+  /** @nullable */
+  sourceUrl: string | null;
 } | null;
