@@ -1,3 +1,4 @@
+import type { OpenSeatReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { governmentEndedOnSql } from './ended-government.ts';
@@ -5,12 +6,12 @@ import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { personTakenDown } from './taken-down.ts';
 
 // The one rule for a seat that is known to be open (L-office-summary step 8): the seat up next is
-// vacant, else its holder has reached the term limit, else its holder is known not to run again. The
-// answer of an office, the list's filter and the map's tiles all read it here. No row says that a seat
+// vacant, else its holder has reached the term limit, else its holder is known not to run again. It is
+// the shared openSeatOf as an expression, and a test holds the two to one answer. The answer of an
+// office, the list's filter and the map's tiles all read it here. No row says that a seat
 // is not open: an office the rule finds nothing for is one whose seat is not known to be open.
 
-/** Why the seat up next is open. */
-export type OpenSeatReason = 'vacant' | 'term_limited' | 'not_running';
+export type { OpenSeatReason };
 
 /** A holder of the office `o` whose word opens its seat: named, in the seat up next and still in their term. */
 function holderUpNext(now: Date): SQL {

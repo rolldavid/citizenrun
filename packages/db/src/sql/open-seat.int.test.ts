@@ -1,3 +1,5 @@
+import { openSeatOf } from '@citizenrun/shared';
+import type { OpenSeatHolder, OpenSeatOffice } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -134,6 +136,33 @@ describe('the open-seat rule', () => {
       now: NOW,
     });
     const said = new Map(rows.map((row) => [row.id, row.openSeat]));
+    expect(offices.map(({ id, name }) => [name, said.get(id)])).toEqual(
+      offices.map(({ name, reason }) => [name, reason]),
+    );
+  });
+
+  it('is the shared rule: both give one answer from the same rows', async () => {
+    const db = getTestDb();
+    const { offices } = await world(db);
+    const { rows } = await db.execute<{
+      id: string;
+      office: OpenSeatOffice;
+      holders: OpenSeatHolder[];
+    }>(sql`
+      select o.id,
+             json_build_object('seats', o.seats, 'seatsKnown', o.seats_known, 'bodySize', o.body_size,
+                               'vacantSeatsUpNext', o.vacant_seats_up_next, 'endedOn', j.ended_on) as office,
+             coalesce((select json_agg(json_build_object(
+                                'until', h.until, 'termEndedOn', h.term_ended_on,
+                                'seatUpNext', h.seat_up_next, 'termLimited', h.term_limited,
+                                'notRunning', h.not_running))
+                       from officeholders h join people p on p.id = h.person_id
+                       where h.office_id = o.id
+                         and not exists (select 1 from suppressions s
+                                         where s.target_table = 'people' and s.target_key = p.source_key)),
+                      '[]') as holders
+      from offices o join jurisdictions j on j.id = o.jurisdiction_id`);
+    const said = new Map(rows.map((row) => [row.id, openSeatOf(row.office, row.holders, TODAY)]));
     expect(offices.map(({ id, name }) => [name, said.get(id)])).toEqual(
       offices.map(({ name, reason }) => [name, reason]),
     );
