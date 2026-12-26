@@ -112,7 +112,7 @@ onFlowComplete:
 # a press on it still opens the profile.
 - tapOn:
     id: 'post.card-header'
-    point: '30%,72%'
+    point: '45%,72%'
 - extendedWaitUntil:
     visible:
       id: 'profile.header'
