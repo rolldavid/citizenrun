@@ -443,6 +443,16 @@ export function kindFromSource(
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
     return tally.partyText === null ? 'general' : 'primary';
   }
+  // Minnesota August special primaries carry the label 'Special Primary' even when the contest
+  // title begins with 'Special Election for ...'. Store them as primaries rather than deciding
+  // special elections so they advance nominees without replacing or hiding sitting officers.
+  if (
+    state === 'MN' &&
+    ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
+      /\bspecial\s+primary\b/iu.test(tally.contestName))
+  ) {
+    return 'primary';
+  }
   // 1. Contest title: an unexpired/partial term or explicit special election title beats the ballot date.
   if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
     return 'special';

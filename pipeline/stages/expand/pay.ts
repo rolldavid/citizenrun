@@ -606,6 +606,8 @@ export type OfficePayInput = {
   readonly templateBenefits?: Evidence | null;
   /** `rules.countyPay()` as computed evidence, its value a StatedPay. */
   readonly county: Evidence | null;
+  /** Optional upper statutory schedule from `rules.countyPay()` when staggered seats hold two rates. */
+  readonly countyMax?: Evidence | null;
   readonly inputs: PayInputs;
   readonly now: Date;
 };
@@ -928,48 +930,59 @@ export function officePay(input: OfficePayInput): OfficePay {
     }
   }
 
-  // The maximum (D-942 O-C): statute only, never pay.
-  const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
-    if (row.pay_max === null) return [];
-    if (!maximumInForce(row.pay_max.source_url, now.toISOString().slice(0, 10))) return [];
-    if (
-      riIssues.has(row.pay_max.source_url) &&
-      (row.state !== 'RI' ||
-        office.jurisdiction_key !== 'state:RI' ||
-        !office.template_key ||
-        row.grounded.pay_max?.grounded !== true ||
-        row.pay_max.period !== 'year' ||
-        row.pay_max.annual_cap_cents !== row.pay_max.amount_cents ||
-        row.pay_max.amount_cents !==
-          riRate(
-            row.pay_max.source_url,
-            row.pay_max.quote,
-            office.office_type_id,
-            office.template_key,
-            true,
-          ))
-    )
-      return [];
-    // Like a template-specific rate, a scoped ceiling requires a checked quote.
-    // An unverified ceiling must not suppress actual pay in the comparison below.
-    if (
-      row.applies_to.template_key_pattern !== undefined &&
-      row.grounded.pay_max?.grounded !== true
-    )
-      return [];
-    const stated: StatedMax = {
-      amount_cents: row.pay_max.amount_cents,
-      period: row.pay_max.period,
-      annual_cap_cents: row.pay_max.annual_cap_cents,
-    };
-    return [
-      {
-        evidence: markEvidence(row.grounded.pay_max, stated, row.pay_max, now),
-        stated,
-        source: 'statute_file' as const,
-      },
-    ];
-  });
+  // The maximum: statute or multi-schedule county rule, never register pay.
+  const maxItems: Item<StatedMax>[] = [
+    ...(input.countyMax == null
+      ? []
+      : [
+          {
+            evidence: input.countyMax,
+            stated: input.countyMax.value as StatedMax,
+            source: 'county' as const,
+          },
+        ]),
+    ...statute.flatMap((row) => {
+      if (row.pay_max === null) return [];
+      if (!maximumInForce(row.pay_max.source_url, now.toISOString().slice(0, 10))) return [];
+      if (
+        riIssues.has(row.pay_max.source_url) &&
+        (row.state !== 'RI' ||
+          office.jurisdiction_key !== 'state:RI' ||
+          !office.template_key ||
+          row.grounded.pay_max?.grounded !== true ||
+          row.pay_max.period !== 'year' ||
+          row.pay_max.annual_cap_cents !== row.pay_max.amount_cents ||
+          row.pay_max.amount_cents !==
+            riRate(
+              row.pay_max.source_url,
+              row.pay_max.quote,
+              office.office_type_id,
+              office.template_key,
+              true,
+            ))
+      )
+        return [];
+      // Like a template-specific rate, a scoped ceiling requires a checked quote.
+      // An unverified ceiling must not suppress actual pay in the comparison below.
+      if (
+        row.applies_to.template_key_pattern !== undefined &&
+        row.grounded.pay_max?.grounded !== true
+      )
+        return [];
+      const stated: StatedMax = {
+        amount_cents: row.pay_max.amount_cents,
+        period: row.pay_max.period,
+        annual_cap_cents: row.pay_max.annual_cap_cents,
+      };
+      return [
+        {
+          evidence: markEvidence(row.grounded.pay_max, stated, row.pay_max, now),
+          stated,
+          source: 'statute_file' as const,
+        },
+      ];
+    }),
+  ];
   const max = resolveComposite('pay_max_cents', maxItems, (stated) => stated, now);
   if (max !== null) {
     columns.pay_max_cents = max.stated.amount_cents;

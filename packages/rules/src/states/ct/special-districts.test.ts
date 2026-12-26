@@ -25,7 +25,7 @@ import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { federalHolidayCalendar, partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { ctSpecialDistrictsPart } from './special-districts.ts';
+import { CT_SPECIAL_DISTRICT_SCHEDULES, ctSpecialDistrictsPart } from './special-districts.ts';
 
 /** The part alone, with the federal list: a family other than the statewide one gives none (D-951). */
 const rules = partRulesForTest('CT', ctSpecialDistrictsPart);
@@ -191,5 +191,60 @@ describe('Connecticut special-districts part', () => {
     expect(() =>
       ctSpecialDistrictsPart.certificationDate({ office: STRAY, contest: GENERAL_2026 }, holidays),
     ).toThrow(new RangeError('CT special districts: unknown schedule ct_municipal_november'));
+  });
+
+  it('gives the six verified Connecticut districts their fixed election days under ct_district_meeting', () => {
+    expect(CT_SPECIAL_DISTRICT_SCHEDULES.size).toBe(6);
+    const districtOffice = (jurisdictionKey: string): OfficeRef => ({
+      ...STRAY,
+      templateKey: 'district-under-chapter-105-board',
+      jurisdictionKey,
+      schedule: 'ct_district_meeting',
+      trackSet: 'ct_district_meeting',
+    });
+
+    // South Fire District (Middletown): annual first Monday in February (votes Feb 1, 2027).
+    const southFire = districtOffice('census:144205');
+    expect(rules.contests({ office: southFire, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-02-01',
+    ]);
+    expect(rules.contests({ office: southFire, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-02-07',
+    ]);
+    expect(rules.contests({ office: southFire, year: 2027 })[0]?.dateCitation).toMatchObject({
+      sourceUrl: 'https://www.southfiredistrict.com/about/fire-commission/board-members/',
+      quote: expect.stringContaining(
+        'Elections are held the day of the Annual Meeting in February',
+      ),
+    });
+
+    // Norwalk First, Second, Third, Sixth and Windham First vote in November of odd years.
+    for (const key of [
+      'census:144102',
+      'census:144103',
+      'census:124069',
+      'census:144104',
+      'census:101800',
+    ]) {
+      const dist = districtOffice(key);
+      expect(rules.contests({ office: dist, year: 2026 }), key).toEqual([]);
+      expect(
+        rules.contests({ office: dist, year: 2027 }).map((c) => c.date),
+        key,
+      ).toEqual(['2027-11-02']);
+      expect(rules.contests({ office: dist, year: 2027 })[0]?.dateCitation, key).toMatchObject({
+        sourceUrl: 'https://www.cga.ct.gov/current/pub/chap_146.htm',
+        quote: expect.stringContaining(
+          'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years',
+        ),
+      });
+      expect(
+        rules.contests({ office: dist, year: 2029 }).map((c) => c.date),
+        key,
+      ).toEqual(['2029-11-06']);
+    }
+
+    // Other chapter 105 districts keep bylaw-set annual meetings with no statutory date.
+    expect(rules.contests({ office: districtOffice('census:101766'), year: 2027 })).toEqual([]);
   });
 });

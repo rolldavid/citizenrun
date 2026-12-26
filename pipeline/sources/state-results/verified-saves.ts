@@ -182,7 +182,9 @@ export async function withVerifiedSaves(
   // Hosts closed to automated collection may consume only reviewed hand saves.
   const exports = source.status !== 'export' ? [] : [...native];
   if (index === null) return exports;
-  const occupied = new Set(exports.map((e) => e.date));
+  const slotOf = (date: string, url: string): string =>
+    source.severalPerDate === true ? `${date}\u0000${url}` : date;
+  const occupied = new Set(exports.map((e) => slotOf(e.date, e.url)));
   let held = 0;
   let added = 0;
   let covered = 0;
@@ -195,7 +197,8 @@ export async function withVerifiedSaves(
       continue;
     }
     if (entry.source !== id) continue;
-    if (occupied.has(entry.date)) {
+    const slot = slotOf(entry.date, entry.url);
+    if (occupied.has(slot)) {
       covered += 1;
       continue;
     }
@@ -229,7 +232,7 @@ export async function withVerifiedSaves(
       etag: null,
       lastModified: null,
     });
-    occupied.add(entry.date);
+    occupied.add(slot);
     added += 1;
   }
   if (held > 0 || added > 0 || covered > 0) {
