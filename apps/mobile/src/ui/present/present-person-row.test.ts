@@ -397,6 +397,25 @@ describe('presentPersonRow', () => {
     expect(`${committee.line ?? ''} ${committee.tag?.label ?? ''}`).not.toMatch(/filed/iu);
   });
 
+  it('a candidate who began as a committee is not said to have filed on the day it was registered', () => {
+    const lineOf = (began: 'committee_registered' | 'filed'): string | null | undefined =>
+      presentPersonRow(
+        {
+          kind: 'candidate',
+          entry: entryOf(),
+          candidacy: {
+            ...candidacy('filed', '2026-11-05'),
+            statusHistory: [{ status: began, on: '2026-11-05', dayKnown: true, sourceUrl: null }],
+          },
+          testID: 'probe.candidate',
+        },
+        t,
+        ctx,
+      ).line;
+    expect(lineOf('committee_registered')).toBe('Created from public filings');
+    expect(lineOf('filed')).toBe('Filed Nov 5 · created from public filings');
+  });
+
   it('roster-only and no photo', () => {
     const roster = presentPersonRow(
       {

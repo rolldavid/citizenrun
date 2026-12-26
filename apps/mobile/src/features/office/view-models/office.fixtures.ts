@@ -920,7 +920,9 @@ function candidacy(
     party: who.party,
     partyLabel: who.partyLabel,
     status,
-    statusHistory: [{ status, on, sourceUrl: FILING_SOURCE }],
+    statusHistory: [
+      { status, on, dayKnown: status === 'filed' && on === filedOn, sourceUrl: FILING_SOURCE },
+    ],
     filedOn,
     sourceUrl: FILING_SOURCE,
     campaignLinks: [],
@@ -1980,7 +1982,7 @@ const LEE_FILED = filedCandidacy(
   fixtureCandidate(1, 'Fixture Candidate Lee', true),
   'filed',
   '2027-03-02',
-  [{ status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_SOURCE }],
+  [{ status: 'filed', on: '2027-03-02', dayKnown: true, sourceUrl: FILINGS_SOURCE }],
 );
 const ORTIZ_QUALIFIED = filedCandidacy(
   2,
@@ -1988,8 +1990,8 @@ const ORTIZ_QUALIFIED = filedCandidacy(
   'qualified',
   '2027-02-20',
   [
-    { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_SOURCE },
-    { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_SOURCE },
+    { status: 'filed', on: '2027-02-20', dayKnown: true, sourceUrl: FILINGS_SOURCE },
+    { status: 'qualified', on: '2027-03-01', dayKnown: false, sourceUrl: FILINGS_SOURCE },
   ],
 );
 const PARK_COMMITTEE = filedCandidacy(
@@ -2005,8 +2007,8 @@ const REYES_WITHDRAWN = filedCandidacy(
   'withdrawn',
   '2027-02-25',
   [
-    { status: 'filed', on: '2027-02-25', sourceUrl: FILINGS_SOURCE },
-    { status: 'withdrawn', on: '2027-03-05', sourceUrl: FILINGS_SOURCE },
+    { status: 'filed', on: '2027-02-25', dayKnown: true, sourceUrl: FILINGS_SOURCE },
+    { status: 'withdrawn', on: '2027-03-05', dayKnown: false, sourceUrl: FILINGS_SOURCE },
   ],
 );
 const SHAW_NO_DATE = filedCandidacy(

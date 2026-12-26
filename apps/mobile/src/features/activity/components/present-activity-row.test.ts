@@ -548,7 +548,13 @@ describe('presentActivityRow', () => {
     );
     // No filing to name leaves the source out.
     expect(said(raised({ sourceUrl: null }))).toMatch(/Sep 30, 2026\. Fixture County Treasurer\.$/);
-    expect(presentActivityRow(rowOf(raised({ asOf: null })), t, ctx, 'day')).toBeNull();
+    // A report that states no last day: the total and its period, and no day.
+    expect(said(raised({ asOf: null }))).toBe(
+      'Fixture Candidate Ortiz has raised $43,210 in 2025-26. Fixture County Treasurer. Source: filings.example.test',
+    );
+    expect(
+      presentActivityRow(rowOf(raised({ totalReceiptsCents: null })), t, ctx, 'day'),
+    ).toBeNull();
   });
 
   it('a read pinned row under its day is drawn in the ordinary form', () => {

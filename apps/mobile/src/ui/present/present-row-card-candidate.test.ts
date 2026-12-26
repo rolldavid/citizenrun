@@ -53,7 +53,15 @@ function candidacyOf(
   history: readonly (readonly [CandidacyView['status'], string])[],
   over: Partial<CandidacyView> = {},
 ): CandidacyView {
-  const statusHistory = history.map(([status, on]) => ({ status, on, sourceUrl: null }));
+  const filedOn = over.filedOn === undefined ? (history[0]?.[1] ?? null) : over.filedOn;
+  const statusHistory = history.map(([status, on], index) => ({
+    status,
+    on,
+    // As the server says it: the list states the day of the filing it is seen with, and no other.
+    dayKnown:
+      index === 0 && on === filedOn && (status === 'filed' || status === 'committee_registered'),
+    sourceUrl: null,
+  }));
   return {
     id: '01890000-0000-7000-8000-000000001911',
     person: LEE,
@@ -73,7 +81,7 @@ function candidacyOf(
     partyLabel: LEE.partyLabel,
     status: statusHistory.at(-1)?.status ?? 'filed',
     statusHistory,
-    filedOn: statusHistory[0]?.on ?? null,
+    filedOn,
     sourceUrl: null,
     campaignLinks: [],
     ...over,
@@ -130,25 +138,28 @@ describe('presentCandidateRowCard', () => {
     });
   });
 
-  it('dates the current status from its history', () => {
+  it('dates a filing by the day it was filed', () => {
+    const candidacy = candidacyOf([['filed', '2027-03-02']]);
+    expect(linesOf(candidacy)).toEqual(['County Treasurer', 'Filed Mar 2']);
+    const bare = candidacyOf([], { status: 'filed', filedOn: '2027-03-02' });
+    expect(linesOf(bare)[1]).toBe('Filed Mar 2');
+    // Filed again after a withdrawal: the day of the filing, never the day the list was read.
+    const again = candidacyOf([
+      ['filed', '2027-02-20'],
+      ['withdrawn', '2027-03-09'],
+      ['filed', '2027-03-20'],
+    ]);
+    expect(linesOf(again)[1]).toBe('Filed Feb 20');
+  });
+
+  it('says a status alone where its day is only the day the list was read', () => {
     const candidacy = candidacyOf([
       ['filed', '2027-02-20'],
       ['qualified', '2027-03-01'],
     ]);
-    expect(linesOf(candidacy)).toEqual(['County Treasurer', 'Qualified Mar 1']);
-    // Of two entries with the status, the newer one, wherever it stands in the list.
-    const twice = candidacyOf(
-      [
-        ['filed', '2027-03-09'],
-        ['withdrawn', '2027-02-25'],
-        ['filed', '2027-02-20'],
-      ],
-      { status: 'filed', filedOn: '2027-02-20' },
-    );
-    expect(linesOf(twice)[1]).toBe('Filed Mar 9');
-    // A filed candidacy with no such entry takes the day it was filed.
-    const bare = candidacyOf([], { status: 'filed', filedOn: '2027-03-02' });
-    expect(linesOf(bare)[1]).toBe('Filed Mar 2');
+    expect(linesOf(candidacy)).toEqual(['County Treasurer', 'Qualified']);
+    // Filed, by a list that names no day.
+    expect(linesOf(candidacyOf([['filed', '2027-03-02']], { filedOn: null }))[1]).toBe('Filed');
   });
 
   it('words each status with its date as one sentence', () => {
@@ -160,7 +171,8 @@ describe('presentCandidateRowCard', () => {
       ['advanced', 'Advanced Mar 2', 'Advanced'],
     ] as const;
     for (const [status, dated, undated] of worded) {
-      expect(linesOf(candidacyOf([[status, '2027-03-02']]))[1], status).toBe(dated);
+      const known = { status, on: '2027-03-02', dayKnown: true, sourceUrl: null };
+      expect(linesOf(candidacyOf([[status, known.on]], { statusHistory: [known] }))[1]).toBe(dated);
       expect(linesOf(candidacyOf([], { status, filedOn: null }))[1], status).toBe(undated);
     }
     // The filing day dates a filing only: no other status borrows it.

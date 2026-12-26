@@ -1,4 +1,4 @@
-import { formatDate } from '@citizenrun/shared';
+import { filingDay, formatDate } from '@citizenrun/shared';
 import type {
   CandidacyView,
   PublicDeclarationView,
@@ -129,9 +129,10 @@ function candidateLine(candidacy: CandidacyView, t: TFunction, ctx: CardContext)
   if (candidacy.status === 'committee_registered') {
     return t('office:candidate.committee');
   }
-  return candidacy.filedOn === null
+  const filed = filingDay(candidacy);
+  return filed === null
     ? t('office:candidate.fromFilings')
-    : t('office:candidate.filedOn', { date: formatDate(candidacy.filedOn, ctx.locale, 'short') });
+    : t('office:candidate.filedOn', { date: formatDate(filed, ctx.locale, 'short') });
 }
 
 /**

@@ -1,4 +1,4 @@
-import { formatDate } from '@citizenrun/shared';
+import { formatDate, statusDay } from '@citizenrun/shared';
 import type { CandidacyView, OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 import { createElement } from 'react';
@@ -9,24 +9,6 @@ import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
 // The candidate form of the row card. It stands beside `presentRowCard` in a file of its own, and
 // is imported from here and not through the presenters' index: it names C-Avatar, and the office
 // form, which every screen's presenters reach through the index, names none.
-
-/**
- * The day a candidacy came to the status it has: the newest entry of its history with that status,
- * else the day it was filed for one that is filed. Null when neither is known.
- */
-function statusDay(candidacy: CandidacyView): string | null {
-  let newest: string | null = null;
-  for (const entry of candidacy.statusHistory) {
-    // Calendar dates in ISO form sort as text.
-    if (entry.status === candidacy.status && (newest === null || entry.on >= newest)) {
-      newest = entry.on;
-    }
-  }
-  if (newest !== null) {
-    return newest;
-  }
-  return candidacy.status === 'filed' ? candidacy.filedOn : null;
-}
 
 /**
  * Where a candidacy stands, as one sentence, with its date when that is known. Null for a status
