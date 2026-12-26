@@ -1,6 +1,14 @@
+import { addDays } from '@citizenrun/rules';
+import { OH_COMMON_PLEAS_CYCLE_YEARS } from '@citizenrun/rules/states/oh/cycle-data';
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
-import { resolveDirectoryCheck } from './roster-retention.ts';
-import { OH_COURTS, ohJudge, ohCourtPeriod } from '../../sources/state-local-rosters/oh-courts.ts';
+import { evaluateLocalTermHold, resolveDirectoryCheck } from './roster-retention.ts';
+import {
+  OH_COURTS,
+  ohCodeTermEnd,
+  ohCourtHoldPeriod,
+  ohJudge,
+} from '../../sources/state-local-rosters/oh-courts.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
@@ -13,6 +21,8 @@ type Input = {
   units: readonly BJurisdiction[];
   areas: readonly { id: string; name: string; counties: readonly string[] }[];
   blocked: ReadonlySet<string>;
+  /** Earlier stored Ohio court directory rows used to distinguish newly seated names from pre-turnover incumbents. */
+  priorRows?: readonly DirectoryHolder[];
 };
 
 function verified(row: DirectoryHolder, day: string) {
@@ -162,6 +172,58 @@ function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
   return null;
 }
 
+/**
+ * Resolves the statutory term-end date (`YYYY-MM-DD`, the day before the successor's
+ * term begins) for a matched Ohio judicial office, or `null` when the office is
+ * mid-term or mixes staggered cycles so it must stay seated without a blanket 2027 hold.
+ */
+export function ohOfficeTermEnd(r: OfficeRefRow, code: string): string | null {
+  if (code === 'CC') return '2028-12-31';
+  if (code === 'MC') return '2027-12-31';
+
+  const templateKey = r.template_key ?? '';
+  const termEndFor2026 = (fallback: string): string => {
+    if (r.term_start !== null && r.term_start !== undefined) {
+      return addDays(termStartDate(r.term_start, 2026, { electionDate: '2026-11-03' }), -1);
+    }
+    return fallback;
+  };
+
+  if (code === 'P1') {
+    if (r.stagger.length > 0 && !r.stagger.every((g) => (2026 - g.first) % g.every === 0)) {
+      return null;
+    }
+    return termEndFor2026('2027-02-08');
+  }
+
+  if (code === 'CA') {
+    if (r.stagger.length > 0 && r.stagger.every((g) => (2026 - g.first) % g.every === 0)) {
+      return termEndFor2026('2027-02-08');
+    }
+    return null;
+  }
+
+  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) {
+    const baseKey = templateKey.replace(
+      /-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d+.*$/,
+      '',
+    );
+    const years =
+      OH_COMMON_PLEAS_CYCLE_YEARS.get(`${r.jurisdiction_key}|${templateKey}`) ??
+      OH_COMMON_PLEAS_CYCLE_YEARS.get(`${r.jurisdiction_key}|${baseKey}`);
+    if (years === undefined || years.length === 0 || !years.every((y) => (2026 - y) % 6 === 0)) {
+      return null;
+    }
+    const defaultEnd =
+      baseKey === 'common-pleas-judge-1c' || /(?:^|-)feb9(?:-feb9)?$/u.test(templateKey)
+        ? '2027-02-08'
+        : '2026-12-31';
+    return termEndFor2026(defaultEnd);
+  }
+
+  return null;
+}
+
 export function ohSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
@@ -172,8 +234,8 @@ export function ohSeats(input: Input): RosterHolding[] {
     read.state !== 'OH' ||
     read.source !== 'directories' ||
     check === null ||
-    !ohCourtPeriod(check.day) ||
-    !ohCourtPeriod(today)
+    !ohCourtHoldPeriod(check.day) ||
+    !ohCourtHoldPeriod(today)
   )
     return [];
   const { at, day } = check;
@@ -196,12 +258,33 @@ export function ohSeats(input: Input): RosterHolding[] {
     if (counties.has(r.county_geoid) && counties.get(r.county_geoid) !== county) return [];
     counties.set(r.county_geoid, county);
   }
+  const priorSeenByCourt = new Map<string, Map<string, string>>();
+  for (const row of input.priorRows ?? []) {
+    if (row.directory !== key || !row.office_title) continue;
+    const id = nameKey(row.first, row.last);
+    if (!id) continue;
+    let courtSeen = priorSeenByCourt.get(row.office_title);
+    if (courtSeen === undefined) {
+      courtSeen = new Map<string, string>();
+      priorSeenByCourt.set(row.office_title, courtSeen);
+    }
+    const existing = courtSeen.get(id);
+    if (existing === undefined || row.read_on < existing) {
+      courtSeen.set(id, row.read_on);
+    }
+  }
   const byCourt = new Map<string, DirectoryHolder[]>(),
     seen = new Set<string>(),
     bad = new Set<string>();
   for (const row of payload.rows) {
     if (row.directory !== key || !row.office_title) continue;
-    if (!ohCourtPeriod(today, row.role ?? '')) continue;
+    const codeTermEnd = ohCodeTermEnd(row.role ?? '');
+    if (
+      codeTermEnd !== null &&
+      day <= codeTermEnd &&
+      evaluateLocalTermHold(codeTermEnd, today).status === 'expired'
+    )
+      continue;
     const id = verified(row, day);
     if (!id) bad.add(row.office_title);
     else if (seen.has(id)) return [];
@@ -226,8 +309,38 @@ export function ohSeats(input: Input): RosterHolding[] {
       !group.every((row) => t.code.test(row.role ?? '') && t.counties.includes(row.unit_name))
     )
       continue;
+    const termEnd = ohOfficeTermEnd(r, group[0]?.role ?? '');
+    const hold = evaluateLocalTermHold(termEnd, today);
+    const priorCourt = priorSeenByCourt.get(t.court);
     for (const row of group) {
       if (!row.name) continue;
+      const id = nameKey(row.first, row.last);
+      const priorSeenOn = id ? priorCourt?.get(id) : undefined;
+      const seenBeforeHandover =
+        termEnd !== null && priorSeenOn !== undefined && priorSeenOn <= termEnd;
+      const firstAppearedAfterStart =
+        termEnd !== null &&
+        day > termEnd &&
+        !seenBeforeHandover &&
+        (!check.carried || priorCourt !== undefined);
+      const freshAfterHoldWindow =
+        termEnd !== null &&
+        !check.carried &&
+        evaluateLocalTermHold(termEnd, day).status === 'expired';
+      let rowTermEndedOn: string | null = null;
+      if (hold.status === 'expired') {
+        if (!firstAppearedAfterStart && !freshAfterHoldWindow) continue;
+      } else if (hold.status === 'held') {
+        if (!firstAppearedAfterStart) {
+          rowTermEndedOn = hold.termEndedOn;
+        }
+      }
+      const proof = {
+        source_url: row.source_url,
+        quote: row.quote,
+        confidence: 'medium' as const,
+        checked_at: at,
+      };
       out.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),
@@ -240,15 +353,11 @@ export function ohSeats(input: Input): RosterHolding[] {
         seatLabel: null,
         since: null,
         termEnd: null,
+        ...(rowTermEndedOn !== null ? { termEndedOn: rowTermEndedOn, termEndedProof: proof } : {}),
         sinceProof: null,
         termEndProof: null,
         website: null,
-        proof: {
-          source_url: row.source_url,
-          quote: row.quote,
-          confidence: 'medium',
-          checked_at: at,
-        },
+        proof,
       });
     }
   }

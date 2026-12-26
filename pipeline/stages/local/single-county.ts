@@ -15,6 +15,7 @@ import { GA_CLERKS, gaClerk, gaClerkParty } from '../../sources/state-local-rost
 import {
   caCountySources,
   caCountyFact,
+  caCountyHoldPeriod,
   caCountyPeriod,
 } from '../../sources/state-local-rosters/ca-county.ts';
 import {
@@ -79,6 +80,8 @@ const rules = [
   ...caCountySources.map((s) => ({
     ...s,
     period: (day: string) => caCountyPeriod(s, day),
+    holdPeriod: (day: string) => caCountyHoldPeriod(s, day),
+    termEnd: s.termEnd,
     fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
   })),
 ];
@@ -102,7 +105,10 @@ export function singleCountySeats(input: {
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
   >;
 }) {
-  const result = new Map<DirectoryHolder, { unit: string; slug: string; party?: string }>();
+  const result = new Map<
+    DirectoryHolder,
+    { unit: string; slug: string; party?: string; termEnd?: string }
+  >();
   if (!input.refs || !input.records) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
@@ -134,8 +140,16 @@ export function singleCountySeats(input: {
     if (!row?.name || !row.office_title) continue;
     const rule =
       row.directory === SC_DIRECTORY.key ? scRule(row.office_title) : known.get(row.directory);
-    if (!rule || !rule.period(input.today)) continue;
+    const activeOrHeld =
+      rule !== undefined &&
+      rule !== null &&
+      (rule.period(input.today) || ('holdPeriod' in rule && rule.holdPeriod(input.today)));
+    if (!rule || !activeOrHeld) continue;
     const fact = rule.fact(row.quote.split(' … '), row.read_on);
+    const validReadOn =
+      'allowHeldRead' in rule && rule.allowHeldRead
+        ? rule.holdPeriod(row.read_on)
+        : rule.period(row.read_on);
     if (
       !fact ||
       row.unit_kind !== fact.row.unit.kind ||
@@ -160,7 +174,7 @@ export function singleCountySeats(input: {
       row.term_end !== null ||
       row.saved_at !== undefined ||
       row.seat !== null ||
-      !rule.period(row.read_on) ||
+      !validReadOn ||
       row.read_on > input.today ||
       !isRosterReadKept(row.read_on, input.today)
     )
@@ -206,7 +220,13 @@ export function singleCountySeats(input: {
       office.district_key === boundary
     ) {
       const party = office.partisan === true ? row.roster_party : null;
-      result.set(row, { unit, slug: ref.slug, ...(party ? { party } : {}) });
+      const termEnd = 'termEnd' in rule ? rule.termEnd : undefined;
+      result.set(row, {
+        unit,
+        slug: ref.slug,
+        ...(party ? { party } : {}),
+        ...(termEnd ? { termEnd } : {}),
+      });
     }
   }
   return result;
