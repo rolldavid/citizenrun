@@ -182,7 +182,7 @@ export async function recordSectionsOf(
     return sections;
   }
   const uniqueIds = [...new Set(personIds)];
-  const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, uniqueIds);
+  const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, uniqueIds, ctx.now);
   // The scope read returns every body a scope names, so the seat bodies need no read of their own.
   const bodyById = new Map(scopeBodies.map((body) => [body.id, body]));
   // The seats and candidacies that show, by their own scope's lists rule.

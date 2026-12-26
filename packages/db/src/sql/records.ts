@@ -13,6 +13,7 @@ import type { RollCallReadFrom, VoteBasis } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { raceOrderSql } from './person-race.ts';
 import { executiveNotWithdrawn } from './records-executive.ts';
 import { readableTitleSql, recordedVoteSql, tallyBasisSql, voteBasisSql } from './vote-facts.ts';
 
@@ -308,12 +309,14 @@ export async function seatBodiesOf(
 }
 
 /**
- * The body of the office of each person's newest non-withdrawn candidacy, when that office maps to
- * a body. A newer candidacy for an office with no body gives none; it is not skipped for an older one.
+ * The body of the office each person is a candidate for, when that office maps to a body: the race
+ * they stand in now, else their newest non-withdrawn candidacy. One for an office with no body
+ * gives none; it is not skipped for another.
  */
 export async function candidacyBodiesOf(
   db: Db | Tx,
   personIds: readonly string[],
+  now?: Date,
 ): Promise<PersonBodyLink[]> {
   if (personIds.length === 0) {
     return [];
@@ -324,7 +327,7 @@ export async function candidacyBodiesOf(
         from (select distinct on (c.person_id) c.person_id, e.office_id
               from candidacies c join elections e on e.id = c.election_id
               where c.person_id = any(${sql.param([...personIds])}::uuid[]) and c.status <> 'withdrawn'
-              order by c.person_id, e.election_date desc, c.id desc) nc
+              order by c.person_id, ${raceOrderSql('c', 'e', now)}) nc
         join offices o on o.id = nc.office_id
         join record_bodies b on ${bodyOfficesSql('o', 'b')}
         order by nc.person_id, b.sort, b.source_key`,
@@ -472,13 +475,14 @@ export async function fixedSeatOfficesOf(
 }
 
 /**
- * The office of each person's newest non-withdrawn candidacy, when it is of the given types and no
- * body covers it; no statement when either list is empty.
+ * The office each person is a candidate for, as `candidacyBodiesOf` picks it, when it is of the given
+ * types and no body covers it; no statement when either list is empty.
  */
 export async function fixedCandidacyOfficesOf(
   db: Db | Tx,
   personIds: readonly string[],
   officeTypeIds: readonly string[],
+  now?: Date,
 ): Promise<FixedOfficeRow[]> {
   if (personIds.length === 0 || officeTypeIds.length === 0) {
     return [];
@@ -489,7 +493,7 @@ export async function fixedCandidacyOfficesOf(
         from (select distinct on (c.person_id) c.person_id, e.office_id
               from candidacies c join elections e on e.id = c.election_id
               where c.person_id = any(${sql.param([...personIds])}::uuid[]) and c.status <> 'withdrawn'
-              order by c.person_id, e.election_date desc, c.id desc) nc
+              order by c.person_id, ${raceOrderSql('c', 'e', now)}) nc
         join offices o on o.id = nc.office_id and o.retired_at is null
         where o.office_type_id = any(${sql.param([...officeTypeIds])}::text[])
           and not exists (select 1 from record_bodies b where ${bodyOfficesSql('o', 'b')})

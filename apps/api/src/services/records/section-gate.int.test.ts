@@ -1,6 +1,9 @@
 import type { Db } from '@citizenrun/db';
 import {
   captureStatements,
+  insertCandidacy,
+  insertElection,
+  insertOffice,
   insertOfficeholder,
   insertPerson,
   insertRecordBody,
@@ -54,6 +57,32 @@ async function recordsOn(): Promise<RecordContext> {
   await turnRecordSwitches(db, testApp.deps.clock, { records: true, lists: { US: 'on' } });
   return context();
 }
+
+it('a committee for a later year does not take away the section of the race stood in now', async () => {
+  await listedFixture();
+  const ctx = await recordsOn();
+  const person = await insertPerson(db);
+  const house = await insertOffice(db, { officeTypeId: 'us-house' });
+  // No body covers a mayor's office, and its type has no fixed state.
+  const mayor = await insertOffice(db, { officeTypeId: 'mayor' });
+  const year = testApp.deps.clock.now().getUTCFullYear();
+  const race = await insertElection(db, {
+    officeId: house.id,
+    electionDate: `${String(year + 1)}-11-02`,
+  });
+  const later = await insertElection(db, {
+    officeId: mayor.id,
+    electionDate: `${String(year + 3)}-11-05`,
+  });
+  await insertCandidacy(db, { personId: person.id, electionId: race.id, status: 'filed' });
+  await insertCandidacy(db, {
+    personId: person.id,
+    electionId: later.id,
+    status: 'committee_registered',
+  });
+  const sections = await recordSectionsOf(db, ctx, [person.id]);
+  expect(sections.get(person.id)?.coverage).toBe('no_covered_office');
+});
 
 describe('memberCoverageOf', () => {
   beforeEach(listedFixture);
