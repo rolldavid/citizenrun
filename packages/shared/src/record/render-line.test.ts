@@ -298,6 +298,10 @@ describe('renderLine', () => {
       giftMedianCents: 12_500,
       giftThrough: '2026-06-30',
       itemisationThresholdCents: 20_000,
+      individualItemisedCents: 20_680_517,
+      through: '2026-06-30',
+      cycle: 2026,
+      electionsInCycle: 2,
     });
     if (gifts === null) throw new Error('no figures');
     const lines = giftLines(gifts);

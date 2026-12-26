@@ -178,6 +178,16 @@ export const OwnSpendingLineSchema = z
   })
   .meta({ id: 'OwnSpendingLine' });
 
+/** The purposes of `OwnSpending` given as one sum, because one of them paid fewer than five people. */
+export const OwnSpendingJoinedSchema = z
+  .object({
+    purposes: z.array(SpendingPurposeSchema).min(2),
+    cents: CentsSchema,
+    count: CountSchema,
+    line: RenderedLineSchema,
+  })
+  .meta({ id: 'OwnSpendingJoined' });
+
 /**
  * What the person's own campaign filers spent in a period, as itemised, by purpose (D-942 O-O),
  * with the filers' own summary figures beside it. Never added to receipts or to another channel
@@ -192,6 +202,7 @@ export const OwnSpendingSchema = z
     notItemised: RenderedLineSchema.nullable(),
     conflict: RenderedLineSchema.nullable(),
     lines: z.array(OwnSpendingLineSchema),
+    joined: OwnSpendingJoinedSchema.nullable(),
     through: DateSchema.nullable(),
     links: z.array(ReceiptLinkSchema),
   })

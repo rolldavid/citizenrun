@@ -698,6 +698,10 @@ describe('buildWinLineMoney', () => {
     };
     expect(largestKindOf(kinds)).toBe('party');
     expect(largestKindOf({ ...kinds, partyCents: 0, committees: [] })).toBe('individuals');
+    // Itemised gifts that are not known may be the largest part of the total.
+    const unknown = { ...kinds, itemisedIndividualsCents: null };
+    expect(largestKindOf({ ...unknown, totalReceiptsCents: 106 })).toBe('party');
+    expect(largestKindOf({ ...unknown, totalReceiptsCents: 107 })).toBeNull();
     expect(
       largestKindOf({
         ...kinds,

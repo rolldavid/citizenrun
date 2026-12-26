@@ -40,6 +40,12 @@ export const FEC_SPENDING_CATEGORIES: Readonly<
   '012': 'donations',
 };
 
+/**
+ * The scopes whose filed code for `transfers` is only for money moved between the same person's
+ * committees: FEC category 008 and California's TSF.
+ */
+export const OWN_TRANSFER_SCOPES: readonly string[] = ['federal', 'CA'];
+
 /** How a line's purpose was decided: a filed code, a reviewed purpose-map entry, or neither. */
 export const SPENDING_BASES = ['filed_code', 'purpose_map', 'none'] as const;
 export type SpendingBasis = (typeof SPENDING_BASES)[number];

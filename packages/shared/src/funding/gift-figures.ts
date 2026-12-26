@@ -4,7 +4,7 @@
 import { roundDiv } from '../num/rounding.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
-import { mayCountPeople } from './small-group.ts';
+import { isSmallGroup, mayCountPeople } from './small-group.ts';
 
 /** The stored figures of a period, as money_person_cycles holds them. */
 export type GiftFiguresInput = {
@@ -14,6 +14,11 @@ export type GiftFiguresInput = {
   giftMedianCents: number | null;
   giftThrough: string | null;
   itemisationThresholdCents: number | null;
+  /** The period's total of the same gifts and its day, which stand beside these figures. */
+  individualItemisedCents: number | null;
+  through: string | null;
+  cycle: number;
+  electionsInCycle: number | null;
 };
 
 export type GiftFigures = {
@@ -26,7 +31,31 @@ export type GiftFigures = {
   thresholdCents: number | null;
 };
 
-/** The period's figures, or null: with fewer than five donors, or with any stored figure missing. */
+/**
+ * True when the gifts were summed to another day than the period's total of them, and what lies
+ * between the two may be a few people's: the average times the count gives the sum to that day.
+ */
+function partsFewGivers(i: GiftFiguresInput, giftCents: number): boolean {
+  if (i.individualItemisedCents === null || i.through === i.giftThrough) {
+    return false;
+  }
+  const between = Math.abs(i.individualItemisedCents - giftCents);
+  return (
+    between > 0 &&
+    isSmallGroup({
+      countKind: 'none',
+      count: null,
+      amountNetCents: between,
+      cycle: i.cycle,
+      electionsInCycle: i.electionsInCycle,
+    })
+  );
+}
+
+/**
+ * The period's figures, or null: with fewer than five donors, with any stored figure missing, or
+ * where they would part a few people's gifts from the period's total.
+ */
 export function giftFigures(i: GiftFiguresInput): GiftFigures | null {
   const { giftDonorCount, giftCount, giftCents, giftMedianCents, giftThrough } = i;
   if (
@@ -38,7 +67,8 @@ export function giftFigures(i: GiftFiguresInput): GiftFigures | null {
     !mayCountPeople(giftDonorCount) ||
     // Every donor gave at least once: anything else is not a set of figures of the same gifts.
     giftCount < giftDonorCount ||
-    giftCents < 0
+    giftCents < 0 ||
+    partsFewGivers(i, giftCents)
   ) {
     return null;
   }

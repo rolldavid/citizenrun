@@ -9,6 +9,10 @@ const STORED: GiftFiguresInput = {
   giftMedianCents: 15_000,
   giftThrough: '2026-06-30',
   itemisationThresholdCents: 20_000,
+  individualItemisedCents: 100_003,
+  through: '2026-06-30',
+  cycle: 2026,
+  electionsInCycle: 2,
 };
 
 describe('giftFigures', () => {
@@ -21,6 +25,30 @@ describe('giftFigures', () => {
       through: '2026-06-30',
       thresholdCents: 20_000,
     });
+  });
+
+  it("gives nothing where the total to another day would leave a few people's gifts", () => {
+    const later = { ...STORED, through: '2026-09-30' };
+    // Four people may give 350,000 for each of the two elections.
+    for (const between of [1, 40_701, 2_800_000, -40_701]) {
+      expect(
+        giftFigures({
+          ...later,
+          individualItemisedCents: 5_100_003 + between,
+          giftCents: 5_100_003,
+        }),
+      ).toBeNull();
+    }
+    expect(giftFigures({ ...later, individualItemisedCents: 2_900_003 })).toBeNull();
+    expect(giftFigures({ ...later, individualItemisedCents: 2_900_004 })).not.toBeNull();
+    // The same sum, the same day, or no total beside them: nothing is parted.
+    expect(giftFigures(later)).not.toBeNull();
+    expect(giftFigures({ ...STORED, individualItemisedCents: 150_000 })).not.toBeNull();
+    expect(giftFigures({ ...later, individualItemisedCents: null })).not.toBeNull();
+    // Without the law's limit the test cannot be made.
+    expect(
+      giftFigures({ ...later, individualItemisedCents: 90_000_000, electionsInCycle: null }),
+    ).toBeNull();
   });
 
   it('five gifts from fewer than five donors give nothing', () => {

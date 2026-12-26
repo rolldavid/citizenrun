@@ -37,7 +37,7 @@ import type { RecordContext } from '@citizenrun/shared/record';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { loadMoneyChanges } from '../funding/changes.ts';
-import { loadDisputedPeriods, withoutDisputedFigures } from '../funding/disputed.ts';
+import { loadDisputedPeriods, withShownFigures } from '../funding/disputed.ts';
 import type { DisputedPeriods } from '../funding/disputed.ts';
 import { coverageOf, httpsOrNull, periodSourceUrl } from '../funding/figures.ts';
 import { applyRaceRule } from '../funding/race.ts';
@@ -257,7 +257,11 @@ function hasFigure(kinds: WinMoneyKinds): boolean {
   );
 }
 
-/** The largest inside kind (outside spending is never a kind); ties go to the earlier kind; null when every kind is 0. */
+/**
+ * The largest inside kind (outside spending is never a kind); ties go to the earlier kind. Null when
+ * every kind is 0, and when the itemised gifts are not known and what the known kinds leave of the
+ * total could be larger.
+ */
 export function largestKindOf(kinds: WinMoneyKinds): InsideKind | null {
   const committees = kinds.committees
     .filter((entry) => entry.fecKind !== PARTY_KIND)
@@ -276,6 +280,10 @@ export function largestKindOf(kinds: WinMoneyKinds): InsideKind | null {
       best = kind;
       bestCents = cents;
     }
+  }
+  if (kinds.itemisedIndividualsCents === null && kinds.totalReceiptsCents !== null) {
+    const known = sums.reduce((sum, [, cents]) => sum + cents, 0);
+    return kinds.totalReceiptsCents - known > bestCents ? null : best;
   }
   return best;
 }
@@ -309,7 +317,7 @@ async function cyclesByPerson(
       scopes: rows.map((row) => row.scope),
     }),
   ]);
-  for (const row of withoutDisputedFigures(ruled, disputed)) {
+  for (const row of withShownFigures(ruled, disputed)) {
     const key = `${row.personId}|${row.scope}`;
     byPerson.set(key, [...(byPerson.get(key) ?? []), row]);
   }

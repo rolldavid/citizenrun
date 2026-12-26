@@ -514,19 +514,24 @@ export async function stateReceiptsThroughLinks(
   }));
 }
 
-/** A period in which a link to one of the person's own campaign filers is held or withdrawn. */
+/** A period whose figures are not all shown: a filer link in dispute, or itemised gifts of too few people. */
 export type DisputedPeriodRow = {
   personId: string;
   scope: string;
   cycle: number;
+  /** True when a link to one of the person's own campaign filers is held or withdrawn. */
+  disputed: boolean;
   /** True when it is a link outside spending is found through: a candidate's or a state filer's. */
   outside: boolean;
+  /** True when fewer than five people made the period's itemised gifts. */
+  fewGivers: boolean;
 };
 
 /**
- * The periods of the people in the scopes whose own campaign links are in dispute: a candidate, a
- * campaign committee or a state filer link under a hold or an override in force. One statement
- * whatever the number of people, scopes and periods.
+ * The periods of the people in the scopes whose itemised gifts came from fewer than five people, and
+ * those whose own campaign links are in dispute: a candidate, a campaign committee or a state filer
+ * link under a hold or an override in force. One statement whatever the number of people, scopes and
+ * periods.
  */
 export async function disputedMoneyPeriods(
   db: Db | Tx,
@@ -535,10 +540,11 @@ export async function disputedMoneyPeriods(
   if (q.personIds.length === 0 || q.scopes.length === 0) {
     return [];
   }
-  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target
+  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target,
+  // money_category_breakdowns_person
   return db.execute<DisputedPeriodRow>(
-    sql`select l.person_id as "personId", l.scope, l.cycle,
-               bool_or(l.filer_kind <> 'fec_committee') as outside
+    sql`select l.person_id as "personId", l.scope, l.cycle, true as disputed,
+               bool_or(l.filer_kind <> 'fec_committee') as outside, false as "fewGivers"
         from finance_filer_links l
         where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
           and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
@@ -549,7 +555,14 @@ export async function disputedMoneyPeriods(
             or exists (select 1 from record_overrides o
                        where o.status = 'active' and o.target_type = 'finance_link'
                          and o.target_key = l.source_key))
-        group by l.person_id, l.scope, l.cycle`,
+        group by l.person_id, l.scope, l.cycle
+        union all
+        select b.person_id, b.scope, b.cycle, false, false, true
+        from money_category_breakdowns b
+        where b.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
+          and b.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
+          and b.subject_kind = 'person' and b.givers = 'individuals'
+          and b.withheld = 'few_contributors'`,
     'objects',
   );
 }
@@ -985,6 +998,8 @@ export type SpendingLineRead = {
   sourceUrl: string;
   /** The line's payments to individuals as one total; null when not stored or under the floor. */
   individualPayeesCents: number | null;
+  /** True when the line paid at least one individual and fewer than five. */
+  individualPayeesFew: boolean;
 };
 
 /**
@@ -1027,7 +1042,8 @@ export async function spendingLinesOf(
                l.second_source_cents::float8 as "secondSourceCents",
                l.totals_agreement as "totalsAgreement", l.through::text as through,
                l.source_url as "sourceUrl",
-               l.individual_payees_cents::float8 as "individualPayeesCents"
+               l.individual_payees_cents::float8 as "individualPayeesCents",
+               l.individual_payees_few as "individualPayeesFew"
         from f
         join money_spending_lines l on l.cycle = f.cycle and ${reach}
         order by l.cycle, 3, l.source_key`,
