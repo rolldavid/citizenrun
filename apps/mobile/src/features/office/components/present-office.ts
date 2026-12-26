@@ -16,6 +16,7 @@ import {
   partyLabel,
   payMinimum,
   roundDiv,
+  statesTermEnd,
   termHasRun,
   sentOrNull,
 } from '@citizenrun/shared';
@@ -1921,19 +1922,6 @@ function ownTermEnd(each: HolderDepth | undefined): string | null {
   const value = each?.termEndsOn.value ?? null;
   const since = each?.since.value ?? null;
   return value !== null && since !== null && value < since ? null : value;
-}
-
-/**
- * Whether a term end can be stated on this proof: worked out, with the words that say so, or read
- * from a source that has a page, however sure it is. The page may be kept back; a default that has
- * none is not stated.
- */
-function statesTermEnd(meta: FieldMeta): boolean {
-  return (
-    meta.derived !== undefined ||
-    meta.sourceWithheld === true ||
-    sourceDomain(meta.sourceUrl) !== null
-  );
 }
 
 /** The day the holder's term ends, where the row states it. */

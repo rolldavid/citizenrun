@@ -692,6 +692,83 @@ describe('presentSeat', () => {
     });
   });
 
+  it('nobody is said to be in office past the last day of their term', () => {
+    const held = { current: true, since: '2021-01-04', termEnd: '2027-01-04', until: null };
+    const page = (...seats: Partial<PersonDetail['seats'][number]>[]) =>
+      reread(OFFICEHOLDER, { candidacies: [], seats: seats.map((each) => seat(each).seat) });
+    const ran = page(held);
+    expect(headerOf(ran, IN_TERM.now).tag?.label).toBe('In office');
+    expect(headerOf(ran).tag).toBeNull();
+    expect(presentPersonOfficeRow(ran, t, CTX)?.row.subtitle).toBe(
+      'Since 2021 · term ran to Jan 4, 2027',
+    );
+    // Another seat still in its term keeps the tag.
+    expect(headerOf(page({ ...held, termEnd: '2029-01-04' }, held)).tag?.label).toBe('In office');
+  });
+
+  it('a default term end with no source is not stated, on either side of its day', () => {
+    const base = {
+      sourceUrl: null,
+      quote: null,
+      confidence: 'low' as const,
+      checkedAt: '2026-11-09T15:00:00.000Z',
+      ruleCitation: null,
+      asOf: '2026-11-09',
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
+    };
+    const said = (over: object, now = CTX.now, since: string | null = '2021-01-04') => {
+      const data = reread(OFFICEHOLDER, {
+        candidacies: [],
+        seats: [
+          seat({
+            current: true,
+            since,
+            termEnd: '2027-01-04',
+            fieldMeta: { termEnd: { ...base, ...over } },
+          }).seat,
+        ],
+      });
+      const [first] = data.seats;
+      if (first === undefined) throw new Error('the person has a seat');
+      const { row, line } = presentSeat(first, data.depth.seats[0] ?? null, t, { ...CTX, now });
+      const tiles = presentPersonFacts(data, t, { ...CTX, now }, BIND, false);
+      const tile = (id: string) => tiles.find((fact) => fact.id === id);
+      return {
+        row: row.subtitle,
+        line,
+        tag: headerOf(data, now).tag?.label ?? null,
+        since: tile('since')?.label,
+        end: tile('termEnds')?.value.text,
+      };
+    };
+    expect(said({}, IN_TERM.now)).toEqual({
+      row: 'Since 2021',
+      line: 'County Treasurer · since 2021',
+      tag: 'In office',
+      since: 'In office since',
+      end: null,
+    });
+    // Past it nobody is said to be in office, and the day stays unsaid.
+    expect(said({})).toEqual({
+      row: 'Took office 2021',
+      line: 'County Treasurer · took office 2021',
+      tag: null,
+      since: 'Took office',
+      end: null,
+    });
+    expect(said({}, CTX.now, null)).toMatchObject({
+      row: 'Last known holder',
+      line: 'County Treasurer · last known holder',
+    });
+    // One whose page is kept back is stated.
+    expect(said({ sourceWithheld: true })).toMatchObject({
+      row: 'Since 2021 · term ran to Jan 4, 2027',
+      end: 'Jan 4, 2027',
+    });
+  });
+
   it('the fact tile of a term that is over is labelled as past', () => {
     const data = dataOf(fixtures.personTermEnds);
     const labelOn = (now: string): string | undefined =>

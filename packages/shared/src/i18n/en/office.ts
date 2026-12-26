@@ -866,6 +866,8 @@ export const office = {
     confidenceLow: 'Low confidence',
     noneListed: 'None listed',
     holderTermEnded: '{{name}} (term ended, successor not confirmed)',
+    holderTermRan: '{{name}} (term ran to {{date}})',
+    holderLastKnown: '{{name}} (last known holder)',
     noneFiled: 'No one has filed yet',
     deadlineAt: '{{date}} at {{time}}',
     electionPrimary: '{{date}}, primary',

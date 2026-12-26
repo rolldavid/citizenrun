@@ -96,7 +96,8 @@ export type OgInput =
       bundleVersion: string;
       noindex: boolean;
     };
-export type PersonPreviewStatus = 'committee' | 'filed' | 'won' | 'holds' | 'term_ended' | 'none';
+export type PersonPreviewStatus =
+  'committee' | 'filed' | 'won' | 'holds' | 'term_ran' | 'term_ended' | 'none';
 
 const OG_TYPES: readonly OgType[] = ['office', 'person', 'user', 'post', 'default'];
 const FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(png|webp)$/;

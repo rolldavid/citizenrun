@@ -456,6 +456,35 @@ describe('the public page heads', () => {
     );
   });
 
+  it('nobody is said to hold an office past the last day of their term', () => {
+    const later = new Date('2026-12-01T12:00:00.000Z');
+    const seat = {
+      current: true,
+      since: '2023-01-02',
+      termEnd: '2026-10-31',
+      termEndedOn: null,
+      office: HOLDER_OFFICE,
+    };
+    expect(headOf(person(null, [seat]), [], later).description).toBe(
+      'Fixture Person, County Treasurer, Fixture County, ZZ. Term ran to Oct 31, 2026.',
+    );
+    const termEnd = {
+      sourceUrl: null,
+      quote: null,
+      confidence: 'low' as const,
+      checkedAt: '2026-10-01T00:00:00.000Z',
+      ruleCitation: null,
+      asOf: '2026-10-01',
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
+    };
+    const unstated = { ...seat, fieldMeta: { termEnd } };
+    expect(headOf(person(null, [unstated]), [], later).description).toBe(
+      'Fixture Person is the last known holder of the office of County Treasurer, Fixture County, ZZ.',
+    );
+  });
+
   it("a person's money and record lines follow the sentence, each whole or not at all", () => {
     const said = 'Fixture Person won the election for Mayor, Fixture City, ZZ.';
     const money = 'Raised $4,000,000 in 2025-26.';

@@ -2,7 +2,9 @@ import {
   SOURCE_URL_MAX,
   formatDate,
   parseSafeUrl,
+  termEndOf,
   termHasRun,
+  termRunOut,
   sentOrNull,
 } from '@citizenrun/shared';
 import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
@@ -217,10 +219,16 @@ function tagOf(data: PersonReadyData, t: TFunction, now: Date): CandidacyTag | n
   if (race !== null) {
     return candidacyTagFor(race.status, t);
   }
-  if (data.seats.some((each) => each.seat.current && sentOrNull(each.seat.termEndedOn) === null)) {
+  const held = data.seats.filter((each) => each.seat.current);
+  const unmarked = held.filter((each) => sentOrNull(each.seat.termEndedOn) === null);
+  if (unmarked.some(({ seat }) => termRunOut(seat, sentOrNull(seat.timezone), now) === null)) {
     return { label: t('profile:person.inOffice'), variant: 'solid' };
   }
-  if (data.seats.some((each) => each.seat.current)) {
+  if (unmarked.length > 0) {
+    // The last day has passed: the seat's row says so, and nobody is said to be in office.
+    return null;
+  }
+  if (held.length > 0) {
     // Shown as the holder still, and no longer said to be in office (D-1111).
     return { label: t('profile:person.termEnded'), variant: 'outline' };
   }
@@ -385,9 +393,10 @@ export function presentSeat(
   const { seat } = item;
   const office = seat.office.title;
   const since = seat.since === null ? null : yearOf(seat.since);
-  const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
-  const over =
-    seat.termEnd !== null && termHasRun(seat.termEnd, sentOrNull(seat.timezone), ctx.now);
+  const termEnd = termEndOf(seat);
+  // A default with no source is not stated, but nobody is said to hold the seat past it.
+  const end = termEnd?.stated === true ? formatDate(termEnd.day, ctx.locale, 'medium') : null;
+  const over = termEnd !== null && termHasRun(termEnd.day, sentOrNull(seat.timezone), ctx.now);
   const endedOn = sentOrNull(seat.termEndedOn);
   const closedOn = sentOrNull(seat.governmentEndedOn);
   let subtitle: string;
@@ -404,6 +413,12 @@ export function presentSeat(
     line = over
       ? t('profile:seat.termTo', { office, since, end })
       : t('profile:seat.term', { office, since, end });
+  } else if (seat.current && end === null && over) {
+    subtitle = since === null ? t('office:holder.lastKnown') : t('office:holder.took', { since });
+    line =
+      since === null
+        ? t('profile:seat.termLastKnown', { office })
+        : t('profile:seat.termTook', { office, since });
   } else if (seat.current && since !== null) {
     subtitle = t('profile:person.since', { year: since });
     line = t('profile:seat.termSince', { office, since });
@@ -667,11 +682,15 @@ export function presentPersonFacts(
 
   const held = data.seats.findIndex((each) => each.seat.current);
   const seat = held === -1 ? null : (depth.seats[held] ?? null);
-  if (seat !== null) {
-    const zone = data.seats[held]?.seat.timezone ?? null;
-    const ended = data.seats[held]?.seat.termEndedOn ?? null;
+  const sent = data.seats[held]?.seat;
+  if (seat !== null && sent !== undefined) {
+    const ended = sentOrNull(sent.termEndedOn);
+    const termEnd = termEndOf(sent);
+    const over =
+      ended !== null ||
+      (termEnd !== null && termHasRun(termEnd.day, sentOrNull(sent.timezone), ctx.now));
     if (seat.since.value !== null) {
-      const label = ended === null ? t('profile:facts.since') : t('profile:facts.took');
+      const label = over ? t('profile:facts.took') : t('profile:facts.since');
       const text = yearOf(seat.since.value);
       facts.push({
         id: 'since',
@@ -685,11 +704,11 @@ export function presentPersonFacts(
         testID: id('since'),
       });
     }
-    // The day the bundle says the term ended, else the day it was to end.
-    const endDay = ended ?? seat.termEndsOn.value;
+    // The day the bundle says the term ended, else the day it was to end, where it can be stated.
+    const endDay = ended ?? (termEnd?.stated === true ? termEnd.day : null);
     const endProof = ended === null ? seat.termEndsOn.proof : seat.termEndedOn.proof;
-    const over = ended !== null || (endDay !== null && termHasRun(endDay, zone, ctx.now));
-    const endLabel = over ? t('profile:facts.termRan') : t('profile:facts.termEnds');
+    const endLabel =
+      over && endDay !== null ? t('profile:facts.termRan') : t('profile:facts.termEnds');
     const endText =
       endDay === null
         ? null

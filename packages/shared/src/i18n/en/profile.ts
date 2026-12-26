@@ -139,6 +139,9 @@ export const profile = {
     termRan: '{{office}} · term ran to {{end}}',
     sinceRan: 'Since {{since}} · term ran to {{end}}',
     ran: 'Term ran to {{end}}',
+    // A term whose last day has passed and cannot be stated.
+    termTook: '{{office}} · took office {{since}}',
+    termLastKnown: '{{office}} · last known holder',
     ended: '{{office}} · term ended, successor not confirmed',
     endedNotKnown: 'Term ended {{end}} · holder not known yet',
     derived: 'From the {{year}} result.',
@@ -225,6 +228,11 @@ export const profile = {
     personHolder: '{{name}} holds the office of {{office}}, {{place}}.',
     personTermEnded:
       '{{name}} held the office of {{office}}, {{place}}. Term ended, successor not confirmed.',
+    // The last day has passed and nothing says who holds the office since.
+    personTermRan: '{{name}}, {{office}}, {{place}}. Term ran to {{date}}.',
+    personLastKnown: '{{name}} is the last known holder of the office of {{office}}, {{place}}.',
+    subtitleTermRan: '{{subtitle}} (term ran to {{date}})',
+    subtitleLastKnown: '{{subtitle}} (last known holder)',
     subtitleGovernmentEnded: 'Held {{office}} until {{date}}, when this government ended',
     subtitleTermEnded: '{{subtitle}} (term ended, successor not confirmed)',
     personOther: '{{name}}, from public records.',
