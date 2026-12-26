@@ -48,7 +48,8 @@ import type { PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { MAX_HOSTS_IN_FLIGHT } from '../lib/fetch/rate.ts';
 import { SCHOOL_ASSETS } from '../lib/fetch/school-page.ts';
-import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { prioritizeBodies, readPriorities } from '../ops/office-priority.ts';
 import { loadStateBodies, resolveBodyOffices } from './local/bodies.ts';
@@ -242,21 +243,109 @@ export function sortedStateCodes(): readonly string[] {
   return PIPELINE_STATES.map((row) => row.code).sort(byString);
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
 /**
- * The states of `codes` due on `now`'s UTC day (PIPE-wf-crawl's plan rule, P8-59): a state whose position in
- * the alphabetical list, counted from 0, modulo 7 equals the UTC weekday with Monday 0, or a state
- * with an open filing window. In alphabetical order.
+ * True when a state's last crawl should be retried on the next daily run: either its last finished
+ * crawl is at least 7 days old (so a failed weekly run does not wait another full week) or its last
+ * crawl hit the time limit (`over_budget > 0` or `over_budget_bodies > 0`).
+ */
+export function crawlNeedsRetry(meta: StageMeta | null, now: Date): boolean {
+  if (meta === null) {
+    return false;
+  }
+  const finishedMs = Date.parse(meta.finished_at);
+  if (!Number.isFinite(finishedMs) || now.getTime() - finishedMs >= WEEK_MS) {
+    return true;
+  }
+  const check = meta.checks.find((entry) => entry.name === CRAWL_CHECK);
+  if (check === undefined) {
+    return false;
+  }
+  const overSites = /\bover_budget=(\d+)\b/.exec(check.detail);
+  const overBodies = /\bover_budget_bodies=(\d+)\b/.exec(check.detail);
+  return Number(overSites?.[1] ?? '0') > 0 || Number(overBodies?.[1] ?? '0') > 0;
+}
+
+/**
+ * States whose last `s06-crawl` output is stale (>= 7 days) or hit the time limit and should be
+ * retried on the next daily run.
+ */
+export async function retryCrawlStates(
+  ctx: RunContext,
+  codes: readonly string[],
+): Promise<ReadonlySet<string>> {
+  const retry = new Set<string>();
+  for (const state of codes) {
+    const meta = await readStageMeta(ctx.bucket, 's06-crawl', state);
+    if (crawlNeedsRetry(meta, ctx.now)) {
+      retry.add(state);
+    }
+  }
+  return retry;
+}
+
+/**
+ * The states of `codes` due on `now`'s UTC day (PIPE-wf-crawl's plan rule, P8-59): a state whose
+ * position in the alphabetical list, counted from 0, modulo 7 equals the UTC weekday with Monday 0,
+ * a state with an open filing window, or a state needing a next-day retry after an incomplete or
+ * cut-off crawl. In alphabetical order.
  */
 export function dueStates(
   codes: readonly string[],
   openWindow: ReadonlySet<string>,
   now: Date,
+  retryStates: ReadonlySet<string> = new Set(),
 ): readonly string[] {
   const weekday = (now.getUTCDay() + 6) % 7;
   const wanted = new Set(codes);
   return sortedStateCodes().filter(
-    (code, position) => wanted.has(code) && (position % 7 === weekday || openWindow.has(code)),
+    (code, position) =>
+      wanted.has(code) &&
+      (position % 7 === weekday || openWindow.has(code) || retryStates.has(code)),
   );
+}
+
+/**
+ * Orders crawlable sites by filing-window urgency ascending (nulls last), then oldest `checked_at`
+ * first (never-checked sites first, then ascending timestamp) so cut-off crawls resume where they
+ * left off instead of restarting at the same top, then population descending, then key.
+ */
+export function orderCrawlSites(
+  crawlable: readonly BJurisdiction[],
+  urgency: ReadonlyMap<string, number | null>,
+  previousIndex: ReadonlyMap<string, PageIndexRow>,
+): BJurisdiction[] {
+  const lastChecked = new Map<string, string>();
+  for (const row of previousIndex.values()) {
+    if (!row.checked_at) continue;
+    const prev = lastChecked.get(row.jurisdiction_key);
+    if (prev === undefined || row.checked_at > prev) {
+      lastChecked.set(row.jurisdiction_key, row.checked_at);
+    }
+  }
+  return [...crawlable].sort((a, b) => {
+    const ua = urgency.get(a.source_key) ?? null;
+    const ub = urgency.get(b.source_key) ?? null;
+    if (ua !== ub) {
+      if (ua === null) return 1;
+      if (ub === null) return -1;
+      return ua - ub;
+    }
+    const ca = lastChecked.get(a.source_key) ?? null;
+    const cb = lastChecked.get(b.source_key) ?? null;
+    if (ca !== cb) {
+      if (ca === null) return -1;
+      if (cb === null) return 1;
+      return byString(ca, cb);
+    }
+    if (a.population !== b.population) {
+      if (a.population === null) return 1;
+      if (b.population === null) return -1;
+      return b.population - a.population;
+    }
+    return byString(a.source_key, b.source_key);
+  });
 }
 
 /** States with a stage 5 track whose `opens_on <= today <= closes_on` (a comparison of dates). */
@@ -910,27 +999,13 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         };
       }
 
-      // D-320: urgency ascending, then population descending, nulls last, then key.
+      // Urgency ascending, then oldest checked_at first (never-checked first), then population descending.
       const urgency = new Map(
         crawlable.map((j) => [j.source_key, urgencyDays([j.source_key], inputs, ctx.now)]),
       );
       const ordered = deps.registeredOnly
         ? []
-        : [...crawlable].sort((a, b) => {
-            const ua = urgency.get(a.source_key) ?? null;
-            const ub = urgency.get(b.source_key) ?? null;
-            if (ua !== ub) {
-              if (ua === null) return 1;
-              if (ub === null) return -1;
-              return ua - ub;
-            }
-            if (a.population !== b.population) {
-              if (a.population === null) return 1;
-              if (b.population === null) return -1;
-              return b.population - a.population;
-            }
-            return byString(a.source_key, b.source_key);
-          });
+        : orderCrawlSites(crawlable, urgency, inputs.previousIndex);
 
       // Long site walks can otherwise consume every run before the first registered
       // roster. Reserve at most a fifth for actionable pages, one per body. Prefer

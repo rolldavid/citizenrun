@@ -519,14 +519,46 @@ describe('OCPF editions and the adapter', () => {
     expect(maOcpfYears('2027-01-02')).toEqual([2026, 2027]);
   });
 
-  it('a fresh edition is read without a request', async () => {
-    const { ctx, fetcher } = await runWithEdition('2026-12-05', ZIPS, '2026-12-09T12:00:00Z');
+  it('revalidates recent and same-day editions conditionally and keeps stored copies when not modified', async () => {
+    const { ctx, fetcher } = await runWithEdition(
+      '2026-12-09',
+      ZIPS,
+      '2026-12-09T18:00:00Z',
+      (url) => ({ kind: 'not_modified', finalUrl: url }),
+    );
     expect(await ensureMaOcpfEdition(ctx)).toEqual({
-      edition: '2026-12-05',
-      objectKey: zipKey('2026-12-05', 2026),
+      edition: '2026-12-09',
+      objectKey: zipKey('2026-12-09', 2026),
       sourceUrl: zipUrl(2026),
     });
-    expect(fetcher.requests).toEqual([]);
+    expect(fetcher.requests.map((r) => [r.mode, r.req.url])).toEqual([
+      ['download', zipUrl(2025)],
+      ['download', zipUrl(2026)],
+    ]);
+    expect(fetcher.requests[1]?.req).toMatchObject({
+      conditional: { etag: '"old-2026"', lastModified: null },
+    });
+
+    // When a new filing posts later the same day, the modified zip updates while the unchanged zip is kept.
+    const updatedZip = fixtureZip();
+    const sameDay = await runWithEdition('2026-12-09', ZIPS, '2026-12-09T20:00:00Z', (url) =>
+      url === zipUrl(2025)
+        ? { kind: 'not_modified', finalUrl: url }
+        : { kind: 'body', contentType: 'application/zip', body: updatedZip, etag: '"evening"' },
+    );
+    expect(await ensureMaOcpfEdition(sameDay.ctx)).toEqual({
+      edition: '2026-12-09',
+      objectKey: zipKey('2026-12-09', 2026),
+      sourceUrl: zipUrl(2026),
+    });
+    const record = await sameDay.bucket.readIndexFile(
+      bucketKeys.dataset('ma-ocpf', '2026-12-09', EDITION_RECORD_FILE),
+      EditionRecordSchema,
+    );
+    expect(record?.files.map((f) => [f.name, f.etag])).toEqual([
+      ['ocpf-2025-reports.zip', '"old-2025"'],
+      ['ocpf-2026-reports.zip', '"evening"'],
+    ]);
   });
 
   it("an old edition is downloaded conditionally to today's keys", async () => {

@@ -25,11 +25,11 @@ export const FILINGS_STAGE = 's08-filings';
 const RunIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
 const LabelsSchema = z.array(z.string().min(1).max(200)).max(1000);
 
-/** `stage-out/s08-filings/<ST>/<source>.snapshot.json`: the last `full` snapshot's record. */
+/** `stage-out/s08-filings/<ST>/<source>.snapshot.json`: the last stored snapshot's record. */
 export const SourceSnapshotSchema = z.strictObject({
   source: SlugSchema,
   state: StateCodeSchema,
-  snapshot: z.literal('full'),
+  snapshot: z.enum(['full', 'none']),
   url: z.string().min(1).max(2048),
   fetched_at: IsoInstantSchema,
   rows: z.int().min(0),
@@ -63,7 +63,7 @@ export const AttemptsFileSchema = z.record(
   z.strictObject({
     state: StateCodeSchema,
     attempted_at: IsoInstantSchema,
-    outcome: z.enum(['full', 'none', 'not_modified']),
+    outcome: z.enum(['full', 'partial', 'none', 'not_modified']),
   }),
 );
 export type AttemptsFile = z.infer<typeof AttemptsFileSchema>;

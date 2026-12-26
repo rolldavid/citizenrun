@@ -111,7 +111,7 @@ async function replaySource(
   return {
     result: {
       source: adapter.id,
-      snapshot: 'full',
+      snapshot: status.snapshot === 'full' ? 'full' : 'none',
       fetchedAt: archived.snapshot.fetchedAt,
       rows: built.rows,
     },
