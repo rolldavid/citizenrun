@@ -402,4 +402,38 @@ describe('Platinum Technology Resource (platinumelectionresults.com/history/repo
     const unofficial = PLATINUM_SUMMARY_HTML.replace('Official Results', 'Unofficial Results');
     expect(() => parsePlatinumSummary(unofficial)).toThrow(ResultsFormatError);
   });
+
+  it('preserves null magnitude when a Platinum summary omits Vote For and parses word-form Vote For counts', () => {
+    const html = `<!doctype html>
+<html>
+  <body>
+    <div class="report-header">
+      <h1>2023 Consolidated Election</h1>
+      <span class="county-name">Williamson County</span>
+      <span class="election-date">2023-04-04</span>
+      <span class="status-banner">Official Results</span>
+    </div>
+    <h3>City of Marion Mayor</h3>
+    <table>
+      <tbody>
+        <tr><td>Mike Absher</td><td>1,420</td></tr>
+        <tr><td>John Doe</td><td>810</td></tr>
+      </tbody>
+    </table>
+    <h3>Village of Crainville Trustees (Vote For Two)</h3>
+    <table>
+      <tbody>
+        <tr><td>Alice One</td><td>220</td></tr>
+        <tr><td>Bob Two</td><td>190</td></tr>
+        <tr><td>Carol Three</td><td>140</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>`;
+    const result = parsePlatinumSummary(html);
+    const mayor = result.tallies.find((t) => t.contestName === 'City of Marion Mayor');
+    expect(mayor?.magnitude).toBeNull();
+    const trustees = result.tallies.find((t) => t.contestName === 'Village of Crainville Trustees');
+    expect(trustees?.magnitude).toBe(2);
+  });
 });

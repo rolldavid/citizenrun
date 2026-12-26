@@ -14,6 +14,8 @@ import {
   countCell,
   decodeText,
   parseJsonPayload,
+  parseSeatCountFromTitle,
+  parseVoteForInstruction,
   sortTallies,
   stripBom,
 } from './read.ts';
@@ -48,8 +50,16 @@ export type IlRegionalEnrResult = {
 };
 
 const NAMED_WRITE_IN = /^(.+?)\s*\(Write[\s-]*In\)$/iu;
-const VOTE_FOR_PATTERN = /\bVote\s+For\s*:?\s*(\d{1,3})\b/iu;
-const VOTE_FOR_PAREN = /\(\s*Vote\s+For\s*:?\s*\d{1,3}\s*\)/iu;
+const VOTE_FOR_WORD_OR_DIGIT =
+  '(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+const VOTE_FOR_PATTERN = new RegExp(
+  `\\bVote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?(${VOTE_FOR_WORD_OR_DIGIT})\\b`,
+  'iu',
+);
+const VOTE_FOR_PAREN = new RegExp(
+  `\\(\\s*Vote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?${VOTE_FOR_WORD_OR_DIGIT}\\s*\\)`,
+  'iu',
+);
 const CONTEST_PARTY_SUFFIX =
   /(?:\s-\s(Democratic|Republican|Libertarian|Green|Nonpartisan|DEM|Dem|REP|Rep|LIB|Lib)|\s\((Democratic|Republican|Libertarian|Green|DEM|Dem|REP|Rep|LIB|Lib)\))$/u;
 const AGGREGATE_WRITE_IN =
@@ -143,13 +153,11 @@ function pickVotes(source: string, obj: JsonObj): number {
   return sum;
 }
 
-function parseMagnitude(source: string, raw: string | null): number | null {
+function parseMagnitude(_source: string, raw: string | null): number | null {
   if (raw === null) return null;
   const cleaned = cleanCell(raw);
   if (cleaned === '') return null;
-  const count = countCell(source, cleaned);
-  if (count === null || count <= 0) return null;
-  return count;
+  return parseVoteForInstruction(cleaned);
 }
 
 function cleanContestHeading(
@@ -170,8 +178,16 @@ function cleanContestHeading(
     contestName = cleanCell(
       contestName
         .replace(VOTE_FOR_PAREN, '')
-        .replace(/(?:[-|]\s*)?\bVote\s+For\s*:?\s*\d{1,3}\b/iu, ''),
+        .replace(
+          new RegExp(
+            `(?:[-|]\\s*)?\\bVote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?${VOTE_FOR_WORD_OR_DIGIT}\\b`,
+            'iu',
+          ),
+          '',
+        ),
     );
+  } else if (magnitude === null) {
+    magnitude = parseSeatCountFromTitle(contestName);
   }
   let partyText = explicitParty;
   if (partyText === null) {

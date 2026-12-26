@@ -389,6 +389,17 @@ export function kindFromDate(state: ResultsState, electionDate: string): Electio
     if (even && electionDate === addDaysIso(novDay, -77)) return 'primary';
     return null;
   }
+  if (state === 'IL') {
+    // 10 ILCS 5/2A-1.1(b): odd-year consolidated election on the first Tuesday in April.
+    if (!even && electionDate === nthWeekdayOfMonth(year, 4, 2, 1)) return 'general';
+    // 10 ILCS 5/2A-1.1(a): even-year general primary on the third Tuesday in March (2022 moved to
+    // June 28 by P.A. 102-0015).
+    if (year === 2022 && electionDate === '2022-06-28') return 'primary';
+    if (even && year !== 2022 && electionDate === nthWeekdayOfMonth(year, 3, 2, 3)) {
+      return 'primary';
+    }
+    return null;
+  }
   return null;
 }
 
@@ -601,7 +612,7 @@ function officeOf(
       if (source === undefined) return null;
       if (inventory !== null) {
         const county =
-          source.severalPerDate === true
+          source.severalPerDate === true || isCountyScopedSource(source)
             ? siteCountyFips(tally.jurisdictionText, inventory.units)
             : null;
         const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
@@ -609,8 +620,9 @@ function officeOf(
           state,
         });
         if ('officeSlug' in found) {
-          // A county site holds only its county's votes: a unit the Census lists in another county
-          // (a city or school district reaching over the county line) gets no partial result.
+          // A county site holds only its county's votes: refuse units listed exclusively in
+          // another county while admitting units that include this county (including multi-county
+          // districts, which are subsequently summed across all participating counties).
           return county === null || inCounty(found.key, county, inventory.units)
             ? found.officeSlug
             : null;
