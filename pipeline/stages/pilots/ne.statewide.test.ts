@@ -388,15 +388,23 @@ describe('Nebraska statute pass, statewide', () => {
     expect(chamberEligibility(merged.template, 'state-house', 'state:NE|state-house')).toBeNull();
   });
 
-  it('a term start the schema cannot state is not written', () => {
-    // Neb. Const. art. XVII, sec. 5 starts every elected term on the first Thursday after the first
-    // Tuesday in January, which is neither a fixed day nor an nth weekday of the month (in 2027 the
-    // 7th, a first Thursday; in 2031 the 9th, a second Thursday): the rule is held, not written.
+  it('governor term start follows art. XVII sec. 5 and other unstated entries stay unset', () => {
     const { template } = merged.template;
     expect(template.legislature.map((c) => c.term_start)).toEqual([null]);
     for (const [title] of EXECUTIVES) {
       const entry = template.statewide.find((e) => e.title === title);
-      expect(entry?.term_start, title).toBeNull();
+      if (entry?.key === 'governor') {
+        expect(entry.term_start?.value, title).toEqual({
+          kind: 'on_or_after',
+          month: 1,
+          from_day: 3,
+          weekday: 'thu',
+          year_offset: 1,
+        });
+        expect(entry.roster_url).toBe('https://governor.nebraska.gov/');
+      } else {
+        expect(entry?.term_start, title).toBeNull();
+      }
     }
     for (const n of [1, 2, 3, 4, 5]) {
       const entry = template.statewide.find((e) => e.title === commissioner(n));

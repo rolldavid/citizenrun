@@ -503,8 +503,11 @@ describe('New York statute pass, statewide', () => {
     const retired = mergedEntry('nystrs-retired-member').term_start ?? null;
     expect(retired?.citation).toBe('N.Y. Education Law § 505-a(1)');
     expect(retired === null ? null : termStartDate(retired.value, 2026)).toBe('2027-01-01');
-    // No section read fixes the day the four executive officers' terms begin.
-    for (const key of ['governor', 'lieutenant-governor', 'attorney-general', 'comptroller']) {
+    const govStart = mergedEntry('governor').term_start ?? null;
+    expect(govStart?.value).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-01');
+    expect(mergedEntry('governor').roster_url).toBe('https://www.governor.ny.gov/');
+    for (const key of ['lieutenant-governor', 'attorney-general', 'comptroller']) {
       expect(mergedEntry(key).term_start ?? null, key).toBeNull();
     }
   });

@@ -140,6 +140,102 @@ describe('ga-dca: headings, currency and 2-up layout parsing', () => {
     ]);
   });
 
+  it('keeps each office heading in its own column on multi-office 2-up pages so Chair pay never becomes Commissioner pay', () => {
+    const multiOfficeItems = [
+      // Left column starts with County Commission Chairman, then transitions to County Commissioner
+      { str: 'County Commission Chairman', x: 40, y: 740 },
+      { str: 'Fulton', x: 40, y: 710 },
+      { str: '$55,000', x: 180, y: 710 },
+      { str: 'Yrly', x: 245, y: 710 },
+      { str: 'DeKalb', x: 40, y: 690 },
+      { str: '$48,000', x: 180, y: 690 },
+      { str: 'Yrly', x: 245, y: 690 },
+      // Mid-left heading transition to County Commissioner
+      { str: 'County Commissioner', x: 40, y: 650 },
+      { str: 'Fulton', x: 40, y: 620 },
+      { str: '$32,000', x: 180, y: 620 },
+      { str: 'Yrly', x: 245, y: 620 },
+      // Right column continues County Commissioner, then transitions to Coroner
+      { str: 'DeKalb', x: 320, y: 710 },
+      { str: '$29,000', x: 460, y: 710 },
+      { str: 'Yrly', x: 525, y: 710 },
+      { str: 'Coroner', x: 320, y: 650 },
+      { str: 'Chatham', x: 320, y: 620 },
+      { str: '$78,000', x: 460, y: 620 },
+      { str: 'Yrly', x: 525, y: 620 },
+    ];
+
+    const lines = gaDcaPageLines(multiOfficeItems, 300);
+    expect(lines).toEqual([
+      'County Commission Chairman',
+      'Fulton $55,000 Yrly',
+      'DeKalb $48,000 Yrly',
+      'County Commissioner',
+      'Fulton $32,000 Yrly',
+      'DeKalb $29,000 Yrly',
+      'Coroner',
+      'Chatham $78,000 Yrly',
+    ]);
+
+    const parsed = parseGaDcaSurveyText(lines.join('\n'), 'county');
+    expect(parsed.entries).toEqual([
+      {
+        jurisdiction: 'Fulton',
+        kind: 'county',
+        position: 'County Commission Chairman',
+        annualCents: 5_500_000,
+        year: 2022,
+      },
+      {
+        jurisdiction: 'DeKalb',
+        kind: 'county',
+        position: 'County Commission Chairman',
+        annualCents: 4_800_000,
+        year: 2022,
+      },
+      {
+        jurisdiction: 'Fulton',
+        kind: 'county',
+        position: 'County Commissioner',
+        annualCents: 3_200_000,
+        year: 2022,
+      },
+      {
+        jurisdiction: 'DeKalb',
+        kind: 'county',
+        position: 'County Commissioner',
+        annualCents: 2_900_000,
+        year: 2022,
+      },
+      {
+        jurisdiction: 'Chatham',
+        kind: 'county',
+        position: 'Coroner',
+        annualCents: 7_800_000,
+        year: 2022,
+      },
+    ]);
+  });
+
+  it('keeps a centered heading whole when its tokens straddle midX', () => {
+    const centeredItems = [
+      { str: 'County Commission', x: 240, y: 740 },
+      { str: 'Chairman', x: 315, y: 740 },
+      { str: 'Cobb', x: 40, y: 700 },
+      { str: '$120,000', x: 180, y: 700 },
+      { str: 'Yrly', x: 245, y: 700 },
+      { str: 'Chatham', x: 320, y: 700 },
+      { str: '$95,000', x: 460, y: 700 },
+      { str: 'Yrly', x: 525, y: 700 },
+    ];
+    const lines = gaDcaPageLines(centeredItems, 300);
+    expect(lines).toEqual([
+      'County Commission Chairman',
+      'Cobb $120,000 Yrly',
+      'Chatham $95,000 Yrly',
+    ]);
+  });
+
   it('parses both 2-up horizontal lines and filters non-annual, <$300 yearly, and Mayor Pro Tem rows', () => {
     const sampleMunicipalText = [
       '2022 Municipal Elected Officials Salary Survey',

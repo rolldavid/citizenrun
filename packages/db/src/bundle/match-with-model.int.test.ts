@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue, EnqueueOptions } from '../queue/enqueue.ts';
 import {
+  fixtureSurname,
   getTestDb,
   insertBundleChange,
   insertCandidacy,
@@ -444,8 +445,10 @@ describe('matchFilings with a filing matcher', () => {
         electionDate: ELECTION_DATE,
       });
 
-      // One open window and no recent candidacy: two new candidacies are one too many.
-      const newcomers = [filingNamed('Jane Two', 'zz-new'), filingNamed('Jane Three', 'zz-new')];
+      // One open window and no recent candidacy: 26 new candidacies are one too many.
+      const newcomers = Array.from({ length: 26 }, (_, i) =>
+        filingNamed(`Jane ${fixtureSurname(i)}`, 'zz-new'),
+      );
       const held = await run(newcomers, { sources: [noneSource('zz-new')], approved: false });
       expect(held.result).toMatchObject({
         status: 'held',
@@ -461,7 +464,7 @@ describe('matchFilings with a filing matcher', () => {
       expect(heldRow).toEqual({ status: 'held', matched_at: null });
       const approved = await run(newcomers, { sources: [noneSource('zz-new')] });
       expect(approved.result).toMatchObject({ status: 'matched', holds: [], matcher: ACTIVE });
-      expect(approved.result.match.created).toBe(2);
+      expect(approved.result.match.created).toBe(26);
 
       // 500 filed candidacies of zz-list, of which its next full list lacks 15.
       const runners = Array.from({ length: 500 }, (_, i) =>

@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { personSummaryTiersCte } from './win-path.ts';
 import type { WinPathSummaryCiteKind, WinPathSummaryRow } from './win-path.ts';
+import { recordedVoteSql } from './vote-facts.ts';
 
 // The reads of a person's positions on issues (D-949 item 4): the office page's holder and
 // candidate rows and the person page. For a page of people, three statements whatever the number of
@@ -228,6 +229,7 @@ async function summaryRows(db: Db | Tx, q: PersonPositionQuery): Promise<WinPath
           from cited ci
           join roll_calls rc on ${ownKey} and rc.source_key = ${ref}
           join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = ci.person_id
+            and ${recordedVoteSql('mv', 'rc')}
           join record_bodies b on b.id = rc.body_id
           join measures m on m.id = rc.measure_id
           where ${labelled(sql`m.id`)}
@@ -338,6 +340,7 @@ async function factsRows(db: Db | Tx, q: PersonPositionQuery): Promise<PositionF
           join roll_calls rc on rc.id = mv.roll_call_id and rc.body_id = pb.body_id
           join measure_labels l on l.measure_id = rc.measure_id and ${listedLabel(sql`l`)}
           where l.issue_id in (select issue_id from topics)
+            and ${recordedVoteSql('mv', 'rc')}
           group by mv.person_id, l.issue_id
         ),
         votes as (
@@ -356,6 +359,7 @@ async function factsRows(db: Db | Tx, q: PersonPositionQuery): Promise<PositionF
           join measures m on m.id = rc.measure_id
           join measure_labels l on l.measure_id = rc.measure_id and ${listedLabel(sql`l`)}
           where l.issue_id in (select issue_id from topics)
+            and ${recordedVoteSql('mv', 'rc')}
             and ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
             and ${notHeld('measure_label', sql`m.source_key`)}
           order by mv.person_id, rc.id, l.issue_id

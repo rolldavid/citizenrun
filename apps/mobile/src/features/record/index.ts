@@ -19,6 +19,11 @@ export type {
   RecordActionsViewModel,
 } from './view-models/record-actions.types';
 export type {
+  RecentVotes,
+  RecordVotesReadyData,
+  RecordVotesViewModel,
+} from './view-models/record-votes.types';
+export type {
   PersonRecordPerson,
   PersonRecordReadyData,
   PersonRecordViewModel,
@@ -38,6 +43,8 @@ export { RecordIssueScreen, RecordIssueScreenView } from './screens/record-issue
 export { MeasureScreen, MeasureScreenView } from './screens/measure-screen';
 export { RecordActionsScreen, RecordActionsScreenView } from './screens/record-actions-screen';
 export { recordActionsParams } from './view-models/record-actions.build';
+export { RecordVotesScreen, RecordVotesScreenView } from './screens/record-votes-screen';
+export { recordVotesParams } from './view-models/record-votes.build';
 export type {
   RecordIssueBody,
   RecordIssueReadyData,

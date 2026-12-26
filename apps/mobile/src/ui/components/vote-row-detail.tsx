@@ -33,6 +33,8 @@ export type VoteRowDetailProps = {
   confidenceLine: string | null;
   /** Whether a person has checked the label. */
   labelStatus: string | null;
+  /** For a vote worked out from the result: what the record leaves out, and what the vote rests on. */
+  workedOut?: string | null;
   /** For a vote read from the minutes: the label of the block and the minutes' own sentence, in quotation marks. */
   minutes?: { label: string; quote: string } | null;
   /** With `url` an official page outside the app, with `href` a page of the app. */
@@ -121,10 +123,10 @@ function ReportButton({
  * C-VoteRowDetail: what is one tap behind a vote row. A sheet, and a centered dialog on a wider
  * window, named by the measure's identifier: the quote that put the measure under the topic with
  * where it is from, the confidence mark at the start of the line that says who made the label,
- * whether a person has checked it, the minutes' own sentence for a vote read from the minutes, the
- * official page and the measure's page, and at the foot the
- * report controls and the row's own link. It lists no member and no other member's vote, and
- * nothing is fetched from a link. Following the measure's page or the correction form closes it.
+ * whether a person has checked it, what a vote worked out from the result rests on, the minutes' own
+ * sentence for a vote read from the minutes, the official page and the measure's page, and at the
+ * foot the report controls and the row's own link. It lists no member and no other member's vote,
+ * and nothing is fetched from a link. Following the measure's page or the correction form closes it.
  */
 export function VoteRowDetail({
   open,
@@ -133,6 +135,7 @@ export function VoteRowDetail({
   quote,
   confidenceLine,
   labelStatus,
+  workedOut = null,
   minutes = null,
   links,
   reports,
@@ -140,6 +143,7 @@ export function VoteRowDetail({
   testID,
 }: VoteRowDetailProps): JSX.Element {
   const linkTarget = useLineTarget('body', 'text');
+  const hasLabel = quote !== null || confidenceLine !== null || labelStatus !== null;
   // A link opens an official page outside the app, or a page of the app; one with neither is left out.
   const drawn = links.flatMap((link): DrawnLink[] => {
     if (link.url !== null) {
@@ -205,11 +209,15 @@ export function VoteRowDetail({
             <Text role="caption">{labelStatus}</Text>
           </View>
         )}
+        {workedOut === null ? null : (
+          <View style={hasLabel ? BLOCK : null} testID={`${testID}-worked-out`}>
+            <Text role="body" selectable={true}>
+              {workedOut}
+            </Text>
+          </View>
+        )}
         {minutes === null ? null : (
-          <View
-            style={quote === null && confidenceLine === null && labelStatus === null ? null : BLOCK}
-            testID={`${testID}-minutes`}
-          >
+          <View style={hasLabel || workedOut !== null ? BLOCK : null} testID={`${testID}-minutes`}>
             <Text role="caption" tone="secondary">
               {minutes.label}
             </Text>
@@ -223,7 +231,7 @@ export function VoteRowDetail({
         {drawn.length === 0 ? null : (
           <View
             role="list"
-            style={quote === null && confidenceLine === null && minutes === null ? null : BLOCK}
+            style={hasLabel || workedOut !== null || minutes !== null ? BLOCK : null}
           >
             {drawn.map((link, index) => (
               <View key={link.id} role="listitem">

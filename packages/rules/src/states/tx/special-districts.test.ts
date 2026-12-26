@@ -31,6 +31,7 @@ import {
   TX_DISTRICT_BOARD_CHOICE,
   TX_DISTRICT_MAY_EVEN,
   TX_DISTRICT_MAY_ODD,
+  TX_NOVEMBER_SPECIAL_DISTRICTS,
   mayElectionDay,
   txSpecialDistrictsPart,
 } from './special-districts.ts';
@@ -250,5 +251,46 @@ describe('TX special-district rules', () => {
     expect(rules.runPlan('fire-district-board', 'nonpartisan', '2026-01-14')).toEqual(
       txBaseRules.runPlan('fire-district-board', 'nonpartisan', '2026-01-14'),
     );
+  });
+
+  it('places the 43 verified November special districts on the even-year November uniform election date', () => {
+    expect(TX_NOVEMBER_SPECIAL_DISTRICTS.size).toBe(43);
+    for (const unitKey of TX_NOVEMBER_SPECIAL_DISTRICTS) {
+      expect(unitKey).toMatch(/^census:\d+$/u);
+      const office: OfficeRef = { ...MUD, jurisdictionKey: unitKey };
+      const [contest2028] = rules.contests({ office, year: 2028 });
+      expect(contest2028, unitKey).toMatchObject({
+        date: '2028-11-07',
+        kind: 'general',
+        party: null,
+      });
+      expect(contest2028?.dateCitation.citation, unitKey).toBe('Tex. Elec. Code § 41.001(a)(3)');
+      expect(rules.contests({ office, year: 2027 }), unitKey).toEqual([]);
+    }
+
+    // Spot-check Ector County Utility District and Travis County MUD 2 canvass & filing deadlines.
+    const travisMud2: OfficeRef = { ...MUD, jurisdictionKey: 'census:187770' };
+    const ectorUd: OfficeRef = { ...MUD, jurisdictionKey: 'census:157368' };
+    expect(rules.contests({ office: ectorUd, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-11-07',
+    ]);
+    const cert = rules.certificationDate({
+      office: travisMud2,
+      contest: { date: '2028-11-07', kind: 'general', party: null },
+    });
+    expect(cert?.value).toBe('2028-11-21');
+    expect(cert?.citation.citation).toBe('Tex. Elec. Code § 67.003(c)');
+    // May election date is not accepted for a November district.
+    expect(
+      rules.certificationDate({
+        office: travisMud2,
+        contest: may('2028-05-06'),
+      }),
+    ).toBeNull();
+    // Unlisted MUDs remain on the statutory May even-year schedule.
+    const regularMud: OfficeRef = { ...MUD, jurisdictionKey: 'census:218469' };
+    expect(rules.contests({ office: regularMud, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-05-06',
+    ]);
   });
 });

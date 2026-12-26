@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  MN_SCHOOL_DISTRICTS,
+  MN_SEVEN_SEAT_SCHOOL_DISTRICTS,
+  mnSchoolDistrictByCode,
+} from './mn-school-districts.ts';
+import {
   MN_SOS_SCHOOL_BOARDS,
   mnDistrictNamesFromUnits,
   mnFederalDistrictId,
@@ -296,5 +301,65 @@ describe('Minnesota Secretary of State sdrace.txt school boards reader', () => {
     if (namedRead.kind === 'ok') {
       expect(namedRead.rows[0]?.unit.name).toBe('Brainerd Independent School District No. 9');
     }
+  });
+
+  it('matches Census/NCES Minnesota school district names without embedded district numbers and separates ISD 1 from SSD 1', () => {
+    expect(MN_SCHOOL_DISTRICTS).toHaveLength(329);
+    expect(MN_SEVEN_SEAT_SCHOOL_DISTRICTS.size).toBe(162);
+    expect(mnSchoolDistrictByCode('ISD', 1)).toMatchObject({
+      ncesId: '2702760',
+      unitName: 'Aitkin Public School District',
+      verifiedSeats: 7,
+    });
+    expect(mnSchoolDistrictByCode('SSD', 1)).toMatchObject({
+      ncesId: '2721240',
+      unitName: 'Minneapolis Public School District',
+    });
+    expect(mnSchoolDistrictByCode('SSD', 6)).toMatchObject({
+      ncesId: '2733270',
+      unitName: 'South St. Paul Public School District',
+      verifiedSeats: 7,
+    });
+
+    const mapped = mnDistrictNamesFromUnits([
+      { state: 'MN', kind: 'school_district', name: 'Aitkin Public School District' },
+      { state: 'MN', kind: 'school_district', name: 'Minneapolis Public School District' },
+      { state: 'MN', kind: 'school_district', name: 'South St. Paul Public School District' },
+      { state: 'MN', kind: 'school_district', name: 'Mountain Iron-Buhl School District' },
+      { state: 'MN', kind: 'school_district', name: 'Franconia Public School District' },
+    ]);
+    expect(mapped.get('ISD #1')).toBe('Aitkin Public School District');
+    expect(mapped.get('MN-010001')).toBe('Aitkin Public School District');
+    expect(mapped.get('SSD #1')).toBe('Minneapolis Public School District');
+    expect(mapped.get('MN-030001')).toBe('Minneapolis Public School District');
+    expect(mapped.get('SSD #6')).toBe('South St. Paul Public School District');
+    expect(mapped.get('MN-030006')).toBe('South St. Paul Public School District');
+    expect(mapped.get('ISD #712')).toBe('Mountain Iron-Buhl School District');
+    expect(mapped.get('MN-010712')).toBe('Mountain Iron-Buhl School District');
+
+    const singleCycle = [
+      sdraceLine({
+        officeId: '0001',
+        title: 'School Board Member (ISD #1) (Elect 3)',
+        candidate: 'MARIA ALVAREZ',
+        votes: 900,
+      }),
+      sdraceLine({
+        officeId: '0006',
+        title: 'School Board Member (SSD #6) (Elect 3)',
+        candidate: 'DEVON PARK',
+        votes: 850,
+      }),
+    ].join('\n');
+
+    const parsed = parseMnSdraceFiles([{ electionDate: '2024-11-05', text: singleCycle }], {
+      readOn: '2026-12-24',
+      districtNames: mapped,
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed?.rows.map((r) => [r.unit.name, r.bodySize, r.holder?.full])).toEqual([
+      ['Aitkin Public School District', 7, 'Maria Alvarez'],
+      ['South St. Paul Public School District', 7, 'Devon Park'],
+    ]);
   });
 });

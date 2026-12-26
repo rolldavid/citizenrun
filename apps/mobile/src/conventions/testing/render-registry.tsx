@@ -18,6 +18,7 @@ import { loadPersonPage } from '@/features/profile/components/person-page-loader
 import { loadUserPage } from '@/features/profile/components/user-page-loader';
 import { loadPersonRecordPage } from '@/features/record/components/person-record-page-loader';
 import { loadRecordActionsPage } from '@/features/record/components/record-actions-page-loader';
+import { loadRecordVotesPage } from '@/features/record/components/record-votes-page-loader';
 import { loadRecordIssuePage } from '@/features/record/components/record-issue-page-loader';
 import { loadRunPlanReady } from '@/features/run/components/run-plan-ready-loader';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -101,6 +102,7 @@ export async function loadOnDemandPages(): Promise<void> {
     loadUserPage(),
     loadPersonRecordPage(),
     loadRecordActionsPage(),
+    loadRecordVotesPage(),
     loadRecordIssuePage(),
     loadRunPlanReady(),
   ]);

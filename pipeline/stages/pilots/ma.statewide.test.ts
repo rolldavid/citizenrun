@@ -702,12 +702,20 @@ describe('Massachusetts statute pass, statewide', () => {
     const secretary = statewideEntry('secretary-of-the-commonwealth').term_start;
     expect(secretary?.citation).toBe('Mass. Const. amend. art. LXXXII (art. LXIV, § 1)');
     expect(secretary ? termStartDate(secretary.value, 2026) : null).toBe('2027-01-20');
-    // The Governor's, the Lieutenant Governor's and the councillors' terms begin "at noon on the
-    // Thursday next following the first Wednesday in January": the second Thursday when
-    // 1 January is a Thursday (8 January 2037, for the councillors elected in 2036), so no rule
-    // of the schema states it and none is written.
-    for (const key of ['governor', 'lieutenant-governor', 'governors-council']) {
-      expect(statewideEntry(key).term_start, key).toBeNull();
+    for (const key of ['governor', 'lieutenant-governor']) {
+      const start = statewideEntry(key).term_start;
+      expect(start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 2,
+        weekday: 'thu',
+        year_offset: 1,
+      });
+      expect(start ? termStartDate(start.value, 2026) : null, key).toBe('2027-01-07');
     }
+    expect(statewideEntry('governor').roster_url).toBe(
+      'https://www.mass.gov/orgs/office-of-the-governor',
+    );
+    expect(statewideEntry('governors-council').term_start, 'governors-council').toBeNull();
   });
 });

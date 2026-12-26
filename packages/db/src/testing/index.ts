@@ -22,6 +22,7 @@ export {
   fixtureEnqueue,
   fixtureFilingRow,
   fixtureFilingSource,
+  fixtureSurname,
   fixtureJobs,
   fixturePhotoRecord,
   fixtureVersion,

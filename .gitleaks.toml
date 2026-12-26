@@ -82,3 +82,15 @@ regexes = [
 paths = [
   '''^pipeline/sources/statutory-notices(\.test)?\.ts$''',
 ]
+
+[[allowlists]]
+description = "New York assembly/election district office keys in derive tests"
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+condition = "AND"
+regexes = [
+  '''^office_key: 'ny-[a-z-]+-ad[0-9]+-ed[0-9]+'$''',
+]
+paths = [
+  '''^pipeline/stages/derive/winner-writer\.test\.ts$''',
+]

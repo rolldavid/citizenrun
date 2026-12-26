@@ -45,6 +45,8 @@ export type RecordSectionProps = {
   executive?: ReactNode;
   /** The disclosures and ethics records, drawn by the host. */
   documents?: ReactNode;
+  /** The newest of all the person's votes, after the topics, drawn by the host. */
+  votes?: ReactNode;
   /** What the topics' counts are of, over the first of them; null where none has a count. */
   topicsNote: string | null;
   /** The topics, in the order sent. */
@@ -88,6 +90,7 @@ const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
  * line, its summary, what its counted votes are made of, and its attendance and committee seats;
  * the executive actions and the filed documents, each a group of its own; the topics in the order
  * sent, a card for each under the line that says what their counts are of, with the control that keeps only the viewer's topics under the heading;
+ * the newest of all the person's votes, with or without a topic;
  * the owner's list of other topics; and the fixed footers. One column, nothing sticky. A combined
  * profile keeps the lead in view and opens the rest under the summary.
  * No topic is reordered, colored or grouped by how its counts fall, and
@@ -105,6 +108,7 @@ export function RecordSection({
   lens = null,
   executive = null,
   documents = null,
+  votes = null,
   partTestIDs,
   headingLevel,
   testID,
@@ -168,6 +172,9 @@ export function RecordSection({
             <RecordTopic key={topic.testID} {...topic} />
           ))}
         </View>
+      )}
+      {votes === null ? null : (
+        <View style={topics.length === 0 ? BLOCK : AFTER_TOPICS}>{votes}</View>
       )}
     </>
   );

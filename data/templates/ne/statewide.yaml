@@ -46,6 +46,16 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
       quote: 'The Governor shall be ineligible to the office of Governor for four years next after the expiration of two consecutive terms for which he or she was elected.'
       citation: 'Neb. Const. art. IV, sec. 1'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'thu'
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_state_executive'
     track_set: 'ne_partisan'
     partisan:
@@ -117,7 +127,7 @@ statewide:
     job_restrictions: []
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://governor.nebraska.gov/'
   - key: 'lieutenant-governor'
     office_type: 'statewide-executive-other'
     applies_to: null

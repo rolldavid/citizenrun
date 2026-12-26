@@ -25,6 +25,8 @@ export type ContestTally = {
     readonly isWinner?: boolean;
   }[]; // summed over precincts and voting modes; writeIn true for a named write-in candidate
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
+  /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
+  readonly retentionCandidate?: string | null | undefined;
 };
 
 export type StoredExport = {
@@ -88,6 +90,7 @@ export type ResultsSourceId =
   | 'nj-dos-results'
   | 'nm-sos-results'
   | 'nv-sos-results'
+  | 'nv-clark-results'
   | 'ok-sos-results'
   | 'or-sos-results'
   | 'ri-boe-results'
@@ -99,6 +102,7 @@ export type ResultsSourceId =
   | 'tx-tlc-results'
   | 'ut-ltgov-results'
   | 'vt-sos-results'
+  | 'wi-dane-results'
   | 'wv-sos-results'
   | 'wy-sos-results'
   | 'enhanced-voting'

@@ -15,6 +15,8 @@ import { SOURCE as okSource } from './ok.ts';
 import { SOURCE as miSource } from './mi.ts';
 import { SOURCE as mnSource } from './mn.ts';
 import { SOURCE as neSource } from './ne.ts';
+import { SOURCE as nySource } from './ny.ts';
+import { SOURCE as ohSource } from './oh.ts';
 import { hiElectionOf, hiMediaUrls, hiResults } from './hi.ts';
 import { runHistory } from './history.ts';
 import { certifiedOf, runStateResults } from './index.ts';
@@ -118,6 +120,15 @@ describe('reviewed hand saves in the results store', () => {
           expect(entry.source).toBe(neSource.id);
           expect(url.host).toBe('electionresults.nebraska.gov');
           expect(entry.name).toContain(entry.date.slice(0, 4));
+        } else if (entry.state === 'NY') {
+          expect(entry.source).toBe(nySource.id);
+          expect(url.host).toBe('elections.ny.gov');
+          expect(entry.name).toContain(entry.date.slice(0, 4));
+        } else if (entry.state === 'OH') {
+          expect(entry.source).toBe(ohSource.id);
+          expect(url.host).toBe('publicfiles.ohiosos.gov');
+          expect(url.pathname).toContain('/' + entry.date.slice(0, 4) + '/');
+          expect(url.pathname.endsWith('/' + entry.name)).toBe(true);
         } else {
           expect(['MI', 'OK']).toContain(entry.state);
           expect(entry.source).toBe(entry.state === 'MI' ? miSource.id : okSource.id);
@@ -167,7 +178,7 @@ describe('reviewed hand saves in the results store', () => {
       'ok-sos-results-exports-20261103-race.csv',
       new TextEncoder().encode('untrusted'),
     );
-    for (const source of [okSource, miSource]) {
+    for (const source of [okSource, miSource, nySource, ohSource]) {
       expect(canReadStored(source)).toBe(true);
       expect(canReadStored({ ...source, state: 'LA' })).toBe(false);
       expect(
@@ -272,6 +283,8 @@ describe('reviewed hand saves in the results store', () => {
       { state: 'OK', source: okSource, date: '2026-11-03', certifiedOn: '2026-11-10' },
       { state: 'AK', source: akSource, date: '2026-11-03', certifiedOn: '2026-12-01' },
       { state: 'LA', source: laResults, date: '2026-11-03', certifiedOn: '2026-11-16' },
+      { state: 'NY', source: nySource, date: '2026-11-03', certifiedOn: '2026-11-28' },
+      { state: 'OH', source: ohSource, date: '2026-11-03', certifiedOn: '2026-11-24' },
     ] as const;
 
     for (const item of cases) {
@@ -328,14 +341,17 @@ describe('reviewed hand saves in the results store', () => {
         `${item.state} on cert day`,
       ).toBe(false);
       // Fetched before certification day -> certified: false.
+      const dayAfterFetch = new Date(Date.parse(`${fetchDay}T00:00:00Z`) + 86_400_000)
+        .toISOString()
+        .slice(0, 10);
       expect(
         certifiedOf({
-          today: '2026-12-24',
+          today: '2026-12-25',
           contest,
           date: entry.date,
           fetchedAt: stored.fetchedAt,
           certifiedStated: false,
-          certification: new Map([[contest.electionKey, '2026-12-20']]),
+          certification: new Map([[contest.electionKey, dayAfterFetch]]),
           archivedCertification: null,
         }),
         `${item.state} before cert`,

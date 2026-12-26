@@ -242,9 +242,12 @@ describe('OR statewide family', () => {
       ['attorney-general', null],
       ['labor-commissioner', null],
     ]);
-    // Every officer but the Governor takes office on the first Monday in January (art. II, § 14;
-    // ORS 180.020); no section read fixes the Governor's day.
-    expect(entry('governor').term_start).toBeNull();
+    expect(entry('governor').term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
     for (const key of [
       'secretary-of-state',
       'state-treasurer',
@@ -267,6 +270,7 @@ describe('OR statewide family', () => {
         .filter((e) => e.wikidata_position !== null || e.roster_url !== null)
         .map((e) => [e.key, e.wikidata_position, e.roster_url]),
     ).toEqual([
+      ['governor', null, 'https://www.oregon.gov/gov/'],
       [
         'state-treasurer',
         'Q7101370',
@@ -709,8 +713,13 @@ describe('Oregon statute pass, statewide', () => {
       expect(rule?.citation, key).toBe(citation);
       expect(rule === null ? null : termStartDate(rule.value, year), key).toBe(day);
     }
-    // The Governor's term commences when the Speaker publishes the returns (ORS 176.010), a day no
-    // calendar rule states.
-    expect(mergedEntry('governor').term_start).toBeNull();
+    const govRule = mergedEntry('governor').term_start;
+    expect(govRule?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(govRule === null ? null : termStartDate(govRule.value, 2026)).toBe('2027-01-11');
   });
 });

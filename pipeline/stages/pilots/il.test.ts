@@ -147,16 +147,14 @@ describe('Illinois pilot expansion', () => {
 
   it('expands every government type', () => {
     // The county type's general entries, with the county board's placeholder: 55 ILCS 5/2-3002 lets
-    // each county set its board's size, so no count is written. DeKalb (101,335 in the listing) is over 70,000, so
-    // it elects an auditor (55 ILCS 5/3-1001), and every county elects its circuit clerk (705 ILCS
-    // 105/1).
+    // each county set its board's size, so no count is written. DeKalb County has no separate
+    // elected recorder or county auditor in the Illinois county officers book, while every county
+    // elects its circuit clerk (705 ILCS 105/1).
     expect(rows(run, DEKALB_COUNTY)).toEqual([
-      ['DeKalb County Auditor', 'county-row-other', 1, false],
       ['DeKalb County Board', 'county-commission', 1, true],
       ['DeKalb County Clerk', 'county-clerk', 1, false],
       ['DeKalb County Clerk of the Circuit Court', 'county-row-other', 1, false],
       ['DeKalb County Coroner', 'county-row-other', 1, false],
-      ['DeKalb County Recorder', 'county-row-other', 1, false],
       ['DeKalb County Sheriff', 'sheriff', 1, false],
       ["DeKalb County State's Attorney", 'district-attorney', 1, false],
       ['DeKalb County Treasurer', 'county-treasurer', 1, false],
@@ -194,13 +192,18 @@ describe('Illinois pilot expansion', () => {
   });
 
   it('Cook County offices narrow by name', () => {
-    // Neither captured county is Cook: the Cook board entry is absent and the recorder and the
-    // county board placeholder, which leave Cook out by name, are present.
+    // Neither captured county is Cook: the Cook board entry is absent in both. Kankakee County
+    // elects a separate recorder and auditor, whereas DeKalb County does not.
     for (const county of [DEKALB_COUNTY, KANKAKEE_COUNTY]) {
       const titles = officesOf(run, county).map((o) => o.title);
       expect(titles.some((t) => t.startsWith('Cook County Board of Commissioners'))).toBe(false);
-      expect(titles.filter((t) => t.endsWith(' Recorder'))).toHaveLength(1);
     }
+    const kankakeeTitles = officesOf(run, KANKAKEE_COUNTY).map((o) => o.title);
+    expect(kankakeeTitles.filter((t) => t.endsWith(' Recorder'))).toHaveLength(1);
+    expect(kankakeeTitles.filter((t) => t.endsWith(' Auditor'))).toHaveLength(1);
+    const dekalbTitles = officesOf(run, DEKALB_COUNTY).map((o) => o.title);
+    expect(dekalbTitles.filter((t) => t.endsWith(' Recorder'))).toHaveLength(0);
+    expect(dekalbTitles.filter((t) => t.endsWith(' Auditor'))).toHaveLength(0);
   });
 
   it('a city council with wards falls back to the city', () => {

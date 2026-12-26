@@ -3855,4 +3855,22 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       listed: 'no_office',
     });
   });
+
+  it('expands Texas CISD abbreviations to Consolidated Independent School District', () => {
+    const txUnits = [
+      {
+        source_key: 'census:480001',
+        kind: 'school_district' as const,
+        name: 'Lamar Consolidated Independent School District',
+        state: 'TX',
+        county: 'Fort Bend County',
+      },
+    ];
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Lamar CISD', unit_kind: 'school_district', unit_county: 'Fort Bend County' },
+        txUnits,
+      ),
+    ).toBe('census:480001');
+  });
 });

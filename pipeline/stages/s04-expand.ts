@@ -13,11 +13,18 @@ import {
   BOfficeSchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice, BOfficePayYear, BResult } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
-import { loadPrecinctRollout, loadSpecialElections } from '../lib/data-files.ts';
+import {
+  boundaryStateFips,
+  boundaryUnitGeoid,
+  loadBoundarySources,
+  loadPrecinctRollout,
+  loadSpecialElections,
+  loadWholeUnitDistricts,
+} from '../lib/data-files.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -368,6 +375,7 @@ async function applyInventory(
   readonly counts: Readonly<Record<(typeof INVENTORY_COUNTS)[number], number>>;
   readonly payCounts: Readonly<Record<string, number>>;
   readonly checks: readonly ExpandCheck[];
+  readonly electedMayorUnits: ReadonlySet<string>;
 }> {
   const counts = {
     inventory_offices: 0,
@@ -377,7 +385,7 @@ async function applyInventory(
   };
   // A template whose patterns failed gives no office for the inventory to stand beside.
   if (output.checks.some((check) => check.name === TEMPLATE_PATTERN && !check.passed)) {
-    return { output, counts, payCounts: {}, checks: [] };
+    return { output, counts, payCounts: {}, checks: [], electedMayorUnits: new Set() };
   }
   const meta = await readStageMeta(ctx.bucket, 's03-contests', state);
   const rows =
@@ -392,8 +400,11 @@ async function applyInventory(
         );
   if (meta === null || rows === null) {
     counts.inventory_absent = 1;
-    return { output, counts, payCounts: {}, checks: [] };
+    return { output, counts, payCounts: {}, checks: [], electedMayorUnits: new Set() };
   }
+  const electedMayorUnits = new Set(
+    rows.filter((row) => row.office_type_id === 'mayor').map((row) => row.jurisdiction_key),
+  );
 
   const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
   const unitOffices = new Map<string, InventoryUnitOffice[]>();
@@ -536,6 +547,7 @@ async function applyInventory(
         detail: `unassigned=${String(plan.unassigned.length)} duplicate=${String(duplicates)}`,
       },
     ],
+    electedMayorUnits,
   };
 }
 
@@ -648,6 +660,7 @@ async function applyDerivedCycles(
     readonly knownRefs: readonly OfficeRefRow[];
     readonly rules: StateRules | null;
     readonly newestRetrievedOn: string | null;
+    readonly results?: readonly BResult[] | null;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -661,13 +674,10 @@ async function applyDerivedCycles(
     derived_cycle_date_unknown: 0,
     results_absent: 0,
   };
-  const results = await loadStageRows(
-    ctx,
-    's07-results',
-    state,
-    S07_RESULTS_FILES.results,
-    BResultSchema,
-  );
+  const results =
+    frame.results !== undefined
+      ? frame.results
+      : await loadStageRows(ctx, 's07-results', state, S07_RESULTS_FILES.results, BResultSchema);
   if (results === null) {
     counts.results_absent = 1;
   }
@@ -860,6 +870,55 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         : null;
 
       const rules = deps.rulesFor(state);
+      const stateFips = stateDistrict.source_key.slice('tiger:state:'.length);
+      const [boundarySources, wholeUnitRows] = await Promise.all([
+        loadBoundarySources(),
+        loadWholeUnitDistricts(),
+      ]);
+      const wardOfficeTypes = new Map<string, Set<string>>();
+      const wholeUnitVoters = new Set<string>();
+      const addAllowedTypes = (unitGeoid: string, types: readonly string[]) => {
+        const set = wardOfficeTypes.get(unitGeoid) ?? new Set<string>();
+        for (const t of types) set.add(t);
+        wardOfficeTypes.set(unitGeoid, set);
+      };
+      for (const entry of boundarySources) {
+        if (boundaryStateFips(entry) !== stateFips) continue;
+        const unitGeoid = boundaryUnitGeoid(entry);
+        const targetGeoids =
+          unitGeoid !== null
+            ? [unitGeoid]
+            : entry.unit_map !== undefined
+              ? Object.values(entry.unit_map)
+              : entry.format === 'tiger_cousub' || entry.state_fips !== undefined
+                ? units
+                    .map((u) => (u.kind === 'county' ? u.countyGeoid : u.placeGeoid))
+                    .filter(
+                      (g): g is string => g !== null && !(entry.exclude_geoids ?? []).includes(g),
+                    )
+                : [];
+        if (entry.office_types !== undefined) {
+          for (const geoid of targetGeoids) {
+            addAllowedTypes(geoid, entry.office_types);
+          }
+        }
+        if (entry.voters === 'whole_unit' && entry.office_types !== undefined) {
+          for (const geoid of targetGeoids) {
+            for (const officeType of entry.office_types) {
+              wholeUnitVoters.add(`${geoid}|${officeType}`);
+            }
+          }
+        }
+      }
+      for (const row of wholeUnitRows) {
+        if (row.state !== state) continue;
+        if (row.unit_geoid !== undefined) {
+          wholeUnitVoters.add(`${row.unit_geoid}|${row.office_type}`);
+        }
+        if (row.jurisdiction_key !== undefined) {
+          wholeUnitVoters.add(`${row.jurisdiction_key}|${row.office_type}`);
+        }
+      }
       const output = await expandState({
         template,
         units,
@@ -867,7 +926,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         today: ctx.today,
         now: ctx.now,
         state,
-        stateFips: stateDistrict.source_key.slice('tiger:state:'.length),
+        stateFips,
         stateName: stateJurisdiction.name,
         districts,
         geometry: new Map(geometryRows.map((row) => [row.source_key, row])),
@@ -885,6 +944,8 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         pay,
         vtd,
         rollout,
+        ...(wardOfficeTypes.size > 0 ? { wardOfficeTypes } : {}),
+        ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
       }).catch((error: unknown) => {
         if (error instanceof EligibilityTooLongError) {
           return error;
@@ -913,6 +974,31 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       // Graduate placeholders and enrich offices from hydrated charters and body-page facts.
       const chartered = await applyCharters(ctx, state, inventory.output, units);
+      // Load certified election results once to guard mayor removals and derive election cycles.
+      const stateResults = await loadStageRows(
+        ctx,
+        's07-results',
+        state,
+        S07_RESULTS_FILES.results,
+        BResultSchema,
+      );
+      const mayorUnitByOfficeKey = new Map<string, string>();
+      const electedMayorUnits = new Set<string>(inventory.electedMayorUnits);
+      for (const office of chartered.output.offices) {
+        if (office.office_type_id !== 'mayor') continue;
+        mayorUnitByOfficeKey.set(office.slug, office.jurisdiction_key);
+        mayorUnitByOfficeKey.set(office.source_key, office.jurisdiction_key);
+      }
+      for (const ref of chartered.output.officeRefs) {
+        if (ref.office_type_id !== 'mayor') continue;
+        mayorUnitByOfficeKey.set(ref.slug, ref.jurisdiction_key);
+      }
+      for (const result of stateResults ?? []) {
+        const unitKey = mayorUnitByOfficeKey.get(result.office_key);
+        if (unitKey !== undefined) {
+          electedMayorUnits.add(unitKey);
+        }
+      }
       // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
       const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
       const boardSized = applyVerifiedBoardSizes({
@@ -921,6 +1007,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         officeRefs: chartered.output.officeRefs,
         officePowers: chartered.output.officePowers,
         checkedAt: ctx.now.toISOString(),
+        electedMayorUnits,
       });
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.removed === 0
@@ -967,6 +1054,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
+        results: stateResults,
       });
       const specialEntries = await loadSpecialElections();
       const specials = buildSpecialElections({

@@ -472,6 +472,26 @@ describe('GET /v1/measures/:idOrSlug', () => {
     });
   });
 
+  it("the counts of a roll call worked out from its result are marked as not the record's", async () => {
+    await turnOn();
+    const { slug } = measure(0);
+    const named = await detail(slug);
+    expect(named.rollCalls.map((rollCall) => rollCall.tallyBasis)).toEqual(['named', 'named']);
+    const [first] = named.rollCalls;
+    const tallies = JSON.stringify([{ party: 'democratic', yes: 7, no: 0, other: 0 }]);
+    await testApp.deps.db.execute(
+      sql`update roll_calls set vote_basis = 'tally_derived', party_tallies = ${tallies}::text::jsonb
+          where source_key = ${first?.key ?? ''}`,
+    );
+    const derived = await detail(slug);
+    expect(derived.rollCalls[0]).toEqual({
+      ...first,
+      tallyBasis: 'tally_derived',
+      partyTallies: null,
+    });
+    expect(derived.rollCalls[1]).toEqual(named.rollCalls[1]);
+  });
+
   it('counted is null on a listed body', async () => {
     await turnOn(false);
     const listed = await detail(measure(0).slug);

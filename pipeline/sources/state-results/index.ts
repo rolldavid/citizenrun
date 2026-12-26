@@ -10,7 +10,7 @@ import {
   rulesFor,
   toDayNumber,
 } from '@citizenrun/rules';
-import { STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
+import { BResultSchema, STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
 import type { ElectionKind, StateCode } from '@citizenrun/shared';
 import type { BResult, TurnoutClass } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -40,7 +40,7 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
-import { resolveResultContest } from './contest.ts';
+import { isCountyScopedSource, resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
@@ -60,6 +60,7 @@ import {
   repeatedScopedWinners,
   suspiciousWinnerReason,
 } from './winner-guard.ts';
+import { expandJointGovernorTallies } from './ticket-split.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
@@ -76,7 +77,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
-import { SOURCE as mtResults } from './mt.ts';
+import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
@@ -85,6 +86,7 @@ import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
+import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
@@ -114,6 +116,7 @@ import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
@@ -177,14 +180,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults],
   MN: [mnSosResults],
   MO: [moSosResults],
-  MT: [mtResults],
+  MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],
-  NV: [nvSosResults],
+  NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
@@ -199,7 +202,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
-  WI: [wiWecResults],
+  WI: [wiWecResults, wiDaneCountyResults],
   WV: [wvSosResults],
   WY: [wySosResults],
 };
@@ -584,16 +587,40 @@ export function certifiedOf(input: {
   return ruled !== null && today > ruled && fetchedDate > ruled;
 }
 
-/** True when each stored export of `source` carries only a single county's vote slice. */
-export function isCountyScopedSource(
-  source: Pick<StateResultsSource, 'id' | 'countyScoped'>,
-): boolean {
-  return (
-    source.countyScoped === true ||
-    source.id === 'clarity-enr' ||
-    source.id === 'enhanced-voting' ||
-    source.id.endsWith('-county-results')
-  );
+export { isCountyScopedSource } from './contest.ts';
+
+const RETENTION_YES_LABELS: ReadonlySet<string> = new Set(['YES', 'FOR', 'RETAIN']);
+const RETENTION_NO_LABELS: ReadonlySet<string> = new Set(['NO', 'AGAINST', 'NOT RETAIN']);
+
+/**
+ * Classifies a tally whose non-write-in choices are exclusively Yes/No, For/Against, or
+ * Retain/Not Retain labels so it never produces a candidate winner named "YES" or "NO".
+ */
+function classifyYesNoTally(tally: Pick<ReadExport['tallies'][number], 'candidates'>): {
+  readonly yesVotes: number;
+  readonly noVotes: number;
+  readonly hasYes: boolean;
+  readonly hasNo: boolean;
+} | null {
+  const choices = tally.candidates.filter((c) => !c.writeIn);
+  if (choices.length === 0) return null;
+  let yesVotes = 0;
+  let noVotes = 0;
+  let hasYes = false;
+  let hasNo = false;
+  for (const choice of choices) {
+    const label = choice.name.trim().replace(/\s+/gu, ' ').toUpperCase();
+    if (RETENTION_YES_LABELS.has(label)) {
+      yesVotes += choice.votes;
+      hasYes = true;
+    } else if (RETENTION_NO_LABELS.has(label)) {
+      noVotes += choice.votes;
+      hasNo = true;
+    } else {
+      return null;
+    }
+  }
+  return { yesVotes, noVotes, hasYes, hasNo };
 }
 
 /** Extracts the 5-digit county FIPS prefix from a stored county export key, or falls back to tally text. */
@@ -650,7 +677,18 @@ function rowsOfDate(input: {
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
   for (const item of input.exports) {
-    for (const tally of item.tallies) {
+    const expanded = expandJointGovernorTallies(item.tallies);
+    if (expanded.refused > 0) {
+      counts.contests += expanded.refused;
+      counts.unplaced.unresolved += expanded.refused;
+      counts.unmapped += expanded.refused;
+      ctx.log.warn('results_export.unsplit_ticket', {
+        state,
+        source: input.source.id,
+        refused: expanded.refused,
+      });
+    }
+    for (const tally of expanded.tallies) {
       counts.contests += 1;
       bumpYear(input.years, date, 'contests');
       const contest = resolveResultContest(
@@ -775,6 +813,46 @@ function rowsOfDate(input: {
       counts.unmapped += 1;
       return;
     }
+    const yesNo = classifyYesNoTally(tally);
+    if (yesNo !== null) {
+      const judgeName = tally.retentionCandidate?.trim() ?? '';
+      if (yesNo.hasYes && yesNo.hasNo && (judgeName !== '' || contest.kind === 'retention')) {
+        const retentionKey = resultSourceKey(contest.officeSlug, date, 'retention', null);
+        const retentionElectionKey =
+          parse.elections.find((e) => e.key === retentionKey)?.key ??
+          (contest.kind === 'retention' ? contest.electionKey : null);
+        const yesNoTotal = yesNo.yesVotes + yesNo.noVotes;
+        const row = BResultSchema.parse({
+          source_key: retentionKey,
+          office_key: contest.officeSlug,
+          election_key: retentionElectionKey,
+          election_date: date,
+          kind: 'retention',
+          party: null,
+          turnout_class: turnoutClass,
+          total_votes: yesNoTotal + tally.writeInTotal,
+          winner_votes: null,
+          margin_votes: null,
+          contested: null,
+          yes_votes: yesNo.yesVotes,
+          no_votes: yesNo.noVotes,
+          retained: yesNoTotal === 0 ? null : yesNo.yesVotes > yesNo.noVotes,
+          candidates:
+            judgeName !== ''
+              ? [{ name: judgeName, party: null, votes: yesNo.yesVotes, winner: false }]
+              : null,
+          certified,
+          source_url: sourceUrl,
+          checked_at: ctx.now.toISOString(),
+        });
+        counts.mapped += 1;
+        builtWithFile.push({ fileKey, scopeKey, row });
+        return;
+      }
+      counts.unplaced.unresolved += 1;
+      counts.unmapped += 1;
+      return;
+    }
     counts.mapped += 1;
     const built = tallyToResult({
       tally,
@@ -791,7 +869,12 @@ function rowsOfDate(input: {
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
-      else counts.tooMany += 1;
+      else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
+      else {
+        counts.mapped -= 1;
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+      }
       bumpYear(input.years, date, 'skipped');
       return;
     }

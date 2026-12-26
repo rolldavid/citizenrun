@@ -12,11 +12,12 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import { isMissingObject } from './io.ts';
 import { rejectAbandonedLoads } from './load-failed.ts';
+import { checkLanes } from './edition-lanes.ts';
 import { writeLoadStatus } from './load-status.ts';
 
 // J-bundle.poll: writes the loader's revision for the bundle writer, starts the load of a newer
 // full bundle the pointer names, rejects a `loading` row no job is left to settle, and raises the
-// stale-bundle alarm (D-145, D-458).
+// stale-bundle alarm (D-145, D-458) and the alarm of each lane of every kind (D-1135).
 
 export const LOADER_INFO_KEY = 'bundles/index/loader.json';
 export const FULL_POINTER_KEY = 'bundles/index/full.json';
@@ -26,7 +27,8 @@ export const BUNDLE_STALE_HOURS = 48; // D-145 (c)
 const HOUR_MS = 3_600_000;
 const STALE_ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_stale
 
-type Pointer = { kind: 'none' } | { kind: 'invalid' } | { kind: 'full'; version: string };
+type Pointer =
+  { kind: 'none' } | { kind: 'invalid' } | { kind: 'full'; version: string; publishedAt: string };
 
 async function writeLoaderInfo(ctx: JobContext): Promise<void> {
   const info = LoaderInfoSchema.parse({
@@ -81,11 +83,18 @@ async function readPointer(ctx: JobContext): Promise<Pointer> {
     ctx.log.warn('bundle.pointer_invalid', { objectKey: FULL_POINTER_KEY });
     return { kind: 'invalid' };
   }
-  return { kind: 'full', version: pointer.data.version };
+  return {
+    kind: 'full',
+    version: pointer.data.version,
+    publishedAt: pointer.data.published_at,
+  };
 }
 
 /** Inserts the `loading` row and sends its load when `version` is newer than every real full bundle. */
-async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
+async function startNewer(
+  ctx: JobContext,
+  { version, publishedAt }: { version: string; publishedAt: string },
+): Promise<boolean> {
   // index: data_bundles_version_key. A sample- version sorts above every real one (D-458).
   const [newest] = await ctx.db.execute<{ v: string | null }>(
     sql`select max(version) as v from data_bundles
@@ -98,7 +107,7 @@ async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
     return false;
   }
   const bundleId = await ctx.db.transaction(async (tx) => {
-    const id = await insertLoadingBundle(tx, { version, kind: 'full' });
+    const id = await insertLoadingBundle(tx, { version, kind: 'full', publishedAt });
     if (id !== null) {
       await ctx.enqueue(
         'bundle.load',
@@ -146,12 +155,13 @@ export const bundlePoll: JobDefinition<'bundle.poll'> = {
     let outcome: 'none' | 'invalid' | 'current' | 'new' =
       pointer.kind === 'none' ? 'none' : 'invalid';
     if (pointer.kind === 'full') {
-      outcome = (await startNewer(ctx, pointer.version)) ? 'new' : 'current';
+      outcome = (await startNewer(ctx, pointer)) ? 'new' : 'current';
     }
     // A load job that died or ran out of attempts would leave its row `loading` for ever, and a
     // `loading` row refuses every admin approve, reject and reload.
     await rejectAbandonedLoads(ctx);
     await checkStale(ctx);
+    await checkLanes(ctx);
     // An unavailable operations report must never undo enqueueing a load or the handshake.
     try {
       await writeLoadStatus(ctx);

@@ -818,6 +818,112 @@ describe('the join of statewide persons', () => {
       ['F5', 'ambiguous'],
     ]);
   });
+
+  it('office_full_name does not cross-match two statewide offices that share one broad office_type_id', () => {
+    const disambiguated = statewideProfile(['office_full_name'], {
+      statewideOfficeOf: (officeText) => {
+        if (officeText === 'LIEUTENANT GOVERNOR' || officeText === 'STATE AUDITOR') {
+          return 'statewide-executive-other';
+        }
+        if (officeText === 'CON' || officeText === 'TRE') {
+          return 'state-treasurer';
+        }
+        if (officeText === 'LANDCOMM' || officeText === 'RRCOMM') {
+          return 'oil-gas-land-commission';
+        }
+        return null;
+      },
+      statewideOfficeKeyOf: (officeText) => {
+        const keys: Record<string, string> = {
+          'LIEUTENANT GOVERNOR': 'lieutenant-governor',
+          'STATE AUDITOR': 'auditor',
+          CON: 'controller',
+          TRE: 'treasurer',
+          LANDCOMM: 'land-commissioner',
+          RRCOMM: 'railroad-commissioner',
+        };
+        return officeText === null ? null : (keys[officeText] ?? null);
+      },
+    });
+    const ltGov = statewidePerson(
+      'roster:wa-ltgov',
+      'Pat',
+      'Fixtureholt',
+      'statewide-executive-other',
+      {
+        officeKey: 'wa-lieutenant-governor',
+      },
+    );
+    const auditor = statewidePerson(
+      'roster:wa-auditor',
+      'Pat',
+      'Fixtureholt',
+      'statewide-executive-other',
+      {
+        officeKey: 'wa-state-auditor',
+      },
+    );
+    const waProposed = propose(
+      [ltGov, auditor],
+      [
+        officeFiler('LTG1', 'Pat Fixtureholt', 'LIEUTENANT GOVERNOR'),
+        officeFiler('AUD1', 'Pat Fixtureholt', 'STATE AUDITOR'),
+      ],
+      { profile: disambiguated },
+    );
+    expect(waProposed.proposals.map((p) => [p.personKey, p.filerId, p.tier, p.outcome])).toEqual([
+      ['roster:wa-auditor', 'AUD1', 'office_full_name', 'proposed'],
+      ['roster:wa-ltgov', 'LTG1', 'office_full_name', 'proposed'],
+    ]);
+
+    const controller = statewidePerson('roster:ca-con', 'Pat', 'Fixtureholt', 'state-treasurer', {
+      officeKey: 'ca-controller',
+    });
+    const treasurer = statewidePerson('roster:ca-tre', 'Pat', 'Fixtureholt', 'state-treasurer', {
+      officeKey: 'ca-treasurer',
+    });
+    const caProposed = propose(
+      [controller, treasurer],
+      [
+        officeFiler('CON1', 'Pat Fixtureholt', 'CON'),
+        officeFiler('TRE1', 'Pat Fixtureholt', 'TRE'),
+      ],
+      { profile: disambiguated },
+    );
+    expect(caProposed.proposals.map((p) => [p.personKey, p.filerId, p.outcome])).toEqual([
+      ['roster:ca-con', 'CON1', 'proposed'],
+      ['roster:ca-tre', 'TRE1', 'proposed'],
+    ]);
+
+    const land = statewidePerson(
+      'roster:tx-land',
+      'Pat',
+      'Fixtureholt',
+      'oil-gas-land-commission',
+      {
+        officeKey: 'tx-land-commissioner',
+      },
+    );
+    const railroad = statewidePerson(
+      'roster:tx-rr',
+      'Pat',
+      'Fixtureholt',
+      'oil-gas-land-commission',
+      { officeKey: 'tx-railroad-commissioner' },
+    );
+    const txProposed = propose(
+      [land, railroad],
+      [
+        officeFiler('LAND1', 'Pat Fixtureholt', 'LANDCOMM'),
+        officeFiler('RR1', 'Pat Fixtureholt', 'RRCOMM'),
+      ],
+      { profile: disambiguated },
+    );
+    expect(txProposed.proposals.map((p) => [p.personKey, p.filerId, p.outcome])).toEqual([
+      ['roster:tx-land', 'LAND1', 'proposed'],
+      ['roster:tx-rr', 'RR1', 'proposed'],
+    ]);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1101,9 +1207,16 @@ describe('the join of local persons', () => {
       proposals: [],
       noFiler: [NORA.personKey],
     });
-    // full_name never crosses into a known legislative office; a filer naming no office is tried.
-    const withFullName = localProfile(['chamber_district_family', 'full_name']);
+    // full_name never crosses into a known legislative or statewide office; a filer naming no office is tried.
+    const withFullName = localProfile(['chamber_district_family', 'full_name'], {
+      statewideOfficeOf: (officeText) => (officeText === 'Governor' ? 'governor' : null),
+    });
     expect(proposeLocal([NORA], legislative, { profile: withFullName })).toEqual({
+      proposals: [],
+      noFiler: [NORA.personKey],
+    });
+    const statewideFiler = [officeFiler('SW1', 'Nora Fixturelane', 'Governor', 2025)];
+    expect(proposeLocal([NORA], statewideFiler, { profile: withFullName })).toEqual({
       proposals: [],
       noFiler: [NORA.personKey],
     });

@@ -10,9 +10,13 @@ import {
 
 const t = englishT();
 
-function voted(option: string, measureTitle = 'Fixture Measure Act'): string {
+function voted(
+  option: string,
+  measureTitle = 'Fixture Measure Act',
+  voteBasis: 'named' | 'tally_derived' = 'named',
+): string {
   return newVoteSentence(
-    { person: 'Fixture Holder', option, measureNumber: 'H.R. 12', measureTitle },
+    { person: 'Fixture Holder', option, voteBasis, measureNumber: 'H.R. 12', measureTitle },
     t,
   );
 }
@@ -31,6 +35,15 @@ describe('newVoteSentence', () => {
     for (const [option, words] of Object.entries(says)) {
       expect(voted(option), option).toBe(`Fixture Holder ${words} H.R. 12 "Fixture Measure Act".`);
     }
+  });
+
+  it('says first that a vote is worked out from the result, and an absence taken from the attendance', () => {
+    expect(voted('yes', 'Fixture Measure Act', 'tally_derived')).toBe(
+      'Worked out from the result: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act".',
+    );
+    expect(voted('absent', 'Fixture {{person}} Act', 'tally_derived')).toBe(
+      'Taken from the attendance: Fixture Holder was absent from the vote on H.R. 12 "Fixture {{person}} Act".',
+    );
   });
 
   it('gives an option it does not know as the record has it', () => {
@@ -56,13 +69,13 @@ describe('newVoteNote', () => {
 
   it('several votes have their number and no day', () => {
     expect(newVoteNote({ ...vote, votes: 2 }, t, 'en')).toBe(
-      'Fixture County Treasurer. 1 more new recorded vote.',
+      'Fixture County Treasurer. 1 more new vote.',
     );
     expect(newVoteNote({ ...vote, votes: 4 }, t, 'en')).toBe(
-      'Fixture County Treasurer. 3 more new recorded votes.',
+      'Fixture County Treasurer. 3 more new votes.',
     );
     expect(newVoteNote({ ...vote, votes: 4, issues: 'Climate and Wages' }, t, 'en')).toBe(
-      'Fixture County Treasurer. 4 new recorded votes in all, including on Climate and Wages.',
+      'Fixture County Treasurer. 4 new votes in all, including on Climate and Wages.',
     );
   });
 });

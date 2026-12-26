@@ -412,4 +412,87 @@ describe('MN results contest map', () => {
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'WI' })).toBeNull();
   });
+
+  it('resolves ISD and SSD school board contests against Census/NCES unit names without embedded numbers', () => {
+    const censusParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        {
+          key: 'census:2702760',
+          kind: 'school_district',
+          name: 'Aitkin Public School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:2721240',
+          kind: 'school_district',
+          name: 'Minneapolis Public School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:2733270',
+          kind: 'school_district',
+          name: 'South St. Paul Public School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:2700001',
+          kind: 'school_district',
+          name: 'Mountain Iron-Buhl School District',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        {
+          slug: 'mn-aitkin-public-school-district-school-board',
+          title: 'Aitkin Public School District School Board',
+          jurisdictionKey: 'census:2702760',
+          districtKey: 'census:2702760',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-minneapolis-public-school-district-school-board-at-large',
+          title: 'Minneapolis Public School District School Board, At Large',
+          jurisdictionKey: 'census:2721240',
+          districtKey: 'census:2721240',
+          officeTypeId: 'school-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-south-st-paul-public-school-district-school-board',
+          title: 'South St. Paul Public School District School Board',
+          jurisdictionKey: 'census:2733270',
+          districtKey: 'census:2733270',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-mountain-iron-buhl-school-district-school-board',
+          title: 'Mountain Iron-Buhl School District School Board',
+          jurisdictionKey: 'census:2700001',
+          districtKey: 'census:2700001',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(resolveOffice(row('School Board Member (ISD #1) (Elect 4)'), censusParse)).toBe(
+      'mn-aitkin-public-school-district-school-board',
+    );
+    expect(resolveOffice(row('School Board Member At Large (SSD #1) (Elect 1)'), censusParse)).toBe(
+      'mn-minneapolis-public-school-district-school-board-at-large',
+    );
+    expect(resolveOffice(row('School Board Member (SSD #6) (Elect 3)'), censusParse)).toBe(
+      'mn-south-st-paul-public-school-district-school-board',
+    );
+    expect(resolveOffice(row('School Board Member (ISD #712) (Elect 3)'), censusParse)).toBe(
+      'mn-mountain-iron-buhl-school-district-school-board',
+    );
+  });
 });

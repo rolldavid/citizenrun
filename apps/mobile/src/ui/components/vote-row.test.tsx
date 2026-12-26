@@ -36,6 +36,7 @@ const STATE_NAMES = [
   'measureUnderReview',
   'resultUnknown',
   'local',
+  'workedOut',
   'focused',
   'long',
 ] as const;
@@ -112,6 +113,7 @@ function said(props: VoteRowProps): string[] {
     props.motion,
     ...(props.plainWords === null ? [] : [props.plainWords]),
     ...(props.vote === null ? [] : [props.vote]),
+    ...(props.vote === null || props.workedOut == null ? [] : [props.workedOut]),
     ...(rollCall
       ? [
           ...(props.tally === null ? [] : [props.tally]),

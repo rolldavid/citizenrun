@@ -13,7 +13,7 @@ openstates:
       end: 2025-05-02
     - id: '70'
       name: '70th Legislative Assembly (2027-28)'
-      start: 2027-01-07
+      start: 2027-01-05
       end: 2028-05-02
 own_source:
   host: ndlegis.gov

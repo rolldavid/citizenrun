@@ -7184,6 +7184,13 @@
                 "contest": {
                   "$ref": "#/components/schemas/Contest"
                 },
+                "tallyBasis": {
+                  "type": "string",
+                  "enum": [
+                    "named",
+                    "tally_derived"
+                  ]
+                },
                 "tallies": {
                   "type": "object",
                   "properties": {
@@ -7315,6 +7322,7 @@
                 "kind",
                 "plainWords",
                 "contest",
+                "tallyBasis",
                 "tallies",
                 "partyTallies",
                 "result",
@@ -10497,6 +10505,13 @@
                   "option": {
                     "type": "string"
                   },
+                  "voteBasis": {
+                    "type": "string",
+                    "enum": [
+                      "named",
+                      "tally_derived"
+                    ]
+                  },
                   "itemUrl": {
                     "type": "string"
                   }
@@ -10505,6 +10520,7 @@
                   "measureNumber",
                   "measureTitle",
                   "option",
+                  "voteBasis",
                   "itemUrl"
                 ]
               }
@@ -15308,6 +15324,381 @@
           "viewer"
         ]
       },
+      "PersonVoteRow": {
+        "type": "object",
+        "properties": {
+          "rollCallKey": {
+            "type": "string"
+          },
+          "reportTargets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportTarget"
+            }
+          },
+          "bodyKey": {
+            "type": "string"
+          },
+          "bodyName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "measure": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "identifier": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "slug",
+              "identifier",
+              "title"
+            ]
+          },
+          "motion": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RollCallKind"
+          },
+          "plainWords": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "option": {
+            "$ref": "#/components/schemas/MemberVoteOption"
+          },
+          "voteBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
+          "tallyBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
+          "tallies": {
+            "type": "object",
+            "properties": {
+              "yes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "no": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "present": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "notVoting": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "yes",
+              "no",
+              "present",
+              "notVoting"
+            ]
+          },
+          "partyTallies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "party": {
+                  "type": "string"
+                },
+                "yes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "no": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "party",
+                "yes",
+                "no"
+              ]
+            }
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contest": {
+            "$ref": "#/components/schemas/Contest"
+          },
+          "label": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "tagged",
+                  "audited"
+                ]
+              },
+              "issueId": {
+                "type": "string"
+              },
+              "familyId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "quoteSource": {
+                "type": "string"
+              },
+              "method": {
+                "$ref": "#/components/schemas/LabelMethod"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "medium"
+                ]
+              },
+              "effect": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RenderedLine"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "issueId",
+              "familyId",
+              "quote",
+              "quoteSource",
+              "method",
+              "confidence",
+              "effect"
+            ]
+          },
+          "counted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "notCountedReason": {
+            "$ref": "#/components/schemas/NotCountedReason"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "votes",
+              "larger"
+            ]
+          },
+          "textChanged": {
+            "type": "boolean"
+          },
+          "localLine": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "roll_call",
+                    "measure"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "url",
+                "host"
+              ]
+            }
+          },
+          "readFrom": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "minutes"
+            ]
+          },
+          "sourceQuote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceLine": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "itemUrl": {
+            "type": "string"
+          },
+          "topic": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "issueId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issueId",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "rollCallKey",
+          "reportTargets",
+          "bodyKey",
+          "bodyName",
+          "date",
+          "measure",
+          "motion",
+          "kind",
+          "plainWords",
+          "option",
+          "voteBasis",
+          "tallyBasis",
+          "tallies",
+          "partyTallies",
+          "result",
+          "contest",
+          "label",
+          "counted",
+          "notCountedReason",
+          "group",
+          "textChanged",
+          "localLine",
+          "underReview",
+          "links",
+          "readFrom",
+          "sourceQuote",
+          "sourceLine",
+          "itemUrl",
+          "topic"
+        ]
+      },
+      "PersonVoteRowPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonVoteRow"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "PositionSummary": {
         "type": [
           "object",
@@ -16891,6 +17282,20 @@
           "option": {
             "$ref": "#/components/schemas/MemberVoteOption"
           },
+          "voteBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
+          "tallyBasis": {
+            "type": "string",
+            "enum": [
+              "named",
+              "tally_derived"
+            ]
+          },
           "tallies": {
             "type": "object",
             "properties": {
@@ -17124,6 +17529,8 @@
           "kind",
           "plainWords",
           "option",
+          "voteBasis",
+          "tallyBasis",
           "tallies",
           "partyTallies",
           "result",
@@ -33619,6 +34026,130 @@
           },
           "404": {
             "description": "No such person, or the Record section does not show for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/record/votes": {
+      "get": {
+        "operationId": "listPersonVotes",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "vote",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the person's roll calls, with or without a topic, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonVoteRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or the Record section does not show.",
             "content": {
               "application/json": {
                 "schema": {

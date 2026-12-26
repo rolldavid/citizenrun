@@ -308,6 +308,7 @@ export type NotificationView =
         measureNumber: string;
         measureTitle: string;
         option: string;
+        voteBasis: 'named' | 'tally_derived';
         itemUrl: string;
       } | null;
     }
