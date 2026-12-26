@@ -12,7 +12,7 @@ import {
   supersededFiles,
   writePartials,
 } from './partials.ts';
-import type { PartialLine } from './partials.ts';
+import type { CategoryCursor, PartialLine } from './partials.ts';
 
 const SORTS: ReadonlyMap<string, number> = new Map([
   ['naics-52', 100],
@@ -208,7 +208,7 @@ describe('PassCells and the stored partials', () => {
       streamed_at: '2026-12-15T13:07:00.000Z',
       file_numbers: [1001],
     };
-    const legacy: import('./partials.ts').CategoryCursor = {
+    const legacy: CategoryCursor = {
       version: 1,
       rss: { last_file_number: null, read_at: null },
       pending: [],
@@ -219,7 +219,7 @@ describe('PassCells and the stored partials', () => {
     await bucket.putJson(CATEGORY_CURSOR_KEY, legacy, CategoryCursorSchema);
     expect(await readCategoryCursor(bucket)).toEqual(legacy);
 
-    const upgraded: import('./partials.ts').CategoryCursor = {
+    const upgraded: CategoryCursor = {
       ...legacy,
       indiv: {
         '2024': {
