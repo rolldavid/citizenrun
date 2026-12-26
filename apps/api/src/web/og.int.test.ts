@@ -16,8 +16,11 @@ import { candidacies, offices, people, posts, users } from '@citizenrun/db';
 import {
   getTestObject,
   insertCandidacy,
+  insertDistrict,
   insertElection,
   insertJurisdiction,
+  insertMoneyPersonCycle,
+  insertMoneyScope,
   insertOffice,
   insertOfficeholder,
   insertOfficeShare,
@@ -41,6 +44,8 @@ import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
+import { resetRecordContextCache } from '../services/records/context.ts';
+import { turnRecordSwitches } from '../services/records/testing/record-fixture.ts';
 import { TILE_VERSION_CACHE_MS } from '../services/tiles/tile-version.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
@@ -72,6 +77,7 @@ let testApp: TestApp;
 let nextHost = 1;
 
 beforeEach(async () => {
+  resetRecordContextCache();
   await resetStorage();
   testApp = await createTestApp();
   testApp.fakes.clock.set(START);
@@ -198,6 +204,78 @@ async function renderOf(id: string, options: { photoSlotEnabled: boolean }): Pro
   }
   return input.render();
 }
+
+/** A House seat whose holder's campaign raised money, in the bucket's zone, with the money shown. */
+async function officeWithMoney(): Promise<{ officeId: string; personId: string }> {
+  const { db, clock } = testApp.deps;
+  const jurisdiction = await insertJurisdiction(db, { kind: 'state', timezone: ZONE });
+  const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id, level: 'federal' });
+  const office = await insertOffice(db, {
+    officeTypeId: 'us-house',
+    jurisdictionId: jurisdiction.id,
+    districtId: district.id,
+  });
+  const person = await insertPerson(db, { name: 'Fixture Holder' });
+  await insertOfficeholder(db, { officeId: office.id, personId: person.id, termEnd: '2028-12-31' });
+  await insertMoneyScope(db);
+  await insertMoneyPersonCycle(db, {
+    person,
+    cycle: 2026,
+    officeId: office.id,
+    coverage: 'covered',
+    campaignReportFiled: true,
+    totalReceiptsCents: 91_000_000,
+  });
+  await turnRecordSwitches(db, clock, { funding: true });
+  return { officeId: office.id, personId: person.id };
+}
+
+describe('an image that states money', () => {
+  it(
+    'is drawn for each request and kept by nobody, until the money is held',
+    async () => {
+      const { officeId, personId } = await officeWithMoney();
+      const source = await loadOgSource(testApp.deps, paramsOf(officeId));
+      if (source === null) {
+        throw new Error('the fixture office has a source');
+      }
+      const model = buildShareModel(
+        officeData(source),
+        createI18n().getFixedT('en') as unknown as TFunction,
+        { locale: 'en', now: new Date(START) },
+        {
+          photoDataUri: null,
+          link: source.link,
+          brand: { displayName: BRAND.displayName, slug: BRAND.slug },
+        },
+      );
+      expect(model.canvas.winLine).toBe('Fixture Holder raised $910,000');
+
+      for (const path of [
+        shareUrl(officeId),
+        shareUrl(officeId, { v: etagOf(await send(shareUrl(officeId))) }, 'webp'),
+        `/og/office/${officeId}.png`,
+        `/og/person/${personId}.png`,
+      ]) {
+        const before = renderLines();
+        for (const time of [1, 2]) {
+          const response = await send(path);
+          expect(response.status, path).toBe(200);
+          expect(response.headers.get('cache-control'), path).toBe('no-store');
+          expect(renderLines(), path).toBe(before + time);
+        }
+      }
+      expect(await listTestKeys('media', 'og/')).toEqual([]);
+
+      await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, { funding: false });
+      resetRecordContextCache();
+      const held = await send(shareUrl(officeId));
+      expect(held.headers.get('cache-control')).toBe(HOURLY);
+      expect(await listTestKeys('media', 'og/')).toHaveLength(1);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+});
 
 describe('the office share image', () => {
   it(

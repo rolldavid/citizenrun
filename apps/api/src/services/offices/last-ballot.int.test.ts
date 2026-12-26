@@ -90,6 +90,14 @@ describe('the people of the last ballot on an office page', () => {
     expect(ballot?.people[0]?.checkedAt).not.toBeNull();
   });
 
+  it('leave the page 60 days after the vote, by the calendar of the office', async () => {
+    const id = await election();
+    await runs(id, 'Wren Tate');
+    // The 60th day after November 3 is January 2, until midnight in New York.
+    expect(names(await lastBallot('2027-01-03T04:59:00.000Z'))).toEqual(['Wren Tate']);
+    expect(await lastBallot('2027-01-03T05:00:00.000Z')).toBeNull();
+  });
+
   it('are replaced by a result of that day or a later one, and by none of another party', async () => {
     const { db } = testApp.deps;
     await runs(await election({ kind: 'primary', party: 'democratic' }), 'Alma Reyes');
@@ -131,8 +139,8 @@ describe('the people of the last ballot on an office page', () => {
   });
 
   it('are those of the newest ballot only, never of a vote to keep the holder or a retired election', async () => {
-    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
-    await runs(await election({ kind: 'primary', electionDate: '2026-06-02' }), 'Wren Tate');
+    await runs(await election({ electionDate: '2026-09-08' }), 'Alma Reyes');
+    await runs(await election({ kind: 'primary', electionDate: '2026-09-15' }), 'Wren Tate');
     await runs(await election({ kind: 'retention' }), 'Bea Quill');
     await runs(
       await election({ kind: 'special', retiredAt: new Date('2026-10-01T12:00:00.000Z') }),
@@ -142,14 +150,14 @@ describe('the people of the last ballot on an office page', () => {
   });
 
   it('are not shown after a later vote, of which nobody is on file', async () => {
-    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    await runs(await election({ electionDate: '2026-09-08' }), 'Alma Reyes');
     // Not a vote on who holds it, held only where one is needed, dropped before its day, or to come.
-    await election({ kind: 'retention', electionDate: '2025-12-02' });
-    await election({ kind: 'general_runoff', electionDate: '2025-12-02' });
+    await election({ kind: 'retention', electionDate: '2026-10-06' });
+    await election({ kind: 'general_runoff', electionDate: '2026-10-06' });
     await election({
       kind: 'special',
-      electionDate: '2026-02-03',
-      retiredAt: new Date('2026-01-05T00:00:00.000Z'),
+      electionDate: '2026-10-13',
+      retiredAt: new Date('2026-09-21T00:00:00.000Z'),
     });
     await election({ electionDate: '2027-11-02' });
     expect(names(await lastBallot(DAY_AFTER))).toEqual(['Alma Reyes']);
@@ -158,7 +166,7 @@ describe('the people of the last ballot on an office page', () => {
   });
 
   it('are not shown after a later vote the files dropped once it was held', async () => {
-    await runs(await election({ electionDate: '2025-11-04' }), 'Alma Reyes');
+    await runs(await election({ electionDate: '2026-09-08' }), 'Alma Reyes');
     await election({ retiredAt: new Date('2026-11-04T12:00:00.000Z') });
     expect(await lastBallot(DAY_AFTER)).toBeNull();
   });

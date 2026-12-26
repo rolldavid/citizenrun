@@ -1,8 +1,15 @@
 // E-WEB-14 and L-og-input: the link preview of an office, a candidate, a user, a post and the
 // default page, and the share image of an office, rendered on a miss of both caches and stored in
-// the media bucket under a key that changes with everything drawn.
+// the media bucket under a key that changes with everything drawn. An image that states money or a
+// record is rendered for each request and stored nowhere.
 import { GetObjectCommand, NoSuchKey, PutObjectCommand } from '@aws-sdk/client-s3';
-import { CANVAS, canvasColorsFrom, PHOTO_BOX, runAgainstAltTextSentences } from '@citizenrun/cards';
+import {
+  CANVAS,
+  canvasColorsFrom,
+  drawsMoneyOrRecord,
+  PHOTO_BOX,
+  runAgainstAltTextSentences,
+} from '@citizenrun/cards';
 import type { CanvasColors, CardTheme, RunAgainstData } from '@citizenrun/cards';
 import {
   buildPreviewElement,
@@ -95,6 +102,8 @@ export type OgInput =
       dataHash: string;
       bundleVersion: string;
       noindex: boolean;
+      /** False for an image that states money or a record: a hold takes effect on the next fetch (INV-82). */
+      keep: boolean;
     };
 export type PersonPreviewStatus =
   'committee' | 'filed' | 'won' | 'holds' | 'term_ran' | 'term_ended' | 'none';
@@ -532,6 +541,27 @@ function translatorFor(locale: string): TFunction {
   return i18n.getFixedT(locale) as unknown as TFunction;
 }
 
+/**
+ * Whether a drawn image may be kept, here or by anyone. One whose win line states a figure of money
+ * or of a record is drawn again for each request (12c section 10.4).
+ */
+function mayKeep(source: OgSource, params: Pick<OgParams, 'locale' | 'now'>): boolean {
+  const { input } = source;
+  let card: RunAgainstData | null = null;
+  if (input.type === 'office') {
+    card = input.data;
+  } else if (input.type === 'person') {
+    card = input.officeCard;
+  }
+  return (
+    card === null ||
+    !drawsMoneyOrRecord(card.office, translatorFor(params.locale), {
+      locale: params.locale,
+      now: params.now,
+    })
+  );
+}
+
 /** The object key of a stored image (03e section 9.6); its extension is the encoding's, PNG unless named. */
 export function ogCacheKey(parts: {
   type: OgType;
@@ -664,7 +694,14 @@ export async function buildOgInput(
   });
   const render = async (encoding: OgEncoding = 'png'): Promise<Uint8Array> =>
     encodeOgImage((await renderOg(deps, source, params)).png, encoding);
-  return { found: true, render, dataHash, bundleVersion, noindex: source.noindex };
+  return {
+    found: true,
+    render,
+    dataHash,
+    bundleVersion,
+    noindex: source.noindex,
+    keep: mayKeep(source, params),
+  };
 }
 
 /** The image meta of an office page (E-WEB-15): its three image hashes, the alt and the alt sentences. */
@@ -832,9 +869,13 @@ function matchesEtag(header: string | undefined, etag: string): boolean {
 /**
  * How long a copy may be kept without asking again (E-WEB-14; D-146). A picture that can show a
  * person is asked for again soon, at the address with its current hash too, so that a copy kept by a
- * browser or a proxy does not outlive a takedown; only the site's own picture may be kept.
+ * browser or a proxy does not outlive a takedown; only the site's own picture may be kept. Nobody
+ * keeps a picture that states money or a record (12c section 10.4).
  */
-function cacheOf(type: OgType, current: boolean): string {
+function cacheOf(type: OgType, current: boolean, keep: boolean): string {
+  if (!keep) {
+    return 'no-store';
+  }
   if (type === 'default' && current) {
     return IMMUTABLE;
   }
@@ -873,7 +914,7 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
     const etag = `"${input.dataHash}"`;
     const headers: Record<string, string> = {
       ETag: etag,
-      'Cache-Control': cacheOf(params.type, parsed.v === input.dataHash),
+      'Cache-Control': cacheOf(params.type, parsed.v === input.dataHash, input.keep),
     };
     if (input.noindex) {
       headers['X-Robots-Tag'] = 'noindex';
@@ -892,8 +933,8 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
       dataHash: input.dataHash,
       encoding,
     });
-    let bytes = lru.get(key) ?? null;
-    if (bytes === null) {
+    let bytes = input.keep ? (lru.get(key) ?? null) : null;
+    if (bytes === null && input.keep) {
       bytes = await readStored(deps, key);
       if (bytes !== null) {
         lru.set(key, bytes);
@@ -932,8 +973,10 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
           } finally {
             release();
           }
-          await writeStored(deps, key, rendered, encoding);
-          lru.set(key, rendered);
+          if (input.keep) {
+            await writeStored(deps, key, rendered, encoding);
+            lru.set(key, rendered);
+          }
           return rendered;
         });
       } catch (error) {

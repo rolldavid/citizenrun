@@ -6,7 +6,10 @@ import { loadCandidacyViews, loadElectionViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 
 // The people of the office's last ballot, from the day after the election until a result replaces
-// them: nothing here says who won.
+// them or the days below have passed: nothing here says who won.
+
+/** How many days after the vote they stay while no result is on file (03b, E-OFF-01). */
+export const LAST_BALLOT_DAYS = 60;
 
 /** The most people sent; the count is of all of them. */
 const PEOPLE_MAX = 60;
@@ -30,7 +33,7 @@ type BallotRow = {
 };
 
 /**
- * Everyone on the newest past ballot of an office that has no result: neither one of its own day,
+ * Everyone on the newest ballot of the last LAST_BALLOT_DAYS days that has no result: neither one of its own day,
  * for its party or for all, nor one of a later day. The parties' primaries of one day are one ballot.
  * Null for none, where a later vote was held of which nobody is on file, and where no source states
  * the day.
@@ -58,6 +61,7 @@ export async function loadLastBallot(
           where e.office_id = ${input.officeId}::uuid
             and e.retired_at is null
             and e.election_date < ${input.today}::date
+            and e.election_date >= ${input.today}::date - ${LAST_BALLOT_DAYS}::int
             and e.kind <> 'retention'
             and ${electionStandsAloneSql('e')}
             and c.status = any(${sql.param([...RAN])}::text[])

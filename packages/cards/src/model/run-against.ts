@@ -69,9 +69,18 @@ const LEFT_OUT_FROM_END = ['ballot', 'record', 'money', 'votes', 'turnout'] as c
  * The win line of an office as a canvas draws it: the clauses the API sends, worded by L-win-path,
  * on one line. A line wider than the measure leaves out whole clauses from the end, so no figure
  * is cut; a clause the API sends null is never drawn, and one clause too wide to stand alone
- * leaves the canvas without a line.
+ * leaves the canvas without a line. `sourced` is true where the text states a figure of a campaign's
+ * money or of a record.
  */
-function winLineOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+function winLineOf(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): { text: string; sourced: boolean } | null {
+  // An ended office invites nobody to run (D-1111).
+  if (sentOrNull(office.endedOn) !== null) {
+    return null;
+  }
   const fits = (text: string): boolean => measureText(text, WIN_LINE_STYLE) <= CANVAS.measure;
   let line = office.winLine;
   let text = winLineText(line, office.seats, t, ctx.locale);
@@ -90,7 +99,14 @@ function winLineOf(office: OfficeSummary, t: TFunction, ctx: CardContext): strin
     line = shorter;
     text = said;
   }
-  return text !== null && fits(text) ? text : null;
+  return text !== null && fits(text)
+    ? { text, sourced: line.money !== null || line.record !== null }
+    : null;
+}
+
+/** Whether an office's canvas may draw a figure of money or of a record, which can be held (INV-82). */
+export function drawsMoneyOrRecord(office: OfficeSummary, t: TFunction, ctx: CardContext): boolean {
+  return winLineOf(office, t, ctx)?.sourced === true;
 }
 
 /** The most source lines a canvas has room for. */
@@ -215,7 +231,7 @@ export function buildRunAgainstModel(
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
-    winLine: sentOrNull(office.endedOn) === null ? winLineOf(office, t, ctx) : null,
+    winLine: winLineOf(office, t, ctx)?.text ?? null,
   };
 }
 
