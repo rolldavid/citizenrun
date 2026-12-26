@@ -105,6 +105,8 @@ const CIVIC_TABLES = [
   'office_powers',
   'officeholders',
   'offices',
+  // Emptied by the scoring job the load queues, which a worker runs after the seed.
+  'offices_to_score',
   'people',
   'person_aliases',
   'results',
@@ -388,6 +390,8 @@ describe('runSeed', () => {
     for (const name of [...SEEDED_TABLES, ...CIVIC_TABLES]) {
       expect(first[name], name).toBeGreaterThan(0);
     }
+    // The load lists each of its offices once, and the second run, which loads nothing, no more.
+    expect(first['offices_to_score']).toBe(first['offices']);
     const seeded = new Set([...SEEDED_TABLES, ...CIVIC_TABLES]);
     const others = Object.entries(first).filter(([name]) => !keep.has(name) && !seeded.has(name));
     expect(others.length).toBeGreaterThan(0);
