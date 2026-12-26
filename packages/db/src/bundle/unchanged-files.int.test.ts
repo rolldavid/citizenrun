@@ -638,8 +638,9 @@ async function tablesNow(bundleId: string): Promise<Record<string, string[]>> {
   const db = getTestDb();
   const tables: Record<string, string[]> = {};
   for (const table of COMPARED_TABLES) {
+    // `tile_id` is counted up as rows are first written, in an order no query promises.
     const rows = await db.execute<{ row: string }>(
-      sql`select (to_jsonb(t) - 'created_at')::text as row
+      sql`select (to_jsonb(t) - 'created_at' - 'tile_id')::text as row
           from ${sql.identifier(table)} t order by 1`,
       'objects',
     );
