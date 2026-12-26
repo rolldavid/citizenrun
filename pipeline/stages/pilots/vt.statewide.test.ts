@@ -532,7 +532,7 @@ describe('Vermont statute pass, statewide', () => {
     // The chambers carry both national defaults, each now quoted from the General Assembly's powers.
     for (const chamber of merged.template.template.legislature) {
       expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
       expect(

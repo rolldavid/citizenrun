@@ -179,7 +179,7 @@ describe('ensureDatasetFile', () => {
     expect(reasons).toEqual([
       { failed: 'blocked_host' },
       { failed: 'challenge' },
-      { failed: 'http_status' },
+      { failed: 'http_status', status: 500 },
     ]);
   });
 

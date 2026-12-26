@@ -293,6 +293,7 @@ export const GovernmentTypeSchema = z.strictObject({
   kind: z.enum(['county', 'city', 'township', 'school_district']),
   unit_type_codes: z.array(z.int().min(1).max(5)).nullable(), // narrows by the listing's UNIT_TYPE code
   school_levels: z.array(text(100)).nullable(), // narrows by SCHOOL_LEVEL_DESCRIPTION
+  name_pattern: z.string().max(300).optional(), // narrows by unit name (case-insensitive regex)
   elected: cited(z.boolean()), // false: no offices and no placeholder
   offices: z.array(OfficeEntrySchema).max(120), // PIPE-template-schema: 120 (40 before)
 });

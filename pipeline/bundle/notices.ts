@@ -72,6 +72,50 @@ const TRACK_ORDER: readonly TrackKind[] = [
 /** The most conflict entries one election carries (B-elections). */
 const MAX_CONFLICTS = 20;
 
+/**
+ * Maximum days before an election a scraped notice's filing deadline may plausibly sit. Prevents
+ * an undated or stale notice (for example a year-end 2026 deadline on a town page) from attaching
+ * to or overwriting the computed filing deadline of an election more than a year away (such as an
+ * April 2028 regular town election).
+ */
+export const MAX_FILING_LEAD_DAYS = 365;
+
+/**
+ * Maximum days a scraped filing open/close date may differ from a statute-computed date. Filters
+ * mismatched notices from another cycle or unrelated deadline while preserving genuine early
+ * primary or local filing shifts.
+ */
+export const MAX_COMPUTED_DRIFT_DAYS = 90;
+
+/**
+ * Matches scraped quotes about filling a vacant seat by appointment rather than filing for an
+ * election.
+ */
+const APPOINTMENT_VACANCY_QUOTE_RE =
+  /\b(?:application\s+deadline|letters?\s+of\s+interest|letters?\s+must\s+be\s+received|vacanc(?:y|ies)|appoint(?:ed|ing|ments?|s)?)\b/iu;
+
+/** Election-filing terms that keep genuine special-election candidate filing notices. */
+const ELECTION_FILING_QUOTE_RE =
+  /\b(?:special\s+election|candidate\s+filing|declaration\s+of\s+candidacy|nomination\s+(?:papers?|petitions?)|file\s+for\s+(?:the\s+)?election)\b/iu;
+
+function isAppointmentVacancyQuote(quote: string): boolean {
+  return APPOINTMENT_VACANCY_QUOTE_RE.test(quote) && !ELECTION_FILING_QUOTE_RE.test(quote);
+}
+
+const DAY_MS = 86_400_000;
+
+/** Whole calendar days from ISO date `earlier` to `later` (negative when `earlier > later`). */
+function calendarDaysBetween(earlier: string, later: string): number {
+  return Math.round(
+    (Date.parse(`${later}T00:00:00Z`) - Date.parse(`${earlier}T00:00:00Z`)) / DAY_MS,
+  );
+}
+
+/** True when a filing date sits more than MAX_FILING_LEAD_DAYS before the election date. */
+function isTooEarlyForElection(date: string, electionDate: string): boolean {
+  return calendarDaysBetween(date, electionDate) > MAX_FILING_LEAD_DAYS;
+}
+
 /** Every column of a track that holds a value and may take its proof from the top-level fields. */
 const TRACK_VALUE_COLUMNS = [
   'opens_on',
@@ -290,13 +334,25 @@ type Settler = {
 
 /** Settles one column of one track from its notices (D-330, P8-22, LR-2). */
 function settleColumn(work: TrackWork, column: Column, electionKey: string, s: Settler): void {
-  const notices = work.notices[column];
-  if (notices.length === 0) return;
+  const rawNotices = work.notices[column];
+  if (rawNotices.length === 0) return;
+  const computed = work.original[column];
+  const isTop = column === 'closes_on';
+
+  let notices = rawNotices;
+  if (computed !== null && (column === 'opens_on' || column === 'closes_on')) {
+    const kept = rawNotices.filter(
+      (row) => Math.abs(calendarDaysBetween(row.value, computed)) <= MAX_COMPUTED_DRIFT_DAYS,
+    );
+    const dropped = rawNotices.length - kept.length;
+    if (dropped > 0) bump(s.counts, 'notice_unmatched', dropped);
+    if (kept.length === 0) return;
+    notices = kept;
+  }
+
   const values = distinctValues(notices);
   const first = values[0];
   if (first === undefined) return;
-  const computed = work.original[column];
-  const isTop = column === 'closes_on';
 
   if (computed === null) {
     // No computed value: one scraped value is one grounded source; several keep the earliest, low.
@@ -452,7 +508,8 @@ function settleTrack(work: TrackWork, electionKey: string, s: Settler): void {
 function implausible(track: BFilingTrack, electionDate: string): boolean {
   return (
     (track.opens_on !== null && track.closes_on !== null && track.opens_on > track.closes_on) ||
-    (track.closes_on !== null && track.closes_on > electionDate)
+    (track.closes_on !== null &&
+      (track.closes_on > electionDate || isTooEarlyForElection(track.closes_on, electionDate)))
   );
 }
 
@@ -662,6 +719,10 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
       bump(counts, 'notice_bad_value');
       continue;
     }
+    if (notice.field !== 'election_date' && isAppointmentVacancyQuote(notice.quote)) {
+      bump(counts, 'notice_unmatched');
+      continue;
+    }
     if (notice.ref_kind === 'contest') {
       const key = parseContestRefKey(notice.ref_key);
       if (key === null) {
@@ -723,8 +784,24 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
       target = elections
         .filter((election) => election.election_date >= input.today)
         .sort((a, b) => byteOrder(a.election_date, b.election_date) || electionOrder(a, b))[0];
+      if (
+        target !== undefined &&
+        (notice.field === 'filing_closes' || notice.field === 'filing_opens') &&
+        isTooEarlyForElection(notice.value, target.election_date)
+      ) {
+        bump(counts, 'notice_unmatched');
+        continue;
+      }
     }
     const track = target === undefined ? null : firstTrack(target.source_key);
+    if (
+      target !== undefined &&
+      (notice.field === 'filing_closes' || notice.field === 'filing_opens') &&
+      isTooEarlyForElection(notice.value, target.election_date)
+    ) {
+      bump(counts, 'notice_unmatched');
+      continue;
+    }
     if (track === null || !addTrackNotice(track.source_key, notice, notice.field)) {
       bump(counts, 'notice_unmatched');
     }

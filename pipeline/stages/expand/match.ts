@@ -57,6 +57,9 @@ export function templatePatternErrors(template: StateTemplate): readonly string[
     }
   };
   template.government_types.forEach((type, i) => {
+    if (type.name_pattern !== undefined && compile(type.name_pattern) === null) {
+      bad.push(`government_types.${String(i)}.name_pattern`);
+    }
     type.offices.forEach((entry, j) => {
       entryPattern(
         `government_types.${String(i)}.offices.${String(j)}`,
@@ -148,12 +151,14 @@ export function matchUnit(unit: ExpandUnit, template: StateTemplate): UnitMatch 
     return index === -1 ? { kind: 'none' } : { kind: 'special_district', index };
   }
   const index = template.government_types.findIndex(
-    (type) =>
+    (type, i) =>
       type.kind === unit.kind &&
       (type.unit_type_codes === null ||
         (unit.unitTypeCode !== null && type.unit_type_codes.includes(unit.unitTypeCode))) &&
       (type.school_levels === null ||
-        (unit.schoolLevel !== null && type.school_levels.includes(unit.schoolLevel))),
+        (unit.schoolLevel !== null && type.school_levels.includes(unit.schoolLevel))) &&
+      (type.name_pattern === undefined ||
+        patternMatches(type.name_pattern, unit.name, `government_types.${String(i)}.name_pattern`)),
   );
   return index === -1 ? { kind: 'none' } : { kind: 'government_type', index };
 }
@@ -260,6 +265,7 @@ export function traceUnitMatch(unit: ExpandUnit, template: StateTemplate): UnitM
     template.government_types.forEach((type, i) => {
       const path = `government_types.${String(i)}`;
       let excludedBy: ClassifierExclusion | null = null;
+      let errorPath: string | null = null;
       if (type.kind !== unit.kind) {
         excludedBy = 'kind';
       } else if (
@@ -272,6 +278,14 @@ export function traceUnitMatch(unit: ExpandUnit, template: StateTemplate): UnitM
         (unit.schoolLevel === null || !type.school_levels.includes(unit.schoolLevel))
       ) {
         excludedBy = 'school_level';
+      } else if (type.name_pattern !== undefined) {
+        const re = compile(type.name_pattern);
+        if (re === null) {
+          excludedBy = 'pattern_error';
+          errorPath = `${path}.name_pattern`;
+        } else if (!re.test(unit.name)) {
+          excludedBy = 'name_pattern';
+        }
       }
       considered.push({
         kind: 'government_type',
@@ -280,7 +294,7 @@ export function traceUnitMatch(unit: ExpandUnit, template: StateTemplate): UnitM
         path,
         matched: excludedBy === null,
         excludedBy,
-        errorPath: null,
+        errorPath,
       });
     });
   }

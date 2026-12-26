@@ -344,7 +344,7 @@ describe('Tennessee statute pass, statewide', () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     // The Governor's one national default (state-legislation at 2) is carried with its quote, so
     // the pass drops nothing the default gave.
-    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 3]]);
     expect(governorEntry().powers.find((p) => p.power === 'state-legislation')?.relevance).toBe(2);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const type of CHAMBERS) {
@@ -356,7 +356,7 @@ describe('Tennessee statute pass, statewide', () => {
         ['state-health-law', 2],
       ]);
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
     }

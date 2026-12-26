@@ -983,6 +983,51 @@ export async function readDolaCounties(
 /** Colorado's counties: the TIGER/Line 2026 county layer has 64 with state FIPS 08. */
 export const COLORADO_COUNTY_COUNT = 64;
 
+export type DolaInactiveDistrict = {
+  readonly lgId: string;
+  readonly name: string;
+  readonly typeName: string;
+  readonly status: string;
+  readonly countyGeoids: readonly string[];
+};
+
+/**
+ * Classifies Colorado DOLA special districts from `lginfo.csv` by their `DESCRIPTION` status
+ * column (`Active` vs `Inactive`, `Dissolved`, or any other non-Active status). General-purpose
+ * municipalities, counties, and school districts are excluded.
+ */
+export function dolaSpecialDistrictStatus(input: {
+  readonly governments: readonly DolaGovernment[];
+  readonly counties: ReadonlyMap<string, readonly string[]>;
+}): {
+  readonly active: readonly DolaInactiveDistrict[];
+  readonly inactive: readonly DolaInactiveDistrict[];
+} {
+  const active: DolaInactiveDistrict[] = [];
+  const inactive: DolaInactiveDistrict[] = [];
+  const sorted = [...input.governments].sort((a, b) => (a.lgId < b.lgId ? -1 : 1));
+  for (const government of sorted) {
+    if (NOT_SPECIAL.has(government.category) || government.category === '') {
+      continue;
+    }
+    const status = government.status.trim();
+    if (status === '') continue;
+    const entry: DolaInactiveDistrict = {
+      lgId: government.lgId,
+      name: government.name,
+      typeName: government.typeName,
+      status,
+      countyGeoids: [...new Set(input.counties.get(government.lgId) ?? [])].sort(),
+    };
+    if (status === 'Active') {
+      active.push(entry);
+    } else {
+      inactive.push(entry);
+    }
+  }
+  return { active, inactive };
+}
+
 /**
  * The active special districts of the Department's list, with their current counties and sites. A
  * district whose current counties are all 64 of Colorado's (an authority its member governments

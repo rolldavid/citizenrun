@@ -3,9 +3,9 @@ us-senate: { federal-legislation: 3 }
 us-house: { federal-legislation: 3 }
 us-president: { federal-legislation: 2 }
 us-vice-president: { federal-legislation: 1 }
-governor: { state-legislation: 2 }
-state-senate: { state-legislation: 2, state-health-law: 2 }
-state-house: { state-legislation: 2, state-health-law: 2 }
+governor: { state-legislation: 3 }
+state-senate: { state-legislation: 3, state-health-law: 2 }
+state-house: { state-legislation: 3, state-health-law: 2 }
 attorney-general: { labor-law-enforcement: 2 }
 secretary-of-state: { election-administration: 3, election-rules-enforcement: 3 }
 state-treasurer: { public-fund-investment: 3, pension-investment: 2 }

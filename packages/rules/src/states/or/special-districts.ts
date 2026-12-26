@@ -26,12 +26,14 @@ const STATE = 'OR';
 
 /** The regular district election: the third Tuesday in May of odd-numbered years (ORS 255.335). */
 export const OR_DISTRICT_MAY_ODD = 'or_district_may_odd';
-/** The general election of even-numbered years (people's utility districts, ORS 261.410). */
+/** The general election of even-numbered years (people's utility districts, ORS 261.410; soil and water conservation districts, ORS 568.520). */
 export const OR_DISTRICT_GENERAL_EVEN = 'or_district_general_even';
 /** The declaration or nominating petition of ORS 255.235, with the incumbent deadline of 260.034. */
 export const OR_DISTRICT_NONPARTISAN = 'or_district_nonpartisan';
 /** People's utility district directors: no filing deadline read (ORS 261.410), so no track. */
 export const OR_DISTRICT_PUD = 'or_district_pud';
+/** Soil and water conservation district directors: nominating petitions are filed with the Oregon Department of Agriculture by a department-set deadline (ORS 568.520(2)), not with the county clerk under ORS 255.235. */
+export const OR_DISTRICT_SWCD = 'or_district_swcd';
 
 /** The first year this part models: every published calendar from 2022 on gives the cited text's dates. */
 const VALID_FROM: IsoDate = '2022-01-01';
@@ -75,6 +77,11 @@ const GENERAL_DATE = cite(
   254,
   'ORS 254.056(1)',
   '(1) The general election shall be held on the first Tuesday after the first Monday in November of each even-numbered year.',
+);
+const SWCD_ELECTION_DATE = cite(
+  568,
+  'ORS 568.520(1)',
+  '(1) A regular election shall be held in each soil and water conservation district on the first Tuesday following the first Monday of November in each even-numbered year for the purpose of electing directors to succeed the directors whose terms expire the following January.',
 );
 const BY_FIVE = cite(
   246,
@@ -127,7 +134,16 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case OR_DISTRICT_MAY_ODD:
       return odd ? [general(mayElectionDay(year), MAY_DATE)] : [];
     case OR_DISTRICT_GENERAL_EVEN:
-      return odd ? [] : [general(novemberElectionDay(year), GENERAL_DATE)];
+      return odd
+        ? []
+        : [
+            general(
+              novemberElectionDay(year),
+              office.officeTypeId === 'soil-water-conservation-board'
+                ? SWCD_ELECTION_DATE
+                : GENERAL_DATE,
+            ),
+          ];
     default:
       throw new RangeError(`or special districts: unknown schedule ${office.schedule}`);
   }
@@ -254,7 +270,7 @@ function runPlan(
 export const orSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
   schedules: [OR_DISTRICT_MAY_ODD, OR_DISTRICT_GENERAL_EVEN],
-  trackSets: [OR_DISTRICT_NONPARTISAN, OR_DISTRICT_PUD],
+  trackSets: [OR_DISTRICT_NONPARTISAN, OR_DISTRICT_PUD, OR_DISTRICT_SWCD],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }) => {
@@ -263,6 +279,10 @@ export const orSpecialDistrictsPart: StateRulesPart = {
         return nonpartisanTracks(contestRef);
       case OR_DISTRICT_PUD:
         // ORS 261.410 leaves the nominating petitions to the district and names no deadline.
+        return [];
+      case OR_DISTRICT_SWCD:
+        // ORS 568.520(2): nominating petitions are filed with the State Department of Agriculture
+        // no later than a date set by the department, not under ORS 255.235 with the county clerk.
         return [];
       default:
         throw new RangeError(`or special districts: unknown track set ${office.trackSet}`);

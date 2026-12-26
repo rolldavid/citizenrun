@@ -312,6 +312,7 @@ export async function snapshotAllRosterStates(
   ctx: Pick<RunContext, 'bucket'> & Partial<Pick<RunContext, 'log'>>,
   states: readonly string[],
   period: string,
+  options?: { readonly skipSources?: ReadonlySet<string> },
 ): Promise<RosterSnapshotCounts> {
   assertSnapshotPeriod(period);
   const uniqueStates = [...new Set(states)];
@@ -320,11 +321,15 @@ export async function snapshotAllRosterStates(
       throw new RosterStateError();
     }
   }
+  const skipSources = options?.skipSources;
   let copied = 0;
   let skipped = 0;
   let missing = 0;
   for (const state of uniqueStates) {
     for (const source of ROSTER_SOURCES) {
+      if (skipSources?.has(`${state}/${source}`) === true) {
+        continue;
+      }
       const dstKey = rosterSnapshotKey(period, state, source);
       if ((await ctx.bucket.head(dstKey)) !== null) {
         skipped += 1;
@@ -505,6 +510,8 @@ export const StoredDirectoriesSchema = z.strictObject({
     .optional(),
   // Original successful checks for sources interrupted during this batch. Never reset on retry.
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
+  // Per-district last-checked dates for rolling-batch Texas water district reports.
+  tx_water_checked_on: z.record(z.string(), IsoDateSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),
   outcomes: z.record(z.string(), z.string().max(40)),
 });

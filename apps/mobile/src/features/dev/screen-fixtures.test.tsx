@@ -339,6 +339,13 @@ function fixtureData(screen: string, fixture: string): Set<string> {
         data.add(`@${handle}`);
       }
     }
+    // The winners of an election are a list of names, each drawn with the avatar of its name alone.
+    const names = value['names'];
+    for (const winner of Array.isArray(names) ? (names as unknown[]) : []) {
+      if (typeof winner === 'string') {
+        data.add(avatarInitials(winner, null));
+      }
+    }
     // A tag of a user draws its avatar from its label and its handle.
     const label = value['label'];
     if (typeof label === 'string' && (typeof handle === 'string' || handle === null)) {

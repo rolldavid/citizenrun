@@ -322,15 +322,15 @@ describe('Alabama, the merged template', () => {
     // Municipal: Phenix City's mayor, three district seats and one at large; Eclectic's mayor and
     // five aldermen at large; Auburn, whose elections fall at another time, on step 3's placeholder.
     expect(rows(capture('municipal'), PHENIX_CITY)).toEqual([
-      ['Phenix City city Council Member at Large', 'city-council', 1, false, 'tiger:place:0159472'],
+      ['Phenix City Council Member at Large', 'city-council', 1, false, 'tiger:place:0159472'],
       ...[1, 2, 3].map((n): Row => [
-        `Phenix City city Council Member, District ${String(n)}`,
+        `Phenix City Council Member, District ${String(n)}`,
         'city-council',
         1,
         false,
         `parent_fallback:${PHENIX_CITY}:district-${String(n)}`,
       ]),
-      ['Phenix City city Mayor', 'mayor', 1, false, 'tiger:place:0159472'],
+      ['Phenix City Mayor', 'mayor', 1, false, 'tiger:place:0159472'],
     ]);
     expect(rows(capture('municipal'), ECLECTIC)).toEqual([
       ['Eclectic town Council', 'city-council', 5, false, 'tiger:place:0122816'],
@@ -448,7 +448,7 @@ describe('Alabama, the merged template', () => {
       ),
     ).toEqual(PARTISAN_2026);
     // The 2025 municipal election and its runoff.
-    expect(elections(capture('municipal'), PHENIX_CITY, 'Phenix City city Mayor')).toEqual(
+    expect(elections(capture('municipal'), PHENIX_CITY, 'Phenix City Mayor')).toEqual(
       MUNICIPAL_2025,
     );
     // The fire district's trustees on the second Tuesday of September of each even year, the

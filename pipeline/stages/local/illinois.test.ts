@@ -17,6 +17,7 @@ import {
   illinoisHoldings,
   illinoisTargets,
   pendingIllinois,
+  reconcileIllinoisSupervisors,
   IllinoisState,
 } from './illinois.ts';
 
@@ -952,5 +953,111 @@ describe('Illinois local officers', () => {
         title: 'President',
       }),
     ).toBeNull();
+  });
+
+  it('reconciles conflicting Illinois supervisor names between state file and county yearbook by keeping the shown holder and recording a conflict', () => {
+    const slug = 'il-dekalb-south-grove-township-supervisor';
+    const ref = officeRef(slug, {
+      jurisdiction_key: 'census:170371',
+      jurisdiction_kind: 'township',
+      county_geoid: '17037',
+      district_key: 'tiger:cousub:1703771000',
+      seats: 1,
+      office_type_id: 'township-board',
+    });
+    const refs = new Map([[slug, ref]]);
+    const yearbookHolding = {
+      kind: 'directory' as const,
+      directory: 'il-dekalb-townships',
+      officeKey: slug,
+      name: 'Alex Yearbook',
+      first: 'Alex',
+      middle: null,
+      last: 'Yearbook',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: '2029-05-01',
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          'https://dekalbcountyclerkil.gov/wp-content/uploads/2025/11/2025-2026_Yearbook_Web.pdf',
+        quote: 'South Grove Township Supervisor: Alex Yearbook',
+        checked_at: at,
+        confidence: 'medium' as const,
+      },
+    };
+    const stateHolding = {
+      kind: 'directory' as const,
+      officeKey: slug,
+      name: 'Jordan Statefile',
+      first: 'Jordan',
+      middle: null,
+      last: 'Statefile',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: IL_UNITS,
+        quote: 'South Grove Township Supervisor Jordan Statefile',
+        checked_at: at,
+        confidence: 'medium' as const,
+      },
+    };
+
+    // When the state file holder is shown today (or no prior holder is shown), state file stays and
+    // yearbook is recorded in proof.conflict.
+    const keepState = reconcileIllinoisSupervisors({
+      holdings: [yearbookHolding],
+      stateHoldings: [stateHolding],
+      refs,
+      shownToday: new Map([[slug, 'jordan statefile']]),
+    });
+    expect(keepState.conflicts).toBe(1);
+    expect(keepState.holdings).toHaveLength(1);
+    expect(keepState.holdings[0]?.name).toBe('Jordan Statefile');
+    expect(keepState.holdings[0]?.proof.conflict).toEqual([
+      {
+        value: 'Alex Yearbook',
+        source_url: yearbookHolding.proof.source_url,
+        quote: yearbookHolding.proof.quote,
+        checked_at: at,
+      },
+    ]);
+
+    // When the yearbook holder is shown today, yearbook stays and state file is recorded in conflict.
+    const keepYearbook = reconcileIllinoisSupervisors({
+      holdings: [yearbookHolding],
+      stateHoldings: [stateHolding],
+      refs,
+      shownToday: new Map([[slug, 'alex yearbook']]),
+    });
+    expect(keepYearbook.conflicts).toBe(1);
+    expect(keepYearbook.holdings).toHaveLength(1);
+    expect(keepYearbook.holdings[0]?.name).toBe('Alex Yearbook');
+    expect(keepYearbook.holdings[0]?.proof.conflict).toEqual([
+      {
+        value: 'Jordan Statefile',
+        source_url: IL_UNITS,
+        quote: stateHolding.proof.quote,
+        checked_at: at,
+      },
+    ]);
+
+    // When both sources name the same person, no conflict is recorded.
+    const agreed = reconcileIllinoisSupervisors({
+      holdings: [yearbookHolding],
+      stateHoldings: [{ ...stateHolding, name: 'Alex Yearbook', first: 'Alex', last: 'Yearbook' }],
+      refs,
+    });
+    expect(agreed.conflicts).toBe(0);
+    expect(agreed.holdings).toHaveLength(1);
+    expect(agreed.holdings[0]?.proof.conflict).toBeUndefined();
   });
 });

@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { NO_FETCHER } from '../lib/runner.ts';
+import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
+import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
@@ -9,6 +13,7 @@ import {
   manifestCheck,
   personalDataCheck,
   precinctRampCheck,
+  updateSlugRegistries,
 } from './checks.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -19,6 +24,7 @@ import {
   holder,
   jurisdiction,
   office,
+  officeRef,
   payYear,
   person,
   power,
@@ -451,5 +457,121 @@ describe('precinct_ramp', () => {
       passed: true,
       detail: 'previous=0 bundle=0 held=none',
     });
+  });
+});
+
+describe('updateSlugRegistries', () => {
+  it('passes slug_unique and retires the old identity on 1-to-1 office slug transfers', async () => {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(
+      bucket,
+      'offices',
+      new Map([
+        [
+          'census:160771|second-class-city-council|tiger:place:0201090',
+          'ak-akhiok-city-city-council',
+        ],
+        ['census:204228|placeholder|tiger:place:1375160', 'ga-sylvester-city'],
+      ]),
+    );
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-25T00:00:00.000Z'),
+      runId: 'test-slug-transfer',
+    });
+    const refs = new Map([
+      [
+        'ak-akhiok-city-city-council',
+        officeRef('ak-akhiok-city-city-council', {
+          identity: 'census:160771|second-class-city-council-small-a-k|tiger:place:0201090',
+          jurisdiction_key: 'census:160771',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:0201090',
+          office_type_id: 'city-council',
+        }),
+      ],
+      [
+        'ga-sylvester-city',
+        officeRef('ga-sylvester-city', {
+          identity: 'census:204228|city-council|tiger:place:1375160',
+          jurisdiction_key: 'census:204228',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:1375160',
+          office_type_id: 'city-council',
+        }),
+      ],
+    ]);
+    const check = await updateSlugRegistries(ctx, refs, [], false, {
+      offices: [
+        office('ak-akhiok-city-city-council', {
+          jurisdiction_key: 'census:160771',
+          district_key: 'tiger:place:0201090',
+          office_type_id: 'city-council',
+          title: 'Akhiok City City Council',
+        }),
+        office('ga-sylvester-city', {
+          jurisdiction_key: 'census:204228',
+          district_key: 'tiger:place:1375160',
+          office_type_id: 'city-council',
+          title: 'Sylvester City City Council',
+        }),
+      ],
+      jurisdictions: [
+        jurisdiction('census:160771', { kind: 'city', name: 'Akhiok City', state: 'AK' }),
+        jurisdiction('census:204228', { kind: 'city', name: 'Sylvester City', state: 'GA' }),
+      ],
+    });
+    expect(check).toEqual({ name: 'slug_unique', passed: true, detail: 'collisions=0' });
+    const saved = await loadSlugRegistry(bucket, 'offices');
+    expect(saved.has('census:160771|second-class-city-council|tiger:place:0201090')).toBe(false);
+    expect(saved.get('census:160771|second-class-city-council-small-a-k|tiger:place:0201090')).toBe(
+      'ak-akhiok-city-city-council',
+    );
+    expect(saved.has('census:204228|placeholder|tiger:place:1375160')).toBe(false);
+    expect(saved.get('census:204228|city-council|tiger:place:1375160')).toBe('ga-sylvester-city');
+  });
+
+  it('rejects a slug reuse that violates the 1-to-1 same-land compatible-type guardrails', async () => {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(
+      bucket,
+      'offices',
+      new Map([['census:1|mayor|tiger:place:1', 'zz-alpha-mayor']]),
+    );
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-25T00:00:00.000Z'),
+      runId: 'test-slug-reject',
+    });
+    const refs = new Map([
+      [
+        'zz-alpha-mayor',
+        officeRef('zz-alpha-mayor', {
+          identity: 'census:1|sheriff|tiger:place:1',
+          jurisdiction_key: 'census:1',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:1',
+          office_type_id: 'sheriff',
+        }),
+      ],
+    ]);
+    const check = await updateSlugRegistries(ctx, refs, [], false, {
+      offices: [
+        office('zz-alpha-mayor', {
+          jurisdiction_key: 'census:1',
+          district_key: 'tiger:place:1',
+          office_type_id: 'sheriff',
+          title: 'Alpha Sheriff',
+        }),
+      ],
+      jurisdictions: [jurisdiction('census:1', { kind: 'city', name: 'Alpha', state: 'ZZ' })],
+    });
+    expect(check.passed).toBe(false);
+    expect(check.failures).toEqual({ 'offices.taken': 1 });
+    const saved = await loadSlugRegistry(bucket, 'offices');
+    expect(saved.get('census:1|mayor|tiger:place:1')).toBe('zz-alpha-mayor');
+    expect(saved.has('census:1|sheriff|tiger:place:1')).toBe(false);
   });
 });
