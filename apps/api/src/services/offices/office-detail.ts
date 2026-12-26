@@ -6,6 +6,7 @@ import {
   fieldFamily,
   fieldMetaEntries,
   mayLinkContact,
+  nameProofOf,
   NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
   termPayCents,
@@ -396,14 +397,7 @@ export function holderNameProof(
     proof:
       meta === undefined || isOnSite(meta.sourceUrl, read.ownSites ?? [])
         ? null
-        : {
-            sourceUrl: meta.sourceUrl,
-            confidence: meta.confidence,
-            checkedAt: meta.checkedAt,
-            stale: meta.stale,
-            derivedRule: meta.derived?.rule ?? null,
-            disputed: meta.conflict !== null,
-          },
+        : nameProofOf(meta),
     invalid,
   };
 }

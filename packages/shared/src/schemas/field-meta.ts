@@ -1,7 +1,7 @@
 import { FieldMetaRowSchema } from '../bundle/common.ts';
 import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily, FreshnessTable } from '../freshness/targets.ts';
-import type { FieldMeta } from './common.ts';
+import type { FieldMeta, NameProof } from './common.ts';
 import { sendableAddress } from './source-address.ts';
 
 // The one mapper from a stored field_meta entry to the wire FieldMeta (D-439): no other code
@@ -81,6 +81,22 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
     ...(stored.derived === undefined
       ? {}
       : { derived: { rule: stored.derived.rule, inputCount: stored.derived.inputs.length } }),
+  };
+}
+
+/**
+ * The proof of a holder's name from the entry of the person (D-1140): the page, the day, the
+ * confidence, the rule that worked it out and whether another source differs, each named here, so
+ * the quotes and whoever the other source names stay behind.
+ */
+export function nameProofOf(meta: FieldMeta): NameProof {
+  return {
+    sourceUrl: meta.sourceUrl,
+    confidence: meta.confidence,
+    checkedAt: meta.checkedAt,
+    stale: meta.stale,
+    derivedRule: meta.derived?.rule ?? null,
+    disputed: meta.conflict !== null,
   };
 }
 
