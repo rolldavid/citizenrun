@@ -1,17 +1,96 @@
 import type { OpenSeatReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { governmentEndedOnSql } from './ended-government.ts';
+import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { personTakenDown } from './taken-down.ts';
 
 // The one rule for a seat that is known to be open (L-office-summary step 8): the seat up next is
-// vacant, else its holder has reached the term limit, else its holder is known not to run again. It is
+// vacant, else its holder has reached the term limit, else its holder is known not to run again, and voters have not yet chosen who follows. It is
 // the shared openSeatOf as an expression, and a test holds the two to one answer. The answer of an
 // office, the list's filter and the map's tiles all read it here. No row says that a seat
 // is not open: an office the rule finds nothing for is one whose seat is not known to be open.
 
 export type { OpenSeatReason };
+
+/** The votes that put someone in an office, by the alias of an elections row (the shared choicesOf). */
+const choosesSql = (e: SQL): SQL =>
+  sql`(${e}.kind in ('general', 'general_runoff', 'special') or (${e}.kind = 'primary' and ${e}.elects_outright))`;
+
+/**
+ * The day of the last such vote on the office `o` before `today`, on file as an election or as a
+ * result. An election the files dropped after its day was held; one dropped before it was withdrawn.
+ */
+function lastChoiceSql(today: SQL): SQL {
+  // index: elections_contest_key (office_id prefix); results_contest_key (office_id prefix)
+  return sql`greatest(
+    (select max(e.election_date) from elections e
+     where e.office_id = o.id and e.election_date < ${today}
+       and (e.retired_at is null or e.retired_at >= e.election_date)
+       and ${choosesSql(sql`e`)} and ${electionStandsSql('e', 'j')}),
+    (select max(r.election_date) from results r
+     where r.office_id = o.id and r.election_date < ${today}
+       and r.kind in ('general', 'general_runoff', 'special')))`;
+}
+
+/** The elections of the office `o` still to come that put someone in it. */
+function choicesToComeSql(today: SQL): SQL {
+  // index: elections_contest_key (office_id prefix)
+  return sql`from elections e
+             where e.office_id = o.id and e.retired_at is null and e.election_date >= ${today}
+               and ${choosesSql(sql`e`)} and ${electionStandsSql('e', 'j')}`;
+}
+
+/**
+ * Whether a result of `day` names the person as a winner: the whole first and last name, in that
+ * order, and the same mark after it. A name that is written in another way is not known to be theirs.
+ */
+function wonSql(person: SQL, day: SQL): SQL {
+  const suffix = sql`'(?: (jr|sr|ii|iii|iv|v))?$'`;
+  // index: results_contest_key (office_id prefix); people_pkey
+  return sql`exists (
+    select 1 from results r
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(r.candidates) = 'array' then r.candidates else '[]' end) c
+    join people p on p.id = ${person}
+    where r.office_id = o.id and r.election_date = ${day}
+      and r.kind in ('general', 'general_runoff', 'special')
+      and (c ->> 'winner')::boolean
+      and os_name_key(p.first_name, null) is not null and os_name_key(p.last_name, null) is not null
+      and os_name_key(c ->> 'name', null)
+          ~ ('^' || os_name_key(p.first_name, null) || '( .*)? ' || os_name_key(p.last_name, null) || ${suffix})
+      and substring(os_name_key(c ->> 'name', null) from ' (jr|sr|ii|iii|iv|v)$')
+          is not distinct from os_name_key(p.suffix, null))`;
+}
+
+/**
+ * Whether voters are known not to have chosen yet who follows the holder in the row `holder` of the
+ * office `o`, on `now`: the shared awaitsChoice. Every reader of a holder's term limit, or of their
+ * not running, asks this first.
+ */
+export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
+  const h = sql.identifier(holder);
+  const today = officeTodaySql(sql`j.timezone`, now);
+  return sql`(select case
+      when ${h}.term_end is not null then
+        ${h}.term_end > ${today}
+        and coalesce((select min(e.election_date) ${choicesToComeSql(today)}) <= ${h}.term_end,
+                     last.day is null)
+      else last.day is null or coalesce(${h}.since > last.day, false)
+           or ${wonSql(sql`${h}.person_id`, sql`last.day`)} end
+    from (select ${lastChoiceSql(today)} as day) last)`;
+}
+
+/** The same of the vacant seat of the office `o`: the shared vacancyAwaitsChoice. */
+export function vacancyAwaitsChoiceSql(now: Date): SQL {
+  const today = officeTodaySql(sql`j.timezone`, now);
+  // index: officeholders_office
+  return sql`(select last.day is null
+      or coalesce((select e.kind = 'special' ${choicesToComeSql(today)}
+                   order by e.election_date, (e.kind = 'special') desc limit 1), false)
+      or exists (select 1 from officeholders lh where lh.office_id = o.id and lh.until > last.day)
+    from (select ${lastChoiceSql(today)} as day) last)`;
+}
 
 /** A holder of the office `o` whose word opens its seat: named, in the seat up next and still in their term. */
 function holderUpNext(now: Date): SQL {
@@ -22,7 +101,8 @@ function holderUpNext(now: Date): SQL {
   const { inTerm } = endedTermSql('oh', officeTodaySql(sql`j.timezone`, now));
   return sql`oh.office_id = o.id and oh.until is null and ${inTerm}
              and (${singleSeat} or oh.seat_up_next = true)
-             and not ${personTakenDown(sql`oh.person_id`)}`;
+             and not ${personTakenDown(sql`oh.person_id`)}
+             and ${holderAwaitsChoiceSql('oh', now)}`;
 }
 
 /**
@@ -33,9 +113,9 @@ export function openSeatSql(now: Date): SQL {
   const ended = governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now));
   // index: officeholders_office
   const holder = (says: SQL): SQL =>
-    sql`exists (select 1 from officeholders oh where ${holderUpNext(now)} and ${says})`;
+    sql`exists (select 1 from officeholders oh where ${says} and ${holderUpNext(now)})`;
   return sql`(case when (${ended}) is not null then null
-                   when o.vacant_seats_up_next >= 1 then 'vacant'
+                   when o.vacant_seats_up_next >= 1 and ${vacancyAwaitsChoiceSql(now)} then 'vacant'
                    when ${holder(sql`oh.term_limited`)} then 'term_limited'
                    when ${holder(sql`oh.not_running`)} then 'not_running' end)`;
 }
