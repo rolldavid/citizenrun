@@ -9,12 +9,12 @@ import type {
   RollCallKind,
   YesMeans,
 } from '@citizenrun/shared';
-import type { RollCallReadFrom } from '@citizenrun/shared/kinds';
+import type { RollCallReadFrom, VoteBasis } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { executiveNotWithdrawn } from './records-executive.ts';
-import { readableTitleSql } from './vote-facts.ts';
+import { readableTitleSql, recordedVoteSql, voteBasisSql } from './vote-facts.ts';
 
 // The holds and overrides in force, read on every request through their one-target indexes and
 // never cached (PC12C-01).
@@ -515,6 +515,8 @@ export async function priorMembershipsOf(
 /** One roll call of a person: the vote, the roll call and its measure. */
 export type RollCallVoteRow = {
   option: MemberVoteOption;
+  /** Whether the record names the vote or it is worked out from the count (`voteBasisSql`). */
+  voteBasis: VoteBasis;
   rollCallId: string;
   rollCallKey: string;
   bodyId: string;
@@ -567,6 +569,7 @@ export type LabelledVoteRow = RollCallVoteRow & {
 };
 
 type RollCallVoteDbRow = {
+  vote_basis: VoteBasis;
   option: MemberVoteOption;
   roll_call_id: string;
   roll_call_key: string;
@@ -626,7 +629,8 @@ type LabelledVotesQuery = {
 
 /**
  * The rows both reads below share: a person's votes in the bodies, within an earlier membership's
- * days, on roll calls whose measure has a tagged or audited label that is not title-only.
+ * days, on roll calls whose measure has a tagged or audited label that is not title-only. A vote
+ * worked out from a count is in no topic (D-1138).
  */
 function labelledVotesFrom(q: LabelledVotesQuery): SQL {
   const only =
@@ -645,11 +649,12 @@ function labelledVotesFrom(q: LabelledVotesQuery): SQL {
         where mv.person_id = ${q.personId}
           and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
           and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
+          and ${recordedVoteSql('mv', 'rc')}
           and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text) ${only}`;
 }
 
 /** The columns of a roll call, its vote and its measure, for `rollCallVoteOf`. */
-const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key,
+const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, ${voteBasisSql('mv', 'rc')} as vote_basis, rc.id as roll_call_id, rc.source_key as roll_call_key,
                rc.body_id, rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation,
                rc.fast_track_statute, rc.contest, rc.yes_count, rc.no_count, rc.present_count,
                rc.not_voting_count, rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
@@ -661,6 +666,7 @@ const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, rc.id as roll_call_id, rc.source_k
 function rollCallVoteOf(row: RollCallVoteDbRow): RollCallVoteRow {
   return {
     option: row.option,
+    voteBasis: row.vote_basis,
     rollCallId: row.roll_call_id,
     rollCallKey: row.roll_call_key,
     bodyId: row.body_id,
@@ -735,7 +741,7 @@ async function votesByPerson(db: Db | Tx, q: VoteStretch): Promise<RollCallVoteR
   // index: member_votes_person, roll_calls primary key, measures primary key, record_body_members_person
   const rows = await db.execute<RollCallVoteDbRow>(
     sql`with votes as materialized (
-          select v.roll_call_id, v.option from member_votes v
+          select v.roll_call_id, v.option, v.vote_basis from member_votes v
           where v.person_id = ${q.personId}::uuid)
         select ${ROLL_CALL_VOTE_COLUMNS}
         from votes mv
@@ -769,7 +775,7 @@ async function votesByBody(db: Db | Tx, q: VoteStretch): Promise<RollCallVoteRow
                 order by rc.vote_date desc, rc.source_key collate "C"
                 limit ${WALK_ROLL_CALLS}) rc
           left join lateral (
-            select v.option from member_votes v
+            select v.option, v.vote_basis from member_votes v
             where v.roll_call_id = rc.id and v.person_id = ${q.personId}::uuid
             offset 0) mv on true
           join measures m on m.id = rc.measure_id

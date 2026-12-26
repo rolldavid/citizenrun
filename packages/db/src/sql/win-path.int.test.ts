@@ -363,6 +363,22 @@ describe('winPathRecordRows', () => {
     expect(none.statements).toEqual([]);
   });
 
+  it('a vote worked out from a count is under no issue', async () => {
+    const s = await setup();
+    await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-01-10' });
+    await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-02-10' });
+    await s.db.execute(
+      sql`update roll_calls set vote_basis = 'tally_derived' where vote_date = '2025-02-10'`,
+    );
+    const rows = await winPathRecordRows(s.db, {
+      people: [personOf(s)],
+      issueIds: [ISSUE_A],
+      limit: 3,
+    });
+    expect(rows.latest.map((row) => row.date)).toEqual(['2025-01-10']);
+    expect(rows.listed.map((row) => row.count)).toEqual([1]);
+  });
+
   it('a vote on an untagged measure is not listed', async () => {
     const s = await setup();
     await vote(s, { family: null, date: '2025-01-10' });
@@ -499,6 +515,16 @@ describe('winPathSummaryRows', () => {
       quote: quote.quote,
       sourceUrl: quote.sourceUrl,
     });
+
+    // A vote worked out from a count is no cite.
+    await s.db.execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
+    const [after] = await winPathSummaryRows(s.db, {
+      personId: s.person.id,
+      issueIds: [ISSUE_A, ISSUE_B],
+    });
+    expect(after?.cites.map((cite) => cite.key).sort()).toEqual(
+      [sponsorKey, quote.sourceKey].sort(),
+    );
   });
 
   it('a cited executive act under a hold or a withdrawal does not resolve', async () => {

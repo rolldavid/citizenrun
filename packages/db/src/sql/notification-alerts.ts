@@ -1,9 +1,10 @@
+import type { VoteBasis } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { FlagReader } from '../flags.ts';
 import { targetSchemaFor } from '../notifications/storage.ts';
-import { readableTitleSql } from './vote-facts.ts';
+import { readableTitleSql, voteBasisSql } from './vote-facts.ts';
 import { periodLinkWithdrawnSql } from './withdrawn-links.ts';
 
 // What a `new_vote` and a `new_money` row may show now (D-948): the one read of the Activity list,
@@ -18,6 +19,8 @@ export type AlertMoneyRef = { personId: string; scope: string; cycle: number };
 
 export type AlertVote = {
   option: string;
+  /** Whether the record names the vote or it is worked out from the count (D-1138). */
+  voteBasis: VoteBasis;
   measureIdentifier: string;
   measureTitle: string;
   sourceUrl: string;
@@ -70,12 +73,14 @@ export async function readAlertVotes(
     roll_call_id: string;
     person_id: string;
     option: string;
+    vote_basis: AlertVote['voteBasis'];
     identifier: string;
     title: string;
     source_url: string;
   }>(
     sql`/* alert-new-vote */
-        select rc.id as roll_call_id, mv.person_id, mv.option, m.identifier, m.title, rc.source_url
+        select rc.id as roll_call_id, mv.person_id, mv.option,
+               ${voteBasisSql('mv', 'rc')} as vote_basis, m.identifier, m.title, rc.source_url
         from unnest(${sql.param(refs.map((ref) => ref.rollCallId))}::uuid[],
                     ${sql.param(refs.map((ref) => ref.personId))}::uuid[]) as w(rc, person)
         join roll_calls rc on rc.id = w.rc
@@ -93,6 +98,7 @@ export async function readAlertVotes(
       alertVoteKey({ rollCallId: row.roll_call_id, personId: row.person_id }),
       {
         option: row.option,
+        voteBasis: row.vote_basis,
         measureIdentifier: row.identifier,
         measureTitle: row.title,
         sourceUrl: row.source_url,
