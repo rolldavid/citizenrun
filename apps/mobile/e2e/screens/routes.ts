@@ -215,6 +215,12 @@ function openOfficeInputs(meter: string, panel: string): (page: Page) => Promise
   };
 }
 
+/** Opens an office's pay by year and waits for the first of its tables, which is loaded then. */
+async function openPayYears(page: Page): Promise<void> {
+  await page.getByTestId('office.pay-years').getByRole('button').click();
+  await page.getByTestId('office.pay-years-year').waitFor();
+}
+
 /**
  * Opens the field-report sheet and scrolls its own list to the end, where the state a fixture is
  * named for shows: Send busy, the error notice or the link's error under its field.
@@ -7285,6 +7291,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'funding-section-funding-earlier-agrees',
+    path: '/dev/screens/funding-section/fundingEarlierAgrees',
+    auth: 'none',
+  },
+  {
     id: 'funding-section-funding-few-givers',
     path: '/dev/screens/funding-section/fundingFewGivers',
     auth: 'none',
@@ -8306,6 +8317,12 @@ export const SCREENS: ScreenEntry[] = [
     id: 'office-slug-office-pay-years',
     path: '/dev/screens/office-slug/officePayYears',
     auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pay-years-open',
+    path: '/dev/screens/office-slug/officePayYears',
+    auth: 'none',
+    prepare: openPayYears,
   },
   {
     id: 'office-slug-office-pay-up-to',
