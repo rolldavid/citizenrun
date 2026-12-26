@@ -1,6 +1,12 @@
 import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
-import { arCounties, arOfficer, arPeriod, arQuote } from '../../sources/state-local-rosters/ar.ts';
+import {
+  arCounties,
+  arHoldPeriod,
+  arOfficer,
+  arPeriod,
+  arQuote,
+} from '../../sources/state-local-rosters/ar.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -23,7 +29,7 @@ export function arkansasSeats(input: {
   >;
 }) {
   const result = new Map<DirectoryHolder, { unit: string; slug: string }>();
-  if (!input.refs || !input.records || !arPeriod(input.today)) return result;
+  if (!input.refs || !input.records || !arHoldPeriod(input.today)) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
     if (unit.state === 'AR' && unit.kind === 'county' && unit.census_active === true)

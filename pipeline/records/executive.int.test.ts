@@ -562,4 +562,66 @@ describe('records-executive', () => {
     },
     CASE_MS,
   );
+
+  it(
+    'skips previously checked Senate tie votes on subsequent runs and preserves held tie rows',
+    async () => {
+      const requested: string[][] = [];
+      const first = await fixtureReaders({
+        senateTallies: () =>
+          Promise.resolve([
+            { key: 'senate:119:1:10', yeas: 50, nays: 50 },
+            { key: 'senate:119:1:11', yeas: 50, nays: 50 },
+          ]),
+        tieBreakers: (_ctx, keys) => {
+          requested.push([...keys]);
+          return Promise.resolve({
+            status: 'ok',
+            tieBreakers: keys.includes('senate:119:1:10')
+              ? [
+                  {
+                    congress: 119,
+                    session: 1,
+                    voteNumber: 10,
+                    voteDate: '2025-02-01',
+                    question: 'On the Nomination',
+                    questionText: 'Confirmation of Nominee',
+                    byWhom: 'Vice President of the United States',
+                    vote: 'Yea',
+                  },
+                ]
+              : [],
+            unavailable: 0,
+          });
+        },
+      });
+      const r1 = await run(DAY_1, 'run-ties-1', ['US'], { readers: first.readers });
+      expect(r1.exitCode).toBe(0);
+      expect(requested).toEqual([['senate:119:1:11', 'senate:119:1:10']]);
+      const stored = await bucket.getJson(EXECUTIVE_CHECKS_KEY, ExecutiveChecksSchema);
+      expect(stored?.checked_ties).toEqual(['senate:119:1:11']);
+      const us1 = await latestExecutiveOutput(r1.ctx, 'US');
+      expect(us1?.rows.filter((row) => row.kind === 'tie_breaking_vote')).toHaveLength(1);
+
+      // Second run with the same two ties plus one new tie asks only for the new tie and keeps the old row.
+      const second = await fixtureReaders({
+        senateTallies: () =>
+          Promise.resolve([
+            { key: 'senate:119:1:10', yeas: 50, nays: 50 },
+            { key: 'senate:119:1:11', yeas: 50, nays: 50 },
+            { key: 'senate:119:1:12', yeas: 50, nays: 50 },
+          ]),
+        tieBreakers: (_ctx, keys) => {
+          requested.push([...keys]);
+          return Promise.resolve({ status: 'ok', tieBreakers: [], unavailable: 0 });
+        },
+      });
+      const r2 = await run(DAY_2, 'run-ties-2', ['US'], { readers: second.readers });
+      expect(r2.exitCode).toBe(0);
+      expect(requested).toEqual([['senate:119:1:11', 'senate:119:1:10'], ['senate:119:1:12']]);
+      const us2 = await latestExecutiveOutput(r2.ctx, 'US');
+      expect(us2?.rows.filter((row) => row.kind === 'tie_breaking_vote')).toHaveLength(1);
+    },
+    CASE_MS,
+  );
 });

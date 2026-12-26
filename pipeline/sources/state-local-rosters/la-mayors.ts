@@ -140,7 +140,18 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Parses the Louisiana Secretary of State municipal Mayor CSV export into directory rows. */
+const LA_MAYOR_TERM_HOLD_DAYS = 60;
+
+function laMayorHoldFloor(readOn: string): string {
+  const ms = Date.parse(`${readOn}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return readOn;
+  return new Date(ms - LA_MAYOR_TERM_HOLD_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Parses the Louisiana Secretary of State municipal Mayor CSV export into directory rows, keeping
+ * terms ended within 60 days so the placer can hold them when no current row exists for the town.
+ */
 export function parseLouisianaMunicipalMayors(csv: string, readOn: string): DirectoryRead {
   let records: string[][];
   try {
@@ -162,8 +173,11 @@ export function parseLouisianaMunicipalMayors(csv: string, readOn: string): Dire
     return { kind: 'format', directory: LA_MUNICIPAL_MAYORS.key, url: LA_MAYORS_URL };
   }
 
-  const seen = new Set<string>();
-  const rawRows: DirectoryRow[] = [];
+  const holdFloor = laMayorHoldFloor(readOn);
+  const byTown = new Map<
+    string,
+    { readonly row: DirectoryRow; readonly termEnd: string | null }[]
+  >();
   let unread = 0;
 
   for (const row of records.slice(1)) {
@@ -186,7 +200,7 @@ export function parseLouisianaMunicipalMayors(csv: string, readOn: string): Dire
     }
 
     const termEnd = parseExpiryDate(expRaw);
-    if (termEnd !== null && termEnd < readOn) continue;
+    if (termEnd !== null && termEnd < holdFloor) continue;
 
     const holder = parseLaName(first, last, suffix);
     if (holder === null) {
@@ -195,16 +209,15 @@ export function parseLouisianaMunicipalMayors(csv: string, readOn: string): Dire
     }
 
     const dedupeKey = `${unit.kind}|${unit.name.toLowerCase()}|${parish.toLowerCase()}`;
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
-
     const party = normalizeParty(partyRaw);
     const quoteParts = [description, parish, `Mayor: ${holder.full}`];
     if (party !== null) quoteParts.push(party);
     if (termEnd !== null) quoteParts.push(`exp ${termEnd}`);
 
-    rawRows.push(
-      directoryRow({
+    const list = byTown.get(dedupeKey) ?? [];
+    list.push({
+      termEnd,
+      row: directoryRow({
         directory: LA_MUNICIPAL_MAYORS.key,
         unit: { state: 'LA', name: unit.name, kind: unit.kind, county: parish },
         officeTitle: 'Mayor',
@@ -216,7 +229,29 @@ export function parseLouisianaMunicipalMayors(csv: string, readOn: string): Dire
         quote: quoteParts.join(' | '),
         readOn,
       }),
-    );
+    });
+    byTown.set(dedupeKey, list);
+  }
+
+  // Prefer a current row for each town; fall back to a recently ended row only when no current
+  // row exists for that municipality.
+  const rawRows: DirectoryRow[] = [];
+  for (const list of byTown.values()) {
+    const current = list.filter((entry) => entry.termEnd === null || entry.termEnd >= readOn);
+    if (current.length > 0) {
+      current.sort((a, b) => {
+        if (a.termEnd === null && b.termEnd === null) return 0;
+        if (a.termEnd === null) return 1;
+        if (b.termEnd === null) return -1;
+        return a.termEnd.localeCompare(b.termEnd);
+      });
+      const chosen = current[0];
+      if (chosen !== undefined) rawRows.push(chosen.row);
+    } else {
+      list.sort((a, b) => (b.termEnd ?? '').localeCompare(a.termEnd ?? ''));
+      const chosen = list[0];
+      if (chosen !== undefined) rawRows.push(chosen.row);
+    }
   }
 
   rawRows.sort((a, b) =>

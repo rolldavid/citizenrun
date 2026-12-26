@@ -194,6 +194,29 @@ describe('la-officials', () => {
     ).toBeNull();
   });
 
+  it('keeps recently ended terms for 60 days and uses an ended row only when no current row exists for the seat', () => {
+    const csv = [
+      CSV_HEADER,
+      // Seat 1: ended Dec 31, 2026 with no current replacement yet -> kept within 60 days.
+      'Member of School Board,District 1,Alex,Trahan,,10 Main St,Crowley,LA,70526,337-555-0100,Republican,White,Male,12/31/2026,ACADIA ',
+      // Seat 2: both an ended incumbent and a current winner -> current row wins.
+      'Member of School Board,District 4,Blair,Landry,,11 Main St,Mansfield,LA,71052,318-555-0101,Democrat,Black,Male,12/31/2026,DESOTO ',
+      'Member of School Board,District 4,Casey,Comeaux,,12 Main St,Mansfield,LA,71052,318-555-0102,Republican,White,Female,12/31/2030,DESOTO ',
+    ].join('\n');
+    const jan15 = parseLaOfficeCsv(endpointById('255_0'), csv, '2027-01-15');
+    expect(jan15?.rows).toHaveLength(2);
+    expect(
+      jan15?.rows.find((r) => r.unit.name === 'Acadia Parish School Board')?.holder?.full,
+    ).toBe('Alex Trahan');
+    expect(
+      jan15?.rows.find((r) => r.unit.name === 'De Soto Parish School Board')?.holder?.full,
+    ).toBe('Casey Comeaux');
+    // Past the 60-day hold (Mar 5, 2027): ended Acadia row drops, current DeSoto row stays.
+    const mar05 = parseLaOfficeCsv(endpointById('255_0'), csv, '2027-03-05');
+    expect(mar05?.rows).toHaveLength(1);
+    expect(mar05?.rows[0]?.holder?.full).toBe('Casey Comeaux');
+  });
+
   it('streams all office endpoints in memory without caching PII', async () => {
     const csvByUrl = new Map<string, string>([
       [

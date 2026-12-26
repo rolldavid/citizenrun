@@ -11,7 +11,7 @@
 // reads the governor's orders of the lookback, and writes a part only where a source changed its
 // rows. No money row is read; logs carry counts only.
 import { STATE_CODES } from '@citizenrun/shared';
-import { parseExecutiveActionKey } from '@citizenrun/shared/record';
+import { parseExecutiveActionKey, parseRollCallKey, rollCallKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { RECORDS_PREFIXES } from '../lib/bucket.ts';
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
@@ -42,8 +42,12 @@ import type { SenateTieBreakersRead } from '../sources/senate-lis.ts';
 import { congressesInWindow } from '../sources/voteview.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { buildSheriffAgreements } from './executive-287g.ts';
-import { buildFederalExecutive, tieBreakerCandidates } from './executive-federal.ts';
-import type { FederalBillStatusInput } from './executive-federal.ts';
+import {
+  buildFederalExecutive,
+  isVicePresidentTieBreaker,
+  tieBreakerCandidates,
+} from './executive-federal.ts';
+import type { FederalBillStatusInput, FederalTieBreakersInput } from './executive-federal.ts';
 import {
   buildExecutiveOutput,
   findOffices,
@@ -96,6 +100,9 @@ export const GOVERNOR_ORDER_FEEDS = REGULATORY_FEEDS.filter(
 /** A daily or checks run reads the governor's orders dated this many days before its last part. */
 export const GOVERNOR_ORDERS_LOOKBACK_DAYS = 31;
 
+/** Maximum unchecked Senate tied roll calls read in one run, newest first. */
+export const SENATE_TIE_CHECKS_PER_RUN = 20;
+
 /** The office types of the national acts (data/office-types.yaml). */
 export const PRESIDENT_OFFICE_TYPE = 'us-president';
 export const VICE_PRESIDENT_OFFICE_TYPE = 'us-vice-president';
@@ -117,10 +124,12 @@ export const ExecutiveChecksSchema = z.strictObject({
     z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
     z.strictObject({ checked_at: z.iso.datetime() }),
   ),
+  /** Senate tied roll-call keys already read and confirmed to have no Vice President tie-breaker. */
+  checked_ties: z.array(z.string()).default([]),
 });
 export type ExecutiveChecks = z.infer<typeof ExecutiveChecksSchema>;
 
-const EMPTY_CHECKS: ExecutiveChecks = { ice: null, legistar: {} };
+const EMPTY_CHECKS: ExecutiveChecks = { ice: null, legistar: {}, checked_ties: [] };
 
 /** No `us-president` or `us-vice-president` office, or several, in the newest full bundle. */
 export class ExecutiveOfficeMissingError extends Error {
@@ -445,6 +454,15 @@ type IceOutcome =
   | { readonly kind: 'unchanged' }
   | { readonly kind: 'failed'; readonly counter: string };
 
+function compareRollCallNewestFirst(a: string, b: string): number {
+  const pa = parseRollCallKey(a);
+  const pb = parseRollCallKey(b);
+  if (pa !== null && pa.source === 'congress' && pb !== null && pb.source === 'congress') {
+    return pb.congress - pa.congress || pb.session - pa.session || pb.number - pa.number;
+  }
+  return b.localeCompare(a);
+}
+
 /** A promise made once and shared by every scope of the run. */
 function once<T>(make: () => Promise<T>): () => Promise<T> {
   let made: Promise<T> | null = null;
@@ -465,6 +483,8 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
   const reports = new Map<string, ExecutiveReport>();
   const polled = new Set<string>();
   const checkedClients = new Set<string>();
+  const checkedTies = new Set<string>();
+  const vpBrokenTies = new Set<string>();
   let iceValidators: ExecutiveChecks['ice'] | undefined;
   let runCtx: RunContext | null = null;
 
@@ -543,11 +563,59 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       since === null ? { signedSince: EXECUTIVE_ORDERS_SINCE } : dailyWindow(since);
     const orders = await readers.orders(ctx, window);
     if (orders.status === 'ok') polled.add('federal-register-eo');
-    const ties = await readers.tieBreakers(
-      ctx,
-      tieBreakerCandidates(await readers.senateTallies(ctx)),
-    );
-    if (ties.status === 'ok') polled.add('senate-lis-votes');
+    const storedChecks = await checks();
+    const alreadyChecked = new Set<string>(storedChecks.checked_ties);
+    for (const row of last?.rows ?? []) {
+      if (familyOf(row) === 'ties') {
+        const parsed = parseExecutiveActionKey(row.key);
+        if (parsed !== null) {
+          alreadyChecked.add(parsed.ref);
+          vpBrokenTies.add(parsed.ref);
+        }
+      }
+    }
+    const candidates = tieBreakerCandidates(await readers.senateTallies(ctx));
+    const unchecked = candidates
+      .filter((key) => !alreadyChecked.has(key))
+      .sort(compareRollCallNewestFirst)
+      .slice(0, SENATE_TIE_CHECKS_PER_RUN);
+    const ties: FederalTieBreakersInput =
+      unchecked.length === 0
+        ? { status: 'ok', tieBreakers: [] }
+        : await readers.tieBreakers(ctx, unchecked);
+    const readTies = ties.tieBreakers ?? [];
+    const vpKeysInRun = new Set<string>();
+    const nonVpReadKeys = new Set<string>();
+    for (const tie of readTies) {
+      const key = rollCallKey({
+        chamber: 'senate',
+        congress: tie.congress,
+        session: tie.session,
+        number: tie.voteNumber,
+      });
+      if (isVicePresidentTieBreaker(tie)) {
+        vpKeysInRun.add(key);
+        vpBrokenTies.add(key);
+      } else {
+        nonVpReadKeys.add(key);
+      }
+    }
+    if (ties.status === 'ok') {
+      polled.add('senate-lis-votes');
+      if (unchecked.length > 0) {
+        if ((ties.unavailable ?? 0) === 0) {
+          for (const key of unchecked) {
+            if (!vpKeysInRun.has(key)) checkedTies.add(key);
+          }
+        } else {
+          for (const key of nonVpReadKeys) checkedTies.add(key);
+        }
+      }
+    } else {
+      // Keep every tie confirmed to have no Vice President vote before a refusal so later runs
+      // resume from the refused roll call instead of restarting from scratch.
+      for (const key of nonVpReadKeys) checkedTies.add(key);
+    }
     const fresh = buildFederalExecutive({
       billStatus,
       orders,
@@ -561,7 +629,7 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       const family = familyOf(row);
       if (family === 'bills') return !billsRead;
       if (family === 'orders') return orders.status !== 'ok' || since !== null;
-      if (family === 'ties') return ties.status !== 'ok';
+      if (family === 'ties') return true;
       return false;
     };
     return mergeExecutiveOutputs('US', [
@@ -784,9 +852,12 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       for (const client of [...checkedClients].sort()) {
         legistar[client] = { checked_at: ctx.now.toISOString() };
       }
+      const allCheckedTies = new Set<string>([...current.checked_ties, ...checkedTies]);
+      for (const key of vpBrokenTies) allCheckedTies.delete(key);
       const next: ExecutiveChecks = {
         ice: iceValidators === undefined ? current.ice : iceValidators,
         legistar,
+        checked_ties: [...allCheckedTies].sort(),
       };
       await ctx.bucket.putJson(EXECUTIVE_CHECKS_KEY, next, ExecutiveChecksSchema);
     },
