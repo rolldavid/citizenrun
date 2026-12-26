@@ -63,6 +63,7 @@ import type { SourceLinkProps } from '@/ui/components/source-link';
 import { toDisplayValue } from '@/ui/display-value';
 import type { DisplayValue } from '@/ui/display-value';
 import {
+  checkedOn,
   deadlineDate,
   deadlineInputOfElection,
   formatList,
@@ -75,6 +76,7 @@ import {
   presentPersonRow,
   presentRunSlot,
   presentSources,
+  proofDayWords,
   sourceDomain,
   sourceLine,
 } from '@/ui/present';
@@ -548,9 +550,7 @@ export function plainProof(
         checked:
           input.checkedAt === null
             ? t('office:sources.checkedNotKnown')
-            : t('common:proof.checked', {
-                date: formatDate(input.checkedAt.slice(0, 10), ctx.locale, 'medium'),
-              }),
+            : checkedOn(input.checkedAt, t, ctx),
         value: null,
       },
     ],
@@ -747,12 +747,7 @@ function checkedLine(
   if (domain === null) {
     return sourceLine(proof, t, ctx);
   }
-  const day = proof.checkedAt.slice(0, 10);
-  const thisYear = day.startsWith(String(ctx.now.getUTCFullYear()));
-  return t('office:lead.checked', {
-    date: formatDate(day, ctx.locale, thisYear ? 'short' : 'medium'),
-    domain,
-  });
+  return t('office:lead.checked', { day: proofDayWords(proof, t, ctx), domain });
 }
 
 /** The term or the hours, with the source each stands on under it. */

@@ -1,4 +1,3 @@
-import type { CardContext } from '@citizenrun/cards';
 import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -43,12 +42,13 @@ import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { RaceOutsideBlock } from '@/features/track-record';
-import { useNow } from '@/lib/now';
+import { nextDayIn, useNow } from '@/lib/now';
 import { raceOutsideOf } from '@/lib/view-models/listed-money';
 import { ActionRow } from '@/ui/components/action-row';
 import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { focusTarget } from '@/ui/focus';
 import { useEntrance } from '@/ui/motion';
+import type { ProofCtx } from '@/ui/present';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 import { HeroTarget } from '@/ui/transition';
@@ -180,8 +180,11 @@ export function OfficePage({
 }): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
-  const now = useNow();
-  const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
+  // The days of proof are the office's own, so "today" ends when the office's day does (D-1140).
+  const zone = vm.data.office.jurisdiction.timezone;
+  const nextDay = useCallback((from: Date): Date => nextDayIn(zone, from), [zone]);
+  const now = useNow(nextDay);
+  const ctx = useMemo<ProofCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const shareAnchor = useRef<ViewInstance>(null);
   const tops = useRef(new Map<OfficeBlockId, number>());

@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -17,7 +18,7 @@ import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-m
 import type { PostCell } from '@/features/profile/view-models/user-profile.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
-import { useNow } from '@/lib/now';
+import { nextDayIn, useNow } from '@/lib/now';
 import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { CandidateHeader } from '@/ui/components/candidate-header';
@@ -142,8 +143,19 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
   const locale = usePersonLocale();
-  const now = useNow();
-  const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
+  // Whoever holds an office has their days of proof by its clock, so "today" ends when its day does
+  // (D-1140). Without one the page never says today.
+  const seat = vm.data.seats.find((each) => each.seat.current)?.seat;
+  const zone = seat === undefined ? undefined : sentOrNull(seat.timezone);
+  const nextDay = useMemo(
+    () => (zone === undefined ? undefined : (from: Date): Date => nextDayIn(zone, from)),
+    [zone],
+  );
+  const now = useNow(nextDay);
+  const ctx = useMemo<PresentCtx>(
+    () => (zone === undefined ? { locale, now } : { locale, now, zone }),
+    [locale, now, zone],
+  );
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
   const expanded = layout.breakpoint === 'expanded';

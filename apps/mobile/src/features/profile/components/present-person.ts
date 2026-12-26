@@ -28,6 +28,7 @@ import { presentPartyFacts, presentPartyProof } from '@/ui/present/present-party
 import type { PartyTags } from '@/ui/present/present-party';
 import { presentPosition } from '@/ui/present/present-position';
 import { sourceLine } from '@/ui/present/present-sources';
+import type { ProofCtx } from '@/ui/present/proof-day';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
 import type { CandidacyTag } from './candidacy-status';
@@ -36,8 +37,11 @@ import { PERSON_TEST_IDS } from './person-test-ids';
 
 export { candidacyTagFor } from './candidacy-status';
 
-/** What a presenter of this page reads beside the view-model: the language and the day. */
-export type PresentCtx = { locale: string; now: Date };
+/**
+ * What a presenter of this page reads beside the view-model: the language, the time and, for
+ * whoever holds an office, its time zone.
+ */
+export type PresentCtx = ProofCtx;
 
 /**
  * The one line under a person's name, as a translated sentence whose office is a link: "Running for

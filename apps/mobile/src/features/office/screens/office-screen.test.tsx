@@ -2887,11 +2887,11 @@ describe('the office in depth', () => {
 
       draw(fixtures.officeStaleFacts);
       expect(screen.queryByTestId('office.notice-party-seat')).toBeNull();
-      // A stale value keeps its value; one caption says when it was checked.
+      // A stale value keeps its value; one caption says when it was last confirmed.
       const pay = screen.getByTestId('office.proof-open-pay');
-      expect(nameOf(pay)).toBe('Pay a year: $52,900. Checked Mar 2.');
+      expect(nameOf(pay)).toBe('Pay a year: $52,900. Last confirmed Mar 2.');
       expect(pay.textContent).toContain('$52,900');
-      expect(pay.textContent).toContain('Checked Mar 2.');
+      expect(pay.textContent).toContain('Last confirmed Mar 2.');
       expect(nameOf(screen.getByTestId('office.source-link-pay-1'))).toContain(
         'Some facts are out of date ·',
       );

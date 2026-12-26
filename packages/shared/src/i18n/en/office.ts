@@ -555,7 +555,7 @@ export const office = {
     votesEstimated: 'Estimated from population',
     votesFromResult: 'From the last result',
     placeAndDate: '{{place}}, {{closes}}',
-    checked: 'Checked {{date}}, {{domain}}',
+    checked: '{{day}}, {{domain}}',
   },
   ease: {
     note: {

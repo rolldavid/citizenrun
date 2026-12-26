@@ -231,18 +231,18 @@ describe('presentFieldProof', () => {
   it('stale', () => {
     const aged = proof({ stale: true, asOf: '2026-03-02' });
     expect(presentFieldProof('Pays', '$52,900 a year', aged, t, ctx, BIND).stale).toBe(
-      'Checked Mar 2, 2026, longer ago than we aim for. Checked daily.',
+      'Last confirmed Mar 2, 2026, not confirmed since. Checked daily.',
     );
     // With no cadence sent the sentence stops at the age.
     expect(
       presentFieldProof('Pays', '$52,900 a year', { ...aged, cadence: null }, t, ctx, BIND).stale,
-    ).toBe('Checked Mar 2, 2026, longer ago than we aim for.');
+    ).toBe('Last confirmed Mar 2, 2026, not confirmed since.');
     // A fresh value says nothing of its age.
     expect(presentFieldProof('Pays', '$52,900 a year', proof(), t, ctx, BIND).stale).toBeNull();
     // With no date of its own the day it was checked is its age.
     expect(
       presentFieldProof('Pays', '$1', proof({ stale: true, asOf: null }), t, ctx, BIND).stale,
-    ).toBe('Checked Nov 9, 2026, longer ago than we aim for. Checked daily.');
+    ).toBe('Last confirmed Nov 9, 2026, not confirmed since. Checked daily.');
   });
 
   it('a proof with no source of its own lists what other sources say, and no confidence', () => {
@@ -290,7 +290,7 @@ describe('presentFactMark', () => {
     ).toEqual({ kind: 'disputed', text: 'Sources differ.' });
     expect(
       presentFactMark(proof({ stale: true, asOf: '2026-03-02', derivedFrom }), t, ctx),
-    ).toEqual({ kind: 'stale', text: 'Checked Mar 2.' });
+    ).toEqual({ kind: 'stale', text: 'Last confirmed Mar 2.' });
     expect(presentFactMark(proof({ derivedFrom }), t, ctx)).toEqual({
       kind: 'derived',
       text: 'From the 2024 result.',
@@ -306,7 +306,7 @@ describe('presentFactMark', () => {
   it('a stale date in another year carries the year', () => {
     expect(presentFactMark(proof({ stale: true, asOf: '2025-12-30' }), t, ctx)).toEqual({
       kind: 'stale',
-      text: 'Checked Dec 30, 2025.',
+      text: 'Last confirmed Dec 30, 2025.',
     });
   });
 

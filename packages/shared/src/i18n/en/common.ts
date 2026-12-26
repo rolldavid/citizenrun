@@ -37,8 +37,10 @@ export const common = {
   },
   source: {
     line: '{{domain}}. Checked {{date}}.',
-    lineRule: '{{citation}}. Checked {{date}}.',
-    lineNoLink: 'No link to the source. Checked {{date}}.',
+    // The day in words that end without a full stop, and below them a range that ends with one.
+    lineDay: '{{domain}}. {{day}}.',
+    lineRuleDay: '{{citation}}. {{day}}.',
+    lineNoLinkDay: 'No link to the source. {{day}}.',
     lineChecked: '{{domain}}. {{checked}}',
     lineRuleChecked: '{{citation}}. {{checked}}',
     lineNoLinkChecked: 'No link to the source. {{checked}}',
@@ -382,6 +384,8 @@ export const common = {
   proof: {
     hint: 'Shows the source',
     checked: 'Checked {{date}}',
+    checkedToday: 'Checked today',
+    lastConfirmed: 'Last confirmed {{date}}',
     checkedRange: 'Checked {{from}} to {{to}}.',
     noSource: 'A default value with no source yet',
     report: 'Report a mistake',
@@ -402,8 +406,8 @@ export const common = {
       onPublication: 'Checked when the source publishes',
       yearly: 'Updated each year',
     },
-    stale: 'Checked {{date}}, longer ago than we aim for. {{cadence}}.',
-    staleNoCadence: 'Checked {{date}}, longer ago than we aim for.',
+    stale: 'Last confirmed {{date}}, not confirmed since. {{cadence}}.',
+    staleNoCadence: 'Last confirmed {{date}}, not confirmed since.',
     someStale: 'Some facts are out of date ·',
   },
   mark: {
@@ -415,7 +419,7 @@ export const common = {
       candidateListUndated: 'From the candidate list.',
     },
     disputed: 'Sources differ.',
-    stale: 'Checked {{date}}.',
+    stale: 'Last confirmed {{date}}.',
   },
   position: {
     quotes: 'What it is based on',
