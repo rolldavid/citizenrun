@@ -70,6 +70,34 @@ describe('giftFigures', () => {
     ).toBeNull();
   });
 
+  it('the fourth quarter of an election year is three reports', () => {
+    const at = (giftThrough: string, through: string) =>
+      giftFigures({ ...STORED, giftThrough, through, individualItemisedCents: 100_004 });
+    // The election is on 3 November 2026: reports end on 14 October, 23 November and 31 December.
+    for (const [giftThrough, through] of [
+      ['2026-10-14', '2026-11-23'],
+      ['2026-10-14', '2026-10-15'],
+      ['2026-11-23', '2026-11-24'],
+      ['2026-10-02', '2026-12-31'],
+      ['2026-11-23', '2026-10-14'],
+      // 8 November 2022: reports to 19 October and 28 November.
+      ['2022-10-19', '2022-10-20'],
+      ['2022-11-28', '2022-11-29'],
+    ] as const) {
+      expect(at(giftThrough, through), `${giftThrough} ${through}`).toBeNull();
+    }
+    for (const [giftThrough, through] of [
+      ['2026-10-01', '2026-10-14'],
+      ['2026-10-15', '2026-11-23'],
+      ['2026-11-24', '2026-12-31'],
+      ['2022-10-20', '2022-11-28'],
+      // No general election in an odd year: one report.
+      ['2025-10-14', '2025-12-31'],
+    ] as const) {
+      expect(at(giftThrough, through), `${giftThrough} ${through}`).not.toBeNull();
+    }
+  });
+
   it("a state's period is half a year and has an amount of its own", () => {
     const state = { ...STORED, scope: 'WA', cycle: 2027, electionsInCycle: null };
     const at = (giftThrough: string, through: string, between: number) =>

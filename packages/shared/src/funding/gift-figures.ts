@@ -32,11 +32,35 @@ export type GiftFigures = {
   thresholdCents: number | null;
 };
 
-/** The reporting period a day lies in, counted from year 0: a calendar quarter, for a state half a year. */
-function reportingPeriod(day: string, scope: string): number {
-  const months = scope === 'federal' ? 3 : 6;
-  const month = Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
-  return Math.floor(month / months);
+/** Days between a general election and the last day of the report before it, and of the one after it. */
+const ELECTION_REPORT_DAYS = 20;
+
+/** The general election day of an even year: the first Tuesday after the first Monday in November. */
+function generalElectionDay(year: number): number {
+  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  return 2 + ((8 - first) % 7);
+}
+
+/**
+ * The reporting period a day lies in, as a text two days share only within one: a calendar quarter,
+ * for a state half a year. The fourth quarter of a federal election year has three reports: to the
+ * 20th day before the general election, to the 20th day after it, and to the end of the year.
+ */
+function reportingPeriod(day: string, scope: string): string {
+  const year = Number(day.slice(0, 4));
+  const month = Number(day.slice(5, 7)) - 1;
+  if (scope !== 'federal') {
+    return `${String(year)}-${String(Math.floor(month / 6))}`;
+  }
+  const quarter = Math.floor(month / 3);
+  if (quarter < 3 || year % 2 !== 0) {
+    return `${String(year)}-${String(quarter)}`;
+  }
+  const election = Date.UTC(year, 10, generalElectionDay(year));
+  const days = Math.round((Date.parse(`${day}T00:00:00Z`) - election) / 86_400_000);
+  const report =
+    days <= -ELECTION_REPORT_DAYS ? 'pre' : days <= ELECTION_REPORT_DAYS ? 'post' : 'end';
+  return `${String(year)}-${String(quarter)}-${report}`;
 }
 
 /**
