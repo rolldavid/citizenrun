@@ -126,6 +126,14 @@ function statedAt(meta: unknown, key: string): Date | null {
   return checkedAt;
 }
 
+/** When a page last stated anything of the row; null when it does not say. */
+function lastRead(row: HolderRow): Date | null {
+  const meta = typeof row.field_meta === 'object' && row.field_meta !== null ? row.field_meta : {};
+  return Object.keys(meta)
+    .map((key) => statedAt(meta, key))
+    .reduce((found, day) => (found === null || (day !== null && day > found) ? day : found), null);
+}
+
 /** A first day that is the day of our own read may be that read, not the day they took office. */
 function readOnFirstDay(row: HolderRow, timezone: string): boolean {
   const checkedAt = statedAt(row.field_meta, 'since');
@@ -172,15 +180,11 @@ type Named = Pick<PersonRow, 'first_name' | 'last_name'>;
 
 /**
  * Whether two people of one office may be one person under two spellings: the same last name with
- * the same first name, a nickname or an initial of it. `renamed` also takes the same first name with
- * another last name, as after a marriage.
+ * the same first name, a nickname or an initial of it. When the earlier one is `gone`, one of the
+ * two names is enough: people change a last name, and write a first name in many ways. A relative
+ * who takes over is silenced with them.
  */
-export function mayBeSamePerson(
-  a: Named,
-  b: Named,
-  pairs: NicknamePairs,
-  renamed: boolean,
-): boolean {
+export function mayBeSamePerson(a: Named, b: Named, pairs: NicknamePairs, gone: boolean): boolean {
   const firstA = nameKey(a.first_name, null);
   const firstB = nameKey(b.first_name, null);
   const lastA = nameKey(null, a.last_name);
@@ -189,12 +193,15 @@ export function mayBeSamePerson(
     return true; // Names that cannot be compared are never told apart.
   }
   const sameFirst = firstA === firstB;
-  if (lastA !== lastB) {
-    return sameFirst && renamed;
+  if (gone) {
+    return sameFirst || lastA === lastB;
   }
   const initial =
     (firstA.length === 1 || firstB.length === 1) && firstA.charAt(0) === firstB.charAt(0);
-  return sameFirst || initial || nicknameHit(a.first_name, b.first_name, null, null, pairs);
+  return (
+    lastA === lastB &&
+    (sameFirst || initial || nicknameHit(a.first_name, b.first_name, null, null, pairs))
+  );
 }
 
 /** Whether a winner's name is surely the person's: both names, or a known nickname, and no conflict. */
@@ -213,16 +220,10 @@ function isWinner(winner: string, person: PersonRow, pairs: NicknamePairs): bool
   );
 }
 
-/** Whether a winner's name may be the person's; the last name alone is enough for that. */
-function mayBeWinner(winner: string, person: PersonRow, pairs: NicknamePairs): boolean {
-  const { first, last } = parseName(winner);
-  const lastKey = nameKey(null, last);
-  return (
-    lastKey !== null &&
-    lastKey === nameKey(null, person.last_name) &&
-    (nameKey(first, null) === null ||
-      mayBeSamePerson({ first_name: first, last_name: last }, person, pairs, false))
-  );
+/** Whether an earlier winner may be the person: the last name is enough, as for a holder who is gone. */
+function mayBeWinner(winner: string, person: PersonRow): boolean {
+  const last = nameKey(null, parseName(winner).last);
+  return last !== null && last === nameKey(null, person.last_name);
 }
 
 function isCurrent(row: HolderRow, day: string): boolean {
@@ -329,7 +330,7 @@ class Office {
         (contest) =>
           daysBetween(contest.heldOn, last?.heldOn ?? since) >
             (last === null ? 0 : RUNOFF_WITHIN_DAYS) &&
-          (contest.winners ?? []).some((name) => mayBeWinner(name, person, pairs)) &&
+          (contest.winners ?? []).some((name) => mayBeWinner(name, person)) &&
           !leftAfter(contest.heldOn),
       ),
     };
@@ -339,8 +340,9 @@ class Office {
    * Whether a seat is known to have changed hands to this person since `baseline`. Where the number
    * of seats is known, every seat must have been accounted for before, by a holder on file or as
    * empty: else the person may have sat in the one that was not. Then as many people must have left
-   * as came: with a day on which they left, or with any or none when the person is a certified
-   * winner. Where it is not known, only a stated last day counts.
+   * as came: with a day on which they left, or, when the person is a certified winner, with no day
+   * but as holders who sat until then (`satUntil`). Where it is not known, only a stated last day
+   * counts.
    */
   changedHands(taker: Taker, baseline: Baseline, won: boolean): boolean {
     const { seats, live } = this.input;
@@ -384,7 +386,27 @@ class Office {
       empty > 0
         ? peopleOf(came) <= empty + peopleOf(left)
         : peopleOf(came.filter(sameSeat)) <= peopleOf(left.filter(sameSeat));
-    return room(ended) || (counted && won && room(gone));
+    return room(ended) || (counted && won && room(gone.filter((row) => this.satUntil(row, since))));
+  }
+
+  /**
+   * Whether someone who is gone can have held the seat until `since`: no last day or end of their
+   * term is long before it, and a page still named them shortly before it. Else the roster was out
+   * of date, and the winner may have held the seat for years.
+   */
+  satUntil(row: HolderRow, since: string): boolean {
+    const { live, timezone } = this.input;
+    const read = lastRead(row);
+    const lastDays = live
+      .filter((now) => this.idOf(now) === this.idOf(row))
+      .map((now) => now.until)
+      .filter((day) => day === null || row.since === null || day >= row.since) // Not an earlier term.
+      .concat(row.term_end, row.term_ended_on);
+    return (
+      read !== null &&
+      daysBetween(localDateTimeIn(timezone, read).date, since) <= NEWS_MAX_AGE_DAYS &&
+      lastDays.every((day) => day === null || daysBetween(day, since) <= NEWS_MAX_AGE_DAYS)
+    );
   }
 
   isNew(taker: Taker): boolean {

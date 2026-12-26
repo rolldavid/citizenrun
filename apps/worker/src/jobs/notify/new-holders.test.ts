@@ -235,7 +235,24 @@ describe('someone who held the office before', () => {
     expect(as(person('ada', 'B New'))).toEqual([]);
     expect(as(person('ada', 'Ben Oldname'))).toEqual([]);
     expect(as(person('ada', 'Ada Old', { merged_into: 'ben' }))).toEqual([]);
-    expect(as(person('ada', 'Ada New'))).toEqual(['ben']);
+  });
+
+  it('is not new when a holder with the same last name is gone, however the first name is written', () => {
+    const named = (old: PersonRow, now: PersonRow) => told({ people: peopleWith(old, now) });
+    expect(named(person('ada', 'Chip Jones'), person('ben', 'Charles Jones'))).toEqual([]);
+    const robert = person('ben', 'Robert Smith');
+    expect(named(person('ada', 'J. Smith', { middle_name: 'Robert' }), robert)).toEqual([]);
+    expect(named(person('ada', 'Chip Jones'), person('ben', 'Charles Jonas'))).toEqual(['ben']);
+    // In a body, while a member of the same name still sits there, nobody is taken for them.
+    const cy = row('cy');
+    const people = peopleWith(person('cy', 'Cy New'));
+    const previous = before([ends(FIRST_DAY), cy]);
+    expect(told({ seats: 2, live: [cy, taker()], previous, people })).toEqual(['ben']);
+  });
+
+  it('is not new when they won the office before under another first name', () => {
+    const contests = [{ heldOn: '2022-11-08', winners: ['Chip New'] }];
+    expect(told({ contests })).toEqual([]);
   });
 });
 
@@ -265,6 +282,39 @@ describe('a certified winner', () => {
     expect(elected(wins('2026-10-06', 'Ben New'), wins('2026-11-03', 'Dan Other'))).toEqual([]);
     expect(elected(wins('2026-12-08', 'Ben New'))).toEqual([]);
     expect(elected(wins('2025-11-04', 'Ben New'))).toEqual([]);
+  });
+
+  it('needs a former holder who still held the seat', () => {
+    const contests = [wins('2026-11-03', 'Ben New')];
+    const after = (ada: HolderRow, more: Partial<NewHolderInput> = {}) =>
+      told({ previous: before([ada]), contests, ...more });
+    // The roster was out of date: that term was over long before, whoever has held the seat since.
+    expect(after(ends('2024-12-31'))).toEqual([]);
+    expect(after(ends('2024-12-31', { field_meta: {} }))).toEqual([]);
+    expect(after(ends('2026-10-07'))).toEqual([]);
+    const by = { term_end: null, term_ended_on: '2024-12-31' };
+    expect(
+      after(ends('2024-12-31', { ...by, field_meta: { since: stated('2026-11-01') } })),
+    ).toEqual([]);
+    // This load closes the row on a day long ago.
+    const closed = row('ada', { until: '2024-12-31' });
+    expect(after(row('ada'), { live: [taker(), closed] })).toEqual([]);
+    const earlier = row('ada', { id: 'row-earlier', since: '2010-01-04', until: '2014-01-06' });
+    expect(after(row('ada'), { live: [taker(), earlier] })).toEqual(['ben']);
+    // A term that runs on is no hindrance: they left early.
+    expect(after(ends('2028-12-04'))).toEqual(['ben']);
+  });
+
+  it('needs a former holder who was read lately', () => {
+    const contests = [wins('2026-11-03', 'Ben New')];
+    const readOn = (field_meta: unknown) =>
+      told({ previous: before([row('ada', { field_meta })]), contests });
+    expect(readOn({ since: stated('2026-10-08') })).toEqual(['ben']);
+    expect(readOn({ since: stated('2026-10-07') })).toEqual([]);
+    expect(readOn({ since: stated('2025-01-10'), person: stated('2026-11-20') })).toEqual(['ben']);
+    expect(readOn({ since: stated('2025-01-10'), term_limited: { derived: 'term' } })).toEqual([]);
+    // A row that does not say when it was read may be of any age.
+    expect(readOn({})).toEqual([]);
   });
 
   it('needs seats that are known, and room', () => {
