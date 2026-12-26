@@ -2873,6 +2873,12 @@ import {
 } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 import type { TxTceqWaterDistrictTarget } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 export { schoolBoardLinesToDirectoryRows } from '../sources/state-local-rosters/school-board-lines.ts';
+export {
+  OK_SCHOOL_BOARDS,
+  guardOkUnopposedWithBoardPages,
+  joinOkSchoolBoardWithFilings,
+  readOkSchoolBoards,
+} from '../sources/state-local-rosters/ok-school-boards.ts';
 import {
   IL_SBE_OFFICIALS,
   readIlSbeOfficials,

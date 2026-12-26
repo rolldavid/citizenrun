@@ -64041,3 +64041,21 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ok-school-boards
+  kind: crawl_host
+  name: 'Oklahoma School District Board Pages Joined With State Election Board Filings'
+  publisher: 'Oklahoma Public School Districts; Oklahoma State Election Board'
+  url: https://oklahoma.gov/education/services/school-governance.html
+  terms_url: https://oklahoma.gov/about/privacy-policy.html
+  terms_read_on: 2026-12-26
+  basis: 'Public board of education pages of Oklahoma school districts joined by county and district against Oklahoma State Election Board candidate filings (26 O.S. §§ 13A-103, 13A-105, 13A-106, 13A-110; 70 O.S. § 5-107A). Strips all personal contacts in memory and skips bot-challenged sites.'
+  licence_spdx: null
+  attribution: 'Oklahoma Public School Districts; Oklahoma State Election Board'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: OK
+  fetch_class: crawl
+  notes: 'Joins district board pages with the opt-in ok-filings extract to settle contested school board chairs when exactly one filed candidate stands on the page, verify sole filers against full board pages, and hold prior sole filers when another person files for an unexpired remainder.'
+  cadence: weekly
+  schedule: { none: 'Joined against the opt-in Oklahoma State Election Board filing extract when district board pages are supplied.' }

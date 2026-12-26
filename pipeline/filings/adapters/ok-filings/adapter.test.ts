@@ -12,6 +12,7 @@ import {
   combineOkFilingsParts,
   createOkFilings,
   extractOkCsvFromZip,
+  extractOkSchoolContests,
   extractOkUnopposedOfficials,
   okFilings,
   okSeatsFromOfficeCode,
@@ -313,6 +314,7 @@ describe('ok-filings adapter', () => {
     // Edmond Public Schools I-12: Holloway withdrew, leaving Vargas sole filer for April 2027
     expect(extracted.pendingOfficials).toEqual([
       {
+        filingCounty: 'Oklahoma',
         entityName: 'Edmond Public Schools I-12',
         officeType: 'SBI',
         officeLabel: 'School Board Member',
@@ -326,10 +328,328 @@ describe('ok-filings adapter', () => {
         expectedSeatingDate: '2027-04-06',
       },
     ]);
+    expect(extracted.heldReplacedOfficials).toEqual([]);
+    expect(extracted.replacedChairs).toEqual([]);
 
     // City of Bixby Ward 2 has 2 active filers for 1 seat -> contested
     expect(extracted.contestedSeats).toBe(1);
     expect(extracted.contestedByType).toEqual({ COUN: 1 });
+  });
+
+  it('keeps full-term renewal incumbents seated while holding prior sole filers when another person files for an unexpired remainder', () => {
+    const csv =
+      [
+        csvLine(RAW_OK_HEADER),
+        // 1. Normal full-term renewal (2022–2027 seat, regular Dec 2026 filing for April 2027 term):
+        //    prior incumbent stays seated on 2027-01-20; new filer stays pending until 2027-04-06.
+        csvLine([
+          'Grady',
+          '02',
+          '12/06/2021 09:00:00 AM',
+          'Regular',
+          'SBI',
+          'REP',
+          'Office No. 2',
+          'Amber-Pocasset Public Schools',
+          '',
+          '',
+          'Alice',
+          '',
+          'Morgan',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '02',
+          '12/07/2026 09:30:00 AM',
+          'Regular',
+          'SBI',
+          'IND',
+          'Office No. 2',
+          'Amber-Pocasset Public Schools',
+          '',
+          '',
+          'Robert',
+          '',
+          'Carter',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // 2. Replaced member (sole filer in 2024 term; different person files Dec 2026 for unexpired term):
+        //    old sole filer MUST be held, and new unexpired filer stays pending_future (not seated early).
+        csvLine([
+          'Grady',
+          '04',
+          '12/04/2023 10:00:00 AM',
+          'Regular',
+          'SBI',
+          'REP',
+          'Office No. 4',
+          'Amber-Pocasset Public Schools',
+          '',
+          '',
+          'Jordan',
+          '',
+          'Hale',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '04',
+          '12/07/2026 11:00:00 AM',
+          'Regular',
+          'SBI',
+          'DEM',
+          'Office No. 4 (Unexpired)',
+          'Amber-Pocasset Public Schools',
+          '',
+          '',
+          'Dana',
+          '',
+          'Mercer',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // 3. Replaced member with contested Dec 2026 unexpired-term filing (2 different filers):
+        //    old sole filer MUST still be held.
+        csvLine([
+          'Caddo',
+          '05',
+          '12/02/2024 09:00:00 AM',
+          'Regular',
+          'SBI',
+          'DEM',
+          'Office No. 5',
+          'Anadarko Public Schools',
+          '',
+          '',
+          'Samuel',
+          '',
+          'Patel',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Caddo',
+          '05',
+          '12/09/2026 10:00:00 AM',
+          'Regular',
+          'SBI',
+          'REP',
+          'Office No. 5 (Unexpired)',
+          'Anadarko Public Schools',
+          '',
+          '',
+          'Claire',
+          '',
+          'Benton',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Caddo',
+          '05',
+          '12/09/2026 02:00:00 PM',
+          'Regular',
+          'SBI',
+          'IND',
+          'Office No. 5 (Unexpired)',
+          'Anadarko Public Schools',
+          '',
+          '',
+          'Owen',
+          '',
+          'Dawson',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // 4. Same-surname unexpired filing (no replacement change): prior sole filer is NOT held.
+        csvLine([
+          'Lincoln',
+          '02',
+          '12/01/2025 09:00:00 AM',
+          'Regular',
+          'SBD',
+          'REP',
+          'Office No. 2',
+          'White Rock Public School',
+          '',
+          '',
+          'Nora',
+          '',
+          'Keller',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Lincoln',
+          '02',
+          '12/07/2026 09:00:00 AM',
+          'Regular',
+          'SBD',
+          'REP',
+          'Office No. 2 (Unexpired)',
+          'White Rock Public School',
+          '',
+          '',
+          'Nora',
+          '',
+          'Keller',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // 5. Two Wilson districts in different counties must stay separated by county key.
+        csvLine([
+          'Carter',
+          '04',
+          '12/02/2024 09:00:00 AM',
+          'Regular',
+          'SBI',
+          'REP',
+          'Office No. 4',
+          'Wilson Public Schools',
+          '',
+          '',
+          'Hannah',
+          '',
+          'Brooks',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Okmulgee',
+          '04',
+          '12/02/2024 09:00:00 AM',
+          'Regular',
+          'SBI',
+          'DEM',
+          'Office No. 4',
+          'Wilson Public Schools',
+          '',
+          '',
+          'David',
+          '',
+          'Gomez',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+      ].join('\r\n') + '\r\n';
+
+    const zip = makeSingleEntryZip('ok-unexpired.csv', csv);
+
+    // On 2027-01-20 (>30 days after Dec 7, 2026, before April 6, 2027):
+    // no December 2026 filer may be seated early.
+    const extracted = extractOkUnopposedOfficials(zip, { asOf: '2027-01-20' });
+
+    const seatedNames = extracted.officials.map((o) => [
+      o.filingCounty,
+      o.entityName,
+      o.candidateName,
+    ]);
+    expect(seatedNames).toContainEqual(['Grady', 'Amber-Pocasset Public Schools', 'Morgan, Alice']);
+    expect(seatedNames).toContainEqual(['Lincoln', 'White Rock Public School', 'Keller, Nora']);
+    expect(seatedNames).toContainEqual(['Carter', 'Wilson Public Schools', 'Brooks, Hannah']);
+    expect(seatedNames).toContainEqual(['Okmulgee', 'Wilson Public Schools', 'Gomez, David']);
+
+    // Departed sole filers with different-surname unexpired filings MUST NOT be seated.
+    expect(extracted.officials.some((o) => o.candidateName === 'Hale, Jordan')).toBe(false);
+    expect(extracted.officials.some((o) => o.candidateName === 'Patel, Samuel')).toBe(false);
+    // December 2026 filers MUST NOT be seated before 2027-04-06.
+    expect(extracted.officials.some((o) => o.candidateName === 'Carter, Robert')).toBe(false);
+    expect(extracted.officials.some((o) => o.candidateName === 'Mercer, Dana')).toBe(false);
+
+    expect(extracted.heldReplacedOfficials).toEqual([
+      expect.objectContaining({
+        filingCounty: 'Grady',
+        entityName: 'Amber-Pocasset Public Schools',
+        officeDescription: 'Office No. 4',
+        priorCandidateName: 'Hale, Jordan',
+        unexpiredFilers: ['Mercer, Dana'],
+        reason: 'unexpired_term_replacement_filed',
+      }),
+      expect.objectContaining({
+        filingCounty: 'Caddo',
+        entityName: 'Anadarko Public Schools',
+        officeDescription: 'Office No. 5',
+        priorCandidateName: 'Patel, Samuel',
+        unexpiredFilers: ['Benton, Claire', 'Dawson, Owen'],
+        reason: 'unexpired_term_replacement_filed',
+      }),
+    ]);
+
+    expect(extracted.replacedChairs).toHaveLength(2);
+    expect(extracted.pendingOfficials.map((o) => [o.candidateName, o.unexpired])).toContainEqual([
+      'Carter, Robert',
+      false,
+    ]);
+    expect(extracted.pendingOfficials.map((o) => [o.candidateName, o.unexpired])).toContainEqual([
+      'Mercer, Dana',
+      true,
+    ]);
+
+    // Verify per-chair school contest extraction computes term ends and replacement flags cleanly.
+    const contests = extractOkSchoolContests(zip, { asOf: '2027-01-20' });
+    const amberSeat2 = contests.find(
+      (c) => c.entityName === 'Amber-Pocasset Public Schools' && c.seatNumber === 2,
+    );
+    expect(amberSeat2?.hasReplacedMember).toBe(false);
+    expect(amberSeat2?.latestCompleted?.termEndDate).toBe('2027-04-06');
+    expect(amberSeat2?.pendingRegular?.filers).toEqual(['Carter, Robert']);
+
+    const amberSeat4 = contests.find(
+      (c) => c.entityName === 'Amber-Pocasset Public Schools' && c.seatNumber === 4,
+    );
+    expect(amberSeat4?.hasReplacedMember).toBe(true);
+    expect(amberSeat4?.pendingUnexpired?.filers).toEqual(['Mercer, Dana']);
+
+    const wilsonContests = contests.filter((c) => c.entityName === 'Wilson Public Schools');
+    expect(wilsonContests.map((c) => c.filingCounty)).toEqual(['Carter', 'Okmulgee']);
+
+    // Day before April general election: December 2026 sole filers remain pending_future.
+    const dayBefore = extractOkUnopposedOfficials(zip, { asOf: '2027-04-05' });
+    expect(dayBefore.officials.some((o) => o.candidateName === 'Carter, Robert')).toBe(false);
+    expect(dayBefore.pendingOfficials.some((o) => o.candidateName === 'Carter, Robert')).toBe(true);
+
+    // On April 6, 2027 (statutory general election date): December 2026 sole filers become seated.
+    const onElectionDay = extractOkUnopposedOfficials(zip, { asOf: '2027-04-06' });
+    expect(onElectionDay.officials.some((o) => o.candidateName === 'Carter, Robert')).toBe(true);
+    expect(onElectionDay.officials.some((o) => o.candidateName === 'Mercer, Dana')).toBe(true);
+    expect(onElectionDay.officials.some((o) => o.candidateName === 'Hale, Jordan')).toBe(false);
   });
 
   it('fetches via injected cookie session and rejects HTML, zip-slip, or malformed files', async () => {
