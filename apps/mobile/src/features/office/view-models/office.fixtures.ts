@@ -3025,7 +3025,126 @@ const PRESIDENT_OFFICE: OfficeDetail = {
   },
 };
 
-export const officePresident: OfficeViewModel = ready(depthData(PRESIDENT_OFFICE));
+/** The electoral votes of each state and of the District of Columbia, as the 2020 census set them. */
+const STATE_ELECTORS: readonly (readonly [state: string, votes: number])[] = [
+  ['AK', 3],
+  ['AL', 9],
+  ['AR', 6],
+  ['AZ', 11],
+  ['CA', 54],
+  ['CO', 10],
+  ['CT', 7],
+  ['DC', 3],
+  ['DE', 3],
+  ['FL', 30],
+  ['GA', 16],
+  ['HI', 4],
+  ['IA', 6],
+  ['ID', 4],
+  ['IL', 19],
+  ['IN', 11],
+  ['KS', 6],
+  ['KY', 8],
+  ['LA', 8],
+  ['MA', 11],
+  ['MD', 10],
+  ['ME', 4],
+  ['MI', 15],
+  ['MN', 10],
+  ['MO', 10],
+  ['MS', 6],
+  ['MT', 4],
+  ['NC', 16],
+  ['ND', 3],
+  ['NE', 5],
+  ['NH', 4],
+  ['NJ', 14],
+  ['NM', 5],
+  ['NV', 6],
+  ['NY', 28],
+  ['OH', 17],
+  ['OK', 7],
+  ['OR', 8],
+  ['PA', 19],
+  ['RI', 4],
+  ['SC', 9],
+  ['SD', 3],
+  ['TN', 11],
+  ['TX', 40],
+  ['UT', 6],
+  ['VA', 13],
+  ['VT', 3],
+  ['WA', 12],
+  ['WI', 10],
+  ['WV', 4],
+  ['WY', 3],
+];
+
+/** The states that choose one elector in each congressional district, and how many districts they have. */
+const BY_DISTRICT: Readonly<Record<string, number>> = { ME: 2, NE: 3 };
+
+type Contest = OfficeDetail['electorContests'][number];
+
+/** One contest with made-up candidates and figures; `index` alone decides them. */
+function electorContest(
+  state: string,
+  unit: string,
+  electoralVotes: number,
+  index: number,
+  popular: boolean,
+): Contest {
+  const first = index % 2 === 0;
+  const margin = popular ? 1200 + index * 7310 : null;
+  const names = popular
+    ? ['Avery Fixture-Lindqvist', 'Rowan Fixture-Ames']
+    : ['Jordan Fixture-Vale', 'Casey Fixture-Moss'];
+  return {
+    id: `01890000-0000-7000-8000-${String(700000000000 + index)}`,
+    electionDate: '2024-11-05',
+    state,
+    unit,
+    allocation: Object.hasOwn(BY_DISTRICT, state) ? 'district' : 'statewide',
+    electoralVotes,
+    totalVotes: margin === null ? null : 2000000,
+    marginVotes: margin,
+    marginPoints: margin === null ? null : Math.round(margin / 2000) / 10,
+    candidates: names.map((name, at) => ({
+      name,
+      party: at === 0 ? 'democratic' : 'republican',
+      votes: null,
+      electoralVotes: first === (at === 0) ? electoralVotes : 0,
+      winner: first === (at === 0),
+    })),
+    certified: true,
+    ballotAccess: null,
+    sourceUrl: 'https://example.test/fixture-electoral-results',
+    checkedAt: CHECKED_AT,
+    fieldMeta: {},
+  };
+}
+
+/** Every contest of an election, as sent: by state code, then by unit, a district before the state. */
+function electorContestsOf(popular: boolean): Contest[] {
+  return STATE_ELECTORS.flatMap(([state, votes], index) => {
+    const districts = BY_DISTRICT[state] ?? 0;
+    return [
+      ...Array.from({ length: districts }, (_, at) => ({
+        ...electorContest(state, `cd:${String(at + 1)}`, 1, 100 + index + at, popular),
+        totalVotes: null,
+        marginVotes: null,
+        marginPoints: null,
+      })),
+      electorContest(state, 'state', votes - districts, index, popular),
+    ];
+  });
+}
+
+export const officePresident: OfficeViewModel = ready(
+  depthData({ ...PRESIDENT_OFFICE, electorContests: electorContestsOf(true) }),
+);
+
+// No state's result is on file.
+export const officePresidentStatesNotKnown: OfficeViewModel = ready(depthData(PRESIDENT_OFFICE));
 
 // The Vice President, elected on one ticket with the President; the pay is not known here.
 export const officeVicePresident: OfficeViewModel = ready(
@@ -3039,6 +3158,7 @@ export const officeVicePresident: OfficeViewModel = ready(
     officeTypeName: 'Vice President',
     paySort: { cents: null, basis: null },
     termLimitTerms: null,
+    electorContests: electorContestsOf(false),
     fieldMeta: {
       termYears: proof(ELECTORAL_SOURCE, 'The Vice President holds office for four years.'),
       partisan: proof(ELECTORAL_SOURCE, 'Candidates are nominated by party.', 'medium'),

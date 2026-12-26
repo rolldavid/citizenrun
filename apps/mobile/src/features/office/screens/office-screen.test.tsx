@@ -2773,6 +2773,25 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.electoral')).toBeNull();
   });
 
+  it('how each state voted is closed until it is asked for', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePresident);
+    expect(screen.queryByTestId('office.state-results')).toBeNull();
+    const open = screen.getByTestId('office.state-results-open');
+    expect(nameOf(open)).toBe('State by state, 2024');
+    fireEvent.click(open);
+    const table = screen.getByTestId('office.state-results');
+    expect(within(table).getByText('Nebraska, district 2')).toBeTruthy();
+    expect(within(table).getAllByRole('row')).toHaveLength(57);
+
+    draw(fixtures.officePresidentStatesNotKnown);
+    expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(
+      'State results are not known yet.',
+    );
+    draw(fixtures.officeDepthReady);
+    expect(screen.queryByTestId('office.state-results-open')).toBeNull();
+  });
+
   it("the way to the ticket's other office is a line of words, and 44 to press", () => {
     const vice = fixtures.officeVicePresident;
     if (vice.status !== 'ready' || vice.data.depth.electoral === null) {

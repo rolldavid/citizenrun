@@ -8306,6 +8306,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-president-states-not-known',
+    path: '/dev/screens/office-slug/officePresidentStatesNotKnown',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-vice-president',
     path: '/dev/screens/office-slug/officeVicePresident',
     auth: 'none',

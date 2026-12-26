@@ -125,6 +125,7 @@ describe('the office fixtures', () => {
         'officeTurnoutAdults',
         'officeTurnoutConflict',
         'officePresident',
+        'officePresidentStatesNotKnown',
         'officeVicePresident',
         'officePrecinctSeat',
         'officeStaleFacts',
