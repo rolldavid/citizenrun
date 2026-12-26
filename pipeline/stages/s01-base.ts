@@ -1846,7 +1846,7 @@ async function websiteStep(
     const freshMeta = (): FieldMetaRow => nces?.meta ?? websiteMeta(unit.pid6, address, checkedAt);
     const verdict = await validateWebsiteWithHygiene(
       ctx.fetcher,
-      { webAddress: address, unitId: unit.pid6, state, kind: unit.kind },
+      { webAddress: address, unitId: unit.pid6, state, kind: unit.kind ?? null },
       state,
       { bucket: ctx.bucket },
     );
