@@ -1420,6 +1420,39 @@ describe('the office in depth', () => {
     });
   });
 
+  it('turnout with two counts of the voters says that the sources differ, and no exact share', () => {
+    const { office, depth } = dataOf(fixtures.officeTurnoutConflict);
+    const page = pageActions();
+    const table = presentResults(office, t, ctx, page, depth);
+    expect(cellProps(table?.rows[0]?.cells['turnout'])).toEqual({
+      text: 'About 31% of registered voters. Sources differ on how many there are.',
+      testID: 'office.result-turnout',
+    });
+    // Both counts are one tap away, each with its own source and its own day.
+    table?.rows[0]?.onPress?.();
+    const proof = vi.mocked(page.openProof).mock.calls[0]?.[0];
+    expect(proof?.sources.slice(1)).toEqual([
+      {
+        publisher: 'example.test',
+        url: 'https://example.test/fixture-registration-2024',
+        quote: null,
+        checked: 'As of Oct 15, 2024',
+        value: '111,300 registered voters',
+      },
+      {
+        publisher: 'example.test',
+        url: 'https://example.test/fixture-registration-second',
+        quote: null,
+        checked: 'As of Oct 18, 2024',
+        value: '118,240 registered voters',
+      },
+    ]);
+    // A result whose counts agree names the source of the result alone.
+    const plain = pageActions();
+    presentResults(DEPTH.office, t, ctx, plain, DEPTH.depth)?.rows[0]?.onPress?.();
+    expect(vi.mocked(plain.openProof).mock.calls[0]?.[0].sources).toHaveLength(1);
+  });
+
   it('the winner of a partisan contest carries the party as a word', () => {
     const table = presentResults(DEPTH.office, t, ctx, pageActions(), DEPTH.depth);
     expect(cellProps(table?.rows[0]?.cells['winner'])).toEqual({

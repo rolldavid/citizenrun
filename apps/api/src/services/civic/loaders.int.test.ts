@@ -818,7 +818,10 @@ describe('turnout on the last result', () => {
       singleIssueId: null,
       now: NOW,
     });
-    expect(OfficeDetailSchema.parse(detail).lastResult).toMatchObject({
+    const { lastResult, winLine } = OfficeDetailSchema.parse(detail);
+    // The one line of a card has no room for the doubt, so it states no turnout.
+    expect(winLine.turnout).toBeNull();
+    expect(lastResult).toMatchObject({
       turnoutRate: 40,
       turnoutDenominator: 31000,
       turnoutConflict: {

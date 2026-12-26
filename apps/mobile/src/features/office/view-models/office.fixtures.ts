@@ -2908,6 +2908,22 @@ export const officeTurnoutAdults: OfficeViewModel = ready(
   }),
 );
 
+// Two official counts of the registered voters differ, so no exact turnout is said.
+export const officeTurnoutConflict: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    lastResult: {
+      ...LAST_RESULT_REGISTERED,
+      turnoutConflict: {
+        registered: 118240,
+        basis: 'eavs',
+        asOf: '2024-10-18',
+        sourceUrl: 'https://example.test/fixture-registration-second',
+      },
+    },
+  }),
+);
+
 const NATION_ELECTION: ElectionView = {
   ...ELECTION,
   id: '01890000-0000-7000-8000-000000000191',

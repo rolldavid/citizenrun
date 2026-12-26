@@ -2,6 +2,7 @@ import type { OfficeSummaryRow } from '@citizenrun/db';
 import { runPlanTemplate } from '@citizenrun/rules';
 import type {
   OfficeDetail,
+  OfficeLastResult,
   OfficeSummary,
   WinBallotPart,
   WinMoneyPart,
@@ -88,6 +89,18 @@ export function turnoutRateBp(ballots: number | null, base: number | null): numb
     return null;
   }
   return roundHalfAwayFromZero((10000 * ballots) / base);
+}
+
+/**
+ * The turnout of a last result that may be stated as a figure: null where a second official count of
+ * the voters differs (OfficeLastResult.turnoutConflict), as a share of either would look exact.
+ */
+export function statedTurnoutBp(
+  last: Pick<OfficeLastResult, 'totalVotes' | 'turnoutDenominator' | 'turnoutConflict'>,
+): number | null {
+  return last.turnoutConflict === null
+    ? turnoutRateBp(last.totalVotes, last.turnoutDenominator)
+    : null;
 }
 
 /** 100 x yes / (yes + no) to one decimal (L-rounding); null when either is null or both are 0. */
@@ -215,7 +228,7 @@ export function resultPart(input: {
   } else if (general !== null) {
     const ballots = general.totalVotes;
     const base = general.turnoutDenominator;
-    const rateBp = turnoutRateBp(ballots, base);
+    const rateBp = statedTurnoutBp(general);
     if (ballots !== null && base !== null && rateBp !== null && general.turnoutBasis !== null) {
       turnout = {
         ballots,

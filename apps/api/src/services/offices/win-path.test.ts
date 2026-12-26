@@ -312,6 +312,24 @@ describe('resultPart', () => {
     });
   });
 
+  it('two counts of the registered voters give no exact turnout', () => {
+    const part = resultPart({
+      summary: summary({
+        lastResult: general({
+          turnoutConflict: {
+            registered: 124000,
+            basis: 'state_statistics',
+            asOf: '2024-10-18',
+            sourceUrl: 'https://example.test/fixture-registration-second',
+          },
+        }),
+      }),
+      row: ROW,
+    });
+    expect(part.turnout).toBeNull();
+    expect(part.general?.turnoutConflict?.registered).toBe(124000);
+  });
+
   it('W2 and W3: unopposed and unofficial results are passed as the general', () => {
     const unopposed = general({ contested: false, marginVotes: null, marginPoints: null });
     expect(resultPart({ summary: summary({ lastResult: unopposed }), row: ROW })).toMatchObject({

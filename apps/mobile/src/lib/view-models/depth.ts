@@ -171,6 +171,22 @@ function turnoutOf(result: ResultView, last: OfficeLastResult | null): ResultDep
     base: last.turnoutDenominator,
     baseYear:
       last.turnoutBasis === 'adults' ? last.turnoutPopulationYear : yearOf(last.turnoutAsOf),
+    // The second count is of registered voters: it disputes a share of them, and no share of adults.
+    counts:
+      last.turnoutConflict === null || last.turnoutBasis !== 'registered'
+        ? null
+        : [
+            {
+              registered: last.turnoutDenominator,
+              asOf: last.turnoutAsOf,
+              sourceUrl: last.turnoutSourceUrl,
+            },
+            {
+              registered: last.turnoutConflict.registered,
+              asOf: last.turnoutConflict.asOf,
+              sourceUrl: last.turnoutConflict.sourceUrl,
+            },
+          ],
   };
 }
 

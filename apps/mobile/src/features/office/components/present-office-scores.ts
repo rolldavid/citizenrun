@@ -28,12 +28,13 @@ import type { OfficeReadyData } from '@/features/office/view-models/office.types
 import { DEPTH_TEST_IDS, officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth, ResultDepth } from '@/lib/view-models/depth.types';
 import type { DealLineProps } from '@/ui/components/deal-line';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { LeanBarProps } from '@/ui/components/lean-bar';
 import type { MeterInputsProps } from '@/ui/components/meter-inputs';
 import type { TableProps } from '@/ui/components/table';
 import { toDisplayValue } from '@/ui/display-value';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList, sourceDomain, sourceLine } from '@/ui/present';
+import { formatList, noAddressWords, sourceDomain, sourceLine } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
 import { OfficeResultPeople } from './office-result-people';
@@ -320,6 +321,9 @@ function retentionWords(
 
 /** Turnout as a rate with what it is a rate of, in words: never a bare percentage (D-942 O-G). */
 function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction): string {
+  if (turnout.counts !== null) {
+    return t('office:results.turnoutDiffers', { rateBp: turnout.rateBp });
+  }
   switch (turnout.basis) {
     case 'registered':
       return t('office:results.turnoutRegistered', { rateBp: turnout.rateBp });
@@ -328,6 +332,29 @@ function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction
     default:
       return assertNever(turnout.basis);
   }
+}
+
+/** Each count of the registered voters with its own source, where two of them differ. */
+function turnoutSources(
+  turnout: ResultDepth['turnout'],
+  t: TFunction,
+  ctx: CardContext,
+): FieldProofProps['sources'] {
+  return (turnout?.counts ?? []).map(({ registered, asOf, sourceUrl }) => {
+    const host = sourceDomain(sourceUrl);
+    return {
+      publisher: host ?? noAddressWords(true, t),
+      url: host === null ? null : sourceUrl,
+      quote: null,
+      checked:
+        asOf === null
+          ? t('office:sources.checkedNotKnown')
+          : t('office:results.asOf', { date: formatDate(asOf, ctx.locale, 'medium') }),
+      value: t('office:results.registeredVoters', {
+        number: formatNumber(registered, ctx.locale),
+      }),
+    };
+  });
 }
 
 /** "General election, November 5, 2024"; a primary of one party names it: "Primary, Republican, ...". */
@@ -515,24 +542,28 @@ export function presentResults(
             : {}),
         },
         // With neither a source nor a name on file there is nothing to open.
-        ...(result.sourceUrl === null && (result.candidates ?? []).length === 0
+        ...(result.sourceUrl === null &&
+        (result.candidates ?? []).length === 0 &&
+        (turnout?.counts ?? null) === null
           ? {}
           : {
               onPress: () => {
+                const proof = plainProof(
+                  {
+                    label: resultName(result, t, ctx),
+                    value: outcome,
+                    sourceUrl: result.sourceUrl,
+                    quote: null,
+                    checkedAt: result.checkedAt,
+                    confidence: null,
+                  },
+                  t,
+                  ctx,
+                  page.proofBind(null),
+                );
                 page.openProof({
-                  ...plainProof(
-                    {
-                      label: resultName(result, t, ctx),
-                      value: outcome,
-                      sourceUrl: result.sourceUrl,
-                      quote: null,
-                      checkedAt: result.checkedAt,
-                      confidence: null,
-                    },
-                    t,
-                    ctx,
-                    page.proofBind(null),
-                  ),
+                  ...proof,
+                  sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
                   body:
                     result.kind === 'retention'
                       ? null

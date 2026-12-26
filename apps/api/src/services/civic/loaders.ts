@@ -58,7 +58,12 @@ import { officePayForReader } from '../../lib/day-pay.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { filingStatusFor, officeFilingStatus } from '../offices/filing-status.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
-import { headlineTrackOf, newerRetentionOf, turnoutRateBp } from '../offices/win-path.ts';
+import {
+  headlineTrackOf,
+  newerRetentionOf,
+  statedTurnoutBp,
+  turnoutRateBp,
+} from '../offices/win-path.ts';
 import { buildWinLineMoney } from '../offices/win-path-money.ts';
 import type { HolderUpNextRef } from '../offices/win-path-money.ts';
 import { buildWinLineRecord } from '../offices/win-path-record.ts';
@@ -387,7 +392,7 @@ export function winLineOf(
         certified: general.certified,
       };
     }
-    const rateBp = turnoutRateBp(general.totalVotes, general.turnoutDenominator);
+    const rateBp = statedTurnoutBp(general);
     turnout =
       result === null || rateBp === null || general.turnoutBasis === null
         ? null

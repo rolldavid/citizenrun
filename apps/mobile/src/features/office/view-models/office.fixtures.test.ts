@@ -123,6 +123,7 @@ describe('the office fixtures', () => {
         'officeRetention',
         'officeJudgePartisan',
         'officeTurnoutAdults',
+        'officeTurnoutConflict',
         'officePresident',
         'officeVicePresident',
         'officePrecinctSeat',
@@ -502,6 +503,7 @@ describe('the office depth fixtures', () => {
       basis: 'registered',
       base: 111300,
       baseYear: 2024,
+      counts: null,
     });
     expect(dataOf(officeFixtures.officePayUpTo).depth.pay.amount.value).toBeNull();
     expect(dataOf(officeFixtures.officePartyConflict).depth.holders[0]?.party.disputed).toBe(true);

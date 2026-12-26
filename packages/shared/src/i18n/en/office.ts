@@ -230,6 +230,11 @@ export const office = {
     turnout: 'Turnout',
     turnoutRegistered: '{{rateBp, percent}} of registered voters',
     turnoutAdults: '{{rateBp, percent}} of adults',
+    // Two official counts of the registered voters differ: no exact share is said.
+    turnoutDiffers:
+      'About {{rateBp, share}} of registered voters. Sources differ on how many there are.',
+    registeredVoters: '{{number}} registered voters',
+    asOf: 'As of {{date}}',
     winnerParty: '{{name}}, {{party}}',
     retentionVote: 'Yes or no vote',
     retained: 'Kept: {{yes}} yes, {{no}} no',

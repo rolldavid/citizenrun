@@ -87,6 +87,8 @@ export type ResultDepth = {
     basis: 'registered' | 'adults';
     base: number;
     baseYear: number | null;
+    /** Both counts of the registered voters where two official sources differ; null where they agree. */
+    counts: readonly { registered: number; asOf: string | null; sourceUrl: string | null }[] | null;
   } | null;
   retention: { yes: number | null; no: number | null; retained: boolean | null } | null;
   winnerParty: string | null;
