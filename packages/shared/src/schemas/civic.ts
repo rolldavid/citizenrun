@@ -834,6 +834,8 @@ export const OfficeSummarySchema = z
       /** The law's page, with its words as the quote. */
       payMinCents: FieldMetaSchema.optional(),
       hoursPerWeek: FieldMetaSchema.optional(),
+      /** The proof of the term that `termPayCents` counts. */
+      termYears: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
       featuredHolderSince: FieldMetaSchema.optional(),

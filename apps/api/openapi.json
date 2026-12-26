@@ -13234,6 +13234,9 @@
               "hoursPerWeek": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "termYears": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "filingFeeCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },

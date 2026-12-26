@@ -497,6 +497,7 @@ function toOfficeSummary(
       ['payMaxCents', 'pay_max_cents', row.payMaxCents],
       ['payMinCents', 'pay_min_cents', payMinCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
+      ['termYears', 'term_years', row.termYears],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
     { table: 'offices', now: input.now, windowOpen },
