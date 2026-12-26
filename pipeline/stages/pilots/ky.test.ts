@@ -167,8 +167,8 @@ describe('Kentucky, the merged template', () => {
     expect(
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
-      ['county', 'county', true, 11],
-      ['municipality', 'city', true, 23],
+      ['county', 'county', true, 13],
+      ['municipality', 'city', true, 31],
       ['school-district', 'school_district', true, 7],
     ]);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
@@ -286,8 +286,9 @@ describe('Kentucky, the merged template', () => {
       ).sort(byFirst),
     );
 
-    // The consolidated governments: the county officers the counties family keeps on them (no
-    // judge/executive and no jailer) beside the municipal family's metro and urban county offices.
+    // The consolidated governments: the constitutional county officers (including Judge/Executive,
+    // Commissioners, and Justices of the Peace) beside the municipal family's metro and urban
+    // county offices.
     const concity = 'tiger:concity:2148003';
     const louisville = rows(capture('counties/consolidated'), LOUISVILLE);
     expect(louisville.filter((r) => r[1] !== 'city-council')).toEqual(
@@ -296,7 +297,50 @@ describe('Kentucky, the merged template', () => {
           ['Jefferson County Attorney', 'district-attorney', 1, false, concity],
           ['Jefferson County Circuit Court Clerk', 'county-row-other', 1, false, concity],
           ['Jefferson County Clerk', 'county-clerk', 1, false, concity],
+          [
+            'Jefferson County Commissioner, District A',
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-a`,
+          ],
+          [
+            'Jefferson County Commissioner, District B',
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-b`,
+          ],
+          [
+            'Jefferson County Commissioner, District C',
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-c`,
+          ],
           ['Jefferson County Coroner', 'county-row-other', 1, false, concity],
+          ['Jefferson County Judge/Executive', 'county-executive', 1, false, concity],
+          [
+            'Jefferson County Justice of the Peace, District 1',
+            'county-row-other',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-1`,
+          ],
+          [
+            'Jefferson County Justice of the Peace, District 2',
+            'county-row-other',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-2`,
+          ],
+          [
+            'Jefferson County Justice of the Peace, District 3',
+            'county-row-other',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-3`,
+          ],
           [
             'Jefferson County Property Valuation Administrator',
             'county-assessor',
@@ -329,6 +373,7 @@ describe('Kentucky, the merged template', () => {
           ['Fayette County Circuit Court Clerk', 'county-row-other', 1, false, place],
           ['Fayette County Clerk', 'county-clerk', 1, false, place],
           ['Fayette County Coroner', 'county-row-other', 1, false, place],
+          ['Fayette County Judge/Executive', 'county-executive', 1, false, place],
           ['Fayette County Property Valuation Administrator', 'county-assessor', 1, false, place],
           ['Fayette County Sheriff', 'sheriff', 1, false, place],
           ['Fayette County Surveyor', 'county-row-other', 1, false, place],
@@ -343,8 +388,8 @@ describe('Kentucky, the merged template', () => {
         ] as Row[]
       ).sort(byFirst),
     );
-    // Twelve council districts.
-    expect(lexington.filter((r) => r[4].startsWith('parent_fallback:'))).toHaveLength(12);
+    // Twelve council districts + 3 Fayette County Commissioners + 3 Fayette Justices of the Peace.
+    expect(lexington.filter((r) => r[4].startsWith('parent_fallback:'))).toHaveLength(18);
     // The municipal family's own capture gives the two governments the same metro and urban
     // county offices it gave them alone.
     expect(

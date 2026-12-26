@@ -1129,6 +1129,18 @@ sources:
   - url: https://districtry.com/il/county-board/dupage.html
   - url: https://districtry.com/il/county-board/madison.html
   - url: https://electionresultsfiles.sos.mn.gov/20251104/local.txt
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 4 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 5 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 7 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 9 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 10 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 12 seats'
 sizes:
   - state: AL
     unit_key: census:122559
@@ -42165,10 +42177,10 @@ sizes:
   - state: KY
     unit_key: census:105413
     office_type_id: city-council
-    seats: 6
+    seats: 9
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 786
+    derived_from: 'county recap sheet, November 2026: vote for 9'
     arrangement: at_large
     grade: A
   - state: KY
@@ -42714,10 +42726,10 @@ sizes:
   - state: KY
     unit_key: census:127633
     office_type_id: city-council
-    seats: 6
+    seats: 8
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 115
+    derived_from: 'county recap sheet, November 2026: vote for 8'
     arrangement: at_large
     grade: A
   - state: KY
@@ -42768,10 +42780,10 @@ sizes:
   - state: KY
     unit_key: census:127639
     office_type_id: city-council
-    seats: 6
+    seats: 5
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 784
+    derived_from: 'county recap sheet, November 2026: vote for 5'
     arrangement: at_large
     grade: A
   - state: KY
@@ -42795,10 +42807,10 @@ sizes:
   - state: KY
     unit_key: census:127649
     office_type_id: city-council
-    seats: 6
+    seats: 4
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 783
+    derived_from: 'county recap sheet, November 2026: vote for 4'
     arrangement: at_large
     grade: A
   - state: KY
@@ -43362,10 +43374,10 @@ sizes:
   - state: KY
     unit_key: census:165812
     office_type_id: city-council
-    seats: 6
+    seats: 4
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 783
+    derived_from: 'county recap sheet, November 2026: vote for 4'
     arrangement: at_large
     grade: A
   - state: KY
@@ -43704,19 +43716,19 @@ sizes:
   - state: KY
     unit_key: census:165911
     office_type_id: city-council
-    seats: 6
+    seats: 7
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 785
+    derived_from: 'county recap sheet, November 2026: vote for 7'
     arrangement: at_large
     grade: A
   - state: KY
     unit_key: census:165912
     office_type_id: city-council
-    seats: 6
+    seats: 7
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 785
+    derived_from: 'county recap sheet, November 2026: vote for 7'
     arrangement: at_large
     grade: A
   - state: KY
@@ -43911,10 +43923,10 @@ sizes:
   - state: KY
     unit_key: census:165954
     office_type_id: city-council
-    seats: 6
+    seats: 4
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 6, 2026 6'
+    source: 783
+    derived_from: 'county recap sheet, November 2026: vote for 4'
     arrangement: at_large
     grade: A
   - state: KY
@@ -44613,10 +44625,10 @@ sizes:
   - state: KY
     unit_key: census:212965
     office_type_id: city-council
-    seats: 6
+    seats: 8
     basis: official_source
-    source: 359
-    derived_from: 'county recap sheets, vote for N: 2024 None, 2026 6'
+    source: 115
+    derived_from: 'county recap sheet, November 2026: vote for 8'
     arrangement: at_large
     grade: B
   - state: KY
@@ -114083,6 +114095,142 @@ sizes:
     derived_from: 'own page, count: 12 districts counted on the page; 1992 census agrees'
     arrangement: district
     grade: B
+  - state: KY
+    unit_key: census:105367
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 788
+    derived_from: 'county recap sheet, November 2026: vote for 12'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127570
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127573
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 786
+    derived_from: 'county recap sheet, November 2026: vote for 9'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127581
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 115
+    derived_from: 'county recap sheet, November 2026: vote for 8'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127590
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 785
+    derived_from: 'county recap sheet, November 2026: vote for 7'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165837
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 787
+    derived_from: 'county recap sheet, November 2026: vote for 10'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165849
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 785
+    derived_from: 'county recap sheet, November 2026: vote for 7'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165933
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165952
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 115
+    derived_from: 'county recap sheet, November 2026: vote for 8'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165959
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 115
+    derived_from: 'county recap sheet, November 2026: vote for 8'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165991
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:183875
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:204552
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:204565
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 788
+    derived_from: 'county recap sheet, November 2026: vote for 12'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:208149
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 786
+    derived_from: 'county recap sheet, November 2026: vote for 9'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:208173
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:208178
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
   - state: LA
     unit_key: census:127857
     office_type_id: city-council

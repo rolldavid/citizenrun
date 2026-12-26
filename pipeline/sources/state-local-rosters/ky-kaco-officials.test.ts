@@ -4,10 +4,14 @@ import {
   KY_KACO_DIRECTORY_URL,
   KY_KACO_OFFICIALS,
   KY_KACO_PAGE_URL,
+  KY_KACO_PVA_2026_EFFECTIVE_FROM,
+  KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
   kyCommonwealthAttorneyTitle,
   kyKacoOfficialTitle,
   normalizeKyCountyName,
+  normalizeKyKacoDistrict,
   parseKyKacoOfficialsHtml,
+  parseKyKacoWinnersCsv,
   readKyKacoOfficials,
 } from './ky-kaco-officials.ts';
 
@@ -51,6 +55,21 @@ describe('Kentucky KACo officials adapter', () => {
     expect(kyKacoOfficialTitle('Adair County', 'Judge/Executive')).toBe(
       'Adair County Judge/Executive',
     );
+    expect(kyKacoOfficialTitle('Kenton County', 'Commissioner', 'Dist. 2')).toBe(
+      'Kenton County Commissioner, District 2',
+    );
+    expect(kyKacoOfficialTitle('Pike County', 'Magistrate', 'Dist. 6')).toBe(
+      'Pike County Magistrate, District 6',
+    );
+    expect(kyKacoOfficialTitle('Adair County', 'Magistrate')).toBe('Adair County Magistrate');
+    expect(kyKacoOfficialTitle('Louisville/Jefferson County metro government', 'Sheriff')).toBe(
+      'Jefferson County Sheriff',
+    );
+    expect(kyKacoOfficialTitle('Lexington-Fayette urban county', 'Clerk')).toBe(
+      'Fayette County Clerk',
+    );
+    expect(normalizeKyKacoDistrict('Dist. 3')).toBe('District 3');
+    expect(normalizeKyKacoDistrict('Central')).toBe('Central');
     expect(kyKacoOfficialTitle('Adair County', 'Unknown')).toBeNull();
     expect(kyCommonwealthAttorneyTitle('McCracken County')).toBe(
       "Commonwealth's Attorney, Second Judicial Circuit",
@@ -132,5 +151,107 @@ describe('Kentucky KACo officials adapter', () => {
       expect(ok.counts.holders).toBe(105);
       expect(ok.counts.droppedContact).toBe(0);
     }
+  });
+
+  it('parses KACo 2026 winners CSV as dated rows effective 2027-01-04 (2026-12-07 for PVA)', () => {
+    const csv = [
+      'county,office,district,name,party,marked_incumbent',
+      'Adair,Magistrate,Dist. 1,Alex Mercer,Republican,True',
+      'Adair,Magistrate,Dist. 2,"James ""Jimmy"" Sloan",Republican,False',
+      'Kenton,Commissioner,Dist. 1,Morgan Vance,Republican,True',
+      'Kenton,Commissioner,Dist. 2,Taylor Brooks,Republican,False',
+      'Kenton,Commissioner,Dist. 3,Casey Quinn,Republican,True',
+      'Daviess,Commissioner,Central,Devon Ellis,Republican,True',
+      'Pike,Magistrate,Dist. 6,"Noal Parker, Jr.",Republican,False',
+      'Adair,Property Valuation Administrator,,Jordan Avery,Republican,True',
+    ].join('\n');
+
+    const parsed = parseKyKacoWinnersCsv(csv, { readOn: '2026-12-26' }, { minCounties: 4 });
+    expect(parsed).not.toBeNull();
+    expect(parsed?.unread).toEqual([]);
+    expect(parsed?.winners).toHaveLength(8);
+    expect(
+      parsed?.winners.map((w) => [
+        w.county,
+        w.officeTitle,
+        w.seat,
+        w.holder.full,
+        w.party,
+        w.effective_from,
+      ]),
+    ).toEqual([
+      [
+        'Adair County',
+        'Magistrate',
+        'District 1',
+        'Alex Mercer',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Adair County',
+        'Magistrate',
+        'District 2',
+        'James "Jimmy" Sloan',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Adair County',
+        'Property Valuation Administrator',
+        null,
+        'Jordan Avery',
+        'Republican',
+        KY_KACO_PVA_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Daviess County',
+        'Commissioner',
+        'Central',
+        'Devon Ellis',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Kenton County',
+        'Commissioner',
+        'District 1',
+        'Morgan Vance',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Kenton County',
+        'Commissioner',
+        'District 2',
+        'Taylor Brooks',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Kenton County',
+        'Commissioner',
+        'District 3',
+        'Casey Quinn',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+      [
+        'Pike County',
+        'Magistrate',
+        'District 6',
+        'Noal Parker, Jr.',
+        'Republican',
+        KY_KACO_WINNERS_2026_EFFECTIVE_FROM,
+      ],
+    ]);
+    expect(parsed?.rows.every((r) => r.termStart !== null && r.asOf === '2026-11-03')).toBe(true);
+
+    const fiscalOnly = parseKyKacoWinnersCsv(
+      csv,
+      { readOn: '2026-12-26' },
+      { offices: ['Magistrate', 'Commissioner'], minCounties: 4 },
+    );
+    expect(fiscalOnly?.winners).toHaveLength(7);
   });
 });
