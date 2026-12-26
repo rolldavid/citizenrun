@@ -1,4 +1,10 @@
-import { insertDonorCategory } from '@citizenrun/db/testing';
+import {
+  insertDonorCategory,
+  insertJurisdiction,
+  insertMoneyPersonCycle,
+  insertMoneyScope,
+  insertPerson,
+} from '@citizenrun/db/testing';
 import { MoneyMethodSchema } from '@citizenrun/shared';
 import type { MoneyMethod } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -8,8 +14,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { earlyInMinute, okBody } from './testing/routes.ts';
 import { insertFederalScope, turnFundingOn } from './testing/worked-examples.ts';
 
-// E-FND-04's `donorCategories` (D-946): the published scheme and each scope's split. Fixture
-// categories `Fixture category <n>` and fixture shares only.
+// E-FND-04's `donorCategories` (D-946): the published scheme and each scope's split, and `places`:
+// where campaign money is loaded and where it is not. Fixture categories `Fixture category <n>` and
+// fixture shares only.
 
 let testApp: TestApp;
 
@@ -95,5 +102,120 @@ describe("the method page's donor categories", () => {
   it('no scheme gives null', async () => {
     await turnFundingOn(testApp);
     expect((await methodOf()).donorCategories).toBeNull();
+  });
+});
+
+describe("the method page's places", () => {
+  const placeIn = (method: MoneyMethod, scope: string) =>
+    method.places.find((place) => place.scope === scope);
+
+  it('names every state once: loaded with its periods and dates, or not known with its site', async () => {
+    const db = testApp.deps.db;
+    await insertJurisdiction(db, { state: 'WA', kind: 'state', name: 'Fixture WA' });
+    await insertJurisdiction(db, { state: 'OH', kind: 'state', name: 'Fixture OH' });
+    await insertMoneyScope(db, {
+      scope: 'WA',
+      windowRule: 'latest_campaign',
+      ruleM: null,
+      officialHosts: ['data.wa.gov'],
+      stateSiteUrl: 'https://data.example.test/wa',
+      cycles: [2022, 2024],
+      currentCycle: 2024,
+      through: '2024-12-31',
+      checkedAt: new Date('2026-11-20T09:00:00.000Z'),
+    });
+    await insertMoneyScope(db, {
+      scope: 'CA-SF',
+      windowRule: 'latest_campaign',
+      ruleM: null,
+      officialHosts: ['data.sfgov.org'],
+      stateSiteUrl: 'https://data.example.test/sf',
+      cycles: [2024],
+      currentCycle: 2024,
+      through: null,
+    });
+    // Two people of Washington, one of them in two periods; nobody is linked to San Francisco.
+    const person = await insertPerson(db);
+    const ref = { id: person.id, sourceKey: person.sourceKey };
+    const inWashington = (cycle: number) => ({
+      scope: 'WA',
+      cycle,
+      windowFirstCycle: cycle,
+      windowFrom: `${String(cycle)}-01-01`,
+      windowTo: `${String(cycle)}-12-31`,
+    });
+    await insertMoneyPersonCycle(db, { person: ref, ...inWashington(2022) });
+    await insertMoneyPersonCycle(db, { person: ref, ...inWashington(2024) });
+    await insertMoneyPersonCycle(db, inWashington(2024));
+    await turnFundingOn(testApp);
+
+    const method = await methodOf();
+    const scopes = method.places.map((place) => place.scope);
+    expect(new Set(scopes).size).toBe(scopes.length);
+    expect(scopes).toHaveLength(1 + 51 + 1); // federal, the states with DC, San Francisco
+    expect(scopes[0]).toBe('federal');
+    expect(scopes.at(-1)).toBe('CA-SF');
+
+    expect(placeIn(method, 'federal')).toMatchObject({
+      level: 'federal',
+      name: null,
+      system: 'Federal Election Commission',
+      status: 'loaded',
+      cycles: [2026, 2024],
+      people: 0,
+      siteUrl: 'https://www.fec.gov/data/',
+    });
+    expect(placeIn(method, 'WA')).toEqual({
+      scope: 'WA',
+      level: 'state',
+      name: 'Fixture WA',
+      system: expect.any(String) as unknown,
+      status: 'loaded',
+      cycles: [2024, 2022],
+      through: '2024-12-31',
+      checkedAt: '2026-11-20T09:00:00.000Z',
+      people: 2,
+      siteUrl: 'https://data.example.test/wa',
+    });
+    expect(placeIn(method, 'CA-SF')).toMatchObject({
+      level: 'local',
+      name: null,
+      status: 'loaded',
+      through: null,
+      people: 0,
+      siteUrl: 'https://data.example.test/sf',
+    });
+    // Nothing is loaded for Ohio: no date, no count and no period, and where the state publishes it.
+    expect(placeIn(method, 'OH')).toEqual({
+      scope: 'OH',
+      level: 'state',
+      name: 'Fixture OH',
+      system: null,
+      status: 'not_known',
+      cycles: [],
+      through: null,
+      checkedAt: null,
+      people: null,
+      siteUrl: 'https://www.ohiosos.gov/',
+    });
+  });
+
+  it('North Carolina is not shown while nothing of it is loaded, and loaded once it is', async () => {
+    await turnFundingOn(testApp);
+    expect(placeIn(await methodOf(), 'NC')).toMatchObject({
+      status: 'not_shown',
+      siteUrl: 'https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch',
+    });
+    await insertMoneyScope(testApp.deps.db, {
+      scope: 'NC',
+      windowRule: 'two_year_dated',
+      ruleM: null,
+      officialHosts: ['cf.ncsbe.gov'],
+      stateSiteUrl: 'https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch',
+      cycles: [2024],
+      currentCycle: 2024,
+    });
+    await turnFundingOn(testApp);
+    expect(placeIn(await methodOf(), 'NC')).toMatchObject({ status: 'loaded', cycles: [2024] });
   });
 });

@@ -8143,6 +8143,12 @@
               "typeBreakdownMinBp"
             ]
           },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyPlace"
+            }
+          },
           "platforms": {
             "type": "array",
             "items": {
@@ -8456,6 +8462,7 @@
         "required": [
           "ruleM",
           "thresholds",
+          "places",
           "platforms",
           "filersByStatus",
           "notShown",
@@ -8783,6 +8790,90 @@
           "ieNone",
           "noneItemUrls",
           "noneReportTargets"
+        ]
+      },
+      "MoneyPlace": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "pattern": "^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "federal",
+              "state",
+              "local"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "system": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "loaded",
+              "not_known",
+              "not_shown"
+            ]
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1976,
+              "maximum": 2100
+            }
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "people": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "siteUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scope",
+          "level",
+          "name",
+          "system",
+          "status",
+          "cycles",
+          "through",
+          "checkedAt",
+          "people",
+          "siteUrl"
         ]
       },
       "MoneyRow": {

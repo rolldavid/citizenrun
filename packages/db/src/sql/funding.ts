@@ -425,6 +425,40 @@ export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
   return moneyScopeRow(db, 'federal');
 }
 
+/** A loaded money scope as the method page lists it. */
+export type MoneyPlaceRead = {
+  scope: string;
+  cycles: number[];
+  /** The last day a summary of the scope covers: its own date, else the greatest of its periods. */
+  through: string | null;
+  checkedAt: string;
+  officialHosts: string[] | null;
+  siteUrl: string | null;
+  /** The people with a person-cycle in the scope. */
+  people: number;
+};
+
+/** Every loaded money scope with its periods, dates, site and count of people, by scope. */
+export async function moneyPlaces(db: Db | Tx): Promise<MoneyPlaceRead[]> {
+  // One read of each table: no index leads with the scope, and a handful of scopes is every row.
+  const rows = await db.execute<MoneyPlaceRead>(
+    sql`select s.scope, s.cycles,
+               coalesce(s.through::text, (
+                 select max(p ->> 'summary_through') from jsonb_array_elements(s.periods) p
+               )) as through,
+               to_char(s.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
+               s.official_hosts as "officialHosts", s.state_site_url as "siteUrl",
+               coalesce(c.people, 0)::int as people
+        from money_scopes s
+        left join (
+          select scope, count(distinct person_id) as people from money_person_cycles group by scope
+        ) c on c.scope = s.scope
+        order by s.scope collate "C"`,
+    'objects',
+  );
+  return [...rows];
+}
+
 /** The money scopes in which a person has a person-cycle, each once, in text order. */
 export async function personScopes(db: Db | Tx, personId: string): Promise<string[]> {
   // index: money_person_cycles_person_key (its person_id prefix)

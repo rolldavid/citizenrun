@@ -2285,6 +2285,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['money:method'],
     note: 'The method page: thresholds, the loaded version and counts, no person.',
   }),
+  entry('funding.method-places', 'derived', ['MoneyPlace#**'], {
+    ...MONEY,
+    grain: 'jurisdiction',
+    upstream: ['money:coverage', 'money:method'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Where campaign money is loaded: its periods, dates and count of people; a place without it has none of them and links to its official site.',
+  }),
 
   // ---------------------------------------------------------------------------------------------
   // What it takes to win (D-943): the office page's parts and the one line of a card

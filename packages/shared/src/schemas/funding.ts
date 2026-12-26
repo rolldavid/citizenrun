@@ -582,7 +582,29 @@ export const CommitteeDetailSchema = z
   .meta({ id: 'CommitteeDetail' });
 export type CommitteeDetail = z.infer<typeof CommitteeDetailSchema>;
 
-/** The method page's money part (E-FND-04): rule M, thresholds, platforms and filer statuses. */
+/**
+ * A place on the method page (E-FND-04): the federal level, each of the 50 states and DC, and each
+ * local scope that is loaded. `loaded` has its periods, dates and count of people; a place that is
+ * `not_known` or, by a decision, `not_shown` has none of them, and the site to look at instead.
+ */
+export const MoneyPlaceSchema = z
+  .object({
+    ...MoneyScopeViewSchema.shape,
+    status: z.enum(['loaded', 'not_known', 'not_shown']),
+    /** The periods loaded, newest first. */
+    cycles: z.array(PeriodSchema),
+    /** The last day the loaded reports cover; null when none says. */
+    through: DateSchema.nullable(),
+    checkedAt: InstantSchema.nullable(),
+    /** How many people have a period here; null where nothing is loaded. */
+    people: CountSchema.nullable(),
+    /** The official page the place's campaign money is published on. */
+    siteUrl: HttpsUrlSchema.nullable(),
+  })
+  .meta({ id: 'MoneyPlace' });
+export type MoneyPlace = z.infer<typeof MoneyPlaceSchema>;
+
+/** The method page's money part (E-FND-04): rule M, thresholds, places, platforms and filer statuses. */
 export const MoneyMethodSchema = z
   .object({
     ruleM: z.object({
@@ -600,6 +622,8 @@ export const MoneyMethodSchema = z
       shortListSpendingMinCents: CentsSchema,
       typeBreakdownMinBp: CountSchema,
     }),
+    /** Federal first, then the states by name, then the local scopes. */
+    places: z.array(MoneyPlaceSchema),
     platforms: z.array(z.object({ key: z.string(), name: z.string(), basis: z.string() })),
     filersByStatus: z.array(
       z.object({
