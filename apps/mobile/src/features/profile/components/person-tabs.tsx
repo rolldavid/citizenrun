@@ -33,6 +33,11 @@ const ENTRY: ViewStyle = {
   paddingHorizontal: space.x3,
 };
 
+/** The posts at hand, on their tab: they may come after the page opened on another. */
+function postCount({ posts }: PersonReadyData): { count: number; countIsPart: boolean } | null {
+  return posts === null ? null : { count: posts.items.length, countIsPart: posts.status !== 'end' };
+}
+
 function tabLabel(tab: PersonTab, t: TFunction): string {
   switch (tab) {
     case 'posts':
@@ -99,7 +104,11 @@ export function PersonTabs({
     <View style={ROW}>
       <View style={TABS}>
         <Tabs
-          tabs={tabs.map((id) => ({ id, label: tabLabel(id, t) }))}
+          tabs={tabs.map((id) => ({
+            id,
+            label: tabLabel(id, t),
+            ...(id === 'posts' ? postCount(data) : null),
+          }))}
           active={active ?? ''}
           onChange={(id) => {
             const next = tabs.find((tab) => tab === id);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { openingTab, personTabsOf } from '@/features/profile/view-models/person-tabs';
 import type { PersonTab } from '@/features/profile/view-models/person-tabs';
@@ -18,6 +18,8 @@ export type PersonTabState = {
   /** The page opened on this tab by itself: the reader has pressed none. */
   opened: boolean;
   onChange: (tab: PersonTab) => void;
+  /** Leaves a section the page opened on by itself and that did not come, for the filings. */
+  onNothing: () => void;
 };
 
 type Choice = { of: string; tab: PersonTab; pressed: boolean };
@@ -26,7 +28,8 @@ type Choice = { of: string; tab: PersonTab; pressed: boolean };
  * The open tab of a person's page. It is chosen once a person, when their first posts have answered
  * or failed, or after a moment without either; from then on only the reader changes it. The filings
  * wait as long for the office of the seat held, so their facts stand still once drawn. A tab whose
- * section is gone gives way to the one the page would open on now.
+ * section is gone gives way to the one the page would open on now, and one whose request failed
+ * before the reader pressed anything to the filings.
  */
 export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabState {
   const { id } = data.person;
@@ -55,6 +58,13 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
     };
   }, [waiting, id]);
 
+  const onNothing = useCallback(() => {
+    // The filings are in the page's own answer, so nothing of theirs can fail.
+    setChosen((now) =>
+      now !== null && now.of === id && !now.pressed ? { ...now, tab: 'filings' } : now,
+    );
+  }, [id]);
+
   const tab = waiting ? null : own !== null && personTabsOf(data).includes(own) ? own : opening;
   return {
     tab,
@@ -63,5 +73,6 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
     onChange: (next) => {
       setChosen({ of: id, tab: next, pressed: true });
     },
+    onNothing,
   };
 }

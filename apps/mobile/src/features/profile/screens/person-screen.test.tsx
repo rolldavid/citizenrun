@@ -19,9 +19,10 @@ import type {
   PersonViewModel,
 } from '@/features/profile/view-models/person.types';
 import { getI18n } from '@/lib/i18n';
-import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { StubReply } from '@/test/api-stub';
 import { headFake } from '@/test/platform/head';
-import { queryClientFake } from '@/test/platform/query-client';
+import { queryClient, queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { WithTestClient } from '@/test/render-hook';
@@ -536,7 +537,7 @@ describe('PersonScreenView', () => {
       id: '01890000-0000-7000-8000-000000000999',
     };
     view.rerender(<PersonScreenView vm={withData(fixtures.personPosts, { person: other })} />);
-    expect(openTabs()).toEqual(['Posts']);
+    expect(openTabs()).toEqual(['Posts, 6']);
   });
 
   describe('the tab the page opens on', () => {
@@ -563,6 +564,55 @@ describe('PersonScreenView', () => {
       };
     }
 
+    /** A page with no posts whose first section with something is the Record or Funding. */
+    function withSection(tab: 'record' | 'funding'): PersonViewModel {
+      const { person } = dataOf(none);
+      const own = { personId: person.id, slug: person.slug, personName: person.name };
+      return tab === 'record'
+        ? withData(none, {
+            person: {
+              ...person,
+              record: { coverage: 'covered', countedVotes: null, topicsWithCounts: null },
+            },
+            record: {
+              href: '/c/carol-wynn/record',
+              section: { person: { ...own, isOwner: false } },
+            },
+          })
+        : withData(none, {
+            person: { ...person, funding: { cycle: 2026 } },
+            funding: { href: '/c/carol-wynn/funding', section: { personId: person.id } },
+          });
+    }
+    function sectionPath(tab: 'record' | 'funding'): string {
+      return `/v1/people/${dataOf(none).person.id}/${tab === 'record' ? 'record' : 'money'}`;
+    }
+    /** What the section's own fixture was drawn from, as the API sends it. */
+    function sectionAnswer(tab: 'record' | 'funding'): StubReply {
+      const { record, funding } = dataOf(sections.personSectionsInline);
+      const section = tab === 'record' ? record?.section : funding?.section;
+      if (section == null || !('model' in section) || section.model?.status !== 'ready') {
+        throw new Error('the fixture has both sections');
+      }
+      const { data } = section.model;
+      const answer = 'money' in data ? data.money : data.record;
+      return json(200, { ...answer, personId: dataOf(none).person.id });
+    }
+    /** Whether every request of the page has come to an end, whatever it was answered with. */
+    function settled(): boolean {
+      const asked = queryClient.get().getQueryCache().getAll();
+      return asked.length > 0 && asked.every((query) => query.state.fetchStatus === 'idle');
+    }
+    function drawSection(tab: 'record' | 'funding'): void {
+      cleanup();
+      queryClientFake.reset();
+      renderWithProviders(
+        <WithTestClient>
+          <PersonScreenView vm={withSection(tab)} />
+        </WithTestClient>,
+      );
+    }
+
     it('is not marked until the posts answer, and nothing says that there are none', () => {
       open(waiting);
       expect(tabWords()).toEqual(['Posts', 'Filings']);
@@ -574,7 +624,7 @@ describe('PersonScreenView', () => {
 
     it('is the posts where there are some, and the first with something where there are none', () => {
       open(waiting)(some);
-      expect(openTabs()).toEqual(['Posts']);
+      expect(openTabs()).toEqual(['Posts, 6']);
       open(waiting)(none);
       expect(openTabs()).toEqual(['Filings']);
       expect(screen.getByTestId('person.facts-since')).toBeTruthy();
@@ -622,7 +672,7 @@ describe('PersonScreenView', () => {
       // Posts that are there wait for nothing, and neither does a reader.
       next(none);
       open(withData(some, { seatPending: true }));
-      expect(openTabs()).toEqual(['Posts']);
+      expect(openTabs()).toEqual(['Posts, 6']);
       open(pending);
       openTab('filings');
       expect(openTabs()).toEqual(['Filings']);
@@ -661,60 +711,85 @@ describe('PersonScreenView', () => {
         const ready = new Promise<void>((resolve) => {
           answer = resolve;
         });
-        const { person } = dataOf(none);
-        const path = `/v1/people/${person.id}/${tab === 'record' ? 'record' : 'money'}`;
         installApiStub([
           {
             method: 'GET',
-            path,
-            reply: { kind: 'held', ready, reply: apiError(404, 'not_found') },
+            path: sectionPath(tab),
+            reply: { kind: 'held', ready, reply: sectionAnswer(tab) },
           },
         ]);
-        const own = { personId: person.id, slug: person.slug, personName: person.name };
-        const page = withData(none, {
-          person: {
-            ...person,
-            ...(tab === 'record'
-              ? { record: { coverage: 'covered', countedVotes: null, topicsWithCounts: null } }
-              : { funding: { cycle: 2026 } }),
-          },
-          ...(tab === 'record'
-            ? {
-                record: {
-                  href: '/c/carol-wynn/record',
-                  section: { person: { ...own, isOwner: false } },
-                },
-              }
-            : {
-                funding: { href: '/c/carol-wynn/funding', section: { personId: person.id } },
-              }),
-        });
-        const drawPage = (): void => {
-          cleanup();
-          queryClientFake.reset();
-          renderWithProviders(
-            <WithTestClient>
-              <PersonScreenView vm={page} />
-            </WithTestClient>,
-          );
-        };
-        drawPage();
-        expect(openTabs()).toEqual([tab === 'record' ? 'Record' : 'Funding']);
+        const word = tab === 'record' ? 'Record' : 'Funding';
+        drawSection(tab);
+        expect(openTabs()).toEqual([word]);
         expect(screen.queryByTestId('person.aside')).toBeNull();
         openTab('filings');
         expect(screen.getByTestId('person.aside')).toBeTruthy();
         openTab(tab);
         expect(screen.getByTestId('person.aside')).toBeTruthy();
 
-        drawPage();
+        drawSection(tab);
         expect(screen.queryByTestId('person.aside')).toBeNull();
         answer();
         await waitFor(() => {
           expect(screen.getByTestId('person.aside')).toBeTruthy();
         });
+        // What it holds is there, so the page stays on it.
+        expect(openTabs()).toEqual([word]);
         vi.unstubAllGlobals();
       },
     );
+
+    it.each([
+      ['record', 'fails', apiError(500, 'internal')],
+      ['funding', 'fails', apiError(500, 'internal')],
+      ['record', 'is not sent', apiError(404, 'not_found')],
+      ['funding', 'is not sent', apiError(404, 'not_found')],
+    ] as const)('is the filings where the %s it opened on %s', async (tab, _what, reply) => {
+      vi.useRealTimers();
+      await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+      configureTestApiClient();
+      installApiStub([{ method: 'GET', path: sectionPath(tab), reply }]);
+      const word = tab === 'record' ? 'Record' : 'Funding';
+      drawSection(tab);
+      expect(openTabs()).toEqual([word]);
+      await waitFor(() => {
+        expect(openTabs()).toEqual(['Filings']);
+      });
+      expect(screen.getByTestId('person.facts-since')).toBeTruthy();
+      expect(screen.getByTestId('person.aside')).toBeTruthy();
+      // The reader who opens it is told what became of it, and stays.
+      openTab(tab);
+      expect(openTabs()).toEqual([word]);
+
+      // So does one who had pressed it before the answer.
+      drawSection(tab);
+      openTab('filings');
+      openTab(tab);
+      await waitFor(() => {
+        expect(settled()).toBe(true);
+      });
+      expect(openTabs()).toEqual([word]);
+      vi.unstubAllGlobals();
+    });
+
+    it('says how many posts there are on their tab, and nothing where there are none', () => {
+      const next = open(waiting);
+      expect(tabWords()).toEqual(['Posts', 'Filings']);
+      next(none);
+      expect(tabWords()).toEqual(['Posts', 'Filings']);
+      expect(openTabs()).toEqual(['Filings']);
+      // Posts that come after the choice move nobody, and their tab says that they are there.
+      next(some);
+      expect(tabWords()).toEqual(['Posts, 6', 'Filings']);
+      expect(openTabs()).toEqual(['Filings']);
+      // With more to come, the ones at hand are no total.
+      const { posts } = dataOf(some);
+      if (posts === null) throw new Error('the fixture has posts');
+      for (const status of ['ready', 'loadingMore', 'moreFailed'] as const) {
+        next(withData(some, { posts: { ...posts, status } }));
+        expect(tabWords()).toEqual(['Posts, 6+', 'Filings']);
+      }
+    });
 
     it('gives way where the section it showed is gone', () => {
       const next = open(sections.personFundingInline);

@@ -1,7 +1,7 @@
 import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { ErrorCode, MoneyGroupName, MoneyRow } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -467,13 +467,14 @@ export function FundingSectionForPerson({
   onAnswered,
 }: {
   personId: string;
-  /** Called once the section is no longer on its way, whatever came of it. */
-  onAnswered?: () => void;
+  /** Called before the answer is seen: whether the section has come, or failed or is not sent. */
+  onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useFundingSection({ personId, shown: true, focus: null, cycle: null });
   const answered = model?.status !== 'loading';
-  useEffect(() => {
-    if (answered) onAnswered?.();
-  }, [answered, onAnswered]);
+  const came = model?.status === 'ready';
+  useLayoutEffect(() => {
+    if (answered) onAnswered?.(came);
+  }, [answered, came, onAnswered]);
   return <FundingSectionBlock model={model} />;
 }

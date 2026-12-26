@@ -1,6 +1,7 @@
 import { sentOrNull } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
@@ -93,8 +94,11 @@ const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
 
 type SectionProps = {
   data: PersonReadyData;
-  /** Called once the section has its answer, whatever it is. */
-  onAnswered: () => void;
+  /** Called once the section has its answer: whether it came, or failed or is not sent. */
+  onAnswered: (came: boolean) => void;
+  /** Called once the section's code could not be loaded: nothing more comes by itself. */
+  onStopped: () => void;
+  t: TFunction;
 };
 
 /** The rows of a section whose code and words are on their way. */
@@ -107,18 +111,45 @@ function SectionLoading(): JSX.Element {
   );
 }
 
+/** The place of a section whose code could not be loaded, with the way to ask for it again. */
+function SectionFailed({
+  onRetry,
+  onStopped,
+  t,
+}: Pick<SectionProps, 'onStopped' | 't'> & { onRetry: () => void }): JSX.Element {
+  useEffect(() => {
+    onStopped();
+  }, [onStopped]);
+  return (
+    <EmptyState
+      kind="error"
+      art="none"
+      title={t('common:states.errorTitle')}
+      action={{
+        label: t('common:ui.retry'),
+        onPress: onRetry,
+        testID: PERSON_TEST_IDS.sectionRetry,
+      }}
+    />
+  );
+}
+
 /**
  * The Record in its tab, in the form its own screen draws. The tab stands only where the section
  * does: a page that asks for help for the person links to the section's own screen instead.
  */
-function PersonRecord({ data, onAnswered }: SectionProps): JSX.Element | null {
+function PersonRecord({ data, onAnswered, onStopped, t }: SectionProps): JSX.Element | null {
   const section = data.record?.section ?? null;
-  const parts = useRecordParts(section !== null);
+  const { parts, failed, retry } = useRecordParts(section !== null);
   if (section === null) {
     return null;
   }
   if (parts === null) {
-    return <SectionLoading />;
+    return failed ? (
+      <SectionFailed onRetry={retry} onStopped={onStopped} t={t} />
+    ) : (
+      <SectionLoading />
+    );
   }
   return 'model' in section ? (
     <parts.RecordSectionBlock model={section.model} />
@@ -128,14 +159,18 @@ function PersonRecord({ data, onAnswered }: SectionProps): JSX.Element | null {
 }
 
 /** Funding in its tab, by the same rule. */
-function PersonFunding({ data, onAnswered }: SectionProps): JSX.Element | null {
+function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.Element | null {
   const section = data.funding?.section ?? null;
-  const parts = useFundingParts(section !== null);
+  const { parts, failed, retry } = useFundingParts(section !== null);
   if (section === null) {
     return null;
   }
   if (parts === null) {
-    return <SectionLoading />;
+    return failed ? (
+      <SectionFailed onRetry={retry} onStopped={onStopped} t={t} />
+    ) : (
+      <SectionLoading />
+    );
   }
   return 'model' in section ? (
     <parts.FundingSectionBlock model={section.model} />
@@ -178,16 +213,26 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const { person, claim, owner } = data;
   const linksSheet = useLinksSheet(owner);
 
-  const { tab, frame, opened, onChange } = usePersonTab(data, stale);
+  const { tab, frame, opened, onChange, onNothing } = usePersonTab(data, stale);
   // Where the page opened on a section that is still on its way, what stands under it comes with it:
   // drawn at once it would be pushed down before the reader's eyes.
   const [answeredFor, setAnsweredFor] = useState<string | null>(null);
-  const onAnswered = useCallback(() => {
+  const onStopped = useCallback(() => {
     setAnsweredFor(person.id);
   }, [person.id]);
+  const settled = answeredFor === person.id;
+  const onAnswered = useCallback(
+    (came: boolean) => {
+      // The first answer alone: a later one that fails moves nobody.
+      if (settled) return;
+      onStopped();
+      if (!came) onNothing();
+    },
+    [settled, onStopped, onNothing],
+  );
   const onItsWay =
     opened &&
-    answeredFor !== person.id &&
+    !settled &&
     ((tab === 'record' && !comesWithPage(data.record?.section)) ||
       (tab === 'funding' && !comesWithPage(data.funding?.section)));
   const besideMoney = frame === 'record' || frame === 'funding';
@@ -326,12 +371,12 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       case 'record':
         return section(
           t('profile:person.tabRecord'),
-          <PersonRecord data={data} onAnswered={onAnswered} />,
+          <PersonRecord data={data} onAnswered={onAnswered} onStopped={onStopped} t={t} />,
         );
       case 'funding':
         return section(
           t('profile:person.tabFunding'),
-          <PersonFunding data={data} onAnswered={onAnswered} />,
+          <PersonFunding data={data} onAnswered={onAnswered} onStopped={onStopped} t={t} />,
         );
       case 'filings':
         return section(

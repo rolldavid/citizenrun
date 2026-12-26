@@ -18,6 +18,7 @@ export const PERSON_TEST_IDS = {
   aside: 'person.aside',
   nameAsFiled: 'person.name-as-filed',
   postsRetry: 'person.posts-retry',
+  sectionRetry: 'person.section-retry',
   more: 'person.more',
   moreBar: 'person.more-bar',
   menu: 'person.menu',

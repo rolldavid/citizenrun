@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -222,13 +222,14 @@ export function RecordSectionForPerson({
   onAnswered,
 }: {
   person: RecordSectionPerson;
-  /** Called once the section is no longer on its way, whatever came of it. */
-  onAnswered?: () => void;
+  /** Called before the answer is seen: whether the section has come, or failed or is not sent. */
+  onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
   const answered = model?.status !== 'loading';
-  useEffect(() => {
-    if (answered) onAnswered?.();
-  }, [answered, onAnswered]);
+  const came = model?.status === 'ready';
+  useLayoutEffect(() => {
+    if (answered) onAnswered?.(came);
+  }, [answered, came, onAnswered]);
   return <RecordSectionBlock model={model} />;
 }
