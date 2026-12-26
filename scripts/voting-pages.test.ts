@@ -3,7 +3,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  SafeUrlSchema,
   VOTING_PAGES,
   VOTING_PAGES_NOT_FOR,
   createI18n,
@@ -12,25 +11,9 @@ import {
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { isUnder, readVotingPages } from './check-voting-pages.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
-const PagesSchema = z.array(
-  z.strictObject({
-    state: z.string().regex(/^[A-Z]{2}$/),
-    url: SafeUrlSchema.nullable(),
-    hosts: z.array(z.string().regex(/^[a-z0-9.-]+\.[a-z]+$/)).default([]),
-    checked_on: z.iso.date(),
-    checked_with: z.enum(['request', 'browser']),
-    notes: z.string().min(1).optional(),
-    not_for: z
-      .strictObject({
-        offices: z.array(z.string()).min(1),
-        page: SafeUrlSchema,
-        says: z.string().trim().min(1),
-      })
-      .optional(),
-  }),
-);
 const OfficesSchema = z.array(z.object({ key: z.string(), state: z.string(), site: z.string() }));
 const ElectorsSchema = z.object({ states: z.array(z.object({ state: z.string() })) });
 
@@ -38,7 +21,7 @@ function readYaml(path: string): unknown {
   return parse(readFileSync(join(repoRoot(), path), 'utf8'));
 }
 
-const pages = PagesSchema.parse(readYaml('data/voting-pages.yaml'));
+const pages = readVotingPages();
 const bare = (host: string): string => host.replace(/^www\./, '');
 /** The host of each state's election office, as the federal directory of them lists it. */
 const officeHosts = new Map(
@@ -51,7 +34,9 @@ const { t: say } = createI18n();
 /** A state's code and its name in small letters with no space: "nd" and "northdakota". */
 const marksOf = (state: string): string[] => [
   state.toLowerCase(),
-  say(`common:state.${state.toLowerCase()}`).toLowerCase().replaceAll(' ', ''),
+  say(`common:state.${state.toLowerCase()}`, { defaultValue: state })
+    .toLowerCase()
+    .replaceAll(' ', ''),
 ];
 
 /** A government's own domain (.gov, or .<state>.us) that carries the state's code or name, or the very host of its election office. */
@@ -62,11 +47,6 @@ function isOfStates(state: string, domain: string): boolean {
     officeHosts.get(state) === domain
   );
 }
-
-const isUnder = (url: string, domains: readonly string[]): boolean => {
-  const host = new URL(url).hostname;
-  return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
-};
 
 describe('the pages that say where to vote', () => {
   it('has a row for every state and for the District of Columbia, in order', () => {
