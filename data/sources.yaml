@@ -5629,7 +5629,13 @@
   attribution: Arkansas Secretary of State
   robots_checked_on: 2026-12-14
   ci_status: unknown
-  hosts: [arkansas.tally-enr.com, www.sos.arkansas.gov]
+  hosts:
+    [
+      arkansas.tally-enr.com,
+      results.tally-enr.com,
+      enr-results-api.totalresults.com,
+      www.sos.arkansas.gov,
+    ]
   results_host: true
   state: AR
   certified_label: Download Official Results of Full Election
@@ -5649,7 +5655,7 @@
         checked_on: 2026-12-14,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
-  notes: 'The Secretary of State''s Election Results page (https://www.sos.arkansas.gov/elections/research/election-results) links "New Election Night Reporting Site - 2012-2026 Election Results", https://arkansas.tally-enr.com/, one election per #election=<id>: 1844 is "2022 General Election and Nonpartisan Judicial Runoff Election", 1846 the 2024 and 1841 the 2020 general; the page notes some results are temporarily unavailable for download during the change of vendor. The site is a script-rendered application (index-1.11.3); its visible control "Download Official Results of Full Election" (or "Unofficial" before certification) exports the whole election as CSV or JSON, so the word Official on that control is the certified label. The application''s data calls are not read directly (crawl policy rule 2), so the export is pressed in a browser session. The same page links a 2024 precinct workbook on www.sos.arkansas.gov (/uploads/elections/2024_General_Election_and_Nonpartisan_Judicial_Runoff_Election_Precinct_Level_Results.xlsx) and older certified PDF reports. Robots: arkansas.tally-enr.com/robots.txt answered 403 AccessDenied (a storage error, not a challenge); www.sos.arkansas.gov allows every path for * but /wp-login.php. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'The Secretary of State''s Election Results page (https://www.sos.arkansas.gov/elections/research/election-results) links "New Election Night Reporting Site - 2012-2026 Election Results", https://arkansas.tally-enr.com/, one election per #election=<id>: 11b07106-031e-4d7c-911a-d01fb473d6dd is the 2026 general election (2026-11-03), 1846 the 2024 general, 1844 the 2022 general, and 1841 the 2020 general. The site is a script-rendered application (index-1.11.3); its visible control "Download Official Results of Full Election" (or "Unofficial" before certification) exports the whole election as CSV or JSON, with ElectionData.IsOfficial=true once certified. The export is pressed in a browser session via the results workflow browser-exports job (sharing the Tally ENR flow with nd-enr-results). The same results page also links the 2024 precinct workbook on www.sos.arkansas.gov (/uploads/elections/2024_General_Election_and_Nonpartisan_Judicial_Runoff_Election_Precinct_Level_Results.xlsx) for four-year municipal and county returns. Robots: arkansas.tally-enr.com/robots.txt answered 403 AccessDenied (a storage error, not a challenge); www.sos.arkansas.gov allows every path for * but /wp-login.php. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   mode: browser

@@ -35,7 +35,12 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
+import {
+  requiresMajorityWinner,
+  resolveContestMagnitude,
+  resultSourceKey,
+  tallyToResult,
+} from './aggregate.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
@@ -882,6 +887,7 @@ function rowsOfDate(input: {
       certified,
       sourceUrl,
       checkedAt: ctx.now.toISOString(),
+      requireMajority: requiresMajorityWinner(state, date, contest.kind, office?.officeTypeId),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
