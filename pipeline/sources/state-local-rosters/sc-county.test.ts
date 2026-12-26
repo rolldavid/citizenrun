@@ -8,10 +8,12 @@ import {
   SC_DIRECTORY,
   parseScCouncilMeets,
   scCouncilMeetingFact,
+  scHoldPeriod,
   scPair,
   scPairMeeting,
   scPeriod,
   scPrint,
+  scRoleStop,
 } from './sc-county.ts';
 const day = '2026-12-20',
   area = 'Abbeville County',
@@ -156,8 +158,21 @@ describe('South Carolina county directory', () => {
     expect(scPrint([...print, cell(60, 761, area)])).toBeNull();
     expect(scPrint([cell(60, 761, 'Fairfeld County')])).toBeNull();
     expect(scPeriod('2027-01-01', 'Probate Judge')).toBe(false);
+    expect(scHoldPeriod('2027-01-01', 'Probate Judge')).toBe(true);
+    expect(scHoldPeriod('2027-03-01', 'Probate Judge')).toBe(true);
+    expect(scHoldPeriod('2027-03-02', 'Probate Judge')).toBe(false);
     expect(scPeriod('2027-06-30', 'Treasurer')).toBe(true);
     expect(scPeriod('2027-07-01', 'Treasurer')).toBe(false);
+    expect(scPeriod('2027-06-30', 'Auditor')).toBe(true);
+    expect(scPeriod('2027-07-01', 'Auditor')).toBe(false);
+    expect(scRoleStop('Sheriff')).toBe('2028-12-31');
+    expect(scRoleStop('Clerk of Court')).toBe('2028-12-31');
+    expect(scRoleStop('Coroner')).toBe('2028-12-31');
+    expect(scPeriod('2027-01-01', 'Sheriff')).toBe(true);
+    expect(scPeriod('2028-12-31', 'Coroner')).toBe(true);
+    expect(scPeriod('2029-01-01', 'Coroner')).toBe(false);
+    expect(scPeriod('2028-12-31')).toBe(true);
+    expect(scPeriod('2029-01-01')).toBe(false);
   });
   it('rechecks every placed observation against the slot, source and date', () => {
     const { input, r, ref } = fixture();
@@ -185,6 +200,82 @@ describe('South Carolina county directory', () => {
       ].map((p) => ({ rows: [{ ...r, ...p }] })),
     ])
       expect(placeDirectoryRows({ ...input, rows: [r], ...patch }).holdings).toEqual([]);
+  });
+
+  it('keeps mid-term roles current past January 1 and holds Probate Judge through the 60-day term hold', () => {
+    const u = jurisdiction('census:123456', {
+      kind: 'county',
+      state: 'SC',
+      name: area,
+      census_active: true,
+    });
+    const specs = [
+      ['Auditor', 'auditor', 'county-clerk', 'Taylor Example'],
+      ['Coroner', 'coroner', 'county-row-other', 'Morgan Sample'],
+      ['Probate Judge', 'judge-of-probate', 'trial-judge', 'Jordan Fixture'],
+    ] as const;
+    const offices = specs.map(([title, key, type]) =>
+      office('sc-cycle-' + key, {
+        jurisdiction_key: u.source_key,
+        title: area + ' ' + title,
+        district_key: 'tiger:county:45001',
+        office_type_id: type,
+        seats: 1,
+        partisan: true,
+      }),
+    );
+    const refs = offices.map((o, i) =>
+      officeRef(o.slug, {
+        jurisdiction_key: u.source_key,
+        jurisdiction_kind: 'county',
+        county_geoid: '45001',
+        district_key: o.district_key,
+        template_key: specs[i]?.[1] ?? null,
+        office_type_id: o.office_type_id,
+        seats: 1,
+      }),
+    );
+    const pdfLines = [
+      cell(60, 761, area),
+      cell(60, 600, 'Taylor Example'),
+      cell(168, 600, 'Auditor'),
+      cell(60, 500, 'Morgan Sample'),
+      cell(168, 500, 'Coroner'),
+      cell(60, 400, 'Jordan Fixture'),
+      cell(168, 400, 'Probate Judge'),
+    ];
+    const pageHtml = html(
+      tr('Taylor Example', 'Auditor') +
+        tr('Morgan Sample', 'Coroner') +
+        tr('Jordan Fixture', 'Probate Judge'),
+    );
+    const rows = (pair(pageHtml, pdfLines) ?? [])
+      .map(directoryHolderOf)
+      .filter((row) => row !== null);
+    const base = {
+      checkedAt: day + 'T23:01:00.000Z',
+      rows,
+      refs,
+      offices: offices.map(bodyOfficeOf),
+      records: new Map(offices.map((o) => [o.slug, o])),
+      units: [u],
+      outcomes: { [SC_DIRECTORY.key]: 'ok' } as const,
+    };
+
+    const jan1 = placeDirectoryRows({ ...base, today: '2027-01-01' }).holdings;
+    expect(jan1).toHaveLength(3);
+    expect(jan1.find((h) => h.officeKey === 'sc-cycle-auditor')?.termEndedOn).toBeUndefined();
+    expect(jan1.find((h) => h.officeKey === 'sc-cycle-coroner')?.termEndedOn).toBeUndefined();
+    expect(jan1.find((h) => h.officeKey === 'sc-cycle-judge-of-probate')?.termEndedOn).toBe(
+      '2026-12-31',
+    );
+
+    const mar2 = placeDirectoryRows({ ...base, today: '2027-03-02' }).holdings;
+    expect(mar2.map((h) => h.officeKey)).toEqual(['sc-cycle-auditor', 'sc-cycle-coroner']);
+
+    const jul1 = placeDirectoryRows({ ...base, today: '2027-07-01' }).holdings;
+    expect(jul1.find((h) => h.officeKey === 'sc-cycle-auditor')?.termEndedOn).toBe('2027-06-30');
+    expect(jul1.find((h) => h.officeKey === 'sc-cycle-coroner')?.termEndedOn).toBeUndefined();
   });
 
   it('extracts and classifies the Council Meets line from SC county pages', () => {

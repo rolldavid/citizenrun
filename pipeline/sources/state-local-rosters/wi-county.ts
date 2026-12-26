@@ -109,7 +109,7 @@ export function wiCountyScope(
     wiCountyTitle(row.unit_name, row.office_title) !== null &&
     periodOk &&
     age >= 0 &&
-    age <= 7 * 86400000
+    age <= 60 * 86400000
   );
 }
 

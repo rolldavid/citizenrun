@@ -1,5 +1,6 @@
 import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
   foldUnitName,
@@ -11,6 +12,7 @@ import {
   unitIndex,
 } from './resolve.ts';
 import type { InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
+import { loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
 
 /** A made-up unit of the fixture state ZZ. */
@@ -749,12 +751,183 @@ describe('resolveInventoryContest', () => {
     expect(
       inventoryOfficeSlug('ZZ|census:900010|city-council|trustee-area-4', [trusteeOffice]),
     ).toBe('zz-area-4');
-    // Malformed and ambiguous directional labels remain unreadable.
-    for (const bad of ['DISTRICT 12345', 'NORTH WARD']) {
+    // Malformed and ambiguous labels remain unreadable.
+    for (const bad of ['DISTRICT 12345', 'NORTH SIDE', 'DOWNTOWN CORE']) {
       expect(placeGroup(group({ districtText: bad }), RULES, UNITS, 'ZZ'), bad).toMatchObject({
         reason: 'label_unreadable',
       });
     }
+  });
+
+  it('strips leading zeros from numeric seat labels so District 01 and District 1 share one key', () => {
+    for (const [padded, plain, expectedKey, expectedLabel] of [
+      ['DISTRICT 01', 'DISTRICT 1', 'ZZ|census:900010|city-council|district-1', 'DISTRICT 1'],
+      ['District 01', 'District 1', 'ZZ|census:900010|city-council|district-1', 'DISTRICT 1'],
+      ['DISTRICT 009', 'DISTRICT 9', 'ZZ|census:900010|city-council|district-9', 'DISTRICT 9'],
+      ['WARD 02', 'WARD 2', 'ZZ|census:900010|city-council|ward-2', 'WARD 2'],
+      ['SEAT 03', 'SEAT 3', 'ZZ|census:900010|city-council|seat-3', 'SEAT 3'],
+      ['PRECINCT 04', 'PRECINCT 4', 'ZZ|census:900010|city-council|precinct-4', 'PRECINCT 4'],
+      ['POST 05', 'POST 5', 'ZZ|census:900010|city-council|post-5', 'POST 5'],
+      ['POSITION 06', 'POSITION 6', 'ZZ|census:900010|city-council|position-6', 'POSITION 6'],
+      ['DIST. 07', 'DISTRICT 7', 'ZZ|census:900010|city-council|district-7', 'DISTRICT 7'],
+      [
+        'WARD 02, POSITION 01',
+        'WARD 2 POSITION 1',
+        'ZZ|census:900010|city-council|ward-2-position-1',
+        'WARD 2 POSITION 1',
+      ],
+      ['01ST DISTRICT', '1ST DISTRICT', 'ZZ|census:900010|city-council|district-1', 'DISTRICT 1'],
+    ] as const) {
+      const fromPadded = placeGroup(group({ districtText: padded }), RULES, UNITS, 'ZZ');
+      const fromPlain = placeGroup(group({ districtText: plain }), RULES, UNITS, 'ZZ');
+      expect(fromPadded, padded).toMatchObject({ key: expectedKey, label: expectedLabel });
+      expect(fromPlain, plain).toMatchObject({ key: expectedKey, label: expectedLabel });
+      expect(fromPadded).toEqual(fromPlain);
+    }
+  });
+
+  it('parses cardinal, ordinal, and named directional wards cleanly', () => {
+    // All eight directional wards (such as Winston-Salem) plus hyphenated/spaced variants.
+    for (const [raw, expectedKey, expectedLabel] of [
+      ['NORTH WARD', 'ZZ|census:900010|city-council|north-ward', 'NORTH WARD'],
+      ['NORTHEAST WARD', 'ZZ|census:900010|city-council|northeast-ward', 'NORTHEAST WARD'],
+      ['North-East Ward', 'ZZ|census:900010|city-council|northeast-ward', 'NORTHEAST WARD'],
+      ['North East Ward', 'ZZ|census:900010|city-council|northeast-ward', 'NORTHEAST WARD'],
+      ['EAST WARD', 'ZZ|census:900010|city-council|east-ward', 'EAST WARD'],
+      ['WARD EAST', 'ZZ|census:900010|city-council|east-ward', 'EAST WARD'],
+      ['SOUTHEAST WARD', 'ZZ|census:900010|city-council|southeast-ward', 'SOUTHEAST WARD'],
+      ['SOUTH WARD', 'ZZ|census:900010|city-council|south-ward', 'SOUTH WARD'],
+      ['SOUTHWEST WARD', 'ZZ|census:900010|city-council|southwest-ward', 'SOUTHWEST WARD'],
+      ['WEST WARD', 'ZZ|census:900010|city-council|west-ward', 'WEST WARD'],
+      ['NORTHWEST WARD', 'ZZ|census:900010|city-council|northwest-ward', 'NORTHWEST WARD'],
+      ['CENTRAL WARD', 'ZZ|census:900010|city-council|central-ward', 'CENTRAL WARD'],
+      ['EAST END', 'ZZ|census:900010|city-council|east-end', 'EAST END'],
+      ['WEST END', 'ZZ|census:900010|city-council|west-end', 'WEST END'],
+      ['FIRST WARD', 'ZZ|census:900010|city-council|ward-1', 'WARD 1'],
+      ['WARD ONE', 'ZZ|census:900010|city-council|ward-1', 'WARD 1'],
+      ['WARD THREE', 'ZZ|census:900010|city-council|ward-3', 'WARD 3'],
+      ['DISTRICT FOUR', 'ZZ|census:900010|city-council|district-4', 'DISTRICT 4'],
+    ] as const) {
+      expect(placeGroup(group({ districtText: raw }), RULES, UNITS, 'ZZ'), raw).toMatchObject({
+        key: expectedKey,
+        label: expectedLabel,
+      });
+    }
+    const namedWardOffice = office({
+      slug: 'zz-fixtureville-east-ward',
+      title: 'Fixtureville City Council, East Ward',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|east-ward', [namedWardOffice])).toBe(
+      'zz-fixtureville-east-ward',
+    );
+  });
+
+  it('places full NC contest titles for directional, cardinal, ordinal, end, and at-large-ward seats without colliding Henderson seats', async () => {
+    const ncRules = await loadLocalContestRules();
+    const ncUnits = unitIndex([
+      { ...jurisdiction('370101', 'city', 'Winston-Salem city'), state: 'NC' },
+      { ...jurisdiction('370102', 'city', 'Lincolnton city'), state: 'NC' },
+      { ...jurisdiction('370103', 'city', 'Edenton town'), state: 'NC' },
+      { ...jurisdiction('370104', 'city', 'Henderson city'), state: 'NC' },
+      { ...jurisdiction('370105', 'city', 'Belhaven town'), state: 'NC' },
+      { ...jurisdiction('370106', 'city', 'Mount Airy city'), state: 'NC' },
+      { ...jurisdiction('370107', 'city', 'Badin town'), state: 'NC' },
+      { ...jurisdiction('370108', 'city', 'Lake Waccamaw town'), state: 'NC' },
+    ]);
+    const placeNc = (contestTitle: string) =>
+      placeGroup(
+        group({
+          source: 'nc-enrs',
+          officeText: contestTitle,
+          districtText: ncDistrictText(contestTitle),
+          countyFips: null,
+        }),
+        ncRules,
+        ncUnits,
+        'NC',
+      );
+    // All eight Winston-Salem directional wards place as distinct ward keys.
+    for (const [ward, expectedSlug] of [
+      ['NORTH WARD', 'north-ward'],
+      ['NORTHEAST WARD', 'northeast-ward'],
+      ['EAST WARD', 'east-ward'],
+      ['SOUTHEAST WARD', 'southeast-ward'],
+      ['SOUTH WARD', 'south-ward'],
+      ['SOUTHWEST WARD', 'southwest-ward'],
+      ['WEST WARD', 'west-ward'],
+      ['NORTHWEST WARD', 'northwest-ward'],
+    ] as const) {
+      expect(placeNc(`CITY OF WINSTON-SALEM CITY COUNCIL ${ward}`), ward).toMatchObject({
+        key: `NC|census:370101|city-council|${expectedSlug}`,
+        label: ward,
+      });
+    }
+    // Lincolnton cardinal-word wards (including 5-letter THREE).
+    for (const [word, num] of [
+      ['ONE', '1'],
+      ['TWO', '2'],
+      ['THREE', '3'],
+      ['FOUR', '4'],
+    ] as const) {
+      expect(placeNc(`CITY OF LINCOLNTON COUNCILMAN WARD ${word}`), word).toMatchObject({
+        key: `NC|census:370102|city-council|ward-${num}`,
+        label: `WARD ${num}`,
+      });
+    }
+    expect(placeNc('TOWN OF EDENTON COUNCILMAN FIRST WARD')).toMatchObject({
+      key: 'NC|census:370103|city-council|ward-1',
+      label: 'WARD 1',
+    });
+    expect(placeNc('TOWN OF BELHAVEN ALDERMAN EAST END')).toMatchObject({
+      key: 'NC|census:370105|city-council|east-end',
+      label: 'EAST END',
+    });
+    expect(placeNc('CITY OF MOUNT AIRY BOARD OF COMMISSIONERS NORTH WARD')).toMatchObject({
+      key: 'NC|census:370106|city-council|north-ward',
+      label: 'NORTH WARD',
+    });
+    expect(placeNc('TOWN OF BADIN COUNCIL EAST WARD')).toMatchObject({
+      key: 'NC|census:370107|city-council|east-ward',
+      label: 'EAST WARD',
+    });
+    expect(placeNc('TOWN OF LAKE WACCAMAW BOARD OF COMMISSIONERS EAST WARD')).toMatchObject({
+      key: 'NC|census:370108|city-council|east-ward',
+      label: 'EAST WARD',
+    });
+    // Henderson: 1ST WARD and AT-LARGE 1ST WARD remain two distinct seats.
+    const hendersonWard = placeNc('CITY OF HENDERSON ALDERMAN 1ST WARD');
+    const hendersonAtLargeWard = placeNc('CITY OF HENDERSON ALDERMAN AT-LARGE 1ST WARD');
+    expect(hendersonWard).toMatchObject({
+      key: 'NC|census:370104|city-council|ward-1',
+      label: 'WARD 1',
+    });
+    expect(hendersonAtLargeWard).toMatchObject({
+      key: 'NC|census:370104|city-council|at-large-ward-1',
+      label: 'AT-LARGE WARD 1',
+    });
+  });
+
+  it('resolves both bare number and DISTRICT n keys to a single joined contest office', () => {
+    const bareOffice = office({
+      slug: 'zz-fixtureville-council-003',
+      identity: 'contest:ZZ|census:900010|city-council|003',
+      district_key: 'parent_fallback:census:900010:003',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|district-3', [bareOffice])).toBe(
+      'zz-fixtureville-council-003',
+    );
+    const labelledOffice = office({
+      slug: 'zz-fixtureville-council-district-3',
+      identity: 'contest:ZZ|census:900010|city-council|district-3',
+      district_key: 'parent_fallback:census:900010:district-3',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|003', [labelledOffice])).toBe(
+      'zz-fixtureville-council-district-3',
+    );
+    // Distinct explicit kinds (ward vs seat) never falsely alias each other.
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [labelledOffice]),
+    ).toBeNull();
   });
 
   it('falls through to a later rule only on unit_not_found, never on unit_ambiguous or label_unreadable', () => {
@@ -813,7 +986,7 @@ describe('resolveInventoryContest', () => {
     // Unreadable label on a matched city stops immediately and does not fall through.
     expect(
       placeGroup(
-        group({ officeText: 'FIXTUREVILLE COUNCIL', districtText: 'NORTH WARD' }),
+        group({ officeText: 'FIXTUREVILLE COUNCIL', districtText: 'NORTH SIDE' }),
         [cityRule, { ...townshipRule, unit_kind: 'city', district_from: 'none' }],
         UNITS,
         'ZZ',
