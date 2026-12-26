@@ -460,7 +460,7 @@ export async function moneyScopePeople(db: Db | Tx): Promise<ReadonlyMap<string,
     sql`select scope, count(distinct person_id)::int as people from money_person_cycles group by scope`,
     'objects',
   );
-  return new Map(rows.map((row) => [row.scope, Number(row.people)]));
+  return new Map(rows.map((row) => [row.scope, row.people]));
 }
 
 /** The money scopes in which a person has a person-cycle, each once, in text order. */

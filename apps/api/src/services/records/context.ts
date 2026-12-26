@@ -73,14 +73,16 @@ function scopesOf(db: Db, now: Date): Promise<Scopes> {
 /** The switches, scope rules and money scopes of this request, read once per request. */
 export async function resolveRecordContext(deps: Deps, now: Date): Promise<RecordContext> {
   const flags = flagsOf(deps);
-  const [fundingOn, recordsOn, topicLinesOn, disclosuresOn, lobbyingOn, scopes] = await Promise.all([
-    flags.isOn('funding_on'),
-    flags.isOn('records_on'),
-    flags.isOn('topic_lines_on'),
-    flags.isOn('disclosures_on'),
-    flags.isOn('lobbying_on'),
-    scopesOf(deps.db, now),
-  ]);
+  const [fundingOn, recordsOn, topicLinesOn, disclosuresOn, lobbyingOn, scopes] = await Promise.all(
+    [
+      flags.isOn('funding_on'),
+      flags.isOn('records_on'),
+      flags.isOn('topic_lines_on'),
+      flags.isOn('disclosures_on'),
+      flags.isOn('lobbying_on'),
+      scopesOf(deps.db, now),
+    ],
+  );
   return {
     now,
     switches: { fundingOn, recordsOn, topicLinesOn, disclosuresOn, lobbyingOn },
