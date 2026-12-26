@@ -698,7 +698,7 @@ export const breakpoints = {
 
 /** Window widths past `expanded` where a grid takes one more tile a row. The shell does not change at them. */
 export const windowFrom = {
-  three: 1440,
+  three: 1584, // the map beside three tiles is 700 wide: the whole country at its first zoom
   four: 1800,
 } as const;
 
