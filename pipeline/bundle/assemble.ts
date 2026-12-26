@@ -504,7 +504,13 @@ function assembleState(
       const claimFrom = derivedCohort[0]?.since ?? null;
       if (claimFrom === null || derivedCohort.some((h) => h.since === null)) continue;
       if (effectiveToday === null || effectiveToday < claimFrom) continue;
+      // The rows stage 10 compared with the certified result and found to name the officer before
+      // it. The day such a page was read proves nothing; a row with another name has another key.
+      const comparedByStage10 = new Set(
+        derivedCohort.flatMap((h) => h.field_meta['since']?.derived?.inputs ?? []),
+      );
       const allSourcedStale = sourcedCohort.every((holder) => {
+        if (comparedByStage10.has(holder.source_key)) return true;
         const heldEnded = holder.term_ended_on ?? null;
         if (heldEnded !== null && heldEnded <= effectiveToday) {
           return true;

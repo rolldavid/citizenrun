@@ -1364,8 +1364,19 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         if (officeholders.has(holderKey)) continue;
         const hasExactCitedDates = claim !== null && claim.basis === 'cited_term_start';
         const includeTermEnded = heldTermEndedOn !== null && sourceResult.source_url !== null;
+        // The bundle replaces exactly the rows this stage compared with the result, by their key.
+        const sinceProof: FieldMetaRow =
+          replacingSourced && sourced.length < 10
+            ? {
+                ...proof,
+                derived: {
+                  rule: 'result_winner',
+                  inputs: [sourceResult.source_key, ...sourced.map((holder) => holder.source_key)],
+                },
+              }
+            : proof;
         const fieldMeta: Record<string, FieldMetaRow> = hasExactCitedDates
-          ? { person: proof, since: proof, term_end: proof }
+          ? { person: proof, since: sinceProof, term_end: proof }
           : { person: proof };
         if (includeTermEnded) {
           fieldMeta['term_ended_on'] = {

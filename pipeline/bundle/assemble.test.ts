@@ -1290,6 +1290,34 @@ describe('derived facts', () => {
       'legistar:fixtureville:10',
     ]);
 
+    // (d2) The same page loses when stage 10 compared this very row with the certified result;
+    // a row it did not see, such as a new name on the page, stays.
+    const readAfter = {
+      ...staleSourced,
+      field_meta: { person: proof({ checked_at: '2027-01-04T08:00:00.000Z' }) },
+    };
+    const comparedWinner = (key: string) => ({
+      ...derivedWinner,
+      field_meta: {
+        ...derivedWinner.field_meta,
+        since: proof({ derived: { rule: 'result_winner', inputs: ['fixture-result', key] } }),
+      },
+    });
+    expect(
+      runWith(
+        readAfter,
+        comparedWinner(staleSourced.source_key),
+        '2027-01-05',
+      )?.rows.officeholders.map((h) => h.person_key),
+    ).toEqual([derivedKey]);
+    expect(
+      runWith(
+        readAfter,
+        comparedWinner(`${slug}|another-person|`),
+        '2027-01-05',
+      )?.rows.officeholders.map((h) => h.person_key),
+    ).toEqual(['legistar:fixtureville:10']);
+
     // (e) A holder marked term_ended_on <= today is replaced by the certified winner regardless
     // of when the old list was re-read.
     const endedProof = proof({ checked_at: '2027-01-20T06:00:00.000Z' });
