@@ -34,6 +34,65 @@ describe('personalHits', () => {
     }
   });
 
+  it('finds a phone number written in the address of an official page', () => {
+    for (const path of [
+      'p/919-555-0100',
+      'p/919-555-0100-clerk',
+      '?tel=919.555.0100',
+      '?tel=(919)555-0100',
+      '?tel=%28919%29%20555-0100',
+      '?tel=919%20555%200100',
+      '?tel=919+555+0100',
+      '?tel=919%252D555%252D0100',
+      '?tel=919%E2%80%93555%E2%80%930100',
+      'call-919_555_0100',
+      'tel919-555-0100',
+      '919/555-0100',
+      '?tel=919-5550100',
+      '?tel=919555-0100',
+      '?tel=(919)5550100',
+      '+1-919-555-0100',
+      '+1919-555-0100',
+      '1-919-555-0100',
+      '1.919.555.0100',
+      '?tel=+19195550100',
+      '?tel=%2B19195550100',
+      '1-9195550100',
+    ]) {
+      const url = `https://example.test/${path}`;
+      expect(fields('office_pay_years', { source_url: url }), path).toEqual(['source_url']);
+    }
+  });
+
+  it('takes no date, number or id in the address of an official page for a phone number', () => {
+    for (const path of [
+      'pages/9195550100',
+      'pages/19195550100',
+      'minutes/2026-12-2512',
+      'files/123-456-78901',
+      'files/234-567-89012',
+      'files/1234-567-8901',
+      'AgendaCenter/ViewFile/Agenda/_12252026-2345',
+      'agenda/20261225-1900',
+      'packets/202612-2512',
+      'news/2026/12/25/2345678901',
+      'uploads/2026-12-25-1900-agenda.pdf',
+      'DocumentCenter/View/2345/Budget-2026-2027',
+      'view/234/567/8901',
+      'people/550e8400-e29b-41d4-a716-446655440000',
+      'people/9f8b6a2c-4512-4367-8901-234567890123',
+      'map?ll=35.7795897,-78.6381787&z=234.5678901',
+      'clip.php?view_id=2&clip_id=2345&meta_id=678901',
+      'Directory.aspx?EID=234&DID=5678',
+      'ordinances/304-22-1201',
+      'case/26-234-5678',
+      'zip/27601-2345',
+    ]) {
+      const url = `https://example.test/${path}`;
+      expect(fields('office_pay_years', { source_url: url }), path).toEqual([]);
+    }
+  });
+
   it('judges a page field that holds no address of a page as any other text', () => {
     for (const value of ['919-555-0100', 'http://example.test/9195550100', 'tel:9195550100']) {
       expect(fields('office_pay_years', { source_url: value }), value).toEqual(['source_url']);

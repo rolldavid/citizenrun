@@ -155,16 +155,19 @@ describe('finance report deadlines in a full bundle', () => {
     expect(await deadlines()).toEqual([]);
   });
 
-  it('the address of an official page passes with ten digits and fails with an email address', async () => {
+  it('the address of an official page passes with ten digits and fails with an email address or a written phone number', async () => {
     const db = getTestDb();
     const digits = { ...YEAR_END, source_url: 'https://example.test/pages/9195550100' };
     const email = { ...YEAR_END, source_url: 'https://example.test/?to=clerk%40example.test' };
-    const refused = await loadFixture(db, input(0, [email]), { now: NOW });
-    expect(refused.result.status).toBe('rejected');
-    expect(refused.result.stats.gates.find((gate) => gate.name === 'personal_data')?.detail).toBe(
-      'finance_report_deadlines:1 source_url',
-    );
-    const passed = await loadFixture(db, input(1, [digits]), { now: LATER });
+    const phone = { ...YEAR_END, source_url: 'https://example.test/p/919-555-0100' };
+    for (const [minute, row] of [email, phone].entries()) {
+      const refused = await loadFixture(db, input(minute, [row]), { now: NOW });
+      expect(refused.result.status).toBe('rejected');
+      expect(refused.result.stats.gates.find((gate) => gate.name === 'personal_data')?.detail).toBe(
+        'finance_report_deadlines:1 source_url',
+      );
+    }
+    const passed = await loadFixture(db, input(2, [digits]), { now: LATER });
     expect(passed.result.status).toBe('loaded');
     expect(await deadlines()).toHaveLength(1);
   });

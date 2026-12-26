@@ -3,8 +3,9 @@ import { EMAIL, looksPersonal } from './personal-data.ts';
 
 // The personal-data scan of a full bundle's rows (D-084): the loader's gate and the bundle writer run
 // this one function, so a row the writer sends is a row the gate passes. Every string is judged by
-// `looksPersonal`, but for the address of an official page, which is judged for an email address only:
-// a page's number is no phone number. A field this file does not name is never judged loosely.
+// `looksPersonal`, but for the address of an official page, which is judged for an email address and
+// for a phone number written as one: a bare run of digits is the page's number. A field this file does
+// not name is never judged loosely.
 
 /** One string of a row that holds personal data: the field the gate names it by, and where it stands. */
 export type PersonalHit = {
@@ -60,12 +61,35 @@ function isOfficialPage(
   );
 }
 
-const ESCAPED_AT = /%(?:25)*40/g;
-const ESCAPED_DOT = /%(?:25)*2e/gi;
+/** A dash other than the hyphen, escaped once or more. */
+const ESCAPED_DASH = /%(?:25)*e2%(?:25)*80%(?:25)*9[0-5]/gi;
+/** Any other sign, escaped once or more (`%40`, `%2540`). */
+const ESCAPED_SIGN = /%(?:25)*([0-7][0-9a-f])/gi;
 
-/** An email address in the address of a page, an escaped one included. */
-function pageHoldsEmail(url: string): boolean {
-  return EMAIL.test(url.replace(ESCAPED_AT, '@').replace(ESCAPED_DOT, '.'));
+/** What may stand between the groups of a written phone number. */
+const GAP = String.raw`[\s._~+()\u2010-\u2015-]{1,3}`;
+const NARROW_GAP = String.raw`[\s+()\u2010-\u2015-]{1,3}`;
+
+/**
+ * A phone number written as one in the address of a page: with a sign between its groups, or after +1.
+ * It stands apart from other digits, so a date or a longer number is none (`2026-12-2512`,
+ * `123-456-78901`), and neither are a year and a month before four digits (`202612-2512`).
+ */
+const WRITTEN_PHONE = new RegExp(
+  [
+    String.raw`(?:(?<!\d)|\+1)[2-9]\d{2}(?:${GAP}|/)\d{3}${GAP}\d{4}(?!\d)`,
+    String.raw`(?:(?<!\d)|\+1)[2-9]\d{2}${NARROW_GAP}\d{7}(?!\d)`,
+    String.raw`(?:(?<!\d)|\+1)(?!20\d{2}(?:0[1-9]|1[0-2]))[2-9]\d{5}${NARROW_GAP}\d{4}(?!\d)`,
+    String.raw`(?:\+1|(?<!\d)1${NARROW_GAP})[2-9]\d{9}(?!\d)`,
+  ].join('|'),
+);
+
+/** An email address or a written phone number in the address of a page, an escaped one included. */
+function pageLooksPersonal(url: string): boolean {
+  const read = url
+    .replace(ESCAPED_DASH, '-')
+    .replace(ESCAPED_SIGN, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16)));
+  return [url, read].some((text) => EMAIL.test(text) || WRITTEN_PHONE.test(text));
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -87,7 +111,7 @@ export function personalHits(
     if (typeof value === 'string') {
       const isPage =
         isOfficialPage(file, row, path) && parseSafeUrl(value, SOURCE_URL_MAX) !== null;
-      if (isPage ? pageHoldsEmail(value) : looksPersonal(value)) {
+      if (isPage ? pageLooksPersonal(value) : looksPersonal(value)) {
         hits.push({ field, path });
       }
     } else if (Array.isArray(value)) {
