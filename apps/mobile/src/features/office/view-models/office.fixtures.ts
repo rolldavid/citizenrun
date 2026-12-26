@@ -1068,6 +1068,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     filingFeeCents: null,
     signaturesRequired: null,
     whereToFile: null,
+    eligibility: null,
     electorateCount: null,
     seatsKnown: true,
     headlineIssueId: null,
