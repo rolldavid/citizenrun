@@ -66,6 +66,8 @@ export type FallbackPlan = {
   readonly name: string;
   readonly ownDistrictKey: string;
   readonly viaKeys: readonly string[];
+  /** True when residency-district seats are elected by the whole unit, so the unit shape is exact. */
+  readonly wholeUnitVoters?: boolean;
 };
 
 /** Where an entry's offices are made. */
@@ -100,6 +102,10 @@ export type OfficeContext = {
   readonly newestRetrievedOn: string | null;
   /** Stage 1's district keys, for the ward lookup. */
   readonly districtKeys: ReadonlySet<string>;
+  /** Optional allowed office types per ward unit GEOID (absent unit allows any office type). */
+  readonly wardOfficeTypes?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Optional `${unitGeoid}|${officeType}` or `${jurisdictionKey}|${officeType}` pairs elected by the whole unit. */
+  readonly wholeUnitVoters?: ReadonlySet<string>;
   /** The population of each county union district this stage makes. */
   readonly unionPopulations: ReadonlyMap<string, number | null>;
   /** The state's `s03-pay` rows (PIPE-pay); absent: none. */
@@ -645,9 +651,22 @@ export function entryOffices(
       const label = fillLabel(labelPattern, n);
       const labelKey = kebab(label);
       const wardUnit = targetWardUnitGeoid(target);
+      const wholeUnit =
+        union === null &&
+        ctx.wholeUnitVoters !== undefined &&
+        ((wardUnit !== null && ctx.wholeUnitVoters.has(`${wardUnit}|${entry.office_type}`)) ||
+          ctx.wholeUnitVoters.has(`${target.jurisdictionKey}|${entry.office_type}`));
+      const allowedTypes = wardUnit === null ? undefined : ctx.wardOfficeTypes?.get(wardUnit);
+      const typeAllowed = allowedTypes === undefined || allowedTypes.has(entry.office_type);
       const ward = wardUnit === null ? null : `ward:${wardUnit}:${labelKey}`;
       let districtKey: string;
-      if (ward !== null && union === null && ctx.districtKeys.has(ward)) {
+      if (
+        !wholeUnit &&
+        ward !== null &&
+        union === null &&
+        typeAllowed &&
+        ctx.districtKeys.has(ward)
+      ) {
         districtKey = ward;
       } else {
         districtKey = `parent_fallback:${target.jurisdictionKey}:${labelKey}`;
@@ -657,6 +676,7 @@ export function entryOffices(
           name: `${target.jurisdictionName} ${label}`,
           ownDistrictKey,
           viaKeys: exactViaKeys,
+          ...(wholeUnit ? { wholeUnitVoters: true } : {}),
         });
       }
       if (staggered) {

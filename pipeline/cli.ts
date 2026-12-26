@@ -1062,8 +1062,8 @@ const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
-/** `base --part websites`: step 10 alone on the state's newest stage 1 output (D-320, PIPE-base-load). */
-const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites'];
+/** `base --part websites|wards`: rerun step 10 or ward layers alone on the state's newest stage 1 output. */
+const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites', 'wards'];
 
 /**
  * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.

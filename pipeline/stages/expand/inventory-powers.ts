@@ -4,6 +4,7 @@
 import { BOfficePowerSchema } from '@citizenrun/shared';
 import type { BOfficePower } from '@citizenrun/shared';
 import { FRESHNESS_DAYS } from '../../lib/confidence.ts';
+import { matchesSubDistrictKey } from '../../lib/district-keys.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
@@ -225,7 +226,7 @@ export function inventoryPowers(input: Inputs): BOfficePower[] {
       !target ||
       target.jurisdiction_key !== key ||
       target.office_type_id !== rule.role ||
-      target.district_key !== `parent_fallback:${key}:${labelKey(label)}`
+      !matchesSubDistrictKey(target.district_key, key, labelKey(label))
     )
       continue;
     for (const proof of proofs)
