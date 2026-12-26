@@ -82,7 +82,10 @@ export function activityHref(n: NotificationView): Href | null {
       return notificationDeepLink({ type: n.type, officeSlug: n.office.slug, generic: false });
     case 'result_certified':
     case 'holder_changed':
-      return notificationDeepLink({ type: n.type, officeSlug: n.office.slug });
+      return notificationDeepLink({
+        type: n.type,
+        officeSlug: n.officeCount > 1 ? null : n.office.slug,
+      });
     case 'like':
     case 'comment':
     case 'reply':

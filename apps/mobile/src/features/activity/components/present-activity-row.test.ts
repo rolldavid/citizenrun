@@ -557,6 +557,7 @@ describe('presentActivityRow', () => {
       type: 'result_certified',
       office: TREASURER,
       electionDate: '2026-11-03',
+      officeCount: 1,
       sourceUrl: 'https://www.results.example.test/2026',
     };
     const props = presentActivityRow(rowOf(results), t, ctx, 'day');
@@ -578,22 +579,51 @@ describe('presentActivityRow', () => {
       person: ORTIZ,
       since: '2027-01-04',
       moreCount: 0,
+      officeCount: 1,
       sourceUrl: 'https://council.example.test/members',
     };
     const props = presentActivityRow(rowOf(taken), t, ctx, 'day');
-    expect(saidOf(props?.text)).toBe(
-      'Fixture Candidate Ortiz is new in office: Fixture County Treasurer.',
-    );
+    // The office stands in the note, where a long name cannot push it out of the row.
+    expect(saidOf(props?.text)).toBe('Fixture Candidate Ortiz is new in office.');
     expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
-    expect(props?.note).toBe('In office since Jan 4, 2027. Source: council.example.test');
+    expect(props?.note).toBe(
+      'Fixture County Treasurer. In office since Jan 4, 2027. Source: council.example.test',
+    );
     expect(props?.href).toBe(`/office/${TREASURER.slug}`);
     expect(said({ ...taken, moreCount: 2 })).toContain(
-      'Fixture Candidate Ortiz and 2 more people are new in office: Fixture County Treasurer.',
+      'Fixture Candidate Ortiz and 2 more people are new in office. Fixture County Treasurer.',
     );
     // A day that is not on file any more is not said.
     expect(
       presentActivityRow(rowOf({ ...taken, since: null, sourceUrl: null }), t, ctx, 'day')?.note,
-    ).toBeNull();
+    ).toBe('Fixture County Treasurer.');
+  });
+
+  it('a row for many offices says how many and names the newest', () => {
+    const many = { office: TREASURER, officeCount: 12, sourceUrl: 'https://a.example.test/1' };
+    const results = presentActivityRow(
+      rowOf({ ...COMMON, ...many, type: 'result_certified', electionDate: '2026-11-03' }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(saidOf(results?.text)).toBe('Certified results for 12 offices you follow.');
+    expect(results?.note).toBe('Among them: Fixture County Treasurer.');
+    const holders = presentActivityRow(
+      rowOf({
+        ...COMMON,
+        ...many,
+        type: 'holder_changed',
+        person: ORTIZ,
+        since: '2027-01-04',
+        moreCount: 0,
+      }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(saidOf(holders?.text)).toBe('New people in 12 offices you follow.');
+    expect(holders?.note).toBe('Among them: Fixture County Treasurer.');
   });
 
   it('a read pinned row under its day is drawn in the ordinary form', () => {

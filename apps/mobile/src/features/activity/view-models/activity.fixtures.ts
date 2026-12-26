@@ -547,12 +547,18 @@ const ALERT_ITEMS: NotificationView[] = [
   ].map(longRow),
 ];
 
-function resultCertified(n: number, createdAt: string, read: boolean): NotificationView {
+function resultCertified(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  officeCount = 1,
+): NotificationView {
   return {
     ...common(n, createdAt, read),
     type: 'result_certified',
     office: REPRESENTATIVE,
     electionDate: fixtureDate(-30),
+    officeCount,
     sourceUrl: 'https://results.example.test/fixture',
   };
 }
@@ -562,6 +568,7 @@ function holderChanged(
   createdAt: string,
   read: boolean,
   moreCount: number,
+  officeCount = 1,
 ): NotificationView {
   return {
     ...common(n, createdAt, read),
@@ -570,12 +577,16 @@ function holderChanged(
     person: LEE,
     since: fixtureDate(-4),
     moreCount,
+    officeCount,
     sourceUrl: 'https://council.example.test/fixture',
   };
 }
 
-// Certified results and new holders of followed offices: unread today, and each at its longest.
+// Certified results and new holders of followed offices: unread today, one row each for many
+// offices, and each at its longest.
 const OFFICE_NEWS_ITEMS: NotificationView[] = [
+  resultCertified(265, fixtureInstant(0, '11:30'), false, 12),
+  holderChanged(266, fixtureInstant(0, '11:15'), true, 0, 7),
   resultCertified(260, fixtureInstant(0, '11:00'), false),
   holderChanged(261, fixtureInstant(0, '10:30'), false, 0),
   holderChanged(262, fixtureInstant(0, '10:00'), true, 2),

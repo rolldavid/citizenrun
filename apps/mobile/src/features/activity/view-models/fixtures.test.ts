@@ -192,11 +192,16 @@ describe('the activity fixtures', () => {
     expect(rows.map((row) => row.notification.type)).toEqual([
       'result_certified',
       'holder_changed',
+      'result_certified',
+      'holder_changed',
       'holder_changed',
       'result_certified',
       'holder_changed',
     ]);
-    expect(rows.every((row) => row.href?.startsWith('/office/'))).toBe(true);
+    // The first two stand for many offices, and open the list of what the person follows.
+    const [results, holders, ...rest] = rows.map((row) => row.href);
+    expect([results, holders]).toEqual(['/profile?list=following', '/profile?list=following']);
+    expect(rest.every((href) => href?.startsWith('/office/'))).toBe(true);
   });
 
   it('draws the social rows of each new state', () => {
