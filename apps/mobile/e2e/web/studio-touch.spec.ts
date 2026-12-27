@@ -96,7 +96,7 @@ test('two fingers scale and turn a text one to one, on it and beside it', async 
 
 test('the button that takes a slide away takes a press on 44 points', async ({ page }) => {
   await page.goto('/dev/screens/create/createTextIdle');
-  const button = page.getByTestId(post.slideRemove);
+  const button = page.getByTestId(post.stripRemove.id('remove'));
   await expect(button).toBeVisible();
   const box = await button.boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(44);

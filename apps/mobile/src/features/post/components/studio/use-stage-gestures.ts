@@ -515,10 +515,9 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     }
     const between = take(x, y, true);
     if (between.kind === 'move') return { held: between, pivots: true };
-    const under = [take(one.x, one.y, true), take(other.x, other.y, true)].find(
-      (each) => each.kind === 'move',
-    );
-    if (under !== undefined)
+    const first = take(one.x, one.y, true);
+    const under = first.kind === 'move' ? first : take(other.x, other.y, true);
+    if (under.kind === 'move')
       return { held: { ...between, kind: 'move', box: under.box }, pivots: true };
     // Before anything was held it is the one on top.
     const last = boxes.find((box) => box.place.id === live.last.get()) ?? boxes.at(-1);
