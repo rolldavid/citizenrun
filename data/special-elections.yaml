@@ -1358,7 +1358,7 @@
   verified_on: 2026-12-24
   notes: 'Virginia Department of Elections November 2027 Special Elections list.'
 
-# --- California (1 verified municipal special election) ---
+# --- California (2 verified municipal vacancy / special election notices) ---
 
 - id: ca-2027-san-diego-council-d5
   state: CA
@@ -1389,8 +1389,39 @@
   source_url: https://sandiego.gov/2027elections
   quote: 'San Diego City Council District 5 special election on March 30, 2027; nomination papers available January 5, 2027, filing opens January 11, 2027, and closes January 19, 2027.'
   rule_citation: null
-  verified_on: 2026-12-24
+  verified_on: 2026-12-27
   notes: 'Verified directly from City of San Diego 2027 elections page.'
+
+- id: ca-2027-bakersfield-council-w2
+  state: CA
+  election_date: null
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Bakersfield'
+    jurisdiction_kind: city
+    seat_label: 'Ward 2'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-07
+      closes_on: 2027-01-04
+      closes_time: null
+      petition_opens: 2026-12-07
+      petition_due: 2027-01-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Bakersfield City Clerk'
+      basis: scraped
+      rule_citation: 'Bakersfield City Charter § 16'
+  source_url: https://www.bakersfieldcity.us/city-council
+  quote: 'City Council: Ward 2 seat now open; petition process begins with Jan. 4, 2027 deadline'
+  rule_citation: 'Bakersfield City Charter § 16'
+  verified_on: 2026-12-27
+  notes: 'Ward 2 seat became vacant December 7, 2026. Under Bakersfield City Charter § 16, Ward 2 electors have until January 4, 2027 to file a petition signed by 25% of votes cast in the last Ward 2 general election to require a special election; otherwise the Council appoints or calls a special election.'
 
 # --- Florida (4 verified special elections from Miami-Dade 2027 calendar & executive orders) ---
 
@@ -1839,3 +1870,36 @@
   rule_citation: null
   verified_on: 2026-12-26
   notes: 'Passed October 20, 2026 per official Mandan CivicClerk packet timeline.'
+
+# --- Rhode Island (1 verified fire district annual board election with Dec 31, 2026 filing deadline) ---
+
+- id: ri-2027-western-coventry-fire-board
+  state: RI
+  election_date: 2027-04-05
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: fire-district-board
+    template_key: western-coventry-fire-board
+    jurisdiction_name: 'Western Coventry Fire District'
+    jurisdiction_kind: special_district
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-01
+      closes_on: 2026-12-31
+      closes_time: '23:59'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Western Coventry Fire District Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.wcfd.net/
+  quote: 'Western Coventry Fire District will accept Letters of Intent from December 1 through December 31, 2026, for one Board of Directors position with a three-year term. The election will be held at the Annual District Meeting on April 5, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Official district notice dated November 15, 2026; letters of intent due no later than December 31, 2026 at midnight (2400 hours).'

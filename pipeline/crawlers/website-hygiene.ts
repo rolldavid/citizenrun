@@ -22,16 +22,26 @@ const MovedAddressSchema = z.strictObject({
   landingUrl: z.url(),
 });
 
+const WrongUnitSiteSchema = z.strictObject({
+  unitId: z.string().min(1),
+  state: z.string().length(2),
+  kind: z.string().min(1),
+  wrongHost: z.string().min(1),
+  reason: z.enum(['other_government', 'community_site']),
+});
+
 const WebsiteHygieneDataSchema = z.strictObject({
   version: z.literal(1),
   parkedHosts: z.array(z.string().min(1)),
   heldMovedHosts: z.array(z.string().min(1)),
   govReplacements: z.array(GovReplacementSchema),
   movedAddresses: z.array(MovedAddressSchema),
+  wrongUnitSites: z.array(WrongUnitSiteSchema).optional().default([]),
 });
 
 export type GovReplacementEntry = z.infer<typeof GovReplacementSchema>;
 export type MovedAddressEntry = z.infer<typeof MovedAddressSchema>;
+export type WrongUnitSiteEntry = z.infer<typeof WrongUnitSiteSchema>;
 export type WebsiteHygieneData = z.infer<typeof WebsiteHygieneDataSchema>;
 
 export type WebsiteHygieneLookup = {
@@ -60,6 +70,8 @@ type HygieneIndex = {
   readonly govByHost: ReadonlyMap<string, readonly GovReplacementEntry[]>;
   readonly movedByUnit: ReadonlyMap<string, MovedAddressEntry>;
   readonly movedByHost: ReadonlyMap<string, readonly MovedAddressEntry[]>;
+  readonly wrongByUnit: ReadonlyMap<string, readonly WrongUnitSiteEntry[]>;
+  readonly communityWrongHosts: ReadonlySet<string>;
 };
 
 let cachedIndex: HygieneIndex | null = null;
@@ -119,7 +131,28 @@ function loadIndex(): HygieneIndex {
     list.push(entry);
     movedByHost.set(entry.listedHost, list);
   }
-  cachedIndex = { data, parkedSet, heldMovedSet, govByUnit, govByHost, movedByUnit, movedByHost };
+  const wrongByUnit = new Map<string, WrongUnitSiteEntry[]>();
+  const communityWrongHosts = new Set<string>();
+  for (const entry of data.wrongUnitSites) {
+    const wrongHost = entry.wrongHost.toLowerCase();
+    const list = wrongByUnit.get(entry.unitId) ?? [];
+    list.push({ ...entry, wrongHost });
+    wrongByUnit.set(entry.unitId, list);
+    if (entry.reason === 'community_site') {
+      communityWrongHosts.add(wrongHost);
+    }
+  }
+  cachedIndex = {
+    data,
+    parkedSet,
+    heldMovedSet,
+    govByUnit,
+    govByHost,
+    movedByUnit,
+    movedByHost,
+    wrongByUnit,
+    communityWrongHosts,
+  };
   return cachedIndex;
 }
 
@@ -212,6 +245,28 @@ export function lookupMovedAddress(input: {
 export function resolveWebsiteHygiene(input: WebsiteHygieneLookup): WebsiteHygieneResolution {
   const host = normalizeHygieneHost(input.webAddress);
   if (host === null) return { action: 'keep', url: input.webAddress };
+
+  const idx = loadIndex();
+  const unitId = normalizeUnitId(input.unitId);
+  if (unitId !== null) {
+    const wrongEntries = idx.wrongByUnit.get(unitId);
+    if (wrongEntries?.some((entry) => entry.wrongHost === host)) {
+      return {
+        action: 'clear_parked',
+        previousHost: host,
+        reason: 'held_other_owner',
+        needsDiscovery: true,
+      };
+    }
+  }
+  if (idx.communityWrongHosts.has(host)) {
+    return {
+      action: 'clear_parked',
+      previousHost: host,
+      reason: 'held_other_owner',
+      needsDiscovery: true,
+    };
+  }
 
   const govUrl = lookupGovReplacement({
     hostOrUrl: host,
