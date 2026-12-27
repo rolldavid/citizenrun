@@ -1,6 +1,6 @@
 import { LIMITS } from '@citizenrun/shared';
-import { slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
-import type { SlideBackgroundId, SlideFontId } from '@citizenrun/shared/slide';
+import { isSlideSticker, slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
+import type { SlideBackgroundId, SlideFontId, SlideStickerId } from '@citizenrun/shared/slide';
 import { useCallback, useEffect, useMemo } from 'react';
 import type { RefObject } from 'react';
 
@@ -12,7 +12,8 @@ import { isTextSlide, textSlideSize } from './create.machine';
 import type { CreateEvent, CreateState } from './create.machine';
 import type { CreateMediaItem, PostStudio, StudioSlide } from './create.types';
 import { slideProblem, slideTextLength } from './slide-draft';
-import { slideInView, studioReducer } from './studio.machine';
+import type { ChosenTag, StudioBox } from './slide-draft';
+import { roomFor, slideInView, studioReducer } from './studio.machine';
 import type { StudioEvent, StudioUi } from './studio.machine';
 import { useSlideFaces } from './use-slide-faces';
 
@@ -42,7 +43,17 @@ export type PostStudioInput = {
   nextId: (kind: 'media' | 'box') => string;
   onAddPhotos: () => void;
   author: PostStudio['author'];
+  /** The tag of a search result, for a sticker; null when the post can carry no more. */
+  tagFor: (resultId: string) => ChosenTag | null;
+  /** Whether the post can carry the tag a sticker comes back with. */
+  hasRoomFor: (box: StudioBox) => boolean;
 };
+
+/** What a sticker that tags says: an account's handle, a person's name after the same sign, or an office. */
+function stickerWords({ kind, label }: ChosenTag): string {
+  const words = kind === 'person' ? `@${label}` : label;
+  return Array.from(words).slice(0, LIMITS.slideStickerChars).join('').trim();
+}
 
 function slideOf(item: CreateMediaItem): StudioSlide {
   const { id, previewUri, width, height, crop, slide } = item;
@@ -59,8 +70,8 @@ export function usePostStudio(input: PostStudioInput): {
   edit: (event: StudioEvent) => void;
   readyForNext: () => boolean;
 } {
-  const { state, live, ui, liveUi, showUi, send, busy, mayChoose, nextId, onAddPhotos, author } =
-    input;
+  const { state, live, ui, liveUi, showUi, send, busy, mayChoose, nextId, onAddPhotos } = input;
+  const { author, tagFor, hasRoomFor } = input;
 
   const edit = useCallback(
     (event: StudioEvent) => {
@@ -154,6 +165,20 @@ export function usePostStudio(input: PostStudioInput): {
         onAddBox: (font?: SlideFontId) => {
           edit({ type: 'addBox', id: nextId('box'), ...(font === undefined ? {} : { font }) });
         },
+        onAddSticker: (sticker: SlideStickerId, text: string) => {
+          edit({ type: 'addSticker', id: nextId('box'), sticker, text });
+        },
+        onAddTagSticker: (resultId: string) => {
+          const tag = tagFor(resultId);
+          if (tag === null) return false;
+          const sticker = tag.kind === 'office' ? 'place' : 'mention';
+          const text = stickerWords(tag);
+          edit({ type: 'addSticker', id: nextId('box'), sticker, text, tag });
+          return true;
+        },
+        onRaiseBox: (id: string) => {
+          edit({ type: 'raiseBox', id });
+        },
         onSelectBox: (id: string | null) => {
           edit({ type: 'selectBox', id });
         },
@@ -174,11 +199,14 @@ export function usePostStudio(input: PostStudioInput): {
         },
         CaptureHost: slideImage.Host,
       }) satisfies Partial<PostStudio>,
-    [busy, edit, live, nextId, onAddPhotos, onStartText, send],
+    [busy, edit, live, nextId, onAddPhotos, onStartText, send, tagFor],
   );
   const onUndo = useCallback(() => {
-    edit({ type: 'undo' });
-  }, [edit]);
+    const removed = liveUi.current.undo?.box;
+    // Its tag may have lost its place to another since.
+    if (removed !== undefined && !hasRoomFor(removed)) edit({ type: 'dismissUndo' });
+    else edit({ type: 'undo' });
+  }, [edit, hasRoomFor, liveUi]);
 
   const { stage, media, failure } = state;
   const studio = useMemo<PostStudio>(() => {
@@ -187,7 +215,8 @@ export function usePostStudio(input: PostStudioInput): {
     const background = viewed !== null && isTextSlide(viewed) ? viewed.slide?.background : null;
     const boxes = viewed?.slide?.boxes ?? [];
     const box = boxes.find((other) => other.id === ui.boxId) ?? null;
-    const count = box === null ? 0 : slideTextLength(box.text);
+    const text = box === null || isSlideSticker(box) ? null : box;
+    const count = text === null ? 0 : slideTextLength(text.text);
     return {
       ...actions,
       author,
@@ -199,12 +228,21 @@ export function usePostStudio(input: PostStudioInput): {
       boxId: box?.id ?? null,
       typingBoxId: ui.typingBoxId,
       positionOpen: ui.positionOpen,
-      colorOptions: box === null ? [] : slideColorsFor(background ?? null, box.plate),
+      colorOptions: text === null ? [] : slideColorsFor(background ?? null, text.plate),
       plateOptions: viewed === null ? [] : slidePlatesFor(background ?? null),
-      canAddBox: viewed !== null && boxes.length < LIMITS.slideBoxes,
+      canAddBox: viewed !== null && roomFor('text', boxes) > 0,
+      canAddSticker: viewed !== null && roomFor('sticker', boxes) > 0,
+      arrivedId: ui.arrivedId,
       canAddSlide: stage !== 'details' && video === null && media.length < LIMITS.photosPerPost,
       textCount: count < COUNT_FROM ? null : { count, max: LIMITS.slideBoxChars },
-      undo: ui.undo === null ? null : { kind: 'box', id: ui.undo.box.id, onUndo },
+      undo:
+        ui.undo === null
+          ? null
+          : {
+              kind: isSlideSticker(ui.undo.box) ? 'sticker' : 'text',
+              id: ui.undo.box.id,
+              onUndo,
+            },
       notice: ui.notice ?? (failure === 'too_many_photos' ? 'slideLimit' : null),
     };
   }, [actions, author, failure, media, onUndo, stage, ui]);

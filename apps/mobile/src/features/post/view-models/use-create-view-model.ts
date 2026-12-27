@@ -1,6 +1,6 @@
 import { containsLink, idTime, LIMITS, newId } from '@citizenrun/shared';
 import type { FlagState } from '@citizenrun/shared';
-import { postWords } from '@citizenrun/shared/slide';
+import { isSlideSticker, postWords } from '@citizenrun/shared/slide';
 import type { SlideDesign } from '@citizenrun/shared/slide';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -23,9 +23,16 @@ import type {
 
 import { nextPostDraft, postUpload, usePostUpload } from '../data/post-upload';
 import type { PostUploadJob } from '../data/post-upload';
+import { hasStudioStart, takeStudioStart } from '../data/studio-start';
 import { useTagSearch } from '../data/tag-search';
 
-import { createReducer, initialCreateState, isTextSlide, losesNothing } from './create.machine';
+import {
+  createReducer,
+  initialCreateState,
+  isTextSlide,
+  losesNothing,
+  textSlideSize,
+} from './create.machine';
 import type { CreateEvent, CreateState } from './create.machine';
 import type {
   ChosenTag,
@@ -34,7 +41,8 @@ import type {
   PostStudioViewModel,
   TagResult,
 } from './create.types';
-import { slideForPost } from './slide-draft';
+import { slideForPost, slideProblem, tagsWith, withoutTag } from './slide-draft';
+import type { StudioBox } from './slide-draft';
 import { followMedia, initialStudioUi } from './studio.machine';
 import type { StudioUi } from './studio.machine';
 import { usePostStudio } from './use-post-studio';
@@ -170,7 +178,10 @@ export function useCreateViewModel(input: {
   const liveUi = useRef<StudioUi>(initialStudioUi);
   const [picking, setPicking] = useState(false);
   const [preparing, setPreparing] = useState(false);
-  const [tags, setTags] = useState<readonly ChosenTag[]>([]);
+  // The tags chosen by hand. The stickers on the slides bring theirs.
+  const [chosen, setChosen] = useState<readonly ChosenTag[]>([]);
+  const liveChosen = useRef<readonly ChosenTag[]>([]);
+  const tags = useMemo(() => tagsWith(chosen, state.media), [chosen, state.media]);
   const [draftCaption, setDraftCaption] = useState(nextPostDraft);
   // A post that failed leaves its caption as the draft: a screen that was behind reads it on its return.
   // A dialog's fields are gone while it is behind, and what was typed in them is the draft.
@@ -191,6 +202,8 @@ export function useCreateViewModel(input: {
   const mounted = useRef(true);
   const pickingNow = useRef(false);
   const preparingNow = useRef(false);
+  /** The slides changed while their files were made: they are made once more. */
+  const prepareAgain = useRef(false);
   /** Stops the work on the slides when the screen is left. */
   const preparation = useRef<AbortController | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -243,6 +256,11 @@ export function useCreateViewModel(input: {
     if (items.length === 0) return;
     postUpload.stopAhead(items.filter((item) => item.kind === 'video'));
     upload.release(items);
+  }, []);
+
+  const choose = useCallback((next: readonly ChosenTag[]) => {
+    liveChosen.current = next;
+    setChosen(liveChosen.current);
   }, []);
 
   const showUi = useCallback((next: StudioUi) => {
@@ -433,15 +451,15 @@ export function useCreateViewModel(input: {
 
   /** Makes the files of the slides as they stand, then shows the details. */
   const prepareSlides = useCallback(() => {
-    const current = live.current;
-    if (current.stage !== 'crop' || preparingNow.current) return;
+    if (live.current.stage === 'pick' || preparingNow.current) return;
     preparingNow.current = true;
     setPreparing(true);
-    const leaving = new AbortController();
-    preparation.current = leaving;
-    const { signal } = leaving;
-    const isOver = (): boolean => signal.aborted || !mounted.current || handedOver.current;
     const prepare = async (): Promise<void> => {
+      const current = live.current;
+      const leaving = new AbortController();
+      preparation.current = leaving;
+      const { signal } = leaving;
+      const isOver = (): boolean => signal.aborted || !mounted.current || handedOver.current;
       const items: PreparedItem[] = [];
       const releaseItems = (): void => {
         if (items.length > 0) upload.release(items.map((item) => item.file));
@@ -485,11 +503,42 @@ export function useCreateViewModel(input: {
         );
       }
     };
-    void prepare().finally(() => {
+    /** What an event changed while the files were made asks for it once more. */
+    const isAsked = (): boolean => {
+      const asked = prepareAgain.current;
+      prepareAgain.current = false;
+      return asked && mounted.current;
+    };
+    const run = async (): Promise<void> => {
+      await prepare();
+      if (isAsked()) await run();
+    };
+    void run().finally(() => {
       preparingNow.current = false;
       if (mounted.current) setPreparing(false);
     });
   }, [idOfPost, releasePrepared, send]);
+
+  const { results } = search;
+  const tagFor = useCallback(
+    (resultId: string): ChosenTag | null => {
+      const found = results.find((result) => tagOf(result).id === resultId);
+      if (found === undefined) return null;
+      const now = tagsWith(liveChosen.current, live.current.media);
+      const has = now.some((tag) => tag.id === resultId);
+      return has || now.length < LIMITS.tagsPerPost ? tagOf(found) : null;
+    },
+    [results],
+  );
+  const hasRoomFor = useCallback((box: StudioBox): boolean => {
+    const tag = isSlideSticker(box) ? box.tag : undefined;
+    const now = tagsWith(liveChosen.current, live.current.media);
+    return (
+      tag === undefined ||
+      now.length < LIMITS.tagsPerPost ||
+      now.some((other) => other.id === tag.id)
+    );
+  }, []);
 
   const author = useMemo(
     () => (me === null ? null : { name: me.name, handle: me.handle, avatar: me.avatar }),
@@ -507,6 +556,8 @@ export function useCreateViewModel(input: {
     nextId,
     onAddPhotos: addMore,
     author,
+    tagFor,
+    hasRoomFor,
   });
   const onNext = useCallback(() => {
     if (live.current.stage === 'crop' && readyForNext()) prepareSlides();
@@ -587,7 +638,7 @@ export function useCreateViewModel(input: {
             media: current.media,
             ratio: current.ratio,
             slideId: liveUi.current.slideId,
-            tags,
+            tags: liveChosen.current,
             caption: typed,
             picked: new Map(pickedById.current),
             serial: serial.current,
@@ -616,7 +667,7 @@ export function useCreateViewModel(input: {
   const onPost = useCallback(
     (caption: string) => {
       if (me === null || uploadBusy || !online || paused || handedOver.current) return;
-      if (live.current.stage !== 'details') return;
+      if (live.current.stage !== 'details' || preparingNow.current) return;
       if (me.status === 'suspended') {
         send({ type: 'failure', failure: 'account_suspended' });
         return;
@@ -647,7 +698,7 @@ export function useCreateViewModel(input: {
     setState(initialCreateState);
     showUi(initialStudioUi);
     // A refused post that waits for the place opens in it: the person stays here.
-    if (!postUpload.isWantedBack()) leave();
+    if (!postUpload.isWantedBack() && !hasStudioStart()) leave();
     onEnded.current?.();
   }, [leave, releasePicked, releasePrepared, showUi]);
 
@@ -679,6 +730,8 @@ export function useCreateViewModel(input: {
       onLeave();
       return;
     }
+    // The files that are made again for the details are not needed any more.
+    preparation.current?.abort();
     edit({ type: 'leaveEditor' });
     send({ type: 'back' });
   }, [edit, onLeave, send]);
@@ -718,31 +771,79 @@ export function useCreateViewModel(input: {
     };
     setState(live.current);
     showUi({ ...initialStudioUi, slideId: making.slideId });
-    setTags(making.tags);
+    choose(making.tags);
     setDraftCaption(making.caption);
     if (making.caption !== '') writeDraft(making.caption);
-  }, [showUi, writeDraft]);
+  }, [choose, showUi, writeDraft]);
+
+  /** Opens the slide something else of the app made for this post. */
+  const takeStart = useCallback(() => {
+    const start = takeStudioStart();
+    if (start === null) return;
+    const item: CreateMediaItem = {
+      id: nextId('media'),
+      kind: 'photo',
+      previewUri: '',
+      ...textSlideSize(live.current.ratio),
+      durationMs: null,
+      crop: null,
+      slide: {
+        background: start.background,
+        boxes: start.layers.map((layer) => ({ ...layer, id: nextId('box') })),
+      },
+    };
+    send({ type: 'textAdded', item });
+    if (start.tag !== null) choose([start.tag]);
+  }, [choose, nextId, send]);
 
   // Before the first paint, so the start is not seen on the way to the details.
   useLayoutEffect(() => {
-    if (!inFront || !postUpload.isWantedBack()) return;
+    const refused = postUpload.isWantedBack();
+    if (!inFront || (!refused && !hasStudioStart())) return;
     if (live.current.stage !== 'pick') send({ type: 'askDiscard' });
     // Something was made on this screen and taken away again: a caption may be left of it.
     else if (serial.current > 0) onEnded.current?.();
-    else takeBack();
-  }, [inFront, send, takeBack]);
+    else if (refused) takeBack();
+    else takeStart();
+  }, [inFront, send, takeBack, takeStart]);
 
-  const { results } = search;
+  /** Takes a tag off, and off the slides every sticker that brought it. */
+  const untag = useCallback(
+    (id: string) => {
+      choose(liveChosen.current.filter((tag) => tag.id !== id));
+      const { media, stage } = live.current;
+      const without = withoutTag(media, id);
+      if (without === media) return;
+      send({ type: 'untagged', media: without });
+      if (stage !== 'details') return;
+      // The files were drawn with the sticker on them.
+      prepareAgain.current = preparingNow.current;
+      preparation.current?.abort();
+      const bare = without.find(
+        (item) => item.slide != null && slideProblem(item.slide) === 'empty',
+      );
+      if (bare === undefined) {
+        prepareSlides();
+        return;
+      }
+      prepareAgain.current = false;
+      send({ type: 'back' });
+      showUi({ ...liveUi.current, slideId: bare.id, notice: 'emptySlide' });
+    },
+    [choose, prepareSlides, send, showUi],
+  );
+
   const onToggle = useCallback(
     (id: string) => {
-      setTags((chosen) => {
-        if (chosen.some((tag) => tag.id === id)) return chosen.filter((tag) => tag.id !== id);
-        if (chosen.length >= LIMITS.tagsPerPost) return chosen;
-        const found = results.find((result) => tagOf(result).id === id);
-        return found === undefined ? chosen : [...chosen, tagOf(found)];
-      });
+      const now = tagsWith(liveChosen.current, live.current.media);
+      if (now.some((tag) => tag.id === id)) {
+        untag(id);
+        return;
+      }
+      const tag = tagFor(id);
+      if (tag !== null) choose([...liveChosen.current, tag]);
     },
-    [results],
+    [choose, tagFor, untag],
   );
 
   const onRatioChange = useCallback(
@@ -769,6 +870,7 @@ export function useCreateViewModel(input: {
   );
   const onKeepEditing = useCallback(() => {
     postUpload.leaveIt();
+    takeStudioStart();
     send({ type: 'keepEditing' });
   }, [send]);
   const onOpenSettings = useCallback(() => {
