@@ -278,9 +278,8 @@ describe('the office Run', () => {
     act(() => {
       runner().run(OFFICE, { openPlan: false });
     });
-    expect(await sayYes()).toEqual({ at: 'celebrating' });
-    expect(current().nudge).toBeNull();
-    finishCelebration();
+    // Its plan opens at once: there is no new run to celebrate.
+    expect(await sayYes()).toBeNull();
     await waitFor(() => {
       expect(current().nudge?.id).toBe('after_run');
     });

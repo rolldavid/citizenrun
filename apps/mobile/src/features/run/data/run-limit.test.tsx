@@ -83,6 +83,7 @@ let mine: readonly DeclarationView[] = [];
 let mineReply: () => StubReply;
 let runReply: (request: RecordedRequest) => StubReply;
 let more: StubRoute[] = [];
+const onRan = vi.fn();
 
 function Page(): JSX.Element {
   const { run } = useRunOffice();
@@ -92,7 +93,7 @@ function Page(): JSX.Element {
       label="Run for this office"
       testID="page.run"
       onPress={() => {
-        run(OFFICE, { openPlan: true });
+        run(OFFICE, { openPlan: true, onRan });
       }}
     />
   );
@@ -125,6 +126,7 @@ beforeEach(() => {
   stub = installApiStub([]);
   mine = THREE;
   more = [];
+  onRan.mockClear();
   mineReply = () => json(200, { items: mine, nextCursor: null });
   runReply = () => json(201, DETAIL);
   useRoutes();
@@ -311,7 +313,8 @@ describe('three offices already', () => {
     await pressRun();
     await press(rowOf(LATER));
     await press('run.question-yes');
-    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+    expect(screen.queryByTestId('run.celebration')).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
     expect(calendarFake.calls).toEqual([]);
   });
 
@@ -671,5 +674,202 @@ describe('the presses round the question', () => {
     mount();
     await pressRun();
     expect(words()).toContain('School Board Member, District\u00a02');
+  });
+});
+
+/** A promise, and what settles it. */
+function gate(): { ready: Promise<void>; open: () => void } {
+  let open: () => void = () => undefined;
+  const ready = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { ready, open };
+}
+const readMine = (): StubReply => json(200, { items: mine, nextCursor: null });
+const celebration = (): HTMLElement | null => screen.queryByTestId('run.celebration');
+
+describe('answers that come late or not at all', () => {
+  const fourth = runOf(4, 'County Assessor');
+  // A run of its own for each test: one run is reported once.
+  let made = 20;
+  let detail = DETAIL;
+  let here = HERE;
+  beforeEach(() => {
+    made += 1;
+    detail = fixtureDeclarationDetail(OFFICE, idOf(made));
+    here = { ...detail.declaration, office: OFFICE };
+  });
+
+  it('drops nothing where the page was left while the runs were read', async () => {
+    mine = [...THREE, fourth];
+    mount();
+    await pressRun();
+    await press(rowOf(fourth));
+    const read = gate();
+    mineReply = () => ({ kind: 'held', ready: read.ready, reply: readMine() });
+    await press('run.question-yes');
+    act(() => {
+      setRoute('/explore');
+    });
+    await pass();
+    expect(runMoment()).toBeNull();
+    read.open();
+    await pass();
+    expect(sent('GET', MINE_PATH)).toHaveLength(2);
+    expect(deleted()).toBe(0);
+  });
+
+  it('opens the plan where the runs come after the question and hold the office', async () => {
+    mine = [here];
+    const read = gate();
+    mineReply = () => ({ kind: 'held', ready: read.ready, reply: readMine() });
+    mount();
+    await pressRun();
+    await pass(PAST_THE_WAIT_MS);
+    expect(words()).toContain('Run for this office?');
+    read.open();
+    await pass(motion.duration.sheet);
+    expect(sheet()).toBeNull();
+    expect(celebration()).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    expect(sent('POST', RUN_PATH)).toEqual([]);
+    expect(onRan).not.toHaveBeenCalled();
+  });
+
+  it('leaves the question alone where the late runs do not hold the office', async () => {
+    const read = gate();
+    mineReply = () => ({ kind: 'held', ready: read.ready, reply: readMine() });
+    mount();
+    await pressRun();
+    await pass(PAST_THE_WAIT_MS);
+    read.open();
+    await pass();
+    expect(words()).toContain('Run for this office?');
+    // They still tell that a run found after a lost answer is a new one.
+    mineReply = readMine;
+    runReply = () => {
+      mine = [here];
+      return { kind: 'network_error' };
+    };
+    await press('run.question-yes');
+    expect(celebration()).not.toBeNull();
+    expect(onRan).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['the server says it was open', (): StubReply => json(200, detail)],
+    ['no answer comes', (): StubReply => ({ kind: 'network_error' })],
+  ])('celebrates no run that may be an old one, where %s', async (_name, reply) => {
+    mineReply = () => ({ kind: 'network_error' });
+    mount();
+    await pressRun();
+    runReply = () => {
+      mine = [here];
+      mineReply = readMine;
+      return reply();
+    };
+    await press('run.question-yes');
+    expect(celebration()).toBeNull();
+    expect(sheet()).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    expect(onRan).not.toHaveBeenCalled();
+  });
+
+  it('reads the runs again for the next press after nobody could tell', async () => {
+    mine = [];
+    mount();
+    await pressRun();
+    runReply = () => {
+      mineReply = () => ({ kind: 'network_error' });
+      return { kind: 'network_error' };
+    };
+    await press('run.question-yes');
+    expect(failureText()).toContain("We don't know yet if your run started");
+    await press('run.question-no');
+
+    mine = [here];
+    mineReply = readMine;
+    await pressRun();
+    expect(sheet()).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    expect(sent('POST', RUN_PATH)).toHaveLength(1);
+  });
+
+  it('reads them again too where the slow first read lands after the lost answer', async () => {
+    mine = [];
+    const read = gate();
+    mineReply = () => ({ kind: 'held', ready: read.ready, reply: readMine() });
+    mount();
+    await pressRun();
+    await pass(PAST_THE_WAIT_MS);
+    mineReply = () => ({ kind: 'network_error' });
+    runReply = () => ({ kind: 'network_error' });
+    await press('run.question-yes');
+    read.open();
+    await pass();
+    expect(failureText()).toContain("We don't know yet if your run started");
+    await press('run.question-no');
+
+    mine = [here];
+    mineReply = readMine;
+    await pressRun();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+  });
+
+  it.each([
+    ['a swap', THREE, LATER],
+    ['a drop alone', [...THREE, fourth], fourth],
+  ])('clears a run from the phone once a read shows that %s dropped it', async (_n, open, gone) => {
+    mine = open;
+    const lose = (): StubReply => {
+      mineReply = () => ({ kind: 'network_error' });
+      return { kind: 'network_error' };
+    };
+    runReply = lose;
+    more = [{ method: 'DELETE', path: `/v1/declarations/${gone.id}`, reply: lose }];
+    useRoutes();
+    mount();
+    await pressRun();
+    await press(rowOf(gone));
+    await press('run.question-yes');
+    expect(failureText()).toContain("We don't know yet");
+    expect(calendarFake.calls).toEqual([]);
+    await press('run.question-no');
+
+    // Still there: nothing is cleared.
+    mineReply = readMine;
+    await pressRun();
+    expect(calendarFake.calls).toEqual([]);
+    await press('run.question-no');
+
+    mine = open.filter((run) => run !== gone);
+    await queryClient.get().invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+    await pressRun();
+    expect(calendarFake.calls).toEqual([{ op: 'removeDeclarationEvents', declarationId: gone.id }]);
+  });
+
+  it('reports one run once, though it was closed and asked for again', async () => {
+    mine = [];
+    const first = gate();
+    runReply = () => ({ kind: 'held', ready: first.ready, reply: { kind: 'network_error' } });
+    mount();
+    await pressRun();
+    await press('run.question-yes');
+    await pass(10_000);
+    await press('run.question-no');
+
+    // The next press starts the run; then the first one finds it among the runs.
+    runReply = () => {
+      mine = [here];
+      return json(201, detail);
+    };
+    await pressRun();
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH)).toHaveLength(2);
+    expect(onRan).toHaveBeenCalledOnce();
+    first.open();
+    await pass();
+    expect(sent('GET', MINE_PATH).length).toBeGreaterThan(2);
+    expect(onRan).toHaveBeenCalledOnce();
   });
 });

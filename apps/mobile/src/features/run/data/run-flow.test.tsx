@@ -143,12 +143,17 @@ function holdPosts(): () => void {
   return release;
 }
 
-async function expectDeclared(status: 200 | 201): Promise<void> {
+async function expectDeclared(status: 200 | 201, isNew: boolean): Promise<void> {
+  // A run of its own: one run is reported once.
+  const detail = fixtureDeclarationDetail(
+    OFFICE,
+    `01890000-0000-7000-8000-000000000${String(status)}`,
+  );
   cacheOffice();
   const client = queryClient.get();
   const saved = getListMyBookmarksInfiniteQueryKey();
   client.setQueryData(saved, { pages: [page([OFFICE])], pageParams: [undefined] });
-  runRoute(json(status, DETAIL));
+  runRoute(json(status, detail));
   const onRan = vi.fn();
 
   const asked = ask(true, onRan);
@@ -162,11 +167,11 @@ async function expectDeclared(status: 200 | 201): Promise<void> {
   expect(runRequests()).toHaveLength(1);
   // A JSON body is always sent: the API answers 400 to a JSON content type with no body.
   expect(runRequests()[0]?.body).toEqual({});
-  expect(client.getQueryData(getGetDeclarationQueryKey(DETAIL.declaration.id))).toEqual(DETAIL);
+  expect(client.getQueryData(getGetDeclarationQueryKey(detail.declaration.id))).toEqual(detail);
   const viewers = cachedViewers();
   expect(viewers).toHaveLength(3);
   for (const viewer of viewers) {
-    expect(viewer).toMatchObject({ running: true, declarationId: DETAIL.declaration.id });
+    expect(viewer).toMatchObject({ running: true, declarationId: detail.declaration.id });
   }
   // Another office in the same page is untouched, and the person's bookmarks know it too.
   const list = client.getQueryData<InfiniteData<OfficeListPage>>(LIST_KEY);
@@ -175,7 +180,12 @@ async function expectDeclared(status: 200 | 201): Promise<void> {
   expect(bookmarks?.pages[0]?.items[0]?.viewer.running).toBe(true);
   expect(client.getQueryState(MINE_KEY)?.isInvalidated).toBe(true);
   expect(failures).toEqual([]);
-  expect(onRan).toHaveBeenCalledOnce();
+  expect(onRan).toHaveBeenCalledTimes(isNew ? 1 : 0);
+  if (!isNew) {
+    expect(runMoment()).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    return;
+  }
 
   // The yes is celebrated first; the plan opens at the end of it, once.
   expect(runMoment()?.step).toEqual({ at: 'celebrating' });
@@ -188,11 +198,11 @@ async function expectDeclared(status: 200 | 201): Promise<void> {
 
 describe('confirmRun', () => {
   it('a yes declares, and the plan opens after the celebration', async () => {
-    await expectDeclared(201);
+    await expectDeclared(201, true);
   });
 
-  it('an existing declaration answers 200 the same way', async () => {
-    await expectDeclared(200);
+  it('a declaration that was open already opens its plan, and is no new run', async () => {
+    await expectDeclared(200, false);
   });
 
   it('Run without opening', async () => {

@@ -1,4 +1,4 @@
-import { LIMITS } from '@citizenrun/shared';
+import { LIMITS, apiResponseStatus } from '@citizenrun/shared';
 import type { DeclarationView } from '@citizenrun/shared';
 import {
   getGetDeclarationQueryKey,
@@ -11,7 +11,7 @@ import {
   withdrawDeclaration,
 } from '@citizenrun/shared/api';
 import { onlineManager } from '@tanstack/react-query';
-import type { QueryClient } from '@tanstack/react-query';
+import type { Query, QueryClient } from '@tanstack/react-query';
 
 import { requestNudge } from '@/features/nudges';
 import { patchOfficeViewerEverywhere } from '@/features/office';
@@ -63,6 +63,40 @@ function planHref(ask: RunAsk): string {
   return `/office/${ask.office.slug}/run`;
 }
 
+/** The record of who is here: another one later is another person. */
+function personOf(client: QueryClient): Query | undefined {
+  return client.getQueryCache().find({ queryKey: getGetMeQueryKey() });
+}
+
+/** Runs the server was asked to drop and gave no answer about, each with the person who asked. */
+const unanswered = new Map<string, { run: DeclarationView; person: Query | undefined }>();
+/** Asks that sent a run and got no answer. */
+const unsureAsks = new WeakSet<RunAsk>();
+/** Asks whose office was not among the person's runs, so a run found later is one of the ask. */
+const newAsks = new WeakSet<RunAsk>();
+/** Runs whose start was reported already, by the id of the declaration. */
+const reported = new Set<string>();
+
+function forgetRun(run: DeclarationView, client: QueryClient): Promise<void> {
+  unanswered.delete(run.id);
+  return forgetDeclaration(client, {
+    declarationId: run.id,
+    officeId: run.office.id,
+    officeSlug: run.office.slug,
+  });
+}
+
+/** Clears what this device keeps of the runs that turn out to be dropped. */
+function forgetUnanswered(left: readonly DeclarationView[], client: QueryClient): void {
+  for (const { run, person } of [...unanswered.values()]) {
+    if (person !== personOf(client)) {
+      unanswered.delete(run.id);
+    } else if (!left.some((other) => other.id === run.id)) {
+      void forgetRun(run, client);
+    }
+  }
+}
+
 /** The person's open runs from the server; null where they cannot be read. */
 async function readRuns(client: QueryClient): Promise<readonly DeclarationView[] | null> {
   const read = await attempt(() => listMyDeclarations(OPEN_RUNS));
@@ -70,11 +104,18 @@ async function readRuns(client: QueryClient): Promise<readonly DeclarationView[]
     return null;
   }
   client.setQueryData(getListMyDeclarationsQueryKey(OPEN_RUNS), read.value);
+  forgetUnanswered(read.value.items, client);
   return read.value.items;
 }
 
-/** The runs as known now: as read a moment ago, or read now if that is quick. */
-async function knownRuns(client: QueryClient): Promise<readonly DeclarationView[] | null> {
+/** The lists of the person's runs count as out of date from now on. */
+function outdateRuns(client: QueryClient): void {
+  void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+  void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
+}
+
+/** The runs as read a moment ago; null where that is too long ago. */
+function freshRuns(client: QueryClient): readonly DeclarationView[] | null {
   const known = client.getQueryCache().find<Awaited<ReturnType<typeof listMyDeclarations>>>({
     queryKey: getListMyDeclarationsQueryKey(OPEN_RUNS),
     exact: true,
@@ -82,18 +123,20 @@ async function knownRuns(client: QueryClient): Promise<readonly DeclarationView[
   if (known?.state.data !== undefined && !known.isStaleByTime(RUNS_FRESH_MS)) {
     return known.state.data.items;
   }
-  if (!onlineManager.isOnline()) {
-    return null;
-  }
+  return null;
+}
+
+/** What `reading` gives if that is quick, and null if it is not. */
+async function ifQuick<T>(reading: Promise<T>): Promise<T | null> {
   let wait: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<null>((resolve) => {
     wait = setTimeout(() => {
       resolve(null);
     }, RUNS_WAIT_MS);
   });
-  const runs = await Promise.race([readRuns(client), late]);
+  const read = await Promise.race([reading, late]);
   clearTimeout(wait);
-  return runs;
+  return read;
 }
 
 /** True where the runs are as many as one account may have, so one is dropped first. */
@@ -114,11 +157,10 @@ function markRunning(ask: RunAsk, declarationId: string, client: QueryClient): v
   const { id } = ask.office;
   patchOfficeViewerEverywhere(client, id, { running: true, declarationId });
   applyFeedPatch(client, { entity: 'office', id, running: true });
-  void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
-  void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
+  outdateRuns(client);
 }
 
-/** The person runs for the office already, from another device: nothing is asked, and the plan opens. */
+/** The person ran for the office already, from another device: nothing is celebrated, and the plan opens. */
 function showPlanInstead(ask: RunAsk, run: DeclarationView, client: QueryClient): void {
   markRunning(ask, run.id, client);
   if (endRun(ask) && ask.openPlan) {
@@ -128,16 +170,49 @@ function showPlanInstead(ask: RunAsk, run: DeclarationView, client: QueryClient)
 
 /** Opens the question of a press, or the choice of a run to drop, once it is known which. */
 export async function openRun(ask: RunAsk, client: QueryClient): Promise<void> {
-  const runs = await knownRuns(client);
+  const fresh = freshRuns(client);
+  const reading =
+    fresh === null && onlineManager.isOnline() ? readRuns(client) : Promise.resolve(fresh);
+  const runs = await ifQuick(reading);
   const now = runMoment();
   if (now?.ask !== ask || now.step.at !== 'opening') {
     return;
   }
   const own = runOfAsk(ask, runs);
-  if (own === undefined) {
-    askWithRuns(ask, runs);
-  } else {
+  if (own !== undefined) {
     showPlanInstead(ask, own, client);
+    return;
+  }
+  askWithRuns(ask, runs);
+  if (runs === null) {
+    takeLateRuns(ask, await reading, client);
+    if (unsureAsks.has(ask)) {
+      // Read before the run was sent, and so no newer than what the lost answer made out of date.
+      outdateRuns(client);
+    }
+  } else {
+    newAsks.add(ask);
+  }
+}
+
+/**
+ * The runs came after the question had opened. The question stays as it is, since a press may be on
+ * its way to it; only an office that is run for already ends it.
+ */
+function takeLateRuns(
+  ask: RunAsk,
+  runs: readonly DeclarationView[] | null,
+  client: QueryClient,
+): void {
+  const now = runMoment();
+  if (runs === null || now?.ask !== ask) {
+    return;
+  }
+  const own = runOfAsk(ask, runs);
+  if (own !== undefined && (now.step.at === 'asking' || now.step.at === 'failed')) {
+    showPlanInstead(ask, own, client);
+  } else if (own === undefined && now.step.at === 'asking') {
+    newAsks.add(ask);
   }
 }
 
@@ -151,6 +226,21 @@ function sayFailure(ask: RunAsk, reason: FailureReason): void {
 /** True where the request may have done its work all the same: no answer came, or the server broke. */
 function mayHaveWorked(failure: ApiFailure): boolean {
   return failure.kind !== 'api' || failure.status >= 500;
+}
+
+/**
+ * A request that may have worked: the runs as last read are out of date whatever comes next, and
+ * the run it was to drop is kept in mind until a read tells whether it is gone.
+ */
+function noteUnanswered(
+  dropped: DeclarationView | undefined,
+  person: Query | undefined,
+  client: QueryClient,
+): void {
+  outdateRuns(client);
+  if (dropped !== undefined) {
+    unanswered.set(dropped.id, { run: dropped, person });
+  }
 }
 
 /** What to say of a request that may have worked, once the runs were read again. */
@@ -167,12 +257,17 @@ async function dropOne(
   ask: RunAsk,
   run: DeclarationView,
   client: QueryClient,
+  person: Query | undefined,
   stillThem: () => boolean,
 ): Promise<void> {
   const isIt = (other: DeclarationView): boolean => other.id === run.id;
   const before = await readRuns(client);
   if (!stillThem()) {
     endRun(ask);
+    return;
+  }
+  // Closed, or its page was left, while the runs were read: nothing was sent, and nothing is.
+  if (runMoment()?.ask !== ask) {
     return;
   }
   if (before === null) {
@@ -191,14 +286,25 @@ async function dropOne(
 
   const sent = await attempt(() => withdrawDeclaration(run.id));
   const code = sent.ok ? null : failureCode(sent.failure);
-  const after = sent.ok || !mayHaveWorked(sent.failure) ? null : await readRuns(client);
+  let after: readonly DeclarationView[] | null = null;
+  if (!sent.ok && mayHaveWorked(sent.failure)) {
+    noteUnanswered(run, person, client);
+    after = await readRuns(client);
+  }
   if (!stillThem()) {
     endRun(ask);
     return;
   }
-  if (code === null || code === 'not_found' || (after !== null && !after.some(isIt))) {
-    askWithRuns(ask, after ?? before.filter((other) => !isIt(other)));
-    await forgetDeclaration(client, officeOf(run));
+  if (code === null || code === 'not_found') {
+    askWithRuns(
+      ask,
+      before.filter((other) => !isIt(other)),
+    );
+    await forgetRun(run, client);
+    return;
+  }
+  if (after !== null && !after.some(isIt)) {
+    askWithRuns(ask, after);
     return;
   }
   if (SILENT_CODES.has(code)) {
@@ -208,34 +314,16 @@ async function dropOne(
   sayFailure(ask, sent.ok ? code : reasonOf(sent.failure, after));
 }
 
-function officeOf(run: DeclarationView): Parameters<typeof forgetDeclaration>[1] {
-  return { declarationId: run.id, officeId: run.office.id, officeSlug: run.office.slug };
-}
-
-/**
- * After a new run that took the place of another. The server ends nothing when the new office was
- * already being run for, from another device: the other run is then still there.
- */
-async function forgetDropped(run: DeclarationView, client: QueryClient): Promise<void> {
-  const left = await readRuns(client);
-  if (!(left?.some((other) => other.id === run.id) ?? false)) {
-    await forgetDeclaration(client, officeOf(run));
-  }
-}
-
-/** The run stands: everything says so, and it is celebrated. */
-function started(
-  ask: RunAsk,
-  declarationId: string,
-  dropped: DeclarationView | undefined,
-  client: QueryClient,
-): void {
+/** The run stands: everything says so, and it is celebrated. It is reported once, whoever asked again. */
+function started(ask: RunAsk, declarationId: string, client: QueryClient): void {
   markRunning(ask, declarationId, client);
-  if (dropped !== undefined) {
-    void forgetDropped(dropped, client);
+  const isFirst = !reported.has(declarationId);
+  if (isFirst) {
+    reported.add(declarationId);
+    ask.onRan?.();
   }
-  ask.onRan?.();
-  if (!stepRun(ask, { at: 'celebrating' })) {
+  // Not for a run that a later press has celebrated already.
+  if (!stepRun(ask, { at: 'celebrating' }) && isFirst) {
     requestNudge('after_run', planHref(ask));
   }
 }
@@ -261,14 +349,11 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
     return;
   }
   stepRun(ask, { at: 'sending' });
-  const cache = client.getQueryCache();
-  // The record of who is here: another one after the answer is another person.
-  const person = cache.find({ queryKey: getGetMeQueryKey() });
+  const person = personOf(client);
   const stillThem = (): boolean =>
-    getSessionPresence() === 'present' &&
-    (person === undefined || cache.find({ queryKey: getGetMeQueryKey() }) === person);
+    getSessionPresence() === 'present' && (person === undefined || personOf(client) === person);
   if (dropped !== undefined && runs !== null && runs.length > LIMITS.openRunsAtOnce) {
-    await dropOne(ask, dropped, client, stillThem);
+    await dropOne(ask, dropped, client, person, stillThem);
     return;
   }
   const { office } = ask;
@@ -282,10 +367,22 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
     return;
   }
   if (sent.ok) {
-    // A 201, or the 200 of the declaration that was open already.
+    // A 201, or the 200 of the declaration that was open already. That one is of this ask only where
+    // an earlier try got no answer.
     const { declaration } = sent.value;
     client.setQueryData(getGetDeclarationQueryKey(declaration.id), sent.value);
-    started(ask, declaration.id, dropped, client);
+    const isNew = apiResponseStatus(sent.value) === 201;
+    if (isNew || (unsureAsks.has(ask) && newAsks.has(ask))) {
+      started(ask, declaration.id, client);
+    } else {
+      requestNudge('after_run', planHref(ask));
+      showPlanInstead(ask, declaration, client);
+    }
+    if (isNew && dropped !== undefined) {
+      await forgetRun(dropped, client);
+    } else if (unanswered.size > 0) {
+      await readRuns(client);
+    }
     return;
   }
 
@@ -293,6 +390,10 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   const unsure = mayHaveWorked(sent.failure);
   // More runs than this device knew of, or the one to drop is gone.
   const moved = code === 'run_limit_reached' || (code === 'not_found' && dropped !== undefined);
+  if (unsure) {
+    unsureAsks.add(ask);
+    noteUnanswered(dropped, person, client);
+  }
   const left = unsure || moved ? await readRuns(client) : null;
   if (!stillThem()) {
     endRun(ask);
@@ -300,12 +401,18 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   }
   const own = runOfAsk(ask, left);
   if (own !== undefined) {
-    if (unsure) {
-      started(ask, own.id, dropped, client);
+    if (unsure && newAsks.has(ask)) {
+      started(ask, own.id, client);
     } else {
+      if (unsure) {
+        requestNudge('after_run', planHref(ask));
+      }
       showPlanInstead(ask, own, client);
     }
     return;
+  }
+  if (left !== null) {
+    newAsks.add(ask);
   }
   const gone = left !== null && !left.some((run) => run.id === dropped?.id);
   if (
@@ -341,8 +448,7 @@ export function stopWaiting(ask: RunAsk, client: QueryClient): void {
   if (!endRun(ask)) {
     return;
   }
-  void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
-  void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
+  outdateRuns(client);
   void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(ask.office.slug) });
 }
 

@@ -119,10 +119,8 @@ describe('Run on a feed card', () => {
 
   it('run of an open declaration also asks', async () => {
     mount(json(200, fixtureDeclarationDetail(OFFICE)));
-    expect(await press()).toEqual({ at: 'celebrating' });
-    // Nothing is offered while the run is celebrated.
-    expect(current().nudge).toBeNull();
-    finishCelebration();
+    // Its plan opens at once: there is no new run to celebrate.
+    expect(await press()).toBeNull();
     await waitFor(() => {
       expect(current().nudge?.id).toBe('after_run');
     });
