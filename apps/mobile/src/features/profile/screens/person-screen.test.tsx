@@ -495,7 +495,8 @@ describe('PersonScreenView', () => {
 
   it('the posts that tag the person are the first tab, as the grid of every profile', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personPosts);
+    const { where } = dataOf(fixtures.personSeatMap);
+    draw(withData(fixtures.personPosts, { where }));
     const grid = gridAt(PHONE_GRID);
     expect(screen.getByTestId('person.tab-posts').getAttribute('aria-selected')).toBe('true');
     expect(nameOf(screen.getByRole('tabpanel'))).toBe('Posts');
@@ -608,7 +609,9 @@ describe('PersonScreenView', () => {
       queryClientFake.reset();
       renderWithProviders(
         <WithTestClient>
-          <PersonScreenView vm={withSection(tab)} />
+          <PersonScreenView
+            vm={withData(withSection(tab), { where: dataOf(fixtures.personSeatMap).where })}
+          />
         </WithTestClient>,
       );
     }
@@ -1063,19 +1066,21 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('beside the filings the row of the office held says its place, and no date again', () => {
+  it('beside the filings the office is not said again, and no date of its term is', () => {
     setViewport(...EXPANDED);
     for (const [vm, day] of [
       [fixtures.personTermEnded, 'Oct 31, 2026'],
       [fixtures.personTermEnds, 'Jan 4, 2027'],
     ] as const) {
-      draw(vm);
+      const { where } = dataOf(fixtures.personSeatMap);
+      draw(withData(vm, { where }));
       openTab('posts');
       expect(screen.getByTestId('person.office-row').textContent).toContain(day);
       openTab('filings');
       expect(document.body.textContent.split(day), day).toHaveLength(2);
-      expect(nameOf(screen.getByTestId('person.office-row'))).toBe(
-        'County Treasurer. Fixture Wren County',
+      expect(screen.queryByTestId('person.office-row')).toBeNull();
+      expect(nameOf(screen.getByTestId('person.seat-county-treasurer-wren'))).toContain(
+        'County Treasurer',
       );
     }
     setViewport(...COMPACT);
@@ -1444,7 +1449,11 @@ describe('PersonScreenView', () => {
         status: 'ready',
         refreshing: false,
         stale: false,
-        data: { ...dataOf(fixtures.personNameChecked), posts },
+        data: {
+          ...dataOf(fixtures.personNameChecked),
+          where: dataOf(fixtures.personSeatMap).where,
+          posts,
+        },
       });
       const rows = screen.getAllByTestId('person.office-row');
       const sources = screen.getAllByTestId('person.term-source-county-treasurer-wren');
@@ -1470,19 +1479,17 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the district, the office and where the page came from stand beside the tabs or under them', () => {
+  it('the district and the office stand beside the tabs or under them, and the header says where the page came from', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       draw(fixtures.personSeatMap);
       openTab('filings');
       const aside = screen.getByTestId('person.aside');
       const card = within(aside).getByTestId('person.mini-map');
-      if (viewport !== EXPANDED) {
-        // The filings right above it hold the same row, so it is not drawn twice in a row.
-        expect(within(aside).queryByTestId('person.office-row')).toBeNull();
-        openTab('posts');
-        gridAt(viewport[0]);
-      }
+      // The filings hold the same row, so it is not drawn a second time beside or under them.
+      expect(screen.queryByTestId('person.office-row')).toBeNull();
+      openTab('posts');
+      gridAt(viewport[0]);
       const row = screen.getByTestId('person.office-row');
       const map = screen.getByTestId('person.mini-map');
       expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
@@ -1491,11 +1498,9 @@ describe('PersonScreenView', () => {
         viewport === EXPANDED,
       );
       openTab('filings');
-      // Under the tabs below expanded; the header says there where the page came from.
       const header = screen.getByTestId('person.header');
       const origin = screen.getByTestId('person.unclaimed-note');
-      expect(aside.contains(origin)).toBe(viewport === EXPANDED);
-      expect(header.contains(origin)).toBe(viewport !== EXPANDED);
+      expect(header.contains(origin)).toBe(true);
       const panel = screen.getByRole('tabpanel');
       expect(panel.contains(aside)).toBe(false);
       const last = screen.getAllByTestId(/^person\.seat-/u).at(-1);
@@ -1504,6 +1509,20 @@ describe('PersonScreenView', () => {
         expect(last.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       }
     }
+    setViewport(...COMPACT);
+  });
+
+  it('with nothing but the office to stand beside it the page is one column', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.personOfficeholder);
+    openTab('filings');
+    expect(screen.queryByTestId('person.aside')).toBeNull();
+    openTab('posts');
+    // The office stands under the tabs, as it does on a phone.
+    const row = screen.getByTestId('person.office-row');
+    const tabs = screen.getByTestId('person.tab-posts');
+    expect(tabs.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(screen.queryByTestId('person.aside')).toBeNull();
     setViewport(...COMPACT);
   });
 

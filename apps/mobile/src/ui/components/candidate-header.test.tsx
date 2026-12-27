@@ -125,22 +125,21 @@ describe('CandidateHeader', () => {
     expect(GROUND).toEqual({});
   });
 
-  it('is reached in the order it is read: the link, the solid buttons, the quiet ones, the menu', () => {
+  it('is reached in the order it is read: the link, the solid buttons, the quiet ones, and the menu after the row it ends', () => {
     for (const viewport of [COMPACT, WIDE]) {
       const id = STATES.claimed.testID;
+      const quiet = [`${id}-message`, `${id}-donate`, `${id}-volunteer`];
+      const more = [`${id}-more`];
       expect(reached(draw(STATES.claimed, viewport)), String(viewport[0])).toEqual([
         `${id}-link`,
         `${id}-follow`,
         `${id}-help`,
-        `${id}-message`,
-        `${id}-donate`,
-        `${id}-volunteer`,
-        `${id}-more`,
+        ...(viewport === COMPACT ? [...more, ...quiet] : [...quiet, ...more]),
       ]);
     }
   });
 
-  it('the quiet buttons take a row of their own at every width', () => {
+  it('beside the photo every button stands in one row, and on a phone the quiet ones take a row of their own', () => {
     const inOneRow = (viewport: readonly [number, number]): boolean => {
       const header = draw(STATES.claimed, viewport);
       const follow = within(header).getByTestId(`${STATES.claimed.testID}-follow`);
@@ -152,7 +151,7 @@ describe('CandidateHeader', () => {
       return row?.contains(message) ?? false;
     };
     expect(inOneRow(COMPACT)).toBe(false);
-    expect(inOneRow(WIDE)).toBe(false);
+    expect(inOneRow(WIDE)).toBe(true);
   });
 
   it('an unclaimed page says it is a record, and shows no handle and no count', () => {

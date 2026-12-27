@@ -21,48 +21,62 @@ import { space } from '@/ui/tokens';
 import { CandidacyTimeline } from './candidacy-timeline';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import { presentSeat, presentSeatSource } from './present-person';
-import type { PersonFact, PresentCtx, PresentedSeat, SeatSource } from './present-person';
+import type { PersonFacts, PresentCtx, PresentedSeat, SeatSource } from './present-person';
 
 const SECTION: ViewStyle = { paddingTop: space.x6 };
+const MISSING: ViewStyle = { marginTop: space.x3 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
 
 /**
  * The Facts group: the dated, sourced facts of a holder or a candidate as tiles, two to a row. A
- * tile with a footing is one target that opens it. Nothing is drawn for a person with no facts.
+ * tile with a footing is one target that opens it. What no source gives stands under them, quietly
+ * and together. Nothing is drawn for a person with no facts.
  */
-function PersonFacts({
+function PersonFactsGroup({
   facts,
   label,
   onOpen,
 }: {
-  facts: readonly PersonFact[];
+  facts: PersonFacts;
   label: string;
   onOpen: (proof: FieldProofProps) => void;
 }): JSX.Element | null {
-  if (facts.length === 0) {
+  const { known, missing } = facts;
+  if (known.length === 0 && missing.length === 0) {
     return null;
   }
   return (
     <View style={SECTION} testID={DEPTH_TEST_IDS.personFacts}>
       <SectionHeader label={label} />
-      <FactTiles>
-        {facts.map(({ id, proof, ...tile }) => (
-          <FactTile
-            key={id}
-            {...tile}
-            proof={proof}
-            {...(proof === null
-              ? {}
-              : {
-                  onPress: () => {
-                    onOpen(proof);
-                  },
-                })}
-          />
-        ))}
-      </FactTiles>
+      {known.length === 0 ? null : (
+        <FactTiles>
+          {known.map(({ id, proof, ...tile }) => (
+            <FactTile
+              key={id}
+              {...tile}
+              proof={proof}
+              {...(proof === null
+                ? {}
+                : {
+                    onPress: () => {
+                      onOpen(proof);
+                    },
+                  })}
+            />
+          ))}
+        </FactTiles>
+      )}
+      {missing.length === 0 ? null : (
+        <View style={known.length === 0 ? null : MISSING}>
+          {missing.map(({ id, text, testID }) => (
+            <Text key={id} role="caption" tone="secondary" testID={testID}>
+              {text}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -134,7 +148,7 @@ function SeatRow({
 
 export type PersonFilingsProps = {
   data: PersonReadyData;
-  facts: readonly PersonFact[];
+  facts: PersonFacts;
   /** What the footings of the seats bind their actions to. */
   bind: FieldProofBind;
   /** Opens the footing of a fact. */
@@ -159,7 +173,7 @@ export function PersonFilings({
   const { person, seats } = data;
   const nameAsFiled = sentOrNull(person.nameAsFiled);
   // The facts give the dates of the first office held now, each with its footing.
-  const told = facts.some(({ id }) => id === 'since' || id === 'termEnds')
+  const told = facts.known.some(({ id }) => id === 'since' || id === 'termEnds')
     ? seats.findIndex(({ seat }) => seat.current)
     : -1;
   return (
@@ -175,7 +189,7 @@ export function PersonFilings({
         </View>
       )}
       <CandidacyTimeline data={data} t={t} ctx={ctx} />
-      <PersonFacts facts={facts} label={t('profile:section.facts')} onOpen={onOpenProof} />
+      <PersonFactsGroup facts={facts} label={t('profile:section.facts')} onOpen={onOpenProof} />
       <View style={SECTION}>
         <SectionHeader label={t('profile:person.seats')} />
         {seats.length === 0 ? (

@@ -24,7 +24,6 @@ function LiveCard({
   parts,
   style,
   outline,
-  creditRoom = null,
   ...card
 }: MiniMapStillProps & {
   parts: Parts;
@@ -52,8 +51,6 @@ function LiveCard({
         )
       }
       credit={<parts.DistrictMapCredit testID={`${card.testID}-credit`} />}
-      // A map that cannot be drawn has no credit to hold a place for.
-      creditRoom={failed ? null : creditRoom}
     />
   );
 }

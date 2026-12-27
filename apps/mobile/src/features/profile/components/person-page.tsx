@@ -42,7 +42,7 @@ import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
 import { MoreButton } from './more-button';
 import { personActions } from './person-actions';
-import { PersonAside } from './person-aside';
+import { hasPersonAside, PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
@@ -186,8 +186,8 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
  * the first that has something to read. Posts are the ones that tag the person, as every profile's
  * grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings and the offices held. Beside the tabs at expanded stand the district,
- * the office and where the page came from; elsewhere the office stands under the tabs, above what
+ * facts with their footings and the offices held. Beside the tabs at expanded stand the district
+ * and, but for the filings, the office; elsewhere the office stands under the tabs, above what
  * they show, and the district at the page's end. One sheet shows the
  * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
  * (D-1058).
@@ -261,8 +261,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     besideMoney,
     support,
   });
-  // At expanded the column beside the page says where it came from.
-  const origin = expanded ? null : presentPersonOrigin(data, t);
+  const origin = presentPersonOrigin(data, t);
 
   // A person is no account: the menu names none, so it never offers a block.
   const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
@@ -270,7 +269,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     setMenuOpen(true);
   };
 
-  const aside = (
+  const aside = hasPersonAside(data, support, besideMoney) ? (
     <PersonAside
       data={data}
       support={support}
@@ -284,7 +283,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       t={t}
       ctx={ctx}
     />
-  );
+  ) : null;
   const photo = presentWholePhoto(person, t);
   const top = (
     <View style={compact ? TOP : TOP_NO_BAR}>
@@ -334,16 +333,9 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       )}
       <PersonTabs data={data} active={tab} onChange={onChange} t={t} />
       {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
-      {expanded || frame === 'filings' ? null : (
+      {(expanded && aside !== null) || frame === 'filings' ? null : (
         <View style={OFFICE}>
-          <PersonOffice
-            data={data}
-            besideFilings={false}
-            bind={bind}
-            onOpenProof={setProof}
-            t={t}
-            ctx={ctx}
-          />
+          <PersonOffice data={data} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
         </View>
       )}
     </View>

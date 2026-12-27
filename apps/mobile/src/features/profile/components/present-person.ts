@@ -73,6 +73,12 @@ export type PersonHeaderParts = Omit<
   line: PersonLine | null;
 };
 
+/** What the Facts group holds: its tiles, and the facts no source gives, each as one quiet line. */
+export type PersonFacts = {
+  known: readonly PersonFact[];
+  missing: readonly { id: PersonFact['id']; text: string; testID: string }[];
+};
+
 /** One tile of the Facts group: C-FactTile's props, less the press the page binds. */
 export type PersonFact = Required<
   Pick<FactTileProps, 'label' | 'value' | 'valueRole' | 'line' | 'form' | 'mark' | 'proof'>
@@ -590,14 +596,12 @@ function seatEndSource(
  * The office the header names as one row beside the page: with the day of the election for whoever
  * runs for it, and with its term for whoever holds it. `note` is the last day of a term that ended
  * with no successor on file (D-1114), else null. `held` is the seat's place where the person holds
- * the office, else null. With `datesBeside` the dates of the term stand beside the row, so it says
- * the office's place instead. The row opens the office.
+ * the office, else null. The row opens the office.
  */
 export function presentPersonOfficeRow(
   data: PersonReadyData,
   t: TFunction,
   ctx: PresentCtx,
-  datesBeside = false,
 ): {
   row: ListRowProps & { subtitle: string };
   note: string | null;
@@ -614,9 +618,7 @@ export function presentPersonOfficeRow(
   const race = currentRace(data.person, ctx.now) ?? data.person.candidacies[0];
   let subtitle: string;
   let note: string | null = null;
-  if (seat !== undefined && datesBeside) {
-    subtitle = office.jurisdictionName;
-  } else if (seat !== undefined) {
+  if (seat !== undefined) {
     const presented = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx);
     subtitle = presented.row.subtitle;
     note = sentOrNull(seat.seat.termEndedOn) === null ? null : presented.note;
@@ -659,12 +661,12 @@ function proofFor(
 /**
  * The Facts group of a holder's or a candidate's page (D-943 item 5): the party, and for a seat
  * held now the year it began, the day its term ends or ran to and the seat's next election, each a
- * tile one tap from its footing where it has one. A party nobody knows is said once, by the header's tag,
- * and a start nobody knows by the seat's own row: neither is a tile here. The term's end and the
- * next election stand as "not known yet" where no source gives them; the election is left out
- * while the seat's office is still on its way, so nothing is called unknown before it is read. On
- * a phone a party of two words or more takes a whole row. A person with no seat and no race has no
- * facts.
+ * tile one tap from its footing where it has one. The header names the party, so its tile stands
+ * only where it has a footing to open or a mark to show. A start nobody knows is said by the seat's
+ * own row. The term's end and the next election are named under the tiles where no source gives
+ * them; the election is left out while the seat's office is still on its way, so nothing is called
+ * unknown before it is read. On a phone a party of two words or more takes a whole row. A person
+ * with no seat and no race has no facts.
  */
 export function presentPersonFacts(
   data: PersonReadyData,
@@ -672,17 +674,30 @@ export function presentPersonFacts(
   ctx: PresentCtx,
   bind: FieldProofBind,
   compact: boolean,
-): readonly PersonFact[] {
+): PersonFacts {
   if (!inSeatOrRace(data)) {
-    return [];
+    return { known: [], missing: [] };
   }
   const { depth } = data;
   const facts: PersonFact[] = [];
+  const missing: PersonFacts['missing'][number][] = [];
   const id = (part: PersonFact['id']): string => `${DEPTH_TEST_IDS.personFacts}-${part}`;
+  const lacks = (part: PersonFact['id'], label: string): void => {
+    missing.push({
+      id: part,
+      text: t('common:ui.factRow.label', { label, value: t('common:notKnownYet') }),
+      testID: id(part),
+    });
+  };
 
   const party = presentPersonParty(data, t);
+  const partyProof = presentPersonPartyProof(data, t, ctx, bind);
+  const partyMark: PersonFact['mark'] =
+    party.note === null
+      ? presentFactMark(depth.party.proof, t, ctx)
+      : { kind: 'disputed', text: t('common:mark.disputed') };
   const said = party.tags.some((tag) => tag.variant !== 'unknown');
-  if (said) {
+  if (said && (partyProof !== null || partyMark !== null)) {
     const words = formatList(
       party.tags.map((tag) => tag.text),
       t,
@@ -694,11 +709,8 @@ export function presentPersonFacts(
       valueRole: 'heading',
       line: null,
       form: compact && /\s/u.test(words) ? 'wide' : 'plain',
-      mark:
-        party.note === null
-          ? presentFactMark(depth.party.proof, t, ctx)
-          : { kind: 'disputed', text: t('common:mark.disputed') },
-      proof: presentPersonPartyProof(data, t, ctx, bind),
+      mark: partyMark,
+      proof: partyProof,
       testID: id('party'),
     });
   }
@@ -736,17 +748,21 @@ export function presentPersonFacts(
       endDay === null
         ? null
         : t('profile:facts.day', { date: formatDate(endDay, ctx.locale, 'medium') });
-    facts.push({
-      id: 'termEnds',
-      label: endLabel,
-      value: { text: endText, about: false },
-      valueRole: 'heading',
-      line: null,
-      form: 'plain',
-      mark: endText === null ? null : presentFactMark(endProof, t, ctx),
-      proof: proofFor(endLabel, endText, endProof, t, ctx, bind),
-      testID: id('termEnds'),
-    });
+    if (endText === null) {
+      lacks('termEnds', endLabel);
+    } else {
+      facts.push({
+        id: 'termEnds',
+        label: endLabel,
+        value: { text: endText, about: false },
+        valueRole: 'heading',
+        line: null,
+        form: 'plain',
+        mark: presentFactMark(endProof, t, ctx),
+        proof: proofFor(endLabel, endText, endProof, t, ctx, bind),
+        testID: id('termEnds'),
+      });
+    }
     if (!data.seatPending) {
       const nextLabel = t('profile:facts.nextElection');
       const nextText =
@@ -755,20 +771,24 @@ export function presentPersonFacts(
           : t('profile:facts.day', {
               date: formatDate(depth.nextElection.value, ctx.locale, 'medium'),
             });
-      facts.push({
-        id: 'nextElection',
-        label: nextLabel,
-        value: { text: nextText, about: false },
-        valueRole: 'heading',
-        line: null,
-        form: 'plain',
-        mark: nextText === null ? null : presentFactMark(depth.nextElection.proof, t, ctx),
-        proof: proofFor(nextLabel, nextText, depth.nextElection.proof, t, ctx, bind),
-        testID: id('nextElection'),
-      });
+      if (nextText === null) {
+        lacks('nextElection', nextLabel);
+      } else {
+        facts.push({
+          id: 'nextElection',
+          label: nextLabel,
+          value: { text: nextText, about: false },
+          valueRole: 'heading',
+          line: null,
+          form: 'plain',
+          mark: presentFactMark(depth.nextElection.proof, t, ctx),
+          proof: proofFor(nextLabel, nextText, depth.nextElection.proof, t, ctx, bind),
+          testID: id('nextElection'),
+        });
+      }
     }
   }
-  return facts;
+  return { known: facts, missing };
 }
 
 /** What the page binds its position summaries to. */

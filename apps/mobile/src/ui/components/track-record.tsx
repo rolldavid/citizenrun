@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -84,7 +85,8 @@ function Half({ half, room }: { half: TrackRecordHalf; room: number | null }): J
 
 /**
  * C-TrackRecord: a person's record in two figures, votes and money, the same for everyone listed. A
- * figure that is not known keeps its place and says so. Nothing ranks a person or compares two:
+ * figure that is not known keeps its place and says so; on a person's own page with neither known the
+ * two are quiet lines and no card. Nothing ranks a person or compares two:
  * there is no bar, no color and no order but the page's own.
  */
 export function TrackRecord({
@@ -96,6 +98,7 @@ export function TrackRecord({
 }: TrackRecordProps): JSX.Element | null {
   const theme = useTheme();
   const layout = useBreakpoint();
+  const { t } = useTranslation('common');
   const scale = Math.max(layout.fontScale, theme.textScale);
   const stacked = scale >= textScale.tightFrom;
   // A figure too long for its half takes a row of its own. The two halves ask for the same room: a
@@ -106,6 +109,31 @@ export function TrackRecord({
   const compact = layout.breakpoint === 'compact';
   if (votes === null && money === null) {
     return null;
+  }
+  const known = [votes, money].some((half) => half !== null && half.figure !== null);
+  if (form === 'card' && !known) {
+    // With neither known there is no figure to set large: a person's own page says both quietly.
+    return (
+      <View role="group" aria-label={label} testID={testID}>
+        {[votes, money].map((half) =>
+          half === null ? null : (
+            <View key={half.label} accessible={true}>
+              {[
+                t('ui.factRow.label', {
+                  label: half.label,
+                  value: half.missing ?? t('notKnownYet'),
+                }),
+                ...half.lines,
+              ].map((line) => (
+                <Text key={line} role="caption" tone="secondary">
+                  {line}
+                </Text>
+              ))}
+            </View>
+          ),
+        )}
+      </View>
+    );
   }
   const halves = (
     <View style={stacked ? STACKED : HALVES}>
