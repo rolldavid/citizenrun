@@ -1314,7 +1314,6 @@ describe('s10-derive', () => {
     expect(withBaseline.stageCounts['derived_replaced_sourced']).toBe(1);
   });
 
-
   it('loads Stage 7 contest_terms sidecar rows and applies printed ballot-title term_end in deriveHolders', async () => {
     const bucket = createMemoryBucket();
     await seedDeriveInputs(bucket);

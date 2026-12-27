@@ -1481,7 +1481,6 @@ import {
   matchCanonicalRowOfficers,
   isNumberedPrecinctBatch,
   learnPrecinctPlaceAliases,
-  matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,

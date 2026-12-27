@@ -2275,8 +2275,6 @@ describe('verified board sizes', () => {
     ]);
   });
 
-
-
   it('loads 90 Connecticut school board sizes and 47 town board template-key overrides cleanly with zero conflicts', async () => {
     const file = await loadVerifiedBoardSizes();
     const ct = verifiedBoardSizesForState(file, 'CT');

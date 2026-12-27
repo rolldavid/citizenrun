@@ -67631,8 +67631,7 @@
   notes: 'Verified 2026-12-27 on live PDF (updated 3/5/26): 29 sole filers (18 Republican, 11 Democratic) across 17 precincts and 95 non-filed seats across all 31 Silver Bow precincts (124 seats total) with zero contact PII.'
   cadence: on_publication
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-  publication:
-    { name: 'Butte-Silver Bow primary candidate filings', every_days: 730 }
+  publication: { name: 'Butte-Silver Bow primary candidate filings', every_days: 730 }
 
 - id: mo-st-charles-republican-committee
   kind: crawl_host
