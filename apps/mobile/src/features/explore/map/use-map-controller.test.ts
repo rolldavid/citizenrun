@@ -325,7 +325,10 @@ describe('MAP-controller', () => {
     };
     core.update(input({ filter: at('local'), selection: district }));
     let { layerState, overlay } = core.getSnapshot();
-    expect(layerState.selectedDistrict).toEqual({ source: 'local', tileId: 5 });
+    expect(layerState.selectedDistrict).toEqual({
+      source: 'local',
+      districtId: 'fixture-district-5',
+    });
     expect(overlay.features).toEqual([]);
 
     const outline = outlineOf([-78.7, 35.7, -78.5, 35.9]);
@@ -343,7 +346,10 @@ describe('MAP-controller', () => {
         selection: { ...district, level: 'county', districtKind: 'county' },
       }),
     );
-    expect(core.getSnapshot().layerState.selectedDistrict).toEqual({ source: 'county', tileId: 5 });
+    expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
+      source: 'county',
+      districtId: 'fixture-district-5',
+    });
     expect(core.getSnapshot().layerState.chosen).toBe('local');
     // A precinct is drawn from the precinct tiles.
     core.update(
@@ -354,7 +360,7 @@ describe('MAP-controller', () => {
     );
     expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
       source: 'precinct',
-      tileId: 5,
+      districtId: 'fixture-district-5',
     });
 
     core.update(
@@ -457,6 +463,38 @@ describe('MAP-controller', () => {
     expect(report).toHaveBeenCalledTimes(1);
   });
 
+  it('a view held back is told before what comes next, and not at all once the camera is sent on', () => {
+    const core = make();
+    const report = vi.fn<(viewport: MapViewport) => void>();
+    const at = (zoom: number): MapViewport => ({
+      bounds: [-80, 35, -78, 36],
+      zoom,
+      area: 'lower48',
+    });
+    core.reportViewport();
+    expect(report).not.toHaveBeenCalled();
+    core.cameraIdle(at(4), report);
+    core.reportViewport();
+    expect(report.mock.calls).toEqual([[at(4)]]);
+    core.cameraIdle(at(5), report);
+    core.cameraSent(at(7), report, 1200);
+    expect(report.mock.calls).toEqual([[at(4)], [at(7)]]);
+    // A press stops the map on the way: that is no view of the person's, the next one is.
+    vi.advanceTimersByTime(600);
+    core.cameraIdle(at(6), report);
+    vi.advanceTimersByTime(1000);
+    expect(report).toHaveBeenCalledTimes(2);
+    core.cameraIdle(at(6.5), report);
+    core.reportViewport();
+    expect(report.mock.calls.at(-1)).toEqual([at(6.5)]);
+    // Arrived, the map says where it stands.
+    core.cameraSent(at(8), report, 1200);
+    vi.advanceTimersByTime(1200);
+    core.cameraIdle(at(8.1), report);
+    core.reportViewport();
+    expect(report.mock.calls.at(-1)).toEqual([at(8.1)]);
+  });
+
   it('tooltip delay', () => {
     const core = make();
     const target = {
@@ -470,7 +508,11 @@ describe('MAP-controller', () => {
     vi.advanceTimersByTime(499);
     expect(core.getSnapshot().tooltip).toBeNull();
     vi.advanceTimersByTime(1);
-    expect(core.getSnapshot().tooltip).toEqual({ target, point: { x: 10, y: 20 } });
+    expect(core.getSnapshot().tooltip).toEqual({
+      target,
+      point: { x: 10, y: 20 },
+      clear: 0,
+    });
     core.hover(null, null);
     expect(core.getSnapshot().tooltip).toBeNull();
     vi.advanceTimersByTime(1000);

@@ -951,6 +951,63 @@ describe('the web map surface', () => {
     expect(presses).toHaveLength(1);
   });
 
+  it('a second press on what the first one hit is kept from the library, and one on nothing is not', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onPress: (hit) => {
+          presses.push(hit);
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    const heard: string[] = [];
+    const kinds = ['mousedown', 'touchstart', 'touchend', 'dblclick'];
+    for (const kind of kinds) {
+      glMap.canvas.addEventListener(kind, () => {
+        heard.push(kind);
+      });
+    }
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    /** One press as the browser tells it: what reaches the library of it. */
+    const press = (x: number, isPrimary = true): string[] => {
+      heard.length = 0;
+      const down = new MouseEvent('pointerdown', { bubbles: true, clientX: x, clientY: 20 });
+      Object.defineProperty(down, 'isPrimary', { value: isPrimary });
+      glMap.canvas.dispatchEvent(down);
+      for (const kind of kinds) glMap.canvas.dispatchEvent(new Event(kind, { bubbles: true }));
+      if (isPrimary) fire(glMap, 'click', { point: { x, y: 20 }, lngLat: { lng: -78, lat: 35 } });
+      return [...heard];
+    };
+
+    // On nothing the second press is the library's, which zooms.
+    expect(press(10)).toEqual(kinds);
+    now += 200;
+    expect(press(10)).toEqual(kinds);
+
+    glMap.answer = [
+      { id: 7, layer: { id: 'cr-local-fill-a' }, source: 's', properties: {}, geometry: null },
+    ];
+    now += 200;
+    expect(press(10)).toEqual(kinds);
+    expect(presses).toHaveLength(3);
+    // It would stop the move that answers the first one.
+    now += 300;
+    expect(press(14)).toEqual([]);
+    expect(presses).toHaveLength(3);
+    // A second finger is a pinch, and another place is another press, however quick.
+    expect(press(14, false)).toEqual(kinds);
+    expect(press(90)).toEqual(kinds);
+    expect(presses).toHaveLength(4);
+    // Later it is a press again.
+    now += 500;
+    expect(press(90)).toEqual(kinds);
+    expect(presses).toHaveLength(5);
+  });
+
   it('hover is reported when the feature under the pointer changes, and the cursor follows', async () => {
     const map = await load();
     const hovers: (MapHit | null)[] = [];
@@ -988,6 +1045,37 @@ describe('the web map surface', () => {
 
     fire(glMap, 'mouseout');
     expect(hovers).toHaveLength(2);
+  });
+
+  it('nothing is under the pointer while the camera moves', async () => {
+    const map = await load();
+    const said: string[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onHover: (hit) => {
+          said.push(String(hit?.features[0]?.id ?? 'none'));
+        },
+        onMoveStart: () => {
+          said.push('move');
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    glMap.answer = [
+      { id: 3, layer: { id: 'cr-pins-hit' }, source: 'cr-places', properties: {}, geometry: null },
+    ];
+    const pointer = { point: { x: 1, y: 2 }, lngLat: { lng: -78, lat: 35 } };
+    fire(glMap, 'mousemove', pointer);
+    glMap.moving = true;
+    fire(glMap, 'movestart');
+    fire(glMap, 'mousemove', pointer);
+    expect(said).toEqual(['3', 'none', 'move']);
+    expect(glMap.canvas.style.cursor).toBe('');
+    // The first move of the pointer after it is read again.
+    glMap.moving = false;
+    fire(glMap, 'mousemove', pointer);
+    expect(said).toEqual(['3', 'none', 'move', '3']);
   });
 
   it('the pointer leaving the map over a feature reports null once', async () => {
@@ -1042,7 +1130,11 @@ describe('the web map surface', () => {
     const onFocusChange = vi.fn();
     const { glMap } = await mount(map, surfaceProps({ onFocusChange }));
     Object.defineProperty(glMap.canvas, 'matches', {
-      value: (selector: string): boolean => selector === ':focus-visible',
+      // The browser's part alone: jsdom has no `:focus-visible` of its own, and the root's mark is read for real.
+      value: (selector: string): boolean => {
+        const root = selector.replace(/ :focus-visible$/, '');
+        return root !== selector && document.documentElement.matches(root);
+      },
     });
     act(() => {
       glMap.canvas.dispatchEvent(new FocusEvent('focus'));
@@ -1052,6 +1144,17 @@ describe('the web map surface', () => {
       glMap.canvas.dispatchEvent(new FocusEvent('blur'));
     });
     expect(onFocusChange).toHaveBeenLastCalledWith({ focused: false, keyboard: false });
+
+    // A click moved the focus last: the browser may still say `:focus-visible`, and the map draws no frame.
+    document.documentElement.dataset.focus = 'pointer';
+    try {
+      act(() => {
+        glMap.canvas.dispatchEvent(new FocusEvent('focus'));
+      });
+      expect(onFocusChange).toHaveBeenLastCalledWith({ focused: true, keyboard: false });
+    } finally {
+      delete document.documentElement.dataset.focus;
+    }
   });
 
   it('the end of a move reports the camera', async () => {

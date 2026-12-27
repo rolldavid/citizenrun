@@ -27,8 +27,9 @@ import {
   fixtureDeps,
   fixtureMatch,
 } from './__fixtures__/layer-states.fixtures';
-import { LABEL_LAYERS, LABEL_LAYER_IDS } from './layer-ids';
+import { LABEL_LAYERS, LABEL_LAYER_IDS, NUMBER_LAYER } from './layer-ids';
 import {
+  COLUMN_ANCHORS,
   LABEL_ANCHORS,
   LABEL_STYLES,
   labelDrawn,
@@ -237,19 +238,23 @@ function expectedTransitions(id: string, reducedMotion: boolean): Record<string,
   if (/^cr-ring-(medium|large)-(casing|line)$/.test(id)) {
     return { 'circle-stroke-opacity-transition': P };
   }
-  const disc = /^cr-(bubbles|pins)-(\d)-disc$/.exec(id);
+  const disc = /^cr-pins-(\d)-disc$/.exec(id);
   if (disc) {
-    const e = E(Number(disc[2]));
+    const e = E(Number(disc[1]));
     return {
       'circle-opacity-transition': e,
       'circle-stroke-opacity-transition': e,
       'circle-translate-transition': e,
     };
   }
-  const count = /^cr-bubbles-(\d)-count$/.exec(id);
-  if (count) {
-    const e = E(Number(count[1]));
-    return { 'text-opacity-transition': e, 'text-translate-transition': e };
+  if (id === NUMBER_LAYER) {
+    const e = E(0);
+    return {
+      'icon-opacity-transition': e,
+      'icon-translate-transition': e,
+      'text-opacity-transition': e,
+      'text-translate-transition': e,
+    };
   }
   const glyph = /^cr-pins-(\d)-glyph$/.exec(id);
   if (glyph) {
@@ -291,7 +296,7 @@ function randomState(random: () => number): MapLayerState {
     selectedDistrict: flag()
       ? {
           source: pick([...LEVEL_ORDER, 'precinct'] as const),
-          tileId: 1 + Math.floor(random() * 500),
+          districtId: `fixture-district-${String(1 + Math.floor(random() * 500))}`,
         }
       : null,
     selectedPlaceTileId: flag() ? 1 + Math.floor(random() * 5000) : null,
@@ -409,10 +414,10 @@ describe('layers', () => {
   it('layer ids are stable', () => {
     const withHover = dataLayerIds(true);
     const without = dataLayerIds(false);
-    expect(withHover).toHaveLength(96);
-    expect(without).toHaveLength(86);
-    expect(new Set(withHover).size).toBe(96);
-    expect(new Set(without).size).toBe(86);
+    expect(withHover).toHaveLength(84);
+    expect(without).toHaveLength(74);
+    expect(new Set(withHover).size).toBe(84);
+    expect(new Set(without).size).toBe(74);
     for (const { state } of LAYER_TEST_STATES) {
       expect(buildLayers(state, fixtureDeps('light', true)).map((spec) => spec.id)).toEqual(
         withHover,
@@ -478,7 +483,7 @@ describe('layers', () => {
       }
     }
     // Both reduced-motion values and every layer id were drawn.
-    expect(seen.size).toBe(96 * 2);
+    expect(seen.size).toBe(84 * 2);
   });
 
   it('only the chosen level is filled, in its own color', () => {
@@ -544,15 +549,26 @@ describe('layers', () => {
 
   it('All outlines the selected district and fills nothing', () => {
     const layers = buildLayers(stateNamed('all-selected'), fixtureDeps('light', true));
-    expect(byId(layers, 'cr-county-sel-line').filter).toEqual(['==', ['id'], 101]);
+    expect(byId(layers, 'cr-county-sel-line').filter).toEqual([
+      '==',
+      ['get', 'district_id'],
+      'fixture-district-101',
+    ]);
     expect(byId(layers, 'cr-county-sel-line').paint['line-color']).toBe(color.light.text);
     expect(byId(layers, 'cr-county-sel-fill').paint['fill-opacity']).toBe(0);
     // A district that All does not draw is outlined as well while it is selected.
     const special = buildLayers(
-      { ...stateNamed('all'), selectedDistrict: { source: 'special', tileId: 7 } },
+      {
+        ...stateNamed('all'),
+        selectedDistrict: { source: 'special', districtId: 'fixture-district-7' },
+      },
       fixtureDeps('light', true),
     );
-    expect(byId(special, 'cr-special-sel-line').filter).toEqual(['==', ['id'], 7]);
+    expect(byId(special, 'cr-special-sel-line').filter).toEqual([
+      '==',
+      ['get', 'district_id'],
+      'fixture-district-7',
+    ]);
     expect(byId(special, 'cr-special-line').layout.visibility).toBe('none');
   });
 
@@ -573,12 +589,10 @@ describe('layers', () => {
 
   it('a chosen level counts, rings and colors its own offices alone', () => {
     const layers = buildLayers(stateNamed('county-narrowed'), fixtureDeps('light', false));
-    for (const id of ['cr-pins-hit', 'cr-pins-0-disc', 'cr-bubbles-hit', 'cr-bubbles-0-disc']) {
+    for (const id of ['cr-pins-hit', 'cr-pins-0-disc', NUMBER_LAYER]) {
       expect(JSON.stringify(byId(layers, id).filter), id).toContain('l:c');
     }
-    expect(JSON.stringify(byId(layers, 'cr-bubbles-0-count').layout['text-field'])).toContain(
-      'l:c',
-    );
+    expect(JSON.stringify(byId(layers, NUMBER_LAYER).layout['text-field'])).toContain('l:c');
     expect(byId(layers, 'cr-pins-0-disc').paint['circle-color']).toBe(levelColor.county.light);
     expect(strings(byId(layers, 'cr-pins-0-glyph').layout['icon-image'])).toContain('level-county');
   });
@@ -702,7 +716,7 @@ describe('layers', () => {
     expect(byId(filtered, 'cr-county-line').paint['line-opacity']).toBe(1);
     expect(Array.isArray(byId(filtered, 'cr-local-line').paint['line-opacity'])).toBe(true);
     // Only pins and bubbles with a match are drawn.
-    for (const id of ['cr-pins-hit', 'cr-pins-0-disc', 'cr-bubbles-hit', 'cr-bubbles-3-count']) {
+    for (const id of ['cr-pins-hit', 'cr-pins-0-disc', NUMBER_LAYER]) {
       expect(JSON.stringify(byId(filtered, id).filter)).toContain('c:');
       expect(JSON.stringify(byId(plain, id).filter)).not.toContain('c:');
     }
@@ -712,7 +726,11 @@ describe('layers', () => {
     const selected = buildLayers(stateNamed('district-selected'), fixtureDeps('light', true));
     // A district of any level, whatever level is chosen: county 101 under the local level.
     for (const id of ['cr-county-sel-fill', 'cr-county-sel-casing', 'cr-county-sel-line']) {
-      expect(byId(selected, id).filter, id).toEqual(['==', ['id'], 101]);
+      expect(byId(selected, id).filter, id).toEqual([
+        '==',
+        ['get', 'district_id'],
+        'fixture-district-101',
+      ]);
       expect(byId(selected, id).layout.visibility, id).toBeUndefined();
     }
     for (const level of MAP_LEVELS.filter((candidate) => candidate !== 'county')) {
@@ -728,7 +746,10 @@ describe('layers', () => {
     expect(byId(selected, 'cr-local-fill').paint['fill-opacity']).toBe(1);
     // A district of the chosen level is selected: the others dim, under its own strong fill.
     const own = buildLayers(
-      { ...stateNamed('county'), selectedDistrict: { source: 'county', tileId: 101 } },
+      {
+        ...stateNamed('county'),
+        selectedDistrict: { source: 'county', districtId: 'fixture-district-101' },
+      },
       fixtureDeps('light', true),
     );
     expect(byId(own, 'cr-county-fill').paint['fill-opacity']).toBe(opacity.mapDim);
@@ -740,12 +761,16 @@ describe('layers', () => {
     expect(byId(selected, 'cr-label-county').filter).toEqual([
       'all',
       ['match', ['get', 'kind'], ['county'], true, false],
-      ['!=', ['id'], 101],
+      ['!=', ['get', 'district_id'], 'fixture-district-101'],
     ]);
 
     const precinct = buildLayers(stateNamed('precinct-selected'), fixtureDeps('light', true));
     for (const id of ['cr-precinct-sel-casing', 'cr-precinct-sel-line']) {
-      expect(byId(precinct, id).filter, id).toEqual(['==', ['id'], 202]);
+      expect(byId(precinct, id).filter, id).toEqual([
+        '==',
+        ['get', 'district_id'],
+        'fixture-district-202',
+      ]);
     }
     for (const level of MAP_LEVELS) {
       expect(byId(precinct, `cr-${level}-sel-fill`).filter).toEqual(['==', ['id'], -1]);
@@ -789,8 +814,10 @@ describe('layers', () => {
         expect(spec.layout['symbol-sort-key']).toEqual(['get', 'rank']);
         // Names give way to each other and to pins: none is forced over another.
         expect(spec.layout['text-allow-overlap']).toBeUndefined();
-        // An area's pin stands on its name's own point: every name may stand under, over or beside it.
-        expect(spec.layout['text-variable-anchor']).toEqual(LABEL_ANCHORS);
+        // An area's pin or number stands on its name's own point: the name may stand under or over it,
+        // and beside it where it cannot be read as the next state's or county's.
+        const large = style.kinds.some((kind) => kind === 'state' || kind === 'county');
+        expect(spec.layout['text-variable-anchor']).toEqual(large ? COLUMN_ANCHORS : LABEL_ANCHORS);
         expect(LABEL_ANCHORS[0]).toBe('center');
         expect(spec.paint['text-color']).toBe(
           style.level === null ? color.light.textSecondary : levelColor[style.level].light,
@@ -1012,12 +1039,14 @@ describe('layers', () => {
   it('pins hidden and the pulse', () => {
     const hidden = buildLayers(stateNamed('pins-hidden'), fixtureDeps('light', true));
     for (const spec of hidden) {
-      if (/^cr-(bubbles|pins)-\d-disc$/.test(spec.id)) {
+      if (/^cr-pins-\d-disc$/.test(spec.id)) {
         expect(spec.paint['circle-opacity'], spec.id).toBe(0);
         expect(spec.paint['circle-stroke-opacity'], spec.id).toBe(0);
         expect(spec.paint['circle-translate'], spec.id).toEqual([0, motion.distance.risePin]);
       }
-      if (/^cr-bubbles-\d-count$/.test(spec.id)) {
+      if (spec.id === NUMBER_LAYER) {
+        expect(spec.paint['icon-opacity'], spec.id).toBe(0);
+        expect(spec.paint['icon-translate'], spec.id).toEqual([0, motion.distance.risePin]);
         expect(spec.paint['text-opacity'], spec.id).toBe(0);
         expect(spec.paint['text-translate'], spec.id).toEqual([0, motion.distance.risePin]);
       }
@@ -1140,7 +1169,7 @@ describe('layers', () => {
     for (const id of interactiveLayerIds(null)) expect(dataLayerIds(false)).toContain(id);
     expect(interactiveLayerIds('county')).toEqual([
       'cr-pins-hit',
-      'cr-bubbles-hit',
+      'cr-numbers',
       'cr-label-congress',
       'cr-label-chosen-state',
       'cr-label-chamber',

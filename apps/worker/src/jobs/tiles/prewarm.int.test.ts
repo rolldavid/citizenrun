@@ -295,7 +295,7 @@ describe('J-tiles.prewarm', () => {
   it('stores gzip with the immutable header', { timeout: RUN_TIMEOUT_MS }, async () => {
     expect((await runJob(tilesPrewarmJob, SCORE)).outcome).toBe('completed');
     const { version } = await currentVersion();
-    const object = await readObject(key(version, 'offices', tileOf(world.labelPoints.federal, 3)));
+    const object = await readObject(key(version, 'offices', tileOf(GUAM_LABEL, 3)));
     expect(object.contentEncoding).toBe('gzip');
     expect(object.cacheControl).toBe(TILE_OBJECT_CACHE_CONTROL);
     expect(object.cacheControl).toBe('public, max-age=31536000, immutable');
@@ -501,7 +501,7 @@ describe('J-tiles.prewarm', () => {
     expect(server?.jit).toBe('on');
     expect((await runJob(job, SCORE)).outcome).toBe('completed');
     const { version } = await currentVersion();
-    const object = await readObject(key(version, 'offices', tileOf(world.labelPoints.federal, 3)));
+    const object = await readObject(key(version, 'offices', tileOf(GUAM_LABEL, 3)));
     expect(new TextDecoder().decode(gunzipSync(object.bytes))).toBe('off on');
   });
 

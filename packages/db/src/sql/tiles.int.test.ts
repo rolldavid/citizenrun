@@ -1,14 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import {
-  MAP_LEGEND,
-  cellOf,
-  clusterExpandZoom,
-  clusterFeatureId,
-  legendBucket,
-  tileOf,
-  tilePayBand,
-} from '@citizenrun/shared';
+import { MAP_LEGEND, legendBucket, tileOf, tilePayBand } from '@citizenrun/shared';
 import type { LngLat, LngLatBounds, TileXY } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -20,6 +12,10 @@ import {
   insertTileWorld,
 } from '../testing/index.ts';
 import type { TileWorld } from '../testing/index.ts';
+import { placeOfficeCounts } from './civic.ts';
+import type { OfficeListFilters } from './civic.ts';
+import { matchToday } from './map-derived.ts';
+import { prepareOverlapRuns, recomputeOverlaps, selectDueOverlaps } from './place-overlaps.ts';
 import {
   districtTileFeatures,
   districtTileSql,
@@ -53,7 +49,10 @@ const COUNTY_DAY = 20909;
 const NOW = new Date('2027-03-05T18:00:00.000Z');
 // A tile and its 64-unit buffer on each side, in MVT units.
 const FULL_TILE_AREA = 4224 * 4224;
-const CLUSTER_ID_FLOOR = 2 ** 50;
+const TOWNSHIP_DAY = 20850;
+const FEDERAL_DAY = 20970;
+const NUMBER_ID_FLOOR = 2 ** 50;
+const STATE_POINT: LngLat = [-98.75, 39.75];
 const WATER: LngLat = [-60.0, 40.5];
 const COAST: LngLat = [-100.0, 40.5];
 const LAND_BOX: LngLatBounds = [-100.0, 40.0, -99.0, 41.0];
@@ -119,6 +118,70 @@ async function mvtLength(statement: SQL): Promise<number> {
   return row?.len ?? 0;
 }
 
+// The world's districts under the keys the loaders give them, so that each has its kind.
+async function keyTheWorld(): Promise<void> {
+  const keys = {
+    federal: 'tiger:cd:9901',
+    state: 'tiger:state:99',
+    county: 'tiger:county:99001',
+    township: 'tiger:cousub:9900100001',
+    city: 'tiger:place:9900001',
+    village: 'tiger:place:9900002',
+  } as const;
+  for (const [key, sourceKey] of Object.entries(keys)) {
+    const { id } = world.districts[key as keyof typeof keys]; // the record's own keys
+    await db().execute(sql`update districts set source_key = ${sourceKey} where id = ${id}::uuid`);
+  }
+}
+
+async function workOverlaps(): Promise<void> {
+  await prepareOverlapRuns(db(), 100);
+  for (const due of await selectDueOverlaps(db(), 100)) {
+    await db().transaction((tx) => recomputeOverlaps(tx, due));
+  }
+}
+
+async function moveTo(districtId: string, [lng, lat]: LngLat): Promise<void> {
+  await db().execute(
+    sql`update districts set label_point = st_setsrid(st_makepoint(${lng}::float8, ${lat}::float8), 4326)
+        where id = ${districtId}::uuid`,
+  );
+}
+
+/** The features of every tile that holds a place of the world, each tile once. */
+async function rowsAround(z: number): Promise<FeatureRow[]> {
+  const points = [...Object.values(world.labelPoints), STATE_POINT];
+  const tiles = new Map(
+    points.map((point) => [JSON.stringify(tileOf(point, z)), tileOf(point, z)]),
+  );
+  return (await Promise.all([...tiles.values()].map(officeRowsAt))).flat();
+}
+
+const NO_FILTER: OfficeListFilters = {
+  issueIds: null,
+  levels: null,
+  officeTypeIds: null,
+  jurisdictionKinds: null,
+  minPayCents: null,
+  fitsDayJob: false,
+  maxHours: null,
+  deadlineWithinDays: null,
+  q: null,
+};
+
+/** What the list of a number's place counts. */
+async function listTotal(props: Props): Promise<number> {
+  const id = String(props['district_id']);
+  const rows = await placeOfficeCounts(db(), {
+    place: props['kind'] === 'state' ? { state: String(props['st']) } : { id },
+    filters: NO_FILTER,
+    viewer: { personal: false },
+    todayPagoPago: matchToday(NOW),
+    now: NOW,
+  });
+  return rows.reduce((total, row) => total + row.count, 0);
+}
+
 // The fixture state's land: one `tiger:state:` district of level state at bands 1 and 2.
 async function insertLand(): Promise<void> {
   const jurisdiction = await insertJurisdiction(db(), { kind: 'state', name: 'Fixture State 99' });
@@ -178,23 +241,6 @@ async function maskRows(
         from (${maskTileFeatures({ z, x, y, band, version: built, states })}) f`,
     'objects',
   );
-}
-
-function children(parent: TileXY): TileXY[] {
-  const z = parent.z + 1;
-  return [
-    { z, x: 2 * parent.x, y: 2 * parent.y },
-    { z, x: 2 * parent.x + 1, y: 2 * parent.y },
-    { z, x: 2 * parent.x, y: 2 * parent.y + 1 },
-    { z, x: 2 * parent.x + 1, y: 2 * parent.y + 1 },
-  ];
-}
-
-function sumOf(rows: readonly FeatureRow[], key: string): number {
-  return rows.reduce((total, row) => {
-    const value = row.props[key];
-    return total + (typeof value === 'number' ? value : 0);
-  }, 0);
 }
 
 describe('L-tile-districts', () => {
@@ -452,52 +498,171 @@ describe('L-tile-offices', () => {
     expect(county).not.toHaveProperty('office_id');
   });
 
-  it('clusters below zoom 13', async () => {
-    const z = 5;
-    const points = Object.values(world.labelPoints);
-    const tile = tileOf(world.labelPoints.county, z);
-    for (const point of points) {
-      expect(tileOf(point, z)).toEqual(tile);
+  it('every number below zoom 13 is one place with its own total', async () => {
+    await keyTheWorld();
+    await workOverlaps();
+    const only = async (z: number): Promise<Props> => {
+      const rows = await officeRows(world.labelPoints.county, z);
+      expect(rows, `zoom ${String(z)}`).toHaveLength(1);
+      return rows[0]?.props ?? {};
+    };
+    // The state's five offices: the village's seat still to be named is on no state list.
+    for (const z of [3, 4]) {
+      expect(await only(z)).toMatchObject({
+        cluster: true,
+        district_id: world.districts.state.id,
+        name: 'Fixture State District',
+        level: 'state',
+        kind: 'state',
+        st: 'ZZ',
+        count: 5,
+        places: 4,
+        expand_zoom: 5,
+      });
     }
-    // Offices at each place by hand: the county place holds its own and the special district's.
-    const officesAt: readonly [LngLat, number][] = [
-      [world.labelPoints.federal, 1],
-      [world.labelPoints.county, 2],
-      [world.labelPoints.township, 1],
-      [world.labelPoints.city, 1],
-      [world.labelPoints.village, 1],
-    ];
-    const expected = new Map<number, { count: number; places: number }>();
-    for (const [point, offices] of officesAt) {
-      const { cx, cy } = cellOf(point, z);
-      const id = clusterFeatureId(z, cx, cy);
-      const cell = expected.get(id) ?? { count: 0, places: 0 };
-      expected.set(id, { count: cell.count + offices, places: cell.places + 1 });
+    // Everything that covers some of the county, the special district it stands in for included.
+    for (const z of [5, 6, 7]) {
+      expect(await only(z)).toEqual({
+        cluster: true,
+        district_id: world.districts.county.id,
+        name: 'Fixture County District',
+        level: 'county',
+        kind: 'county',
+        st: 'ZZ',
+        count: 6,
+        places: 5,
+        expand_zoom: 8,
+        o: 3,
+        e: 4,
+        p: 4,
+        d: TOWNSHIP_DAY,
+        'n:rent-housing': 2,
+        'o:rent-housing': 2,
+        'e:rent-housing': 3,
+        'p:rent-housing': 3,
+        'd:rent-housing': CITY_DAY,
+        'n:climate': 2,
+        'o:climate': 2,
+        'e:climate': 4,
+        'p:climate': 4,
+        'd:climate': FEDERAL_DAY,
+        'n:wages-workers': 1,
+        'o:wages-workers': 3,
+        'e:wages-workers': 3,
+        'p:wages-workers': 3,
+        'd:wages-workers': CITY_DAY,
+      });
     }
-    const rows = await officeRowsAt(tile);
-    expect(rows.map((row) => row.id).sort((a, b) => a - b)).toEqual(
-      [...expected.keys()].sort((a, b) => a - b),
-    );
-    const tileIds = Object.values(world.districts).map((district) => district.tileId);
-    for (const row of rows) {
-      const cell = expected.get(row.id);
-      expect(row.props['cluster']).toBe(true);
-      expect(row.props['count']).toBe(cell?.count);
-      expect(row.props['places']).toBe(cell?.places);
-      expect(row.props['expand_zoom']).toBe(clusterExpandZoom(z, cell?.places ?? 0));
-      expect(row.id).toBeGreaterThanOrEqual(CLUSTER_ID_FLOOR);
-      expect(tileIds).not.toContain(row.id);
+    for (let z = 8; z <= 12; z += 1) {
+      const rows = await rowsAround(z);
+      const named = rows.map((row) => [row.props['name'], row.props['kind']]);
+      expect(named.sort(), `zoom ${String(z)}`).toEqual([
+        ['Fixture City District', 'city'],
+        ['Fixture Federal District', 'congress'],
+        ['Fixture Township District', 'township'],
+        ['Fixture Village District', 'city'],
+      ]);
+      expect(rows.every((row) => row.props['expand_zoom'] === 13)).toBe(true);
+    }
+    for (let z = 3; z <= 12; z += 1) {
+      for (const { id, props } of await rowsAround(z)) {
+        expect(props['count'], `zoom ${String(z)}`).toBe(await listTotal(props));
+        expect(id).toBeGreaterThanOrEqual(NUMBER_ID_FLOOR);
+        expect(Number.isSafeInteger(id)).toBe(true);
+      }
     }
   });
 
-  it("a parent's counts are the sum of its children's", async () => {
-    const parent = tileOf(world.labelPoints.city, 8);
-    const parentRows = await officeRowsAt(parent);
-    const childRows = (await Promise.all(children(parent).map(officeRowsAt))).flat();
-    expect(sumOf(parentRows, 'count')).toBeGreaterThan(0);
-    expect(sumOf(childRows, 'count')).toBe(sumOf(parentRows, 'count'));
-    expect(sumOf(parentRows, 'n:rent-housing')).toBeGreaterThan(0);
-    expect(sumOf(childRows, 'n:rent-housing')).toBe(sumOf(parentRows, 'n:rent-housing'));
+  it('a number is in one tile, also on the edge between two', async () => {
+    await keyTheWorld();
+    await workOverlaps();
+    // The corner of four tiles at every zoom from 3 on.
+    await moveTo(world.districts.state.id, [-90, 0]);
+    await moveTo(world.districts.county.id, [-90, 0]);
+    await moveTo(world.districts.city.id, [-90, 0]);
+    for (const [z, key] of [
+      [4, 'state'],
+      [6, 'county'],
+      [9, 'city'],
+    ] as const) {
+      const at = tileOf([-90, 0], z);
+      const around = [0, -1].flatMap((dx) =>
+        [0, -1].map((dy) => officeRowsAt({ z, x: at.x + dx, y: at.y + dy })),
+      );
+      const rows = (await Promise.all(around)).flat();
+      const found = rows.filter((row) => row.props['district_id'] === world.districts[key].id);
+      expect(found, key).toHaveLength(1);
+    }
+  });
+
+  it('of the places in one cell the largest has the number', async () => {
+    await keyTheWorld();
+    await workOverlaps();
+    const { city, village } = world.districts;
+    await moveTo(village.id, world.labelPoints.city);
+    const shown = async (): Promise<unknown[]> =>
+      (await officeRows(world.labelPoints.city, 12)).map((row) => row.props['district_id']);
+    const more = async (districtId: string): Promise<void> => {
+      for (let at = 0; at < 2; at += 1) {
+        await insertOffice(db(), { districtId, state: 'ZZ' });
+      }
+    };
+    await more(village.id);
+    expect(await shown()).toEqual([village.id]);
+    await more(city.id);
+    await more(city.id);
+    expect(await shown()).toEqual([city.id]);
+    // A district that is no city, township or county never takes the cell from one.
+    await moveTo(world.districts.federal.id, world.labelPoints.city);
+    for (let at = 0; at < 4; at += 1) {
+      await more(world.districts.federal.id);
+    }
+    expect(await shown()).toEqual([city.id]);
+    await db().execute(
+      sql`update offices set retired_at = now() where district_id in (${city.id}::uuid, ${village.id}::uuid)`,
+    );
+    expect(await shown()).toEqual([world.districts.federal.id]);
+  });
+
+  it('a city in no county has its number among the counties', async () => {
+    await keyTheWorld();
+    await moveTo(world.districts.village.id, [-90, 35]);
+    const at: LngLat = [-90, 35];
+    // Nothing is known of what overlaps it yet.
+    expect(await officeRows(at, 6)).toEqual([]);
+    await workOverlaps();
+    expect(await officeRows(at, 6)).toEqual([]);
+    // Without the county nothing takes its place.
+    await db().execute(
+      sql`update districts set retired_at = now() where id = ${world.districts.county.id}::uuid`,
+    );
+    for (const z of [5, 6, 7]) {
+      const [row, ...others] = await officeRows(at, z);
+      expect(others).toEqual([]);
+      expect(row?.props).toMatchObject({
+        district_id: world.districts.village.id,
+        kind: 'city',
+        expand_zoom: 13,
+      });
+      expect(row?.props['count']).toBe(await listTotal(row?.props ?? {}));
+    }
+    expect(await officeRows(at, 4)).toEqual([]);
+  });
+
+  it('a county with no city or township that holds offices keeps its number', async () => {
+    await keyTheWorld();
+    await workOverlaps();
+    const at = world.labelPoints.county;
+    const { city, township, village, county } = world.districts;
+    await db().execute(
+      sql`update offices set retired_at = now()
+          where district_id in (${city.id}::uuid, ${township.id}::uuid, ${village.id}::uuid)`,
+    );
+    for (let z = 8; z <= 12; z += 1) {
+      const rows = await officeRows(at, z);
+      expect(rows.map((row) => row.props['district_id'])).toEqual([county.id]);
+      expect(rows[0]?.props).toMatchObject({ count: 3, expand_zoom: 13 });
+    }
   });
 
   it('deadlines are day numbers', async () => {
@@ -683,14 +848,18 @@ describe('L-tile-mask', () => {
 });
 
 describe('the nation', () => {
-  it('no feature for nation:US, and no US office in any place or cluster', async () => {
+  it('no feature for nation:US, no US office in a pin, and each once in every number', async () => {
     const at: LngLat[] = [world.labelPoints.federal, world.labelPoints.county];
-    const officesBefore: FeatureRow[][] = [];
+    await keyTheWorld();
+    await workOverlaps();
+    const pinsBefore: FeatureRow[][] = [];
     for (const point of at) {
-      for (let z = 3; z <= 14; z += 1) {
-        officesBefore.push(await officeRows(point, z));
+      for (const z of [13, 14]) {
+        pinsBefore.push(await officeRows(point, z));
       }
     }
+    const stateBefore = (await officeRows(world.labelPoints.county, 4))[0]?.props['count'];
+    const countyBefore = (await officeRows(world.labelPoints.county, 6))[0]?.props['count'];
 
     // The nation's district over the whole world, every band, with the two national offices on it,
     // and a third US office on a drawn district, so each of the two rules is tested alone.
@@ -747,16 +916,25 @@ describe('the nation', () => {
         }
       }
     }
-    const officesAfter: FeatureRow[][] = [];
+    const pinsAfter: FeatureRow[][] = [];
     for (const point of at) {
-      for (let z = 3; z <= 14; z += 1) {
-        officesAfter.push(await officeRows(point, z));
+      for (const z of [13, 14]) {
+        pinsAfter.push(await officeRows(point, z));
       }
     }
-    expect(officesAfter).toEqual(officesBefore);
-    for (let z = 13; z <= 14; z += 1) {
+    expect(pinsAfter).toEqual(pinsBefore);
+    for (let z = 3; z <= 14; z += 1) {
       const rows = await officeRows([label.lng, label.lat], z);
       expect(rows.map((row) => row.props['district_id'])).not.toContain(nationDistrict.id);
+    }
+    const stateAfter = (await officeRows(world.labelPoints.county, 4))[0]?.props['count'];
+    const countyAfter = (await officeRows(world.labelPoints.county, 6))[0]?.props['count'];
+    expect([stateBefore, countyBefore]).toEqual([5, 6]);
+    expect([stateAfter, countyAfter]).toEqual([8, 9]);
+    for (let z = 3; z <= 12; z += 1) {
+      for (const { props } of await rowsAround(z)) {
+        expect(props['count'], `zoom ${String(z)}`).toBe(await listTotal(props));
+      }
     }
     // The county district's own fill still counts only its own office.
     const county = await districtRows('county', world.labelPoints.county, 5);
@@ -775,7 +953,7 @@ describe('the builders', () => {
       officeTileSql({ ...tile, issues, now: NOW, legend: MAP_LEGEND });
     expect(await mvtLength(districtAt(county))).toBeGreaterThan(0);
     expect(await mvtLength(districtAt(away))).toBe(0);
-    expect(await mvtLength(officeAt(county))).toBeGreaterThan(0);
+    expect(await mvtLength(officeAt(tileOf(world.labelPoints.county, 13)))).toBeGreaterThan(0);
     expect(await mvtLength(officeAt(away))).toBe(0);
     const water = tileOf(WATER, 8);
     const land = tileOf(world.labelPoints.county, 10);

@@ -14,7 +14,17 @@ import {
 } from '@citizenrun/shared';
 import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
-import { districtKindSql, openMatchesSql, voteKeySql, voteMatchesSql } from './map-derived.ts';
+import {
+  deadlineDaySql,
+  districtKindSql,
+  issueBitsSql,
+  matchToday,
+  officeMatchesSql,
+  openMatchesSql,
+  profileSql,
+  voteKeySql,
+  voteMatchesSql,
+} from './map-derived.ts';
 import {
   districtLayer,
   STATE_CHAMBERS_MIN_ZOOM,
@@ -188,7 +198,16 @@ function filterCountCtes(members: SQL, p: TileCountParams): SQL {
   from mb q
   cross join lateral (select * from district_office_counts x where x.district_id = q.district_id offset 0) c
   group by q.gid, c.profile, c.deadline_day
-), mk as (
+), ${matchCte(sql`mb.district_id`, sql`district_id`)}`;
+}
+
+/**
+ * `mk (gid, match)` from the offices counted by group, profile and deadline day (`dc`), and the open
+ * seats `op` and the next votes `vo` of the members `mb`, whose column `member` names the column
+ * `matched` of both.
+ */
+function matchCte(member: SQL, matched: SQL): SQL {
+  return sql`mk as (
   select k.gid, jsonb_object_agg(k.key, k.n) as match
   from (
     select gid, ${MATCH_COUNT_PREFIX}::text || profile as key, sum(n)::int as n from dc group by gid, profile
@@ -198,10 +217,10 @@ function filterCountCtes(members: SQL, p: TileCountParams): SQL {
     select gid, ${MATCH_DAY_PREFIX}::text || deadline_day || '.' || profile, n from dc where deadline_day > 0
     union all
     select mb.gid, ${MATCH_OPEN_PREFIX}::text || op.deadline_day || '.' || op.profile, count(*)::int
-    from op join mb on mb.district_id = op.district_id group by mb.gid, op.deadline_day, op.profile
+    from op join mb on ${member} = op.${matched} group by mb.gid, op.deadline_day, op.profile
     union all
     select mb.gid, ${MATCH_VOTE_PREFIX}::text || ${voteKeySql(sql`vo`)}, count(*)::int
-    from vo join mb on mb.district_id = vo.district_id
+    from vo join mb on ${member} = vo.${matched}
     group by mb.gid, vo.vote_day, vo.open, vo.deadline_day, vo.profile
   ) k
   group by k.gid
@@ -298,39 +317,44 @@ export function districtTileSql(p: DistrictTileParams): SQL {
 // ---------------------------------------------------------------------------------------------------
 // L-tile-offices
 
-// The tile's envelope, the places of `plCte` and the offices at each (`po`): the place's own and
-// those of every district that falls back through it (PB-20), then one row per office and issue
-// (`pi`). `poExtra` are the columns of `pl` that `po` carries, if any.
-function placeAndOfficeCtes(p: OfficeTileParams, plCte: SQL, poExtra: SQL | null): SQL {
-  const extra = poExtra === null ? sql`` : sql`${poExtra}, `;
-  const pay = payBandSql(sql`o.pay_annual_cents`, sql`o.pay_kind`, p.legend.payBandsCents);
-  // Only a place names its one office; without the two texts offices_district holds every column.
-  const names = poExtra === null ? sql`o.slug, o.title, ` : sql``;
-  const officeColumns = sql`o.id as office_id, ${names}o.office_type_id, o.rank_base,
-         o.placeholder, o.ease, o.next_filing_deadline, o.scale * o.pivot * o.term_factor as spt,
-         ${pay} as pay_band`;
+// What the metrics of an office `o` are made of; offices_district holds every column.
+function scoredOfficeColumns(p: OfficeTileParams): SQL {
+  return sql`o.placeholder, o.ease, o.next_filing_deadline, o.scale * o.pivot * o.term_factor as spt,
+         ${payBandSql(sql`o.pay_annual_cents`, sql`o.pay_kind`, p.legend.payBandsCents)} as pay_band`;
+}
+
+// One row per office of `offices` and issue, for issueMetrics.
+function officeIssuesSql(offices: SQL): SQL {
+  // index: the primary key of office_issues
+  return sql`select po.*, oi.issue_id, oi.relevance,
+         ${opportunitySql(sql`oi.relevance`, sql`po.spt`, sql`po.ease`)} as opp
+  from ${offices} po join office_issues oi on oi.office_id = po.office_id`;
+}
+
+// The tile's envelope, its places (`pl`) and the offices at each (`po`): the place's own and those of
+// every district that falls back through it (PB-20), then one row per office and issue (`pi`).
+function placeAndOfficeCtes(p: OfficeTileParams): SQL {
+  const officeColumns = sql`o.id as office_id, o.slug, o.title, o.office_type_id, o.rank_base,
+         ${scoredOfficeColumns(p)}`;
   return sql`b as (
   select st_tileenvelope(${p.z}::int, ${p.x}::int, ${p.y}::int) as env
-), pl0 as (
+), pl as (
   -- index: districts_label_point
   select d.id, d.tile_id, d.level, st_transform(d.label_point, 3857) as pt
   from b join districts d on d.label_point && st_transform(b.env, 4326)
   where d.retired_at is null and d.geometry_quality = 'exact' and ${drawnDistrict(sql`d`)}
-), ${plCte}, po as (
+), po as (
   -- index: offices_district
-  select pl.id as place_id, ${extra}${officeColumns}
+  select pl.id as place_id, ${officeColumns}
   from pl join offices o on o.district_id = pl.id and o.retired_at is null and ${DRAWN_OFFICE}
   union all
   -- index: district_fallbacks_via, then offices_district
-  select pl.id as place_id, ${extra}${officeColumns}
+  select pl.id as place_id, ${officeColumns}
   from pl
   join district_fallbacks f on f.via_district_id = pl.id
   join offices o on o.district_id = f.district_id and o.retired_at is null and ${DRAWN_OFFICE}
 ), pi as (
-  -- index: the primary key of office_issues
-  select po.*, oi.issue_id, oi.relevance,
-         ${opportunitySql(sql`oi.relevance`, sql`po.spt`, sql`po.ease`)} as opp
-  from po join office_issues oi on oi.office_id = po.office_id
+  ${officeIssuesSql(sql`po`)}
 )`;
 }
 
@@ -364,7 +388,7 @@ function placeMembersSql(gid: SQL): SQL {
 
 // Zooms 13 and 14: one feature per place, its id the place's tile_id (D-051, D-205).
 function officePlaceFeatures(p: OfficeTileParams): SQL {
-  const ctes = placeAndOfficeCtes(p, sql`pl as (select * from pl0)`, null);
+  const ctes = placeAndOfficeCtes(p);
   const outputs = [
     sql`pl.tile_id as fid`,
     sql`st_asmvtgeom(pl.pt, b.env, 4096, 64, true) as geom`,
@@ -401,68 +425,274 @@ left join mk on mk.gid = pl.id
 order by pl.tile_id`;
 }
 
-// Zooms 3 to 12: one feature per cell of the global grid of 8 by 8 cells per tile (D-205, PB-21).
-function officeClusterFeatures(p: OfficeTileParams): SQL {
-  const cell = WEB_MERCATOR_WORLD_M / 2 ** (p.z + 3);
-  const cx0 = TILE_CLUSTER_CELLS * p.x;
-  const cy0 = TILE_CLUSTER_CELLS * p.y;
-  const last = TILE_CLUSTER_CELLS - 1;
-  // Only the cells of this tile are kept, so a place on a tile edge counts in exactly one tile.
-  const plCte = sql`pl as (
-  select q.* from (
-    select pl0.id, st_x(pl0.pt) as px, st_y(pl0.pt) as py,
-           floor((st_x(pl0.pt) + ${WEB_MERCATOR_HALF_M}::float8) / ${cell}::float8)::int as cx,
-           floor((${WEB_MERCATOR_HALF_M}::float8 - st_y(pl0.pt)) / ${cell}::float8)::int as cy
-    from pl0
+// Zooms 3 to 12: the numbers (D-1158). Each stands for one place and is the total that the place's own
+// list shows (placeOfficeCounts): a state while the country is in view, a county while a state is,
+// closer the cities, townships and other districts. Each kind starts where its ground is first drawn
+// (TILE_LAYER_ZOOMS), and one that nothing closer stands in for stays.
+
+/** The counties take over from the states at this zoom, and the smaller places from the counties at the next one. */
+export const COUNTY_NUMBERS_MIN_ZOOM = 5;
+export const PLACE_NUMBERS_MIN_ZOOM = 8;
+
+/**
+ * How many cells a side a tile is cut into, each with room for one number: a cell is 64 pixels wide, and
+ * 32 at the first zoom of the counties, whose numbers are small. Null at the other zooms of the counties
+ * and states, which all have theirs.
+ */
+export function numberCellsAt(z: number): number | null {
+  if (z >= PLACE_NUMBERS_MIN_ZOOM) {
+    return TILE_CLUSTER_CELLS;
+  }
+  return z === COUNTY_NUMBERS_MIN_ZOOM ? 2 * TILE_CLUSTER_CELLS : null;
+}
+
+// The id of a number: above every tile_id, so never a pin's, and its own at each zoom.
+const NUMBER_ID_BASE = 1125899906842624; // 2^50
+const NUMBER_ID_PER_ZOOM = 1099511627776; // 2^40
+
+const STATE_KEY_PREFIX = 'tiger:state:';
+const COUNTY_KEY_PREFIX = 'tiger:county:';
+const CITY_KEY_PATTERN = '^tiger:(place|concity|cousub):';
+
+function isStateSql(d: SQL): SQL {
+  return sql`starts_with(${d}.source_key, ${STATE_KEY_PREFIX}::text)`;
+}
+function isCountySql(d: SQL): SQL {
+  return sql`starts_with(${d}.source_key, ${COUNTY_KEY_PREFIX}::text)`;
+}
+function isCitySql(d: SQL): SQL {
+  return sql`${d}.source_key ~ ${CITY_KEY_PATTERN}::text`;
+}
+
+// offset 0 in the tests below: one index lookup a district. Without it the planner answers them from a
+// hash of the whole table, once a tile.
+
+/** Whether offices are held at the district: its own, or those of a district drawn through it. */
+function holdsOfficesSql(d: SQL): SQL {
+  // index: offices_district, district_fallbacks_via
+  return sql`(exists (select 1 from offices o where o.district_id = ${d}.id and o.retired_at is null and ${DRAWN_OFFICE} offset 0)
+      or exists (select 1 from district_fallbacks f join offices o on o.district_id = f.district_id
+                 where f.via_district_id = ${d}.id and o.retired_at is null and ${DRAWN_OFFICE} offset 0))`;
+}
+
+/** Which districts `d` have a number at zoom z. */
+function numberedSql(z: number): SQL {
+  if (z < COUNTY_NUMBERS_MIN_ZOOM) {
+    return isStateSql(sql`d`);
+  }
+  if (z < PLACE_NUMBERS_MIN_ZOOM) {
+    // A city in no county has its own number, so nothing of a state with no county is lost either. What
+    // overlaps a city whose overlaps are not worked out yet is not known, so it is not taken for one.
+    return sql`(case when ${isCountySql(sql`d`)} then true
+    -- index: district_overlaps_district, districts_pkey, district_overlap_runs_pkey
+    when ${isCitySql(sql`d`)} then not exists (
+      select 1 from district_overlaps v join districts c on c.id = v.place_id
+      where v.district_id = d.id and c.retired_at is null and ${isCountySql(sql`c`)} offset 0)
+      and exists (select 1 from district_overlap_runs r where r.district_id = d.id offset 0)
+    else false end)`;
+  }
+  // A county with no city or township that holds offices keeps its number.
+  return sql`(case when ${isStateSql(sql`d`)} then false
+    -- index: district_overlaps_pkey, districts_pkey
+    when ${isCountySql(sql`d`)} then not exists (
+      select 1 from district_overlaps v join districts c on c.id = v.district_id
+      where v.place_id = d.id and c.retired_at is null and ${isCitySql(sql`c`)} and ${holdsOfficesSql(sql`c`)} offset 0)
+    else ${holdsOfficesSql(sql`d`)} end)`;
+}
+
+/** `pl`: the places with a number whose label point is in the tile, a point on its edge in one tile only. */
+function numberedPlacesCte(p: OfficeTileParams): SQL {
+  const size = WEB_MERCATOR_WORLD_M / 2 ** p.z;
+  const cell = size / (numberCellsAt(p.z) ?? 1);
+  return sql`pl as materialized (
+  select q.*, floor((st_x(q.pt) + ${WEB_MERCATOR_HALF_M}::float8) / ${cell}::float8)::int as cx,
+         floor((${WEB_MERCATOR_HALF_M}::float8 - st_y(q.pt)) / ${cell}::float8)::int as cy
+  from (
+    -- index: districts_label_point, jurisdictions_pkey
+    -- The tests are written as cases: the planner takes half the rows for one, and one row in a tile
+    -- for the plain comparisons, which makes it join everything that follows row by row.
+    select d.id, d.tile_id, j.state, (${isCitySql(sql`d`)} or ${isCountySql(sql`d`)}) as town, st_transform(d.label_point, 3857) as pt
+    from districts d join jurisdictions j on j.id = d.jurisdiction_id
+    where d.label_point && st_transform(st_tileenvelope(${p.z}::int, ${p.x}::int, ${p.y}::int, margin => 1.0 / 4096), 4326)
+      and d.retired_at is null and d.geometry_quality = 'exact' and ${drawnDistrict(sql`d`)}
+      and ${numberedSql(p.z)}
   ) q
-  where q.cx between ${cx0}::int and ${cx0 + last}::int
-    and q.cy between ${cy0}::int and ${cy0 + last}::int
+  where case when floor((st_x(q.pt) + ${WEB_MERCATOR_HALF_M}::float8) / ${size}::float8)::int = ${p.x}::int
+    and floor((${WEB_MERCATOR_HALF_M}::float8 - st_y(q.pt)) / ${size}::float8)::int = ${p.y}::int then true else false end
 )`;
-  const ctes = placeAndOfficeCtes(p, plCte, sql`pl.cx, pl.cy, pl.px, pl.py`);
+}
+
+/**
+ * The totals of states: the offices of the state and the nation's, without placeholders. Yields
+ * `a (gid, count, places, metrics)`, `im (gid, issue_id, metrics)` and `mk (gid, match)`.
+ */
+function stateTotalCtes(p: OfficeTileParams): SQL {
+  const match = { ...p, nation: true };
+  return sql`mb as materialized (
+  -- index: offices_state_rank
+  select pl.id as gid, o.id as office_id, o.district_id, o.office_type_id, o.pay_annual_cents,
+         o.fits_day_job, o.hours_per_week, ${scoredOfficeColumns(p)}
+  from pl cross join lateral (values (pl.state), (${UNDRAWN_OFFICE_STATE}::char(2))) s(state)
+  join offices o on o.state = s.state and o.retired_at is null and not o.placeholder
+), a as (
+  select mb.gid, count(*)::int as count,
+         (count(distinct mb.district_id) filter (where d.geometry_quality = 'exact' and ${drawnDistrict(sql`d`)}))::int as places,
+         ${OFFICE_METRIC_AGGREGATES}
+  from mb join districts d on d.id = mb.district_id group by mb.gid
+), pi as materialized (
+  ${officeIssuesSql(sql`mb`)}
+), im as (
+  ${issueMetrics(sql`pi`, sql`gid`)}
+), bits as materialized (
+  -- The nation's offices are in every state's rows, with the same issues in each.
+  select pi.gid, pi.office_id, sum(bit.bit)::int as bits
+  from pi join (${issueBitsSql(p.issues)}) bit on bit.id = pi.issue_id group by pi.gid, pi.office_id
+), op as materialized (
+  ${openMatchesSql(match, null)}
+), vo as materialized (
+  ${voteMatchesSql(match, sql`op`, null)}
+), dc as materialized (
+  -- index: office_types_pkey
+  select o.gid, ${profileSql(sql`coalesce(b.bits, 0)`)} as profile,
+         ${deadlineDaySql(matchToday(p.now))} as deadline_day, count(*)::int as n
+  from mb o join office_types t on t.id = o.office_type_id
+  left join bits b on b.gid = o.gid and b.office_id = o.office_id
+  group by 1, 2, 3
+), ${matchCte(sql`mb.office_id`, sql`id`)}`;
+}
+
+/**
+ * The totals of every other place, as stateTotalCtes yields them: the offices of the districts that
+ * cover some or all of it (placeDistrictsSql). Of the places in one cell of numberCellsAt, only one
+ * has its number and the others wait for a closer zoom: a city, township or county (`town`) before any
+ * other district, then the one with the largest total.
+ */
+function placeTotalCtes(p: OfficeTileParams): SQL {
+  const shared = numberCellsAt(p.z) !== null;
+  const match = { ...p, nation: true };
+  // offset 0: one index lookup a place or district, as in filterCountCtes.
+  return sql`inside as materialized (
+  select pl.id as gid, pl.id as district_id from pl
+  union all
+  -- index: district_overlaps_pkey
+  select pl.id, v.district_id from pl
+  cross join lateral (select x.district_id from district_overlaps x where x.place_id = pl.id offset 0) v
+), ca as materialized (
+  -- One row a place and district, so an office is counted once. own: the district is drawn itself.
+  select q.gid, q.district_id, bool_or(q.own) as own
+  from (
+    select i.gid, i.district_id, true as own from inside i
+    union all
+    -- index: district_fallbacks_via
+    select i.gid, f.district_id, false from inside i
+    cross join lateral (select x.district_id from district_fallbacks x where x.via_district_id = i.district_id offset 0) f
+    union all
+    -- index: offices_state_rank
+    select pl.id, n.district_id, false from pl
+    cross join offices n where n.state = ${UNDRAWN_OFFICE_STATE}::char(2) and n.retired_at is null
+  ) q group by q.gid, q.district_id
+), dn as materialized (
+  -- index: offices_district
+  select q.district_id, c.n from (select distinct ca.district_id from ca) q
+  cross join lateral (
+    select count(*)::int as n from offices o where o.district_id = q.district_id and o.retired_at is null
+  ) c where c.n > 0
+), tot as materialized (
+  select ca.gid, sum(dn.n)::int as count, (count(*) filter (where ca.own))::int as places
+  from ca join dn on dn.district_id = ca.district_id group by ca.gid
+), win as materialized (
+  select ${shared ? sql`distinct on (pl.cx, pl.cy)` : sql``} pl.id, tot.count, tot.places
+  from pl join tot on tot.gid = pl.id
+  ${shared ? sql`order by pl.cx, pl.cy, pl.town desc, tot.count desc, pl.tile_id` : sql``}
+), mb as materialized (
+  select ca.gid, ca.district_id from ca
+  join win on win.id = ca.gid join dn on dn.district_id = ca.district_id
+), po as materialized (
+  -- index: offices_district
+  select q.district_id, o.* from (select distinct mb.district_id from mb) q
+  cross join lateral (
+    select o.id as office_id, ${scoredOfficeColumns(p)}
+    from offices o where o.district_id = q.district_id and o.retired_at is null offset 0
+  ) o
+), da as materialized (
+  select district_id, ${OFFICE_METRIC_AGGREGATES} from po group by district_id
+), a as (
+  select win.id as gid, win.count, win.places, m.e_raw, m.p, m.d
+  from win join (
+    select mb.gid, max(da.e_raw) as e_raw, max(da.p) as p, min(da.d) as d
+    from mb join da on da.district_id = mb.district_id group by mb.gid
+  ) m on m.gid = win.id
+), pi as (
+  ${officeIssuesSql(sql`po`)}
+), di as materialized (
+  ${issueMetrics(sql`pi`, sql`district_id`)}
+), im as (
+  select mb.gid, di.issue_id, sum(di.n)::int as n, max(di.o) as o, max(di.e) as e, max(di.p) as p, min(di.d) as d
+  from mb join di on di.district_id = mb.district_id group by mb.gid, di.issue_id
+), op as materialized (
+  ${openMatchesSql(match, null)}
+), vo as materialized (
+  ${voteMatchesSql(match, sql`op`, sql`select mb.district_id from mb`)}
+), dc as materialized (
+  select q.gid, q.profile, q.deadline_day, sum(q.n)::int as n
+  from (
+    -- index: district_office_counts_pkey
+    select mb.gid, c.profile, c.deadline_day, c.count as n
+    from mb cross join lateral (select * from district_office_counts x where x.district_id = mb.district_id offset 0) c
+    union all
+    select win.id, u.profile, u.deadline_day, 1
+    from win cross join (${officeMatchesSql(match, sql`o.state = ${UNDRAWN_OFFICE_STATE}::char(2)`)}) u
+  ) q group by q.gid, q.profile, q.deadline_day
+), ${matchCte(sql`mb.district_id`, sql`district_id`)}`;
+}
+
+/** The zoom that shows what is inside a number's place: the next kind of number, or the pins. */
+function expandZoomSql(z: number, d: SQL): SQL {
+  if (z < COUNTY_NUMBERS_MIN_ZOOM) {
+    return sql`${COUNTY_NUMBERS_MIN_ZOOM}::int`;
+  }
+  return z < PLACE_NUMBERS_MIN_ZOOM
+    ? sql`(case when ${isCitySql(d)} then ${TILE_PLACE_MIN_ZOOM}::int else ${PLACE_NUMBERS_MIN_ZOOM}::int end)`
+    : sql`${TILE_PLACE_MIN_ZOOM}::int`;
+}
+
+function officeNumberFeatures(p: OfficeTileParams): SQL {
+  const totals = p.z < COUNTY_NUMBERS_MIN_ZOOM ? stateTotalCtes(p) : placeTotalCtes(p);
   const outputs = [
-    sql`(1125899906842624 + ${p.z}::bigint * 1099511627776 + c.cy::bigint * 1048576 + c.cx)::bigint as fid`,
-    sql`st_asmvtgeom(st_setsrid(st_makepoint(c.gx, c.gy), 3857), b.env, 4096, 64, true) as geom`,
+    sql`(${NUMBER_ID_BASE}::bigint + ${p.z}::bigint * ${NUMBER_ID_PER_ZOOM}::bigint + pl.tile_id)::bigint as fid`,
+    // A map draws no number at 4096, the far edge, and the next tile does not hold this one.
+    sql`st_makepoint(least(st_x(g.at), 4095), least(st_y(g.at), 4095)) as geom`,
     sql`true as cluster`,
-    sql`c.count`,
-    sql`c.places`,
-    sql`case when c.places = 1 then 13 else least(13, ${p.z}::int + 2) end as expand_zoom`,
+    sql`pl.id::text as district_id`,
+    sql`d.name`,
+    sql`d.level`,
+    sql`${districtKindSql(sql`d`)} as kind`,
+    sql`a.count`,
+    sql`a.places`,
+    sql`${expandZoomSql(p.z, sql`d`)} as expand_zoom`,
     ...officeMetricOutputs(p),
-    sql`cs.st`,
+    sql`pl.state::text as st`,
     sql`mk.match`,
   ];
-  const cellId = sql`(pl.cy::bigint * 1048576 + pl.cx)`;
-  return sql`with ${ctes}, ${filterCountCtes(placeMembersSql(cellId), p)}, pc as materialized (
-  select place_id, cx, cy, px, py, count(*) as cnt from po group by place_id, cx, cy, px, py
-), cs as (
-  -- index: districts_pkey, jurisdictions_pkey
-  select pc.cx, pc.cy, case when min(j.state) = max(j.state) then min(j.state)::text end as st
-  from pc join districts d on d.id = pc.place_id join jurisdictions j on j.id = d.jurisdiction_id
-  group by pc.cx, pc.cy
-), c as (
-  select cx, cy, sum(cnt)::int as count, count(*)::int as places,
-         sum(px * cnt) / sum(cnt) as gx, sum(py * cnt) / sum(cnt) as gy
-  from pc group by cx, cy
-), a as (
-  select cx, cy, ${OFFICE_METRIC_AGGREGATES}
-  from po group by cx, cy
-), im as (
-  ${issueMetrics(sql`pi`, sql`cx, cy`)}
-), ai as (
-  ${issuePivot(sql`im`, sql`cx, cy`, p.issues)}
+  return sql`with ${numberedPlacesCte(p)}, ${totals}, ai as (
+  ${issuePivot(sql`im`, sql`gid`, p.issues)}
 )
 select ${joinList(outputs)}
-from c cross join b
-left join a using (cx, cy)
-left join ai using (cx, cy)
-left join cs using (cx, cy)
-left join mk on mk.gid = c.cy::bigint * 1048576 + c.cx
+from pl
+join a on a.gid = pl.id
+join districts d on d.id = pl.id
+cross join lateral (
+  select st_asmvtgeom(pl.pt, st_tileenvelope(${p.z}::int, ${p.x}::int, ${p.y}::int), 4096, 64, true) as at
+) g
+left join ai on ai.gid = pl.id
+left join mk on mk.gid = pl.id
 order by fid`;
 }
 
-/** The feature rows of one office tile: fid, geom (MVT space) and the properties of L-tile-offices; places from zoom 13, cells below. */
+/** The feature rows of one office tile: fid, geom (MVT space) and the properties of L-tile-offices; the pins of places from zoom 13, their numbers below. */
 export function officeTileFeatures(p: OfficeTileParams): SQL {
   assertIssueIds(p.issues);
-  return p.z >= TILE_PLACE_MIN_ZOOM ? officePlaceFeatures(p) : officeClusterFeatures(p);
+  return p.z >= TILE_PLACE_MIN_ZOOM ? officePlaceFeatures(p) : officeNumberFeatures(p);
 }
 
 /**

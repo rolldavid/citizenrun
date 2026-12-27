@@ -1,12 +1,13 @@
 import { assertNever } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
-import { validOutline } from '../art/district-shape.tsx';
 import { illustrationFor } from '../art/illustration.ts';
+import type { LocatedPlace } from '../art/locate-place.ts';
 import type { CardContext } from '../feed.ts';
 import { foldForCanvas } from '../text/fold.ts';
 import { publisherOf } from '../text/source-line.ts';
 import { moneyText } from './figures.ts';
 import { factMoneyText, officePay } from './office-facts.ts';
+import { officePlace } from './office-place.ts';
 import { kickerModel, officeTitleText } from './office-text.ts';
 import type { FactModel, KickerModel, SourceLines } from './region-models.ts';
 
@@ -23,9 +24,8 @@ export type PosterModel = {
   office: string;
   placeLine: string;
   districtName: string;
-  /** The office's outline when its path passes the outline rule; else null. */
-  outline: { svg: string; bbox: [number, number, number, number] } | null;
-  /** Drawn in the district's place when there is no outline. */
+  /** Where the office is in its state; null where its drawing is the picture. */
+  place: LocatedPlace | null;
   illustrationId: string;
   facts: [FactModel, FactModel];
   sources: SourceLines;
@@ -34,16 +34,16 @@ export type PosterModel = {
 /** The parts of a poster that come from the office alone. */
 export type PosterFrame = Pick<
   PosterModel,
-  'kicker' | 'office' | 'districtName' | 'outline' | 'illustrationId'
+  'kicker' | 'office' | 'districtName' | 'place' | 'illustrationId'
 >;
 
-/** The kicker, the office title, the district's name folded for the label face, the outline and the drawing. */
+/** The kicker, the office title, the district's name folded for the label face, its place and the drawing. */
 export function posterFrame(office: OfficeSummary, t: TFunction): PosterFrame {
   return {
     kicker: kickerModel(office, t),
     office: officeTitleText(office, t),
     districtName: foldForCanvas(office.district.name, 'label'),
-    outline: office.outline !== null && validOutline(office.outline.svg) ? office.outline : null,
+    place: officePlace(office),
     illustrationId: illustrationFor(office.officeTypeId),
   };
 }

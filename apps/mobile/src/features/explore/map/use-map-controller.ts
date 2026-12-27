@@ -76,6 +76,7 @@ export type HoverTarget =
     }
   // level: null where its offices are of more than one
   | { kind: 'place'; title: string | null; count: number; level: MapLevel | null }
+  // A number that names no place: a cell of an older tile version.
   | { kind: 'bubble'; count: number };
 
 export type ControllerInput = {
@@ -96,7 +97,8 @@ export type ControllerSnapshot = {
   layerState: MapLayerState;
   overlay: MapFeatureCollection; // MAP-layers: the cr-overlay features
   surfaceKey: 'motion' | 'reduced';
-  tooltip: { target: HoverTarget; point: ScreenPoint } | null;
+  /** `clear`: how far the tooltip keeps from the point, so it never stands on the number it is about. */
+  tooltip: { target: HoverTarget; point: ScreenPoint; clear: number } | null;
   firstOpen: { phase: FirstOpenPhase; jumpOnReady: boolean }; // MAP-first-open-sequence
 };
 
@@ -114,7 +116,18 @@ export type MapControllerCore = {
   getSnapshot(): ControllerSnapshot; // the same object until something changes
   subscribe(listener: () => void): () => void;
   cameraIdle(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
-  hover(target: HoverTarget | null, point: ScreenPoint | null): void;
+  /** Reports a view that is still held back: what comes next is told after it. */
+  reportViewport(): void;
+  /**
+   * The camera has been sent to `viewport`, and is there after `durationMs`: reported at once, in the place
+   * of any view not reported yet. Where a press stops it on the way, the map still says where it was going.
+   */
+  cameraSent(
+    viewport: MapViewport,
+    report: (viewport: MapViewport) => void,
+    durationMs: number,
+  ): void;
+  hover(target: HoverTarget | null, point: ScreenPoint | null, clear?: number): void;
   // MAP-first-open-sequence: what the surface did, as FirstOpenControls words it.
   flightStarted(start: MapCamera): void;
   otherMove(): void;
@@ -246,7 +259,7 @@ function selectedDistrictOf(selection: MapSelection | null): MapLayerState['sele
   if (selection?.kind !== 'district' || selection.outline !== null) return null;
   return {
     source: selection.districtKind === 'precinct' ? 'precinct' : selection.level,
-    tileId: selection.tileId,
+    districtId: selection.districtId,
   };
 }
 
@@ -284,6 +297,9 @@ function buildOverlay(input: ControllerInput): MapFeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
+/** A camera this near the end of its way has arrived. */
+const ARRIVING_MS = 50;
+
 export function createMapControllerCore(
   initial: ControllerInput,
   clock?: Partial<ControllerClock>,
@@ -309,6 +325,8 @@ export function createMapControllerCore(
   let tooltip: ControllerSnapshot['tooltip'] = null;
   let tooltipTimer: unknown = null;
   let viewportTimer: unknown = null;
+  /** Runs while the camera is on a way that was reported. */
+  let onTheWay: unknown = null;
   let pendingViewport: { viewport: MapViewport; report: (viewport: MapViewport) => void } | null =
     null;
   let overlayInputs: readonly unknown[] = [];
@@ -525,6 +543,7 @@ export function createMapControllerCore(
   function sleep(): void {
     finishLevelRun();
     flushViewport();
+    onTheWay = stopTimeout(onTheWay);
     tooltipTimer = stopTimeout(tooltipTimer);
     watchdogTimer = stopTimeout(watchdogTimer);
     pinsTimer = stopTimeout(pinsTimer);
@@ -567,17 +586,34 @@ export function createMapControllerCore(
       };
     },
     cameraIdle(viewport, report) {
+      if (onTheWay !== null) {
+        onTheWay = stopTimeout(onTheWay);
+        return;
+      }
       // A trailing throttle: the newest viewport, once, VIEWPORT_THROTTLE_MS after the first unreported one.
       pendingViewport = { viewport, report };
       viewportTimer ??= time.setTimeout(flushViewport, VIEWPORT_THROTTLE_MS);
     },
-    hover(target, point) {
+    reportViewport: flushViewport,
+    cameraSent(viewport, report, durationMs) {
+      viewportTimer = stopTimeout(viewportTimer);
+      pendingViewport = null;
+      onTheWay = stopTimeout(onTheWay);
+      if (durationMs > ARRIVING_MS) {
+        onTheWay = time.setTimeout(() => {
+          onTheWay = null;
+        }, durationMs - ARRIVING_MS);
+      }
+      report(viewport);
+    },
+    hover(target, point, clear = 0) {
+      if (target === null && tooltip === null && tooltipTimer === null) return;
       tooltipTimer = stopTimeout(tooltipTimer);
       tooltip = null;
       if (target !== null && point !== null) {
         tooltipTimer = time.setTimeout(() => {
           tooltipTimer = null;
-          tooltip = { target, point };
+          tooltip = { target, point, clear };
           publish();
         }, gesture.tooltipHoverDelayMs);
       }

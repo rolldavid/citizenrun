@@ -626,6 +626,23 @@ describe('Google on phones', () => {
   });
 });
 
+describe('room', () => {
+  it('is known before prepare() answers, and for certain after it', async () => {
+    apple.isAvailableAsync.mockResolvedValue(false);
+    const ios = await load('ios');
+    // An iPhone alone knows whether it offers Apple's button.
+    expect(ios.room(44)).toEqual({ apple: 44, google: 0 });
+    await ios.prepare();
+    expect(ios.room(44)).toEqual({ apple: 0, google: 0 });
+
+    const android = await load('android');
+    expect(android.room(44)).toEqual({ apple: 0, google: 0 });
+    env.googleWebClientId = FIXTURE_WEB_ID;
+    // The library's button has a height of its own.
+    expect(android.room(44)).toEqual({ apple: 0, google: 48 });
+  });
+});
+
 describe('the module', () => {
   it('prepare is idempotent', async () => {
     env.googleWebClientId = FIXTURE_WEB_ID;

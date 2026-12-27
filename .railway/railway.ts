@@ -76,7 +76,7 @@ export default defineRailway((ctx) => {
   const repo = required(BRAND.github.repository, 'github.repository');
   const source = github(repo, { branch: env, checkSuites: true }); // D-102, D-134
 
-  const pgdata = volume('pgdata', { region: REGION, sizeMB: 50000 }); // D-137
+  const pgdata = volume('pgdata', { region: REGION, sizeMB: 100000 }); // D-137
   const postgres = service('postgres', {
     source: image(POSTGIS_IMAGE), // no GitHub source (D-136)
     volumeMounts: { '/var/lib/postgresql/data': pgdata },

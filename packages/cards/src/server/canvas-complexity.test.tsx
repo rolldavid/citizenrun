@@ -22,7 +22,7 @@ const GOLDEN_DIR = join(import.meta.dirname, '../__golden__');
  */
 const CANVAS_ELEMENT_CEILING = {
   'run-against': 45,
-  poster: 45, // five of them are the gradient of its ground
+  poster: 46, // five of them are the gradient of its ground, and one the plate under its picture
   deadline: 30,
   headline: 36,
 } as const;

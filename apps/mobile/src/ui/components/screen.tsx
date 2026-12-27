@@ -67,6 +67,11 @@ export type ScreenProps = {
    * does not scroll hands its top to the C-List inside it, which draws it above its first item.
    */
   scroll?: boolean;
+  /**
+   * Default false. True: the child of a screen that scrolls is a column as tall as the screen or
+   * taller, whose own blocks grow into that height and enter by themselves (`useEntrance`).
+   */
+  fills?: boolean;
   /** The right column at expanded, beside a 'feed' or a 'page'. */
   aside?: ReactNode;
   /** A sticky footer, a composer or a sticky action row. */
@@ -415,6 +420,7 @@ export function Screen({
   appBar,
   width = 'column',
   scroll = true,
+  fills = false,
   aside,
   footer,
   offline = false,
@@ -642,8 +648,8 @@ export function Screen({
                               {shellBanner}
                               {offlineLine}
                               <View style={[frame.box, GROW]}>
-                                {/* The panes of a split screen fill their row, so they enter by themselves. */}
-                                {width === 'split' ? children : entering(children)}
+                                {/* The panes of a split screen and the blocks of a column that fills it enter by themselves. */}
+                                {width === 'split' || fills ? children : entering(children)}
                               </View>
                             </FormScroll>
                           ) : (
