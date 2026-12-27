@@ -1591,7 +1591,7 @@ export function townshipBodyOfficeTypes(
  * or "Trustee" but must never be placed on a city council, select board, or county commission.
  */
 const GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS =
-  /\b(?:parks?|cemeter(?:y|ies)|water|sewer|wastewater|light|electric|utilit(?:y|ies)|housing|redevelopment|conservation|trust\s+funds?|recreation|playground|finance|public\s+works|dpw|harbor|waterway|airport|parking|transit|hospital|veterans|historic(?:al)?|cultural|community\s+preservation|open\s+space|retirement|pension|sinking\s+fund|memorial|endowment|scholarship|cable|energy|forestry|shade\s+tree|solid\s+waste|sanitation|assessors?|fire\s+(?:commission|board|district)|police\s+(?:commission|board))\b/iu;
+  /\b(?:parks?|cemeter(?:y|ies)|water|sewer|wastewater|light|electric|utilit(?:y|ies)|housing|redevelopment|conservation|trust\s+funds?|recreation|playground|finance|public\s+works|dpw|harbor|waterway|airport|parking|transit|hospital|veterans|historic(?:al)?|cultural|community\s+preservation|open\s+space|retirement|pension|sinking\s+fund|memorial|endowment|scholarship|cable|energy|forestry|shade\s+tree|solid\s+waste|sanitation|assessors?|appraisal\s+district|fire\s+(?:commission|board|district)|police\s+(?:commission|board))\b/iu;
 
 /**
  * In Massachusetts cities and towns, ONLY Select Board / Board of Selectmen / Town Council /
@@ -1914,6 +1914,7 @@ export type CanonicalRowOfficerFamily =
   | 'public_advocate'
   | 'police_chief'
   | 'board_of_assessment_appeals'
+  | 'appraisal_district_director'
   | 'board_of_finance'
   | 'town_justice'
   | 'village_justice'
@@ -1995,6 +1996,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   public_advocate: new Set(['city-officer']),
   police_chief: new Set(['city-officer', 'township-officer']),
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
+  appraisal_district_director: new Set(['board-of-review']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -2004,6 +2006,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
 
 /** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
 const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set([
+  'appraisal_district_director',
   'board_of_assessment_appeals',
   'board_of_finance',
   'city_judge',
@@ -2250,6 +2253,10 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [
     /^(?:(?:town|city)\s+)?board\s+of\s+assessment\s+appeals(?:\s+member)?$/u,
     'board_of_assessment_appeals',
+  ],
+  [
+    /^(?:(?:central|county)\s+)?appraisal\s+district\s+(?:board\s+of\s+directors?|directors?)$/u,
+    'appraisal_district_director',
   ],
   [/^(?:(?:town|city)\s+)?board\s+of\s+finance(?:\s+member)?$/u, 'board_of_finance'],
 
@@ -2523,7 +2530,9 @@ function matchSingleFamilyOffices(input: {
       slug: candidates[0].slug,
       seat:
         candidates[0].label ??
-        (singleRecord?.seat_count_known === false || singleRecord?.placeholder === true
+        (input.rowFamily === 'appraisal_district_director' ||
+        singleRecord?.seat_count_known === false ||
+        singleRecord?.placeholder === true
           ? input.seat
           : null),
     };
