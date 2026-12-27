@@ -102,6 +102,12 @@ const SYNTHETIC_INDEX_HTML = `<!doctype html>
         <td>11/18/2020</td>
       </tr>
       <tr>
+        <td>Boone</td>
+        <td>Official</td>
+        <td><a href="/election_files/Boone/2018_General_official_results.pdf">2018 General Archive</a></td>
+        <td>11/18/2018</td>
+      </tr>
+      <tr>
         <td>External</td>
         <td>Official</td>
         <td><a href="https://untrusted.example.com/2026_General_official_results.pdf">External PDF</a></td>
@@ -181,7 +187,7 @@ describe('ne-county-results', () => {
     expect(neCountySlug('Scotts Bluff County')).toBe('ScottsBluff');
   });
 
-  it('discovers 2022-2026 official HTML and PDF links while skipping unofficial, blank, pre-2022, and off-host links', () => {
+  it('discovers 2020-2026 official HTML and PDF links while skipping unofficial, blank, pre-2020, and off-host links', () => {
     const links = parseNeCountyIndexHtml(SYNTHETIC_INDEX_HTML, NE_COUNTY_INDEX_URL);
     expect(links).toEqual([
       {
@@ -228,27 +234,38 @@ describe('ne-county-results', () => {
         status: 'official',
         updatedAt: '11/21/2022 2:00 PM',
       },
+      {
+        county: 'Boone County',
+        countySlug: 'Boone',
+        year: 2020,
+        electionKind: 'general',
+        electionDate: '2020-11-03',
+        format: 'pdf',
+        url: 'https://countyelectionresults.nebraska.gov/election_files/Boone/2020_General_official_results.pdf',
+        status: 'official',
+        updatedAt: '11/18/2020',
+      },
     ]);
   });
 
-  it('builds canonical 2022-2026 historical PDF URLs for discovered counties', () => {
+  it('builds canonical 2020-2026 historical PDF URLs for discovered counties', () => {
     const links = buildNeHistoricalPdfLinks('Scotts Bluff', { includePrimary: true });
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(8);
     expect(links[0]).toEqual({
       county: 'Scotts Bluff County',
       countySlug: 'ScottsBluff',
-      year: 2022,
+      year: 2020,
       electionKind: 'general',
-      electionDate: '2022-11-08',
+      electionDate: '2020-11-03',
       format: 'pdf',
-      url: 'https://countyelectionresults.nebraska.gov/election_files/ScottsBluff/2022_General_official_results.pdf',
+      url: 'https://countyelectionresults.nebraska.gov/election_files/ScottsBluff/2020_General_official_results.pdf',
       status: 'official',
       updatedAt: null,
     });
-    expect(links[5]?.url).toBe(
+    expect(links[7]?.url).toBe(
       'https://countyelectionresults.nebraska.gov/election_files/ScottsBluff/2026_Primary_official_results.pdf',
     );
-    expect(links[5]?.electionDate).toBe('2026-05-12');
+    expect(links[7]?.electionDate).toBe('2026-05-12');
   });
 
   it('parses Nebraska HTML summary tables, preserves REP/DEM party marks, skips ballot measures, and withholds arithmetic mismatches', () => {
@@ -463,6 +480,17 @@ describe('ne-county-results', () => {
     expect(expected2026.some((u) => u.includes('Garden') || u.includes('Kimball'))).toBe(false);
     expect(expected2026.some((u) => u.includes('Antelope') || u.includes('York'))).toBe(false);
     expect(expected2026.some((u) => u.includes('Red%20Willow'))).toBe(true);
+    // Historical dates (2020-2024) return empty expectedExportUrls so normal 404s do not trigger
+    // infinite weekly re-fetches, while NE_COUNTY_GENERAL_DATES lists all four general dates.
+    expect(neCountyResults.expectedExportUrls?.('2020-11-03')).toEqual([]);
+    expect(neCountyResults.expectedExportUrls?.('2022-11-08')).toEqual([]);
+    expect(neCountyResults.expectedExportUrls?.('2024-11-05')).toEqual([]);
+    expect(NE_COUNTY_GENERAL_DATES).toEqual([
+      '2020-11-03',
+      '2022-11-08',
+      '2024-11-05',
+      '2026-11-03',
+    ]);
     expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
       'ne-sos-results',
       'ne-county-results',

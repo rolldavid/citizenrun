@@ -520,6 +520,10 @@ describe('year counts', () => {
 
 describe('the registered sources', () => {
   it('statewide sources first, then county adapters, county Clarity and Enhanced Voting sites', () => {
+    expect(STATE_RESULTS_SOURCES.AK?.map((s) => s.id)).toEqual([
+      'ak-doe-results',
+      'ak-county-results',
+    ]);
     expect(STATE_RESULTS_SOURCES.CA?.map((s) => s.id)).toEqual([
       'ca-sos-results',
       'ca-ceda-city-results',
