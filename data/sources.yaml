@@ -63531,7 +63531,7 @@
   fetch_class: api
   notes: 'Reads all 66 South Dakota county auditors in one JSON call while holding combined Finance Office counties (Brookings and Perkins) from standalone auditor placement.'
   cadence: weekly
-  schedule: { none: 'Read by the South Dakota county auditors adapter.' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-sos-registers-of-deeds
   kind: crawl_host
@@ -63550,7 +63550,7 @@
   fetch_class: adapter
   notes: 'Streams SDCountyROD.pdf strictly in memory and holds undated entries that disagree with confirmed November winners during the January turnover window.'
   cadence: weekly
-  schedule: { none: 'Read by the South Dakota Registers of Deeds adapter.' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: tn-local-boards
   kind: crawl_host
@@ -66075,3 +66075,264 @@
   notes: 'Two-column PDF covering La Paz County fire, hospital, sanitary, domestic water improvement, and school district boards; excludes 2026-ending terms, vacancies, non-board staff, and landowner-voted irrigation/drainage districts.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-osa-exemptions
+  kind: crawl_host
+  name: 'Colorado Office of the State Auditor Local Government Audit Exemption Forms'
+  publisher: 'Colorado Office of the State Auditor'
+  url: https://apps.leg.co.gov/osa/lg/submissions/search
+  terms_url: https://leg.colorado.gov/
+  terms_read_on: 2026-12-26
+  basis: 'Public local government audit exemption filings published by the Colorado Office of the State Auditor under C.R.S. 29-1-604. Extracts elected governing-body members and discards all contact and preparer details in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Office of the State Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CO
+  hosts: [apps.leg.co.gov, s3.us-east-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Queries the Colorado OSA submissions search in batches of up to 80 local governments per request for fiscal years 2025 and 2026, refuses fiscal year 2024 forms, follows verified submission PDF links without guessing addresses, reads Governing Body Signatures with fallback to the attached board resolution when the name block is blank, and strips all contact and preparer fields in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-edcounsel-school-boards
+  kind: crawl_host
+  name: 'EdCounsel Guide Service — Missouri School District Handbooks (Section G-100-S)'
+  publisher: 'EdCounsel, LLC'
+  url: https://egs.edcounsel.law/
+  terms_url: https://egs.edcounsel.law/robots.txt
+  terms_read_on: 2026-12-26
+  basis: 'Public annual board-adopted Missouri public school district Student/Parent Handbooks published via EdCounsel Guide Service (RSMo § 162.459). Reads only Section G-100-S school board member names, roles, and term dates with zero contact details.'
+  licence_spdx: null
+  attribution: 'EdCounsel, LLC / Missouri Public School Districts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [egs.edcounsel.law, irp.cdn-website.com]
+  robots_decisions:
+    - { url: 'https://egs.edcounsel.law/', decision: allowed, rule: null, checked_on: 2026-12-26 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-26: egs.edcounsel.law/robots.txt allows User-agent * with no disallow rules. Reads Section G-100-S across known Missouri school district handbooks while rejecting stale school years, expired terms, TBD/vacant seats, and non-member secretary/treasurer staff.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-missoula-schools
+  kind: crawl_host
+  name: 'Missoula County School Directory 2026-2027'
+  publisher: 'Missoula County Superintendent of Schools'
+  url: https://www.missoulacounty.gov/media/slbhcsls/teacher-directory-2026-2027.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Missoula County Superintendent of Schools 2026-2027 School Directory PDF covering Boards of Trustees for all 13 public school districts; streams strictly in memory and discards all emails, telephone numbers, addresses, and clerk/staff entries at parse time.'
+  licence_spdx: null
+  attribution: 'Missoula County Superintendent of Schools'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  hosts: [www.missoulacounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.missoulacounty.gov/media/slbhcsls/teacher-directory-2026-2027.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams the Missoula County School Directory PDF strictly in memory (`transientStream: true`), parses BOARD OF TRUSTEES blocks for all 13 public school districts, rejects expired school-year directories after May 15, enforces per-district board caps, and drops all contact details.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-carter-schools
+  kind: crawl_host
+  name: 'Carter County Superintendent of Schools Directory'
+  publisher: 'Carter County Superintendent of Schools'
+  url: https://www.cartercountymt.gov/departments/schools.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Carter County Superintendent of Schools public HTML directory listing Board of Trustees members for District #1 (Hawks Home Elementary School District); streams strictly in memory and excludes teachers, clerks, and any contact details.'
+  licence_spdx: null
+  attribution: 'Carter County Superintendent of Schools'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  hosts: [www.cartercountymt.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cartercountymt.gov/departments/schools.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams the Carter County Superintendent of Schools HTML directory strictly in memory (`transientStream: true`), extracts Board of Trustees members for Hawks Home Elementary School District, excludes teachers and clerks, and strips all contact fields.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-fire-district-results
+  kind: crawl_host
+  name: 'New Jersey County Clerk Fire District Election Results (6 Counties)'
+  publisher: 'Camden, Burlington, Hunterdon, Salem, Cumberland, and Cape May County Clerks'
+  url: https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2026-12-26
+  basis: 'Official certified New Jersey county clerk election result exports (PDF, XML, and XLSX) for elected boards of fire commissioners under N.J.S.A. 40A:14-70 across Camden, Burlington, Hunterdon, Salem, Cumberland, and Cape May counties; rejects unofficial files and carries zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Camden, Burlington, Hunterdon, Salem, Cumberland, and Cape May County Clerks'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NJ
+  hosts:
+    [
+      www.camdencounty.com,
+      www.burlingtoncountynj.gov,
+      www.co.hunterdon.nj.us,
+      www.livevoterturnout.com,
+      cumberlandcountyclerknj.gov,
+      www.capemaycountyvotes.com,
+    ]
+  robots_decisions:
+    - {
+        url: 'https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.livevoterturnout.com/ENR/salemnjenr/11/summary_11.xml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://cumberlandcountyclerknj.gov/wp-content/uploads/2026/03/FIRE-ELECTION-OFFICIAL-RESULTS-2026-FINAL.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Reads official fire district election results across Camden (Nov 2024-2026 PDFs), Burlington (Nov 2026 PDF), Hunterdon (certified PDF only, holding unofficial drafts), Salem (Feb 2025-2026 LiveVoterTurnout XMLs), Cumberland (Feb 2026 certified XLSX), and Cape May (Feb 2024-2025 PDFs and 2026 index), applying N.J.S.A. 40A:14-70 staggered 3-year and unexpired term handovers (first Tuesday in March for February districts; first Tuesday in December for November districts).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-douglas-unopposed-2026
+  kind: crawl_host
+  name: 'Douglas County 2026 Candidate Watch (Unopposed-Elected GID Trustees)'
+  publisher: 'Douglas County Clerk-Treasurer Elections Office'
+  url: https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_18102038/File/031326%20Douglas%20County%20Election%20Watch-Non%20Judicial-Web.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Douglas County, Nevada election filing list and offices-up table; NRS 318.09523 declares unopposed GID candidates elected without appearing on the ballot.'
+  licence_spdx: null
+  attribution: 'Douglas County, Nevada'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NV
+  hosts: [cdnsm5-hosted.civiclive.com, cltr.douglascountynv.gov]
+  robots_decisions:
+    - {
+        url: 'https://cltr.douglascountynv.gov/elections/2026-election-information/2026-county-offices-up-for-election',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams the March 13, 2026 Douglas County non-judicial filing watch PDF and 2026 offices-up table in memory; reads only the left candidate name column (strictly dropping phone and email columns) and emits unopposed-elected GID trustees for terms starting January 4, 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-douglas-oath-and-canvass
+  kind: crawl_host
+  name: 'Douglas County GID Swearing-In List (2025) and Certified Canvass (2026)'
+  publisher: 'Douglas County, Nevada'
+  url: https://www.douglascountynv.gov/news/recent-news/2025_douglas_county_official_swearing-_in_ceremony
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Douglas County, Nevada swearing-in notice, certified November 2026 canvass abstract, and Kingsbury GID board roster; public government records streamed in memory with contact columns dropped.'
+  licence_spdx: null
+  attribution: 'Douglas County, Nevada'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NV
+  hosts: [www.douglascountynv.gov, cltr.douglascountynv.gov, www.kgid.org]
+  robots_decisions:
+    - {
+        url: 'https://www.douglascountynv.gov/news/recent-news/2025_douglas_county_official_swearing-_in_ceremony',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://cltr.douglascountynv.gov/UserFiles/Servers/Server_18102038/File/Elections/2026/26%20General%20Results/GE26%20Canvass%20Final%20Documents.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.kgid.org/board-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Combines the January 2025 Douglas County swearing-in list (settling Kingsbury GID against kgid.org/board-members and holding Elk Point, Skyland, and Logan Creek 2025 terms ending January 4, 2027) with certified November 2026 canvass winners for contested GID boards; contact details are never parsed or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-douglas-oath-2027
+  kind: crawl_host
+  name: 'Douglas County 2027 Oath of Office Swearing-In Roster'
+  publisher: 'Douglas County Clerk-Treasurer Elections Office'
+  url: https://cltr.douglascountynv.gov/elections/oath_of_office
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Douglas County, Nevada Oath of Office page and county news announcements; public government records streamed in memory.'
+  licence_spdx: null
+  attribution: 'Douglas County, Nevada'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NV
+  hosts: [cltr.douglascountynv.gov, www.douglascountynv.gov]
+  robots_decisions:
+    - {
+        url: 'https://cltr.douglascountynv.gov/elections/oath_of_office',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.douglascountynv.gov/news',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Daily hook checking the Douglas County Oath of Office page and news index for the January 4, 2027 swearing-in roster to confirm unopposed-elected GID trustees once posted.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-school-boards
+  kind: crawl_host
+  name: 'Oklahoma School District Board Pages Joined With State Election Board Filings'
+  publisher: 'Oklahoma Public School Districts; Oklahoma State Election Board'
+  url: https://oklahoma.gov/education/services/school-governance.html
+  terms_url: https://oklahoma.gov/about/privacy-policy.html
+  terms_read_on: 2026-12-26
+  basis: 'Public board of education pages of Oklahoma school districts joined by county and district against Oklahoma State Election Board candidate filings (26 O.S. §§ 13A-103, 13A-105, 13A-106, 13A-110; 70 O.S. § 5-107A). Strips all personal contacts in memory and skips bot-challenged sites.'
+  licence_spdx: null
+  attribution: 'Oklahoma Public School Districts; Oklahoma State Election Board'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: OK
+  fetch_class: crawl
+  notes: 'Joins district board pages with the opt-in ok-filings extract to settle contested school board chairs when exactly one filed candidate stands on the page, verify sole filers against full board pages, and hold prior sole filers when another person files for an unexpired remainder.'
+  cadence: weekly
+  schedule:
+    {
+      none: 'Joined against the opt-in Oklahoma State Election Board filing extract when district board pages are supplied.',
+    }

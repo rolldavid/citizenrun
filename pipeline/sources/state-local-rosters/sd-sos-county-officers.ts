@@ -125,6 +125,20 @@ function normalizeSdCounty(raw: string): string | null {
   return `${titleCasePlace(cleaned)} County`;
 }
 
+/** Canonical South Dakota County Auditor template title (`<County> County Auditor`). */
+export function sdSosAuditorTitle(unitName: string, role: string): string | null {
+  if (!unitName.endsWith(' County') || unitName === 'Todd County') return null;
+  if (role !== 'County Auditor' && role !== 'Auditor') return null;
+  return `${unitName} Auditor`;
+}
+
+/** Canonical South Dakota County Register of Deeds template title (`<County> County Register of Deeds`). */
+export function sdSosRegisterOfDeedsTitle(unitName: string, role: string): string | null {
+  if (!unitName.endsWith(' County') || unitName === 'Todd County') return null;
+  if (role !== 'Register of Deeds') return null;
+  return `${unitName} Register of Deeds`;
+}
+
 function personKey(fullName: string): string | null {
   const parsed = parseName(fullName, 'auto');
   return nameKey(parsed.first, parsed.last);

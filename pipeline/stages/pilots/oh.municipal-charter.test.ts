@@ -140,9 +140,12 @@ function trackCount(jurisdictionKey: string, title: string): number {
 describe('Ohio charter cities', () => {
   it('each city gets its own council in place of the statutory wards', () => {
     // Columbus charter secs. 3, 3-2 and 4: nine members by district and four at large.
+    // Columbus does not elect a separate president of council or city treasurer.
     expect(rows(COLUMBUS)).toEqual(
       sorted([
-        ...officers('Columbus city'),
+        ['Columbus city Mayor', 'mayor', 1, false],
+        ['Columbus city Auditor', 'city-officer', 1, false],
+        ['Columbus city Director of Law', 'city-officer', 1, false],
         ...seats('Columbus city', 'District', 9),
         ['Columbus city Council, At Large', 'city-council', 4, false],
       ]),

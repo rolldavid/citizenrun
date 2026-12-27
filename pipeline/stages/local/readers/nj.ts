@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  NJ_FIRE_DISTRICTS,
+  readNjFireDistricts,
+} from '../../../sources/state-local-rosters/nj-fire-districts.ts';
 import { SUSSEX_COMMITTEE, readSussex } from '../../../sources/state-local-rosters/nj-sussex.ts';
 import { NJ_DCA, readNjMayors } from '../../../sources/state-local-rosters/nj-mayors.ts';
 import {
@@ -99,6 +103,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
   [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
+  [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

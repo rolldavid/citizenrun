@@ -22,7 +22,11 @@ import {
 } from '../sources/medsl.ts';
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { reviewedCedaReport } from '../sources/state-results/ca-ceda.ts';
-import { kindFromSource, siteCountyFips } from '../sources/state-results/contest.ts';
+import {
+  isCountyScopedSource,
+  kindFromSource,
+  siteCountyFips,
+} from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
 import { ResultsFormatError } from '../sources/state-results/types.ts';
@@ -326,6 +330,7 @@ function exportGroups(
         unknownKinds.add(key);
         continue;
       }
+      const countyScoped = isCountyScopedSource(source);
       draft = {
         group: {
           source: source.id,
@@ -335,9 +340,13 @@ function exportGroups(
           officeText: tally.contestName,
           districtText: collapse(tally.districtText),
           jurisdictionText: collapse(tally.jurisdictionText),
-          // A county site's contests are its county's: its county code tells same-named units apart.
+          // A county site's contests are its county's: its county code tells same-named units apart
+          // and prevents matching a namesake district wholly in another county.
           countyFips:
-            source.severalPerDate === true ? siteCountyFips(tally.jurisdictionText, units) : null,
+            source.severalPerDate === true || countyScoped
+              ? siteCountyFips(tally.jurisdictionText, units)
+              : null,
+          ...(countyScoped ? { countyScoped: true } : {}),
           sourceUrl: stored.url,
         },
         magnitudes: new Set(),

@@ -823,6 +823,7 @@ export function countyTableSource(
     state,
     status: 'export' as const,
     resolver: 'inventory' as const,
+    countyScoped: true as const,
     // Each adapter records its own certified label.
     certifiedLabel: null,
     parserVersion: 1,

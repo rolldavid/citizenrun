@@ -26,7 +26,7 @@ export type PlaceableGroup = Pick<
   ContestGroup,
   'source' | 'officeText' | 'districtText' | 'jurisdictionText' | 'countyFips'
 > &
-  Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude'>>;
+  Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude' | 'countyScoped'>>;
 
 /**
  * What the slug lookup reads of an office: its stage output reference (office_refs), and the title
@@ -417,9 +417,17 @@ function findUnit(
   }
   if (rule.unit_key !== undefined) {
     const unit = units.find((u) => u.key === rule.unit_key);
-    return unit !== undefined && unit.active && unit.kind === rule.unit_kind
-      ? unit
-      : 'unit_not_found';
+    if (unit === undefined || !unit.active || unit.kind !== rule.unit_kind) {
+      return 'unit_not_found';
+    }
+    if (
+      isCountyScopedGroup(group) &&
+      group.countyFips !== null &&
+      !unitInOrCrossesCounty(unit, group.countyFips)
+    ) {
+      return 'unit_not_found';
+    }
+    return unit;
   }
   if (rule.unit_from === 'county') {
     // The county the row's county code names.
@@ -464,7 +472,14 @@ function findUnit(
         const altStrip = [...new Set([...rule.strip_words, 'city', 'town', 'township'])];
         const altFolded = foldUnitName(name, altStrip);
         if (altFolded !== '') {
-          return findUnitByKind(units, altKind, altStrip, altFolded, group.countyFips);
+          return findUnitByKind(
+            units,
+            altKind,
+            altStrip,
+            altFolded,
+            group.countyFips,
+            isCountyScopedGroup(group),
+          );
         }
       }
     }
@@ -481,7 +496,16 @@ function findUnit(
     }
     return 'unit_not_found';
   }
-  if (named.length === 1) return first;
+  if (named.length === 1) {
+    if (
+      isCountyScopedGroup(group) &&
+      group.countyFips !== null &&
+      !unitInOrCrossesCounty(first, group.countyFips)
+    ) {
+      return 'unit_not_found';
+    }
+    return first;
+  }
   // Several units share the name: the row's county tells them apart.
   const fips = group.countyFips;
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
@@ -490,6 +514,26 @@ function findUnit(
 }
 
 const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
+
+/**
+ * True when the contest comes from a single-county result file whose district matches must stay
+ * inside the reporting county (unless the district crosses the county line via `countyGeoids`).
+ */
+export function isCountyScopedGroup(
+  group: Pick<PlaceableGroup, 'source' | 'countyScoped'>,
+): boolean {
+  return (
+    group.countyScoped === true ||
+    group.source === 'clarity-enr' ||
+    group.source === 'enhanced-voting' ||
+    group.source.endsWith('-county-results')
+  );
+}
+
+/** True when `unit` belongs to or crosses into `countyFips` (or carries no county metadata). */
+function unitInOrCrossesCounty(unit: UnitIndexEntry, countyFips: string): boolean {
+  return unit.countyGeoids.length === 0 || unit.countyGeoids.includes(countyFips);
+}
 
 const LA_CONSOLIDATED_PARISH_CITY: Readonly<Record<string, string>> = {
   'east baton rouge': 'baton rouge city',
@@ -514,6 +558,7 @@ function findUnitByKind(
   stripWords: readonly string[],
   foldedName: string,
   countyFips: string | null,
+  countyScoped = false,
 ): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
   const words = foldedWords(stripWords);
   const hits: UnitIndexEntry[] = [];
@@ -527,7 +572,12 @@ function findUnitByKind(
   }
   const [first] = hits;
   if (first === undefined) return 'unit_not_found';
-  if (hits.length === 1) return first;
+  if (hits.length === 1) {
+    if (countyScoped && countyFips !== null && !unitInOrCrossesCounty(first, countyFips)) {
+      return 'unit_not_found';
+    }
+    return first;
+  }
   const inCounty =
     countyFips === null ? [] : hits.filter((u) => u.countyGeoids.includes(countyFips));
   const [only] = inCounty;

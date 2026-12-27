@@ -208,6 +208,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'co-delta-hospital-board',
     'co-democratic-county-chairs',
     'co-democratic-officers',
+    'co-osa-exemptions',
   ],
   CT: [
     'ct-sots-town-clerks',
@@ -682,6 +683,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-clay-central-committee',
     'mo-jackson-central-committee',
     'mo-greene-central-committee',
+    'mo-edcounsel-school-boards',
   ],
   MS: [
     'ms-sos-county-officials',
@@ -698,6 +700,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mt-maco-county-websites',
     'mt-democratic-county-officers',
     'mt-opi-trustees',
+    'mt-missoula-schools',
+    'mt-carter-schools',
   ],
   NC: [
     'nc-sog-forms-of-government',
@@ -773,6 +777,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-ocean-democratic-committee',
     'nj-ocean-republican-committee',
     'nj-doe-school-ethics',
+    'nj-fire-district-results',
   ],
   NM: [
     'nm-sos-county-clerks',
@@ -795,6 +800,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nv-league-municipal',
     'nv-democratic-state-central-committee',
     'nv-republican-county-chairs',
+    'nv-douglas-unopposed-2026',
+    'nv-douglas-oath-and-canvass',
+    'nv-douglas-oath-2027',
   ],
   NY: [
     'ny-dos-local-government-handbook',
@@ -1087,6 +1095,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-democratic-county-officers',
     'sd-sdsa-sheriffs',
     'sd-sdsaa-states-attorneys',
+    'sd-sos-auditors',
+    'sd-sos-registers-of-deeds',
     'sd-vacancy-notices',
   ],
   TN: [

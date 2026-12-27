@@ -481,6 +481,13 @@ import {
   waRosterDistrict,
 } from './local/wa-elected.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
+import { savedOhioOfficials } from '../sources/state-local-rosters/oh-officials-save.ts';
+import {
+  ohioBoeOfficerTitle,
+  ohioBoeUnit,
+  oneCountyForEachOffice,
+  withoutReplacedOfficers,
+} from './local/oh-boe-unit.ts';
 import {
   NYC_BOE_ED,
   NYC_DCP_ED,
@@ -1204,6 +1211,12 @@ import {
   sdSdsaaStatesAttorneyTitle,
 } from '../sources/state-local-rosters/sd-sdsaa-states-attorneys.ts';
 import {
+  SD_SOS_AUDITORS,
+  SD_SOS_REGISTERS_OF_DEEDS,
+  sdSosAuditorTitle,
+  sdSosRegisterOfDeedsTitle,
+} from '../sources/state-local-rosters/sd-sos-county-officers.ts';
+import {
   PA_PRODA_RECORDERS,
   paProdaRecorderTitle,
 } from '../sources/state-local-rosters/pa-proda-recorders.ts';
@@ -1235,6 +1248,11 @@ import {
   FL_FAC_COMMISSIONERS,
   flFacSeatCurrent,
 } from '../sources/state-local-rosters/fl-fac-commissioners.ts';
+import {
+  OH_BOE_LOOKUP,
+  OH_BOE_LOOKUP_COUNTIES,
+  ohioBoeCountyUrl,
+} from '../sources/state-local-rosters/oh-boe-lookup.ts';
 import { MO_RECORDERS, moRecorderTitle } from '../sources/state-local-rosters/mo-recorders.ts';
 import {
   MO_MCMEA_CORONERS,
@@ -1259,6 +1277,12 @@ import {
 } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 import type { TxTceqWaterDistrictTarget } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 export { schoolBoardLinesToDirectoryRows } from '../sources/state-local-rosters/school-board-lines.ts';
+export {
+  OK_SCHOOL_BOARDS,
+  guardOkUnopposedWithBoardPages,
+  joinOkSchoolBoardWithFilings,
+  readOkSchoolBoards,
+} from '../sources/state-local-rosters/ok-school-boards.ts';
 import {
   WA_WAPA_PROSECUTORS,
   waWapaProsecutorTitle,
@@ -1388,6 +1412,8 @@ import type {
 import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
+import { buildOverfullRosterHold } from './local/overfull-hold.ts';
+import type { OverfullRosterHold } from './local/overfull-hold.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, BodyWinnerKey, StoredBodyPage } from './local/bodies.ts';
 import {
@@ -1450,6 +1476,7 @@ import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage
 import { appendAll } from '../lib/arrays.ts';
 import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 import type { LocalBrowser } from './local/readers/index.ts';
+export { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 export type { LocalBrowser } from './local/readers/index.ts';
 export { withoutMoSosCountyRows } from './local/readers/mo.ts';
 
@@ -2554,6 +2581,8 @@ const exactTitles = new Map<
   [SC_SCATT_OFFICERS.key, scScattOfficerTitle],
   [OH_CTAO_TREASURERS.key, ohCtaoTreasurerTitle],
   [SD_SDSAA_STATES_ATTORNEYS.key, sdSdsaaStatesAttorneyTitle],
+  [SD_SOS_AUDITORS.key, sdSosAuditorTitle],
+  [SD_SOS_REGISTERS_OF_DEEDS.key, sdSosRegisterOfDeedsTitle],
   [PA_PRODA_RECORDERS.key, paProdaRecorderTitle],
   [IL_CHICAGO_ALDERPERSONS.key, ilChicagoAlderpersonTitle],
   [GA_PACGA_PROSECUTORS.key, gaPacgaProsecutorTitle],
@@ -2705,6 +2734,7 @@ const fallbackExactTitles = new Map<
   [MO_MCTA_TREASURERS.key, (unitName, role) => moMctaTreasurerTitle(unitName, role)],
   [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
   [OK_OKC_COUNCIL.key, okOkcTitle],
+  [OH_BOE_LOOKUP.key, (unitName, role) => ohioBoeOfficerTitle(unitName, role)],
   [MUNIBIT_DIRECTORY_KEY, munibitOfficeTitle],
 ]);
 
@@ -3383,7 +3413,9 @@ export function placeDirectoryRows(input: {
                                       : mdSchool
                                         ? (mdSchoolUnit(row, input.units) ??
                                           directoryUnit(unitMatchRow, directoryUnits))
-                                        : directoryUnit(unitMatchRow, directoryUnits);
+                                        : row.directory === OH_BOE_LOOKUP.key
+                                          ? ohioBoeUnit(unitMatchRow, directoryUnits)
+                                          : directoryUnit(unitMatchRow, directoryUnits);
     if (unitKey === null) {
       if (texasPrecinct) {
         noteDrop(row, 'directory_out_of_scope');
@@ -3678,9 +3710,14 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact
-      ? null
-      : directoryRole(row, isCaCountyBoe ? 'school_district' : kind, unit?.state);
+    // A president of council is elected to that office: the word council in it names no seat.
+    const ohioOfficer =
+      row.directory === OH_BOE_LOOKUP.key &&
+      ohioBoeOfficerTitle(unit?.name ?? row.unit_name, row.office_title ?? '') !== null;
+    const role =
+      exact || ohioOfficer
+        ? null
+        : directoryRole(row, isCaCountyBoe ? 'school_district' : kind, unit?.state);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -4604,11 +4641,15 @@ export function rosterPageHoldings(
   placeholderBodies?: ReadonlySet<string>,
 ): {
   readonly holdings: readonly RosterHolding[];
+  readonly listed: readonly ListedHolderRow[];
+  readonly overfullHolds: readonly OverfullRosterHold[];
   readonly capacity: readonly CapacityCheck[];
   readonly zeroYields: readonly RosterZeroYield[];
   readonly counts: Record<string, number>;
 } {
   const capacity: CapacityCheck[] = [];
+  const listed: ListedHolderRow[] = [];
+  const overfullHolds: OverfullRosterHold[] = [];
   const counts: Record<string, number> = { roster_page_ambiguous: 0, roster_page_skipped: 0 };
   const byOffice = new Map<string, Map<string, HolderRow>>();
   const rowsByPage = new Map<string, Map<string, Map<string, HolderRow>>>();
@@ -4688,6 +4729,34 @@ export function rosterPageHoldings(
       }
       if (selected === null) {
         counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
+        let heldCount = 0;
+        for (const row of names.values()) {
+          const cleanedName = row.name.trim().replace(/\s+/g, ' ');
+          if (cleanedName === '') continue;
+          listed.push({
+            source: 'roster_page',
+            unit_key: ref.jurisdiction_key,
+            office_key: officeKey,
+            name: cleanedName,
+            seat_label: row.seat_label ?? null,
+            reason: 'over_seats',
+            source_url: row.url,
+          });
+          heldCount += 1;
+        }
+        if (heldCount > 0) {
+          counts['roster_page_overfull_held'] = (counts['roster_page_overfull_held'] ?? 0) + 1;
+          overfullHolds.push(
+            buildOverfullRosterHold({
+              officeKey,
+              seats: ref.seats,
+              listedCount: names.size,
+              heldCount,
+              stage: 'roster_page',
+              sourceKinds: ['roster_page'],
+            }),
+          );
+        }
         continue;
       }
       chosenRows = selected;
@@ -4751,7 +4820,7 @@ export function rosterPageHoldings(
     });
     counts['roster_page_zero_yield'] = (counts['roster_page_zero_yield'] ?? 0) + 1;
   }
-  return { holdings, counts, capacity, zeroYields };
+  return { holdings, listed, overfullHolds, counts, capacity, zeroYields };
 }
 
 /** A results-derived current holder's name on an office, as a second source (PIPE-confidence). */
@@ -4867,6 +4936,7 @@ export type RosterMergeOutput = {
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
   readonly listed: readonly ListedHolderRow[];
+  readonly overfullHolds: readonly OverfullRosterHold[];
   readonly partyConflicts?: readonly ConflictRow[];
   readonly counts: Readonly<Record<string, number>>;
 };
@@ -5025,6 +5095,62 @@ export function resolveTexasCountyTreasurerHoldings<
   return {
     holdings: holdings.filter((holding) => !dropped.has(holding)),
     resolved,
+  };
+}
+
+/**
+ * Holds both competing directory holdings whenever two South Dakota lists disagree on a
+ * single-seat county office without a verified term start, including when one list is held past
+ * term end and the competing list is undated (such as the February 2025 Register of Deeds PDF).
+ * Agreeing lists are kept intact so `mergeRosterHolders` corroborates the sitting holder.
+ */
+export function holdSouthDakotaOneSeatConflicts<
+  T extends Pick<
+    RosterHolding,
+    'kind' | 'directory' | 'officeKey' | 'first' | 'last' | 'name' | 'since'
+  >,
+>(
+  holdings: readonly T[],
+  seats: ReadonlyMap<string, number>,
+): {
+  readonly holdings: readonly T[];
+  readonly heldOffices: readonly string[];
+  readonly heldRows: number;
+} {
+  const byOffice = new Map<string, T[]>();
+  for (const holding of holdings) {
+    if (holding.kind !== 'directory' || holding.since !== null) continue;
+    if ((seats.get(holding.officeKey) ?? 1) !== 1) continue;
+    const list = byOffice.get(holding.officeKey) ?? [];
+    list.push(holding);
+    byOffice.set(holding.officeKey, list);
+  }
+
+  const dropped = new Set<T>();
+  const heldOffices: string[] = [];
+  for (const [officeKey, entries] of byOffice) {
+    if (entries.length < 2) continue;
+    const directories = new Set<string>();
+    const names = new Set<string>();
+    for (const entry of entries) {
+      if (entry.directory !== undefined) directories.add(entry.directory);
+      const key = holderNameKey(entry.first, entry.last, entry.name);
+      if (key !== null) names.add(key);
+    }
+    if (directories.size >= 2 && names.size >= 2) {
+      for (const entry of entries) dropped.add(entry);
+      heldOffices.push(officeKey);
+    }
+  }
+
+  if (dropped.size === 0) {
+    return { holdings, heldOffices: [], heldRows: 0 };
+  }
+  heldOffices.sort(byteOrder);
+  return {
+    holdings: holdings.filter((holding) => !dropped.has(holding)),
+    heldOffices,
+    heldRows: dropped.size,
   };
 }
 
@@ -5667,6 +5793,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   // Record the capacity decision before removing any overfull office's rejected holders.
   const pagePlaceholderSet = input.placeholderPageBodies ?? input.placeholderBodies;
   const attempts: Attempt[] = [];
+  const overfullHolds: OverfullRosterHold[] = [];
   const resolvedClashOffices = new Set<string>();
   const compareLists = (a: OfficeList, b: OfficeList): number =>
     b.maxDate.localeCompare(a.maxDate) ||
@@ -6306,6 +6433,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
       }
     }
+    let heldForOffice = 0;
+    const heldSourceKinds: string[] = [];
     for (const [key, { kind }] of keys) {
       const row = rows.get(key);
       if (row === undefined) continue;
@@ -6339,7 +6468,22 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           reason: 'over_seats',
           source_url: url,
         });
+        heldForOffice += 1;
+        heldSourceKinds.push(kind);
       }
+    }
+    if (rejected && heldForOffice > 0) {
+      bump('roster_over_seats_held_offices');
+      overfullHolds.push(
+        buildOverfullRosterHold({
+          officeKey: office,
+          seats,
+          listedCount: totalCurrent,
+          heldCount: heldForOffice,
+          stage: 'roster_merge',
+          sourceKinds: heldSourceKinds,
+        }),
+      );
     }
   }
 
@@ -6375,6 +6519,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     officeholders,
     attempts,
     listed,
+    overfullHolds,
     partyConflicts,
     counts,
   };
@@ -8066,6 +8211,43 @@ async function runRosters(
         appendAll(listed, fromSave.listed);
         record(report.key, first, first.source_url);
       }
+      // The same boards' lists of all officials, for what a live read of the county did not bring.
+      const live = new Map<string, number>();
+      for (const row of directories.read.payload.rows) {
+        if (row.directory !== OH_BOE_LOOKUP.key) continue;
+        live.set(row.source_url, (live.get(row.source_url) ?? 0) + 1);
+      }
+      // An office a newer read of the same page has settled takes nobody from an older one.
+      const settled = new Set<string>();
+      const settledBy = (h: RosterHolding) => `${h.officeKey} ${h.proof.source_url ?? ''}`;
+      for (const h of placed.holdings) {
+        if (h.directory === OH_BOE_LOOKUP.key) settled.add(settledBy(h));
+      }
+      let newest: DirectoryHolder | null = null;
+      for (const report of await savedOhioOfficials(ctx, live)) {
+        const rows = report.rows.map(directoryHolderOf).filter((r) => r !== null);
+        const fromSave = placeDirectoryRows({
+          refs: input.refs,
+          records: titles,
+          rows,
+          outcomes: { [OH_BOE_LOOKUP.key]: 'ok' },
+          units: directoryUnits,
+          offices: bodyOffices,
+          checkedAt: report.checkedAt,
+          today: ctx.today,
+        });
+        add('officials_saved_', fromSave.counts);
+        const added = fromSave.holdings.filter((h) => !settled.has(settledBy(h)));
+        appendAll(holdings, added);
+        for (const h of added) settled.add(settledBy(h));
+        appendAll(facts, fromSave.facts);
+        appendAll(listed, fromSave.listed);
+        const first = rows[0];
+        if (first && (newest === null || first.read_on > newest.read_on)) newest = first;
+      }
+      if (newest !== null && live.size === 0) {
+        record(OH_BOE_LOOKUP.key, newest, newest.source_url);
+      }
     }
     add('directory_', placed.counts);
     if (placed.retainedDrops && placed.retainedDrops.length > 0) {
@@ -8253,6 +8435,18 @@ async function runRosters(
     placeholderPageBodies,
   );
   add('', pages.counts);
+  appendAll(listed, pages.listed);
+  for (const hold of pages.overfullHolds) {
+    ctx.log.warn('local.overfull_roster_hold', {
+      state,
+      office: hold.officeKey,
+      seats: hold.seats,
+      listed: hold.listedCount,
+      held: hold.heldCount,
+      stage: hold.stage,
+      line: hold.line,
+    });
+  }
   appendAll(
     holdings,
     pages.holdings.filter((h) => {
@@ -8827,6 +9021,30 @@ async function runRosters(
       mergeHoldings = filtered.holdings;
     }
   }
+  if (state === 'OH') {
+    const oneSeat = new Set(
+      [...seats].flatMap(([slug, n]) => (n === 1 && !placeholderBodies.has(slug) ? [slug] : [])),
+    );
+    const oneCounty = oneCountyForEachOffice(mergeHoldings, OH_BOE_LOOKUP.key, (slug) => {
+      const fips = refBySlug.get(slug)?.county_geoid ?? null;
+      const home = OH_BOE_LOOKUP_COUNTIES.find((county) => county.fips === fips);
+      return home === undefined ? null : ohioBoeCountyUrl(home.slug);
+    });
+    const kept = withoutReplacedOfficers(oneCounty, OH_BOE_LOOKUP.key, oneSeat);
+    if (kept.length < mergeHoldings.length) {
+      counts['officials_replaced'] = mergeHoldings.length - kept.length;
+      mergeHoldings = kept;
+    }
+  }
+
+  if (state === 'SD') {
+    const sdFiltered = holdSouthDakotaOneSeatConflicts(mergeHoldings, seats);
+    if (sdFiltered.heldOffices.length > 0) {
+      counts['sd_one_seat_conflicts_held'] = sdFiltered.heldOffices.length;
+      counts['sd_one_seat_conflict_rows_held'] = sdFiltered.heldRows;
+      mergeHoldings = [...sdFiltered.holdings];
+    }
+  }
 
   const merged = mergeRosterHolders({
     people,
@@ -8842,6 +9060,17 @@ async function runRosters(
   });
   add('', merged.counts);
   appendAll(listed, merged.listed);
+  for (const hold of merged.overfullHolds) {
+    ctx.log.warn('local.overfull_roster_hold', {
+      state,
+      office: hold.officeKey,
+      seats: hold.seats,
+      listed: hold.listedCount,
+      held: hold.heldCount,
+      stage: hold.stage,
+      line: hold.line,
+    });
+  }
 
   // Charters (paced: the pass reads only the charters due, within its call budget).
   const charters = await refreshCharterState(ctx, state, deps, dryRun, (pass) => {

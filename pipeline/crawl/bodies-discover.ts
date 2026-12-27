@@ -8,7 +8,11 @@
 // CivicClerk) is recorded and never requested (D-331). Every request is a crawl-class call through
 // the run's fetcher; nothing passes a challenge or a sign-in page. Rows hold no person's name,
 // email address, phone number or street address; logs hold counts only.
-import { activeDirectoryPaths, directoryPath } from '../lib/body-paths.ts';
+import {
+  activeDirectoryPaths,
+  directoryPathForKind,
+  directorySiteRoot,
+} from '../lib/body-paths.ts';
 import { load } from 'cheerio';
 import { BJurisdictionSchema, IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
@@ -365,12 +369,27 @@ export function planBodyUnits(
     if (!BodyUnitKeySchema.safeParse(unit.source_key).success) continue;
     const facts = listing.get(unit.source_key.slice('census:'.length)) ?? null;
     const raw: SiteCandidate[] = [];
+    const directory = paths.get(unit.source_key);
     if (unit.website !== null) {
-      const directory = paths.get(unit.source_key);
+      const sameHostDirectory =
+        directory !== undefined && hostOf(directory) === hostOf(unit.website)
+          ? directory
+          : undefined;
       raw.push({
         url: unit.website,
         found_via: 'unit_website',
-        ...(directory ? { directory } : {}),
+        ...(sameHostDirectory ? { directory: sameHostDirectory } : {}),
+      });
+    }
+    if (
+      unit.kind === 'school_district' &&
+      directory !== undefined &&
+      (unit.website === null || hostOf(directory) !== hostOf(unit.website))
+    ) {
+      raw.push({
+        url: directorySiteRoot(directory),
+        found_via: 'registry',
+        directory,
       });
     }
     const listed = facts?.web_address == null ? null : websiteRequestUrl(facts.web_address);
@@ -1346,7 +1365,7 @@ async function walkSite(
     budget.remaining >= 1 &&
     !attempted.has(directory) &&
     !pages.some((p) => p.url === directory || classifyPage(p)?.role === 'members') &&
-    directoryPath(directory) &&
+    directoryPathForKind(directory, unitKind) &&
     follow(directory) &&
     new URL(directory).origin === new URL(home.url).origin
   ) {
@@ -1664,7 +1683,10 @@ export async function discoverUnit(
             home,
             bounds,
             budget,
-            candidate.found_via === 'unit_website' ? candidate.directory : undefined,
+            candidate.found_via === 'unit_website' ||
+              (unit.kind === 'school_district' && candidate.found_via === 'registry')
+              ? candidate.directory
+              : undefined,
             directoryOnly,
             unit.kind,
           );
@@ -1828,7 +1850,7 @@ function pendingDirectory(
     kept.found_via !== site.found_via ||
     kept.url !== site.url ||
     owners.get(schoolHost(site.url)) !== unit.key ||
-    !directoryPath(site.directory) ||
+    !directoryPathForKind(site.directory, unit.kind) ||
     new URL(site.directory).origin !== new URL(site.url).origin ||
     urlIdentity(site.directory) === urlIdentity(site.url)
   )

@@ -2615,4 +2615,184 @@ describe('results stage winner guard and shared-district guard', () => {
         .map((c) => c.name),
     ).toEqual(['Equal Alpha', 'Equal Bravo']);
   });
+
+  it('refuses a county-scoped export (by FIPS prefix) from seating a namesake district in another county while aggregating genuine cross-county districts', async () => {
+    const bucket = createMemoryBucket();
+    const orDate = '2025-05-20';
+    const columbiaPayload = Buffer.from(
+      JSON.stringify([
+        {
+          contestName: 'Columbia Rural Fire Protection District Director',
+          jurisdictionText: null,
+          districtText: null,
+          partyText: null,
+          electionLabel: 'Regular Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Nora Vance', partyText: null, votes: 800, writeIn: false },
+            { name: 'Liam Holt', partyText: null, votes: 400, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+        {
+          contestName: 'Borderline Rural Fire Protection District Director',
+          jurisdictionText: null,
+          districtText: null,
+          partyText: null,
+          electionLabel: 'Regular Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Elena Cruz', partyText: null, votes: 300, writeIn: false },
+            { name: 'Owen Park', partyText: null, votes: 250, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+      ]),
+      'utf8',
+    );
+    const wascoPayload = Buffer.from(
+      JSON.stringify([
+        {
+          contestName: 'Borderline Rural Fire Protection District Director',
+          jurisdictionText: null,
+          districtText: null,
+          partyText: null,
+          electionLabel: 'Regular Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Elena Cruz', partyText: null, votes: 200, writeIn: false },
+            { name: 'Owen Park', partyText: null, votes: 150, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+      ]),
+      'utf8',
+    );
+    const countySource: StateResultsSource = {
+      id: 'or-county-results',
+      state: 'OR',
+      status: 'export',
+      resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: (raw) => Promise.resolve(JSON.parse(Buffer.from(raw).toString('utf8'))),
+      certifiedStored: () => Promise.resolve(true),
+    };
+    const putOrExport = async (fileName: string, payload: Buffer) => {
+      const k = exportKey(countySource, orDate, '2025-06-15', fileName);
+      const written = await bucket.putBytes(k, payload, 'application/json');
+      await bucket.putJson(
+        `${k}.json`,
+        {
+          url: `https://example.test/or/${fileName}`,
+          fetched_at: '2025-06-15T00:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+    await putOrExport('41009-columbia.json', columbiaPayload);
+    await putOrExport('41065-wasco.json', wascoPayload);
+
+    const orParse: ParseContext = {
+      state: 'OR',
+      today: '2026-12-26',
+      checkedAt: NOW,
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: 'or-columbia-rfpd-board',
+          title: 'Columbia Rural Fire Protection District Director',
+          jurisdictionKey: 'census:410500',
+          districtKey: 'county_approx:census:410500',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'or-borderline-rfpd-board',
+          title: 'Borderline Rural Fire Protection District Director',
+          jurisdictionKey: 'census:410501',
+          districtKey: 'county_approx:census:410501',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const orInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'OR',
+          source: 'or-county-results',
+          office_pattern: '^(?<unit>.+?) Director$',
+          office_type_id: 'fire-district-board',
+          unit_kind: 'special_district',
+          unit_from: 'unit',
+          strip_words: [],
+          district_from: 'none',
+          title: 'Director',
+        },
+      ],
+      units: [
+        {
+          key: 'census:410500',
+          kind: 'special_district',
+          name: 'Columbia Rural Fire Protection District',
+          folded: foldUnitName('Columbia Rural Fire Protection District', []),
+          countyGeoids: ['41065'],
+          active: true,
+        },
+        {
+          key: 'census:410501',
+          kind: 'special_district',
+          name: 'Borderline Rural Fire Protection District',
+          folded: foldUnitName('Borderline Rural Fire Protection District', []),
+          countyGeoids: ['41009', '41065'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'or-columbia-rfpd-board',
+          identity: 'census:410500|fire-board|county_approx:census:410500',
+          jurisdiction_key: 'census:410500',
+          office_type_id: 'fire-district-board',
+          district_key: 'county_approx:census:410500',
+        },
+        {
+          slug: 'or-borderline-rfpd-board',
+          identity: 'census:410501|fire-board|county_approx:census:410501',
+          jurisdiction_key: 'census:410501',
+          office_type_id: 'fire-district-board',
+          district_key: 'county_approx:census:410501',
+        },
+      ],
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'OR', {
+      parseContext: orParse,
+      certificationByElectionKey: new Map(),
+      inventory: orInventory,
+      sources: [countySource],
+    });
+
+    // Columbia County's export (41009) never seats Wasco County's namesake district (41065);
+    // Borderline (41009 + 41065) aggregates both counties cleanly (300+200 = 500 vs 250+150 = 400).
+    expect(outcome.rows.map((r) => [r.office_key, r.winner_votes, r.total_votes])).toEqual([
+      ['or-borderline-rfpd-board', 500, 900],
+    ]);
+  });
 });

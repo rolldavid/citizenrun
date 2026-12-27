@@ -1100,6 +1100,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         officeRefs: chartered.output.officeRefs,
         officePowers: chartered.output.officePowers,
         checkedAt: ctx.now.toISOString(),
+        today: ctx.today,
         electedMayorUnits,
       });
       const afterBoardSizes: ExpandOutput =

@@ -47,8 +47,8 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
+import { isCountyScopedSource, resolveResultContest, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
-import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { parseIdRetainMagistrateTitle } from './contest-maps/id.ts';
 import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
@@ -873,6 +873,7 @@ function rowsOfDate(input: {
     }
   }
   const top = concurrentTopOffice(seen);
+  const countyScoped = isCountyScopedSource(input.source);
   const unitCountyGeoids = new Map<string, readonly string[]>(
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
   );
@@ -890,10 +891,30 @@ function rowsOfDate(input: {
       archivedCertification: input.archivedCertification,
     });
 
+  const scopedResolved: typeof resolved = [];
+  for (const entry of resolved) {
+    const office = input.offices.get(entry.contest.officeSlug);
+    const expectedCounties =
+      countyScoped && office !== undefined
+        ? unitCountyGeoids.get(office.jurisdictionKey)
+        : undefined;
+    if (countyScoped && expectedCounties !== undefined && expectedCounties.length > 0) {
+      const base = entry.item.stored.objectKey.split('/').at(-1) ?? '';
+      const fipsFromKey = /^(\d{5})-/u.exec(base)?.[1] ?? null;
+      const reportingFips =
+        fipsFromKey ?? siteCountyFips(entry.tally.jurisdictionText, input.inventory?.units ?? []);
+      if (reportingFips !== null && !expectedCounties.includes(reportingFips)) {
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+        continue;
+      }
+    }
+    scopedResolved.push(entry);
+  }
   const partition = aggregateMultiCountyContests({
     source: input.source,
     date,
-    entries: resolved,
+    entries: scopedResolved,
     offices: input.offices,
     units: input.inventory?.units ?? [],
   });

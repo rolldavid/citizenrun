@@ -231,6 +231,20 @@ describe('Utah municipal family', () => {
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
   });
+
+  it('excludes Vineyard from the four-seat town council default and Lake Point from elected mayor', () => {
+    const municipality = fragment.template.government_types.find((t) => t.key === 'municipality');
+    const townCouncil = municipality?.offices.find((o) => o.key === 'town-council');
+    const cityMayor = municipality?.offices.find((o) => o.key === 'city-mayor');
+    const townCouncilRe = new RegExp(townCouncil?.applies_to?.name_pattern ?? '');
+    const cityMayorRe = new RegExp(cityMayor?.applies_to?.name_pattern ?? '');
+    expect(townCouncilRe.test('Brighton town')).toBe(true);
+    expect(townCouncilRe.test('Vineyard town')).toBe(false);
+    expect(cityMayorRe.test('Holladay city')).toBe(true);
+    expect(cityMayorRe.test('Erda city')).toBe(true);
+    expect(cityMayorRe.test('Lake Point city')).toBe(false);
+    expect(cityMayorRe.test('Salt Lake City city')).toBe(false);
+  });
 });
 
 // The statute pass (D-942): the merged template, the folder data/templates/ut/, expanded with the

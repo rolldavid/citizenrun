@@ -295,6 +295,15 @@ describe('unit-name and jurisdiction normalization', () => {
       'dekalb community unit school district 428',
     );
     expect(schoolDistrictKey('Weld County RE-01J')).toBe('weld county re1j');
+    expect(schoolDistrictKey('Jackson R-II School District')).toBe('jackson r2 school district');
+    expect(schoolDistrictKey('Jackson R-2 School District')).toBe('jackson r2 school district');
+    expect(schoolDistrictKey('Cole Co. R-1 School District')).toBe(
+      'cole county r1 school district',
+    );
+    expect(schoolDistrictKey('Cole County R-I School District')).toBe(
+      'cole county r1 school district',
+    );
+    expect(schoolDistrictKey('Osborn R-O School District')).toBe('osborn r0 school district');
     expect(schoolDistrictFallbackKey('Seattle Public Schools')).toBe('seattle');
 
     const schoolUnits = [
