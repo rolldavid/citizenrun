@@ -867,6 +867,10 @@ import {
   arAacOfficerTitle,
 } from '../sources/state-local-rosters/ar-aac-county-officers.ts';
 import {
+  AR_COUNTY_UNOPPOSED_NOTICES,
+  arCountyUnopposedTitle,
+} from '../sources/state-local-rosters/ar-open-filings.ts';
+import {
   MD_MSA_COURT_OFFICERS,
   mdMsaCourtOfficerTitle,
 } from '../sources/state-local-rosters/md-msa-court-officers.ts';
@@ -2489,6 +2493,7 @@ const exactTitles = new Map<
   [IL_CHICAGO_ALDERPERSONS.key, ilChicagoAlderpersonTitle],
   [GA_PACGA_PROSECUTORS.key, gaPacgaProsecutorTitle],
   [AR_AAC_COUNTY_OFFICERS.key, arAacOfficerTitle],
+  [AR_COUNTY_UNOPPOSED_NOTICES.key, arCountyUnopposedTitle],
   [MI_MACDC_DRAIN_COMMISSIONERS.key, miMacdcDrainTitle],
   [IL_IARSS_SUPERINTENDENTS.key, ilIarssSuperintendentTitle],
   [FL_FPDA_PUBLIC_DEFENDERS.key, flFpdaPublicDefenderTitle],

@@ -1718,6 +1718,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.fvap.gov/api/public/search-offices',
     'https://www.gaappeals.gov/judges/',
     'https://www.gacities.com/gma-cities-districts/',
+    'https://www.garlandcountyvote.org/uploads/6/3/0/4/63045401/2026g_candidates_not_on_ballot.pdf',
     'https://www.gasupreme.gov/court-information/biographies/',
     'https://www.gilbertaz.gov/',
     'https://www.gorhammaine.gov/home/news/june-9-2026-state-primary-annual-school-budget-election-voting-information',

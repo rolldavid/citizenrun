@@ -108,6 +108,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ar-district-judges',
     'ar-ade-school-boards',
     'ar-democratic-executive-committee',
+    'ar-county-unopposed-notices',
   ],
   AZ: [
     'az-maricopa-supervisors',

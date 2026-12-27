@@ -65160,3 +65160,29 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-county-unopposed-notices
+  kind: crawl_host
+  name: 'Arkansas County Unopposed Candidate Election Notices'
+  publisher: 'Garland, Stone, Carroll, Sebastian, and Craighead County Election Commissions'
+  url: https://www.garlandcountyvote.org/uploads/6/3/0/4/63045401/2026g_candidates_not_on_ballot.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Arkansas county election commission notices of certified unopposed local and county candidates under Ark. Code 7-5-207; public record facts only, with contact lines stripped and sole mayors/circuit clerks excluded.'
+  licence_spdx: null
+  attribution: 'Garland, Stone, Carroll, Sebastian, and Craighead County Election Commissions'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AR
+  hosts:
+    [
+      www.garlandcountyvote.org,
+      www.stonecountyar.gov,
+      carrollcounty.us,
+      www.sebastiancountyar.gov,
+      craigheadcountyar.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Reads certified Arkansas county unopposed notices (November 2026 terms starting 2027-01-01 and Craighead November 2024 Jonesboro 4-year council terms) with verified snapshot fallback when county notices are removed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
