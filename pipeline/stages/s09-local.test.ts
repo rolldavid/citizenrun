@@ -9391,4 +9391,79 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
   });
+
+  it('keeps all 5 seats filled when a Texas TCEQ state report meets a 1-name page or Comptroller row', () => {
+    const officePageClash = 'tx-mud-state-report-vs-one-page-name';
+    const officeComptrollerOverlap = 'tx-mud-state-report-vs-comptroller';
+    const mk = (
+      officeKey: string,
+      name: string,
+      kind: RosterHolding['kind'],
+      directory?: string,
+    ): RosterHolding => {
+      const [first = null, last = null] = name.split(' ');
+      return {
+        kind,
+        ...(directory ? { directory } : {}),
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        termEnd: '2028-05-06',
+        website: null,
+        sinceProof: null,
+        termEndProof: null,
+        proof: {
+          source_url:
+            directory === 'tx-tceq-water-reports'
+              ? 'https://www14.tceq.texas.gov/iwud/reports/index.cfm?districtnumber=50001'
+              : 'https://example-mud.org/board',
+          quote: `${name} | Director`,
+          confidence: 'medium',
+          checked_at: '2026-12-26T00:00:00.000Z',
+        },
+      };
+    };
+
+    const fiveDirectors = [
+      'Alice Mercer',
+      'Brian Holloway',
+      'Carla Bennett',
+      'David Foster',
+      'Elena Morales',
+    ];
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      derived: [],
+      holdings: [
+        mk(officePageClash, 'Zoe Other', 'body_page'),
+        ...fiveDirectors.map((n) => mk(officePageClash, n, 'directory', 'tx-tceq-water-reports')),
+        mk(officeComptrollerOverlap, 'Alice Mercer', 'special_district', 'tx-comptroller'),
+        ...fiveDirectors.map((n) =>
+          mk(officeComptrollerOverlap, n, 'directory', 'tx-tceq-water-reports'),
+        ),
+      ],
+      seats: new Map([
+        [officePageClash, 5],
+        [officeComptrollerOverlap, 5],
+      ]),
+    });
+
+    const byOffice = (key: string) =>
+      merged.officeholders
+        .filter((h) => h.office_key === key)
+        .map((h) => merged.people.find((p) => p.source_key === h.person_key)?.name ?? '')
+        .sort();
+
+    // State report (5) + page (1 other name) never drops the board to 1 name.
+    expect(byOffice(officePageClash)).toHaveLength(5);
+    expect(byOffice(officePageClash)).toContain('Zoe Other');
+    // State report (5) + Comptroller (1 of the same 5) confirms the overlap and keeps all 5 right directors.
+    expect(byOffice(officeComptrollerOverlap)).toEqual(fiveDirectors);
+  });
 });

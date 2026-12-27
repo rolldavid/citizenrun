@@ -113,6 +113,8 @@ type Input = {
   refs: readonly OfficeRefRow[];
   offices: readonly BOffice[];
   blocked: ReadonlySet<string>;
+  /** Census-inactive unit keys reactivated by DOLA Active status in stage 4. */
+  reactivated?: ReadonlySet<string>;
 };
 type Target = { office: string; county: string; unit: string; name: string };
 function unique<T>(items: readonly T[], key: (item: T) => string) {
@@ -144,7 +146,7 @@ export function coloradoTargets(input: Input) {
       units.get(unit) !== d ||
       labels.get(label) !== d ||
       !/^census:\d{6}$/u.test(unit) ||
-      !d.census_active ||
+      (!d.census_active && input.reactivated?.has(unit) !== true) ||
       !r.county_geoid ||
       o.source_key !== r.slug ||
       o.slug !== r.slug ||

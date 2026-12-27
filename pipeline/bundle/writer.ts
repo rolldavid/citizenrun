@@ -56,6 +56,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import {
   activeBundleWithholds,
   loadBundleWithholds,
+  loadPrecinctMaps,
   loadPrecinctRollout,
   loadSources,
 } from '../lib/data-files.ts';
@@ -968,6 +969,8 @@ export async function runBundle(
     assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
+    undefined,
+    await loadPrecinctMaps(),
   );
   let assembled: ReturnType<typeof assemble> | null = ramped.assembled;
   const rampCheck = precinctRampCheck(ramped.ramp);

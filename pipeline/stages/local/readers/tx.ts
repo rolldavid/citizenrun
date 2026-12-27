@@ -166,6 +166,20 @@ import {
   TX_WILLIAMSON_DEMOCRATIC_CHAIRS,
   readTxWilliamsonDemocraticChairs,
 } from '../../../sources/state-local-rosters/tx-party-batch7.ts';
+import {
+  TX_DISTRICT_DIRECTORIES,
+  readTxDistrictDirectories,
+} from '../../../sources/state-local-rosters/tx-district-directories.ts';
+import {
+  TX_CENSUS_DISTRICT_SITES,
+  TX_DALLAS_TAX_DISTRICTS,
+  TX_MONTGOMERY_TAX_DISTRICTS,
+  TX_WILLIAMSON_DISTRICTS,
+  readTxCensusDistrictSites,
+  readTxDallasTaxDistricts,
+  readTxMontgomeryTaxDistricts,
+  readTxWilliamsonDistricts,
+} from '../../../sources/state-local-rosters/tx-county-tax-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
@@ -224,6 +238,11 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_CONSTABLES.key, (ctx) => readTexasConstables(ctx)],
   [TX_TML_MUNICIPAL.key, (ctx) => readTexasTmlMunicipal(ctx)],
   [TX_TEA_SCHOOL_BOARDS.key, (ctx) => readTxTeaSchoolBoards(ctx)],
+  [TX_DISTRICT_DIRECTORIES.key, (ctx) => readTxDistrictDirectories(ctx)],
+  [TX_WILLIAMSON_DISTRICTS.key, (ctx) => readTxWilliamsonDistricts(ctx)],
+  [TX_DALLAS_TAX_DISTRICTS.key, (ctx) => readTxDallasTaxDistricts(ctx)],
+  [TX_MONTGOMERY_TAX_DISTRICTS.key, (ctx) => readTxMontgomeryTaxDistricts(ctx)],
+  [TX_CENSUS_DISTRICT_SITES.key, (ctx) => readTxCensusDistrictSites(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -4092,6 +4092,504 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ).toBe('census:480001');
   });
 
+  it('seats Michigan 2026 precinct delegates across Pontiac, Novi, Rochester Hills, DeWitt, Muskegon, and Bay City without collisions', () => {
+    const oaklandDem = rowJurisdiction('party:MI:26125:democratic', {
+      kind: 'party',
+      name: 'Oakland County Democratic Party',
+      state: 'MI',
+    });
+    const clintonDem = rowJurisdiction('party:MI:26037:democratic', {
+      kind: 'party',
+      name: 'Clinton County Democratic Party',
+      state: 'MI',
+    });
+    const muskegonDem = rowJurisdiction('party:MI:26121:democratic', {
+      kind: 'party',
+      name: 'Muskegon County Democratic Party',
+      state: 'MI',
+    });
+    const bayDem = rowJurisdiction('party:MI:26017:democratic', {
+      kind: 'party',
+      name: 'Bay County Democratic Party',
+      state: 'MI',
+    });
+    const wayneDem = rowJurisdiction('party:MI:26163:democratic', {
+      kind: 'party',
+      name: 'Wayne County Democratic Party',
+      state: 'MI',
+    });
+
+    const mkOffice = (
+      slug: string,
+      unit: BJurisdiction,
+      districtKey: string,
+      label: string,
+    ): BOffice =>
+      rowOffice(slug, {
+        jurisdiction_key: unit.source_key,
+        district_key: districtKey,
+        office_type_id: 'party-precinct-committee',
+        seats: 1,
+        body_size: null,
+        partisan: true,
+        placeholder: true,
+        title: `${unit.name} Precinct Delegate, Precinct ${label}`,
+      });
+
+    const rawOffices: readonly BOffice[] = [
+      // Oakland: Pontiac (District N, Precinct M — unique precinct # across city)
+      mkOffice(
+        'mi-oakland-pontiac-1',
+        oaklandDem,
+        'precinct:MI:26125:WP-125-65440-01001',
+        'City of Pontiac, District 1, Precinct 1',
+      ),
+      mkOffice(
+        'mi-oakland-pontiac-4',
+        oaklandDem,
+        'precinct:MI:26125:WP-125-65440-02004',
+        'City of Pontiac, District 2, Precinct 4',
+      ),
+      // Oakland: Rochester Hills (District N, Precinct M — unique precinct # across city)
+      mkOffice(
+        'mi-oakland-rh-13',
+        oaklandDem,
+        'precinct:MI:26125:WP-125-69035-03013',
+        'City of Rochester Hills, District 3, Precinct 13',
+      ),
+      // Oakland: Novi (both City of Novi and Township of Novi exist!)
+      mkOffice(
+        'mi-oakland-novi-city-1',
+        oaklandDem,
+        'precinct:MI:26125:WP-125-59440-00001',
+        'City of Novi, Precinct 1',
+      ),
+      mkOffice(
+        'mi-oakland-novi-twp-1',
+        oaklandDem,
+        'precinct:MI:26125:WP-125-59460-00001',
+        'Township of Novi, Precinct 1',
+      ),
+      // Clinton: De Witt (spaced "De Witt" in ArcGIS vs "DeWitt" in county XLSX; both City & Twp)
+      mkOffice(
+        'mi-clinton-dewitt-city-1',
+        clintonDem,
+        'precinct:MI:26037:WP-037-22120-00001',
+        'City of De Witt, Precinct 1',
+      ),
+      mkOffice(
+        'mi-clinton-dewitt-twp-2',
+        clintonDem,
+        'precinct:MI:26037:WP-037-22140-00002',
+        'De Witt Township, Precinct 2',
+      ),
+      // Muskegon: City of Muskegon (Ward N, Precinct M — unique precinct #) + Muskegon Charter Twp
+      mkOffice(
+        'mi-muskegon-city-3',
+        muskegonDem,
+        'precinct:MI:26121:WP-121-56320-02003',
+        'City of Muskegon, Ward 2, Precinct 3',
+      ),
+      mkOffice(
+        'mi-muskegon-twp-3',
+        muskegonDem,
+        'precinct:MI:26121:WP-121-56340-00003',
+        'Muskegon Charter Township, Precinct 3',
+      ),
+      // Bay: City of Bay City (double "City of Bay City"; ALL 9 wards have Precinct 1!)
+      mkOffice(
+        'mi-bay-city-w1-1',
+        bayDem,
+        'precinct:MI:26017:WP-017-06020-01001',
+        'City of Bay City, Ward 1, Precinct 1',
+      ),
+      mkOffice(
+        'mi-bay-city-w3-1',
+        bayDem,
+        'precinct:MI:26017:WP-017-06020-03001',
+        'City of Bay City, Ward 3, Precinct 1',
+      ),
+      // Wayne: Detroit (ArcGIS omits Ward from PrecinctLongName while clerks may include Ward)
+      mkOffice(
+        'mi-wayne-detroit-251',
+        wayneDem,
+        'precinct:MI:26163:WP-163-22000-07251',
+        'City of Detroit, Precinct 251',
+      ),
+    ];
+
+    const records = new Map<string, DirectoryOfficeRecord>(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+    const forUnit = (key: string) => offices.filter((o) => o.jurisdictionKey === key);
+
+    // Pontiac: District/Ward/omitted-district forms all seat directly on precinct:MI: (not held!)
+    for (const seat of [
+      'City of Pontiac, Precinct 4',
+      'Pontiac, Precinct 4',
+      'City of Pontiac, Ward 2, Precinct 4',
+      'Pontiac 2-4',
+    ]) {
+      expect(
+        matchPartyOffice({
+          officeTitle: 'Precinct Delegate',
+          seat,
+          unitName: oaklandDem.name,
+          unitOffices: forUnit(oaklandDem.source_key),
+          records,
+        }),
+      ).toEqual({ slug: 'mi-oakland-pontiac-4', seat });
+    }
+
+    // Rochester Hills: District/Ward/omitted-district forms seat cleanly
+    for (const seat of [
+      'City of Rochester Hills, Precinct 13',
+      'Rochester Hills, Precinct 13',
+      'City of Rochester Hills, Ward 3, Precinct 13',
+    ]) {
+      expect(
+        matchPartyOffice({
+          officeTitle: 'Precinct Delegate',
+          seat,
+          unitName: oaklandDem.name,
+          unitOffices: forUnit(oaklandDem.source_key),
+          records,
+        }),
+      ).toEqual({ slug: 'mi-oakland-rh-13', seat });
+    }
+
+    // Novi: explicit City vs Township resolve cleanly; classless Novi Precinct 1 is refused
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Novi City, Precinct 1',
+        unitName: oaklandDem.name,
+        unitOffices: forUnit(oaklandDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-oakland-novi-city-1', seat: 'Novi City, Precinct 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Novi Township, Precinct 1',
+        unitName: oaklandDem.name,
+        unitOffices: forUnit(oaklandDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-oakland-novi-twp-1', seat: 'Novi Township, Precinct 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Novi, Precinct 1',
+        unitName: oaklandDem.name,
+        unitOffices: forUnit(oaklandDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // DeWitt: "DeWitt" matches ArcGIS "De Witt" for explicit City and Charter Twp; classless refused
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'DeWitt City Precinct 1',
+        unitName: clintonDem.name,
+        unitOffices: forUnit(clintonDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-clinton-dewitt-city-1', seat: 'DeWitt City Precinct 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'DeWitt Charter Twp Precinct 2',
+        unitName: clintonDem.name,
+        unitOffices: forUnit(clintonDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-clinton-dewitt-twp-2', seat: 'DeWitt Charter Twp Precinct 2' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'DeWitt Precinct 1',
+        unitName: clintonDem.name,
+        unitOffices: forUnit(clintonDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Muskegon: City of Muskegon Precinct 3 resolves Ward 2 Precinct 3; Twp resolves Twp; classless refused
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Muskegon City Precinct 3',
+        unitName: muskegonDem.name,
+        unitOffices: forUnit(muskegonDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-muskegon-city-3', seat: 'Muskegon City Precinct 3' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Muskegon Charter Twp Precinct 3',
+        unitName: muskegonDem.name,
+        unitOffices: forUnit(muskegonDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-muskegon-twp-3', seat: 'Muskegon Charter Twp Precinct 3' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Muskegon Precinct 3',
+        unitName: muskegonDem.name,
+        unitOffices: forUnit(muskegonDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Bay City: Ward 3 Pct 1 & Ward 3 resolve cleanly; wardless Bay City Precinct 1 is refused;
+    // explicit Ward 2 Precinct 1 NEVER collapses onto Ward 1 or Ward 3!
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Bay City Ward 3 Pct 1',
+        unitName: bayDem.name,
+        unitOffices: forUnit(bayDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-bay-city-w3-1', seat: 'Bay City Ward 3 Pct 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Bay City Ward 3',
+        unitName: bayDem.name,
+        unitOffices: forUnit(bayDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-bay-city-w3-1', seat: 'Bay City Ward 3' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Bay City Precinct 1',
+        unitName: bayDem.name,
+        unitOffices: forUnit(bayDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Bay City Ward 2 Pct 1',
+        unitName: bayDem.name,
+        unitOffices: forUnit(bayDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Detroit: explicit Ward 7 Precinct 251 matches wardless ArcGIS City of Detroit, Precinct 251
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Delegate',
+        seat: 'Detroit City Ward 7 Precinct 251',
+        unitName: wayneDem.name,
+        unitOffices: forUnit(wayneDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mi-wayne-detroit-251', seat: 'Detroit City Ward 7 Precinct 251' });
+
+    // Multi-delegate seating on precinct:MI: (not tiger:vtd:): multiple delegates elected to the
+    // SAME 2026 precinct office all seat onto that placeholder party office without 1-seat collision.
+    const oaklandUnits = [
+      {
+        source_key: oaklandDem.source_key,
+        kind: 'party' as const,
+        name: oaklandDem.name,
+        state: 'MI',
+        census_id: null,
+        parent_key: null,
+        population: null,
+        website: null,
+        timezone: null,
+        budget_cents: null,
+        budget_year: null,
+        census_active: null,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+    ];
+    const oaklandOffices = forUnit(oaklandDem.source_key);
+    const placed = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'mi-oakland-democratic-delegates',
+          unit: {
+            state: 'MI',
+            kind: null,
+            name: 'Oakland County Democratic Party',
+            county: 'Oakland County',
+          },
+          officeTitle: 'Precinct Delegate',
+          seat: 'City of Pontiac, Precinct 4',
+          holder: syntheticHolder('Alex Mercer', 'Alex', 'Mercer'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://elections.oaklandcountymi.gov/test',
+          quote: 'City of Pontiac, Precinct 4 … Alex Mercer',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'mi-oakland-democratic-delegates',
+          unit: {
+            state: 'MI',
+            kind: null,
+            name: 'Oakland County Democratic Party',
+            county: 'Oakland County',
+          },
+          officeTitle: 'Precinct Delegate',
+          seat: 'City of Pontiac, Precinct 4',
+          holder: syntheticHolder('Jordan Vance', 'Jordan', 'Vance'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://elections.oaklandcountymi.gov/test',
+          quote: 'City of Pontiac, Precinct 4 … Jordan Vance',
+          readOn: TODAY,
+        }),
+      ],
+      units: oaklandUnits,
+      offices: oaklandOffices,
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['mi-oakland-pontiac-4', 'Alex Mercer'],
+      ['mi-oakland-pontiac-4', 'Jordan Vance'],
+    ]);
+  });
+
+  it('matches Indiana 2026 Roman numeral precincts without misclassifying alphabetical letter I precincts', () => {
+    const lagrangeRep: DirectoryUnitRef = {
+      source_key: 'party:IN:18087:republican',
+      kind: 'party',
+      name: 'LaGrange County Republican Party',
+      state: 'IN',
+    };
+    const allenDem: DirectoryUnitRef = {
+      source_key: 'party:IN:18003:democratic',
+      kind: 'party',
+      name: 'Allen County Democratic Party',
+      state: 'IN',
+    };
+    const rawOffices = [
+      rowOffice('in-lagrange-bloomfield-1', {
+        jurisdiction_key: lagrangeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18087:1808700010',
+        title: 'LaGrange County Republican Party Precinct Committeeman, Precinct BLOOMFIELD I',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-lagrange-bloomfield-2', {
+        jurisdiction_key: lagrangeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18087:1808700020',
+        title: 'LaGrange County Republican Party Precinct Committeeman, Precinct BLOOMFIELD II',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-lagrange-bloomfield-3', {
+        jurisdiction_key: lagrangeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18087:1808700030',
+        title: 'LaGrange County Republican Party Precinct Committeeman, Precinct BLOOMFIELD III',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-allen-aboite-i', {
+        jurisdiction_key: allenDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18003:1800300090',
+        title: 'Allen County Democratic Party Precinct Committeeman, Precinct ABOITE I',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-allen-aboite-j', {
+        jurisdiction_key: allenDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18003:1800300100',
+        title: 'Allen County Democratic Party Precinct Committeeman, Precinct ABOITE J',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const forUnit = (uk: string) =>
+      rawOffices.filter((o) => o.jurisdiction_key === uk).map(bodyOfficeOf);
+
+    // Roman numeral sibling set (I, II, III) matches Arabic 1, 2, 3.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Bloomfield 1',
+        unitName: lagrangeRep.name,
+        unitOffices: forUnit(lagrangeRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'in-lagrange-bloomfield-1', seat: 'Bloomfield 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Bloomfield 3',
+        unitName: lagrangeRep.name,
+        unitOffices: forUnit(lagrangeRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'in-lagrange-bloomfield-3', seat: 'Bloomfield 3' });
+
+    // Alphabetical letter precinct (`ABOITE I`, `ABOITE J` with no `ABOITE II`) must NOT match `Aboite 1`.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Aboite 1',
+        unitName: allenDem.name,
+        unitOffices: forUnit(allenDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Aboite I',
+        unitName: allenDem.name,
+        unitOffices: forUnit(allenDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'in-allen-aboite-i', seat: 'Aboite I' });
+  });
+
   it('routes New York town council/board/trustee titles to city-council and only Supervisor titles to township-board', () => {
     for (const title of [
       'Supervisor',

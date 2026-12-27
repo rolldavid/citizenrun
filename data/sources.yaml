@@ -66841,3 +66841,485 @@
   notes: 'Verified 2026-12-27: www.somersetcountyvotes.com/robots.txt returns 404 (no disallow rules). Streams with transientStream: true so home addresses are never cached.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mi-sos-precincts
+  kind: dataset
+  name: Michigan 2026 voting precincts
+  publisher: Michigan Department of State, Bureau of Elections, and Center for Shared Solutions
+  url: https://services3.arcgis.com/dxRQUfTDNtfqZ301/arcgis/rest/services/VotingPrecinct/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=b7df95c78668407280a7dead8e26aad0
+  terms_read_on: 2026-12-27
+  basis: The Michigan GIS Open Data item terms state the dataset is a public record with no restrictions on use, reproduction, or distribution, provided as-is without warranty. Only precinct identifiers, labels, and polygon boundaries are used.
+  licence_spdx: null
+  attribution: Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  notes: Official 2026 Voting Precincts ArcGIS FeatureServer (3,895 precincts across all 83 counties, last edited 2026-09-29, editingInfo.lastEditDate 1790715932261). Paginated GeoJSON query (maxRecordCount 2000). Replaces 2020 Census VTDs in Michigan. services3.arcgis.com/robots.txt returns 403 Invalid URL; public ArcGIS REST query endpoint serves open government boundaries.
+  cadence: yearly
+  fetch_class: api
+  schedule:
+    workflow: pipeline-base.yml
+    job: base
+    cron: 23 6 20 10 *
+- id: in-gio-precincts
+  kind: dataset
+  name: Indiana 2026 voting district boundaries
+  publisher: Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office
+  url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0
+  terms_url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0?f=json
+  terms_read_on: 2026-12-27
+  basis: The Indiana General Assembly and Indiana Geographic Information Office publish official annual voting district boundaries on IndianaMap ArcGIS REST services for public election and redistricting use. Only county FIPS, precinct identifiers, labels, and polygon boundaries are used.
+  licence_spdx: null
+  attribution: Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  notes: Official 2026 Voting District Boundaries ArcGIS FeatureServer (5,121 precincts across all 92 counties, last edited 2026-09-11, editingInfo.lastEditDate 1789143936101). Paginated GeoJSON query ordered by lowercase objectid (maxRecordCount 2000), keyed by county via p26_stfid because precinct names repeat across counties. Replaces 2020 Census VTDs in Indiana.
+  cadence: yearly
+  fetch_class: api
+  schedule:
+    workflow: pipeline-base.yml
+    job: base
+    cron: 23 6 20 10 *
+- id: in-precinct-committeemen
+  kind: crawl_host
+  name: Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)
+  publisher: Indiana Election Division
+  url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-27
+  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.
+  licence_spdx: null
+  attribution: Indiana Election Division
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts:
+    - enr.indianavoters.in.gov
+    - www.in.gov
+  certified_label: Certified=T
+  fetch_class: adapter
+  notes: 'Party committee posts (not public seats): streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
+  cadence: on_publication
+  publication:
+    name: Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists
+    every_days: 730
+  schedule:
+    none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.'
+- id: az-maricopa-precinct-committeemen
+  kind: crawl_host
+  name: Maricopa County Precinct Committeemen (2026-2028)
+  publisher: Maricopa County Board of Supervisors
+  url: https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20REP%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152166&isSection=False&isAttachment=True
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Maricopa County Board of Supervisors April 22, 2026 cancellation exhibits (Meeting 4667, Item 268214) appointing unopposed Democratic, Republican, and Libertarian precinct committeemen deemed elected under A.R.S. §§ 16-410, 16-822(B) for October 1, 2026 to October 1, 2028.
+  licence_spdx: null
+  attribution: Maricopa County Board of Supervisors
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - mccobagenda.databankcloud.com
+  robots_decisions:
+    - url: https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20DEM%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152165&isSection=False&isAttachment=True
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20REP%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152166&isSection=False&isAttachment=True
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20LBT%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152164&isSection=False&isAttachment=True
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: Direct official PDF exhibits streamed in memory. robots.txt returned HTTP 503 on 2026-12-27 (absent). Keeps precinct number/name, party, and candidate name only with zero PII.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-pima-precinct-committeemen
+  kind: crawl_host
+  name: Pima County Precinct Committeemen (2026-2028)
+  publisher: Pima County Board of Supervisors
+  url: https://legistar.granicus.com/pima/attachments/7cf92bb3-0a3d-45b1-b8e6-838683a0426d.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Pima County Board of Supervisors Matter 21233 exhibit (May 12, 2026) appointing unopposed precinct committeemen under A.R.S. §§ 16-410, 16-822(B) for October 1, 2026 to October 1, 2028.
+  licence_spdx: null
+  attribution: Pima County Board of Supervisors
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - legistar.granicus.com
+  robots_decisions:
+    - url: https://legistar.granicus.com/pima/attachments/7cf92bb3-0a3d-45b1-b8e6-838683a0426d.pdf
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: Direct Matter 21233 PDF exhibit streamed in memory without querying the vendor API. robots.txt returned HTTP 403 on 2026-12-27 (absent). Strips contact columns by PDF position and retains precinct, party, and name only.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-pinal-precinct-committeemen
+  kind: crawl_host
+  name: Pinal County Precinct Committeemen (2026-2028)
+  publisher: Pinal County Board of Supervisors
+  url: https://public.destinyhosted.com/pinaldocs/2026/BOS/20260527_195/1796_Resolution_No._052726-ED.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Pinal County Board of Supervisors Resolution No. 052726-ED (May 27, 2026) appointing unopposed precinct committeemen under A.R.S. §§ 16-410, 16-822(B) for October 1, 2026 to October 1, 2028.
+  licence_spdx: null
+  attribution: Pinal County Board of Supervisors
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - public.destinyhosted.com
+  robots_decisions:
+    - url: https://public.destinyhosted.com/pinaldocs/2026/BOS/20260527_195/1796_Resolution_No._052726-ED.pdf
+      decision: disallowed
+      rule: 'Disallow: /'
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: 'Direct Resolution No. 052726-ED PDF streamed in memory. public.destinyhosted.com/robots.txt sets Disallow: / (recorded for adapter access). Two-column layout parsed by x-position; retains precinct, party, and name only.'
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-cochise-precinct-committeemen
+  kind: crawl_host
+  name: Cochise County Precinct Committeemen (2026-2028)
+  publisher: Cochise County Elections Department
+  url: https://cochise.az.gov/DocumentCenter/View/27764
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Cochise County Elections Department 2026-2028 Precinct Committeemen roster covering Democratic, Libertarian, and Republican precincts under A.R.S. §§ 16-410, 16-822.
+  licence_spdx: null
+  attribution: Cochise County Elections Department
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - cochise.az.gov
+  robots_decisions:
+    - url: https://cochise.az.gov/DocumentCenter/View/27764
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: robots.txt allows /DocumentCenter/View/27764. Running top header repeats Democratic on all 16 pages; parser tracks body party transitions and precinct-number resets across Democratic, Libertarian, and Republican sections while stripping City/State/ZIP columns.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-yuma-precinct-committeemen
+  kind: crawl_host
+  name: Yuma County Precinct Committeemen (2026-2028)
+  publisher: Yuma County Board of Supervisors
+  url: https://public.destinyhosted.com/yumacdocs/2026/BOSREG/20260504_1722/14404_AI_%2314404_Attachment_A.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Yuma County Board of Supervisors May 4, 2026 Attachment A appointing unopposed Democratic, Libertarian, and Republican precinct committeemen under A.R.S. §§ 16-410, 16-822(B) through October 1, 2028.
+  licence_spdx: null
+  attribution: Yuma County Board of Supervisors
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - public.destinyhosted.com
+  robots_decisions:
+    - url: https://public.destinyhosted.com/yumacdocs/2026/BOSREG/20260504_1722/14404_AI_%2314404_Attachment_A.pdf
+      decision: disallowed
+      rule: 'Disallow: /'
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: 'Direct Attachment A PDF streamed in memory. public.destinyhosted.com/robots.txt sets Disallow: / (recorded for adapter access). Uses PDF horizontal cell borders to assign vertically centered merged precinct cells cleanly.'
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-gila-precinct-committeemen
+  kind: crawl_host
+  name: Gila County Precinct Committeemen (2026-2028)
+  publisher: Gila County Board of Supervisors
+  url: https://public.destinyhosted.com/44522/agenda/agenda-item.cfm?seq=10110&rev=0
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Gila County Board of Supervisors June 2, 2026 Order (Item 10110, Attachment A) cancelling uncontested precinct elections and appointing filers under A.R.S. §§ 16-410, 16-822(B) through October 1, 2028.
+  licence_spdx: null
+  attribution: Gila County Board of Supervisors
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - public.destinyhosted.com
+  robots_decisions:
+    - url: https://public.destinyhosted.com/44522/agenda/agenda-item.cfm?seq=10110&rev=0
+      decision: allowed
+      rule: 'Allow: /44522/agenda/'
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: 'Opens agenda item 10110 (explicitly allowed by robots.txt Allow: /44522/agenda/) and streams the direct Order PDF attachment in memory; retains precinct, party, and name only.'
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-la-paz-precinct-committeemen
+  kind: crawl_host
+  name: La Paz County Precinct Committeemen (2026-2028)
+  publisher: La Paz County Elections Department
+  url: https://www.lapaz.gov/DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official La Paz County 2026-2028 Elected/Appointed Precinct Committeemen Exhibit A covering Democratic and Republican precincts under A.R.S. §§ 16-410, 16-822.
+  licence_spdx: null
+  attribution: La Paz County Elections Department
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - www.lapaz.gov
+  robots_decisions:
+    - url: https://www.lapaz.gov/DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: robots.txt allows /DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs. Direct PDF streamed in memory; joins wrapped comma-separated names and retains precinct, party, and name only.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: az-greenlee-precinct-committeemen
+  kind: crawl_host
+  name: Greenlee County Precinct Committeemen (2026-2028)
+  publisher: Greenlee County Elections Department
+  url: https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Dems.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Greenlee County Elections Department 2026-2028 Democratic and Republican Precinct Committeemen rosters appointed under A.R.S. § 16-822(B) through October 1, 2028.
+  licence_spdx: null
+  attribution: Greenlee County Elections Department
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts:
+    - greenlee.az.gov
+  robots_decisions:
+    - url: https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Dems.pdf
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Reps-2026.pdf
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
+  fetch_class: adapter
+  notes: 'robots.txt allows /wp-content/uploads/. Both Democratic and Republican PDFs are streamed strictly in memory; Address column and Phone # overflow page are dropped before assembly so zero personal contact data is retained.'
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: il-will-clerk-feed
+  kind: crawl_host
+  name: Will County Clerk — Elected Officials JSON Feed
+  publisher: Will County Clerk
+  url: https://www.willcountyclerk.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en-US&callback=cb
+  terms_url: https://soesoftware.com/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: Official public elected officials JSONP feed published by the Will County Clerk; vendor privacy policy confirms government-client ownership with no restriction on automated reading.
+  licence_spdx: null
+  attribution: Will County Clerk
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  hosts:
+    - www.willcountyclerk.gov
+  fetch_class: adapter
+  notes: Streams Will County Clerk voter-app JSONP elected-officials feed transiently, skipping empty/unentered holders, party committees, appointed posts, and pre-2027 election dates while classifying jurisdiction kind before unit matching.
+  cadence: weekly
+  schedule:
+    none: Will County Clerk JSONP feed reader invoked during Illinois local roster updates.
+- id: il-macoupin-clerk-feed
+  kind: crawl_host
+  name: Macoupin County Clerk — Elected Officials JSON Feed
+  publisher: Macoupin County Clerk
+  url: https://www.macoupinvotes.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en-US&callback=cb
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official public elected officials JSONP feed published by the Macoupin County Clerk under Illinois public records law; no terms restrict automated reading.
+  licence_spdx: null
+  attribution: Macoupin County Clerk
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  hosts:
+    - www.macoupinvotes.gov
+  fetch_class: adapter
+  notes: Streams Macoupin County Clerk voter-app JSONP elected-officials feed transiently, skipping empty/unentered holders, party committees, appointed posts, and pre-2027 election dates while classifying jurisdiction kind before unit matching.
+  cadence: weekly
+  schedule:
+    none: Macoupin County Clerk JSONP feed reader invoked during Illinois local roster updates.
+- id: il-county-boards
+  kind: crawl_host
+  name: Illinois Official County Board Member Pages
+  publisher: Illinois County Governments
+  url: https://www.stclaircountyil.gov/board
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Illinois county government pages publishing sitting county board members and commissioners.
+  licence_spdx: null
+  attribution: Illinois County Governments
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  hosts:
+    - www.stclaircountyil.gov
+    - sangamonil.gov
+    - www.madisoncountyil.gov
+    - www.tazewell-il.gov
+    - www.shelbycounty-il.gov
+    - www.adamscountyil.gov
+    - wincoil.gov
+    - www.dupagecounty.gov
+    - www.livingstoncountyil.gov
+    - bureaucounty-il.gov
+  fetch_class: adapter
+  notes: Streams 45 verified Illinois county board HTML pages transiently, stripping all contact data, enforcing verified seat-count caps so no county board exceeds its seats, and cross-checking against November 2026 winners after the December 7 handover.
+  cadence: weekly
+  schedule:
+    none: Illinois county board HTML reader invoked during Illinois local roster updates.
+- id: tx-district-directory
+  kind: crawl_host
+  name: Texas Shared Special-District Directories
+  publisher: Texas Special-District Legal & Tax Directories
+  url: https://districtdirectory.org/
+  terms_url: https://districtdirectory.org/
+  terms_read_on: 2026-12-26
+  basis: Public Texas special-district transparency pages published under Tex. Water Code § 49.062 and Tex. Tax Code § 26.18 naming current elected directors and term expiration dates.
+  licence_spdx: null
+  attribution: Texas Special-District Directories
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    - districtdirectory.org
+    - sklawdistrictdata.org
+    - districtdata.org
+    - winsteadspecialdistricts.com
+    - bli-tax.com
+  fetch_class: adapter
+  notes: Reads the five shared WordPress special-district directories via /wp-json/wp/v2/pages, leaving out temporary boards, staff/consultants, ex officio members, ended terms, vacant lines, county-mismatched pages, and all contact fields.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: tx-williamson-districts
+  kind: crawl_host
+  name: Williamson County Tax Office — Taxing Units Governing Body List
+  publisher: Williamson County Tax Assessor-Collector
+  url: https://tax.wilcotx.gov/
+  terms_url: https://tax.wilcotx.gov/
+  terms_read_on: 2026-12-26
+  basis: Public Texas Tax Code § 26.16(d-1)(2) governing body list published by the Williamson County Tax Office.
+  licence_spdx: null
+  attribution: Williamson County Tax Assessor-Collector
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    - tax.wilcotx.gov
+  fetch_class: adapter
+  notes: Reads open elected water district boards from the Williamson County Tax Office governing-body PDF without overwriting district own pages; excludes appointed ESDs and strips all contact fields.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: tx-dallas-tax-districts
+  kind: crawl_host
+  name: Dallas County Tax Office — Governing Body PDFs (Special Districts)
+  publisher: Dallas County Tax Office
+  url: https://www.dallascounty.org/departments/tax/truth-taxation.php
+  terms_url: https://www.dallascounty.org/about-us/privacy-policy/
+  terms_read_on: 2026-12-26
+  basis: Public Texas Tax Code § 26.16 governing body PDFs published by the Dallas County Tax Office.
+  licence_spdx: null
+  attribution: Dallas County Tax Office
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    - www.dallascounty.org
+  fetch_class: adapter
+  notes: Reads special-district governing-body PDFs from the Dallas County Tax Office truth-in-taxation page and strips all contact fields.
+  cadence: monthly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: tx-montgomery-tax-districts
+  kind: crawl_host
+  name: Montgomery County Tax Office — Governing Body Information PDF Forms
+  publisher: Montgomery County Tax Assessor-Collector
+  url: https://www.mctotx.org/tax_rate_history/index.php
+  terms_url: https://www.mctotx.org/tax_rate_history/index.php
+  terms_read_on: 2026-12-26
+  basis: Public Texas Tax Code § 26.16 yearly Governing Body Information PDF forms published by the Montgomery County Tax Office.
+  licence_spdx: null
+  attribution: Montgomery County Tax Assessor-Collector
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    - www.mctotx.org
+  fetch_class: adapter
+  notes: Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts and strips all contact fields.
+  cadence: monthly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
+- id: tx-census-district-sites
+  kind: crawl_host
+  name: Texas Open Special Districts — Verified Own Board Pages
+  publisher: Texas Special-Purpose Districts
+  url: https://bridgestonemud.com/board-and-consultants/
+  terms_url: https://bridgestonemud.com/board-and-consultants/
+  terms_read_on: 2026-12-26
+  basis: Public Texas special-district official board pages naming current elected directors and trustees.
+  licence_spdx: null
+  attribution: Texas Special-Purpose Districts
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    - lakeplacidwcid1.com
+    - bridgestonemud.com
+    - www.bcmud43.org
+    - parkcitieswater.com
+    - bcdd5.com
+    - wimberleylibrary.org
+    - www.foresthilllibrary.org
+  fetch_class: adapter
+  notes: Reads verified open Texas special-district board pages discovered from Census unit web addresses, explicitly excluding Woodside MUD 1 and all held/stale/mismatched sites.
+  cadence: weekly
+  schedule:
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *

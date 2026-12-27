@@ -3,6 +3,7 @@
 import { PartySchema, looksPersonal } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
+import { isAzPrecinctCommitteemenKey } from './az-precinct-committeemen.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { paEvidence } from './pa-statewide.ts';
@@ -145,7 +146,8 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== 'unverified' &&
     trimmed !== MD_MANUAL.key &&
     trimmed !== PA_DCED_OFFICIALS.key &&
-    !EXCLUDED_PARTY_READERS.has(trimmed)
+    !EXCLUDED_PARTY_READERS.has(trimmed) &&
+    !isAzPrecinctCommitteemenKey(trimmed)
   );
 }
 

@@ -7,6 +7,7 @@ import {
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
 import { isPublicPartyReader, verifiedOfficialParty } from './official-affiliation.ts';
+import { SOURCE_IDS as AZ_PC_SOURCE_IDS } from './az-precinct-committeemen.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { directoryRow, holderName } from './types.ts';
@@ -334,5 +335,11 @@ describe('party of a local official in a serving roster', () => {
       expect(isPublicPartyReader(reader), reader).toBe(false);
     }
     expect(isPublicPartyReader('ct-sots-town-clerks')).toBe(true);
+  });
+
+  it('excludes Arizona party precinct committeemen readers from isPublicPartyReader', () => {
+    for (const key of AZ_PC_SOURCE_IDS) {
+      expect(isPublicPartyReader(key), key).toBe(false);
+    }
   });
 });

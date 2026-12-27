@@ -1035,4 +1035,119 @@ describe('s06-extract', () => {
     const detail3 = meta3?.checks.find((check) => check.name === 'extraction')?.detail ?? '';
     expect(detail3).toContain('carried_term_expired=1');
   });
+
+  it('keeps retired-occupation board members and elected superintendents/city attorneys while logging staff disqualifications by word and office type', () => {
+    const boardEntry: QueueEntry = fixtureEntry({
+      refs: [
+        {
+          ref: 'o1',
+          kind: 'office',
+          key: 'zz-fixture-school-board',
+          label: 'Fixture School Board, 5 seats',
+        },
+      ],
+      fields: ['holder_name'],
+    });
+    const suptEntry: QueueEntry = fixtureEntry({
+      refs: [
+        {
+          ref: 'o1',
+          kind: 'office',
+          key: 'zz-fixture-superintendent',
+          label: 'Fixture County Superintendent of Schools, 1 seat',
+        },
+      ],
+      fields: ['holder_name'],
+    });
+    const attyEntry: QueueEntry = fixtureEntry({
+      refs: [
+        {
+          ref: 'o1',
+          kind: 'office',
+          key: 'zz-fixture-city-attorney',
+          label: 'Fixture City Attorney, 1 seat',
+        },
+      ],
+      fields: ['holder_name'],
+    });
+    const uBoard = unit('board-roster', {
+      url: 'https://fixture.example.gov/zz/board',
+      page_kind: 'roster',
+    });
+    const uSupt = unit('supt-roster', {
+      url: 'https://fixture.example.gov/zz/supt',
+      page_kind: 'roster',
+    });
+    const uAtty = unit('atty-roster', {
+      url: 'https://fixture.example.gov/zz/attorney',
+      page_kind: 'roster',
+    });
+    const offices = new Map<string, OfficeSeats>([
+      [
+        'zz-fixture-school-board',
+        {
+          seats: 5,
+          seats_up_next: 2,
+          office_type_id: 'school-board',
+          title: 'Fixture School Board',
+        },
+      ],
+      [
+        'zz-fixture-superintendent',
+        {
+          seats: 1,
+          seats_up_next: 1,
+          office_type_id: 'school-superintendent',
+          title: 'Fixture County Superintendent of Schools',
+        },
+      ],
+      [
+        'zz-fixture-city-attorney',
+        {
+          seats: 1,
+          seats_up_next: 1,
+          office_type_id: 'city-officer',
+          title: 'Fixture City Attorney',
+        },
+      ],
+    ]);
+    const out = buildExtractOutputs(
+      input(
+        [uBoard, uSupt, uAtty],
+        [
+          fixtureFindingsFile({ ...boardEntry, text_sha256: uBoard.unit_sha256 }, [
+            finding(
+              'holder_name',
+              'Avery Quill',
+              'Avery Quill is a retired teacher on the School Board',
+            ),
+            finding('holder_name', 'Blake Marrow', 'Superintendent: Blake Marrow'),
+          ]),
+          fixtureFindingsFile({ ...suptEntry, text_sha256: uSupt.unit_sha256 }, [
+            finding(
+              'holder_name',
+              'Casey Elected',
+              'County Superintendent of Schools: Casey Elected',
+            ),
+          ]),
+          fixtureFindingsFile({ ...attyEntry, text_sha256: uAtty.unit_sha256 }, [
+            finding('holder_name', 'Dana Counsel', 'City Attorney: Dana Counsel'),
+          ]),
+        ],
+        [],
+        [],
+        [],
+        offices,
+      ),
+    );
+    expect(out.holders.map((h) => [h.office_key, h.name])).toEqual([
+      ['zz-fixture-city-attorney', 'Dana Counsel'],
+      ['zz-fixture-school-board', 'Avery Quill'],
+      ['zz-fixture-superintendent', 'Casey Elected'],
+    ]);
+    expect(out.counts).toMatchObject({
+      holder_quote_disqualified: 1,
+      'holder_quote_disqualified:school-board:superintendent': 1,
+    });
+  });
 });
