@@ -31,6 +31,12 @@ export interface HeadModule {
    */
   ModalLayer: ComponentType<ModalLayerProps>;
   /**
+   * Web: marks the page with what moved the focus last, `data-focus` `pointer` or `keys` on the root
+   * element, so a focus frame stands only where the keyboard put the focus. The browser alone would
+   * draw one round whatever was clicked last as soon as any key is pressed. Phones: renders nothing.
+   */
+  FocusSource: ComponentType;
+  /**
    * Web: true, for a page draws the letters that reach below the box of their text, and gives a line
    * the height of the tallest text in it. Phones: false: every line is as tall as the text's first
    * words ask, and the box cuts what is drawn outside it unless its text says otherwise.

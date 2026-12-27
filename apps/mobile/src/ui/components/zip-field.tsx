@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 import type { TextInputInstance, TextStyle, ViewStyle } from 'react-native';
 
 import { elevationStyle } from '@/ui/elevation';
-import { focusRingStyle } from '@/ui/focus';
+import { fieldFocusStyle } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, textScale } from '@/ui/tokens';
@@ -29,7 +29,7 @@ export type ZipFieldProps = {
   busy?: boolean;
   /** Why the last press led nowhere, under the field. */
   error?: string | null;
-  /** Default 'page'. 'hero': the field stands on a gradient, where its ring and its error are drawn in the hero's colors. */
+  /** Default 'page'. 'hero': the field stands on a gradient, where its error is drawn in the hero's color. */
   ground?: 'page' | 'hero';
   /** The field takes the focus as it is drawn. */
   autoFocus?: boolean;
@@ -98,12 +98,7 @@ export function ZipField({
       setTimeout(() => input.current?.focus(), 0);
     }, 0);
   };
-  const ring: ViewStyle = focused
-    ? {
-        ...focusRingStyle(theme, radius.row),
-        ...(onHero ? { outlineColor: theme.color.focusRingOnHero } : {}),
-      }
-    : {};
+  const line = focused ? fieldFocusStyle(theme, radius.row, error !== null) : null;
   const button = (
     <Button
       variant="primary"
@@ -127,7 +122,7 @@ export function ZipField({
             borderWidth: error === null ? 0 : rule.fieldState,
             borderColor: theme.color.danger,
           },
-          ring,
+          line,
         ]}
       >
         <Icon name="pin" size="medium" tone="secondary" />

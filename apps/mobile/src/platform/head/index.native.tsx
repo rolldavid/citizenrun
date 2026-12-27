@@ -7,6 +7,7 @@ export const head: HeadModule = {
   Title: () => null,
   CoveredView: () => null,
   ModalLayer: () => null,
+  FocusSource: () => null,
   pageLines: false,
 };
 
