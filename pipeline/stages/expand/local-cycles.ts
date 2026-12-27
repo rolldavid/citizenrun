@@ -42,6 +42,12 @@ export const LocalCycleRowSchema = z.strictObject({
   source_url: SafeUrlSchema,
   quote: z.string().min(1).max(2000),
   read_on: IsoDateSchema,
+  /** Optional exact published vote day for charter municipalities whose dates come from an official calendar. */
+  election_date: IsoDateSchema.optional(),
+  /** Optional election status (`cancelled` rows record a published cancellation without emitting an active vote). */
+  status: z.enum(['held', 'cancelled']).optional(),
+  /** Optional statutory or charter citation backing the published schedule. */
+  citation: z.string().min(1).max(300).optional(),
 });
 export type LocalCycleRow = z.infer<typeof LocalCycleRowSchema>;
 
@@ -279,7 +285,7 @@ function pageCycleRow(row: LocalCycleRow, checkedAt: string | null): DerivedCycl
     first: row.first,
     every: row.every,
     citation: {
-      citation: `Election page, read ${row.read_on}`,
+      citation: row.citation ?? `Election page, read ${row.read_on}`,
       sourceUrl: row.source_url,
       quote: row.quote,
       validFrom: row.read_on,
@@ -288,6 +294,7 @@ function pageCycleRow(row: LocalCycleRow, checkedAt: string | null): DerivedCycl
     result_key: null,
     checked_at: checkedAt,
     basis: 'page',
+    ...(row.election_date !== undefined ? { election_date: row.election_date } : {}),
   };
 }
 
@@ -321,13 +328,16 @@ export function pageCycles(input: {
     bySeat.set(seatKey, list);
   }
   for (const row of input.rows) {
+    if (row.status === 'cancelled') {
+      continue;
+    }
     const matches = bySeat.get(localCycleKey(row)) ?? [];
     const ref = matches.length === 1 ? matches[0] : undefined;
     if (ref === undefined) {
       counts.page_cycle_unmatched += 1;
       continue;
     }
-    if (ref.schedule === null) {
+    if (ref.schedule === null && row.election_date === undefined) {
       counts.page_cycle_unscheduled += 1;
       continue;
     }

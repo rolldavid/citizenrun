@@ -1,0 +1,842 @@
+# Cited 2027 municipal election dates for Delaware towns and the Lewes Board of Public Works,
+# live-verified against the Delaware Department of Elections municipal elections portal
+# (https://elections.delaware.gov/municipality/index.html, 15 Del. C. § 7550(h)).
+# Covers 50 held 2027 election dates (49 towns plus Lewes BPW) and 2 cancelled 2027 town
+# elections (Magnolia and Greenwood). Kenton and Delmar hold no 2027 election under their
+# even-year charters.
+
+# Bellefonte (New Castle)
+- state: DE
+  unit_key: 'census:124147'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-06-01'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Bellefonte Tuesday, June 1st, 2027'
+  read_on: '2026-12-27'
+
+# Delaware City (New Castle)
+- state: DE
+  unit_key: 'census:207647'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Delaware City Tuesday, April 6th, 2027'
+  read_on: '2026-12-27'
+
+# Elsmere (New Castle)
+- state: DE
+  unit_key: 'census:161528'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-24'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Elsmere Saturday, April 24th, 2027'
+  read_on: '2026-12-27'
+
+# Middletown (New Castle)
+- state: DE
+  unit_key: 'census:194930'
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: '2027-03-01'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Middletown Monday, March 1st, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:194930'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-01'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Middletown Monday, March 1st, 2027'
+  read_on: '2026-12-27'
+
+# New Castle (New Castle)
+- state: DE
+  unit_key: 'census:207648'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-10'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'New Castle Saturday, April 10th, 2027'
+  read_on: '2026-12-27'
+
+# Newark (New Castle)
+- state: DE
+  unit_key: 'census:101815'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-13'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Newark Tuesday, April 13th, 2027'
+  read_on: '2026-12-27'
+
+# Newport (New Castle)
+- state: DE
+  unit_key: 'census:193142'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-05'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Newport Monday, April 5th, 2027'
+  read_on: '2026-12-27'
+
+# Odessa (New Castle)
+- state: DE
+  unit_key: 'census:124148'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-05'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Odessa Monday, April 5th, 2027'
+  read_on: '2026-12-27'
+
+# Smyrna (New Castle/Kent)
+- state: DE
+  unit_key: 'census:161525'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Smyrna* Tuesday, April 27th, 2027'
+  read_on: '2026-12-27'
+
+# Townsend (New Castle)
+- state: DE
+  unit_key: 'census:161530'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-05-01'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Townsend Saturday, May 1st, 2027'
+  read_on: '2026-12-27'
+
+# Bowers (Kent)
+- state: DE
+  unit_key: 'census:161520'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-08-07'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Bowers Saturday, August 7th, 2027'
+  read_on: '2026-12-27'
+
+# Camden (Kent)
+- state: DE
+  unit_key: 'census:124144'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-02-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Camden Saturday, February 27th, 2027'
+  read_on: '2026-12-27'
+
+# Cheswold (Kent)
+- state: DE
+  unit_key: 'census:207644'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-30'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Cheswold Tuesday, March 30th, 2027'
+  read_on: '2026-12-27'
+
+# Clayton (Kent)
+- state: DE
+  unit_key: 'census:161521'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Clayton Tuesday, April 27th, 2027'
+  read_on: '2026-12-27'
+
+# Dover (Kent)
+- state: DE
+  unit_key: 'census:207645'
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: '2027-04-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dover Tuesday, April 20th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:207645'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: '2027-04-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dover Tuesday, April 20th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:207645'
+  office_type_id: city-council
+  seat_label: 'District 1'
+  first: 2027
+  every: 2
+  election_date: '2027-04-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dover Tuesday, April 20th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:207645'
+  office_type_id: city-council
+  seat_label: 'District 2'
+  first: 2027
+  every: 2
+  election_date: '2027-04-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dover Tuesday, April 20th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:207645'
+  office_type_id: city-council
+  seat_label: 'District 3'
+  first: 2027
+  every: 2
+  election_date: '2027-04-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dover Tuesday, April 20th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:207645'
+  office_type_id: city-council
+  seat_label: 'District 4'
+  first: 2027
+  every: 2
+  election_date: '2027-04-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dover Tuesday, April 20th, 2027'
+  read_on: '2026-12-27'
+
+# Farmington (Kent)
+- state: DE
+  unit_key: 'census:101812'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Farmington Saturday, March 27th, 2027'
+  read_on: '2026-12-27'
+
+# Felton (Kent)
+- state: DE
+  unit_key: 'census:124145'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-01'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Felton Monday, March 1st, 2027'
+  read_on: '2026-12-27'
+
+# Frederica (Kent)
+- state: DE
+  unit_key: 'census:161522'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Frederica Saturday, March 6th, 2027'
+  read_on: '2026-12-27'
+
+# Harrington (Kent)
+- state: DE
+  unit_key: 'census:161523'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-05-04'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Harrington Tuesday, May 4th, 2027'
+  read_on: '2026-12-27'
+
+# Hartly (Kent)
+- state: DE
+  unit_key: 'census:161524'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-24'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Hartly Saturday, April 24th, 2027'
+  read_on: '2026-12-27'
+
+# Houston (Kent)
+- state: DE
+  unit_key: 'census:124146'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Houston Saturday, March 27th, 2027'
+  read_on: '2026-12-27'
+
+# Leipsic (Kent)
+- state: DE
+  unit_key: 'census:101813'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-01'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Leipsic Monday, March 1st, 2027'
+  read_on: '2026-12-27'
+
+# Little Creek (Kent)
+- state: DE
+  unit_key: 'census:189794'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Little Creek Saturday, March 6th, 2027'
+  read_on: '2026-12-27'
+
+# Magnolia (Kent)
+- state: DE
+  unit_key: 'census:207646'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-01-11'
+  status: cancelled
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Magnolia Monday, January 11th, 2027*Election Canceled*'
+  read_on: '2026-12-27'
+
+# Milford (Kent/Sussex)
+- state: DE
+  unit_key: 'census:161538'
+  office_type_id: city-council
+  seat_label: 'Ward 1'
+  first: 2027
+  every: 1
+  election_date: '2027-04-24'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Milford* Saturday, April 24th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:161538'
+  office_type_id: city-council
+  seat_label: 'Ward 2'
+  first: 2027
+  every: 1
+  election_date: '2027-04-24'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Milford* Saturday, April 24th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:161538'
+  office_type_id: city-council
+  seat_label: 'Ward 3'
+  first: 2027
+  every: 1
+  election_date: '2027-04-24'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Milford* Saturday, April 24th, 2027'
+  read_on: '2026-12-27'
+- state: DE
+  unit_key: 'census:161538'
+  office_type_id: city-council
+  seat_label: 'Ward 4'
+  first: 2027
+  every: 1
+  election_date: '2027-04-24'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Milford* Saturday, April 24th, 2027'
+  read_on: '2026-12-27'
+
+# Viola (Kent)
+- state: DE
+  unit_key: 'census:101814'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-30'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Viola Tuesday, March 30th, 2027'
+  read_on: '2026-12-27'
+
+# Woodside (Kent)
+- state: DE
+  unit_key: 'census:161526'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Woodside Saturday, March 27th, 2027'
+  read_on: '2026-12-27'
+
+# Wyoming (Kent)
+- state: DE
+  unit_key: 'census:161527'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-02-27'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Wyoming Saturday, February 27th, 2027'
+  read_on: '2026-12-27'
+
+# Bethany Beach (Sussex)
+- state: DE
+  unit_key: 'census:161532'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-09-11'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Bethany Beach Saturday, September 11th, 2027'
+  read_on: '2026-12-27'
+
+# Bethel (Sussex)
+- state: DE
+  unit_key: 'census:124150'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-02-20'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Bethel Saturday, February 20th, 2027'
+  read_on: '2026-12-27'
+
+# Blades (Sussex)
+- state: DE
+  unit_key: 'census:101818'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-05'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Blades Monday, April 5th, 2027'
+  read_on: '2026-12-27'
+
+# Bridgeville (Sussex)
+- state: DE
+  unit_key: 'census:161533'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Bridgeville Saturday, March 6th, 2027'
+  read_on: '2026-12-27'
+
+# Dagsboro (Sussex)
+- state: DE
+  unit_key: 'census:161534'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-12-04'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dagsboro Saturday, December 4th, 2027'
+  read_on: '2026-12-27'
+
+# Dewey Beach (Sussex)
+- state: DE
+  unit_key: 'census:161543'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-09-18'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Dewey Beach Saturday, September 18th, 2027'
+  read_on: '2026-12-27'
+
+# Ellendale (Sussex)
+- state: DE
+  unit_key: 'census:124151'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-01-02'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Ellendale Saturday, January 2nd, 2027'
+  read_on: '2026-12-27'
+
+# Fenwick Island (Sussex)
+- state: DE
+  unit_key: 'census:161542'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-08-07'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Fenwick Island Saturday, August 7th, 2027'
+  read_on: '2026-12-27'
+
+# Frankford (Sussex)
+- state: DE
+  unit_key: 'census:101819'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-02-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Frankford Saturday, February 6th, 2027'
+  read_on: '2026-12-27'
+
+# Georgetown (Sussex)
+- state: DE
+  unit_key: 'census:183874'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-05-08'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Georgetown Saturday, May 8th, 2027'
+  read_on: '2026-12-27'
+
+# Greenwood (Sussex)
+- state: DE
+  unit_key: 'census:161536'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-01-16'
+  status: cancelled
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Greenwood Saturday, January 16th, 2027*Election Canceled*'
+  read_on: '2026-12-27'
+
+# Henlopen Acres (Sussex)
+- state: DE
+  unit_key: 'census:124154'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-08-28'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Henlopen Acres Saturday, August 28th, 2027'
+  read_on: '2026-12-27'
+
+# Laurel (Sussex)
+- state: DE
+  unit_key: 'census:189795'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: '2027-03-25'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Laurel Thursday, March 25th, 2027'
+  read_on: '2026-12-27'
+
+# Lewes (Sussex)
+- state: DE
+  unit_key: 'census:161537'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-05-08'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Lewes Saturday, May 8th, 2027'
+  read_on: '2026-12-27'
+
+# Lewes BPW (Sussex)
+- state: DE
+  unit_key: 'census:161537'
+  office_type_id: public-power-board
+  seat_label: 'Board of Public Works'
+  first: 2027
+  every: 1
+  election_date: '2027-05-08'
+  status: held
+  citation: 'Lewes Board of Public Works Charter; Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Lewes BPW Saturday, May 8th, 2027'
+  read_on: '2026-12-27'
+
+# Millsboro (Sussex)
+- state: DE
+  unit_key: 'census:101820'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-06-12'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Millsboro Saturday, June 12th, 2027'
+  read_on: '2026-12-27'
+
+# Millville (Sussex)
+- state: DE
+  unit_key: 'census:124152'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Millville Saturday, March 6th, 2027'
+  read_on: '2026-12-27'
+
+# Milton (Sussex)
+- state: DE
+  unit_key: 'census:161539'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Milton Saturday, March 6th, 2027'
+  read_on: '2026-12-27'
+
+# Ocean View (Sussex)
+- state: DE
+  unit_key: 'census:212958'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-10'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Ocean View Saturday, April 10th, 2027'
+  read_on: '2026-12-27'
+
+# Rehoboth Beach (Sussex)
+- state: DE
+  unit_key: 'census:124153'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-08-14'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Rehoboth Beach Saturday, August 14th, 2027'
+  read_on: '2026-12-27'
+
+# Seaford (Sussex)
+- state: DE
+  unit_key: 'census:161540'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-17'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Seaford Saturday, April 17th, 2027'
+  read_on: '2026-12-27'
+
+# Selbyville (Sussex)
+- state: DE
+  unit_key: 'census:161541'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-06'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Selbyville Saturday, March 6th, 2027'
+  read_on: '2026-12-27'
+
+# Slaughter Beach (Sussex)
+- state: DE
+  unit_key: 'census:184693'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-07-03'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'Slaughter Beach Saturday, July 3rd, 2027'
+  read_on: '2026-12-27'
+
+# South Bethany (Sussex)
+- state: DE
+  unit_key: 'census:101821'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-05-08'
+  status: held
+  citation: '15 Del. C. § 7550(h); Delaware Department of Elections Municipal Elections Calendar (2027)'
+  source_url: 'https://elections.delaware.gov/municipality/index.html'
+  quote: 'South Bethany Saturday, May 8th, 2027'
+  read_on: '2026-12-27'
