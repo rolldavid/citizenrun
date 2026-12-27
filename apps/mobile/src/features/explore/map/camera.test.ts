@@ -25,6 +25,7 @@ import {
   pointsBetween,
   regionAtOpen,
   regionMaxBounds,
+  numbersZoom,
   selectionMove,
   unionBounds,
   wholeBox,
@@ -196,6 +197,24 @@ describe('decideCameraRequest', () => {
     expect(
       decideCameraRequest({ seq: 3, kind: 'region', area: 'guam' }, 'lower48', ['lower48']),
     ).toEqual({ kind: 'ignore' });
+  });
+});
+
+describe('numbersZoom', () => {
+  it('brings a state and a county to where what they hold has its numbers', () => {
+    expect(numbersZoom('state', 3.4, 3)).toBe(5);
+    expect(numbersZoom('state', 6.2, 3)).toBeNull();
+    expect(numbersZoom('state', 9.5, 4)).toBe(7.9);
+    expect(numbersZoom('county', 6.8, 5)).toBe(8);
+    expect(numbersZoom('county', 9.5, 5)).toBeNull();
+  });
+
+  it('takes nobody further out for them, and leaves every other place at its box', () => {
+    expect(numbersZoom('state', 10, 9)).toBe(9);
+    expect(numbersZoom('state', 8.5, 9)).toBeNull();
+    expect(numbersZoom('city', 3, 3)).toBeNull();
+    expect(numbersZoom(null, 3, 3)).toBeNull();
+    expect(numbersZoom('state', null, 3)).toBeNull();
   });
 });
 

@@ -52,6 +52,7 @@ import {
   isSameView,
   legendLift,
   noticeRoom,
+  numbersCentre,
   numbersZoom,
   pointsBetween,
   regionAtOpen,
@@ -624,12 +625,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       );
     } else {
       const fitted = size === null ? null : fittedZoom(move.bounds, size, padding, move.maxZoom);
-      const closer = next.kind === 'district' ? numbersZoom(next.districtKind, fitted) : null;
-      const durationMs = moveMs((closer ?? fitted ?? view.zoom) - view.zoom);
-      if (closer === null) {
+      const zoom =
+        next.kind === 'district' ? numbersZoom(next.districtKind, fitted, view.zoom) : null;
+      const durationMs = moveMs((zoom ?? fitted ?? view.zoom) - view.zoom);
+      if (fitted === null || zoom === null) {
         handle.fitBounds(move.bounds, { durationMs, padding, maxZoom: move.maxZoom });
       } else {
-        handle.flyTo({ center: boundsCentre(move.bounds), zoom: closer }, { durationMs, padding });
+        const center = numbersCentre(move.bounds, point, fitted, zoom);
+        handle.flyTo({ center, zoom }, { durationMs, padding });
       }
     }
     if (!rebuildRing) return;

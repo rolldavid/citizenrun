@@ -7,9 +7,12 @@ export const MAX_ZOOM = 16; // D-201
 export const DISTRICT_MIN_ZOOM = 0;
 export const AUTO_MAX_ZOOM = 12; // MAP-privacy: automatic cameras stop here
 export const SELECT_MAX_ZOOM = 14; // MAP-selection
-/** Where the numbers of what a state and a county hold begin. */
-export const NEXT_NUMBERS_ZOOM: Readonly<Record<string, number>> = { state: 5, county: 8 };
-/** How much closer than its own box a chosen place is shown, at most, so that those numbers stand in it. */
+/** The zooms at which what a state and a county hold has its numbers: the counties of a state end below 8. */
+export const NEXT_NUMBERS_ZOOM: Readonly<Record<string, { from: number; to: number }>> = {
+  state: { from: 5, to: 7.9 },
+  county: { from: 8, to: SELECT_MAX_ZOOM },
+};
+/** How much closer than its own box a place may be shown round the middle of the box; closer, round its own point. */
 export const NEXT_NUMBERS_REACH = 0.5;
 export const NEAR_ME_ZOOM = 11; // MAP-camera
 export const PLACE_ZOOM = 10; // PC7B-34

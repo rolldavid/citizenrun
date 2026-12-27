@@ -505,6 +505,34 @@ describe('OfficeMap', () => {
       expect(fly?.target.center[0]).toBeCloseTo(-99, 6);
     });
 
+    it('shows them round its own point, where its box is far too large for them', async () => {
+      draw();
+      ready();
+      mapFake.scriptCamera({ center: [-90, 38], zoom: 3, bounds: [-130, 15, -50, 60] });
+      mapFake.scriptFeatures([piece([-112, 27, -84, 47])]);
+      await settle(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-99, 31]));
+      });
+      expect(callsOf('fitBounds')).toEqual([]);
+      expect(callsOf('flyTo').map((call) => call.target)).toEqual([
+        { center: [-82.7, 40.3], zoom: 5 },
+      ]);
+    });
+
+    it('stays far enough out of a small state for the numbers of its counties', async () => {
+      draw();
+      ready();
+      mapFake.scriptCamera({ center: [-90, 38], zoom: 4, bounds: [-110, 25, -70, 50] });
+      mapFake.scriptFeatures([piece([-82.8, 40.2, -82.6, 40.4])]);
+      await settle(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-82.71, 40.29]));
+      });
+      expect(callsOf('fitBounds')).toEqual([]);
+      const [fly] = callsOf('flyTo');
+      expect(fly?.target.zoom).toBe(7.9);
+      expect(fly?.target.center[0]).toBeCloseTo(-82.7, 6);
+    });
+
     it('flies to its point, as close as the number says, where its shape is not drawn', async () => {
       draw();
       ready();

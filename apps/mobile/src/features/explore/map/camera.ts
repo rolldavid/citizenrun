@@ -332,11 +332,28 @@ export function fittedZoom(
 }
 
 /**
- * MAP-selection: the zoom that shows what a chosen place holds, where the numbers in it begin a
- * little closer than its own box is fitted at; null where the box is close enough, or far from it.
+ * MAP-selection: the zoom at which what a chosen place holds has its numbers, where its own box is
+ * fitted too far out or too close for them; null where the box is right as it is. Nobody is taken
+ * further out for them than they stand.
  */
-export function numbersZoom(kind: string | null, fitted: number | null): number | null {
-  const from = kind === null ? undefined : NEXT_NUMBERS_ZOOM[kind];
-  if (from === undefined || fitted === null) return null;
-  return fitted < from && from - fitted <= NEXT_NUMBERS_REACH ? from : null;
+export function numbersZoom(
+  kind: string | null,
+  fitted: number | null,
+  zoom: number,
+): number | null {
+  const shown = kind === null ? undefined : NEXT_NUMBERS_ZOOM[kind];
+  if (shown === undefined || fitted === null) return null;
+  if (fitted < shown.from) return shown.from;
+  const closest = Math.max(shown.to, zoom);
+  return fitted > closest ? closest : null;
+}
+
+/** The middle of a place shown at `zoom`: of its box, or its own point where much of the box is out of the view. */
+export function numbersCentre(
+  bounds: LngLatBounds,
+  point: LngLat | null,
+  fitted: number,
+  zoom: number,
+): LngLat {
+  return zoom - fitted > NEXT_NUMBERS_REACH && point !== null ? point : boundsCentre(bounds);
 }
