@@ -1127,7 +1127,7 @@ government_types:
       - key: 'fifth-class-prothonotary-and-clerk-of-courts'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Adams|Blair|Lawrence|Lebanon|Lycoming|Mercer|Northumberland) County$'
+          name_pattern: '^(Blair|Lawrence|Lebanon|Lycoming|Northumberland) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Prothonotary and Clerk of Courts'
@@ -1204,7 +1204,7 @@ government_types:
       - key: 'fifth-class-register-of-wills'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Adams|Blair|Lawrence|Lebanon|Lycoming|Mercer|Northumberland) County$'
+          name_pattern: '^(Adams|Blair|Lawrence|Lebanon|Lycoming|Northumberland) County$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Register of Wills and Clerk of Orphans' Court"
@@ -1358,7 +1358,7 @@ government_types:
       - key: 'sixth-seventh-class-prothonotary-and-clerk-of-courts-a'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Armstrong|Bedford|Bradford|Carbon|Clarion|Clearfield|Clinton|Columbia|Crawford|Elk|Greene|Huntingdon|Indiana|Jefferson) County$'
+          name_pattern: '^(Armstrong|Bedford|Bradford|Clarion|Clearfield|Clinton|Columbia|Elk|Huntingdon|Indiana|Jefferson) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Prothonotary and Clerk of Courts'
@@ -1435,7 +1435,7 @@ government_types:
       - key: 'sixth-seventh-class-prothonotary-and-clerk-of-courts-b'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Juniata|McKean|Mifflin|Perry|Pike|Snyder|Somerset|Susquehanna|Tioga|Union|Venango|Warren|Wayne|Wyoming) County$'
+          name_pattern: '^(Juniata|McKean|Mifflin|Perry|Pike|Snyder|Susquehanna|Tioga|Union|Venango|Warren|Wayne|Wyoming) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Prothonotary and Clerk of Courts'
@@ -1512,7 +1512,7 @@ government_types:
       - key: 'sixth-seventh-class-register-and-recorder-a'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Armstrong|Bedford|Bradford|Carbon|Clarion|Clearfield|Clinton|Columbia|Crawford|Elk|Greene|Huntingdon|Indiana|Jefferson) County$'
+          name_pattern: '^(Armstrong|Bedford|Bradford|Clarion|Clearfield|Clinton|Columbia|Crawford|Elk|Greene|Huntingdon|Indiana|Jefferson) County$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Register of Wills, Recorder of Deeds and Clerk of Orphans' Court"
@@ -1589,7 +1589,7 @@ government_types:
       - key: 'sixth-seventh-class-register-and-recorder-b'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Juniata|McKean|Mifflin|Perry|Pike|Snyder|Somerset|Susquehanna|Tioga|Union|Venango|Warren|Wayne|Wyoming) County$'
+          name_pattern: '^(Juniata|Mifflin|Perry|Pike|Snyder|Susquehanna|Tioga|Union|Venango|Warren|Wayne|Wyoming) County$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Register of Wills, Recorder of Deeds and Clerk of Orphans' Court"
@@ -1666,7 +1666,7 @@ government_types:
       - key: 'eighth-class-prothonotary-clerk-register-recorder'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Cameron|Forest|Fulton|Montour|Potter|Sullivan) County$'
+          name_pattern: '^(Cameron|Forest|Fulton|Sullivan) County$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Prothonotary, Clerk of Courts, Clerk of Orphans' Court, Register of Wills and Recorder of Deeds"
@@ -1684,6 +1684,546 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
           quote: "In counties of the eighth class, one individual shall hold the offices of prothonotary, clerk of courts, clerk of orphans' court, register of wills and recorder of deeds, unless local laws applying to the county shall otherwise provide."
           citation: '16 Pa.C.S. § 14102(h)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+            quote: 'The registers of wills of the several counties shall continue to act as the agents of the Commonwealth for the collection of the tax or fee payable to the Commonwealth upon the granting of letters testamentary, or of administration, and for the collection of transfer inheritance taxes in the case of resident decedents, and shall exercise all the powers and perform all the duties incidental thereto, and receive compensation therefor, as provided by law'
+            citation: 'The Fiscal Code (1929 Act 176) sec. 608'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Local-law row-office exceptions preserved under 16 Pa.C.S. § 14102(e), (g), and (h):
+      # Adams, Carbon, Crawford, Greene, and Somerset elect separate Prothonotary and Clerk of
+      # Courts; Mercer elects a standalone Prothonotary and a combined Clerk of Courts, Register
+      # of Wills and Clerk of Orphans' Court; Carbon, McKean, and Somerset elect a separate
+      # Recorder of Deeds apart from Register of Wills and Clerk of Orphans' Court; Montour and
+      # Potter (eighth class) elect two combined officers rather than one five-part office.
+      - key: 'local-law-prothonotary'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Adams|Carbon|Crawford|Greene|Mercer|Somerset) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prothonotary'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+            citation: '16 Pa.C.S. §§ 14101, 14102(e), (g)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+          citation: '16 Pa.C.S. §§ 14101, 14102(e), (g)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+            quote: 'The prothonotaries of the several courts of common pleas shall continue to be the agents of the Commonwealth for the collection of the tax on original writs, on entries of amicable actions, on writs of certiorari, on entries of judgment by confession or otherwise, and on transcript of judgments of justices of the peace or aldermen, and shall be the agents of the Commonwealth for the collection of the tax on the filing of complaints by which an action is started as provided by law, but they shall make their returns to the Department of Revenue, and pay the amounts collected to the State Treasurer, through the Department of Revenue, as provided in this act.'
+            citation: 'The Fiscal Code (1929 Act 176) sec. 611'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'local-law-clerk-of-courts'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Adams|Carbon|Crawford|Greene|Somerset) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of Courts'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+            citation: '16 Pa.C.S. §§ 14101, 14102(e), (g)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+          citation: '16 Pa.C.S. §§ 14101, 14102(e), (g)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mercer-clerk-of-courts-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Mercer County$'
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk of Courts, Register of Wills and Clerk of Orphans' Court"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'If, under this part or other law, it is provided that two or more offices be held by the same individual, only one individual may be elected to hold the office.'
+            citation: '16 Pa.C.S. §§ 14101, 14102(e)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'If, under this part or other law, it is provided that two or more offices be held by the same individual, only one individual may be elected to hold the office.'
+          citation: '16 Pa.C.S. §§ 14101, 14102(e)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+            quote: 'The registers of wills of the several counties shall continue to act as the agents of the Commonwealth for the collection of the tax or fee payable to the Commonwealth upon the granting of letters testamentary, or of administration, and for the collection of transfer inheritance taxes in the case of resident decedents, and shall exercise all the powers and perform all the duties incidental thereto, and receive compensation therefor, as provided by law'
+            citation: 'The Fiscal Code (1929 Act 176) sec. 608'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'local-law-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Carbon|McKean|Somerset) County$'
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Register of Wills and Clerk of Orphans' Court"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+            citation: '16 Pa.C.S. §§ 14101, 14102(g)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+          citation: '16 Pa.C.S. §§ 14101, 14102(g)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+            quote: 'The registers of wills of the several counties shall continue to act as the agents of the Commonwealth for the collection of the tax or fee payable to the Commonwealth upon the granting of letters testamentary, or of administration, and for the collection of transfer inheritance taxes in the case of resident decedents, and shall exercise all the powers and perform all the duties incidental thereto, and receive compensation therefor, as provided by law'
+            citation: 'The Fiscal Code (1929 Act 176) sec. 608'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'local-law-recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Carbon|McKean|Somerset) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+            citation: '16 Pa.C.S. §§ 14101, 14102(g)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: "At the municipal election preceding the expiration of the term of office of a prothonotary, clerk of the courts of common pleas, register of wills, clerk of orphans' court or recorder of deeds of any county and every four years thereafter, the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified."
+          citation: '16 Pa.C.S. §§ 14101, 14102(g)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+            quote: 'Recorders of deeds shall continue to be the agents of the Commonwealth for the collection of the fees or taxes payable to the Commonwealth upon the recording of deeds, mortgages, and other instruments in writing, and upon commissions of public officers, as provided by law, but they shall make their returns to the Department of Revenue, and pay the amounts collected into the State Treasury, through the Department of Revenue, as provided in this act.'
+            citation: 'The Fiscal Code (1929 Act 176) sec. 613'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'eighth-class-split-prothonotary-and-clerk-of-courts'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Montour|Potter) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prothonotary and Clerk of Courts'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'If, under this part or other law, it is provided that two or more offices be held by the same individual, only one individual may be elected to hold the office.'
+            citation: '16 Pa.C.S. §§ 14101, 14102(h)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'If, under this part or other law, it is provided that two or more offices be held by the same individual, only one individual may be elected to hold the office.'
+          citation: '16 Pa.C.S. §§ 14101, 14102(h)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'the electors of the county shall elect an individual to fill the office from the first Monday of January next succeeding the election for a term of four years and until a successor is elected and qualified.'
+          citation: '16 Pa.C.S. § 14101'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'Except as otherwise provided in this part, when the salary board considers the number or salaries of the deputies or other employees of a county office or agency, the officer or the executive head of the agency shall sit as a member of the board until the matter affecting the office or agency is resolved.'
+            citation: '16 Pa.C.S. § 14725(a); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+            quote: 'The prothonotaries of the several courts of common pleas shall continue to be the agents of the Commonwealth for the collection of the tax on original writs, on entries of amicable actions, on writs of certiorari, on entries of judgment by confession or otherwise, and on transcript of judgments of justices of the peace or aldermen, and shall be the agents of the Commonwealth for the collection of the tax on the filing of complaints by which an action is started as provided by law, but they shall make their returns to the Department of Revenue, and pay the amounts collected to the State Treasurer, through the Department of Revenue, as provided in this act.'
+            citation: 'The Fiscal Code (1929 Act 176) sec. 611'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'eighth-class-split-register-and-recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Montour|Potter) County$'
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Register of Wills, Recorder of Deeds and Clerk of Orphans' Court"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'If, under this part or other law, it is provided that two or more offices be held by the same individual, only one individual may be elected to hold the office.'
+            citation: '16 Pa.C.S. §§ 14101, 14102(h)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+          quote: 'If, under this part or other law, it is provided that two or more offices be held by the same individual, only one individual may be elected to hold the office.'
+          citation: '16 Pa.C.S. §§ 14101, 14102(h)'
         stagger: []
         term_years:
           value: 4

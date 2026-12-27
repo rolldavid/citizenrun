@@ -243,7 +243,22 @@ function everyCounty(name: string): string[] {
   ];
 }
 
-/** The fiscal office and the court and records offices by class (16 Pa.C.S. §§ 12301, 14102). */
+/** Local-law row-office splits preserved under 16 Pa.C.S. § 14102(e), (g), and (h). */
+const LOCAL_LAW_SPLIT_PROTHONOTARY_CLERK = new Set([
+  'Adams County',
+  'Carbon County',
+  'Crawford County',
+  'Greene County',
+  'Somerset County',
+]);
+const LOCAL_LAW_SPLIT_REGISTER_RECORDER = new Set([
+  'Carbon County',
+  'McKean County',
+  'Somerset County',
+]);
+const EIGHTH_CLASS_TWO_POST_COUNTIES = new Set(['Montour County', 'Potter County']);
+
+/** The fiscal office and the court and records offices by class and local law (16 Pa.C.S. §§ 12301, 14102). */
 function byClass(name: string, cls: string): string[] {
   switch (cls) {
     case '2A':
@@ -257,9 +272,19 @@ function byClass(name: string, cls: string): string[] {
         `${name} Recorder of Deeds`,
       ];
     case '5':
+      if (name === 'Mercer County') {
+        return [
+          `${name} Controller`,
+          `${name} Prothonotary`,
+          `${name} Clerk of Courts, Register of Wills and Clerk of Orphans' Court`,
+          `${name} Recorder of Deeds`,
+        ];
+      }
       return [
         `${name} Controller`,
-        `${name} Prothonotary and Clerk of Courts`,
+        ...(LOCAL_LAW_SPLIT_PROTHONOTARY_CLERK.has(name)
+          ? [`${name} Prothonotary`, `${name} Clerk of Courts`]
+          : [`${name} Prothonotary and Clerk of Courts`]),
         `${name} Register of Wills and Clerk of Orphans' Court`,
         `${name} Recorder of Deeds`,
       ];
@@ -267,13 +292,24 @@ function byClass(name: string, cls: string): string[] {
     case '7':
       return [
         `${name} Auditors`,
-        `${name} Prothonotary and Clerk of Courts`,
-        `${name} Register of Wills, Recorder of Deeds and Clerk of Orphans' Court`,
+        ...(LOCAL_LAW_SPLIT_PROTHONOTARY_CLERK.has(name)
+          ? [`${name} Prothonotary`, `${name} Clerk of Courts`]
+          : [`${name} Prothonotary and Clerk of Courts`]),
+        ...(LOCAL_LAW_SPLIT_REGISTER_RECORDER.has(name)
+          ? [`${name} Register of Wills and Clerk of Orphans' Court`, `${name} Recorder of Deeds`]
+          : [`${name} Register of Wills, Recorder of Deeds and Clerk of Orphans' Court`]),
       ];
     case '8':
       return [
         `${name} Auditors`,
-        `${name} Prothonotary, Clerk of Courts, Clerk of Orphans' Court, Register of Wills and Recorder of Deeds`,
+        ...(EIGHTH_CLASS_TWO_POST_COUNTIES.has(name)
+          ? [
+              `${name} Prothonotary and Clerk of Courts`,
+              `${name} Register of Wills, Recorder of Deeds and Clerk of Orphans' Court`,
+            ]
+          : [
+              `${name} Prothonotary, Clerk of Courts, Clerk of Orphans' Court, Register of Wills and Recorder of Deeds`,
+            ]),
       ];
     default:
       return [];
@@ -302,7 +338,7 @@ describe('Pennsylvania counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
-    expect(offices).toHaveLength(28);
+    expect(offices).toHaveLength(35);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([PA_COUNTY_MUNICIPAL]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([PA_COUNTY_PARTISAN]);
     expect(paCountiesPart.schedules).toEqual([PA_COUNTY_MUNICIPAL]);
