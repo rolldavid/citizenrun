@@ -65160,3 +65160,53 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-denver-candidates
+  kind: adapter
+  name: 'Denver Clerk and Recorder 2027 Municipal Candidate Tracking'
+  publisher: 'City and County of Denver'
+  url: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Clerk-and-Recorder/Elections-Division/Campaign-Candidate-Resources/Candidate-and-Initiative-Tracking
+  terms_url: https://www.denvergov.org/Terms-of-Use
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal candidate tracking table published by the Denver Clerk and Recorder Elections Division; public candidate names, offices, affidavit dates, and ballot qualification status only (no contact columns).'
+  licence_spdx: null
+  attribution: 'City and County of Denver'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CO
+  hosts: [www.denvergov.org]
+  fields:
+    [
+      '2027 Municipal Candidates',
+      'Office',
+      'Affidavit Filed',
+      'Candidate Forms',
+      'Fair Elections Fund Status',
+      'Petitions Issued',
+      'Petitions Submitted',
+      'Qualified for Ballot?',
+    ]
+  notes: 'Single official HTML table for the April 6, 2027 Denver municipal general election (Mayor, Auditor, Clerk & Recorder, 2 At-Large seats, 11 Council Districts). Robots.txt verified live 2026-12-27 allowing /Government/ paths. No personal contact columns are published or read.'
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ak-apoc-registrations
+  kind: adapter
+  name: 'Alaska APOC Open Candidate Registrations (6 public columns)'
+  publisher: 'Alaska Public Offices Commission (via apoc-data open mirror)'
+  url: https://github.com/NickCrews/apoc-data/releases/latest
+  terms_url: https://github.com/NickCrews/apoc-data/blob/main/LICENSE
+  terms_read_on: 2026-12-27
+  basis: 'MIT-licensed public release mirror of Alaska Public Offices Commission candidate registrations. Adapter streams and strips the CSV in memory to only six public non-PII columns (Report Year, Display Name, Election, Municipality, Office, Status); bank names, addresses, phones, and emails are never stored.'
+  licence_spdx: MIT
+  attribution: 'Alaska Public Offices Commission (via NickCrews/apoc-data, MIT)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AK
+  hosts: [github.com, api.github.com]
+  fields: ['Report Year', 'Display Name', 'Election', 'Municipality', 'Office', 'Status']
+  notes: 'Reads candidate_registration.csv from the latest GitHub release and strips all 29 remaining columns in memory before persistence so zero PII is ever stored. Emits committee_registered status (registered to raise money, not ballot access).'
+  fetch_class: dataset
+  cadence: weekly
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '17 11 * * 1' }
