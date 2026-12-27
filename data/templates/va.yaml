@@ -842,6 +842,230 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+  - key: town
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    name_pattern: ' town$'
+    elected:
+      value: true
+      source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+      quote: The qualified voters of every locality shall elect a governing body for such locality.
+      citation: Va. Code § 15.2-1400(A)
+    offices:
+      - key: town-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Town Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: town-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(?!(Abingdon|Appalachia|Ashland|Bedford|Big Stone Gap|Clifton Forge|Coeburn|Craigsville|Duffield|Fries|Montross|Orange|Port Royal|Smithfield|Warsaw|Waverly|Wise) town$).* town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+            quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+            citation: Va. Code § 15.2-1400(E); Virginia Department of Elections Town Council Schedule
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1423/
+          quote: In addition to being presiding officer, the chairman or mayor, as the case may be, shall be the head of the local government for all official functions and ceremonial purposes.
+          citation: Va. Code § 15.2-1423
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-recorder
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^(Belle Haven|Boyce|Clinchport|Troutdale) town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf
+            quote: '[Also Elects Recorder 2 Year Term] / [Also elects Recorder in 2029 for a 4 Year Term] / [Also elects Recorder for a 2- year term] / [Also elects Recorder for a 4- year term in 2026 & 2030]'
+            citation: Virginia Department of Elections, Town Council Elections, November General (Belle Haven, Boyce, Clinchport, Troutdale)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf
+          quote: '[Also Elects Recorder 2 Year Term] / [Also elects Recorder in 2029 for a 4 Year Term] / [Also elects Recorder for a 2- year term] / [Also elects Recorder for a 4- year term in 2026 & 2030]'
+          citation: Virginia Department of Elections, Town Council Elections, November General
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Washington town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf
+            quote: '[Also elects Treasurer for a 4- year term in 2026 & 2030]'
+            citation: Virginia Department of Elections, Town Council Elections, November General (Town of Washington)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf
+          quote: '[Also elects Treasurer for a 4- year term in 2026 & 2030]'
+          citation: Virginia Department of Elections, Town Council Elections, November General (Town of Washington)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf
+          quote: '[Also elects Treasurer for a 4- year term in 2026 & 2030]'
+          citation: Virginia Department of Elections, Town Council Elections, November General (Town of Washington)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: city
     kind: city
     unit_type_codes:
@@ -1284,6 +1508,126 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(Buena Vista|Chesapeake|Emporia|Fairfax|Franklin|Fredericksburg|Hampton|Lexington|Manassas Park|Newport News|Poquoson|Portsmouth|Radford|Suffolk) city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+            quote: Mayor
+            citation: Virginia Department of Elections, City Council Elections, November General
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1423/
+          quote: In addition to being presiding officer, the chairman or mayor, as the case may be, shall be the head of the local government for all official functions and ceremonial purposes.
+          citation: Va. Code § 15.2-1423
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
+          quote: Non-partisan city council elections by charter prohibition or local custom (32 Virginia independent cities outside Alexandria, Charlottesville, Harrisonburg, Manassas, Roanoke, and Winchester).
+          citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor-partisan
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(Alexandria|Manassas|Roanoke|Winchester) city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+            quote: Mayor
+            citation: Virginia Department of Elections, City Council Elections, November General
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1423/
+          quote: In addition to being presiding officer, the chairman or mayor, as the case may be, shall be the head of the local government for all official functions and ceremonial purposes.
+          citation: Va. Code § 15.2-1423
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan:
+          value: true
+          source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
+          quote: 'Partisan city council elections: Alexandria, Charlottesville, Harrisonburg, Manassas, Roanoke, Winchester.'
+          citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: virginia-beach-mayor
         office_type: mayor
         applies_to:

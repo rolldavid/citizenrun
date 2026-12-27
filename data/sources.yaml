@@ -31934,6 +31934,25 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: va-election-winners
+  kind: crawl_host
+  name: 'Virginia Certified Election Winners (2023-2026) and Special Election Exports'
+  publisher: 'Virginia Department of Elections'
+  url: https://enr.elections.virginia.gov/results/public/api/jurisdictions/virginia
+  terms_url: https://www.elections.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-26
+  basis: 'Official state-published certified Election Winners CSV reports (2023-2026, Windows-1252) and post-2023 special-election JSON exports from enr.elections.virginia.gov; no reuse licence stated, store officeholder facts with the link.'
+  licence_spdx: null
+  attribution: 'Virginia Department of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VA
+  hosts: [enr.elections.virginia.gov]
+  fetch_class: adapter
+  notes: 'Reads the four general Election Winners CSV reports (2023-Nov-Gen, 2024NovemberGeneral, 2025-November-General, 2026-November-General) and post-2023 special-election JSON exports as one local officeholder roster. Daily from 1 to 15 January and for 30 days after each vote, otherwise weekly.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-sos-county-elections-offices
   kind: crawl_host
   name: 'County Elections Offices'
