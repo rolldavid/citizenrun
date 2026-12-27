@@ -198,9 +198,15 @@ export function parseCountyCombinedOfficesCsv(
       );
       continue;
     }
-    const [state, county, title, rawOffices, from, rawTo, source] = cells.map((cell) =>
-      String(cell ?? '').trim(),
-    );
+    const [
+      state = '',
+      county = '',
+      title = '',
+      rawOffices = '',
+      from = '',
+      rawTo = '',
+      source = '',
+    ] = cells.map((cell) => String(cell ?? '').trim());
     const offices =
       rawOffices === ''
         ? []

@@ -2177,7 +2177,7 @@ export function matchCanonicalRowOfficers(input: {
             seat: input.seat,
             unitName: input.unitName,
             unitOffices: input.unitOffices,
-            records: input.records,
+            records: input.records ?? new Map(),
             allowCompatible: false,
           });
           return hit !== null && !('listed' in hit);

@@ -16,7 +16,7 @@ import {
 import type { PdfItem } from './va.ts';
 
 function rowItems(y: number, cols: readonly [number, string][]): PdfItem[] {
-  return cols.map(([x, str]) => ({ x, y, str }));
+  return cols.map(([x, str]) => ({ x, y, width: 0, str }));
 }
 
 describe('nv-clark-elected', () => {

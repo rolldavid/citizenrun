@@ -4339,7 +4339,17 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       kind: 'party' as const,
       name: 'Adams County Democratic Party',
       state: 'IL',
-      county: 'Adams County',
+      census_id: null,
+      parent_key: 'tiger:county:17001',
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
     };
     const ilAdamsChairOffice = rowOffice('il-adams-county-democratic-party-county-chair', {
       jurisdiction_key: ilAdamsUnit.source_key,

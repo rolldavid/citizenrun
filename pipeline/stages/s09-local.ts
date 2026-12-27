@@ -260,7 +260,11 @@ import {
   isNjDcaTermCorroborated,
   njPeriod,
 } from '../sources/state-local-rosters/nj-mayors.ts';
-import { MUNIBIT_DIRECTORY_KEY, munibitOfficeTitle } from '../sources/munibit-directory.ts';
+import {
+  MUNIBIT_DIRECTORY_KEY,
+  isNyDec31RolloverBlocked,
+  munibitOfficeTitle,
+} from '../sources/munibit-directory.ts';
 import { CA_ROSTER } from '../sources/state-local-rosters/ca.ts';
 import {
   NJ_DOS_COUNTY_CLERKS,
@@ -4121,6 +4125,20 @@ export function placeDirectoryRows(input: {
         noteDrop(row, 'not_current');
         continue;
       }
+    }
+    if (
+      unit?.state === 'NY' &&
+      isNyDec31RolloverBlocked({
+        state: unit.state,
+        officeTitle: row.office_title,
+        officeTypeId: unitOffices.find((o) => o.slug === placement.slug)?.officeTypeId ?? null,
+        readOn: row.read_on,
+        today: input.today,
+        termEnd: row.term_end,
+      })
+    ) {
+      noteDrop(row, 'not_current');
+      continue;
     }
     bump('placed');
     if (placedViaCanonicalRow) bump('canonical_row_placed');

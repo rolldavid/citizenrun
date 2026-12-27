@@ -22,16 +22,20 @@ const CA_2027_ROSTER_URL = 'https://admin.cdn.sos.ca.gov/ca-roster/2027/counties
 function makeCountyUnit(state: string, key: string, name: string): BJurisdiction {
   return {
     source_key: key,
-    slug: `${state.toLowerCase()}-${name.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}`,
     name,
     kind: 'county',
     state,
+    census_id: null,
     parent_key: null,
-    geoid: null,
     population: null,
     website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: true,
+    label_lng: null,
+    label_lat: null,
     field_meta: {},
-    origin: { created_by: 'bundle', key, datasets: ['census'] },
   };
 }
 
@@ -43,16 +47,20 @@ function makeSubUnit(
 ): BJurisdiction {
   return {
     source_key: key,
-    slug: `${state.toLowerCase()}-${name.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}`,
     name,
     kind,
     state,
+    census_id: null,
     parent_key: null,
-    geoid: null,
     population: null,
     website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: true,
+    label_lng: null,
+    label_lat: null,
     field_meta: {},
-    origin: { created_by: 'bundle', key, datasets: ['census'] },
   };
 }
 
@@ -537,7 +545,9 @@ describe('county combined office title matching', () => {
     });
 
     expect(
-      placed.holdings.map((h) => [h.officeKey, h.name]).sort(([a], [b]) => a.localeCompare(b)),
+      placed.holdings
+        .map((h): readonly [string, string] => [h.officeKey, h.name])
+        .sort(([a], [b]) => a.localeCompare(b)),
     ).toEqual([
       ['ca-alpine-county-assessor', 'Rowan Abbott'],
       ['ca-alpine-county-clerk', 'Quinn Halstead'],

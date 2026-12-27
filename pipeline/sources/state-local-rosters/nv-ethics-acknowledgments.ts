@@ -52,7 +52,7 @@ export const NV_ETHICS_ACKNOWLEDGMENTS: DirectorySource = {
   url: NV_ETHICS_DEFAULT_URL,
   hosts: ['nvcoe.advancedgrc.com'],
   form: 'json',
-  cadence: 'daily',
+  cadence: 'weekly',
   terms: {
     decision: 'no_terms_found',
     url: null,
