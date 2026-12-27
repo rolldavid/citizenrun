@@ -1438,7 +1438,6 @@ import {
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-index.ts';
-import { loadSlugRegistry } from '../lib/slug.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
@@ -8842,7 +8841,8 @@ async function runRosters(
     officeSlugRegistry.size > 0 ? buildSlugIdentityIndex(officeSlugRegistry) : undefined;
   const winnerSeats = buildWinnerSeatIndex(stateResults, refBySlug, slugIdentityIndex);
   const officeTitleBySlug = new Map([...titles].map(([slug, rec]) => [slug, rec.title]));
-  const arStateResults = state === 'AR' && ctx.today > AR_COUNTY_TERM_END ? stateResults : undefined;
+  const arStateResults =
+    state === 'AR' && ctx.today > AR_COUNTY_TERM_END ? stateResults : undefined;
   const arMunicipalBallot =
     arStateResults !== undefined
       ? arMunicipalNov2026BallotOutcomes(arStateResults, refBySlug)
@@ -9883,20 +9883,6 @@ async function runRosters(
       mergeHoldings = [...sdFiltered.holdings];
     }
   }
-
-  const waPdcKeyChanges: WaPdcPersonKeyChange[] = (
-    directories.read?.payload.person_key_changes?.[WA_PDC_OFFICIALS.key] ?? []
-  ).map((change) => ({
-    personId: change.person_id,
-    oldName: change.old_name,
-    newName: change.new_name,
-    oldNameKey: change.old_name_key,
-    newNameKey: change.new_name_key,
-  }));
-  const registeredPersonKeys =
-    waPdcKeyChanges.length > 0
-      ? new Set((await loadSlugRegistry(ctx.bucket, 'people').catch(() => new Map())).keys())
-      : undefined;
 
   const directoryKeyChanges: WaPdcPersonKeyChange[] = Object.values(
     directories.read?.payload.person_key_changes ?? {},

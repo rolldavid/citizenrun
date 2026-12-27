@@ -28,6 +28,22 @@
     },
     {
       "finder": "line",
+      "day": "2026-12-27",
+      "state": "WI",
+      "target": "pipeline/sources/state-local-rosters/wi-spring-notices.ts",
+      "status": "expected",
+      "notes": "Recorded terms-of-use check date metadata for Wisconsin spring notices reader."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-28",
+      "state": "US",
+      "target": "pipeline/sources/statutory-notices.ts",
+      "status": "law",
+      "notes": "Wisconsin spring 2027 incumbent notification of noncandidacy deadline (Wis. Stat. 8.10(2)(a))."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-29",
       "target": "packages/rules/src/states/mo/municipal.ts",
       "state": "MO",
@@ -417,6 +433,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/local/ar-courts.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "state": "US",
+      "target": "pipeline/stages/local/arkansas.ts",
+      "status": "law",
+      "notes": "Arkansas municipal officer outgoing term end on December 31, 2026 (Ark. Code 14-42-103)."
     },
     {
       "finder": "line",
@@ -857,6 +881,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "state": "US",
+      "target": "pipeline/stages/local/arkansas.ts",
+      "status": "law",
+      "notes": "Arkansas municipal and county officer new term start on January 1, 2027 (Ark. Const. art. 19, sec. 5)."
     },
     {
       "finder": "line",
@@ -1509,6 +1541,14 @@
     {
       "finder": "line",
       "day": "2027-01-02",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "DC Council Council Period 27 regular session start date (D.C. Code 1-204.01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
       "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
       "state": "DC",
       "status": "review",
@@ -1717,6 +1757,14 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Montana 70th Legislature regular session start on first Monday in January 2027 (Mont. Const. art. V, sec. 6)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/ca-county.ts",
       "state": "CA",
       "status": "review",
@@ -1869,6 +1917,14 @@
     {
       "finder": "line",
       "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Kentucky General Assembly 2027 regular session start on first Tuesday after first Monday in January (Ky. Const. sec. 36)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
       "target": "pipeline/sources/state-local-rosters/ct-towns.ts",
       "state": "CT",
       "status": "review",
@@ -1916,6 +1972,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/sources/statutory-notices.ts",
+      "status": "law",
+      "notes": "Wisconsin spring 2027 nomination paper filing deadline on first Tuesday in January (Wis. Stat. 8.10(2)(a))."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-06",
       "target": "packages/rules/src/states/in/municipal.ts",
       "state": "IN",
@@ -1949,6 +2013,14 @@
     {
       "finder": "line",
       "day": "2027-01-06",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Connecticut General Assembly 2027 regular session start on Wednesday after first Monday in January (Conn. Const. art. III, sec. 2)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
       "target": "pipeline/sources/state-local-rosters/nh-sos-county-roster.ts",
       "state": "NH",
       "status": "law",
@@ -1977,6 +2049,14 @@
       "state": "NJ",
       "status": "review",
       "notes": "Ocean County ArcGIS post-reorganization minimum edit date threshold."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-08",
+      "state": "US",
+      "target": "pipeline/sources/statutory-notices.ts",
+      "status": "law",
+      "notes": "Wisconsin spring 2027 extended 72-hour filing deadline when an incumbent files noncandidacy (Wis. Stat. 8.10(2)(a))."
     },
     {
       "finder": "line",
