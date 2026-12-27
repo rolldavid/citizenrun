@@ -61712,20 +61712,20 @@
 
 - id: tx-tml-municipal-officials
   kind: crawl_host
-  name: 'Texas Municipal League City Officials Directory'
+  name: 'Texas Municipal League City Profiles Directory'
   publisher: 'Texas Municipal League'
-  url: https://members.tml.org/Online/Directories/TML-Directory-Officials.aspx
+  url: https://members.tml.org/Online/Directories/TML_Directory_Profile_Display.aspx
   terms_url: https://www.tml.org/124/Privacy-Policy
-  terms_read_on: 2026-12-24
-  basis: 'Public municipal officials directory opening without sign-in; robots.txt allows /Online/Directories. Retains only municipality name, elected municipal office title, optional seat/role, and official name while stripping all contact columns and appointed staff in memory.'
+  terms_read_on: 2026-12-26
+  basis: 'Public municipal city profile pages opening by numeric ID without sign-in or session cookies; robots.txt allows /Online/Directories. Retains only municipality metadata, elected municipal office titles, seat labels, explicit Position Vacant signals, and official names while stripping all contact fields and appointed staff in memory.'
   licence_spdx: null
   attribution: 'Texas Municipal League'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: TX
   hosts: [members.tml.org]
   fetch_class: adapter
-  notes: 'Filters the public TML City Officials Directory to the seven elected municipal title codes across Texas cities, towns, and villages; skips staff titles, vacancies, and all email, phone, and address fields immediately in memory.'
+  notes: 'Reads cookie-free TML city profile pages by numeric ID across 1,223 verified Texas cities, towns, and villages (with optional 1..2000 discovery); extracts Mayor and Council/Alderman/Commissioner rows, explicit Position Vacant signals, and website/meeting-schedule/government-type metadata; enforces Mayor Pro Tem council classification and two-mayor holds; undated fill-empty-only fallback behind certified results and city official pages.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -64236,3 +64236,25 @@
   notes: 'Coordinates daily live saves (2026-12-28 to 2027-01-06), Raymore Dec 29 17:00 CT clerk follow-up, post-close snapshots of all 36 candidate pages on 2027-01-06, and certified-list saves on 2027-01-26 (RSMo 115.125).'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ny-otsego-results
+  kind: adapter
+  name: Otsego County, New York Board of Elections certified results
+  publisher: Otsego County Board of Elections
+  url: https://www.otsegocountyny.gov/departments/a-c/board_of_elections/election_results.php
+  terms_url: https://www.otsegocountyny.gov/
+  terms_read_on: 2026-12-25
+  basis: Official public election results published by the Otsego County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Otsego County Board of Elections
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [www.otsegocountyny.gov]
+  results_host: true
+  state: NY
+  notes: 'Reads certified General Election cumulative reports (UTF-16/UTF-8) and certified canvass PDFs linked from election_results.php, rejecting unofficial files and fusing New York multi-party candidate lines.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Otsego County Board of Elections certified election results', every_days: 365 }

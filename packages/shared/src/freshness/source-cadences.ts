@@ -1163,7 +1163,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://mclennanrepublicans.org/precinct-chairs/',
     'https://mec.mo.gov/MEC/Campaign_Finance/CF12_ContrExpend.aspx',
     'https://mec.mo.gov/MEC/Campaign_Finance/Forms.aspx',
-    'https://members.tml.org/Online/Directories/TML-Directory-Officials.aspx',
+    'https://members.tml.org/Online/Directories/TML_Directory_Profile_Display.aspx',
     'https://memphistn.gov/city-council/',
     'https://meridiancity.org/council',
     'https://metro.nmcourts.gov/about-this-court/judges/',
