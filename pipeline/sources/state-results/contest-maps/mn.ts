@@ -9,6 +9,7 @@ import {
   mnSchoolDistrictByUniqueNumber,
 } from '../../state-local-rosters/mn-school-districts.ts';
 import { toGeoid } from '../../openstates-districts/mn.ts';
+import { isVoidMnTownshipElectionByCensusKey } from '../mn-void-elections.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 const STATE_KEY = 'state:MN';
@@ -97,7 +98,12 @@ function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): numb
     return Number.isSafeInteger(n) && n >= 1 ? n : null;
   }
   if (row.district_text === null) return null;
-  const norm = normaliseOfficeText(row.district_text);
+  const trimmed = row.district_text.trim();
+  // Minnesota school district codes (4 digits, e.g. `0319`, `0001`), SWCD codes (`3001`), and
+  // city/town MCD/place codes (5 digits, e.g. `00172`, `17000`, `43000-01`) are unit identifiers,
+  // never seat, ward, or subdistrict numbers.
+  if (/^\d{4,5}(?:-\d+)?$/u.test(trimmed)) return null;
+  const norm = normaliseOfficeText(trimmed);
   const parsed =
     /^(?:(?:congressional |senate |commissioner |judicial )?(?:district|dist|ward|seat) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
       norm,
@@ -642,7 +648,8 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
     resolve: (m, row, parse) => {
       const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
       const role = m.groups?.['role'] ?? '';
-      if (twp === null || role === '') return null;
+      if (twp === null || (role !== 'clerk' && role !== 'treasurer')) return null;
+      if (isVoidMnTownshipElectionByCensusKey(row.election_date, twp.key, role)) return null;
       const wanted = `${normaliseOfficeText(twp.name)} ${role}`;
       return pickOne(
         parse.offices.filter(

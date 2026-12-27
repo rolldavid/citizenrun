@@ -908,6 +908,25 @@ export const MN_UNCONFIRMED_DATE_TOWNS: ReadonlySet<string> = new Set([
   'census:168419', // Livonia township, Sherburne County
 ]);
 
+/**
+ * March-election Minnesota township clerk/treasurer offices converted to appointed by voter-passed
+ * Option B (Minn. Stat. 367.34) whose sitting officers remain on screen until their running terms
+ * expire. Returning no contest prevents showing a false March election before removal takes effect.
+ */
+export const MN_APPOINTED_MARCH_TOWN_OFFICERS: ReadonlySet<string> = new Set([
+  'census:168470:town-clerk', // Burleene township, Todd County (2026-11-03 Option B, 131-39)
+  'census:168470:town-treasurer', // Burleene township, Todd County (2026-11-03 Option B, 131-39)
+]);
+
+/** True when a March-election township officer has been made appointed and has no next vote. */
+export function isMnAppointedMarchTownOfficer(
+  jurisdictionKey: string | null | undefined,
+  templateKey: string | null | undefined,
+): boolean {
+  if (!jurisdictionKey || !templateKey) return false;
+  return MN_APPOINTED_MARCH_TOWN_OFFICERS.has(`${jurisdictionKey}:${templateKey}`);
+}
+
 /** Proven six-year supervisor towns (Minn. Stat. 367.03, subd. 4a; 52 towns). */
 export const MN_SIX_YEAR_SUPERVISOR_TOWNS: ReadonlySet<string> = new Set(
   [...MN_NOVEMBER_TOWN_SCHEDULES.entries()]
