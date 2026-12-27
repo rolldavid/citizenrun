@@ -137725,7 +137725,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 783
-    derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for South O''Brien'
+    derived_from: "Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for South O'Brien"
     grade: A
     replaces_default: true
   - state: IA

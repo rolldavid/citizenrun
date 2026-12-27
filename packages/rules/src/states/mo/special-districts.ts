@@ -125,7 +125,7 @@ const KC_RAIL_TDD_WHERE = cite(
   'Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)',
   KCEB_TDD_FILING_URL,
   'Declarations of candidacy for the Kansas City Main Street Rail Transportation Development District are filed at the Kansas City Board of Election Commissioners main office, 4407 Dr. Martin Luther King Jr. Blvd., Kansas City, MO 64130 (closes at noon on December 31).',
-  '2026-12-08',
+  FROM_2021,
 );
 
 /** 115.127.5 as amended in 2021 (A.L. 2021 H.B. 271) and in 2026 (A.L. 2026 H.B. 1871, 1940). */
