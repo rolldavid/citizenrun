@@ -10,7 +10,7 @@ import type { ThumbModel } from './thumbnail.ts';
 export type CandidateThumbModel = Extract<ThumbModel, { kind: 'candidate' }>;
 
 /** The first letters of the first and the last word of a name as it is drawn; '' for no name. */
-function initialsOf(name: string): string {
+export function initialsOf(name: string): string {
   const words = name.split(/\s+/u).filter((word) => word !== '');
   const last = words.length > 1 ? words.at(-1) : undefined;
   return [words[0], last]

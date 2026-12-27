@@ -13,6 +13,7 @@
     "./shell": "./src/shell.ts",
     "./server": "./src/server/index.ts",
     "./hello": "./src/templates/hello-card.tsx",
+    "./shared": "./src/shared.ts",
     "./slide": "./src/slide/index.ts",
     "./assets/fonts/*": "./assets/fonts/*",
     "./assets/slide-fonts/*": "./assets/slide-fonts/*"

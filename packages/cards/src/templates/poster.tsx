@@ -170,7 +170,7 @@ export function layoutPoster(model: PosterModel): PosterLayout {
  * The roles of a drawing on a poster's white plate: the same in both themes, so no color of the
  * paper theme reaches the poster. Its body is flat, in the poster's own blue.
  */
-function plateRoles(colors: CanvasColors): OfficeArtBodyRoles {
+export function plateRoles(colors: CanvasColors): OfficeArtBodyRoles {
   return {
     ink: colors.posterBg,
     paper: colors.onHero,
