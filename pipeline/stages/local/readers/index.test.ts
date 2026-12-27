@@ -294,6 +294,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-accg-county-websites',
     'ga-cpcj-probate-judges',
     'ga-pacga-prosecutors',
+    'ga-superior-judges',
     'ga-democratic-officers',
     'ga-ethics-local-filings',
     'ga-gma-cities',
