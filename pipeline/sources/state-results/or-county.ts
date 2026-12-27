@@ -805,7 +805,9 @@ export const orCountyResults: StateResultsSource = {
   },
 
   expectedExportUrls(date: string): readonly string[] {
-    return orCountyFilesForDate(date).map((entry) => entry.url);
+    return orCountyFilesForDate(date)
+      .filter((entry) => entry.form !== 'pdf_scan')
+      .map((entry) => entry.url);
   },
 
   async fetchDate(
@@ -813,7 +815,7 @@ export const orCountyResults: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
-    const files = orCountyFilesForDate(date);
+    const files = orCountyFilesForDate(date).filter((entry) => entry.form !== 'pdf_scan');
     if (files.length === 0) return null;
     let first: StoredExport | null = null;
     for (const entry of files) {
