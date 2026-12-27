@@ -1,5 +1,5 @@
 {
-  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) exercising the state-results local contest title rules.",
+  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, and KS) exercising the state-results local contest title rules.",
   "groups": [
     {"state":"NC","source":"nc-enrs","year":2025,"office_text":"CITY OF ASHEVILLE MAYOR","district_text":null,"jurisdiction_text":"Buncombe","county_fips":"37021","key":"NC|census:940001|mayor|all"},
     {"state":"NC","source":"nc-enrs","year":2025,"office_text":"TOWN OF APEX TOWN COUNCIL AT-LARGE","district_text":"AT-LARGE","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940002|city-council|all"},
@@ -81,7 +81,19 @@
 
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Councilor Position 2","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|city-council|all"},
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Mayor","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|mayor|all"},
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"}
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"},
+
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Goessel - Mayor","district_text":null,"jurisdiction_text":"Marion County","county_fips":"20115","key":"KS|census:940120|mayor|all"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Park - Mayor","district_text":null,"jurisdiction_text":"Gove County","county_fips":"20063","key":"KS|census:940121|mayor|all"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Park City - Mayor","district_text":null,"jurisdiction_text":"Sedgwick County","county_fips":"20173","key":"KS|census:940122|mayor|all"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Goessel - City Council","district_text":null,"jurisdiction_text":"Marion County","county_fips":"20115","key":"KS|census:940120|city-council|all"},
+    {"state":"KS","source":"ks-local-results","year":2023,"office_text":"Overland Park - City Council","district_text":"Ward 1","jurisdiction_text":"Johnson County","county_fips":"20091","key":"KS|census:940123|city-council|ward-1"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Phillipsburg - City Treasurer","district_text":null,"jurisdiction_text":"Phillips County","county_fips":"20147","key":"KS|census:940124|city-officer|all"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"USD 411 (Goessel) - Board of Education","district_text":null,"jurisdiction_text":null,"key":"KS|census:940125|school-board|all"},
+    {"state":"KS","source":"ks-local-results","year":2023,"office_text":"USD 512 (Shawnee Mission) - Board of Education","district_text":"Position 2","jurisdiction_text":null,"key":"KS|census:940126|school-board|position-2"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Johnson County Community College - Board of Trustees","district_text":null,"jurisdiction_text":"Johnson County","county_fips":"20091","key":"KS|census:940127|community-college-board|all"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Water District 1 of Johnson County - Water District Board","district_text":"Position 3","jurisdiction_text":"Johnson County","county_fips":"20091","key":"KS|census:940128|water-district-board|position-3"},
+    {"state":"KS","source":"ks-local-results","year":2025,"office_text":"Bucklin Hospital District - Special District Board","district_text":null,"jurisdiction_text":"Ford County","county_fips":"20057","key":"KS|census:940129|special-district-other|all"}
   ],
   "unplaced": [
     {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"}
@@ -133,6 +145,17 @@
     {"key":"census:940100","kind":"school_district","name":"Baldwin County School District","county_geoids":["01003"],"active":true},
 
     {"key":"census:940110","kind":"city","name":"Las Cruces city","county_geoids":["35013"],"active":true},
-    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true}
+    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true},
+
+    {"key":"census:940120","kind":"city","name":"Goessel city","county_geoids":["20115"],"active":true},
+    {"key":"census:940121","kind":"city","name":"Park city","county_geoids":["20063"],"active":true},
+    {"key":"census:940122","kind":"city","name":"Park City city","county_geoids":["20173"],"active":true},
+    {"key":"census:940123","kind":"city","name":"Overland Park city","county_geoids":["20091"],"active":true},
+    {"key":"census:940124","kind":"city","name":"Phillipsburg city","county_geoids":["20147"],"active":true},
+    {"key":"census:940125","kind":"school_district","name":"Goessel Unified School District 411","county_geoids":["20115"],"active":true},
+    {"key":"census:940126","kind":"school_district","name":"Shawnee Mission Public Schools","county_geoids":["20091"],"active":true},
+    {"key":"census:940127","kind":"school_district","name":"Johnson County Community College District","county_geoids":["20091"],"active":true},
+    {"key":"census:940128","kind":"special_district","name":"Water District 1 of Johnson County","county_geoids":["20091"],"active":true},
+    {"key":"census:940129","kind":"special_district","name":"Bucklin Hospital District","county_geoids":["20057"],"active":true}
   ]
 }

@@ -543,6 +543,10 @@ describe('the registered sources', () => {
     for (const state of [...CLARITY_COUNTY_STATES, ...ENHANCED_VOTING_STATES]) {
       expect(RESULTS_STATES).toContain(state);
     }
+    expect(STATE_RESULTS_SOURCES.KS?.map((s) => s.id)).toEqual([
+      'ks-sos-results',
+      'ks-local-results',
+    ]);
     expect(STATE_RESULTS_SOURCES.NY?.map((s) => s.id)).toEqual([
       'ny-sboe-results',
       'ny-nyc-boe-results',
@@ -553,6 +557,7 @@ describe('the registered sources', () => {
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
       for (const s of list) {
         const multiple =
+          s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||

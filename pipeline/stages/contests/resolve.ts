@@ -407,6 +407,38 @@ function findUnit(
       agency.toLowerCase() + (college ? ' district' : ' school district'),
     ]);
   }
+  if (group.source === 'ks-local-results' && rule.state === 'KS') {
+    if (rule.unit_kind === 'city') {
+      const cityRaw = collapse(match.groups?.[rule.unit_from]);
+      if (cityRaw === null) return 'unit_not_found';
+      // Preserve literal "City" inside Kansas city names ("Park" != "Park City"): match against
+      // the Census "<name> city" folded form directly without stripping "city".
+      const expectedFolded = `${foldUnitName(cityRaw, [])} city`;
+      const hits = units.filter(
+        (u) => u.active && u.kind === 'city' && u.folded === expectedFolded,
+      );
+      const [first] = hits;
+      if (first === undefined) return 'unit_not_found';
+      if (hits.length === 1) return first;
+      const fips = group.countyFips;
+      const inCounty = fips === null ? [] : hits.filter((u) => u.countyGeoids.includes(fips));
+      const [only] = inCounty;
+      return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+    }
+    if (rule.unit_kind === 'school_district' && rule.office_type_id === 'school-board') {
+      const usd = collapse(match.groups?.[rule.unit_from]);
+      if (usd === null || !/^\d{3}$/u.test(usd)) return 'unit_not_found';
+      const suffix = ` ${usd}`;
+      const hits = units.filter((u) => {
+        if (!u.active || u.kind !== 'school_district') return false;
+        if (u.folded.endsWith(suffix)) return true;
+        if (usd === '512' && u.folded.startsWith('shawnee mission')) return true;
+        return false;
+      });
+      if (hits.length > 1) return 'unit_ambiguous';
+      return hits[0] ?? 'unit_not_found';
+    }
+  }
   if (rule.unit_key !== undefined) {
     const unit = units.find((u) => u.key === rule.unit_key);
     return unit !== undefined && unit.active && unit.kind === rule.unit_kind

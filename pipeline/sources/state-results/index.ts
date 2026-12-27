@@ -68,6 +68,7 @@ import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia
 import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
+import { SOURCE as ksLocalResults } from './ks-local-2023-2025.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { SOURCE as kySbeResults } from './ky.ts';
 import { laResults } from './la.ts';
@@ -172,7 +173,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ID: [idResults],
   IL: [ilSbeResults],
   IN: [inResults],
-  KS: [ksSosResults],
+  KS: [ksSosResults, ksLocalResults],
   KY: [kySbeResults],
   LA: [laResults],
   MA: [maSosResults],
@@ -774,6 +775,7 @@ function rowsOfDate(input: {
   const countyScoped = isCountyScopedSource(input.source);
 
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
+    input.source.uncertifiedCopy !== true &&
     (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
     certifiedOf({
       today: ctx.today,
