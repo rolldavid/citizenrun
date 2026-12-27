@@ -7662,18 +7662,18 @@
 
 - id: tx-tlc-precincts
   kind: dataset
-  name: Texas voting precincts for the 2026 primary
+  name: Texas voting precincts for the November 2026 general election
   publisher: Texas Legislative Council
   url: https://data.capitol.texas.gov/dataset/precincts
-  terms_url: https://data.capitol.texas.gov/dataset/precincts/resource/33ec5b30-ee4d-424f-9769-57b87cb5e311
-  terms_read_on: 2026-12-21
-  basis: 'The Capitol Data Portal identifies both the 26P shapefile and the district workbook as Creative Commons Attribution. Credit Texas Legislative Council. Boundaries reflect county submissions for this primary and are for reference. Consult local officials for changes.'
+  terms_url: https://data.capitol.texas.gov/dataset/precincts/resource/b4d259ec-2842-401b-9160-2c1f8ad62c38
+  terms_read_on: 2026-12-27
+  basis: 'The Capitol Data Portal identifies both the 26G shapefile and the district workbook as Creative Commons Attribution. Credit Texas Legislative Council. Boundaries reflect county submissions for the November 2026 general election and are for reference. Consult local officials for changes.'
   licence_spdx: null
-  attribution: Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)
-  robots_checked_on: 2026-12-21
+  attribution: Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display)
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: TX
-  notes: 'July 15 release. Compare county, PREC and PCTKEY in both files. Limit to reviewed whole counties with fully reconciled primary and runoff filings. No party chair or other current service inferred from the layer or filings. Stop on archive, identifier or geometry changes.'
+  notes: 'December 21 release (Precincts26G). Compare county, PREC and PCTKEY in both files. Covers 180 reviewed counties (8,348 precincts, including numeric, alphanumeric, and hyphenated codes). No party chair or other current service inferred from the layer or filings. Stop on archive, identifier or geometry changes.'
   cadence: yearly
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
@@ -66522,7 +66522,26 @@
   state: TX
   hosts: [emr.sos.texas.gov]
   fetch_class: adapter
-  notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 151 counties in the reviewed 2026 primary precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, non-numeric, and conflicting duplicate rows; never combined with a county party directory for the same county and party.'
+  notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 180 counties in the reviewed November 2026 general precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); accepts numeric, alphanumeric, and hyphenated precinct codes; drops TEST, STATE PARTY, blank-party, and conflicting duplicate rows; leaves any single unmatched precinct blank; never combined with a county party directory for the same county and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-republican-county-chairs
+  kind: crawl_host
+  name: 'Texas Secretary of State County and Precinct Chairs Report (Republican County Chairs)'
+  publisher: 'Texas Secretary of State'
+  url: https://emr.sos.texas.gov/cpc-filings/cpc-contact-report.aspx
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official statutory county and precinct chair report published by the Texas Secretary of State under Texas Election Code §§ 172.118 and 171.024(e), populated by county party chairs. Site disclaimer states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [emr.sos.texas.gov]
+  fetch_class: adapter
+  notes: 'Reads the statewide county chairs table (grdCC) via one ASP.NET WebForms POST (rblParty=0, btnCC=+) and extracts Republican county chairs across all 254 Texas counties (Democratic county chairs remain sourced solely from tx-democratic-county-chairs). Keeps only County, Party, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, VACANT, and conflicting duplicate rows.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

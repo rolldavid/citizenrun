@@ -67,20 +67,39 @@ function fixture(): Assembled {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-describe('Texas 2026 primary', () => {
-  it('requires both publisher identifiers and rejects a changed archive', async () => {
+describe('Texas November 2026 general precincts', () => {
+  it('requires both publisher identifiers, accepts alphanumeric codes, and rejects a changed archive', async () => {
     const valid = { CNTY: 1, PREC: '0002', PCTKEY: '10002' };
     expect(texasIdentifier(valid)).toEqual({ county: '48001', key, code: '0002' });
-    expect(source.texasCounties.size).toBe(151);
+    expect(texasIdentifier({ CNTY: 397, PREC: '001A', PCTKEY: '397001A' })).toEqual({
+      county: '48397',
+      key: 'precinct:TX:48397:397001A',
+      code: '001A',
+    });
+    expect(texasIdentifier({ CNTY: 461, PREC: '01-1', PCTKEY: '46101-1' })).toEqual({
+      county: '48461',
+      key: 'precinct:TX:48461:46101-1',
+      code: '01-1',
+    });
+    expect(texasIdentifier({ CNTY: 439, PREC: '1001', PCTKEY: '4391001' })).toEqual({
+      county: '48439',
+      key: 'precinct:TX:48439:4391001',
+      code: '1001',
+    });
+    expect(source.texasCounties.size).toBe(180);
     expect(vtdCounty(key)).toBe('48001');
+    expect(vtdCounty('precinct:TX:48397:397001A')).toBe('48397');
+    expect(vtdCounty('precinct:TX:48461:46101-1')).toBe('48461');
     for (const m of [
       { CNTY: 2 },
       { CNTY: '1' },
       { PREC: '2' },
       { PREC: '0000' },
       { PCTKEY: '0010002' },
-      { PREC: '000A', PCTKEY: '1000A' },
-      { CNTY: 439, PCTKEY: '4390002' },
+      { PREC: '001a', PCTKEY: '1001a' },
+      { PREC: 'ABCD', PCTKEY: '1ABCD' },
+      { PREC: '-001', PCTKEY: '1-001' },
+      { CNTY: 113, PCTKEY: '1130002' },
     ])
       expect(texasIdentifier({ ...valid, ...m })).toBeNull();
     expect(source.texasPrecinct('precinct:TX:48001:30002')).toBeNull();
@@ -101,11 +120,11 @@ describe('Texas 2026 primary', () => {
     for (const limit of [0, 2]) {
       const out = applyPrecinctRamp(fixture(), ['TX'], prior, limit).assembled;
       const all = out.states[0]?.rows.offices ?? [];
-      expect(all).toHaveLength(208);
+      expect(all).toHaveLength(150);
       expect(all.filter((o) => isPrecinctOffice(o))).toHaveLength(limit);
-      expect(all.filter((o) => o.jurisdiction_key.includes(':48439:'))).toHaveLength(2);
+      expect(all.filter((o) => o.jurisdiction_key.includes(':48113:'))).toHaveLength(2);
     }
-    for (const slug of ['48001-democratic', '48001-republican-county', '48439-democratic-county']) {
+    for (const slug of ['48001-democratic', '48001-republican-county', '48113-democratic-county']) {
       const input = fixture();
       for (const s of input.states) s.rows.offices = s.rows.offices.filter((o) => o.slug !== slug);
       expect(() => checkTexasMap(input, true)).toThrow(/Texas precinct chair/);
@@ -115,7 +134,7 @@ describe('Texas 2026 primary', () => {
       /Texas primary map/,
     );
   });
-  it('admits Texas from data/precinct-rollout.yaml when the 151-county map is verified', async () => {
+  it('admits Texas from data/precinct-rollout.yaml when the 180-county map is verified', async () => {
     const order = (await loadPrecinctRollout()).map((row) => row.state);
     expect(order).toContain('TX');
     vi.spyOn(source, 'completeTexas').mockImplementation((d) => d.length === 1);

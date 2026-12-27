@@ -111,7 +111,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
 - Wikimedia Foundation: https://commons.wikimedia.org/
-- Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
+- Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
 - Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
@@ -277,7 +277,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Library of Congress](https://api.congress.gov/)
 - [Wikimedia Foundation](https://en.wikipedia.org/)
 - [Wikimedia Foundation](https://commons.wikimedia.org/)
-- [Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
+- [Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
 - [Washington Secretary of State, 2026 general election precincts](https://www.sos.wa.gov/)
 - [Colorado Department of Local Affairs](https://storage.googleapis.com/)
 - [Arkansas GIS Office](https://gis.arkansas.gov/)
@@ -394,7 +394,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Vermont Secretary of State](https://electionarchive.vermont.gov/)
 - [Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY](https://data.capitol.texas.gov/)
 - [Library of Congress](https://api.congress.gov/)
-- [Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
+- [Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
 - [Washington Secretary of State, 2026 general election precincts](https://www.sos.wa.gov/)
 - [Arkansas GIS Office](https://gis.arkansas.gov/)
 - [Montana State Library](https://gisservice.mt.gov/)
