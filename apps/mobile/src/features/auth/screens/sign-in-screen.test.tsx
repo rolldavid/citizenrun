@@ -188,11 +188,7 @@ describe('SignInScreenView', () => {
   it('email first, then the providers, under one heading', () => {
     const root = draw(fixtures.signInMethods);
     expect(title()).toBe('Sign up or log in');
-    expect(
-      within(root).getByText(
-        'One account for the app and the web. New here? The same button makes your account.',
-      ),
-    ).toBeTruthy();
+    expect(within(root).getByText('New here or coming back, start here.')).toBeTruthy();
     expect(waysIn(root)).toEqual([
       'auth.email-field',
       EMAIL,
@@ -283,6 +279,17 @@ describe('SignInScreenView', () => {
         expect(document.activeElement).toBe(field('auth.email-field'));
       }
     });
+  });
+
+  it('an address that is all a phone is asked for has the focus, once a page led here', () => {
+    setViewport(390, 844);
+    draw({ ...fixtures.signInMethodsEmailOnly, canLeave: true });
+    expect(document.activeElement).toBe(field('auth.email-field'));
+    // Who came from a page of the app has seen what it is.
+    expect(screen.queryByTestId('auth.hero-band')).toBeNull();
+    draw({ ...fixtures.signInMethodsEmailOnly, canLeave: false });
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+    expect(screen.getByTestId('auth.hero-band')).toBeTruthy();
   });
 
   it('the hero: a half beside every step of a wide window, a band over the first step elsewhere', () => {
@@ -561,11 +568,11 @@ describe('SignInScreenView', () => {
   it('code submits at six digits', () => {
     const onSubmit = vi.fn<(code: string) => void>();
     const root = draw(withCode(fixtures.signInCode, { onSubmit }));
-    expect(title()).toBe('Enter the 6-digit code');
+    expect(title()).toBe('Check your email');
     // The first box is where the step starts.
     expect(document.activeElement).toBe(field('auth.code-field'));
     expect(
-      within(root).getByText('We sent it to fixture@example.test. It works for 10 minutes.'),
+      within(root).getByText('We sent a code to fixture@example.test. It works for 10 minutes.'),
     ).toBeTruthy();
     const verify = button('auth.code-verify');
     expect(isDisabled(verify)).toBe(true);

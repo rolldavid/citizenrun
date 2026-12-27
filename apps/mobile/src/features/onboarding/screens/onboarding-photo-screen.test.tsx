@@ -183,6 +183,17 @@ describe('OnboardingPhotoScreenView', () => {
     expect(spies.onContinue).not.toHaveBeenCalled();
   });
 
+  it('a press on the disc chooses a photo, and not while one is sent', () => {
+    const { vm, spies } = spied(fixtures.photoNone);
+    draw(vm);
+    fireEvent.click(button('onboarding.photo-disc'));
+    expect(spies.onChoose).toHaveBeenCalledTimes(1);
+    // The button says it already: the disc is no second stop of a keyboard or a screen reader.
+    expect(button('onboarding.photo-disc').getAttribute('tabindex')).toBe('-1');
+    draw(fixtures.photoUploading);
+    expect(screen.queryByTestId('onboarding.photo-disc')).toBeNull();
+  });
+
   it('sending the photo is the action once there is one', () => {
     draw(fixtures.photoNone);
     const action = groundOf(button('onboarding.photo-choose'));

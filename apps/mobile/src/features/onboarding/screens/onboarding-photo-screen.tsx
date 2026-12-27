@@ -114,7 +114,10 @@ export function OnboardingPhotoScreenView({ vm }: { vm: OnboardingPhotoViewModel
       quiet={ready ? [choose, skip] : [skip]}
       testID="onboarding.photo"
     >
-      <PhotoControl photo={photo} />
+      <PhotoControl
+        photo={photo}
+        onChoose={uploading || skipping || vm.offline ? null : vm.onChoose}
+      />
     </AuthScreen>
   );
 }

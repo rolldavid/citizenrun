@@ -204,6 +204,21 @@ describe('OnboardingHandleScreenView', () => {
     expect(field.value).toBe('ab');
   });
 
+  it('Enter in the field sends a handle that is free, and no other', () => {
+    const press = (vm: OnboardingHandleViewModel): number => {
+      const onContinue = vi.fn<() => void>();
+      draw({ ...vm, onContinue });
+      fireEvent.keyDown(screen.getByTestId('onboarding.handle-field'), { key: 'a' });
+      fireEvent.keyDown(screen.getByTestId('onboarding.handle-field'), { key: 'Enter' });
+      return onContinue.mock.calls.length;
+    };
+    const free = fixture('handleFree');
+    expect(press(free)).toBe(1);
+    expect(press(fixture('handleTaken'))).toBe(0);
+    expect(press({ ...free, submit: { ...free.submit, status: 'sending' } })).toBe(0);
+    expect(press({ ...free, offline: true })).toBe(0);
+  });
+
   it('sending makes continue busy', () => {
     const onContinue = vi.fn<() => void>();
     draw({ ...fixtures.handleSending, onContinue });

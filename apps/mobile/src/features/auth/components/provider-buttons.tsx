@@ -18,6 +18,8 @@ export type ProviderButtonsProps = Pick<SignInViewModel, 'appleButton' | 'google
   takesFocus?: boolean;
   /** Default the sign-in panel's: the widest the place around them is. */
   within?: number;
+  /** Hears whether a button stands in the place kept for them: a provider's own may draw late or never. */
+  onDrawn?: (drawn: boolean) => void;
 };
 
 // The providers cap how wide their buttons are drawn, so they stand in the middle of the panel.
@@ -66,6 +68,7 @@ export function ProviderButtons({
   googleButton: GoogleButton,
   takesFocus = false,
   within = size.authPanel,
+  onDrawn,
 }: ProviderButtonsProps): JSX.Element | null {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const layout = useBreakpoint();
@@ -98,7 +101,9 @@ export function ProviderButtons({
     <View
       style={COLUMN}
       onLayout={(event) => {
-        setMeasured(event.nativeEvent.layout.width);
+        const { width, height } = event.nativeEvent.layout;
+        setMeasured(width);
+        onDrawn?.(height > space.x3);
       }}
     >
       {takesFocus ? (

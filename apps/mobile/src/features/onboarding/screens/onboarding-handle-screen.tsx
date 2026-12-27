@@ -87,6 +87,8 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
   // A check that failed leaves the answer to the server.
   const canContinue = vm.check === 'free' || vm.check === 'failed' || unchanged;
 
+  const sending = vm.submit.status === 'sending';
+
   return (
     <AuthScreen
       step={3}
@@ -100,23 +102,32 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
         label: canContinue ? t('onboarding:handle.continue') : t('onboarding:handle.needHandle'),
         onPress: vm.onContinue,
         disabled: !canContinue,
-        busy: vm.submit.status === 'sending',
+        busy: sending,
         testID: 'onboarding.handle-continue',
       }}
       testID="onboarding.handle"
     >
-      <HandleField
-        label={t('onboarding:handle.label')}
-        value={value}
-        onChangeText={(typed) => {
-          setValue(typed);
-          vm.onChange(typed);
+      {/* The handle is all the step asks for, so Enter in its field sends it. */}
+      <View
+        onKeyDownCapture={(event) => {
+          if (event.nativeEvent.key !== 'Enter' || !canContinue || sending || vm.offline) return;
+          event.preventDefault();
+          vm.onContinue();
         }}
-        check={vm.check === 'failed' ? 'invalid' : vm.check}
-        statusText={statusText()}
-        autoFocus={true}
-        testID="onboarding.handle-field"
-      />
+      >
+        <HandleField
+          label={t('onboarding:handle.label')}
+          value={value}
+          onChangeText={(typed) => {
+            setValue(typed);
+            vm.onChange(typed);
+          }}
+          check={vm.check === 'failed' ? 'invalid' : vm.check}
+          statusText={statusText()}
+          autoFocus={true}
+          testID="onboarding.handle-field"
+        />
+      </View>
       <View style={HELPER}>
         <Text role="caption" tone="secondary">
           {t('onboarding:handle.helper')}

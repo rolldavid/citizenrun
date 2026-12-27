@@ -1,10 +1,34 @@
 export const auth = {
   welcome: {
-    body: 'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
+    body: 'See what each one pays, what it decides and how many votes it takes to win.',
+  },
+  // The words beside each step of sign-up on a wide window.
+  hero: {
+    photo: {
+      title: 'Put a face to everything you post.',
+      line: 'Your photo stands beside your posts, comments and messages.',
+    },
+    handle: {
+      title: 'The name people will look for you by.',
+      line: 'Your handle is on your profile, your posts and your comments.',
+    },
+    issues: {
+      title: 'Start with what matters to you.',
+      line: 'The offices that decide your issues rank higher in\u00a0your\u00a0feed.',
+    },
+    location: {
+      title: 'Your address sits in many districts.',
+      line: 'City, county, school and state lines can all cross it. Each one elects someone.',
+    },
+    offices: {
+      schoolBoard: 'School board',
+      cityCouncil: 'City council',
+      sheriff: 'Sheriff',
+    },
   },
   methods: {
     title: 'Sign up or log in',
-    body: 'One account for the app and the web. New here? The same button makes your account.',
+    body: 'New here or coming back, start here.',
     documentTitle: 'Sign up or log in',
     or: 'or',
     email: 'Continue with email',
@@ -24,7 +48,7 @@ export const auth = {
     },
   },
   code: {
-    title: 'Enter the 6-digit code',
+    title: 'Check your email',
     label: '6-digit code',
     verify: 'Continue',
     needCode: 'Enter the 6 digits',
@@ -34,7 +58,7 @@ export const auth = {
     resendLimited: 'Too many codes. Try again in {{minutes}} minutes.',
     changeEmail: 'Use a different email',
     sentTo: 'We sent a 6-digit code to {{email}}. It works for 10 minutes.',
-    sentToStep: 'We sent it to {{email}}. It works for 10 minutes.',
+    sentToStep: 'We sent a code to {{email}}. It works for 10 minutes.',
     noEmail: {
       appleOrGoogle:
         'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or try again tomorrow.',

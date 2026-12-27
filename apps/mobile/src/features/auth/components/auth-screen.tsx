@@ -1,3 +1,4 @@
+import type { OfficeSummary } from '@citizenrun/shared';
 import {
   createContext,
   useContext,
@@ -24,7 +25,9 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
 
-import { AuthHeroBand, AuthHeroHalf, HALF_EDGE } from './auth-hero';
+import { AuthHeroBand, AuthHeroHalf } from './auth-hero';
+import { HALF_EDGE, SIGN_UP_STEPS, stepTop } from './auth-layout';
+import type { SignUpStep } from './auth-layout';
 import { AUTH_NAMESPACES } from './auth-translation';
 
 /** A refusal said over the step's action, with one way out at most. */
@@ -88,12 +91,16 @@ function LeftHalf({ children }: { children: ReactNode }): JSX.Element {
  * shown. On a narrower window it adds nothing.
  */
 export function AuthHalvesFrame({
-  tiles,
+  step,
+  offices,
   waiting,
   onStep,
   children,
 }: {
-  tiles: ReactNode;
+  /** What the panel's words are about. */
+  step: SignUpStep;
+  /** Null while they are on their way. */
+  offices: readonly OfficeSummary[] | null;
   waiting: ReactNode;
   onStep: () => void;
   children: ReactNode;
@@ -119,7 +126,7 @@ export function AuthHalvesFrame({
       <View style={[SIDE_BY_SIDE, { backgroundColor: theme.color.bg }]}>
         {wide && claims === 0 ? (
           <LeftHalf>
-            <AuthHeroHalf tiles={tiles} />
+            <AuthHeroHalf step={step} offices={offices} />
           </LeftHalf>
         ) : null}
         <View style={HALF}>{children}</View>
@@ -141,14 +148,14 @@ export function WholeWindow({ children }: { children: ReactNode }): JSX.Element 
   return <>{children}</>;
 }
 
-/** Sign-up has five steps, and the account is the first. */
-export const SIGN_UP_STEPS = 5;
-
 export type AuthScreenProps = {
-  /** The first screen: one column shows the hero band over it, and no way back is held open. */
+  /**
+   * The first screen: one column shows the hero band over it. On a phone the band is for a person
+   * who opens the app here: one who came from a page of it has seen what it is, and starts at the step.
+   */
   first?: boolean;
   /** Which of the five steps of sign-up this is; null while a person only signs in. */
-  step: 1 | 2 | 3 | 4 | 5 | null;
+  step: SignUpStep | null;
   onBack: (() => void) | null;
   /** The heading: its words, or what draws it. */
   title: string | JSX.Element;
@@ -165,8 +172,11 @@ export type AuthScreenProps = {
   quiet?: readonly AuthAction[];
   /** What follows the actions: the other ways to sign in, and the terms. */
   after?: ReactNode;
-  /** Default 'panel'. 'signIn': no wider than a provider draws its button, so every edge meets. 'wide': the issue picker. 'reveal': the districts. */
-  width?: 'signIn' | 'panel' | 'wide' | 'reveal';
+  /**
+   * Default 'panel': no wider than a provider draws its button, so every edge meets, and the same for
+   * every step. 'reveal': the districts.
+   */
+  width?: 'panel' | 'reveal';
   /** Replaces the hero in the left half on a wide window: the reveal's map. */
   half?: ReactNode;
   /** Stands over the step in one column: the reveal's map on a narrower window. */
@@ -180,30 +190,33 @@ export type AuthScreenProps = {
   children: ReactNode;
 };
 
+/** Outside the group nothing reads the offices. */
+const NO_OFFICES: readonly OfficeSummary[] = [];
+
 const PANEL_WIDTH = {
-  signIn: size.authButtonMax,
-  panel: size.authPanel,
-  wide: size.authPanelWide,
+  panel: size.authButtonMax,
   reveal: size.authPanelWide - 2 * space.x4,
 } as const;
 
 // A quiet button keeps its words inside its own padding and border; it moves out by that much, so
 // its words stand on the panel's edge.
 const QUIET_INSET = space.x2 + rule.hairline;
-const BACK_ROW: ViewStyle = {
+// The way back and the step bar share one row, which has its height with or without them: the
+// heading under it stands on one line in every step.
+const HEAD_UNDER = space.x2;
+const HEAD: ViewStyle = {
   minHeight: size.target,
-  marginLeft: -QUIET_INSET,
-  marginBottom: space.x2,
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  marginBottom: HEAD_UNDER,
 };
-/** The room over a step that opens with neither the band nor the map, in one column. */
-const TOP_COMPACT: ViewStyle = { paddingTop: space.x3 };
-const TOP: ViewStyle = { paddingTop: space.x8 };
-/** The step bar: shorter than the panel, so it reads as a place and not as a rule. */
-const STEP_BAR: ViewStyle = {
-  width: 2 * size.miniMap,
-  maxWidth: '100%',
-  marginBottom: space.x6,
-};
+const BACK: ViewStyle = { marginLeft: -QUIET_INSET };
+const STEP_BAR: ViewStyle = { flex: 1 };
+/** The room over a step in one column on a phone. */
+const TOP_COMPACT = space.x3;
+/** On a tablet a step starts about where the band leaves the first one. */
+const TOP_MEDIUM = 5 * space.x12;
 const BODY: ViewStyle = { marginTop: space.x2 };
 const WAITING: ViewStyle = { marginBottom: space.x6 };
 const CONTROL: ViewStyle = { marginTop: space.x4 };
@@ -243,9 +256,9 @@ function AnnouncedTitle({ title }: { title: string }): JSX.Element {
 
 /**
  * The one frame of sign-in and of every sign-up step (first impressions 7.1). On a wide window it is
- * the right half: a panel in the middle of it, both ways. Anywhere else it is one column. From the
- * top: the way back, what waits to be done after sign-up, the step bar, one heading, one line, one
- * control, what was refused, the action directly under what it acts on, and the quiet ways past it.
+ * the right half: a panel in the middle of it that starts where the hero's headline starts. Anywhere
+ * else it is one column. From the top: the way back beside the step bar, what waits to be done after
+ * sign-up, one heading, one line, one control, what was refused, the action directly under what it acts on, and the quiet ways past it.
  * Without a connection the action says so and takes no press, and no quiet way is offered.
  */
 export function AuthScreen({
@@ -272,6 +285,7 @@ export function AuthScreen({
   const theme = useTheme();
   const layout = useBreakpoint();
   const group = useContext(AuthHalvesContext);
+  const insets = useSafeAreaInsets();
   const wide = layout.breakpoint === 'expanded';
   const compact = layout.breakpoint === 'compact';
   const hasAbove = above !== undefined && above !== null;
@@ -283,30 +297,54 @@ export function AuthScreen({
   }, [onStep]);
 
   // The half's own width, less a gutter at each side: a panel never reaches the hero or the edge.
-  const panel: ViewStyle = wide
-    ? { width: Math.min(PANEL_WIDTH[width], layout.width / 2 - 2 * layout.gutter) }
-    : { width: '100%', maxWidth: PANEL_WIDTH[width], alignSelf: 'center', ...FOOT_ROOM };
-  // In one column every step after the first starts at one height, with or without a way back.
-  const top = wide || first || hasAbove ? null : compact ? TOP_COMPACT : TOP;
-  const backRow =
-    onBack === null ? (
-      !wide && !first && step !== null ? (
-        <View style={BACK_ROW} />
-      ) : null
-    ) : (
-      <View style={BACK_ROW}>
-        <Button
-          variant="quiet"
-          icon="back"
-          label={t('common:ui.nav.back')}
-          onPress={onBack}
-          testID="auth.back"
-        />
+  const panel: ViewStyle = {
+    ...(wide
+      ? { width: Math.min(PANEL_WIDTH[width], layout.width / 2 - 2 * layout.gutter) }
+      : { width: '100%', maxWidth: PANEL_WIDTH[width] }),
+    alignSelf: 'center',
+    // In the middle of the window's height a map's own step has the same room over and under it.
+    ...(ownHalf ? {} : FOOT_ROOM),
+  };
+  const band = !wide && first && !(compact && onBack !== null);
+  // Where the heading's row starts. A wide window measures it from the hero's own headline.
+  const over = stepTop(layout.freeHeight) - insets.top - size.target - HEAD_UNDER;
+  const top: ViewStyle | null =
+    ownHalf || band || hasAbove
+      ? null
+      : { paddingTop: wide ? over : compact ? TOP_COMPACT : Math.min(TOP_MEDIUM, over) };
+  const headRow =
+    ownHalf || hasAbove || (band && onBack === null) ? null : (
+      <View style={HEAD}>
+        {onBack === null ? null : (
+          <View style={BACK}>
+            <Button
+              variant="quiet"
+              icon="back"
+              label={t('common:ui.nav.back')}
+              onPress={onBack}
+              testID="auth.back"
+            />
+          </View>
+        )}
+        {step === null ? null : (
+          <View style={STEP_BAR}>
+            <Progress
+              kind="steps"
+              total={SIGN_UP_STEPS}
+              done={step}
+              label={t('onboarding:progress.label', { step, total: SIGN_UP_STEPS })}
+            />
+          </View>
+        )}
       </View>
     );
   const waiting = group?.waiting ?? null;
 
-  const left = ownHalf ? half : group === null ? <AuthHeroHalf /> : null;
+  const left = ownHalf ? (
+    half
+  ) : group === null ? (
+    <AuthHeroHalf step={step ?? 1} offices={NO_OFFICES} />
+  ) : null;
   // The band and the map reach nearer the edges than the words under them.
   const reach: ViewStyle = { marginHorizontal: space.x3 - layout.gutter };
   return (
@@ -315,30 +353,20 @@ export function AuthScreen({
       <View style={HALF}>
         <Screen
           appBar={null}
-          width={wide ? 'center' : 'full'}
+          width={ownHalf ? 'center' : 'full'}
           offline={offline}
           footer={footer}
           testID={testID}
         >
-          {!wide && first ? (
+          {band ? (
             <View style={[BAND, reach]}>
               <AuthHeroBand />
             </View>
           ) : null}
           {!wide && hasAbove ? <View style={[BAND, reach]}>{above}</View> : null}
           <View style={[panel, top]}>
-            {backRow}
+            {headRow}
             {waiting === null ? null : <View style={WAITING}>{waiting}</View>}
-            {step === null ? null : (
-              <View style={STEP_BAR}>
-                <Progress
-                  kind="steps"
-                  total={SIGN_UP_STEPS}
-                  done={step}
-                  label={t('onboarding:progress.label', { step, total: SIGN_UP_STEPS })}
-                />
-              </View>
-            )}
             {typeof title !== 'string' ? (
               title
             ) : controlTakesFocus ? (

@@ -14,6 +14,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub } from '@/test/api-stub';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, setRoute } from '@/test/router-mock';
 
 import { AuthScreen, WholeWindow } from './components/auth-screen';
 
@@ -50,6 +51,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetRouterMock();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -205,6 +207,25 @@ describe('AuthHalves', () => {
       expect(stub.requests.filter((request) => request.path === '/v1/landing')).toHaveLength(2);
     });
     expect(pictures()).toEqual([]);
+  });
+
+  it('the panel says what the step is for, and fills its row where few offices close soon', async () => {
+    setViewport(1440, 900);
+    stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) }]);
+    draw();
+    const half = screen.getByTestId('auth.hero-half');
+    expect(half.textContent).toContain('See the offices you could run for.');
+    await waitFor(() => {
+      expect(half.textContent).toContain('Sheriff');
+    });
+    // One real office stands in the place of the first drawing.
+    expect(half.textContent).toContain('City council');
+    expect(half.textContent).not.toContain('School board');
+    act(() => {
+      setRoute('/onboarding/location');
+    });
+    expect(screen.getByTestId('auth.hero-half')).toBe(half);
+    expect(half.textContent).toContain('Your address sits in many districts.');
   });
 
   it('a narrow window has no half and asks for no offices', () => {
