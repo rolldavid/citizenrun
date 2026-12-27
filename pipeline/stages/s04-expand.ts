@@ -65,6 +65,7 @@ import {
   verifiedBoardSizesForState,
 } from './expand/board-sizes.ts';
 import type { StateVerifiedBoardSizes } from './expand/board-sizes.ts';
+import { applyVerifiedTermLengths, loadVerifiedTermLengths } from './expand/term-lengths.ts';
 import {
   CHARTER_EXPAND_COUNTS,
   applyBodyPagePlaceholders,
@@ -690,6 +691,7 @@ async function applyDerivedCycles(
     readonly rules: StateRules | null;
     readonly newestRetrievedOn: string | null;
     readonly results?: readonly BResult[] | null;
+    readonly rebuildElections?: boolean;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -746,11 +748,11 @@ async function applyDerivedCycles(
   const withConflicts = [...output.conflicts, ...merged.conflicts];
   const withCycle = (ref: OfficeRefRow): OfficeRefRow => ({
     ...ref,
-    derived_cycle: cycles.get(ref.slug) ?? null,
+    derived_cycle: cycles.get(ref.slug) ?? ref.derived_cycle ?? null,
   });
   const officeRefs = output.officeRefs.map(withCycle);
   counts.derived_cycle_offices = cycles.size;
-  if (cycles.size === 0 && heldCycles.size === 0) {
+  if (cycles.size === 0 && heldCycles.size === 0 && frame.rebuildElections !== true) {
     return {
       output: { ...output, officeRefs, conflicts: withConflicts },
       counts,
@@ -969,7 +971,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           wholeUnitVoters.add(`${row.jurisdiction_key}|${row.office_type}`);
         }
       }
-      const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
+      const [verifiedBoardSizesFile, verifiedTermLengths] = await Promise.all([
+        loadVerifiedBoardSizes(),
+        loadVerifiedTermLengths(state),
+      ]);
+      const verifiedBoardSizes = verifiedBoardSizesForState(verifiedBoardSizesFile, state);
       // Steps 2 to 3a. `listed`: ballot offices whose slugs step 2 gives to no other office.
       const expandWith = async (listed: readonly string[]) => {
         const slugTransfers: OfficeSlugTransfer[] = [];
@@ -1105,24 +1111,46 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
+      const termLengths = applyVerifiedTermLengths({
+        data: verifiedTermLengths,
+        offices: afterBoardSizes.offices,
+        officeRefs: afterBoardSizes.officeRefs,
+        checkedAt: ctx.now.toISOString(),
+      });
+      const afterTermLengths: ExpandOutput =
+        termLengths.termed === 0 && termLengths.scheduled === 0
+          ? afterBoardSizes
+          : {
+              ...afterBoardSizes,
+              offices: termLengths.offices,
+              officeRefs: termLengths.officeRefs,
+            };
+      if (termLengths.termed > 0 || termLengths.scheduled > 0) {
+        ctx.log.info('expand.term_lengths', {
+          state,
+          termed: termLengths.termed,
+          scheduled: termLengths.scheduled,
+        });
+      }
       const graduatedPowers = attachGraduatedPowers({
         state,
         template,
-        offices: afterBoardSizes.offices,
-        officeRefs: afterBoardSizes.officeRefs,
-        officePowers: afterBoardSizes.officePowers,
+        offices: afterTermLengths.offices,
+        officeRefs: afterTermLengths.officeRefs,
+        officePowers: afterTermLengths.officePowers,
         relevanceDefaults,
       });
       const withGraduatedPowers: ExpandOutput =
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
-          ? afterBoardSizes
-          : { ...afterBoardSizes, officePowers: graduatedPowers.officePowers };
+          ? afterTermLengths
+          : { ...afterTermLengths, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
       const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
         results: stateResults,
+        rebuildElections: termLengths.termed > 0 || termLengths.scheduled > 0,
       });
       const specialEntries = mergeLaSpecialEntries(await loadSpecialElections(), state);
       const specials = buildSpecialElections({
