@@ -385,6 +385,11 @@ import {
 } from '../sources/state-local-rosters/wa-pdc-officials.ts';
 import type { WaPdcPersonKeyChange } from '../sources/state-local-rosters/wa-pdc-officials.ts';
 import {
+  WA_RACE_LIST,
+  reconcileWaBoardSeats,
+} from '../sources/state-local-rosters/wa-race-list.ts';
+import type { WaSeatDisclosureCandidate } from '../sources/state-local-rosters/wa-race-list.ts';
+import {
   ohioCommitteeSources,
   ohioCommitteeSource,
   ohioCommitteeTitle,
@@ -5676,6 +5681,155 @@ export function holdSouthDakotaOneSeatConflicts<
   };
 }
 
+function canonicalWaReconcileSeatKey(
+  officeKey: string,
+  officeSeats: number,
+  seatLabel: string | null,
+): string | null {
+  if (officeSeats <= 1) return `${officeKey}|single`;
+  if (seatLabel === null) return null;
+  const trimmed = seatLabel.trim().toLowerCase();
+  if (trimmed === '') return null;
+  const pos = /^(?:position|pos\.?|seat|no\.?|#)?\s*0*([0-9]+[a-z]?)$/iu.exec(trimmed);
+  if (pos?.[1] !== undefined) return `${officeKey}|position-${pos[1]}`;
+  const dist = /^(?:district|dist\.?)\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)$/iu.exec(trimmed);
+  if (dist?.[1] !== undefined) return `${officeKey}|district-${dist[1]}`;
+  const ward = /^ward\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)$/iu.exec(trimmed);
+  if (ward?.[1] !== undefined) return `${officeKey}|ward-${ward[1]}`;
+  const atLarge = /^at[\s-]+large(?:\s+(?:position|pos\.?|seat|#)?\s*0*([a-z0-9]+))?$/iu.exec(
+    trimmed,
+  );
+  if (atLarge !== null) {
+    return atLarge[1] !== undefined
+      ? `${officeKey}|at-large-${atLarge[1].toLowerCase()}`
+      : `${officeKey}|at-large`;
+  }
+  return `${officeKey}|${trimmed.replace(/\s+/gu, ' ')}`;
+}
+
+/**
+ * Reconciles Washington state race list (`wa-scheduled-races`) holdings against Washington PDC
+ * disclosure (`wa-pdc-officials`) holdings seat by seat via `reconcileWaBoardSeats`, using each
+ * holder's first day (`since`) instead of whole-board scrape timestamps:
+ * - Agreed seats keep both holdings so `mergeRosterHolders` corroborates the sitting holder.
+ * - Disputed seats with a strictly later first day keep the winning source's holding and drop
+ *   the older source's holding for that seat alone (preserving midterm appointees from PDC and
+ *   newer election winners from the race list without wiping other seats on the board).
+ * - Disputed seats with equal or missing first days drop both conflicting holdings for that seat
+ *   (`needs_site_check`) so neither list silently guesses on scrape time alone.
+ */
+export function reconcileWaRaceListAndDisclosureHoldings<
+  T extends Pick<
+    RosterHolding,
+    'kind' | 'directory' | 'officeKey' | 'name' | 'seatLabel' | 'since'
+  >,
+>(
+  holdings: readonly T[],
+  seats: ReadonlyMap<string, number>,
+): {
+  readonly holdings: readonly T[];
+  readonly agreed: number;
+  readonly raceListWins: number;
+  readonly disclosureWins: number;
+  readonly needsSiteCheck: number;
+} {
+  const raceBySeat = new Map<string, T[]>();
+  const disclosureBySeat = new Map<string, T[]>();
+
+  for (const holding of holdings) {
+    if (holding.kind !== 'directory') continue;
+    if (holding.directory !== WA_RACE_LIST.key && holding.directory !== WA_PDC_OFFICIALS.key) {
+      continue;
+    }
+    const officeSeats = seats.get(holding.officeKey) ?? 1;
+    const seatKey = canonicalWaReconcileSeatKey(holding.officeKey, officeSeats, holding.seatLabel);
+    if (seatKey === null) continue;
+    const target = holding.directory === WA_RACE_LIST.key ? raceBySeat : disclosureBySeat;
+    const list = target.get(seatKey) ?? [];
+    list.push(holding);
+    target.set(seatKey, list);
+  }
+
+  const raceSeats: WaSeatDisclosureCandidate[] = [];
+  const disclosureSeats: WaSeatDisclosureCandidate[] = [];
+  const pairedRace = new Map<string, T>();
+  const pairedDisclosure = new Map<string, T>();
+
+  for (const [seatKey, raceList] of raceBySeat) {
+    const disclosureList = disclosureBySeat.get(seatKey);
+    if (disclosureList === undefined) continue;
+    if (raceList.length !== 1 || disclosureList.length !== 1) continue;
+    const race = raceList[0];
+    const disclosure = disclosureList[0];
+    if (race === undefined || disclosure === undefined) continue;
+    pairedRace.set(seatKey, race);
+    pairedDisclosure.set(seatKey, disclosure);
+    raceSeats.push({
+      seatKey,
+      seatLabel: race.seatLabel,
+      holderName: race.name,
+      firstDay: race.since,
+      source: 'race_list',
+    });
+    disclosureSeats.push({
+      seatKey,
+      seatLabel: disclosure.seatLabel,
+      holderName: disclosure.name,
+      firstDay: disclosure.since,
+      source: 'disclosure',
+    });
+  }
+
+  if (raceSeats.length === 0) {
+    return {
+      holdings,
+      agreed: 0,
+      raceListWins: 0,
+      disclosureWins: 0,
+      needsSiteCheck: 0,
+    };
+  }
+
+  const outcomes = reconcileWaBoardSeats(raceSeats, disclosureSeats);
+  const dropped = new Set<T>();
+  let agreed = 0;
+  let raceListWins = 0;
+  let disclosureWins = 0;
+  let needsSiteCheck = 0;
+
+  for (const outcome of outcomes) {
+    const race = pairedRace.get(outcome.seatKey);
+    const disclosure = pairedDisclosure.get(outcome.seatKey);
+    if (race === undefined || disclosure === undefined) continue;
+    switch (outcome.status) {
+      case 'agreed':
+        agreed += 1;
+        break;
+      case 'race_list_wins':
+        raceListWins += 1;
+        dropped.add(disclosure);
+        break;
+      case 'disclosure_wins':
+        disclosureWins += 1;
+        dropped.add(race);
+        break;
+      case 'needs_site_check':
+        needsSiteCheck += 1;
+        dropped.add(race);
+        dropped.add(disclosure);
+        break;
+    }
+  }
+
+  return {
+    holdings: dropped.size === 0 ? holdings : holdings.filter((holding) => !dropped.has(holding)),
+    agreed,
+    raceListWins,
+    disclosureWins,
+    needsSiteCheck,
+  };
+}
+
 export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const counts: Record<string, number> = {
     roster_new: 0,
@@ -10073,6 +10227,21 @@ async function runRosters(
       counts['sd_one_seat_conflict_rows_held'] = sdFiltered.heldRows;
       mergeHoldings = [...sdFiltered.holdings];
     }
+  }
+
+  if (state === 'WA') {
+    const waReconciled = reconcileWaRaceListAndDisclosureHoldings(mergeHoldings, seats);
+    if (waReconciled.agreed > 0) counts['wa_seat_reconcile_agreed'] = waReconciled.agreed;
+    if (waReconciled.raceListWins > 0) {
+      counts['wa_seat_reconcile_race_list'] = waReconciled.raceListWins;
+    }
+    if (waReconciled.disclosureWins > 0) {
+      counts['wa_seat_reconcile_disclosure'] = waReconciled.disclosureWins;
+    }
+    if (waReconciled.needsSiteCheck > 0) {
+      counts['wa_seat_reconcile_site_check'] = waReconciled.needsSiteCheck;
+    }
+    mergeHoldings = [...waReconciled.holdings];
   }
 
   const waPdcKeyChanges: WaPdcPersonKeyChange[] = (

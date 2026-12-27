@@ -74,6 +74,7 @@ import { directoryRow as makeDirectoryRow } from '../sources/state-local-rosters
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import { VA_ELECT_SCHEDULES } from '../sources/state-local-rosters/va.ts';
 import { WA_PDC_OFFICIALS } from '../sources/state-local-rosters/wa-pdc-officials.ts';
+import { WA_RACE_LIST } from '../sources/state-local-rosters/wa-race-list.ts';
 import { TX_OCA_ATTORNEYS } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
 import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../sources/state-local-rosters/tx-party-batch5.ts';
 import {
@@ -99,6 +100,7 @@ import {
   buildRecentTermStarts,
   collectPartyPrecinctOffices,
   directoryHolderOf,
+  reconcileWaRaceListAndDisclosureHoldings,
   directoryRole,
   directoryUnit,
   discoveryCandidates,
@@ -8521,6 +8523,338 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
         old_name_key: 'parshley e',
         new_name_key: 'dorothy parshley',
       },
+    ]);
+  });
+
+  it('reconciles wa-scheduled-races against wa-pdc-officials seat-by-seat by later first day in stage 9', async () => {
+    const bucket = createMemoryBucket();
+    const cityKey = 'census:539998';
+    const councilSlug = 'wa-riverbend-city-council';
+    const cityUnit = rowJurisdiction(cityKey, {
+      state: 'WA',
+      kind: 'city',
+      name: 'Riverbend',
+    });
+    const councilOffice = rowOffice(councilSlug, {
+      jurisdiction_key: cityKey,
+      office_type_id: 'city-council',
+      title: 'Riverbend City Council',
+      seats: 4,
+      placeholder: false,
+    });
+    const councilRef = officeRef(councilSlug, {
+      jurisdiction_key: cityKey,
+      jurisdiction_kind: 'city',
+      office_type_id: 'city-council',
+      seats: 4,
+    });
+    await writeStageOutput(bucket, 's01-base', 'WA', {
+      jurisdictions: [cityUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'WA', {
+      offices: [councilOffice],
+      [OFFICE_REFS_FILE]: [councilRef],
+    });
+
+    // Direct helper check: 1 agreed, 1 race_list_wins, 1 disclosure_wins, 1 needs_site_check.
+    const direct = reconcileWaRaceListAndDisclosureHoldings(
+      [
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Jordan T. Ellis',
+          seatLabel: 'Position 1',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Jordan Ellis',
+          seatLabel: 'Position 1',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Morgan Hale',
+          seatLabel: 'Position 2',
+          since: '2026-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Former Member',
+          seatLabel: 'Position 2',
+          since: '2022-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Resigned Member',
+          seatLabel: 'Position 3',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Midterm Appointee',
+          seatLabel: 'Position 3',
+          since: '2026-04-15',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Tied Race',
+          seatLabel: 'Position 4',
+          since: '2026-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Tied Disclosure',
+          seatLabel: 'Position 4',
+          since: '2026-01-01',
+        },
+      ],
+      new Map([[councilSlug, 4]]),
+    );
+    expect({
+      agreed: direct.agreed,
+      raceListWins: direct.raceListWins,
+      disclosureWins: direct.disclosureWins,
+      needsSiteCheck: direct.needsSiteCheck,
+    }).toEqual({
+      agreed: 1,
+      raceListWins: 1,
+      disclosureWins: 1,
+      needsSiteCheck: 1,
+    });
+    expect(direct.holdings.map((h) => [h.directory, h.seatLabel, h.name])).toEqual([
+      [WA_RACE_LIST.key, 'Position 1', 'Jordan T. Ellis'],
+      [WA_PDC_OFFICIALS.key, 'Position 1', 'Jordan Ellis'],
+      [WA_RACE_LIST.key, 'Position 2', 'Morgan Hale'],
+      [WA_PDC_OFFICIALS.key, 'Position 3', 'Midterm Appointee'],
+    ]);
+
+    // End-to-end stage 9 run: race list + PDC reconcile seat-by-seat so Position 1 corroborates
+    // to high confidence, Position 2 keeps the 2026 race-list winner, Position 3 keeps the later
+    // PDC appointee, and Position 4 is held for site check without dropping Positions 1-3.
+    const waRaceRead: DirectoryRead = {
+      kind: 'ok',
+      directory: WA_RACE_LIST.key,
+      rows: [
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 1',
+          seat: 'Position 1',
+          holder: {
+            full: 'Jordan T. Ellis',
+            first: 'Jordan',
+            middle: 'T.',
+            last: 'Ellis',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2024-01-01',
+          termEnd: '2027-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027',
+          quote: 'City of Riverbend | Council Position 1 | Jordan T. Ellis',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 2',
+          seat: 'Position 2',
+          holder: {
+            full: 'Morgan Hale',
+            first: 'Morgan',
+            middle: null,
+            last: 'Hale',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-01-01',
+          termEnd: '2029-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2029',
+          quote: 'City of Riverbend | Council Position 2 | Morgan Hale',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 3',
+          seat: 'Position 3',
+          holder: {
+            full: 'Resigned Member',
+            first: 'Resigned',
+            middle: null,
+            last: 'Member',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2024-01-01',
+          termEnd: '2027-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027',
+          quote: 'City of Riverbend | Council Position 3 | Resigned Member',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 4',
+          seat: 'Position 4',
+          holder: {
+            full: 'Tied Race',
+            first: 'Tied',
+            middle: null,
+            last: 'Race',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-01-01',
+          termEnd: '2029-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2029',
+          quote: 'City of Riverbend | Council Position 4 | Tied Race',
+          readOn: '2026-12-27',
+        }),
+      ],
+      counts: { documents: 2, rows: 4, holders: 4, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+    const waPdcRead: DirectoryRead = {
+      kind: 'ok',
+      directory: WA_PDC_OFFICIALS.key,
+      rows: [
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 1',
+          holder: {
+            full: 'Jordan Ellis',
+            first: 'Jordan',
+            middle: null,
+            last: 'Ellis',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2024-01-01',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600001',
+          quote: 'F-1 #600001 | City Council Member | Riverbend | Position 1 | Jordan Ellis',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 2',
+          holder: {
+            full: 'Former Member',
+            first: 'Former',
+            middle: null,
+            last: 'Member',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2022-01-01',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600002',
+          quote: 'F-1 #600002 | City Council Member | Riverbend | Position 2 | Former Member',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 3',
+          holder: {
+            full: 'Midterm Appointee',
+            first: 'Midterm',
+            middle: null,
+            last: 'Appointee',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-04-15',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600003',
+          quote: 'F-1 #600003 | City Council Member | Riverbend | Position 3 | Midterm Appointee',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 4',
+          holder: {
+            full: 'Tied Disclosure',
+            first: 'Tied',
+            middle: null,
+            last: 'Disclosure',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-01-01',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600004',
+          quote: 'F-1 #600004 | City Council Member | Riverbend | Position 4 | Tied Disclosure',
+          readOn: '2026-12-27',
+        }),
+      ],
+      counts: { documents: 1, rows: 4, holders: 4, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-27T12:00:00.000Z' },
+    );
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        refreshDays: ROSTER_REFRESH_DAYS,
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: () => Promise.resolve([waRaceRead, waPdcRead]),
+      },
+    });
+    expect((await runStage(stage, ctx, ['WA'], { dryRun: false })).exitCode).toBe(0);
+
+    const outPeople = await rows(bucket, 'people', BPersonSchema, 'WA');
+    const peopleByKey = new Map(outPeople.map((p) => [p.source_key, p.name]));
+    const outHolders = await rows(bucket, 'officeholders', BOfficeholderSchema, 'WA');
+    const seated = outHolders
+      .map((h) => [
+        h.seat_label,
+        peopleByKey.get(h.person_key) ?? null,
+        h.field_meta['person']?.confidence ?? null,
+      ])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    expect(seated).toEqual([
+      ['Position 1', 'Jordan T. Ellis', 'high'],
+      ['Position 2', 'Morgan Hale', 'medium'],
+      ['Position 3', 'Midterm Appointee', 'medium'],
     ]);
   });
 
