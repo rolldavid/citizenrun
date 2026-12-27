@@ -11,6 +11,14 @@ export function seatOfResultKeySql(sourceKey: SQL): SQL {
 }
 
 /**
+ * Whether the name of a seat is plainly a part of a board, told by its number or letter: `ward-1`,
+ * `seat-b`. No such name is of a term cut short; any other can be.
+ */
+export function partOfBoardSeatSql(seat: SQL): SQL {
+  return sql`(${seat} ~ '^(ward|district|seat|position|place)-([0-9]+[a-z]?|[a-z])$')`;
+}
+
+/**
  * Whether every voter of the office could vote in the contest of the row `r`. The voters of one ward
  * are not on file, so a share of the office's voters is stated only where the seat is not one of a part
  * of them: a seat named in another way than these is not known to be the whole office's.

@@ -202,6 +202,39 @@ describe('a contest on file without a seat that comes back by seat', () => {
     expect(seats(await stored(office))).toEqual(['short-term']);
   });
 
+  it('stays, and is counted, beside a seat of any other name whose votes differ', async () => {
+    const { files, model, office } = base();
+    const people = (fern: number, teo: number) => ({
+      candidates: [entry('Fern Okafor', fern, true), entry('Teo Reyes', teo)],
+    });
+    const full = contest(model, null, 'Fern Okafor', people(600, 400));
+    await load(0, files, [full]);
+    for (const [step, seat] of [
+      [1, 'unexpired'],
+      [2, 'seat-2-year'],
+    ] as const) {
+      // On file alone, and beside it in the edition too.
+      const other = contest(model, seat, 'Fern Okafor', people(590, 410));
+      expect((await load(step, files, step === 1 ? [other] : [full, other])).kept).toEqual([1]);
+    }
+    expect(seats(await stored(office))).toEqual([null, 'seat-2-year', 'unexpired']);
+  });
+
+  it.each([
+    ['chancellor', 600],
+    ['district-12', 590],
+    ['position-3a', 590],
+    ['seat-b', 590],
+  ])('gives way to %s with %i votes', async (seat, votes) => {
+    const { files, model, office } = base();
+    await load(0, files, [contest(model, null, 'Fern Okafor')]);
+    const part = contest(model, seat, 'Fern Okafor', {
+      candidates: [entry('Fern Okafor', votes, true), entry('Not Fern Okafor', 1000 - votes)],
+    });
+    expect((await load(1, files, [part])).kept).toEqual([]);
+    expect(seats(await stored(office))).toEqual([seat]);
+  });
+
   it('stays, and is counted, where a candidate stands for no named seat', async () => {
     const { files, model, office } = base();
     const old = contest(model, null, 'Ada Lund');
