@@ -31697,45 +31697,6 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-- id: ca-ceda-2024-winners
-  kind: crawl_host
-  name: 'California Elections Data Archive — 2024 Local Election Winners'
-  publisher: 'California Secretary of State and California State University, Sacramento'
-  url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf
-  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
-  terms_read_on: 2026-12-27
-  basis: 'The Secretary of State publishes the annual California Elections Data Archive for public use. The privacy policy cites the Public Records Act and places no limit on automated reading or reuse of public officeholder records.'
-  licence_spdx: null
-  attribution: 'California Secretary of State and California State University, Sacramento'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: CA
-  hosts: [elections.cdn.sos.ca.gov, www.sos.ca.gov]
-  fetch_class: adapter
-  notes: 'Table 2.1 full-term Elected=Yes winners from the reviewed 2024 school-district, county (community services districts), and city workbooks delivered as one directory list (not certified results). Excludes 2024 short terms that ended December 2026, deduplicates multi-county districts, isolates county boards of education, and uses city rows solely to attach missing district labels to the California Roster.'
-  cadence: on_publication
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-  publication: { name: 'Annual CEDA reports of local election outcomes', every_days: 365 }
-
-- id: ca-cfmr009-unopposed
-  kind: crawl_host
-  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama)'
-  publisher: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
-  url: https://www.sjgov.org/department/rov
-  terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Public county election clerk candidate rosters (CFMR009 reports and Elections Code 10515 appointment-in-lieu notices) for San Joaquin, San Luis Obispo, and Tehama counties. No restrictive terms published; all personal addresses, phones, emails, and websites are stripped in memory at parse time.'
-  licence_spdx: null
-  attribution: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: CA
-  hosts: [www.sjgov.org, www.slocounty.ca.gov, www.tehama.gov]
-  fetch_class: adapter
-  notes: '2024 and 2026 CFMR009 county candidate rosters and Elections Code 10515 appointment-in-lieu notices for San Joaquin, San Luis Obispo, and Tehama counties under one directory key. Strips all personal contact data at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
 - id: nc-sog-forms-of-government
   kind: crawl_host
   name: 'Forms of Government and Methods of Election in North Carolina Municipalities'
@@ -64113,6 +64074,45 @@
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
 
+- id: ca-ceda-2024-winners
+  kind: crawl_host
+  name: 'California Elections Data Archive — 2024 Local Election Winners'
+  publisher: 'California Secretary of State and California State University, Sacramento'
+  url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'The Secretary of State publishes the annual California Elections Data Archive for public use. The privacy policy cites the Public Records Act and places no limit on automated reading or reuse of public officeholder records.'
+  licence_spdx: null
+  attribution: 'California Secretary of State and California State University, Sacramento'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [elections.cdn.sos.ca.gov, www.sos.ca.gov]
+  fetch_class: adapter
+  notes: 'Table 2.1 full-term Elected=Yes winners from the reviewed 2024 school-district, county (community services districts), and city workbooks delivered as one directory list (not certified results). Excludes 2024 short terms that ended December 2026, deduplicates multi-county districts, isolates county boards of education, and uses city rows solely to attach missing district labels to the California Roster.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  publication: { name: 'Annual CEDA reports of local election outcomes', every_days: 365 }
+
+- id: ca-cfmr009-unopposed
+  kind: crawl_host
+  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama)'
+  publisher: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
+  url: https://www.sjgov.org/department/rov
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public county election clerk candidate rosters (CFMR009 reports and Elections Code 10515 appointment-in-lieu notices) for San Joaquin, San Luis Obispo, and Tehama counties. No restrictive terms published; all personal addresses, phones, emails, and websites are stripped in memory at parse time.'
+  licence_spdx: null
+  attribution: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.sjgov.org, www.slocounty.ca.gov, www.tehama.gov]
+  fetch_class: adapter
+  notes: '2024 and 2026 CFMR009 county candidate rosters and Elections Code 10515 appointment-in-lieu notices for San Joaquin, San Luis Obispo, and Tehama counties under one directory key. Strips all personal contact data at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mi-county-pdfs
   kind: crawl_host
   name: 'Michigan County Clerks — Certified Statement of Votes Cast and Canvass PDFs'
@@ -64225,24 +64225,6 @@
   robots_decisions:
     - {
         url: 'https://static.electionresults.vermont.gov/elections/elections.json',
-
-- id: in-gateway-bonds
-  kind: crawl_host
-  name: 'Indiana Gateway Public Official Surety Bonds'
-  publisher: 'Indiana State Board of Accounts / Indiana Gateway'
-  url: https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds
-  terms_url: https://gateway.ifionline.org/
-  terms_read_on: 2026-12-27
-  basis: 'Public official surety bond filings published on Indiana Gateway under IC 5-4-1. Emits odd-year small-town Clerk-Treasurers and post-2026-election Township Trustees and county officers whose bonds start on or after 2027-01-01.'
-  licence_spdx: null
-  attribution: 'Indiana State Board of Accounts (Indiana Gateway)'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: IN
-  hosts: [gateway.ifionline.org]
-  robots_decisions:
-    - {
-        url: 'https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds',
         decision: absent,
         rule: null,
         checked_on: 2026-12-27,
@@ -64273,6 +64255,28 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: in-gateway-bonds
+  kind: crawl_host
+  name: 'Indiana Gateway Public Official Surety Bonds'
+  publisher: 'Indiana State Board of Accounts / Indiana Gateway'
+  url: https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds
+  terms_url: https://gateway.ifionline.org/
+  terms_read_on: 2026-12-27
+  basis: 'Public official surety bond filings published on Indiana Gateway under IC 5-4-1. Emits odd-year small-town Clerk-Treasurers and post-2026-election Township Trustees and county officers whose bonds start on or after 2027-01-01.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts (Indiana Gateway)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts: [gateway.ifionline.org]
+  robots_decisions:
+    - {
+        url: 'https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
   mode: browser
   mode_reason: form_export
   mode_checked_on: 2026-12-27
@@ -64397,4 +64401,3 @@
   cadence: daily
   schedule:
     { none: 'Seasonal January 13 to January 31 candidate-slate reader for Rice County townships.' }
-
