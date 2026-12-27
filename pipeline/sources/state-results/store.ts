@@ -60,6 +60,15 @@ const ContestTallySchema = z.strictObject({
   ),
   writeInTotal: z.int().min(0),
   totalsDisagree: z.boolean().optional(),
+  countyVotes: z
+    .array(
+      z.strictObject({
+        county: z.string().min(1).max(200),
+        ballot: z.array(z.int().min(0)),
+        writeIn: z.array(z.int().min(0)),
+      }),
+    )
+    .optional(),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
   unopposedNoVotes: z.boolean().optional(),
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
