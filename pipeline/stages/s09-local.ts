@@ -3331,6 +3331,7 @@ import {
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
+  unsizedMultiSeatOfficerLimit,
 } from './local/directory-match.ts';
 import type {
   DirectoryMatchTelemetry,
@@ -4238,8 +4239,9 @@ function mdSchoolUnit(
 export function directoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
   unitKind?: BJurisdiction['kind'],
+  unitState?: string,
 ): 'mayor' | 'executive' | 'member' | null {
-  return classifyDirectoryRole(row, unitKind);
+  return classifyDirectoryRole(row, unitKind, unitState);
 }
 
 /** The governing body's office types of a unit kind, with safe consolidated city-county fallback. */
@@ -5551,7 +5553,7 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row, kind);
+    const role = exact ? null : directoryRole(row, kind, unit?.state);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -5621,6 +5623,8 @@ export function placeDirectoryRows(input: {
             unitName: unit?.name ?? row.unit_name,
             unitOffices,
             records: input.records,
+            holderName: row.name,
+            role: row.role,
           })
         : null;
     const partyPlacement =
@@ -6526,6 +6530,12 @@ export type RosterMergeInput = {
    * `placeholderBodies` when omitted.
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
+  /**
+   * Optional per-office upper bound on holders accepted onto an unsized office in
+   * `placeholderBodies` (e.g. 15 for unsized constables, 16 for unsized justices of the peace).
+   * Defaults to `PLACEHOLDER_BODY_MAX_SEATS` when an office is not listed.
+   */
+  readonly placeholderMaxSeats?: ReadonlyMap<string, number>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
 };
@@ -7385,7 +7395,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
       }
     }
-    if (rejected && isPlaceholderBody && totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS) {
+    const placeholderCap = input.placeholderMaxSeats?.get(office) ?? PLACEHOLDER_BODY_MAX_SEATS;
+    if (rejected && isPlaceholderBody && totalCurrent <= placeholderCap) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when one official directory/register provides all new sitting members
       // with no prior holder on the office, or (for general-purpose/school boards) when one
@@ -8310,8 +8321,10 @@ async function runRosters(
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
+  const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
+  const placeholderMaxSeats = new Map<string, number>();
   for (const office of bodyOffices) {
     const row = titles.get(office.slug);
     const ref = refBySlug.get(office.slug);
@@ -8322,14 +8335,27 @@ async function runRosters(
       row.seats === 1 &&
       row.body_size === null &&
       office.seats === 1 &&
-      (ref?.body_size ?? null) === null &&
-      (PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
-        (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
-          !row.district_key.startsWith('tiger:vtd:')))
+      (ref?.body_size ?? null) === null
     ) {
-      placeholderBodies.add(office.slug);
-      if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
-        placeholderPageBodies.add(office.slug);
+      if (
+        PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
+        (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
+          !row.district_key.startsWith('tiger:vtd:'))
+      ) {
+        placeholderBodies.add(office.slug);
+        if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
+          placeholderPageBodies.add(office.slug);
+        }
+      } else {
+        const officerLimit = unsizedMultiSeatOfficerLimit(
+          office.officeTypeId,
+          row.title,
+          unitNameByKey.get(office.jurisdictionKey),
+        );
+        if (officerLimit !== null) {
+          placeholderBodies.add(office.slug);
+          placeholderMaxSeats.set(office.slug, officerLimit);
+        }
       }
     }
   }
@@ -10264,6 +10290,7 @@ async function runRosters(
     seats,
     placeholderBodies,
     placeholderPageBodies,
+    placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,
   });
