@@ -282,4 +282,16 @@ describe('GET /v1/me/declarations', () => {
     expect(await listedOf(stale?.id)).toBe(false);
     expect(await listedOf(recent?.id)).toBe(true);
   });
+
+  it('gives the day of the election a run is for, past or to come', async () => {
+    const { db } = testApp.deps;
+    const { userId, auth } = await user();
+    const past = '2020-11-03';
+    const office = await insertOffice(db);
+    const election = await insertElection(db, { officeId: office.id, electionDate: past });
+    await insertDeclaration(db, { userId, officeId: office.id, electionId: election.id });
+    await insertDeclaration(db, { userId });
+    const { items } = await pageOf(auth);
+    expect(items.map((item) => item.electionDate).sort()).toEqual([past, null].sort());
+  });
 });

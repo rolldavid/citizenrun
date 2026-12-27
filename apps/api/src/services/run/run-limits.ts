@@ -9,7 +9,7 @@ import {
 } from '@citizenrun/shared';
 import { and, eq, gte, isNull, ne, sql } from 'drizzle-orm';
 
-// The two declaration limits counted from `declarations` (CTL-40, CTL-41).
+// The three declaration limits counted from `declarations` (CTL-40, CTL-41, D-1161).
 
 const SECOND_MS = 1000;
 const WINDOW_MS = 24 * 60 * 60 * SECOND_MS;
@@ -47,6 +47,21 @@ export async function checkRunTapLimit(
   throw new ApiError('daily_limit_reached', {
     retryAfterSeconds: Math.max(1, Math.ceil(waitMs / SECOND_MS)),
   });
+}
+
+/**
+ * D-1161: a new run starts only while fewer than LIMITS.openRunsAtOnce (3) are open, private and
+ * public alike. The caller holds the lock of the account's runs, so the count stands until it commits.
+ */
+export async function checkOpenRunLimit(tx: Tx, userId: string): Promise<void> {
+  // index: declarations_user
+  const [row] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(declarations)
+    .where(and(eq(declarations.userId, userId), isNull(declarations.endedAt)));
+  if ((row?.n ?? 0) >= LIMITS.openRunsAtOnce) {
+    throw new ApiError('run_limit_reached');
+  }
 }
 
 /** Not hidden; not in the account's first 24 hours (N11); fewer than LIMITS.publicDeclarationsAtOnce (3) other open public declarations. */

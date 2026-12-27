@@ -253,6 +253,7 @@ export function fixtureDeclarationDetail(
       id: declarationId,
       office: { ...office, viewer: { ...office.viewer, running: true, declarationId } },
       electionId: null,
+      electionDate: null,
       ballotLine: null,
       isPublic: false,
       nameInAlerts: false,

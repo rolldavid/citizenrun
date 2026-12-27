@@ -9,6 +9,7 @@ export const LIMITS = {
   fieldReportsPerDay: 10, // L-limits
   reportNoteChars: 1_000, // L-limits
   runTapsPerDayNew: 5, // L-limits
+  openRunsAtOnce: 3, // L-limits, D-1161
   publicDeclarationsAtOnce: 3, // L-limits
   reminderEmailsPerDay: 5, // L-limits
   notificationsPerActorTargetDay: 1, // L-limits

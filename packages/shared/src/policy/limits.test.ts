@@ -28,6 +28,7 @@ describe('LIMITS', () => {
       'helpOffersPerDay',
       'likesPerDay',
       'notificationsPerActorTargetDay',
+      'openRunsAtOnce',
       'photosPerPost',
       'postsPerDay',
       'publicDeclarationsAtOnce',
@@ -84,6 +85,7 @@ describe('LIMITS', () => {
 
   it('run and notification limits', () => {
     expect(LIMITS.runTapsPerDayNew).toBe(5);
+    expect(LIMITS.openRunsAtOnce).toBe(3);
     expect(LIMITS.publicDeclarationsAtOnce).toBe(3);
     expect(LIMITS.reminderEmailsPerDay).toBe(5);
     expect(LIMITS.notificationsPerActorTargetDay).toBe(1);

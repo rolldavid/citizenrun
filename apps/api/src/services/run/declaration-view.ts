@@ -28,19 +28,26 @@ export function runViewerOf(viewer: Viewer | null, platform: Platform | null): R
   };
 }
 
-type ElectionRow = { id: string; filing_deadline: string | null; timezone: string | null };
+type ElectionRow = {
+  id: string;
+  filing_deadline: string | null;
+  election_date: string;
+  timezone: string | null;
+};
+type ElectionDates = { filingDeadline: string | null; electionDate: string; zone: string | null };
 
-async function loadDeadlines(
+async function loadElectionDates(
   db: Db | Tx,
   electionIds: readonly string[],
-): Promise<Map<string, { filingDeadline: string | null; zone: string | null }>> {
-  const result = new Map<string, { filingDeadline: string | null; zone: string | null }>();
+): Promise<Map<string, ElectionDates>> {
+  const result = new Map<string, ElectionDates>();
   if (electionIds.length === 0) {
     return result;
   }
   // index: elections_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<ElectionRow>(
-    sql`select e.id, e.filing_deadline::text as filing_deadline, j.timezone
+    sql`select e.id, e.filing_deadline::text as filing_deadline,
+               e.election_date::text as election_date, j.timezone
         from elections e
         join offices o on o.id = e.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -48,7 +55,11 @@ async function loadDeadlines(
     'objects',
   );
   for (const row of rows) {
-    result.set(row.id, { filingDeadline: row.filing_deadline, zone: row.timezone });
+    result.set(row.id, {
+      filingDeadline: row.filing_deadline,
+      electionDate: row.election_date,
+      zone: row.timezone,
+    });
   }
   return result;
 }
@@ -68,9 +79,9 @@ export async function toDeclarationViews(
   const electionIds = [
     ...new Set(rows.flatMap((row) => (row.electionId === null ? [] : [row.electionId]))),
   ];
-  const [offices, deadlines] = await Promise.all([
+  const [offices, elections] = await Promise.all([
     loadOfficeSummaries(db, { ids: officeIds, viewerId: viewer.userId, now, ctx }),
-    loadDeadlines(db, electionIds),
+    loadElectionDates(db, electionIds),
   ]);
   return rows.map((row) => {
     const office = offices.get(row.officeId);
@@ -78,11 +89,12 @@ export async function toDeclarationViews(
       throw new Error('A declaration names an office that does not exist.');
     }
     const state = readPlanState(row.planState);
-    const election = row.electionId === null ? null : (deadlines.get(row.electionId) ?? null);
+    const election = row.electionId === null ? null : (elections.get(row.electionId) ?? null);
     return {
       id: row.id,
       office,
       electionId: row.electionId,
+      electionDate: election?.electionDate ?? null,
       ballotLine: row.ballotLine,
       isPublic: row.isPublic,
       nameInAlerts: row.nameInAlerts,

@@ -10,6 +10,11 @@ export interface DeclarationView {
   office: OfficeSummary;
   /** @nullable */
   electionId: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  electionDate: string | null;
   ballotLine: BallotLine | null;
   isPublic: boolean;
   nameInAlerts: boolean;

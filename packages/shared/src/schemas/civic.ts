@@ -1807,6 +1807,8 @@ export const DeclarationViewSchema = z
     id: z.uuid(),
     office: OfficeSummarySchema,
     electionId: z.uuid().nullable(),
+    /** The day of that election, which may have passed; null when electionId is. */
+    electionDate: IsoDateSchema.nullable(),
     ballotLine: BallotLineComponent.nullable(),
     isPublic: z.boolean(),
     nameInAlerts: z.boolean(),
