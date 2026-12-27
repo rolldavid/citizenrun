@@ -219,8 +219,8 @@ describe("a Kentucky county's sheet beside the state's certification", () => {
     expect(unchecked).toEqual([]);
   });
 
-  it('is only reported when it has other votes, until the sheets are to be left out', async () => {
-    expect(KY_LEAVES_OUT_DISAGREEING_SHEETS).toBe(false);
+  it('is left out when it has other votes, and only reported where a caller asks for that', async () => {
+    expect(KY_LEAVES_OUT_DISAGREEING_SHEETS).toBe(true);
     const files = [
       CERTIFICATION,
       recap('Kenton', senate(1200, 900), house(1100, 500), clerk),
@@ -228,7 +228,7 @@ describe("a Kentucky county's sheet beside the state's certification", () => {
     ];
     for (const leavesOut of [undefined, false, true]) {
       const { used, disagrees, compared } = await resultsOf(files, leavesOut);
-      expect(used).toEqual(leavesOut === true ? ['Mccracken'] : ['Kenton', 'Mccracken']);
+      expect(used).toEqual(leavesOut === false ? ['Kenton', 'Mccracken'] : ['Mccracken']);
       expect(disagrees).toMatchObject([
         {
           county: 'Kenton',
@@ -251,7 +251,7 @@ describe("a Kentucky county's sheet beside the state's certification", () => {
           compared: 2,
           not_compared: 1,
           over_tolerance: true,
-          left_out: leavesOut === true,
+          left_out: leavesOut !== false,
         },
         {
           county: 'Mccracken',
