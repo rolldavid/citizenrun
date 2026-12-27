@@ -8,14 +8,12 @@ export const WEB_MERCATOR_WORLD_M = 40075016.68557849;
 export const WEB_MERCATOR_HALF_M = WEB_MERCATOR_WORLD_M / 2;
 /** The latitude in degrees at which the Web Mercator world is square. */
 export const MERCATOR_MAX_LAT = 85.0511287798066;
-/** Grid cells per tile side (D-205). */
+/** Cells per tile side, each with room for one number of the map (D-1158). */
 export const TILE_CLUSTER_CELLS = 8;
 /** The highest zoom a tile route accepts (PB-49). */
 export const MAX_TILE_ZOOM = 22;
 
 export type TileXY = { z: number; x: number; y: number };
-
-const CLUSTER_PLACE_ZOOM = 13;
 
 function clampLat(lat: number): number {
   return Math.max(-MERCATOR_MAX_LAT, Math.min(MERCATOR_MAX_LAT, lat));
@@ -73,24 +71,4 @@ export function isValidTile(z: number, x: number, y: number): boolean {
   if (!Number.isInteger(z) || z < 0 || z > MAX_TILE_ZOOM) return false;
   const n = 2 ** z;
   return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < n && y >= 0 && y < n;
-}
-
-/** The global grid cell of a point in degrees at zoom z: cx from the west, cy from the north, cells W / 2^(z + 3) metres wide. */
-export function cellOf(p: LngLat, z: number): { cx: number; cy: number } {
-  const [x, y] = lngLatToMercator(p);
-  const cell = WEB_MERCATOR_WORLD_M / (TILE_CLUSTER_CELLS * 2 ** z);
-  return {
-    cx: Math.floor((x + WEB_MERCATOR_HALF_M) / cell),
-    cy: Math.floor((WEB_MERCATOR_HALF_M - y) / cell),
-  };
-}
-
-/** The feature id of a grid cell, 2^50 + z * 2^40 + cy * 2^20 + cx, above every district tile id and exact below 2^53 (PB-21). */
-export function clusterFeatureId(z: number, cx: number, cy: number): number {
-  return 2 ** 50 + z * 2 ** 40 + cy * 2 ** 20 + cx;
-}
-
-/** The zoom a press on a cell moves the camera to: 13 when the cell holds one place, else min(13, z + 2) (PB-21). */
-export function clusterExpandZoom(z: number, places: number): number {
-  return places === 1 ? CLUSTER_PLACE_ZOOM : Math.min(CLUSTER_PLACE_ZOOM, z + 2);
 }

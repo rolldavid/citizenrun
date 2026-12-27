@@ -178,6 +178,22 @@ describe('ky-sbe-results', () => {
         { name: 'Fixture WRITEIN', partyText: null, votes: 20, writeIn: true },
       ],
       writeInTotal: 0,
+      countyVotes: [
+        {
+          county: 'County One',
+          candidates: [
+            { name: 'Fixture ALPHA', votes: 1200 },
+            { name: 'Fixture BETA', votes: 900 },
+          ],
+        },
+        {
+          county: 'County Two',
+          candidates: [
+            { name: 'Fixture ALPHA', votes: 2300 },
+            { name: 'Fixture BETA', votes: 2100 },
+          ],
+        },
+      ],
     });
 
     expect(parsed.tallies.find((t) => t.districtText === '21st Representative District')).toEqual({
@@ -920,7 +936,7 @@ describe('ky-sbe-results', () => {
   });
 
   it('matches only the requested year in recap menus, refuses wrong-date recap sheets, and strips trailing dashes from titles', async () => {
-    expect(SOURCE.parserVersion).toBe(4);
+    expect(SOURCE.parserVersion).toBe(6);
 
     const fullMenuWithout2026 = `<!doctype html>
 <html><body>
