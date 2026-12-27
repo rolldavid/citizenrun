@@ -540,6 +540,14 @@ function endedOffices(bound: Bound): SQL {
              where j.ended_on <= ${bound.today}`;
 }
 
+/**
+ * The ended offices no row of the file names: they keep the rows they have. One list, so that the
+ * delete joins it once instead of asking the staged rows again for every row it reads.
+ */
+function sparedOffices(bound: Bound): SQL {
+  return sql`${endedOffices(bound)} except select office_id from staged`;
+}
+
 async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // index: bundle_rows_key; offices_source_key_key
@@ -565,15 +573,14 @@ async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
       'p',
       sql`delete from office_powers p using par
           where p.office_id = par.id
-            and (not exists (select 1 from ended where ended.id = p.office_id)
-                 or exists (select 1 from staged where staged.office_id = p.office_id))
+            and not exists (select 1 from spared where spared.id = p.office_id)
             and not exists (select 1 from staged
                             where staged.office_id = p.office_id and staged.power_id = p.power_id)`,
       sql`par as (${officeParents(bound, 'office_powers')}),
-        ended as materialized (${endedOffices(bound)}),
         staged as (select s.data ->> 'power_id' as power_id, o.id as office_id
                    from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
-                   where s.bundle_id = ${b} and s.file = 'office_powers'),`,
+                   where s.bundle_id = ${b} and s.file = 'office_powers'),
+        spared as materialized (${sparedOffices(bound)}),`,
     ),
   );
 }
@@ -604,17 +611,16 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
       'p',
       sql`delete from office_pay_years p using par
           where p.office_id = par.id
-            and (not exists (select 1 from ended where ended.id = p.office_id)
-                 or exists (select 1 from staged where staged.office_id = p.office_id))
+            and not exists (select 1 from spared where spared.id = p.office_id)
             and not exists (select 1 from staged
                             where staged.office_id = p.office_id and staged.year = p.year
                               and staged.period = p.period)`,
       sql`par as (${officeParents(bound, 'office_pay_years')}),
-        ended as materialized (${endedOffices(bound)}),
         staged as (select o.id as office_id, (s.data ->> 'year')::int as year,
                           s.data ->> 'period' as period
                    from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
-                   where s.bundle_id = ${b} and s.file = 'office_pay_years'),`,
+                   where s.bundle_id = ${b} and s.file = 'office_pay_years'),
+        spared as materialized (${sparedOffices(bound)}),`,
     ),
   );
 }
