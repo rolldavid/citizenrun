@@ -134,6 +134,13 @@ export async function createShare(
   // 4. The same thing again: the earlier share stands, unless it is older than 7 days and the person
   //    was shown it and chose to replace it. Any other id is refused, whatever it names.
   const earlier = await earlierShare(deps, viewerId, read.thing, now);
+  if (earlier?.postId === id) {
+    // This very request, sent twice at once and stored a moment ago.
+    const twice = await repeated(deps, viewerId, id, body, now);
+    if (twice !== null) {
+      return twice;
+    }
+  }
   const replaces = body.replaces ?? null;
   if (replaces !== null && replaces !== earlier?.postId) {
     throw new ApiError('invalid_request', { fields: { replaces: 'not_allowed' } });
@@ -147,7 +154,12 @@ export async function createShare(
     replacesId: earlier?.postId ?? null,
   });
   if (stored === null) {
-    // A concurrent share of the same thing came first.
+    // The same request came twice at once, or the id was taken meanwhile for something else (409); or
+    // another request shared the same thing first.
+    const twice = await repeated(deps, viewerId, id, body, now);
+    if (twice !== null) {
+      return twice;
+    }
     const raced = await earlierShare(deps, viewerId, read.thing, now);
     if (raced === null) {
       throw new Error('A share that conflicted on insert is gone.');
